@@ -20,6 +20,12 @@ Kịch bản mẫu đã dùng: `scripts/thue-tncn-2026.json`.
 - Viết số trong `say` bằng chữ ("ba mươi lăm triệu") để giọng đọc đúng; `caption` viết số bình thường.
 - Cảnh càng nhiều câu thì phụ đề càng phụ thuộc vào việc cắt đúng khoảng lặng; mỗi câu nên kết thúc bằng dấu chấm.
 
+## Dùng giọng từ công cụ khác (vd. Muse AI)
+1. `python3 tools/video/make_video.py scripts/<tên>.json --voice-text` in lời đọc: dán vào công cụ tạo giọng, đọc chậm, ngắt rõ ~1 giây giữa các câu (mỗi câu cách nhau một dòng trống).
+2. Tải file giọng (mp3/wav/m4a) về, rồi dựng: `python3 tools/video/make_video.py scripts/<tên>.json --audio duong/dan/giong.mp3` (một file cho cả video), hoặc `--audio-dir thu-muc/` có `s1.mp3 … s6.mp3` (mỗi cảnh một file).
+3. Công cụ tự cắt từng câu theo khoảng lặng để khớp phụ đề; nếu thấy CẢNH BÁO thiếu chỗ ngắt thì tạo lại giọng với khoảng ngắt dài hơn.
+Giọng ngoài Gemini chỉ dùng khi chủ dự án chọn; quy tắc "bản giao chỉ dùng Gemini" ở dưới áp dụng cho giọng tự tạo bởi công cụ.
+
 ## Hạn mức giọng (bậc miễn phí)
 - Mỗi cảnh tốn **1 lượt gọi**; giọng được lưu đệm trong `cache/voice` theo nội dung, chạy lại cùng chữ không tốn lượt. Một video ~6 cảnh ≈ 6 lượt.
 - Model 2.5 flash TTS giới hạn **10 lượt/ngày**; các model mới có hạn mức riêng. Công cụ tự thử lần lượt `gemini-3.1-flash-tts-preview` → `2.5-flash` → `3.8-flash`; đổi bằng `--models`. Xem hạn mức thật: https://ai.dev/rate-limit.

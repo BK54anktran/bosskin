@@ -133,14 +133,20 @@ def voice_for_scene(text, sentences, work, key, args, models, voice):
                 try: gem_tts.synth(text, cached, voice, m); shutil.copy(cached, raw); print(f'  giọng {voice} · {m}'); break
                 except gem_tts.QuotaExceeded: print(f'  hết hạn mức {m}, thử model khác…')
             else: raise SystemExit('Hết hạn mức ở mọi model — chạy lại sau hoặc dùng --fake-voice để thử bố cục.')
-    full = work / f'{key}_full.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(raw), '-af', TRIM, str(full)]); total = dur(full)
+    return split_audio(raw, sentences, work, key)
+
+def split_audio(src, sentences, work, key):
+    """Cắt một file giọng đọc (đã cắt lặng đầu / cuối) thành từng câu theo các khoảng lặng dài nhất; trả về danh sách WAV, mỗi câu một file."""
+    full = work / f'{key}_full.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(src), '-ar', '24000', '-ac', '1', '-af', TRIM, str(full)]); total = dur(full)
     n = len(sentences); cuts = []
     if n > 1:
         ps = sorted([(a, b) for a, b in pauses(full) if a > 0.4 and b < total - 0.3 and b - a >= 0.12], key=lambda x: x[1] - x[0], reverse=True)
         cuts = sorted((a + b) / 2 for a, b in ps[:n - 1])
         if len(cuts) < n - 1:   # không đủ chỗ ngắt: chia theo số ký tự
+            print(f'  CẢNH BÁO {key}: chỉ thấy {len(cuts)} chỗ ngắt cho {n} câu, chia theo độ dài chữ (phụ đề có thể lệch). Đọc chậm và ngắt rõ ~1 giây giữa các câu.')
             lens = [len(x) for x in sentences]; acc = 0; cuts = []
             for l in lens[:-1]: acc += l; cuts.append(total * acc / sum(lens))
+    print(f'  {key}: {total:.1f}s, ngắt tại {[round(c, 1) for c in cuts]}')
     edges = [0] + cuts + [total]; outs = []
     for i in range(n):
         p = work / f'{key}_{i}.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(full), '-ss', f'{edges[i]:.3f}', '-to', f'{edges[i + 1]:.3f}', '-c:a', 'pcm_s16le', str(p)]); outs.append(p)
@@ -149,17 +155,26 @@ def voice_for_scene(text, sentences, work, key, args, models, voice):
 # ── chính ──────────────────────────────────────────────────────────────────
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('script'); ap.add_argument('--out', default=str(HERE / 'out'))
-    ap.add_argument('--fake-voice', action='store_true'); ap.add_argument('--edge', action='store_true', help='dùng giọng Microsoft (dự phòng khi hết hạn mức Gemini)'); ap.add_argument('--models', default=','.join(gem_tts.MODELS))
+    ap.add_argument('--audio', help='một file giọng đọc cho CẢ video (mp3/wav/m4a), đọc đủ mọi câu theo thứ tự, ngắt ~1 giây giữa các câu'); ap.add_argument('--audio-dir', help='thư mục có s1.mp3, s2.mp3… (mỗi cảnh một file)'); ap.add_argument('--voice-text', action='store_true', help='chỉ in lời đọc để dán vào công cụ tạo giọng rồi thoát'); ap.add_argument('--fake-voice', action='store_true'); ap.add_argument('--edge', action='store_true', help='dùng giọng Microsoft (dự phòng khi hết hạn mức Gemini)'); ap.add_argument('--models', default=','.join(gem_tts.MODELS))
     args = ap.parse_args(); spec = json.loads(Path(args.script).read_text(encoding='utf-8'))
+    if args.voice_text:
+        print('\n\n'.join(x for s in spec['scenes'] for x in s['say'])); return
     slug = spec['slug']; out = Path(args.out) / slug; work = out / 'work'; out.mkdir(parents=True, exist_ok=True); work.mkdir(exist_ok=True)
     models = args.models.split(','); voice = spec.get('voice', 'Leda'); tag = spec.get('tag', 'BOSSKIN · TIN NHANH NHÂN SỰ')
     disclaimer = spec.get('disclaimer', '')
-    scenes = []
+    scenes = []; gi = 0; gparts = None
+    if args.audio: gparts = split_audio(Path(args.audio), [x for s in spec['scenes'] for x in s['say']], work, 'g')
     for k, s in enumerate(spec['scenes']):
         sid = f's{k + 1}'; say = s['say']; caps = s.get('caption') or say
         if len(caps) != len(say): raise SystemExit(f'Cảnh {sid}: số câu "caption" phải bằng số câu "say".')
         clip = clips.get(s['clip']); print(sid, s['title'])
-        parts = voice_for_scene(' '.join(say), say, work, sid, args, models, voice); ds = [dur(p) for p in parts]; gap = 0.25; L = sum(ds) + gap * len(ds) + 0.35
+        if gparts is not None: parts = gparts[gi:gi + len(say)]; gi += len(say)
+        elif args.audio_dir:
+            f = next((p for e in ('mp3', 'wav', 'm4a', 'ogg', 'aac') for p in [Path(args.audio_dir) / f'{sid}.{e}'] if p.exists()), None)
+            if f is None: raise SystemExit(f'Thiếu file {args.audio_dir}/{sid}.mp3 (hoặc wav/m4a)')
+            parts = split_audio(f, say, work, sid)
+        else: parts = voice_for_scene(' '.join(say), say, work, sid, args, models, voice)
+        ds = [dur(p) for p in parts]; gap = 0.25; L = sum(ds) + gap * len(ds) + 0.35
         ins = []; [ins.extend(['-i', str(p)]) for p in parts]; n = len(parts)
         filt = ''.join(f'[{i}:a]apad=pad_dur={gap}[a{i}];' for i in range(n)) + ''.join(f'[a{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1,apad=pad_dur=1,atrim=0:{L:.3f}[aud]'
         run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', filt, '-map', '[aud]', '-ar', '44100', str(work / f'{sid}_aud.wav')])
