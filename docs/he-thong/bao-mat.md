@@ -5,7 +5,7 @@
 | Hạng mục | Cách làm | Ở đâu |
 |---|---|---|
 | Mật khẩu | BCrypt; tối thiểu 8 ký tự, có chữ và số. Mật khẩu do người khác đặt (tạo NV, đặt lại, nhập Excel) → `must_change_password`, bắt đổi ở lần đăng nhập đầu | `PasswordPolicy`, `AuthService` |
-| Chống dò mật khẩu | Sai 5 lần trong 15 phút → khoá đăng nhập tài khoản đó 15 phút (`app.security.login.*`) | `LoginAttemptService` |
+| Chống dò mật khẩu / mã 2FA | Sai 5 lần trong 15 phút → khoá đăng nhập tài khoản đó 15 phút (`app.security.login.*`). Bộ đếm dùng chung cho mật khẩu và mã 2FA; tài khoản có 2FA **không** xoá bộ đếm khi đúng mật khẩu, chỉ xoá khi nhập đúng mã (nếu không, đăng nhập lại sẽ reset và dò mã không giới hạn) | `LoginAttemptService`, `AuthService` |
 | Access token | JWT ký HS (`JWT_SECRET` ≥ 32 byte, không có mặc định — thiếu thì app không chạy), sống 30 phút | `JwtUtil` |
 | Refresh token | 7 ngày, mỗi phiên một dòng `user_sessions` (jti, thiết bị) — đăng xuất / khoá tài khoản / đặt lại mật khẩu thu hồi được | `AuthService` |
 | 2FA (TOTP) | Tuỳ chọn cho người dùng công ty; quản trị hệ thống **bắt buộc**; quản trị hệ thống có thể bắt buộc cho quản trị của một công ty (`companies.require_admin_2fa`). Đăng nhập trả `challengeToken` 5 phút thay cho token thật; 8 mã dự phòng băm BCrypt, dùng một lần | `Totp`, `TwoFactorService` |
@@ -41,3 +41,18 @@ và đăng nhập thay. Mỗi dòng có người làm, thời điểm, đối t�
   bắt buộc TLS, mã hoá; S3 mã hoá, chặn công khai trừ ảnh đại diện / ảnh công ty.
 - Chỉ `/actuator/health` công khai.
 - Quy trình khi lộ bí mật, đổi JWT, khoá tài khoản: [runbook](../runbook.md) mục 7 và 11.
+
+## Rà soát bảo mật 18/10/2026
+
+Rà toàn bộ repo; các lỗi đã sửa (kèm quy tắc để code mới giữ đúng):
+
+| Lỗi | Cách sửa | Ở đâu |
+|---|---|---|
+| Tải lại tệp Excel đã xuất của người khác (lương...) qua lịch sử | Lịch sử và tải xuống chỉ của chính người xuất / nhập | `UniversalExcelController`, `ExcelHistoryRepository` |
+| `USER_MANAGE` đặt lại mật khẩu / gỡ 2FA / khoá tài khoản của người nhiều quyền hơn (chiếm Admin khác) | Quyền của đích (trừ quyền tự phục vụ + bộ quyền mặc định của nhân viên) phải nằm trong quyền người gọi; gỡ 2FA thêm kiểm phạm vi phòng ban | `AccountGuard.requireNotHigherPrivileged` / `requireInUserManageScope` |
+| Đăng nhập lại reset bộ đếm sai mã 2FA | Xem bảng Xác thực | `AuthService.login`, `systemLogin` |
+| Thiếu kiểm phạm vi phòng ban: lịch sử lương, ghi phân ca + sinh xoay ca, gỡ thiết bị, địa điểm chấm công, chuyển phòng ban, sửa chức vụ, Dashboard | Dùng `EmployeeScopeGuard` (phạm vi lấy theo quyền xem của module); Dashboard dùng phạm vi `DASHBOARD_VIEW` (`DashboardService.scopedDepartment`), lương chỉ hiện khi trong phạm vi `PAYROLL_VIEW` | `EmployeeScopeGuard`, `SalaryHistoryController`, `WorkShiftController`, `ShiftPlanController`, `EmployeeService`, `EmployeeLocationController`, `PositionController`, `DashboardController` |
+| Nhập Excel nhân viên / chấm công bỏ qua phạm vi, quyền sửa / xoá, chấm công của chính mình, xoá dòng đã duyệt | Cùng kiểm tra như API thường (`EMPLOYEE_UPDATE` / `EMPLOYEE_DELETE`, phạm vi `EMPLOYEE_VIEW` / `ATTENDANCE_VIEW`, `error.attendance.already_approved`) | `EmployeeImportService.writeDenied`, `AttendanceExcelService.requireImportAccess` |
+
+Quy tắc: API ghi / xoá trên **một nhân viên cụ thể** phải gọi `EmployeeScopeGuard.require(user, nhânViên, "<MODULE>_VIEW")` (quyền sửa kế thừa phạm vi của quyền xem). Test: `SecurityHardeningTest`.
+Còn mở: nhập Excel số dư phép (`LeaveGrantDescriptor`) chưa kiểm phạm vi `LEAVE_VIEW`; `PUT /roles/{id}` có thể nới phạm vi (`roleViewAllCompany`) của vai trò mà người gọi đang giữ — chờ chủ dự án quyết.

@@ -63,7 +63,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `EMPLOYEE_VIEW` | Xem danh sách nhân viên |  | 18 | employee_screen, nav_access, permission_labels, report_screen, roles_screen |
+| `EMPLOYEE_VIEW` | Xem danh sách nhân viên |  | 21 | employee_screen, nav_access, permission_labels, report_screen, roles_screen |
 | `EMPLOYEE_CREATE` | Thêm nhân viên mới | `EMPLOYEE_VIEW` | 3 | employee_screen, permission_labels |
 | `EMPLOYEE_UPDATE` | Cập nhật thông tin nhân viên | `EMPLOYEE_VIEW` | 11 | auth_service, dependents_dialog, edit_requests_screen, employee_screen, job_hist |
 | `EMPLOYEE_DELETE` | Xóa/vô hiệu hóa nhân viên | `EMPLOYEE_VIEW` | 3 | employee_screen, permission_labels |
@@ -96,7 +96,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `PAYROLL_VIEW` | Xem bảng lương |  | 21 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
+| `PAYROLL_VIEW` | Xem bảng lương |  | 24 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
 | `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 17 | employee_screen, payroll_screen, permission_labels, salary_formula_tab, salary_g |
 | `PAYROLL_APPROVE` | Phê duyệt bảng lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `PAYROLL_PAY` | Đánh dấu đã thanh toán lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
@@ -118,7 +118,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `SHIFT_VIEW` | Xem ca làm |  | 20 | nav_access, permission_labels, roles_screen, shift_screen |
+| `SHIFT_VIEW` | Xem ca làm |  | 25 | nav_access, permission_labels, roles_screen, shift_screen |
 | `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 24 | nav_access, permission_labels, shift_assign_tab, shift_screen |
 | `SHIFT_SWAP_APPROVE` | Duyệt yêu cầu đổi ca / nhường ca | `SHIFT_VIEW` | 1 | nav_access, permission_labels, shift_swap_screen |
 | `SHIFT_REGISTRATION_SELF` | Tự đăng ký lịch làm việc (khi công ty bật) |  | 3 | nav_access, permission_labels |

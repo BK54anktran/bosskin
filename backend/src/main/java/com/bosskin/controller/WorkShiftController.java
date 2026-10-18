@@ -40,6 +40,7 @@ public class WorkShiftController {
     private final com.bosskin.service.CompanySettingService companySettingService;
     private final DepartmentRepository departmentRepository;
     private final com.bosskin.repository.EmployeeRepository employeeRepository;
+    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
 
     // ── Export / Import Excel ────────────────────────────────────────────
 
@@ -246,6 +247,7 @@ public class WorkShiftController {
             @Valid @RequestBody ShiftDTO.AssignRequest req,
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);
+        requireEmployeesInShiftScope(user, List.of(req.getEmployeeId()));
         return shiftService.assign(user.getCompany().getId(), req, user.getId());
     }
 
@@ -254,6 +256,7 @@ public class WorkShiftController {
             @Valid @RequestBody ShiftDTO.BulkAssignRequest req,
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);
+        requireEmployeesInShiftScope(user, req.getEmployeeIds());
         int count = shiftService.bulkAssign(user.getCompany().getId(), req, user.getId());
         return ResponseEntity.ok(Map.of("assigned", count));
     }
@@ -262,6 +265,7 @@ public class WorkShiftController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAssignmentById(@PathVariable Long id, @AuthenticationPrincipal User user) {
         requireShiftManage(user);
+        scopeGuard.require(user, shiftService.employeeOfAssignment(id, user.getCompany().getId()), "SHIFT_VIEW");
         shiftService.deleteAssignmentById(id, user.getCompany().getId());
     }
 
@@ -272,7 +276,18 @@ public class WorkShiftController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate workDate,
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);
+        requireEmployeesInShiftScope(user, List.of(employeeId));
         shiftService.deleteAssignment(employeeId, workDate, user.getCompany().getId());
+    }
+
+    /** Ghi / xoá phân ca chỉ trên nhân viên trong phạm vi SHIFT_VIEW của người gọi (ghi kế thừa phạm vi của xem). */
+    private void requireEmployeesInShiftScope(User user, List<Long> employeeIds) {
+        if (employeeIds == null) return;
+        for (Long id : employeeIds) {
+            com.bosskin.entity.Employee e = employeeRepository.findByIdAndCompanyId(id, user.getCompany().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+            scopeGuard.require(user, e, "SHIFT_VIEW");
+        }
     }
 
     private void requireShiftView(User user) {

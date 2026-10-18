@@ -109,6 +109,8 @@ public class TwoFactorController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.cannot_change_own");
         }
         accountGuard.requireNotFirstAdmin(caller, u);
+        accountGuard.requireInUserManageScope(caller, u);
+        accountGuard.requireNotHigherPrivileged(caller, u);
         twoFactorService.disable(u);
         userRepository.save(u);
         audit.log("2FA_RESET").entity("USER", u.getId()).summary(u.getEmail()).save();

@@ -53,7 +53,11 @@ public class AuthService {
             loginAttemptService.recordFailure(req.getEmail());
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.auth.bad_credentials");
         }
-        loginAttemptService.recordSuccess(req.getEmail());
+        // Có 2FA thì chưa xoá bộ đếm: đúng mật khẩu chưa phải đăng nhập xong; bộ đếm chỉ xoá khi nhập đúng mã (verifyCompany),
+        // nếu không kẻ biết mật khẩu có thể đăng nhập lại để reset và dò mã 2FA không giới hạn.
+        if (!user.isTotpEnabled()) {
+            loginAttemptService.recordSuccess(req.getEmail());
+        }
         if (!user.isEnabled() || user.isDeleted()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
@@ -237,7 +241,9 @@ public class AuthService {
             loginAttemptService.recordFailure(attemptKey);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.auth.bad_credentials");
         }
-        loginAttemptService.recordSuccess(attemptKey);
+        if (!admin.isTotpEnabled()) {
+            loginAttemptService.recordSuccess(attemptKey);
+        }
         if (!admin.isEnabled()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }

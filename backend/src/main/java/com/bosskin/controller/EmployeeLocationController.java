@@ -23,13 +23,14 @@ public class EmployeeLocationController {
 
     private final EmployeeLocationRepository locationRepo;
     private final EmployeeRepository employeeRepo;
+    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
 
     @GetMapping
     public ResponseEntity<List<EmployeeLocationDTO.Response>> list(
             @PathVariable Long employeeId,
             @AuthenticationPrincipal User user) {
         requirePermission(user, "EMPLOYEE_VIEW");
-        getEmployeeOrThrow(employeeId, user.getCompanyId());
+        scopeGuard.require(user, getEmployeeOrThrow(employeeId, user.getCompanyId()), "EMPLOYEE_VIEW");
         return ResponseEntity.ok(locationRepo.findByEmployeeId(employeeId)
                 .stream().map(this::toResponse).toList());
     }
@@ -41,6 +42,7 @@ public class EmployeeLocationController {
             @Valid @RequestBody EmployeeLocationDTO.Upsert body) {
         requirePermission(user, "EMPLOYEE_UPDATE");
         Employee emp = getEmployeeOrThrow(employeeId, user.getCompanyId());
+        scopeGuard.require(user, emp, "EMPLOYEE_VIEW");
         EmployeeLocation loc = EmployeeLocation.builder()
                 .employee(emp)
                 .name(body.getName())
@@ -58,7 +60,7 @@ public class EmployeeLocationController {
             @AuthenticationPrincipal User user,
             @Valid @RequestBody EmployeeLocationDTO.Upsert body) {
         requirePermission(user, "EMPLOYEE_UPDATE");
-        getEmployeeOrThrow(employeeId, user.getCompanyId());
+        scopeGuard.require(user, getEmployeeOrThrow(employeeId, user.getCompanyId()), "EMPLOYEE_VIEW");
         EmployeeLocation loc = locationRepo.findById(locationId)
                 .filter(l -> l.getEmployee().getId().equals(employeeId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.location.not_found"));
@@ -75,7 +77,7 @@ public class EmployeeLocationController {
             @PathVariable Long locationId,
             @AuthenticationPrincipal User user) {
         requirePermission(user, "EMPLOYEE_UPDATE");
-        getEmployeeOrThrow(employeeId, user.getCompanyId());
+        scopeGuard.require(user, getEmployeeOrThrow(employeeId, user.getCompanyId()), "EMPLOYEE_VIEW");
         EmployeeLocation loc = locationRepo.findById(locationId)
                 .filter(l -> l.getEmployee().getId().equals(employeeId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.location.not_found"));

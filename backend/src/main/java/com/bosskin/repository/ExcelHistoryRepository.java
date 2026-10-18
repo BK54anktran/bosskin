@@ -29,6 +29,7 @@ public interface ExcelHistoryRepository extends JpaRepository<ExcelHistory, Long
         LEFT JOIN User u ON u.id = h.userId
         LEFT JOIN Employee e ON e.id = u.employeeId
         WHERE h.companyId = :companyId
+          AND h.userId = :userId
           AND (:type IS NULL OR h.type = :type)
           AND (:module IS NULL OR h.module = :module OR h.module LIKE CONCAT('%', :module, '%'))
           AND (:dateFrom IS NULL OR CAST(h.createdAt AS localdate) >= :dateFrom)
@@ -37,6 +38,7 @@ public interface ExcelHistoryRepository extends JpaRepository<ExcelHistory, Long
         """)
     Page<Object[]> findWithFilters(
         @Param("companyId") Long companyId,
+        @Param("userId")    Long userId,
         @Param("type")      HistoryType type,
         @Param("module")    String module,
         @Param("dateFrom")  LocalDate dateFrom,

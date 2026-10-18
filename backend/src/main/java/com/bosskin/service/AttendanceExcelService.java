@@ -48,6 +48,7 @@ public class AttendanceExcelService {
     private final EmployeeRepository employeeRepo;
     private final DepartmentRepository deptRepo;
     private final DeptScopeService deptScopeService;
+    private final com.bosskin.repository.UserRepository userRepo;
     private final ShiftAssignmentRepository shiftAssignmentRepo;
     private final ExcelI18n excelI18n;
     private final ExcelHistoryHelper historyHelper;
@@ -211,8 +212,14 @@ public class AttendanceExcelService {
         periodLockService.requireOpen(companyId, date);
         Optional<Attendance> existing = attendanceRepo.findByEmployeeIdAndDate(emp.getId(), date)
             .stream().findFirst();
+        requireImportAccess(userId, emp);
 
         if (cmd == ImportCommand.DELETE) {
+            // Giống DELETE /attendances: dòng đã duyệt không xoá được
+            if (existing.isPresent() && existing.get().isApproved()) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT, "error.attendance.already_approved");
+            }
             existing.ifPresent(a -> { a.setDeleted(true); attendanceRepo.save(a); });
             return existing.isPresent();
         }
@@ -245,6 +252,23 @@ public class AttendanceExcelService {
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
+
+    /** Nhập Excel cũng phải nằm trong phạm vi ATTENDANCE_VIEW và không được sửa công của chính mình (như các API sửa / xoá công). */
+    private void requireImportAccess(Long userId, Employee target) {
+        if (userId == null) return; // system admin impersonate
+        com.bosskin.entity.User caller = userRepo.findById(userId).orElseThrow(() ->
+            new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied"));
+        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
+        if (selfEmployeeId != null && selfEmployeeId.equals(target.getId())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "error.attendance.cannot_approve_own");
+        }
+        if (!EmployeeScopeGuard.inScope(deptScopeService.resolvedScopes(userId, "ATTENDANCE_VIEW"), target, selfEmployeeId)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.department_scope");
+        }
+    }
 
     private void validateUniversalRow(AttendanceDTO.ImportRow row) {
         if (row.getDate() == null || row.getDate().isBlank())

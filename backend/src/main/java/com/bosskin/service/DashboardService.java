@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 
@@ -46,6 +47,7 @@ public class DashboardService {
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final AttendanceCalculationService calcSvc;
     private final ContractService contractService;
+    private final DeptScopeService deptScopeService;
     private final DocumentService documentService;
 
     @Transactional(readOnly = true)
@@ -161,7 +163,7 @@ public class DashboardService {
             .date(today)
             .todayStats(stats)
             .todayAttendance(attendanceRows)
-            .recentPayroll(canSeeSalary(user) ? recentPayroll : null)
+            .recentPayroll(canSeeSalary(user, departmentId) ? recentPayroll : null)
             .build();
     }
 
@@ -298,8 +300,33 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     /** Số liệu lương trên dashboard chỉ hiện cho người có quyền xem lương (S7). */
-    private boolean canSeeSalary(User user) {
-        return user.can("payroll.view");
+    private boolean canSeeSalary(User user, Long departmentId) {
+        if (!user.can("payroll.view")) return false;
+        Set<Long> payrollScope = deptScopeService.resolvedScopes(user.getId(), "PAYROLL_VIEW");
+        // Phạm vi lương bị giới hạn: chỉ xem được khi đã chọn một phòng ban nằm trong phạm vi đó
+        return payrollScope.isEmpty() || (departmentId != null && payrollScope.contains(departmentId));
+    }
+
+    /**
+     * Phòng ban được phép dùng cho các số liệu dashboard của {@code user}: phạm vi của DASHBOARD_VIEW giới hạn người xem trong
+     * các phòng ban của họ. Chưa chọn thì lấy phòng của chính họ (nếu nằm trong phạm vi) hoặc phòng duy nhất được phép;
+     * chọn phòng ngoài phạm vi → 403. Không bị giới hạn (phạm vi rỗng) thì giữ nguyên lựa chọn.
+     */
+    public Long scopedDepartment(User user, Long requested) {
+        Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "DASHBOARD_VIEW");
+        if (scope.isEmpty()) return requested;
+        Set<Long> depts = scope.stream().filter(id -> id != null && id > 0).collect(java.util.stream.Collectors.toSet());
+        if (requested != null) {
+            if (!depts.contains(requested)) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.department_scope");
+            return requested;
+        }
+        Long own = user.getEmployee() != null && user.getEmployee().getDepartment() != null
+            ? user.getEmployee().getDepartment().getId() : null;
+        if (own != null && depts.contains(own)) return own;
+        if (depts.size() == 1) return depts.iterator().next();
+        throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.department_scope");
     }
 
     public DashboardDTO.AnalyticsResponse getAnalytics(User user, Long departmentId, int year) {
@@ -313,7 +340,7 @@ public class DashboardService {
         LocalDate yearEnd   = LocalDate.of(year, 12, 31);
 
         // Salary trend 12 thang — chỉ khi có quyền xem lương (S7)
-        final boolean canSeeSalary = canSeeSalary(user);
+        final boolean canSeeSalary = canSeeSalary(user, departmentId);
         List<DashboardDTO.MonthlySalaryStat> salaryTrend = new ArrayList<>();
         List<Object[]> salaryTrendRows = !canSeeSalary ? List.of() : departmentId != null
             ? payrollRepository.findMonthlySalaryTrendByDept(companyId, year, departmentId)
@@ -481,11 +508,11 @@ public class DashboardService {
             .todayOnLeave(onLeave)
             .todayLate(todayLate)
             .todayAttendanceRate(attendanceRate)
-            .currentMonthPayroll(canSeeSalary(user) ? payroll.getTotalNetSalary() : null)
-            .currentMonthPayrollCount(canSeeSalary(user) ? payroll.getEmployeeCount() : 0)
-            .currentMonthPayrollStatus(canSeeSalary(user) ? payroll.getStatus() : null)
-            .currentMonthPayrollYear(canSeeSalary(user) ? payroll.getYear() : null)
-            .currentMonthPayrollMonth(canSeeSalary(user) ? payroll.getMonth() : null)
+            .currentMonthPayroll(canSeeSalary(user, departmentId) ? payroll.getTotalNetSalary() : null)
+            .currentMonthPayrollCount(canSeeSalary(user, departmentId) ? payroll.getEmployeeCount() : 0)
+            .currentMonthPayrollStatus(canSeeSalary(user, departmentId) ? payroll.getStatus() : null)
+            .currentMonthPayrollYear(canSeeSalary(user, departmentId) ? payroll.getYear() : null)
+            .currentMonthPayrollMonth(canSeeSalary(user, departmentId) ? payroll.getMonth() : null)
             .date(today)
             .build();
     }

@@ -85,6 +85,7 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.user.cannot_reset_self");
         }
         accountGuard.requireNotFirstAdmin(caller, user);
+        accountGuard.requireNotHigherPrivileged(caller, user);
         String pw = issueTemporaryPassword(user);
         audit.log("USER_RESET_PASSWORD").entity("USER", user.getId()).summary(user.getEmail()).save();
         return ResponseEntity.ok(Map.of("password", pw));
@@ -319,6 +320,7 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.user.cannot_disable_self");
         }
         accountGuard.requireNotFirstAdmin(caller, user);
+        accountGuard.requireNotHigherPrivileged(caller, user);
         user.setEnabled(enabled);
         User saved = userRepository.save(user);
         if (!enabled) userSessionRepository.revokeAllByUserId(saved.getId());

@@ -431,7 +431,8 @@ public class UniversalExcelService {
 
     public record HistoryPage(List<HistoryWithPerformer> items, long total) {}
 
-    public HistoryPage getHistoryPaged(Long companyId, String type, String module,
+    /** Chỉ lịch sử do chính {@code userId} xuất / nhập: tệp xuất có thể chứa dữ liệu mà người khác không có quyền xem (lương...). */
+    public HistoryPage getHistoryPaged(Long companyId, Long userId, String type, String module,
                                        java.time.LocalDate dateFrom, java.time.LocalDate dateTo,
                                        int page, int size) {
         HistoryType historyType = null;
@@ -440,7 +441,7 @@ public class UniversalExcelService {
         }
         String moduleFilter = (module != null && !module.isBlank()) ? module : null;
         Page<Object[]> pageResult = historyRepo.findWithFilters(
-            companyId, historyType, moduleFilter, dateFrom, dateTo,
+            companyId, userId, historyType, moduleFilter, dateFrom, dateTo,
             PageRequest.of(page, size));
         List<HistoryWithPerformer> items = pageResult.getContent().stream()
             .map(row -> new HistoryWithPerformer((ExcelHistory) row[0], (String) row[1]))

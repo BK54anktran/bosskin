@@ -76,6 +76,7 @@ public class PositionController {
         Long companyId = user.getCompany().getId();
         Position pos = positionRepository.findByIdAndCompanyId(id, companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.position.not_found"));
+        requireViewScope(user, pos.getDepartment() == null ? null : pos.getDepartment().getId());
         if (positionRepository.existsByCodeAndCompanyIdAndIdNot(req.getCode(), companyId, id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.position.code_duplicate");
         }

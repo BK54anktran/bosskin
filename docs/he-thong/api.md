@@ -276,9 +276,9 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/employees/{employeeId}/locations` | EMPLOYEE_VIEW | `list` |
-| POST | `/api/v1/employees/{employeeId}/locations` | EMPLOYEE_UPDATE | `create` |
-| PUT | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE | `update` |
-| DELETE | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE | `delete` |
+| POST | `/api/v1/employees/{employeeId}/locations` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `create` |
+| PUT | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `update` |
+| DELETE | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `delete` |
 
 ## FormulaVariableController
 
@@ -493,9 +493,9 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/salary-histories` | PAYROLL_VIEW | `getByEmployee` |
-| POST | `/api/v1/salary-histories` | PAYROLL_CREATE | `create` |
-| PUT | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE | `update` |
-| DELETE | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE | `delete` |
+| POST | `/api/v1/salary-histories` | PAYROLL_CREATE, PAYROLL_VIEW | `create` |
+| PUT | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `update` |
+| DELETE | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `delete` |
 
 ## ShiftPlanController
 
@@ -507,7 +507,7 @@
 | POST | `/api/v1/shift-rotations` | SHIFT_MANAGE | `createRotation` |
 | PUT | `/api/v1/shift-rotations/{id}` | SHIFT_MANAGE | `updateRotation` |
 | DELETE | `/api/v1/shift-rotations/{id}` | SHIFT_MANAGE | `deleteRotation` |
-| POST | `/api/v1/shift-rotations/{id}/generate` | SHIFT_MANAGE | `generate` |
+| POST | `/api/v1/shift-rotations/{id}/generate` | SHIFT_MANAGE, SHIFT_VIEW | `generate` |
 | GET | `/api/v1/shift-swaps` | ATTENDANCE_SELF, SHIFT_SWAP_APPROVE | `swaps` |
 | GET | `/api/v1/shift-swaps/my-shifts` | ATTENDANCE_SELF | `myShifts` |
 | GET | `/api/v1/shift-swaps/colleagues` | ATTENDANCE_SELF | `colleagues` |
@@ -679,7 +679,7 @@
 | GET | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `assignments` |
 | GET | `/api/v1/shifts/assignments/employee/{empId}` | SHIFT_VIEW, SHIFT_MANAGE | `assignmentsByEmployee` |
 | GET | `/api/v1/shifts/employees` | SHIFT_VIEW, SHIFT_MANAGE | `employeesInShiftScope` |
-| POST | `/api/v1/shifts/assignments` | SHIFT_MANAGE | `assign` |
-| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_MANAGE | `bulkAssign` |
-| DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_MANAGE | `deleteAssignmentById` |
-| DELETE | `/api/v1/shifts/assignments` | SHIFT_MANAGE | `deleteAssignment` |
+| POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `assign` |
+| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, SHIFT_MANAGE | `bulkAssign` |
+| DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignmentById` |
+| DELETE | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignment` |

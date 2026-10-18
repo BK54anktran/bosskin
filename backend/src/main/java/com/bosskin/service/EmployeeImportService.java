@@ -375,6 +375,8 @@ public class EmployeeImportService {
             : employeeRepo.findByEmployeeCodeAndCompanyId(code, companyId).orElse(null);
         if (emp != null) unmask(emp, row);
         boolean exists = emp != null;
+        String denied = writeDenied(companyId, userId, emp, row, command);
+        if (denied != null) return com.bosskin.util.SheetImportResult.RowResult.error(0, denied);
 
         // Enrich departmentName cho identifier display
         if (exists && emp.getDepartment() != null) {
@@ -496,6 +498,34 @@ public class EmployeeImportService {
             out.add(key + ":" + (empVal != null ? empVal.format(DATE_FMT) : "") + "→" + newDate.format(DATE_FMT));
     }
 
+    /**
+     * Nhập Excel phải tôn trọng cùng quy tắc như API thường: sửa cần EMPLOYEE_UPDATE, xoá cần EMPLOYEE_DELETE, và cả nhân viên hiện có
+     * lẫn phòng ban đích (cột mã phòng ban) phải nằm trong phạm vi EMPLOYEE_VIEW của người nhập. Trả mã lỗi hoặc null nếu được phép.
+     * {@code userId} null (system admin impersonate) không bị giới hạn.
+     */
+    private String writeDenied(Long companyId, Long userId, Employee existing, EmployeeDTO.ImportRow row,
+                               com.bosskin.util.ImportCommand command) {
+        if (userId == null) return null;
+        User caller = userRepo.findById(userId).orElse(null);
+        if (caller == null) return "error.permission.denied";
+        if (existing != null) {
+            String perm = command == com.bosskin.util.ImportCommand.DELETE ? "EMPLOYEE_DELETE"
+                : command == com.bosskin.util.ImportCommand.CREATE ? null : "EMPLOYEE_UPDATE";
+            if (perm != null && !caller.hasPermission(perm)) return "error.permission.denied";
+        }
+        Set<Long> scope = deptScopeService.resolvedScopes(userId, "EMPLOYEE_VIEW");
+        if (scope.isEmpty()) return null;
+        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
+        if (existing != null && !com.bosskin.service.EmployeeScopeGuard.inScope(scope, existing, selfEmployeeId)) {
+            return "error.permission.department_scope";
+        }
+        if (!isBlank(row.getDepartmentCode()) && command != com.bosskin.util.ImportCommand.DELETE) {
+            Department target = deptRepo.findByCodeAndCompanyId(row.getDepartmentCode().trim().toUpperCase(), companyId).orElse(null);
+            if (target != null && !scope.contains(target.getId())) return "error.permission.department_scope";
+        }
+        return null;
+    }
+
     /** Thực hiện import 1 row theo command. Trả về false nếu bị skip (CREATE đã tồn tại). */
     @Transactional
     public boolean importRow(Long companyId, Long userId,
@@ -517,6 +547,8 @@ public class EmployeeImportService {
         Employee emp = code == null ? null
             : employeeRepo.findByEmployeeCodeAndCompanyId(code, companyId).orElse(null);
         if (emp != null) unmask(emp, row);
+        String denied = writeDenied(companyId, userId, emp, row, command);
+        if (denied != null) throw new ResponseStatusException(HttpStatus.FORBIDDEN, denied);
 
         switch (command) {
             case CREATE -> {

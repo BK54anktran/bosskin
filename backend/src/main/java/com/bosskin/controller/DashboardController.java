@@ -32,7 +32,7 @@ public class DashboardController {
         if (!user.can("dashboard.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(dashboardService.getDashboard(user, departmentId, date));
+        return ResponseEntity.ok(dashboardService.getDashboard(user, dashboardService.scopedDepartment(user, departmentId), date));
     }
 
     @GetMapping("/analytics")
@@ -44,7 +44,7 @@ public class DashboardController {
         if (!user.can("dashboard.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(dashboardService.getAnalytics(user, departmentId, year));
+        return ResponseEntity.ok(dashboardService.getAnalytics(user, dashboardService.scopedDepartment(user, departmentId), year));
     }
 
     @GetMapping("/kpi")
@@ -56,7 +56,7 @@ public class DashboardController {
         if (!user.can("dashboard.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(dashboardService.getKpi(user, departmentId, date));
+        return ResponseEntity.ok(dashboardService.getKpi(user, dashboardService.scopedDepartment(user, departmentId), date));
     }
 
     @GetMapping("/risks")
@@ -68,7 +68,7 @@ public class DashboardController {
         if (!user.can("dashboard.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(dashboardService.getRisks(user, departmentId, date));
+        return ResponseEntity.ok(dashboardService.getRisks(user, dashboardService.scopedDepartment(user, departmentId), date));
     }
 
     @GetMapping("/range")
@@ -84,6 +84,6 @@ public class DashboardController {
         if (from.isAfter(to)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.dashboard.invalid_range");
         }
-        return ResponseEntity.ok(dashboardService.getRangeDashboard(user, departmentId, from, to));
+        return ResponseEntity.ok(dashboardService.getRangeDashboard(user, dashboardService.scopedDepartment(user, departmentId), from, to));
     }
 }

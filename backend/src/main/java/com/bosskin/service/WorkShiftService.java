@@ -347,6 +347,16 @@ public class WorkShiftService {
         return shiftIds.isEmpty() ? DayResult.CLEARED : DayResult.ASSIGNED;
     }
 
+    /** Nhân viên của một phân ca (cùng công ty), để controller kiểm phạm vi trước khi xoá. */
+    public Employee employeeOfAssignment(Long id, Long companyId) {
+        ShiftAssignment a = assignRepo.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.shiftAssignment.not_found"));
+        if (!a.getEmployee().getCompany().getId().equals(companyId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        return a.getEmployee();
+    }
+
     @Transactional
     public void deleteAssignmentById(Long id, Long companyId) {
         ShiftAssignment a = assignRepo.findById(id)

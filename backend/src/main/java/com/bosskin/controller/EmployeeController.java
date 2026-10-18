@@ -166,7 +166,7 @@ public class EmployeeController {
     @DeleteMapping("/{id}/device")
     public ResponseEntity<Void> unbindDevice(@PathVariable Long id, @AuthenticationPrincipal User user) {
         requirePermission(user, "EMPLOYEE_UPDATE");
-        employeeService.unbindDevice(id, user.getCompany().getId());
+        employeeService.unbindDevice(id, user.getCompany().getId(), user.getId());
         audit.log("DEVICE_UNBIND").entity("EMPLOYEE", id).save();
         return ResponseEntity.noContent().build();
     }

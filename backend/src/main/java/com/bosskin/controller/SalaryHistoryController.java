@@ -25,6 +25,7 @@ public class SalaryHistoryController {
 
     private final SalaryHistoryRepository salaryHistoryRepository;
     private final EmployeeRepository      employeeRepository;
+    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
 
     @GetMapping
     public ResponseEntity<List<SalaryHistoryDTO>> getByEmployee(
@@ -32,8 +33,9 @@ public class SalaryHistoryController {
         @RequestParam Long employeeId
     ) {
         requirePermission(user, "PAYROLL_VIEW");
-        employeeRepository.findByIdAndCompanyId(employeeId, user.getCompany().getId())
+        Employee target = employeeRepository.findByIdAndCompanyId(employeeId, user.getCompany().getId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        scopeGuard.require(user, target, "PAYROLL_VIEW");
         List<SalaryHistoryDTO> result = salaryHistoryRepository
             .findByEmployeeIdOrderByEffectiveDateDesc(employeeId)
             .stream().map(SalaryHistoryDTO::from).toList();
@@ -48,6 +50,8 @@ public class SalaryHistoryController {
         requirePermission(user, "PAYROLL_CREATE");
         Employee employee = employeeRepository.findByIdAndCompanyId(body.getEmployeeId(), user.getCompany().getId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        requireViewable(user);
+        scopeGuard.require(user, employee, "PAYROLL_VIEW");
         SalaryHistory sh = SalaryHistory.builder()
             .employee(employee)
             .baseSalary(body.getBaseSalary())
@@ -69,6 +73,8 @@ public class SalaryHistoryController {
         if (!sh.getEmployee().getCompany().getId().equals(user.getCompany().getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
+        requireViewable(user);
+        scopeGuard.require(user, sh.getEmployee(), "PAYROLL_VIEW");
         if (body.getBaseSalary() != null) sh.setBaseSalary(body.getBaseSalary());
         if (body.getEffectiveDate() != null) sh.setEffectiveDate(body.getEffectiveDate());
         sh.setNote(body.getNote());
@@ -86,8 +92,15 @@ public class SalaryHistoryController {
         if (!sh.getEmployee().getCompany().getId().equals(user.getCompany().getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
+        requireViewable(user);
+        scopeGuard.require(user, sh.getEmployee(), "PAYROLL_VIEW");
         salaryHistoryRepository.delete(sh);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Sửa / xoá cần xem được trước (PAYROLL_VIEW là điều kiện tiên quyết). */
+    private void requireViewable(User user) {
+        requirePermission(user, "PAYROLL_VIEW");
     }
 
     private void requirePermission(User user, String perm) {

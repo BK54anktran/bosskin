@@ -228,6 +228,8 @@ public class EmployeeService {
         if (req.getHealthInsurancePlace() != null) e.setHealthInsurancePlace(blankToNull(req.getHealthInsurancePlace()));
         if (req.getInsuranceJoinDate()    != null) e.setInsuranceJoinDate(req.getInsuranceJoinDate());
         if (req.getDepartmentId() != null) {
+            // Chuyển phòng ban: phòng đích cũng phải nằm trong phạm vi (không đẩy nhân viên ra ngoài tầm quản lý của mình)
+            requireViewScope(userId, req.getDepartmentId());
             e.setDepartment(departmentRepository.findByIdAndCompanyId(req.getDepartmentId(), companyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.department.not_found")));
             if (e.getPosition() != null && !e.getPosition().usableIn(e.getDepartment().getId())) {
@@ -377,9 +379,10 @@ public class EmployeeService {
 
     /** Gỡ thiết bị chấm công đã gắn (nhân viên đổi máy) — lần chấm sau tự gắn máy mới. */
     @Transactional
-    public void unbindDevice(Long id, Long companyId) {
+    public void unbindDevice(Long id, Long companyId, Long userId) {
         Employee e = employeeRepository.findByIdAndCompanyId(id, companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        requireViewScope(userId, e.getDepartment().getId());
         e.setBoundDeviceId(null);
         e.setBoundDeviceAt(null);
         employeeRepository.save(e);

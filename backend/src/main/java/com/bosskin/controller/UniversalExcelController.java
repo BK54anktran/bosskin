@@ -124,7 +124,8 @@ public class UniversalExcelController {
         }
         ExcelHistory entry = historyRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.excel.history_not_found"));
-        if (!user.getCompanyId().equals(entry.getCompanyId())) {
+        // Tệp xuất có thể chứa dữ liệu (lương, ngân hàng...) mà người khác không đủ quyền module / phạm vi để xem: chỉ người tạo tải lại được
+        if (!user.getCompanyId().equals(entry.getCompanyId()) || !user.getId().equals(entry.getUserId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
         if (entry.getFileUrl() == null) {
@@ -157,7 +158,7 @@ public class UniversalExcelController {
         LocalDate from = dateFrom != null && !dateFrom.isBlank() ? LocalDate.parse(dateFrom) : null;
         LocalDate to   = dateTo   != null && !dateTo.isBlank()   ? LocalDate.parse(dateTo)   : null;
         UniversalExcelService.HistoryPage result =
-            universalExcelService.getHistoryPaged(user.getCompanyId(), type, module, from, to, page, size);
+            universalExcelService.getHistoryPaged(user.getCompanyId(), user.getId(), type, module, from, to, page, size);
         List<HistoryResponse> items = result.items().stream()
             .map(hw -> HistoryResponse.from(hw.history(), hw.performedBy()))
             .toList();

@@ -35,6 +35,8 @@ public class ShiftPlanController {
 
     private final ShiftRotationService rotationService;
     private final ShiftSwapService swapService;
+    private final com.bosskin.repository.EmployeeRepository employeeRepository;
+    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
 
     // ── Rotations ────────────────────────────────────────────────────────────
 
@@ -69,6 +71,13 @@ public class ShiftPlanController {
     public ResponseEntity<ShiftRotationDTO.GenerateResult> generate(@AuthenticationPrincipal User user, @PathVariable Long id,
                                                                     @Valid @RequestBody ShiftRotationDTO.GenerateRequest req) {
         requireAny(user, "SHIFT_MANAGE");
+        if (req.getEmployeeIds() != null) {
+            for (Long empId : req.getEmployeeIds()) {
+                com.bosskin.entity.Employee e = employeeRepository.findByIdAndCompanyId(empId, user.getCompany().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+                scopeGuard.require(user, e, "SHIFT_VIEW");
+            }
+        }
         return ResponseEntity.ok(rotationService.generate(user.getCompany().getId(), id, req, user.getId()));
     }
 
