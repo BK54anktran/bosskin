@@ -1,0 +1,48 @@
+{
+  "slug": "thue-tncn-2026",
+  "name": "Thuế TNCN 2026 — lương nhân viên bị trừ thuế khác đi",
+  "voice": "Leda",
+  "tag": "BOSSKIN · TIN NHANH NHÂN SỰ",
+  "disclaimer": "Theo Luật Thuế TNCN 109/2025/QH15 và NQ 110/2025/UBTVQH15. Ví dụ minh hoạ, vui lòng đối chiếu văn bản gốc.",
+  "scenes": [
+    {"title": "Từ 2026, lương nhân viên bị trừ thuế khác đi",
+     "clip": "accountant-working-at-her-desk-with-a-calculator-47415",
+     "say": ["Từ năm hai nghìn không trăm hai mươi sáu, tiền thuế thu nhập cá nhân trên lương của nhân viên bạn đã thay đổi."],
+     "caption": ["Từ 2026, thuế TNCN trên lương của nhân viên đã thay đổi."]},
+    {"title": "Ba điều thay đổi chính",
+     "clip": "hands-of-a-girl-working-on-a-computer-4938",
+     "card": {"type": "rows", "rows": [
+       {"label": "Giảm trừ bản thân / tháng", "old": "11 triệu", "new": "15,5 triệu"},
+       {"label": "Mỗi người phụ thuộc / tháng", "old": "4,4 triệu", "new": "6,2 triệu"},
+       {"label": "Biểu thuế lũy tiến", "old": "7 bậc", "new": "5 bậc"}]},
+     "say": ["Giảm trừ bản thân tăng lên mười lăm phẩy năm triệu một tháng.", "Mỗi người phụ thuộc là sáu phẩy hai triệu.", "Và biểu thuế chỉ còn năm bậc."],
+     "caption": ["Giảm trừ bản thân tăng lên 15,5 triệu/tháng.", "Mỗi người phụ thuộc: 6,2 triệu.", "Biểu thuế chỉ còn 5 bậc."]},
+    {"title": "Ví dụ: lương 35 triệu",
+     "clip": "calculating-expenses-and-profit-47007",
+     "card": {"type": "stat", "heading": "Lương 35.000.000đ · chưa có người phụ thuộc",
+       "rows": [{"label": "Thuế theo cách cũ", "value": "≈ 2.415.000đ", "tone": "bad"}, {"label": "Thuế từ 2026", "value": "≈ 1.082.500đ", "tone": "good"}],
+       "big": {"label": "Giảm khoảng", "value": "1.332.500đ / tháng"}},
+     "say": ["Ví dụ lương ba mươi lăm triệu, chưa có người phụ thuộc.", "Thuế còn khoảng một triệu không trăm tám mươi hai nghìn, thay vì hai triệu bốn trăm mười lăm nghìn.", "Giảm hơn một triệu ba mỗi tháng."],
+     "caption": ["Lương 35 triệu, chưa có người phụ thuộc.", "Thuế còn ≈ 1.082.500đ, thay vì ≈ 2.415.000đ.", "Giảm hơn 1,3 triệu mỗi tháng."]},
+    {"title": "Bảng lương còn công thức cũ?",
+     "clip": "busy-office-space-918",
+     "say": ["Nhưng nếu bảng lương vẫn dùng công thức cũ, nhân viên bị trừ sai, còn kế toán phải tính lại vào cuối năm."],
+     "caption": ["Công thức cũ: nhân viên bị trừ sai, kế toán tính lại cuối năm."]},
+    {"title": "BossKin tự tính đúng", "sub": "Giảm trừ và biểu thuế theo ngày hiệu lực",
+     "clip": "hands-of-a-person-typing-on-a-cell-phone-4915",
+     "card": {"type": "image", "src": "landing/assets/man-bang-luong.webp"},
+     "say": ["BossKin lưu mức giảm trừ và biểu thuế theo ngày hiệu lực.", "Luật đổi, chỉ cần cập nhật thông số, bảng lương tự tính đúng."],
+     "caption": ["BossKin lưu giảm trừ và biểu thuế theo ngày hiệu lực.", "Luật đổi, chỉ cần cập nhật thông số — bảng lương tự tính đúng."]},
+    {"title": "Thử với dữ liệu thật",
+     "clip": "a-waiter-serves-coffee-to-a-customer-205",
+     "card": {"type": "cta", "title": "Dùng thử miễn phí 1 tháng", "sub": "với dữ liệu thật của bạn", "button": "bosskin.io.vn"},
+     "say": ["Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.", "Đăng ký ngay, link ở phần mô tả."],
+     "caption": ["Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.", "Đăng ký ngay — link ở phần mô tả."]}
+  ],
+  "post": {
+    "facebook": "Từ 2026, lương nhân viên bị trừ thuế khác đi.\nGiảm trừ bản thân 15,5 triệu, mỗi người phụ thuộc 6,2 triệu, biểu thuế còn 5 bậc. Ví dụ lương 35 triệu, chưa có người phụ thuộc: thuế còn khoảng 1.082.500đ thay vì 2.415.000đ — giảm hơn 1,3 triệu mỗi tháng.\nBảng lương của bạn đã cập nhật chưa? BossKin lưu mức giảm trừ và biểu thuế theo ngày hiệu lực, luật đổi chỉ cần cập nhật thông số.\nDùng thử miễn phí 1 tháng với dữ liệu thật: bosskin.io.vn\n#thuetncn #thue2026 #ketoan #nhansu #luongnhanvien #bosskin",
+    "tiktok": "Lương 35 triệu, từ 2026 đóng thuế còn bao nhiêu? 👇\nGiảm trừ 15,5 triệu • người phụ thuộc 6,2 triệu • biểu thuế 5 bậc. Thuế TNCN giảm hơn 1,3 triệu/tháng trong ví dụ này. Bảng lương của bạn tính đúng chưa?\nDùng thử BossKin miễn phí 1 tháng — link trong bio.\n#thuetncn #thue2026 #ketoan #luong #kinhdoanh #nhansu #bosskin",
+    "youtube_title": "Thuế TNCN 2026: lương 35 triệu giảm hơn 1,3 triệu thuế mỗi tháng?",
+    "youtube_desc": "Từ kỳ tính thuế 2026, giảm trừ bản thân tăng lên 15,5 triệu/tháng, mỗi người phụ thuộc 6,2 triệu/tháng và biểu thuế còn 5 bậc. Video minh hoạ ví dụ lương 35 triệu và cách BossKin tự cập nhật theo ngày hiệu lực. Số liệu theo Luật Thuế TNCN 109/2025/QH15 và Nghị quyết 110/2025/UBTVQH15; vui lòng đối chiếu văn bản gốc. Dùng thử miễn phí 1 tháng: https://bosskin.io.vn\n#Shorts #thuetncn #ketoan #nhansu"
+  }
+}

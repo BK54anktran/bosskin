@@ -1,0 +1,17 @@
+{
+  "slug": "ten-video-khong-dau",
+  "name": "Tên hiển thị của video",
+  "voice": "Leda",
+  "tag": "BOSSKIN · TIN NHANH NHÂN SỰ",
+  "disclaimer": "Dòng chú thích nhỏ ở dưới (nguồn luật, ví dụ minh hoạ...). Để trống nếu không cần.",
+  "scenes": [
+    {"title": "Tiêu đề cảnh 1",
+     "sub": "(tuỳ chọn) dòng phụ",
+     "clip": "tên-clip-mixkit-123   (tìm bằng: python3 tools/video/clips.py search cafe)",
+     "say": ["Câu 1 viết số bằng chữ để đọc đúng, vd: ba mươi lăm triệu.", "Câu 2."],
+     "caption": ["Phụ đề câu 1 (viết số bình thường được).", "Phụ đề câu 2."],
+     "card": null
+    }
+  ],
+  "post": {"facebook": "", "tiktok": "", "youtube_title": "", "youtube_desc": ""}
+}

@@ -1,6 +1,6 @@
-# Video "Thuế TNCN 2026" (9:16, ~58 giây)
+# Video "Thuế TNCN 2026" (9:16, ~49 giây)
 
-Dựng bằng `build2.py` (Pillow + ffmpeg; cảnh trong `scenes_def.py`) và giọng Gemini TTS `Leda` (`gem_tts.py`, model `gemini-3.1-flash-tts-preview`, key đọc từ biến môi trường `GKEY`, KHÔNG lưu vào repo). `build.py` + `tts_lib.py` là bản cũ dùng giọng Microsoft. Chạy trong thư mục có `clips/*.mp4`.
+Dựng bằng công cụ `tools/video/` (kịch bản `tools/video/scripts/thue-tncn-2026.json`): `python3 tools/video/make_video.py tools/video/scripts/thue-tncn-2026.json`. Giọng Gemini TTS `Leda`, cảnh quay Mixkit. Xem `tools/video/README.md`.
 
 ## Cảnh quay stock (Mixkit, giấy phép Mixkit: miễn phí dùng thương mại, không cần ghi nguồn, không bán lại nguyên clip)
 - accountant-working-at-her-desk-with-a-calculator-47415
