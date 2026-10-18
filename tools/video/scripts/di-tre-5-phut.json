@@ -30,18 +30,13 @@
       ]
     },
     {
-      "title": "Ai đi trễ, ai về sớm — nhìn là rõ",
-      "sub": "Bảng công ghi giờ vào, giờ ra mỗi ngày",
+      "title": "Giờ vào, giờ ra ghi lại mỗi ngày",
+      "sub": "Nhân viên chấm công ngay trên điện thoại",
       "clip": "typing-on-a-laptop-close-up-1781",
       "card": {
         "type": "image",
-        "src": "help/img/att-month.webp",
-        "crop": [
-          0.115,
-          0.08,
-          0.98,
-          0.6
-        ]
+        "src": "landing/assets/dt-cham-cong.webp",
+        "max_h": 740
       },
       "say": [
         "Với BossKin, giờ vào giờ ra của từng người được ghi lại mỗi ngày.",
@@ -54,7 +49,7 @@
     },
     {
       "title": "Trễ bao nhiêu phút thì tính?",
-      "sub": "Trạng thái Đúng giờ / Vào muộn theo mức công ty đặt",
+      "sub": "Bảng công: Đúng giờ / Vào muộn theo mức công ty đặt",
       "clip": "hands-of-a-person-typing-on-a-cell-phone-4915",
       "say": [
         "Mức cho phép đi trễ, về sớm do công ty tự cài.",
@@ -68,10 +63,10 @@
         "type": "image",
         "src": "help/img/att-month.webp",
         "crop": [
-          0.6,
-          0.17,
+          0.62,
+          0.19,
           0.98,
-          0.4
+          0.46
         ]
       }
     },
