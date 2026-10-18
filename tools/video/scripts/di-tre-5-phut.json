@@ -5,32 +5,119 @@
   "tag": "BOSSKIN · CHUYỆN CÔNG TY",
   "disclaimer": "",
   "scenes": [
-    {"title": "Đến trễ 5 phút, có tính là đi trễ?",
-     "clip": "hands-of-a-wrist-watch-3653",
-     "say": ["Nhân viên đến trễ năm phút, quản lý có nên tính là đi trễ không?"],
-     "caption": ["Nhân viên đến trễ 5 phút — có tính là đi trễ không?"]},
-    {"title": "Cuối tháng, mỗi người nhớ một kiểu",
-     "clip": "office-workers-hands-typing-on-their-devices-4835",
-     "say": ["Em có trễ đâu, mới năm phút thôi mà.", "Nhưng giờ làm là tám giờ.", "Đến cuối tháng, mỗi người nhớ một kiểu, và ai cũng thấy mình có lý."],
-     "caption": ["“Em có trễ đâu, mới 5 phút thôi mà.”", "“Nhưng giờ làm là 8 giờ.”", "Cuối tháng, mỗi người nhớ một kiểu — ai cũng thấy mình có lý."]},
-    {"title": "Có số liệu thì không phải cãi", "sub": "Giờ chấm công ghi nhận từng ngày",
-     "clip": "typing-on-a-laptop-close-up-1781",
-     "card": {"type": "image", "src": "landing/assets/man-duyet-cong.webp"},
-     "say": ["Với BossKin, giờ vào giờ ra của từng người được ghi lại mỗi ngày.", "Ai đi trễ, ai về sớm, nhìn bảng công là rõ."],
-     "caption": ["Giờ vào, giờ ra của từng người được ghi lại mỗi ngày.", "Ai đi trễ, ai về sớm — nhìn bảng công là rõ."]},
-    {"title": "Trễ bao nhiêu phút thì tính?", "sub": "Công ty tự đặt mức cho phép",
-     "clip": "hands-of-a-person-typing-on-a-cell-phone-4915",
-     "say": ["Mức cho phép đi trễ, về sớm do công ty tự cài.", "Có thể áp cho cả công ty, hoặc riêng từng phòng ban."],
-     "caption": ["Mức cho phép đi trễ, về sớm do công ty tự cài.", "Áp cho cả công ty, hoặc riêng từng phòng ban."]},
-    {"title": "Quản lý không phải nhắc", "sub": "Hệ thống báo thay, nhân viên tự xem",
-     "clip": "person-typing-on-a-computer-in-detail-4907",
-     "say": ["Quản lý trực tiếp có thể bật thông báo khi có người đi trễ.", "Nhân viên cũng tự xem được lịch sử chấm công của mình.", "Nên không ai phải ngại nhắc, cũng không ai bị tính oan."],
-     "caption": ["Quản lý trực tiếp có thể bật thông báo khi có người đi trễ.", "Nhân viên tự xem được lịch sử chấm công của mình.", "Không ai phải ngại nhắc, không ai bị tính oan."]},
-    {"title": "Thử với dữ liệu thật",
-     "clip": "a-waiter-serves-coffee-to-a-customer-205",
-     "card": {"type": "cta", "title": "Dùng thử miễn phí 1 tháng", "sub": "với dữ liệu thật của bạn", "button": "bosskin.io.vn"},
-     "say": ["Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.", "Đăng ký ngay, link ở phần mô tả."],
-     "caption": ["Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.", "Đăng ký ngay — link ở phần mô tả."]}
+    {
+      "title": "Đến trễ 5 phút, có tính là đi trễ?",
+      "clip": "hands-of-a-wrist-watch-3653",
+      "say": [
+        "Nhân viên đến trễ năm phút, quản lý có nên tính là đi trễ không?"
+      ],
+      "caption": [
+        "Nhân viên đến trễ 5 phút — có tính là đi trễ không?"
+      ]
+    },
+    {
+      "title": "Cuối tháng, mỗi người nhớ một kiểu",
+      "clip": "office-workers-hands-typing-on-their-devices-4835",
+      "say": [
+        "Em có trễ đâu, mới năm phút thôi mà.",
+        "Nhưng giờ làm là tám giờ.",
+        "Đến cuối tháng, mỗi người nhớ một kiểu, và ai cũng thấy mình có lý."
+      ],
+      "caption": [
+        "“Em có trễ đâu, mới 5 phút thôi mà.”",
+        "“Nhưng giờ làm là 8 giờ.”",
+        "Cuối tháng, mỗi người nhớ một kiểu — ai cũng thấy mình có lý."
+      ]
+    },
+    {
+      "title": "Ai đi trễ, ai về sớm — nhìn là rõ",
+      "sub": "Bảng công ghi giờ vào, giờ ra mỗi ngày",
+      "clip": "typing-on-a-laptop-close-up-1781",
+      "card": {
+        "type": "image",
+        "src": "help/img/att-month.webp",
+        "crop": [
+          0.115,
+          0.08,
+          0.98,
+          0.6
+        ]
+      },
+      "say": [
+        "Với BossKin, giờ vào giờ ra của từng người được ghi lại mỗi ngày.",
+        "Ai đi trễ, ai về sớm, nhìn bảng công là rõ."
+      ],
+      "caption": [
+        "Giờ vào, giờ ra của từng người được ghi lại mỗi ngày.",
+        "Ai đi trễ, ai về sớm — nhìn bảng công là rõ."
+      ]
+    },
+    {
+      "title": "Trễ bao nhiêu phút thì tính?",
+      "sub": "Trạng thái Đúng giờ / Vào muộn theo mức công ty đặt",
+      "clip": "hands-of-a-person-typing-on-a-cell-phone-4915",
+      "say": [
+        "Mức cho phép đi trễ, về sớm do công ty tự cài.",
+        "Có thể áp cho cả công ty, hoặc riêng từng phòng ban."
+      ],
+      "caption": [
+        "Mức cho phép đi trễ, về sớm do công ty tự cài.",
+        "Áp cho cả công ty, hoặc riêng từng phòng ban."
+      ],
+      "card": {
+        "type": "image",
+        "src": "help/img/att-month.webp",
+        "crop": [
+          0.6,
+          0.17,
+          0.98,
+          0.4
+        ]
+      }
+    },
+    {
+      "title": "Quản lý không phải nhắc",
+      "sub": "Báo cho quản lý: nhân viên đi trễ / về sớm",
+      "clip": "person-typing-on-a-computer-in-detail-4907",
+      "say": [
+        "Quản lý trực tiếp có thể bật thông báo khi có người đi trễ.",
+        "Nhân viên cũng tự xem được lịch sử chấm công của mình.",
+        "Nên không ai phải ngại nhắc, cũng không ai bị tính oan."
+      ],
+      "caption": [
+        "Quản lý trực tiếp có thể bật thông báo khi có người đi trễ.",
+        "Nhân viên tự xem được lịch sử chấm công của mình.",
+        "Không ai phải ngại nhắc, không ai bị tính oan."
+      ],
+      "card": {
+        "type": "image",
+        "src": "help/img/notification-settings.webp",
+        "crop": [
+          0.34,
+          0.12,
+          0.82,
+          0.74
+        ]
+      }
+    },
+    {
+      "title": "Thử với dữ liệu thật",
+      "clip": "a-waiter-serves-coffee-to-a-customer-205",
+      "card": {
+        "type": "cta",
+        "title": "Dùng thử miễn phí 1 tháng",
+        "sub": "với dữ liệu thật của bạn",
+        "button": "bosskin.io.vn"
+      },
+      "say": [
+        "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+        "Đăng ký ngay, link ở phần mô tả."
+      ],
+      "caption": [
+        "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+        "Đăng ký ngay — link ở phần mô tả."
+      ]
+    }
   ],
   "post": {
     "facebook": "Đi trễ 5 phút có bị tính là đi trễ không? 😅\nQuản lý ngại nhắc, nhân viên thấy oan, đến cuối tháng mỗi người nhớ một kiểu.\nVới BossKin: giờ vào, giờ ra ghi lại mỗi ngày; mức cho phép đi trễ / về sớm do công ty tự cài (cả công ty hoặc từng phòng ban); quản lý trực tiếp có thể bật thông báo, nhân viên tự xem lịch sử chấm công của mình.\nDùng thử miễn phí 1 tháng với dữ liệu thật: bosskin.io.vn\n#chamcong #nhansu #quanly #chuyencongty #bosskin",

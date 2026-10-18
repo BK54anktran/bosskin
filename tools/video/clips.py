@@ -20,6 +20,12 @@ def search(topic):
     return sorted(s for s in set(re.findall(r'href="/free-stock-video/([^"/]+-\d+)/"', html)) if s.rsplit('-', 1)[1] in ok)
 
 def get(slug):
+    # Clip của riêng bạn (vd. tạo bằng công cụ AI khác): "local:ten-file" → tools/video/clips_local/ten-file.mp4, hoặc đường dẫn file có sẵn
+    if slug.startswith('local:'):
+        p = Path(__file__).parent / 'clips_local' / (slug[6:] if slug.endswith('.mp4') else slug[6:] + '.mp4')
+        if not p.exists(): raise SystemExit(f'Không thấy {p}')
+        return p
+    if os.path.exists(slug): return Path(slug)
     CACHE.mkdir(parents=True, exist_ok=True)
     out = CACHE / f'{slug}.mp4'
     if out.exists() and out.stat().st_size > 10000: return out

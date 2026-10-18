@@ -70,7 +70,11 @@ def card(c):
             d.text((W // 2, y + 50), c['big']['label'], font=font(40, 'Medium'), fill=(148, 163, 184), anchor='ma')
             d.text((W // 2, y + 110), c['big']['value'], font=font(76, 'ExtraBold'), fill=ACC, anchor='ma')
     elif t == 'image':
-        s = Image.open(ROOT / c['src']).convert('RGB'); s = s.resize((960, int(960 * s.height / s.width)))
+        s = Image.open(ROOT / c['src']).convert('RGB')
+        if c.get('crop'):                       # [x0, y0, x1, y1] theo tỉ lệ 0–1: phóng to một vùng của ảnh màn hình
+            x0, y0, x1, y1 = c['crop']; s = s.crop((int(x0 * s.width), int(y0 * s.height), int(x1 * s.width), int(y1 * s.height)))
+        w = 960 if 960 * s.height / s.width <= 700 else int(700 * s.width / s.height)
+        s = s.resize((w, int(w * s.height / s.width)))
         m = Image.new('L', s.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, s.width, s.height), 24, fill=255); s = s.convert('RGBA'); s.putalpha(m)
         x = (W - s.width) // 2; y = 560 + (608 - s.height) // 2
         d.rounded_rectangle((x - 6, y - 6, x + s.width + 6, y + s.height + 6), 30, fill=(56, 189, 248, 90)); im.alpha_composite(s, (x, y))
