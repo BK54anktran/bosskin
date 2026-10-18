@@ -44,3 +44,14 @@ def synth(text, out, voice='Leda', model=MODELS[0]):
 def cache_path(cache_dir, model, voice, text):
     h = hashlib.sha1(f'{model}|{voice}|{text}'.encode()).hexdigest()[:16]
     return Path(cache_dir) / f'{h}.wav'
+
+
+def edge_synth(text, out, voice='vi-VN-HoaiMyNeural', rate='-3%'):
+    """Giọng dự phòng (Microsoft Edge TTS, miễn phí không giới hạn, nghe máy hơn Gemini). Cần: pip install edge-tts."""
+    import asyncio, edge_tts, edge_tts.communicate as C
+    C._SSL_CTX = _ctx()
+    mp3 = str(out) + '.mp3'
+    asyncio.run(edge_tts.Communicate(text, voice, rate=rate).save(mp3))
+    import subprocess
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp3, '-ar', '24000', '-ac', '1', str(out)], check=True)
+    Path(mp3).unlink()

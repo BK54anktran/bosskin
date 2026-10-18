@@ -113,7 +113,11 @@ def pauses(p):
 def voice_for_scene(text, sentences, work, key, args, models, voice):
     """Trả về danh sách file WAV, mỗi câu một file."""
     raw = work / f'{key}_raw.wav'
-    if args.fake_voice:
+    if args.edge:
+        cached = gem_tts.cache_path(HERE / 'cache' / 'voice', 'edge', voice, text); cached.parent.mkdir(parents=True, exist_ok=True)
+        if not cached.exists(): gem_tts.edge_synth(text, cached)
+        shutil.copy(cached, raw)
+    elif args.fake_voice:
         run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', f'anullsrc=r=24000:cl=mono', '-t', f'{max(1.5, len(text) / 15):.2f}', str(raw)])
     else:
         for m in models:
@@ -141,7 +145,7 @@ def voice_for_scene(text, sentences, work, key, args, models, voice):
 # ── chính ──────────────────────────────────────────────────────────────────
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('script'); ap.add_argument('--out', default=str(HERE / 'out'))
-    ap.add_argument('--fake-voice', action='store_true'); ap.add_argument('--models', default=','.join(gem_tts.MODELS))
+    ap.add_argument('--fake-voice', action='store_true'); ap.add_argument('--edge', action='store_true', help='dùng giọng Microsoft (dự phòng khi hết hạn mức Gemini)'); ap.add_argument('--models', default=','.join(gem_tts.MODELS))
     args = ap.parse_args(); spec = json.loads(Path(args.script).read_text(encoding='utf-8'))
     slug = spec['slug']; out = Path(args.out) / slug; work = out / 'work'; out.mkdir(parents=True, exist_ok=True); work.mkdir(exist_ok=True)
     models = args.models.split(','); voice = spec.get('voice', 'Leda'); tag = spec.get('tag', 'BOSSKIN · TIN NHANH NHÂN SỰ')
