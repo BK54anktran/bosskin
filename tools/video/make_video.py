@@ -109,6 +109,7 @@ def caption_img(text):
 
 # ── giọng đọc ──────────────────────────────────────────────────────────────
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
+TRIM_EXT = 'silenceremove=start_periods=1:start_threshold=-36dB,areverse,silenceremove=start_periods=1:start_threshold=-36dB,areverse'   # file giọng ngoài thường có nền ồn hơn
 def pauses(p):
     out = subprocess.run(['ffmpeg', '-v', 'info', '-i', str(p), '-af', 'silencedetect=noise=-38dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
     st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', out)]; en = [float(m) for m in re.findall(r'silence_end: ([\d.]+) \|', out)]
@@ -149,7 +150,7 @@ def split_audio(src, sentences, work, key):
     print(f'  {key}: {total:.1f}s, ngắt tại {[round(c, 1) for c in cuts]}')
     edges = [0] + cuts + [total]; outs = []
     for i in range(n):
-        p = work / f'{key}_{i}.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(full), '-ss', f'{edges[i]:.3f}', '-to', f'{edges[i + 1]:.3f}', '-af', TRIM, '-c:a', 'pcm_s16le', str(p)]); outs.append(p)
+        p = work / f'{key}_{i}.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(full), '-ss', f'{edges[i]:.3f}', '-to', f'{edges[i + 1]:.3f}', '-af', TRIM_EXT, '-c:a', 'pcm_s16le', str(p)]); outs.append(p)
     return outs
 
 # ── chính ──────────────────────────────────────────────────────────────────
@@ -191,7 +192,7 @@ def main():
         for i, (a, b) in enumerate(cl):
             f += [f'[{2 + i}:v]format=rgba[cp{i}]', f"[{prev}][cp{i}]overlay=0:0:enable='between(t,{a:.2f},{b:.2f})'[v{i + 1}]"]; prev = f'v{i + 1}'
         f.append(f'[{prev}]format=yuv420p[vout]'); o = work / f'{sid}.mp4'
-        run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(f), '-map', '[vout]', '-t', f'{Lv:.3f}', '-r', str(FPS), '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', str(o)]); vids.append(o)
+        run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(f), '-map', '[vout]', '-t', f'{Lv:.3f}', '-r', str(FPS), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', str(o)]); vids.append(o)
     ins = []; [ins.extend(['-i', str(v)]) for v in vids]; [ins.extend(['-i', str(work / f'{s[0]}_aud.wav')]) for s in scenes]
     n = len(scenes); f = []; cum = 0.0; prev = '0:v'
     for k in range(1, n):
@@ -199,7 +200,7 @@ def main():
     total = sum(s[2] for s in scenes)
     f.append(''.join(f'[{n + i}:a]' for i in range(n)) + f'concat=n={n}:v=0:a=1,afade=t=out:st={total - 0.6:.2f}:d=0.6[aout]')
     video = out / 'video.mp4'
-    run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(f), '-map', f'[{prev}]' if n > 1 else '0:v', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(video)])
+    run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(f), '-map', f'[{prev}]' if n > 1 else '0:v', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(video)])
     run(['ffmpeg', '-y', '-v', 'error', '-ss', '1.2', '-i', str(video), '-frames:v', '1', str(out / 'cover.jpg')])
     post = spec.get('post', {}); md = [f'# {spec.get("name", slug)}\n']
     for k, label in (('facebook', 'Facebook (Reels)'), ('tiktok', 'TikTok')):
