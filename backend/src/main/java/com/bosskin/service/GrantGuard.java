@@ -41,6 +41,18 @@ public class GrantGuard {
         }
     }
 
+    /**
+     * Người dùng công ty không được sửa chính vai trò mình đang giữ (đổi quyền / phạm vi): nếu không, người có ROLE_MANAGE
+     * nới phạm vi "chỉ phòng tôi" thành cả công ty cho chính mình. System admin (impersonate) không bị giới hạn.
+     */
+    public void requireNotOwnRole(User caller, Long roleId) {
+        if (caller instanceof SysAdminImpersonateUser || roleId == null || caller.getRoles() == null) return;
+        boolean holds = caller.getRoles().stream().anyMatch(r -> roleId.equals(r.getId()));
+        if (holds) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.cannot_change_own");
+        }
+    }
+
     /** Người gọi không được thay đổi quyền của chính mình. */
     public void requireNotSelf(User caller, Long targetUserId) {
         if (caller.getId() != null && caller.getId().equals(targetUserId)) {

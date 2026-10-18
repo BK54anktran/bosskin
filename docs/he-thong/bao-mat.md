@@ -55,4 +55,4 @@ Rà toàn bộ repo; các lỗi đã sửa (kèm quy tắc để code mới gi�
 | Nhập Excel nhân viên / chấm công bỏ qua phạm vi, quyền sửa / xoá, chấm công của chính mình, xoá dòng đã duyệt | Cùng kiểm tra như API thường (`EMPLOYEE_UPDATE` / `EMPLOYEE_DELETE`, phạm vi `EMPLOYEE_VIEW` / `ATTENDANCE_VIEW`, `error.attendance.already_approved`) | `EmployeeImportService.writeDenied`, `AttendanceExcelService.requireImportAccess` |
 
 Quy tắc: API ghi / xoá trên **một nhân viên cụ thể** phải gọi `EmployeeScopeGuard.require(user, nhânViên, "<MODULE>_VIEW")` (quyền sửa kế thừa phạm vi của quyền xem). Test: `SecurityHardeningTest`.
-Còn mở: nhập Excel số dư phép (`LeaveGrantDescriptor`) chưa kiểm phạm vi `LEAVE_VIEW`; `PUT /roles/{id}` có thể nới phạm vi (`roleViewAllCompany`) của vai trò mà người gọi đang giữ — chờ chủ dự án quyết.
+Bổ sung cùng ngày: nhập Excel số dư phép kiểm phạm vi `LEAVE_VIEW` (`LeaveGrantDescriptor`); người dùng công ty không sửa / xoá chính vai trò mình đang giữ (`GrantGuard.requireNotOwnRole`, `RoleController`), tránh tự nới phạm vi.

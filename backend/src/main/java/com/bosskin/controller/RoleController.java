@@ -139,6 +139,7 @@ public class RoleController {
     ) {
         requirePermission(user, "ROLE_MANAGE");
         grantGuard.requireRoleEditable(user, roleRepository.findById(id).orElse(null));
+        grantGuard.requireNotOwnRole(user, id);
         String name = (String) body.get("name");
         String desc = (String) body.get("description");
         @SuppressWarnings("unchecked")
@@ -201,6 +202,7 @@ public class RoleController {
     ) {
         requirePermission(user, "ROLE_MANAGE");
         grantGuard.requireRoleEditable(user, roleRepository.findById(id).orElse(null));
+        grantGuard.requireNotOwnRole(user, id);
         Set<String> submittedCodes = permissionConsistencyService.normalizePermissionCodes(body.get("permissions"));
         grantGuard.requireCanGrant(user, submittedCodes);
         Map<String, Object> before = roleSnapshot(id);
@@ -222,6 +224,7 @@ public class RoleController {
     public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
         requirePermission(user, "ROLE_MANAGE");
         grantGuard.requireRoleEditable(user, roleRepository.findById(id).orElse(null));
+        grantGuard.requireNotOwnRole(user, id);
         Map<String, Object> before = roleSnapshot(id);
         roleService.delete(id, user.getCompany().getId());
         audit.log("ROLE_DELETE").entity("ROLE", id)

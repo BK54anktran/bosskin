@@ -38,6 +38,8 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
     private final LeaveTypeRepository  leaveTypeRepo;
     private final EmployeeRepository   employeeRepo;
     private final DepartmentRepository deptRepo;
+    private final com.bosskin.service.DeptScopeService deptScopeService;
+    private final com.bosskin.repository.UserRepository userRepo;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -204,6 +206,11 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
 
         List<SheetImportResult.RowResult> results = new ArrayList<>();
 
+        // Phạm vi LEAVE_VIEW của người nhập (giống cấp phép tay): chỉ cấp / sửa / xoá quỹ phép cho nhân viên trong phạm vi
+        java.util.Set<Long> scope = userId == null ? java.util.Set.of() : deptScopeService.resolvedScopes(userId, "LEAVE_VIEW");
+        Long selfEmployeeId = userId == null ? null
+            : userRepo.findById(userId).map(u -> u.getEmployee() != null ? u.getEmployee().getId() : null).orElse(null);
+
         for (RowWithCommand<Row> rw : rows) {
             int rowNum = rw.rowNum();
             try {
@@ -229,6 +236,11 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
                 Employee emp = empMap.get(data.getEmpCode().trim());
                 if (emp == null) {
                     results.add(SheetImportResult.RowResult.error(rowNum, "error.employee.not_found|" + data.getEmpCode()));
+                    continue;
+                }
+
+                if (!com.bosskin.service.EmployeeScopeGuard.inScope(scope, emp, selfEmployeeId)) {
+                    results.add(SheetImportResult.RowResult.error(rowNum, "error.permission.department_scope"));
                     continue;
                 }
 
