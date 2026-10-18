@@ -25,6 +25,9 @@ Kịch bản mẫu đã dùng: `scripts/thue-tncn-2026.json`.
 - Model 2.5 flash TTS giới hạn **10 lượt/ngày**; các model mới có hạn mức riêng. Công cụ tự thử lần lượt `gemini-3.1-flash-tts-preview` → `2.5-flash` → `3.8-flash`; đổi bằng `--models`. Xem hạn mức thật: https://ai.dev/rate-limit.
 - Nên giữ một model cho cả video (các model đọc hơi khác nhau). Đọc kỹ điều khoản Gemini API trước khi dùng cho quảng cáo (bậc miễn phí có thể cho Google dùng dữ liệu gửi lên).
 
+## Quy tắc giọng (chủ dự án đặt)
+- Bản giao để duyệt / đăng **chỉ dùng giọng Gemini**. `--edge` (giọng Microsoft) và `--fake-voice` chỉ để thử bố cục, **không dùng cho bản giao**. Hết hạn mức Gemini thì báo rõ và dừng, chờ hạn mức tính lại.
+
 ## Lưu ý nội dung
 - Cảnh quay Mixkit: miễn phí dùng thương mại, không cần ghi nguồn, không bán lại nguyên clip (`captions.md` liệt kê nguồn). Clip chỉ 720p nên ưu tiên cảnh cận / nền mờ.
 - Số liệu luật / thuế phải đối chiếu văn bản gốc trước khi đăng; ghi vào `disclaimer`.

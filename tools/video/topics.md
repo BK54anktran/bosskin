@@ -3,6 +3,8 @@
 Tác vụ định kỳ lấy **chủ đề đầu tiên có trạng thái `chờ`**, làm xong đổi sang `đã dựng YYYY-MM-DD` (hoặc `cần duyệt`). Thêm chủ đề mới ở cuối bảng.
 Quy tắc nội dung: **tạm thời KHÔNG làm chủ đề về luật / thuế / bảo hiểm / mức lương theo quy định** (chỉ nói về tính năng và công việc hằng ngày của BossKin); không nêu con số pháp lý; ví dụ số liệu (nếu có) phải tính lại và ghi "ví dụ minh hoạ"; không hứa tính năng BossKin chưa có; xem `tools/video/README.md`.
 
+Giọng: bản giao chỉ dùng Gemini (xem `README.md`, mục Quy tắc giọng); không dùng `--edge` hay `--fake-voice` cho bản giao.
+
 Nhóm **đời thường** (ghi "**Đời thường.**"): mở bằng một tình huống ai cũng gặp (kể chuyện ngắn, có thể hội thoại 1–2 câu, giọng gần gũi, hài nhẹ), rồi dẫn tới cách BossKin giúp. Không chê bai hay đổ lỗi cho nhân viên lẫn quản lý (cả hai bên đều có lý), không dùng tên thật, không bịa số liệu hoặc câu chuyện "khách hàng đã nói". Sau tình huống thì chỉ nêu tính năng có thật. Hàng đợi được xen kẽ: một chủ đề đời thường rồi một chủ đề tính năng.
 
 | # | Chủ đề (tiêu đề video) | Ý chính / việc phải kiểm | Trạng thái |
