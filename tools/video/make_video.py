@@ -150,7 +150,7 @@ def split_audio(src, sentences, work, key):
     print(f'  {key}: {total:.1f}s, ngắt tại {[round(c, 1) for c in cuts]}')
     edges = [0] + cuts + [total]; outs = []
     for i in range(n):
-        p = work / f'{key}_{i}.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(full), '-ss', f'{edges[i]:.3f}', '-to', f'{edges[i + 1]:.3f}', '-af', TRIM_EXT, '-c:a', 'pcm_s16le', str(p)]); outs.append(p)
+        p = work / f'{key}_{i}.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(full), '-af', f'atrim=start={edges[i]:.3f}:end={edges[i + 1]:.3f},asetpts=PTS-STARTPTS,{TRIM_EXT}', '-c:a', 'pcm_s16le', str(p)]); outs.append(p)
     return outs
 
 # ── chính ──────────────────────────────────────────────────────────────────
