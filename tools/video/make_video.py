@@ -149,7 +149,7 @@ def split_audio(src, sentences, work, key):
     print(f'  {key}: {total:.1f}s, ngắt tại {[round(c, 1) for c in cuts]}')
     edges = [0] + cuts + [total]; outs = []
     for i in range(n):
-        p = work / f'{key}_{i}.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(full), '-ss', f'{edges[i]:.3f}', '-to', f'{edges[i + 1]:.3f}', '-c:a', 'pcm_s16le', str(p)]); outs.append(p)
+        p = work / f'{key}_{i}.wav'; run(['ffmpeg', '-y', '-v', 'error', '-i', str(full), '-ss', f'{edges[i]:.3f}', '-to', f'{edges[i + 1]:.3f}', '-af', TRIM, '-c:a', 'pcm_s16le', str(p)]); outs.append(p)
     return outs
 
 # ── chính ──────────────────────────────────────────────────────────────────
@@ -174,7 +174,7 @@ def main():
             if f is None: raise SystemExit(f'Thiếu file {args.audio_dir}/{sid}.mp3 (hoặc wav/m4a)')
             parts = split_audio(f, say, work, sid)
         else: parts = voice_for_scene(' '.join(say), say, work, sid, args, models, voice)
-        ds = [dur(p) for p in parts]; gap = 0.25; L = sum(ds) + gap * len(ds) + 0.35
+        ds = [dur(p) for p in parts]; gap = 0.35; L = sum(ds) + gap * len(ds) + 0.35
         ins = []; [ins.extend(['-i', str(p)]) for p in parts]; n = len(parts)
         filt = ''.join(f'[{i}:a]apad=pad_dur={gap}[a{i}];' for i in range(n)) + ''.join(f'[a{i}]' for i in range(n)) + f'concat=n={n}:v=0:a=1,apad=pad_dur=1,atrim=0:{L:.3f}[aud]'
         run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', filt, '-map', '[aud]', '-ar', '44100', str(work / f'{sid}_aud.wav')])
