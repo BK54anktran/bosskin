@@ -11356,6 +11356,36 @@ abstract class AppLocalizations {
   /// **'Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.'**
   String get notificationsNothingToSet;
 
+  /// No description provided for @noShiftMaxSessionHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ tối đa của một lượt chấm (không ca)'**
+  String get noShiftMaxSessionHours;
+
+  /// No description provided for @noShiftMaxSessionHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá số giờ này kể từ lúc chấm vào mà chưa chấm ra thì không chấm ra được nữa — lượt đó coi như không có check-out. Để trống = 24 giờ.'**
+  String get noShiftMaxSessionHint;
+
+  /// No description provided for @noShiftMaxCountedHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ tối đa được tính công mỗi lượt'**
+  String get noShiftMaxCountedHours;
+
+  /// No description provided for @noShiftMaxCountedHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm ra muộn hơn vẫn chỉ tính tối đa số giờ này (vd. 8 giờ, ra sau 11 giờ vẫn tính 8). Để trống = không giới hạn.'**
+  String get noShiftMaxCountedHint;
+
+  /// No description provided for @noShiftLimitInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ tối đa phiên 1–48, giờ tính công 1–24'**
+  String get noShiftLimitInvalid;
+
 }
 
 class _AppLocalizationsDelegate

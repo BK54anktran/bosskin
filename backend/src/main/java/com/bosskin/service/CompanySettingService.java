@@ -87,6 +87,10 @@ public class CompanySettingService {
         if (req.getAttendance().getCheckInWithoutShift() != null) {
             c.setCheckInWithoutShift(req.getAttendance().getCheckInWithoutShift());
         }
+        if (Boolean.TRUE.equals(req.getAttendance().getNoShiftLimitsSet())) {
+            c.setNoShiftMaxSessionMinutes(hoursToMinutes(req.getAttendance().getNoShiftMaxSessionHours(), 1, 48));
+            c.setNoShiftMaxCountedMinutes(hoursToMinutes(req.getAttendance().getNoShiftMaxCountedHours(), 1, 24));
+        }
         c.setCheckInLatitude(req.getAttendance().getCheckInLatitude());
         c.setCheckInLongitude(req.getAttendance().getCheckInLongitude());
         if (req.getAttendance().getCheckInRadiusMeters() != null) {
@@ -149,6 +153,16 @@ public class CompanySettingService {
         return toResponse(c);
     }
 
+    /** Giờ → phút; null hoặc ≤ 0 = bỏ giới hạn, ngoài [min, max] giờ → 400. */
+    private static Integer hoursToMinutes(Double hours, int minHours, int maxHours) {
+        if (hours == null || hours <= 0) return null;
+        if (hours < minHours || hours > maxHours) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "error.company.no_shift_limit_invalid");
+        }
+        return (int) Math.round(hours * 60);
+    }
+
     private void validateRounding(Integer value, String field) {
         if (value == null) return;
         if (!ALLOWED_ROUNDING.contains(value)) {
@@ -173,6 +187,8 @@ public class CompanySettingService {
                 .locationCheckEnabled(c.isLocationCheckEnabled())
                 .deviceBindingEnabled(c.isDeviceBindingEnabled())
                 .checkInWithoutShift(c.isCheckInWithoutShift())
+                .noShiftMaxSessionHours(c.getNoShiftMaxSessionMinutes() == null ? null : c.getNoShiftMaxSessionMinutes() / 60.0)
+                .noShiftMaxCountedHours(c.getNoShiftMaxCountedMinutes() == null ? null : c.getNoShiftMaxCountedMinutes() / 60.0)
                 .checkInLatitude(c.getCheckInLatitude())
                 .checkInLongitude(c.getCheckInLongitude())
                 .checkInRadiusMeters(c.getCheckInRadiusMeters())

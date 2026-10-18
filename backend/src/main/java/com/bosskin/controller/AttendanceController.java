@@ -1692,7 +1692,8 @@ public class AttendanceController {
         if (isFreeCheckInDay(employee, company, now)) {
             // Mỗi cặp vào / ra là một dòng riêng; còn lượt chưa chấm ra thì chưa được vào lượt mới.
             List<Attendance> punches = noShiftAttendances(employee, now.toLocalDate());
-            if (punches.stream().noneMatch(a -> a.getCheckIn() != null && a.getCheckOut() == null)) {
+            // Lượt quá hạn chấm ra (V34) coi như không có check-out và không chặn lượt mới.
+            if (punches.stream().noneMatch(a -> isOpenNoShiftPunch(a, company, now))) {
                 Attendance fresh = punches.stream().filter(a -> a.getCheckIn() == null).findFirst()
                     .orElseGet(() -> Attendance.builder()
                         .employee(employee).date(now.toLocalDate())
@@ -1711,8 +1712,19 @@ public class AttendanceController {
             .toList();
     }
 
-    /** Giờ tối đa từ lúc chấm vào không theo ca tới lúc chấm ra (quá thì coi như quên chấm ra, quản lý sửa công). */
-    private static final int MAX_NO_SHIFT_HOURS = 24;
+    /** Số phút tối đa mặc định từ lúc chấm vào không theo ca tới lúc chấm ra (quá thì coi như quên chấm ra, quản lý sửa công). */
+    private static final int DEFAULT_NO_SHIFT_SESSION_MINUTES = 24 * 60;
+
+    private static int noShiftSessionMinutes(Company company) {
+        Integer m = company.getNoShiftMaxSessionMinutes();
+        return m != null && m > 0 ? m : DEFAULT_NO_SHIFT_SESSION_MINUTES;
+    }
+
+    /** Lượt không theo ca đã chấm vào, chưa chấm ra và còn trong thời hạn chấm ra. */
+    private static boolean isOpenNoShiftPunch(Attendance a, Company company, LocalDateTime now) {
+        return a.getCheckIn() != null && a.getCheckOut() == null
+            && !now.isAfter(a.getCheckIn().plusMinutes(noShiftSessionMinutes(company)));
+    }
 
     /**
      * V25: công ty bật "chấm công không cần xếp ca", hôm nay nhân viên không có ca nào và không đang trong khung
@@ -1727,13 +1739,13 @@ public class AttendanceController {
             .noneMatch(sl -> !now.isBefore(sl.checkInFrom()) && !now.isAfter(sl.checkOutTo()));
     }
 
-    /** Công không theo ca (hôm nay hoặc hôm qua) đã chấm vào, chưa chấm ra, trong {@link #MAX_NO_SHIFT_HOURS} giờ. */
+    /** Công không theo ca (hôm nay hoặc hôm qua) đã chấm vào, chưa chấm ra, trong thời hạn chấm ra của công ty (mặc định 24 giờ). */
     private ShiftTarget findNoShiftCheckOutTarget(Employee employee, Company company, LocalDateTime now) {
         if (company == null || !company.checkInWithoutShiftActive()) return null;
         for (LocalDate d : List.of(now.toLocalDate(), now.toLocalDate().minusDays(1))) {
             for (Attendance att : noShiftAttendances(employee, d)) {
-                if (att.getCheckIn() != null && att.getCheckOut() == null
-                    && !now.isBefore(att.getCheckIn()) && !now.isAfter(att.getCheckIn().plusHours(MAX_NO_SHIFT_HOURS))) {
+                if (!now.isBefore(att.getCheckIn() != null ? att.getCheckIn() : now)
+                    && isOpenNoShiftPunch(att, company, now)) {
                     return new ShiftTarget(att, null, null, null);
                 }
             }
@@ -1773,6 +1785,9 @@ public class AttendanceController {
         ShiftTarget t = findCheckOutTarget(employee, company, now);
         if (t != null) return t;
         if (isFreeCheckInDay(employee, company, now)) {
+            boolean expired = noShiftAttendances(employee, now.toLocalDate()).stream()
+                .anyMatch(a -> a.getCheckIn() != null && a.getCheckOut() == null);
+            if (expired) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.session_expired");
             boolean anyPunch = noShiftAttendances(employee, now.toLocalDate()).stream().anyMatch(a -> a.getCheckIn() != null);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, anyPunch
                 ? "error.attendance.already_checked_out" : "error.attendance.not_checked_in");

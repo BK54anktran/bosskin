@@ -41,7 +41,9 @@ public class AttendanceCalculationService {
         Integer checkOutToleranceMinutes,
         Integer roundingCheckInMinutes,
         Integer roundingCheckOutMinutes,
-        Integer roundingWorkMinutes
+        Integer roundingWorkMinutes,
+        /** V34: tối đa số phút tính công của một lượt chấm không theo ca (null = không giới hạn). */
+        Integer noShiftMaxCountedMinutes
     ) {}
 
     public record ComputedHours(
@@ -113,7 +115,8 @@ public class AttendanceCalculationService {
             normalizeTolerance(checkOutTolerance),
             normalizeRounding(roundingCheckIn),
             normalizeRounding(roundingCheckOut),
-            normalizeRounding(roundingWork)
+            normalizeRounding(roundingWork),
+            company != null && company.checkInWithoutShiftActive() ? company.getNoShiftMaxCountedMinutes() : null
         );
     }
 
@@ -371,6 +374,7 @@ public class AttendanceCalculationService {
         ComputedHours workHours = capFlexible(computeWorkHours(shift, checkInMin, checkOutMin,
             dayStart, dayEnd, leaveFrom, leaveTo, req, otEnabled, policy),
             assignment != null ? assignment.flexibleRequiredMinutes() : null);
+        if (assignment == null) workHours = capNoShift(workHours, policy.noShiftMaxCountedMinutes());
 
         List<AttendanceRequest> otRequests = req.overtimeRequests();
         return new AttendanceRowData(
@@ -437,7 +441,9 @@ public class AttendanceCalculationService {
                 otDay    = roundDownHours(otDay,    policy.roundingWorkMinutes());
                 otNight  = roundDownHours(otNight,  policy.roundingWorkMinutes());
             }
-            return capFlexible(new ComputedHours(actual, regDay, otDay, regNight, otNight), data.flexRequiredMinutes());
+            var capped = capFlexible(new ComputedHours(actual, regDay, otDay, regNight, otNight), data.flexRequiredMinutes());
+            return data.shiftStart() == null && data.flexRequiredMinutes() == null
+                ? capNoShift(capped, policy.noShiftMaxCountedMinutes()) : capped;
         }
         return new ComputedHours(data.actualHours(), data.regularDayHours(), data.otDayHours(), data.regularNightHours(), data.otNightHours());
     }
@@ -456,6 +462,22 @@ public class AttendanceCalculationService {
         double f = cap / regular;
         return new ComputedHours(h.actualHours(), h.regularDayHours() * f, h.otDayHours(),
             h.regularNightHours() * f, h.otNightHours());
+    }
+
+    /**
+     * V34: công không theo ca — tổng giờ tính công (thường + tăng ca) không vượt {@code maxMinutes};
+     * phần dư bị bỏ, các thành phần chia lại theo tỉ lệ.
+     */
+    public static ComputedHours capNoShift(ComputedHours h, Integer maxMinutes) {
+        if (maxMinutes == null || maxMinutes <= 0) return h;
+        double cap = maxMinutes / 60.0;
+        double total = h.regularDayHours() + h.regularNightHours() + h.otDayHours() + h.otNightHours();
+        double actual = Math.min(h.actualHours(), cap);
+        if (total <= cap || total <= 0) return new ComputedHours(actual, h.regularDayHours(), h.otDayHours(),
+            h.regularNightHours(), h.otNightHours());
+        double f = cap / total;
+        return new ComputedHours(actual, h.regularDayHours() * f, h.otDayHours() * f,
+            h.regularNightHours() * f, h.otNightHours() * f);
     }
 
     /** Ca linh hoạt thiếu giờ quá dung sai vào ca → coi là đi muộn (thiếu giờ). */

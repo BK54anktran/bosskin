@@ -6139,4 +6139,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notificationsNothingToSet => 'Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.';
+
+  @override
+  String get noShiftMaxSessionHours => 'Giờ tối đa của một lượt chấm (không ca)';
+
+  @override
+  String get noShiftMaxSessionHint => 'Quá số giờ này kể từ lúc chấm vào mà chưa chấm ra thì không chấm ra được nữa — lượt đó coi như không có check-out. Để trống = 24 giờ.';
+
+  @override
+  String get noShiftMaxCountedHours => 'Giờ tối đa được tính công mỗi lượt';
+
+  @override
+  String get noShiftMaxCountedHint => 'Chấm ra muộn hơn vẫn chỉ tính tối đa số giờ này (vd. 8 giờ, ra sau 11 giờ vẫn tính 8). Để trống = không giới hạn.';
+
+  @override
+  String get noShiftLimitInvalid => 'Giờ tối đa phiên 1–48, giờ tính công 1–24';
 }

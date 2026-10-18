@@ -166,6 +166,49 @@ class CheckInWithoutShiftTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("V34: quá giờ tối đa của lượt (12 giờ) thì không chấm ra được, lượt đó không có check-out và không chặn lượt mới")
+    void enabled_sessionLimit_expiredPunchHasNoCheckOut() {
+        var c = fixture.standardCompany();
+        enable(c);
+        Company company = companyRepository.findById(c.id).orElseThrow();
+        company.setNoShiftMaxSessionMinutes(12 * 60);
+        companyRepository.save(company);
+        var e = c.emp(6);
+        String token = c.tokenOf(e);
+        assertThat(post(token, "/api/v1/attendances/self/check-in", MON.atTime(8, 0)).status()).isEqualTo(201);
+        var late = post(token, "/api/v1/attendances/self/check-out", MON.atTime(20, 30));
+        assertThat(late.status()).isEqualTo(400);
+        assertThat(late.raw()).contains("error.attendance.session_expired");
+        // lượt cũ quá hạn không chặn lượt mới
+        assertThat(post(token, "/api/v1/attendances/self/check-in", MON.atTime(20, 31)).status()).isEqualTo(201);
+        var rows = attendanceRepository.findByEmployeeIdAndDate(e.id(), MON);
+        assertThat(rows).hasSize(2);
+        assertThat(rows.stream().filter(a -> a.getCheckOut() == null)).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("V34: giờ tính công tối đa 8 giờ — chấm ra sau 11 giờ vẫn chỉ tính 8")
+    void enabled_countedLimit_capsHours() {
+        var c = fixture.standardCompany();
+        enable(c);
+        Company company = companyRepository.findById(c.id).orElseThrow();
+        company.setNoShiftMaxCountedMinutes(8 * 60);
+        companyRepository.save(company);
+        var e = c.emp(6);
+        String token = c.tokenOf(e);
+        post(token, "/api/v1/attendances/self/check-in", MON.atTime(8, 0));
+        post(token, "/api/v1/attendances/self/check-out", MON.atTime(19, 0));
+        var rows = api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + e.id() + "&year=2026&month=11").expectOk().body();
+        double hours = -1;
+        for (var row : rows) {
+            if (MON.toString().equals(row.path("date").asText()) && !row.path("checkIn").asText("").isEmpty()) {
+                hours = row.path("actualHours").asDouble();
+            }
+        }
+        assertThat(hours).isEqualTo(8.0);
+    }
+
+    @Test
     @DisplayName("Vào rồi ra ngay trong cùng một phút → 0 giờ làm (không bị tính 24 giờ như ca qua đêm)")
     void sameMinuteCheckInOut_isZeroHours() {
         var c = fixture.standardCompany();

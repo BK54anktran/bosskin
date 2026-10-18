@@ -2089,4 +2089,9 @@
   ,"earlyLeaveAlertTitle": "Employee leaves early"
   ,"earlyLeaveAlertDesc": "Notify when someone you manage checks out before the shift ends."
   ,"notificationsNothingToSet": "This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual."
+  ,"noShiftMaxSessionHours": "Max hours per punch (no shift)"
+  ,"noShiftMaxSessionHint": "Past this many hours after check-in, the employee can no longer check out — the punch counts as having no check-out. Empty = 24 hours."
+  ,"noShiftMaxCountedHours": "Max counted hours per punch"
+  ,"noShiftMaxCountedHint": "Later check-outs still count at most this many hours (e.g. 8: checking out after 11 hours still counts 8). Empty = no limit."
+  ,"noShiftLimitInvalid": "Session hours 1–48, counted hours 1–24"
 }

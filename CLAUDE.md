@@ -361,7 +361,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V33** (`V33__notification_inbox.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V34** (`V34__no_shift_time_limits.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -371,7 +371,8 @@ V22 định danh công ty (đuôi email unique + đổi mã NV `EMP…` → `<m�
 V25 chấm công không cần xếp ca, V26 tính năng theo công ty (thay `disabled_modules`), V27 giờ sửa tay chấm công lưu datetime, V28 nhiều lượt chấm không ca (`punch_no`), V29 ngôn ngữ người dùng (`users.language`), V30 cờ vai trò hệ thống (`roles.is_system`: Admin sinh sẵn bị khoá, tài khoản admin đầu tiên không bị đổi vai trò / quyền / khoá), V31 chức vụ chung (`positions.company_id` + `department_id` NULL = chức vụ chung dùng ở mọi phòng ban; `Position.usableIn(deptId)`, API `GET /positions?departmentId=` trả chức vụ của phòng + chức vụ chung; Excel để trống mã phòng ban = chung)
 V32 tiền tệ + múi giờ theo công ty (`companies.currency_code` / `timezone`; xem mục "Múi giờ & tiền tệ theo công ty")
 V33 thông báo dùng chung (`fcm_tokens` (một thiết bị / tài khoản) thay `users.fcm_token`, hộp thư `user_notifications`, `users.notif_late_alert` / `notif_early_leave_alert`; xem mục "Thông báo dùng chung")
-→ Migration tiếp theo phải là **V34**
+V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_session_minutes` / `no_shift_max_counted_minutes`)
+→ Migration tiếp theo phải là **V35**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -610,8 +611,9 @@ V33 thông báo dùng chung (`fcm_tokens` (một thiết bị / tài khoản) th
 ## Chấm công không cần xếp ca (V25, 15/10/2026)
 - Cài đặt công ty `attendance.checkInWithoutShift` (`companies.check_in_without_shift`, mặc định tắt). Bật → ngày NV không có ca (và không đang trong
   khung ca qua đêm hôm qua) vẫn tự chấm vào / ra **nhiều lượt** (V28: `attendances.punch_no`, mỗi cặp vào / ra một dòng công, chưa chấm ra thì chưa vào lượt mới; bảng công / theo ngày hiện mỗi lượt một dòng): công `shift_assignment_id` NULL, trạng thái PRESENT (không xét đi muộn), giờ theo giờ thực tế;
-  chấm ra trong 24 giờ kể từ lúc vào (qua đêm được). Ngày có ca vẫn theo khung giờ ca. Lỗi `error.attendance.already_checked_in|already_checked_out|not_checked_in`;
+  chấm ra trong 24 giờ kể từ lúc vào (qua đêm được; V34: đổi được ở cài đặt, xem dưới). Ngày có ca vẫn theo khung giờ ca. Lỗi `error.attendance.already_checked_in|already_checked_out|not_checked_in`;
   `/self/today` trả `message = attendanceNoShiftFreeCheckIn`. Test: `CheckInWithoutShiftTest`.
+- V34 giới hạn lượt chấm không ca (cài đặt `attendance.noShiftMaxSessionHours` / `noShiftMaxCountedHours`, gửi kèm `noShiftLimitsSet=true`; null/≤ 0 = bỏ): quá giờ tối đa của lượt (mặc định 24, 1–48) thì không chấm ra được (`error.attendance.session_expired`), lượt đó giữ không có check-out và không chặn lượt mới; giờ tính công tối đa mỗi lượt (1–24) cắt tổng giờ làm + tăng ca (`AttendanceCalculationService.capNoShift`, qua `AttendancePolicy.noShiftMaxCountedMinutes`, áp cả giờ sửa tay). Sai khoảng → `error.company.no_shift_limit_invalid`.
 
 ## Thông báo dùng chung (V33, 17/10/2026)
 - Cài đặt thông báo **theo tài khoản** (không theo máy): `users.shift_reminder_minutes`, `check_in_out_notif_minutes`, `notif_late_alert`, `notif_early_leave_alert`. Thiết bị nhận push ở `fcm_tokens`

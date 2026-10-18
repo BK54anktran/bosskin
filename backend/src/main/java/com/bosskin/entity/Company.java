@@ -87,6 +87,14 @@ public class Company extends BaseEntity {
     @Builder.Default
     private boolean checkInWithoutShift = false;
 
+    /** V34: quá số phút này từ lúc chấm vào không theo ca thì không chấm ra được nữa (NULL = 24 giờ). */
+    @Column(name = "no_shift_max_session_minutes")
+    private Integer noShiftMaxSessionMinutes;
+
+    /** V34: tối đa số phút được tính công của một lượt không theo ca (NULL = không giới hạn). */
+    @Column(name = "no_shift_max_counted_minutes")
+    private Integer noShiftMaxCountedMinutes;
+
     /** Bước C — bắt buộc 2FA với người có quyền ROLE_MANAGE (system admin bật). */
     @Column(name = "require_admin_2fa", nullable = false)
     @Builder.Default

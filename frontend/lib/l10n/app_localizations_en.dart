@@ -6157,4 +6157,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsNothingToSet => 'This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual.';
+
+  @override
+  String get noShiftMaxSessionHours => 'Max hours per punch (no shift)';
+
+  @override
+  String get noShiftMaxSessionHint => 'Past this many hours after check-in, the employee can no longer check out — the punch counts as having no check-out. Empty = 24 hours.';
+
+  @override
+  String get noShiftMaxCountedHours => 'Max counted hours per punch';
+
+  @override
+  String get noShiftMaxCountedHint => 'Later check-outs still count at most this many hours (e.g. 8: checking out after 11 hours still counts 8). Empty = no limit.';
+
+  @override
+  String get noShiftLimitInvalid => 'Session hours 1–48, counted hours 1–24';
 }

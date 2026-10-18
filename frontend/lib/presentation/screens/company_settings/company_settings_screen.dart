@@ -94,6 +94,13 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _locationCheckEnabled = false;
   bool _deviceBindingEnabled = false;
   bool _checkInWithoutShift = false;
+  final _noShiftSessionCtrl = TextEditingController();
+  final _noShiftCountedCtrl = TextEditingController();
+  static String _hoursText(Object? v) {
+    if (v is! num) return '';
+    return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  }
+
   double? _checkInLat;
   double? _checkInLng;
   int _checkInRadius = 100;
@@ -175,6 +182,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _locationCheckEnabled = attendance['locationCheckEnabled'] == true;
         _deviceBindingEnabled = attendance['deviceBindingEnabled'] == true;
         _checkInWithoutShift = attendance['checkInWithoutShift'] == true;
+        _noShiftSessionCtrl.text = _hoursText(attendance['noShiftMaxSessionHours']);
+        _noShiftCountedCtrl.text = _hoursText(attendance['noShiftMaxCountedHours']);
         _checkInLat = (attendance['checkInLatitude'] as num?)?.toDouble();
         _checkInLng = (attendance['checkInLongitude'] as num?)?.toDouble();
         _checkInRadius = (attendance['checkInRadiusMeters'] as num?)?.toInt() ?? 100;
@@ -287,6 +296,9 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'locationCheckEnabled': _locationCheckEnabled,
           'deviceBindingEnabled': _deviceBindingEnabled,
           'checkInWithoutShift': _checkInWithoutShift,
+          'noShiftLimitsSet': true,
+          'noShiftMaxSessionHours': double.tryParse(_noShiftSessionCtrl.text.trim().replaceAll(',', '.')),
+          'noShiftMaxCountedHours': double.tryParse(_noShiftCountedCtrl.text.trim().replaceAll(',', '.')),
           'checkInLatitude': _checkInLat,
           'checkInLongitude': _checkInLng,
           'checkInRadiusMeters': _checkInRadius,
@@ -630,6 +642,36 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             title: Text(s.checkInWithoutShiftEnabled),
                             subtitle: Text(s.checkInWithoutShiftHint, style: const TextStyle(fontSize: 12)),
                           ),
+                          if (_has('ATT_NOSHIFT') && _checkInWithoutShift) ...[
+                            const SizedBox(height: 4),
+                            Wrap(spacing: 12, runSpacing: 12, children: [
+                              SizedBox(
+                                width: 260,
+                                child: TextField(
+                                  controller: _noShiftSessionCtrl,
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  decoration: InputDecoration(
+                                    labelText: s.noShiftMaxSessionHours,
+                                    helperText: s.noShiftMaxSessionHint,
+                                    helperMaxLines: 4,
+                                    hintText: '24',
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 260,
+                                child: TextField(
+                                  controller: _noShiftCountedCtrl,
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  decoration: InputDecoration(
+                                    labelText: s.noShiftMaxCountedHours,
+                                    helperText: s.noShiftMaxCountedHint,
+                                    helperMaxLines: 4,
+                                  ),
+                                ),
+                              ),
+                            ]),
+                          ],
                           if (_locationCheckEnabled && _has('ATT_GEOFENCE')) ...[
                             const SizedBox(height: 8),
                             LocationPickerField(
