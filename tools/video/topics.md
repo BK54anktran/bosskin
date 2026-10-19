@@ -3,14 +3,16 @@
 Tác vụ định kỳ lấy **chủ đề đầu tiên có trạng thái `chờ`**, làm xong đổi sang `đã dựng YYYY-MM-DD` (hoặc `cần duyệt`). Thêm chủ đề mới ở cuối bảng.
 Quy tắc nội dung: **tạm thời KHÔNG làm chủ đề về luật / thuế / bảo hiểm / mức lương theo quy định** (chỉ nói về tính năng và công việc hằng ngày của BossKin); không nêu con số pháp lý; ví dụ số liệu (nếu có) phải tính lại và ghi "ví dụ minh hoạ"; không hứa tính năng BossKin chưa có; xem `tools/video/README.md`.
 
-Giọng: bản giao chỉ dùng Gemini (xem `README.md`, mục Quy tắc giọng); không dùng `--edge` hay `--fake-voice` cho bản giao.
+Giọng: **do chủ dự án tạo bằng Muse AI** (tác vụ chỉ viết kịch bản + in lời đọc; khi nhận file giọng thì dựng bằng `--audio`). Không dùng `--edge` hay `--fake-voice` cho bản giao. Kiểu video mẫu: `scripts/di-tre-5-phut.json` (clip nền + ảnh app thật + phụ đề + màn kết).
+
+Trạng thái: `chờ` → `chờ giọng` (đã viết kịch bản, đang chờ file giọng) → `đã dựng YYYY-MM-DD`.
 
 Nhóm **đời thường** (ghi "**Đời thường.**"): mở bằng một tình huống ai cũng gặp (kể chuyện ngắn, có thể hội thoại 1–2 câu, giọng gần gũi, hài nhẹ), rồi dẫn tới cách BossKin giúp. Không chê bai hay đổ lỗi cho nhân viên lẫn quản lý (cả hai bên đều có lý), không dùng tên thật, không bịa số liệu hoặc câu chuyện "khách hàng đã nói". Sau tình huống thì chỉ nêu tính năng có thật. Hàng đợi được xen kẽ: một chủ đề đời thường rồi một chủ đề tính năng.
 
 | # | Chủ đề (tiêu đề video) | Ý chính / việc phải kiểm | Trạng thái |
 |---|---|---|---|
 | 1 | Thuế TNCN 2026: lương nhân viên bị trừ thuế khác đi | `scripts/thue-tncn-2026.json` (đối chiếu Điều 9 Luật 109/2025/QH15 trước khi đăng) | đã dựng 2026-10-18 |
-| 14 | Đi trễ 5 phút có bị tính là đi trễ không? | **Đời thường.** Tranh cãi vài phút giữa nhân viên và quản lý; BossKin: dung sai đi trễ / về sớm cài theo công ty hoặc phòng ban, số liệu rõ ràng ai cũng xem được | chờ |
+| 14 | Đi trễ 5 phút có bị tính là đi trễ không? | **Đời thường.** Tranh cãi vài phút giữa nhân viên và quản lý; BossKin: dung sai đi trễ / về sớm cài theo công ty hoặc phòng ban, số liệu rõ ràng ai cũng xem được | đã dựng 2026-10-19 |
 | 8 | Chủ quán còn chấm công bằng sổ? | Chấm công trên điện thoại, xếp ca, bảng công; BossKin: chấm công GPS, ca đêm / ca gãy / ca linh hoạt (không nêu quy định luật) | chờ |
 | 2 | Chấm công ca đêm đúng luật | Ca đêm qua ngày, tính giờ làm đêm và phụ cấp; chỉ nêu mức luật khi đã tra nguồn (Bộ luật Lao động 2019, Nghị định 145/2020); BossKin: ca đêm, chấm công qua đêm | tạm bỏ (về luật) |
 | 15 | Quản lý ngại nhắc nhân viên đi trễ? | **Đời thường.** Quản lý ngại nhắc, nhân viên không biết mình bị tính; BossKin: báo đi trễ / về sớm cho quản lý trực tiếp, để hệ thống nhắc thay | chờ |

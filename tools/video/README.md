@@ -32,7 +32,7 @@ Giọng ngoài Gemini chỉ dùng khi chủ dự án chọn; quy tắc "bản gi
 - Nên giữ một model cho cả video (các model đọc hơi khác nhau). Đọc kỹ điều khoản Gemini API trước khi dùng cho quảng cáo (bậc miễn phí có thể cho Google dùng dữ liệu gửi lên).
 
 ## Quy tắc giọng (chủ dự án đặt)
-- Bản giao để duyệt / đăng **chỉ dùng giọng Gemini**. `--edge` (giọng Microsoft) và `--fake-voice` chỉ để thử bố cục, **không dùng cho bản giao**. Hết hạn mức Gemini thì báo rõ và dừng, chờ hạn mức tính lại.
+- Từ 19/10/2026: giọng do chủ dự án tạo bằng **Muse AI** (`--voice-text` → Muse → file giọng → `--audio`). Giọng Gemini chỉ dùng khi chủ dự án yêu cầu. `--edge` và `--fake-voice` chỉ để thử bố cục, **không dùng cho bản giao**.
 
 ## Lưu ý nội dung
 - Cảnh quay Mixkit: miễn phí dùng thương mại, không cần ghi nguồn, không bán lại nguyên clip (`captions.md` liệt kê nguồn). Clip chỉ 720p nên ưu tiên cảnh cận / nền mờ.
