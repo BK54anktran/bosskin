@@ -11908,6 +11908,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sửa đơn giá theo khung của bậc lương'**
   String get auditActTimeBandRates;
+
+  /// No description provided for @payrollModeMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo tháng'**
+  String get payrollModeMonth;
+
+  /// No description provided for @payrollModeRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo khoảng ngày'**
+  String get payrollModeRange;
+
+  /// No description provided for @payrollRangeFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày'**
+  String get payrollRangeFrom;
+
+  /// No description provided for @payrollRangeTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến ngày'**
+  String get payrollRangeTo;
+
+  /// No description provided for @payrollRangeInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu'**
+  String get payrollRangeInvalid;
+
+  /// No description provided for @payrollRangeHelper.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 93 ngày. Công chuẩn tính theo lịch làm việc; không được chồng ngày với phiếu khác của cùng nhân viên.'**
+  String get payrollRangeHelper;
 }
 
 class _AppLocalizationsDelegate

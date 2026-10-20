@@ -101,12 +101,25 @@ public class PayrollController {
         var employee = employeeRepository.findByIdAndCompanyId(employeeId, user.getCompany().getId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
         requireViewScope(user, employee.getDepartment().getId());
-        int year  = Integer.parseInt(body.get("year").toString());
-        int month = Integer.parseInt(body.get("month").toString());
         Long formulaId = body.containsKey("formulaId") && body.get("formulaId") != null
             ? Long.valueOf(body.get("formulaId").toString()) : null;
         requireFormulaCompany(formulaId, user.getCompany().getId());
-        Payroll p = payrollService.generatePayroll(employeeId, year, month, formulaId);
+        Payroll p;
+        if (body.get("from") != null && body.get("to") != null) {
+            // V39: phiếu theo khoảng ngày tuỳ chọn
+            java.time.LocalDate from, to;
+            try {
+                from = java.time.LocalDate.parse(body.get("from").toString());
+                to = java.time.LocalDate.parse(body.get("to").toString());
+            } catch (java.time.format.DateTimeParseException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.period_invalid");
+            }
+            p = payrollService.generateCustom(employeeId, from, to, formulaId);
+        } else {
+            int year  = Integer.parseInt(body.get("year").toString());
+            int month = Integer.parseInt(body.get("month").toString());
+            p = payrollService.generatePayroll(employeeId, year, month, formulaId);
+        }
         auditPayroll("PAYROLL_GENERATE", p, com.bosskin.audit.AuditService.map("formulaId", formulaId));
         return ResponseEntity.status(HttpStatus.CREATED).body(PayrollDTO.Response.from(p));
     }
@@ -123,10 +136,12 @@ public class PayrollController {
     private void auditPayroll(String action, Payroll p, java.util.Map<String, Object> extra) {
         var d = com.bosskin.audit.AuditService.map(
             "employeeId", p.getEmployee().getId(), "year", p.getYear(), "month", p.getMonth(),
+            "periodType", p.getPeriodType(), "periodFrom", p.getPeriodFrom(), "periodTo", p.getPeriodTo(),
             "status", p.getStatus(), "gross", p.getGrossSalary(), "net", p.getNetSalary());
         if (extra != null) d.putAll(extra);
         audit.log(action).entity("PAYROLL", p.getId())
-            .summary(p.getEmployee().getFullName() + " · " + p.getMonth() + "/" + p.getYear() + " · NET " + String.format("%,.0f", p.getNetSalary()))
+            .summary(p.getEmployee().getFullName() + " · " + (p.getPeriodType() == Payroll.PeriodType.CUSTOM
+                ? p.getPeriodFrom() + "→" + p.getPeriodTo() : p.getMonth() + "/" + p.getYear()) + " · NET " + String.format("%,.0f", p.getNetSalary()))
             .detail(d).save();
     }
 

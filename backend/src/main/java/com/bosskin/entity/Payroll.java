@@ -13,8 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Entity
-@Table(name = "payrolls",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"employee_id", "year", "month"}))
+// Unique thật nằm ở DB (V39): uq_payroll_monthly(employee_id, monthly_key) + uq_payroll_period(employee_id, period_from, period_to)
+@Table(name = "payrolls")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -23,6 +23,9 @@ import java.util.Map;
 public class Payroll extends BaseEntity {
 
     public enum Status { DRAFT, APPROVED, PAID }
+
+    /** MONTHLY = kỳ lương của tháng; CUSTOM = khoảng ngày tuỳ chọn (V39). */
+    public enum PeriodType { MONTHLY, CUSTOM }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -102,6 +105,11 @@ public class Payroll extends BaseEntity {
     /** Công chuẩn kỳ (V14: có thể lẻ nửa ngày khi tính theo lịch tuần). */
     @Column(name = "standard_work_days", precision = 5, scale = 2)
     private java.math.BigDecimal standardWorkDays;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "period_type", nullable = false)
+    @Builder.Default
+    private PeriodType periodType = PeriodType.MONTHLY;
 
     @Column(name = "period_from")
     private LocalDate periodFrom;

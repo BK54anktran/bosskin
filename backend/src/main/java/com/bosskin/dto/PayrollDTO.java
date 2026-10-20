@@ -54,6 +54,8 @@ public class PayrollDTO {
         private LocalDate periodFrom;
         @JsonFormat(pattern = "yyyy-MM-dd")
         private LocalDate periodTo;
+        /** MONTHLY | CUSTOM (khoảng ngày tuỳ chọn, V39). */
+        private String periodType;
         private Integer presentDays;
         private BigDecimal totalOvertimeHours;
         private BigDecimal dayHours;
@@ -113,6 +115,7 @@ public class PayrollDTO {
                     .standardWorkDays(p.getStandardWorkDays())
                     .periodFrom(p.getPeriodFrom())
                     .periodTo(p.getPeriodTo())
+                    .periodType(p.getPeriodType() != null ? p.getPeriodType().name() : "MONTHLY")
                     .presentDays(p.getPresentDays())
                     .totalOvertimeHours(p.getTotalOvertimeHours())
                     .dayHours(p.getDayHours())

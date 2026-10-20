@@ -16,7 +16,13 @@ import java.util.Optional;
 @Repository
 public interface PayrollRepository extends JpaRepository<Payroll, Long> {
 
-    Optional<Payroll> findByEmployeeIdAndYearAndMonth(Long employeeId, int year, int month);
+    Optional<Payroll> findByEmployeeIdAndYearAndMonthAndPeriodType(Long employeeId, int year, int month, Payroll.PeriodType periodType);
+
+    /** Phiếu lương của NV có khoảng ngày chồng lên [from, to] (khác {@code excludeId}) — chặn trả lương hai lần cho cùng ngày công. */
+    @Query("SELECT p FROM Payroll p WHERE p.employee.id = :employeeId AND p.periodFrom IS NOT NULL "
+        + "AND p.periodFrom <= :to AND p.periodTo >= :from AND (:excludeId IS NULL OR p.id <> :excludeId)")
+    java.util.List<Payroll> findOverlapping(@Param("employeeId") Long employeeId, @Param("from") java.time.LocalDate from,
+                                            @Param("to") java.time.LocalDate to, @Param("excludeId") Long excludeId);
 
     @Query("SELECT p FROM Payroll p JOIN p.employee e WHERE p.id = :id AND e.company.id = :companyId")
     Optional<Payroll> findByIdAndCompanyId(@org.springframework.data.repository.query.Param("id") Long id,

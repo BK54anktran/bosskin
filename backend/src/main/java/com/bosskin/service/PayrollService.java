@@ -68,10 +68,45 @@ public class PayrollService {
 
     @Transactional
     public Payroll generatePayroll(Long employeeId, int year, int month, Long formulaId) {
-        if (payrollRepository.findByEmployeeIdAndYearAndMonth(employeeId, year, month).isPresent()) {
+        if (payrollRepository.findByEmployeeIdAndYearAndMonthAndPeriodType(employeeId, year, month, Payroll.PeriodType.MONTHLY).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.payroll.already_exists");
         }
+        Employee employee = employeeRepository.findById(employeeId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        PayrollPeriod period = PayrollPeriod.of(year, month, employee.getCompany().getPayrollCutoffDay());
+        requireNoOverlap(employeeId, period, null);
         return doGeneratePayroll(employeeId, year, month, formulaId, null);
+    }
+
+    /** Giới hạn khoảng ngày của phiếu lương tuỳ chọn (ngày). */
+    public static final int MAX_CUSTOM_PERIOD_DAYS = 93;
+
+    /**
+     * Phiếu lương theo khoảng ngày tuỳ chọn [from, to] (V39): tính y như phiếu tháng nhưng trên đúng khoảng ngày đó —
+     * công đã duyệt, công chuẩn theo lịch làm việc (luôn theo lịch, bất kể cài đặt công chuẩn cố định), lương hợp đồng bình quân từng đoạn.
+     * Thuế / BH tính theo chính sách hiệu lực ở ngày cuối và giữ nguyên cách tính theo tháng — công thức quyết định có dùng hay không.
+     * Không được chồng ngày với phiếu khác của cùng nhân viên.
+     */
+    @Transactional
+    public Payroll generateCustom(Long employeeId, java.time.LocalDate from, java.time.LocalDate to, Long formulaId) {
+        if (from == null || to == null || to.isBefore(from)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.period_invalid");
+        }
+        if (java.time.temporal.ChronoUnit.DAYS.between(from, to) + 1 > MAX_CUSTOM_PERIOD_DAYS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.period_too_long|" + MAX_CUSTOM_PERIOD_DAYS);
+        }
+        PayrollPeriod period = new PayrollPeriod(from, to);
+        requireNoOverlap(employeeId, period, null);
+        return payrollRepository.save(computePayroll(employeeId, period, to.getYear(), to.getMonthValue(),
+            Payroll.PeriodType.CUSTOM, formulaId, null, ManualAdjustments.NONE));
+    }
+
+    private void requireNoOverlap(Long employeeId, PayrollPeriod period, Long excludeId) {
+        var clash = payrollRepository.findOverlapping(employeeId, period.from(), period.to(), excludeId);
+        if (!clash.isEmpty()) {
+            Payroll c = clash.get(0);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.payroll.period_overlap|" + c.getPeriodFrom() + "|" + c.getPeriodTo());
+        }
     }
 
     /** Khoản chỉnh tay trên bảng lương nháp: phụ cấp, thưởng cộng vào GROSS; khấu trừ khác trừ sau NET. */
@@ -83,23 +118,27 @@ public class PayrollService {
     }
 
     private Payroll doGeneratePayroll(Long employeeId, int year, int month, Long formulaId, SalaryFormula inlineFormula) {
-        return payrollRepository.save(computePayroll(employeeId, year, month, formulaId, inlineFormula, ManualAdjustments.NONE));
+        return payrollRepository.save(computePayroll(employeeId, null, year, month, Payroll.PeriodType.MONTHLY,
+            formulaId, inlineFormula, ManualAdjustments.NONE));
     }
 
     /** Tính bảng lương (chưa lưu). */
-    private Payroll computePayroll(Long employeeId, int year, int month, Long formulaId, SalaryFormula inlineFormula,
+    private Payroll computePayroll(Long employeeId, PayrollPeriod explicitPeriod, int year, int month,
+                                   Payroll.PeriodType periodType, Long formulaId, SalaryFormula inlineFormula,
                                    ManualAdjustments manual) {
         Employee employee = employeeRepository.findById(employeeId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
 
-        PayrollPeriod period = PayrollPeriod.of(year, month, employee.getCompany().getPayrollCutoffDay());
+        PayrollPeriod period = explicitPeriod != null ? explicitPeriod
+            : PayrollPeriod.of(year, month, employee.getCompany().getPayrollCutoffDay());
         // Bước I: thông số thuế / BH theo chính sách hiệu lực ở ngày cuối kỳ; PIT_VN dùng biểu của chính sách đó
         TaxPolicy policy = taxPolicyService.forDate(period.to());
         return formulaEngine.withPitBrackets(taxPolicyService.bracketsOf(policy),
-            () -> computePayroll(employee, period, policy, year, month, formulaId, inlineFormula, manual));
+            () -> computePayroll(employee, period, policy, year, month, periodType, formulaId, inlineFormula, manual));
     }
 
     private Payroll computePayroll(Employee employee, PayrollPeriod period, TaxPolicy policy, int year, int month,
+                                   Payroll.PeriodType periodType,
                                    Long formulaId, SalaryFormula inlineFormula, ManualAdjustments manual) {
         Long employeeId = employee.getId();
         // Bước K: phòng ban / bậc lương theo mốc công tác hiệu lực ở ngày cuối kỳ (NV chuyển giữa kỳ vẫn đúng)
@@ -175,7 +214,7 @@ public class PayrollService {
         WorkCalendarService.CalendarView calendar = workCalendarService.view(employee.getCompany().getId(), period.from(), period.to());
         Long effectiveDeptId = effective.department() != null ? effective.department().getId() : null;
         Map<String, BigDecimal> vars = buildFormulaVariables(attendances, baseSalary, employee, period, calendar,
-            effectiveDeptId);
+            effectiveDeptId, periodType == Payroll.PeriodType.CUSTOM);
         putBandVars(vars, attendances, employee, grade);
         putContractVars(vars, contractService.payTerms(employee, period, calendar, effectiveDeptId), baseSalary);
         // Bước M: số người phụ thuộc được giảm trừ trong tháng của kỳ
@@ -301,6 +340,7 @@ public class PayrollService {
             .employerSocialIns(employerShare(employee.getCompany(), vars.get("INSURANCE_BASE"), employee.getCompany().getEmployerSocialRate()))
             .employerHealthIns(employerShare(employee.getCompany(), vars.get("INSURANCE_BASE"), employee.getCompany().getEmployerHealthRate()))
             .employerUnemploymentIns(employerShare(employee.getCompany(), vars.get("UNEMPLOYMENT_BASE"), employee.getCompany().getEmployerUnemploymentRate()))
+            .periodType(periodType)
             .periodFrom(period.from())
             .periodTo(period.to())
             .presentDays((int) presentDays)
@@ -332,7 +372,10 @@ public class PayrollService {
 
     private Payroll recalculateInPlace(Payroll payroll, Long formulaId) {
         SalaryFormula inline = payroll.getCustomFormula() != null ? toInlineFormula(payroll) : null;
-        Payroll fresh = computePayroll(payroll.getEmployee().getId(), payroll.getYear(), payroll.getMonth(),
+        boolean custom = payroll.getPeriodType() == Payroll.PeriodType.CUSTOM && payroll.getPeriodFrom() != null && payroll.getPeriodTo() != null;
+        Payroll fresh = computePayroll(payroll.getEmployee().getId(),
+            custom ? new PayrollPeriod(payroll.getPeriodFrom(), payroll.getPeriodTo()) : null,
+            payroll.getYear(), payroll.getMonth(), custom ? Payroll.PeriodType.CUSTOM : Payroll.PeriodType.MONTHLY,
             inline != null ? null : formulaId, inline,
             new ManualAdjustments(payroll.getAllowance(), payroll.getBonus(), payroll.getOtherDeductions()));
         copyComputed(fresh, payroll);
@@ -617,7 +660,8 @@ public class PayrollService {
 
     private Map<String, BigDecimal> buildFormulaVariables(
             List<Attendance> attendances, BigDecimal baseRate,
-            Employee employee, PayrollPeriod period, WorkCalendarService.CalendarView calendar, Long deptId) {
+            Employee employee, PayrollPeriod period, WorkCalendarService.CalendarView calendar, Long deptId,
+            boolean customRange) {
 
         // ── Ngày công ─────────────────────────────────────────────────────────
         long presentDays = attendances.stream()
@@ -700,7 +744,7 @@ public class PayrollService {
         // L3: biến cài đặt trước đây được công bố nhưng không bao giờ gán giá trị
         Company company = employee.getCompany();
         WorkCalendarService.PeriodDays periodDays = calendar.periodDays(deptId, period.from(), period.to());
-        vars.put("STANDARD_WORK_DAYS", company.isStandardDaysFromCalendar()
+        vars.put("STANDARD_WORK_DAYS", (company.isStandardDaysFromCalendar() || customRange) // khoảng ngày tuỳ chọn: luôn theo lịch
             ? periodDays.standardDays() : BigDecimal.valueOf(company.getStandardWorkDays()));
         vars.put("HOLIDAY_DAYS", periodDays.holidayDays());
         double holidayHours = attendances.stream()

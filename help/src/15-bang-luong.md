@@ -53,7 +53,9 @@ NET:    GROSS - TOTAL_INSURANCE - PIT
 
 1. Đảm bảo công của kỳ đã **duyệt** và (nên) **khoá kỳ công**.
 2. Tab **Bảng lương** → **Tạo phiếu lương**.
-3. Chọn **Tháng / Năm**; để trống ô nhân viên để tạo cho mọi người trong phạm vi, hoặc tìm và thêm từng người → **Tạo**.
+3. Chọn **Theo tháng** (Tháng / Năm) hoặc **Theo khoảng ngày** (*Từ ngày* – *Đến ngày*, tối đa 93 ngày); tìm và thêm từng nhân viên → **Tạo**.
+
+> **Theo khoảng ngày:** phiếu chỉ tính công đã duyệt trong khoảng đó; công chuẩn tính theo lịch làm việc của khoảng; không được chồng ngày với phiếu khác của cùng nhân viên (kể cả phiếu theo tháng). Thuế / bảo hiểm vẫn tính theo cách của tháng chứa ngày cuối — công thức lương quyết định có dùng hay không.
 
 ![Tạo phiếu lương](img:payroll-generate)
 

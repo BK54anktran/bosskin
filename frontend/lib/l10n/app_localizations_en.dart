@@ -6471,4 +6471,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActTimeBandRates => 'Update salary grade rates per band';
+
+  @override
+  String get payrollModeMonth => 'By month';
+
+  @override
+  String get payrollModeRange => 'By date range';
+
+  @override
+  String get payrollRangeFrom => 'From date';
+
+  @override
+  String get payrollRangeTo => 'To date';
+
+  @override
+  String get payrollRangeInvalid =>
+      'The end date must be on or after the start date';
+
+  @override
+  String get payrollRangeHelper =>
+      'Up to 93 days. Standard days follow the work calendar; the range must not overlap another payslip of the same employee.';
 }

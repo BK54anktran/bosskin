@@ -6454,4 +6454,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActTimeBandRates => 'Sửa đơn giá theo khung của bậc lương';
+
+  @override
+  String get payrollModeMonth => 'Theo tháng';
+
+  @override
+  String get payrollModeRange => 'Theo khoảng ngày';
+
+  @override
+  String get payrollRangeFrom => 'Từ ngày';
+
+  @override
+  String get payrollRangeTo => 'Đến ngày';
+
+  @override
+  String get payrollRangeInvalid =>
+      'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu';
+
+  @override
+  String get payrollRangeHelper =>
+      'Tối đa 93 ngày. Công chuẩn tính theo lịch làm việc; không được chồng ngày với phiếu khác của cùng nhân viên.';
 }

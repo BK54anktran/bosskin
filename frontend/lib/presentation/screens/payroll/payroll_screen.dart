@@ -15,6 +15,7 @@ import '../../../data/repositories/payroll_repository.dart';
 import '../../../data/repositories/salary_formula_repository.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/department_service.dart';
+import '../../widgets/date_field.dart';
 import '../../widgets/payslip_tax_info.dart';
 import '../../widgets/department_picker_field.dart';
 import '../../widgets/pagination_bar.dart';
@@ -991,6 +992,10 @@ class _GenerateDialogState extends State<_GenerateDialog> {
   final List<_EmpEntry> _entries = [];
   int _year = companyNow().year;
   int _month = companyNow().month;
+  /// V39: tạo theo khoảng ngày tuỳ chọn thay vì theo tháng.
+  bool _customRange = false;
+  DateTime? _from = DateTime(companyNow().year, companyNow().month, 1);
+  DateTime? _to = DateTime(companyNow().year, companyNow().month, companyNow().day);
   bool _searching = false;
   bool _saving = false;
   String? _error;
@@ -1043,7 +1048,7 @@ class _GenerateDialogState extends State<_GenerateDialog> {
     }
 
     // Ưu tiên công thức gần nhất (effectiveDate <= tháng được chọn)
-    final cutoff = DateTime(_year, _month, 1);
+    final cutoff = _customRange && _to != null ? _to! : DateTime(_year, _month, 1);
     final eligible = formulas
         .where((f) => !f.effectiveDate.isAfter(cutoff))
         .toList()
@@ -1062,6 +1067,11 @@ class _GenerateDialogState extends State<_GenerateDialog> {
 
   Future<void> _submit() async {
     if (_entries.isEmpty) return;
+    final s = AppLocalizations.of(context);
+    if (_customRange && (_from == null || _to == null || _to!.isBefore(_from!))) {
+      setState(() => _error = s.payrollRangeInvalid);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -1072,9 +1082,11 @@ class _GenerateDialogState extends State<_GenerateDialog> {
       try {
         final p = await widget.repo.generate(
           entry.employee.id,
-          _year,
-          _month,
+          _customRange ? _to!.year : _year,
+          _customRange ? _to!.month : _month,
           formulaId: entry.selectedFormula?.id,
+          from: _customRange ? _from : null,
+          to: _customRange ? _to : null,
         );
         created.add(p);
       } catch (e) {
@@ -1110,6 +1122,31 @@ class _GenerateDialogState extends State<_GenerateDialog> {
                     style:
                         const TextStyle(color: AppTheme.error, fontSize: 13)),
               ),
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: false, label: Text(s.payrollModeMonth)),
+                ButtonSegment(value: true, label: Text(s.payrollModeRange)),
+              ],
+              selected: {_customRange},
+              onSelectionChanged: (v) => setState(() => _customRange = v.first),
+            ),
+            const SizedBox(height: 12),
+            if (_customRange) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: DateField(label: s.payrollRangeFrom, value: _from, onChanged: (d) => setState(() => _from = d)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DateField(label: s.payrollRangeTo, value: _to, onChanged: (d) => setState(() => _to = d)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(s.payrollRangeHelper, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+            ] else
             Row(
               children: [
                 Expanded(

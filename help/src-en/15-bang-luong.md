@@ -55,6 +55,8 @@ NET:    GROSS - TOTAL_INSURANCE - PIT
 2. In the **Payroll** tab click **Generate payroll**.
 3. Choose **Month / Year**; leave the employee field empty to generate for everyone in your scope, or search and add people one by one, then click **Create**.
 
+> **By date range:** pick *By date range* (*From date* – *To date*, up to 93 days) instead of the month. The payslip only counts approved attendance in that range; standard days follow the work calendar; the range must not overlap another payslip of the same employee (including monthly ones). Tax / insurance still follow the month of the end date — the payroll formula decides whether to use them.
+
 ![Generate payroll](img:payroll-generate)
 
 If a formula fails for someone, the system tells you exactly which person and which variable caused the error.

@@ -2181,4 +2181,10 @@
   ,"auditActTimeBandCreate": "Create pay time band"
   ,"auditActTimeBandUpdate": "Update pay time band"
   ,"auditActTimeBandRates": "Update salary grade rates per band"
+  ,"payrollModeMonth": "By month"
+  ,"payrollModeRange": "By date range"
+  ,"payrollRangeFrom": "From date"
+  ,"payrollRangeTo": "To date"
+  ,"payrollRangeInvalid": "The end date must be on or after the start date"
+  ,"payrollRangeHelper": "Up to 93 days. Standard days follow the work calendar; the range must not overlap another payslip of the same employee."
 }

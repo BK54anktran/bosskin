@@ -79,15 +79,17 @@ class PayrollRepository {
     );
   }
 
+  /// Tạo phiếu lương theo tháng, hoặc theo khoảng ngày tuỳ chọn khi truyền cả [from] và [to] (V39).
   Future<Payroll> generate(int employeeId, int year, int month,
-      {int? formulaId}) async {
+      {int? formulaId, DateTime? from, DateTime? to}) async {
+    String ymd(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
     return _api.post(
       '/payrolls/generate',
       (data) => Payroll.fromJson(data as Map<String, dynamic>),
       {
         'employeeId': employeeId,
-        'year': year,
-        'month': month,
+        if (from != null && to != null) ...{'from': ymd(from), 'to': ymd(to)} else ...{'year': year, 'month': month},
         if (formulaId != null) 'formulaId': formulaId,
       },
     );
