@@ -39,6 +39,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
         private String incomeVars;
         private String allowanceVars;
         private String deductionVars;
+        private String displayVars;
     }
 
     @Override public String sheetKey()    { return "excel.sheet.salary_formula.list"; }
@@ -57,7 +58,8 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
             ExcelColumn.ofI18n("excel.col.formula.customVars",      r -> r.getCustomVars(),      (r, v) -> r.setCustomVars(v)),
             ExcelColumn.ofI18n("excel.col.formula.incomeVars",      r -> r.getIncomeVars(),      (r, v) -> r.setIncomeVars(v)),
             ExcelColumn.ofI18n("excel.col.formula.allowanceVars",   r -> r.getAllowanceVars(),   (r, v) -> r.setAllowanceVars(v)),
-            ExcelColumn.ofI18n("excel.col.formula.deductionVars",   r -> r.getDeductionVars(),   (r, v) -> r.setDeductionVars(v))
+            ExcelColumn.ofI18n("excel.col.formula.deductionVars",   r -> r.getDeductionVars(),   (r, v) -> r.setDeductionVars(v)),
+            ExcelColumn.ofI18n("excel.col.formula.displayVars",     r -> r.getDisplayVars(),     (r, v) -> r.setDisplayVars(v))
         );
     }
 
@@ -119,6 +121,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                 r.setIncomeVars(deductionVarsToText(f.getIncomeVars()));
                 r.setAllowanceVars(deductionVarsToText(f.getAllowanceVars()));
                 r.setDeductionVars(deductionVarsToText(f.getDeductionVars()));
+                r.setDisplayVars(deductionVarsToText(f.getDisplayVars()));
                 return r;
             })
             .collect(Collectors.toList());
@@ -189,6 +192,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                 Map<String, SalaryFormula.DeductionVar> incomeVars    = parseDeductionVars(data.getIncomeVars());
                 Map<String, SalaryFormula.DeductionVar> allowanceVars = parseDeductionVars(data.getAllowanceVars());
                 Map<String, SalaryFormula.DeductionVar> deductionVars = parseDeductionVars(data.getDeductionVars());
+                Map<String, SalaryFormula.DeductionVar> displayVars   = parseDeductionVars(data.getDisplayVars());
 
                 // NO_CHANGE / diff summary for existing formula
                 String diffSummary = null;
@@ -203,7 +207,8 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                     boolean sameIncome = Objects.equals(incomeVars,     formula.getIncomeVars());
                     boolean sameAllow  = Objects.equals(allowanceVars,  formula.getAllowanceVars());
                     boolean sameDeduct = Objects.equals(deductionVars,  formula.getDeductionVars());
-                    if (sameName && sameGross && sameNet && sameCustom && sameIncome && sameAllow && sameDeduct) {
+                    boolean sameDisplay = Objects.equals(displayVars, formula.getDisplayVars() != null ? formula.getDisplayVars() : Map.of());
+                    if (sameName && sameGross && sameNet && sameCustom && sameIncome && sameAllow && sameDeduct && sameDisplay) {
                         results.add(SheetImportResult.RowResult.of(rowNum, "OK", "preview.noChange"));
                         continue;
                     }
@@ -215,6 +220,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                     if (!sameIncome) parts.add("incomeVars changed");
                     if (!sameAllow)  parts.add("allowanceVars changed");
                     if (!sameDeduct) parts.add("deductionVars changed");
+                    if (!sameDisplay) parts.add("displayVars changed");
                     diffSummary = String.join(" | ", parts);
                     if (dryRun) {
                         results.add(SheetImportResult.RowResult.of(rowNum, "OK", diffSummary));
@@ -234,6 +240,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                             .incomeVars(incomeVars)
                             .allowanceVars(allowanceVars)
                             .deductionVars(deductionVars)
+                            .displayVars(displayVars)
                             .build();
                     } else {
                         if (data.getFormulaName() != null && !data.getFormulaName().isBlank())
@@ -246,6 +253,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                         formula.setIncomeVars(incomeVars);
                         formula.setAllowanceVars(allowanceVars);
                         formula.setDeductionVars(deductionVars);
+                        formula.setDisplayVars(displayVars);
                     }
                     formulaRepo.save(formula);
                 }

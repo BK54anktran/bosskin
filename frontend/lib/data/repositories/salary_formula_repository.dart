@@ -19,6 +19,7 @@ class SalaryFormulaRepository {
       Map<String, DeductionVarEntry> deductionVars = const {},
       Map<String, DeductionVarEntry> incomeVars = const {},
       Map<String, DeductionVarEntry> allowanceVars = const {},
+      Map<String, DeductionVarEntry> displayVars = const {},
   }) async {
     return _api.post(
       '/salary-formulas/validate',
@@ -30,6 +31,7 @@ class SalaryFormulaRepository {
         'deductionVars': deductionVars.map((k, v) => MapEntry(k, v.toJson())),
         'incomeVars': incomeVars.map((k, v) => MapEntry(k, v.toJson())),
         'allowanceVars': allowanceVars.map((k, v) => MapEntry(k, v.toJson())),
+        'displayVars': displayVars.map((k, v) => MapEntry(k, v.toJson())),
       },
     );
   }
@@ -44,6 +46,7 @@ class SalaryFormulaRepository {
     Map<String, DeductionVarEntry> deductionVars = const {},
     Map<String, DeductionVarEntry> incomeVars = const {},
     Map<String, DeductionVarEntry> allowanceVars = const {},
+    Map<String, DeductionVarEntry> displayVars = const {},
   }) async {
     return _api.post(
       '/salary-formulas',
@@ -58,6 +61,7 @@ class SalaryFormulaRepository {
         'deductionVars': deductionVars.map((k, v) => MapEntry(k, v.toJson())),
         'incomeVars': incomeVars.map((k, v) => MapEntry(k, v.toJson())),
         'allowanceVars': allowanceVars.map((k, v) => MapEntry(k, v.toJson())),
+        'displayVars': displayVars.map((k, v) => MapEntry(k, v.toJson())),
       },
     );
   }
@@ -72,6 +76,7 @@ class SalaryFormulaRepository {
     Map<String, DeductionVarEntry> deductionVars = const {},
     Map<String, DeductionVarEntry> incomeVars = const {},
     Map<String, DeductionVarEntry> allowanceVars = const {},
+    Map<String, DeductionVarEntry> displayVars = const {},
   }) async {
     return _api.put(
       '/salary-formulas/$id',
@@ -86,6 +91,7 @@ class SalaryFormulaRepository {
         'deductionVars': deductionVars.map((k, v) => MapEntry(k, v.toJson())),
         'incomeVars': incomeVars.map((k, v) => MapEntry(k, v.toJson())),
         'allowanceVars': allowanceVars.map((k, v) => MapEntry(k, v.toJson())),
+        'displayVars': displayVars.map((k, v) => MapEntry(k, v.toJson())),
       },
     );
   }

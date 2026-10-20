@@ -1144,6 +1144,8 @@
   ,"payGrossFormulaHint": "E.g. BASE_RATE / 22 * PRESENT_DAYS + DAY_OT * BASE_RATE / 8 * 1.5"
   ,"payNetFormulaHint": "E.g. GROSS - GROSS * SOCIAL_INS_RATE - GROSS * HEALTH_INS_RATE"
   ,"payGrossVarsHint": "Use the variable name in the Gross formula to add it; shown separately on the payslip"
+  ,"payDisplaySection": "Payslip header items"
+  ,"payDisplaySectionHint": "Display only at the top of the payslip; not added to pay and not usable as variables. Leave empty to show the 5 default rows (work days, shift hours, OT)"
   ,"payNetVarsHint": "Use the variable name in the Net formula to subtract it; shown separately on the payslip"
   ,"payHideFromFormula": "Hide from formula editor"
   ,"payShowInFormula": "Show in formula editor"

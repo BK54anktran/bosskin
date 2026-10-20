@@ -203,12 +203,18 @@ class _SelfPayslipDialog extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppTheme.textSecondary)),
               const Divider(height: 24),
-              _Row(s.presentDays, '${p.presentDays ?? '-'} / ${formatDays(p.standardWorkDays ?? 22)}'),
-              _Row(s.dayShiftHours,  '${(p.dayHours ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
-              _Row(s.nightShiftHours,'${(p.nightHours ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
-              _Row(s.otDayShift,     '${(p.dayOt ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
-              _Row(s.otNightShift,   '${(p.nightOt ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
-              _Row(s.overtimeHours, '${(p.totalOvertimeHours ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
+              if (p.displayEntries.isNotEmpty)
+                ...(p.displayEntries.values.toList()
+                      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
+                    .map((e) => _Row(e.label, formatDisplayNumber(e.amount)))
+              else ...[
+                _Row(s.presentDays, '${p.presentDays ?? '-'} / ${formatDays(p.standardWorkDays ?? 22)}'),
+                _Row(s.dayShiftHours,  '${(p.dayHours ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
+                _Row(s.nightShiftHours,'${(p.nightHours ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
+                _Row(s.otDayShift,     '${(p.dayOt ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
+                _Row(s.otNightShift,   '${(p.nightOt ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
+                _Row(s.overtimeHours, '${(p.totalOvertimeHours ?? 0).toStringAsFixed(1)} ${s.hourSuffix}'),
+              ],
               const Divider(height: 20),
               // ── Mức lương cơ bản ──
               if (p.payType == 'HOURLY') ...[

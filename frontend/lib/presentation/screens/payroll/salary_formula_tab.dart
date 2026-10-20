@@ -371,6 +371,8 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
   final Map<String, DeductionVarEntry> _incomeVars = {};
   // Allowance vars: trợ cấp
   final Map<String, DeductionVarEntry> _allowanceVars = {};
+  // Display vars: khối thông tin đầu phiếu lương
+  final Map<String, DeductionVarEntry> _displayVars = {};
 
   @override
   void initState() {
@@ -387,6 +389,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
       _deductionVars.addAll(e.deductionVars);
       _incomeVars.addAll(e.incomeVars);
       _allowanceVars.addAll(e.allowanceVars);
+      _displayVars.addAll(e.displayVars);
       try {
         _selectedGrade = widget.grades.firstWhere((g) => g.id == e.salaryGradeId);
       } catch (_) {}
@@ -397,6 +400,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
       _deductionVars.addAll(dup.deductionVars);
       _incomeVars.addAll(dup.incomeVars);
       _allowanceVars.addAll(dup.allowanceVars);
+      _displayVars.addAll(dup.displayVars);
     }
 
     _grossFocus.addListener(() {
@@ -524,6 +528,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
         deductionVars: _deductionVars,
         incomeVars: _incomeVars,
         allowanceVars: _allowanceVars,
+        displayVars: _displayVars,
       );
       if (mounted) {
         setState(() {
@@ -582,6 +587,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
             deductionVars: _deductionVars,
             incomeVars: _incomeVars,
             allowanceVars: _allowanceVars,
+            displayVars: _displayVars,
           );
         } else {
           result = await widget.repo.update(
@@ -594,6 +600,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
             deductionVars: _deductionVars,
             incomeVars: _incomeVars,
             allowanceVars: _allowanceVars,
+            displayVars: _displayVars,
           );
         }
         if (mounted) Navigator.pop(context, result);
@@ -872,6 +879,21 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                                     children: _errDeduction.map((e) => Text('⚠ $e',
                                         style: const TextStyle(color: AppTheme.error, fontSize: 11))).toList()),
                               ),
+                            if (widget.onSave == null) ...[
+                              const SizedBox(height: 8),
+                              const Divider(height: 1),
+                              const SizedBox(height: 8),
+                              // ── Thông tin hiển thị đầu phiếu ──────────────
+                              _varGroupSection(
+                                icon: Icons.visibility_outlined,
+                                color: AppTheme.primary,
+                                title: s.payDisplaySection,
+                                subtitle: s.payDisplaySectionHint,
+                                vars: _displayVars,
+                                onAdd: () => _openVarGroupDialog(_displayVars, s.payDisplaySection),
+                                onEdit: (k, v) => _openVarGroupDialog(_displayVars, s.payDisplaySection, k, v),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -1033,7 +1055,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
     required Map<String, DeductionVarEntry> vars,
     required VoidCallback onAdd,
     required void Function(String, DeductionVarEntry) onEdit,
-    required void Function(String) onInsert,
+    void Function(String)? onInsert,
   }) {
     final s = AppLocalizations.of(context);
     final entries = vars.entries.toList();
@@ -1090,11 +1112,13 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      InkWell(
-                        onTap: () => onInsert(entries[i].key),
-                        child: Icon(Icons.add_circle_outline, size: 16, color: color),
-                      ),
-                      const SizedBox(width: 8),
+                      if (onInsert != null) ...[
+                        InkWell(
+                          onTap: () => onInsert(entries[i].key),
+                          child: Icon(Icons.add_circle_outline, size: 16, color: color),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       InkWell(
                         onTap: () => onEdit(entries[i].key, entries[i].value),
                         child: Icon(Icons.edit_outlined, size: 16, color: AppTheme.textSecondary),

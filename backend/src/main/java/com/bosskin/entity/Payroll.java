@@ -208,6 +208,13 @@ public class Payroll extends BaseEntity {
     @Builder.Default
     private Map<String, DeductionEntry> allowanceEntries = new LinkedHashMap<>();
 
+    // Snapshot khối thông tin đầu phiếu (trống = hiện 5 dòng mặc định)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "display_entries", columnDefinition = "JSON")
+    @JsonDeserialize(as = LinkedHashMap.class)
+    @Builder.Default
+    private Map<String, DeductionEntry> displayEntries = new LinkedHashMap<>();
+
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class DeductionEntry {
         private String label;

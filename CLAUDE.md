@@ -365,7 +365,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V39** (`V39__payroll_custom_period.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V40** (`V40__payslip_display_vars.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -381,7 +381,8 @@ V36 bán kính chấm công của địa điểm (`work_locations.radius_meters`
 V37 ghi chú lúc chấm (`attendances.check_in_note` / `check_out_note`, ≤ 255 ký tự; body `note` của `/attendances/self/check-in|out`, trả ở `AttendanceDTO.Response`, FE ô "Ghi chú" ở màn Check-in + hiện ở lịch sử; quản lý xem qua biểu tượng `widgets/punch_note_overlay.dart` ở ô giờ vào / ra tab Theo ngày + Bảng công, và 2 cột chỉ đọc "Ghi chú check-in/out" trong Excel xuất bảng công / theo ngày; test `PunchNoteTest`)
 V38 khung giờ tính công (`time_bands`, `salary_grade_band_rates`, `attendances.snap_band_hours`, `companies.time_band_enabled`; xem mục "Khung giờ tính công")
 V39 phiếu lương theo khoảng ngày (`payrolls.period_type` MONTHLY | CUSTOM, unique `uq_payroll_monthly` + `uq_payroll_period`; `POST /payrolls/generate` nhận `{from,to}`; xem `docs/thiet-ke/phieu-luong-khoang-ngay.md`)
-→ Migration tiếp theo phải là **V40**
+V40 khối thông tin đầu phiếu lương do công ty khai (`salary_formulas.display_vars`, `payrolls.display_entries`; nhóm `displayVars` của công thức, không cộng vào lương, trống = 5 dòng mặc định; xem `docs/he-thong/nghiep-vu.md`)
+→ Migration tiếp theo phải là **V41**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

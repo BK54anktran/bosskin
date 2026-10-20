@@ -51,6 +51,10 @@ NET:    GROSS - TOTAL_INSURANCE - PIT
 > **Lưu ý:** Mức giảm trừ gia cảnh, biểu thuế và trần bảo hiểm do quản trị hệ thống cập nhật theo luật (theo ngày hiệu lực); kỳ lương dùng
 > chính sách hiệu lực ở **ngày cuối kỳ**. Đừng viết cứng các con số này vào công thức.
 
+**Thông tin đầu phiếu:** trong hộp soạn công thức có nhóm *Thông tin đầu phiếu lương* (cạnh *Thu nhập*, *Trợ cấp*, *Khoản khấu trừ*): mỗi dòng gồm
+tên hiển thị + biểu thức (ví dụ `PRESENT_DAYS`, `TIME_7_17`). Các dòng này chỉ **hiện ở đầu phiếu**, không cộng vào lương và không dùng làm biến.
+Để trống thì phiếu giữ 5 dòng mặc định (ngày công, giờ ca ngày / đêm, OT ngày / đêm). Phiếu đã tạo giữ nguyên, bấm *Tính lại theo công thức* để áp dụng.
+
 ## Tạo bảng lương tháng
 
 1. Đảm bảo công của kỳ đã **duyệt** và (nên) **khoá kỳ công**.

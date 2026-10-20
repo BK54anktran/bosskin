@@ -91,4 +91,34 @@ class PayrollCustomPeriodTest extends IntegrationTest {
         assertThat(api.post(accountant, "/api/v1/payrolls/generate", Map.of(
             "employeeId", e.id(), "year", 2026, "month", 11, "formulaId", formula)).status()).isEqualTo(409);
     }
+
+    @Test
+    @DisplayName("Khối thông tin đầu phiếu (displayVars): lưu theo công thức, tính vào phiếu, không cộng vào lương, công thức không có thì rỗng")
+    void displayVars() {
+        var c = fixture.standardCompany();
+        var e = c.emp(8);
+        String accountant = c.tokenOf(c.emp(2));
+        workFullDay(c, e, MON);
+        Map<String, Object> body = new HashMap<>();
+        body.put("salaryGradeId", c.salaryGrades.get("NGAY300"));
+        body.put("name", "Có khối đầu");
+        body.put("effectiveDate", "2026-01-01");
+        body.put("expressionGross", "PRESENT_DAYS * 100000");
+        body.put("expressionNet", "GROSS");
+        body.put("displayVars", Map.of("SHOW_DAYS", Map.of("label", "Ngày làm", "expression", "PRESENT_DAYS", "sortOrder", 0)));
+        var f = api.post(c.adminToken, "/api/v1/salary-formulas", body).expectOk();
+        assertThat(f.body().path("displayVars").path("SHOW_DAYS").path("label").asText()).isEqualTo("Ngày làm");
+
+        var p = api.post(accountant, "/api/v1/payrolls/generate", generate(c, e, f.id(), "2026-11-02", "2026-11-08")).expectOk().body();
+        assertThat(p.path("displayEntries").path("SHOW_DAYS").path("label").asText()).isEqualTo("Ngày làm");
+        assertThat(p.path("displayEntries").path("SHOW_DAYS").path("amount").asDouble()).isEqualTo(1.0);
+        assertThat(p.path("grossSalary").asDouble()).as("khối đầu không cộng vào lương").isEqualTo(100_000d);
+
+        var other = c.emp(9);
+        long plain = api.post(c.adminToken, "/api/v1/salary-formulas", Map.of(
+            "salaryGradeId", c.salaryGrades.get("NGAY300"), "name", "Không khối đầu",
+            "effectiveDate", "2026-01-01", "expressionGross", "1000", "expressionNet", "GROSS")).expectOk().id();
+        var q = api.post(accountant, "/api/v1/payrolls/generate", generate(c, other, plain, "2026-11-02", "2026-11-08")).expectOk().body();
+        assertThat(q.path("displayEntries").size()).isZero();
+    }
 }

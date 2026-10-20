@@ -209,6 +209,7 @@ public class PayrollService {
         Map<String, Payroll.DeductionEntry> customDeductions = new java.util.LinkedHashMap<>();
         Map<String, Payroll.DeductionEntry> incomeEntries    = new java.util.LinkedHashMap<>();
         Map<String, Payroll.DeductionEntry> allowanceEntries = new java.util.LinkedHashMap<>();
+        Map<String, Payroll.DeductionEntry> displayEntries   = new java.util.LinkedHashMap<>();
 
         // Bước J: công chuẩn / ngày lễ theo lịch tuần của phòng + danh sách ngày lễ
         WorkCalendarService.CalendarView calendar = workCalendarService.view(employee.getCompany().getId(), period.from(), period.to());
@@ -241,6 +242,9 @@ public class PayrollService {
         java.util.Set<String> roots = new java.util.HashSet<>(IMPLICIT_SYSTEM_VARS);
         roots.addAll(formulaEngine.referencedVariables(formula.getExpressionGross()));
         roots.addAll(formulaEngine.referencedVariables(formula.getExpressionNet()));
+        if (formula.getDisplayVars() != null) {
+            formula.getDisplayVars().values().forEach(v -> { if (v != null) roots.addAll(formulaEngine.referencedVariables(v.getExpression())); });
+        }
         for (var group : java.util.Arrays.asList(formula.getDeductionVars(), formula.getIncomeVars(), formula.getAllowanceVars())) {
             if (group == null) continue;
             group.forEach((k, v) -> { roots.add(k); if (v != null) roots.addAll(formulaEngine.referencedVariables(v.getExpression())); });
@@ -299,6 +303,7 @@ public class PayrollService {
             evaluateVarGroup(sortedByOrder(formula.getDeductionVars()), vars, customDeductions);
             evaluateVarGroup(sortedByOrder(formula.getIncomeVars()),    vars, incomeEntries);
             evaluateVarGroup(sortedByOrder(formula.getAllowanceVars()), vars, allowanceEntries);
+            evaluateDisplayGroup(sortedByOrder(formula.getDisplayVars()), vars, displayEntries);
 
             netSalary = labeled("NET", formula.getExpressionNet(), vars)
                 .subtract(manual.otherDeductionsOrZero());
@@ -326,6 +331,7 @@ public class PayrollService {
             .customDeductions(customDeductions)
             .incomeEntries(incomeEntries)
             .allowanceEntries(allowanceEntries)
+            .displayEntries(displayEntries)
             .netSalary(netSalary)
             .payType(grade != null ? grade.getPayType().name() : null)
             .salaryGradeId(grade != null ? grade.getId() : null)
@@ -408,6 +414,7 @@ public class PayrollService {
         dst.setCustomDeductions(src.getCustomDeductions());
         dst.setIncomeEntries(src.getIncomeEntries());
         dst.setAllowanceEntries(src.getAllowanceEntries());
+        dst.setDisplayEntries(src.getDisplayEntries());
         dst.setNetSalary(src.getNetSalary());
         dst.setPayType(src.getPayType());
         dst.setSalaryGradeId(src.getSalaryGradeId());
@@ -532,6 +539,21 @@ public class PayrollService {
                 .setScale(2, RoundingMode.HALF_UP);
             target.put(entry.getKey(), new Payroll.DeductionEntry(dv.getLabel(), amount, dv.getSortOrder()));
             vars.put(entry.getKey(), amount);
+        }
+    }
+
+    /** Khối thông tin đầu phiếu: chỉ tính và lưu để hiện, không thành biến cho công thức khác. */
+    private void evaluateDisplayGroup(
+        Map<String, SalaryFormula.DeductionVar> group,
+        Map<String, BigDecimal> vars,
+        Map<String, Payroll.DeductionEntry> target
+    ) throws FormulaEngine.FormulaEvaluationException {
+        if (group == null) return;
+        for (Map.Entry<String, SalaryFormula.DeductionVar> entry : group.entrySet()) {
+            SalaryFormula.DeductionVar dv = objectMapper.convertValue(entry.getValue(), SalaryFormula.DeductionVar.class);
+            if (dv == null || dv.getExpression() == null) continue;
+            BigDecimal amount = labeled(entry.getKey(), dv.getExpression(), vars).setScale(2, RoundingMode.HALF_UP);
+            target.put(entry.getKey(), new Payroll.DeductionEntry(dv.getLabel(), amount, dv.getSortOrder()));
         }
     }
 

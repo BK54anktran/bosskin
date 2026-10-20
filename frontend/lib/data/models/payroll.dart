@@ -89,6 +89,7 @@ class Payroll {
   final Map<String, PayrollDeductionEntry> customDeductions;
   final Map<String, PayrollDeductionEntry> incomeEntries;
   final Map<String, PayrollDeductionEntry> allowanceEntries;
+  final Map<String, PayrollDeductionEntry> displayEntries;
   final double netSalary;
 
   /// Tổng khấu trừ thống nhất (khớp backend Payroll.totalDeduction, Excel, báo cáo): GROSS − NET.
@@ -145,6 +146,7 @@ class Payroll {
     required this.otherDeductions,
     this.customDeductions = const {},
     this.incomeEntries = const {},
+    this.displayEntries = const {},
     this.allowanceEntries = const {},
     required this.netSalary,
     this.salaryGradeId,
@@ -194,6 +196,8 @@ class Payroll {
         customDeductions: (j['customDeductions'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(k, PayrollDeductionEntry.fromJson(v as Map<String, dynamic>))),
         incomeEntries: (j['incomeEntries'] as Map<String, dynamic>? ?? {})
+            .map((k, v) => MapEntry(k, PayrollDeductionEntry.fromJson(v as Map<String, dynamic>))),
+        displayEntries: (j['displayEntries'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(k, PayrollDeductionEntry.fromJson(v as Map<String, dynamic>))),
         allowanceEntries: (j['allowanceEntries'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(k, PayrollDeductionEntry.fromJson(v as Map<String, dynamic>))),

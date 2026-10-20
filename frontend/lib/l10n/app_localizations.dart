@@ -6297,6 +6297,18 @@ abstract class AppLocalizations {
   /// **'Dùng tên biến trong công thức Gross để cộng, hiển thị riêng trên phiếu lương'**
   String get payGrossVarsHint;
 
+  /// No description provided for @payDisplaySection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin đầu phiếu lương'**
+  String get payDisplaySection;
+
+  /// No description provided for @payDisplaySectionHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ để hiển thị ở đầu phiếu, không cộng vào lương và không dùng làm biến. Để trống = hiện 5 dòng mặc định (ngày công, giờ ca, OT)'**
+  String get payDisplaySectionHint;
+
   /// No description provided for @payNetVarsHint.
   ///
   /// In vi, this message translates to:

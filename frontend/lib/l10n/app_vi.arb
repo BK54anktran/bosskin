@@ -1147,6 +1147,8 @@
   ,"payGrossFormulaHint": "Vd: BASE_RATE / 22 * PRESENT_DAYS + DAY_OT * BASE_RATE / 8 * 1.5"
   ,"payNetFormulaHint": "Vd: GROSS - GROSS * SOCIAL_INS_RATE - GROSS * HEALTH_INS_RATE"
   ,"payGrossVarsHint": "Dùng tên biến trong công thức Gross để cộng, hiển thị riêng trên phiếu lương"
+  ,"payDisplaySection": "Thông tin đầu phiếu lương"
+  ,"payDisplaySectionHint": "Chỉ để hiển thị ở đầu phiếu, không cộng vào lương và không dùng làm biến. Để trống = hiện 5 dòng mặc định (ngày công, giờ ca, OT)"
   ,"payNetVarsHint": "Dùng tên biến trong công thức Net để trừ, hiển thị riêng trên phiếu lương"
   ,"payHideFromFormula": "Ẩn khỏi công thức"
   ,"payShowInFormula": "Hiện trong công thức"

@@ -67,6 +67,7 @@ public class SalaryFormulaController {
         Map<String, SalaryFormula.DeductionVar> deductionVars = body.getDeductionVars() != null ? body.getDeductionVars() : Map.of();
         Map<String, SalaryFormula.DeductionVar> incomeVars    = body.getIncomeVars()    != null ? body.getIncomeVars()    : Map.of();
         Map<String, SalaryFormula.DeductionVar> allowanceVars = body.getAllowanceVars() != null ? body.getAllowanceVars() : Map.of();
+        Map<String, SalaryFormula.DeductionVar> displayVars   = body.getDisplayVars()   != null ? body.getDisplayVars()   : Map.of();
 
         Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
         baseForPrivate.addAll(globalVars.keySet());
@@ -80,7 +81,7 @@ public class SalaryFormulaController {
 
         List<String> errPrivate = formulaEngine.validateCustomVars(privateVars, baseForPrivate);
         List<String> errDeduction = new java.util.ArrayList<>();
-        for (Map<String, SalaryFormula.DeductionVar> group : List.of(deductionVars, incomeVars, allowanceVars)) {
+        for (Map<String, SalaryFormula.DeductionVar> group : List.of(deductionVars, incomeVars, allowanceVars, displayVars)) {
             for (Map.Entry<String, SalaryFormula.DeductionVar> e : group.entrySet()) {
                 if (e.getValue() == null || e.getValue().getExpression() == null) continue;
                 List<String> errs = formulaEngine.validate(e.getValue().getExpression(), allowed);
@@ -107,7 +108,8 @@ public class SalaryFormulaController {
         Map<String, SalaryFormula.DeductionVar> deductionVars = body.getDeductionVars() != null ? body.getDeductionVars() : Map.of();
         Map<String, SalaryFormula.DeductionVar> incomeVars    = body.getIncomeVars()    != null ? body.getIncomeVars()    : Map.of();
         Map<String, SalaryFormula.DeductionVar> allowanceVars = body.getAllowanceVars() != null ? body.getAllowanceVars() : Map.of();
-        validateOrThrow(body.getExpressionGross(), body.getExpressionNet(), privateVars, deductionVars, incomeVars, allowanceVars, user.getCompany().getId());
+        Map<String, SalaryFormula.DeductionVar> displayVars   = body.getDisplayVars()   != null ? body.getDisplayVars()   : Map.of();
+        validateOrThrow(body.getExpressionGross(), body.getExpressionNet(), privateVars, deductionVars, incomeVars, allowanceVars, displayVars, user.getCompany().getId());
 
         SalaryFormula formula = SalaryFormula.builder()
                 .salaryGrade(grade)
@@ -119,6 +121,7 @@ public class SalaryFormulaController {
                 .deductionVars(withSortOrder(deductionVars))
                 .incomeVars(withSortOrder(incomeVars))
                 .allowanceVars(withSortOrder(allowanceVars))
+                .displayVars(withSortOrder(displayVars))
                 .build();
         return ResponseEntity.status(HttpStatus.CREATED).body(SalaryFormulaDTO.from(formulaRepo.save(formula)));
     }
@@ -138,7 +141,8 @@ public class SalaryFormulaController {
         Map<String, SalaryFormula.DeductionVar> deductionVars = body.getDeductionVars() != null ? body.getDeductionVars() : Map.of();
         Map<String, SalaryFormula.DeductionVar> incomeVars    = body.getIncomeVars()    != null ? body.getIncomeVars()    : Map.of();
         Map<String, SalaryFormula.DeductionVar> allowanceVars = body.getAllowanceVars() != null ? body.getAllowanceVars() : Map.of();
-        validateOrThrow(body.getExpressionGross(), body.getExpressionNet(), privateVars, deductionVars, incomeVars, allowanceVars, user.getCompany().getId());
+        Map<String, SalaryFormula.DeductionVar> displayVars   = body.getDisplayVars()   != null ? body.getDisplayVars()   : Map.of();
+        validateOrThrow(body.getExpressionGross(), body.getExpressionNet(), privateVars, deductionVars, incomeVars, allowanceVars, displayVars, user.getCompany().getId());
         formula.setName(body.getName().trim());
         if (body.getEffectiveDate() != null) formula.setEffectiveDate(body.getEffectiveDate());
         formula.setExpressionGross(body.getExpressionGross().trim());
@@ -147,6 +151,7 @@ public class SalaryFormulaController {
         formula.setDeductionVars(withSortOrder(deductionVars));
         formula.setIncomeVars(withSortOrder(incomeVars));
         formula.setAllowanceVars(withSortOrder(allowanceVars));
+        formula.setDisplayVars(withSortOrder(displayVars));
         return ResponseEntity.ok(SalaryFormulaDTO.from(formulaRepo.save(formula)));
     }
 
@@ -174,6 +179,7 @@ public class SalaryFormulaController {
                                   Map<String, SalaryFormula.DeductionVar> deductionVars,
                                   Map<String, SalaryFormula.DeductionVar> incomeVars,
                                   Map<String, SalaryFormula.DeductionVar> allowanceVars,
+                                  Map<String, SalaryFormula.DeductionVar> displayVars,
                                   Long companyId) {
         Map<String, String> globalVars = loadGlobalVars(companyId);
 
@@ -189,7 +195,7 @@ public class SalaryFormulaController {
 
         List<String> all = new java.util.ArrayList<>();
         all.addAll(formulaEngine.validateCustomVars(privateVars, baseForPrivate));
-        for (Map<String, SalaryFormula.DeductionVar> group : List.of(deductionVars, incomeVars, allowanceVars)) {
+        for (Map<String, SalaryFormula.DeductionVar> group : List.of(deductionVars, incomeVars, allowanceVars, displayVars)) {
             for (Map.Entry<String, SalaryFormula.DeductionVar> e : group.entrySet()) {
                 if (e.getValue() == null || e.getValue().getExpression() == null) continue;
                 for (String err : formulaEngine.validate(e.getValue().getExpression(), allowed))
@@ -261,6 +267,7 @@ public class SalaryFormulaController {
         private Map<String, SalaryFormula.DeductionVar> deductionVars;
         private Map<String, SalaryFormula.DeductionVar> incomeVars;
         private Map<String, SalaryFormula.DeductionVar> allowanceVars;
+        private Map<String, SalaryFormula.DeductionVar> displayVars;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -271,6 +278,7 @@ public class SalaryFormulaController {
         private Map<String, SalaryFormula.DeductionVar> deductionVars;
         private Map<String, SalaryFormula.DeductionVar> incomeVars;
         private Map<String, SalaryFormula.DeductionVar> allowanceVars;
+        private Map<String, SalaryFormula.DeductionVar> displayVars;
     }
 
     @Getter @Builder
@@ -299,6 +307,7 @@ public class SalaryFormulaController {
         private Map<String, SalaryFormula.DeductionVar> deductionVars;
         private Map<String, SalaryFormula.DeductionVar> incomeVars;
         private Map<String, SalaryFormula.DeductionVar> allowanceVars;
+        private Map<String, SalaryFormula.DeductionVar> displayVars;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
         private LocalDateTime createdAt;
 
@@ -319,6 +328,7 @@ public class SalaryFormulaController {
                     .deductionVars(SalaryFormulaController.sortedByOrder(f.getDeductionVars() != null ? f.getDeductionVars() : Map.of()))
                     .incomeVars(SalaryFormulaController.sortedByOrder(f.getIncomeVars() != null ? f.getIncomeVars() : Map.of()))
                     .allowanceVars(SalaryFormulaController.sortedByOrder(f.getAllowanceVars() != null ? f.getAllowanceVars() : Map.of()))
+                    .displayVars(SalaryFormulaController.sortedByOrder(f.getDisplayVars() != null ? f.getDisplayVars() : Map.of()))
                     .createdAt(f.getCreatedAt())
                     .build();
         }

@@ -43,6 +43,7 @@ public class PayrollDTO {
         private BigDecimal otherDeductions;
         private Map<String, Payroll.DeductionEntry> customDeductions;
         private Map<String, Payroll.DeductionEntry> incomeEntries;
+        private Map<String, Payroll.DeductionEntry> displayEntries;
         private Map<String, Payroll.DeductionEntry> allowanceEntries;
         private BigDecimal netSalary;
         private Long salaryGradeId;
@@ -102,6 +103,7 @@ public class PayrollDTO {
                     .otherDeductions(p.getOtherDeductions())
                     .customDeductions(p.getCustomDeductions() != null ? p.getCustomDeductions() : Map.of())
                     .incomeEntries(p.getIncomeEntries() != null ? p.getIncomeEntries() : Map.of())
+                    .displayEntries(p.getDisplayEntries() != null ? p.getDisplayEntries() : Map.of())
                     .allowanceEntries(p.getAllowanceEntries() != null ? p.getAllowanceEntries() : Map.of())
                     .netSalary(p.getNetSalary())
                     // Ưu tiên snapshot trong payroll, fallback sang grade hiện tại của employee

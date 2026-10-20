@@ -3289,6 +3289,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use the variable name in the Gross formula to add it; shown separately on the payslip';
 
   @override
+  String get payDisplaySection => 'Payslip header items';
+
+  @override
+  String get payDisplaySectionHint =>
+      'Display only at the top of the payslip; not added to pay and not usable as variables. Leave empty to show the 5 default rows (work days, shift hours, OT)';
+
+  @override
   String get payNetVarsHint =>
       'Use the variable name in the Net formula to subtract it; shown separately on the payslip';
 

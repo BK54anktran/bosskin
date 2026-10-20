@@ -32,6 +32,9 @@ String formatDays(num v) {
   return v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
 }
 
+/// Số trong khối thông tin đầu phiếu lương: phân cách nghìn theo ngôn ngữ, tối đa 2 số lẻ (10.0 → "10", 7.5 → "7,5").
+String formatDisplayNumber(num v) => NumberFormat('#,##0.##', moneyLocale()).format(v);
+
 /// Ngôn ngữ định dạng số tiền theo ngôn ngữ app: vi → 12.000.000, en → 12,000,000 (luôn giữ ký hiệu đồng).
 String moneyLocale() => LanguageService.instance.isEnglish ? 'en_US' : 'vi_VN';
 

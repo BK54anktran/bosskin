@@ -67,6 +67,13 @@ public class SalaryFormula extends BaseEntity {
     @Builder.Default
     private Map<String, DeductionVar> allowanceVars = new LinkedHashMap<>();
 
+    // Display vars: thông tin hiển thị đầu phiếu lương (không cộng vào Gross, không thành biến)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "display_vars", columnDefinition = "JSON")
+    @JsonDeserialize(as = LinkedHashMap.class)
+    @Builder.Default
+    private Map<String, DeductionVar> displayVars = new LinkedHashMap<>();
+
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class DeductionVar {
         private String label;

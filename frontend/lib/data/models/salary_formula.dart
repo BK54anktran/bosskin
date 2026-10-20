@@ -28,6 +28,7 @@ class SalaryFormula {
   final Map<String, DeductionVarEntry> deductionVars;
   final Map<String, DeductionVarEntry> incomeVars;
   final Map<String, DeductionVarEntry> allowanceVars;
+  final Map<String, DeductionVarEntry> displayVars;
   final DateTime? createdAt;
 
   const SalaryFormula({
@@ -45,6 +46,7 @@ class SalaryFormula {
     this.deductionVars = const {},
     this.incomeVars = const {},
     this.allowanceVars = const {},
+    this.displayVars = const {},
     this.createdAt,
   });
 
@@ -66,6 +68,8 @@ class SalaryFormula {
         incomeVars: (j['incomeVars'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(k, DeductionVarEntry.fromJson(v as Map<String, dynamic>))),
         allowanceVars: (j['allowanceVars'] as Map<String, dynamic>? ?? {})
+            .map((k, v) => MapEntry(k, DeductionVarEntry.fromJson(v as Map<String, dynamic>))),
+        displayVars: (j['displayVars'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(k, DeductionVarEntry.fromJson(v as Map<String, dynamic>))),
         createdAt: j['createdAt'] != null ? DateTime.tryParse(j['createdAt'] as String) : null,
       );

@@ -3291,6 +3291,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Dùng tên biến trong công thức Gross để cộng, hiển thị riêng trên phiếu lương';
 
   @override
+  String get payDisplaySection => 'Thông tin đầu phiếu lương';
+
+  @override
+  String get payDisplaySectionHint =>
+      'Chỉ để hiển thị ở đầu phiếu, không cộng vào lương và không dùng làm biến. Để trống = hiện 5 dòng mặc định (ngày công, giờ ca, OT)';
+
+  @override
   String get payNetVarsHint =>
       'Dùng tên biến trong công thức Net để trừ, hiển thị riêng trên phiếu lương';
 

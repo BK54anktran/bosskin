@@ -51,6 +51,10 @@ NET:    GROSS - TOTAL_INSURANCE - PIT
 > **Note:** Family deduction amounts, the tax table and insurance caps are updated by the system administrator according to the law (by effective date); a payroll period uses the
 > policy in effect on the **last day of the period**. Do not hard-code these numbers in formulas.
 
+**Payslip header items:** the formula editor has a *Payslip header items* group (next to *Income*, *Allowances* and *Deduction items*): each row is a display
+name plus an expression (for example `PRESENT_DAYS`, `TIME_7_17`). These rows are **only shown at the top of the payslip**; they are not added to pay and cannot be used as variables.
+Leave it empty to keep the 5 default rows (work days, day / night shift hours, day / night OT). Existing payslips keep their layout; press *Recalculate by formula* to apply.
+
 ## Generate the monthly payroll
 
 1. Make sure the period's attendance is **approved** and (preferably) the **attendance period is locked**.

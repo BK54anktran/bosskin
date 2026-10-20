@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V39 – payroll custom period**, 58 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V40 – payslip display vars**, 58 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -1003,6 +1003,7 @@ Duy nhất: (employee_id, monthly_key) · (employee_id, period_from, period_to)
 | `employer_unemployment_ins` | decimal(15,2) | có | ∅ |  |
 | `period_type` | enum('MONTHLY','CUSTOM') |  | MONTHLY |  |
 | `monthly_key` | varchar(7) | có | ∅ |  |
+| `display_entries` | json | có | ∅ |  |
 
 ### salary_formulas
 
@@ -1020,6 +1021,7 @@ Duy nhất: (employee_id, monthly_key) · (employee_id, period_from, period_to)
 | `deduction_vars` | json | có | ∅ |  |
 | `income_vars` | json | có | ∅ | Thu nháº­p thÃªm: {"VAR": {label, expression}} |
 | `allowance_vars` | json | có | ∅ | Trá»£ cáº¥p: {"VAR": {label, expression}} |
+| `display_vars` | json | có | ∅ |  |
 
 ### salary_grade_band_rates
 
