@@ -228,6 +228,8 @@ class ProfileService {
     int? checkInOutNotifMinutes,
     bool? lateAlert,
     bool? earlyLeaveAlert,
+    bool? absentAlert,
+    int? absentMinutes,
   }) async {
     await _dio.patch('/profile/notification-settings', data: {
       'fcmToken': fcmToken,
@@ -235,6 +237,8 @@ class ProfileService {
       'checkInOutNotifMinutes': checkInOutNotifMinutes,
       if (lateAlert != null) 'lateAlert': lateAlert,
       if (earlyLeaveAlert != null) 'earlyLeaveAlert': earlyLeaveAlert,
+      if (absentAlert != null) 'absentAlert': absentAlert,
+      if (absentMinutes != null) 'absentMinutes': absentMinutes,
     });
   }
 
@@ -258,6 +262,10 @@ class NotificationSettings {
   final bool lateAlert;
   final bool earlyLeaveAlert;
 
+  /// Báo vắng: bật + số phút chờ sau giờ vào ca (mặc định 15).
+  final bool absentAlert;
+  final int absentMinutes;
+
   /// Có nhân viên quản lý trực tiếp → hiện mục báo đi trễ / về sớm.
   final bool manager;
 
@@ -268,6 +276,8 @@ class NotificationSettings {
     this.checkInOutNotifMinutes,
     this.lateAlert = false,
     this.earlyLeaveAlert = false,
+    this.absentAlert = false,
+    this.absentMinutes = 15,
     this.manager = false,
   });
 
@@ -279,6 +289,8 @@ class NotificationSettings {
         checkInOutNotifMinutes: (j['checkInOutNotifMinutes'] as num?)?.toInt(),
         lateAlert: j['lateAlert'] as bool? ?? false,
         earlyLeaveAlert: j['earlyLeaveAlert'] as bool? ?? false,
+        absentAlert: j['absentAlert'] as bool? ?? false,
+        absentMinutes: (j['absentMinutes'] as num?)?.toInt() ?? 15,
         manager: j['manager'] as bool? ?? false,
       );
 }

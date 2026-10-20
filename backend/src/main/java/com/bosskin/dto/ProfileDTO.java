@@ -137,6 +137,8 @@ public class ProfileDTO {
         private Integer checkInOutNotifMinutes;  // null = tắt thông báo check-in/out
         private Boolean lateAlert;               // quản lý: báo nhân viên đi trễ; null = giữ nguyên
         private Boolean earlyLeaveAlert;         // quản lý: báo nhân viên về sớm; null = giữ nguyên
+        private Boolean absentAlert;             // quản lý: báo nhân viên vắng (quá giờ vào ca mà chưa check-in); null = giữ nguyên
+        private Integer absentMinutes;           // số phút chờ sau giờ vào ca (5–120); null = giữ nguyên
     }
 
     /** Gửi thông báo thử tới thiết bị đang gắn với tài khoản. Tiêu đề / nội dung do app gửi lên (đã dịch theo ngôn ngữ người dùng). */
@@ -155,6 +157,8 @@ public class ProfileDTO {
         private Integer checkInOutNotifMinutes;
         private boolean lateAlert;
         private boolean earlyLeaveAlert;
+        private boolean absentAlert;
+        private int absentMinutes;               // số phút chờ báo vắng (mặc định 15)
         private boolean manager;                 // có nhân viên quản lý trực tiếp → hiện mục báo đi trễ / về sớm
     }
 }

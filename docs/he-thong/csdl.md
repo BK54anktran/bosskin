@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V40 – payslip display vars**, 58 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V41 – absent alert**, 58 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -256,6 +256,8 @@ Duy nhất: (employee_id) · (email_key)
 | `check_in_out_notif_minutes` | int | có | ∅ | Sá»‘ phÃºt trÆ°á»›c ca (check-in) / sau ca (check-out) Ä‘á»ƒ gá»­i thÃ´ng bÃ¡o. NULL = táº¯t |
 | `notif_late_alert` | tinyint(1) |  | 0 |  |
 | `notif_early_leave_alert` | tinyint(1) |  | 0 |  |
+| `notif_absent_alert` | tinyint(1) |  | 0 |  |
+| `notif_absent_minutes` | int | có | ∅ |  |
 | `email_key` | varchar(100) | có | ∅ |  |
 | `must_change_password` | tinyint(1) |  | 0 |  |
 | `totp_secret` | varchar(64) | có | ∅ |  |
@@ -567,6 +569,7 @@ Duy nhất: (company_id, contract_no_key)
 | `reminder_sent_at` | datetime | có | ∅ |  |
 | `check_in_notif_sent_at` | datetime | có | ∅ |  |
 | `check_out_notif_sent_at` | datetime | có | ∅ |  |
+| `absent_alert_sent_at` | datetime(6) | có | ∅ |  |
 | `snapshot_shift_type` | varchar(20) | có | ∅ |  |
 | `snapshot_required_minutes` | int | có | ∅ |  |
 | `work_location_id` | bigint | có | ∅ | ↗ [work_locations](#work_locations).id (set null) |

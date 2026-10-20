@@ -105,6 +105,10 @@ public class ShiftAssignment {
     @Column(name = "check_out_notif_sent_at")
     private LocalDateTime checkOutNotifSentAt;
 
+    /** V41: đã báo quản lý nhân viên vắng (quá giờ vào ca mà chưa check-in) cho phân ca này. */
+    @Column(name = "absent_alert_sent_at")
+    private LocalDateTime absentAlertSentAt;
+
     @PrePersist
     void prePersist() { createdAt = com.bosskin.core.CompanyZone.now(); }
 
@@ -153,6 +157,13 @@ public class ShiftAssignment {
         if (customBreakEnd != null) return customBreakEnd;
         if (snapshotBreakEnd != null) return snapshotBreakEnd;
         return shift != null ? shift.getBreakEnd() : null;
+    }
+
+    /** Phân ca là ca linh hoạt (không có giờ vào cố định); giờ tuỳ chỉnh và ca cũ chưa có loại coi là cố định. */
+    public boolean isFlexible() {
+        if (customStartTime != null) return false;
+        if (snapshotShiftType != null) return WorkShift.ShiftType.FLEXIBLE.name().equals(snapshotShiftType);
+        return shift != null && shift.isFlexible();
     }
 
     /** Số phút phải làm nếu phân ca là ca linh hoạt; null nếu ca cố định / giờ tuỳ chỉnh (Mốc 2b). */

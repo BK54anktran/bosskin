@@ -72,7 +72,9 @@ mở menu **Thông báo** (nhóm *Của tôi*) để xem toàn bộ, đánh dấ
   Cài đặt cũng lưu theo tài khoản. Thông báo đẩy (hiện ngoài màn hình) chỉ gửi tới một máy — máy bạn bật thông báo sau cùng.
 - Tab **Cài đặt**: **Nhắc nhở ca làm** (nhận thông báo trước khi ca bắt đầu), **Thông báo check-in / check-out nhanh** (nút chấm công ngay trên thông báo, điện thoại),
   và — nếu bạn là quản lý trực tiếp của nhân viên — **Báo cho quản lý**: **Nhân viên đi trễ** / **Nhân viên về sớm** (báo khi nhân viên bạn quản lý
-  check-in trễ hoặc check-out sớm hơn giờ kết thúc ca, theo dung sai của công ty). Bật / tắt rồi bấm **Lưu**.
+  check-in trễ hoặc check-out sớm hơn giờ kết thúc ca, theo dung sai của công ty) và **Nhân viên vắng mặt** (báo khi nhân viên có ca nhưng quá giờ vào ca mà vẫn chưa check-in;
+  chọn số phút ở ô **Báo sau khi quá giờ vào ca (phút)**, từ 5 đến 120, mặc định 15). Mỗi ca chỉ báo một lần; không báo cho ca linh hoạt, ngày lễ nghỉ, ngày nhân viên đã có đơn nghỉ được duyệt.
+  Bật / tắt rồi bấm **Lưu**.
 - **Gửi thông báo thử**: bật ít nhất một loại rồi bấm, vài giây sau máy đang nhận thông báo của bạn hiện một thông báo (và thông báo cũng nằm trong hộp thư). Không thấy thì kiểm tra quyền thông báo
   của ứng dụng trong cài đặt điện thoại; nếu app báo "Máy chủ chưa bật thông báo đẩy" thì báo quản trị hệ thống.
 - Bản web cũng nhận được thông báo: lần đầu bấm **Lưu** hoặc **Gửi thông báo thử**, trình duyệt hỏi quyền — chọn **Cho phép**.

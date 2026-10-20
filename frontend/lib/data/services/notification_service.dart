@@ -479,7 +479,8 @@ class NotificationService {
       final wantsPush = settings.shiftReminderMinutes != null ||
           settings.checkInOutNotifMinutes != null ||
           settings.lateAlert ||
-          settings.earlyLeaveAlert;
+          settings.earlyLeaveAlert ||
+          settings.absentAlert;
       if (!wantsPush && !settings.enabled) return;
       await ProfileService.instance.updateNotificationSettings(
         fcmToken: t,
@@ -597,6 +598,8 @@ class NotificationService {
     required int? checkInOutNotifMinutes,
     bool? lateAlert,
     bool? earlyLeaveAlert,
+    bool? absentAlert,
+    int? absentMinutes,
   }) async {
     final token = await deviceToken();
     await ProfileService.instance.updateNotificationSettings(
@@ -605,6 +608,8 @@ class NotificationService {
       checkInOutNotifMinutes: checkInOutNotifMinutes,
       lateAlert: lateAlert,
       earlyLeaveAlert: earlyLeaveAlert,
+      absentAlert: absentAlert,
+      absentMinutes: absentMinutes,
     );
   }
 
@@ -614,6 +619,8 @@ class NotificationService {
     required int? checkInOutNotifMinutes,
     bool? lateAlert,
     bool? earlyLeaveAlert,
+    bool? absentAlert,
+    int? absentMinutes,
   }) =>
       ProfileService.instance.updateNotificationSettings(
         fcmToken: null,
@@ -621,5 +628,7 @@ class NotificationService {
         checkInOutNotifMinutes: checkInOutNotifMinutes,
         lateAlert: lateAlert,
         earlyLeaveAlert: earlyLeaveAlert,
+        absentAlert: absentAlert,
+        absentMinutes: absentMinutes,
       );
 }

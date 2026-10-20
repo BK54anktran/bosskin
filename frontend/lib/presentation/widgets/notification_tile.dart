@@ -60,6 +60,7 @@ class NotificationTile extends StatelessWidget {
       'CHECK_OUT_REMINDER' => Icons.logout_outlined,
       'ATTENDANCE_LATE'    => Icons.schedule_outlined,
       'ATTENDANCE_EARLY'   => Icons.directions_run_outlined,
+      'ATTENDANCE_ABSENT'  => Icons.person_off_outlined,
       _                    => Icons.notifications_outlined,
     };
   }
@@ -70,6 +71,7 @@ class NotificationTile extends StatelessWidget {
       'CHECK_OUT_REMINDER' => AppTheme.warning,
       'ATTENDANCE_LATE'    => AppTheme.warning,
       'ATTENDANCE_EARLY'   => AppTheme.warning,
+      'ATTENDANCE_ABSENT'  => AppTheme.error,
       _                    => AppTheme.primary,
     };
   }

@@ -11363,6 +11363,30 @@ abstract class AppLocalizations {
   /// **'Báo khi nhân viên bạn quản lý check-out sớm hơn giờ kết thúc ca.'**
   String get earlyLeaveAlertDesc;
 
+  /// No description provided for @absentAlertTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên vắng mặt'**
+  String get absentAlertTitle;
+
+  /// No description provided for @absentAlertDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo khi nhân viên bạn quản lý quá giờ vào ca mà vẫn chưa check-in.'**
+  String get absentAlertDesc;
+
+  /// No description provided for @absentMinutesLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo sau khi quá giờ vào ca (phút)'**
+  String get absentMinutesLabel;
+
+  /// No description provided for @absentMinutesInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số phút từ 5 đến 120'**
+  String get absentMinutesInvalid;
+
   /// No description provided for @notificationsNothingToSet.
   ///
   /// In vi, this message translates to:

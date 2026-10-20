@@ -6167,6 +6167,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notify when someone you manage checks out before the shift ends.';
 
   @override
+  String get absentAlertTitle => 'Employee is absent';
+
+  @override
+  String get absentAlertDesc =>
+      'Notify when someone you manage has not checked in after their shift has started.';
+
+  @override
+  String get absentMinutesLabel => 'Alert after shift start (minutes)';
+
+  @override
+  String get absentMinutesInvalid => 'Enter a number of minutes from 5 to 120';
+
+  @override
   String get notificationsNothingToSet =>
       'This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual.';
 

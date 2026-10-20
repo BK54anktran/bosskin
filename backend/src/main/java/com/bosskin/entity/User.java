@@ -84,6 +84,23 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
     @Builder.Default
     private boolean notifEarlyLeaveAlert = false;
 
+    /** Quản lý: nhận báo khi nhân viên mình quản lý trực tiếp vắng — quá giờ vào ca {@link #notifAbsentMinutes} phút mà chưa check-in (V41). */
+    @Column(name = "notif_absent_alert", nullable = false)
+    @Builder.Default
+    private boolean notifAbsentAlert = false;
+
+    /** Số phút chờ sau giờ vào ca trước khi báo vắng (5–120); null = {@link #DEFAULT_ABSENT_MINUTES}. */
+    @Column(name = "notif_absent_minutes")
+    private Integer notifAbsentMinutes;
+
+    public static final int DEFAULT_ABSENT_MINUTES = 15;
+    public static final int MIN_ABSENT_MINUTES = 5;
+    public static final int MAX_ABSENT_MINUTES = 120;
+
+    public int effectiveAbsentMinutes() {
+        return notifAbsentMinutes != null ? notifAbsentMinutes : DEFAULT_ABSENT_MINUTES;
+    }
+
     @Column(name = "enabled", nullable = false)
     @Builder.Default
     private boolean enabled = true;

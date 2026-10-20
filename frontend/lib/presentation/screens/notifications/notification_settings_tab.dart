@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:bosskin/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -9,7 +10,7 @@ import '../../../data/services/notification_service.dart';
 import '../../../data/services/profile_service.dart';
 
 /// Cài đặt thông báo của tài khoản (lưu ở máy chủ, dùng chung mọi thiết bị): nhắc ca, nhắc check-in / check-out,
-/// và — với quản lý trực tiếp — báo nhân viên đi trễ / về sớm.
+/// và — với quản lý trực tiếp — báo nhân viên đi trễ / về sớm / vắng mặt.
 class NotificationSettingsTab extends StatefulWidget {
   const NotificationSettingsTab({super.key});
 
@@ -34,6 +35,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   int _checkInOutMinutes = 5;
   bool _lateAlert = false;
   bool _earlyLeaveAlert = false;
+  bool _absentAlert = false;
+  final _absentMinutesCtrl = TextEditingController(text: '15');
 
   /// Nhắc ca / check-in cần gắn nhân viên; tài khoản quản trị công ty không có thì chỉ có mục báo cho quản lý (nếu có).
   bool get _hasEmployee => AuthService.instance.currentUser?.employeeId != null;
@@ -42,6 +45,18 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _absentMinutesCtrl.dispose();
+    super.dispose();
+  }
+
+  /// Số phút báo vắng hợp lệ (5–120) hoặc null.
+  int? get _absentMinutes {
+    final v = int.tryParse(_absentMinutesCtrl.text.trim());
+    return v != null && v >= 5 && v <= 120 ? v : null;
   }
 
   Future<void> _load() async {
@@ -61,6 +76,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         _checkInOutMinutes = n.checkInOutNotifMinutes ?? 5;
         _lateAlert = n.lateAlert;
         _earlyLeaveAlert = n.earlyLeaveAlert;
+        _absentAlert = n.absentAlert;
+        _absentMinutesCtrl.text = '${n.absentMinutes}';
       });
     } catch (e) {
       if (mounted) setState(() => _error = serverMsg(e));
@@ -69,7 +86,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
     }
   }
 
-  bool get _wantsPush => _shiftEnabled || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert;
+  bool get _wantsPush => _shiftEnabled || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert || _absentAlert;
 
   void _snack(String msg, {bool success = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -81,6 +98,10 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   /// Gắn thiết bị này vào tài khoản (nếu có bật gì) và lưu cài đặt.
   Future<void> _save() async {
     final s = AppLocalizations.of(context);
+    if (_manager && _absentAlert && _absentMinutes == null) {
+      _snack(s.absentMinutesInvalid);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final shift = _shiftEnabled ? _shiftMinutes : null;
@@ -91,6 +112,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           checkInOutNotifMinutes: null,
           lateAlert: false,
           earlyLeaveAlert: false,
+          absentAlert: false,
+          absentMinutes: _absentMinutes,
         );
       } else {
         // Bản web: trình duyệt chỉ cho xin quyền thông báo ngay sau một lần bấm nút
@@ -105,6 +128,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           checkInOutNotifMinutes: inOut,
           lateAlert: _lateAlert,
           earlyLeaveAlert: _earlyLeaveAlert,
+          absentAlert: _absentAlert,
+          absentMinutes: _absentMinutes,
         );
       }
       await _load();
@@ -138,6 +163,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         checkInOutNotifMinutes: _checkInOutEnabled ? _checkInOutMinutes : null,
         lateAlert: _lateAlert,
         earlyLeaveAlert: _earlyLeaveAlert,
+        absentAlert: _absentAlert,
+        absentMinutes: _absentMinutes,
       );
       await ProfileService.instance.sendTestNotification(
         title: s.notificationTestTitle,
@@ -254,6 +281,29 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
                         value: _earlyLeaveAlert,
                         onChanged: busy ? null : (v) => setState(() => _earlyLeaveAlert = v),
                       ),
+                      const SizedBox(height: 12),
+                      _NotifRow(
+                        title: s.absentAlertTitle,
+                        subtitle: s.absentAlertDesc,
+                        value: _absentAlert,
+                        onChanged: busy ? null : (v) => setState(() => _absentAlert = v),
+                      ),
+                      if (_absentAlert) ...[
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _absentMinutesCtrl,
+                          enabled: !busy,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          autovalidateMode: AutovalidateMode.always,
+                          validator: (_) => _absentMinutes == null ? s.absentMinutesInvalid : null,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                            labelText: s.absentMinutesLabel,
+                            labelStyle: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                          ),
+                        ),
+                      ],
                     ],
                     if (NotificationService.instance.available) ...[
                       const SizedBox(height: 16),

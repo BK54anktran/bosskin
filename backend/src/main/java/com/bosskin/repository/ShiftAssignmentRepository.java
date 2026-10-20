@@ -15,6 +15,32 @@ public interface ShiftAssignmentRepository extends JpaRepository<ShiftAssignment
 
     List<ShiftAssignment> findByEmployeeIdAndWorkDate(Long employeeId, LocalDate workDate);
 
+    /** Phân ca chưa báo vắng của nhân viên đang làm do một quản lý trực tiếp, trong khoảng ngày (V41). */
+    @Query("""
+        SELECT a FROM ShiftAssignment a
+        LEFT JOIN FETCH a.shift
+        JOIN FETCH a.employee e
+        WHERE e.manager.id = :managerEmployeeId
+          AND e.status = com.bosskin.entity.Employee.Status.ACTIVE
+          AND a.workDate BETWEEN :from AND :to
+          AND a.absentAlertSentAt IS NULL
+        ORDER BY a.workDate, a.id
+        """)
+    List<ShiftAssignment> findAbsentAlertCandidates(
+        @org.springframework.data.repository.query.Param("managerEmployeeId") Long managerEmployeeId,
+        @org.springframework.data.repository.query.Param("from") LocalDate from,
+        @org.springframework.data.repository.query.Param("to") LocalDate to
+    );
+
+    /** Chiếm quyền báo vắng cho phân ca: chỉ MỘT lần gọi (một instance) nhận 1, các lần sau nhận 0 (V41). */
+    @Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query("UPDATE ShiftAssignment a SET a.absentAlertSentAt = :at WHERE a.id = :id AND a.absentAlertSentAt IS NULL")
+    int claimAbsentAlert(
+        @org.springframework.data.repository.query.Param("id") Long id,
+        @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at
+    );
+
     @Query(value = """
         SELECT *
         FROM shift_assignments

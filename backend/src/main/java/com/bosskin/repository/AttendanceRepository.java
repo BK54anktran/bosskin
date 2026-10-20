@@ -36,6 +36,10 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     boolean existsByShiftAssignment_Id(Long shiftAssignmentId);
 
+    /** Các dòng công (chưa xoá) của một phân ca — dùng xét "đã check-in chưa" (V41). */
+    @Query("SELECT a FROM Attendance a WHERE a.shiftAssignment.id = :shiftAssignmentId AND a.deleted = false")
+    List<Attendance> findLiveByShiftAssignmentId(@Param("shiftAssignmentId") Long shiftAssignmentId);
+
     @Query("""
         SELECT a FROM Attendance a
         JOIN FETCH a.employee e

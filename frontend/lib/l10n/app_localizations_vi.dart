@@ -6149,6 +6149,19 @@ class AppLocalizationsVi extends AppLocalizations {
       'Báo khi nhân viên bạn quản lý check-out sớm hơn giờ kết thúc ca.';
 
   @override
+  String get absentAlertTitle => 'Nhân viên vắng mặt';
+
+  @override
+  String get absentAlertDesc =>
+      'Báo khi nhân viên bạn quản lý quá giờ vào ca mà vẫn chưa check-in.';
+
+  @override
+  String get absentMinutesLabel => 'Báo sau khi quá giờ vào ca (phút)';
+
+  @override
+  String get absentMinutesInvalid => 'Nhập số phút từ 5 đến 120';
+
+  @override
   String get notificationsNothingToSet =>
       'Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.';
 

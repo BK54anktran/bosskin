@@ -48,4 +48,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     /** Tài khoản bật nhắc check-in / check-out và có ít nhất một thiết bị nhận thông báo. */
     @Query("SELECT u FROM User u WHERE u.checkInOutNotifMinutes IS NOT NULL AND EXISTS (SELECT 1 FROM FcmToken t WHERE t.userId = u.id)")
     List<User> findAllWithDeviceAndCheckInOutNotif();
+
+    /** Quản lý (tài khoản gắn nhân viên, còn hoạt động) đã bật báo nhân viên vắng (V41). */
+    @Query("SELECT u FROM User u JOIN FETCH u.company WHERE u.notifAbsentAlert = true AND u.enabled = true AND u.employeeId IS NOT NULL")
+    List<User> findAbsentAlertManagers();
 }
