@@ -184,8 +184,9 @@ class MissedCheckoutAlertTest extends IntegrationTest {
         runAt(MON.atTime(17, 20));
         assertThat(missed(c)).as("ATT_SELF tắt").isZero();
 
-        jdbc.update("UPDATE companies SET disabled_features = NULL WHERE id = ?", c.id);
+        // Tắt công tắc quản lý TRƯỚC khi bật lại ATT_SELF: việc nền thật cũng chạy với đồng hồ giả, không để hở một lúc cả hai đều mở
         api.patch(c.tokenOf(c.emp(1)), "/api/v1/profile/notification-settings", Map.of("missedCheckoutAlert", false)).expectOk();
+        jdbc.update("UPDATE companies SET disabled_features = NULL WHERE id = ?", c.id);
         runAt(MON.atTime(17, 21));
         assertThat(missed(c)).as("quản lý tắt").isZero();
     }
