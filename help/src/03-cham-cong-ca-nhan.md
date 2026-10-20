@@ -11,7 +11,8 @@ Mở **Check-in / Check-out** (nhóm *Của tôi*). Màn hình hiện bản đ�
 
 1. Cho phép trình duyệt / ứng dụng **truy cập vị trí** khi được hỏi.
 2. Kiểm tra **Ca hôm nay** và khung *Giờ vào / Giờ ra* cho phép.
-3. Bấm **Check-in** khi bắt đầu làm; cuối ca bấm **Check-out**.
+3. (Tuỳ chọn) nhập **Ghi chú** (tối đa 255 ký tự) — ghi chú lưu cùng lần chấm đó và hiện lại ở *Lịch sử chấm công*.
+4. Bấm **Check-in** khi bắt đầu làm; cuối ca bấm **Check-out**.
 
 ![Màn Check-in / Check-out](img:checkin)
 

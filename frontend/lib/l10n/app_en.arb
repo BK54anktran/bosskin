@@ -2155,4 +2155,6 @@
   ,"outsideWorkLocationZone": "You are outside this shift's work location ({name}). Go to the right place to check in."
   ,"openInGoogleMaps": "Open in Google Maps"
   ,"openGoogleMapsFailed": "Could not open Google Maps"
+  ,"punchNoteLabel": "Note (optional)"
+  ,"punchNoteHint": "Saved with this check-in / check-out"
 }

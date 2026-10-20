@@ -365,7 +365,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V35** (`V35__work_locations.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V37** (`V37__attendance_punch_notes.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -378,7 +378,8 @@ V33 thông báo dùng chung (`fcm_tokens` (một thiết bị / tài khoản) th
 V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_session_minutes` / `no_shift_max_counted_minutes`)
 V35 địa điểm làm việc (`work_locations`, `shift_assignments.work_location_id`, `companies.shift_location_enabled`; xem mục "Địa điểm làm việc")
 V36 bán kính chấm công của địa điểm (`work_locations.radius_meters`)
-→ Migration tiếp theo phải là **V37**
+V37 ghi chú lúc chấm (`attendances.check_in_note` / `check_out_note`, ≤ 255 ký tự; body `note` của `/attendances/self/check-in|out`, trả ở `AttendanceDTO.Response`, FE ô "Ghi chú" ở màn Check-in + hiện ở lịch sử)
+→ Migration tiếp theo phải là **V38**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

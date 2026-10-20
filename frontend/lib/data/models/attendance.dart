@@ -30,6 +30,9 @@ class Attendance {
   final double? checkInLongitude;
   final double? checkOutLatitude;
   final double? checkOutLongitude;
+  /// Ghi chú nhân viên nhập lúc chấm vào / ra (V37).
+  final String? checkInNote;
+  final String? checkOutNote;
 
   const Attendance({
     required this.id,
@@ -52,6 +55,8 @@ class Attendance {
     this.checkInLongitude,
     this.checkOutLatitude,
     this.checkOutLongitude,
+    this.checkInNote,
+    this.checkOutNote,
   });
 
   bool get hasLocation => (checkInLatitude != null && checkInLongitude != null) || (checkOutLatitude != null && checkOutLongitude != null);
@@ -80,6 +85,8 @@ class Attendance {
         checkInLongitude: (j['checkInLongitude'] as num?)?.toDouble(),
         checkOutLatitude: (j['checkOutLatitude'] as num?)?.toDouble(),
         checkOutLongitude: (j['checkOutLongitude'] as num?)?.toDouble(),
+        checkInNote: j['checkInNote'] as String?,
+        checkOutNote: j['checkOutNote'] as String?,
       );
 }
 

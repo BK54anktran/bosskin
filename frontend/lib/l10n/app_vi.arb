@@ -2162,4 +2162,6 @@
   ,"outsideWorkLocationZone": "Bạn đang ngoài vị trí làm việc của ca ({name}). Hãy đến đúng nơi để chấm công."
   ,"openInGoogleMaps": "Mở Google Maps"
   ,"openGoogleMapsFailed": "Không mở được Google Maps"
+  ,"punchNoteLabel": "Ghi chú (tuỳ chọn)"
+  ,"punchNoteHint": "Ghi chú sẽ lưu cùng lần check-in / check-out này"
 }

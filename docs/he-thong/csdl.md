@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V36 – work location radius**, 56 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V37 – attendance punch notes**, 56 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -767,6 +767,8 @@ Duy nhất: (employee_id, date, slot_key)
 | `check_in_longitude` | double | có | ∅ |  |
 | `check_out_latitude` | double | có | ∅ |  |
 | `check_out_longitude` | double | có | ∅ |  |
+| `check_in_note` | varchar(255) | có | ∅ |  |
+| `check_out_note` | varchar(255) | có | ∅ |  |
 | `work_flags` | varchar(120) | có | ∅ | Comma-separated flags: EARLY_IN,LATE_IN,EARLY_OUT,LATE_OUT,ON_TIME,OVERTIME,LEAVE |
 | `override_break_minutes` | int | có | ∅ |  |
 | `override_ot_day_minutes` | int | có | ∅ |  |

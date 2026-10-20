@@ -135,7 +135,7 @@ class AttendanceRepository {
     );
   }
 
-  Future<SelfTodayAttendance> selfCheckIn({double? lat, double? lng, bool? isMocked, double? accuracy}) async {
+  Future<SelfTodayAttendance> selfCheckIn({double? lat, double? lng, bool? isMocked, double? accuracy, String? note}) async {
     return _api.post(
       '/attendances/self/check-in',
       (data) => SelfTodayAttendance.fromJson(data as Map<String, dynamic>),
@@ -144,11 +144,12 @@ class AttendanceRepository {
         if (lng != null) 'longitude': lng,
         if (isMocked != null) 'isMocked': isMocked,
         if (accuracy != null) 'accuracy': accuracy,
+        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
       },
     );
   }
 
-  Future<SelfTodayAttendance> selfCheckOut({double? lat, double? lng, bool? isMocked, double? accuracy}) async {
+  Future<SelfTodayAttendance> selfCheckOut({double? lat, double? lng, bool? isMocked, double? accuracy, String? note}) async {
     return _api.post(
       '/attendances/self/check-out',
       (data) => SelfTodayAttendance.fromJson(data as Map<String, dynamic>),
@@ -157,6 +158,7 @@ class AttendanceRepository {
         if (lng != null) 'longitude': lng,
         if (isMocked != null) 'isMocked': isMocked,
         if (accuracy != null) 'accuracy': accuracy,
+        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
       },
     );
   }

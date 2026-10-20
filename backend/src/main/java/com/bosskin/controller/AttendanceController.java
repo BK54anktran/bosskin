@@ -1323,6 +1323,16 @@ public class AttendanceController {
         return ResponseEntity.ok(buildSelfToday(user, null, locale));
     }
 
+    /** Ghi chú lúc chấm (tuỳ chọn, ≤ 255 ký tự); rỗng → null. */
+    private static String punchNote(Map<String, Object> body) {
+        Object v = body == null ? null : body.get("note");
+        if (v == null) return null;
+        String t = v.toString().trim();
+        if (t.isEmpty()) return null;
+        if (t.length() > 255) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.note_too_long");
+        return t;
+    }
+
     @Transactional
     @PostMapping("/self/check-in")
     public ResponseEntity<AttendanceDTO.SelfTodayResponse> selfCheckIn(
@@ -1346,6 +1356,7 @@ public class AttendanceController {
         target.attendance().setStatus(status);
         target.attendance().setCheckInLatitude(lat);
         target.attendance().setCheckInLongitude(lng);
+        target.attendance().setCheckInNote(punchNote(body));
         attendanceRepository.save(target.attendance());
         if (status == Attendance.Status.LATE && target.shiftStart() != null) {
             alertService.lateCheckIn(employee, now, target.shiftStart());
@@ -1374,6 +1385,7 @@ public class AttendanceController {
         target.attendance().setCheckOut(checkOut);
         target.attendance().setCheckOutLatitude(lat);
         target.attendance().setCheckOutLongitude(lng);
+        target.attendance().setCheckOutNote(punchNote(body));
         attendanceRepository.save(target.attendance());
         notifyIfEarlyLeave(employee, target, checkOut);
         return ResponseEntity.ok(buildSelfToday(user, null, locale));

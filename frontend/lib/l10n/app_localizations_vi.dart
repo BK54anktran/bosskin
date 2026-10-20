@@ -6369,4 +6369,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get openGoogleMapsFailed => 'Không mở được Google Maps';
+
+  @override
+  String get punchNoteLabel => 'Ghi chú (tuỳ chọn)';
+
+  @override
+  String get punchNoteHint =>
+      'Ghi chú sẽ lưu cùng lần check-in / check-out này';
 }

@@ -11,7 +11,8 @@ Open **Check-in / Check-out** (*My space* group). The screen shows a map of your
 
 1. Allow the browser / app **location access** when asked.
 2. Check **Today's shifts** and the allowed *Check-in time / Check-out time* window.
-3. Click **Check-in** when you start work; click **Check-out** at the end of the shift.
+3. (Optional) type a **Note** (up to 255 characters) — it is saved with that punch and shown again in *Attendance history*.
+4. Click **Check-in** when you start work; click **Check-out** at the end of the shift.
 
 ![Check-in / Check-out screen](img:checkin)
 

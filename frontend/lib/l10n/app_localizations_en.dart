@@ -6386,4 +6386,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openGoogleMapsFailed => 'Could not open Google Maps';
+
+  @override
+  String get punchNoteLabel => 'Note (optional)';
+
+  @override
+  String get punchNoteHint => 'Saved with this check-in / check-out';
 }

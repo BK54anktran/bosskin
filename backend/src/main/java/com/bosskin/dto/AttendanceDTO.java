@@ -33,6 +33,9 @@ public class AttendanceDTO {
         private Double checkInLongitude;
         private Double checkOutLatitude;
         private Double checkOutLongitude;
+        /** Ghi chú lúc chấm vào / ra (V37). */
+        private String checkInNote;
+        private String checkOutNote;
 
         public static Response fromSelf(Attendance a) {
             Response r = from(a);
@@ -59,6 +62,8 @@ public class AttendanceDTO {
                 .status(a.getStatus())
                 .note(a.getNote())
                 .approved(a.isApproved())
+                .checkInNote(a.getCheckInNote())
+                .checkOutNote(a.getCheckOutNote())
                 .build();
         }
     }

@@ -185,4 +185,11 @@ public class Attendance extends BaseEntity {
 
     @Column(name = "check_out_longitude")
     private Double checkOutLongitude;
+
+    /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
+    @Column(name = "check_in_note", length = 255)
+    private String checkInNote;
+
+    @Column(name = "check_out_note", length = 255)
+    private String checkOutNote;
 }

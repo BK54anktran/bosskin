@@ -11752,6 +11752,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không mở được Google Maps'**
   String get openGoogleMapsFailed;
+
+  /// No description provided for @punchNoteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú (tuỳ chọn)'**
+  String get punchNoteLabel;
+
+  /// No description provided for @punchNoteHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú sẽ lưu cùng lần check-in / check-out này'**
+  String get punchNoteHint;
 }
 
 class _AppLocalizationsDelegate

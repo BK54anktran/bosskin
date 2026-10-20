@@ -37,10 +37,17 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
   bool _loadingHistory = false;
   bool _acting = false;
   String? _error;
+  final _noteCtrl = TextEditingController();
 
   Position? _position;
   bool _locating = false;
   String? _autoAction; // set khi mở từ notification → tự submit sau khi GPS load
+
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -161,7 +168,8 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
         final pos = await _positionAtTap();
         return _repo.selfCheckIn(
             lat: pos?.latitude, lng: pos?.longitude,
-            isMocked: pos?.isMocked, accuracy: pos?.accuracy);
+            isMocked: pos?.isMocked, accuracy: pos?.accuracy,
+            note: _noteCtrl.text);
       },
       s.checkInSuccess,
     );
@@ -174,7 +182,8 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
         final pos = await _positionAtTap();
         return _repo.selfCheckOut(
             lat: pos?.latitude, lng: pos?.longitude,
-            isMocked: pos?.isMocked, accuracy: pos?.accuracy);
+            isMocked: pos?.isMocked, accuracy: pos?.accuracy,
+            note: _noteCtrl.text);
       },
       s.checkOutSuccess,
     );
@@ -188,6 +197,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
     try {
       final data = await action();
       if (!mounted) return;
+      _noteCtrl.clear();
       setState(() {
         _data = data;
         _acting = false;
@@ -302,6 +312,21 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                         ? _formatHours(att!.workingHours!)
                         : '',
                   ),
+                  if ((data?.canCheckIn ?? false) || (data?.canCheckOut ?? false)) ...[
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _noteCtrl,
+                      enabled: !_acting,
+                      maxLength: 255,
+                      maxLines: 2,
+                      minLines: 1,
+                      decoration: InputDecoration(
+                        labelText: s.punchNoteLabel,
+                        hintText: s.punchNoteHint,
+                        prefixIcon: const Icon(Icons.edit_note_outlined),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -783,6 +808,10 @@ class _HistorySection extends StatelessWidget {
                                   ),
                               ],
                             ),
+                          if ((a.checkInNote ?? '').isNotEmpty)
+                            _PunchNoteLine(label: s.checkIn, note: a.checkInNote!),
+                          if ((a.checkOutNote ?? '').isNotEmpty)
+                            _PunchNoteLine(label: s.checkOut, note: a.checkOutNote!),
                         ],
                       ),
                     ),
@@ -801,6 +830,19 @@ class _HistorySection extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PunchNoteLine extends StatelessWidget {
+  final String label;
+  final String note;
+  const _PunchNoteLine({required this.label, required this.note});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Text('$label: $note',
+            style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppTheme.textSecondary)),
+      );
 }
 
 double _haversineMeters(double lat1, double lon1, double lat2, double lon2) {
