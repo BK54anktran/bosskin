@@ -13,6 +13,7 @@ import '../../../../data/repositories/company_setting_repository.dart';
 import '../../../../data/repositories/leave_repository.dart';
 import '../../../../core/utils/locale_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
+import '../../../widgets/open_maps_link.dart';
 import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/day_offset_text.dart';
 import '../../../../data/services/company_feature_service.dart';
@@ -1231,8 +1232,13 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                 // V35: địa điểm làm việc của ca (tên đầy đủ ở tooltip)
                 if (CompanyFeatureService.instance.shiftLocation && row.workLocationName != null) ...[
                   const SizedBox(width: 3),
-                  Tooltip(message: '${AppLocalizations.of(context).workLocationLabel}: ${row.workLocationName}',
-                      child: Icon(Icons.place_outlined, size: 11, color: AppTheme.textSecondary)),
+                  OpenMapsLink(
+                    latitude: row.workLocationLatitude,
+                    longitude: row.workLocationLongitude,
+                    address: row.workLocationAddress,
+                    tooltip: '${AppLocalizations.of(context).workLocationLabel}: ${row.workLocationName}',
+                    child: Icon(Icons.place_outlined, size: 13, color: AppTheme.primary),
+                  ),
                 ],
               ]),
               if (row.shiftStart != null || row.shiftEnd != null) ...[

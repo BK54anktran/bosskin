@@ -111,6 +111,9 @@ class TimesheetRow {
   /// V35: địa điểm làm việc của ca (null = chưa gắn).
   final String? workLocationName;
   final String? workLocationCode;
+  final String? workLocationAddress;
+  final double? workLocationLatitude;
+  final double? workLocationLongitude;
   /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
   final String? checkInNote;
   final String? checkOutNote;
@@ -187,6 +190,9 @@ class TimesheetRow {
     this.shiftColor,
     this.workLocationName,
     this.workLocationCode,
+    this.workLocationAddress,
+    this.workLocationLatitude,
+    this.workLocationLongitude,
     this.checkInNote,
     this.checkOutNote,
     this.shiftStart,
@@ -250,6 +256,9 @@ class TimesheetRow {
         shiftColor: j['shiftColor'],
         workLocationName: j['workLocationName'] as String?,
         workLocationCode: j['workLocationCode'] as String?,
+        workLocationAddress: j['workLocationAddress'] as String?,
+        workLocationLatitude: (j['workLocationLatitude'] as num?)?.toDouble(),
+        workLocationLongitude: (j['workLocationLongitude'] as num?)?.toDouble(),
         checkInNote: j['checkInNote'] as String?,
         checkOutNote: j['checkOutNote'] as String?,
         shiftStart: j['shiftStart'],
@@ -326,6 +335,9 @@ class DayViewRow {
   final String? shiftColor;
   final String? workLocationName;
   final String? workLocationCode;
+  final String? workLocationAddress;
+  final double? workLocationLatitude;
+  final double? workLocationLongitude;
   /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
   final String? checkInNote;
   final String? checkOutNote;
@@ -411,6 +423,9 @@ class DayViewRow {
     this.shiftColor,
     this.workLocationName,
     this.workLocationCode,
+    this.workLocationAddress,
+    this.workLocationLatitude,
+    this.workLocationLongitude,
     this.checkInNote,
     this.checkOutNote,
     this.shiftStart,
@@ -482,6 +497,9 @@ class DayViewRow {
         shiftColor: j['shiftColor'] as String?,
         workLocationName: j['workLocationName'] as String?,
         workLocationCode: j['workLocationCode'] as String?,
+        workLocationAddress: j['workLocationAddress'] as String?,
+        workLocationLatitude: (j['workLocationLatitude'] as num?)?.toDouble(),
+        workLocationLongitude: (j['workLocationLongitude'] as num?)?.toDouble(),
         checkInNote: j['checkInNote'] as String?,
         checkOutNote: j['checkOutNote'] as String?,
         shiftStart: j['shiftStart'] as String?,

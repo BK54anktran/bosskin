@@ -126,6 +126,9 @@ public class AttendanceDTO {
         private String workLocationName;
         private String workLocationCode;
         private String workLocationColor;
+        private String workLocationAddress;
+        private Double workLocationLatitude;
+        private Double workLocationLongitude;
         @JsonFormat(pattern = "HH:mm")
         private LocalTime shiftStart;
         @JsonFormat(pattern = "HH:mm")
@@ -226,6 +229,9 @@ public class AttendanceDTO {
         private String workLocationName;
         private String workLocationCode;
         private String workLocationColor;
+        private String workLocationAddress;
+        private Double workLocationLatitude;
+        private Double workLocationLongitude;
         @JsonFormat(pattern = "HH:mm")
         private LocalTime shiftStart;
         @JsonFormat(pattern = "HH:mm")

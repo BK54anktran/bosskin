@@ -11,12 +11,16 @@ class OpenMapsLink extends StatelessWidget {
   final String? address;
   final Widget child;
 
+  /// Chú thích khi rê chuột / giữ; mặc định "Mở Google Maps".
+  final String? tooltip;
+
   const OpenMapsLink({
     super.key,
     this.latitude,
     this.longitude,
     this.address,
     required this.child,
+    this.tooltip,
   });
 
   bool get _hasTarget =>
@@ -27,7 +31,7 @@ class OpenMapsLink extends StatelessWidget {
     if (!_hasTarget) return child;
     final s = AppLocalizations.of(context);
     return Tooltip(
-      message: s.openInGoogleMaps,
+      message: tooltip ?? s.openInGoogleMaps,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: InkWell(

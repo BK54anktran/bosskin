@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/error_utils.dart';
 import '../../../../core/utils/file_saver_utils.dart';
 import '../../../../core/utils/file_picker_excel_utils.dart';
+import '../../../widgets/open_maps_link.dart';
 import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/import_preview_dialog.dart';
 import '../../../../core/utils/dialog_utils.dart';
@@ -1173,8 +1174,13 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
         // V35: địa điểm làm việc của ca (tên đầy đủ ở tooltip)
         if (CompanyFeatureService.instance.shiftLocation && slot.workLocationName != null) ...[
           const SizedBox(width: 3),
-          Tooltip(message: '${AppLocalizations.of(context).workLocationLabel}: ${slot.workLocationName}',
-              child: Icon(Icons.place_outlined, size: 11, color: AppTheme.textSecondary)),
+          OpenMapsLink(
+            latitude: slot.workLocationLatitude,
+            longitude: slot.workLocationLongitude,
+            address: slot.workLocationAddress,
+            tooltip: '${AppLocalizations.of(context).workLocationLabel}: ${slot.workLocationName}',
+            child: Icon(Icons.place_outlined, size: 13, color: AppTheme.primary),
+          ),
         ],
       ]),
       if ((slot.shiftStart ?? '').isNotEmpty || (slot.shiftEnd ?? '').isNotEmpty)

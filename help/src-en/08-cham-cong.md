@@ -16,6 +16,8 @@ Open **Attendance**. There are four views:
 
 Filter by **department**; you only see employees within your assigned scope. Holidays and calendar days off are shaded.
 
+> **Work location:** the pin icon next to the shift name (when the company enabled work locations) is clickable — it opens Google Maps at the location (or searches by address if it has no coordinates); hover to see the location name.
+
 > **Punch notes:** if an employee typed a note when checking in / out, the in / out cell shows a small note icon in its corner — hover (or tap on a phone) to read it. *Check-in note* / *Check-out note* columns are also in the exported Excel file (reference only; re-importing changes nothing).
 
 ![Attendance by day](img:att-day)
