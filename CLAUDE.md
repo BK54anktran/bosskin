@@ -378,7 +378,7 @@ V33 thông báo dùng chung (`fcm_tokens` (một thiết bị / tài khoản) th
 V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_session_minutes` / `no_shift_max_counted_minutes`)
 V35 địa điểm làm việc (`work_locations`, `shift_assignments.work_location_id`, `companies.shift_location_enabled`; xem mục "Địa điểm làm việc")
 V36 bán kính chấm công của địa điểm (`work_locations.radius_meters`)
-V37 ghi chú lúc chấm (`attendances.check_in_note` / `check_out_note`, ≤ 255 ký tự; body `note` của `/attendances/self/check-in|out`, trả ở `AttendanceDTO.Response`, FE ô "Ghi chú" ở màn Check-in + hiện ở lịch sử)
+V37 ghi chú lúc chấm (`attendances.check_in_note` / `check_out_note`, ≤ 255 ký tự; body `note` của `/attendances/self/check-in|out`, trả ở `AttendanceDTO.Response`, FE ô "Ghi chú" ở màn Check-in + hiện ở lịch sử; quản lý xem qua biểu tượng `widgets/punch_note_overlay.dart` ở ô giờ vào / ra tab Theo ngày + Bảng công, và 2 cột chỉ đọc "Ghi chú check-in/out" trong Excel xuất bảng công / theo ngày; test `PunchNoteTest`)
 → Migration tiếp theo phải là **V38**
 
 ## Vận hành (Bước 2)

@@ -13,6 +13,7 @@ import '../../../../data/repositories/company_setting_repository.dart';
 import '../../../../data/repositories/leave_repository.dart';
 import '../../../../core/utils/locale_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
+import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/day_offset_text.dart';
 import '../../../../data/services/company_feature_service.dart';
 import '../../../../data/services/department_service.dart';
@@ -1096,19 +1097,19 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         overrideVal: row.overrideBreakMinutes != null ? formatAttendanceMinutes(row.overrideBreakMinutes!) : null,
         width: cw[idx++], bg: bg, isTime: false));
     // Check-in
-    cells.add(_inlineCellT(dateKey: dateKey, col: 'checkIn',
+    cells.add(PunchNoteOverlay(note: row.checkInNote, child: _inlineCellT(dateKey: dateKey, col: 'checkIn',
         displayVal: row.checkIn ?? attEmpty, overrideVal: row.overrideCheckIn,
         displayOffset: row.checkInDayOffset, overrideOffset: row.overrideCheckInDayOffset,
         width: cw[idx++], bg: bg,
         rounded: row.overrideCheckIn == null && row.checkInRounded,
-        roundedRawVal: row.checkInRaw));
+        roundedRawVal: row.checkInRaw)));
     // Check-out
-    cells.add(_inlineCellT(dateKey: dateKey, col: 'checkOut',
+    cells.add(PunchNoteOverlay(note: row.checkOutNote, child: _inlineCellT(dateKey: dateKey, col: 'checkOut',
         displayVal: row.checkOut ?? attEmpty, overrideVal: row.overrideCheckOut,
         displayOffset: row.checkOutDayOffset, overrideOffset: row.overrideCheckOutDayOffset,
         width: cw[idx++], bg: bg,
         rounded: row.overrideCheckOut == null && row.checkOutRounded,
-        roundedRawVal: row.checkOutRaw));
+        roundedRawVal: row.checkOutRaw)));
     // CI request
     cells.add(_requestCell(attFormatRequestTimeOrDuration(checkInRequest), checkInRequest?.status,
         width: cw[idx++], bg: bg,

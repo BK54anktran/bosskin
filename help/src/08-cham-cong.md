@@ -16,6 +16,8 @@ Mở **Chấm công**. Có bốn cách xem:
 
 Lọc theo **phòng ban**; bạn chỉ thấy nhân viên trong phạm vi được cấp. Ngày lễ / ngày nghỉ theo lịch được tô màu.
 
+> **Ghi chú lúc chấm:** nếu nhân viên nhập ghi chú khi check-in / check-out, ô giờ vào / ra có biểu tượng tờ ghi chú nhỏ ở góc — rê chuột (hoặc chạm trên điện thoại) để đọc. Cột *Ghi chú check-in* / *Ghi chú check-out* cũng có trong file Excel xuất (chỉ để tham khảo, nhập lại không đổi gì).
+
 ![Chấm công theo ngày](img:att-day)
 
 ![Chấm công theo tháng của một nhân viên](img:att-month)

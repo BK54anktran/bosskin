@@ -16,6 +16,8 @@ Open **Attendance**. There are four views:
 
 Filter by **department**; you only see employees within your assigned scope. Holidays and calendar days off are shaded.
 
+> **Punch notes:** if an employee typed a note when checking in / out, the in / out cell shows a small note icon in its corner — hover (or tap on a phone) to read it. *Check-in note* / *Check-out note* columns are also in the exported Excel file (reference only; re-importing changes nothing).
+
 ![Attendance by day](img:att-day)
 
 ![One employee's attendance by month](img:att-month)

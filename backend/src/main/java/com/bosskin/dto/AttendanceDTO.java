@@ -132,6 +132,10 @@ public class AttendanceDTO {
         private LocalTime shiftEnd;
         private int breakMinutes;
 
+        /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
+        private String checkInNote;
+        private String checkOutNote;
+
         // Actual attendance
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
         private LocalDateTime checkIn;
@@ -227,6 +231,10 @@ public class AttendanceDTO {
         @JsonFormat(pattern = "HH:mm")
         private LocalTime shiftEnd;
         private int breakMinutes;
+
+        /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
+        private String checkInNote;
+        private String checkOutNote;
 
         // Actual attendance
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")

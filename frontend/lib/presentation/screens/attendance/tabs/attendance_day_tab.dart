@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/error_utils.dart';
 import '../../../../core/utils/file_saver_utils.dart';
 import '../../../../core/utils/file_picker_excel_utils.dart';
+import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/import_preview_dialog.dart';
 import '../../../../core/utils/dialog_utils.dart';
 import '../../../../data/models/attendance.dart';
@@ -980,19 +981,19 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
       width: cw[idx++], bg: bg, slot: slot, isTime: false,
     ));
     // Check-in
-    cells.add(_inlineCell(
+    cells.add(PunchNoteOverlay(note: slot.checkInNote, child: _inlineCell(
       key: (employeeId: slot.employeeId, date: dateStr, col: 'checkIn'),
       displayVal: slot.checkIn ?? '', overrideVal: slot.overrideCheckIn,
       displayOffset: slot.checkInDayOffset, overrideOffset: slot.overrideCheckInDayOffset,
       width: cw[idx++], bg: bg, slot: slot, rounded: slot.checkInRounded, roundedRawVal: slot.checkInRaw,
-    ));
+    )));
     // Check-out
-    cells.add(_inlineCell(
+    cells.add(PunchNoteOverlay(note: slot.checkOutNote, child: _inlineCell(
       key: (employeeId: slot.employeeId, date: dateStr, col: 'checkOut'),
       displayVal: slot.checkOut ?? '', overrideVal: slot.overrideCheckOut,
       displayOffset: slot.checkOutDayOffset, overrideOffset: slot.overrideCheckOutDayOffset,
       width: cw[idx++], bg: bg, slot: slot, rounded: slot.checkOutRounded, roundedRawVal: slot.checkOutRaw,
-    ));
+    )));
     cells.add(_dayRequestCell(attFormatRequestTimeOrDuration(checkInRequest), checkInRequest?.status,
         width: cw[idx++], bg: bg, strikeThrough: checkInRequest != null && !checkInRequest.applied,
         onTap: checkInRequests.isNotEmpty

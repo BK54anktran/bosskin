@@ -111,6 +111,9 @@ class TimesheetRow {
   /// V35: địa điểm làm việc của ca (null = chưa gắn).
   final String? workLocationName;
   final String? workLocationCode;
+  /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
+  final String? checkInNote;
+  final String? checkOutNote;
   final String? shiftStart; // "HH:mm"
   final String? shiftEnd;
   final int breakMinutes;
@@ -184,6 +187,8 @@ class TimesheetRow {
     this.shiftColor,
     this.workLocationName,
     this.workLocationCode,
+    this.checkInNote,
+    this.checkOutNote,
     this.shiftStart,
     this.shiftEnd,
     required this.breakMinutes,
@@ -245,6 +250,8 @@ class TimesheetRow {
         shiftColor: j['shiftColor'],
         workLocationName: j['workLocationName'] as String?,
         workLocationCode: j['workLocationCode'] as String?,
+        checkInNote: j['checkInNote'] as String?,
+        checkOutNote: j['checkOutNote'] as String?,
         shiftStart: j['shiftStart'],
         shiftEnd: j['shiftEnd'],
         breakMinutes: j['breakMinutes'] ?? 0,
@@ -319,6 +326,9 @@ class DayViewRow {
   final String? shiftColor;
   final String? workLocationName;
   final String? workLocationCode;
+  /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
+  final String? checkInNote;
+  final String? checkOutNote;
   final String? shiftStart;
   final String? shiftEnd;
   final int breakMinutes;
@@ -401,6 +411,8 @@ class DayViewRow {
     this.shiftColor,
     this.workLocationName,
     this.workLocationCode,
+    this.checkInNote,
+    this.checkOutNote,
     this.shiftStart,
     this.shiftEnd,
     required this.breakMinutes,
@@ -470,6 +482,8 @@ class DayViewRow {
         shiftColor: j['shiftColor'] as String?,
         workLocationName: j['workLocationName'] as String?,
         workLocationCode: j['workLocationCode'] as String?,
+        checkInNote: j['checkInNote'] as String?,
+        checkOutNote: j['checkOutNote'] as String?,
         shiftStart: j['shiftStart'] as String?,
         shiftEnd: j['shiftEnd'] as String?,
         breakMinutes: j['breakMinutes'] as int? ?? 0,
