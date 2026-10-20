@@ -579,8 +579,8 @@ class AppProfileMenu extends StatelessWidget {
               while (shellNavigatorKey.currentState?.canPop() == true) {
                 shellNavigatorKey.currentState!.pop();
               }
-              final hasAdminSession = await AuthService.instance.isAdminLoggedIn();
-              if (hasAdminSession) {
+              // Chỉ khi tab này đang impersonate mới quay về admin; phiên admin ở tab khác không liên quan.
+              if (AuthService.instance.isImpersonating) {
                 await AuthService.instance.logoutCompany();
                 if (context.mounted) context.go(AppRoutes.adminDashboard);
               } else {
