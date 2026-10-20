@@ -69,6 +69,7 @@ Khi công ty bật **Địa điểm làm việc** (Cài đặt công ty → Chun
    - **Xếp nhanh**: mở bảng *Xếp nhanh*, chọn **Địa điểm** + một ca, rồi bấm vào các ô của nhân viên A, B, C. Ô đã có đúng ca đó nhưng khác địa điểm chỉ được đổi địa điểm.
    - **Từng ô**: bấm ô trong lưới, chọn **Địa điểm làm việc** rồi chọn ca (hoặc **Chỉ đổi địa điểm** để giữ nguyên ca).
    - **Hàng loạt**: nút **Gán địa điểm hàng loạt** (biểu tượng ghim) — chọn địa điểm, khoảng ngày, nhân viên; chỉ các ca đã xếp được gán, ngày chưa có ca bỏ qua.
+   - Ở cả ba cách, danh sách chọn địa điểm có mục **＋ Thêm địa điểm** ở cuối (người có quyền tạo địa điểm): điền mã, tên… rồi lưu — địa điểm mới được chọn ngay, không cần quay lại tab **Địa điểm**.
 3. Trên lưới, thanh ca hiện thêm mã địa điểm (di chuột để xem tên đầy đủ); bảng công và chấm công theo ngày hiện biểu tượng ghim ở ô ca.
 4. Địa điểm đã dùng trong phân ca **không xoá được** — tắt *Đang dùng* để ngừng dùng (ca cũ vẫn giữ tên địa điểm).
 5. Báo cáo **Phân ca theo địa điểm** (màn Báo cáo, nhóm Chấm công): số nhân viên, số ca, giờ kế hoạch và giờ thực tế theo từng địa điểm kèm chi tiết từng ca.

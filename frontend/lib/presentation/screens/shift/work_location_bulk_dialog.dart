@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../widgets/date_field.dart';
 import '../../widgets/search_text_field.dart';
 import '../../widgets/work_location_dropdown.dart';
+import 'work_location_form_dialog.dart';
 
 /// Gán địa điểm làm việc cho các ca đã xếp của nhiều nhân viên trong một khoảng ngày (V35).
 /// Trả số ca đã cập nhật (null khi đóng hộp thoại).
@@ -19,11 +20,13 @@ class WorkLocationBulkDialog extends StatefulWidget {
   final List<Employee> employees;
   final List<WorkLocation> locations;
   final DateTimeRange initialRange;
+  final VoidCallback? onLocationsChanged;
 
   const WorkLocationBulkDialog({
     required this.employees,
     required this.locations,
     required this.initialRange,
+    this.onLocationsChanged,
     super.key,
   });
 
@@ -112,6 +115,8 @@ class _WorkLocationBulkDialogState extends State<WorkLocationBulkDialog> {
               locations: widget.locations,
               value: _locationId,
               onChanged: (v) => setState(() => _locationId = v),
+              onCreate: canCreateWorkLocation ? () => createWorkLocation(context) : null,
+              onCreated: (_) => widget.onLocationsChanged?.call(),
             ),
             const SizedBox(height: 12),
             Wrap(spacing: 12, runSpacing: 12, children: [

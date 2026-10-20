@@ -72,8 +72,8 @@ class _WorkLocationTabState extends State<WorkLocationTab> {
   }
 
   Future<void> _openForm([WorkLocation? l]) async {
-    final saved = await showInstantDialog<bool>(context, (_) => WorkLocationFormDialog(location: l));
-    if (saved == true) {
+    final saved = await showInstantDialog<WorkLocation>(context, (_) => WorkLocationFormDialog(location: l));
+    if (saved != null) {
       await _load();
       widget.onChanged?.call();
     }

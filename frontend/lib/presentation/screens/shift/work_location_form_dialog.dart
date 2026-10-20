@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/dialog_utils.dart';
 import '../../../core/utils/error_utils.dart';
 import '../../../core/utils/work_location_utils.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
+import '../../../data/services/auth_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/location_picker_field.dart';
 
-/// Tạo / sửa địa điểm làm việc (V35). Trả true khi đã lưu.
+/// Người dùng được tạo địa điểm ngay từ ô chọn địa điểm (cần quyền quản lý địa điểm).
+bool get canCreateWorkLocation => AuthService.instance.currentUser?.can('WORK_LOCATION_MANAGE') ?? false;
+
+/// Mở hộp tạo địa điểm từ ô chọn địa điểm; trả địa điểm vừa tạo (null khi huỷ).
+Future<WorkLocation?> createWorkLocation(BuildContext context) =>
+    showInstantDialog<WorkLocation>(context, (_) => const WorkLocationFormDialog());
+
+/// Tạo / sửa địa điểm làm việc (V35). Trả địa điểm đã lưu (null khi huỷ).
 class WorkLocationFormDialog extends StatefulWidget {
   final WorkLocation? location;
   const WorkLocationFormDialog({this.location, super.key});
@@ -82,12 +91,10 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
       active: _active,
     );
     try {
-      if (widget.location == null) {
-        await _repo.create(body);
-      } else {
-        await _repo.update(widget.location!.id, body);
-      }
-      if (mounted) Navigator.pop(context, true);
+      final saved = widget.location == null
+          ? await _repo.create(body)
+          : await _repo.update(widget.location!.id, body);
+      if (mounted) Navigator.pop(context, saved);
     } catch (e) {
       if (mounted) {
         setState(() {

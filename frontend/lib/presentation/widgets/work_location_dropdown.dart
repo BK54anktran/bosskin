@@ -6,12 +6,16 @@ import '../../l10n/app_localizations.dart';
 import 'app_dropdown.dart';
 
 /// Chọn địa điểm làm việc (V35). [allowNone] thêm lựa chọn "Không gắn địa điểm" (giá trị null).
-class WorkLocationDropdown extends StatelessWidget {
+/// [onCreate] khác null → thêm mục "Thêm địa điểm" cuối danh sách: gọi [onCreate] (hộp tạo địa điểm), địa điểm vừa tạo
+/// được chọn luôn và báo qua [onCreated] để nơi giữ danh sách tải lại.
+class WorkLocationDropdown extends StatefulWidget {
   final List<WorkLocation> locations;
   final int? value;
   final ValueChanged<int?> onChanged;
   final String? label;
   final bool allowNone;
+  final Future<WorkLocation?> Function()? onCreate;
+  final ValueChanged<WorkLocation>? onCreated;
 
   const WorkLocationDropdown({
     super.key,
@@ -20,26 +24,69 @@ class WorkLocationDropdown extends StatelessWidget {
     required this.onChanged,
     this.label,
     this.allowNone = true,
+    this.onCreate,
+    this.onCreated,
   });
+
+  @override
+  State<WorkLocationDropdown> createState() => _WorkLocationDropdownState();
+}
+
+class _WorkLocationDropdownState extends State<WorkLocationDropdown> {
+  /// Giá trị riêng của mục "Thêm địa điểm" (id thật luôn dương).
+  static const _createValue = -1;
+
+  /// Địa điểm vừa tạo tại đây — hiện ngay dù danh sách của nơi gọi (vd. hộp thoại đang mở) chưa tải lại.
+  final List<WorkLocation> _created = [];
+
+  List<WorkLocation> get _all => [
+        ...widget.locations,
+        for (final c in _created)
+          if (!widget.locations.any((l) => l.id == c.id)) c,
+      ];
+
+  Future<void> _onPick(int? v) async {
+    if (v != _createValue) {
+      widget.onChanged(v);
+      return;
+    }
+    final created = await widget.onCreate?.call();
+    if (created == null || !mounted) return;
+    setState(() => _created.add(created));
+    widget.onChanged(created.id);
+    widget.onCreated?.call(created);
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
+    final all = _all;
     // Giá trị không còn trong danh sách (địa điểm đã ngừng dùng) → coi như chưa chọn, tránh lỗi dropdown
-    final selected = locations.any((l) => l.id == value) ? value : null;
+    final selected = all.any((l) => l.id == widget.value) ? widget.value : null;
     return AppDropdown<int?>(
+      // Khoá theo lựa chọn: chọn mục "Thêm địa điểm" rồi tạo xong thì ô phải hiện địa điểm mới, không giữ mục "Thêm"
+      key: ValueKey('${selected}_${all.length}'),
       value: selected,
-      label: label ?? s.workLocationLabel,
-      onChanged: onChanged,
+      label: widget.label ?? s.workLocationLabel,
+      onChanged: _onPick,
       items: [
-        if (allowNone) DropdownMenuItem<int?>(value: null, child: Text(s.workLocationNone)),
-        for (final l in locations)
+        if (widget.allowNone) DropdownMenuItem<int?>(value: null, child: Text(s.workLocationNone)),
+        for (final l in all)
           DropdownMenuItem<int?>(
             value: l.id,
             child: Row(children: [
               Icon(Icons.circle, size: 10, color: workLocationColor(l.color)),
               const SizedBox(width: 8),
               Expanded(child: Text(l.label, overflow: TextOverflow.ellipsis)),
+            ]),
+          ),
+        if (widget.onCreate != null)
+          DropdownMenuItem<int?>(
+            value: _createValue,
+            child: Row(children: [
+              Icon(Icons.add_circle_outline, size: 16, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text(s.workLocationCreate, overflow: TextOverflow.ellipsis)),
             ]),
           ),
       ],

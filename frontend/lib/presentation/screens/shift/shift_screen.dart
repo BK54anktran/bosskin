@@ -441,6 +441,7 @@ class _ShiftScreenState extends State<ShiftScreen>
                 locations: _locations,
                 showLocations: _showLocations,
                 canAssignLocation: _showLocations && (AuthService.instance.currentUser?.can('WORK_LOCATION_ASSIGN') ?? false),
+                onLocationsChanged: _loadLocations,
                 searchQuery: _searchCtrl.text,
                 departmentFilterId: _deptFilterId,
                 departmentFilterScopeIds:

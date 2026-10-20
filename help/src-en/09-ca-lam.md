@@ -69,6 +69,7 @@ When the company turns on **Work locations** (Company settings → General), Shi
    - **Quick fill**: open the *Quick fill* panel, pick a **Location** and a shift, then click the cells of employees A, B, C. A cell that already has that shift at another location only gets its location changed.
    - **Single cell**: click a cell in the grid, pick the **Work location**, then choose a shift (or **Change location only** to keep the shift).
    - **In bulk**: the **Set location in bulk** button (pin icon) — choose the location, a date range and employees; only already assigned shifts are updated, days without a shift are skipped.
+   - In all three, the location list ends with **＋ Add location** (for people who may create locations): fill in the code, name… and save — the new location is selected right away, no need to go back to the **Locations** tab.
 3. In the grid, shift bars also show the location code (hover for the full name); the timesheet and the day view show a pin icon next to the shift.
 4. A location used in shift assignments **cannot be deleted** — turn off *In use* to retire it (past shifts keep the location name).
 5. The **Shifts by location** report (Reports, Attendance group): employees, shifts, planned and actual hours per location plus shift-level details.

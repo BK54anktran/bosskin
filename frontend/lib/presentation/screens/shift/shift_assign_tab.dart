@@ -11,6 +11,7 @@ import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
 import '../../widgets/work_location_dropdown.dart';
 import 'work_location_bulk_dialog.dart';
+import 'work_location_form_dialog.dart';
 import '../../../data/models/employee.dart';
 import '../../../data/repositories/company_setting_repository.dart';
 import '../../../data/models/work_calendar.dart';
@@ -39,6 +40,9 @@ class ShiftAssignTab extends StatefulWidget {
   final List<WorkLocation> locations;
   final bool showLocations;
   final bool canAssignLocation;
+
+  /// Gọi sau khi tạo địa điểm mới ngay từ ô chọn địa điểm → nơi giữ danh sách tải lại.
+  final VoidCallback? onLocationsChanged;
   final String searchQuery;
   final int? departmentFilterId;
   final Set<int> departmentFilterScopeIds;
@@ -49,6 +53,7 @@ class ShiftAssignTab extends StatefulWidget {
     this.locations = const [],
     this.showLocations = false,
     this.canAssignLocation = false,
+    this.onLocationsChanged,
     required this.searchQuery,
     required this.departmentFilterId,
     required this.departmentFilterScopeIds,
@@ -365,6 +370,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
         currentAssigns: existingList,
         locations: widget.locations,
         canAssignLocation: widget.canAssignLocation,
+        onLocationsChanged: widget.onLocationsChanged,
       ),
     );
     if (result == null || !mounted) return;
@@ -410,6 +416,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
         employees: _filteredEmployees,
         locations: widget.locations,
         initialRange: _currentRange,
+        onLocationsChanged: widget.onLocationsChanged,
       ),
     );
     if (count == null || !mounted) return;
@@ -687,9 +694,11 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
                 shifts: widget.shifts,
                 selected: _quickFill,
                 onSelect: (id) => setState(() => _quickFill = _quickFill == id ? null : id),
-                locations: widget.canAssignLocation ? widget.locations : const [],
+                locations: widget.locations,
+                locationEnabled: widget.canAssignLocation,
                 locationId: _quickLocation,
                 onLocationChanged: (v) => setState(() => _quickLocation = v),
+                onLocationsChanged: widget.onLocationsChanged,
               ),
           ],
         ),
@@ -1195,18 +1204,22 @@ class _QuickFillPanel extends StatelessWidget {
   final int? selected; // null = none, >0 = shiftId
   final void Function(int id) onSelect;
 
-  /// V35: danh sách rỗng = không có ô chọn địa điểm.
+  /// V35: ô chọn địa điểm chỉ hiện khi [locationEnabled] và (có địa điểm hoặc được phép tạo mới).
   final List<WorkLocation> locations;
+  final bool locationEnabled;
   final int? locationId;
   final ValueChanged<int?>? onLocationChanged;
+  final VoidCallback? onLocationsChanged;
 
   const _QuickFillPanel({
     required this.shifts,
     required this.selected,
     required this.onSelect,
     this.locations = const [],
+    this.locationEnabled = false,
     this.locationId,
     this.onLocationChanged,
+    this.onLocationsChanged,
   });
 
   @override
@@ -1252,7 +1265,7 @@ class _QuickFillPanel extends StatelessWidget {
                   height: 1.4),
             ),
           ),
-          if (locations.isNotEmpty && onLocationChanged != null)
+          if (locationEnabled && onLocationChanged != null && (locations.isNotEmpty || canCreateWorkLocation))
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
               child: WorkLocationDropdown(
@@ -1260,6 +1273,8 @@ class _QuickFillPanel extends StatelessWidget {
                 value: locationId,
                 label: s.workLocationQuickFill,
                 onChanged: onLocationChanged!,
+                onCreate: canCreateWorkLocation ? () => createWorkLocation(context) : null,
+                onCreated: (_) => onLocationsChanged?.call(),
               ),
             ),
           Divider(height: 1, thickness: 1, color: _border),
@@ -1747,6 +1762,7 @@ class _AssignPickerDialog extends StatefulWidget {
   final List<ShiftAssignment> currentAssigns;
   final List<WorkLocation> locations;
   final bool canAssignLocation;
+  final VoidCallback? onLocationsChanged;
 
   const _AssignPickerDialog({
     required this.shifts,
@@ -1755,6 +1771,7 @@ class _AssignPickerDialog extends StatefulWidget {
     required this.currentAssigns,
     this.locations = const [],
     this.canAssignLocation = false,
+    this.onLocationsChanged,
   });
 
   @override
@@ -2062,11 +2079,13 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                       ],
 
                       // V35: địa điểm làm việc của ca sắp lưu; sửa ca có sẵn thì có nút "Chỉ đổi địa điểm"
-                      if (widget.canAssignLocation && widget.locations.isNotEmpty) ...[
+                      if (widget.canAssignLocation && (widget.locations.isNotEmpty || canCreateWorkLocation)) ...[
                         WorkLocationDropdown(
                           locations: widget.locations,
                           value: _locationId,
                           onChanged: (v) => setState(() => _locationId = v),
+                          onCreate: canCreateWorkLocation ? () => createWorkLocation(context) : null,
+                          onCreated: (_) => widget.onLocationsChanged?.call(),
                         ),
                         if (replaceId != null &&
                             widget.currentAssigns.any((a) => a.id == replaceId && a.workLocationId != _locationId))
