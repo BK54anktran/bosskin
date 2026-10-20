@@ -1,12 +1,21 @@
 import 'dart:ui';
 
 import 'package:bosskin/core/utils/company_feature_utils.dart';
+import 'package:bosskin/core/utils/maps_link_utils.dart';
 import 'package:bosskin/core/utils/work_location_utils.dart';
 import 'package:bosskin/data/models/work_location.dart';
 import 'package:bosskin/data/models/work_shift.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('googleMapsUri: toạ độ ưu tiên, rồi địa chỉ, rỗng thì null', () {
+    expect(googleMapsUri(latitude: 10.85, longitude: 106.63).toString(),
+        'https://www.google.com/maps/search/?api=1&query=10.85%2C106.63');
+    expect(googleMapsUri(address: '1 Lê Lợi, Q1')!.queryParameters['query'], '1 Lê Lợi, Q1');
+    expect(googleMapsUri(address: '  '), isNull);
+    expect(googleMapsUri(), isNull);
+  });
+
   test('địa điểm: đọc JSON, gửi lại đúng thân yêu cầu', () {
     final l = WorkLocation.fromJson({
       'id': 5, 'code': 'KHO', 'name': 'Kho trung tâm', 'type': 'WAREHOUSE', 'address': '1 Lê Lợi',

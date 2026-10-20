@@ -1,4 +1,5 @@
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Đọc toạ độ từ link Google Maps dạng đầy đủ hoặc chuỗi "vĩ độ, kinh độ" (cùng quy tắc với backend `GoogleMapsLink`).
 /// Link rút gọn (maps.app.goo.gl) không có toạ độ trong chữ → trả null, cần nhờ backend mở link (`GeoRepository`).
@@ -42,3 +43,23 @@ LatLng? _valid(String lat, String lng) {
 
 /// Có vẻ là đường dẫn http(s) (để quyết định có nhờ backend mở link rút gọn không).
 bool looksLikeUrl(String text) => RegExp(r'^https?://', caseSensitive: false).hasMatch(text.trim());
+
+/// Link Google Maps của một điểm: có toạ độ thì ghim đúng toạ độ, không thì tìm theo địa chỉ; không có gì → null.
+Uri? googleMapsUri({double? latitude, double? longitude, String? address}) {
+  final q = latitude != null && longitude != null
+      ? '$latitude,$longitude'
+      : (address ?? '').trim();
+  if (q.isEmpty) return null;
+  return Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': q});
+}
+
+/// Mở Google Maps (tab mới trên web, app Maps / trình duyệt trên điện thoại). Trả false nếu không mở được.
+Future<bool> openGoogleMaps({double? latitude, double? longitude, String? address}) async {
+  final uri = googleMapsUri(latitude: latitude, longitude: longitude, address: address);
+  if (uri == null) return false;
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
+  }
+}

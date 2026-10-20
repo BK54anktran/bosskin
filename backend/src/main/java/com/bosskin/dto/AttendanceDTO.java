@@ -372,6 +372,8 @@ public class AttendanceDTO {
         private String workLocationName;
         private String workLocationCode;
         private String workLocationAddress;
+        private Double workLocationLatitude;
+        private Double workLocationLongitude;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor

@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+
+import '../../core/utils/maps_link_utils.dart';
+import '../../l10n/app_localizations.dart';
+
+/// Bọc [child] thành vùng bấm được → mở Google Maps tại toạ độ (hoặc tìm theo địa chỉ khi chưa có toạ độ).
+/// Không có toạ độ lẫn địa chỉ thì trả nguyên [child], không bấm được.
+class OpenMapsLink extends StatelessWidget {
+  final double? latitude;
+  final double? longitude;
+  final String? address;
+  final Widget child;
+
+  const OpenMapsLink({
+    super.key,
+    this.latitude,
+    this.longitude,
+    this.address,
+    required this.child,
+  });
+
+  bool get _hasTarget =>
+      (latitude != null && longitude != null) || (address ?? '').trim().isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_hasTarget) return child;
+    final s = AppLocalizations.of(context);
+    return Tooltip(
+      message: s.openInGoogleMaps,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final ok = await openGoogleMaps(latitude: latitude, longitude: longitude, address: address);
+            if (!ok) messenger.showSnackBar(SnackBar(content: Text(s.openGoogleMapsFailed)));
+          },
+          child: child,
+        ),
+      ),
+    );
+  }
+}

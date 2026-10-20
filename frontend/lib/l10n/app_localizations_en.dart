@@ -6380,4 +6380,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String outsideWorkLocationZone(Object name) {
     return 'You are outside this shift\'s work location ($name). Go to the right place to check in.';
   }
+
+  @override
+  String get openInGoogleMaps => 'Open in Google Maps';
+
+  @override
+  String get openGoogleMapsFailed => 'Could not open Google Maps';
 }

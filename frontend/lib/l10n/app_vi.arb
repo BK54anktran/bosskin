@@ -2160,4 +2160,6 @@
   ,"auditActShiftLocationBulkSet": "Gán địa điểm hàng loạt"
   ,"workLocationCheckInZone": "Vùng chấm công: {name} · bán kính {radius} m"
   ,"outsideWorkLocationZone": "Bạn đang ngoài vị trí làm việc của ca ({name}). Hãy đến đúng nơi để chấm công."
+  ,"openInGoogleMaps": "Mở Google Maps"
+  ,"openGoogleMapsFailed": "Không mở được Google Maps"
 }

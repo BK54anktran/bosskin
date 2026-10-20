@@ -11740,6 +11740,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bạn đang ngoài vị trí làm việc của ca ({name}). Hãy đến đúng nơi để chấm công.'**
   String outsideWorkLocationZone(Object name);
+
+  /// No description provided for @openInGoogleMaps.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Google Maps'**
+  String get openInGoogleMaps;
+
+  /// No description provided for @openGoogleMapsFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được Google Maps'**
+  String get openGoogleMapsFailed;
 }
 
 class _AppLocalizationsDelegate

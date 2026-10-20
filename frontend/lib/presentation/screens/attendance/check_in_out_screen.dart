@@ -19,6 +19,7 @@ import '../../../core/utils/locale_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import '../../../core/utils/company_currency_utils.dart';
 import '../../widgets/attendance_location_chip.dart';
+import '../../widgets/open_maps_link.dart';
 
 class CheckInOutScreen extends StatefulWidget {
   const CheckInOutScreen({super.key});
@@ -524,7 +525,11 @@ class _ShiftPanel extends StatelessWidget {
           Text('${shift.startTime} - ${shift.endTime}'),
           if (shift.workLocationName != null) ...[
             const SizedBox(height: 8),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            OpenMapsLink(
+              latitude: shift.workLocationLatitude,
+              longitude: shift.workLocationLongitude,
+              address: shift.workLocationAddress,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.place_outlined, size: 16, color: AppTheme.primary),
               const SizedBox(width: 6),
               Expanded(
@@ -541,7 +546,13 @@ class _ShiftPanel extends StatelessWidget {
                         style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                 ])),
               ),
+              if (shift.workLocationLatitude != null || (shift.workLocationAddress ?? '').isNotEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(left: 4),
+                  child: Icon(Icons.open_in_new, size: 14, color: AppTheme.primary),
+                ),
             ]),
+            ),
           ],
           const SizedBox(height: 8),
           Text(

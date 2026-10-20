@@ -6363,4 +6363,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String outsideWorkLocationZone(Object name) {
     return 'Bạn đang ngoài vị trí làm việc của ca ($name). Hãy đến đúng nơi để chấm công.';
   }
+
+  @override
+  String get openInGoogleMaps => 'Mở Google Maps';
+
+  @override
+  String get openGoogleMapsFailed => 'Không mở được Google Maps';
 }

@@ -15,7 +15,7 @@ Open **Check-in / Check-out** (*My space* group). The screen shows a map of your
 
 ![Check-in / Check-out screen](img:checkin)
 
-If your shift has a **work location** (home, warehouse, store, site A / B / C…), the shift card shows its name. When the location has a map position, the screen draws a **green circle** — the clock-in area of that shift: inside the circle **Check-in** / **Check-out** work, outside (red circle) they do not — go to the work location and try again. This circle replaces the general office position for that shift; on days you work somewhere else the circle follows the shift.
+If your shift has a **work location** (home, warehouse, store, site A / B / C…), the shift card shows its name — **click that line to open Google Maps** at the exact spot (or a search by address if the location has no coordinates). When the location has a map position, the screen draws a **green circle** — the clock-in area of that shift: inside the circle **Check-in** / **Check-out** work, outside (red circle) they do not — go to the work location and try again. This circle replaces the general office position for that shift; on days you work somewhere else the circle follows the shift.
 
 Cases where you cannot clock in:
 

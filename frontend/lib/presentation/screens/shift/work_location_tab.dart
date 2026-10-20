@@ -9,6 +9,7 @@ import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/open_maps_link.dart';
 import '../../widgets/permission_guard.dart';
 import '../../widgets/search_text_field.dart';
 import '../../widgets/status_badge.dart';
@@ -184,9 +185,27 @@ class _LocationCard extends StatelessWidget {
                 StatusBadge(label: workLocationTypeLabel(s, l.type), color: AppTheme.textSecondary),
                 if (!l.active) StatusBadge(label: s.workLocationInactive, color: AppTheme.warning),
               ]),
-              if ((l.address ?? '').isNotEmpty) ...[
+              if ((l.address ?? '').isNotEmpty || (l.latitude != null && l.longitude != null)) ...[
                 const SizedBox(height: 4),
-                Text(l.address!, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                OpenMapsLink(
+                  latitude: l.latitude,
+                  longitude: l.longitude,
+                  address: l.address,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.place_outlined, size: 14, color: AppTheme.primary),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        (l.address ?? '').isNotEmpty
+                            ? l.address!
+                            : '${l.latitude!.toStringAsFixed(5)}, ${l.longitude!.toStringAsFixed(5)}',
+                        style: const TextStyle(fontSize: 12, color: AppTheme.primary),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.open_in_new, size: 12, color: AppTheme.primary),
+                  ]),
+                ),
               ],
               if ((l.note ?? '').isNotEmpty) ...[
                 const SizedBox(height: 2),

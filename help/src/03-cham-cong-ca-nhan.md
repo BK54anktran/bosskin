@@ -15,7 +15,7 @@ Mở **Check-in / Check-out** (nhóm *Của tôi*). Màn hình hiện bản đ�
 
 ![Màn Check-in / Check-out](img:checkin)
 
-Nếu ca của bạn được gắn **địa điểm làm việc** (nhà, kho, cửa hàng, địa điểm A / B / C…), thẻ ca hiện tên địa điểm. Khi địa điểm có vị trí trên bản đồ, màn hình vẽ **vòng tròn xanh** là vùng chấm công của ca đó: đứng trong vòng thì bấm được **Check-in** / **Check-out**, đứng ngoài vòng (vòng đỏ) thì không — tới đúng nơi làm việc rồi chấm lại. Vòng này thay vị trí văn phòng chung cho ca đó; ngày làm ở địa điểm khác thì vòng đổi theo ca.
+Nếu ca của bạn được gắn **địa điểm làm việc** (nhà, kho, cửa hàng, địa điểm A / B / C…), thẻ ca hiện tên địa điểm — **bấm vào dòng đó để mở Google Maps** tại đúng vị trí (hoặc tìm theo địa chỉ nếu địa điểm chưa có toạ độ). Khi địa điểm có vị trí trên bản đồ, màn hình vẽ **vòng tròn xanh** là vùng chấm công của ca đó: đứng trong vòng thì bấm được **Check-in** / **Check-out**, đứng ngoài vòng (vòng đỏ) thì không — tới đúng nơi làm việc rồi chấm lại. Vòng này thay vị trí văn phòng chung cho ca đó; ngày làm ở địa điểm khác thì vòng đổi theo ca.
 
 Những trường hợp không chấm được:
 

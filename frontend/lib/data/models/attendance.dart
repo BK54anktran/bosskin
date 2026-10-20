@@ -781,6 +781,8 @@ class SelfShiftInfo {
   final String? workLocationName;
   final String? workLocationCode;
   final String? workLocationAddress;
+  final double? workLocationLatitude;
+  final double? workLocationLongitude;
 
   const SelfShiftInfo({
     this.id,
@@ -795,6 +797,8 @@ class SelfShiftInfo {
     this.workLocationName,
     this.workLocationCode,
     this.workLocationAddress,
+    this.workLocationLatitude,
+    this.workLocationLongitude,
   });
 
   factory SelfShiftInfo.fromJson(Map<String, dynamic> j) => SelfShiftInfo(
@@ -810,6 +814,8 @@ class SelfShiftInfo {
         workLocationName: j['workLocationName'] as String?,
         workLocationCode: j['workLocationCode'] as String?,
         workLocationAddress: j['workLocationAddress'] as String?,
+        workLocationLatitude: (j['workLocationLatitude'] as num?)?.toDouble(),
+        workLocationLongitude: (j['workLocationLongitude'] as num?)?.toDouble(),
       );
 }
 

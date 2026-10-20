@@ -1528,6 +1528,8 @@ public class AttendanceController {
             info.setWorkLocationName(l.getName());
             info.setWorkLocationCode(l.getCode());
             info.setWorkLocationAddress(l.getAddress());
+            info.setWorkLocationLatitude(l.getLatitude());
+            info.setWorkLocationLongitude(l.getLongitude());
         }
         return info;
     }

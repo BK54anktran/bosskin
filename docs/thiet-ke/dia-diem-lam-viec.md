@@ -23,6 +23,7 @@ lưu tên các vị trí; báo cáo có thông tin địa điểm.
 ## Chấm công theo địa điểm của ca (V36)
 - `GET /attendances/self/today` trả thêm `workLocation` {tên, mã, địa chỉ, toạ độ, bán kính, `geofenced`} của ca đang xét (ca đang chấm vào / ra, không thì ca đang hiển thị) và `shifts[].workLocationName/Code/Address`;
   `geofenced` = địa điểm có toạ độ → `allowedLocations` là đúng một vòng tròn `source = "workLocation"` (FE vẽ vòng xanh / đỏ như vị trí công ty, nút Check-in / out chỉ bấm được khi trong vòng).
+- Mở Google Maps (20/10): dòng địa điểm ở thẻ ca Check-in và danh sách Địa điểm bấm được → `https://www.google.com/maps/search/?api=1&query=<lat>,<lng>` (không có toạ độ thì tìm theo địa chỉ); `ShiftInfo` trả thêm `workLocationLatitude/Longitude`; FE `widgets/open_maps_link.dart` + `openGoogleMaps` (`url_launcher`).
 - `POST /attendances/self/check-in|check-out`: kiểm theo `ShiftTarget.shiftAssignment` — thiếu toạ độ → `error.attendance.location_required`, ngoài vòng → `error.attendance.out_of_work_location|<tên>`; độ chính xác GPS (150 m) và toạ độ giả lập kiểm như khi bật kiểm tra vị trí.
 - Chấm công hộ (quản lý) và chấm không ca không bị ảnh hưởng. Nhiều ca trong ngày: mỗi ca theo địa điểm của chính ca đó.
 
