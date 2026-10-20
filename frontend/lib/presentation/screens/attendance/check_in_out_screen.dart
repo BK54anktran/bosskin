@@ -312,7 +312,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                         ? _formatHours(att!.workingHours!)
                         : '',
                   ),
-                  if ((data?.canCheckIn ?? false) || (data?.canCheckOut ?? false)) ...[
+                  ...[
                     const SizedBox(height: 16),
                     TextField(
                       controller: _noteCtrl,
