@@ -369,45 +369,39 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  /// Web: tab mở ở /admin... là phiên system admin, còn lại là phiên công ty — hai phiên lưu ở hai nhóm khoá riêng
+  /// nên đăng nhập đồng thời được ở hai tab. Nền tảng khác (không có địa chỉ trang): ưu tiên phiên công ty.
+  bool get _startsAsSystemAdmin => kIsWeb && Uri.base.path.startsWith('/admin');
+
+  Future<AuthUser?> _readStoredSession(String userKey, String tokenKey) async {
+    final userJson = await _safeRead(userKey);
+    final token = await _safeRead(tokenKey);
+    if (userJson == null || token == null) return null;
+    try {
+      return AuthUser.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
+    } catch (_) {
+      await _safeDelete(userKey);
+      await _safeDelete(tokenKey);
+      return null;
+    }
+  }
+
   Future<void> restoreSession() async {
-    // Load admin session
-    final adminJson = await _safeRead(AppConstants.adminUserKey);
-    final adminToken = await _safeRead(AppConstants.adminTokenKey);
-    AuthUser? adminUser;
-    if (adminJson != null && adminToken != null) {
-      try {
-        adminUser = AuthUser.fromJson(jsonDecode(adminJson) as Map<String, dynamic>);
-      } catch (_) {
-        await _safeDelete(AppConstants.adminUserKey);
-        await _safeDelete(AppConstants.adminTokenKey);
-      }
-    }
+    // Chỉ nạp MỘT phiên theo loại tab; phiên impersonate chỉ giữ trong bộ nhớ nên không khôi phục.
+    Future<AuthUser?> readAdmin() => _readStoredSession(AppConstants.adminUserKey, AppConstants.adminTokenKey);
+    Future<AuthUser?> readCompany() => _readStoredSession(AppConstants.userKey, AppConstants.tokenKey);
 
-    // Load company session (impersonate)
-    final userJson = await _safeRead(AppConstants.userKey);
-    final token = await _safeRead(AppConstants.tokenKey);
-    AuthUser? companyUser;
-    if (userJson != null && token != null) {
-      try {
-        companyUser = AuthUser.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
-      } catch (_) {
-        await _safeDelete(AppConstants.userKey);
-        await _safeDelete(AppConstants.tokenKey);
-      }
-    }
-
-    if (companyUser != null && adminUser != null) {
-      // Đang impersonate: admin là _adminUser, company là _currentUser
-      _adminUser = adminUser;
-      _currentUser = companyUser;
-    } else if (companyUser != null) {
-      _currentUser = companyUser;
-    } else if (adminUser != null) {
-      _currentUser = adminUser;
+    if (_startsAsSystemAdmin) {
+      _currentUser = await readAdmin();
+    } else if (kIsWeb) {
+      _currentUser = await readCompany();
+    } else {
+      _currentUser = await readCompany() ?? await readAdmin();
     }
     if (_currentUser != null) _persistSession = true;
-    _mustChangePassword =
-        _currentUser != null && await _safeRead(_mustChangeKey) == '1';
+    _mustChangePassword = _currentUser != null &&
+        !_currentUser!.isSystemAdmin &&
+        await _safeRead(_mustChangeKey) == '1';
   }
 
   // =========================================================
@@ -562,13 +556,7 @@ class AuthService extends ChangeNotifier {
         deptScopes: _currentUser!.deptScopes,
       );
 
-      final storageKey = _currentUser!.type == UserType.system
-          ? AppConstants.adminUserKey
-          : AppConstants.userKey;
-      await _safeWrite(
-        storageKey,
-        jsonEncode(_currentUser!.toJson()),
-      );
+      await _persistCurrentUser();
       notifyListeners();
     } catch (e) {
       debugPrint('Refresh current user profile failed: $e');
@@ -598,14 +586,20 @@ class AuthService extends ChangeNotifier {
       deptScopes: _currentUser!.deptScopes,
     );
 
-    final storageKey = _currentUser!.type == UserType.system
-        ? AppConstants.adminUserKey
-        : AppConstants.userKey;
-    await _safeWrite(
-      storageKey,
-      jsonEncode(_currentUser!.toJson()),
-    );
+    await _persistCurrentUser();
     notifyListeners();
+  }
+
+  /// Ghi lại thông tin người dùng đang dùng vào đúng nhóm khoá của phiên. Phiên impersonate không ghi
+  /// (không được đè phiên công ty thật của tab khác) và phiên không "ghi nhớ" cũng không ghi.
+  Future<void> _persistCurrentUser() async {
+    final user = _currentUser;
+    if (user == null || isImpersonating) return;
+    if (!user.isSystemAdmin && !_persistSession) return;
+    await _safeWrite(
+      user.isSystemAdmin ? AppConstants.adminUserKey : AppConstants.userKey,
+      jsonEncode(user.toJson()),
+    );
   }
 
   // =========================================================
@@ -628,6 +622,8 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<bool> _doRefresh() async {
+    // System admin / impersonate không có refresh token; refresh token trong kho là của phiên công ty ở tab khác.
+    if (_currentUser?.isSystemAdmin == true || isImpersonating) return false;
     final storedRefresh = _currentRefreshToken ?? await _safeRead(
       AppConstants.refreshTokenKey,
     );
@@ -755,11 +751,9 @@ class AuthService extends ChangeNotifier {
       type: UserType.system,
     );
 
-    await Future.wait([
-      _safeDelete(AppConstants.tokenKey),
-      _safeDelete(AppConstants.userKey),
-      _safeDelete(AppConstants.refreshTokenKey),
-    ]);
+    // Không xoá phiên công ty: có thể đang đăng nhập ở tab khác trên cùng máy.
+    _adminUser = null;
+    _persistSession = true;
     await Future.wait([
       _safeWrite(AppConstants.adminTokenKey, token),
       _safeWrite(AppConstants.adminUserKey, jsonEncode(_currentUser!.toJson())),
@@ -818,10 +812,7 @@ class AuthService extends ChangeNotifier {
       permissions: perms,
     );
 
-    await Future.wait([
-      _safeWrite(AppConstants.tokenKey, token),
-      _safeWrite(AppConstants.userKey, jsonEncode(_currentUser!.toJson())),
-    ]);
+    // Phiên impersonate chỉ giữ trong bộ nhớ của tab này, không ghi vào kho (tránh đè phiên công ty thật).
     _currentRefreshToken = null;
 
     notifyListeners();
@@ -859,10 +850,7 @@ class AuthService extends ChangeNotifier {
           deptScopes ?? _currentUser!.deptScopes,
     );
 
-    _safeWrite(
-      AppConstants.userKey,
-      jsonEncode(_currentUser!.toJson()),
-    );
+    _persistCurrentUser();
 
     notifyListeners();
   }
@@ -874,9 +862,14 @@ class AuthService extends ChangeNotifier {
   /// main.dart gắn NotificationService.deviceToken (tránh import vòng).
   Future<String?> Function()? deviceFcmToken;
 
+  /// Đăng xuất phiên của tab này — chỉ xoá nhóm khoá của loại phiên đang dùng (system admin hoặc công ty),
+  /// phiên loại kia đăng nhập ở tab khác vẫn giữ.
   Future<void> logout() async {
-    // Thu hồi phiên ở backend (bỏ qua lỗi mạng)
-    final refresh = _currentRefreshToken ?? await _safeRead(AppConstants.refreshTokenKey);
+    final wasSystem = currentUser?.isSystemAdmin == true;
+    // Thu hồi phiên ở backend (bỏ qua lỗi mạng). System admin không có refresh token; kho chỉ có refresh token công ty.
+    final refresh = wasSystem
+        ? null
+        : (_currentRefreshToken ?? await _safeRead(AppConstants.refreshTokenKey));
     if (refresh != null) {
       try {
         // Gửi kèm FCM token của máy này để backend gỡ — người sau đăng nhập
@@ -888,32 +881,30 @@ class AuthService extends ChangeNotifier {
       } catch (_) {}
     }
     _currentUser = null;
+    _adminUser = null;
     _currentRefreshToken = null;
     _mustChangePassword = false;
 
     notifyListeners();
 
-    await Future.wait([
-      _safeDelete(_mustChangeKey),
-      _safeDelete(AppConstants.tokenKey),
-      _safeDelete(AppConstants.adminTokenKey),
-      _safeDelete(AppConstants.refreshTokenKey),
-      _safeDelete(AppConstants.userKey),
-      _safeDelete(AppConstants.adminUserKey),
-    ]);
+    await Future.wait(wasSystem
+        ? [
+            _safeDelete(AppConstants.adminTokenKey),
+            _safeDelete(AppConstants.adminUserKey),
+          ]
+        : [
+            _safeDelete(_mustChangeKey),
+            _safeDelete(AppConstants.tokenKey),
+            _safeDelete(AppConstants.refreshTokenKey),
+            _safeDelete(AppConstants.userKey),
+          ]);
   }
 
-  /// Logout khỏi company session (khi đang impersonate), restore lại admin session.
+  /// Thoát impersonate: quay về phiên system admin (phiên công ty thật trong kho không bị đụng tới).
   Future<void> logoutCompany() async {
     _currentUser = _adminUser; // restore sysadmin
     _adminUser = null;
     _currentRefreshToken = null;
-
-    await Future.wait([
-      _safeDelete(AppConstants.tokenKey),
-      _safeDelete(AppConstants.refreshTokenKey),
-      _safeDelete(AppConstants.userKey),
-    ]);
 
     notifyListeners();
   }
