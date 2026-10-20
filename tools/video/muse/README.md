@@ -19,6 +19,110 @@ Muse AI hay **tự vẽ giao diện giả** (chữ Anh, logo sai). Cách tránh:
 
 Ảnh điện thoại (`01`, `02`) dọc, hợp video 9:16. Ảnh máy tính (`03`–`08`) ngang: để Muse **đặt vào khung điện thoại / laptop hoặc phóng to một vùng**, đừng kéo giãn.
 
+## Thêm 93 ảnh trợ giúp (`anh/help/`)
+
+Ảnh chụp từ trang trợ giúp (cùng dữ liệu mẫu "Nội thất An Phát"), JPG 1400 px, link:
+`https://raw.githubusercontent.com/BK54anktran/bosskin/main/tools/video/muse/anh/help/<tên>.jpg`
+
+**Lưu ý:** hầu hết ảnh này là ảnh máy tính (ngang) và **có khung đỏ đánh số 1, 2, 3…** do công cụ trợ giúp vẽ thêm (không có bản sạch trong repo; bản gốc chỉ sinh khi chạy lại `help/tools/capture.py`).
+Khi dùng cho video: ưu tiên ảnh ở bảng trên (`anh/01`–`08`, sạch); ảnh `help/` dùng để **phóng to một vùng không có khung** hoặc làm "chỉ chỗ", không nhờ Muse xoá khung (nó sẽ vẽ lại giao diện). Cột mô tả suy từ tên ảnh, nên liếc ảnh trước khi dùng.
+
+| Ảnh | Màn hình |
+|---|---|
+| `help/account-menu.jpg` | Menu tài khoản |
+| `help/admin-dashboard.jpg` | Cổng quản trị hệ thống: tổng quan |
+| `help/admin-login.jpg` | Cổng quản trị hệ thống: đăng nhập |
+| `help/admin-tab-1.jpg` | Quản trị hệ thống: tab 1 |
+| `help/admin-tab-2.jpg` | Quản trị hệ thống: tab 2 |
+| `help/admin-tab-3.jpg` | Quản trị hệ thống: tab 3 |
+| `help/admin-tab-4.jpg` | Quản trị hệ thống: tab 4 |
+| `help/admin-tab-5.jpg` | Quản trị hệ thống: tab 5 |
+| `help/admin-tab-6.jpg` | Quản trị hệ thống: tab 6 |
+| `help/appendix-new.jpg` | Thêm phụ lục hợp đồng |
+| `help/att-bulk-approve.jpg` | Duyệt công hàng loạt |
+| `help/att-day.jpg` | Chấm công theo ngày |
+| `help/att-lock.jpg` | Khoá kỳ công |
+| `help/att-month.jpg` | Chấm công theo tháng |
+| `help/att-request-new.jpg` | Gửi yêu cầu sửa giờ chấm công |
+| `help/att-requests-approve.jpg` | Duyệt yêu cầu sửa giờ |
+| `help/att-week.jpg` | Chấm công theo tuần |
+| `help/audit.jpg` | Nhật ký thao tác |
+| `help/calendar-new.jpg` | Thêm ngày lễ / lịch làm việc |
+| `help/checkin.jpg` | Check-in / Check-out (máy tính) |
+| `help/contract-detail.jpg` | Chi tiết hợp đồng |
+| `help/contract-new.jpg` | Tạo hợp đồng |
+| `help/contracts.jpg` | Danh sách hợp đồng lao động |
+| `help/dashboard-analytics.jpg` | Tổng quan: biểu đồ phân tích |
+| `help/dashboard-attendance.jpg` | Tổng quan: tình hình chấm công |
+| `help/dashboard.jpg` | Tổng quan |
+| `help/department-new.jpg` | Thêm phòng ban |
+| `help/departments.jpg` | Phòng ban |
+| `help/dependents.jpg` | Người phụ thuộc |
+| `help/docs-expiring.jpg` | Giấy tờ sắp hết hạn |
+| `help/docs-missing.jpg` | Giấy tờ còn thiếu |
+| `help/docs-pending.jpg` | Giấy tờ chờ duyệt |
+| `help/docs-types.jpg` | Loại giấy tờ |
+| `help/edit-requests.jpg` | Duyệt yêu cầu sửa hồ sơ |
+| `help/employee-documents.jpg` | Giấy tờ của nhân viên |
+| `help/employee-edit.jpg` | Sửa nhân viên |
+| `help/employee-new-2.jpg` | Thêm nhân viên (bước tiếp) |
+| `help/employee-new.jpg` | Thêm nhân viên |
+| `help/employee-reset-password.jpg` | Đặt lại mật khẩu nhân viên |
+| `help/employee-resign.jpg` | Cho nhân viên nghỉ việc |
+| `help/employees.jpg` | Danh sách nhân viên |
+| `help/excel-template.jpg` | File Excel mẫu |
+| `help/excel.jpg` | Nhập / xuất Excel |
+| `help/first-login.jpg` | Đăng nhập lần đầu / đổi mật khẩu |
+| `help/home-admin.jpg` | Trang chủ quản trị |
+| `help/home-employee.jpg` | Trang chủ nhân viên |
+| `help/job-history.jpg` | Quá trình công tác |
+| `help/leave-accrual.jpg` | Cộng phép theo kỳ |
+| `help/leave-approve.jpg` | Duyệt đơn nghỉ |
+| `help/leave-balance.jpg` | Số dư phép của tôi |
+| `help/leave-balances-hr.jpg` | Số dư phép (nhân sự) |
+| `help/leave-grant.jpg` | Cấp phép |
+| `help/leave-new.jpg` | Xin nghỉ phép |
+| `help/leave-types.jpg` | Loại phép |
+| `help/login.jpg` | Đăng nhập |
+| `help/menu-collapse.jpg` | Thu gọn menu bên trái |
+| `help/notification-settings.jpg` | Cài đặt thông báo (nhắc ca, báo đi trễ) |
+| `help/notifications-page.jpg` | Hộp thư thông báo |
+| `help/notifications.jpg` | Chuông thông báo |
+| `help/org-chart-dept.jpg` | Sơ đồ tổ chức theo phòng ban |
+| `help/org-chart.jpg` | Sơ đồ tổ chức |
+| `help/payroll-generate.jpg` | Tạo bảng lương |
+| `help/payroll-list.jpg` | Danh sách bảng lương |
+| `help/payslip.jpg` | Phiếu lương |
+| `help/positions.jpg` | Chức vụ |
+| `help/profile-bottom.jpg` | Thông tin cá nhân (phần dưới) |
+| `help/profile-dependents.jpg` | Người phụ thuộc của tôi |
+| `help/profile-edit-request.jpg` | Gửi yêu cầu sửa hồ sơ |
+| `help/profile-more.jpg` | Thông tin cá nhân (thêm) |
+| `help/profile-security.jpg` | Bảo mật tài khoản (2FA, đổi mật khẩu) |
+| `help/profile.jpg` | Thông tin cá nhân |
+| `help/reports.jpg` | Báo cáo |
+| `help/role-new.jpg` | Tạo vai trò |
+| `help/roles.jpg` | Vai trò & phân quyền |
+| `help/salary-formulas.jpg` | Công thức lương |
+| `help/salary-grades.jpg` | Bậc lương |
+| `help/salary-variables.jpg` | Biến lương |
+| `help/self-payroll.jpg` | Phiếu lương của tôi |
+| `help/settings-calendar.jpg` | Cài đặt lịch làm việc & ngày lễ |
+| `help/settings-general-2.jpg` | Cài đặt công ty (chung, tiếp) |
+| `help/settings-general-3.jpg` | Cài đặt công ty (chung, tiếp) |
+| `help/settings-general.jpg` | Cài đặt công ty (chung) |
+| `help/shift-assign.jpg` | Xếp ca (lưới ca) |
+| `help/shift-list.jpg` | Danh sách ca làm |
+| `help/shift-new.jpg` | Tạo ca làm |
+| `help/shift-quickfill.jpg` | Điền ca nhanh |
+| `help/shift-rotation.jpg` | Mẫu xoay ca |
+| `help/swap-approve.jpg` | Duyệt đổi ca |
+| `help/swap-new.jpg` | Gửi đơn đổi ca |
+| `help/swaps.jpg` | Danh sách đổi ca |
+| `help/team-approvals.jpg` | Quản lý trực tiếp duyệt đơn của nhóm |
+| `help/user-roles.jpg` | Gán vai trò cho người dùng |
+| `help/users.jpg` | Người dùng |
+
 ## Prompt chung (dán vào Muse, thay phần trong `[ ]`)
 
 ```
@@ -30,7 +134,8 @@ GIỌNG ĐỌC: dùng file giọng tôi đã tải lên / [hoặc: tạo giọng
 QUY TẮC HÌNH ẢNH (rất quan trọng):
 1. Mọi màn hình ứng dụng PHẢI dùng đúng các ảnh chụp thật tôi đưa dưới đây. Tuyệt đối KHÔNG tự vẽ, tạo lại hay chỉnh sửa giao diện ứng dụng; không đổi chữ, số, màu, logo trong ảnh; không dịch sang tiếng Anh.
 2. Không kéo giãn ảnh. Giữ đúng tỉ lệ; ảnh dọc đặt giữa khung hoặc trong khung điện thoại; ảnh ngang đặt trong khung laptop hoặc phóng to chậm vào một vùng (hiệu ứng zoom nhẹ).
-3. Logo: chỉ dùng file logo tôi đưa, không tự vẽ logo hay chữ "BossKin" bằng kiểu chữ khác.
+3. Ảnh có khung đỏ đánh số (thư mục help): giữ nguyên, chỉ phóng to vùng cần; không xoá khung, không vẽ lại chữ trong ảnh.
+3b. Logo: chỉ dùng file logo tôi đưa, không tự vẽ logo hay chữ "BossKin" bằng kiểu chữ khác.
 4. Cảnh nền (người thật, quán, văn phòng): cảnh đời thường ở Việt Nam hoặc không lộ quốc gia (tay gõ máy tính, nhìn đồng hồ, quán cà phê, bàn làm việc); không có chữ nước ngoài, không logo thương hiệu khác.
 5. Chuyển cảnh: cắt nhanh hoặc mờ nhẹ, KHÔNG làm tối đen giữa các cảnh. Video liên tục, toàn màn hình, không viền, không nền màu khối.
 6. Phụ đề tiếng Việt cố định ở 1/3 dưới màn hình, chữ trắng viền tối, mỗi lần 1 câu ngắn khớp giọng đọc. Không lặp chữ nhỏ trùng với phụ đề. Không thêm chữ nào ngoài lời đọc và câu kết.
