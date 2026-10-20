@@ -24,6 +24,10 @@ Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 
 - Xem / xử lý: app BossKin `/admin` → tab **Yêu cầu dùng thử** (backend đọc Supabase khi `backend/.env` có `SUPABASE_URL` + `SUPABASE_SECRET_KEY`),
   hoặc Supabase Dashboard → **Table Editor → trial_requests**.
 - `apiUrl` để trống: mọi nơi (kể cả `localhost:8099`) đều ghi vào Supabase — một nguồn duy nhất.
+- **Email báo khi có yêu cầu mới** (`supabase/004_trial_requests_notify.sql` + Edge Function `supabase/functions/notify-trial-request`): trigger sau INSERT gọi function
+  (pg_net, bất đồng bộ); function gửi qua SMTP Gmail 2 email — báo cho chủ dự án (`NOTIFY_TO`) và xác nhận cho khách (nếu có email); mỗi dòng chỉ gửi một lần (`notified_at`).
+  Secrets đặt ở Supabase → Edge Functions → Secrets (không commit): `GMAIL_USER`, `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng), `NOTIFY_TO`, `CONTACT_PHONE` (tuỳ chọn).
+  Deploy lại function: dán `index.ts` vào Supabase (verify_jwt tắt). Gmail giới hạn ~500 thư/ngày.
 
 Khi backend lên mạng: đặt `apiUrl` (và `appUrl`) trong `site-config.js`, thêm tên miền trang vào `CORS_ALLOWED_ORIGINS` — form chuyển sang lưu vào BossKin.
 

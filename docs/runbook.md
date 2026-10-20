@@ -23,6 +23,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `CORS_ALLOWED_ORIGINS` | ✔ (bản web) | `https://app.<tên-miền>,https://<tên-miền trang giới thiệu>` (nhiều giá trị cách dấu phẩy; trang giới thiệu gửi form dùng thử vào API) |
 | `TRIAL_MAX_PER_IP_HOUR` | Không | Số yêu cầu dùng thử tối đa mỗi IP mỗi giờ, mặc định 5 |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Không | Đặt cả hai → yêu cầu dùng thử đọc/ghi bảng `trial_requests` trên Supabase (nguồn chung với trang giới thiệu). Khoá bí mật lấy ở Supabase → Project Settings → API Keys (`sb_secret_…`), chỉ để ở biến môi trường |
+| Secrets Edge Function `notify-trial-request` (đặt ở Supabase, không phải API) | Không | `GMAIL_USER`, `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng Gmail), `NOTIFY_TO`, `CONTACT_PHONE`: gửi email báo + xác nhận cho khách khi có yêu cầu dùng thử mới (xem `landing/README.md`) |
 | `BOOTSTRAP_SYSADMIN_EMAIL`, `BOOTSTRAP_SYSADMIN_PASSWORD` | Lần đầu | Chỉ dùng khi DB chưa có system admin. Xoá sau khi đăng nhập được |
 | `BOOTSTRAP_ADD_SYSADMIN_EMAIL`, `BOOTSTRAP_ADD_SYSADMIN_PASSWORD` | Không | Thêm một system admin lúc khởi động nếu email chưa có (không sửa tài khoản đang có). Dùng khi không vào được /admin; xoá sau khi đăng nhập được |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Nên có | Nội dung JSON hoặc base64. Không đặt → tắt push |
