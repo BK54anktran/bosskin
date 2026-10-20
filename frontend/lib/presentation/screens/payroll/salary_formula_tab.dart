@@ -321,6 +321,7 @@ class FormulaEditorDialog extends StatefulWidget {
     required Map<String, DeductionVarEntry> deductionVars,
     required Map<String, DeductionVarEntry> incomeVars,
     required Map<String, DeductionVarEntry> allowanceVars,
+    required Map<String, DeductionVarEntry> displayVars,
   })? onSave;
 
   const FormulaEditorDialog({
@@ -572,6 +573,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
           deductionVars: Map.of(_deductionVars),
           incomeVars: Map.of(_incomeVars),
           allowanceVars: Map.of(_allowanceVars),
+          displayVars: Map.of(_displayVars),
         );
         if (mounted) Navigator.pop(context, result);
       } else {
@@ -879,7 +881,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                                     children: _errDeduction.map((e) => Text('⚠ $e',
                                         style: const TextStyle(color: AppTheme.error, fontSize: 11))).toList()),
                               ),
-                            if (widget.onSave == null) ...[
+                            ...[
                               const SizedBox(height: 8),
                               const Divider(height: 1),
                               const SizedBox(height: 8),

@@ -53,7 +53,7 @@ NET:    GROSS - TOTAL_INSURANCE - PIT
 
 **Payslip header items:** the formula editor has a *Payslip header items* group (next to *Income*, *Allowances* and *Deduction items*): each row is a display
 name plus an expression (for example `PRESENT_DAYS`, `TIME_7_17`). These rows are **only shown at the top of the payslip**; they are not added to pay and cannot be used as variables.
-Leave it empty to keep the 5 default rows (work days, day / night shift hours, day / night OT). Existing payslips keep their layout; press *Recalculate by formula* to apply.
+Leave it empty to keep the 5 default rows (work days, day / night shift hours, day / night OT). Existing payslips keep their layout; press *Recalculate by formula* to apply. A formula edited for a single draft payslip has this group too.
 
 ## Generate the monthly payroll
 

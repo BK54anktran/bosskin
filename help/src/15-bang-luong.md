@@ -53,7 +53,7 @@ NET:    GROSS - TOTAL_INSURANCE - PIT
 
 **Thông tin đầu phiếu:** trong hộp soạn công thức có nhóm *Thông tin đầu phiếu lương* (cạnh *Thu nhập*, *Trợ cấp*, *Khoản khấu trừ*): mỗi dòng gồm
 tên hiển thị + biểu thức (ví dụ `PRESENT_DAYS`, `TIME_7_17`). Các dòng này chỉ **hiện ở đầu phiếu**, không cộng vào lương và không dùng làm biến.
-Để trống thì phiếu giữ 5 dòng mặc định (ngày công, giờ ca ngày / đêm, OT ngày / đêm). Phiếu đã tạo giữ nguyên, bấm *Tính lại theo công thức* để áp dụng.
+Để trống thì phiếu giữ 5 dòng mặc định (ngày công, giờ ca ngày / đêm, OT ngày / đêm). Phiếu đã tạo giữ nguyên, bấm *Tính lại theo công thức* để áp dụng. Công thức sửa riêng trên từng phiếu nháp cũng có nhóm này.
 
 ## Tạo bảng lương tháng
 

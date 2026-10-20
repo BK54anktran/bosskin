@@ -1774,6 +1774,7 @@ class _InlineFormulaEditDialog extends StatelessWidget {
             deductionVars: cf?.deductionVars ?? bf.deductionVars,
             incomeVars: cf?.incomeVars ?? bf.incomeVars,
             allowanceVars: cf?.allowanceVars ?? bf.allowanceVars,
+            displayVars: cf?.displayVars ?? bf.displayVars,
           )
         : null;
 
@@ -1789,6 +1790,7 @@ class _InlineFormulaEditDialog extends StatelessWidget {
         required deductionVars,
         required incomeVars,
         required allowanceVars,
+        required displayVars,
       }) async {
         final snapshot = CustomFormulaSnapshot(
           name: name,
@@ -1798,6 +1800,7 @@ class _InlineFormulaEditDialog extends StatelessWidget {
           deductionVars: deductionVars,
           incomeVars: incomeVars,
           allowanceVars: allowanceVars,
+          displayVars: displayVars,
         );
         return await repo.updateDraft(payroll.id, customFormula: snapshot);
       },

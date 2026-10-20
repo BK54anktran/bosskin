@@ -231,6 +231,7 @@ public class Payroll extends BaseEntity {
         private Map<String, SalaryFormula.DeductionVar> deductionVars;
         private Map<String, SalaryFormula.DeductionVar> incomeVars;
         private Map<String, SalaryFormula.DeductionVar> allowanceVars;
+        private Map<String, SalaryFormula.DeductionVar> displayVars;
     }
 
     /**

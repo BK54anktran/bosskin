@@ -10,6 +10,7 @@ class CustomFormulaSnapshot {
   final Map<String, DeductionVarEntry> deductionVars;
   final Map<String, DeductionVarEntry> incomeVars;
   final Map<String, DeductionVarEntry> allowanceVars;
+  final Map<String, DeductionVarEntry> displayVars;
 
   const CustomFormulaSnapshot({
     required this.name,
@@ -19,6 +20,7 @@ class CustomFormulaSnapshot {
     this.deductionVars = const {},
     this.incomeVars = const {},
     this.allowanceVars = const {},
+    this.displayVars = const {},
   });
 
   factory CustomFormulaSnapshot.fromJson(Map<String, dynamic> j) => CustomFormulaSnapshot(
@@ -32,6 +34,8 @@ class CustomFormulaSnapshot {
         .map((k, v) => MapEntry(k, DeductionVarEntry.fromJson(v as Map<String, dynamic>))),
     allowanceVars: (j['allowanceVars'] as Map<String, dynamic>? ?? {})
         .map((k, v) => MapEntry(k, DeductionVarEntry.fromJson(v as Map<String, dynamic>))),
+    displayVars: (j['displayVars'] as Map<String, dynamic>? ?? {})
+        .map((k, v) => MapEntry(k, DeductionVarEntry.fromJson(v as Map<String, dynamic>))),
   );
 
   Map<String, dynamic> toJson() => {
@@ -42,6 +46,7 @@ class CustomFormulaSnapshot {
     'deductionVars': deductionVars.map((k, v) => MapEntry(k, v.toJson())),
     'incomeVars': incomeVars.map((k, v) => MapEntry(k, v.toJson())),
     'allowanceVars': allowanceVars.map((k, v) => MapEntry(k, v.toJson())),
+    'displayVars': displayVars.map((k, v) => MapEntry(k, v.toJson())),
   };
 }
 

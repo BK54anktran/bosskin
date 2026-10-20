@@ -400,6 +400,7 @@ public class PayrollService {
             .deductionVars(withSortOrder(cf.getDeductionVars()))
             .incomeVars(withSortOrder(cf.getIncomeVars()))
             .allowanceVars(withSortOrder(cf.getAllowanceVars()))
+            .displayVars(withSortOrder(cf.getDisplayVars()))
             .build();
     }
 

@@ -120,5 +120,16 @@ class PayrollCustomPeriodTest extends IntegrationTest {
             "effectiveDate", "2026-01-01", "expressionGross", "1000", "expressionNet", "GROSS")).expectOk().id();
         var q = api.post(accountant, "/api/v1/payrolls/generate", generate(c, other, plain, "2026-11-02", "2026-11-08")).expectOk().body();
         assertThat(q.path("displayEntries").size()).isZero();
+
+        // công thức nhập tay trên từng phiếu cũng có khối đầu phiếu
+        Map<String, Object> inline = new HashMap<>();
+        inline.put("name", "Sửa tay");
+        inline.put("expressionGross", "2000");
+        inline.put("expressionNet", "GROSS");
+        inline.put("displayVars", Map.of("X", Map.of("label", "Giá trị X", "expression", "7", "sortOrder", 0)));
+        var patched = api.patch(accountant, "/api/v1/payrolls/" + api.post(accountant, "/api/v1/payrolls/generate",
+            generate(c, c.emp(5), plain, "2026-11-02", "2026-11-08")).expectOk().id(), Map.of("customFormula", inline)).expectOk().body();
+        assertThat(patched.path("displayEntries").path("X").path("amount").asDouble()).isEqualTo(7.0);
+        assertThat(patched.path("grossSalary").asDouble()).isEqualTo(2000d);
     }
 }
