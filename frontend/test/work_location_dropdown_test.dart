@@ -62,6 +62,8 @@ void main() {
     await tester.tap(find.text('Thêm địa điểm'));
     await tester.pumpAndSettle();
     expect(picked, 1);
+    expect(find.text('Thêm địa điểm'), findsNothing, reason: 'huỷ thì ô không được hiện mục "Thêm" như đang chọn');
+    expect(find.textContaining('Kho'), findsOneWidget);
   });
 
   testWidgets('không có onCreate (thiếu quyền) → không có mục "Thêm địa điểm"', (tester) async {

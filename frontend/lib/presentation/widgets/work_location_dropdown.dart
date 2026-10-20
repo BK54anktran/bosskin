@@ -39,6 +39,9 @@ class _WorkLocationDropdownState extends State<WorkLocationDropdown> {
   /// Địa điểm vừa tạo tại đây — hiện ngay dù danh sách của nơi gọi (vd. hộp thoại đang mở) chưa tải lại.
   final List<WorkLocation> _created = [];
 
+  /// Tăng mỗi lần chọn mục "Thêm địa điểm": ô chọn tự giữ giá trị vừa bấm, nên phải dựng lại để về lại lựa chọn cũ khi huỷ.
+  int _resetSeq = 0;
+
   List<WorkLocation> get _all => [
         ...widget.locations,
         for (final c in _created)
@@ -50,6 +53,7 @@ class _WorkLocationDropdownState extends State<WorkLocationDropdown> {
       widget.onChanged(v);
       return;
     }
+    setState(() => _resetSeq++);
     final created = await widget.onCreate?.call();
     if (created == null || !mounted) return;
     setState(() => _created.add(created));
@@ -65,7 +69,7 @@ class _WorkLocationDropdownState extends State<WorkLocationDropdown> {
     final selected = all.any((l) => l.id == widget.value) ? widget.value : null;
     return AppDropdown<int?>(
       // Khoá theo lựa chọn: chọn mục "Thêm địa điểm" rồi tạo xong thì ô phải hiện địa điểm mới, không giữ mục "Thêm"
-      key: ValueKey('${selected}_${all.length}'),
+      key: ValueKey('${selected}_${all.length}_$_resetSeq'),
       value: selected,
       label: widget.label ?? s.workLocationLabel,
       onChanged: _onPick,
