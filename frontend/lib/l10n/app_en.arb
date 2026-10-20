@@ -2094,7 +2094,7 @@
   ,"absentAlertDesc": "Notify when someone you manage has not checked in after their shift has started."
   ,"absentMinutesLabel": "Alert after shift start (minutes)"
   ,"absentMinutesInvalid": "Enter a number of minutes from 5 to 120"
-  ,"notificationsNothingToSet": "This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual."
+  ,"notificationsNothingToSet": "This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave / absence alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual."
   ,"noShiftMaxSessionHours": "Max hours per punch (no shift)"
   ,"noShiftMaxSessionHint": "Past this many hours after check-in, the employee can no longer check out — the punch counts as having no check-out. Empty = 24 hours."
   ,"noShiftMaxCountedHours": "Max counted hours per punch"
