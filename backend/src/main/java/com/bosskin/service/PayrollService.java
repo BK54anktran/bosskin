@@ -643,7 +643,7 @@ public class PayrollService {
             BigDecimal hours = BigDecimal.valueOf(m[0]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
             BigDecimal otHours = BigDecimal.valueOf(m[1]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
             BigDecimal rate = rates.get(b.getId());
-            if (on && rate == null && !rates.isEmpty() && (m[0] > 0 || m[1] > 0)) {
+            if (on && rate == null && (m[0] > 0 || m[1] > 0)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.band_rate_missing|"
                     + employee.getFullName() + "|" + b.getCode());
             }
