@@ -30,6 +30,7 @@ public class FormulaVariableController {
     private final SalaryFormulaRepository formulaRepo;
     private final FormulaEngine formulaEngine;
     private final com.bosskin.i18n.AppText appText;
+    private final com.bosskin.service.TimeBandService timeBandService;
 
     @GetMapping("/categories")
     public ResponseEntity<List<String>> listCategories(@AuthenticationPrincipal User user) {
@@ -65,6 +66,11 @@ public class FormulaVariableController {
         FormulaEngine.SYSTEM_VARS.forEach((name, sv) ->
                 result.add(AllVariableDTO.system(name, appText.t("var.desc." + name), appText.t(FormulaEngine.categoryKey(sv.category()))
                         , appText.t("var.scope.system"))));
+
+        // 1b. Biến theo khung giờ công (V38) — chỉ hiện khi công ty đã khai báo khung
+        timeBandService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
+                result.add(AllVariableDTO.system(name, d[0], appText.t(FormulaEngine.categoryKey("Chấm công — giờ")),
+                        appText.t("var.scope.system"))));
 
         // 2. Global variables
         repo.findByCompanyIdOrderByName(user.getCompany().getId())
@@ -129,6 +135,7 @@ public class FormulaVariableController {
         existing.put(body.getName(), body.getExpression());
 
         Set<String> allowed = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
+        allowed.addAll(timeBandService.variableNames(user.getCompany().getId()));
         allowed.addAll(existing.keySet());
         List<String> errors = formulaEngine.validateCustomVars(existing, allowed);
         return ResponseEntity.ok(new ValidationResult(errors.isEmpty(), errors));
@@ -140,7 +147,7 @@ public class FormulaVariableController {
             @RequestBody FormulaVariableRequest body
     ) {
         requirePermission(user, "PAYROLL_CREATE");
-        validateName(body.getName());
+        validateName(body.getName(), user.getCompany().getId());
         if (repo.findByCompanyIdAndName(user.getCompany().getId(), body.getName()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "error.variable.name_duplicate|" + body.getName());
@@ -173,7 +180,7 @@ public class FormulaVariableController {
         // Đổi tên: check không trùng với biến khác
         if (body.getName() != null && !body.getName().equals(v.getName())) {
             String newName = body.getName().toUpperCase();
-            validateName(newName);
+            validateName(newName, user.getCompany().getId());
             if (repo.existsByCompanyIdAndNameAndIdNot(user.getCompany().getId(), newName, id)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "error.variable.name_duplicate|" + newName);
@@ -221,7 +228,7 @@ public class FormulaVariableController {
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
-    private void validateName(String name) {
+    private void validateName(String name, Long companyId) {
         if (!name.matches("[A-Z][A-Z0-9_]{0,49}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_format");
@@ -230,7 +237,7 @@ public class FormulaVariableController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_reserved|" + name);
         }
-        if (FormulaEngine.SYSTEM_VAR_DESCRIPTIONS.containsKey(name)) {
+        if (FormulaEngine.SYSTEM_VAR_DESCRIPTIONS.containsKey(name) || timeBandService.isBandVariable(companyId, name)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_system|" + name);
         }
@@ -245,6 +252,7 @@ public class FormulaVariableController {
 
         // allowed = system vars + tất cả tên global vars (để biến có thể tham chiếu lẫn nhau)
         Set<String> allowed = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
+        allowed.addAll(timeBandService.variableNames(companyId));
         allowed.addAll(allVars.keySet());
 
         List<String> errors = formulaEngine.validateCustomVars(allVars, allowed);

@@ -19,13 +19,23 @@ public class AttendanceCalculator {
         double otDayHours,
         double otNightHours,
         /** Thời gian có mặt ngoài giờ ca (đã trừ nghỉ, nghỉ phép) — trần cho OT ngoài ca (A15). */
-        double outsideShiftHours
+        double outsideShiftHours,
+        /** Khoảng giờ làm trong ca (không có ca: toàn bộ giờ làm) — để chia theo khung giờ công (V38). Phút trên trục tuyệt đối. */
+        List<int[]> regularIntervals,
+        /** Khoảng giờ có mặt ngoài ca (đã trừ nghỉ, nghỉ phép). */
+        List<int[]> outsideIntervals
     ) {
         static final Result ZERO = new Result(0, 0, 0, 0, 0, 0);
 
         public Result(double actualHours, double regularDayHours, double regularNightHours,
                       double otDayHours, double otNightHours) {
             this(actualHours, regularDayHours, regularNightHours, otDayHours, otNightHours, 0);
+        }
+
+        public Result(double actualHours, double regularDayHours, double regularNightHours,
+                      double otDayHours, double otNightHours, double outsideShiftHours) {
+            this(actualHours, regularDayHours, regularNightHours, otDayHours, otNightHours, outsideShiftHours,
+                List.of(), List.of());
         }
     }
 
@@ -59,7 +69,7 @@ public class AttendanceCalculator {
 
         if (shiftStart == null || shiftEnd == null) {
             double regDay = dayHours(actualNet, dayStart, dayEnd);
-            return new Result(actualHours, regDay, actualHours - regDay, 0, 0);
+            return new Result(actualHours, regDay, actualHours - regDay, 0, 0, 0, actualNet, List.of());
         }
 
         List<int[]> shiftNet = (breakStart != null && breakEnd != null)
@@ -74,7 +84,8 @@ public class AttendanceCalculator {
         double regNight = toHours(regular) - regDay;
         double inShiftHours = toHours(regular);
 
-        return new Result(inShiftHours, regDay, regNight, 0, 0, Math.max(0, actualHours - inShiftHours));
+        return new Result(inShiftHours, regDay, regNight, 0, 0, Math.max(0, actualHours - inShiftHours),
+            regular, subtractAll(actualNet, shiftNet));
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────

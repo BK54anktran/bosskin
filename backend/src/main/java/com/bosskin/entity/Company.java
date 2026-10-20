@@ -193,6 +193,10 @@ public class Company extends BaseEntity {
         return shiftLocationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_LOCATION);
     }
 
+    public boolean timeBandActive() {
+        return timeBandEnabled && hasFeature(com.bosskin.core.CompanyFeatures.TIME_BAND);
+    }
+
     /** Chế độ duyệt hiệu lực: tính năng duyệt 2 cấp tắt → duyệt theo quyền như thường (tránh đơn kẹt chờ quản lý). */
     public ApprovalMode effectiveApprovalMode() {
         return hasFeature(com.bosskin.core.CompanyFeatures.HR_MANAGER_APPROVAL) ? approvalMode : ApprovalMode.PERMISSION;
@@ -207,6 +211,11 @@ public class Company extends BaseEntity {
     @Column(name = "shift_location_enabled", nullable = false)
     @Builder.Default
     private boolean shiftLocationEnabled = false;
+
+    /** V38: chia giờ công theo khung giờ + đơn giá theo khung ở bậc lương (tính năng TIME_BAND; chỉ Admin bật). */
+    @Column(name = "time_band_enabled", nullable = false)
+    @Builder.Default
+    private boolean timeBandEnabled = false;
 
     /** Bước L: báo trước hợp đồng sắp hết hạn (ngày). */
     @Column(name = "contract_expiry_warning_days", nullable = false)

@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V37 – attendance punch notes**, 56 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V38 – time bands**, 58 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -15,8 +15,8 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Chấm công**: [`attendance_approve_leaves`](#attendance_approve_leaves), [`attendance_period_locks`](#attendance_period_locks), [`attendance_requests`](#attendance_requests), [`attendances`](#attendances)
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
-- **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`work_locations`](#work_locations)
+- **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`time_bands`](#time_bands), [`work_locations`](#work_locations)
 
 ## Công ty & tài khoản
 
@@ -75,6 +75,7 @@ Duy nhất: (code) · (domain)
 | `no_shift_max_counted_minutes` | int | có | ∅ |  |
 | `disabled_features` | varchar(1000) | có | ∅ |  |
 | `shift_location_enabled` | tinyint(1) |  | 0 |  |
+| `time_band_enabled` | tinyint(1) |  | 0 |  |
 
 ### fcm_notification_logs
 
@@ -781,6 +782,7 @@ Duy nhất: (employee_id, date, slot_key)
 | `override_check_out` | datetime(6) | có | ∅ |  |
 | `punch_no` | int |  | 0 |  |
 | `slot_key` | bigint | có | ∅ |  |
+| `snap_band_hours` | text | có | ∅ |  |
 
 ## Nghỉ phép
 
@@ -1017,6 +1019,17 @@ Duy nhất: (employee_id, year, month)
 | `income_vars` | json | có | ∅ | Thu nháº­p thÃªm: {"VAR": {label, expression}} |
 | `allowance_vars` | json | có | ∅ | Trá»£ cáº¥p: {"VAR": {label, expression}} |
 
+### salary_grade_band_rates
+
+Duy nhất: (salary_grade_id, time_band_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `salary_grade_id` | bigint |  | ∅ | ↗ [salary_grades](#salary_grades).id (cascade) |
+| `time_band_id` | bigint |  | ∅ | ↗ [time_bands](#time_bands).id (cascade) |
+| `rate` | decimal(15,2) |  | ∅ |  |
+
 ### salary_grades
 
 Duy nhất: (company_id, grade_key)
@@ -1112,6 +1125,23 @@ Duy nhất: (effective_from)
 | `error_count` | int | có | ∅ |  |
 | `skip_count` | int | có | ∅ |  |
 | `created_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
+
+### time_bands
+
+Duy nhất: (company_id, code)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `code` | varchar(30) |  | ∅ |  |
+| `name` | varchar(100) |  | ∅ |  |
+| `start_time` | time |  | ∅ |  |
+| `end_time` | time |  | ∅ |  |
+| `sort_order` | int |  | 0 |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
 
 ### work_locations
 

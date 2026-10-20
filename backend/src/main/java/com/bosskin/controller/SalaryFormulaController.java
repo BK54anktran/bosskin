@@ -33,6 +33,7 @@ public class SalaryFormulaController {
     private final SalaryGradeRepository gradeRepo;
     private final FormulaVariableRepository varRepo;
     private final FormulaEngine formulaEngine;
+    private final com.bosskin.service.TimeBandService timeBandService;
 
     @GetMapping
     public ResponseEntity<List<SalaryFormulaDTO>> list(
@@ -69,6 +70,7 @@ public class SalaryFormulaController {
 
         Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
         baseForPrivate.addAll(globalVars.keySet());
+        baseForPrivate.addAll(timeBandService.variableNames(user.getCompany().getId()));
 
         Set<String> allowed = new HashSet<>(baseForPrivate);
         allowed.addAll(privateVars.keySet());
@@ -177,6 +179,7 @@ public class SalaryFormulaController {
 
         Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
         baseForPrivate.addAll(globalVars.keySet());
+        baseForPrivate.addAll(timeBandService.variableNames(companyId));
 
         Set<String> allowed = new HashSet<>(baseForPrivate);
         allowed.addAll(privateVars.keySet());

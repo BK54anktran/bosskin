@@ -77,6 +77,10 @@ public class Attendance extends BaseEntity {
     @Column(name = "snap_night_ot")
     private Double snapNightOt;
 
+    /** V38: giờ theo khung giờ công lúc duyệt, phút: {"CODE":{"m":thường,"ot":tăng ca}}; NULL = không có (tính năng tắt lúc duyệt / công cũ). */
+    @Column(name = "snap_band_hours", columnDefinition = "text")
+    private String snapBandHours;
+
     @Column(name = "work_flags", length = 120)
     private String workFlags;
 
@@ -192,4 +196,28 @@ public class Attendance extends BaseEntity {
 
     @Column(name = "check_out_note", length = 255)
     private String checkOutNote;
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper BAND_JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+
+    /** Giờ theo khung đã lưu: mã khung → {phút thường, phút tăng ca}; rỗng nếu chưa có / hỏng. */
+    public java.util.Map<String, int[]> readBandMinutes() {
+        java.util.Map<String, int[]> out = new java.util.LinkedHashMap<>();
+        if (snapBandHours == null || snapBandHours.isBlank()) return out;
+        try {
+            var root = BAND_JSON.readTree(snapBandHours);
+            root.fields().forEachRemaining(e ->
+                out.put(e.getKey(), new int[]{e.getValue().path("m").asInt(0), e.getValue().path("ot").asInt(0)}));
+        } catch (Exception ignored) {
+            out.clear();
+        }
+        return out;
+    }
+
+    /** Lưu giờ theo khung (null / rỗng → xoá). */
+    public void writeBandMinutes(java.util.Map<String, int[]> minutes) {
+        if (minutes == null || minutes.isEmpty()) { snapBandHours = null; return; }
+        var root = BAND_JSON.createObjectNode();
+        minutes.forEach((code, m) -> root.putObject(code).put("m", m[0]).put("ot", m[1]));
+        snapBandHours = root.toString();
+    }
 }

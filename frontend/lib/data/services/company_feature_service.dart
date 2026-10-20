@@ -12,27 +12,34 @@ class CompanyFeatureService extends ChangeNotifier {
   final _repo = CompanySettingRepository();
   bool _shiftRegistration = false;
   bool _shiftLocation = false;
+  bool _timeBand = false;
 
   bool get shiftRegistration => _shiftRegistration;
 
   /// Công ty bật địa điểm làm việc ở Cài đặt (và tính năng SHIFT_LOCATION còn bật).
   bool get shiftLocation => _shiftLocation;
 
+  /// Công ty bật khung giờ tính công ở Cài đặt (và tính năng TIME_BAND còn bật) — Bậc lương hiện đơn giá theo khung.
+  bool get timeBand => _timeBand;
+
   Future<void> refresh() async {
     final user = AuthService.instance.currentUser;
     bool enabled = false;
     bool locationEnabled = false;
+    bool bandEnabled = false;
     if (user != null && !user.isSystemAdmin) {
       try {
         final data = await _repo.get();
         // V26: cài đặt bật nhưng tính năng đăng ký lịch của công ty tắt → coi như tắt
         enabled = (data['shiftRegistration'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_REGISTRATION');
         locationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_LOCATION');
+        bandEnabled = (data['timeBand'] as Map?)?['enabled'] == true && user.hasFeature('TIME_BAND');
       } catch (_) {}
     }
-    if (enabled != _shiftRegistration || locationEnabled != _shiftLocation) {
+    if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || bandEnabled != _timeBand) {
       _shiftRegistration = enabled;
       _shiftLocation = locationEnabled;
+      _timeBand = bandEnabled;
       notifyListeners();
     }
   }

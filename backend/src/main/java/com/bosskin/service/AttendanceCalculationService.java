@@ -82,7 +82,9 @@ public class AttendanceCalculationService {
         double regularNightHours,
         double otNightHours,
         /** Ca linh hoạt: số phút phải làm; null = ca cố định (Mốc 2b). */
-        Integer flexRequiredMinutes
+        Integer flexRequiredMinutes,
+        /** Kết quả tính giờ thô (kèm các khoảng giờ thật) để chia khung giờ công (V38); null khi không có giờ vào / ra. */
+        AttendanceCalculator.Result bandCalc
     ) {}
 
     // ── Policy ────────────────────────────────────────────────────────────────
@@ -235,13 +237,9 @@ public class AttendanceCalculationService {
         boolean otEnabled,
         AttendancePolicy policy
     ) {
-        ShiftAbs sa = ShiftAbs.of(shift);
-        Integer[] leave = sa.leaveAbs(leaveFrom, leaveTo);
         var calc = (checkInMin == null || checkOutMin == null)
             ? AttendanceCalculator.Result.ZERO
-            : AttendanceCalculator.calculate(
-                sa.start(), sa.end(), sa.breakStart(), sa.breakEnd(),
-                checkInMin, checkOutMin, minuteOfDay(dayStart), dayEndMinute(dayEnd), leave[0], leave[1]);
+            : rawCalc(shift, checkInMin, checkOutMin, dayStart, dayEnd, leaveFrom, leaveTo);
 
         int actualMin   = hoursToMinutes(calc.actualHours());
         int regDayMin   = hoursToMinutes(calc.regularDayHours());
@@ -286,6 +284,15 @@ public class AttendanceCalculationService {
             otNightMin  = roundDownMinutes(otNightMin,  policy.roundingWorkMinutes());
         }
         return new ComputedHours(actualMin / 60.0, regDayMin / 60.0, otDayMin / 60.0, regNightMin / 60.0, otNightMin / 60.0);
+    }
+
+    private AttendanceCalculator.Result rawCalc(ShiftTimes shift, int checkInMin, int checkOutMin,
+                                                LocalTime dayStart, LocalTime dayEnd, LocalTime leaveFrom, LocalTime leaveTo) {
+        ShiftAbs sa = ShiftAbs.of(shift);
+        Integer[] leave = sa.leaveAbs(leaveFrom, leaveTo);
+        return AttendanceCalculator.calculate(
+            sa.start(), sa.end(), sa.breakStart(), sa.breakEnd(),
+            checkInMin, checkOutMin, minuteOfDay(dayStart), dayEndMinute(dayEnd), leave[0], leave[1]);
     }
 
     // ── Display status ────────────────────────────────────────────────────────
@@ -392,7 +399,8 @@ public class AttendanceCalculationService {
             att != null ? att.getId() : null,
             workHours.actualHours(), workHours.regularDayHours(), workHours.otDayHours(),
             workHours.regularNightHours(), workHours.otNightHours(),
-            assignment != null ? assignment.flexibleRequiredMinutes() : null
+            assignment != null ? assignment.flexibleRequiredMinutes() : null,
+            (checkInMin == null || checkOutMin == null) ? null : rawCalc(shift, checkInMin, checkOutMin, dayStart, dayEnd, leaveFrom, leaveTo)
         );
     }
 
@@ -415,24 +423,11 @@ public class AttendanceCalculationService {
                 att.getSnapNightOt()      != null ? att.getSnapNightOt()      : data.otNightHours()
             );
         }
-        boolean hasOverride = att != null && (att.getOverrideCheckIn() != null || att.getOverrideCheckOut() != null
-            || att.getOverrideOtDayMinutes() != null || att.getOverrideOtNightMinutes() != null);
+        boolean hasOverride = hasOverride(att);
         if (hasOverride) {
-            // Giờ sửa tay là ngày giờ đầy đủ; đầu không sửa lấy giờ thật. Hiệu số thật, không đoán qua đêm.
-            LocalDateTime ovInAt  = att.getOverrideCheckInAt()  != null ? att.getOverrideCheckInAt()  : att.getCheckIn();
-            LocalDateTime ovOutAt = att.getOverrideCheckOutAt() != null ? att.getOverrideCheckOutAt() : att.getCheckOut();
-            int ovBreakMin = att.getOverrideBreakMinutes() != null ? att.getOverrideBreakMinutes() : data.breakMinutes();
-            double actual, regDay, regNight;
-            if (ovInAt != null && ovOutAt != null) {
-                int ovCI = roundUpMinutes(AttendanceTimes.minutesFrom(att.getDate(), ovInAt), policy.roundingCheckInMinutes());
-                int ovCO = roundDownMinutesAbs(AttendanceTimes.minutesFrom(att.getDate(), ovOutAt), policy.roundingCheckOutMinutes());
-                int brkStart = ovCI + (Math.max(0, ovCO - ovCI) - ovBreakMin) / 2;
-                ShiftAbs sa = ShiftAbs.of(data.shiftStart(), data.shiftEnd(), null, null);
-                var c = AttendanceCalculator.calculate(sa.start(), sa.end(),
-                    ovBreakMin > 0 ? brkStart : null, ovBreakMin > 0 ? brkStart + ovBreakMin : null,
-                    ovCI, ovCO, minuteOfDay(dayStart), dayEndMinute(dayEnd), null, null);
-                actual = c.actualHours(); regDay = c.regularDayHours(); regNight = c.regularNightHours();
-            } else { actual = regDay = regNight = 0; }
+            double actual = 0, regDay = 0, regNight = 0;
+            var c = overrideCalc(att, data, policy, dayStart, dayEnd);
+            if (c != null) { actual = c.actualHours(); regDay = c.regularDayHours(); regNight = c.regularNightHours(); }
             double otDay   = att.getOverrideOtDayMinutes()   != null ? att.getOverrideOtDayMinutes()   / 60.0 : data.otDayHours();
             double otNight = att.getOverrideOtNightMinutes() != null ? att.getOverrideOtNightMinutes() / 60.0 : data.otNightHours();
             if (policy.roundingWorkMinutes() != null) {
@@ -446,6 +441,54 @@ public class AttendanceCalculationService {
                 ? capNoShift(capped, policy.noShiftMaxCountedMinutes()) : capped;
         }
         return new ComputedHours(data.actualHours(), data.regularDayHours(), data.otDayHours(), data.regularNightHours(), data.otNightHours());
+    }
+
+    private static boolean hasOverride(Attendance att) {
+        return att != null && (att.getOverrideCheckIn() != null || att.getOverrideCheckOut() != null
+            || att.getOverrideOtDayMinutes() != null || att.getOverrideOtNightMinutes() != null);
+    }
+
+    /** Tính giờ theo giờ sửa tay (giờ nghỉ đặt giữa khoảng làm); null nếu thiếu giờ vào hoặc ra. */
+    private AttendanceCalculator.Result overrideCalc(Attendance att, AttendanceRowData data, AttendancePolicy policy,
+                                                     LocalTime dayStart, LocalTime dayEnd) {
+        // Giờ sửa tay là ngày giờ đầy đủ; đầu không sửa lấy giờ thật. Hiệu số thật, không đoán qua đêm.
+        LocalDateTime ovInAt  = att.getOverrideCheckInAt()  != null ? att.getOverrideCheckInAt()  : att.getCheckIn();
+        LocalDateTime ovOutAt = att.getOverrideCheckOutAt() != null ? att.getOverrideCheckOutAt() : att.getCheckOut();
+        if (ovInAt == null || ovOutAt == null) return null;
+        int ovBreakMin = att.getOverrideBreakMinutes() != null ? att.getOverrideBreakMinutes() : data.breakMinutes();
+        int ovCI = roundUpMinutes(AttendanceTimes.minutesFrom(att.getDate(), ovInAt), policy.roundingCheckInMinutes());
+        int ovCO = roundDownMinutesAbs(AttendanceTimes.minutesFrom(att.getDate(), ovOutAt), policy.roundingCheckOutMinutes());
+        int brkStart = ovCI + (Math.max(0, ovCO - ovCI) - ovBreakMin) / 2;
+        ShiftAbs sa = ShiftAbs.of(data.shiftStart(), data.shiftEnd(), null, null);
+        return AttendanceCalculator.calculate(sa.start(), sa.end(),
+            ovBreakMin > 0 ? brkStart : null, ovBreakMin > 0 ? brkStart + ovBreakMin : null,
+            ovCI, ovCO, minuteOfDay(dayStart), dayEndMinute(dayEnd), null, null);
+    }
+
+    // ── Khung giờ công (V38) ──────────────────────────────────────────────────
+
+    /**
+     * Ghi snapshot giờ theo khung vào công vừa duyệt: tính năng tắt / chưa có khung → xoá. Giờ thường và giờ tăng ca lấy từ
+     * snapshot cuối cùng ({@code snap}, đã qua làm tròn, giới hạn, sửa tay); khoảng giờ thật dùng làm tỉ trọng chia khung.
+     */
+    public void applyBandSnapshot(Attendance att, AttendanceRowData data, ComputedHours snap, AttendancePolicy policy,
+                                  LocalTime dayStart, LocalTime dayEnd, Company company,
+                                  List<com.bosskin.entity.TimeBand> bands) {
+        if (company == null || !company.timeBandActive() || bands == null || bands.isEmpty()) {
+            att.writeBandMinutes(null);
+            return;
+        }
+        AttendanceCalculator.Result raw = hasOverride(att) ? overrideCalc(att, data, policy, dayStart, dayEnd) : data.bandCalc();
+        List<int[]> regular = raw != null && raw.regularIntervals() != null ? raw.regularIntervals() : List.of();
+        List<int[]> outside = raw != null && raw.outsideIntervals() != null ? raw.outsideIntervals() : List.of();
+        int regularTotal = hoursToMinutes(snap.regularDayHours() + snap.regularNightHours());
+        int otTotal = hoursToMinutes(snap.otDayHours() + snap.otNightHours());
+        List<TimeBandSplitter.Band> defs = bands.stream()
+            .map(b -> new TimeBandSplitter.Band(b.getCode(), b.startMinute(), b.endMinute())).toList();
+        var split = TimeBandSplitter.split(defs, regular, outside, regularTotal, otTotal);
+        java.util.Map<String, int[]> stored = new java.util.LinkedHashMap<>();
+        split.forEach((code, m) -> { if (m.regular() > 0 || m.ot() > 0) stored.put(code, new int[]{m.regular(), m.ot()}); });
+        att.writeBandMinutes(stored);
     }
 
     // ── Ca linh hoạt (Mốc 2b) ───────────────────────────────────────────────

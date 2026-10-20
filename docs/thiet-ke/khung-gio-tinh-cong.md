@@ -1,0 +1,47 @@
+# Khung giờ tính công & đơn giá theo khung ở bậc lương (V38, 20/10/2026)
+
+Yêu cầu của chủ dự án: hiện giờ làm chỉ chia "ngày" và "đêm" (một khung `day_start_time`–`day_end_time` cho cả công ty). Cần lưu chi tiết tới từng
+khung giờ trong ngày để tính công kiểu 7–17h là 30k, 17–22h là 50k, 22–05h là 90k. Số khung **tuỳ ý** (không cố định 3), mỗi khung có tên biến do công ty đặt,
+đơn giá nhập ở **Bậc lương**.
+
+## Quyết định (chủ dự án chốt)
+| Vấn đề | Chọn |
+|---|---|
+| Khung theo ca hay theo ngày | **Theo giờ trong ngày** (không gắn ca); giờ làm tính vào ngày công bắt đầu ca |
+| Quan hệ với ngày / đêm cũ | Cài đặt **riêng**, tách khỏi ngày / đêm; công ty phải **bật** (`companies.time_band_enabled`, mặc định tắt) |
+| Dữ liệu cũ | Công đã duyệt trước khi bật **không có** giờ theo khung → biến khung = 0 (không sửa hàng loạt; duyệt lại thì có) |
+| Tăng ca | Vẫn là khoản riêng nhưng khi bật thì giờ OT **cũng chia theo khung** (`<MÃ>_OT`) |
+| Ai bật / cấu hình | System admin cấp tính năng `TIME_BAND`; chỉ **Admin công ty** (quyền `TIME_BAND_MANAGE`, chỉ cấp cho vai trò Admin) bật công tắc và khai báo khung |
+| Đơn giá | Ở **Bậc lương** (`salary_grade_band_rates`), quyền sửa bậc lương hiện có |
+
+## Dữ liệu
+- `time_bands(company_id, code, name, start_time, end_time, sort_order, active)`: `code` = **tên biến** công thức (`[A-Z][A-Z0-9_]{0,29}`, không đổi sau khi tạo, unique theo công ty).
+  `end_time ≤ start_time` = khung qua nửa đêm. **Không xoá**, chỉ ngừng dùng (`active = 0`) để công đã duyệt và công thức cũ vẫn hợp lệ.
+- `attendances.snap_band_hours` (text JSON `{"CODE":{"m":phút thường,"ot":phút tăng ca}}`, phút nguyên để cộng cả kỳ không lệch số lẻ), ghi lúc **duyệt công**
+  cùng các `snap_*` cũ. NULL = không có (tính năng tắt lúc duyệt / công cũ). Xoá / làm lại snapshot ở các chỗ bỏ duyệt không cần dọn riêng: dòng chưa duyệt không được lương đọc,
+  và duyệt lại luôn ghi đè.
+- `salary_grade_band_rates(salary_grade_id, time_band_id, rate)`: đơn giá mỗi giờ.
+
+## Cách chia giờ (`TimeBandSplitter`, `AttendanceCalculationService.applyBandSnapshot`)
+Giờ thường và giờ tăng ca là hai nhóm; mỗi nhóm có TỔNG phút cuối cùng (sau làm tròn, giới hạn ca linh hoạt / không ca, sửa tay, đơn làm thêm) và các **khoảng giờ thật**
+(`AttendanceCalculator.Result.regularIntervals/outsideIntervals`) làm tỉ trọng. Phút mỗi khung = tổng nhóm chia theo phần chồng giữa khoảng giờ và khung, làm tròn theo phần dư lớn nhất
+để cộng lại đúng bằng tổng nhóm.
+- Nhóm thường: khoảng giờ trong ca (không có ca: toàn bộ giờ làm), trừ phần OT chuyển từ giờ thường.
+- Nhóm OT: phần có mặt **ngoài ca** (theo thứ tự thời gian) trước; phần OT "chuyển từ giờ thường" lấy từ **cuối** giờ trong ca.
+- Nhóm có tổng nhưng không có khoảng giờ (đơn làm thêm bổ sung, sửa tay giờ OT): chia theo phần chồng của khung với giờ trong ca; vẫn không có thì không tính vào khung nào.
+- Giờ sửa tay có giờ vào / ra dùng khoảng giờ theo giờ sửa (giờ nghỉ đặt giữa khoảng làm — chỉ xấp xỉ). Khoảng không thuộc khung nào (khung hở) = không tính vào khung.
+- Khung không được chồng nhau (kể cả qua nửa đêm), không dài 0 phút. Sửa khung sau khi đã duyệt công **không** làm đổi công đã duyệt (snapshot); muốn áp khung mới thì bỏ duyệt rồi duyệt lại.
+
+## Lương
+`PayrollService.putBandVars`: mỗi khung (kể cả ngừng dùng) có `<MÃ>` (giờ thường), `<MÃ>_OT` (giờ OT), `<MÃ>_RATE` (đơn giá của bậc lương hiệu lực cuối kỳ); `BAND_PAY` = Σ giờ × đơn giá,
+`BAND_OT_PAY` = Σ giờ OT × đơn giá (chưa nhân hệ số OT). Tính năng tắt → mọi biến = 0 (công thức cũ không vỡ). Bậc lương đã có đơn giá theo khung mà thiếu giá của khung nhân viên có giờ →
+`error.payroll.band_rate_missing|<NV>|<mã>`. Tên khung không được trùng từ khoá, biến hệ thống, biến công ty, `ALLOWANCE_*`, khung khác và hai tên dẫn xuất; tạo biến công ty trùng tên khung bị chặn.
+
+## API & giao diện
+- `GET/POST /api/v1/time-bands`, `PUT /{id}` (xem: PAYROLL_VIEW hoặc TIME_BAND_MANAGE; sửa: TIME_BAND_MANAGE), `GET/PUT /api/v1/salary-grades/{id}/band-rates` (xem PAYROLL_VIEW, sửa PAYROLL_CREATE).
+  Công tắc công ty ở `PUT /company-settings` (`timeBand`, cần TIME_BAND_MANAGE). Tắt → 403 `error.time_band.disabled`. Nhật ký `TIME_BAND_CREATE|UPDATE|RATES`.
+- FE: Cài đặt → Chung có thẻ "Khung giờ tính công" (`company_settings/time_band_section.dart`); hộp Bậc lương có mục "Đơn giá theo khung giờ" khi công ty bật (`CompanyFeatureService.timeBand`).
+  Biến theo khung hiện ở tab Biến số (`/formula-variables/all`).
+
+## Chưa làm (đợt sau)
+Cột giờ theo khung ở bảng công / theo ngày, phiếu lương và Excel xuất; Excel nhập / xuất danh mục khung; "tính lại" hàng loạt công đã duyệt theo khung mới.

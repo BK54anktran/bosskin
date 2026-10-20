@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'time_band_section.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_utils.dart';
@@ -76,6 +77,9 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   final _cutoffDayCtrl = TextEditingController(text: '1');
   /// Bước L: báo trước hợp đồng hết hạn (ngày)
   /// V26: tính năng công ty đang bật (ẩn mục cài đặt của tính năng tắt).
+  bool get _canManageTimeBand =>
+      _has('TIME_BAND') && (AuthService.instance.currentUser?.can('TIME_BAND_MANAGE') ?? false);
+
   bool _has(String feature) => AuthService.instance.currentUser?.hasFeature(feature) ?? true;
 
   final _contractWarningCtrl = TextEditingController(text: '30');
@@ -91,6 +95,9 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   String _approvalMode = 'PERMISSION';
   bool _shiftRegistrationEnabled = false;
   bool _shiftLocationEnabled = false;
+  /// V38: khung giờ tính công — bật (đang chỉnh) / đã lưu trên máy chủ (mới quản lý được khung).
+  bool _timeBandEnabled = false;
+  bool _timeBandSaved = false;
 
   bool _locationCheckEnabled = false;
   bool _deviceBindingEnabled = false;
@@ -179,6 +186,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _approvalMode = ((data['approval'] as Map?)?['mode'] as String?) ?? 'PERMISSION';
         _shiftRegistrationEnabled = (data['shiftRegistration'] as Map?)?['enabled'] == true;
         _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
+        _timeBandEnabled = (data['timeBand'] as Map?)?['enabled'] == true;
+        _timeBandSaved = _timeBandEnabled;
         _contractWarningCtrl.text =
             (((data['contract'] as Map?)?['expiryWarningDays'] as num?)?.toInt() ?? 30).toString();
         _locationCheckEnabled = attendance['locationCheckEnabled'] == true;
@@ -331,6 +340,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         'contract': {'expiryWarningDays': int.tryParse(_contractWarningCtrl.text.trim()) ?? 30},
         'shiftRegistration': {'enabled': _shiftRegistrationEnabled},
         'shiftLocation': {'enabled': _shiftLocationEnabled},
+        if (_canManageTimeBand) 'timeBand': {'enabled': _timeBandEnabled},
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -479,6 +489,31 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ),
                           Text(s.shiftLocationSettingHelper,
                               style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_canManageTimeBand)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.timeBandSettingTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _timeBandEnabled,
+                            onChanged: (v) => setState(() => _timeBandEnabled = v),
+                            title: Text(s.timeBandSettingEnabled),
+                          ),
+                          Text(s.timeBandSettingHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          if (_timeBandEnabled) ...[
+                            const SizedBox(height: 12),
+                            if (_timeBandSaved) const TimeBandSection() else Text(s.timeBandSaveFirst,
+                                style: const TextStyle(fontSize: 12, color: AppTheme.warning)),
+                          ],
                         ],
                       ),
                     ),

@@ -6376,4 +6376,82 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get punchNoteHint =>
       'Ghi chú sẽ lưu cùng lần check-in / check-out này';
+
+  @override
+  String get timeBandSettingTitle => 'Khung giờ tính công';
+
+  @override
+  String get timeBandSettingEnabled => 'Chia giờ công theo khung giờ';
+
+  @override
+  String get timeBandSettingHelper =>
+      'Khai báo các khung giờ trong ngày (ví dụ 07:00–17:00, 17:00–22:00, 22:00–05:00) và đơn giá mỗi khung ở Bậc lương. Khi duyệt công, giờ làm được chia theo khung; công thức lương dùng biến theo tên khung. Công đã duyệt trước khi bật không có giờ theo khung.';
+
+  @override
+  String get timeBandSaveFirst => 'Lưu cài đặt để bắt đầu khai báo khung giờ.';
+
+  @override
+  String get timeBandAdd => 'Thêm khung giờ';
+
+  @override
+  String get timeBandEdit => 'Sửa khung giờ';
+
+  @override
+  String get timeBandCode => 'Tên biến';
+
+  @override
+  String get timeBandCodeHint =>
+      'Chữ HOA, số, _ (tối đa 30). Không đổi được sau khi tạo.';
+
+  @override
+  String get timeBandName => 'Tên khung';
+
+  @override
+  String get timeBandStart => 'Từ giờ';
+
+  @override
+  String get timeBandEnd => 'Đến giờ';
+
+  @override
+  String get timeBandOvernight => 'Qua nửa đêm';
+
+  @override
+  String get timeBandInactive => 'Ngừng dùng';
+
+  @override
+  String get timeBandActive => 'Đang dùng';
+
+  @override
+  String get timeBandEmpty => 'Chưa có khung giờ nào';
+
+  @override
+  String timeBandVarsLine(Object code) {
+    return 'Biến: $code, ${code}_OT, ${code}_RATE';
+  }
+
+  @override
+  String get timeBandRatesTitle => 'Đơn giá theo khung giờ';
+
+  @override
+  String get timeBandRatesHelper =>
+      'Đơn giá mỗi giờ làm trong từng khung (dùng với biến BAND_PAY hoặc <TÊN>_RATE). Để trống = chưa nhập giá.';
+
+  @override
+  String get featureTimeBand => 'Khung giờ tính công & đơn giá theo khung';
+
+  @override
+  String get permUiTimeBandManage => 'Quản lý khung giờ tính công';
+
+  @override
+  String get permDescTimeBandManage =>
+      'Bật chức năng và khai báo các khung giờ tính công (chỉ Admin)';
+
+  @override
+  String get auditActTimeBandCreate => 'Tạo khung giờ tính công';
+
+  @override
+  String get auditActTimeBandUpdate => 'Sửa khung giờ tính công';
+
+  @override
+  String get auditActTimeBandRates => 'Sửa đơn giá theo khung của bậc lương';
 }

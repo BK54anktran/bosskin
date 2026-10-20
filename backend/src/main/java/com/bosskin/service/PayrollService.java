@@ -54,6 +54,7 @@ public class PayrollService {
     private final JobHistoryService          jobHistoryService;
     private final ContractService            contractService;
     private final DependentService           dependentService;
+    private final TimeBandService            timeBandService;
 
     @Transactional
     public Payroll generatePayroll(Long employeeId, int year, int month) {
@@ -175,6 +176,7 @@ public class PayrollService {
         Long effectiveDeptId = effective.department() != null ? effective.department().getId() : null;
         Map<String, BigDecimal> vars = buildFormulaVariables(attendances, baseSalary, employee, period, calendar,
             effectiveDeptId);
+        putBandVars(vars, attendances, employee, grade);
         putContractVars(vars, contractService.payTerms(employee, period, calendar, effectiveDeptId), baseSalary);
         // Bước M: số người phụ thuộc được giảm trừ trong tháng của kỳ
         // V26: tính năng người phụ thuộc tắt → coi như không có người phụ thuộc
@@ -571,6 +573,46 @@ public class PayrollService {
         vars.put("INSURANCE_BASE",      raw.min(insuranceCap).max(floor));
         vars.put("UNEMPLOYMENT_CAP",    unemploymentCap);
         vars.put("UNEMPLOYMENT_BASE",   raw.min(unemploymentCap).max(floor));
+    }
+
+    /**
+     * V38: biến khung giờ — mỗi khung (kể cả khung ngừng dùng; công thức cũ vẫn chạy) có {@code CODE} / {@code CODE_OT} (giờ)
+     * và {@code CODE_RATE} (đơn giá của bậc lương); {@code BAND_PAY} / {@code BAND_OT_PAY} = Σ giờ × đơn giá (OT chưa nhân hệ số).
+     * Tính năng tắt hoặc công chưa có giờ theo khung → 0. Bậc lương đã có đơn giá theo khung mà thiếu giá của khung có giờ → lỗi rõ.
+     */
+    private void putBandVars(Map<String, BigDecimal> vars, List<Attendance> attendances, Employee employee, SalaryGrade grade) {
+        BigDecimal bandPay = BigDecimal.ZERO, bandOtPay = BigDecimal.ZERO;
+        Long companyId = employee.getCompany().getId();
+        boolean on = employee.getCompany().timeBandActive();
+        List<com.bosskin.entity.TimeBand> bands = timeBandService.allBands(companyId);
+        Map<Long, BigDecimal> rates = on ? timeBandService.ratesOfGrade(grade != null ? grade.getId() : null) : Map.of();
+        Map<String, long[]> minutes = new java.util.HashMap<>();
+        if (on) {
+            for (Attendance a : attendances) {
+                a.readBandMinutes().forEach((code, m) -> {
+                    long[] t = minutes.computeIfAbsent(code, k -> new long[2]);
+                    t[0] += m[0]; t[1] += m[1];
+                });
+            }
+        }
+        for (com.bosskin.entity.TimeBand b : bands) {
+            long[] m = minutes.getOrDefault(b.getCode(), new long[2]);
+            BigDecimal hours = BigDecimal.valueOf(m[0]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
+            BigDecimal otHours = BigDecimal.valueOf(m[1]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
+            BigDecimal rate = rates.get(b.getId());
+            if (on && rate == null && !rates.isEmpty() && (m[0] > 0 || m[1] > 0)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.band_rate_missing|"
+                    + employee.getFullName() + "|" + b.getCode());
+            }
+            BigDecimal r = rate != null ? rate : BigDecimal.ZERO;
+            vars.put(b.getCode(), hours);
+            vars.put(b.getCode() + "_OT", otHours);
+            vars.put(b.getCode() + "_RATE", r);
+            bandPay = bandPay.add(BigDecimal.valueOf(m[0]).multiply(r).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+            bandOtPay = bandOtPay.add(BigDecimal.valueOf(m[1]).multiply(r).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+        }
+        vars.put("BAND_PAY", bandPay);
+        vars.put("BAND_OT_PAY", bandOtPay);
     }
 
     private Map<String, BigDecimal> buildFormulaVariables(

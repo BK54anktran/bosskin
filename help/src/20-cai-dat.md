@@ -17,6 +17,7 @@ Mở **Cài đặt công ty** (cuối menu). Hai tab: **Chung** và **Lịch là
 | Thiết lập phép | 1 ngày phép = bao nhiêu giờ (cho đơn nghỉ theo giờ) |
 | **Người duyệt đơn** | *Theo quyền và phạm vi* (mặc định) hoặc *Quản lý trực tiếp duyệt trước, rồi HR* |
 | Đăng ký lịch làm việc | Bật: nhân viên có menu *Đăng ký lịch*, Ca làm có tab *Đăng ký lịch* để quản lý mở / đóng đợt và duyệt thành phân ca |
+| Khung giờ tính công | Chỉ **Admin** thấy. Bật: khai báo các khung giờ trong ngày (tên biến, từ giờ – đến giờ, qua nửa đêm được, không chồng nhau; khung đã tạo chỉ ngừng dùng, không xoá). Khi duyệt công, giờ làm được chia theo khung; đơn giá từng khung nhập ở *Bảng lương → Bậc lương*; công thức dùng biến theo tên khung. Công đã duyệt trước khi bật không có giờ theo khung |
 | Địa điểm làm việc | Bật: Ca làm có tab *Địa điểm* (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên |
 | Báo trước hợp đồng hết hạn | Số ngày (mặc định 30) — hợp đồng / tài liệu hết hạn trong số ngày này hiện cảnh báo |
 | **Múi giờ** | Giờ địa phương của công ty (mặc định Asia/Ho_Chi_Minh). Chấm công, ca làm, "hôm nay", ngày công và nhắc ca đều tính theo múi giờ này — công ty ở Thái Lan, Nhật… chọn đúng múi giờ để không bị lệch ngày / đi muộn. Đổi khi đã có dữ liệu chỉ áp dụng từ lúc đổi trở đi. Các việc chạy ngầm hằng ngày (cộng phép, nhắc hợp đồng / tài liệu) vẫn chạy theo giờ Việt Nam |

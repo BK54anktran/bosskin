@@ -6392,4 +6392,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get punchNoteHint => 'Saved with this check-in / check-out';
+
+  @override
+  String get timeBandSettingTitle => 'Pay time bands';
+
+  @override
+  String get timeBandSettingEnabled => 'Split worked hours by time band';
+
+  @override
+  String get timeBandSettingHelper =>
+      'Define the bands of the day (e.g. 07:00–17:00, 17:00–22:00, 22:00–05:00) and the rate of each band on the Salary grade. When attendance is approved, worked hours are split by band and payroll formulas use variables named after the bands. Attendance approved before enabling has no band hours.';
+
+  @override
+  String get timeBandSaveFirst =>
+      'Save the settings to start defining time bands.';
+
+  @override
+  String get timeBandAdd => 'Add time band';
+
+  @override
+  String get timeBandEdit => 'Edit time band';
+
+  @override
+  String get timeBandCode => 'Variable name';
+
+  @override
+  String get timeBandCodeHint =>
+      'UPPERCASE letters, digits, _ (max 30). Cannot be changed after creation.';
+
+  @override
+  String get timeBandName => 'Band name';
+
+  @override
+  String get timeBandStart => 'From';
+
+  @override
+  String get timeBandEnd => 'To';
+
+  @override
+  String get timeBandOvernight => 'Crosses midnight';
+
+  @override
+  String get timeBandInactive => 'Inactive';
+
+  @override
+  String get timeBandActive => 'Active';
+
+  @override
+  String get timeBandEmpty => 'No time bands yet';
+
+  @override
+  String timeBandVarsLine(Object code) {
+    return 'Variables: $code, ${code}_OT, ${code}_RATE';
+  }
+
+  @override
+  String get timeBandRatesTitle => 'Rates by time band';
+
+  @override
+  String get timeBandRatesHelper =>
+      'Hourly rate for work inside each band (used with BAND_PAY or <NAME>_RATE). Leave empty = rate not set.';
+
+  @override
+  String get featureTimeBand => 'Pay time bands & rates per band';
+
+  @override
+  String get permUiTimeBandManage => 'Manage pay time bands';
+
+  @override
+  String get permDescTimeBandManage =>
+      'Enable the feature and define pay time bands (Admin only)';
+
+  @override
+  String get auditActTimeBandCreate => 'Create pay time band';
+
+  @override
+  String get auditActTimeBandUpdate => 'Update pay time band';
+
+  @override
+  String get auditActTimeBandRates => 'Update salary grade rates per band';
 }

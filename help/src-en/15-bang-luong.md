@@ -14,6 +14,8 @@ Each grade is a group with its own way of paying: **daily** or **hourly**, with 
 
 ![Salary grades](img:salary-grades)
 
+**Rates by time band** (when the company enabled *Pay time bands* in Settings): the salary grade dialog gets a rate field per band (e.g. 07:00–17:00 = 30,000, 17:00–22:00 = 50,000, 22:00–05:00 = 90,000). Empty = rate not set; if some bands have a rate and an employee worked in a band without one, payroll calculation reports an error.
+
 ## Variables
 
 Custom variables (attendance bonus, coefficients, etc.) used in formulas. There are also built-in **system variables** that BossKin calculates from data:
@@ -28,6 +30,7 @@ Custom variables (attendance bonus, coefficients, etc.) used in formulas. There 
 | `PIT` | Personal income tax (PIT) calculated under the current tax table |
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Personal deduction, number of dependents, total family deduction |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Paid holiday days, hours worked on holidays |
+| `<NAME>`, `<NAME>_OT`, `<NAME>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | With *Pay time bands* on: each band has regular hours, overtime hours and the salary grade's rate; `BAND_PAY` = sum of hours × band rates, `BAND_OT_PAY` = sum of OT hours × band rates (before any OT multiplier) |
 
 ![Variables](img:salary-variables)
 

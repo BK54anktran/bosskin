@@ -6,7 +6,10 @@ import '../../../core/utils/error_utils.dart';
 import '../../../core/utils/company_currency_utils.dart';
 import '../../../data/models/department_model.dart';
 import '../../../data/models/salary_grade.dart';
+import '../../../data/models/time_band.dart';
 import '../../../data/repositories/salary_grade_repository.dart';
+import '../../../data/repositories/time_band_repository.dart';
+import '../../../data/services/company_feature_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';
@@ -297,10 +300,16 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
   List<DepartmentFlat> _depts = [];
   int? _deptId;
 
+  /// V38: đơn giá theo khung giờ (chỉ khi công ty bật khung giờ tính công).
+  final _bandRepo = TimeBandRepository();
+  final Map<int, TextEditingController> _bandRateCtrls = {};
+  List<GradeBandRate> _bandRates = [];
+
   @override
   void initState() {
     super.initState();
     _loadDepts();
+    if (CompanyFeatureService.instance.timeBand) _loadBandRates();
     final e = widget.existing;
     if (e != null) {
       _codeCtrl.text = e.code;
@@ -309,6 +318,25 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
       _payType = e.payType == PayType.hourly ? 'HOURLY' : 'DAILY';
       _deptId = e.departmentId;
     }
+  }
+
+  Future<void> _loadBandRates() async {
+    try {
+      final e = widget.existing;
+      final rates = e != null
+          ? await _bandRepo.gradeRates(e.id)
+          : (await _bandRepo.getAll())
+              .where((b) => b.active)
+              .map((b) => GradeBandRate(bandId: b.id, code: b.code, name: b.name))
+              .toList();
+      if (!mounted) return;
+      setState(() {
+        _bandRates = rates;
+        for (final r in rates) {
+          _bandRateCtrls[r.bandId] = TextEditingController(text: r.rate == null ? '' : r.rate!.toStringAsFixed(0));
+        }
+      });
+    } catch (_) {}
   }
 
   Future<void> _loadDepts() async {
@@ -323,6 +351,9 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
     _codeCtrl.dispose();
     _nameCtrl.dispose();
     _rateCtrl.dispose();
+    for (final c in _bandRateCtrls.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -356,6 +387,12 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
           baseRate: rate,
         );
       }
+      if (_bandRates.isNotEmpty) {
+        await _bandRepo.saveGradeRates(result.id, {
+          for (final r in _bandRates)
+            r.bandId: double.tryParse(_bandRateCtrls[r.bandId]?.text.replaceAll(',', '').trim() ?? ''),
+        });
+      }
       if (mounted) Navigator.pop(context, result);
     } catch (e) {
       if (mounted) setState(() { _saving = false; _error = serverMsg(e); });
@@ -370,6 +407,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
       title: Text(isEdit ? s.salaryGradeEdit : s.salaryGradeAdd),
       content: SizedBox(
         width: 360,
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -435,7 +473,27 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
               ),
               keyboardType: TextInputType.number,
             ),
+            if (_bandRates.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(s.timeBandRatesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text(s.timeBandRatesHelper, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              const SizedBox(height: 8),
+              for (final r in _bandRates)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: TextFormField(
+                    controller: _bandRateCtrls[r.bandId],
+                    decoration: InputDecoration(
+                      labelText: '${r.code} · ${r.name}',
+                      suffixText: currencySuffix(),
+                    ),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+            ],
           ],
+        ),
         ),
       ),
       actions: [

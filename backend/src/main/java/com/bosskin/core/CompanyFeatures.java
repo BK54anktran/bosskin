@@ -35,7 +35,7 @@ public final class CompanyFeatures {
         CAL_WORKCAL = "CAL_WORKCAL", CAL_HOLIDAY = "CAL_HOLIDAY",
         LEAVE_BASIC = "LEAVE_BASIC", LEAVE_BALANCE = "LEAVE_BALANCE", LEAVE_ACCRUAL = "LEAVE_ACCRUAL",
         PAY_BASIC = "PAY_BASIC", PAY_FORMULA = "PAY_FORMULA", PAY_TAX_INS = "PAY_TAX_INS",
-        PAY_DEPENDENT = "PAY_DEPENDENT", PAY_EMPLOYER_COST = "PAY_EMPLOYER_COST",
+        PAY_DEPENDENT = "PAY_DEPENDENT", PAY_EMPLOYER_COST = "PAY_EMPLOYER_COST", TIME_BAND = "TIME_BAND",
         HR_CONTRACT = "HR_CONTRACT", HR_CONTRACT_ALERT = "HR_CONTRACT_ALERT", HR_DOCUMENT = "HR_DOCUMENT",
         HR_DOCUMENT_ALERT = "HR_DOCUMENT_ALERT", HR_ORGCHART = "HR_ORGCHART", HR_JOBHISTORY = "HR_JOBHISTORY",
         HR_MANAGER_APPROVAL = "HR_MANAGER_APPROVAL",
@@ -66,6 +66,7 @@ public final class CompanyFeatures {
         f(PAY_TAX_INS, "PAYROLL", CompanyModules.PAYROLL, PAY_BASIC),
         f(PAY_DEPENDENT, "PAYROLL", CompanyModules.PAYROLL, PAY_TAX_INS),
         f(PAY_EMPLOYER_COST, "PAYROLL", CompanyModules.PAYROLL, PAY_TAX_INS),
+        f(TIME_BAND, "PAYROLL", CompanyModules.PAYROLL, PAY_FORMULA, ATT_SHEET),
         f(HR_CONTRACT, "HR", CompanyModules.CONTRACT),
         f(HR_CONTRACT_ALERT, "HR", CompanyModules.CONTRACT, HR_CONTRACT),
         f(HR_DOCUMENT, "HR", CompanyModules.DOCUMENT),
@@ -102,6 +103,7 @@ public final class CompanyFeatures {
         if (code.startsWith("EMPLOYEE_DOCUMENT_")) return HR_DOCUMENT;
         if (code.startsWith("SHIFT_REGISTRATION_")) return SHIFT_REGISTRATION;
         if (code.startsWith("WORK_LOCATION_")) return SHIFT_LOCATION;
+        if (code.startsWith("TIME_BAND_")) return TIME_BAND;
         if (code.equals("SHIFT_SWAP_APPROVE")) return SHIFT_SWAP;
         if (code.equals("ATTENDANCE_REQUEST_APPROVE")) return ATT_REQUEST;
         if (code.startsWith("LEAVE_ACCRUAL_")) return LEAVE_ACCRUAL;

@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-44 controller, 340 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+45 controller, 345 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -42,6 +42,7 @@
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
+| [TimeBandController](#timebandcontroller) | `/` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
 | [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 8 |
@@ -162,7 +163,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/company-settings` | PAYROLL_VIEW, COMPANY_SETTING_MANAGE | `get` |
-| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE | `update` |
+| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, TIME_BAND_MANAGE | `update` |
 
 ## ContractController
 
@@ -571,6 +572,18 @@
 | GET | `/api/v1/team-approvals/count` | — | `count` |
 | POST | `/api/v1/team-approvals/{kind}/{id}/approve` | — | `approve` |
 | POST | `/api/v1/team-approvals/{kind}/{id}/reject` | — | `reject` |
+
+## TimeBandController
+
+`backend/src/main/java/com/bosskin/controller/TimeBandController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/time-bands` | PAYROLL_VIEW, TIME_BAND_MANAGE | `list` |
+| POST | `/api/v1/time-bands` | TIME_BAND_MANAGE | `create` |
+| PUT | `/api/v1/time-bands/{id}` | TIME_BAND_MANAGE | `update` |
+| GET | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW | `gradeRates` |
+| PUT | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW, PAYROLL_CREATE | `saveGradeRates` |
 
 ## TrialRequestController
 

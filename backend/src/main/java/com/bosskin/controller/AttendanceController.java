@@ -74,6 +74,7 @@ public class AttendanceController {
     private final EmployeeLocationRepository employeeLocationRepository;
     private final AttendanceExcelService attendanceExcelService;
     private final AttendanceCalculationService calc;
+    private final com.bosskin.service.TimeBandService timeBandService;
     private final java.time.Clock clock;
     private final org.springframework.transaction.PlatformTransactionManager transactionManager;
     @jakarta.persistence.PersistenceContext
@@ -930,6 +931,8 @@ public class AttendanceController {
         att.setSnapDayOt(snap.otDayHours());
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
+        calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
+            company.timeBandActive() ? timeBandService.activeBands(company.getId()) : java.util.List.of());
 
         // Recompute status dựa trên giờ công thực tế
         boolean hasActualHours = snap.actualHours() > 0
@@ -2327,6 +2330,8 @@ public class AttendanceController {
         att.setSnapDayOt(snap.otDayHours());
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
+        calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
+            company.timeBandActive() ? timeBandService.activeBands(company.getId()) : java.util.List.of());
 
         boolean hasActualHours2 = snap.actualHours() > 0 || snap.regularDayHours() > 0
             || snap.otDayHours() > 0 || snap.regularNightHours() > 0 || snap.otNightHours() > 0;

@@ -92,6 +92,12 @@ public class CompanySettingDTO {
         private boolean enabled;
     }
 
+    /** V38: khung giờ tính công. */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class TimeBandSetting {
+        private boolean enabled;
+    }
+
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class Response {
         private AttendanceSetting attendance;
@@ -102,6 +108,7 @@ public class CompanySettingDTO {
         private ContractSetting contract;
         private ShiftRegistrationSetting shiftRegistration;
         private ShiftLocationSetting shiftLocation;
+        private TimeBandSetting timeBand;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -175,6 +182,8 @@ public class CompanySettingDTO {
         private ShiftRegistrationSetting shiftRegistration;
         /** V35. Không gửi = giữ nguyên. */
         private ShiftLocationSetting shiftLocation;
+        /** V38. Không gửi = giữ nguyên; gửi = cần quyền TIME_BAND_MANAGE. */
+        private TimeBandSetting timeBand;
         /** V32. Không gửi = giữ nguyên. */
         private RegionalSetting regional;
     }

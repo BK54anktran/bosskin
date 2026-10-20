@@ -151,6 +151,9 @@ public class CompanySettingService {
         if (req.getShiftLocation() != null) {
             c.setShiftLocationEnabled(req.getShiftLocation().isEnabled());
         }
+        if (req.getTimeBand() != null) {
+            c.setTimeBandEnabled(req.getTimeBand().isEnabled());
+        }
 
         companyRepository.save(c);
         return toResponse(c);
@@ -232,6 +235,9 @@ public class CompanySettingService {
                 .build())
             .shiftLocation(CompanySettingDTO.ShiftLocationSetting.builder()
                 .enabled(c.isShiftLocationEnabled())
+                .build())
+            .timeBand(CompanySettingDTO.TimeBandSetting.builder()
+                .enabled(c.isTimeBandEnabled())
                 .build())
             .build();
     }

@@ -44,6 +44,8 @@ public final class FeatureRoutes {
         any("/api/v1/leaves/ledger", CompanyFeatures.LEAVE_BALANCE),
         any("/api/v1/leaves/**", CompanyFeatures.LEAVE_BASIC),
         // Tính lương
+        any("/api/v1/time-bands/**", CompanyFeatures.TIME_BAND),
+        any("/api/v1/salary-grades/*/band-rates", CompanyFeatures.TIME_BAND),
         any("/api/v1/salary-formulas/**", CompanyFeatures.PAY_FORMULA),
         any("/api/v1/formula-variables/**", CompanyFeatures.PAY_FORMULA),
         any("/api/v1/dependents/**", CompanyFeatures.PAY_DEPENDENT),

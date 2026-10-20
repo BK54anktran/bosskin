@@ -14,6 +14,8 @@ Mỗi bậc là một nhóm cách trả lương: **theo ngày** hoặc **theo gi
 
 ![Bậc lương](img:salary-grades)
 
+**Đơn giá theo khung giờ** (khi công ty bật *Khung giờ tính công* ở Cài đặt): trong hộp sửa bậc lương có thêm ô đơn giá cho từng khung (ví dụ 07:00–17:00 là 30.000, 17:00–22:00 là 50.000, 22:00–05:00 là 90.000). Để trống = chưa nhập giá; nếu đã nhập giá cho một số khung mà nhân viên có giờ ở khung chưa có giá thì tính lương báo lỗi.
+
 ## Biến số
 
 Biến tự định nghĩa (thưởng chuyên cần, hệ số…) dùng trong công thức. Ngoài ra có sẵn **biến hệ thống** do BossKin tính từ dữ liệu:
@@ -28,6 +30,7 @@ Biến tự định nghĩa (thưởng chuyên cần, hệ số…) dùng trong c
 | `PIT` | Thuế TNCN tính theo biểu hiện hành |
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Giảm trừ bản thân, số người phụ thuộc, tổng giảm trừ gia cảnh |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Ngày lễ hưởng lương, giờ làm ngày lễ |
+| `<TÊN>`, `<TÊN>_OT`, `<TÊN>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | Khi bật *Khung giờ tính công*: mỗi khung có giờ thường, giờ tăng ca, đơn giá của bậc lương; `BAND_PAY` = tổng giờ × đơn giá các khung, `BAND_OT_PAY` = tổng giờ OT × đơn giá (chưa nhân hệ số OT) |
 
 ![Biến số](img:salary-variables)
 

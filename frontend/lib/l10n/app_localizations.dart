@@ -11764,6 +11764,150 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ghi chú sẽ lưu cùng lần check-in / check-out này'**
   String get punchNoteHint;
+
+  /// No description provided for @timeBandSettingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ tính công'**
+  String get timeBandSettingTitle;
+
+  /// No description provided for @timeBandSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia giờ công theo khung giờ'**
+  String get timeBandSettingEnabled;
+
+  /// No description provided for @timeBandSettingHelper.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khai báo các khung giờ trong ngày (ví dụ 07:00–17:00, 17:00–22:00, 22:00–05:00) và đơn giá mỗi khung ở Bậc lương. Khi duyệt công, giờ làm được chia theo khung; công thức lương dùng biến theo tên khung. Công đã duyệt trước khi bật không có giờ theo khung.'**
+  String get timeBandSettingHelper;
+
+  /// No description provided for @timeBandSaveFirst.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu cài đặt để bắt đầu khai báo khung giờ.'**
+  String get timeBandSaveFirst;
+
+  /// No description provided for @timeBandAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm khung giờ'**
+  String get timeBandAdd;
+
+  /// No description provided for @timeBandEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa khung giờ'**
+  String get timeBandEdit;
+
+  /// No description provided for @timeBandCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên biến'**
+  String get timeBandCode;
+
+  /// No description provided for @timeBandCodeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ HOA, số, _ (tối đa 30). Không đổi được sau khi tạo.'**
+  String get timeBandCodeHint;
+
+  /// No description provided for @timeBandName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên khung'**
+  String get timeBandName;
+
+  /// No description provided for @timeBandStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ giờ'**
+  String get timeBandStart;
+
+  /// No description provided for @timeBandEnd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến giờ'**
+  String get timeBandEnd;
+
+  /// No description provided for @timeBandOvernight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Qua nửa đêm'**
+  String get timeBandOvernight;
+
+  /// No description provided for @timeBandInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng dùng'**
+  String get timeBandInactive;
+
+  /// No description provided for @timeBandActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get timeBandActive;
+
+  /// No description provided for @timeBandEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khung giờ nào'**
+  String get timeBandEmpty;
+
+  /// No description provided for @timeBandVarsLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biến: {code}, {code}_OT, {code}_RATE'**
+  String timeBandVarsLine(Object code);
+
+  /// No description provided for @timeBandRatesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá theo khung giờ'**
+  String get timeBandRatesTitle;
+
+  /// No description provided for @timeBandRatesHelper.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá mỗi giờ làm trong từng khung (dùng với biến BAND_PAY hoặc <TÊN>_RATE). Để trống = chưa nhập giá.'**
+  String get timeBandRatesHelper;
+
+  /// No description provided for @featureTimeBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ tính công & đơn giá theo khung'**
+  String get featureTimeBand;
+
+  /// No description provided for @permUiTimeBandManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý khung giờ tính công'**
+  String get permUiTimeBandManage;
+
+  /// No description provided for @permDescTimeBandManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật chức năng và khai báo các khung giờ tính công (chỉ Admin)'**
+  String get permDescTimeBandManage;
+
+  /// No description provided for @auditActTimeBandCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo khung giờ tính công'**
+  String get auditActTimeBandCreate;
+
+  /// No description provided for @auditActTimeBandUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa khung giờ tính công'**
+  String get auditActTimeBandUpdate;
+
+  /// No description provided for @auditActTimeBandRates.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đơn giá theo khung của bậc lương'**
+  String get auditActTimeBandRates;
 }
 
 class _AppLocalizationsDelegate

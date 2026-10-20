@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-53 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+54 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -96,10 +96,11 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `PAYROLL_VIEW` | Xem bảng lương |  | 24 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
-| `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 17 | employee_screen, payroll_screen, permission_labels, salary_formula_tab, salary_g |
+| `PAYROLL_VIEW` | Xem bảng lương |  | 27 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
+| `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 18 | employee_screen, payroll_screen, permission_labels, salary_formula_tab, salary_g |
 | `PAYROLL_APPROVE` | Phê duyệt bảng lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `PAYROLL_PAY` | Đánh dấu đã thanh toán lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
+| `TIME_BAND_MANAGE` | Bật / cấu hình khung giờ tính công (đơn giá theo khung ở bậc lương) | `PAYROLL_VIEW` | 4 | company_settings_screen, permission_labels |
 
 ## REPORT
 

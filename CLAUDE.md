@@ -365,7 +365,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V37** (`V37__attendance_punch_notes.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V38** (`V38__time_bands.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -379,7 +379,8 @@ V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_ses
 V35 địa điểm làm việc (`work_locations`, `shift_assignments.work_location_id`, `companies.shift_location_enabled`; xem mục "Địa điểm làm việc")
 V36 bán kính chấm công của địa điểm (`work_locations.radius_meters`)
 V37 ghi chú lúc chấm (`attendances.check_in_note` / `check_out_note`, ≤ 255 ký tự; body `note` của `/attendances/self/check-in|out`, trả ở `AttendanceDTO.Response`, FE ô "Ghi chú" ở màn Check-in + hiện ở lịch sử; quản lý xem qua biểu tượng `widgets/punch_note_overlay.dart` ở ô giờ vào / ra tab Theo ngày + Bảng công, và 2 cột chỉ đọc "Ghi chú check-in/out" trong Excel xuất bảng công / theo ngày; test `PunchNoteTest`)
-→ Migration tiếp theo phải là **V38**
+V38 khung giờ tính công (`time_bands`, `salary_grade_band_rates`, `attendances.snap_band_hours`, `companies.time_band_enabled`; xem mục "Khung giờ tính công")
+→ Migration tiếp theo phải là **V39**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -577,7 +578,7 @@ V37 ghi chú lúc chấm (`attendances.check_in_note` / `check_out_note`, ≤ 25
 - Chưa làm: xuất Excel lưới, nhắc trước hạn chót, ảnh trợ giúp, đợt mẫu trong seed.
 
 ## Tính năng theo công ty (V26, 15/10/2026; thay gói chức năng V24)
-- System admin bật / tắt **34 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
+- System admin bật / tắt **35 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
   `core/CompanyFeatures` (danh mục + "cần"), `companies.disabled_features` (NULL = bật hết), nhật ký `COMPANY_FEATURES`. Lõi (nhân viên, phòng ban, phân quyền,
   cài đặt, tổng quan, nhật ký, bảo mật) luôn có. Thiết kế + danh mục: `docs/thiet-ke/goi-chuc-nang.md`; cơ chế chặn: `docs/he-thong/phan-quyen.md`.
 - Chặn 3 lớp: `User.getPermissions()` bỏ quyền gắn riêng tính năng tắt; `security/FeatureRouteInterceptor` + `core/FeatureRoutes` (đường dẫn → tính năng) trả 403
@@ -627,6 +628,17 @@ V37 ghi chú lúc chấm (`attendances.check_in_note` / `check_out_note`, ≤ 25
   (`WorkShiftService.updateAssignmentMeta`), nhập lại nguyên file = không đổi. Bảng ngang không mang địa điểm.
 - FE: `data/models/work_location.dart`, `data/repositories/work_location_repository.dart`, `core/utils/work_location_utils.dart`, `widgets/work_location_dropdown.dart`; màn Ca làm: `shift/work_location_tab.dart`, `work_location_form_dialog.dart`,
   `work_location_bulk_dialog.dart`, ô địa điểm trong `shift_assign_tab.dart` (hộp chọn ca, bảng Xếp nhanh, nút gán hàng loạt); `CompanyFeatureService.shiftLocation`. Test: `WorkLocationTest`, `ExcelRoundTripTest.workLocations`.
+
+## Khung giờ tính công (V38, 20/10/2026)
+- Thiết kế + quyết định: `docs/thiet-ke/khung-gio-tinh-cong.md`. Công ty khai báo số khung **tuỳ ý** trong ngày (`time_bands`: `code` = tên biến công thức `[A-Z][A-Z0-9_]{0,29}` không đổi, giờ bắt đầu / kết thúc, qua nửa đêm được, không chồng nhau,
+  **không xoá** chỉ ngừng dùng). Hai lớp bật / tắt như địa điểm: tính năng `TIME_BAND` (system admin; cần `PAY_FORMULA` + `ATT_SHEET`) + công tắc công ty `companies.time_band_enabled` → `Company.timeBandActive()`; tắt → 403 `error.time_band.disabled`.
+  Quyền `TIME_BAND_MANAGE` **chỉ cấp cho vai trò Admin** (bật công tắc ở `PUT /company-settings` cũng cần quyền này; xem danh sách: PAYROLL_VIEW hoặc TIME_BAND_MANAGE).
+- Lúc **duyệt công** (2 chỗ trong `AttendanceController`: `doApprove` + duyệt import) `AttendanceCalculationService.applyBandSnapshot` chia giờ thường + OT theo khung (`TimeBandSplitter`; `AttendanceCalculator.Result` trả thêm
+  `regularIntervals/outsideIntervals`) và lưu phút vào `attendances.snap_band_hours` (JSON `{"CODE":{"m","ot"}}`, đọc / ghi bằng `Attendance.readBandMinutes/writeBandMinutes`). Công đã duyệt trước khi bật = không có (biến = 0). Sửa khung không đổi công đã duyệt.
+- Lương: `PayrollService.putBandVars` — `<MÃ>`, `<MÃ>_OT`, `<MÃ>_RATE` cho MỌI khung (kể cả ngừng dùng), `BAND_PAY`, `BAND_OT_PAY` (có trong `FormulaEngine.ALLOWED_VARIABLES` / `SYSTEM_VARS`). Công thức hợp lệ thêm tên khung qua `TimeBandService.variableNames(companyId)`
+  (4 chỗ validate ở `SalaryFormulaController` / `FormulaVariableController`); biến công ty không được trùng tên khung. Đơn giá: `salary_grade_band_rates` (`GET/PUT /salary-grades/{id}/band-rates`); thiếu giá → `error.payroll.band_rate_missing|NV|mã`.
+- FE: thẻ ở Cài đặt → Chung (`company_settings/time_band_section.dart`), ô "Đơn giá theo khung giờ" trong hộp Bậc lương (`CompanyFeatureService.timeBand`). Test: `TimeBandTest`, `TimeBandSplitterTest`.
+- Chưa làm: cột giờ theo khung ở bảng công / phiếu lương / Excel xuất, Excel nhập danh mục khung, tính lại hàng loạt.
 
 ## Chấm công không cần xếp ca (V25, 15/10/2026)
 - Cài đặt công ty `attendance.checkInWithoutShift` (`companies.check_in_without_shift`, mặc định tắt). Bật → ngày NV không có ca (và không đang trong
