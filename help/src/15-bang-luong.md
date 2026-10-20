@@ -14,6 +14,8 @@ Mỗi bậc là một nhóm cách trả lương: **theo ngày** hoặc **theo gi
 
 ![Bậc lương](img:salary-grades)
 
+**Phiếu ra 0 dù đã có khung?** Công duyệt trước khi khai báo khung chưa có giờ theo khung. Admin vào *Cài đặt → Chung → Khung giờ tính công* → **Tính lại giờ theo khung cho công đã duyệt** (chọn khoảng ngày), rồi mở phiếu lương nháp bấm **Tính lại theo công thức**.
+
 **Đơn giá theo khung giờ** (khi công ty bật *Khung giờ tính công* ở Cài đặt): trong hộp sửa bậc lương có thêm ô đơn giá cho từng khung (ví dụ 07:00–17:00 là 30.000, 17:00–22:00 là 50.000, 22:00–05:00 là 90.000). Để trống = chưa nhập giá; nếu đã nhập giá cho một số khung mà nhân viên có giờ ở khung chưa có giá thì tính lương báo lỗi.
 
 ## Biến số

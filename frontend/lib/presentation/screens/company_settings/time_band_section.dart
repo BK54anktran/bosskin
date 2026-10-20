@@ -5,6 +5,8 @@ import '../../../core/utils/error_utils.dart';
 import '../../../data/models/time_band.dart';
 import '../../../data/repositories/time_band_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/company_currency_utils.dart';
+import '../../widgets/date_field.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/status_badge.dart';
 
@@ -102,6 +104,96 @@ class _TimeBandSectionState extends State<TimeBandSection> {
             icon: const Icon(Icons.add, size: 18),
             label: Text(s.timeBandAdd),
           ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: _bands.isEmpty ? null : _recalculate,
+            icon: const Icon(Icons.refresh, size: 18),
+            label: Text(s.timeBandRecalcButton),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _recalculate() async {
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => _RecalcDialog(repo: _repo),
+    );
+    if (result == null || !mounted) return;
+    final s = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(s.timeBandRecalcDone(
+          (result['recalculated'] as num?)?.toInt() ?? 0, (result['locked'] as num?)?.toInt() ?? 0, (result['failed'] as num?)?.toInt() ?? 0)),
+    ));
+  }
+}
+
+class _RecalcDialog extends StatefulWidget {
+  final TimeBandRepository repo;
+  const _RecalcDialog({required this.repo});
+
+  @override
+  State<_RecalcDialog> createState() => _RecalcDialogState();
+}
+
+class _RecalcDialogState extends State<_RecalcDialog> {
+  DateTime? _from = DateTime(companyNow().year, companyNow().month, 1);
+  DateTime? _to = DateTime(companyNow().year, companyNow().month, companyNow().day);
+  bool _running = false;
+  String? _error;
+
+  Future<void> _run() async {
+    final s = AppLocalizations.of(context);
+    if (_from == null || _to == null || _to!.isBefore(_from!)) {
+      setState(() => _error = s.payrollRangeInvalid);
+      return;
+    }
+    setState(() { _running = true; _error = null; });
+    try {
+      final r = await widget.repo.recalculate(_from!, _to!);
+      if (mounted) Navigator.pop(context, r);
+    } catch (e) {
+      if (mounted) setState(() { _running = false; _error = serverMsg(e); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(s.timeBandRecalcButton),
+      content: SizedBox(
+        width: 360,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(_error!, style: const TextStyle(color: AppTheme.error, fontSize: 13)),
+              ),
+            Text(s.timeBandRecalcHelp, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: DateField(label: s.payrollRangeFrom, value: _from, onChanged: (d) => setState(() => _from = d))),
+              const SizedBox(width: 12),
+              Expanded(child: DateField(label: s.payrollRangeTo, value: _to, onChanged: (d) => setState(() => _to = d))),
+            ]),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _running ? null : () => Navigator.pop(context), child: Text(s.cancel)),
+        FilledButton(
+          onPressed: _running ? null : _run,
+          child: _running
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : Text(s.timeBandRecalcRun),
         ),
       ],
     );

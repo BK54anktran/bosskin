@@ -6491,4 +6491,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payrollRangeHelper =>
       'Up to 93 days. Standard days follow the work calendar; the range must not overlap another payslip of the same employee.';
+
+  @override
+  String get timeBandRecalcButton =>
+      'Recalculate time-band hours for approved attendance';
+
+  @override
+  String get timeBandRecalcRun => 'Recalculate';
+
+  @override
+  String get timeBandRecalcHelp =>
+      'Attendance approved BEFORE the time bands were defined (or edited) has no band hours, so payslips show 0. Pick a date range to re-approve those rows, then open the payslip and press \"Recalculate by formula\". Up to 93 days; locked periods and your own attendance are skipped.';
+
+  @override
+  String timeBandRecalcDone(Object count, Object failed, Object locked) {
+    return 'Recalculated $count attendance rows (locked skipped: $locked, failed: $failed)';
+  }
+
+  @override
+  String get auditActAttendanceRecalcBands => 'Recalculate time-band hours';
 }

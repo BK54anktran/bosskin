@@ -19,6 +19,7 @@ public final class FeatureRoutes {
 
     private static final List<Route> ROUTES = List.of(
         // Chấm công
+        any("/api/v1/attendances/recalculate-bands", CompanyFeatures.TIME_BAND),
         any("/api/v1/attendances/self/**", CompanyFeatures.ATT_SELF),
         any("/api/v1/attendance-requests/**", CompanyFeatures.ATT_REQUEST),
         any("/api/v1/attendance-periods/**", CompanyFeatures.ATT_SHEET),

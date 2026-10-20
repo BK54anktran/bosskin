@@ -11944,6 +11944,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tối đa 93 ngày. Công chuẩn tính theo lịch làm việc; không được chồng ngày với phiếu khác của cùng nhân viên.'**
   String get payrollRangeHelper;
+
+  /// No description provided for @timeBandRecalcButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính lại giờ theo khung cho công đã duyệt'**
+  String get timeBandRecalcButton;
+
+  /// No description provided for @timeBandRecalcRun.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính lại'**
+  String get timeBandRecalcRun;
+
+  /// No description provided for @timeBandRecalcHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công đã duyệt TRƯỚC khi khai báo (hoặc sửa) khung giờ chưa có giờ theo khung nên phiếu lương ra 0. Chọn khoảng ngày để duyệt lại các dòng công đó, rồi vào phiếu lương bấm \"Tính lại theo công thức\". Tối đa 93 ngày; kỳ công đã khoá và công của chính bạn được bỏ qua.'**
+  String get timeBandRecalcHelp;
+
+  /// No description provided for @timeBandRecalcDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tính lại {count} dòng công (khoá kỳ bỏ qua: {locked}, lỗi: {failed})'**
+  String timeBandRecalcDone(Object count, Object failed, Object locked);
+
+  /// No description provided for @auditActAttendanceRecalcBands.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính lại giờ theo khung giờ'**
+  String get auditActAttendanceRecalcBands;
 }
 
 class _AppLocalizationsDelegate

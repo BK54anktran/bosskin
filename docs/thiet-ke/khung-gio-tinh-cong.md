@@ -43,5 +43,10 @@ Giờ thường và giờ tăng ca là hai nhóm; mỗi nhóm có TỔNG phút c
 - FE: Cài đặt → Chung có thẻ "Khung giờ tính công" (`company_settings/time_band_section.dart`); hộp Bậc lương có mục "Đơn giá theo khung giờ" khi công ty bật (`CompanyFeatureService.timeBand`).
   Biến theo khung hiện ở tab Biến số (`/formula-variables/all`).
 
+## Tính lại cho công đã duyệt trước khi có khung
+Công duyệt TRƯỚC khi khai báo / sửa khung không có `snap_band_hours` → biến khung = 0 → phiếu lương ra 0 (đúng quyết định "dữ liệu cũ bỏ qua", nhưng gây bất ngờ).
+`POST /api/v1/attendances/recalculate-bands {from, to, departmentId?}` (ATTENDANCE_APPROVE + TIME_BAND_MANAGE, ≤ 93 ngày, bỏ qua kỳ khoá và công của chính mình) duyệt lại từng dòng công đã duyệt
+để ghi giờ theo khung; sau đó vào phiếu lương nháp bấm "Tính lại theo công thức". FE: nút "Tính lại giờ theo khung cho công đã duyệt" ở thẻ Khung giờ (Cài đặt → Chung). Nhật ký `ATTENDANCE_RECALC_BANDS`.
+
 ## Chưa làm (đợt sau)
 Cột giờ theo khung ở bảng công / theo ngày, phiếu lương và Excel xuất; Excel nhập / xuất danh mục khung; "tính lại" hàng loạt công đã duyệt theo khung mới.

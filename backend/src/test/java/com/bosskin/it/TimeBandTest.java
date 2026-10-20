@@ -120,4 +120,40 @@ class TimeBandTest extends IntegrationTest {
             SalaryFormula.builder().name("T3").expressionGross("BAND_PAY + GIO_DEM").expressionNet("GROSS").build());
         assertThat(afterOff.getGrossSalary()).isEqualByComparingTo("640001"); // 640000 + 1 giờ khung đêm
     }
+
+    @Test
+    @DisplayName("Giờ sửa tay (không có chấm thật) vẫn chia khung; công duyệt TRƯỚC khi có khung thì không có giờ khung, 'Tính lại giờ theo khung' thì có")
+    void overrideAndApprovedBeforeBands() {
+        var c = fixture.standardCompany();
+        var company = companyRepository.findById(c.id).orElseThrow();
+        company.setTimeBandEnabled(true);
+        companyRepository.save(company);
+
+        long shiftId = api.post(c.adminToken, "/api/v1/shifts", new HashMap<>(Map.of(
+            "code", "CN", "name", "Ca ngày", "startTime", "07:00", "endTime", "17:00"))).expectOk().id();
+        c.shifts.put("CN", shiftId);
+        var e = c.emp(6);
+        c.assign(e, "CN", DAY);
+        long attId = api.post(c.adminToken, "/api/v1/attendances/override",
+            Map.of("employeeId", e.id(), "date", DAY.toString())).expectOk().body().path("attendanceId").asLong();
+        api.patch(c.adminToken, "/api/v1/attendances/" + attId + "/override",
+            new HashMap<>(Map.of("overrideCheckIn", "07:00", "overrideCheckOut", "17:00"))).expectOk();
+
+        // duyệt khi CHƯA có khung nào → không có giờ theo khung
+        clock.set(DAY.plusDays(1).atTime(9, 0));
+        api.post(c.adminToken, "/api/v1/attendances/approve", Map.of("attendanceId", attId)).expectOk();
+        assertThat(attendanceRepository.findById(attId).orElseThrow().isApproved()).isTrue();
+        assertThat(attendanceRepository.findById(attId).orElseThrow().readBandMinutes()).isEmpty();
+
+        // tạo khung rồi "Tính lại giờ theo khung" cho công đã duyệt → có giờ khung (kể cả khi chỉ có giờ sửa tay)
+        long ngay = api.post(c.adminToken, "/api/v1/time-bands", band("GIO_NGAY", "Ngày", "07:00", "17:00")).expectOk().id();
+        var recalc = api.post(c.adminToken, "/api/v1/attendances/recalculate-bands", Map.of(
+            "from", DAY.toString(), "to", DAY.toString())).expectOk().body();
+        assertThat(recalc.path("recalculated").asInt()).isEqualTo(1);
+        assertThat(api.post(c.tokenOf(c.emp(6)), "/api/v1/attendances/recalculate-bands", Map.of(
+            "from", DAY.toString(), "to", DAY.toString())).status()).as("nhân viên không có quyền").isEqualTo(403);
+        var att2 = attendanceRepository.findById(attId).orElseThrow();
+        var m = att2.readBandMinutes();
+        assertThat(m.get("GIO_NGAY")).containsExactly(600, 0);
+    }
 }

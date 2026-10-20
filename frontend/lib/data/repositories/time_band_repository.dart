@@ -33,4 +33,12 @@ class TimeBandRepository {
           ],
         },
       );
+
+  /// Tính lại giờ theo khung cho công ĐÃ DUYỆT trong khoảng ngày; trả {recalculated, locked, failed, ...}.
+  Future<Map<String, dynamic>> recalculate(DateTime from, DateTime to) {
+    String ymd(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    return _api.post('/attendances/recalculate-bands', (d) => Map<String, dynamic>.from(d as Map),
+        {'from': ymd(from), 'to': ymd(to)});
+  }
 }

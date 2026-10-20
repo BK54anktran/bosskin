@@ -639,7 +639,8 @@ V39 phiếu lương theo khoảng ngày (`payrolls.period_type` MONTHLY | CUSTOM
 - Lương: `PayrollService.putBandVars` — `<MÃ>`, `<MÃ>_OT`, `<MÃ>_RATE` cho MỌI khung (kể cả ngừng dùng), `BAND_PAY`, `BAND_OT_PAY` (có trong `FormulaEngine.ALLOWED_VARIABLES` / `SYSTEM_VARS`). Công thức hợp lệ thêm tên khung qua `TimeBandService.variableNames(companyId)`
   (4 chỗ validate ở `SalaryFormulaController` / `FormulaVariableController`); biến công ty không được trùng tên khung. Đơn giá: `salary_grade_band_rates` (`GET/PUT /salary-grades/{id}/band-rates`); thiếu giá → `error.payroll.band_rate_missing|NV|mã`.
 - FE: thẻ ở Cài đặt → Chung (`company_settings/time_band_section.dart`), ô "Đơn giá theo khung giờ" trong hộp Bậc lương (`CompanyFeatureService.timeBand`). Test: `TimeBandTest`, `TimeBandSplitterTest`.
-- Chưa làm: cột giờ theo khung ở bảng công / phiếu lương / Excel xuất, Excel nhập danh mục khung, tính lại hàng loạt.
+- Công đã duyệt TRƯỚC khi có khung (hoặc sau khi sửa khung) không có giờ khung → phiếu lương 0: dùng `POST /attendances/recalculate-bands {from,to}` (nút ở thẻ Khung giờ) rồi "Tính lại theo công thức" ở phiếu nháp.
+- Chưa làm: cột giờ theo khung ở bảng công / phiếu lương / Excel xuất, Excel nhập danh mục khung.
 
 ## Chấm công không cần xếp ca (V25, 15/10/2026)
 - Cài đặt công ty `attendance.checkInWithoutShift` (`companies.check_in_without_shift`, mặc định tắt). Bật → ngày NV không có ca (và không đang trong

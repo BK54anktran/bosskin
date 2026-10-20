@@ -9,11 +9,11 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 22 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
+| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 23 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
 | `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 14 | attendance_screen, attendance_shared, nav_access, permission_labels |
 | `ATTENDANCE_SELF` | Tự check-in/check-out | `ATTENDANCE_VIEW` | 15 | app_shell, nav_access, permission_labels, shift_swap_screen |
 | `ATTENDANCE_REQUEST_APPROVE` | Duyệt yêu cầu chấm công | `ATTENDANCE_VIEW` | 8 | attendance_requests_screen, audit_log_screen, nav_access, permission_labels |
-| `ATTENDANCE_APPROVE` | Duyệt / bỏ duyệt bảng công | `ATTENDANCE_VIEW` | 4 | attendance_screen, attendance_shared, audit_log_screen, permission_labels |
+| `ATTENDANCE_APPROVE` | Duyệt / bỏ duyệt bảng công | `ATTENDANCE_VIEW` | 5 | attendance_screen, attendance_shared, audit_log_screen, permission_labels |
 | `ATTENDANCE_PERIOD_LOCK` | Khoá / mở lại kỳ công | `ATTENDANCE_VIEW` | 2 | attendance_screen, permission_labels |
 
 ## CALENDAR
@@ -100,7 +100,7 @@
 | `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 18 | employee_screen, payroll_screen, permission_labels, salary_formula_tab, salary_g |
 | `PAYROLL_APPROVE` | Phê duyệt bảng lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `PAYROLL_PAY` | Đánh dấu đã thanh toán lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
-| `TIME_BAND_MANAGE` | Bật / cấu hình khung giờ tính công (đơn giá theo khung ở bậc lương) | `PAYROLL_VIEW` | 4 | company_settings_screen, permission_labels |
+| `TIME_BAND_MANAGE` | Bật / cấu hình khung giờ tính công (đơn giá theo khung ở bậc lương) | `PAYROLL_VIEW` | 5 | company_settings_screen, permission_labels |
 
 ## REPORT
 
