@@ -6127,19 +6127,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Delete all notifications? This applies to all your devices.';
 
   @override
-  String get notificationsSharedHint => 'The inbox and settings are shared across every device signed in to this account — a notification sent to one device is still there when you sign in on another. Push alerts go only to the device where you turned them on last.';
+  String get notificationsSharedHint =>
+      'The inbox and settings are shared across every device signed in to this account — a notification sent to one device is still there when you sign in on another. Push alerts go only to the device where you turned them on last.';
 
   @override
-  String get notificationsPushOn => 'Receiving push alerts on one device (the one you turned them on last)';
+  String get notificationsPushOn =>
+      'Receiving push alerts on one device (the one you turned them on last)';
 
   @override
-  String get notificationsNoDevice => 'No device receives push alerts yet — turn on a reminder below and save on your phone.';
+  String get notificationsNoDevice =>
+      'No device receives push alerts yet — turn on a reminder below and save on your phone.';
 
   @override
   String get managerAlertsTitle => 'Manager alerts';
 
   @override
-  String get managerAlertsDesc => 'Shown only if you are a direct manager. Sent to the device that receives your alerts and kept in your inbox.';
+  String get managerAlertsDesc =>
+      'Shown only if you are a direct manager. Sent to the device that receives your alerts and kept in your inbox.';
 
   @override
   String get lateAlertTitle => 'Employee is late';
@@ -6156,20 +6160,214 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notify when someone you manage checks out before the shift ends.';
 
   @override
-  String get notificationsNothingToSet => 'This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual.';
+  String get notificationsNothingToSet =>
+      'This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual.';
 
   @override
   String get noShiftMaxSessionHours => 'Max hours per punch (no shift)';
 
   @override
-  String get noShiftMaxSessionHint => 'Past this many hours after check-in, the employee can no longer check out — the punch counts as having no check-out. Empty = 24 hours.';
+  String get noShiftMaxSessionHint =>
+      'Past this many hours after check-in, the employee can no longer check out — the punch counts as having no check-out. Empty = 24 hours.';
 
   @override
   String get noShiftMaxCountedHours => 'Max counted hours per punch';
 
   @override
-  String get noShiftMaxCountedHint => 'Later check-outs still count at most this many hours (e.g. 8: checking out after 11 hours still counts 8). Empty = no limit.';
+  String get noShiftMaxCountedHint =>
+      'Later check-outs still count at most this many hours (e.g. 8: checking out after 11 hours still counts 8). Empty = no limit.';
 
   @override
   String get noShiftLimitInvalid => 'Session hours 1–48, counted hours 1–24';
+
+  @override
+  String get workLocationsTab => 'Locations';
+
+  @override
+  String get workLocationLabel => 'Work location';
+
+  @override
+  String get workLocationNone => 'No location';
+
+  @override
+  String get workLocationCreate => 'Add location';
+
+  @override
+  String get workLocationEdit => 'Edit location';
+
+  @override
+  String get workLocationCode => 'Location code *';
+
+  @override
+  String get workLocationCodeInvalid =>
+      'Letters, digits, _ . - only (max 20 characters)';
+
+  @override
+  String get workLocationName => 'Location name *';
+
+  @override
+  String get workLocationNameRequired => 'Enter the location name';
+
+  @override
+  String get workLocationType => 'Location type';
+
+  @override
+  String get workLocationTypeOffice => 'Office / store';
+
+  @override
+  String get workLocationTypeWarehouse => 'Warehouse';
+
+  @override
+  String get workLocationTypeSite => 'Job site / outside location';
+
+  @override
+  String get workLocationTypeHome => 'Work from home';
+
+  @override
+  String get workLocationTypeOther => 'Other';
+
+  @override
+  String get workLocationAddress => 'Address';
+
+  @override
+  String get workLocationColor => 'Display color';
+
+  @override
+  String get workLocationCoordinates => 'Map position (optional)';
+
+  @override
+  String get workLocationCoordinatesHint =>
+      'Paste a Google Maps link, tap the map or use GPS. For reference and reports only — it does not restrict check-in.';
+
+  @override
+  String get workLocationNote => 'Note';
+
+  @override
+  String get workLocationActive => 'In use';
+
+  @override
+  String get workLocationActiveHint =>
+      'Off = inactive: cannot be picked when assigning shifts, but past shifts keep the location name.';
+
+  @override
+  String get workLocationInactive => 'Inactive';
+
+  @override
+  String get workLocationShowInactive => 'Show inactive locations';
+
+  @override
+  String workLocationUsedIn(Object count) {
+    return 'Used in $count shift assignments';
+  }
+
+  @override
+  String get workLocationInUseHint =>
+      'In use by shift assignments — deactivate instead of deleting';
+
+  @override
+  String workLocationDeletePrompt(Object name) {
+    return 'Delete location \"$name\"?';
+  }
+
+  @override
+  String get workLocationEmpty =>
+      'No locations yet. Add a home, warehouse, store, job site… to assign employees to.';
+
+  @override
+  String get workLocationTabHelper =>
+      'Where people work (home, warehouse, store, site A / B / C…). Pick a location when assigning shifts; it appears in timesheets and reports.';
+
+  @override
+  String get workLocationQuickFill => 'Location for quick fill';
+
+  @override
+  String get workLocationOnlyChange => 'Change location only';
+
+  @override
+  String get workLocationBulkTitle => 'Set location in bulk';
+
+  @override
+  String get workLocationBulkHint =>
+      'Set the location on the already assigned shifts of the selected employees within the date range; days without a shift are skipped. Choose \"No location\" to clear it.';
+
+  @override
+  String get workLocationBulkSkipDays => 'Skip weekdays';
+
+  @override
+  String get workLocationBulkSelectAll => 'Select all';
+
+  @override
+  String get workLocationBulkUnselectAll => 'Unselect all';
+
+  @override
+  String workLocationBulkSelected(Object count) {
+    return '$count employees selected';
+  }
+
+  @override
+  String get workLocationBulkApply => 'Apply';
+
+  @override
+  String workLocationBulkDone(Object count) {
+    return 'Updated the location of $count shifts';
+  }
+
+  @override
+  String get shiftLocationSettingTitle => 'Work locations';
+
+  @override
+  String get shiftLocationSettingEnabled => 'Assign a work location to shifts';
+
+  @override
+  String get shiftLocationSettingHelper =>
+      'On: adds a \"Locations\" tab in Shifts (home, warehouse, store, site A / B / C…), a location picker when assigning shifts, and location info in timesheets and reports. Off: hides them; existing data is kept.';
+
+  @override
+  String get featureShiftLocation => 'Work locations';
+
+  @override
+  String get permUiWorkLocationView => 'View work locations';
+
+  @override
+  String get permUiWorkLocationManage => 'Create / edit / delete locations';
+
+  @override
+  String get permUiWorkLocationAssign => 'Assign locations when scheduling';
+
+  @override
+  String get permDescWorkLocationView =>
+      'View the work location list and the shift-by-location report (requires shift view)';
+
+  @override
+  String get permDescWorkLocationManage =>
+      'Create, edit, deactivate and delete work locations';
+
+  @override
+  String get permDescWorkLocationAssign =>
+      'Set / change the work location on shifts (also requires shift management)';
+
+  @override
+  String get excelModuleWorkLocation => 'Work locations';
+
+  @override
+  String get reportWorkLocations => 'Shifts by location';
+
+  @override
+  String get reportWorkLocationsDesc =>
+      'Employees, shifts, planned and actual hours per location; shift-level details';
+
+  @override
+  String get auditActWorkLocationCreate => 'Create work location';
+
+  @override
+  String get auditActWorkLocationUpdate => 'Update work location';
+
+  @override
+  String get auditActWorkLocationDelete => 'Delete work location';
+
+  @override
+  String get auditActShiftLocationSet => 'Set shift location';
+
+  @override
+  String get auditActShiftLocationBulkSet => 'Bulk set shift locations';
 }

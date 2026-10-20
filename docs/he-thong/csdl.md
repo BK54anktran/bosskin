@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V34 – no shift time limits**, 55 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V35 – work locations**, 56 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -16,7 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`work_locations`](#work_locations)
 
 ## Công ty & tài khoản
 
@@ -74,6 +74,7 @@ Duy nhất: (code) · (domain)
 | `no_shift_max_session_minutes` | int | có | ∅ |  |
 | `no_shift_max_counted_minutes` | int | có | ∅ |  |
 | `disabled_features` | varchar(1000) | có | ∅ |  |
+| `shift_location_enabled` | tinyint(1) |  | 0 |  |
 
 ### fcm_notification_logs
 
@@ -567,6 +568,7 @@ Duy nhất: (company_id, contract_no_key)
 | `check_out_notif_sent_at` | datetime | có | ∅ |  |
 | `snapshot_shift_type` | varchar(20) | có | ∅ |  |
 | `snapshot_required_minutes` | int | có | ∅ |  |
+| `work_location_id` | bigint | có | ∅ | ↗ [work_locations](#work_locations).id (set null) |
 
 ### shift_registration_round_departments
 
@@ -1108,3 +1110,25 @@ Duy nhất: (effective_from)
 | `error_count` | int | có | ∅ |  |
 | `skip_count` | int | có | ∅ |  |
 | `created_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
+
+### work_locations
+
+Duy nhất: (company_id, code_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `code` | varchar(20) |  | ∅ |  |
+| `name` | varchar(100) |  | ∅ |  |
+| `type` | enum('OFFICE','WAREHOUSE','SITE','HOME','OTHER') |  | OTHER |  |
+| `address` | varchar(255) | có | ∅ |  |
+| `latitude` | double | có | ∅ |  |
+| `longitude` | double | có | ∅ |  |
+| `color` | varchar(7) | có | ∅ |  |
+| `note` | varchar(255) | có | ∅ |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+| `code_key` | varchar(20) | có | ∅ |  |

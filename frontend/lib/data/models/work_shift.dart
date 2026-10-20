@@ -103,6 +103,12 @@ class ShiftAssignment {
   final bool hasAttendance;
   final bool approved;
 
+  /// V35: địa điểm làm việc của phân ca (null = chưa gắn).
+  final int? workLocationId;
+  final String? workLocationName;
+  final String? workLocationCode;
+  final String? workLocationColor;
+
   const ShiftAssignment({
     required this.id,
     required this.employeeId,
@@ -120,6 +126,10 @@ class ShiftAssignment {
     this.isCustom = false,
     this.hasAttendance = false,
     this.approved = false,
+    this.workLocationId,
+    this.workLocationName,
+    this.workLocationCode,
+    this.workLocationColor,
   });
 
   factory ShiftAssignment.fromJson(Map<String, dynamic> m) => ShiftAssignment(
@@ -139,5 +149,9 @@ class ShiftAssignment {
         isCustom: _parseBool(m['custom']),
         hasAttendance: _parseBool(m['hasAttendance']),
         approved: _parseBool(m['approved']),
+        workLocationId: (m['workLocationId'] as num?)?.toInt(),
+        workLocationName: m['workLocationName'] as String?,
+        workLocationCode: m['workLocationCode'] as String?,
+        workLocationColor: m['workLocationColor'] as String?,
       );
 }

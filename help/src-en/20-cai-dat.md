@@ -17,6 +17,7 @@ Open **Company settings** (bottom of the menu). Two tabs: **General** and **Work
 | Leave settings | How many hours equal 1 leave day (for hourly leave requests) |
 | **Request approval** | *By permission and scope* (default) or *Direct manager approves first, then HR* |
 | Schedule registration | On: employees get the *Schedule registration* menu, and Shifts gets a *Registration* tab where managers open / close rounds and approve them into shift assignments |
+| Work locations | On: Shifts gets a *Locations* tab (home, warehouse, store, site A / B / C…), a location picker when assigning shifts, and location info in timesheets and reports. Off: hides them; existing data is kept |
 | Contract expiry warning | Number of days (default 30) — contracts / documents expiring within this many days show a warning |
 | **Time zone** | The company's local time (default Asia/Ho_Chi_Minh). Attendance, shifts, "today", work dates and shift reminders are all computed in this time zone — a company in Thailand, Japan, etc. should pick the right time zone to avoid shifted dates / false late marks. Changing it when data already exists only applies from the moment of the change. Daily background jobs (leave accrual, contract / document reminders) still run on Vietnam time |
 | **Currency** | The unit used to display amounts (VND, USD, THB, JPY…): symbol and decimals in payroll, costs and the Dashboard. This only changes the display and **does not convert** entered amounts; tax and insurance default to Vietnamese regulations |

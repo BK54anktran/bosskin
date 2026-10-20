@@ -90,6 +90,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   /// Bước K: PERMISSION (mặc định) | MANAGER_THEN_HR
   String _approvalMode = 'PERMISSION';
   bool _shiftRegistrationEnabled = false;
+  bool _shiftLocationEnabled = false;
 
   bool _locationCheckEnabled = false;
   bool _deviceBindingEnabled = false;
@@ -177,6 +178,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _employerUnemploymentCtrl.text = _percentText(payroll?['employerUnemploymentPercent'], '1');
         _approvalMode = ((data['approval'] as Map?)?['mode'] as String?) ?? 'PERMISSION';
         _shiftRegistrationEnabled = (data['shiftRegistration'] as Map?)?['enabled'] == true;
+        _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
         _contractWarningCtrl.text =
             (((data['contract'] as Map?)?['expiryWarningDays'] as num?)?.toInt() ?? 30).toString();
         _locationCheckEnabled = attendance['locationCheckEnabled'] == true;
@@ -328,6 +330,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         'approval': {'mode': _approvalMode},
         'contract': {'expiryWarningDays': int.tryParse(_contractWarningCtrl.text.trim()) ?? 30},
         'shiftRegistration': {'enabled': _shiftRegistrationEnabled},
+        'shiftLocation': {'enabled': _shiftLocationEnabled},
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -455,6 +458,26 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             title: Text(s.shiftRegSettingEnabled),
                           ),
                           Text(s.shiftRegSettingHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_has('SHIFT_LOCATION'))
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.shiftLocationSettingTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _shiftLocationEnabled,
+                            onChanged: (v) => setState(() => _shiftLocationEnabled = v),
+                            title: Text(s.shiftLocationSettingEnabled),
+                          ),
+                          Text(s.shiftLocationSettingHelper,
                               style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                         ],
                       ),

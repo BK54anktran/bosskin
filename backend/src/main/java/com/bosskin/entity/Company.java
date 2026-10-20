@@ -189,6 +189,10 @@ public class Company extends BaseEntity {
         return shiftRegistrationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_REGISTRATION);
     }
 
+    public boolean shiftLocationActive() {
+        return shiftLocationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_LOCATION);
+    }
+
     /** Chế độ duyệt hiệu lực: tính năng duyệt 2 cấp tắt → duyệt theo quyền như thường (tránh đơn kẹt chờ quản lý). */
     public ApprovalMode effectiveApprovalMode() {
         return hasFeature(com.bosskin.core.CompanyFeatures.HR_MANAGER_APPROVAL) ? approvalMode : ApprovalMode.PERMISSION;
@@ -198,6 +202,11 @@ public class Company extends BaseEntity {
     @Column(name = "shift_registration_enabled", nullable = false)
     @Builder.Default
     private boolean shiftRegistrationEnabled = false;
+
+    /** V35: gắn địa điểm làm việc vào phân ca (ẩn menu / tab và chặn API khi tắt). */
+    @Column(name = "shift_location_enabled", nullable = false)
+    @Builder.Default
+    private boolean shiftLocationEnabled = false;
 
     /** Bước L: báo trước hợp đồng sắp hết hạn (ngày). */
     @Column(name = "contract_expiry_warning_days", nullable = false)

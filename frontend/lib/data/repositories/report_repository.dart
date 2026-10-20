@@ -58,6 +58,15 @@ class ReportRepository {
   }) =>
       _get('/reports/attendance-summary', {'year': year, 'month': month, 'deptId': deptId});
 
+  /// V35: phân ca theo địa điểm làm việc trong khoảng ngày.
+  Future<({Uint8List bytes, String filename})> workLocations({
+    required String from,
+    required String to,
+    int? deptId,
+    int? locationId,
+  }) =>
+      _get('/reports/work-locations', {'from': from, 'to': to, 'deptId': deptId, 'locationId': locationId});
+
   Future<({Uint8List bytes, String filename})> overtimeSummary({
     required int year,
     required int month,

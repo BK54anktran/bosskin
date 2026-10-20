@@ -7,6 +7,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dialog_utils.dart';
 import '../../../core/utils/text_utils.dart';
 import '../../../data/models/work_shift.dart';
+import '../../../data/models/work_location.dart';
+import '../../../data/repositories/work_location_repository.dart';
+import '../../widgets/work_location_dropdown.dart';
+import 'work_location_bulk_dialog.dart';
 import '../../../data/models/employee.dart';
 import '../../../data/repositories/company_setting_repository.dart';
 import '../../../data/models/work_calendar.dart';
@@ -30,6 +34,11 @@ enum _ViewRangeMode { payroll, week, custom }
 class ShiftAssignTab extends StatefulWidget {
   final List<WorkShift> shifts;
   final bool canManage;
+
+  /// V35: địa điểm đang dùng; [showLocations] bật hiển thị trên lưới, [canAssignLocation] bật chọn / gán địa điểm.
+  final List<WorkLocation> locations;
+  final bool showLocations;
+  final bool canAssignLocation;
   final String searchQuery;
   final int? departmentFilterId;
   final Set<int> departmentFilterScopeIds;
@@ -37,6 +46,9 @@ class ShiftAssignTab extends StatefulWidget {
   const ShiftAssignTab({
     required this.shifts,
     required this.canManage,
+    this.locations = const [],
+    this.showLocations = false,
+    this.canAssignLocation = false,
     required this.searchQuery,
     required this.departmentFilterId,
     required this.departmentFilterScopeIds,
@@ -69,6 +81,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
   // ── Quick-fill panel ────────────────────────────────────────────────────
   bool _panelOpen = false;
   int? _quickFill; // null = off, -1 = custom hours, >0 = shiftId
+  int? _quickLocation; // V35: địa điểm áp dụng khi xếp nhanh (null = không gắn)
 
   final _settingRepo = CompanySettingRepository();
 
@@ -314,6 +327,14 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
     if (_quickFill != null && _quickFill != -1) {
       final existingList = _assignsFor(emp.id, date);
       final sameShift = existingList.where((a) => !a.isCustom && a.shiftId == _quickFill).toList();
+      final location = widget.canAssignLocation ? _quickLocation : null;
+      if (sameShift.isNotEmpty && location != null && sameShift.any((a) => a.workLocationId != location)) {
+        // V35: đã có ca này nhưng khác địa điểm → chỉ đổi địa điểm, không xoá ca
+        for (final a in sameShift.where((a) => a.workLocationId != location)) {
+          await _setLocation(a.id, location);
+        }
+        return;
+      }
       if (sameShift.isNotEmpty) {
         // Tap same shift again → remove it (with attendance check)
         for (final a in sameShift) {
@@ -328,7 +349,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
             approved: existingList.first.approved);
         if (!mounted) return;
       }
-      await _save(emp.id, _quickFill, date);
+      await _save(emp.id, _quickFill, date, locationId: location);
       return;
     }
 
@@ -342,11 +363,15 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
         employeeName: emp.fullName,
         date: date,
         currentAssigns: existingList,
+        locations: widget.locations,
+        canAssignLocation: widget.canAssignLocation,
       ),
     );
     if (result == null || !mounted) return;
 
-    if (result.remove) {
+    if (result.locationOnlyId != null) {
+      await _setLocation(result.locationOnlyId!, result.locationId);
+    } else if (result.remove) {
       await _deleteById(result.removeId!, hasAttendance: result.removeHasAttendance, approved: result.removeApproved);
     } else {
       // Replace mode: delete old assignment first (replace never needs confirm)
@@ -356,23 +381,54 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
             customStart: result.customStart,
             customEnd: result.customEnd,
             customBreakStart: result.customBreakStart,
-            customBreakEnd: result.customBreakEnd);
+            customBreakEnd: result.customBreakEnd,
+            locationId: result.locationId);
       } else {
-        await _save(emp.id, result.shiftId, date);
+        await _save(emp.id, result.shiftId, date, locationId: result.locationId);
       }
     }
+  }
+
+  /// V35: đổi địa điểm của một phân ca đã có (không xoá / tạo lại ca, giữ liên kết dòng công).
+  Future<void> _setLocation(int assignmentId, int? locationId) async {
+    try {
+      await WorkLocationRepository().setAssignmentLocation(assignmentId, locationId);
+      _loadAssignments();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(_serverMsg(e, AppLocalizations.of(context))), backgroundColor: AppTheme.error));
+      }
+    }
+  }
+
+  Future<void> _openBulkLocation() async {
+    final s = AppLocalizations.of(context);
+    final count = await showInstantDialog<int>(
+      context,
+      (_) => WorkLocationBulkDialog(
+        employees: _filteredEmployees,
+        locations: widget.locations,
+        initialRange: _currentRange,
+      ),
+    );
+    if (count == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.workLocationBulkDone(count))));
+    _loadAssignments();
   }
 
   Future<void> _save(int empId, int? shiftId, DateTime date,
       {String? customStart,
       String? customEnd,
       String? customBreakStart,
-      String? customBreakEnd}) async {
+      String? customBreakEnd,
+      int? locationId}) async {
     try {
       await ApiService.instance.post('/shifts/assignments', (_) => null, {
         'employeeId': empId,
         'workDate': _fmt(date),
         if (shiftId != null) 'shiftId': shiftId,
+        if (locationId != null) 'workLocationId': locationId,
         if (customStart != null) 'customStartTime': customStart,
         if (customEnd != null) 'customEndTime': customEnd,
         if (customBreakStart != null) 'customBreakStart': customBreakStart,
@@ -512,9 +568,12 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
 
     final color = _ShiftBadge._hexColor(a.shiftColor);
 
-    final displayLabel = a.isCustom
+    final locationCode = widget.showLocations ? a.workLocationCode : null;
+    final baseLabel = a.isCustom
         ? '${a.customStartTime ?? '?'}–${a.customEndTime ?? '?'}'
         : (a.shiftCode ?? '');
+    // V35: thêm mã địa điểm vào nhãn khi thanh đủ rộng (tối thiểu ~90 px), luôn có trong tooltip
+    final displayLabel = (locationCode != null && clamped > 90) ? '$baseLabel · $locationCode' : baseLabel;
 
     String tooltipText;
     if (a.isCustom) {
@@ -534,6 +593,10 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
       } catch (_) {
         tooltipText = a.shiftName ?? a.shiftCode ?? '';
       }
+    }
+
+    if (widget.showLocations && a.workLocationName != null) {
+      tooltipText += '\n${AppLocalizations.of(context).workLocationLabel}: ${a.workLocationName} (${a.workLocationCode})';
     }
 
     const r = Radius.circular(3);
@@ -612,6 +675,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
           _panelOpen = !_panelOpen;
           if (!_panelOpen) _quickFill = null;
         }),
+        onBulkLocation: canManage && widget.canAssignLocation ? _openBulkLocation : null,
       ),
       Expanded(
         child: Row(
@@ -623,6 +687,9 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
                 shifts: widget.shifts,
                 selected: _quickFill,
                 onSelect: (id) => setState(() => _quickFill = _quickFill == id ? null : id),
+                locations: widget.canAssignLocation ? widget.locations : const [],
+                locationId: _quickLocation,
+                onLocationChanged: (v) => setState(() => _quickLocation = v),
               ),
           ],
         ),
@@ -997,8 +1064,10 @@ class _MonthNav extends StatelessWidget {
   final bool loading;
   final bool panelOpen;
   final VoidCallback onPrev, onNext, onPick, onTogglePanel;
+  final VoidCallback? onBulkLocation; // V35: null = ẩn nút gán địa điểm hàng loạt
   final ValueChanged<_ViewRangeMode> onModeChanged;
   const _MonthNav({
+    this.onBulkLocation,
     required this.label,
     required this.mode,
     required this.loading,
@@ -1088,6 +1157,16 @@ class _MonthNav extends StatelessWidget {
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2)),
             ),
+          if (onBulkLocation != null)
+            Tooltip(
+              message: AppLocalizations.of(context).workLocationBulkTitle,
+              child: IconButton(
+                icon: const Icon(Icons.place_outlined, size: 20),
+                onPressed: onBulkLocation,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              ),
+            ),
           Tooltip(
             message: AppLocalizations.of(context).quickFillPanel,
             child: IconButton(
@@ -1116,10 +1195,18 @@ class _QuickFillPanel extends StatelessWidget {
   final int? selected; // null = none, >0 = shiftId
   final void Function(int id) onSelect;
 
+  /// V35: danh sách rỗng = không có ô chọn địa điểm.
+  final List<WorkLocation> locations;
+  final int? locationId;
+  final ValueChanged<int?>? onLocationChanged;
+
   const _QuickFillPanel({
     required this.shifts,
     required this.selected,
     required this.onSelect,
+    this.locations = const [],
+    this.locationId,
+    this.onLocationChanged,
   });
 
   @override
@@ -1165,6 +1252,16 @@ class _QuickFillPanel extends StatelessWidget {
                   height: 1.4),
             ),
           ),
+          if (locations.isNotEmpty && onLocationChanged != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: WorkLocationDropdown(
+                locations: locations,
+                value: locationId,
+                label: s.workLocationQuickFill,
+                onChanged: onLocationChanged!,
+              ),
+            ),
           Divider(height: 1, thickness: 1, color: _border),
           // Shift list
           Expanded(
@@ -1584,6 +1681,10 @@ class _AssignResult {
   final String? customBreakStart;
   final String? customBreakEnd;
 
+  /// V35: địa điểm kèm ca (null = không gắn / bỏ); [locationOnlyId] = chỉ đổi địa điểm của phân ca này.
+  final int? locationId;
+  final int? locationOnlyId;
+
   const _AssignResult._({
     required this.remove,
     this.removeId,
@@ -1596,17 +1697,20 @@ class _AssignResult {
     this.customEnd,
     this.customBreakStart,
     this.customBreakEnd,
+    this.locationId,
+    this.locationOnlyId,
   });
 
-  factory _AssignResult.shift(int? shiftId, {int? replaceId}) =>
+  factory _AssignResult.shift(int? shiftId, {int? replaceId, int? locationId}) =>
       _AssignResult._(
           remove: false,
           isCustom: false,
           shiftId: shiftId,
-          replaceId: replaceId);
+          replaceId: replaceId,
+          locationId: locationId);
 
   factory _AssignResult.custom(String? start, String? end,
-          {String? breakStart, String? breakEnd, int? replaceId}) =>
+          {String? breakStart, String? breakEnd, int? replaceId, int? locationId}) =>
       _AssignResult._(
           remove: false,
           isCustom: true,
@@ -1614,7 +1718,16 @@ class _AssignResult {
           customEnd: end,
           customBreakStart: breakStart,
           customBreakEnd: breakEnd,
-          replaceId: replaceId);
+          replaceId: replaceId,
+          locationId: locationId);
+
+  /// V35: giữ nguyên ca, chỉ đổi địa điểm.
+  factory _AssignResult.locationOnly(int assignmentId, int? locationId) =>
+      _AssignResult._(
+          remove: false,
+          isCustom: false,
+          locationOnlyId: assignmentId,
+          locationId: locationId);
 
   factory _AssignResult.deleteById(int id, {bool hasAttendance = false, bool approved = false}) =>
       _AssignResult._(
@@ -1632,12 +1745,16 @@ class _AssignPickerDialog extends StatefulWidget {
   final String employeeName;
   final DateTime date;
   final List<ShiftAssignment> currentAssigns;
+  final List<WorkLocation> locations;
+  final bool canAssignLocation;
 
   const _AssignPickerDialog({
     required this.shifts,
     required this.employeeName,
     required this.date,
     required this.currentAssigns,
+    this.locations = const [],
+    this.canAssignLocation = false,
   });
 
   @override
@@ -1652,6 +1769,7 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
   TimeOfDay? _customEnd;
   TimeOfDay? _customBreakStart;
   TimeOfDay? _customBreakEnd;
+  int? _locationId; // V35: địa điểm của ca sắp lưu
 
   @override
   void initState() {
@@ -1659,6 +1777,7 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
     // Auto-enter edit mode when there is exactly 1 assignment
     if (widget.currentAssigns.length == 1) {
       final a = widget.currentAssigns.first;
+      _locationId = a.workLocationId;
       _customOpen = a.isCustom;
       _customStart = a.isCustom ? _toTOD(a.customStartTime) : null;
       _customEnd = a.isCustom ? _toTOD(a.customEndTime) : null;
@@ -1669,6 +1788,7 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
   }
 
   void _enterEdit(ShiftAssignment a) {
+    _locationId = a.workLocationId;
     _customOpen = a.isCustom;
     _customStart = a.isCustom ? _toTOD(a.customStartTime) : null;
     _customEnd = a.isCustom ? _toTOD(a.customEndTime) : null;
@@ -1941,6 +2061,30 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                         const SizedBox(height: 8),
                       ],
 
+                      // V35: địa điểm làm việc của ca sắp lưu; sửa ca có sẵn thì có nút "Chỉ đổi địa điểm"
+                      if (widget.canAssignLocation && widget.locations.isNotEmpty) ...[
+                        WorkLocationDropdown(
+                          locations: widget.locations,
+                          value: _locationId,
+                          onChanged: (v) => setState(() => _locationId = v),
+                        ),
+                        if (replaceId != null &&
+                            widget.currentAssigns.any((a) => a.id == replaceId && a.workLocationId != _locationId))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: FilledButton.tonalIcon(
+                                onPressed: () =>
+                                    Navigator.pop(context, _AssignResult.locationOnly(replaceId, _locationId)),
+                                icon: const Icon(Icons.place_outlined, size: 14),
+                                label: Text(s.workLocationOnlyChange, style: const TextStyle(fontSize: 12)),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 10),
+                      ],
+
                       // Custom hours section
                       InkWell(
                         onTap: () => setState(() => _customOpen = !_customOpen),
@@ -2032,7 +2176,8 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                                         breakEnd: _customBreakEnd != null
                                             ? _fmtT(_customBreakEnd)
                                             : null,
-                                        replaceId: replaceId))
+                                        replaceId: replaceId,
+                                        locationId: _locationId))
                                 : null,
                             child: Text(s.applyTimeRange(
                                 _fmtT(_customStart), _fmtT(_customEnd))),
@@ -2064,7 +2209,7 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                             onTap: () => Navigator.pop(
                                 context,
                                 _AssignResult.shift(s.id,
-                                    replaceId: replaceId)),
+                                    replaceId: replaceId, locationId: _locationId)),
                             borderRadius: BorderRadius.circular(8),
                             child: Container(
                               padding: const EdgeInsets.symmetric(

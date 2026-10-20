@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import '../../../data/services/auth_service.dart';
+import '../../../data/services/company_feature_service.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_utils.dart';
@@ -107,6 +108,8 @@ class _ReportScreenState extends State<ReportScreen> {
         _export(key, s, () => _repo.resigned(from: _fmt(v.dateFrom), to: _fmt(v.dateTo), deptId: v.deptId));
       case 'attendance_summary':
         _export(key, s, () => _repo.attendanceSummary(year: v.year, month: v.month, deptId: v.deptId));
+      case 'work_locations':
+        _export(key, s, () => _repo.workLocations(from: _fmt(v.dateFrom), to: _fmt(v.dateTo), deptId: v.deptId));
       case 'overtime_summary':
         _export(key, s, () => _repo.overtimeSummary(year: v.year, month: v.month, deptId: v.deptId));
       case 'payroll_summary':
@@ -118,6 +121,15 @@ class _ReportScreenState extends State<ReportScreen> {
       case 'leave_usage':
         _export(key, s, () => _repo.leaveUsage(from: _fmt(v.dateFrom), to: _fmt(v.dateTo), deptId: v.deptId));
     }
+  }
+
+  /// V35: báo cáo địa điểm cần chức năng bật + WORK_LOCATION_VIEW + SHIFT_VIEW.
+  bool get _canViewWorkLocations {
+    final u = AuthService.instance.currentUser;
+    return u != null &&
+        CompanyFeatureService.instance.shiftLocation &&
+        u.can('WORK_LOCATION_VIEW') &&
+        u.can('SHIFT_VIEW');
   }
 
   bool get _canViewYearly {
@@ -196,6 +208,9 @@ class _ReportScreenState extends State<ReportScreen> {
                         Icons.calendar_month_outlined, [_FT.year, _FT.month, _FT.department]),
                     item('overtime_summary', s.reportOvertimeSummary, s.reportOvertimeSummaryDesc,
                         Icons.access_time_outlined, [_FT.year, _FT.month, _FT.department]),
+                    if (_canViewWorkLocations)
+                      item('work_locations', s.reportWorkLocations, s.reportWorkLocationsDesc,
+                          Icons.place_outlined, [_FT.dateRange, _FT.department]),
                   ],
                 ),
                 const SizedBox(height: 16),

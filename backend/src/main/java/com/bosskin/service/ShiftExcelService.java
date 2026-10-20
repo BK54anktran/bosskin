@@ -1082,6 +1082,12 @@ public class ShiftExcelService {
         if (req != null) shiftService.assign(companyId, req, null);
     }
 
+    /** Sửa ghi chú + địa điểm của phân ca tại chỗ (nhập Excel khi ca không đổi). */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void updateMetaInPlace(Long companyId, Long assignmentId, String note, Long workLocationId) {
+        shiftService.updateAssignmentMeta(companyId, assignmentId, note, workLocationId);
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void deleteOneInNewTx(Long employeeId, java.time.LocalDate date, Long companyId) {
         shiftService.deleteAssignment(employeeId, date, companyId);

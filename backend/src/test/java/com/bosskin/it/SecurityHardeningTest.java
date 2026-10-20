@@ -72,7 +72,7 @@ class SecurityHardeningTest extends IntegrationTest {
         var mine = c.emp(2);     // phòng KT
         c.setRole(viewer, "Lương phòng KT");
         api.put(c.adminToken, "/api/v1/roles/" + c.roles.get("Lương phòng KT"), Map.of(
-            "name", "Lương phòng KT", "description", "test", "roleViewAllCompany", false,
+            "name", "Lương phòng KT", "description", "test", "roleViewAllCompany", true,
             "permissions", List.of("PAYROLL_VIEW", "PAYROLL_CREATE"),
             "deptScopes", Map.of("PAYROLL_VIEW", List.of(kt)))).expectOk();
         String token = c.tokenOf(viewer);

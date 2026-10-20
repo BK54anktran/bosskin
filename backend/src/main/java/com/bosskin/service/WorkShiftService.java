@@ -29,6 +29,8 @@ public class WorkShiftService {
     private final EmployeeRepository      employeeRepo;
     private final AttendanceRepository    attendanceRepository;
     private final AttendanceRequestRepository attendanceRequestRepository;
+    private final WorkLocationService     workLocationService;
+    private final com.bosskin.audit.AuditService audit;
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -210,6 +212,9 @@ public class WorkShiftService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.assignment.shift_required");
         }
 
+        WorkLocation location = req.getWorkLocationId() != null
+            ? workLocationService.requireAssignable(req.getWorkLocationId(), companyId) : null;
+
         List<ShiftAssignment> existing = assignRepo
             .findByEmployeeIdAndWorkDate(req.getEmployeeId(), req.getWorkDate());
         List<ShiftAssignment> allSameDay = assignRepo
@@ -226,6 +231,7 @@ public class WorkShiftService {
             applySnapshot(archived, shift);
             archived.setWorkDate(req.getWorkDate());
             archived.setNote(req.getNote());
+            archived.setWorkLocation(location);
             archived.setCustomStartTime(req.getCustomStartTime());
             archived.setCustomEndTime(req.getCustomEndTime());
             archived.setCustomBreakStart(req.getCustomBreakStart());
@@ -245,6 +251,7 @@ public class WorkShiftService {
             .shift(shift)
             .workDate(req.getWorkDate())
             .note(req.getNote())
+            .workLocation(location)
             .customStartTime(req.getCustomStartTime())
             .customEndTime(req.getCustomEndTime())
             .customBreakStart(req.getCustomBreakStart())
@@ -393,6 +400,78 @@ public class WorkShiftService {
         return a < d && b > c;
     }
 
+    /**
+     * Sửa ghi chú + địa điểm của một phân ca ngay tại chỗ (V35, dùng khi nhập Excel mà ca không đổi): không xoá / tạo lại phân ca
+     * nên giữ liên kết với dòng công; kỳ công đã khoá thì không sửa được.
+     */
+    @Transactional
+    public void updateAssignmentMeta(Long companyId, Long assignmentId, String note, Long workLocationId) {
+        ShiftAssignment a = assignRepo.findById(assignmentId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.shiftAssignment.not_found"));
+        if (!a.getEmployee().getCompany().getId().equals(companyId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        periodLockService.requireOpen(companyId, a.getWorkDate());
+        a.setNote(note);
+        a.setWorkLocation(workLocationId != null ? workLocationService.requireAssignable(workLocationId, companyId) : null);
+        assignRepo.save(a);
+    }
+
+    /** Gán / bỏ địa điểm cho một phân ca (V35). Không đổi ca, giờ hay công; kỳ công đã khoá thì không đổi được. */
+    @Transactional
+    public ShiftDTO.AssignResponse setLocation(Long assignmentId, Long companyId, Long workLocationId) {
+        ShiftAssignment a = assignRepo.findById(assignmentId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.shiftAssignment.not_found"));
+        if (!a.getEmployee().getCompany().getId().equals(companyId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        periodLockService.requireOpen(companyId, a.getWorkDate());
+        WorkLocation location = workLocationId != null ? workLocationService.requireAssignable(workLocationId, companyId) : null;
+        a.setWorkLocation(location);
+        ShiftAssignment saved = assignRepo.save(a);
+        audit.log("SHIFT_LOCATION_SET").entity("SHIFT_ASSIGNMENT", saved.getId())
+            .summary(saved.getEmployee().getEmployeeCode() + " · " + saved.getWorkDate() + " → "
+                + (location != null ? location.getCode() : "-")).save();
+        return toAssignResponse(saved);
+    }
+
+    /**
+     * Gán / bỏ địa điểm cho các phân ca đã có của nhiều nhân viên trong một khoảng ngày (V35). Trả số phân ca đã đổi;
+     * ngày không có phân ca thì bỏ qua (xếp ca trước, hoặc dùng xếp ca hàng loạt kèm địa điểm).
+     */
+    @Transactional
+    public int bulkSetLocation(Long companyId, com.bosskin.dto.WorkLocationDTO.BulkSetLocationRequest req) {
+        if (req.getEndDate().isBefore(req.getStartDate())
+            || java.time.temporal.ChronoUnit.DAYS.between(req.getStartDate(), req.getEndDate()) > 92) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
+        }
+        periodLockService.requireOpen(companyId, req.getStartDate(), req.getEndDate());
+        WorkLocation location = req.getWorkLocationId() != null
+            ? workLocationService.requireAssignable(req.getWorkLocationId(), companyId) : null;
+        List<Integer> excluded = req.getExcludeWeekdays() != null ? req.getExcludeWeekdays() : List.of();
+        int count = 0;
+        for (Long empId : req.getEmployeeIds()) {
+            if (employeeRepo.findByIdAndCompanyId(empId, companyId).isEmpty()) continue;
+            for (LocalDate d = req.getStartDate(); !d.isAfter(req.getEndDate()); d = d.plusDays(1)) {
+                if (excluded.contains(d.getDayOfWeek().getValue())) continue;
+                for (ShiftAssignment a : assignRepo.findByEmployeeIdAndWorkDate(empId, d)) {
+                    Long current = a.getWorkLocation() != null ? a.getWorkLocation().getId() : null;
+                    if (java.util.Objects.equals(current, req.getWorkLocationId())) continue;
+                    a.setWorkLocation(location);
+                    assignRepo.save(a);
+                    count++;
+                }
+            }
+        }
+        if (count > 0) {
+            audit.log("SHIFT_LOCATION_BULK_SET").entity("WORK_LOCATION", req.getWorkLocationId())
+                .summary(req.getStartDate() + " – " + req.getEndDate() + " · " + req.getEmployeeIds().size()
+                    + " NV · " + count + " ca → " + (location != null ? location.getCode() : "-"))
+                .detail(java.util.Map.of("employeeIds", req.getEmployeeIds(), "assignments", count)).save();
+        }
+        return count;
+    }
+
     @Transactional
     /**
      * Xếp một ca cho một ngày trong phân ca hàng loạt (A8). Dùng chung kiểm tra với phân ca đơn
@@ -400,7 +479,7 @@ public class WorkShiftService {
      * Trả về true nếu ngày đó được xếp/đổi ca.
      */
     private boolean applyBulkDay(Long companyId, Employee emp, WorkShift shift, LocalDate d,
-                                 String note, Long createdBy) {
+                                 String note, WorkLocation location, Long createdBy) {
         List<ShiftAssignment> existing = assignRepo.findByEmployeeIdAndWorkDate(emp.getId(), d);
         if (existing.stream().anyMatch(a -> a.getShift() != null && a.getShift().getId().equals(shift.getId()))) {
             return false; // đã có đúng ca này
@@ -415,6 +494,7 @@ public class WorkShiftService {
             applySnapshot(only, shift);
             only.resetReminders();
             only.setNote(note);
+            if (location != null) only.setWorkLocation(location); // không gửi địa điểm = giữ địa điểm đang có
             assignRepo.save(only);
             return true;
         }
@@ -424,6 +504,7 @@ public class WorkShiftService {
         one.setShiftId(shift.getId());
         one.setWorkDate(d);
         one.setNote(note);
+        one.setWorkLocationId(location != null ? location.getId() : null);
         try {
             assign(companyId, one, createdBy);
             return true;
@@ -438,6 +519,8 @@ public class WorkShiftService {
             .filter(s -> s.isActive() && s.getCompany() != null && companyId.equals(s.getCompany().getId()))
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.shift.not_found"));
 
+        WorkLocation location = req.getWorkLocationId() != null
+            ? workLocationService.requireAssignable(req.getWorkLocationId(), companyId) : null;
         List<Integer> excluded = req.getExcludeWeekdays() != null ? req.getExcludeWeekdays() : List.of();
         int count = 0;
 
@@ -448,7 +531,7 @@ public class WorkShiftService {
             LocalDate d = req.getStartDate();
             while (!d.isAfter(req.getEndDate())) {
                 int dow = d.getDayOfWeek().getValue(); // 1=Mon…7=Sun
-                if (!excluded.contains(dow) && applyBulkDay(companyId, emp, shift, d, req.getNote(), createdBy)) {
+                if (!excluded.contains(dow) && applyBulkDay(companyId, emp, shift, d, req.getNote(), location, createdBy)) {
                     count++;
                 }
                 d = d.plusDays(1);
@@ -667,6 +750,10 @@ public class WorkShiftService {
             .custom(a.isCustom())
             .hasAttendance(attendanceRepository.existsByShiftAssignment_Id(a.getId()))
             .approved(a.isApproved())
+            .workLocationId(a.getWorkLocation() != null ? a.getWorkLocation().getId() : null)
+            .workLocationName(a.getWorkLocation() != null ? a.getWorkLocation().getName() : null)
+            .workLocationCode(a.getWorkLocation() != null ? a.getWorkLocation().getCode() : null)
+            .workLocationColor(a.getWorkLocation() != null ? a.getWorkLocation().getColor() : null)
             .build();
     }
 }

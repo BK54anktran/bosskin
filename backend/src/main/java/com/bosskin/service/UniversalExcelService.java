@@ -316,7 +316,8 @@ public class UniversalExcelService {
         "error.import.position_missing|",            new String[]{"excel.sheet.position.list", "excel.col.position.code"},
         "error.employee.not_found|",                 new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"},
         "error.leaveGrant.leaveType_not_found|",     new String[]{"excel.sheet.leave_type.list", "excel.col.leaveType.code"},
-        "error.assignment.invalid_shift|",           new String[]{"excel.sheet.shift.list", "excel.col.shift.code"});
+        "error.assignment.invalid_shift|",           new String[]{"excel.sheet.shift.list", "excel.col.shift.code"},
+        "error.work_location.not_found|",            new String[]{"excel.sheet.work_location.list", "excel.col.workLocation.code"});
 
     /** Sheet key → mã (viết hoa) mà file sẽ tạo / cập nhật bằng CREATE hoặc MERGE. */
     private Map<String, Set<String>> pendingCodes(XSSFWorkbook wb) {

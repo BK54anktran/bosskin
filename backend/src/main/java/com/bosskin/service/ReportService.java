@@ -45,6 +45,7 @@ public class ReportService {
     private final ExcelI18n               excelI18n;
     private final com.bosskin.repository.EmployeeDependentRepository dependentRepo;
     private final ContractService          contractService;
+    private final ShiftAssignmentRepository shiftAssignmentRepo;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -291,6 +292,131 @@ public class ReportService {
         } catch (IOException e) {
             throw new RuntimeException("error.excel.export_failed", e);
         }
+    }
+
+    // ─── ĐỊA ĐIỂM LÀM VIỆC (V35) ─────────────────────────────────────────────
+
+    /**
+     * Phân ca theo địa điểm trong khoảng ngày: sheet tổng hợp theo địa điểm (số nhân viên, số ca, giờ kế hoạch, giờ thực tế
+     * đã chấm công) + sheet chi tiết từng ca. Lọc theo phòng ban và / hoặc một địa điểm; phân ca chưa gắn địa điểm gộp thành
+     * một dòng riêng để thấy còn thiếu.
+     */
+    public ResponseEntity<byte[]> reportWorkLocations(Long companyId, Long userId, LocalDate from, LocalDate to,
+                                                       Long deptId, Long locationId, Locale locale) {
+        List<ShiftAssignment> assignments = shiftAssignmentRepo.findForLocationReport(companyId, from, to).stream()
+            .filter(a -> deptId == null || (a.getEmployee().getDepartment() != null
+                && a.getEmployee().getDepartment().getId().equals(deptId)))
+            .filter(a -> locationId == null
+                || (a.getWorkLocation() != null && a.getWorkLocation().getId().equals(locationId)))
+            .collect(Collectors.toList());
+
+        Map<Long, Attendance> attendanceByAssignment = new HashMap<>();
+        for (Attendance att : attendanceRepo.findByCompanyAndDateRange(companyId, from, to)) {
+            if (att.getShiftAssignment() != null) attendanceByAssignment.put(att.getShiftAssignment().getId(), att);
+        }
+
+        try (XSSFWorkbook wb = new XSSFWorkbook()) {
+            XSSFCellStyle hdr = headerStyle(wb);
+            XSSFCellStyle data = dataStyle(wb);
+            XSSFCellStyle num = numStyle(wb);
+            XSSFCellStyle money = moneyStyle(wb);
+            XSSFCellStyle moneyInt = moneyIntStyle(wb);
+
+            // ── Sheet 1: tổng hợp theo địa điểm
+            XSSFSheet sum = wb.createSheet(i18n("excel.report.sheetWorkLocation", locale));
+            String[] sumHeaders = {i18n("excel.report.no", locale), i18n("excel.report.locationCode", locale),
+                i18n("excel.report.locationName", locale), i18n("excel.report.locationType", locale),
+                i18n("excel.report.headcount", locale), i18n("excel.report.shiftCount", locale),
+                i18n("excel.report.plannedHours", locale), i18n("excel.report.actualHours", locale)};
+            writeHeader(sum, hdr, sumHeaders);
+
+            Map<Long, List<ShiftAssignment>> byLocation = new LinkedHashMap<>();
+            for (ShiftAssignment a : assignments) {
+                byLocation.computeIfAbsent(a.getWorkLocation() != null ? a.getWorkLocation().getId() : -1L,
+                    k -> new ArrayList<>()).add(a);
+            }
+            List<Long> order = byLocation.keySet().stream()
+                .sorted(Comparator.comparing((Long k) -> k == -1L)
+                    .thenComparing(k -> k == -1L ? "" : byLocation.get(k).get(0).getWorkLocation().getName()))
+                .toList();
+            int row = 1;
+            for (Long key : order) {
+                List<ShiftAssignment> list = byLocation.get(key);
+                WorkLocation loc = key == -1L ? null : list.get(0).getWorkLocation();
+                long people = list.stream().map(a -> a.getEmployee().getId()).distinct().count();
+                double planned = list.stream().mapToDouble(a -> plannedHours(a)).sum();
+                double actual = list.stream().mapToDouble(a -> {
+                    Attendance att = attendanceByAssignment.get(a.getId());
+                    return att != null ? nvl(att.getSnapActualHours()) : 0.0;
+                }).sum();
+                Row r = sum.createRow(row++);
+                setCell(r, 0, row - 1, num);
+                setCell(r, 1, loc != null ? loc.getCode() : "", data);
+                setCell(r, 2, loc != null ? loc.getName() : i18n("excel.report.noLocation", locale), data);
+                setCell(r, 3, loc != null ? i18n("excel.enum.locationType." + loc.getType().name(), locale) : "", data);
+                setCell(r, 4, (int) people, num);
+                setCell(r, 5, list.size(), num);
+                setCellD(r, 6, round2(planned), money, moneyInt);
+                setCellD(r, 7, round2(actual), money, moneyInt);
+            }
+            autoSizeColumns(sum, sumHeaders.length);
+            sum.createFreezePane(0, 1);
+
+            // ── Sheet 2: chi tiết từng ca
+            XSSFSheet det = wb.createSheet(i18n("excel.report.sheetWorkLocationDetail", locale));
+            String[] detHeaders = {i18n("excel.report.date", locale), i18n("excel.report.employeeCode", locale),
+                i18n("excel.report.fullName", locale), i18n("excel.report.department", locale),
+                i18n("excel.report.locationCode", locale), i18n("excel.report.locationName", locale),
+                i18n("excel.report.shift", locale), i18n("excel.report.shiftStart", locale),
+                i18n("excel.report.shiftEnd", locale), i18n("excel.report.plannedHours", locale),
+                i18n("excel.report.actualHours", locale), i18n("excel.report.status", locale)};
+            writeHeader(det, hdr, detHeaders);
+            int dr = 1;
+            for (ShiftAssignment a : assignments) {
+                Attendance att = attendanceByAssignment.get(a.getId());
+                WorkShift shift = a.getShift();
+                String shiftName = shift != null ? shift.getName() : a.getSnapshotName() != null ? a.getSnapshotName() : "";
+                Row r = det.createRow(dr++);
+                setCell(r, 0, a.getWorkDate().format(DATE_FMT), data);
+                setCell(r, 1, a.getEmployee().getEmployeeCode(), data);
+                setCell(r, 2, a.getEmployee().getFullName(), data);
+                setCell(r, 3, a.getEmployee().getDepartment() != null ? a.getEmployee().getDepartment().getName() : "", data);
+                setCell(r, 4, a.getWorkLocation() != null ? a.getWorkLocation().getCode() : "", data);
+                setCell(r, 5, a.getWorkLocation() != null ? a.getWorkLocation().getName() : "", data);
+                setCell(r, 6, shiftName, data);
+                setCell(r, 7, a.effectiveStartTime() != null ? a.effectiveStartTime().toString() : "", data);
+                setCell(r, 8, a.effectiveEndTime() != null ? a.effectiveEndTime().toString() : "", data);
+                setCellD(r, 9, round2(plannedHours(a)), money, moneyInt);
+                setCellD(r, 10, att != null ? round2(nvl(att.getSnapActualHours())) : 0.0, money, moneyInt);
+                setCell(r, 11, att != null ? i18n("excel.enum.attStatus." + att.getStatus().name(), locale) : "", data);
+            }
+            autoSizeColumns(det, detHeaders.length);
+            det.createFreezePane(3, 1);
+
+            byte[] bytes = toBytes(wb);
+            historyHelper.save(companyId, userId, HistoryType.REPORT, "work_locations",
+                "work-locations.xlsx", bytes, null, null, null);
+            return ExcelUtils.buildFileResponse("work-locations", bytes);
+        } catch (IOException e) {
+            throw new RuntimeException("error.excel.export_failed", e);
+        }
+    }
+
+    /** Giờ làm theo kế hoạch của một phân ca (ca qua đêm cộng 24 giờ, trừ giờ nghỉ giữa ca; ca linh hoạt = số giờ phải làm). */
+    private static double plannedHours(ShiftAssignment a) {
+        Integer flexible = a.flexibleRequiredMinutes();
+        if (flexible != null) return flexible / 60.0;
+        java.time.LocalTime s = a.effectiveStartTime(), e = a.effectiveEndTime();
+        if (s == null || e == null) return 0.0;
+        int minutes = e.toSecondOfDay() / 60 - s.toSecondOfDay() / 60;
+        if (minutes <= 0) minutes += 1440;
+        java.time.LocalTime bs = a.effectiveBreakStart(), be = a.effectiveBreakEnd();
+        if (bs != null && be != null) {
+            int b = be.toSecondOfDay() / 60 - bs.toSecondOfDay() / 60;
+            if (b < 0) b += 1440;
+            minutes -= b;
+        }
+        return Math.max(minutes, 0) / 60.0;
     }
 
     // ─── 5. OVERTIME SUMMARY ─────────────────────────────────────────────────

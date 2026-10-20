@@ -7,7 +7,12 @@ import com.bosskin.entity.ShiftAssignment;
 import com.bosskin.entity.WorkShift;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.entity.User;
+import com.bosskin.entity.WorkLocation;
+import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.WorkLocationRepository;
 import com.bosskin.repository.WorkShiftRepository;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.ShiftExcelService;
@@ -27,7 +32,9 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -42,6 +49,9 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
     private final WorkShiftRepository       shiftRepo;
     private final ShiftExcelService         shiftExcelService;
     private final DeptScopeService          deptScopeService;
+    private final WorkLocationRepository    locationRepo;
+    private final CompanyRepository         companyRepo;
+    private final UserRepository            userRepo;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
@@ -59,6 +69,8 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
         private String endTime;
         private String breakStart;
         private String breakEnd;
+        private String locationCode; // V35: mã địa điểm; trống = giữ địa điểm đang có, "-" = bỏ địa điểm
+        private String locationName;
         private String note;
     }
 
@@ -79,6 +91,8 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
             ExcelColumn.readOnlyI18n("excel.col.assignment.endTime",   r -> r.endTime),
             ExcelColumn.readOnlyI18n("excel.col.assignment.breakStart",r -> r.breakStart),
             ExcelColumn.readOnlyI18n("excel.col.assignment.breakEnd",  r -> r.breakEnd),
+            ExcelColumn.ofI18n("excel.col.assignment.locationCode", r -> r.locationCode, (r, v) -> r.locationCode = v),
+            ExcelColumn.readOnlyI18n("excel.col.assignment.locationName", r -> r.locationName),
             ExcelColumn.ofI18n("excel.col.assignment.note",      r -> r.note,       (r, v) -> r.note       = v)
         );
     }
@@ -115,6 +129,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                 .map(String::trim).filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
 
+        boolean showLocation = hasPermission(userId, "WORK_LOCATION_VIEW");
         List<Row> result = new ArrayList<>();
         for (ShiftAssignment a : assignments) {
             if (a.getEmployee() == null) continue;
@@ -158,6 +173,13 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                 r.endTime    = fmt(a.getCustomEndTime());
                 r.breakStart = fmt(a.getCustomBreakStart());
                 r.breakEnd   = fmt(a.getCustomBreakEnd());
+            }
+            if (showLocation && a.getWorkLocation() != null) {
+                r.locationCode = a.getWorkLocation().getCode();
+                r.locationName = a.getWorkLocation().getName();
+            } else {
+                r.locationCode = "";
+                r.locationName = "";
             }
             r.note = nvl(a.getNote());
             result.add(r);
@@ -217,6 +239,11 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
         Map<String, WorkShift> shiftMap = shiftRepo.findByCompanyIdAndActiveTrue(companyId)
             .stream().collect(Collectors.toMap(WorkShift::getCode, s -> s, (a, b) -> a));
 
+        Map<String, WorkLocation> locationMap = locationRepo.findByCompanyIdOrderByNameAsc(companyId).stream()
+            .collect(Collectors.toMap(l -> l.getCode().toUpperCase(Locale.ROOT), l -> l, (a, b) -> a));
+        boolean locationEnabled = companyRepo.findById(companyId).map(c -> c.shiftLocationActive()).orElse(false);
+        boolean canAssignLocation = hasPermission(userId, "WORK_LOCATION_VIEW") && hasPermission(userId, "WORK_LOCATION_ASSIGN");
+
         List<SheetImportResult.RowResult> results = new ArrayList<>();
         for (RowWithCommand<Row> rw : rows) {
             int rowNum = rw.rowNum();
@@ -261,12 +288,14 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                     continue;
                 }
 
+                Long locationId = resolveLocation(row, assignId, locationMap, locationEnabled, canAssignLocation);
+
                 String code = row.shiftCode.trim();
                 WorkShift shift = shiftMap.get(code);
                 ShiftDTO.AssignRequest req;
 
                 if (shift != null) {
-                    req = new ShiftDTO.AssignRequest(emp.getId(), shift.getId(), date, nvl(row.note).isBlank() ? null : row.note.trim(), null, null, null, null);
+                    req = new ShiftDTO.AssignRequest(emp.getId(), shift.getId(), date, nvl(row.note).isBlank() ? null : row.note.trim(), null, null, null, null, locationId);
                 } else {
                     LocalTime[] custom = shiftExcelService.parseCustomTimePublic(code);
                     if (custom == null) {
@@ -274,7 +303,25 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                         continue;
                     }
                     req = new ShiftDTO.AssignRequest(emp.getId(), null, date, nvl(row.note).isBlank() ? null : row.note.trim(),
-                        custom[0], custom[1], custom[2], custom[3]);
+                        custom[0], custom[1], custom[2], custom[3], locationId);
+                }
+
+                // Có ID và ca không đổi → không xoá / tạo lại: không đổi gì thì bỏ qua, chỉ đổi ghi chú / địa điểm thì sửa tại chỗ
+                // (giữ liên kết dòng công; phân ca đã có công vẫn đổi được địa điểm)
+                ShiftAssignment same = assignId == null ? null : assignRepo.findById(assignId)
+                    .filter(a -> a.getEmployee().getId().equals(emp.getId()) && date.equals(a.getWorkDate())
+                        && sameShift(a, shift, req))
+                    .orElse(null);
+                if (same != null) {
+                    Long currentLoc = same.getWorkLocation() != null ? same.getWorkLocation().getId() : null;
+                    String newNote = req.getNote();
+                    if (Objects.equals(nvl(same.getNote()), nvl(newNote)) && Objects.equals(currentLoc, locationId)) {
+                        results.add(SheetImportResult.RowResult.of(rowNum, "OK", "preview.noChange"));
+                        continue;
+                    }
+                    if (!dryRun) shiftExcelService.updateMetaInPlace(companyId, same.getId(), newNote, locationId);
+                    results.add(SheetImportResult.RowResult.ok(rowNum));
+                    continue;
                 }
 
                 if (!dryRun) {
@@ -287,6 +334,52 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
             }
         }
         return results;
+    }
+
+    /**
+     * V35: cột Mã địa điểm — trống giữ địa điểm đang có của dòng (nhập lại file cũ / file xuất khi người xuất không xem được
+     * địa điểm không làm mất dữ liệu), "-" bỏ địa điểm, mã khác gắn địa điểm đó (cần chức năng bật + WORK_LOCATION_ASSIGN
+     * khi giá trị thực sự đổi).
+     */
+    private Long resolveLocation(Row row, Long assignId, Map<String, WorkLocation> locationMap,
+                                 boolean enabled, boolean canAssign) {
+        Long current = assignId == null ? null : assignRepo.findById(assignId)
+            .map(a -> a.getWorkLocation() != null ? a.getWorkLocation().getId() : null).orElse(null);
+        String raw = nvl(row.locationCode).trim();
+        if (raw.isEmpty()) return current;
+        WorkLocation target = null;
+        if (!raw.equals("-")) {
+            target = locationMap.get(raw.toUpperCase(Locale.ROOT));
+            if (target == null) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "error.work_location.not_found|" + raw);
+        }
+        Long targetId = target != null ? target.getId() : null;
+        if (Objects.equals(targetId, current)) return current;
+        if (!enabled) throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.FORBIDDEN, "error.work_location.disabled");
+        if (!canAssign) throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
+        if (target != null && !target.isActive()) throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.BAD_REQUEST, "error.work_location.inactive|" + target.getCode());
+        return targetId;
+    }
+
+    private boolean hasPermission(Long userId, String permission) {
+        if (userId == null) return true; // job nền / không có người dùng: như các nơi khác, xem đủ
+        User u = userRepo.findById(userId).orElse(null);
+        return u != null && u.hasPermission(permission);
+    }
+
+    /** Phân ca hiện có đúng là ca / giờ tuỳ chỉnh mà dòng nhập yêu cầu. */
+    private static boolean sameShift(ShiftAssignment a, WorkShift shift, ShiftDTO.AssignRequest req) {
+        if (shift != null) {
+            return a.getShift() != null && a.getShift().getId().equals(shift.getId()) && a.getCustomStartTime() == null;
+        }
+        return a.getShift() == null
+            && Objects.equals(a.getCustomStartTime(), req.getCustomStartTime())
+            && Objects.equals(a.getCustomEndTime(), req.getCustomEndTime())
+            && Objects.equals(a.getCustomBreakStart(), req.getCustomBreakStart())
+            && Objects.equals(a.getCustomBreakEnd(), req.getCustomBreakEnd());
     }
 
     private String fmt(LocalTime t) { return t != null ? t.format(TIME_FMT) : ""; }

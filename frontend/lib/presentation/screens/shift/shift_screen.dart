@@ -22,6 +22,9 @@ import '../../widgets/search_text_field.dart';
 import 'shift_assign_tab.dart';
 import 'shift_registration_tab.dart';
 import 'shift_rotation_tab.dart';
+import 'work_location_tab.dart';
+import '../../../data/models/work_location.dart';
+import '../../../data/repositories/work_location_repository.dart';
 import '../../../data/services/company_feature_service.dart';
 import 'shift_form_dialog.dart';
 import '../../../core/utils/company_currency_utils.dart';
@@ -39,6 +42,7 @@ class _ShiftScreenState extends State<ShiftScreen>
   final _assignTabKey = const ShiftAssignTabKey();
   List<WorkShift> _shifts = [];
   List<DepartmentFlat> _allDepartments = [];
+  List<WorkLocation> _locations = [];
   bool _loading = true;
   String? _error;
   bool _exporting = false;
@@ -53,6 +57,7 @@ class _ShiftScreenState extends State<ShiftScreen>
     CompanyFeatureService.instance.addListener(_onFeaturesChanged);
     _loadShifts();
     _loadDepartments();
+    _loadLocations();
   }
 
   /// V23: tab "Đăng ký lịch" khi công ty bật chức năng và có quyền quản lý đăng ký.
@@ -66,9 +71,30 @@ class _ShiftScreenState extends State<ShiftScreen>
   /// V26: tab "Xoay ca" thuộc tính năng SHIFT_ROTATION.
   bool get _showRotation => AuthService.instance.currentUser?.hasFeature('SHIFT_ROTATION') ?? true;
 
-  int get _tabCount => 2 + (_showRotation ? 1 : 0) + (_showRegistration ? 1 : 0);
+  /// V35: tab "Địa điểm" khi công ty bật chức năng (Cài đặt) và có quyền xem danh mục địa điểm.
+  bool get _showLocations {
+    final u = AuthService.instance.currentUser;
+    return CompanyFeatureService.instance.shiftLocation &&
+        (u?.can('WORK_LOCATION_VIEW') ?? false) &&
+        (u?.can('SHIFT_VIEW') ?? false);
+  }
+
+  int get _tabCount => 2 + (_showRotation ? 1 : 0) + (_showRegistration ? 1 : 0) + (_showLocations ? 1 : 0);
+
+  /// Địa điểm đang dùng — cho ô chọn địa điểm khi xếp ca và hiển thị trên lưới.
+  Future<void> _loadLocations() async {
+    if (!_showLocations) {
+      if (_locations.isNotEmpty && mounted) setState(() => _locations = []);
+      return;
+    }
+    try {
+      final list = await WorkLocationRepository().getAll();
+      if (mounted) setState(() => _locations = list);
+    } catch (_) {}
+  }
 
   void _onFeaturesChanged() {
+    _loadLocations();
     if (!mounted || _tab.length == _tabCount) return;
     final old = _tab;
     setState(() {
@@ -329,6 +355,7 @@ class _ShiftScreenState extends State<ShiftScreen>
                   Tab(text: s.shiftListTab),
                   if (_showRotation) Tab(text: s.rotationTab),
                   if (_showRegistration) Tab(text: s.shiftRegTab),
+                  if (_showLocations) Tab(text: s.workLocationsTab),
                 ],
                 onTap: (_) => setState(() {}),
               ),
@@ -411,6 +438,9 @@ class _ShiftScreenState extends State<ShiftScreen>
                 key: _assignTabKey,
                 shifts: _shifts,
                 canManage: canManage,
+                locations: _locations,
+                showLocations: _showLocations,
+                canAssignLocation: _showLocations && (AuthService.instance.currentUser?.can('WORK_LOCATION_ASSIGN') ?? false),
                 searchQuery: _searchCtrl.text,
                 departmentFilterId: _deptFilterId,
                 departmentFilterScopeIds:
@@ -436,6 +466,11 @@ class _ShiftScreenState extends State<ShiftScreen>
                   departments: _allDepartments,
                   onApproved: _assignTabKey.reload,
                 ),
+              if (_showLocations)
+                WorkLocationTab(onChanged: () {
+                  _loadLocations();
+                  _assignTabKey.reload();
+                }),
             ],
           ),
         ),

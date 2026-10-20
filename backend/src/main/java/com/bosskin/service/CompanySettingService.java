@@ -148,6 +148,9 @@ public class CompanySettingService {
         if (req.getShiftRegistration() != null) {
             c.setShiftRegistrationEnabled(req.getShiftRegistration().isEnabled());
         }
+        if (req.getShiftLocation() != null) {
+            c.setShiftLocationEnabled(req.getShiftLocation().isEnabled());
+        }
 
         companyRepository.save(c);
         return toResponse(c);
@@ -226,6 +229,9 @@ public class CompanySettingService {
                 .build())
             .shiftRegistration(CompanySettingDTO.ShiftRegistrationSetting.builder()
                 .enabled(c.isShiftRegistrationEnabled())
+                .build())
+            .shiftLocation(CompanySettingDTO.ShiftLocationSetting.builder()
+                .enabled(c.isShiftLocationEnabled())
                 .build())
             .build();
     }

@@ -14,6 +14,7 @@ import '../../../../data/repositories/leave_repository.dart';
 import '../../../../core/utils/locale_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import '../../../widgets/day_offset_text.dart';
+import '../../../../data/services/company_feature_service.dart';
 import '../../../../data/services/department_service.dart';
 import '../../../widgets/department_picker_field.dart';
 import '../../../widgets/import_preview_dialog.dart';
@@ -1226,6 +1227,12 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                 ],
                 Flexible(child: Text(row.shiftName!, style: const TextStyle(fontSize: 11),
                     overflow: TextOverflow.ellipsis, textAlign: TextAlign.center)),
+                // V35: địa điểm làm việc của ca (tên đầy đủ ở tooltip)
+                if (CompanyFeatureService.instance.shiftLocation && row.workLocationName != null) ...[
+                  const SizedBox(width: 3),
+                  Tooltip(message: '${AppLocalizations.of(context).workLocationLabel}: ${row.workLocationName}',
+                      child: Icon(Icons.place_outlined, size: 11, color: AppTheme.textSecondary)),
+                ],
               ]),
               if (row.shiftStart != null || row.shiftEnd != null) ...[
                 const SizedBox(height: 2),

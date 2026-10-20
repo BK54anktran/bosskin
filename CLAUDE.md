@@ -361,7 +361,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V34** (`V34__no_shift_time_limits.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V35** (`V35__work_locations.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -372,7 +372,8 @@ V25 chấm công không cần xếp ca, V26 tính năng theo công ty (thay `dis
 V32 tiền tệ + múi giờ theo công ty (`companies.currency_code` / `timezone`; xem mục "Múi giờ & tiền tệ theo công ty")
 V33 thông báo dùng chung (`fcm_tokens` (một thiết bị / tài khoản) thay `users.fcm_token`, hộp thư `user_notifications`, `users.notif_late_alert` / `notif_early_leave_alert`; xem mục "Thông báo dùng chung")
 V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_session_minutes` / `no_shift_max_counted_minutes`)
-→ Migration tiếp theo phải là **V35**
+V35 địa điểm làm việc (`work_locations`, `shift_assignments.work_location_id`, `companies.shift_location_enabled`; xem mục "Địa điểm làm việc")
+→ Migration tiếp theo phải là **V36**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -570,7 +571,7 @@ V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_ses
 - Chưa làm: xuất Excel lưới, nhắc trước hạn chót, ảnh trợ giúp, đợt mẫu trong seed.
 
 ## Tính năng theo công ty (V26, 15/10/2026; thay gói chức năng V24)
-- System admin bật / tắt **33 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
+- System admin bật / tắt **34 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
   `core/CompanyFeatures` (danh mục + "cần"), `companies.disabled_features` (NULL = bật hết), nhật ký `COMPANY_FEATURES`. Lõi (nhân viên, phòng ban, phân quyền,
   cài đặt, tổng quan, nhật ký, bảo mật) luôn có. Thiết kế + danh mục: `docs/thiet-ke/goi-chuc-nang.md`; cơ chế chặn: `docs/he-thong/phan-quyen.md`.
 - Chặn 3 lớp: `User.getPermissions()` bỏ quyền gắn riêng tính năng tắt; `security/FeatureRouteInterceptor` + `core/FeatureRoutes` (đường dẫn → tính năng) trả 403
@@ -607,6 +608,19 @@ V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_ses
   (`core/utils/default_text_utils.dart`, áp ở `AppRole` / `DocumentType` / `EmployeeDocument.typeName`; tên người dùng đã sửa giữ nguyên) — bảng cặp vi / en phải khớp `default.*` trong
   `messages_*.properties`. Vai trò mặc định tìm bằng cờ `is_default`, không theo tên.
 - FE: `core/utils/locale_utils.dart` (thứ / tháng / ngày theo ngôn ngữ, nhãn trạng thái), `moneyNumberFormat()` ở `text_utils.dart` (vi `12.000.000`, en `12,000,000`).
+
+## Địa điểm làm việc (V35, 20/10/2026)
+- Thiết kế + quyết định: `docs/thiet-ke/dia-diem-lam-viec.md`. Danh mục `work_locations` (mã duy nhất theo công ty, loại OFFICE | WAREHOUSE | SITE | HOME | OTHER, địa chỉ, toạ độ tuỳ chọn, màu, ngừng dùng) + `shift_assignments.work_location_id`
+  (từng phân ca; NULL = chưa gắn). Hai lớp bật / tắt như Đăng ký lịch: tính năng `SHIFT_LOCATION` (system admin) và công tắc công ty `companies.shift_location_enabled` (Cài đặt → Chung, mặc định tắt) → `Company.shiftLocationActive()`;
+  tắt → 403 `error.work_location.disabled`. Kiểm bật / tắt trong `WorkLocationService.requireEnabled(user)` (nạp công ty qua repo — `user.getCompany()` là LAZY, đừng gọi `shiftLocationActive()` trên proxy ngoài giao dịch).
+- Quyền (module SHIFT): `WORK_LOCATION_VIEW` (cần `SHIFT_VIEW`), `WORK_LOCATION_MANAGE`, `WORK_LOCATION_ASSIGN` (gắn địa điểm khi xếp ca; controller kiểm thêm `SHIFT_MANAGE` + phạm vi `SHIFT_VIEW`). Địa điểm **không** giới hạn chấm công GPS (toạ độ chỉ tham khảo).
+- Địa điểm đã dùng không xoá được (`error.work_location.in_use`) — ngừng dùng thay vì xoá. Gán: `POST /shifts/assignments` + `/assignments/bulk` nhận `workLocationId`; `PATCH /shifts/assignments/{id}/location`; `POST /shifts/assignments/location`
+  (nhân viên × khoảng ngày). Đổi ca / nhường ca: địa điểm đi theo ca. Xoay ca / duyệt đăng ký lịch tạo ca không kèm địa điểm.
+- Báo cáo `GET /reports/work-locations` (`ReportService.reportWorkLocations`, SHIFT_VIEW + WORK_LOCATION_VIEW, theo phạm vi); dòng bảng công / theo ngày trả `workLocationName/Code/Color`. Nhật ký `WORK_LOCATION_CREATE|UPDATE|DELETE`, `SHIFT_LOCATION_SET`, `SHIFT_LOCATION_BULK_SET`.
+- Excel: descriptor `WorkLocationDescriptor` (`@Order(35)`, loại `work_location`) + cột Mã / Tên địa điểm ở `ShiftAssignmentDescriptor` (trống = giữ, `-` = bỏ). Nhập phân ca mà ca không đổi → sửa ghi chú / địa điểm tại chỗ
+  (`WorkShiftService.updateAssignmentMeta`), nhập lại nguyên file = không đổi. Bảng ngang không mang địa điểm.
+- FE: `data/models/work_location.dart`, `data/repositories/work_location_repository.dart`, `core/utils/work_location_utils.dart`, `widgets/work_location_dropdown.dart`; màn Ca làm: `shift/work_location_tab.dart`, `work_location_form_dialog.dart`,
+  `work_location_bulk_dialog.dart`, ô địa điểm trong `shift_assign_tab.dart` (hộp chọn ca, bảng Xếp nhanh, nút gán hàng loạt); `CompanyFeatureService.shiftLocation`. Test: `WorkLocationTest`, `ExcelRoundTripTest.workLocations`.
 
 ## Chấm công không cần xếp ca (V25, 15/10/2026)
 - Cài đặt công ty `attendance.checkInWithoutShift` (`companies.check_in_without_shift`, mặc định tắt). Bật → ngày NV không có ca (và không đang trong

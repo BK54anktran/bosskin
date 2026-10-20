@@ -117,6 +117,10 @@ public class AttendanceDTO {
         private Long shiftAssignmentId;
         private String shiftName;
         private String shiftColor;
+        /** V35: địa điểm làm việc của phân ca (null = chưa gắn). */
+        private String workLocationName;
+        private String workLocationCode;
+        private String workLocationColor;
         @JsonFormat(pattern = "HH:mm")
         private LocalTime shiftStart;
         @JsonFormat(pattern = "HH:mm")
@@ -209,6 +213,10 @@ public class AttendanceDTO {
         private Long shiftAssignmentId;
         private String shiftName;
         private String shiftColor;
+        /** V35: địa điểm làm việc của phân ca (null = chưa gắn). */
+        private String workLocationName;
+        private String workLocationCode;
+        private String workLocationColor;
         @JsonFormat(pattern = "HH:mm")
         private LocalTime shiftStart;
         @JsonFormat(pattern = "HH:mm")

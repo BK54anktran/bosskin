@@ -46,6 +46,7 @@ class DashboardServiceTest {
     @Mock private AttendanceCalculationService calcSvc;
     @Mock private com.bosskin.service.ContractService contractService;
     @Mock private com.bosskin.service.DocumentService documentService;
+    @Mock private com.bosskin.service.DeptScopeService deptScopeService;
 
     @InjectMocks private DashboardService service;
 

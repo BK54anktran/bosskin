@@ -59,6 +59,11 @@ public class ShiftAssignment {
     private Integer snapshotRequiredMinutes;
     // ─────────────────────────────────────────────────────────────────────────
 
+    /** V35: địa điểm làm việc của phân ca (null = chưa gắn / công ty không dùng). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_location_id")
+    private WorkLocation workLocation;
+
     @Column(name = "work_date", nullable = false)
     private LocalDate workDate;
 

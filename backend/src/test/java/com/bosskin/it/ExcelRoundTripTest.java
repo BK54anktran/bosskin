@@ -476,6 +476,80 @@ class ExcelRoundTripTest extends IntegrationTest {
             .isEqualTo("Ca sáng sớm");
     }
 
+    @Test
+    @DisplayName("Địa điểm làm việc: xuất chung → nhập lại không đổi; đổi địa điểm của phân ca bằng mã, thêm địa điểm mới, '-' bỏ địa điểm, để trống giữ nguyên")
+    void workLocations() throws Exception {
+        var c = fixture.standardCompany();
+        // Xuất chung mặc định lấy phân ca của tháng hiện tại → xếp ca vào ngày 1 của tháng này
+        LocalDate day = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).withDayOfMonth(1);
+        jdbc.update("UPDATE companies SET shift_location_enabled = 1 WHERE id = ?", c.id);
+        long a = api.post(c.adminToken, "/api/v1/work-locations", Map.of("code", "KHOA", "name", "Kho A", "type", "WAREHOUSE")).expectOk().id();
+        api.post(c.adminToken, "/api/v1/work-locations", Map.of("code", "KHOB", "name", "Kho B", "type", "WAREHOUSE")).expectOk();
+        long assignId = api.post(c.adminToken, "/api/v1/shifts/assignments", Map.of("employeeId", c.emp(6).id(),
+            "shiftId", c.shifts.get("HC"), "workDate", day.toString(), "workLocationId", a)).expectOk().id();
+
+        JsonNode meta = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body();
+        assertThat(meta.has("work_location")).as("meta có loại địa điểm").isTrue();
+        List<String> types = new ArrayList<>();
+        meta.fieldNames().forEachRemaining(types::add);
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", types))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file có địa điểm").isEmpty();
+
+        // Đổi địa điểm của phân ca sang KHOB + thêm địa điểm mới KHOC
+        byte[] changed = edit(all, wb -> {
+            Sheet loc = wb.getSheet("Work Locations");
+            assertThat(loc).as("sheet địa điểm").isNotNull();
+            Row n = loc.createRow(loc.getLastRowNum() + 1);
+            set(n, col(loc, 0, "Command"), "MERGE");
+            set(n, col(loc, 0, "Location Code"), "KHOC");
+            set(n, col(loc, 0, "Location Name"), "Kho C");
+            set(n, col(loc, 0, "Type"), "WAREHOUSE");
+            Sheet as = null;
+            for (Sheet sh : wb) if (sh.getSheetName().startsWith("Shift Assignment")) as = sh;
+            assertThat(as).as("sheet phân ca").isNotNull();
+            int idCol = col(as, 0, "Assignment ID");
+            set(rowWhere(as, idCol, String.valueOf(assignId)), col(as, 0, "Location Code"), "KHOC");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(2);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT l.code FROM shift_assignments sa JOIN work_locations l ON l.id = sa.work_location_id "
+            + "WHERE sa.employee_id = ? AND sa.work_date = ? AND sa.deleted = 0", c.emp(6).id(), day)).isEqualTo("KHOC");
+
+        // Để trống = giữ nguyên (file cũ không có cột địa điểm không làm mất dữ liệu); "-" = bỏ địa điểm
+        byte[] keep = edit(changed, wb -> {
+            Sheet as = null;
+            for (Sheet sh : wb) if (sh.getSheetName().startsWith("Shift Assignment")) as = sh;
+            Row row = null;
+            int idCol = col(as, 0, "Assignment ID");
+            for (Row rr : as) if (rr.getRowNum() > 0 && !FMT.formatCellValue(rr.getCell(idCol)).isBlank()) row = rr;
+            set(row, col(as, 0, "Location Code"), "");
+            set(row, col(as, 0, "Note"), "đổi ghi chú");
+        });
+        doImport(c, "/api/v1/excel/import", keep);
+        assertThat(one("SELECT l.code FROM shift_assignments sa JOIN work_locations l ON l.id = sa.work_location_id "
+            + "WHERE sa.employee_id = ? AND sa.work_date = ? AND sa.deleted = 0", c.emp(6).id(), day)).isEqualTo("KHOC");
+        byte[] clear = edit(keep, wb -> {
+            Sheet as = null;
+            for (Sheet sh : wb) if (sh.getSheetName().startsWith("Shift Assignment")) as = sh;
+            Row row = null;
+            int idCol = col(as, 0, "Assignment ID");
+            for (Row rr : as) if (rr.getRowNum() > 0 && !FMT.formatCellValue(rr.getCell(idCol)).isBlank()) row = rr;
+            set(row, col(as, 0, "Location Code"), "-");
+        });
+        doImport(c, "/api/v1/excel/import", clear);
+        assertThat(one("SELECT COUNT(*) FROM shift_assignments sa WHERE sa.employee_id = ? AND sa.work_date = ? "
+            + "AND sa.deleted = 0 AND sa.work_location_id IS NULL", c.emp(6).id(), day)).isEqualTo("1");
+    }
+
     // ── File mẫu (GET …/template): tiêu đề đúng cột nhập, sheet Hướng dẫn cuối, nhập nguyên file = không đổi ──
 
     /** Điền giá trị vào dòng {@code rowIdx} theo cột có tiêu đề bắt đầu bằng {@code header}. */

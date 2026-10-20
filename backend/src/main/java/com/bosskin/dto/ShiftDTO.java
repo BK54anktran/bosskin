@@ -65,6 +65,7 @@ public class ShiftDTO {
         private LocalTime          customEndTime;
         private LocalTime          customBreakStart;
         private LocalTime          customBreakEnd;
+        private Long               workLocationId;   // V35: địa điểm làm việc (tuỳ chọn)
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -75,6 +76,7 @@ public class ShiftDTO {
         @NotNull private LocalDate       endDate;
         private List<Integer> excludeWeekdays; // 1=Mon … 7=Sun
         private String note;
+        private Long workLocationId;           // V35: địa điểm làm việc (tuỳ chọn; trống = giữ địa điểm đang có)
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
@@ -95,5 +97,9 @@ public class ShiftDTO {
         private boolean custom;
         private boolean hasAttendance;
         private boolean approved;
+        private Long   workLocationId;
+        private String workLocationName;
+        private String workLocationCode;
+        private String workLocationColor;
     }
 }

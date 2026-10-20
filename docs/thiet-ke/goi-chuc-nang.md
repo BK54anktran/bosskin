@@ -13,7 +13,7 @@ Trạng thái: **giai đoạn 1 xong (15/10/2026)**, giai đoạn 2 đang chờ.
 7 gói thô (ATTENDANCE, SHIFT, LEAVE, PAYROLL, CONTRACT, DOCUMENT, REPORT), chặn bằng tiền tố mã quyền. Không đủ mịn: nhiều tính năng con dùng chung một mã quyền
 (vd. `SHIFT_MANAGE` phủ phân ca + xoay ca; `ATTENDANCE_SELF` là quyền "tôi là nhân viên" dùng cả cho phiếu lương và đổi ca), và cột 200 ký tự không chứa nổi ~40 mã.
 
-## Danh mục (33 tính năng bật / tắt được + 7 mục nền luôn có). `?` = chưa chắc nên tách, giữ tách theo ý chủ dự án "càng chi tiết càng tốt"
+## Danh mục (34 tính năng bật / tắt được + 7 mục nền luôn có). `?` = chưa chắc nên tách, giữ tách theo ý chủ dự án "càng chi tiết càng tốt"
 Quy ước "Tắt thì sao": **API** = trả 403 `error.company.module_disabled`; **UI** = ẩn; **Dữ liệu** = giữ nguyên, chỉ đọc / bỏ qua; **Job** = bỏ qua công ty đó.
 
 ### 0. Nền — luôn có, không tính tiền riêng
@@ -41,6 +41,7 @@ Ràng buộc kiểm lúc LƯU (không phải cạnh phụ thuộc, hết vòng):
 | SHIFT_SWAP | Đổi / nhường ca + duyệt | SHIFT_BASIC | Ẩn màn Đổi ca, API 403; đơn chờ giữ, không xử lý |
 | SHIFT_REGISTRATION | Đăng ký lịch làm việc theo đợt | SHIFT_BASIC | Đã có công tắc công ty (V23); thêm chặn theo gói; đợt đang mở: job tự đóng bỏ qua |
 | SHIFT_REMINDER | Nhắc ca / nhắc chấm công qua thông báo đẩy | SHIFT_BASIC | 2 job FCM bỏ qua công ty; cài đặt nhắc của NV ẩn |
+| SHIFT_LOCATION | Địa điểm làm việc gắn vào phân ca (V35): danh mục nhà / kho / cửa hàng…, gán khi xếp ca, báo cáo theo địa điểm | SHIFT_BASIC | Ẩn tab Địa điểm + ô chọn địa điểm; API `/work-locations`, gán địa điểm, báo cáo 403; địa điểm đã gắn giữ nguyên. Ngoài tính năng còn công tắc công ty ở Cài đặt (`companies.shift_location_enabled`, mặc định tắt) |
 
 ### 3. Lịch & ngày lễ
 | CAL_WORKCAL | Lịch làm việc theo phòng ban (F / H / O) | — | Dùng lịch mặc định `FFFFFOO`; ẩn tab; công chuẩn lương tính theo lịch mặc định |

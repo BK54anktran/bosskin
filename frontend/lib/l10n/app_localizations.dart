@@ -11300,7 +11300,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsSharedHint.
   ///
   /// In vi, this message translates to:
-  /// **'Thông báo và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này.'**
+  /// **'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo gửi tới một máy nhưng đăng nhập máy khác vẫn xem lại được. Thông báo đẩy chỉ gửi tới máy bạn bật sau cùng.'**
   String get notificationsSharedHint;
 
   /// No description provided for @notificationsPushOn.
@@ -11312,7 +11312,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsNoDevice.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có thiết bị nào nhận thông báo — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.'**
+  /// **'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.'**
   String get notificationsNoDevice;
 
   /// No description provided for @managerAlertsTitle.
@@ -11324,7 +11324,7 @@ abstract class AppLocalizations {
   /// No description provided for @managerAlertsDesc.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới mọi thiết bị của bạn.'**
+  /// **'Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư.'**
   String get managerAlertsDesc;
 
   /// No description provided for @lateAlertTitle.
@@ -11350,6 +11350,7 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Báo khi nhân viên bạn quản lý check-out sớm hơn giờ kết thúc ca.'**
   String get earlyLeaveAlertDesc;
+
   /// No description provided for @notificationsNothingToSet.
   ///
   /// In vi, this message translates to:
@@ -11386,6 +11387,347 @@ abstract class AppLocalizations {
   /// **'Giờ tối đa phiên 1–48, giờ tính công 1–24'**
   String get noShiftLimitInvalid;
 
+  /// No description provided for @workLocationsTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm'**
+  String get workLocationsTab;
+
+  /// No description provided for @workLocationLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm làm việc'**
+  String get workLocationLabel;
+
+  /// No description provided for @workLocationNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gắn địa điểm'**
+  String get workLocationNone;
+
+  /// No description provided for @workLocationCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm địa điểm'**
+  String get workLocationCreate;
+
+  /// No description provided for @workLocationEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa địa điểm'**
+  String get workLocationEdit;
+
+  /// No description provided for @workLocationCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã địa điểm *'**
+  String get workLocationCode;
+
+  /// No description provided for @workLocationCodeInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gồm chữ, số, _ . - (tối đa 20 ký tự)'**
+  String get workLocationCodeInvalid;
+
+  /// No description provided for @workLocationName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên địa điểm *'**
+  String get workLocationName;
+
+  /// No description provided for @workLocationNameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên địa điểm'**
+  String get workLocationNameRequired;
+
+  /// No description provided for @workLocationType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại địa điểm'**
+  String get workLocationType;
+
+  /// No description provided for @workLocationTypeOffice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn phòng / cửa hàng'**
+  String get workLocationTypeOffice;
+
+  /// No description provided for @workLocationTypeWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho'**
+  String get workLocationTypeWarehouse;
+
+  /// No description provided for @workLocationTypeSite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công trình / địa điểm ngoài'**
+  String get workLocationTypeSite;
+
+  /// No description provided for @workLocationTypeHome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm tại nhà'**
+  String get workLocationTypeHome;
+
+  /// No description provided for @workLocationTypeOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get workLocationTypeOther;
+
+  /// No description provided for @workLocationAddress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ'**
+  String get workLocationAddress;
+
+  /// No description provided for @workLocationColor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu hiển thị'**
+  String get workLocationColor;
+
+  /// No description provided for @workLocationCoordinates.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí trên bản đồ (tuỳ chọn)'**
+  String get workLocationCoordinates;
+
+  /// No description provided for @workLocationCoordinatesHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán link Google Maps, bấm bản đồ hoặc dùng GPS. Chỉ để tham khảo / báo cáo, không giới hạn chấm công.'**
+  String get workLocationCoordinatesHint;
+
+  /// No description provided for @workLocationNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get workLocationNote;
+
+  /// No description provided for @workLocationActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get workLocationActive;
+
+  /// No description provided for @workLocationActiveHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt = ngừng dùng: không chọn được khi xếp ca nhưng ca cũ vẫn giữ tên địa điểm.'**
+  String get workLocationActiveHint;
+
+  /// No description provided for @workLocationInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng dùng'**
+  String get workLocationInactive;
+
+  /// No description provided for @workLocationShowInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện cả địa điểm ngừng dùng'**
+  String get workLocationShowInactive;
+
+  /// No description provided for @workLocationUsedIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dùng trong {count} phân ca'**
+  String workLocationUsedIn(Object count);
+
+  /// No description provided for @workLocationInUseHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng trong phân ca — hãy ngừng dùng thay vì xoá'**
+  String get workLocationInUseHint;
+
+  /// No description provided for @workLocationDeletePrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá địa điểm \"{name}\"?'**
+  String workLocationDeletePrompt(Object name);
+
+  /// No description provided for @workLocationEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có địa điểm nào. Thêm nhà, kho, cửa hàng, công trình… để xếp nhân viên đi làm.'**
+  String get workLocationEmpty;
+
+  /// No description provided for @workLocationTabHelper.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục nơi làm việc (nhà, kho, cửa hàng, địa điểm A / B / C…). Chọn địa điểm khi xếp ca; có trong bảng công và báo cáo.'**
+  String get workLocationTabHelper;
+
+  /// No description provided for @workLocationQuickFill.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm khi xếp nhanh'**
+  String get workLocationQuickFill;
+
+  /// No description provided for @workLocationOnlyChange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ đổi địa điểm'**
+  String get workLocationOnlyChange;
+
+  /// No description provided for @workLocationBulkTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán địa điểm hàng loạt'**
+  String get workLocationBulkTitle;
+
+  /// No description provided for @workLocationBulkHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán địa điểm cho các ca đã xếp của nhân viên được chọn trong khoảng ngày; ngày chưa có ca sẽ bỏ qua. Chọn \"Không gắn địa điểm\" để bỏ địa điểm.'**
+  String get workLocationBulkHint;
+
+  /// No description provided for @workLocationBulkSkipDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua các thứ'**
+  String get workLocationBulkSkipDays;
+
+  /// No description provided for @workLocationBulkSelectAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả'**
+  String get workLocationBulkSelectAll;
+
+  /// No description provided for @workLocationBulkUnselectAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chọn tất cả'**
+  String get workLocationBulkUnselectAll;
+
+  /// No description provided for @workLocationBulkSelected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn {count} nhân viên'**
+  String workLocationBulkSelected(Object count);
+
+  /// No description provided for @workLocationBulkApply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get workLocationBulkApply;
+
+  /// No description provided for @workLocationBulkDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật địa điểm cho {count} ca'**
+  String workLocationBulkDone(Object count);
+
+  /// No description provided for @shiftLocationSettingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm làm việc'**
+  String get shiftLocationSettingTitle;
+
+  /// No description provided for @shiftLocationSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn địa điểm làm việc vào ca'**
+  String get shiftLocationSettingEnabled;
+
+  /// No description provided for @shiftLocationSettingHelper.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật: có tab \"Địa điểm\" ở Ca làm (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên.'**
+  String get shiftLocationSettingHelper;
+
+  /// No description provided for @featureShiftLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm làm việc'**
+  String get featureShiftLocation;
+
+  /// No description provided for @permUiWorkLocationView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem danh mục địa điểm làm việc'**
+  String get permUiWorkLocationView;
+
+  /// No description provided for @permUiWorkLocationManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo / sửa / xoá địa điểm'**
+  String get permUiWorkLocationManage;
+
+  /// No description provided for @permUiWorkLocationAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán địa điểm khi xếp ca'**
+  String get permUiWorkLocationAssign;
+
+  /// No description provided for @permDescWorkLocationView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem danh mục địa điểm làm việc và báo cáo phân ca theo địa điểm (cần quyền xem ca làm)'**
+  String get permDescWorkLocationView;
+
+  /// No description provided for @permDescWorkLocationManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo, sửa, ngừng dùng và xoá địa điểm làm việc'**
+  String get permDescWorkLocationManage;
+
+  /// No description provided for @permDescWorkLocationAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn / đổi địa điểm làm việc cho ca khi xếp ca (cần thêm quyền quản lý ca làm)'**
+  String get permDescWorkLocationAssign;
+
+  /// No description provided for @excelModuleWorkLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm làm việc'**
+  String get excelModuleWorkLocation;
+
+  /// No description provided for @reportWorkLocations.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân ca theo địa điểm'**
+  String get reportWorkLocations;
+
+  /// No description provided for @reportWorkLocationsDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số nhân viên, số ca, giờ kế hoạch và giờ thực tế theo từng địa điểm; chi tiết từng ca'**
+  String get reportWorkLocationsDesc;
+
+  /// No description provided for @auditActWorkLocationCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo địa điểm làm việc'**
+  String get auditActWorkLocationCreate;
+
+  /// No description provided for @auditActWorkLocationUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa địa điểm làm việc'**
+  String get auditActWorkLocationUpdate;
+
+  /// No description provided for @auditActWorkLocationDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá địa điểm làm việc'**
+  String get auditActWorkLocationDelete;
+
+  /// No description provided for @auditActShiftLocationSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán địa điểm cho ca'**
+  String get auditActShiftLocationSet;
+
+  /// No description provided for @auditActShiftLocationBulkSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán địa điểm hàng loạt'**
+  String get auditActShiftLocationBulkSet;
 }
 
 class _AppLocalizationsDelegate

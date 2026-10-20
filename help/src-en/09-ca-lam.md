@@ -60,6 +60,21 @@ When the company turns on **Work schedule registration** (Company settings → G
 
 Registration is only a preference — managers still assign shifts as usual in **Shift assignments**.
 
+## Work locations
+
+When the company turns on **Work locations** (Company settings → General), Shifts gains a **Locations** tab for people who may view locations — for staff who work in several places (home, warehouse, store, site A / B / C…).
+
+1. **Locations** tab → **Add location**: enter a code (unique, e.g. `WH1`), name, type (office / store, warehouse, job site, work from home, other), address and color; a map position is optional (for reference only — it does not restrict check-in).
+2. Put employees at a location in three ways:
+   - **Quick fill**: open the *Quick fill* panel, pick a **Location** and a shift, then click the cells of employees A, B, C. A cell that already has that shift at another location only gets its location changed.
+   - **Single cell**: click a cell in the grid, pick the **Work location**, then choose a shift (or **Change location only** to keep the shift).
+   - **In bulk**: the **Set location in bulk** button (pin icon) — choose the location, a date range and employees; only already assigned shifts are updated, days without a shift are skipped.
+3. In the grid, shift bars also show the location code (hover for the full name); the timesheet and the day view show a pin icon next to the shift.
+4. A location used in shift assignments **cannot be deleted** — turn off *In use* to retire it (past shifts keep the location name).
+5. The **Shifts by location** report (Reports, Attendance group): employees, shifts, planned and actual hours per location plus shift-level details.
+
+Permissions: **View locations**, **Create / edit / delete locations**, **Assign locations when scheduling** (also requires Shift management). Rotations and approved registrations create shifts without a location — set it afterwards as above. Excel: the *Work Locations* sheet and the *Location Code / Name* columns in shift assignments (blank = keep, enter `-` = clear).
+
 ## Approve shift swaps
 
 Open **Shift swaps** → filter **Pending**. Each request shows who swaps with whom, the shifts and the date. Click **Approve** or **Reject**.

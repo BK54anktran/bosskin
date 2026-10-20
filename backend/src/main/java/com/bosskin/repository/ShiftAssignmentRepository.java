@@ -71,6 +71,19 @@ public interface ShiftAssignmentRepository extends JpaRepository<ShiftAssignment
         """)
     List<ShiftAssignment> findByCompanyAndDateRange(Long companyId, LocalDate from, LocalDate to);
 
+    /** Báo cáo địa điểm làm việc (V35): gồm cả nhân viên chưa có phòng ban và phân ca chưa gắn địa điểm. */
+    @Query("""
+        SELECT a FROM ShiftAssignment a
+        LEFT JOIN FETCH a.shift
+        LEFT JOIN FETCH a.workLocation
+        JOIN FETCH a.employee e
+        LEFT JOIN FETCH e.department
+        WHERE e.company.id = :companyId
+          AND a.workDate BETWEEN :from AND :to
+        ORDER BY a.workDate, e.fullName
+        """)
+    List<ShiftAssignment> findForLocationReport(Long companyId, LocalDate from, LocalDate to);
+
     @Query("""
         SELECT a FROM ShiftAssignment a
         LEFT JOIN FETCH a.shift

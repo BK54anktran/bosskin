@@ -60,6 +60,21 @@ Khi công ty bật **Đăng ký lịch làm việc** (Cài đặt công ty → C
 
 Đăng ký chỉ là nguyện vọng — quản lý vẫn xếp ca bình thường ở **Phân công ca**.
 
+## Địa điểm làm việc
+
+Khi công ty bật **Địa điểm làm việc** (Cài đặt công ty → Chung), Ca làm có thêm tab **Địa điểm** cho người có quyền xem địa điểm — dùng khi nhân viên làm ở nhiều nơi (nhà, kho, cửa hàng, địa điểm A / B / C…).
+
+1. Tab **Địa điểm** → **Thêm địa điểm**: nhập mã (duy nhất, vd. `KHO1`), tên, loại (văn phòng / cửa hàng, kho, công trình, làm tại nhà, khác), địa chỉ, màu; vị trí trên bản đồ là tuỳ chọn (chỉ để tham khảo, không giới hạn chấm công).
+2. Xếp nhân viên vào địa điểm theo ba cách:
+   - **Xếp nhanh**: mở bảng *Xếp nhanh*, chọn **Địa điểm** + một ca, rồi bấm vào các ô của nhân viên A, B, C. Ô đã có đúng ca đó nhưng khác địa điểm chỉ được đổi địa điểm.
+   - **Từng ô**: bấm ô trong lưới, chọn **Địa điểm làm việc** rồi chọn ca (hoặc **Chỉ đổi địa điểm** để giữ nguyên ca).
+   - **Hàng loạt**: nút **Gán địa điểm hàng loạt** (biểu tượng ghim) — chọn địa điểm, khoảng ngày, nhân viên; chỉ các ca đã xếp được gán, ngày chưa có ca bỏ qua.
+3. Trên lưới, thanh ca hiện thêm mã địa điểm (di chuột để xem tên đầy đủ); bảng công và chấm công theo ngày hiện biểu tượng ghim ở ô ca.
+4. Địa điểm đã dùng trong phân ca **không xoá được** — tắt *Đang dùng* để ngừng dùng (ca cũ vẫn giữ tên địa điểm).
+5. Báo cáo **Phân ca theo địa điểm** (màn Báo cáo, nhóm Chấm công): số nhân viên, số ca, giờ kế hoạch và giờ thực tế theo từng địa điểm kèm chi tiết từng ca.
+
+Quyền: **Xem địa điểm**, **Tạo / sửa / xoá địa điểm**, **Gán địa điểm khi xếp ca** (cần thêm quyền Quản lý ca làm). Xoay ca và duyệt đăng ký lịch tạo ca chưa có địa điểm — gán sau bằng cách trên. Excel: sheet *Địa điểm làm việc* và hai cột *Mã / Tên địa điểm* ở phân công ca (để trống = giữ nguyên, nhập `-` = bỏ địa điểm).
+
 ## Duyệt đổi ca
 
 Mở **Đổi ca** → lọc **Chờ duyệt**. Mỗi yêu cầu hiện ai đổi với ai, ca và ngày. Bấm **Duyệt** hoặc **Từ chối**.

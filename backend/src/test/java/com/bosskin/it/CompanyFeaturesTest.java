@@ -89,7 +89,7 @@ class CompanyFeaturesTest extends IntegrationTest {
         var c = fixture.standardCompany();
         String sys = sys();
         var noShiftNoFree = api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept(
-            "SHIFT_BASIC", "SHIFT_ADVANCED", "SHIFT_ROTATION", "SHIFT_SWAP", "SHIFT_REGISTRATION", "SHIFT_REMINDER",
+            "SHIFT_BASIC", "SHIFT_ADVANCED", "SHIFT_ROTATION", "SHIFT_SWAP", "SHIFT_REGISTRATION", "SHIFT_REMINDER", "SHIFT_LOCATION",
             "ATT_NOSHIFT", "HR_MANAGER_APPROVAL")));
         assertThat(noShiftNoFree.raw()).contains("error.company.feature_requires_any|ATT_SELF|SHIFT_BASIC|ATT_NOSHIFT");
 

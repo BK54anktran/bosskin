@@ -26,7 +26,7 @@ class CompanyFeaturesCatalogTest {
         for (String m : CompanyModules.ALL) {
             assertThat(CompanyFeatures.baseOf(m)).as("gói %s có tính năng gốc", m).isNotNull();
         }
-        assertThat(CompanyFeatures.ALL).hasSize(33);
+        assertThat(CompanyFeatures.ALL).hasSize(34);
     }
 
     @Test
@@ -38,6 +38,12 @@ class CompanyFeaturesCatalogTest {
         assertThat(FeatureRoutes.featureOf("POST", "/api/v1/attendances/self/check-in")).isEqualTo(CompanyFeatures.ATT_SELF);
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/attendances/timesheet")).isEqualTo(CompanyFeatures.ATT_SHEET);
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/leaves/accrual-rules")).isEqualTo(CompanyFeatures.LEAVE_ACCRUAL);
+        assertThat(FeatureRoutes.featureOf("GET", "/api/v1/work-locations")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(FeatureRoutes.featureOf("PATCH", "/api/v1/shifts/assignments/5/location")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(FeatureRoutes.featureOf("POST", "/api/v1/shifts/assignments/location")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(FeatureRoutes.featureOf("POST", "/api/v1/shifts/assignments")).isEqualTo(CompanyFeatures.SHIFT_BASIC);
+        assertThat(FeatureRoutes.featureOf("GET", "/api/v1/reports/work-locations")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(CompanyFeatures.featureOfPermission("WORK_LOCATION_ASSIGN")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/leaves/requests")).isEqualTo(CompanyFeatures.LEAVE_BASIC);
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/reports/payroll-summary")).isEqualTo(CompanyFeatures.RPT_PAYROLL);
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/reports/new-hires")).isEqualTo(CompanyFeatures.RPT_OVERVIEW);

@@ -86,6 +86,12 @@ public class CompanySettingDTO {
         private boolean enabled;
     }
 
+    /** V35: địa điểm làm việc trong phân ca. */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class ShiftLocationSetting {
+        private boolean enabled;
+    }
+
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class Response {
         private AttendanceSetting attendance;
@@ -95,6 +101,7 @@ public class CompanySettingDTO {
         private ApprovalSetting approval;
         private ContractSetting contract;
         private ShiftRegistrationSetting shiftRegistration;
+        private ShiftLocationSetting shiftLocation;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -166,6 +173,8 @@ public class CompanySettingDTO {
         @Valid private ContractUpsert contract;
         /** V23. Không gửi = giữ nguyên. */
         private ShiftRegistrationSetting shiftRegistration;
+        /** V35. Không gửi = giữ nguyên. */
+        private ShiftLocationSetting shiftLocation;
         /** V32. Không gửi = giữ nguyên. */
         private RegionalSetting regional;
     }

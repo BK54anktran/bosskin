@@ -31,6 +31,7 @@ public final class CompanyFeatures {
         ATT_DEVICE = "ATT_DEVICE", ATT_NOSHIFT = "ATT_NOSHIFT", ATT_REQUEST = "ATT_REQUEST",
         SHIFT_BASIC = "SHIFT_BASIC", SHIFT_ADVANCED = "SHIFT_ADVANCED", SHIFT_ROTATION = "SHIFT_ROTATION",
         SHIFT_SWAP = "SHIFT_SWAP", SHIFT_REGISTRATION = "SHIFT_REGISTRATION", SHIFT_REMINDER = "SHIFT_REMINDER",
+        SHIFT_LOCATION = "SHIFT_LOCATION",
         CAL_WORKCAL = "CAL_WORKCAL", CAL_HOLIDAY = "CAL_HOLIDAY",
         LEAVE_BASIC = "LEAVE_BASIC", LEAVE_BALANCE = "LEAVE_BALANCE", LEAVE_ACCRUAL = "LEAVE_ACCRUAL",
         PAY_BASIC = "PAY_BASIC", PAY_FORMULA = "PAY_FORMULA", PAY_TAX_INS = "PAY_TAX_INS",
@@ -54,6 +55,7 @@ public final class CompanyFeatures {
         f(SHIFT_SWAP, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_REGISTRATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_REMINDER, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
+        f(SHIFT_LOCATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(CAL_WORKCAL, "CALENDAR", null),
         f(CAL_HOLIDAY, "CALENDAR", null),
         f(LEAVE_BASIC, "LEAVE", CompanyModules.LEAVE),
@@ -99,6 +101,7 @@ public final class CompanyFeatures {
         if (code == null) return null;
         if (code.startsWith("EMPLOYEE_DOCUMENT_")) return HR_DOCUMENT;
         if (code.startsWith("SHIFT_REGISTRATION_")) return SHIFT_REGISTRATION;
+        if (code.startsWith("WORK_LOCATION_")) return SHIFT_LOCATION;
         if (code.equals("SHIFT_SWAP_APPROVE")) return SHIFT_SWAP;
         if (code.equals("ATTENDANCE_REQUEST_APPROVE")) return ATT_REQUEST;
         if (code.startsWith("LEAVE_ACCRUAL_")) return LEAVE_ACCRUAL;

@@ -99,6 +99,26 @@ public class ReportController {
                 year, month, deptId, locale);
     }
 
+    /** V35: phân ca theo địa điểm làm việc trong khoảng ngày (cần SHIFT_VIEW + WORK_LOCATION_VIEW, theo phạm vi phòng ban của ca). */
+    @GetMapping("/work-locations")
+    public ResponseEntity<byte[]> workLocations(
+            @RequestParam String from,
+            @RequestParam String to,
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(required = false) Long locationId,
+            @AuthenticationPrincipal User user,
+            Locale locale) {
+        checkModule(user, "SHIFT_VIEW", deptId);
+        if (!user.can("WORK_LOCATION_VIEW")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        java.time.LocalDate f = parseDate(from), t = parseDate(to);
+        if (t.isBefore(f) || java.time.temporal.ChronoUnit.DAYS.between(f, t) > 92) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
+        }
+        return reportService.reportWorkLocations(user.getCompanyId(), user.getId(), f, t, deptId, locationId, locale);
+    }
+
     /** Monthly overtime summary */
     @GetMapping("/overtime-summary")
     public ResponseEntity<byte[]> overtimeSummary(

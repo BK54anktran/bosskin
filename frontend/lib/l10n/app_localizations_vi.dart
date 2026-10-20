@@ -6109,19 +6109,23 @@ class AppLocalizationsVi extends AppLocalizations {
       'Xoá toàn bộ thông báo? Thao tác này áp dụng cho mọi thiết bị của bạn.';
 
   @override
-  String get notificationsSharedHint => 'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo gửi tới một máy nhưng đăng nhập máy khác vẫn xem lại được. Thông báo đẩy chỉ gửi tới máy bạn bật sau cùng.';
+  String get notificationsSharedHint =>
+      'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo gửi tới một máy nhưng đăng nhập máy khác vẫn xem lại được. Thông báo đẩy chỉ gửi tới máy bạn bật sau cùng.';
 
   @override
-  String get notificationsPushOn => 'Đang nhận thông báo đẩy trên một thiết bị (máy bật sau cùng)';
+  String get notificationsPushOn =>
+      'Đang nhận thông báo đẩy trên một thiết bị (máy bật sau cùng)';
 
   @override
-  String get notificationsNoDevice => 'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.';
+  String get notificationsNoDevice =>
+      'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.';
 
   @override
   String get managerAlertsTitle => 'Báo cho quản lý';
 
   @override
-  String get managerAlertsDesc => 'Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư.';
+  String get managerAlertsDesc =>
+      'Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư.';
 
   @override
   String get lateAlertTitle => 'Nhân viên đi trễ';
@@ -6138,20 +6142,215 @@ class AppLocalizationsVi extends AppLocalizations {
       'Báo khi nhân viên bạn quản lý check-out sớm hơn giờ kết thúc ca.';
 
   @override
-  String get notificationsNothingToSet => 'Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.';
+  String get notificationsNothingToSet =>
+      'Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.';
 
   @override
-  String get noShiftMaxSessionHours => 'Giờ tối đa của một lượt chấm (không ca)';
+  String get noShiftMaxSessionHours =>
+      'Giờ tối đa của một lượt chấm (không ca)';
 
   @override
-  String get noShiftMaxSessionHint => 'Quá số giờ này kể từ lúc chấm vào mà chưa chấm ra thì không chấm ra được nữa — lượt đó coi như không có check-out. Để trống = 24 giờ.';
+  String get noShiftMaxSessionHint =>
+      'Quá số giờ này kể từ lúc chấm vào mà chưa chấm ra thì không chấm ra được nữa — lượt đó coi như không có check-out. Để trống = 24 giờ.';
 
   @override
   String get noShiftMaxCountedHours => 'Giờ tối đa được tính công mỗi lượt';
 
   @override
-  String get noShiftMaxCountedHint => 'Chấm ra muộn hơn vẫn chỉ tính tối đa số giờ này (vd. 8 giờ, ra sau 11 giờ vẫn tính 8). Để trống = không giới hạn.';
+  String get noShiftMaxCountedHint =>
+      'Chấm ra muộn hơn vẫn chỉ tính tối đa số giờ này (vd. 8 giờ, ra sau 11 giờ vẫn tính 8). Để trống = không giới hạn.';
 
   @override
   String get noShiftLimitInvalid => 'Giờ tối đa phiên 1–48, giờ tính công 1–24';
+
+  @override
+  String get workLocationsTab => 'Địa điểm';
+
+  @override
+  String get workLocationLabel => 'Địa điểm làm việc';
+
+  @override
+  String get workLocationNone => 'Không gắn địa điểm';
+
+  @override
+  String get workLocationCreate => 'Thêm địa điểm';
+
+  @override
+  String get workLocationEdit => 'Sửa địa điểm';
+
+  @override
+  String get workLocationCode => 'Mã địa điểm *';
+
+  @override
+  String get workLocationCodeInvalid =>
+      'Chỉ gồm chữ, số, _ . - (tối đa 20 ký tự)';
+
+  @override
+  String get workLocationName => 'Tên địa điểm *';
+
+  @override
+  String get workLocationNameRequired => 'Nhập tên địa điểm';
+
+  @override
+  String get workLocationType => 'Loại địa điểm';
+
+  @override
+  String get workLocationTypeOffice => 'Văn phòng / cửa hàng';
+
+  @override
+  String get workLocationTypeWarehouse => 'Kho';
+
+  @override
+  String get workLocationTypeSite => 'Công trình / địa điểm ngoài';
+
+  @override
+  String get workLocationTypeHome => 'Làm tại nhà';
+
+  @override
+  String get workLocationTypeOther => 'Khác';
+
+  @override
+  String get workLocationAddress => 'Địa chỉ';
+
+  @override
+  String get workLocationColor => 'Màu hiển thị';
+
+  @override
+  String get workLocationCoordinates => 'Vị trí trên bản đồ (tuỳ chọn)';
+
+  @override
+  String get workLocationCoordinatesHint =>
+      'Dán link Google Maps, bấm bản đồ hoặc dùng GPS. Chỉ để tham khảo / báo cáo, không giới hạn chấm công.';
+
+  @override
+  String get workLocationNote => 'Ghi chú';
+
+  @override
+  String get workLocationActive => 'Đang dùng';
+
+  @override
+  String get workLocationActiveHint =>
+      'Tắt = ngừng dùng: không chọn được khi xếp ca nhưng ca cũ vẫn giữ tên địa điểm.';
+
+  @override
+  String get workLocationInactive => 'Ngừng dùng';
+
+  @override
+  String get workLocationShowInactive => 'Hiện cả địa điểm ngừng dùng';
+
+  @override
+  String workLocationUsedIn(Object count) {
+    return 'Đã dùng trong $count phân ca';
+  }
+
+  @override
+  String get workLocationInUseHint =>
+      'Đang dùng trong phân ca — hãy ngừng dùng thay vì xoá';
+
+  @override
+  String workLocationDeletePrompt(Object name) {
+    return 'Xoá địa điểm \"$name\"?';
+  }
+
+  @override
+  String get workLocationEmpty =>
+      'Chưa có địa điểm nào. Thêm nhà, kho, cửa hàng, công trình… để xếp nhân viên đi làm.';
+
+  @override
+  String get workLocationTabHelper =>
+      'Danh mục nơi làm việc (nhà, kho, cửa hàng, địa điểm A / B / C…). Chọn địa điểm khi xếp ca; có trong bảng công và báo cáo.';
+
+  @override
+  String get workLocationQuickFill => 'Địa điểm khi xếp nhanh';
+
+  @override
+  String get workLocationOnlyChange => 'Chỉ đổi địa điểm';
+
+  @override
+  String get workLocationBulkTitle => 'Gán địa điểm hàng loạt';
+
+  @override
+  String get workLocationBulkHint =>
+      'Gán địa điểm cho các ca đã xếp của nhân viên được chọn trong khoảng ngày; ngày chưa có ca sẽ bỏ qua. Chọn \"Không gắn địa điểm\" để bỏ địa điểm.';
+
+  @override
+  String get workLocationBulkSkipDays => 'Bỏ qua các thứ';
+
+  @override
+  String get workLocationBulkSelectAll => 'Chọn tất cả';
+
+  @override
+  String get workLocationBulkUnselectAll => 'Bỏ chọn tất cả';
+
+  @override
+  String workLocationBulkSelected(Object count) {
+    return 'Đã chọn $count nhân viên';
+  }
+
+  @override
+  String get workLocationBulkApply => 'Áp dụng';
+
+  @override
+  String workLocationBulkDone(Object count) {
+    return 'Đã cập nhật địa điểm cho $count ca';
+  }
+
+  @override
+  String get shiftLocationSettingTitle => 'Địa điểm làm việc';
+
+  @override
+  String get shiftLocationSettingEnabled => 'Gắn địa điểm làm việc vào ca';
+
+  @override
+  String get shiftLocationSettingHelper =>
+      'Bật: có tab \"Địa điểm\" ở Ca làm (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên.';
+
+  @override
+  String get featureShiftLocation => 'Địa điểm làm việc';
+
+  @override
+  String get permUiWorkLocationView => 'Xem danh mục địa điểm làm việc';
+
+  @override
+  String get permUiWorkLocationManage => 'Tạo / sửa / xoá địa điểm';
+
+  @override
+  String get permUiWorkLocationAssign => 'Gán địa điểm khi xếp ca';
+
+  @override
+  String get permDescWorkLocationView =>
+      'Xem danh mục địa điểm làm việc và báo cáo phân ca theo địa điểm (cần quyền xem ca làm)';
+
+  @override
+  String get permDescWorkLocationManage =>
+      'Tạo, sửa, ngừng dùng và xoá địa điểm làm việc';
+
+  @override
+  String get permDescWorkLocationAssign =>
+      'Gắn / đổi địa điểm làm việc cho ca khi xếp ca (cần thêm quyền quản lý ca làm)';
+
+  @override
+  String get excelModuleWorkLocation => 'Địa điểm làm việc';
+
+  @override
+  String get reportWorkLocations => 'Phân ca theo địa điểm';
+
+  @override
+  String get reportWorkLocationsDesc =>
+      'Số nhân viên, số ca, giờ kế hoạch và giờ thực tế theo từng địa điểm; chi tiết từng ca';
+
+  @override
+  String get auditActWorkLocationCreate => 'Tạo địa điểm làm việc';
+
+  @override
+  String get auditActWorkLocationUpdate => 'Sửa địa điểm làm việc';
+
+  @override
+  String get auditActWorkLocationDelete => 'Xoá địa điểm làm việc';
+
+  @override
+  String get auditActShiftLocationSet => 'Gán địa điểm cho ca';
+
+  @override
+  String get auditActShiftLocationBulkSet => 'Gán địa điểm hàng loạt';
 }

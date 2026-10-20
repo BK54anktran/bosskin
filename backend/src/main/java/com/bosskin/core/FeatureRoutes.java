@@ -29,6 +29,10 @@ public final class FeatureRoutes {
         any("/api/v1/shift-swaps/**", CompanyFeatures.SHIFT_SWAP),
         any("/api/v1/shift-registration-rounds/**", CompanyFeatures.SHIFT_REGISTRATION),
         any("/api/v1/shift-registrations/**", CompanyFeatures.SHIFT_REGISTRATION),
+        any("/api/v1/work-locations/**", CompanyFeatures.SHIFT_LOCATION),
+        any("/api/v1/reports/work-locations", CompanyFeatures.SHIFT_LOCATION),
+        any("/api/v1/shifts/assignments/location", CompanyFeatures.SHIFT_LOCATION),
+        any("/api/v1/shifts/assignments/*/location", CompanyFeatures.SHIFT_LOCATION),
         any("/api/v1/shifts/**", CompanyFeatures.SHIFT_BASIC),
         // Lịch & ngày lễ (xem lịch hiệu lực /work-calendars/view luôn đọc được: lưới ca, bảng công dùng để tô ngày nghỉ)
         any("/api/v1/work-calendars/view", null),

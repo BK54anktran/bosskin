@@ -41,6 +41,7 @@ public class WorkShiftController {
     private final DepartmentRepository departmentRepository;
     private final com.bosskin.repository.EmployeeRepository employeeRepository;
     private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
+    private final com.bosskin.service.WorkLocationService locationService;
 
     // ── Export / Import Excel ────────────────────────────────────────────
 
@@ -248,6 +249,7 @@ public class WorkShiftController {
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);
         requireEmployeesInShiftScope(user, List.of(req.getEmployeeId()));
+        requireLocationAssign(user, req.getWorkLocationId());
         return shiftService.assign(user.getCompany().getId(), req, user.getId());
     }
 
@@ -257,8 +259,33 @@ public class WorkShiftController {
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);
         requireEmployeesInShiftScope(user, req.getEmployeeIds());
+        requireLocationAssign(user, req.getWorkLocationId());
         int count = shiftService.bulkAssign(user.getCompany().getId(), req, user.getId());
         return ResponseEntity.ok(Map.of("assigned", count));
+    }
+
+    /** V35: gán / bỏ địa điểm cho một phân ca đã có (SHIFT_MANAGE + WORK_LOCATION_ASSIGN, trong phạm vi SHIFT_VIEW). */
+    @PatchMapping("/assignments/{id}/location")
+    public ShiftDTO.AssignResponse setLocation(
+            @PathVariable Long id,
+            @RequestBody com.bosskin.dto.WorkLocationDTO.SetLocationRequest req,
+            @AuthenticationPrincipal User user) {
+        requireShiftManage(user);
+        requireLocationAssignPermission(user);
+        scopeGuard.require(user, shiftService.employeeOfAssignment(id, user.getCompany().getId()), "SHIFT_VIEW");
+        return shiftService.setLocation(id, user.getCompany().getId(), req.getWorkLocationId());
+    }
+
+    /** V35: gán / bỏ địa điểm cho các phân ca đã có của nhiều nhân viên trong một khoảng ngày. */
+    @PostMapping("/assignments/location")
+    public ResponseEntity<Map<String, Integer>> bulkSetLocation(
+            @Valid @RequestBody com.bosskin.dto.WorkLocationDTO.BulkSetLocationRequest req,
+            @AuthenticationPrincipal User user) {
+        requireShiftManage(user);
+        requireLocationAssignPermission(user);
+        requireEmployeesInShiftScope(user, req.getEmployeeIds());
+        int count = shiftService.bulkSetLocation(user.getCompany().getId(), req);
+        return ResponseEntity.ok(Map.of("updated", count));
     }
 
     @DeleteMapping("/assignments/{id}")
@@ -288,6 +315,18 @@ public class WorkShiftController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
             scopeGuard.require(user, e, "SHIFT_VIEW");
         }
+    }
+
+    /** Gắn địa điểm vào phân ca cần WORK_LOCATION_ASSIGN (kèm WORK_LOCATION_VIEW) và công ty đang bật chức năng; locationId null = không gắn. */
+    private void requireLocationAssign(User user, Long locationId) {
+        if (locationId != null) requireLocationAssignPermission(user);
+    }
+
+    private void requireLocationAssignPermission(User user) {
+        if (user == null || !user.hasPermission("WORK_LOCATION_VIEW") || !user.hasPermission("WORK_LOCATION_ASSIGN")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        locationService.requireEnabled(user);
     }
 
     private void requireShiftView(User user) {

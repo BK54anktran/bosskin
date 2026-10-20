@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-43 controller, 333 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+44 controller, 340 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -32,7 +32,7 @@
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 12 |
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
-| [ReportController](#reportcontroller) | `/api/v1/reports` | 11 |
+| [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
 | [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
 | [SalaryGradeController](#salarygradecontroller) | `/api/v1/salary-grades` | 4 |
@@ -48,7 +48,8 @@
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
 | [UserController](#usercontroller) | `/api/v1/users` | 11 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
-| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 18 |
+| [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
+| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 20 |
 
 ## AuditLogController
 
@@ -441,6 +442,7 @@
 | GET | `/api/v1/reports/new-hires` | EMPLOYEE_VIEW, REPORT_VIEW | `newHires` |
 | GET | `/api/v1/reports/resigned` | EMPLOYEE_VIEW, REPORT_VIEW | `resigned` |
 | GET | `/api/v1/reports/attendance-summary` | ATTENDANCE_VIEW, REPORT_VIEW | `attendanceSummary` |
+| GET | `/api/v1/reports/work-locations` | SHIFT_VIEW, WORK_LOCATION_VIEW, REPORT_VIEW | `workLocations` |
 | GET | `/api/v1/reports/overtime-summary` | ATTENDANCE_VIEW, REPORT_VIEW | `overtimeSummary` |
 | GET | `/api/v1/reports/insured-employees` | EMPLOYEE_VIEW, REPORT_VIEW | `insuredEmployees` |
 | GET | `/api/v1/reports/dependents` | EMPLOYEE_VIEW, REPORT_VIEW | `dependents` |
@@ -659,6 +661,17 @@
 | GET | `/api/v1/work-calendars/departments` | CALENDAR_VIEW | `calendarDepartments` |
 | GET | `/api/v1/work-calendars/view` | CALENDAR_VIEW, SHIFT_VIEW, ATTENDANCE_VIEW, ATTENDANCE_SELF | `view` |
 
+## WorkLocationController
+
+`backend/src/main/java/com/bosskin/controller/WorkLocationController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/work-locations` | WORK_LOCATION_VIEW | `list` |
+| POST | `/api/v1/work-locations` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `create` |
+| PUT | `/api/v1/work-locations/{id}` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `update` |
+| DELETE | `/api/v1/work-locations/{id}` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `delete` |
+
 ## WorkShiftController
 
 `backend/src/main/java/com/bosskin/controller/WorkShiftController.java`
@@ -679,7 +692,9 @@
 | GET | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `assignments` |
 | GET | `/api/v1/shifts/assignments/employee/{empId}` | SHIFT_VIEW, SHIFT_MANAGE | `assignmentsByEmployee` |
 | GET | `/api/v1/shifts/employees` | SHIFT_VIEW, SHIFT_MANAGE | `employeesInShiftScope` |
-| POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `assign` |
-| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, SHIFT_MANAGE | `bulkAssign` |
+| POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `assign` |
+| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkAssign` |
+| PATCH | `/api/v1/shifts/assignments/{id}/location` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `setLocation` |
+| POST | `/api/v1/shifts/assignments/location` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkSetLocation` |
 | DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignmentById` |
 | DELETE | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignment` |
