@@ -377,7 +377,8 @@ V32 tiền tệ + múi giờ theo công ty (`companies.currency_code` / `timezon
 V33 thông báo dùng chung (`fcm_tokens` (một thiết bị / tài khoản) thay `users.fcm_token`, hộp thư `user_notifications`, `users.notif_late_alert` / `notif_early_leave_alert`; xem mục "Thông báo dùng chung")
 V34 giới hạn thời gian chấm công không ca (`companies.no_shift_max_session_minutes` / `no_shift_max_counted_minutes`)
 V35 địa điểm làm việc (`work_locations`, `shift_assignments.work_location_id`, `companies.shift_location_enabled`; xem mục "Địa điểm làm việc")
-→ Migration tiếp theo phải là **V36**
+V36 bán kính chấm công của địa điểm (`work_locations.radius_meters`)
+→ Migration tiếp theo phải là **V37**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -617,7 +618,7 @@ V35 địa điểm làm việc (`work_locations`, `shift_assignments.work_locati
 - Thiết kế + quyết định: `docs/thiet-ke/dia-diem-lam-viec.md`. Danh mục `work_locations` (mã duy nhất theo công ty, loại OFFICE | WAREHOUSE | SITE | HOME | OTHER, địa chỉ, toạ độ tuỳ chọn, màu, ngừng dùng) + `shift_assignments.work_location_id`
   (từng phân ca; NULL = chưa gắn). Hai lớp bật / tắt như Đăng ký lịch: tính năng `SHIFT_LOCATION` (system admin) và công tắc công ty `companies.shift_location_enabled` (Cài đặt → Chung, mặc định tắt) → `Company.shiftLocationActive()`;
   tắt → 403 `error.work_location.disabled`. Kiểm bật / tắt trong `WorkLocationService.requireEnabled(user)` (nạp công ty qua repo — `user.getCompany()` là LAZY, đừng gọi `shiftLocationActive()` trên proxy ngoài giao dịch).
-- Quyền (module SHIFT): `WORK_LOCATION_VIEW` (cần `SHIFT_VIEW`), `WORK_LOCATION_MANAGE`, `WORK_LOCATION_ASSIGN` (gắn địa điểm khi xếp ca; controller kiểm thêm `SHIFT_MANAGE` + phạm vi `SHIFT_VIEW`). Địa điểm **không** giới hạn chấm công GPS (toạ độ chỉ tham khảo).
+- Quyền (module SHIFT): `WORK_LOCATION_VIEW` (cần `SHIFT_VIEW`), `WORK_LOCATION_MANAGE`, `WORK_LOCATION_ASSIGN` (gắn địa điểm khi xếp ca; controller kiểm thêm `SHIFT_MANAGE` + phạm vi `SHIFT_VIEW`). Địa điểm có toạ độ (+ `radius_meters`, V36) là **vùng chấm công của ca** gắn địa điểm đó: thay vị trí NV / phòng ban / công ty cho ca đó, áp cả khi công ty tắt "kiểm tra vị trí" (`AttendanceController.geofenceOf`, `error.attendance.out_of_work_location|tên`); `/self/today` trả `workLocation` + `allowedLocations` `source=workLocation`. Không toạ độ = không giới hạn.
 - Địa điểm đã dùng không xoá được (`error.work_location.in_use`) — ngừng dùng thay vì xoá. Gán: `POST /shifts/assignments` + `/assignments/bulk` nhận `workLocationId`; `PATCH /shifts/assignments/{id}/location`; `POST /shifts/assignments/location`
   (nhân viên × khoảng ngày). Đổi ca / nhường ca: địa điểm đi theo ca. Xoay ca / duyệt đăng ký lịch tạo ca không kèm địa điểm.
 - Báo cáo `GET /reports/work-locations` (`ReportService.reportWorkLocations`, SHIFT_VIEW + WORK_LOCATION_VIEW, theo phạm vi); dòng bảng công / theo ngày trả `workLocationName/Code/Color`. Nhật ký `WORK_LOCATION_CREATE|UPDATE|DELETE`, `SHIFT_LOCATION_SET`, `SHIFT_LOCATION_BULK_SET`.

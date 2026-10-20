@@ -6237,7 +6237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workLocationCoordinatesHint =>
-      'Paste a Google Maps link, tap the map or use GPS. For reference and reports only — it does not restrict check-in.';
+      'With coordinates, employees can only check in / out within this radius when working a shift at this location (replacing the company / department position for that shift). Leave empty = no position limit.';
 
   @override
   String get workLocationNote => 'Note';
@@ -6370,4 +6370,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActShiftLocationBulkSet => 'Bulk set shift locations';
+
+  @override
+  String workLocationCheckInZone(Object name, Object radius) {
+    return 'Check-in area: $name · $radius m radius';
+  }
+
+  @override
+  String outsideWorkLocationZone(Object name) {
+    return 'You are outside this shift\'s work location ($name). Go to the right place to check in.';
+  }
 }

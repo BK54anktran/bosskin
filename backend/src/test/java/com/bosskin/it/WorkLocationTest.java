@@ -250,4 +250,59 @@ class WorkLocationTest extends IntegrationTest {
         }
         assertThat(found).as("dòng chấm công theo ngày có địa điểm của ca").isTrue();
     }
+
+    @Test
+    @DisplayName("Địa điểm có toạ độ là vùng chấm công của ca: vòng tròn trả ở /self/today, chấm vào / ra ngoài bán kính bị chặn; địa điểm không toạ độ không giới hạn")
+    void shiftLocationIsCheckInArea() {
+        var c = company(true);
+        Map<String, Object> kho = location("KHO", "Kho", "WAREHOUSE");
+        kho.put("latitude", 10.7769);
+        kho.put("longitude", 106.7009);
+        kho.put("radiusMeters", 150);
+        var created = api.post(c.adminToken, "/api/v1/work-locations", kho).expectOk();
+        assertThat(created.body().path("radiusMeters").asInt()).isEqualTo(150);
+        long khoId = created.id();
+        long nha = create(c, "NHA", "Làm tại nhà", "HOME");           // không toạ độ → không giới hạn
+        assertThat(api.get(c.adminToken, "/api/v1/work-locations").expectOk().body().get(0).path("radiusMeters").asInt())
+            .isPositive();
+        Map<String, Object> bad = location("BAD", "Sai", "OTHER");
+        bad.put("radiusMeters", 5);
+        assertThat(api.post(c.adminToken, "/api/v1/work-locations", bad).status()).isEqualTo(400);
+
+        LocalDate day = LocalDate.of(2026, 11, 9);
+        api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 6, "HC", day, khoId)).expectOk();
+        api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 7, "HC", day, nha)).expectOk();
+        String token = c.tokenOf(c.emp(6));
+        String free = c.tokenOf(c.emp(7));
+
+        clock.set(day.atTime(8, 5));
+        JsonNode today = api.get(token, "/api/v1/attendances/self/today").expectOk().body();
+        assertThat(today.path("workLocation").path("name").asText()).isEqualTo("Kho");
+        assertThat(today.path("workLocation").path("geofenced").asBoolean()).isTrue();
+        assertThat(today.path("allowedLocations").get(0).path("source").asText()).isEqualTo("workLocation");
+        assertThat(today.path("allowedLocations").get(0).path("radiusMeters").asInt()).isEqualTo(150);
+        assertThat(today.path("shift").path("workLocationCode").asText()).isEqualTo("KHO");
+
+        var noGps = api.post(token, "/api/v1/attendances/self/check-in", Map.of());
+        assertThat(noGps.status()).isEqualTo(400);
+        assertThat(noGps.raw()).contains("error.attendance.location_required");
+        var far = api.post(token, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.80, "longitude", 106.70));
+        assertThat(far.status()).isEqualTo(400);
+        assertThat(far.raw()).contains("error.attendance.out_of_work_location");
+        assertThat(api.post(token, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7770, "longitude", 106.7010)).status())
+            .isEqualTo(201);
+
+        clock.set(day.atTime(17, 2));
+        assertThat(api.post(token, "/api/v1/attendances/self/check-out", Map.of("latitude", 10.80, "longitude", 106.70)).status())
+            .isEqualTo(400);
+        assertThat(api.post(token, "/api/v1/attendances/self/check-out", Map.of("latitude", 10.7770, "longitude", 106.7010)).status())
+            .isEqualTo(200);
+
+        // Địa điểm không toạ độ: chấm công không cần GPS, không có vòng tròn
+        clock.set(day.atTime(8, 5));
+        JsonNode freeToday = api.get(free, "/api/v1/attendances/self/today").expectOk().body();
+        assertThat(freeToday.path("workLocation").path("geofenced").asBoolean()).isFalse();
+        assertThat(freeToday.path("allowedLocations").isNull() || freeToday.path("allowedLocations").isMissingNode()).isTrue();
+        assertThat(api.post(free, "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
+    }
 }

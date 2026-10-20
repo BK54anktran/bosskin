@@ -40,6 +40,11 @@ public class WorkLocation extends BaseEntity {
 
     private Double longitude;
 
+    /** Bán kính vùng chấm công quanh toạ độ (mét); chỉ có nghĩa khi có toạ độ. */
+    @Column(name = "radius_meters", nullable = false)
+    @Builder.Default
+    private int radiusMeters = 100;
+
     @Column(length = 7)
     private String color;
 

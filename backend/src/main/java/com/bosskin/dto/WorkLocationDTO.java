@@ -16,6 +16,7 @@ public class WorkLocationDTO {
         private String  address;
         private Double  latitude;
         private Double  longitude;
+        private int     radiusMeters;
         private String  color;
         private String  note;
         private boolean active;
@@ -31,6 +32,8 @@ public class WorkLocationDTO {
         @Size(max = 255) private String address;
         private Double latitude;
         private Double longitude;
+        /** Bán kính vùng chấm công (m), 10–5000; trống = 100 (giữ giá trị cũ khi sửa). */
+        @jakarta.validation.constraints.Min(10) @jakarta.validation.constraints.Max(5000) private Integer radiusMeters;
         @Pattern(regexp = "^#[0-9A-Fa-f]{6}$") private String color;
         @Size(max = 255) private String note;
         private Boolean active;                      // null = giữ nguyên (tạo mới: bật)

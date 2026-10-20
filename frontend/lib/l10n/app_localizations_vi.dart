@@ -6220,7 +6220,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get workLocationCoordinatesHint =>
-      'Dán link Google Maps, bấm bản đồ hoặc dùng GPS. Chỉ để tham khảo / báo cáo, không giới hạn chấm công.';
+      'Có toạ độ: nhân viên chỉ chấm công vào / ra được trong bán kính này khi làm ca ở địa điểm (thay vị trí công ty / phòng ban cho ca đó). Để trống = không giới hạn vị trí.';
 
   @override
   String get workLocationNote => 'Ghi chú';
@@ -6353,4 +6353,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActShiftLocationBulkSet => 'Gán địa điểm hàng loạt';
+
+  @override
+  String workLocationCheckInZone(Object name, Object radius) {
+    return 'Vùng chấm công: $name · bán kính $radius m';
+  }
+
+  @override
+  String outsideWorkLocationZone(Object name) {
+    return 'Bạn đang ngoài vị trí làm việc của ca ($name). Hãy đến đúng nơi để chấm công.';
+  }
 }

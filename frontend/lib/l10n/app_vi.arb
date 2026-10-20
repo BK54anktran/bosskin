@@ -2119,7 +2119,7 @@
   ,"workLocationAddress": "Địa chỉ"
   ,"workLocationColor": "Màu hiển thị"
   ,"workLocationCoordinates": "Vị trí trên bản đồ (tuỳ chọn)"
-  ,"workLocationCoordinatesHint": "Dán link Google Maps, bấm bản đồ hoặc dùng GPS. Chỉ để tham khảo / báo cáo, không giới hạn chấm công."
+  ,"workLocationCoordinatesHint": "Có toạ độ: nhân viên chỉ chấm công vào / ra được trong bán kính này khi làm ca ở địa điểm (thay vị trí công ty / phòng ban cho ca đó). Để trống = không giới hạn vị trí."
   ,"workLocationNote": "Ghi chú"
   ,"workLocationActive": "Đang dùng"
   ,"workLocationActiveHint": "Tắt = ngừng dùng: không chọn được khi xếp ca nhưng ca cũ vẫn giữ tên địa điểm."
@@ -2158,4 +2158,6 @@
   ,"auditActWorkLocationDelete": "Xoá địa điểm làm việc"
   ,"auditActShiftLocationSet": "Gán địa điểm cho ca"
   ,"auditActShiftLocationBulkSet": "Gán địa điểm hàng loạt"
+  ,"workLocationCheckInZone": "Vùng chấm công: {name} · bán kính {radius} m"
+  ,"outsideWorkLocationZone": "Bạn đang ngoài vị trí làm việc của ca ({name}). Hãy đến đúng nơi để chấm công."
 }

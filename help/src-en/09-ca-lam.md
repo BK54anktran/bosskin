@@ -64,7 +64,7 @@ Registration is only a preference — managers still assign shifts as usual in *
 
 When the company turns on **Work locations** (Company settings → General), Shifts gains a **Locations** tab for people who may view locations — for staff who work in several places (home, warehouse, store, site A / B / C…).
 
-1. **Locations** tab → **Add location**: enter a code (unique, e.g. `WH1`), name, type (office / store, warehouse, job site, work from home, other), address and color; a map position is optional (for reference only — it does not restrict check-in).
+1. **Locations** tab → **Add location**: enter a code (unique, e.g. `WH1`), name, type (office / store, warehouse, job site, work from home, other), address and color; a map position + radius is optional — **with a position, employees can only check in / out within that radius** when working a shift at this location (replacing the company / department position for that shift); leave empty = no limit.
 2. Put employees at a location in three ways:
    - **Quick fill**: open the *Quick fill* panel, pick a **Location** and a shift, then click the cells of employees A, B, C. A cell that already has that shift at another location only gets its location changed.
    - **Single cell**: click a cell in the grid, pick the **Work location**, then choose a shift (or **Change location only** to keep the shift).

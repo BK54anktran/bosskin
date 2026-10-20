@@ -15,11 +15,13 @@ Open **Check-in / Check-out** (*My space* group). The screen shows a map of your
 
 ![Check-in / Check-out screen](img:checkin)
 
+If your shift has a **work location** (home, warehouse, store, site A / B / C…), the shift card shows its name. When the location has a map position, the screen draws a **green circle** — the clock-in area of that shift: inside the circle **Check-in** / **Check-out** work, outside (red circle) they do not — go to the work location and try again. This circle replaces the general office position for that shift; on days you work somewhere else the circle follows the shift.
+
 Cases where you cannot clock in:
 
 | Error | Cause / what to do |
 |---|---|
-| Out of range | You are outside the allowed radius around the office / workshop. Move closer and try again. |
+| Out of range | You are outside the allowed radius around the office / workshop — or around the shift's work location (the message names it). Move closer and try again. |
 | Fake location | A fake-location app is on. Turn it off and try again. |
 | Account bound to another device | The company enabled "clock in only on a registered device". Ask HR to remove the old device when you change phones. |
 | Outside the time window | Too early / past the clock-in window of the shift. Send an **Attendance request** (section below). |

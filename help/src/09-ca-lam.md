@@ -64,7 +64,7 @@ Khi công ty bật **Đăng ký lịch làm việc** (Cài đặt công ty → C
 
 Khi công ty bật **Địa điểm làm việc** (Cài đặt công ty → Chung), Ca làm có thêm tab **Địa điểm** cho người có quyền xem địa điểm — dùng khi nhân viên làm ở nhiều nơi (nhà, kho, cửa hàng, địa điểm A / B / C…).
 
-1. Tab **Địa điểm** → **Thêm địa điểm**: nhập mã (duy nhất, vd. `KHO1`), tên, loại (văn phòng / cửa hàng, kho, công trình, làm tại nhà, khác), địa chỉ, màu; vị trí trên bản đồ là tuỳ chọn (chỉ để tham khảo, không giới hạn chấm công).
+1. Tab **Địa điểm** → **Thêm địa điểm**: nhập mã (duy nhất, vd. `KHO1`), tên, loại (văn phòng / cửa hàng, kho, công trình, làm tại nhà, khác), địa chỉ, màu; vị trí trên bản đồ + bán kính là tuỳ chọn — **có vị trí thì nhân viên chỉ chấm công vào / ra được trong bán kính đó** khi làm ca ở địa điểm này (thay vị trí công ty / phòng ban cho ca đó); để trống = không giới hạn.
 2. Xếp nhân viên vào địa điểm theo ba cách:
    - **Xếp nhanh**: mở bảng *Xếp nhanh*, chọn **Địa điểm** + một ca, rồi bấm vào các ô của nhân viên A, B, C. Ô đã có đúng ca đó nhưng khác địa điểm chỉ được đổi địa điểm.
    - **Từng ô**: bấm ô trong lưới, chọn **Địa điểm làm việc** rồi chọn ca (hoặc **Chỉ đổi địa điểm** để giữ nguyên ca).

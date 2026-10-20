@@ -29,6 +29,7 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
   late bool _active;
   double? _lat;
   double? _lng;
+  late int _radius;
   bool _saving = false;
   String? _error;
 
@@ -47,6 +48,7 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
     _active = l?.active ?? true;
     _lat = l?.latitude;
     _lng = l?.longitude;
+    _radius = l?.radiusMeters ?? 100;
   }
 
   @override
@@ -74,6 +76,7 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
       address: _blankToNull(_addressCtrl.text),
       latitude: _lat,
       longitude: _lng,
+      radiusMeters: _radius,
       color: _color,
       note: _blankToNull(_noteCtrl.text),
       active: _active,
@@ -185,9 +188,11 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
                   LocationPickerField(
                     latitude: _lat,
                     longitude: _lng,
-                    onChanged: (lat, lng, _) {
+                    radiusMeters: _radius,
+                    onChanged: (lat, lng, radius) {
                       _lat = lat;
                       _lng = lng;
+                      _radius = radius;
                     },
                   ),
                   const SizedBox(height: 12),

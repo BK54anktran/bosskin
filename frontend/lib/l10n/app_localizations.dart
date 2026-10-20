@@ -11498,7 +11498,7 @@ abstract class AppLocalizations {
   /// No description provided for @workLocationCoordinatesHint.
   ///
   /// In vi, this message translates to:
-  /// **'Dán link Google Maps, bấm bản đồ hoặc dùng GPS. Chỉ để tham khảo / báo cáo, không giới hạn chấm công.'**
+  /// **'Có toạ độ: nhân viên chỉ chấm công vào / ra được trong bán kính này khi làm ca ở địa điểm (thay vị trí công ty / phòng ban cho ca đó). Để trống = không giới hạn vị trí.'**
   String get workLocationCoordinatesHint;
 
   /// No description provided for @workLocationNote.
@@ -11728,6 +11728,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Gán địa điểm hàng loạt'**
   String get auditActShiftLocationBulkSet;
+
+  /// No description provided for @workLocationCheckInZone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vùng chấm công: {name} · bán kính {radius} m'**
+  String workLocationCheckInZone(Object name, Object radius);
+
+  /// No description provided for @outsideWorkLocationZone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang ngoài vị trí làm việc của ca ({name}). Hãy đến đúng nơi để chấm công.'**
+  String outsideWorkLocationZone(Object name);
 }
 
 class _AppLocalizationsDelegate

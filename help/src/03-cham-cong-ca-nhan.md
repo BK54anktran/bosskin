@@ -15,11 +15,13 @@ Mở **Check-in / Check-out** (nhóm *Của tôi*). Màn hình hiện bản đ�
 
 ![Màn Check-in / Check-out](img:checkin)
 
+Nếu ca của bạn được gắn **địa điểm làm việc** (nhà, kho, cửa hàng, địa điểm A / B / C…), thẻ ca hiện tên địa điểm. Khi địa điểm có vị trí trên bản đồ, màn hình vẽ **vòng tròn xanh** là vùng chấm công của ca đó: đứng trong vòng thì bấm được **Check-in** / **Check-out**, đứng ngoài vòng (vòng đỏ) thì không — tới đúng nơi làm việc rồi chấm lại. Vòng này thay vị trí văn phòng chung cho ca đó; ngày làm ở địa điểm khác thì vòng đổi theo ca.
+
 Những trường hợp không chấm được:
 
 | Báo lỗi | Nguyên nhân / cách xử lý |
 |---|---|
-| Ngoài phạm vi | Bạn đứng ngoài bán kính cho phép quanh văn phòng / xưởng. Tới gần hơn rồi chấm lại. |
+| Ngoài phạm vi | Bạn đứng ngoài bán kính cho phép quanh văn phòng / xưởng — hoặc quanh địa điểm làm việc của ca (thông báo nêu tên địa điểm). Tới gần hơn rồi chấm lại. |
 | Vị trí giả | Máy đang bật ứng dụng giả vị trí. Tắt đi rồi chấm lại. |
 | Tài khoản đã gắn máy khác | Công ty bật "chỉ chấm trên thiết bị đã gắn". Nhờ nhân sự gỡ thiết bị cũ khi bạn đổi điện thoại. |
 | Ngoài khung giờ | Chưa tới / đã quá khung giờ chấm của ca. Gửi **Yêu cầu chấm công** (mục dưới). |

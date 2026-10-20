@@ -8,7 +8,7 @@ lưu tên các vị trí; báo cáo có thông tin địa điểm.
 |---|---|---|
 | Địa điểm gắn ở đâu | **Từng phân ca** (`shift_assignments.work_location_id`), không gắn theo nhân viên / phòng ban | Cùng nhân viên ngày này ở kho, ngày kia ở nhà; hai ca trong ngày có thể ở hai nơi |
 | Bắt buộc chọn địa điểm? | Không (NULL = chưa gắn) | Công ty bật chức năng nhưng ca cũ / xoay ca / đăng ký lịch chưa có địa điểm |
-| Địa điểm có giới hạn chấm công theo GPS? | **Không** — toạ độ chỉ để tham khảo | Chấm công GPS vẫn theo vị trí công ty / phòng ban / nhân viên (`ATT_GEOFENCE`); tách bạch để khỏi đổi hành vi chấm công |
+| Địa điểm có giới hạn chấm công theo GPS? | **Có, khi địa điểm có toạ độ** (V36: `radius_meters`, mặc định 100 m): ca gắn địa điểm đó thì chấm vào / ra phải trong vòng tròn, **thay** vị trí nhân viên / phòng ban / công ty cho ca đó và áp cả khi công ty không bật "kiểm tra vị trí". Không có toạ độ = không giới hạn (theo quy tắc cũ) | Yêu cầu chủ dự án 20/10: "vòng xanh theo vị trí ca, cho phép check-in / out" |
 | Xoá địa điểm đã dùng | Chặn (`error.work_location.in_use`), chỉ **ngừng dùng** (`active = 0`) | Báo cáo cũ luôn có tên; không cần snapshot tên vào phân ca |
 | Hai lớp bật / tắt | Tính năng `SHIFT_LOCATION` (system admin, theo gói) **và** công tắc công ty ở Cài đặt (`companies.shift_location_enabled`, mặc định tắt) | Cùng cách với Đăng ký lịch (V23) |
 | Đổi ca / nhường ca | Địa điểm **đi theo ca** (người nhận làm ở địa điểm của ca) | Đổi ca là đổi cả nơi làm; đơn giản, không thêm bước |
@@ -16,9 +16,15 @@ lưu tên các vị trí; báo cáo có thông tin địa điểm.
 
 ## Dữ liệu
 - `work_locations` (company_id, `code` duy nhất theo công ty qua cột sinh `code_key` — không phân biệt hoa thường, `name`, `type` OFFICE | WAREHOUSE | SITE | HOME | OTHER,
-  `address`, `latitude` / `longitude` (cả hai hoặc không), `color` #RRGGBB, `note`, `active`, xoá mềm `deleted`).
+  `address`, `latitude` / `longitude` (cả hai hoặc không), `radius_meters` (V36, 10–5000, mặc định 100), `color` #RRGGBB, `note`, `active`, xoá mềm `deleted`).
 - `shift_assignments.work_location_id` → `work_locations` (ON DELETE SET NULL; thực tế không hard-delete).
 - `companies.shift_location_enabled`.
+
+## Chấm công theo địa điểm của ca (V36)
+- `GET /attendances/self/today` trả thêm `workLocation` {tên, mã, địa chỉ, toạ độ, bán kính, `geofenced`} của ca đang xét (ca đang chấm vào / ra, không thì ca đang hiển thị) và `shifts[].workLocationName/Code/Address`;
+  `geofenced` = địa điểm có toạ độ → `allowedLocations` là đúng một vòng tròn `source = "workLocation"` (FE vẽ vòng xanh / đỏ như vị trí công ty, nút Check-in / out chỉ bấm được khi trong vòng).
+- `POST /attendances/self/check-in|check-out`: kiểm theo `ShiftTarget.shiftAssignment` — thiếu toạ độ → `error.attendance.location_required`, ngoài vòng → `error.attendance.out_of_work_location|<tên>`; độ chính xác GPS (150 m) và toạ độ giả lập kiểm như khi bật kiểm tra vị trí.
+- Chấm công hộ (quản lý) và chấm không ca không bị ảnh hưởng. Nhiều ca trong ngày: mỗi ca theo địa điểm của chính ca đó.
 
 ## Quyền (module SHIFT)
 | Mã | Việc | Cần |
@@ -44,5 +50,5 @@ mã khác = gắn (cần chức năng bật + `WORK_LOCATION_ASSIGN` khi giá tr
 lỗi nhập lại nguyên file phân ca vốn bị coi là đổi). Phân công dạng bảng ngang không mang địa điểm (ô giữ phân ca đang có nên địa điểm không mất; ca tạo mới chưa có địa điểm).
 
 ## Chưa làm (mở rộng sau)
-Xoay ca / đăng ký lịch kèm địa điểm; địa điểm trong thông báo nhắc ca và màn Check-in; giới hạn chấm công theo địa điểm của ca; báo cáo theo ngày dạng lưới người × ngày;
+Xoay ca / đăng ký lịch kèm địa điểm; địa điểm trong thông báo nhắc ca; báo cáo theo ngày dạng lưới người × ngày;
 lọc lưới phân ca theo địa điểm; ảnh chụp trang trợ giúp cho tab Địa điểm (cần môi trường thử có dữ liệu, `help/tools/capture.py`).

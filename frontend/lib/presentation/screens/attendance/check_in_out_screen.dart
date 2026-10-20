@@ -263,6 +263,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                     position: _position,
                     locating: _locating,
                     allowedLocations: data?.allowedLocations,
+                    workLocation: data?.workLocation,
                   ),
                   const SizedBox(height: 16),
                   const _TodayCard(),
@@ -521,6 +522,27 @@ class _ShiftPanel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text('${shift.startTime} - ${shift.endTime}'),
+          if (shift.workLocationName != null) ...[
+            const SizedBox(height: 8),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.place_outlined, size: 16, color: AppTheme.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(
+                      text: '${s.workLocationLabel}: ',
+                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                  TextSpan(
+                      text: shift.workLocationName!,
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  if ((shift.workLocationAddress ?? '').isNotEmpty)
+                    TextSpan(
+                        text: ' · ${shift.workLocationAddress}',
+                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                ])),
+              ),
+            ]),
+          ],
           const SizedBox(height: 8),
           Text(
             '${s.checkInTime}: ${shift.checkInFrom} - ${shift.checkInTo} | ${s.checkOutTime}: ${shift.checkOutFrom} - ${shift.checkOutTo}',
@@ -785,11 +807,13 @@ class _LocationMapPanel extends StatefulWidget {
   final Position? position;
   final bool locating;
   final List<AllowedLocation>? allowedLocations;
+  final SelfWorkLocation? workLocation;
 
   const _LocationMapPanel({
     required this.position,
     required this.locating,
     this.allowedLocations,
+    this.workLocation,
   });
 
   @override
@@ -852,6 +876,27 @@ class _LocationMapPanelState extends State<_LocationMapPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // V35: ca gắn địa điểm có toạ độ → nói rõ vòng tròn là vùng chấm công của địa điểm đó
+        if (widget.workLocation?.geofenced == true)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.green.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+            ),
+            child: Row(children: [
+              const Icon(Icons.place_outlined, size: 16, color: Colors.green),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  s.workLocationCheckInZone(widget.workLocation!.name, widget.workLocation!.radiusMeters),
+                  style: const TextStyle(fontSize: 12, color: Colors.green),
+                ),
+              ),
+            ]),
+          ),
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: SizedBox(
@@ -951,7 +996,10 @@ class _LocationMapPanelState extends State<_LocationMapPanel> {
                     size: 16, color: AppTheme.error),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(s.outsideAllowedZone,
+                  child: Text(
+                      widget.workLocation?.geofenced == true
+                          ? s.outsideWorkLocationZone(widget.workLocation!.name)
+                          : s.outsideAllowedZone,
                       style: const TextStyle(
                           fontSize: 12, color: AppTheme.error)),
                 ),

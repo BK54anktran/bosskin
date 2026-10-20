@@ -9,6 +9,9 @@ class WorkLocation {
   final String? address;
   final double? latitude;
   final double? longitude;
+
+  /// Bán kính vùng chấm công quanh toạ độ (m); chỉ có nghĩa khi có toạ độ.
+  final int radiusMeters;
   final String? color;
   final String? note;
   final bool active;
@@ -24,6 +27,7 @@ class WorkLocation {
     this.address,
     this.latitude,
     this.longitude,
+    this.radiusMeters = 100,
     this.color,
     this.note,
     this.active = true,
@@ -40,6 +44,7 @@ class WorkLocation {
         address: m['address'] as String?,
         latitude: (m['latitude'] as num?)?.toDouble(),
         longitude: (m['longitude'] as num?)?.toDouble(),
+        radiusMeters: (m['radiusMeters'] as num?)?.toInt() ?? 100,
         color: m['color'] as String?,
         note: m['note'] as String?,
         active: m['active'] != false,
@@ -54,6 +59,7 @@ class WorkLocation {
         'address': address,
         'latitude': latitude,
         'longitude': longitude,
+        'radiusMeters': radiusMeters,
         'color': color,
         'note': note,
         'active': active,

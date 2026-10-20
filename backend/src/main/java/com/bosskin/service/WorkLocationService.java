@@ -129,6 +129,12 @@ public class WorkLocationService {
         }
         l.setLatitude(lat);
         l.setLongitude(lng);
+        if (req.getRadiusMeters() != null) {
+            if (req.getRadiusMeters() < 10 || req.getRadiusMeters() > 5000) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.radius_invalid");
+            }
+            l.setRadiusMeters(req.getRadiusMeters());
+        }
         l.setColor(req.getColor() == null || req.getColor().isBlank() ? null : req.getColor().toUpperCase(Locale.ROOT));
         l.setNote(blankToNull(req.getNote()));
     }
@@ -149,7 +155,7 @@ public class WorkLocationService {
     private WorkLocationDTO.Response toResponse(WorkLocation l, long assignmentCount) {
         return WorkLocationDTO.Response.builder()
             .id(l.getId()).code(l.getCode()).name(l.getName()).type(l.getType().name())
-            .address(l.getAddress()).latitude(l.getLatitude()).longitude(l.getLongitude())
+            .address(l.getAddress()).latitude(l.getLatitude()).longitude(l.getLongitude()).radiusMeters(l.getRadiusMeters())
             .color(l.getColor()).note(l.getNote()).active(l.isActive())
             .assignmentCount(assignmentCount).build();
     }

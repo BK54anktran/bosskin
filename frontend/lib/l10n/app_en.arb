@@ -2112,7 +2112,7 @@
   ,"workLocationAddress": "Address"
   ,"workLocationColor": "Display color"
   ,"workLocationCoordinates": "Map position (optional)"
-  ,"workLocationCoordinatesHint": "Paste a Google Maps link, tap the map or use GPS. For reference and reports only — it does not restrict check-in."
+  ,"workLocationCoordinatesHint": "With coordinates, employees can only check in / out within this radius when working a shift at this location (replacing the company / department position for that shift). Leave empty = no position limit."
   ,"workLocationNote": "Note"
   ,"workLocationActive": "In use"
   ,"workLocationActiveHint": "Off = inactive: cannot be picked when assigning shifts, but past shifts keep the location name."
@@ -2151,4 +2151,6 @@
   ,"auditActWorkLocationDelete": "Delete work location"
   ,"auditActShiftLocationSet": "Set shift location"
   ,"auditActShiftLocationBulkSet": "Bulk set shift locations"
+  ,"workLocationCheckInZone": "Check-in area: {name} · {radius} m radius"
+  ,"outsideWorkLocationZone": "You are outside this shift's work location ({name}). Go to the right place to check in."
 }

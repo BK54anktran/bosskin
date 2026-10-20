@@ -777,6 +777,11 @@ class SelfShiftInfo {
   final String checkOutFrom;
   final String checkOutTo;
 
+  /// V35: địa điểm làm việc của ca (null = chưa gắn / công ty tắt chức năng).
+  final String? workLocationName;
+  final String? workLocationCode;
+  final String? workLocationAddress;
+
   const SelfShiftInfo({
     this.id,
     required this.name,
@@ -787,6 +792,9 @@ class SelfShiftInfo {
     required this.checkInTo,
     required this.checkOutFrom,
     required this.checkOutTo,
+    this.workLocationName,
+    this.workLocationCode,
+    this.workLocationAddress,
   });
 
   factory SelfShiftInfo.fromJson(Map<String, dynamic> j) => SelfShiftInfo(
@@ -799,6 +807,9 @@ class SelfShiftInfo {
         checkInTo: j['checkInTo'] as String? ?? '',
         checkOutFrom: j['checkOutFrom'] as String? ?? '',
         checkOutTo: j['checkOutTo'] as String? ?? '',
+        workLocationName: j['workLocationName'] as String?,
+        workLocationCode: j['workLocationCode'] as String?,
+        workLocationAddress: j['workLocationAddress'] as String?,
       );
 }
 
@@ -808,18 +819,50 @@ class AllowedLocation {
   final int radiusMeters;
   final String source;
 
+  /// Tên địa điểm khi [source] = `workLocation` (vùng chấm công theo địa điểm của ca, V35).
+  final String? name;
+
   const AllowedLocation({
     required this.latitude,
     required this.longitude,
     required this.radiusMeters,
     required this.source,
+    this.name,
   });
+
+  bool get isWorkLocation => source == 'workLocation';
 
   factory AllowedLocation.fromJson(Map<String, dynamic> j) => AllowedLocation(
         latitude: (j['latitude'] as num).toDouble(),
         longitude: (j['longitude'] as num).toDouble(),
         radiusMeters: (j['radiusMeters'] as num).toInt(),
         source: j['source'] as String? ?? '',
+        name: j['name'] as String?,
+      );
+}
+
+/// Địa điểm làm việc của ca đang xét ở màn Check-in (V35); [geofenced] = vòng tròn là vùng chấm công bắt buộc.
+class SelfWorkLocation {
+  final String name;
+  final String code;
+  final String? address;
+  final int radiusMeters;
+  final bool geofenced;
+
+  const SelfWorkLocation({
+    required this.name,
+    required this.code,
+    this.address,
+    this.radiusMeters = 100,
+    this.geofenced = false,
+  });
+
+  factory SelfWorkLocation.fromJson(Map<String, dynamic> j) => SelfWorkLocation(
+        name: j['name'] as String? ?? '',
+        code: j['code'] as String? ?? '',
+        address: j['address'] as String?,
+        radiusMeters: (j['radiusMeters'] as num?)?.toInt() ?? 100,
+        geofenced: j['geofenced'] == true,
       );
 }
 
@@ -835,6 +878,7 @@ class SelfTodayAttendance {
   final bool canCheckIn;
   final bool canCheckOut;
   final List<AllowedLocation>? allowedLocations; // null = free
+  final SelfWorkLocation? workLocation; // V35: địa điểm làm việc của ca đang xét
 
   const SelfTodayAttendance({
     required this.enabled,
@@ -848,6 +892,7 @@ class SelfTodayAttendance {
     required this.canCheckIn,
     required this.canCheckOut,
     this.allowedLocations,
+    this.workLocation,
   });
 
   factory SelfTodayAttendance.fromJson(Map<String, dynamic> j) =>
@@ -876,5 +921,8 @@ class SelfTodayAttendance {
             : (j['allowedLocations'] as List)
                 .map((e) => AllowedLocation.fromJson(e as Map<String, dynamic>))
                 .toList(),
+        workLocation: j['workLocation'] != null
+            ? SelfWorkLocation.fromJson(j['workLocation'] as Map<String, dynamic>)
+            : null,
       );
 }

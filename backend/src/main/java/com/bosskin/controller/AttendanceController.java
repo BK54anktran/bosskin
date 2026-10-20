@@ -8,6 +8,7 @@ import com.bosskin.dto.AttendanceRequestDTO;
 import com.bosskin.entity.AttendanceApproveLeave;
 import com.bosskin.entity.AttendanceRequest;
 import com.bosskin.entity.Attendance;
+import com.bosskin.entity.WorkLocation;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Employee;
 import com.bosskin.entity.ShiftAssignment;
@@ -1338,9 +1339,9 @@ public class AttendanceController {
         Attendance.Status status = checkInStatus(employee, target, now);
         Double lat = numberOrNull(body, "latitude");
         Double lng = numberOrNull(body, "longitude");
-        validateGpsSignal(employee, body);
+        validateGpsSignal(employee, target.shiftAssignment(), body);
         requireBoundDevice(employee, deviceId);
-        validateCheckInLocation(employee, lat, lng);
+        validateCheckInLocation(employee, target.shiftAssignment(), lat, lng);
         target.attendance().setCheckIn(now);
         target.attendance().setStatus(status);
         target.attendance().setCheckInLatitude(lat);
@@ -1367,9 +1368,9 @@ public class AttendanceController {
         periodLockService.requireOpen(user.getCompany().getId(), target.attendance().getDate());
         Double lat = numberOrNull(body, "latitude");
         Double lng = numberOrNull(body, "longitude");
-        validateGpsSignal(employee, body);
+        validateGpsSignal(employee, target.shiftAssignment(), body);
         requireBoundDevice(employee, deviceId);
-        validateCheckInLocation(employee, lat, lng);
+        validateCheckInLocation(employee, target.shiftAssignment(), lat, lng);
         target.attendance().setCheckOut(checkOut);
         target.attendance().setCheckOutLatitude(lat);
         target.attendance().setCheckOutLongitude(lng);
@@ -1445,6 +1446,10 @@ public class AttendanceController {
         // Hôm nay: ca qua đêm của hôm qua còn trong khung giờ thì hiển thị ca đó (A3/A4).
         // Nút check-in/out tính theo thời gian tuyệt đối của từng ca, giống endpoint check-in/out.
         ShiftWindow shift = shifts.isEmpty() ? null : shifts.get(0);
+        // V35: phân ca đang xét (để lấy địa điểm làm việc): ca hiển thị → ca đang được chấm vào / ra
+        final Long firstShiftId = shift == null ? null : shift.id();
+        ShiftAssignment currentSa = firstShiftId == null ? null : assignments.stream()
+            .filter(a -> a.getId().equals(firstShiftId)).findFirst().orElse(null);
         boolean canCheckIn = false;
         boolean canCheckOut = false;
         if (isToday) {
@@ -1456,11 +1461,16 @@ public class AttendanceController {
             if (activeOvernight != null) {
                 shifts = List.of(activeOvernight.sw());
                 shift = activeOvernight.sw();
+                currentSa = activeOvernight.sa();
                 date = activeOvernight.workDate();
                 attendance = findExistingAttendance(employee, date, activeOvernight.sa());
             }
-            canCheckIn = findCheckInTarget(employee, company, nowDt) != null;
-            canCheckOut = findCheckOutTarget(employee, company, nowDt) != null;
+            ShiftTarget inTarget = findCheckInTarget(employee, company, nowDt);
+            ShiftTarget outTarget = findCheckOutTarget(employee, company, nowDt);
+            canCheckIn = inTarget != null;
+            canCheckOut = outTarget != null;
+            if (inTarget != null) currentSa = inTarget.shiftAssignment();
+            else if (outTarget != null) currentSa = outTarget.shiftAssignment();
         }
 
         String message = null;
@@ -1472,7 +1482,23 @@ public class AttendanceController {
                 ? "attendanceNoShiftFreeCheckIn" : localizedNoShiftMessage(locale, isToday);
         }
 
-        List<AttendanceDTO.AllowedLocation> allowedLocations = resolveAllowedLocations(employee);
+        // V35: ca gắn địa điểm có toạ độ → vòng tròn của địa điểm là vùng chấm công của ca đó
+        WorkLocation fence = geofenceOf(employee, currentSa);
+        List<AttendanceDTO.AllowedLocation> allowedLocations = fence != null
+            ? List.of(AttendanceDTO.AllowedLocation.builder()
+                .latitude(fence.getLatitude()).longitude(fence.getLongitude())
+                .radiusMeters(fence.getRadiusMeters()).source("workLocation").name(fence.getName()).build())
+            : resolveAllowedLocations(employee);
+        Map<Long, WorkLocation> locationByAssignment = new java.util.HashMap<>();
+        if (company.shiftLocationActive()) {
+            for (ShiftAssignment a : assignments) {
+                if (a.getWorkLocation() != null) locationByAssignment.put(a.getId(), a.getWorkLocation());
+            }
+            if (currentSa != null && currentSa.getWorkLocation() != null) {
+                locationByAssignment.put(currentSa.getId(), currentSa.getWorkLocation());
+            }
+        }
+        WorkLocation currentLocation = currentSa != null ? locationByAssignment.get(currentSa.getId()) : null;
 
         return AttendanceDTO.SelfTodayResponse.builder()
             .enabled(enabled)
@@ -1480,13 +1506,30 @@ public class AttendanceController {
             .employeeId(employee.getId())
             .employeeName(employee.getFullName())
             .date(date)
-            .shift(shift != null ? shift.toDto() : null)
-            .shifts(shifts.stream().map(ShiftWindow::toDto).toList())
+            .shift(shift != null ? shiftInfo(shift, locationByAssignment) : null)
+            .shifts(shifts.stream().map(sw -> shiftInfo(sw, locationByAssignment)).toList())
             .attendance(attendance != null ? AttendanceDTO.Response.from(attendance) : null)
             .canCheckIn(isToday && enabled && canCheckIn)
             .canCheckOut(isToday && enabled && canCheckOut)
             .allowedLocations(allowedLocations)
+            .workLocation(currentLocation == null ? null : AttendanceDTO.WorkLocationInfo.builder()
+                .id(currentLocation.getId()).name(currentLocation.getName()).code(currentLocation.getCode())
+                .address(currentLocation.getAddress()).color(currentLocation.getColor())
+                .latitude(currentLocation.getLatitude()).longitude(currentLocation.getLongitude())
+                .radiusMeters(currentLocation.getRadiusMeters()).geofenced(fence != null).build())
             .build();
+    }
+
+    /** Thông tin ca kèm địa điểm làm việc (V35) — {@code ShiftWindow.id} chính là id phân ca. */
+    private AttendanceDTO.ShiftInfo shiftInfo(ShiftWindow sw, Map<Long, WorkLocation> locations) {
+        AttendanceDTO.ShiftInfo info = sw.toDto();
+        WorkLocation l = locations.get(sw.id());
+        if (l != null) {
+            info.setWorkLocationName(l.getName());
+            info.setWorkLocationCode(l.getCode());
+            info.setWorkLocationAddress(l.getAddress());
+        }
+        return info;
     }
 
     private String localizedCheckInOutDisabledMessage(Locale locale) {
@@ -1678,13 +1721,13 @@ public class AttendanceController {
      * Chống gian lận vị trí (A19): từ chối toạ độ giả lập (app báo isMocked) và toạ độ
      * quá thiếu chính xác khi công ty bật kiểm vị trí.
      */
-    private void validateGpsSignal(Employee employee, Map<String, Object> body) {
+    private void validateGpsSignal(Employee employee, ShiftAssignment sa, Map<String, Object> body) {
         if (body != null && Boolean.TRUE.equals(body.get("isMocked"))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.mock_location");
         }
         Double accuracy = numberOrNull(body, "accuracy");
         if (accuracy != null && accuracy > MAX_GPS_ACCURACY_METERS
-            && employee.getCompany().locationCheckActive()) {
+            && (employee.getCompany().locationCheckActive() || geofenceOf(employee, sa) != null)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.gps_inaccurate");
         }
     }
@@ -1967,7 +2010,27 @@ public class AttendanceController {
         return null; // tự do
     }
 
-    private void validateCheckInLocation(Employee employee, Double lat, Double lng) {
+    /**
+     * V35: địa điểm làm việc của ca là vùng chấm công khi công ty bật chức năng địa điểm và địa điểm có toạ độ — thay vị trí
+     * nhân viên / phòng ban / công ty cho ca đó (và áp cả khi công ty không bật "kiểm tra vị trí"). Không có toạ độ → null (theo quy tắc cũ).
+     */
+    private WorkLocation geofenceOf(Employee employee, ShiftAssignment sa) {
+        if (sa == null || sa.getWorkLocation() == null || !employee.getCompany().shiftLocationActive()) return null;
+        WorkLocation l = sa.getWorkLocation();
+        return l.getLatitude() != null && l.getLongitude() != null ? l : null;
+    }
+
+    private void validateCheckInLocation(Employee employee, ShiftAssignment sa, Double lat, Double lng) {
+        WorkLocation fence = geofenceOf(employee, sa);
+        if (fence != null) {
+            if (lat == null || lng == null)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.location_required");
+            if (haversineMeters(lat, lng, fence.getLatitude(), fence.getLongitude()) > fence.getRadiusMeters()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "error.attendance.out_of_work_location|" + fence.getName());
+            }
+            return;
+        }
         if (!employee.getCompany().locationCheckActive()) return; // cài đặt tắt hoặc tính năng GPS của công ty tắt → không cần GPS
         if (lat == null || lng == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.location_required");

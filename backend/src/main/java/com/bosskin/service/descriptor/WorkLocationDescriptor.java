@@ -42,6 +42,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
         private String address;
         private String latitude;
         private String longitude;
+        private String radius;
         private String color;
         private String active;
         private String note;
@@ -59,6 +60,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
             ExcelColumn.ofI18n("excel.col.workLocation.address",   r -> r.getAddress(),   (r, v) -> r.setAddress(v)),
             ExcelColumn.ofI18n("excel.col.workLocation.latitude",  r -> r.getLatitude(),  (r, v) -> r.setLatitude(v)),
             ExcelColumn.ofI18n("excel.col.workLocation.longitude", r -> r.getLongitude(), (r, v) -> r.setLongitude(v)),
+            ExcelColumn.ofI18n("excel.col.workLocation.radius",    r -> r.getRadius(),    (r, v) -> r.setRadius(v)),
             ExcelColumn.ofI18n("excel.col.workLocation.color",     r -> r.getColor(),     (r, v) -> r.setColor(v)),
             ExcelColumn.ofI18n("excel.col.workLocation.active",    r -> r.getActive(),    (r, v) -> r.setActive(v)),
             ExcelColumn.ofI18n("excel.col.workLocation.note",      r -> r.getNote(),      (r, v) -> r.setNote(v))
@@ -96,6 +98,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
                 r.setAddress(nvl(l.getAddress()));
                 r.setLatitude(l.getLatitude() != null ? String.valueOf(l.getLatitude()) : "");
                 r.setLongitude(l.getLongitude() != null ? String.valueOf(l.getLongitude()) : "");
+                r.setRadius(String.valueOf(l.getRadiusMeters()));
                 r.setColor(nvl(l.getColor()));
                 r.setActive(String.valueOf(l.isActive()));
                 r.setNote(nvl(l.getNote()));
@@ -173,6 +176,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
         u.setAddress(d.getAddress());
         u.setLatitude(parseDouble(d.getLatitude()));
         u.setLongitude(parseDouble(d.getLongitude()));
+        u.setRadiusMeters(parseRadius(d.getRadius()));
         u.setColor(d.getColor() != null && !d.getColor().isBlank() ? d.getColor().trim() : null);
         u.setNote(d.getNote());
         u.setActive(parseBool(d.getActive(), entity == null || entity.isActive()));
@@ -187,6 +191,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
         if (!Objects.equals(nvl(e.getAddress()), nvl(u.getAddress()).trim())) parts.add("address");
         if (!Objects.equals(e.getLatitude(), u.getLatitude()) || !Objects.equals(e.getLongitude(), u.getLongitude()))
             parts.add("coordinates");
+        if (u.getRadiusMeters() != null && e.getRadiusMeters() != u.getRadiusMeters()) parts.add("radius: " + e.getRadiusMeters() + " → " + u.getRadiusMeters());
         if (!nvl(e.getColor()).equalsIgnoreCase(nvl(u.getColor()))) parts.add("color");
         if (!Objects.equals(nvl(e.getNote()), nvl(u.getNote()).trim())) parts.add("note");
         if (e.isActive() != Boolean.TRUE.equals(u.getActive())) parts.add("active: " + e.isActive() + " → " + u.getActive());
@@ -199,6 +204,15 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
         catch (NumberFormatException e) {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.BAD_REQUEST, "error.work_location.coordinates_invalid");
+        }
+    }
+
+    private static Integer parseRadius(String v) {
+        if (v == null || v.isBlank()) return null;
+        try { return (int) Math.round(Double.parseDouble(v.trim().replace(',', '.'))); }
+        catch (NumberFormatException e) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "error.work_location.radius_invalid");
         }
     }
 

@@ -315,7 +315,22 @@ public class AttendanceDTO {
         private double latitude;
         private double longitude;
         private int radiusMeters;
-        private String source; // "employee", "department", "company"
+        private String source; // "employee", "department", "company", "workLocation"
+        private String name;   // tên địa điểm (source = workLocation)
+    }
+
+    /** V35: địa điểm làm việc của ca đang xét ở màn Check-in; geofenced = vòng tròn này là vùng chấm công bắt buộc. */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class WorkLocationInfo {
+        private Long id;
+        private String name;
+        private String code;
+        private String address;
+        private String color;
+        private Double latitude;
+        private Double longitude;
+        private int radiusMeters;
+        private boolean geofenced;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
@@ -332,6 +347,8 @@ public class AttendanceDTO {
         private boolean canCheckIn;
         private boolean canCheckOut;
         private List<AllowedLocation> allowedLocations; // null = free (no restriction)
+        /** V35: địa điểm làm việc của ca đang xét (null = chưa gắn / công ty tắt chức năng). */
+        private WorkLocationInfo workLocation;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
@@ -351,6 +368,10 @@ public class AttendanceDTO {
         private LocalTime checkOutFrom;
         @JsonFormat(pattern = "HH:mm")
         private LocalTime checkOutTo;
+        /** V35: địa điểm làm việc của ca (null = chưa gắn / công ty tắt chức năng). */
+        private String workLocationName;
+        private String workLocationCode;
+        private String workLocationAddress;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
