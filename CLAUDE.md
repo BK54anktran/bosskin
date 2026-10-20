@@ -19,6 +19,7 @@
 2b. **Triển khai (Vibe Host API / Web) chỉ làm SAU KHI CI của chính commit đó đã xanh** (Frontend build, API jar, Site checks — xem `mcp__github__actions_list`
    hoặc `api.github.com/repos/BK54anktran/bosskin/actions/runs/<id>`). Web lấy gói dựng từ CI nên redeploy khi CI còn chạy = ra bản cũ. Push → đợi CI xanh → redeploy → `wait_for_job`;
    CI đỏ thì sửa, không triển khai. Triển khai chỉ làm khi chủ dự án yêu cầu.
+   Với Web chỉ cần các job `check` + `web` của Frontend build xanh — job `apk` (build Android) chạy lâu và **không chặn** triển khai, không cần đợi.
 3. **KHÔNG BAO GIỜ tự xoá / reset dữ liệu** (kể cả DB dev): không chạy `dev\reset-db.cmd`, không DROP/TRUNCATE,
    không Flyway clean nếu chủ dự án chưa đồng ý rõ ràng trong lần đó. Migration mới chỉ cần khởi động lại backend
    (Flyway tự chạy phần thêm). Cần dữ liệu mẫu mới → thêm bằng API/script bổ sung, không xoá cái cũ.
