@@ -74,6 +74,7 @@ open the **Notifications** menu (*My space* group) to see everything, mark as re
   and — if you are a direct manager of employees — **Manager alerts**: **Employee is late** / **Employee leaves early** (notified when someone you manage
   checks in late or checks out before the shift ends, using the company's tolerance) and **Employee is absent** (notified when someone has a shift but still has not checked in
   after it started; set the delay in **Alert after shift start (minutes)**, from 5 to 120, default 15). Each shift is reported only once; flexible shifts, public holidays and days with an approved leave are skipped.
+  There is also **Employee forgot to check out**: notified when someone checked in but still has not checked out after the shift ended (set the delay in **Alert after shift end (minutes)**, 5–120, default 15; each shift is reported once; flexible shifts are skipped).
   Turn them on or off, then click **Save**.
 - **Send test notification**: turn on at least one type and click it; a few seconds later the device that receives your alerts shows a notification (and it is also kept in the inbox). If you see nothing, check the app's notification
   permission in your phone settings; if the app says "Push notifications are not enabled on the server", tell your system administrator.

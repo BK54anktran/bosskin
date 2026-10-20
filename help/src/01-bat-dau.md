@@ -74,6 +74,7 @@ mở menu **Thông báo** (nhóm *Của tôi*) để xem toàn bộ, đánh dấ
   và — nếu bạn là quản lý trực tiếp của nhân viên — **Báo cho quản lý**: **Nhân viên đi trễ** / **Nhân viên về sớm** (báo khi nhân viên bạn quản lý
   check-in trễ hoặc check-out sớm hơn giờ kết thúc ca, theo dung sai của công ty) và **Nhân viên vắng mặt** (báo khi nhân viên có ca nhưng quá giờ vào ca mà vẫn chưa check-in;
   chọn số phút ở ô **Báo sau khi quá giờ vào ca (phút)**, từ 5 đến 120, mặc định 15). Mỗi ca chỉ báo một lần; không báo cho ca linh hoạt, ngày lễ nghỉ, ngày nhân viên đã có đơn nghỉ được duyệt.
+  Thêm **Nhân viên quên check-out**: báo khi nhân viên đã check-in nhưng quá giờ kết thúc ca mà vẫn chưa check-out (chọn số phút ở ô **Báo sau khi quá giờ kết thúc ca (phút)**, 5–120, mặc định 15; mỗi ca báo một lần; không báo cho ca linh hoạt).
   Bật / tắt rồi bấm **Lưu**.
 - **Gửi thông báo thử**: bật ít nhất một loại rồi bấm, vài giây sau máy đang nhận thông báo của bạn hiện một thông báo (và thông báo cũng nằm trong hộp thư). Không thấy thì kiểm tra quyền thông báo
   của ứng dụng trong cài đặt điện thoại; nếu app báo "Máy chủ chưa bật thông báo đẩy" thì báo quản trị hệ thống.

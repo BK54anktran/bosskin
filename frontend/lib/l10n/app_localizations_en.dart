@@ -6180,8 +6180,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get absentMinutesInvalid => 'Enter a number of minutes from 5 to 120';
 
   @override
+  String get missedCheckoutAlertTitle => 'Employee forgot to check out';
+
+  @override
+  String get missedCheckoutAlertDesc =>
+      'Notify when someone you manage checked in but has not checked out after their shift ended.';
+
+  @override
+  String get missedCheckoutMinutesLabel => 'Alert after shift end (minutes)';
+
+  @override
   String get notificationsNothingToSet =>
-      'This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave / absence alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual.';
+      'This account is not linked to an employee, so there are no shift or check-in / check-out reminders. The late / early-leave / absence / missed check-out alerts appear only when you are the direct manager of at least one employee (set under Employees → Direct manager). Your inbox still works as usual.';
 
   @override
   String get noShiftMaxSessionHours => 'Max hours per punch (no shift)';

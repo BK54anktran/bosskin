@@ -101,6 +101,19 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
         return notifAbsentMinutes != null ? notifAbsentMinutes : DEFAULT_ABSENT_MINUTES;
     }
 
+    /** Quản lý: nhận báo khi nhân viên mình quản lý trực tiếp quên check-out — quá giờ ra ca {@link #notifMissedCheckoutMinutes} phút mà chưa check-out (V42). */
+    @Column(name = "notif_missed_checkout_alert", nullable = false)
+    @Builder.Default
+    private boolean notifMissedCheckoutAlert = false;
+
+    /** Số phút chờ sau giờ ra ca trước khi báo quên check-out (5–120); null = {@link #DEFAULT_ABSENT_MINUTES}. */
+    @Column(name = "notif_missed_checkout_minutes")
+    private Integer notifMissedCheckoutMinutes;
+
+    public int effectiveMissedCheckoutMinutes() {
+        return notifMissedCheckoutMinutes != null ? notifMissedCheckoutMinutes : DEFAULT_ABSENT_MINUTES;
+    }
+
     @Column(name = "enabled", nullable = false)
     @Builder.Default
     private boolean enabled = true;

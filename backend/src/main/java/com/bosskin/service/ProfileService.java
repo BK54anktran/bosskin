@@ -208,6 +208,13 @@ public class ProfileService {
             u.setNotifAbsentMinutes(req.getAbsentMinutes());
         }
         if (req.getAbsentAlert() != null) u.setNotifAbsentAlert(req.getAbsentAlert());
+        if (req.getMissedCheckoutMinutes() != null) {
+            if (req.getMissedCheckoutMinutes() < User.MIN_ABSENT_MINUTES || req.getMissedCheckoutMinutes() > User.MAX_ABSENT_MINUTES) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.profile.missed_checkout_minutes_invalid");
+            }
+            u.setNotifMissedCheckoutMinutes(req.getMissedCheckoutMinutes());
+        }
+        if (req.getMissedCheckoutAlert() != null) u.setNotifMissedCheckoutAlert(req.getMissedCheckoutAlert());
         userRepository.save(u);
         return toNotificationSettingsResponse(u);
     }
@@ -250,6 +257,8 @@ public class ProfileService {
                 .earlyLeaveAlert(u.isNotifEarlyLeaveAlert())
                 .absentAlert(u.isNotifAbsentAlert())
                 .absentMinutes(u.effectiveAbsentMinutes())
+                .missedCheckoutAlert(u.isNotifMissedCheckoutAlert())
+                .missedCheckoutMinutes(u.effectiveMissedCheckoutMinutes())
                 .manager(u.getEmployeeId() != null && employeeRepository.existsByManagerIdAndStatusNot(
                         u.getEmployeeId(), com.bosskin.entity.Employee.Status.INACTIVE))
                 .build();

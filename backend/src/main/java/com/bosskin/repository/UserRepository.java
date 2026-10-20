@@ -49,7 +49,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.checkInOutNotifMinutes IS NOT NULL AND EXISTS (SELECT 1 FROM FcmToken t WHERE t.userId = u.id)")
     List<User> findAllWithDeviceAndCheckInOutNotif();
 
-    /** Quản lý (tài khoản gắn nhân viên, còn hoạt động) đã bật báo nhân viên vắng (V41). */
-    @Query("SELECT u FROM User u JOIN FETCH u.company WHERE u.notifAbsentAlert = true AND u.enabled = true AND u.employeeId IS NOT NULL")
-    List<User> findAbsentAlertManagers();
+    /** Quản lý (tài khoản gắn nhân viên, còn hoạt động) đã bật báo nhân viên vắng (V41) hoặc quên check-out (V42). */
+    @Query("SELECT u FROM User u JOIN FETCH u.company WHERE (u.notifAbsentAlert = true OR u.notifMissedCheckoutAlert = true) AND u.enabled = true AND u.employeeId IS NOT NULL")
+    List<User> findAlertManagers();
 }

@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
 import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.service.AbsentAlertScheduler;
+import com.bosskin.service.ManagerAttendanceAlertScheduler;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +27,7 @@ class AbsentAlertTest extends IntegrationTest {
     private static final LocalDate MON = LocalDate.of(2026, 11, 2);      // HC 08:00–17:00
     private static final LocalDate NOV_24 = LocalDate.of(2026, 11, 24);  // ngày lễ mẫu, nghỉ có lương
 
-    @Autowired AbsentAlertScheduler scheduler;
+    @Autowired ManagerAttendanceAlertScheduler scheduler;
     @Autowired ShiftAssignmentRepository assignRepo;
     @Autowired JdbcTemplate jdbc;
 

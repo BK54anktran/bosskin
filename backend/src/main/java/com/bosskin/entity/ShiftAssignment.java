@@ -109,6 +109,10 @@ public class ShiftAssignment {
     @Column(name = "absent_alert_sent_at")
     private LocalDateTime absentAlertSentAt;
 
+    /** V42: đã báo quản lý nhân viên quên check-out cho phân ca này. */
+    @Column(name = "missed_checkout_alert_sent_at")
+    private LocalDateTime missedCheckoutAlertSentAt;
+
     @PrePersist
     void prePersist() { createdAt = com.bosskin.core.CompanyZone.now(); }
 

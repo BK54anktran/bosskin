@@ -11387,10 +11387,28 @@ abstract class AppLocalizations {
   /// **'Nhập số phút từ 5 đến 120'**
   String get absentMinutesInvalid;
 
+  /// No description provided for @missedCheckoutAlertTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên quên check-out'**
+  String get missedCheckoutAlertTitle;
+
+  /// No description provided for @missedCheckoutAlertDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo khi nhân viên bạn quản lý đã check-in nhưng quá giờ kết thúc ca mà vẫn chưa check-out.'**
+  String get missedCheckoutAlertDesc;
+
+  /// No description provided for @missedCheckoutMinutesLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo sau khi quá giờ kết thúc ca (phút)'**
+  String get missedCheckoutMinutesLabel;
+
   /// No description provided for @notificationsNothingToSet.
   ///
   /// In vi, this message translates to:
-  /// **'Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm / vắng mặt chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.'**
+  /// **'Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm / vắng mặt / quên check-out chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.'**
   String get notificationsNothingToSet;
 
   /// No description provided for @noShiftMaxSessionHours.

@@ -37,6 +37,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   bool _earlyLeaveAlert = false;
   bool _absentAlert = false;
   final _absentMinutesCtrl = TextEditingController(text: '15');
+  bool _missedCheckoutAlert = false;
+  final _missedCheckoutMinutesCtrl = TextEditingController(text: '15');
 
   /// Nhắc ca / check-in cần gắn nhân viên; tài khoản quản trị công ty không có thì chỉ có mục báo cho quản lý (nếu có).
   bool get _hasEmployee => AuthService.instance.currentUser?.employeeId != null;
@@ -50,12 +52,18 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   @override
   void dispose() {
     _absentMinutesCtrl.dispose();
+    _missedCheckoutMinutesCtrl.dispose();
     super.dispose();
   }
 
   /// Số phút báo vắng hợp lệ (5–120) hoặc null.
-  int? get _absentMinutes {
-    final v = int.tryParse(_absentMinutesCtrl.text.trim());
+  int? get _absentMinutes => _parseAlertMinutes(_absentMinutesCtrl);
+
+  /// Số phút báo quên check-out hợp lệ (5–120) hoặc null.
+  int? get _missedCheckoutMinutes => _parseAlertMinutes(_missedCheckoutMinutesCtrl);
+
+  static int? _parseAlertMinutes(TextEditingController ctrl) {
+    final v = int.tryParse(ctrl.text.trim());
     return v != null && v >= 5 && v <= 120 ? v : null;
   }
 
@@ -78,6 +86,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         _earlyLeaveAlert = n.earlyLeaveAlert;
         _absentAlert = n.absentAlert;
         _absentMinutesCtrl.text = '${n.absentMinutes}';
+        _missedCheckoutAlert = n.missedCheckoutAlert;
+        _missedCheckoutMinutesCtrl.text = '${n.missedCheckoutMinutes}';
       });
     } catch (e) {
       if (mounted) setState(() => _error = serverMsg(e));
@@ -86,7 +96,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
     }
   }
 
-  bool get _wantsPush => _shiftEnabled || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert || _absentAlert;
+  bool get _wantsPush => _shiftEnabled || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert || _absentAlert || _missedCheckoutAlert;
 
   void _snack(String msg, {bool success = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -98,7 +108,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   /// Gắn thiết bị này vào tài khoản (nếu có bật gì) và lưu cài đặt.
   Future<void> _save() async {
     final s = AppLocalizations.of(context);
-    if (_manager && _absentAlert && _absentMinutes == null) {
+    if (_manager && ((_absentAlert && _absentMinutes == null) || (_missedCheckoutAlert && _missedCheckoutMinutes == null))) {
       _snack(s.absentMinutesInvalid);
       return;
     }
@@ -114,6 +124,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           earlyLeaveAlert: false,
           absentAlert: false,
           absentMinutes: _absentMinutes,
+          missedCheckoutAlert: false,
+          missedCheckoutMinutes: _missedCheckoutMinutes,
         );
       } else {
         // Bản web: trình duyệt chỉ cho xin quyền thông báo ngay sau một lần bấm nút
@@ -130,6 +142,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           earlyLeaveAlert: _earlyLeaveAlert,
           absentAlert: _absentAlert,
           absentMinutes: _absentMinutes,
+          missedCheckoutAlert: _missedCheckoutAlert,
+          missedCheckoutMinutes: _missedCheckoutMinutes,
         );
       }
       await _load();
@@ -165,6 +179,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         earlyLeaveAlert: _earlyLeaveAlert,
         absentAlert: _absentAlert,
         absentMinutes: _absentMinutes,
+        missedCheckoutAlert: _missedCheckoutAlert,
+        missedCheckoutMinutes: _missedCheckoutMinutes,
       );
       await ProfileService.instance.sendTestNotification(
         title: s.notificationTestTitle,
@@ -290,18 +306,31 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
                       ),
                       if (_absentAlert) ...[
                         const SizedBox(height: 12),
-                        TextFormField(
+                        _MinutesField(
                           controller: _absentMinutesCtrl,
+                          label: s.absentMinutesLabel,
+                          invalidText: s.absentMinutesInvalid,
+                          valid: _absentMinutes != null,
                           enabled: !busy,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          autovalidateMode: AutovalidateMode.always,
-                          validator: (_) => _absentMinutes == null ? s.absentMinutesInvalid : null,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText: s.absentMinutesLabel,
-                            labelStyle: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                          ),
+                          onChanged: () => setState(() {}),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      _NotifRow(
+                        title: s.missedCheckoutAlertTitle,
+                        subtitle: s.missedCheckoutAlertDesc,
+                        value: _missedCheckoutAlert,
+                        onChanged: busy ? null : (v) => setState(() => _missedCheckoutAlert = v),
+                      ),
+                      if (_missedCheckoutAlert) ...[
+                        const SizedBox(height: 12),
+                        _MinutesField(
+                          controller: _missedCheckoutMinutesCtrl,
+                          label: s.missedCheckoutMinutesLabel,
+                          invalidText: s.absentMinutesInvalid,
+                          valid: _missedCheckoutMinutes != null,
+                          enabled: !busy,
+                          onChanged: () => setState(() {}),
                         ),
                       ],
                     ],
@@ -345,6 +374,42 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Ô nhập số phút của các mục báo cho quản lý (5–120).
+class _MinutesField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final String invalidText;
+  final bool valid;
+  final bool enabled;
+  final VoidCallback onChanged;
+
+  const _MinutesField({
+    required this.controller,
+    required this.label,
+    required this.invalidText,
+    required this.valid,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      autovalidateMode: AutovalidateMode.always,
+      validator: (_) => valid ? null : invalidText,
+      onChanged: (_) => onChanged(),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+      ),
     );
   }
 }

@@ -365,7 +365,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V41** (`V41__absent_alert.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V42** (`V42__missed_checkout_alert.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -383,7 +383,8 @@ V38 khung giờ tính công (`time_bands`, `salary_grade_band_rates`, `attendanc
 V39 phiếu lương theo khoảng ngày (`payrolls.period_type` MONTHLY | CUSTOM, unique `uq_payroll_monthly` + `uq_payroll_period`; `POST /payrolls/generate` nhận `{from,to}`; xem `docs/thiet-ke/phieu-luong-khoang-ngay.md`)
 V40 khối thông tin đầu phiếu lương do công ty khai (`salary_formulas.display_vars`, `payrolls.display_entries`; nhóm `displayVars` của công thức, không cộng vào lương, trống = 5 dòng mặc định; xem `docs/he-thong/nghiep-vu.md`)
 V41 báo quản lý khi nhân viên vắng (`users.notif_absent_alert` / `notif_absent_minutes`, `shift_assignments.absent_alert_sent_at`; xem mục "Thông báo dùng chung")
-→ Migration tiếp theo phải là **V42**
+V42 báo quản lý khi nhân viên quên check-out (`users.notif_missed_checkout_alert` / `notif_missed_checkout_minutes`, `shift_assignments.missed_checkout_alert_sent_at`; xem mục "Thông báo dùng chung")
+→ Migration tiếp theo phải là **V43**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -661,12 +662,15 @@ V41 báo quản lý khi nhân viên vắng (`users.notif_absent_alert` / `notif_
 - FE: màn `/notifications` (`screens/notifications/`: tab Hộp thư + Cài đặt), menu "Thông báo" nhóm *Của tôi*, chuông dùng chung `NotificationTile`; `NotificationService.refreshInbox()` tải hộp thư (khi mở app, mỗi 2 phút, khi có push);
   hộp thư **không** còn lưu ở SharedPreferences. Lịch sử chấm công cá nhân (`GET /attendances/self/history`) trả thêm toạ độ vào / ra (`AttendanceDTO.Response.fromSelf`) — chip vị trí nhỏ ở màn Check-in.
   Test: `NotificationInboxTest`, `FcmTokenTest`.
-- V41 báo vắng (`ATTENDANCE_ABSENT`, 20/10/2026): quản lý bật "Nhân viên vắng mặt" + ô "Báo sau khi quá giờ vào ca (phút)" (`users.notif_absent_alert`, `notif_absent_minutes` NULL = 15, hợp lệ 5–120,
-  sai → `error.profile.absent_minutes_invalid`; `PATCH /profile/notification-settings` nhận `absentAlert` / `absentMinutes`, null = giữ nguyên). Khác báo đi trễ: nhân viên không phải bấm gì — việc nền `AbsentAlertScheduler`
-  (`@Scheduled` mỗi 5 phút) quét phân ca hôm qua + hôm nay của nhân viên ACTIVE do quản lý đó quản lý trực tiếp; báo khi `giờ vào ca + N ≤ bây giờ < giờ vào ca + N + 60 phút` (cửa sổ 60 phút để khởi động lại / bật công tắc muộn không báo dồn)
-  và chưa hết ca. Bỏ qua: ca linh hoạt, ngày lễ nghỉ, đơn nghỉ đã duyệt (nghỉ theo giờ khi khung nghỉ chạm [giờ vào ca, giờ vào ca + N]), đã có công thực sự (`isActuallyPresent`), công ty tắt `ATT_SELF` / `SHIFT_BASIC`.
-  Chống trùng: `ShiftAssignmentRepository.claimAbsentAlert` = `UPDATE … SET absent_alert_sent_at WHERE id = ? AND absent_alert_sent_at IS NULL`, chỉ gửi khi cập nhật được 1 dòng, mỗi lần chiếm một giao dịch riêng
-  (tối đa một lần / phân ca, an toàn khi nhiều instance; gửi lỗi sau khi chiếm thì không gửi bù). Giờ lấy từ bean `Clock` đổi sang múi giờ công ty của quản lý. Test: `AbsentAlertTest`.
+- V41 báo vắng (`ATTENDANCE_ABSENT`, 20/10/2026) + V42 báo quên check-out (`ATTENDANCE_MISSED_CHECKOUT`, 20/10/2026): quản lý bật "Nhân viên vắng mặt" / "Nhân viên quên check-out" kèm ô số phút ở Thông báo → Cài đặt
+  (`users.notif_absent_alert` + `notif_absent_minutes`, `notif_missed_checkout_alert` + `notif_missed_checkout_minutes`; phút NULL = 15, hợp lệ 5–120, sai → `error.profile.absent_minutes_invalid` / `error.profile.missed_checkout_minutes_invalid`;
+  `PATCH /profile/notification-settings` nhận `absentAlert` / `absentMinutes` / `missedCheckoutAlert` / `missedCheckoutMinutes`, null = giữ nguyên). Khác báo đi trễ / về sớm: nhân viên không phải bấm gì — việc nền
+  `ManagerAttendanceAlertScheduler` (`@Scheduled` mỗi 5 phút, một vòng quét cho cả hai loại) quét phân ca hôm qua + hôm nay của nhân viên ACTIVE do quản lý đó quản lý trực tiếp, bỏ qua ca linh hoạt:
+  **vắng** khi `giờ vào ca + N ≤ bây giờ < giờ vào ca + N + 60 phút`, ca chưa hết, chưa có công thực sự (`isActuallyPresent`), không ngày lễ nghỉ, không có đơn nghỉ đã duyệt (nghỉ theo giờ khi khung nghỉ chạm [giờ vào ca, giờ vào ca + N]);
+  **quên check-out** khi `giờ ra ca + N ≤ bây giờ < giờ ra ca + N + 60 phút` (ca qua đêm: giờ ra ở ngày hôm sau), dòng công chưa duyệt có giờ vào (chấm hoặc sửa tay) mà chưa có giờ ra — ca không check-in nào là vắng chứ không phải quên check-out.
+  Cửa sổ 60 phút để khởi động lại / bật công tắc muộn không báo dồn. Cả hai bỏ qua công ty tắt `ATT_SELF` / `SHIFT_BASIC`.
+  Chống trùng: `ShiftAssignmentRepository.claimAbsentAlert` / `claimMissedCheckoutAlert` = `UPDATE … SET <absent_alert_sent_at | missed_checkout_alert_sent_at> WHERE id = ? AND <cột> IS NULL`, chỉ gửi khi cập nhật được 1 dòng, mỗi lần chiếm một giao dịch riêng
+  (tối đa một lần / phân ca / loại, hai loại độc lập, an toàn khi nhiều instance; gửi lỗi sau khi chiếm thì không gửi bù). Giờ lấy từ bean `Clock` đổi sang múi giờ công ty của quản lý. Test: `AbsentAlertTest`, `MissedCheckoutAlertTest`.
 
 ## Màn hình Flutter
 | Screen | Path |
