@@ -1,12 +1,13 @@
 {
     "name": "BossKin",
     "short_name": "BossKin",
+    "lang": "vi",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "theme_color": "#2563EB",
+    "description": "Chấm công, xếp ca, nghỉ phép và tính lương cho doanh nghiệp vừa và nhỏ.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
