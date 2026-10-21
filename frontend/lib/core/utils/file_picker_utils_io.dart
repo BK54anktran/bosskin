@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 
 Future<({Uint8List bytes, String filename})?> pickImageFile() async {
@@ -14,10 +15,15 @@ Future<({Uint8List bytes, String filename})?> pickImageFile() async {
   return (bytes: bytes, filename: filename);
 }
 
-/// Bước N — chọn file tài liệu nhân sự. Bản mobile/desktop chỉ chọn được ảnh (chưa có file picker chung).
+/// Bước N — chọn file tài liệu nhân sự (PDF / ảnh / Word) bằng hộp chọn file của hệ thống.
 Future<({Uint8List bytes, String filename})?> pickDocumentFile() async {
-  final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
-  if (picked == null) return null;
-  final bytes = await picked.readAsBytes();
-  return (bytes: bytes, filename: picked.name.isNotEmpty ? picked.name : 'document.jpg');
+  final res = await FilePicker.platform.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx'],
+    withData: true,
+  );
+  final f = res?.files.single;
+  final bytes = f?.bytes;
+  if (f == null || bytes == null) return null;
+  return (bytes: bytes, filename: f.name);
 }

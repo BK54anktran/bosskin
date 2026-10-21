@@ -43,6 +43,8 @@ dependencies:
 
   # File picker & saver
   image_picker: ^1.1.2
+  file_picker: ^8.1.6      # chọn file Excel / tài liệu trên Android, iOS (không cần quyền: dùng hộp chọn của hệ thống)
+  share_plus: ^10.1.4      # xuất file trên Android, iOS: mở bảng chia sẻ để lưu / gửi
   http_parser: ^4.0.2
   path_provider: ^2.1.4
 

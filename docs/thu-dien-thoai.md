@@ -41,6 +41,7 @@ Mục tiêu: đi hết checklist trên **ít nhất 1 máy Android** mà không 
 | 22 | Xoay màn hình / màn nhỏ | Xoay ngang; thử trên máy màn 5–6 inch | Không tràn chữ, không nút bị che | |
 | 23 | Pin / chạy nền | Để app nền 1 ngày | Không hao pin bất thường (Cài đặt → Pin) | |
 | 24 | Gửi thông báo thử | Hồ sơ → Cài đặt thông báo → bật một loại → **Gửi thông báo thử** | Vài giây sau nhận thông báo "BossKin — thông báo thử" (cả khi app đang mở và khi đã về màn hình chính); tắt hết các loại thì app nhắc bật trước | |
+| 25 | Xuất / nhập Excel | Chấm công → ⋯ → Xuất Excel; chọn nơi lưu (Tệp / Drive / Zalo…); sửa file rồi ⋯ → Nhập Excel, chọn file .xlsx vừa lưu | Xuất mở bảng chia sẻ của hệ thống và file mở được bằng Excel; nhập chọn được file, hiện hộp xem trước rồi mới ghi (Android dùng `share_plus` + `file_picker`, không cần cấp quyền bộ nhớ) | |
 
 ## Lỗi chặn là gì
 

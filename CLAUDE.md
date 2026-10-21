@@ -789,6 +789,11 @@ V44 điền `payrolls.period_from/period_to` cho phiếu tháng cũ còn NULL (t
   `companyNow()` / `companyToday()` thay `DateTime.now()` cho ngày giờ nghiệp vụ (giữ `DateTime.now()` chỉ khi đo thời gian thực). Không viết cứng ₫ / đ. Bảng tiền tệ FE phải khớp `CompanyCurrency.java`.
 - Chỉ đổi cách hiển thị tiền, không quy đổi số liệu; thuế / BH vẫn theo quy định Việt Nam (`tax_policies`). Test: `CompanyZoneTest`, `CompanyRegionalTest`.
 
+### Xuất / nhập file trên điện thoại (21/10/2026)
+- `core/utils/file_saver_utils*.dart` (`saveFileToDevice`) và `file_picker_excel_utils*.dart` / `file_picker_utils*.dart` có bản web (`dart:html`) và bản io. Bản io dùng
+  `share_plus` (mở bảng chia sẻ của hệ thống để lưu / gửi — trước đây ghi vào thư mục riêng của app nên người dùng không thấy file) và `file_picker` (chọn .xlsx / tài liệu;
+  trước đây `pickExcelFile` trả null nên Nhập Excel không làm gì). Không cần quyền bộ nhớ. Mọi màn xuất / nhập Excel phải đi qua các hàm này, đừng gọi `dart:html` / `dart:io` trực tiếp.
+
 ### Hover cursor
 - Widget có `onTap`/`onPressed` trên desktop → thêm `MouseRegion(cursor: SystemMouseCursors.click)` để hiện bàn tay khi hover.
 
