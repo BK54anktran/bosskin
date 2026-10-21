@@ -28,3 +28,24 @@ jobs:
         run: python3 tools/ci/check_sitemap.py
       - name: Bản tiếng Anh của trang giới thiệu khớp nguồn
         run: python3 tools/landing/build_i18n.py --check
+
+  # Gói trang trợ giúp sang repo công khai bosskin-releases (release help-latest): landing/Dockerfile tải về thay vì git clone repo mã nguồn.
+  publish-help:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: sitemap
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đăng help-latest lên bosskin-releases
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_REPO: BK54anktran/bosskin-releases
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::Chưa có RELEASES_TOKEN — bỏ qua."; exit 0; fi
+          tar -czf "$RUNNER_TEMP/bosskin-help.tar.gz" -C help $(cd help && ls *.html) img img-en en
+          gh release view help-latest >/dev/null 2>&1 || gh release create help-latest \
+            --title "Trang trợ giúp (bản build mới nhất của main)" --prerelease \
+            --notes "File do workflow site-check.yml tự cập nhật; landing/Dockerfile tải về khi build image."
+          gh release upload help-latest "$RUNNER_TEMP/bosskin-help.tar.gz" --clobber
+          gh release edit help-latest --notes "Commit: ${GITHUB_SHA}  ·  Run: ${GITHUB_RUN_NUMBER}"
