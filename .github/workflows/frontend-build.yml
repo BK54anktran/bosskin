@@ -9,6 +9,7 @@ name: Frontend build
 # - Nhánh main + có khoá thật: APK được đăng thành bosskin.apk ở release "app-latest" — trang giới thiệu (nút "Tải cho Android")
 #   tải file này. Khoá gốc: frontend/android/app/release.jks + key.properties trên máy dev (không commit), xem landing/README.md.
 # - Số phiên bản: tên theo pubspec, số build = số lần chạy workflow (versionCode luôn tăng).
+# - APK chỉ build khi chạy tay và tích ô apk (không build theo mỗi push).
 # - 3 job: check (analyze + chuỗi + test) → web và apk chạy song song trên 2 máy riêng; APK lỗi không chặn gói web.
 #   Job apk dọn bớt công cụ cài sẵn trên runner trước khi build (đã từng hết đĩa giữa lúc build APK).
 on:
@@ -29,6 +30,11 @@ on:
       - 'backend/src/main/java/com/bosskin/core/FeatureRoutes.java'
       - '.github/workflows/frontend-build.yml'
   workflow_dispatch:
+    inputs:
+      apk:
+        description: 'Build thêm APK Android (mặc định không build — tốn ~8 phút Actions)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # đăng APK lên release app-latest
@@ -138,6 +144,8 @@ jobs:
           retention-days: 30
 
   apk:
+    # Chỉ chạy tay: Actions → Frontend build → Run workflow → tích ô apk. Giữ trong cùng workflow để số build (versionCode = run_number) luôn tăng.
+    if: github.event_name == 'workflow_dispatch' && inputs.apk
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 40

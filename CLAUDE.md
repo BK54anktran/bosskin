@@ -19,7 +19,7 @@
 2b. **Triển khai (Vibe Host API / Web) chỉ làm SAU KHI CI của chính commit đó đã xanh** (Frontend build, API jar, Site checks — xem `mcp__github__actions_list`
    hoặc `api.github.com/repos/BK54anktran/bosskin/actions/runs/<id>`). Web lấy gói dựng từ CI nên redeploy khi CI còn chạy = ra bản cũ. Push → đợi CI xanh → redeploy → `wait_for_job`;
    CI đỏ thì sửa, không triển khai. Triển khai chỉ làm khi chủ dự án yêu cầu.
-   Với Web chỉ cần các job `check` + `web` của Frontend build xanh — job `apk` (build Android) chạy lâu và **không chặn** triển khai, không cần đợi.
+   Với Web chỉ cần các job `check` + `web` của Frontend build xanh — job `apk` (build Android) chỉ chạy tay, **không chặn** triển khai.
 2c. **Đã có người dùng thử (từ 21/10/2026) → không triển khai bừa bãi, chỉ triển khai vào buổi tối** (từ 18:00 giờ Việt Nam trở đi, ngoài giờ mọi người đang dùng).
    Ban ngày vẫn được commit / push `main` / chờ CI xanh, nhưng **không** redeploy API / Web (kể cả khi chủ dự án nói "triển khai" lúc ban ngày: báo lại là sẽ triển khai tối nay và hẹn lịch `send_later`,
    trừ khi chủ dự án nói rõ "triển khai ngay, chấp nhận gián đoạn" cho lần đó — sự cố nghiêm trọng đang chặn người dùng cũng do chủ dự án quyết). Gộp nhiều thay đổi vào một lần triển khai tối, đừng triển khai lắt nhắt từng commit.
@@ -396,7 +396,7 @@ Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụ
 → Migration tiếp theo phải là **V46**
 
 ## Vận hành (Bước 2)
-- Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
+- Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
   secrets `ANDROID_KEYSTORE_*`; thiếu thì ký debug). Gradle 8.14.3, AGP 8.11.1, Kotlin 2.2.20; Gradle heap 4G (`gradle.properties`).
 - Web build với `--pwa-strategy=none` + nginx `no-cache` cho `index.html` / `main.dart.js` / `flutter_bootstrap.js`: sau mỗi lần triển khai chỉ cần tải lại trang là thấy bản mới (trước đây service worker giữ bản cũ, phải xoá dữ liệu trình duyệt).
 - Runbook: `docs/runbook.md` (biến môi trường, deploy, rollback, sao lưu/khôi phục DB, sự cố). Đổi cách deploy/biến môi trường → sửa runbook.
