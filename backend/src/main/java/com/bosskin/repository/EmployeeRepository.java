@@ -25,6 +25,11 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     long countByCompanyIdAndDepartmentId(Long companyId, Long departmentId);
 
     /** D10: số NV theo phòng ban trong một câu (cây phòng ban trước đây nạp toàn bộ NV từng phòng). */
+    /** Khoá dòng nhân viên tới hết giao dịch: nối tiếp các yêu cầu tạo phiếu lương cùng nhân viên (kiểm tra chồng ngày rồi mới ghi). */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e.id FROM Employee e WHERE e.id = :id")
+    List<Long> lockById(@Param("id") Long id);
+
     @Query("SELECT e.department.id, COUNT(e) FROM Employee e WHERE e.company.id = :companyId GROUP BY e.department.id")
     List<Object[]> countByDepartment(@Param("companyId") Long companyId);
     long countByPositionIdAndCompanyId(Long positionId, Long companyId);

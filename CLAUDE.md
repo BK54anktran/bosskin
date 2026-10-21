@@ -366,7 +366,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V43** (`V43__audit_permission_module.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V44** (`V44__payroll_period_backfill.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -386,7 +386,8 @@ V40 khối thông tin đầu phiếu lương do công ty khai (`salary_formulas.
 V41 báo quản lý khi nhân viên vắng (`users.notif_absent_alert` / `notif_absent_minutes`, `shift_assignments.absent_alert_sent_at`; xem mục "Thông báo dùng chung")
 V42 báo quản lý khi nhân viên quên check-out (`users.notif_missed_checkout_alert` / `notif_missed_checkout_minutes`, `shift_assignments.missed_checkout_alert_sent_at`; xem mục "Thông báo dùng chung")
 V43 quyền xem nhật ký `AUDIT_VIEW` tách sang nhóm riêng `AUDIT` (trước nằm nhóm `COMPANY`, là quyền `*_VIEW` duy nhất của nhóm nên `PermissionConsistencyService` coi là "quyền xem" của cả nhóm và tự thêm lại mỗi lần lưu khi vai trò còn `COMPANY_MANAGE` → không tắt được; test `AuditPermissionTest`)
-→ Migration tiếp theo phải là **V44**
+V44 điền `payrolls.period_from/period_to` cho phiếu tháng cũ còn NULL (theo ngày chốt kỳ hiện tại của công ty) để kiểm tra chồng ngày bắt được; `PayrollService.requireNoOverlap` khoá dòng nhân viên (`EmployeeRepository.lockById`) nên hai yêu cầu tạo phiếu cùng lúc không cùng lọt qua (test `PayrollCustomPeriodTest.concurrentOverlapOnlyOne`)
+→ Migration tiếp theo phải là **V45**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web + apk song song trên 2 máy, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

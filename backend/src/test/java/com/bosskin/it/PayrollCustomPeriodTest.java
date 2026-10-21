@@ -132,4 +132,23 @@ class PayrollCustomPeriodTest extends IntegrationTest {
         assertThat(patched.path("displayEntries").path("X").path("amount").asDouble()).isEqualTo(7.0);
         assertThat(patched.path("grossSalary").asDouble()).isEqualTo(2000d);
     }
+
+    @Test
+    @DisplayName("Hai yêu cầu tạo phiếu chồng ngày cùng lúc: chỉ một phiếu được tạo")
+    void concurrentOverlapOnlyOne() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        String accountant = c.tokenOf(c.emp(2));
+        long formula = api.post(c.adminToken, "/api/v1/salary-formulas", Map.of(
+            "salaryGradeId", c.salaryGrades.get("NGAY300"), "name", "Cố định",
+            "effectiveDate", "2026-01-01", "expressionGross", "1000", "expressionNet", "GROSS")).expectOk().id();
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var a = pool.submit(() -> { start.await(); return api.post(accountant, "/api/v1/payrolls/generate", generate(c, e, formula, "2026-12-01", "2026-12-10")).status(); });
+        var b = pool.submit(() -> { start.await(); return api.post(accountant, "/api/v1/payrolls/generate", generate(c, e, formula, "2026-12-05", "2026-12-15")).status(); });
+        start.countDown();
+        int sa = a.get(), sb = b.get();
+        pool.shutdown();
+        assertThat(java.util.List.of(sa, sb)).as("một 201, một 409").containsExactlyInAnyOrder(201, 409);
+    }
 }

@@ -102,6 +102,8 @@ public class PayrollService {
     }
 
     private void requireNoOverlap(Long employeeId, PayrollPeriod period, Long excludeId) {
+        // nối tiếp theo nhân viên: hai yêu cầu cùng lúc không cùng lọt qua kiểm tra chồng ngày
+        employeeRepository.lockById(employeeId);
         var clash = payrollRepository.findOverlapping(employeeId, period.from(), period.to(), excludeId);
         if (!clash.isEmpty()) {
             Payroll c = clash.get(0);
