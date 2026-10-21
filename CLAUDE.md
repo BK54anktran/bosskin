@@ -20,6 +20,10 @@
    hoặc `api.github.com/repos/BK54anktran/bosskin/actions/runs/<id>`). Web lấy gói dựng từ CI nên redeploy khi CI còn chạy = ra bản cũ. Push → đợi CI xanh → redeploy → `wait_for_job`;
    CI đỏ thì sửa, không triển khai. Triển khai chỉ làm khi chủ dự án yêu cầu.
    Với Web chỉ cần các job `check` + `web` của Frontend build xanh — job `apk` (build Android) chạy lâu và **không chặn** triển khai, không cần đợi.
+2c. **Đã có người dùng thử (từ 21/10/2026) → không triển khai bừa bãi, chỉ triển khai vào buổi tối** (từ 18:00 giờ Việt Nam trở đi, ngoài giờ mọi người đang dùng).
+   Ban ngày vẫn được commit / push `main` / chờ CI xanh, nhưng **không** redeploy API / Web (kể cả khi chủ dự án nói "triển khai" lúc ban ngày: báo lại là sẽ triển khai tối nay và hẹn lịch `send_later`,
+   trừ khi chủ dự án nói rõ "triển khai ngay, chấp nhận gián đoạn" cho lần đó — sự cố nghiêm trọng đang chặn người dùng cũng do chủ dự án quyết). Gộp nhiều thay đổi vào một lần triển khai tối, đừng triển khai lắt nhắt từng commit.
+   Trước khi triển khai: kiểm tra CI xanh (quy tắc 2b), sao lưu DB nếu có migration phá cột (xem runbook), sau khi xong xem log khởi động + thử đăng nhập.
 3. **KHÔNG BAO GIỜ tự xoá / reset dữ liệu** (kể cả DB dev): không chạy `dev\reset-db.cmd`, không DROP/TRUNCATE,
    không Flyway clean nếu chủ dự án chưa đồng ý rõ ràng trong lần đó. Migration mới chỉ cần khởi động lại backend
    (Flyway tự chạy phần thêm). Cần dữ liệu mẫu mới → thêm bằng API/script bổ sung, không xoá cái cũ.
