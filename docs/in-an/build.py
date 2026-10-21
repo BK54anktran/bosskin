@@ -6,12 +6,14 @@ Kịch bản bán hàng: kich-ban-ban-hang.md (bản gốc, sửa ở đây) →
   python docs/in-an/build.py            → docs/in-an/pdf/*.pdf, *.docx, anh/*.png (ảnh từng trang, 200 dpi — cần pdftoppm), preview/*.png
 Biến CHROMIUM_PATH: dùng Chromium có sẵn thay vì bản Playwright tải về.
 """
-import glob, os, pathlib, re, shutil, subprocess
+import glob, os, pathlib, re, shutil, subprocess, sys
 import markdown
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
-DOCS = ['poster-a3', 'poster-bang-gia-a3', 'to-gioi-thieu-a4', 'phieu-dang-ky-a4', 'kich-ban-ban-hang']
+ALL_DOCS = ['poster-a3', 'poster-bang-gia-a3', 'to-gioi-thieu-a4', 'phieu-dang-ky-a4', 'phieu-thu-a4', 'kich-ban-ban-hang']
+# python build.py [tên …] — chỉ dựng các tài liệu nêu tên (không đụng file khác); không tên = dựng tất cả
+DOCS = [n for n in sys.argv[1:] if n in ALL_DOCS] or ALL_DOCS
 (HERE / 'pdf').mkdir(exist_ok=True)
 (HERE / 'preview').mkdir(exist_ok=True)
 
@@ -55,7 +57,8 @@ def chromium_path():
     return found[-1] if found else None
 
 
-build_script()
+if 'kich-ban-ban-hang' in DOCS:
+    build_script()
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=chromium_path())
@@ -78,8 +81,9 @@ with sync_playwright() as pw:
 # Ảnh PNG từng trang (gửi Zalo / Facebook / Canva): anh/<tên>-<trang>.png, 200 dpi
 if shutil.which('pdftoppm'):
     (HERE / 'anh').mkdir(exist_ok=True)
-    for old in (HERE / 'anh').glob('*.png'):
-        old.unlink()
+    for name in DOCS:
+        for old in (HERE / 'anh').glob(f'{name}-*.png'):
+            old.unlink()
     for name in DOCS:
         pdf = HERE / 'pdf' / f'{name}.pdf'
         if pdf.exists():
