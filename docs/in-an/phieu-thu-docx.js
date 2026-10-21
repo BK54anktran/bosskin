@@ -148,7 +148,7 @@ const itemsTable = new Table({
 });
 
 // ── Tổng tiền ────────────────────────────────────────────────────────────────
-const totalsCols = [2900, 1700];
+const totalsCols = [3300, 2100];
 const totRow = (label, strong = false) =>
   new TableRow({
     children: [
@@ -166,15 +166,15 @@ const totRow = (label, strong = false) =>
   });
 const totalsBorders = { top: line(), bottom: line(), left: line(), right: line(), insideHorizontal: line(BorderStyle.SINGLE, 'E2E8F0'), insideVertical: line(BorderStyle.SINGLE, 'E2E8F0') };
 const totalsTable = new Table({
-  width: { size: 4600, type: WidthType.DXA }, columnWidths: totalsCols, layout: TableLayoutType.FIXED, borders: totalsBorders,
-  rows: [totRow('Cộng tiền dịch vụ'), totRow('Giảm giá / khuyến mại'), totRow(`Thuế GTGT: ${BOX} 8%   ${BOX} 10%`), totRow('TỔNG THANH TOÁN', true)],
+  width: { size: 5400, type: WidthType.DXA }, columnWidths: totalsCols, layout: TableLayoutType.FIXED, borders: totalsBorders,
+  rows: [totRow('Cộng tiền dịch vụ'), totRow('Giảm giá / khuyến mại'), totRow(`Thuế GTGT: ${BOX} KCT  ${BOX} 8%  ${BOX} 10%`), totRow('TỔNG THANH TOÁN', true)],
 });
 const sumTable = new Table({
-  width: { size: W, type: WidthType.DXA }, columnWidths: [5700, 4806], layout: TableLayoutType.FIXED, borders: noBorders,
+  width: { size: W, type: WidthType.DXA }, columnWidths: [5000, 5506], layout: TableLayoutType.FIXED, borders: noBorders,
   rows: [new TableRow({
     children: [
       new TableCell({
-        width: { size: 5700, type: WidthType.DXA }, borders: cellNoBorder, margins: { top: 40, bottom: 0, left: 0, right: 200 },
+        width: { size: 5000, type: WidthType.DXA }, borders: cellNoBorder, margins: { top: 40, bottom: 0, left: 0, right: 200 },
         children: [
           para([run('Cách tính: ', { bold: true, size: 16, color: '334155' }),
             run('chi phí tháng = số nhân viên × đơn giá các chức năng đã bật. Bật hoặc tắt từng chức năng bất cứ lúc nào — ghi rõ chức năng và đơn giá đã thoả thuận ở từng dòng. Dùng thử miễn phí 1 tháng không cần lập phiếu thu.', { size: 16, color: MUTED })]),
@@ -182,7 +182,7 @@ const sumTable = new Table({
         ],
       }),
       new TableCell({
-        width: { size: 4806, type: WidthType.DXA }, borders: cellNoBorder, margins: { top: 40, bottom: 0, left: 0, right: 0 },
+        width: { size: 5506, type: WidthType.DXA }, borders: cellNoBorder, margins: { top: 40, bottom: 0, left: 0, right: 0 },
         children: [totalsTable, para([run('')])],
       }),
     ],
