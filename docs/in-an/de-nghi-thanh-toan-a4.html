@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>BossKin — Hoá đơn thanh toán / Đề nghị thanh toán</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  @page { size: A4; margin: 0; }
+  .page { width: 210mm; height: 297mm; padding: 8mm 13mm 7mm; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 3mm; border-bottom: .6mm solid var(--navy); padding-bottom: 3mm; }
+  .top img { width: 11mm; height: 11mm; border-radius: 50%; }
+  .top .t { flex: 1; }
+  .top h1 { font-size: 6mm; font-weight: 800; color: var(--navy); }
+  .top p { font-size: 2.9mm; color: var(--muted); margin-top: .5mm; }
+  .top .no { font-size: 2.9mm; color: var(--muted); text-align: right; line-height: 1.8; }
+  .top .no span { display: inline-block; width: 30mm; border-bottom: .3mm dotted #94a3b8; }
+  h2 { margin-top: 2.2mm; font-size: 3.5mm; font-weight: 800; color: #fff; background: var(--navy-2); border-radius: 1.2mm; padding: 1.2mm 2.5mm; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; }
+  .f { display: flex; align-items: flex-end; gap: 2mm; margin-top: 1.5mm; font-size: 3.05mm; }
+  .f label { flex: none; width: 42mm; white-space: nowrap; color: var(--ink-2); }
+  .f .ln { flex: 1; border-bottom: .3mm dotted #94a3b8; height: 4.4mm; }
+  .f.full { grid-column: 1 / -1; }
+  .hint { font-size: 2.45mm; color: var(--muted); margin-top: .6mm; }
+  .opts { display: flex; flex-wrap: wrap; gap: 1.2mm 5mm; margin-top: 1.3mm; font-size: 3mm; color: var(--ink-2); }
+  .opt { display: inline-flex; align-items: center; gap: 1.6mm; }
+  .box { width: 3.4mm; height: 3.4mm; border: .35mm solid #475569; border-radius: .6mm; flex: none; }
+  .q { margin-top: 1.6mm; font-size: 3.05mm; color: var(--ink-2); }
+  .q b { color: var(--ink); font-weight: 600; }
+  .lines .ln2 { border-bottom: .3mm dotted #94a3b8; height: 5.5mm; }
+  .cells { display: inline-flex; gap: .9mm; vertical-align: middle; margin-left: 1mm; }
+  .cells span { width: 4.6mm; height: 5.4mm; border: .3mm solid #64748b; border-radius: .6mm; background: #fff; }
+
+  table.items { width: 100%; border-collapse: collapse; margin-top: 2.2mm; font-size: 2.95mm; }
+  table.items th { background: #e8effd; color: var(--navy); text-align: left; font-weight: 700; }
+  table.items th, table.items td { border: .3mm solid #94a3b8; padding: 1.2mm 1.8mm; vertical-align: middle; }
+  table.items td { height: 6.4mm; }
+  table.items .c { text-align: center; } table.items .r { text-align: right; }
+  table.items .w-stt { width: 9mm; } table.items .w-n { width: 20mm; } table.items .w-p { width: 28mm; }
+  table.items .w-m { width: 17mm; } table.items .w-t { width: 32mm; }
+  table.items td .opt { gap: 1.6mm; font-weight: 600; color: var(--ink); }
+  table.items td small { font-size: 2.4mm; font-weight: 400; color: var(--muted); margin-left: 2mm; }
+
+  .sum { margin-top: 1.8mm; display: grid; grid-template-columns: 1fr 62mm; column-gap: 6mm; align-items: start; }
+  .sum .note { font-size: 2.55mm; color: var(--muted); line-height: 1.5; }
+  .sum .note b { color: var(--ink-2); }
+  .tot { border: .3mm solid #94a3b8; border-radius: 1.5mm; font-size: 3mm; }
+  .tot div { display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; padding: 1.3mm 2.2mm; border-bottom: .3mm solid var(--line); }
+  .tot div:last-child { border-bottom: 0; background: var(--soft); font-weight: 800; color: var(--navy); }
+  .tot .ln { flex: 1; border-bottom: .3mm dotted #94a3b8; height: 4mm; }
+  .words { margin-top: 1.2mm; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1mm 4mm; margin-top: 1.6mm; font-size: 3mm; color: var(--ink-2); }
+  .row > b { color: var(--ink); font-weight: 600; font-size: 3.05mm; }
+  .row .opts { margin-top: 0; display: contents; }
+
+  .sign { margin-top: 2.5mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; font-size: 3mm; text-align: center; color: var(--ink-2); }
+  .sign b { display: block; color: var(--ink); }
+  .sign i { display: block; font-size: 2.5mm; font-style: italic; color: var(--muted); }
+  .sign .space { height: 17mm; }
+  .staff { margin-top: 2mm; border: .4mm dashed #94a3b8; border-radius: 2mm; padding: 2.4mm 3mm; font-size: 2.85mm; color: var(--ink-2); }
+  .staff b { color: var(--navy); font-size: 3mm; }
+  .staff .grid .f { margin-top: 1.8mm; font-size: 2.85mm; }
+  .foot { margin-top: auto; padding-top: 2.4mm; display: flex; align-items: center; justify-content: space-between; font-size: 2.7mm; color: var(--muted); }
+  .foot b { color: var(--ink); }
+  .foot .qr { width: 13mm; padding: .8mm; border: .3mm solid var(--line); }
+
+  .f .ln .v { font-weight: 600; color: var(--ink); }
+  .pay { margin-top: 2mm; border: .35mm solid var(--line); background: var(--soft); border-radius: 2mm; padding: 1.2mm 3mm 2.2mm; }
+  .pay .note { margin-top: 1.8mm; font-size: 2.65mm; color: var(--muted); line-height: 1.5; }
+  .pay .note b { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <img src="img/logo-192.png" alt="">
+    <div class="t">
+      <h1>HOÁ ĐƠN THANH TOÁN</h1>
+      <p>Đề nghị thanh toán dịch vụ BossKin — chấm công · xếp ca · nghỉ phép · tính lương · không thay thế hoá đơn GTGT</p>
+    </div>
+    <div class="no">Số: <span></span><br>Ngày lập: <span></span><br>Hạn thanh toán: <span></span></div>
+  </div>
+
+  <h2>1. Đơn vị cung cấp</h2>
+  <div class="grid">
+    <div class="f full"><label>Tên đơn vị:</label><div class="ln"></div></div>
+    <div class="f"><label>Mã số thuế:</label><div class="ln"></div></div>
+    <div class="f"><label>Điện thoại / Zalo:</label><div class="ln"><span class="v">0865 854 002</span></div></div>
+    <div class="f"><label>Địa chỉ:</label><div class="ln"></div></div>
+    <div class="f"><label>Website:</label><div class="ln"><span class="v">bosskin.io.vn</span></div></div>
+  </div>
+
+  <h2>2. Khách hàng</h2>
+  <div class="grid">
+    <div class="f full"><label>Tên công ty / đơn vị:</label><div class="ln"></div></div>
+    <div class="f"><label>Mã số thuế:</label><div class="ln"></div></div>
+    <div class="f"><label>Điện thoại / Zalo:</label><div class="ln"></div></div>
+    <div class="f full"><label>Địa chỉ:</label><div class="ln"></div></div>
+    <div class="f"><label>Người nhận / liên hệ:</label><div class="ln"></div></div>
+    <div class="f"><label>Chức vụ:</label><div class="ln"></div></div>
+    <div class="f"><label>Email:</label><div class="ln"></div></div>
+    <div class="f"><label>Mã công ty trên BossKin:</label>
+      <span class="cells"><span></span><span></span><span></span><span></span><span></span><span></span></span></div>
+  </div>
+
+  <h2>3. Nội dung dịch vụ</h2>
+  <div class="grid">
+    <div class="f"><label>Kỳ sử dụng từ ngày:</label><div class="ln"></div></div>
+    <div class="f"><label>đến ngày:</label><div class="ln"></div></div>
+  </div>
+  <table class="items">
+    <tr><th class="w-stt c">STT</th><th>Nội dung (gói / chức năng)</th><th class="w-n c">Số nhân viên</th><th class="w-p c">Đơn giá<br>(đ / NV / tháng)</th><th class="w-m c">Số tháng</th><th class="w-t c">Thành tiền (đ)</th></tr>
+    <tr><td class="c">1</td><td><span class="opt"><span class="box"></span>Chấm công &amp; ca làm</span><small>Từ 5.000đ / NV / tháng</small></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="c">2</td><td><span class="opt"><span class="box"></span>Nghỉ phép &amp; tính lương</span><small>Báo giá theo quy mô</small></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="c">3</td><td><span class="opt"><span class="box"></span>Đầy đủ nhân sự</span><small>Báo giá theo quy mô</small></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="c">4</td><td>Chức năng bật thêm / lẻ: ……………………………………</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="c">5</td><td>Phí hỗ trợ nhập dữ liệu / hướng dẫn (nếu có)</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td></td></tr>
+  </table>
+
+  <div class="sum">
+    <div class="note">
+      <b>Cách tính:</b> chi phí tháng = số nhân viên × đơn giá các chức năng đã bật. Bật hoặc tắt từng chức năng bất cứ lúc nào.
+      Dùng thử miễn phí 1 tháng không cần lập hoá đơn này.
+      <div class="opts"><span class="opt"><span class="box"></span>Đơn giá đã gồm VAT</span><span class="opt"><span class="box"></span>Đơn giá chưa gồm VAT</span></div>
+    </div>
+    <div class="tot">
+      <div><span>Cộng tiền dịch vụ</span><span class="ln"></span></div>
+      <div><span>Giảm giá / khuyến mại</span><span class="ln"></span></div>
+      <div><span>Thuế GTGT: ☐ KCT  ☐ 8%  ☐ 10%</span><span class="ln"></span></div>
+      <div><span>TỔNG THANH TOÁN</span><span class="ln"></span></div>
+    </div>
+  </div>
+  <div class="f words"><label>Bằng chữ:</label><div class="ln"></div></div>
+
+  <h2>4. Hướng dẫn thanh toán</h2>
+  <div class="pay">
+    <div class="row"><b>Hình thức:</b><span class="opt"><span class="box"></span>Chuyển khoản</span><span class="opt"><span class="box"></span>Tiền mặt</span><span class="opt"><span class="box"></span>Ví điện tử</span><span class="opt"><span class="box"></span>Khác: ……………………</span></div>
+    <div class="grid">
+      <div class="f"><label>Chủ tài khoản:</label><div class="ln"></div></div>
+      <div class="f"><label>Số tài khoản / ví:</label><div class="ln"></div></div>
+      <div class="f full"><label>Ngân hàng / chi nhánh:</label><div class="ln"></div></div>
+      <div class="f full"><label>Nội dung chuyển khoản:</label><div class="ln"></div></div>
+    </div>
+    <div class="note"><b>Nội dung chuyển khoản gợi ý:</b> &lt;Mã công ty&gt; – &lt;Tên công ty&gt; – &lt;Gói / kỳ sử dụng&gt;. Sau khi nhận tiền, BossKin xác nhận bằng <b>phiếu thu</b> và kích hoạt / gia hạn tài khoản.</div>
+  </div>
+  <div class="row"><b>Hoá đơn VAT:</b><span class="opt"><span class="box"></span>Không cần xuất</span><span class="opt"><span class="box"></span>Cần xuất — như mục 2</span><span class="opt"><span class="box"></span>Cần xuất — thông tin khác (ghi chú)</span></div>
+  <div class="f full"><label>Ghi chú:</label><div class="ln"></div></div>
+
+  <div class="sign">
+    <div><b>Người lập</b><i>(Ký, ghi rõ họ tên)</i><div class="space"></div></div>
+    <div><b>Đại diện BossKin</b><i>(Ký, đóng dấu nếu có)</i><div class="space"></div></div>
+    <div><b>Khách hàng xác nhận</b><i>(Ký, ghi rõ họ tên)</i><div class="space"></div></div>
+  </div>
+
+  <div class="foot">
+    <div><b>BossKin</b> · Hotline / Zalo <b>0865 854 002</b> · <b>bosskin.io.vn</b><br>Thắc mắc về hoá đơn hoặc cần hỗ trợ: nhắn Zalo theo mã bên phải.</div>
+    <div class="qr"><img src="img/qr-zalo.svg" alt=""></div>
+  </div>
+</div>
+</body>
+</html>
