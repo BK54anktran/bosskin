@@ -33,6 +33,10 @@ class PunchLocationVisibilityTest extends IntegrationTest {
         api.put(c.adminToken, "/api/v1/company-settings",
             Map.of("attendance", Map.of("dayNightMode", false, "otEnabled", true, "showPunchLocation", false), "leaves", Map.of("hoursPerDay", 8))).expectOk();
 
+        assertThat(api.get(c.adminToken, "/api/v1/company-settings").expectOk().body()
+            .path("attendance").path("showPunchLocation").asBoolean(true)).isFalse();
+        assertThat(api.get(c.adminToken, "/api/v1/company-settings").expectOk().body()
+            .path("attendance").path("showPunchLocation").asBoolean(true)).isFalse();
         assertThat(api.get(c.adminToken, dayUrl).expectOk().raw()).doesNotContain("10.84464");
         assertThat(api.get(c.adminToken, tsUrl).expectOk().raw()).doesNotContain("10.84464");
         assertThat(api.get(token, "/api/v1/attendances/self/history?year=2026&month=11").expectOk().raw())
