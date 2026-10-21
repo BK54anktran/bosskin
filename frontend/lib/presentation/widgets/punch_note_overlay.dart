@@ -49,19 +49,21 @@ class PunchNoteOverlay extends StatelessWidget {
           ),
         if (hasLocation)
           Positioned(
-            bottom: 2,
-            right: 2,
-            child: Tooltip(
+            top: 0,
+            bottom: 0,
+            right: 3,
+            child: Center(
+                child: Tooltip(
               message: AppLocalizations.of(context).attendanceLocationTitle,
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
                   onTap: () => showAttendanceLocation(
                       context, locationLabel ?? '', latitude!, longitude!, AppTheme.primary),
-                  child: Icon(Icons.place_outlined, size: 13, color: AppTheme.primary),
+                  child: Icon(Icons.place_outlined, size: 12, color: AppTheme.textMuted),
                 ),
               ),
-            ),
+            )),
           ),
       ],
     );
