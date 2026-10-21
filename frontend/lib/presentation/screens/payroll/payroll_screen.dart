@@ -15,6 +15,7 @@ import '../../../data/repositories/payroll_repository.dart';
 import '../../../data/repositories/salary_formula_repository.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/department_service.dart';
+import '../../widgets/actions_menu_button.dart';
 import '../../widgets/date_field.dart';
 import '../../widgets/payslip_tax_info.dart';
 import '../../widgets/department_picker_field.dart';
@@ -488,62 +489,53 @@ class _FilterBar extends StatelessWidget {
     final s = AppLocalizations.of(context);
     final isMobile = MediaQuery.of(context).size.width < 600;
 
-    final monthField = SizedBox(
-      width: 130,
-      child: DropdownButtonFormField<int>(
-        initialValue: month,
-        decoration: InputDecoration(labelText: s.month, isDense: true),
-        items: List.generate(
-            12,
-            (i) => DropdownMenuItem(
-                value: i + 1, child: Text(s.monthLabel(i + 1)))),
-        onChanged: (v) => onChanged(year, v ?? month, deptId, status),
-      ),
+    final monthRaw = DropdownButtonFormField<int>(
+      initialValue: month,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: s.month, isDense: true),
+      items: List.generate(
+          12,
+          (i) => DropdownMenuItem(
+              value: i + 1, child: Text(s.monthLabel(i + 1)))),
+      onChanged: (v) => onChanged(year, v ?? month, deptId, status),
     );
-
-    final yearField = SizedBox(
-      width: 90,
-      child: TextFormField(
-        initialValue: year.toString(),
-        decoration: InputDecoration(labelText: s.year, isDense: true),
-        keyboardType: TextInputType.number,
-        onFieldSubmitted: (v) {
-          final y = int.tryParse(v);
-          if (y != null && y > 2000) onChanged(y, month, deptId, status);
-        },
-      ),
+    final yearRaw = TextFormField(
+      initialValue: year.toString(),
+      decoration: InputDecoration(labelText: s.year, isDense: true),
+      keyboardType: TextInputType.number,
+      onFieldSubmitted: (v) {
+        final y = int.tryParse(v);
+        if (y != null && y > 2000) onChanged(y, month, deptId, status);
+      },
     );
-
-    final statusField = SizedBox(
-      width: 140,
-      child: DropdownButtonFormField<String?>(
-        initialValue: status,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: s.status, isDense: true),
-        items: [
-          DropdownMenuItem(value: null, child: Text(s.all)),
-          DropdownMenuItem(value: 'DRAFT', child: Text(s.payrollStatusDraft)),
-          DropdownMenuItem(
-              value: 'APPROVED', child: Text(s.payrollStatusApproved)),
-          DropdownMenuItem(value: 'PAID', child: Text(s.payrollStatusPaid)),
-        ],
-        onChanged: (v) => onChanged(year, month, deptId, v),
-      ),
+    final statusRaw = DropdownButtonFormField<String?>(
+      initialValue: status,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: s.status, isDense: true),
+      items: [
+        DropdownMenuItem(value: null, child: Text(s.all)),
+        DropdownMenuItem(value: 'DRAFT', child: Text(s.payrollStatusDraft)),
+        DropdownMenuItem(
+            value: 'APPROVED', child: Text(s.payrollStatusApproved)),
+        DropdownMenuItem(value: 'PAID', child: Text(s.payrollStatusPaid)),
+      ],
+      onChanged: (v) => onChanged(year, month, deptId, v),
     );
-
-    final deptField = depts.isNotEmpty
-        ? SizedBox(
-            width: isMobile ? double.infinity : 180,
-            child: DepartmentPickerField(
-              departments: depts,
-              value: deptId,
-              label: s.department,
-              allowAll: true,
-              compact: true,
-              onChanged: (v) => onChanged(year, month, v, status),
-            ),
+    final deptRaw = depts.isNotEmpty
+        ? DepartmentPickerField(
+            departments: depts,
+            value: deptId,
+            label: s.department,
+            allowAll: true,
+            compact: true,
+            onChanged: (v) => onChanged(year, month, v, status),
           )
         : null;
+
+    final monthField = SizedBox(width: 130, child: monthRaw);
+    final yearField = SizedBox(width: 90, child: yearRaw);
+    final statusField = SizedBox(width: 140, child: statusRaw);
+    final deptField = deptRaw != null ? SizedBox(width: 180, child: deptRaw) : null;
 
     final generateBtn = canCreate
         ? FilledButton.icon(
@@ -595,26 +587,52 @@ class _FilterBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       color: AppTheme.background,
       child: isMobile
+          // Điện thoại gọn 2 hàng: [Tháng | Năm | ＋ | ⋯] và [Trạng thái | Phòng ban]; xuất phiếu nằm trong ⋯
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [monthField, yearField, statusField],
-                ),
-                if (deptField != null) ...[
-                  const SizedBox(height: 8),
-                  deptField,
-                ],
-                const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    exportPayslipsBtn,
-                    if (generateBtn != null) generateBtn,
+                    Expanded(flex: 3, child: monthRaw),
+                    const SizedBox(width: 8),
+                    Expanded(flex: 2, child: yearRaw),
+                    if (canCreate) ...[
+                      const SizedBox(width: 4),
+                      IconButton.filled(
+                        tooltip: s.payrollGenerateBtn,
+                        onPressed: onGenerate,
+                        icon: const Icon(Icons.add, size: 20),
+                      ),
+                    ],
+                    PermissionGuard(
+                      permission: 'payroll.view',
+                      child: ActionsMenuButton(items: [
+                        ActionMenuItem(
+                          icon: Icons.receipt_long_outlined,
+                          label: selectedCount > 0
+                              ? s.exportPayslipsSelected(selectedCount)
+                              : s.exportPayslips,
+                          onTap: onExportPayslips,
+                          loading: exportingPayslips,
+                        ),
+                        if (selectedCount > 0)
+                          ActionMenuItem(
+                            icon: Icons.close,
+                            label: s.quickFillClearSelection,
+                            onTap: onClearSelection,
+                          ),
+                      ]),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: statusRaw),
+                    if (deptRaw != null) ...[
+                      const SizedBox(width: 8),
+                      Expanded(child: deptRaw),
+                    ],
                   ],
                 ),
               ],
