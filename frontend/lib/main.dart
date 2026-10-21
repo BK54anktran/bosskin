@@ -287,8 +287,9 @@ String _firstAccessibleRoute(dynamic user) {
     AppRoutes.roles,
     AppRoutes.leaves,
     AppRoutes.companySettings,
-    AppRoutes.attendance,
+    // Check-in/out trước bảng công: nhân viên có cả quyền xem bảng công lẫn tự chấm công thì mở app vào chấm công ngay
     AppRoutes.checkInOut,
+    AppRoutes.attendance,
     AppRoutes.attendanceRequests,
     AppRoutes.payroll,
     AppRoutes.profile,
