@@ -1,6 +1,7 @@
 package com.bosskin.config;
 
 import com.bosskin.security.JwtAuthFilter;
+import com.bosskin.security.RestAuthenticationEntryPoint;
 import com.bosskin.security.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +34,7 @@ public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
     private final UserDetailsServiceImpl userDetailsService;
+    private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
 
     // ── Chain 1: /admin/** — chỉ SYSTEM_ADMIN token ────────────────────
     @Bean @Order(1)
@@ -46,6 +48,7 @@ public class SecurityConfig {
                 .anyRequest().hasRole("SYSTEM_ADMIN")
             )
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(e -> e.authenticationEntryPoint(restAuthenticationEntryPoint))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
             .build();
     }
@@ -77,6 +80,7 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(e -> e.authenticationEntryPoint(restAuthenticationEntryPoint))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
             .build();

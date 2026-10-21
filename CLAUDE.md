@@ -433,6 +433,8 @@ V44 điền `payrolls.period_from/period_to` cho phiếu tháng cũ còn NULL (t
   `GET /api/v1/profile`, `PATCH /api/v1/profile/password`, còn lại 403 `error.auth.password_change_required`.
   FE chuyển về `/change-password`. Test: `Fixture` gỡ cờ cho tài khoản test; seed tạo bằng mật khẩu tạm rồi đổi.
 - Mã lỗi có tham số: `"error.x.y|a|b"` → FE thay `{0}`, `{1}` trong bản dịch (error_utils.dart).
+- Hết phiên / không token → **401** `error.auth.unauthorized` (`security/RestAuthenticationEntryPoint` trong `SecurityConfig`), **403** = đã đăng nhập nhưng thiếu quyền. FE chỉ tự refresh khi 401 (`api_service.dart`);
+  đừng bỏ entry point này — mặc định Spring trả 403 cho token hết hạn nên app để lâu sẽ báo 403 mãi. Test: `UnauthorizedStatusTest`.
 
 ## Ca làm (Mốc 2b)
 - `WorkShift.shiftType`: `FIXED` | `FLEXIBLE` (linh hoạt: `requiredMinutes` trong khung `startTime–endTime`, thiếu giờ = LATE).
