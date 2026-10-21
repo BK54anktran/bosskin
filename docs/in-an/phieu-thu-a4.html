@@ -17,7 +17,7 @@
   h2 { margin-top: 2.2mm; font-size: 3.5mm; font-weight: 800; color: #fff; background: var(--navy-2); border-radius: 1.2mm; padding: 1.2mm 2.5mm; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; }
   .f { display: flex; align-items: flex-end; gap: 2mm; margin-top: 1.5mm; font-size: 3.05mm; }
-  .f label { white-space: nowrap; color: var(--ink-2); }
+  .f label { flex: none; width: 42mm; white-space: nowrap; color: var(--ink-2); }
   .f .ln { flex: 1; border-bottom: .3mm dotted #94a3b8; height: 4.4mm; }
   .f.full { grid-column: 1 / -1; }
   .hint { font-size: 2.45mm; color: var(--muted); margin-top: .6mm; }
@@ -132,7 +132,7 @@
   <div class="grid">
     <div class="f"><label>Tên đơn vị xuất hoá đơn:</label><div class="ln"></div></div>
     <div class="f"><label>Mã số thuế:</label><div class="ln"></div></div>
-    <div class="f full"><label>Địa chỉ / email nhận hoá đơn:</label><div class="ln"></div></div>
+    <div class="f full"><label>Địa chỉ / email nhận HĐ:</label><div class="ln"></div></div>
   </div>
 
   <div class="f full"><label>Ghi chú:</label><div class="ln"></div></div>
@@ -146,7 +146,7 @@
   <div class="staff">
     <b>Phần dành cho BossKin</b>
     <div class="grid">
-      <div class="f"><label>Ngày kích hoạt / gia hạn tài khoản:</label><div class="ln"></div></div>
+      <div class="f"><label>Ngày kích hoạt / gia hạn:</label><div class="ln"></div></div>
       <div class="f"><label>Người xử lý:</label><div class="ln"></div></div>
       <div class="f"><label>Số hoá đơn VAT đã xuất:</label><div class="ln"></div></div>
       <div class="f"><label>Ngày xuất hoá đơn:</label><div class="ln"></div></div>

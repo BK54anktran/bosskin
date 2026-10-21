@@ -25,26 +25,34 @@ const para = (children, o = {}) =>
   new Paragraph({ children: Array.isArray(children) ? children : [run(children)], spacing: { before: 0, after: 0 }, ...o });
 const gap = (pts = 3) => new Paragraph({ children: [], spacing: { before: 0, after: 0, line: pts * 20, lineRule: 'exact' } });
 
-/** Tiêu đề mục: nền xanh đậm, chữ trắng */
-const heading = (text) =>
-  new Paragraph({
-    children: [run(text, { bold: true, color: 'FFFFFF', size: 21 })],
-    shading: { type: ShadingType.CLEAR, fill: NAVY2, color: 'auto' },
-    spacing: { before: 90, after: 40 },
+/** Tiêu đề mục: nền xanh đậm, chữ trắng — là bảng 1 ô để mép trái / phải thẳng hàng với mọi bảng khác */
+const headingTables = new Set();   // để chèn khoảng trống lớn hơn phía trên thanh tiêu đề mục
+const heading = (text) => {
+  const t = new Table({
+    width: { size: W, type: WidthType.DXA }, columnWidths: [W], layout: TableLayoutType.FIXED, borders: noBorders,
+    rows: [new TableRow({
+      children: [new TableCell({
+        width: { size: W, type: WidthType.DXA }, borders: cellNoBorder,
+        shading: { type: ShadingType.CLEAR, fill: NAVY2, color: 'auto' }, margins: { top: 30, bottom: 30, left: 100, right: 100 },
+        children: [para([run(text, { bold: true, color: 'FFFFFF', size: 21 })])],
+      })],
+    })],
   });
+  headingTables.add(t);
+  return t;
+};
+
+// Lưới chung cho mọi dòng điền: cột nhãn trái | giá trị | khoảng cách | cột nhãn phải | giá trị.
+// Dòng một trường (cả hàng) dùng đúng cột nhãn trái nên ô giá trị luôn bắt đầu cùng một vị trí.
+const LBL_L = 2500, LBL_R = 2500, GAP = 300;
+const VAL = Math.floor((W - GAP - LBL_L - LBL_R) / 2);          // bề ngang mỗi ô giá trị khi có 2 trường
 
 /** Một dòng các trường "Nhãn: ………" (1 hoặc 2 trường); ô giá trị có viền dưới chấm chấm. */
 function fieldRow(pairs, total = W) {
-  const gapW = 300;
-  const n = pairs.length;
-  const labels = pairs.map(([l]) => Math.max(900, l.length * 105 + 140));
-  const cols = [];
-  if (n === 1) {
-    cols.push(labels[0], total - labels[0]);
-  } else {
-    const rest = total - gapW - labels[0] - labels[1];
-    cols.push(labels[0], Math.round(rest / 2), gapW, labels[1], rest - Math.round(rest / 2));
-  }
+  const scale = total / W;
+  const lL = Math.round(LBL_L * scale), lR = Math.round(LBL_R * scale), g = Math.round(GAP * scale);
+  const v = Math.floor((total - g - lL - lR) / 2);
+  const cols = pairs.length === 1 ? [lL, total - lL] : [lL, v, g, lR, total - g - lL - lR - v];
   const labelCell = (text, w) =>
     new TableCell({
       width: { size: w, type: WidthType.DXA }, borders: cellNoBorder, verticalAlign: VerticalAlign.BOTTOM,
@@ -58,7 +66,7 @@ function fieldRow(pairs, total = W) {
     });
   const gapCell = (w) =>
     new TableCell({ width: { size: w, type: WidthType.DXA }, borders: cellNoBorder, children: [para([run('')])] });
-  const cells = n === 1
+  const cells = pairs.length === 1
     ? [labelCell(pairs[0][0], cols[0]), valueCell(cols[1])]
     : [labelCell(pairs[0][0], cols[0]), valueCell(cols[1]), gapCell(cols[2]), labelCell(pairs[1][0], cols[3]), valueCell(cols[4])];
   return new Table({
@@ -212,7 +220,7 @@ const staffTable = new Table({
       width: { size: W, type: WidthType.DXA }, margins: { top: 60, bottom: 80, left: 140, right: 140 },
       children: [
         para([run('Phần dành cho BossKin', { bold: true, color: NAVY, size: 21 })]),
-        fieldRow([['Ngày kích hoạt / gia hạn tài khoản:', ''], ['Người xử lý:', '']], W - 280),
+        fieldRow([['Ngày kích hoạt / gia hạn:', ''], ['Người xử lý:', '']], W - 280),
         fieldRow([['Số hoá đơn VAT đã xuất:', ''], ['Ngày xuất hoá đơn:', '']], W - 280),
       ],
     })],
@@ -241,7 +249,7 @@ const children = [
   heading('4. Hoá đơn VAT'),
   optionsRow('', ['Không cần xuất hoá đơn', 'Xuất theo thông tin ở mục 1', 'Xuất theo thông tin khác (ghi bên dưới)']),
   fieldRow([['Tên đơn vị xuất hoá đơn:', ''], ['Mã số thuế:', '']]),
-  fieldRow([['Địa chỉ / email nhận hoá đơn:', '']]),
+  fieldRow([['Địa chỉ / email nhận HĐ:', '']]),
   fieldRow([['Ghi chú:', '']]),
   gap(6),
   signTable,
@@ -257,7 +265,7 @@ const spaced = [];
 children.forEach((c, i) => {
   spaced.push(c);
   const next = children[i + 1];
-  if (c instanceof Table && next instanceof Table) spaced.push(gap(1));
+  if (c instanceof Table && next instanceof Table) spaced.push(gap(headingTables.has(next) ? 8 : headingTables.has(c) ? 3 : 1));
 });
 
 const doc = new Document({
