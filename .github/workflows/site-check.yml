@@ -10,6 +10,7 @@ on:
       - 'tools/ci/check_sitemap.py'
       - 'tools/landing/**'
       - '.github/workflows/site-check.yml'
+  workflow_dispatch:
   pull_request:
     paths:
       - 'landing/**'
@@ -31,7 +32,7 @@ jobs:
 
   # Gói trang trợ giúp sang repo công khai bosskin-releases (release help-latest): landing/Dockerfile tải về thay vì git clone repo mã nguồn.
   publish-help:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: sitemap
     runs-on: ubuntu-latest
     timeout-minutes: 5
