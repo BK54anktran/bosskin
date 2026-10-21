@@ -33,12 +33,12 @@ Khi backend lên mạng: đặt `apiUrl` (và `appUrl`) trong `site-config.js`, 
 
 ## File cài Android trên trang (nút "Tải cho Android", 11/10/2026)
 
-- Nút ở mục **Cài đặt** tải `apkUrl` trong `site-config.js` = file `bosskin.apk` của release GitHub **`app-latest`**. `apkUrl` trống → nút
+- Nút ở mục **Cài đặt** tải `apkUrl` trong `site-config.js` = file `bosskin.apk` của release **`app-latest`** ở repo công khai `BK54anktran/bosskin-releases` (CI chép sang từ repo mã nguồn). `apkUrl` trống → nút
   chuyển sang hướng dẫn thêm lối tắt trình duyệt. iPhone luôn là hướng dẫn "Thêm vào MH chính" (Apple không cho trang web tự cài).
 - **Khoá ký phát hành** nằm trên máy dev, KHÔNG có trong repo: `frontend/android/app/release.jks` + `frontend/android/key.properties`
   (mật khẩu). Mất hai file này thì mọi người dùng phải gỡ app cài lại mới cập nhật được → sao lưu ra nơi an toàn.
   Bản sao của khoá nằm ở GitHub Secrets `ANDROID_KEYSTORE_BASE64` / `_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (đưa lên bằng API, 11/10/2026).
-- Ra bản mới: tăng `version` trong `frontend/pubspec.yaml` rồi push `main` — workflow **Frontend build** build, ký và thay `bosskin.apk` ở release `app-latest`
+- Ra bản mới: tăng `version` trong `frontend/pubspec.yaml`, push `main`, rồi chạy tay workflow **Frontend build** (Run workflow, tích ô **apk**) — build, ký và thay `bosskin.apk` ở release `app-latest`
   (số build = số lần chạy workflow nên Android luôn coi là bản mới hơn). Build tay trên máy dev vẫn được: `flutter build apk --release --dart-define=API_HOST=https://api.bosskin.io.vn`.
 
 ## Đa ngôn ngữ vi / en (17/10/2026)

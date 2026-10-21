@@ -3,10 +3,11 @@
 #
 # KHÔNG chạy Maven ở đây: file chạy được GitHub Actions đóng gói sẵn (.github/workflows/api-jar.yml → release "api-latest")
 # và tải về lúc build image. Lý do: Vibe Host chỉ chờ bước build ~5 phút, build Maven từ đầu thường vượt mốc đó (fetch failed).
+# File nằm ở repo công khai bosskin-releases (CI chép sang bằng secret RELEASES_TOKEN) để repo mã nguồn để private được.
 # Quy trình: push main → chờ workflow "API jar" xanh → triển khai lại. Muốn build từ mã nguồn tại chỗ: Dockerfile.build.
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-ARG JAR_URL=https://github.com/BK54anktran/bosskin/releases/download/api-latest/bosskin-api.jar
+ARG JAR_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/api-latest/bosskin-api.jar
 ADD ${JAR_URL} /app/app.jar
 # Chạy bằng user thường; thư mục dữ liệu cho tài liệu nhân sự (DOCUMENTS_STORAGE=local) và cache ô bản đồ
 # Quyền đặt lại tại đây: máy build có thể lấy mã nguồn với umask chặt (14/10/2026: entrypoint.sh "Permission denied" khi chạy bằng user app)

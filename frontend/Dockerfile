@@ -3,9 +3,10 @@
 #
 # KHÔNG build Flutter ở đây: gói web được GitHub Actions build sẵn (.github/workflows/frontend-build.yml → release "web-latest")
 # và tải về lúc build image. Lý do: Vibe Host chỉ chờ bước build ~5 phút, cài Flutter + build web từ đầu vượt mốc đó (fetch failed).
+# File nằm ở repo công khai bosskin-releases (CI chép sang bằng secret RELEASES_TOKEN) để repo mã nguồn để private được.
 # Quy trình: push main → chờ workflow "Frontend build" đăng xong gói web → triển khai lại. Muốn build từ mã nguồn tại chỗ: Dockerfile.build.
 FROM nginx:1.27-alpine
-ARG WEB_URL=https://github.com/BK54anktran/bosskin/releases/download/web-latest/bosskin-web.tar.gz
+ARG WEB_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/web-latest/bosskin-web.tar.gz
 ADD ${WEB_URL} /tmp/bosskin-web.tar.gz
 RUN rm -rf /usr/share/nginx/html/* \
  && tar -xzf /tmp/bosskin-web.tar.gz -C /usr/share/nginx/html \

@@ -43,7 +43,7 @@ từ `docker-compose.yml` ở gốc repo (api + web, ổ `bosskin-data` cho `/da
 | Ứng dụng | Thư mục build | Cổng | Ghi chú |
 |---|---|---|---|
 | API | `backend/` (`backend/Dockerfile`) | 8080 | Profile `prod`, health `GET /actuator/health`, chạy user thường, dữ liệu file ở `/data` |
-| Web | `frontend/` (`frontend/Dockerfile`, Nginx) | 8080 (và 3000 — cổng Vibe Host tự chọn) | Biến môi trường **`API_HOST`** = địa chỉ công khai của API (vd `https://api.<tên-miền>`), đọc lúc chạy qua `env.js` — không cần build lại khi đổi. Image tải gói web CI build sẵn (release `web-latest`); build từ mã nguồn: `frontend/Dockerfile.build` |
+| Web | `frontend/` (`frontend/Dockerfile`, Nginx) | 8080 (và 3000 — cổng Vibe Host tự chọn) | Biến môi trường **`API_HOST`** = địa chỉ công khai của API (vd `https://api.<tên-miền>`), đọc lúc chạy qua `env.js` — không cần build lại khi đổi. Image tải gói web CI build sẵn (release `web-latest` ở `bosskin-releases`); build từ mã nguồn: `frontend/Dockerfile.build` |
 
 Biến môi trường của API (bí mật đặt ở mục biến môi trường của Vibe Host, không commit):
 
@@ -72,14 +72,16 @@ việc hiện thông báo về phía trang: Safari coi lần đẩy không hiệ
 (máy chủ vẫn ghi `SUCCESS` ở `fcm_notification_logs` nhưng máy không nhận nữa cho tới khi lưu lại cài đặt thông báo).
 
 Lưu ý khi tạo trên Vibe Host:
-- **Cập nhật API:** push `main` → chờ workflow **API jar** (`.github/workflows/api-jar.yml`, ~3 phút) cập nhật file `bosskin-api.jar` ở release `api-latest` → bấm triển khai lại. `backend/Dockerfile` chỉ tải file đó về (không chạy Maven): Vibe Host chờ bước build ~5 phút, build Maven từ đầu thường vượt mốc và báo `fetch failed` (11/10/2026, sau khi thêm biến S3). Build từ mã nguồn tại chỗ: `backend/Dockerfile.build`.
+- **Cập nhật API:** push `main` → chờ workflow **API jar** (`.github/workflows/api-jar.yml`, ~3 phút) cập nhật file `bosskin-api.jar` ở release `api-latest` (cả repo mã nguồn lẫn `bosskin-releases`; Dockerfile đọc bản ở `bosskin-releases`) → bấm triển khai lại. `backend/Dockerfile` chỉ tải file đó về (không chạy Maven): Vibe Host chờ bước build ~5 phút, build Maven từ đầu thường vượt mốc và báo `fetch failed` (11/10/2026, sau khi thêm biến S3). Build từ mã nguồn tại chỗ: `backend/Dockerfile.build`.
 - **Cập nhật bản web:** cùng cách — push `main` → chờ workflow **Frontend build** chạy xong bước "Đăng gói web lên release web-latest" (file `bosskin-web.tar.gz`, có trước bước build APK) → bấm triển khai lại website Web. `frontend/Dockerfile` chỉ tải gói đó về và chạy Nginx: cài Flutter + build web trên máy build của Vibe Host vượt mốc ~5 phút (`fetch failed` 3 lần liên tiếp, 12/10/2026).
 - **Triển khai khi workflow chưa xong** → bước tải gói báo `invalid response status 404` (release đang được thay). Sau một lượt lỗi, Vibe Host
   chặn triển khai lại cùng mã nguồn (`SAME_ERROR_UNFIXED`) — cần một commit mới trên `main` (13/10/2026). Luôn chờ cả hai workflow xong rồi mới triển khai.
 - **Cache bản web:** `frontend/web/flutter_bootstrap.js` nạp assets qua `v<số build>/assets/…` (nginx bỏ tiền tố), `/assets/` để `no-cache` —
   font icon rút gọn trùng tên giữa các bản, trước đây cache 7 ngày làm icon mới không hiện sau khi triển khai (14/10/2026).
-- **Repo phải public** để Dockerfile tải được `api-latest` / `web-latest` (link release không kèm token). Repo private → cũng lỗi
-  `invalid response status 404` dù file vẫn còn trên release (14/10/2026). Muốn private: tải qua GitHub API có token đặt ở biến Vibe Host.
+- **Repo mã nguồn có thể private** (22/10/2026): Dockerfile không tải từ repo mã nguồn mà từ repo công khai **`BK54anktran/bosskin-releases`** (các release `api-latest`, `web-latest`, `help-latest`, `app-latest`).
+  CI (`api-jar.yml`, `frontend-build.yml`, `site-check.yml`) chép file sang đó bằng secret **`RELEASES_TOKEN`** (fine-grained, Contents: Read and write, chỉ trên `bosskin-releases`; hết hạn thì tạo lại và cập nhật secret —
+  thiếu secret thì CI bỏ qua bước chép và Dockerfile sẽ lấy bản cũ). Vibe Host clone mã nguồn bằng khoá riêng (`ma-rieng`) nên không bị ảnh hưởng. Link release của repo private trả 404 khi tải ẩn danh (14/10/2026) — đó là lý do phải có repo phát hành công khai.
+  Jar API đã biên dịch nằm công khai ở repo phát hành (không chứa khoá bí mật: cấu hình qua biến môi trường).
 - **`DB_URL` ghi dạng `mysql://<host>:<port>/<db>?…`** (bỏ `jdbc:` — nền tảng chỉ nhận `scheme://`); image tự thêm `jdbc:` lúc khởi động.
 - **CSDL: không tạo tay.** Khi tạo website API, Vibe Host quét thấy app cần MySQL, tự tạo CSDL `<tên website>-db` (MySQL 8.0, "primary") và tiêm `DB_URL` (dạng `mysql://…`), `DB_PASSWORD`, `MYSQL_*`… — app dùng luôn (`backend/docker/entrypoint.sh` thêm `jdbc:`). Đừng tạo CSDL riêng rồi đặt `DB_URL` tay: nền tảng vẫn tạo cái của nó thành hai CSDL, và xoá cái "primary" khi website đang chạy làm nó kẹt "Đang triển khai", hỏng mọi lượt deploy sau (11/10/2026 — phải xoá website tạo lại).
 - Khoá tuỳ chọn trong `backend/.env.example` để dạng chú thích: nền tảng quét file này và coi khoá trống là bắt buộc.
