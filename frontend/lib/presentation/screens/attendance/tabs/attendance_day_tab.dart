@@ -982,14 +982,14 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
       width: cw[idx++], bg: bg, slot: slot, isTime: false,
     ));
     // Check-in
-    cells.add(PunchNoteOverlay(note: slot.checkInNote, child: _inlineCell(
+    cells.add(PunchNoteOverlay(note: slot.checkInNote, latitude: slot.checkInLatitude, longitude: slot.checkInLongitude, locationLabel: s.checkIn, child: _inlineCell(
       key: (employeeId: slot.employeeId, date: dateStr, col: 'checkIn'),
       displayVal: slot.checkIn ?? '', overrideVal: slot.overrideCheckIn,
       displayOffset: slot.checkInDayOffset, overrideOffset: slot.overrideCheckInDayOffset,
       width: cw[idx++], bg: bg, slot: slot, rounded: slot.checkInRounded, roundedRawVal: slot.checkInRaw,
     )));
     // Check-out
-    cells.add(PunchNoteOverlay(note: slot.checkOutNote, child: _inlineCell(
+    cells.add(PunchNoteOverlay(note: slot.checkOutNote, latitude: slot.checkOutLatitude, longitude: slot.checkOutLongitude, locationLabel: s.checkOut, child: _inlineCell(
       key: (employeeId: slot.employeeId, date: dateStr, col: 'checkOut'),
       displayVal: slot.checkOut ?? '', overrideVal: slot.overrideCheckOut,
       displayOffset: slot.checkOutDayOffset, overrideOffset: slot.overrideCheckOutDayOffset,

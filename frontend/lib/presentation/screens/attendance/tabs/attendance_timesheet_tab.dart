@@ -1098,14 +1098,14 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         overrideVal: row.overrideBreakMinutes != null ? formatAttendanceMinutes(row.overrideBreakMinutes!) : null,
         width: cw[idx++], bg: bg, isTime: false));
     // Check-in
-    cells.add(PunchNoteOverlay(note: row.checkInNote, child: _inlineCellT(dateKey: dateKey, col: 'checkIn',
+    cells.add(PunchNoteOverlay(note: row.checkInNote, latitude: row.checkInLatitude, longitude: row.checkInLongitude, locationLabel: s.checkIn, child: _inlineCellT(dateKey: dateKey, col: 'checkIn',
         displayVal: row.checkIn ?? attEmpty, overrideVal: row.overrideCheckIn,
         displayOffset: row.checkInDayOffset, overrideOffset: row.overrideCheckInDayOffset,
         width: cw[idx++], bg: bg,
         rounded: row.overrideCheckIn == null && row.checkInRounded,
         roundedRawVal: row.checkInRaw)));
     // Check-out
-    cells.add(PunchNoteOverlay(note: row.checkOutNote, child: _inlineCellT(dateKey: dateKey, col: 'checkOut',
+    cells.add(PunchNoteOverlay(note: row.checkOutNote, latitude: row.checkOutLatitude, longitude: row.checkOutLongitude, locationLabel: s.checkOut, child: _inlineCellT(dateKey: dateKey, col: 'checkOut',
         displayVal: row.checkOut ?? attEmpty, overrideVal: row.overrideCheckOut,
         displayOffset: row.checkOutDayOffset, overrideOffset: row.overrideCheckOutDayOffset,
         width: cw[idx++], bg: bg,

@@ -138,6 +138,11 @@ public class AttendanceDTO {
         /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
         private String checkInNote;
         private String checkOutNote;
+        /** Toạ độ lúc nhân viên tự chấm vào / ra (null = chấm tay / không có vị trí). */
+        private Double checkInLatitude;
+        private Double checkInLongitude;
+        private Double checkOutLatitude;
+        private Double checkOutLongitude;
 
         // Actual attendance
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
@@ -241,6 +246,11 @@ public class AttendanceDTO {
         /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
         private String checkInNote;
         private String checkOutNote;
+        /** Toạ độ lúc nhân viên tự chấm vào / ra (null = chấm tay / không có vị trí). */
+        private Double checkInLatitude;
+        private Double checkInLongitude;
+        private Double checkOutLatitude;
+        private Double checkOutLongitude;
 
         // Actual attendance
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")

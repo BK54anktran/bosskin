@@ -117,6 +117,10 @@ class TimesheetRow {
   /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
   final String? checkInNote;
   final String? checkOutNote;
+  final double? checkInLatitude;
+  final double? checkInLongitude;
+  final double? checkOutLatitude;
+  final double? checkOutLongitude;
   final String? shiftStart; // "HH:mm"
   final String? shiftEnd;
   final int breakMinutes;
@@ -195,6 +199,10 @@ class TimesheetRow {
     this.workLocationLongitude,
     this.checkInNote,
     this.checkOutNote,
+    this.checkInLatitude,
+    this.checkInLongitude,
+    this.checkOutLatitude,
+    this.checkOutLongitude,
     this.shiftStart,
     this.shiftEnd,
     required this.breakMinutes,
@@ -261,6 +269,10 @@ class TimesheetRow {
         workLocationLongitude: (j['workLocationLongitude'] as num?)?.toDouble(),
         checkInNote: j['checkInNote'] as String?,
         checkOutNote: j['checkOutNote'] as String?,
+        checkInLatitude: (j['checkInLatitude'] as num?)?.toDouble(),
+        checkInLongitude: (j['checkInLongitude'] as num?)?.toDouble(),
+        checkOutLatitude: (j['checkOutLatitude'] as num?)?.toDouble(),
+        checkOutLongitude: (j['checkOutLongitude'] as num?)?.toDouble(),
         shiftStart: j['shiftStart'],
         shiftEnd: j['shiftEnd'],
         breakMinutes: j['breakMinutes'] ?? 0,
@@ -341,6 +353,10 @@ class DayViewRow {
   /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
   final String? checkInNote;
   final String? checkOutNote;
+  final double? checkInLatitude;
+  final double? checkInLongitude;
+  final double? checkOutLatitude;
+  final double? checkOutLongitude;
   final String? shiftStart;
   final String? shiftEnd;
   final int breakMinutes;
@@ -428,6 +444,10 @@ class DayViewRow {
     this.workLocationLongitude,
     this.checkInNote,
     this.checkOutNote,
+    this.checkInLatitude,
+    this.checkInLongitude,
+    this.checkOutLatitude,
+    this.checkOutLongitude,
     this.shiftStart,
     this.shiftEnd,
     required this.breakMinutes,
@@ -502,6 +522,10 @@ class DayViewRow {
         workLocationLongitude: (j['workLocationLongitude'] as num?)?.toDouble(),
         checkInNote: j['checkInNote'] as String?,
         checkOutNote: j['checkOutNote'] as String?,
+        checkInLatitude: (j['checkInLatitude'] as num?)?.toDouble(),
+        checkInLongitude: (j['checkInLongitude'] as num?)?.toDouble(),
+        checkOutLatitude: (j['checkOutLatitude'] as num?)?.toDouble(),
+        checkOutLongitude: (j['checkOutLongitude'] as num?)?.toDouble(),
         shiftStart: j['shiftStart'] as String?,
         shiftEnd: j['shiftEnd'] as String?,
         breakMinutes: j['breakMinutes'] as int? ?? 0,
