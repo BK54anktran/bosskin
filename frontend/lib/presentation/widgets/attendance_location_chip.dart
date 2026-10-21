@@ -5,6 +5,7 @@ import 'package:bosskin/l10n/app_localizations.dart';
 
 import '../../core/map/app_tile_layer.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/maps_link_utils.dart';
 
 /// Chip nhỏ "📍 Check-in" / "📍 Check-out" ở lịch sử chấm công: bấm mở hộp bản đồ nhỏ đúng điểm chấm.
 class AttendanceLocationChip extends StatelessWidget {
@@ -77,8 +78,28 @@ Future<void> showAttendanceLocation(
               ),
             ),
             const SizedBox(height: 8),
-            Text('${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
-                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
+                      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                ),
+                Tooltip(
+                  message: s.openInGoogleMaps,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => openGoogleMaps(latitude: lat, longitude: lng),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(Icons.open_in_new, size: 18, color: AppTheme.primary),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
