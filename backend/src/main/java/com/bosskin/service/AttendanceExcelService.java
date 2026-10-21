@@ -1180,9 +1180,9 @@ public class AttendanceExcelService {
         // "HH:MM~HH:MM" or "HH:MM~"
         if (val.contains("~")) {
             String[] parts = val.split("~");
-            try { p.checkIn  = LocalTime.parse(parts[0].trim(), TIME_FMT); } catch (Exception ignored) {}
+            try { p.checkIn  = LocalTime.parse(com.bosskin.util.TimeText.normalize(parts[0].trim()), TIME_FMT); } catch (Exception ignored) {}
             if (parts.length > 1 && !parts[1].trim().isEmpty()) {
-                try { p.checkOut = LocalTime.parse(parts[1].trim(), TIME_FMT); } catch (Exception ignored) {}
+                try { p.checkOut = LocalTime.parse(com.bosskin.util.TimeText.normalize(parts[1].trim()), TIME_FMT); } catch (Exception ignored) {}
             }
             p.status = Attendance.Status.PRESENT;
         } else {
@@ -1659,9 +1659,9 @@ public class AttendanceExcelService {
         applyShiftHint(att);
         LocalTime in = null, out = null;
         if (row.checkIn != null && !row.checkIn.isBlank())
-            try { in = LocalTime.parse(row.checkIn, TIME_FMT); } catch (Exception ignored) {}
+            try { in = LocalTime.parse(com.bosskin.util.TimeText.normalize(row.checkIn.trim()), TIME_FMT); } catch (Exception ignored) {}
         if (row.checkOut != null && !row.checkOut.isBlank())
-            try { out = LocalTime.parse(row.checkOut, TIME_FMT); } catch (Exception ignored) {}
+            try { out = LocalTime.parse(com.bosskin.util.TimeText.normalize(row.checkOut.trim()), TIME_FMT); } catch (Exception ignored) {}
         att.setOverrideTimes(in, out);
     }
 
@@ -1679,11 +1679,11 @@ public class AttendanceExcelService {
         applyShiftHint(att);
         if (row.checkIn != null) {
             if (row.checkIn.isBlank()) att.setOverrideCheckIn(null);
-            else try { att.setOverrideCheckIn(LocalTime.parse(row.checkIn, TIME_FMT)); } catch (Exception ignored) {}
+            else try { att.setOverrideCheckIn(LocalTime.parse(com.bosskin.util.TimeText.normalize(row.checkIn.trim()), TIME_FMT)); } catch (Exception ignored) {}
         }
         if (row.checkOut != null) {
             if (row.checkOut.isBlank()) att.setOverrideCheckOut(null);
-            else try { att.setOverrideCheckOut(LocalTime.parse(row.checkOut, TIME_FMT)); } catch (Exception ignored) {}
+            else try { att.setOverrideCheckOut(LocalTime.parse(com.bosskin.util.TimeText.normalize(row.checkOut.trim()), TIME_FMT)); } catch (Exception ignored) {}
         }
         if (row.breakMinutes != null) {
             if (row.breakMinutes.isBlank()) att.setOverrideBreakMinutes(null);

@@ -234,7 +234,7 @@ public class TimeBandService {
 
     private static LocalTime parseTime(String v) {
         try {
-            return LocalTime.parse(v == null ? "" : v.trim(), HM);
+            return LocalTime.parse(com.bosskin.util.TimeText.normalize(v == null ? "" : v.trim()), HM);
         } catch (DateTimeParseException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.time_invalid");
         }

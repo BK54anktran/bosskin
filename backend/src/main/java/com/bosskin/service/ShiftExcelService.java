@@ -1304,8 +1304,7 @@ public class ShiftExcelService {
     }
 
     private LocalTime parseFlexTime(String s) {
-        return s.contains(":") ? LocalTime.parse(s, TIME_FMT)
-                               : LocalTime.of(Integer.parseInt(s), 0);
+        return LocalTime.parse(com.bosskin.util.TimeText.normalize(s.trim()), TIME_FMT);
     }
 
     private void addChange(List<FieldChange> changes, String field, String oldVal, String newVal) {
@@ -1318,7 +1317,7 @@ public class ShiftExcelService {
     private LocalTime parseTime(String val) {
         if (val == null || val.isBlank()) return null;
         try {
-            return LocalTime.parse(val.trim(), TIME_FMT);
+            return LocalTime.parse(com.bosskin.util.TimeText.normalize(val.trim()), TIME_FMT);
         } catch (Exception e) {
             return null;
         }
