@@ -1329,8 +1329,8 @@ public class AttendanceExcelService {
                 TimesheetImportRow ir = new TimesheetImportRow();
                 ir.empCode      = rowEmpCode;
                 ir.date         = date;
-                ir.checkIn      = colCI      != null ? fmt.formatCellValue(row.getCell(colCI)).trim()      : null;
-                ir.checkOut     = colCO      != null ? fmt.formatCellValue(row.getCell(colCO)).trim()      : null;
+                ir.checkIn      = colCI      != null ? com.bosskin.util.TimeText.normalize(fmt.formatCellValue(row.getCell(colCI)).trim())      : null;
+                ir.checkOut     = colCO      != null ? com.bosskin.util.TimeText.normalize(fmt.formatCellValue(row.getCell(colCO)).trim())      : null;
                 ir.breakMinutes = colBreak   != null ? fmt.formatCellValue(row.getCell(colBreak)).trim()   : null;
                 ir.otDayMinutes = colOtDay   != null ? fmt.formatCellValue(row.getCell(colOtDay)).trim()   : null;
                 ir.otNightMinutes = colOtNight != null ? fmt.formatCellValue(row.getCell(colOtNight)).trim() : null;

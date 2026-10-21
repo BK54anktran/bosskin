@@ -386,6 +386,27 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Bảng công: gõ giờ trần \"8\" / \"17\" → xem trước hiện 08:00 / 17:00 và nhập đúng")
+    void timesheetBareHours() throws Exception {
+        Fixture.Emp[] holder = new Fixture.Emp[1];
+        var c = companyWithPunch(holder);
+        var e = holder[0];
+        String url = "/api/v1/attendances/export-timesheet?employeeId=" + e.id() + "&from=2026-11-01&to=2026-11-30";
+        byte[] file = exportAndCheckUnchanged(c, url, "/api/v1/attendances/preview-import-timesheet");
+        byte[] changed = edit(file, wb -> {
+            Sheet s = wb.getSheetAt(0);
+            Row day2 = rowWhere(s, 0, "2");
+            set(day2, col(s, 0, "Check-in"), "8");
+            set(day2, col(s, 0, "Check-out"), "17");
+        });
+        JsonNode prev = preview(c, "/api/v1/attendances/preview-import-timesheet", changed);
+        noProblems(prev);
+        assertThat(prev.toString()).contains("08:00", "17:00").doesNotContain("\"8\"", "\"17\"");
+        doImport(c, "/api/v1/attendances/import-timesheet", changed);
+        assertThat(effectiveTimes(e.id(), D1)).isEqualTo("08:00~17:00");
+    }
+
+    @Test
     @DisplayName("Bảng công xuất tiếng Việt: đầu cột tiếng Việt vẫn nhập lại được")
     void timesheetVietnamese() throws Exception {
         Fixture.Emp[] holder = new Fixture.Emp[1];
