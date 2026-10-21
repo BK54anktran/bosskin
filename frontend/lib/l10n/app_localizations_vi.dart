@@ -3813,6 +3813,26 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.';
 
   @override
+  String get punchDetailRaw =>
+      'Giờ chấm thực tế';
+
+  @override
+  String get punchDetailCounted =>
+      'Giờ tính công';
+
+  @override
+  String get punchDetailManual =>
+      'Giờ sửa tay';
+
+  @override
+  String get punchDetailManualNote =>
+      'Ghi chú sửa tay';
+
+  @override
+  String get punchDetailApprovedBy =>
+      'Duyệt bởi';
+
+  @override
   String get attendanceNoShiftFreeCheckIn =>
       'Hôm nay bạn không có ca — vẫn chấm vào / ra được, công tính theo giờ thực tế.';
 

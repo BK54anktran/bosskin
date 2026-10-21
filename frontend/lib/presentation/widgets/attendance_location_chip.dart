@@ -56,6 +56,7 @@ Future<void> showPunchDetail(
   double? lat,
   double? lng,
   Color color = AppTheme.primary,
+  List<(String, String)> lines = const [],
 }) {
   final s = AppLocalizations.of(context);
   final text = (note ?? '').trim();
@@ -72,6 +73,23 @@ Future<void> showPunchDetail(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              for (final (k, v) in lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 116,
+                        child: Text(k, style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)),
+                      ),
+                      Expanded(
+                        child: Text(v, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+                      ),
+                    ],
+                  ),
+                ),
+              if (lines.isNotEmpty && (text.isNotEmpty || hasLocation)) const SizedBox(height: 8),
               if (text.isNotEmpty) ...[
                 Row(children: [
                   Icon(Icons.sticky_note_2_outlined, size: 16, color: AppTheme.warning),

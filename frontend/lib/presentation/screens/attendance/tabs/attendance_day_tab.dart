@@ -6,6 +6,7 @@ import '../../../../core/utils/error_utils.dart';
 import '../../../../core/utils/file_saver_utils.dart';
 import '../../../../core/utils/file_picker_excel_utils.dart';
 import '../../../widgets/open_maps_link.dart';
+import '../../../widgets/punch_detail_lines.dart';
 import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/import_preview_dialog.dart';
 import '../../../../core/utils/dialog_utils.dart';
@@ -982,14 +983,28 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
       width: cw[idx++], bg: bg, slot: slot, isTime: false,
     ));
     // Check-in
-    cells.add(PunchNoteOverlay(note: slot.checkInNote, latitude: slot.checkInLatitude, longitude: slot.checkInLongitude, locationLabel: s.checkIn, child: _inlineCell(
+    cells.add(PunchNoteOverlay(note: slot.checkInNote, latitude: slot.checkInLatitude, longitude: slot.checkInLongitude, locationLabel: s.checkIn,
+      forceShow: slot.overrideCheckIn != null,
+      lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
+        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, isIn: true,
+        shown: slot.checkIn, shownOffset: slot.checkInDayOffset, rounded: slot.checkInRounded, raw: slot.checkInRaw,
+        override: slot.overrideCheckIn, overrideOffset: slot.overrideCheckInDayOffset, overrideNote: slot.overrideNote,
+        status: slot.status, approved: slot.approved, approvedBy: slot.approvedByName),
+      child: _inlineCell(
       key: (employeeId: slot.employeeId, date: dateStr, col: 'checkIn'),
       displayVal: slot.checkIn ?? '', overrideVal: slot.overrideCheckIn,
       displayOffset: slot.checkInDayOffset, overrideOffset: slot.overrideCheckInDayOffset,
       width: cw[idx++], bg: bg, slot: slot, rounded: slot.checkInRounded, roundedRawVal: slot.checkInRaw,
     )));
     // Check-out
-    cells.add(PunchNoteOverlay(note: slot.checkOutNote, latitude: slot.checkOutLatitude, longitude: slot.checkOutLongitude, locationLabel: s.checkOut, child: _inlineCell(
+    cells.add(PunchNoteOverlay(note: slot.checkOutNote, latitude: slot.checkOutLatitude, longitude: slot.checkOutLongitude, locationLabel: s.checkOut,
+      forceShow: slot.overrideCheckOut != null,
+      lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
+        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, isIn: false,
+        shown: slot.checkOut, shownOffset: slot.checkOutDayOffset, rounded: slot.checkOutRounded, raw: slot.checkOutRaw,
+        override: slot.overrideCheckOut, overrideOffset: slot.overrideCheckOutDayOffset, overrideNote: slot.overrideNote,
+        status: slot.status, approved: slot.approved, approvedBy: slot.approvedByName),
+      child: _inlineCell(
       key: (employeeId: slot.employeeId, date: dateStr, col: 'checkOut'),
       displayVal: slot.checkOut ?? '', overrideVal: slot.overrideCheckOut,
       displayOffset: slot.checkOutDayOffset, overrideOffset: slot.overrideCheckOutDayOffset,

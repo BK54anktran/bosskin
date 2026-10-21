@@ -16,6 +16,11 @@ class PunchNoteOverlay extends StatelessWidget {
   final double? longitude;
   final String? locationLabel;
 
+  /// Các dòng thông tin chi tiết của lượt chấm (nhãn, giá trị) hiện đầu popup; [forceShow] = có biểu tượng dù không có ghi chú / vị trí
+  /// (vd. giờ đã sửa tay).
+  final List<(String, String)> lines;
+  final bool forceShow;
+
   const PunchNoteOverlay({
     super.key,
     required this.note,
@@ -23,13 +28,15 @@ class PunchNoteOverlay extends StatelessWidget {
     this.latitude,
     this.longitude,
     this.locationLabel,
+    this.lines = const [],
+    this.forceShow = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final text = (note ?? '').trim();
     final hasLocation = latitude != null && longitude != null;
-    if (text.isEmpty && !hasLocation) return child;
+    if (text.isEmpty && !hasLocation && !forceShow) return child;
     final s = AppLocalizations.of(context);
     return Stack(
       children: [
@@ -50,9 +57,12 @@ class PunchNoteOverlay extends StatelessWidget {
                     note: text,
                     lat: latitude,
                     lng: longitude,
+                    lines: lines,
                   ),
                   child: Icon(
-                    hasLocation ? Icons.place_outlined : Icons.sticky_note_2_outlined,
+                    hasLocation
+                        ? Icons.place_outlined
+                        : (text.isNotEmpty ? Icons.sticky_note_2_outlined : Icons.info_outline),
                     size: 13,
                     color: text.isNotEmpty ? AppTheme.warning : AppTheme.textMuted,
                   ),

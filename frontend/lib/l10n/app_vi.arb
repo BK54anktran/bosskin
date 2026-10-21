@@ -2211,5 +2211,10 @@
   ,"auditActAttendanceRecalcBands": "Tính lại giờ theo khung giờ",
   "showPunchLocationEnabled": "Hiện vị trí lúc chấm cho quản lý",
   "showPunchLocationHint": "Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.",
+  "punchDetailRaw": "Giờ chấm thực tế",
+  "punchDetailCounted": "Giờ tính công",
+  "punchDetailManual": "Giờ sửa tay",
+  "punchDetailManualNote": "Ghi chú sửa tay",
+  "punchDetailApprovedBy": "Duyệt bởi",
   "moreActions": "Thao tác khác"
 }

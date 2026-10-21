@@ -14,6 +14,7 @@ import '../../../../data/repositories/leave_repository.dart';
 import '../../../../core/utils/locale_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import '../../../widgets/open_maps_link.dart';
+import '../../../widgets/punch_detail_lines.dart';
 import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/day_offset_text.dart';
 import '../../../../data/services/company_feature_service.dart';
@@ -1098,14 +1099,28 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         overrideVal: row.overrideBreakMinutes != null ? formatAttendanceMinutes(row.overrideBreakMinutes!) : null,
         width: cw[idx++], bg: bg, isTime: false));
     // Check-in
-    cells.add(PunchNoteOverlay(note: row.checkInNote, latitude: row.checkInLatitude, longitude: row.checkInLongitude, locationLabel: s.checkIn, child: _inlineCellT(dateKey: dateKey, col: 'checkIn',
+    cells.add(PunchNoteOverlay(note: row.checkInNote, latitude: row.checkInLatitude, longitude: row.checkInLongitude, locationLabel: s.checkIn,
+        forceShow: row.overrideCheckIn != null,
+        lines: punchDetailLines(context, date: row.date,
+          shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, isIn: true,
+          shown: row.checkIn, shownOffset: row.checkInDayOffset, rounded: row.checkInRounded, raw: row.checkInRaw,
+          override: row.overrideCheckIn, overrideOffset: row.overrideCheckInDayOffset, overrideNote: row.overrideNote,
+          status: row.status, approved: row.approved, approvedBy: row.approvedByName),
+        child: _inlineCellT(dateKey: dateKey, col: 'checkIn',
         displayVal: row.checkIn ?? attEmpty, overrideVal: row.overrideCheckIn,
         displayOffset: row.checkInDayOffset, overrideOffset: row.overrideCheckInDayOffset,
         width: cw[idx++], bg: bg,
         rounded: row.overrideCheckIn == null && row.checkInRounded,
         roundedRawVal: row.checkInRaw)));
     // Check-out
-    cells.add(PunchNoteOverlay(note: row.checkOutNote, latitude: row.checkOutLatitude, longitude: row.checkOutLongitude, locationLabel: s.checkOut, child: _inlineCellT(dateKey: dateKey, col: 'checkOut',
+    cells.add(PunchNoteOverlay(note: row.checkOutNote, latitude: row.checkOutLatitude, longitude: row.checkOutLongitude, locationLabel: s.checkOut,
+        forceShow: row.overrideCheckOut != null,
+        lines: punchDetailLines(context, date: row.date,
+          shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, isIn: false,
+          shown: row.checkOut, shownOffset: row.checkOutDayOffset, rounded: row.checkOutRounded, raw: row.checkOutRaw,
+          override: row.overrideCheckOut, overrideOffset: row.overrideCheckOutDayOffset, overrideNote: row.overrideNote,
+          status: row.status, approved: row.approved, approvedBy: row.approvedByName),
+        child: _inlineCellT(dateKey: dateKey, col: 'checkOut',
         displayVal: row.checkOut ?? attEmpty, overrideVal: row.overrideCheckOut,
         displayOffset: row.checkOutDayOffset, overrideOffset: row.overrideCheckOutDayOffset,
         width: cw[idx++], bg: bg,

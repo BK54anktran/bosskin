@@ -2204,5 +2204,10 @@
   ,"auditActAttendanceRecalcBands": "Recalculate time-band hours",
   "showPunchLocationEnabled": "Show check-in location to managers",
   "showPunchLocationHint": "Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.",
+  "punchDetailRaw": "Actual punch time",
+  "punchDetailCounted": "Counted time",
+  "punchDetailManual": "Manually edited time",
+  "punchDetailManualNote": "Edit note",
+  "punchDetailApprovedBy": "Approved by",
   "moreActions": "More actions"
 }

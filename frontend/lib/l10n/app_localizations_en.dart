@@ -3815,6 +3815,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.';
 
   @override
+  String get punchDetailRaw =>
+      'Actual punch time';
+
+  @override
+  String get punchDetailCounted =>
+      'Counted time';
+
+  @override
+  String get punchDetailManual =>
+      'Manually edited time';
+
+  @override
+  String get punchDetailManualNote =>
+      'Edit note';
+
+  @override
+  String get punchDetailApprovedBy =>
+      'Approved by';
+
+  @override
   String get attendanceNoShiftFreeCheckIn =>
       'You have no shift today — you can still check in / out; hours follow your actual times.';
 
