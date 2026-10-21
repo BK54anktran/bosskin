@@ -119,15 +119,16 @@ public class CompanySettingService {
             validateTolerance(req.getAttendance().getCheckOutToleranceMinutes(), "checkOut");
             c.setCheckOutToleranceMinutes(req.getAttendance().getCheckOutToleranceMinutes());
         }
-        if (req.getAttendance().getRoundingCheckInMinutes() != null) {
+        boolean roundingSet = Boolean.TRUE.equals(req.getAttendance().getRoundingSet());
+        if (roundingSet || req.getAttendance().getRoundingCheckInMinutes() != null) {
             validateRounding(req.getAttendance().getRoundingCheckInMinutes(), "checkIn");
             c.setRoundingCheckInMinutes(req.getAttendance().getRoundingCheckInMinutes());
         }
-        if (req.getAttendance().getRoundingCheckOutMinutes() != null) {
+        if (roundingSet || req.getAttendance().getRoundingCheckOutMinutes() != null) {
             validateRounding(req.getAttendance().getRoundingCheckOutMinutes(), "checkOut");
             c.setRoundingCheckOutMinutes(req.getAttendance().getRoundingCheckOutMinutes());
         }
-        if (req.getAttendance().getRoundingWorkMinutes() != null) {
+        if (roundingSet || req.getAttendance().getRoundingWorkMinutes() != null) {
             validateRounding(req.getAttendance().getRoundingWorkMinutes(), "work");
             c.setRoundingWorkMinutes(req.getAttendance().getRoundingWorkMinutes());
         }

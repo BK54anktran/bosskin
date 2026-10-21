@@ -140,6 +140,8 @@ public class CompanySettingDTO {
         private Integer roundingCheckInMinutes;
         private Integer roundingCheckOutMinutes;
         private Integer roundingWorkMinutes;
+        /** Gửi kèm {@code roundingSet=true} để ghi đè cả ba mức làm tròn (kể cả null = không áp dụng). */
+        private Boolean roundingSet;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor

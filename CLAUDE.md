@@ -392,6 +392,7 @@ V42 báo quản lý khi nhân viên quên check-out (`users.notif_missed_checkou
 V43 quyền xem nhật ký `AUDIT_VIEW` tách sang nhóm riêng `AUDIT` (trước nằm nhóm `COMPANY`, là quyền `*_VIEW` duy nhất của nhóm nên `PermissionConsistencyService` coi là "quyền xem" của cả nhóm và tự thêm lại mỗi lần lưu khi vai trò còn `COMPANY_MANAGE` → không tắt được; test `AuditPermissionTest`)
 V44 điền `payrolls.period_from/period_to` cho phiếu tháng cũ còn NULL (theo ngày chốt kỳ hiện tại của công ty) để kiểm tra chồng ngày bắt được; `PayrollService.requireNoOverlap` khoá dòng nhân viên (`EmployeeRepository.lockById`) nên hai yêu cầu tạo phiếu cùng lúc không cùng lọt qua (test `PayrollCustomPeriodTest.concurrentOverlapOnlyOne`)
 V45 công tắc công ty `companies.show_punch_location` (mặc định bật; Cài đặt công ty → Chấm công → "Hiện vị trí lúc chấm cho quản lý"; tắt → `AttendanceController` xoá toạ độ khỏi dòng bảng công / theo ngày của quản lý (`clearPunchLocation`), lịch sử của chính nhân viên vẫn có; test `PunchLocationVisibilityTest`)
+Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụng" nên app gửi kèm `roundingSet=true` để máy chủ ghi đè cả null (thiếu cờ = giữ giá trị cũ cho app cũ; test `RoundingClearTest`)
 → Migration tiếp theo phải là **V46**
 
 ## Vận hành (Bước 2)

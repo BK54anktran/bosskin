@@ -322,9 +322,11 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'checkOutAfterMinutes': coAfter,
           if (ciTol != null) 'checkInToleranceMinutes': ciTol,
           if (coTol != null) 'checkOutToleranceMinutes': coTol,
-          if (_roundCheckInMinutes != null) 'roundingCheckInMinutes': _roundCheckInMinutes,
-          if (_roundCheckOutMinutes != null) 'roundingCheckOutMinutes': _roundCheckOutMinutes,
-          if (_roundWorkMinutes != null) 'roundingWorkMinutes': _roundWorkMinutes,
+          // Gửi cả khi null ("Không áp dụng") kèm cờ để máy chủ ghi đè thay vì giữ giá trị cũ
+          'roundingSet': true,
+          'roundingCheckInMinutes': _roundCheckInMinutes,
+          'roundingCheckOutMinutes': _roundCheckOutMinutes,
+          'roundingWorkMinutes': _roundWorkMinutes,
         },
         'leaves': {
           'hoursPerDay': hours,
