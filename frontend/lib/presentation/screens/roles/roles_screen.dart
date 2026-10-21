@@ -415,6 +415,9 @@ class _RolesTabState extends State<_RolesTab> {
                       final r = filtered[_page * _pageSize + i];
                       return _RoleCard(
                         role: r,
+                        visiblePermissionCodes: _allPermissions.isEmpty
+                            ? null
+                            : {for (final p in _allPermissions) p.code},
                         onTap: r.isSystem
                             ? () => ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(s.roleSystemLocked)))
@@ -440,11 +443,14 @@ class _RolesTabState extends State<_RolesTab> {
 
 class _RoleCard extends StatelessWidget {
   final AppRole role;
+  /// Mã quyền đang hiện ở màn Phân quyền (đã bỏ quyền của tính năng công ty bị tắt); null = đếm hết.
+  final Set<String>? visiblePermissionCodes;
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
   const _RoleCard({
     required this.role,
+    this.visiblePermissionCodes,
     required this.onTap,
     required this.onDelete,
   });
@@ -509,7 +515,7 @@ class _RoleCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 4),
                     Text(
-                      '${role.permissions.length} ${s.permissionsLabel}',
+                      '${visiblePermissionCodes == null ? role.permissions.length : role.permissions.where((p) => visiblePermissionCodes!.contains(p.code)).length} ${s.permissionsLabel}',
                       style: TextStyle(
                           fontSize: 12, color: AppTheme.textSecondary),
                     ),
