@@ -2235,15 +2235,20 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                                   horizontal: 8, vertical: 7),
                               margin: const EdgeInsets.only(bottom: 4),
                               child: Row(children: [
+                                // Mã ca một dòng, nở theo độ dài (44–88 dp) — cố định 36 dp làm mã dài bị bẻ dòng, móp
                                 Container(
-                                  width: 36,
+                                  constraints: const BoxConstraints(minWidth: 44, maxWidth: 88),
                                   height: 30,
+                                  padding: const EdgeInsets.symmetric(horizontal: 6),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     color: color.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(5),
                                   ),
                                   child: Text(s.code,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                           color: color,
                                           fontSize: 10,
