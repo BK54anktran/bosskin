@@ -2031,23 +2031,30 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                               ]),
                             ),
                             if (_pickerMode != -1) ...[
-                              OutlinedButton.icon(
-                                onPressed: () {
-                                  _customOpen = false;
-                                  _customStart = _customEnd =
-                                      _customBreakStart =
-                                          _customBreakEnd = null;
-                                  setState(() => _pickerMode = -1);
-                                },
-                                icon: const Icon(Icons.add, size: 14),
-                                label: Text(s.addSecondShift,
-                                    style: const TextStyle(fontSize: 12)),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: FilledButton.tonalIcon(
+                                  onPressed: () {
+                                    _customOpen = false;
+                                    _customStart = _customEnd =
+                                        _customBreakStart =
+                                            _customBreakEnd = null;
+                                    setState(() => _pickerMode = -1);
+                                  },
+                                  icon: const Icon(Icons.add, size: 18),
+                                  label: Text(s.addSecondShift,
+                                      style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600)),
+                                  style: FilledButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 10),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8)),
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 10),
