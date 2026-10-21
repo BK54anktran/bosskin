@@ -6120,6 +6120,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo gửi tới một máy nhưng đăng nhập máy khác vẫn xem lại được. Thông báo đẩy chỉ gửi tới máy bạn bật sau cùng.';
 
   @override
+  String get notificationsSharedHintShort =>
+      'Hộp thư dùng chung cho mọi thiết bị đăng nhập tài khoản này.';
+
+  @override
   String get notificationsPushOn =>
       'Đang nhận thông báo đẩy trên một thiết bị (máy bật sau cùng)';
 

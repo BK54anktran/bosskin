@@ -11315,6 +11315,12 @@ abstract class AppLocalizations {
   /// **'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo gửi tới một máy nhưng đăng nhập máy khác vẫn xem lại được. Thông báo đẩy chỉ gửi tới máy bạn bật sau cùng.'**
   String get notificationsSharedHint;
 
+  /// No description provided for @notificationsSharedHintShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp thư dùng chung cho mọi thiết bị đăng nhập tài khoản này.'**
+  String get notificationsSharedHintShort;
+
   /// No description provided for @notificationsPushOn.
   ///
   /// In vi, this message translates to:

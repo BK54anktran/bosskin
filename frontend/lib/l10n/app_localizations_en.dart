@@ -6138,6 +6138,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The inbox and settings are shared across every device signed in to this account — a notification sent to one device is still there when you sign in on another. Push alerts go only to the device where you turned them on last.';
 
   @override
+  String get notificationsSharedHintShort =>
+      'The inbox is shared across every device signed in to this account.';
+
+  @override
   String get notificationsPushOn =>
       'Receiving push alerts on one device (the one you turned them on last)';
 

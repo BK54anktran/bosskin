@@ -77,21 +77,29 @@ class _InboxTab extends StatelessWidget {
         }
         return Column(
           children: [
+            // Chữ giải thích ngắn một dòng; hai nút xếp bên dưới và tự xuống dòng khi màn hẹp (điện thoại)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(s.notificationsSharedHint,
-                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                  ),
-                  TextButton(
-                    onPressed: NotificationService.instance.markAllRead,
-                    child: Text(s.notificationsMarkAllRead, style: const TextStyle(fontSize: 13)),
-                  ),
-                  TextButton(
-                    onPressed: () => _clearAll(context),
-                    child: Text(s.notificationsClearAll, style: const TextStyle(fontSize: 13)),
+                  Text(s.notificationsSharedHintShort,
+                      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: NotificationService.instance.markAllRead,
+                          child: Text(s.notificationsMarkAllRead, style: const TextStyle(fontSize: 13)),
+                        ),
+                        TextButton(
+                          onPressed: () => _clearAll(context),
+                          child: Text(s.notificationsClearAll, style: const TextStyle(fontSize: 13)),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
