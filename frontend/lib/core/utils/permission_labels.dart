@@ -12,6 +12,7 @@ String permissionModuleLabel(AppLocalizations s, String module) => switch (modul
       'ROLE' => s.roles,
       'USER' => s.user,
       'COMPANY' => s.company,
+      'AUDIT' => s.auditLogTitle,
       'LEAVE' => s.leave,
       'EXCEL' => s.permModuleExcel,
       'CALENDAR' => s.permModuleCalendar,
