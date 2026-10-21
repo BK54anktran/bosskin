@@ -984,7 +984,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     ));
     // Check-in
     cells.add(PunchNoteOverlay(note: slot.checkInNote, latitude: slot.checkInLatitude, longitude: slot.checkInLongitude, locationLabel: s.checkIn,
-      forceShow: slot.overrideCheckIn != null,
+      forceShow: slot.overrideCheckIn != null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
       lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
         shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, isIn: true,
         shown: slot.checkIn, shownOffset: slot.checkInDayOffset, rounded: slot.checkInRounded, raw: slot.checkInRaw,
@@ -998,7 +998,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     )));
     // Check-out
     cells.add(PunchNoteOverlay(note: slot.checkOutNote, latitude: slot.checkOutLatitude, longitude: slot.checkOutLongitude, locationLabel: s.checkOut,
-      forceShow: slot.overrideCheckOut != null,
+      forceShow: slot.overrideCheckOut != null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
       lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
         shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, isIn: false,
         shown: slot.checkOut, shownOffset: slot.checkOutDayOffset, rounded: slot.checkOutRounded, raw: slot.checkOutRaw,

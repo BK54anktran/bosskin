@@ -1100,7 +1100,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         width: cw[idx++], bg: bg, isTime: false));
     // Check-in
     cells.add(PunchNoteOverlay(note: row.checkInNote, latitude: row.checkInLatitude, longitude: row.checkInLongitude, locationLabel: s.checkIn,
-        forceShow: row.overrideCheckIn != null,
+        forceShow: row.overrideCheckIn != null, enabled: !_editingRows.contains(dateKey),
         lines: punchDetailLines(context, date: row.date,
           shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, isIn: true,
           shown: row.checkIn, shownOffset: row.checkInDayOffset, rounded: row.checkInRounded, raw: row.checkInRaw,
@@ -1114,7 +1114,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         roundedRawVal: row.checkInRaw)));
     // Check-out
     cells.add(PunchNoteOverlay(note: row.checkOutNote, latitude: row.checkOutLatitude, longitude: row.checkOutLongitude, locationLabel: s.checkOut,
-        forceShow: row.overrideCheckOut != null,
+        forceShow: row.overrideCheckOut != null, enabled: !_editingRows.contains(dateKey),
         lines: punchDetailLines(context, date: row.date,
           shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, isIn: false,
           shown: row.checkOut, shownOffset: row.checkOutDayOffset, rounded: row.checkOutRounded, raw: row.checkOutRaw,

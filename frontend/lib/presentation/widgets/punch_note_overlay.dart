@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
 
 import '../../core/theme/app_theme.dart';
 import 'attendance_location_chip.dart';
 
-/// Một biểu tượng nhỏ ở mép phải ô giờ vào / ra khi lượt chấm có ghi chú (V37) và / hoặc vị trí lúc tự chấm.
-/// Bấm mở popup chi tiết (ghi chú + bản đồ + nút sang Google Maps) thay vì xếp nhiều biểu tượng trong ô.
+/// Ô giờ vào / ra có ghi chú (V37) / vị trí lúc tự chấm / giờ sửa tay: bấm vào CẢ Ô mở popup chi tiết (ghi chú + bản đồ + nút sang
+/// Google Maps); biểu tượng nhỏ ở góc trên phải chỉ để báo ô có thêm thông tin.
 /// Không có gì để xem thì trả nguyên [child].
 class PunchNoteOverlay extends StatelessWidget {
   final String? note;
@@ -21,6 +20,9 @@ class PunchNoteOverlay extends StatelessWidget {
   final List<(String, String)> lines;
   final bool forceShow;
 
+  /// Tắt khi dòng đang ở chế độ sửa giờ (ô là ô nhập, không bắt chạm).
+  final bool enabled;
+
   const PunchNoteOverlay({
     super.key,
     required this.note,
@@ -30,48 +32,43 @@ class PunchNoteOverlay extends StatelessWidget {
     this.locationLabel,
     this.lines = const [],
     this.forceShow = false,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final text = (note ?? '').trim();
     final hasLocation = latitude != null && longitude != null;
-    if (text.isEmpty && !hasLocation && !forceShow) return child;
-    final s = AppLocalizations.of(context);
-    return Stack(
-      children: [
-        child,
-        Positioned(
-          top: 0,
-          bottom: 0,
-          right: 3,
-          child: Center(
-            child: Tooltip(
-              message: hasLocation ? s.attendanceLocationTitle : s.note,
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  onTap: () => showPunchDetail(
-                    context,
-                    label: locationLabel ?? '',
-                    note: text,
-                    lat: latitude,
-                    lng: longitude,
-                    lines: lines,
-                  ),
-                  child: Icon(
-                    hasLocation
-                        ? Icons.place_outlined
-                        : (text.isNotEmpty ? Icons.sticky_note_2_outlined : Icons.info_outline),
-                    size: 13,
-                    color: text.isNotEmpty ? AppTheme.warning : AppTheme.textMuted,
-                  ),
-                ),
+    if (!enabled || (text.isEmpty && !hasLocation && !forceShow)) return child;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showPunchDetail(
+          context,
+          label: locationLabel ?? '',
+          note: text,
+          lat: latitude,
+          lng: longitude,
+          lines: lines,
+        ),
+        child: Stack(
+          children: [
+            child,
+            Positioned(
+              top: 2,
+              right: 2,
+              child: Icon(
+                hasLocation
+                    ? Icons.place_outlined
+                    : (text.isNotEmpty ? Icons.sticky_note_2_outlined : Icons.info_outline),
+                size: 12,
+                color: text.isNotEmpty ? AppTheme.warning : AppTheme.textMuted,
               ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
