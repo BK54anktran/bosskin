@@ -21,6 +21,7 @@ public class CompanySettingDTO {
         private boolean locationCheckEnabled;
         private boolean deviceBindingEnabled;
         private boolean checkInWithoutShift;
+        private boolean showPunchLocation;
         /** Giờ tối đa của một lượt chấm không theo ca; null = 24. */
         private Double noShiftMaxSessionHours;
         /** Giờ tối đa được tính công của một lượt không theo ca; null = không giới hạn. */
@@ -122,6 +123,7 @@ public class CompanySettingDTO {
         private Boolean locationCheckEnabled;
         private Boolean deviceBindingEnabled;
         private Boolean checkInWithoutShift;
+        private Boolean showPunchLocation;
         /** Gửi kèm {@code noShiftLimitsSet=true} để ghi đè (kể cả null = bỏ giới hạn). */
         private Boolean noShiftLimitsSet;
         private Double noShiftMaxSessionHours;

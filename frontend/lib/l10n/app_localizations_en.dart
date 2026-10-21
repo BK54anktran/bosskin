@@ -3807,6 +3807,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'On days without a shift, employees can still check in and out once; the record has no shift, lateness is not checked, hours follow actual times and still need approval.';
 
   @override
+  String get showPunchLocationEnabled =>
+      'Show check-in location to managers';
+
+  @override
+  String get showPunchLocationHint =>
+      'Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.';
+
+  @override
   String get attendanceNoShiftFreeCheckIn =>
       'You have no shift today — you can still check in / out; hours follow your actual times.';
 

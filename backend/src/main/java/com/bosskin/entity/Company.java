@@ -87,6 +87,11 @@ public class Company extends BaseEntity {
     @Builder.Default
     private boolean checkInWithoutShift = false;
 
+    /** V45: hiện ghim vị trí lúc tự chấm ở bảng công / theo ngày của quản lý; tắt thì API không trả toạ độ. */
+    @Column(name = "show_punch_location", nullable = false)
+    @Builder.Default
+    private boolean showPunchLocation = true;
+
     /** V34: quá số phút này từ lúc chấm vào không theo ca thì không chấm ra được nữa (NULL = 24 giờ). */
     @Column(name = "no_shift_max_session_minutes")
     private Integer noShiftMaxSessionMinutes;

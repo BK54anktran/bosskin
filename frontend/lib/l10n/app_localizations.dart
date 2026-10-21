@@ -7168,6 +7168,18 @@ abstract class AppLocalizations {
   /// **'Ngày nhân viên không có ca vẫn chấm vào / ra được một lần; công không gắn ca, không xét đi muộn, giờ làm tính theo giờ thực tế và vẫn cần duyệt.'**
   String get checkInWithoutShiftHint;
 
+  /// No description provided for @showPunchLocationEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện vị trí lúc chấm cho quản lý'**
+  String get showPunchLocationEnabled;
+
+  /// No description provided for @showPunchLocationHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.'**
+  String get showPunchLocationHint;
+
   /// No description provided for @attendanceNoShiftFreeCheckIn.
   ///
   /// In vi, this message translates to:

@@ -84,6 +84,9 @@ public class CompanySettingService {
         if (req.getAttendance().getLocationCheckEnabled() != null) {
             c.setLocationCheckEnabled(req.getAttendance().getLocationCheckEnabled());
         }
+        if (req.getAttendance().getShowPunchLocation() != null) {
+            c.setShowPunchLocation(req.getAttendance().getShowPunchLocation());
+        }
         if (req.getAttendance().getCheckInWithoutShift() != null) {
             c.setCheckInWithoutShift(req.getAttendance().getCheckInWithoutShift());
         }
@@ -193,6 +196,7 @@ public class CompanySettingService {
                 .locationCheckEnabled(c.isLocationCheckEnabled())
                 .deviceBindingEnabled(c.isDeviceBindingEnabled())
                 .checkInWithoutShift(c.isCheckInWithoutShift())
+                .showPunchLocation(c.isShowPunchLocation())
                 .noShiftMaxSessionHours(c.getNoShiftMaxSessionMinutes() == null ? null : c.getNoShiftMaxSessionMinutes() / 60.0)
                 .noShiftMaxCountedHours(c.getNoShiftMaxCountedMinutes() == null ? null : c.getNoShiftMaxCountedMinutes() / 60.0)
                 .checkInLatitude(c.getCheckInLatitude())

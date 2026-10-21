@@ -217,6 +217,7 @@ public class AttendanceController {
             rows.addAll(buildTimesheetRows(d, attMap.getOrDefault(d, List.of()), shiftMap.get(d), requestMap.get(d), leaveMap.get(d), dayStart, dayEnd, otEnabled, policy));
         }
         markCalendar(rows, employee, from, to);
+        if (!company.isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
         return ResponseEntity.ok(rows);
     }
 
@@ -268,6 +269,7 @@ public class AttendanceController {
             rows.addAll(buildTimesheetRows(d, attMap.getOrDefault(d, List.of()), shiftMap.get(d), requestMap.get(d), leaveMap.get(d), dayStart, dayEnd, otEnabled, policy));
         }
         markCalendar(rows, employee, from, to);
+        if (!company.isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
         return ResponseEntity.ok(rows);
     }
 
@@ -339,7 +341,23 @@ public class AttendanceController {
             })
             .toList();
         markCalendarDay(rows, company.getId(), date);
+        if (!company.isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
         return ResponseEntity.ok(rows);
+    }
+
+    /** V45: công ty tắt "hiện vị trí lúc chấm" thì dòng của quản lý không mang toạ độ. */
+    private static void clearPunchLocation(AttendanceDTO.TimesheetRow r) {
+        r.setCheckInLatitude(null);
+        r.setCheckInLongitude(null);
+        r.setCheckOutLatitude(null);
+        r.setCheckOutLongitude(null);
+    }
+
+    private static void clearPunchLocation(AttendanceDTO.DayViewRow r) {
+        r.setCheckInLatitude(null);
+        r.setCheckInLongitude(null);
+        r.setCheckOutLatitude(null);
+        r.setCheckOutLongitude(null);
     }
 
     /** Bước J: ngày nghỉ theo lịch tuần của phòng + ngày lễ (thay cho T7/CN cố định). */

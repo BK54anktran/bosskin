@@ -3805,6 +3805,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ngày nhân viên không có ca vẫn chấm vào / ra được một lần; công không gắn ca, không xét đi muộn, giờ làm tính theo giờ thực tế và vẫn cần duyệt.';
 
   @override
+  String get showPunchLocationEnabled =>
+      'Hiện vị trí lúc chấm cho quản lý';
+
+  @override
+  String get showPunchLocationHint =>
+      'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.';
+
+  @override
   String get attendanceNoShiftFreeCheckIn =>
       'Hôm nay bạn không có ca — vẫn chấm vào / ra được, công tính theo giờ thực tế.';
 
