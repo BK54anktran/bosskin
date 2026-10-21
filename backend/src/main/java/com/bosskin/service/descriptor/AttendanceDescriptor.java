@@ -47,8 +47,8 @@ public class AttendanceDescriptor implements ExcelEntityDescriptor<AttendanceDTO
             ExcelColumn.readOnlyI18n("excel.col.attendance.employeeName",   G_BASIC, r -> r.getEmployeeName()),
             ExcelColumn.readOnlyI18n("excel.col.attendance.departmentName", G_BASIC, r -> r.getDepartmentName()),
             ExcelColumn.ofI18n("excel.col.attendance.status",       G_BASIC, true,  false, r -> r.getStatus(),       (r, v) -> r.setStatus(v)),
-            ExcelColumn.ofI18n("excel.col.attendance.checkIn",      G_BASIC, true,  false, r -> r.getCheckIn(),      (r, v) -> r.setCheckIn(v)),
-            ExcelColumn.ofI18n("excel.col.attendance.checkOut",     G_BASIC, true,  false, r -> r.getCheckOut(),     (r, v) -> r.setCheckOut(v)),
+            ExcelColumn.ofI18n("excel.col.attendance.checkIn",      G_BASIC, true,  false, r -> r.getCheckIn(),      (r, v) -> r.setCheckIn(com.bosskin.util.TimeText.normalize(v))),
+            ExcelColumn.ofI18n("excel.col.attendance.checkOut",     G_BASIC, true,  false, r -> r.getCheckOut(),     (r, v) -> r.setCheckOut(com.bosskin.util.TimeText.normalize(v))),
             ExcelColumn.ofI18n("excel.col.attendance.note",         G_BASIC, false, false, r -> r.getNote(),         (r, v) -> r.setNote(v)),
             // ── Computed (read-only) ──
             ExcelColumn.readOnlyI18n("excel.col.attendance.snapActualHours", G_COMPUTED, r -> r.getSnapActualHours()),
@@ -56,8 +56,8 @@ public class AttendanceDescriptor implements ExcelEntityDescriptor<AttendanceDTO
             ExcelColumn.readOnlyI18n("excel.col.attendance.snapNightOt",     G_COMPUTED, r -> r.getSnapNightOt()),
             ExcelColumn.readOnlyI18n("excel.col.attendance.approved",        G_COMPUTED, r -> r.getApproved()),
             // ── Override ──
-            ExcelColumn.ofI18n("excel.col.attendance.overrideCheckIn",       G_OVERRIDE, false, false, r -> r.getOverrideCheckIn(),       (r, v) -> r.setOverrideCheckIn(v)),
-            ExcelColumn.ofI18n("excel.col.attendance.overrideCheckOut",      G_OVERRIDE, false, false, r -> r.getOverrideCheckOut(),      (r, v) -> r.setOverrideCheckOut(v)),
+            ExcelColumn.ofI18n("excel.col.attendance.overrideCheckIn",       G_OVERRIDE, false, false, r -> r.getOverrideCheckIn(),       (r, v) -> r.setOverrideCheckIn(com.bosskin.util.TimeText.normalize(v))),
+            ExcelColumn.ofI18n("excel.col.attendance.overrideCheckOut",      G_OVERRIDE, false, false, r -> r.getOverrideCheckOut(),      (r, v) -> r.setOverrideCheckOut(com.bosskin.util.TimeText.normalize(v))),
             ExcelColumn.ofI18n("excel.col.attendance.overrideBreakMinutes",  G_OVERRIDE, false, false, r -> r.getOverrideBreakMinutes(),  (r, v) -> r.setOverrideBreakMinutes(v)),
             ExcelColumn.ofI18n("excel.col.attendance.overrideOtDayMinutes",  G_OVERRIDE, false, false, r -> r.getOverrideOtDayMinutes(),  (r, v) -> r.setOverrideOtDayMinutes(v)),
             ExcelColumn.ofI18n("excel.col.attendance.overrideOtNightMinutes",G_OVERRIDE, false, false, r -> r.getOverrideOtNightMinutes(),(r, v) -> r.setOverrideOtNightMinutes(v))

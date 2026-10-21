@@ -729,6 +729,7 @@ Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụ
 - Nhập lại nguyên file vừa xuất phải là "không đổi" ở cả xem trước lẫn nhập thật (không ghi đè, không tạo dòng rỗng). Bảng công /
   chấm công theo ngày so với chính dòng bảng công như file xuất (`TimesheetSource`, giờ làm tròn, giờ nghỉ ca, tăng ca tính sẵn)
   và chỉ ghi ô đã đổi. Kiểm thử vòng xuất → sửa → nhập: `ExcelRoundTripTest` (thêm luồng Excel mới → thêm ca test ở đó).
+- Giờ gõ trong Excel chấm công (giờ vào / ra, giờ sửa tay) được chuẩn hoá bằng `util/TimeText.normalize`: `7`, `17`, `7h`, `7:5`, `17h30`, `7.30` → `07:00`, `17:00`, `07:00`, `07:05`, `17:30`, `07:30` (giờ > 23 / phút > 59 giữ nguyên để báo `error.attendance.invalid_time`; test `TimeTextTest`).
 - File mẫu nhập (`util/ExcelTemplate`): `GET /api/v1/excel/template?types=`, `/contracts/template`, `/holidays/template` — sinh từ chính danh sách
   cột nhập (chỉ tiêu đề, cột nhập được) + sheet "Hướng dẫn" CUỐI (màn nhập đọc sheet theo thứ tự). Ví dụ / ghi chú cột: `excel.example.X` /
   `excel.note.X` theo `excel.col.X` trong excel_*.properties. FE `widgets/excel_template_button.dart`. Excel chung: dòng để trống cột Lệnh bị

@@ -295,7 +295,7 @@ public class AttendanceExcelService {
     }
 
     private LocalTime parseTimeStr(String s) {
-        try { return LocalTime.parse(s.trim(), TIME_FMT); }
+        try { return LocalTime.parse(com.bosskin.util.TimeText.normalize(s).trim(), TIME_FMT); }
         catch (java.time.format.DateTimeParseException e) {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.BAD_REQUEST, "error.attendance.invalid_time|" + s);
