@@ -2208,5 +2208,6 @@
   ,"timeBandRecalcRun": "Tính lại"
   ,"timeBandRecalcHelp": "Công đã duyệt TRƯỚC khi khai báo (hoặc sửa) khung giờ chưa có giờ theo khung nên phiếu lương ra 0. Chọn khoảng ngày để duyệt lại các dòng công đó, rồi vào phiếu lương bấm \"Tính lại theo công thức\". Tối đa 93 ngày; kỳ công đã khoá và công của chính bạn được bỏ qua."
   ,"timeBandRecalcDone": "Đã tính lại {count} dòng công (khoá kỳ bỏ qua: {locked}, lỗi: {failed})"
-  ,"auditActAttendanceRecalcBands": "Tính lại giờ theo khung giờ"
+  ,"auditActAttendanceRecalcBands": "Tính lại giờ theo khung giờ",
+  "moreActions": "Thao tác khác"
 }

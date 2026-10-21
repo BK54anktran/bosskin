@@ -15,6 +15,7 @@ import '../../../data/services/api_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/department_service.dart';
 import '../../../data/models/department_model.dart';
+import '../../widgets/actions_menu_button.dart';
 import '../../widgets/department_picker_field.dart';
 import '../../widgets/import_preview_dialog.dart';
 import '../../widgets/pagination_bar.dart';
@@ -360,6 +361,21 @@ class _ShiftScreenState extends State<ShiftScreen>
                 onTap: (_) => setState(() {}),
               ),
             ),
+            if (MediaQuery.sizeOf(context).width < 600) ...[
+              // Điện thoại: thao tác gom vào nút "⋯" / nút + nhỏ để không chen mất tab
+              if (_tab.index == 0 && (canView || canManage))
+                ActionsMenuButton(items: [
+                  ActionMenuItem(icon: Icons.upload_outlined, label: s.exportExcel, onTap: _export, loading: _exporting),
+                  if (canManage)
+                    ActionMenuItem(icon: Icons.download_outlined, label: s.importExcel, onTap: _importAssignments, loading: _importing),
+                ]),
+              if (_tab.index == 1 && canManage)
+                IconButton.filled(
+                  tooltip: s.createShift,
+                  onPressed: () => _openForm(),
+                  icon: const Icon(Icons.add, size: 20),
+                ),
+            ] else ...[
             if (_tab.index == 0 && (canView || canManage)) ...[
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -401,6 +417,7 @@ class _ShiftScreenState extends State<ShiftScreen>
                   ],
                 ),
               ),
+            ],
             ],
           ]),
         ),

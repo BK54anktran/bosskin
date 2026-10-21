@@ -12034,6 +12034,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tính lại giờ theo khung giờ'**
   String get auditActAttendanceRecalcBands;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác khác'**
+  String get moreActions;
 }
 
 class _AppLocalizationsDelegate

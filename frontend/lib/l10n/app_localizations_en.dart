@@ -6544,4 +6544,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActAttendanceRecalcBands => 'Recalculate time-band hours';
+
+  @override
+  String get moreActions => 'More actions';
 }

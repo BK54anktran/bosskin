@@ -6528,4 +6528,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActAttendanceRecalcBands => 'Tính lại giờ theo khung giờ';
+
+  @override
+  String get moreActions => 'Thao tác khác';
 }

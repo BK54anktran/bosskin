@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
+import '../../widgets/actions_menu_button.dart';
 import 'attendance_shared.dart';
 import 'tabs/attendance_timesheet_tab.dart';
 import 'tabs/attendance_day_tab.dart';
@@ -79,19 +80,38 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ],
                   onTap: (_) => setState(() {}),
                 );
+              Future<void> onBulkApprove() async {
+                final changed = await showBulkApproveDialog(context);
+                if (changed == true) {
+                  if (_tab.index == 0) {
+                    await _dayKey.reload();
+                  } else {
+                    await _activeTimesheetKey?.reload();
+                  }
+                }
+              }
+              Future<void> onExport() async {
+                setState(() => _exporting = true);
+                if (_tab.index == 0) {
+                  await _dayKey.exportExcel();
+                } else {
+                  await _activeTimesheetKey?.exportExcel();
+                }
+                if (mounted) setState(() => _exporting = false);
+              }
+              Future<void> onImport() async {
+                setState(() => _importing = true);
+                if (_tab.index == 0) {
+                  await _dayKey.importExcel();
+                } else {
+                  await _activeTimesheetKey?.importExcel();
+                }
+                if (mounted) setState(() => _importing = false);
+              }
               final actions = Row(mainAxisSize: MainAxisSize.min, children: [
                     if (canApprove) ...[
                       OutlinedButton.icon(
-                        onPressed: () async {
-                          final changed = await showBulkApproveDialog(context);
-                          if (changed == true) {
-                            if (_tab.index == 0) {
-                              await _dayKey.reload();
-                            } else {
-                              await _activeTimesheetKey?.reload();
-                            }
-                          }
-                        },
+                        onPressed: onBulkApprove,
                         icon: const Icon(Icons.done_all, size: 16),
                         label: Text(s.bulkApproveMonthButton),
                       ),
@@ -106,15 +126,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       const SizedBox(width: 8),
                     ],
                     OutlinedButton.icon(
-                      onPressed: _exporting ? null : () async {
-                        setState(() => _exporting = true);
-                        if (_tab.index == 0) {
-                          await _dayKey.exportExcel();
-                        } else {
-                          await _activeTimesheetKey?.exportExcel();
-                        }
-                        if (mounted) setState(() => _exporting = false);
-                      },
+                      onPressed: _exporting ? null : onExport,
                       icon: _exporting
                           ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.upload_outlined, size: 16),
@@ -123,15 +135,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     if (canManage) ...[
                       const SizedBox(width: 8),
                       OutlinedButton.icon(
-                        onPressed: _importing ? null : () async {
-                          setState(() => _importing = true);
-                          if (_tab.index == 0) {
-                            await _dayKey.importExcel();
-                          } else {
-                            await _activeTimesheetKey?.importExcel();
-                          }
-                          if (mounted) setState(() => _importing = false);
-                        },
+                        onPressed: _importing ? null : onImport,
                         icon: _importing
                             ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                             : const Icon(Icons.download_outlined, size: 16),
@@ -141,15 +145,20 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ]);
               final hasActions = canView || canManage;
               if (narrow) {
-                // Điện thoại: tab một hàng, các nút thao tác cuộn ngang ở hàng dưới (không tràn, không bị cắt)
-                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  tabBar,
+                // Điện thoại: các thao tác gom vào một nút "⋯" cạnh hàng tab (nút to không còn chiếm chỗ / bị cắt)
+                return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(child: tabBar),
                   if (hasActions)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.only(left: 12, bottom: 6),
-                      child: actions,
-                    ),
+                    ActionsMenuButton(items: [
+                      if (canApprove)
+                        ActionMenuItem(icon: Icons.done_all, label: s.bulkApproveMonthButton, onTap: onBulkApprove),
+                      if (canLockPeriod)
+                        ActionMenuItem(icon: Icons.lock_clock_outlined, label: s.periodLockButton,
+                            onTap: () => showPeriodLockDialog(context)),
+                      ActionMenuItem(icon: Icons.upload_outlined, label: s.exportExcel, onTap: onExport, loading: _exporting),
+                      if (canManage)
+                        ActionMenuItem(icon: Icons.download_outlined, label: s.importExcel, onTap: onImport, loading: _importing),
+                    ]),
                 ]);
               }
               return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
