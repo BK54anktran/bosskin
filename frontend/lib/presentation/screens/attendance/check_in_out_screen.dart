@@ -205,6 +205,8 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: Colors.green),
       );
+      // Lịch sử hiện ngay lượt vừa chấm, không phải bấm tải lại
+      unawaited(_loadHistory());
     } catch (e) {
       if (!mounted) return;
       setState(() => _acting = false);
