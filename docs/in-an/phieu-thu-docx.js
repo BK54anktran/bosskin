@@ -5,14 +5,17 @@ const fs = require('fs');
 const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle,
-  ShadingType, AlignmentType, ImageRun, VerticalAlign, TableLayoutType,
+  ShadingType, AlignmentType, ImageRun, VerticalAlign, TableLayoutType, CheckBox,
 } = require('docx');
 
 const FONT = 'Arial';
 const NAVY = '0B1630', NAVY2 = '16306A', MUTED = '56657A', SOFT = 'F4F7FC', HEAD = 'E8EFFD';
 const SZ = 19;                       // 9,5 pt
 const W = 10506;                     // bề ngang nội dung (A4, lề 700 twip)
-const BOX = '☐';                // ô vuông để tích
+// Ô tích thật của Word (content control): bấm vào là đổi ☐ ↔ ☒, không phải gõ ký tự
+const cb = () => new CheckBox({
+  checked: false, checkedState: { value: '2612', font: 'MS Gothic' }, uncheckedState: { value: '2610', font: 'MS Gothic' },
+});
 
 const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
 const noBorders = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
@@ -79,7 +82,7 @@ function fieldRow(pairs, total = W) {
 const optionsRow = (label, options, o = {}) =>
   para([
     ...(label ? [run(label + '  ', { bold: true })] : []),
-    ...options.flatMap((t, i) => [run(BOX + ' ', { size: 22 }), run(t + (i < options.length - 1 ? '      ' : ''), { color: '334155' })]),
+    ...options.flatMap((t, i) => [cb(), run(' ' + t + (i < options.length - 1 ? '      ' : ''), { color: '334155' })]),
   ], { spacing: { before: 50, after: 0 }, ...o });
 
 // ── Tiêu đề phiếu ────────────────────────────────────────────────────────────
@@ -137,7 +140,7 @@ const itemRow = (stt, content, dash = false) =>
       td([run('')], itemCols[5]),
     ],
   });
-const planCell = (name, hint) => [run(BOX + ' ', { size: 22 }), run(name, { bold: true }), run('   ' + hint, { size: 16, color: MUTED })];
+const planCell = (name, hint) => [cb(), run(' '), run(name, { bold: true }), run('   ' + hint, { size: 16, color: MUTED })];
 const itemBorders = { top: line(), bottom: line(), left: line(), right: line(), insideHorizontal: line(), insideVertical: line() };
 const itemsTable = new Table({
   width: { size: W, type: WidthType.DXA }, columnWidths: itemCols, layout: TableLayoutType.FIXED, borders: itemBorders,
@@ -157,13 +160,13 @@ const itemsTable = new Table({
 
 // ── Tổng tiền ────────────────────────────────────────────────────────────────
 const totalsCols = [3300, 2100];
-const totRow = (label, strong = false) =>
+const totRow = (label, strong = false) =>   // label: chuỗi hoặc mảng run / ô tích
   new TableRow({
     children: [
       new TableCell({
         width: { size: totalsCols[0], type: WidthType.DXA }, margins: { top: 50, bottom: 50, left: 80, right: 40 },
         shading: strong ? { type: ShadingType.CLEAR, fill: SOFT, color: 'auto' } : undefined,
-        children: [para([run(label, { bold: strong, color: strong ? NAVY : '0F172A' })])],
+        children: [para(typeof label === 'string' ? [run(label, { bold: strong, color: strong ? NAVY : '0F172A' })] : label)],
       }),
       new TableCell({
         width: { size: totalsCols[1], type: WidthType.DXA }, margins: { top: 50, bottom: 50, left: 40, right: 80 },
@@ -175,7 +178,7 @@ const totRow = (label, strong = false) =>
 const totalsBorders = { top: line(), bottom: line(), left: line(), right: line(), insideHorizontal: line(BorderStyle.SINGLE, 'E2E8F0'), insideVertical: line(BorderStyle.SINGLE, 'E2E8F0') };
 const totalsTable = new Table({
   width: { size: 5400, type: WidthType.DXA }, columnWidths: totalsCols, layout: TableLayoutType.FIXED, borders: totalsBorders,
-  rows: [totRow('Cộng tiền dịch vụ'), totRow('Giảm giá / khuyến mại'), totRow(`Thuế GTGT: ${BOX} KCT  ${BOX} 8%  ${BOX} 10%`), totRow('TỔNG THANH TOÁN', true)],
+  rows: [totRow('Cộng tiền dịch vụ'), totRow('Giảm giá / khuyến mại'), totRow([run('Thuế GTGT: '), cb(), run(' KCT   '), cb(), run(' 8%   '), cb(), run(' 10%')]), totRow('TỔNG THANH TOÁN', true)],
 });
 const sumTable = new Table({
   width: { size: W, type: WidthType.DXA }, columnWidths: [5000, 5506], layout: TableLayoutType.FIXED, borders: noBorders,
@@ -279,4 +282,17 @@ const doc = new Document({
 });
 
 const out = path.join(__dirname, 'pdf', 'phieu-thu-a4.docx');
-Packer.toBuffer(doc).then((buf) => { fs.writeFileSync(out, buf); console.log('ok', out); });
+// docx-js không gán mã (w:id) cho từng ô tích; thiếu mã thì một số trình mở (LibreOffice) gộp trạng thái các ô với nhau → thêm mã riêng
+const JSZip = require(require.resolve('jszip', { paths: [path.dirname(require.resolve('docx')), __dirname] }));   // jszip đi kèm gói docx
+Packer.toBuffer(doc).then(async (buf) => {
+  const zip = await JSZip.loadAsync(buf);
+  let xml = await zip.file('word/document.xml').async('string');
+  let n = 7000;
+  xml = xml.replace(/<w:sdtPr><w14:checkbox>/g, () => `<w:sdtPr><w:id w:val="${n++}"/><w14:checkbox>`);
+  // Nội dung ô tích ghi như Word tự tạo (ký tự ☐ thường, font MS Gothic) thay vì <w:sym> — hiển thị đúng ở mọi trình mở
+  xml = xml.replace(/<w:r><w:sym w:char="2610" w:font="MS Gothic"\/><\/w:r>/g,
+    '<w:r><w:rPr><w:rFonts w:ascii="MS Gothic" w:eastAsia="MS Gothic" w:hAnsi="MS Gothic" w:hint="eastAsia"/></w:rPr><w:t>\u2610</w:t></w:r>');
+  zip.file('word/document.xml', xml);
+  fs.writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  console.log('ok', out, '— ô tích:', n - 7000);
+});
