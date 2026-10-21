@@ -4,14 +4,14 @@ import 'package:bosskin/l10n/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import 'attendance_location_chip.dart';
 
-/// Phủ biểu tượng lên ô giờ vào / ra: ghi chú nhân viên nhập lúc chấm (V37, góc trên phải) và
-/// ghim vị trí lúc tự chấm (góc dưới phải, bấm mở bản đồ nhỏ + nút sang Google Maps).
-/// Rê chuột hoặc chạm vào biểu tượng ghi chú để đọc nội dung. Không có gì để phủ thì trả nguyên [child].
+/// Một biểu tượng nhỏ ở mép phải ô giờ vào / ra khi lượt chấm có ghi chú (V37) và / hoặc vị trí lúc tự chấm.
+/// Bấm mở popup chi tiết (ghi chú + bản đồ + nút sang Google Maps) thay vì xếp nhiều biểu tượng trong ô.
+/// Không có gì để xem thì trả nguyên [child].
 class PunchNoteOverlay extends StatelessWidget {
   final String? note;
   final Widget child;
 
-  /// Toạ độ lúc tự chấm (null = chấm tay / không có vị trí) và nhãn "Check-in" / "Check-out" của hộp bản đồ.
+  /// Toạ độ lúc tự chấm (null = chấm tay / không có vị trí) và nhãn "Check-in" / "Check-out" của popup.
   final double? latitude;
   final double? longitude;
   final String? locationLabel;
@@ -30,41 +30,37 @@ class PunchNoteOverlay extends StatelessWidget {
     final text = (note ?? '').trim();
     final hasLocation = latitude != null && longitude != null;
     if (text.isEmpty && !hasLocation) return child;
+    final s = AppLocalizations.of(context);
     return Stack(
       children: [
         child,
-        if (text.isNotEmpty)
-          Positioned(
-            top: 2,
-            right: 2,
+        Positioned(
+          top: 0,
+          bottom: 0,
+          right: 3,
+          child: Center(
             child: Tooltip(
-              message: text,
-              triggerMode: TooltipTriggerMode.tap,
-              showDuration: const Duration(seconds: 6),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: Icon(Icons.sticky_note_2_outlined, size: 12, color: AppTheme.warning),
-              ),
-            ),
-          ),
-        if (hasLocation)
-          Positioned(
-            top: 0,
-            bottom: 0,
-            right: 3,
-            child: Center(
-                child: Tooltip(
-              message: AppLocalizations.of(context).attendanceLocationTitle,
+              message: hasLocation ? s.attendanceLocationTitle : s.note,
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
-                  onTap: () => showAttendanceLocation(
-                      context, locationLabel ?? '', latitude!, longitude!, AppTheme.primary),
-                  child: Icon(Icons.place_outlined, size: 12, color: AppTheme.textMuted),
+                  onTap: () => showPunchDetail(
+                    context,
+                    label: locationLabel ?? '',
+                    note: text,
+                    lat: latitude,
+                    lng: longitude,
+                  ),
+                  child: Icon(
+                    hasLocation ? Icons.place_outlined : Icons.sticky_note_2_outlined,
+                    size: 13,
+                    color: text.isNotEmpty ? AppTheme.warning : AppTheme.textMuted,
+                  ),
                 ),
               ),
-            )),
+            ),
           ),
+        ),
       ],
     );
   }

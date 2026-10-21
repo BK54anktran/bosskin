@@ -44,63 +44,98 @@ class AttendanceLocationChip extends StatelessWidget {
 }
 
 Future<void> showAttendanceLocation(
-    BuildContext context, String label, double lat, double lng, Color color) {
+        BuildContext context, String label, double lat, double lng, Color color) =>
+    showPunchDetail(context, label: label, lat: lat, lng: lng, color: color);
+
+/// Popup chi tiết một lượt chấm: ghi chú nhân viên nhập (nếu có) + bản đồ nhỏ đúng điểm chấm (nếu có toạ độ)
+/// kèm nút mở Google Maps. Dùng ở lịch sử chấm công cá nhân và ô giờ vào / ra của quản lý.
+Future<void> showPunchDetail(
+  BuildContext context, {
+  required String label,
+  String? note,
+  double? lat,
+  double? lng,
+  Color color = AppTheme.primary,
+}) {
   final s = AppLocalizations.of(context);
-  final point = LatLng(lat, lng);
+  final text = (note ?? '').trim();
+  final hasLocation = lat != null && lng != null;
+  final point = hasLocation ? LatLng(lat!, lng!) : null;
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('${s.attendanceLocationTitle} · $label', style: const TextStyle(fontSize: 16)),
+      title: Text(label, style: const TextStyle(fontSize: 16)),
       content: SizedBox(
         width: 320,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 200,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: FlutterMap(
-                  options: MapOptions(initialCenter: point, initialZoom: 17),
-                  children: [
-                    appTileLayer(),
-                    MarkerLayer(markers: [
-                      Marker(
-                        point: point,
-                        width: 36,
-                        height: 36,
-                        child: Icon(Icons.location_on, color: color, size: 36),
-                      ),
-                    ]),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text('${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
-                      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                ),
-                Tooltip(
-                  message: s.openInGoogleMaps,
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () => openGoogleMaps(latitude: lat, longitude: lng),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Icon(Icons.open_in_new, size: 18, color: AppTheme.primary),
-                      ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (text.isNotEmpty) ...[
+                Row(children: [
+                  Icon(Icons.sticky_note_2_outlined, size: 16, color: AppTheme.warning),
+                  const SizedBox(width: 6),
+                  Text(s.note, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                ]),
+                const SizedBox(height: 4),
+                SelectableText(text, style: const TextStyle(fontSize: 14)),
+                if (hasLocation) const SizedBox(height: 14),
+              ],
+              if (hasLocation) ...[
+                Row(children: [
+                  Icon(Icons.place_outlined, size: 16, color: color),
+                  const SizedBox(width: 6),
+                  Text(s.attendanceLocationTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                ]),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 200,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: FlutterMap(
+                      options: MapOptions(initialCenter: point!, initialZoom: 17),
+                      children: [
+                        appTileLayer(),
+                        MarkerLayer(markers: [
+                          Marker(
+                            point: point,
+                            width: 36,
+                            height: 36,
+                            child: Icon(Icons.location_on, color: color, size: 36),
+                          ),
+                        ]),
+                      ],
                     ),
                   ),
                 ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('${lat!.toStringAsFixed(5)}, ${lng!.toStringAsFixed(5)}',
+                          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    ),
+                    Tooltip(
+                      message: s.openInGoogleMaps,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => openGoogleMaps(latitude: lat, longitude: lng),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(Icons.open_in_new, size: 18, color: AppTheme.primary),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.close))],
