@@ -20,6 +20,7 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
     List<Department> findByParentIdInAndCompanyId(Collection<Long> parentIds, Long companyId);
     Optional<Department> findByIdAndCompanyId(Long id, Long companyId);
     Optional<Department> findByCodeAndCompanyId(String code, Long companyId);
+    Optional<Department> findFirstByCompanyIdAndUnassignedTrue(Long companyId);
     boolean existsByCodeAndCompanyId(String code, Long companyId);
     boolean existsByCodeAndCompanyIdAndIdNot(String code, Long companyId, Long id);
     long countByParentIdAndCompanyId(Long parentId, Long companyId);

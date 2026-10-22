@@ -123,7 +123,7 @@ public class EmployeeDTO {
         @NotNull
         private LocalDate joinDate;
 
-        @NotNull
+        /** Tuỳ chọn: để trống = phòng ban mặc định "Chưa phân phòng ban". */
         private Long departmentId;
 
         private Long positionId;

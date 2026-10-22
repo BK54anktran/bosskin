@@ -1074,6 +1074,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get departmentUnassignedDefault => 'Unassigned (default)';
+
+  @override
   String get pleaseChooseDepartment => 'Please choose a department';
 
   @override

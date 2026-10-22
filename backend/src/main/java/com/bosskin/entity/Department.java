@@ -48,6 +48,11 @@ public class Department extends BaseEntity {
     @Builder.Default
     private int level = 0;
 
+    /** Phòng ban mặc định "Chưa phân phòng ban" (V46) — nhân viên tạo không chọn phòng ban thì gán vào đây. */
+    @Column(name = "is_unassigned", nullable = false)
+    @Builder.Default
+    private boolean unassigned = false;
+
     @Column(name = "deleted", nullable = false)
     @Builder.Default
     private boolean deleted = false;

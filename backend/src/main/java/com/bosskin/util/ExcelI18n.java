@@ -51,6 +51,11 @@ public class ExcelI18n {
                 values.add(val);
             }
         }
+        // Tên cột cũ còn nhận được: khoá "<key>.alias" (mỗi ngôn ngữ một giá trị) — file xuất từ bản trước vẫn nhập lại được
+        for (Locale locale : SUPPORTED_LOCALES) {
+            String alias = messageSource.getMessage(key + ".alias", null, locale);
+            if (!alias.equals(key + ".alias") && !values.contains(alias)) values.add(alias);
+        }
         if (values.isEmpty()) values.add(key);
         return values;
     }

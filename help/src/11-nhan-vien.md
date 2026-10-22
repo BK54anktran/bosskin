@@ -32,7 +32,7 @@ Mở **Nhân viên**. Tìm theo tên, email, mã NV; lọc theo phòng ban và t
 
 1. Bấm **Thêm nhân viên**.
 2. Nhập **Họ và tên**, **Email công việc** (dùng để đăng nhập), mật khẩu tạm, giới tính, ngày vào làm.
-3. Chọn **Phòng ban**, **Chức vụ** và **Quản lý trực tiếp** (người duyệt bước 1 nếu bật duyệt 2 bước).
+3. Chọn **Phòng ban**, **Chức vụ** và **Quản lý trực tiếp** (người duyệt bước 1 nếu bật duyệt 2 bước). Phòng ban và chức vụ không bắt buộc: để trống phòng ban thì nhân viên vào phòng **Chưa phân phòng ban** (chuyển phòng sau ở form sửa); khi chưa chọn phòng ban chỉ chọn được chức vụ chung.
 4. Chọn **Bậc lương**; nhập lương hợp đồng nếu chưa có hợp đồng lao động.
 5. Điền thông tin bổ sung (địa chỉ, CCCD, ngân hàng, MST, BHXH) nếu có → bấm **Tạo**.
 

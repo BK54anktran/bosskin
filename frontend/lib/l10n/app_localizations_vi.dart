@@ -1076,6 +1076,9 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get departmentUnassignedDefault => 'Chưa phân phòng ban (mặc định)';
+
+  @override
   String get pleaseChooseDepartment => 'Vui lòng chọn phòng ban';
 
   @override

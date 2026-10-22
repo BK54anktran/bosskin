@@ -2151,6 +2151,12 @@ abstract class AppLocalizations {
   /// **'{count} nhân viên'**
   String employeeCountLabel(int count);
 
+  /// No description provided for @departmentUnassignedDefault.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa phân phòng ban (mặc định)'**
+  String get departmentUnassignedDefault;
+
   /// No description provided for @pleaseChooseDepartment.
   ///
   /// In vi, this message translates to:

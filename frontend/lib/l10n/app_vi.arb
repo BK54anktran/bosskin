@@ -365,6 +365,7 @@
       "count": {"type": "int"}
     }
   },
+  "departmentUnassignedDefault": "Chưa phân phòng ban (mặc định)",
   "pleaseChooseDepartment": "Vui lòng chọn phòng ban",
   "pleaseChoosePosition": "Vui lòng chọn chức vụ",
   "deleteRoleTitle": "Xóa vai trò",

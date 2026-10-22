@@ -35,6 +35,7 @@ public class EmployeeImportService {
     private final DeptScopeService      deptScopeService;
     private final JobHistoryService     jobHistoryService;
     private final com.bosskin.repository.LaborContractRepository laborContractRepo;
+    private final DepartmentService     departmentService;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     /**
@@ -286,7 +287,9 @@ public class EmployeeImportService {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "error.import.email_in_use|" + email);
 
+                // Để trống phòng ban → phòng ban mặc định "Chưa phân phòng ban"
                 Department dept = resolveDept(deptMap, row.getDepartmentCode(), code);
+                if (dept == null) dept = departmentService.getOrCreateUnassigned(companyId);
                 Position   pos  = resolvePos(posMap, row.getPositionCode(), code);
                 SalaryGrade grade = resolveGrade(gradeMap, row.getSalaryGradeCode());
 
@@ -519,6 +522,10 @@ public class EmployeeImportService {
         if (existing != null && !com.bosskin.service.EmployeeScopeGuard.inScope(scope, existing, selfEmployeeId)) {
             return "error.permission.department_scope";
         }
+        // Để trống phòng ban khi tạo mới = vào phòng "Chưa phân phòng ban": chỉ người xem được cả công ty mới được tạo như vậy
+        if (isBlank(row.getDepartmentCode()) && existing == null && command != com.bosskin.util.ImportCommand.DELETE) {
+            return "error.permission.department_scope";
+        }
         if (!isBlank(row.getDepartmentCode()) && command != com.bosskin.util.ImportCommand.DELETE) {
             Department target = deptRepo.findByCodeAndCompanyId(row.getDepartmentCode().trim().toUpperCase(), companyId).orElse(null);
             if (target != null && !scope.contains(target.getId())) return "error.permission.department_scope";
@@ -597,7 +604,9 @@ public class EmployeeImportService {
             .dateOfBirth(parseDate(row.getDateOfBirth()))
             .joinDate(parseDate(row.getJoinDate()) != null ? parseDate(row.getJoinDate()) : com.bosskin.core.CompanyZone.today())
             .leaveDate(parseDate(row.getLeaveDate()))
-            .department(resolveDept(deptMap, row.getDepartmentCode(), code))
+            .department(isBlank(row.getDepartmentCode())
+                ? departmentService.getOrCreateUnassigned(company.getId())
+                : resolveDept(deptMap, row.getDepartmentCode(), code))
             .position(resolvePos(posMap, row.getPositionCode(), code))
             .salaryGrade(resolveGrade(gradeMap, row.getSalaryGradeCode()))
             .address(row.getAddress())

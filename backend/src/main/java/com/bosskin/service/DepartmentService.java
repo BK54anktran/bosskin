@@ -380,6 +380,27 @@ public class DepartmentService {
         }
     }
 
+    /**
+     * Phòng ban mặc định "Chưa phân phòng ban" của công ty (tạo ở lần cần đầu tiên). Dùng khi tạo nhân viên không chọn phòng ban
+     * (form, Excel) — cột phòng ban của nhân viên vẫn bắt buộc ở CSDL nên không để trống.
+     */
+    @Transactional
+    public Department getOrCreateUnassigned(Long companyId) {
+        var existing = departmentRepo.findFirstByCompanyIdAndUnassignedTrue(companyId);
+        if (existing.isPresent()) return existing.get();
+        Company company = companyRepo.findById(companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
+        String code = "UNASSIGNED";
+        for (int i = 2; departmentRepo.existsByCodeAndCompanyId(code, companyId); i++) code = "UNASSIGNED" + i;
+        return departmentRepo.save(Department.builder()
+            .company(company)
+            .name(com.bosskin.i18n.AppText.msg("default.department.unassigned"))
+            .code(code)
+            .level(0)
+            .unassigned(true)
+            .build());
+    }
+
     @Transactional
     public DepartmentDTO.Response create(Long companyId, DepartmentDTO.CreateRequest req) {
         if (departmentRepo.existsByCodeAndCompanyId(req.getCode(), companyId))

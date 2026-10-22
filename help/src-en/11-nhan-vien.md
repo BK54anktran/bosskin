@@ -32,7 +32,7 @@ Open **Employees**. Search by name, email or employee code; filter by department
 
 1. Click **Add employee**.
 2. Enter **Full name**, **Work email** (used to sign in), a temporary password, gender and start date.
-3. Choose the **Department**, **Position** and **Direct manager** (the step 1 approver if two-step approval is on).
+3. Choose the **Department**, **Position** and **Direct manager** (the step 1 approver if two-step approval is on). Department and position are optional: leave the department empty and the employee goes to the **Unassigned** department (move them later in the edit form); with no department chosen, only common positions can be picked.
 4. Choose the **Salary Grade**; enter the contract salary if there is no labor contract yet.
 5. Fill in the additional information (address, CCCD, bank, MST, BHXH) if available, then click **Create**.
 

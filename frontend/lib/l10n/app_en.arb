@@ -365,6 +365,7 @@
       "count": {"type": "int"}
     }
   },
+  "departmentUnassignedDefault": "Unassigned (default)",
   "pleaseChooseDepartment": "Please choose a department",
   "pleaseChoosePosition": "Please choose a position",
   "deleteRoleTitle": "Delete role",

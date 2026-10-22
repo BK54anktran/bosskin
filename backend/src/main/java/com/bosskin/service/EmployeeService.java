@@ -52,6 +52,7 @@ public class EmployeeService {
     private final JobHistoryService jobHistoryService;
     private final com.bosskin.repository.LaborContractRepository laborContractRepository;
     private final WorkShiftService workShiftService;
+    private final DepartmentService departmentService;
 
     public PageResponse<EmployeeDTO.Response> findAll(
         Long companyId, Long userId, int page, int size, String search,
@@ -146,7 +147,10 @@ public class EmployeeService {
 
     @Transactional
     public EmployeeDTO.Response create(EmployeeDTO.CreateRequest req, Long companyId, Long userId) {
-        requireViewScope(userId, req.getDepartmentId());
+        // Không chọn phòng ban → "Chưa phân phòng ban" (phòng mặc định): chỉ người xem được cả công ty mới tạo như vậy
+        if (req.getDepartmentId() != null) requireViewScope(userId, req.getDepartmentId());
+        else if (!deptScopeService.resolvedScopes(userId, "EMPLOYEE_VIEW").isEmpty())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.department_scope");
         com.bosskin.core.PasswordPolicy.require(req.getPassword());
         if (employeeRepository.existsByEmailAndCompanyId(req.getEmail(), companyId) ||
             userRepository.existsByEmail(req.getEmail())) {
@@ -156,13 +160,15 @@ public class EmployeeService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
         // V22: email đăng nhập phải theo đuôi công ty
         com.bosskin.core.CompanyIdentity.requireEmail(company, req.getEmail());
-        Department dept = departmentRepository.findByIdAndCompanyId(req.getDepartmentId(), companyId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.department.not_found"));
+        Department dept = req.getDepartmentId() != null
+            ? departmentRepository.findByIdAndCompanyId(req.getDepartmentId(), companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.department.not_found"))
+            : departmentService.getOrCreateUnassigned(companyId);
         Position pos = null;
         if (req.getPositionId() != null) {
             pos = positionRepository.findByIdAndCompanyId(req.getPositionId(), companyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.position.not_found"));
-            if (!pos.usableIn(req.getDepartmentId())) {
+            if (!pos.usableIn(dept.getId())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.position.not_in_department");
             }
         }

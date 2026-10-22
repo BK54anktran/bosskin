@@ -55,7 +55,7 @@ public class EmployeeDescriptor implements ExcelEntityDescriptor<EmployeeDTO.Imp
             ExcelColumn.ofI18n("excel.col.employee.leaveDate",      G_BASIC, false, false, r -> r.getLeaveDate(),      (r, v) -> r.setLeaveDate(v)),
             ExcelColumn.ofI18n("excel.col.employee.status",         G_BASIC, true,  false, r -> r.getStatus(),         (r, v) -> r.setStatus(v)),
             // ── Contract ────────────────────────────────────────────────────────
-            ExcelColumn.ofI18n("excel.col.employee.departmentCode", G_CONTRACT, true,  true,  r -> r.getDepartmentCode(), (r, v) -> r.setDepartmentCode(v)),
+            ExcelColumn.ofI18n("excel.col.employee.departmentCode", G_CONTRACT, true,  false, r -> r.getDepartmentCode(), (r, v) -> r.setDepartmentCode(v)),
             ExcelColumn.readOnlyI18n("excel.col.employee.departmentName", G_CONTRACT, r -> r.getDepartmentName()),
             ExcelColumn.ofI18n("excel.col.employee.positionCode",   G_CONTRACT, true,  false, r -> r.getPositionCode(),   (r, v) -> r.setPositionCode(v)),
             ExcelColumn.readOnlyI18n("excel.col.employee.positionName", G_CONTRACT, r -> r.getPositionName()),

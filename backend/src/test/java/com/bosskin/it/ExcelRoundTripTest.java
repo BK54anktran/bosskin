@@ -135,7 +135,7 @@ class ExcelRoundTripTest extends IntegrationTest {
             set(n, col(sh, 0, "Full Name"), "Trần Mới");
             set(n, col(sh, 0, "Email"), c.email("new001"));
             set(n, col(sh, 0, "Join Date"), "01/11/2026");
-            set(n, col(sh, 0, "Department (*)"), "KT");
+            set(n, col(sh, 0, "Department"), "KT");
             set(n, col(sh, 0, "Salary Grade"), "NGAY300");
         });
         JsonNode prev = preview(c, "/api/v1/employees/preview-import", changed);

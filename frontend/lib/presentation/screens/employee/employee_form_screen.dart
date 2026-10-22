@@ -114,6 +114,8 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
       _gradeId = e.salaryGradeId;
       _managerId = e.managerId;
       _loadPositions(e.departmentId);
+    } else {
+      _loadPositions(null);   // chưa chọn phòng ban: chỉ có chức vụ chung
     }
     if (widget.initialGrades.isEmpty) _loadGrades();
   }
@@ -153,16 +155,18 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
     super.dispose();
   }
 
-  Future<void> _loadPositions(int deptId, {bool resetPosition = false}) async {
+  /// [deptId] null = chưa chọn phòng ban (vào phòng mặc định): chỉ nhận chức vụ chung.
+  Future<void> _loadPositions(int? deptId, {bool resetPosition = false}) async {
     setState(() {
       _loadingPos = true;
       if (resetPosition) _positionId = null;
     });
     try {
-      final res = await ApiService.instance.dio
-          .get('/positions', queryParameters: {'departmentId': deptId});
+      final res = await ApiService.instance.dio.get('/positions',
+          queryParameters: deptId == null ? null : {'departmentId': deptId});
       if (!mounted) return;
-      final positions = List<Map<String, dynamic>>.from(res.data);
+      var positions = List<Map<String, dynamic>>.from(res.data);
+      if (deptId == null) positions = positions.where((p) => p['common'] == true).toList();
       setState(() {
         _positions = positions;
         _loadingPos = false;
@@ -194,12 +198,6 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
   Future<void> _save() async {
     final s = AppLocalizations.of(context);
     if (!_form.currentState!.validate()) return;
-    if (_deptId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.pleaseChooseDepartment)),
-      );
-      return;
-    }
     setState(() => _saving = true);
     final data = {
       'fullName': _fullName.text.trim(),
@@ -361,10 +359,13 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                 _field(DepartmentPickerField(
                   departments: widget.departments,
                   value: _deptId,
-                  label: '${s.department} *',
+                  label: s.department,
+                  // Tạo mới: để trống được (vào phòng ban mặc định "Chưa phân phòng ban")
+                  allowAll: widget.employee == null,
+                  allLabel: s.departmentUnassignedDefault,
                   onChanged: (v) {
                     setState(() => _deptId = v);
-                    if (v != null) _loadPositions(v, resetPosition: true);
+                    _loadPositions(v, resetPosition: true);
                   },
                 )),
                 _field(_loadingPos
@@ -385,9 +386,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                                   child: Text(p['name'] as String),
                                 ))
                             .toList(),
-                        onChanged: _deptId == null
-                            ? null
-                            : (v) => setState(() => _positionId = v),
+                        onChanged: (v) => setState(() => _positionId = v),
                       )),
               ]),
               _row([
