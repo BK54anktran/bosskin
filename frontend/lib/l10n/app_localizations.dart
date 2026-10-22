@@ -7174,48 +7174,6 @@ abstract class AppLocalizations {
   /// **'Ngày nhân viên không có ca vẫn chấm vào / ra được một lần; công không gắn ca, không xét đi muộn, giờ làm tính theo giờ thực tế và vẫn cần duyệt.'**
   String get checkInWithoutShiftHint;
 
-  /// No description provided for @showPunchLocationEnabled.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hiện vị trí lúc chấm cho quản lý'**
-  String get showPunchLocationEnabled;
-
-  /// No description provided for @showPunchLocationHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.'**
-  String get showPunchLocationHint;
-
-  /// No description provided for @punchDetailRaw.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giờ chấm thực tế'**
-  String get punchDetailRaw;
-
-  /// No description provided for @punchDetailCounted.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giờ tính công'**
-  String get punchDetailCounted;
-
-  /// No description provided for @punchDetailManual.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giờ sửa tay'**
-  String get punchDetailManual;
-
-  /// No description provided for @punchDetailManualNote.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi chú sửa tay'**
-  String get punchDetailManualNote;
-
-  /// No description provided for @punchDetailApprovedBy.
-  ///
-  /// In vi, this message translates to:
-  /// **'Duyệt bởi'**
-  String get punchDetailApprovedBy;
-
   /// No description provided for @attendanceNoShiftFreeCheckIn.
   ///
   /// In vi, this message translates to:
@@ -12082,6 +12040,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tính lại giờ theo khung giờ'**
   String get auditActAttendanceRecalcBands;
+
+  /// No description provided for @showPunchLocationEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện vị trí lúc chấm cho quản lý'**
+  String get showPunchLocationEnabled;
+
+  /// No description provided for @showPunchLocationHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.'**
+  String get showPunchLocationHint;
+
+  /// No description provided for @punchDetailRaw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ chấm thực tế'**
+  String get punchDetailRaw;
+
+  /// No description provided for @punchDetailCounted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ tính công'**
+  String get punchDetailCounted;
+
+  /// No description provided for @punchDetailManual.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ sửa tay'**
+  String get punchDetailManual;
+
+  /// No description provided for @punchDetailManualNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú sửa tay'**
+  String get punchDetailManualNote;
+
+  /// No description provided for @punchDetailApprovedBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt bởi'**
+  String get punchDetailApprovedBy;
 
   /// No description provided for @moreActions.
   ///

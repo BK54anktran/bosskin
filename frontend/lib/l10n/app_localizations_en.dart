@@ -3810,34 +3810,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'On days without a shift, employees can still check in and out once; the record has no shift, lateness is not checked, hours follow actual times and still need approval.';
 
   @override
-  String get showPunchLocationEnabled =>
-      'Show check-in location to managers';
-
-  @override
-  String get showPunchLocationHint =>
-      'Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.';
-
-  @override
-  String get punchDetailRaw =>
-      'Actual punch time';
-
-  @override
-  String get punchDetailCounted =>
-      'Counted time';
-
-  @override
-  String get punchDetailManual =>
-      'Manually edited time';
-
-  @override
-  String get punchDetailManualNote =>
-      'Edit note';
-
-  @override
-  String get punchDetailApprovedBy =>
-      'Approved by';
-
-  @override
   String get attendanceNoShiftFreeCheckIn =>
       'You have no shift today — you can still check in / out; hours follow your actual times.';
 
@@ -6577,13 +6549,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActAttendanceRecalcBands => 'Recalculate time-band hours';
 
   @override
+  String get showPunchLocationEnabled => 'Show check-in location to managers';
+
+  @override
+  String get showPunchLocationHint =>
+      'Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.';
+
+  @override
+  String get punchDetailRaw => 'Actual punch time';
+
+  @override
+  String get punchDetailCounted => 'Counted time';
+
+  @override
+  String get punchDetailManual => 'Manually edited time';
+
+  @override
+  String get punchDetailManualNote => 'Edit note';
+
+  @override
+  String get punchDetailApprovedBy => 'Approved by';
+
+  @override
   String get moreActions => 'More actions';
 
   @override
   String get quickSetupTitle => 'Quick setup';
 
   @override
-  String get quickSetupIntro => 'Enter your starting data in 5 steps. Best done in order, and every step can be skipped.';
+  String get quickSetupIntro =>
+      'Enter your starting data in 5 steps. Best done in order, and every step can be skipped.';
 
   @override
   String quickSetupStepOf(int n, int total) {
@@ -6618,7 +6613,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickSetupModeForm => 'One by one';
 
   @override
-  String get quickSetupGridHint => 'Type directly, or paste several rows from Excel into the first cell of the table.';
+  String get quickSetupGridHint =>
+      'Type directly, or paste several rows from Excel into the first cell of the table.';
 
   @override
   String get quickSetupAddRows => 'Add 5 rows';
@@ -6647,10 +6643,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickSetupFinish => 'Finish';
 
   @override
-  String get quickSetupExcelHint => 'Download the template, fill it in, then pick the file to preview before saving.';
+  String get quickSetupExcelHint =>
+      'Download the template, fill it in, then pick the file to preview before saving.';
 
   @override
-  String get quickSetupFormHint => 'Open the management screen to add items one by one with a form.';
+  String get quickSetupFormHint =>
+      'Open the management screen to add items one by one with a form.';
 
   @override
   String get quickSetupOpenScreen => 'Open management screen';
@@ -6672,7 +6670,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quickSetupAllDone => 'All 5 steps are done. Your company is ready to use.';
+  String get quickSetupAllDone =>
+      'All 5 steps are done. Your company is ready to use.';
 
   @override
   String quickSetupCardTitle(int done, int total) {
@@ -6680,7 +6679,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quickSetupCardBody => 'Once done, you can track attendance and run payroll right away.';
+  String get quickSetupCardBody =>
+      'Once done, you can track attendance and run payroll right away.';
 
   @override
   String get quickSetupCardAction => 'Continue setup';

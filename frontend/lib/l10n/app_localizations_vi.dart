@@ -3808,34 +3808,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ngày nhân viên không có ca vẫn chấm vào / ra được một lần; công không gắn ca, không xét đi muộn, giờ làm tính theo giờ thực tế và vẫn cần duyệt.';
 
   @override
-  String get showPunchLocationEnabled =>
-      'Hiện vị trí lúc chấm cho quản lý';
-
-  @override
-  String get showPunchLocationHint =>
-      'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.';
-
-  @override
-  String get punchDetailRaw =>
-      'Giờ chấm thực tế';
-
-  @override
-  String get punchDetailCounted =>
-      'Giờ tính công';
-
-  @override
-  String get punchDetailManual =>
-      'Giờ sửa tay';
-
-  @override
-  String get punchDetailManualNote =>
-      'Ghi chú sửa tay';
-
-  @override
-  String get punchDetailApprovedBy =>
-      'Duyệt bởi';
-
-  @override
   String get attendanceNoShiftFreeCheckIn =>
       'Hôm nay bạn không có ca — vẫn chấm vào / ra được, công tính theo giờ thực tế.';
 
@@ -6561,13 +6533,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActAttendanceRecalcBands => 'Tính lại giờ theo khung giờ';
 
   @override
+  String get showPunchLocationEnabled => 'Hiện vị trí lúc chấm cho quản lý';
+
+  @override
+  String get showPunchLocationHint =>
+      'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.';
+
+  @override
+  String get punchDetailRaw => 'Giờ chấm thực tế';
+
+  @override
+  String get punchDetailCounted => 'Giờ tính công';
+
+  @override
+  String get punchDetailManual => 'Giờ sửa tay';
+
+  @override
+  String get punchDetailManualNote => 'Ghi chú sửa tay';
+
+  @override
+  String get punchDetailApprovedBy => 'Duyệt bởi';
+
+  @override
   String get moreActions => 'Thao tác khác';
 
   @override
   String get quickSetupTitle => 'Thiết lập nhanh';
 
   @override
-  String get quickSetupIntro => 'Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.';
+  String get quickSetupIntro =>
+      'Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.';
 
   @override
   String quickSetupStepOf(int n, int total) {
@@ -6602,7 +6597,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickSetupModeForm => 'Từng dòng';
 
   @override
-  String get quickSetupGridHint => 'Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.';
+  String get quickSetupGridHint =>
+      'Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.';
 
   @override
   String get quickSetupAddRows => 'Thêm 5 dòng';
@@ -6631,10 +6627,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickSetupFinish => 'Hoàn tất';
 
   @override
-  String get quickSetupExcelHint => 'Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.';
+  String get quickSetupExcelHint =>
+      'Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.';
 
   @override
-  String get quickSetupFormHint => 'Mở màn quản lý để thêm từng dòng bằng biểu mẫu.';
+  String get quickSetupFormHint =>
+      'Mở màn quản lý để thêm từng dòng bằng biểu mẫu.';
 
   @override
   String get quickSetupOpenScreen => 'Mở màn quản lý';
@@ -6664,7 +6662,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get quickSetupCardBody => 'Làm xong là chấm công và tính lương được ngay.';
+  String get quickSetupCardBody =>
+      'Làm xong là chấm công và tính lương được ngay.';
 
   @override
   String get quickSetupCardAction => 'Tiếp tục thiết lập';
