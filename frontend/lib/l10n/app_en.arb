@@ -260,6 +260,8 @@
   "@bulkActionDone": { "placeholders": { "success": { "type": "int" }, "total": { "type": "int" } } },
   "dayShifts": "Shifts of the day",
   "otDayNight": "Day / night OT",
+  "otBand": "Overtime time band",
+  "otBandAuto": "Split automatically by time present",
   "otScope": "OT scope",
   "overtimeDuration": "OT duration",
   "timeFormatHint": "HH:mm",

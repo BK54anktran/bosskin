@@ -1641,6 +1641,18 @@ abstract class AppLocalizations {
   /// **'OT ngày / đêm'**
   String get otDayNight;
 
+  /// No description provided for @otBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ OT'**
+  String get otBand;
+
+  /// No description provided for @otBandAuto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự chia theo giờ có mặt'**
+  String get otBandAuto;
+
   /// No description provided for @otScope.
   ///
   /// In vi, this message translates to:

@@ -24,6 +24,8 @@ public class AttendanceRequestDTO {
         private Integer requestedOvertimeMinutes;
         private AttendanceRequest.OvertimeScope requestedOvertimeScope;
         private AttendanceRequest.OvertimePeriod requestedOvertimePeriod;
+        /** V48: khung giờ tính công của OT (tuỳ chọn; chỉ đơn OT khi công ty bật khung giờ). */
+        private Long requestedOvertimeBandId;
         private Long shiftAssignmentId;
         @Size(max = 1000)
         private String note;
@@ -46,6 +48,8 @@ public class AttendanceRequestDTO {
         private Integer requestedOvertimeMinutes;
         private AttendanceRequest.OvertimeScope requestedOvertimeScope;
         private AttendanceRequest.OvertimePeriod requestedOvertimePeriod;
+        private Long requestedOvertimeBandId;
+        private String requestedOvertimeBandName;
         private Long shiftAssignmentId;
         private String shiftName;
         @JsonFormat(pattern = "HH:mm")
@@ -83,6 +87,8 @@ public class AttendanceRequestDTO {
                 .requestedOvertimeMinutes(r.getRequestedOvertimeMinutes())
                 .requestedOvertimeScope(r.getRequestedOvertimeScope())
                 .requestedOvertimePeriod(r.getRequestedOvertimePeriod())
+                .requestedOvertimeBandId(r.getRequestedOvertimeBand() != null ? r.getRequestedOvertimeBand().getId() : null)
+                .requestedOvertimeBandName(r.getRequestedOvertimeBand() != null ? r.getRequestedOvertimeBand().getName() : null)
                 .shiftAssignmentId(r.getShiftAssignment() != null ? r.getShiftAssignment().getId() : null)
                 .shiftName(r.getShiftAssignment() != null && r.getShiftAssignment().getShift() != null
                     ? r.getShiftAssignment().getShift().getName()
@@ -139,6 +145,17 @@ public class AttendanceRequestDTO {
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class ToggleAppliedRequest {
         private boolean applied;
+    }
+
+    /** Khung giờ đang dùng để chọn trong đơn tăng ca (V48). */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class OvertimeBand {
+        private Long id;
+        private String code;
+        private String name;
+        /** HH:mm */
+        private String startTime;
+        private String endTime;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor

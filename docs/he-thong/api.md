@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-46 controller, 350 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+46 controller, 351 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -10,7 +10,7 @@
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
 | [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 26 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
-| [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
+| [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 9 |
 | [AuthController](#authcontroller) | `/` | 10 |
 | [CompanyController](#companycontroller) | `/admin/companies` | 6 |
 | [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
@@ -122,6 +122,7 @@
 | GET | `/api/v1/attendance-requests` | ATTENDANCE_SELF hoặc ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `getRequests` |
 | GET | `/api/v1/attendance-requests/page` | ATTENDANCE_SELF hoặc ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `searchRequests` |
 | GET | `/api/v1/attendance-requests/pending-count` | ATTENDANCE_SELF hoặc ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `pendingCount` |
+| GET | `/api/v1/attendance-requests/overtime-bands` | ATTENDANCE_SELF hoặc ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `overtimeBands` |
 | POST | `/api/v1/attendance-requests` | ATTENDANCE_SELF hoặc ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `create` |
 | PUT | `/api/v1/attendance-requests/{id}/approve` | ATTENDANCE_REQUEST_APPROVE | `approve` |
 | PUT | `/api/v1/attendance-requests/{id}/reject` | ATTENDANCE_REQUEST_APPROVE | `reject` |

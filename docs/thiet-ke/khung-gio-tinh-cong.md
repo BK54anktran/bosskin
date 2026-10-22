@@ -33,6 +33,14 @@ công ty muốn tách thì trừ trong công thức (vd. `DAY_HOURS + NIGHT_HOUR
 - Giờ sửa tay có giờ vào / ra dùng khoảng giờ theo giờ sửa (giờ nghỉ đặt giữa khoảng làm — chỉ xấp xỉ). Khoảng không thuộc khung nào (khung hở) = không tính vào khung.
 - Khung không được chồng nhau (kể cả qua nửa đêm), không dài 0 phút. Sửa khung sau khi đã duyệt công **không** làm đổi công đã duyệt (snapshot); muốn áp khung mới thì bỏ duyệt rồi duyệt lại.
 
+## Đơn tăng ca chọn khung (V48)
+- `attendance_requests.requested_overtime_band_id` (FK `time_bands`, NULL = tự chia). Đơn **OT** của công ty bật khung giờ có ô "Khung giờ OT" (`GET /attendance-requests/overtime-bands` — khung đang dùng, rỗng khi chưa bật; `POST /attendance-requests` nhận `requestedOvertimeBandId`).
+  Lỗi: `error.attendance.ot_band_only_ot` (chỉ đơn OT), `error.attendance.ot_band_invalid` (khung không thuộc công ty / ngừng dùng), `error.time_band.disabled`.
+- Lúc duyệt công `AttendanceCalculationService.applyBandSnapshot`: phút OT của các đơn OT **đã duyệt và còn áp dụng** có chọn khung ghi thẳng vào khung đó (cộng dồn theo khung, không vượt tổng OT thật sau làm tròn / giới hạn);
+  phần OT còn lại (đơn không chọn khung, hoặc khung đã ngừng dùng) vẫn chia theo giờ có mặt như trước. Giờ thường không bị ảnh hưởng.
+- Hệ số OT (150 % / 200 % / 300 %) **không** do hệ thống tạo: công ty tự đặt biến Global và nhân trong công thức (`TIME_17_24_OT * TIME_17_24_RATE * HE_SO_OT`).
+- Giờ nằm ngoài mọi khung vẫn là giờ thường nhưng không dồn sang khung nào (xem "Cách chia giờ").
+
 ## Lương
 `PayrollService.putBandVars`: mỗi khung (kể cả ngừng dùng) có `<MÃ>` (giờ thường), `<MÃ>_OT` (giờ OT), `<MÃ>_RATE` (đơn giá của bậc lương hiệu lực cuối kỳ); `BAND_PAY` = Σ giờ × đơn giá,
 `BAND_OT_PAY` = Σ giờ OT × đơn giá (chưa nhân hệ số OT). Tính năng tắt → mọi biến = 0 (công thức cũ không vỡ). Bậc lương đã có đơn giá theo khung mà thiếu giá của khung nhân viên có giờ →

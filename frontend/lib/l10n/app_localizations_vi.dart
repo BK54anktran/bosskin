@@ -810,6 +810,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get otDayNight => 'OT ngày / đêm';
 
   @override
+  String get otBand => 'Khung giờ OT';
+
+  @override
+  String get otBandAuto => 'Tự chia theo giờ có mặt';
+
+  @override
   String get otScope => 'Phạm vi OT';
 
   @override

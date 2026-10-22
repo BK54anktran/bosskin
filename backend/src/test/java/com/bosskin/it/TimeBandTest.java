@@ -122,6 +122,71 @@ class TimeBandTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("V48 · Đơn OT chọn khung: phút OT ghi thẳng vào khung đã chọn; kiểm tra khung hợp lệ / công tắc; danh sách khung cho nhân viên")
+    void overtimeRequestPicksBand() {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        String token = c.tokenOf(e);
+        Map<String, Object> req = new HashMap<>(Map.of("requestDate", DAY.toString(), "requestType", "OT",
+            "requestedOvertimeMinutes", 120, "requestedOvertimeScope", "OUTSIDE_SHIFT", "requestedOvertimePeriod", "DAY"));
+
+        assertThat(api.get(token, "/api/v1/attendance-requests/overtime-bands").expectOk().body()).as("tắt khung giờ → rỗng").isEmpty();
+
+        var company = companyRepository.findById(c.id).orElseThrow();
+        company.setTimeBandEnabled(true);
+        companyRepository.save(company);
+        api.post(c.adminToken, "/api/v1/time-bands", band("GIO_NGAY", "Ngày", "07:00", "17:00")).expectOk();
+        long chieu = api.post(c.adminToken, "/api/v1/time-bands", band("GIO_CHIEU", "Chiều tối", "17:00", "22:00")).expectOk().id();
+        long dem = api.post(c.adminToken, "/api/v1/time-bands", band("GIO_DEM", "Đêm", "22:00", "05:00")).expectOk().id();
+        long off = api.post(c.adminToken, "/api/v1/time-bands", band("GIO_PHU", "Phụ", "05:00", "07:00")).expectOk().id();
+        api.put(c.adminToken, "/api/v1/time-bands/" + off, new HashMap<>(Map.of(
+            "name", "Phụ", "startTime", "05:00", "endTime", "07:00", "active", false))).expectOk();
+        assertThat(api.get(token, "/api/v1/attendance-requests/overtime-bands").expectOk().body()).as("chỉ khung đang dùng").hasSize(3);
+
+        Map<String, Object> bad = new HashMap<>(req);
+        bad.put("requestedOvertimeBandId", off);
+        assertThat(api.post(token, "/api/v1/attendance-requests", bad).status()).as("khung đã ngừng dùng").isEqualTo(400);
+        bad.put("requestedOvertimeBandId", 999999);
+        assertThat(api.post(token, "/api/v1/attendance-requests", bad).status()).as("khung không tồn tại").isEqualTo(400);
+        Map<String, Object> extra = new HashMap<>(req);
+        extra.put("requestType", "EXTRA");
+        extra.put("requestedOvertimeBandId", chieu);
+        assertThat(api.post(token, "/api/v1/attendance-requests", extra).status()).as("chỉ đơn OT").isEqualTo(400);
+
+        long shiftId = api.post(c.adminToken, "/api/v1/shifts", new HashMap<>(Map.of(
+            "code", "CNB", "name", "Ca ngày", "startTime", "07:00", "endTime", "17:00"))).expectOk().id();
+        c.shifts.put("CNB", shiftId);
+        long sa = c.assign(e, "CNB", DAY);
+        clock.set(DAY.atTime(7, 0));
+        api.post(token, "/api/v1/attendances/self/check-in", Map.of()).expectOk();
+        clock.set(DAY.atTime(17, 0));
+        api.post(token, "/api/v1/attendances/self/check-out", Map.of()).expectOk();
+        long attId = attendanceRepository.findByEmployeeIdAndDate(e.id(), DAY).get(0).getId();
+        // người đó thật sự ở lại đến 19:00 → đơn sửa giờ ra đã duyệt
+        var outRes = api.post(token, "/api/v1/attendance-requests", new HashMap<>(Map.of(
+            "requestDate", DAY.toString(), "requestType", "CHECK_OUT", "requestedCheckOut", "19:00",
+            "shiftAssignmentId", sa))).expectOk();
+        long outReqId = outRes.body().isArray() ? outRes.body().get(0).path("id").asLong() : outRes.id();
+        api.put(c.tokenOf(c.emp(1)), "/api/v1/attendance-requests/" + outReqId + "/approve", Map.of()).expectOk();
+
+        // OT 2 giờ có mặt ngoài ca 17–19 (khung chiều), nhưng đơn chọn khung ĐÊM → phải vào khung đêm
+        req.put("shiftAssignmentId", sa);
+        req.put("requestedOvertimeBandId", dem);
+        var created = api.post(token, "/api/v1/attendance-requests", req).expectOk();
+        long reqId = created.body().isArray() ? created.body().get(0).path("id").asLong() : created.id();
+        assertThat(created.body().get(0).path("requestedOvertimeBandId").asLong()).isEqualTo(dem);
+        api.put(c.tokenOf(c.emp(1)), "/api/v1/attendance-requests/" + reqId + "/approve", Map.of()).expectOk();
+        clock.set(DAY.plusDays(1).atTime(9, 0));
+        api.post(c.adminToken, "/api/v1/attendances/approve", Map.of("attendanceId", attId)).expectOk();
+
+        var attX = attendanceRepository.findById(attId).orElseThrow();
+        var m = attX.readBandMinutes();
+        assertThat(m.get("GIO_NGAY")).containsExactly(600, 0);
+        assertThat(m.get("GIO_DEM")).containsExactly(0, 120);
+        assertThat(m).doesNotContainKey("GIO_CHIEU");
+    }
+
+    @Test
     @DisplayName("Giờ sửa tay (không có chấm thật) vẫn chia khung; công duyệt TRƯỚC khi có khung thì không có giờ khung, 'Tính lại giờ theo khung' thì có")
     void overrideAndApprovedBeforeBands() {
         var c = fixture.standardCompany();

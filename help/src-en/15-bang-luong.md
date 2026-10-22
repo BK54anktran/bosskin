@@ -16,6 +16,8 @@ Each grade is a group with its own way of paying: **daily**, **hourly** or **mon
 
 **Payslip shows 0 although bands exist?** Attendance approved before the bands were defined has no band hours. An Admin opens *Settings → General → Pay time bands* → **Recalculate time-band hours for approved attendance** (pick a date range), then opens the draft payslip and presses **Recalculate by formula**.
 
+**OT multipliers (150 %, 200 %…) are set by the company:** the system has no built-in OT multiplier — `<NAME>_OT` is only hours, and `BAND_OT_PAY` = OT hours × band rate (100 %). Create a Global variable (for example `OT_FACTOR` = `1.5`) on the **Variables** tab and multiply it in the formula, e.g. `TIME_17_24_OT * TIME_17_24_RATE * OT_FACTOR`. Hours outside every band stay regular hours (`DAY_HOURS` / `NIGHT_HOURS`) and are not pushed into any band; subtract them in the formula if you need to separate them.
+
 **Rates by time band** (when the company enabled *Pay time bands* in Settings): the salary grade dialog gets a rate field per band (e.g. 07:00–17:00 = 30,000, 17:00–22:00 = 50,000, 22:00–05:00 = 90,000). Empty = rate not set; if some bands have a rate and an employee worked in a band without one, payroll calculation reports an error.
 
 ## Variables

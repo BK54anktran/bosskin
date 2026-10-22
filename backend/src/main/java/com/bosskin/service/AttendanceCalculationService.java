@@ -84,7 +84,9 @@ public class AttendanceCalculationService {
         /** Ca linh hoạt: số phút phải làm; null = ca cố định (Mốc 2b). */
         Integer flexRequiredMinutes,
         /** Kết quả tính giờ thô (kèm các khoảng giờ thật) để chia khung giờ công (V38); null khi không có giờ vào / ra. */
-        AttendanceCalculator.Result bandCalc
+        AttendanceCalculator.Result bandCalc,
+        /** V48: số phút OT do đơn tăng ca ĐÃ DUYỆT chỉ định khung (id khung → phút); rỗng nếu không có đơn nào chọn khung. */
+        java.util.Map<Long, Integer> otBandMinutes
     ) {}
 
     // ── Policy ────────────────────────────────────────────────────────────────
@@ -400,8 +402,20 @@ public class AttendanceCalculationService {
             workHours.actualHours(), workHours.regularDayHours(), workHours.otDayHours(),
             workHours.regularNightHours(), workHours.otNightHours(),
             assignment != null ? assignment.flexibleRequiredMinutes() : null,
-            (checkInMin == null || checkOutMin == null) ? null : rawCalc(shift, checkInMin, checkOutMin, dayStart, dayEnd, leaveFrom, leaveTo)
+            (checkInMin == null || checkOutMin == null) ? null : rawCalc(shift, checkInMin, checkOutMin, dayStart, dayEnd, leaveFrom, leaveTo),
+            explicitOtBandMinutes(req)
         );
+    }
+
+    /** V48: phút OT theo khung do đơn tăng ca đã duyệt (còn áp dụng) chỉ định, cộng dồn theo id khung. */
+    private static java.util.Map<Long, Integer> explicitOtBandMinutes(ResolvedRequests req) {
+        java.util.Map<Long, Integer> m = new java.util.LinkedHashMap<>();
+        for (AttendanceRequest r : req.appliedOvertimeRequests()) {
+            if (r.getRequestedOvertimeBand() == null || r.getRequestedOvertimeMinutes() == null) continue;
+            int min = Math.max(0, r.getRequestedOvertimeMinutes());
+            if (min > 0) m.merge(r.getRequestedOvertimeBand().getId(), min, Integer::sum);
+        }
+        return m;
     }
 
     // ── Hours ─────────────────────────────────────────────────────────────────
@@ -485,9 +499,26 @@ public class AttendanceCalculationService {
         int otTotal = hoursToMinutes(snap.otDayHours() + snap.otNightHours());
         List<TimeBandSplitter.Band> defs = bands.stream()
             .map(b -> new TimeBandSplitter.Band(b.getCode(), b.startMinute(), b.endMinute())).toList();
-        var split = TimeBandSplitter.split(defs, regular, outside, regularTotal, otTotal);
+        // V48: phút OT mà đơn tăng ca chọn khung ghi thẳng vào khung đó (không vượt tổng OT thật sau làm tròn / giới hạn);
+        // phần OT còn lại (đơn không chọn khung, giờ ngoài đơn) mới chia theo giờ có mặt.
+        java.util.Map<String, Integer> explicit = new java.util.HashMap<>();
+        int otLeft = otTotal;
+        if (data.otBandMinutes() != null) {
+            for (var e : data.otBandMinutes().entrySet()) {
+                var band = bands.stream().filter(b -> b.getId().equals(e.getKey())).findFirst();
+                if (band.isEmpty()) continue;   // khung đã bị gỡ khỏi danh sách dùng: để phần chia tự động xử lý
+                int m = Math.min(e.getValue(), otLeft);
+                if (m <= 0) continue;
+                explicit.merge(band.get().getCode(), m, Integer::sum);
+                otLeft -= m;
+            }
+        }
+        var split = TimeBandSplitter.split(defs, regular, outside, regularTotal, otLeft);
         java.util.Map<String, int[]> stored = new java.util.LinkedHashMap<>();
-        split.forEach((code, m) -> { if (m.regular() > 0 || m.ot() > 0) stored.put(code, new int[]{m.regular(), m.ot()}); });
+        split.forEach((code, m) -> {
+            int ot = m.ot() + explicit.getOrDefault(code, 0);
+            if (m.regular() > 0 || ot > 0) stored.put(code, new int[]{m.regular(), ot});
+        });
         att.writeBandMinutes(stored);
     }
 

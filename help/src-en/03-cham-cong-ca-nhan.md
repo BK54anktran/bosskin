@@ -42,6 +42,8 @@ Use this when you forgot to clock in, clocked at the wrong time, or need to regi
 4. Enter the requested **check-in / check-out time** (click the clock icon to pick) and a note with the reason.
 5. Click **Send request**.
 
+**Overtime requests when the company uses *Pay time bands*:** the form has an extra **Overtime time band** field. Pick a band (for example *Evening 17h–24h*) and the request's overtime minutes are counted in that band (at the band rate of the pay grade); leave it on **Split automatically by time present** to let the system split by when you were actually present. Overtime that spans two bands: send two requests, one per band, or choose *Split automatically*.
+
 ![Create an attendance request](img:att-request-new)
 
 The request stays in the **Pending** tab until a manager approves it. Once approved, the times in the timesheet change to match your request.

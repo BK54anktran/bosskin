@@ -260,6 +260,8 @@
   "@bulkActionDone": { "placeholders": { "success": { "type": "int" }, "total": { "type": "int" } } },
   "dayShifts": "Ca làm trong ngày",
   "otDayNight": "OT ngày / đêm",
+  "otBand": "Khung giờ OT",
+  "otBandAuto": "Tự chia theo giờ có mặt",
   "otScope": "Phạm vi OT",
   "overtimeDuration": "Thời lượng OT",
   "timeFormatHint": "HH:mm",

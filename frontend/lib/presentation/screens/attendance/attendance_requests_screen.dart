@@ -7,11 +7,14 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_utils.dart';
 import '../../../core/utils/attendance_message_utils.dart';
 import '../../../data/models/attendance.dart';
+import '../../../data/models/time_band.dart';
 import '../../../data/models/department_model.dart';
 import '../../../data/repositories/attendance_repository.dart';
 import '../../../data/repositories/company_setting_repository.dart';
 import '../../../data/services/auth_service.dart';
+import '../../../data/services/company_feature_service.dart';
 import '../../../data/services/department_service.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/department_picker_field.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/pagination_bar.dart';
@@ -439,6 +442,8 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
   String _otScope = 'IN_SHIFT';
   String _otPeriod = 'DAY';
   String _extraPeriod = 'DAY';
+  List<TimeBand> _otBands = const [];
+  int _otBandId = 0; // 0 = tự chia theo giờ có mặt
   int? _shiftAssignmentId;
   SelfTodayAttendance? _requestDayInfo;
   bool _loadingRequestDayInfo = false;
@@ -448,6 +453,14 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
   void initState() {
     super.initState();
     _loadRequestDayInfo();
+    if (CompanyFeatureService.instance.timeBand) _loadOtBands();
+  }
+
+  Future<void> _loadOtBands() async {
+    try {
+      final bands = await _repo.overtimeBands();
+      if (mounted) setState(() => _otBands = bands);
+    } catch (_) {}
   }
 
   @override
@@ -613,6 +626,7 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
             : _type == 'EXTRA'
                 ? _extraPeriod
                 : null,
+        requestedOvertimeBandId: _type == 'OT' && _otBandId != 0 ? _otBandId : null,
         note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
       );
       if (!mounted) return false;
@@ -645,6 +659,7 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
         _otPeriod = 'DAY';
         _extraPeriod = 'DAY';
       }
+      if (v != 'OT') _otBandId = 0;
     });
   }
 
@@ -669,6 +684,8 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
             otScope: _otScope,
             otPeriod: _otPeriod,
             extraPeriod: _extraPeriod,
+            otBands: _otBands,
+            otBandId: _otBandId,
             shiftAssignmentId: _shiftAssignmentId,
             checkInCtrl: _checkInCtrl,
             checkOutCtrl: _checkOutCtrl,
@@ -691,6 +708,7 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
               if (v == null) return;
               setState(() => _extraPeriod = v);
             },
+            onOtBandChanged: (v) => setState(() => _otBandId = v ?? 0),
             onSubmit: _submit,
           ),
         ),
@@ -709,6 +727,8 @@ class _RequestForm extends StatelessWidget {
   final String otScope;
   final String otPeriod;
   final String extraPeriod;
+  final List<TimeBand> otBands;
+  final int otBandId;
   final int? shiftAssignmentId;
   final TextEditingController checkInCtrl;
   final TextEditingController checkOutCtrl;
@@ -722,6 +742,7 @@ class _RequestForm extends StatelessWidget {
   final ValueChanged<String?> onOtScopeChanged;
   final ValueChanged<String?> onOtPeriodChanged;
   final ValueChanged<String?> onExtraPeriodChanged;
+  final ValueChanged<int?> onOtBandChanged;
   final VoidCallback onSubmit;
 
   const _RequestForm({
@@ -734,6 +755,8 @@ class _RequestForm extends StatelessWidget {
     required this.otScope,
     required this.otPeriod,
     required this.extraPeriod,
+    this.otBands = const [],
+    this.otBandId = 0,
     required this.shiftAssignmentId,
     required this.checkInCtrl,
     required this.checkOutCtrl,
@@ -747,6 +770,7 @@ class _RequestForm extends StatelessWidget {
     required this.onOtScopeChanged,
     required this.onOtPeriodChanged,
     required this.onExtraPeriodChanged,
+    required this.onOtBandChanged,
     required this.onSubmit,
   });
 
@@ -941,6 +965,18 @@ class _RequestForm extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
+                  if (otBands.isNotEmpty) ...[
+                    AppDropdown<int>(
+                      value: otBandId,
+                      label: s.otBand,
+                      items: [
+                        DropdownMenuItem(value: 0, child: Text(s.otBandAuto)),
+                        for (final b in otBands) DropdownMenuItem(value: b.id, child: Text('${b.name} (${b.range})')),
+                      ],
+                      onChanged: onOtBandChanged,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   TextFormField(
                     controller: otCtrl,
                     decoration: InputDecoration(
@@ -1731,6 +1767,7 @@ class _RequestListState extends State<_RequestList> {
     final tags = [
       if (period.isNotEmpty) period,
       if (scope.isNotEmpty) scope,
+      if (r.requestedOvertimeBandName != null) r.requestedOvertimeBandName!,
     ].join(' • ');
     return '${s.overtime}${tags.isNotEmpty ? ' ($tags)' : ''}: $duration';
   }

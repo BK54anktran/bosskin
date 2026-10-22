@@ -53,6 +53,13 @@ public class AttendanceRequestController {
         return ResponseEntity.ok(requestService.getPendingCount(user));
     }
 
+    /** V48: khung giờ đang dùng để chọn khi gửi đơn tăng ca (rỗng khi công ty chưa bật khung giờ). */
+    @GetMapping("/overtime-bands")
+    public ResponseEntity<List<AttendanceRequestDTO.OvertimeBand>> overtimeBands(@AuthenticationPrincipal User user) {
+        requireAnyPermission(user, "ATTENDANCE_SELF", "ATTENDANCE_MANAGE", "ATTENDANCE_REQUEST_APPROVE");
+        return ResponseEntity.ok(requestService.overtimeBands(user));
+    }
+
     @PostMapping
     public ResponseEntity<List<AttendanceRequestDTO.Response>> create(
         @AuthenticationPrincipal User user,

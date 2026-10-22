@@ -42,6 +42,8 @@ Dùng khi quên chấm, chấm sai giờ hoặc cần đăng ký làm thêm gi�
 4. Nhập **giờ check-in / check-out yêu cầu** (bấm biểu tượng đồng hồ để chọn) và ghi chú lý do.
 5. Bấm **Gửi yêu cầu chỉnh sửa**.
 
+**Đơn tăng ca khi công ty bật *Khung giờ tính công*:** form có thêm ô **Khung giờ OT**. Chọn khung (ví dụ *Tối 17h–24h*) thì số phút OT của đơn được tính vào đúng khung đó (đơn giá theo khung của bậc lương); để **Tự chia theo giờ có mặt** thì hệ thống chia theo khung giờ bạn thực sự có mặt. OT dài qua hai khung: gửi hai đơn, mỗi đơn một khung, hoặc chọn *Tự chia*.
+
 ![Tạo yêu cầu chấm công](img:att-request-new)
 
 Yêu cầu nằm ở tab **Chờ duyệt** cho tới khi quản lý duyệt. Khi được duyệt, giờ trong bảng công đổi theo yêu cầu.

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 import '../models/attendance.dart';
+import '../models/time_band.dart';
 import '../models/employee.dart';
 import '../models/attendance_period.dart';
 export '../models/attendance_period.dart';
@@ -224,6 +225,12 @@ class AttendanceRepository {
     );
   }
 
+  /// Khung giờ tính công đang dùng để chọn khi gửi đơn tăng ca (rỗng nếu công ty chưa bật khung giờ).
+  Future<List<TimeBand>> overtimeBands() => _api.get(
+        '/attendance-requests/overtime-bands',
+        (d) => (d as List).map((e) => TimeBand.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
   Future<List<AttendanceChangeRequest>> createRequest({
     required DateTime date,
     required String type,
@@ -233,6 +240,7 @@ class AttendanceRepository {
     int? requestedOvertimeMinutes,
     String? requestedOvertimeScope,
     String? requestedOvertimePeriod,
+    int? requestedOvertimeBandId,
     String? note,
   }) async {
     return _api.post(
@@ -252,6 +260,8 @@ class AttendanceRepository {
           'requestedOvertimeScope': requestedOvertimeScope,
         if (requestedOvertimePeriod != null)
           'requestedOvertimePeriod': requestedOvertimePeriod,
+        if (requestedOvertimeBandId != null)
+          'requestedOvertimeBandId': requestedOvertimeBandId,
         if (note != null && note.isNotEmpty) 'note': note,
       },
     );

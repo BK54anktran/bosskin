@@ -403,7 +403,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V47** (`V47__salary_grade_monthly.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V48** (`V48__overtime_request_band.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -428,7 +428,8 @@ V45 công tắc công ty `companies.show_punch_location` (mặc định bật; C
 Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụng" nên app gửi kèm `roundingSet=true` để máy chủ ghi đè cả null (thiếu cờ = giữ giá trị cũ cho app cũ; test `RoundingClearTest`)
 V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigned`; tạo nhân viên không chọn phòng ban — form hoặc Excel để trống — thì vào phòng này, `DepartmentService.getOrCreateUnassigned`; `employees.department_id` vẫn NOT NULL; chỉ người xem cả công ty mới tạo được; đầu cột Excel "Phòng ban (*)" cũ vẫn nhận qua khoá `excel.col.employee.departmentCode.alias`, `ExcelI18n.allValues` đọc cả `<khoá>.alias`; test `OptionalDepartmentTest`)
 V47 loại lương tháng cho bậc lương (`salary_grades.pay_type` thêm `MONTHLY`; Dashboard ước tính chi phí theo `BASE_RATE / công chuẩn / giờ-ngày`; import Excel báo `error.grade.pay_type_invalid` thay vì rơi về DAILY; test `SalaryGradeMonthlyTest`)
-→ Migration tiếp theo phải là **V48**
+V48 đơn tăng ca chọn khung giờ tính công (`attendance_requests.requested_overtime_band_id`; công ty bật khung giờ thì form đơn OT có ô "Khung giờ OT", phút OT của đơn đã duyệt ghi thẳng vào khung đó khi duyệt công, đơn không chọn = tự chia theo giờ có mặt; `GET /attendance-requests/overtime-bands`; hệ số OT do công ty tự đặt bằng biến Global; giờ ngoài mọi khung vẫn là giờ thường, không dồn sang khung nào; test `TimeBandTest`, `TimeBandSplitterTest`)
+→ Migration tiếp theo phải là **V49**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

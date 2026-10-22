@@ -808,6 +808,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otDayNight => 'Day / night OT';
 
   @override
+  String get otBand => 'Overtime time band';
+
+  @override
+  String get otBandAuto => 'Split automatically by time present';
+
+  @override
   String get otScope => 'OT scope';
 
   @override
