@@ -24,8 +24,9 @@ khung giờ trong ngày để tính công kiểu 7–17h là 30k, 17–22h là 5
 
 ## Cách chia giờ (`TimeBandSplitter`, `AttendanceCalculationService.applyBandSnapshot`)
 Giờ thường và giờ tăng ca là hai nhóm; mỗi nhóm có TỔNG phút cuối cùng (sau làm tròn, giới hạn ca linh hoạt / không ca, sửa tay, đơn làm thêm) và các **khoảng giờ thật**
-(`AttendanceCalculator.Result.regularIntervals/outsideIntervals`) làm tỉ trọng. Phút mỗi khung = tổng nhóm chia theo phần chồng giữa khoảng giờ và khung, làm tròn theo phần dư lớn nhất
-để cộng lại đúng bằng tổng nhóm.
+(`AttendanceCalculator.Result.regularIntervals/outsideIntervals`) làm tỉ trọng. Phút mỗi khung = tổng nhóm × (phần chồng giữa khoảng giờ và khung) / (độ dài TOÀN BỘ khoảng giờ), làm tròn theo phần dư lớn nhất.
+**Giờ nằm ngoài mọi khung vẫn là giờ thường (`DAY_HOURS` / `NIGHT_HOURS`) nhưng không dồn sang khung nào** (ví dụ ca 05–13 với khung 07–17: `TIME_7_17` = 6 giờ, 2 giờ 05–07 chỉ nằm trong giờ thường);
+công ty muốn tách thì trừ trong công thức (vd. `DAY_HOURS + NIGHT_HOURS - TIME_7_17 - TIME_17_24 - …`). Khung phủ kín trong ca thì tổng phút các khung vẫn đúng bằng tổng nhóm.
 - Nhóm thường: khoảng giờ trong ca (không có ca: toàn bộ giờ làm), trừ phần OT chuyển từ giờ thường.
 - Nhóm OT: phần có mặt **ngoài ca** (theo thứ tự thời gian) trước; phần OT "chuyển từ giờ thường" lấy từ **cuối** giờ trong ca.
 - Nhóm có tổng nhưng không có khoảng giờ (đơn làm thêm bổ sung, sửa tay giờ OT): chia theo phần chồng của khung với giờ trong ca; vẫn không có thì không tính vào khung nào.

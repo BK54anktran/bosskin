@@ -9,8 +9,8 @@ import java.util.Map;
  * Chia giờ công (phút) theo khung giờ của công ty (V38). Thuần tính toán, không đụng DB.
  *
  * <p>Giờ thường và giờ tăng ca là hai nhóm; mỗi nhóm có TỔNG phút cuối cùng (sau làm tròn, giới hạn, sửa tay, đơn làm thêm)
- * và các khoảng giờ thật dùng làm tỉ trọng. Phút mỗi khung = tổng nhóm chia theo phần chồng giữa khoảng giờ và khung
- * (làm tròn theo phần dư lớn nhất để cộng lại đúng bằng tổng nhóm).
+ * và các khoảng giờ thật dùng làm tỉ trọng. Phút mỗi khung = tổng nhóm × phần chồng giữa khoảng giờ và khung / độ dài toàn bộ
+ * khoảng giờ (làm tròn theo phần dư lớn nhất). Giờ nằm ngoài mọi khung không dồn sang khung nào — vẫn là giờ thường.
  *
  * <p>Nguồn khoảng giờ của nhóm tăng ca: phần có mặt ngoài ca (theo thứ tự thời gian) trước, rồi lấy từ CUỐI giờ trong ca
  * cho phần tăng ca "chuyển từ giờ thường". Nhóm có tổng nhưng không có khoảng giờ nào (đơn làm thêm bổ sung, sửa tay giờ OT)
@@ -62,15 +62,19 @@ public final class TimeBandSplitter {
             all += weight[i];
         }
         if (all == 0) return result;
+        // Chia theo tỉ lệ trên TOÀN BỘ khoảng giờ, không phải trên phần chồng khung: giờ nằm ngoài mọi khung vẫn là giờ thường
+        // nhưng không được dồn sang khung nào (công thức tự trừ nếu cần).
+        long span = sum(intervals);
         long[] rem = new long[n];
         int given = 0;
         for (int i = 0; i < n; i++) {
             long scaled = weight[i] * total;
-            result[i] = (int) (scaled / all);
-            rem[i] = scaled % all;
+            result[i] = (int) (scaled / span);
+            rem[i] = scaled % span;
             given += result[i];
         }
-        for (int left = total - given; left > 0; left--) {   // phần dư lớn nhất lấy trước
+        int target = (int) Math.min(total, (all * total + span / 2) / span);   // tổng phút các khung nhận
+        for (int left = target - given; left > 0; left--) {   // phần dư lớn nhất lấy trước
             int best = -1;
             for (int i = 0; i < n; i++) if (weight[i] > 0 && (best < 0 || rem[i] > rem[best])) best = i;
             result[best]++;
