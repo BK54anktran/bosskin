@@ -212,7 +212,6 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(s.quickSetupTitle), elevation: 0),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : LayoutBuilder(builder: (context, c) {
