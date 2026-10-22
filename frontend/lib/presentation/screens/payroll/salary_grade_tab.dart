@@ -448,27 +448,20 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
               decoration: InputDecoration(labelText: s.salaryGradeName),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              children: [
-                for (final (value, label) in [
-                  ('DAILY', s.payTypeDaily),
-                  ('HOURLY', s.payTypeHourly),
-                  ('MONTHLY', s.payTypeMonthly),
-                ])
-                  SizedBox(
-                    width: 160,
-                    child: RadioListTile<String>(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(label, style: const TextStyle(fontSize: 13)),
-                      value: value,
-                      groupValue: _payType,
-                      onChanged: (v) => setState(() => _payType = v!),
-                    ),
-                  ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 'DAILY', label: Text(s.payTypeDaily)),
+                  ButtonSegment(value: 'HOURLY', label: Text(s.payTypeHourly)),
+                  ButtonSegment(value: 'MONTHLY', label: Text(s.payTypeMonthly)),
+                ],
+                selected: {_payType},
+                onSelectionChanged: (v) => setState(() => _payType = v.first),
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _rateCtrl,
               decoration: InputDecoration(
