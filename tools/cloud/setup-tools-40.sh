@@ -6,6 +6,21 @@
 # Mã tải về là mã ngoài: gói npm cài với --ignore-scripts (không chạy script cài đặt).
 # Đặt SKIP_HEAVY=1 để bỏ các repo nặng (remotion, three.js, motion, FFmpeg — hơn 2,5 GB).
 set -u
+# 0. Môi trường kiểm tra giao diện (MySQL 8 + Flutter 3.47.6 + Python) — làm đầu tiên, lỗi không chặn các bước sau.
+bash /home/user/bosskin/tools/mobile-audit/setup.sh || echo "mobile-audit/setup.sh lỗi (tiếp tục)"
+if [ -x /opt/fl/flutter/bin/flutter ]; then
+  ln -sf /opt/fl/flutter/bin/flutter /usr/local/bin/flutter
+  ln -sf /opt/fl/flutter/bin/dart /usr/local/bin/dart
+  export PATH=/opt/fl/flutter/bin:$PATH
+  flutter config --no-analytics >/dev/null 2>&1
+  flutter precache --web >/dev/null 2>&1 || echo "flutter precache lỗi (tiếp tục)"
+  (cd /home/user/bosskin/frontend && flutter pub get >/dev/null 2>&1) || echo "flutter pub get lỗi (tiếp tục)"
+fi
+# Docker daemon cho Testcontainers (mvn verify)
+if command -v dockerd >/dev/null && ! docker info >/dev/null 2>&1; then
+  (nohup dockerd >/var/log/dockerd.log 2>&1 &)
+fi
+
 NPM_DIR=/root/tools4
 SRC_DIR=/home/user
 export GIT_LFS_SKIP_SMUDGE=1
