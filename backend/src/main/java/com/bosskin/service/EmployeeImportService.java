@@ -717,8 +717,8 @@ public class EmployeeImportService {
     private Employee.Status parseStatus(String v) {
         if (isBlank(v)) return Employee.Status.ACTIVE;
         return switch (v.trim().toLowerCase()) {
-            case "nghỉ việc", "nghi viec", "inactive" -> Employee.Status.INACTIVE;
-            case "nghỉ phép", "nghi phep", "on_leave" -> Employee.Status.ON_LEAVE;
+            case "nghỉ việc", "nghi viec", "inactive", "resigned" -> Employee.Status.INACTIVE;
+            case "nghỉ phép", "nghi phep", "on_leave", "on leave" -> Employee.Status.ON_LEAVE;
             default -> Employee.Status.ACTIVE;
         };
     }
@@ -785,9 +785,9 @@ public class EmployeeImportService {
     private static String normalizeStatus(String v) {
         if (v == null || v.isBlank()) return "";
         return switch (v.trim().toLowerCase()) {
-            case "active",   "đang làm",  "dang lam"  -> "ACTIVE";
-            case "inactive", "nghỉ việc", "nghi viec" -> "INACTIVE";
-            case "on_leave", "nghỉ phép", "nghi phep" -> "ON_LEAVE";
+            case "active",   "đang làm",  "dang lam", "working"  -> "ACTIVE";
+            case "inactive", "nghỉ việc", "nghi viec", "resigned" -> "INACTIVE";
+            case "on_leave", "nghỉ phép", "nghi phep", "on leave" -> "ON_LEAVE";
             default -> v.trim().toUpperCase();
         };
     }

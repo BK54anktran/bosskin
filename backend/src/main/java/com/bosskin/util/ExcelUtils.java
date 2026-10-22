@@ -90,6 +90,8 @@ public final class ExcelUtils {
         try (InputStream is = file.getInputStream();
              Workbook wb = new XSSFWorkbook(is)) {
 
+            // File thiếu sheet này (vd. chỉ có 1 sheet) = không có dòng nào, không phải lỗi 500
+            if (sheetIndex >= wb.getNumberOfSheets()) return new ArrayList<>();
             Sheet sheet = wb.getSheetAt(sheetIndex);
             List<T> result = new ArrayList<>();
 
@@ -126,6 +128,8 @@ public final class ExcelUtils {
         try (InputStream is = file.getInputStream();
              Workbook wb = new XSSFWorkbook(is)) {
 
+            // File thiếu sheet này (vd. chỉ có 1 sheet) = không có dòng nào, không phải lỗi 500
+            if (sheetIndex >= wb.getNumberOfSheets()) return new ArrayList<>();
             Sheet sheet = wb.getSheetAt(sheetIndex);
             Row headerRow = sheet.getRow(0);
             if (headerRow == null) return List.of();

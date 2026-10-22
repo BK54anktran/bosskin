@@ -378,12 +378,18 @@ public class UniversalExcelService {
         try (InputStream is = new ByteArrayInputStream(fileBytes);
              XSSFWorkbook sourceWb = new XSSFWorkbook(is)) {
 
+            // Kiểm quyền TẤT CẢ sheet trước khi ghi bất kỳ sheet nào (không áp một phần rồi mới trả 403)
+            Map<ExcelEntityDescriptor<?>, String> toImport = new LinkedHashMap<>();
             for (ExcelEntityDescriptor<?> desc : descriptors) {
                 if (!desc.importable()) continue;
                 String sheetName = findSheet(sourceWb, desc.sheetKey());
                 if (sheetName == null) continue;
                 requireImportAllowed(desc, allowedTypes);
-                Sheet sheet = sourceWb.getSheet(sheetName);
+                toImport.put(desc, sheetName);
+            }
+            for (Map.Entry<ExcelEntityDescriptor<?>, String> e : toImport.entrySet()) {
+                ExcelEntityDescriptor<?> desc = e.getKey();
+                Sheet sheet = sourceWb.getSheet(e.getValue());
                 SheetImportResult sheetResult = importSheet(sheet, desc, companyId, userId);
                 allResults.put(desc.type(), sheetResult);
             }
@@ -487,7 +493,8 @@ public class UniversalExcelService {
                 for (int ci = 0; ci < headerRow.getLastCellNum(); ci++) {
                     Cell c = headerRow.getCell(ci);
                     if (c == null) continue;
-                    String v = c.getStringCellValue();
+                    // Ô tiêu đề có thể là số / công thức: không dùng getStringCellValue trần (sẽ ném lỗi sau khi dữ liệu đã nhập xong)
+                    String v = new org.apache.poi.ss.usermodel.DataFormatter().formatCellValue(c);
                     if (statusHeader.equalsIgnoreCase(v)  || "Result".equalsIgnoreCase(v) || "Kết quả".equalsIgnoreCase(v)) statusCol  = ci;
                     if (messageHeader.equalsIgnoreCase(v) || "Note".equalsIgnoreCase(v)   || "Ghi chú".equalsIgnoreCase(v))   messageCol = ci;
                 }

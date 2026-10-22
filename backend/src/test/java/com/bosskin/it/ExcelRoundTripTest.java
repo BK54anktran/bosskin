@@ -386,6 +386,72 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Lưới chấm công vắt qua năm (26/12 → 25/01): cột 26/12 thuộc năm trước, nhập đúng ngày")
+    void attendanceGridAcrossYearBoundary() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        LocalDate dec28 = LocalDate.of(2026, 12, 28);
+        c.assign(e, "HC", dec28);
+        String code = one("SELECT employee_code FROM employees WHERE id = ?", e.id());
+        String url = "/api/v1/attendances/export?from=2026-12-26&to=2027-01-25";
+        byte[] file = exportAndCheckUnchanged(c, url, "/api/v1/attendances/preview-import");
+        byte[] changed = edit(file, wb -> {
+            Sheet s = wb.getSheetAt(0);
+            set(rowWhere(s, 0, code), col(s, 0, "28/12"), "08:10~17:00");
+        });
+        JsonNode prev = preview(c, "/api/v1/attendances/preview-import", changed);
+        noProblems(prev);
+        assertThat(actions(prev).stream().filter(a -> !a.equals("NO_CHANGE")).toList()).hasSize(1);   // chưa có dòng công ngày 28/12 → tạo mới
+        doImport(c, "/api/v1/attendances/import", changed);
+        assertThat(effectiveTimes(e.id(), dec28)).isEqualTo("08:10~17:00");
+    }
+
+    @Test
+    @DisplayName("Cột xóa của lưới chấm công: file tiếng Anh (Delete *) cũng được nhận")
+    void attendanceGridDeleteColumnEnglish() throws Exception {
+        Fixture.Emp[] holder = new Fixture.Emp[1];
+        var c = companyWithPunch(holder);
+        var e = holder[0];
+        String code = one("SELECT employee_code FROM employees WHERE id = ?", e.id());
+        byte[] file = api.download(c.adminToken, "/api/v1/attendances/export?from=2026-11-01&to=2026-11-30", "en");
+        byte[] changed = edit(file, wb -> {
+            Sheet s = wb.getSheetAt(0);
+            // Người dùng thêm cột xóa ở cuối bảng: đầu cột đúng như bản dịch tiếng Anh của hệ thống
+            int deleteCol = s.getRow(0).getLastCellNum();
+            set(s.getRow(0), deleteCol, "Delete *");
+            set(rowWhere(s, 0, code), deleteCol, "x");
+        });
+        JsonNode prev = preview(c, "/api/v1/attendances/preview-import", changed);
+        assertThat(actions(prev)).contains("DELETE");
+    }
+
+    @Test
+    @DisplayName("Nhập nhân viên / phòng ban từ file chỉ có một sheet không lỗi 500")
+    void singleSheetImportDoesNotCrash() throws Exception {
+        var c = fixture.standardCompany();
+        for (String path : List.of("/api/v1/employees", "/api/v1/departments")) {
+            byte[] file = api.download(c.adminToken, path + "/export");
+            byte[] oneSheet = edit(file, wb -> { while (wb.getNumberOfSheets() > 1) wb.removeSheetAt(wb.getNumberOfSheets() - 1); });
+            var r = api.upload(c.adminToken, path + "/preview-import", "f.xlsx", oneSheet);
+            assertThat(r.status()).as(path + " " + r.raw()).isEqualTo(200);
+        }
+    }
+
+    @Test
+    @DisplayName("Xuất nhân viên: trạng thái theo ngôn ngữ người xuất (en: Working), nhập lại nguyên file không đổi")
+    void employeeStatusFollowsLocale() throws Exception {
+        var c = fixture.standardCompany();
+        byte[] en = exportAndCheckUnchanged(c, "/api/v1/employees/export", "/api/v1/employees/preview-import");
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(en))) {
+            Sheet s = wb.getSheetAt(0);
+            int statusCol = col(s, 0, "Status");
+            assertThat(FMT.formatCellValue(s.getRow(1).getCell(statusCol))).isEqualTo("Working");
+        }
+        byte[] vi = api.download(c.adminToken, "/api/v1/employees/export", "vi");
+        assertThat(actions(preview(c, "/api/v1/employees/preview-import", vi)).stream().filter(a -> !a.equals("NO_CHANGE")).toList()).isEmpty();
+    }
+
+    @Test
     @DisplayName("Bảng công: gõ giờ trần \"8\" / \"17\" → xem trước hiện 08:00 / 17:00 và nhập đúng")
     void timesheetBareHours() throws Exception {
         Fixture.Emp[] holder = new Fixture.Emp[1];
@@ -455,6 +521,34 @@ class ExcelRoundTripTest extends IntegrationTest {
             doImport(c, "/api/v1/attendances/import-timesheet", changed);
             assertThat(effectiveTimes(e.id(), D1)).as(lang).isEqualTo("07:55~" + newOut);
         }
+    }
+
+    @Test
+    @DisplayName("Excel chung: file có sheet không được phép nhập → 403 và KHÔNG áp dụng sheet được phép")
+    void universalImportNoPartialApply() throws Exception {
+        var c = fixture.standardCompany();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("department", "shift")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] changed = edit(r.getContentAsByteArray(), wb -> {
+            for (Sheet sh : wb) {
+                String h = FMT.formatCellValue(sh.getRow(0).getCell(1));
+                if (sh.getSheetName().startsWith("Department") && h.startsWith("Department Code")) {
+                    set(rowWhere(sh, 1, "KT"), col(sh, 0, "Department Name"), "Tên mới không được lưu");
+                }
+            }
+        });
+        long roleId = api.post(c.adminToken, "/api/v1/roles", Map.of(
+            "name", "Chỉ phòng ban", "description", "test",
+            "permissions", List.of("EXCEL_IMPORT", "DEPARTMENT_VIEW", "DEPARTMENT_MANAGE"), "roleViewAllCompany", true)).expectOk().id();
+        var u = c.emp(4);
+        api.put(c.adminToken, "/api/v1/users/" + u.userId() + "/roles", Map.of("roleIds", List.of(roleId))).expectOk();
+
+        var res = api.upload(c.tokenOf(u), "/api/v1/excel/import", "f.xlsx", changed);
+        assertThat(res.status()).as(res.raw()).isEqualTo(403);
+        assertThat(one("SELECT name FROM departments WHERE company_id = ? AND code = 'KT' AND deleted = 0", c.id)).isEqualTo("Kế toán");
     }
 
     @Test

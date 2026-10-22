@@ -1096,16 +1096,11 @@ public class AttendanceExcelService {
             Row headerRow = sheet.getRow(0);
             if (headerRow == null) return List.of();
 
-            // Parse year + month from sheet name "Cham cong MM-yyyy"
-            String sheetName = sheet.getSheetName();
-            int sheetYear;
-            try {
-                String datePart = sheetName.replace("Cham cong ", "").trim();
-                String[] parts = datePart.split("-");
-                sheetYear = Integer.parseInt(parts[1]);
-            } catch (Exception e) {
-                sheetYear = com.bosskin.core.CompanyZone.today().getYear();
-            }
+            // Tên sheet "<Chấm công | Attendance> MM-yyyy" lấy theo NGÀY CUỐI của kỳ: cột có tháng lớn hơn tháng của sheet
+            // thuộc năm trước (kỳ 26/12 → 25/01 ghi sheet 01-2027, cột 26/12 là 2026-12-26)
+            LocalDate baseDate = parseBaseDateFromSheetName(sheet.getSheetName());
+            int sheetYear = baseDate != null ? baseDate.getYear() : com.bosskin.core.CompanyZone.today().getYear();
+            int sheetMonth = baseDate != null ? baseDate.getMonthValue() : 12;
 
             // Parse date columns from header (format: "d/M\nWeekday") + tìm cột "Xóa"
             List<LocalDate> dates = new ArrayList<>();
@@ -1115,8 +1110,10 @@ public class AttendanceExcelService {
                 Cell cell = headerRow.getCell(c);
                 if (cell == null) continue;
                 String raw = formatter.formatCellValue(cell).trim();
-                if (raw.equalsIgnoreCase("Xóa") || raw.equalsIgnoreCase("Xoa")
-                        || raw.equalsIgnoreCase("Xóa *") || raw.equalsIgnoreCase("Xoa *")) {
+                String rawNoStar = raw.replaceAll("\\s*\\*\\s*$", "").trim();
+                if (excelI18n.allValues("excel.col.attendance.delete").stream()
+                        .anyMatch(v -> v.replaceAll("\\s*\\*\\s*$", "").trim().equalsIgnoreCase(rawNoStar))
+                        || rawNoStar.equalsIgnoreCase("Xoa")) {
                     deleteCol = c;
                     continue;
                 }
@@ -1126,7 +1123,7 @@ public class AttendanceExcelService {
                     String[] dm = dayMonthPart.split("/");
                     int day   = Integer.parseInt(dm[0].trim());
                     int month = Integer.parseInt(dm[1].trim());
-                    dates.add(LocalDate.of(sheetYear, month, day));
+                    dates.add(LocalDate.of(month > sheetMonth ? sheetYear - 1 : sheetYear, month, day));
                     dateCols.add(c);
                 } catch (Exception ignored) {}
             }
