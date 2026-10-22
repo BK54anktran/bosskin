@@ -32,3 +32,9 @@ tools/mobile-audit/run.sh reload   # sau khi sửa Dart
 `python3 tools/mobile-audit/shot_flow.py admin@th.vn 'mật-khẩu' --size 1280x800 --out /tmp/shots --click "Tiếp tục thiết lập" --click "Từng dòng"`
 (cần web đang chạy ở cổng 3000 — `run.sh up` hoặc `flutter build web` + `python3 -m http.server 3000 -d frontend/build/web`). Ảnh `a0.png` = sau đăng nhập, `a1.png`… = sau mỗi `--click`.
 Nhãn phải khớp nguyên văn nhãn trợ năng; bấm vào mục ở thanh bên nếu nhãn trùng thì dùng toạ độ (sửa script).
+
+## Chụp một luồng theo bước (desktop + điện thoại): `flow.js`
+`NODE_PATH=$(npm root -g) SIZE=390x844 OUT=/tmp/shots node tools/mobile-audit/flow.js goto:/payroll "Bậc lương" "Thêm bậc lương" "fill:Mã bậc=VPT" shot:m1`
+- Bước: `goto:/đường-dẫn` (điều hướng trong app; không tải lại trang vì hay mất phiên), `Nhãn` (bấm theo nhãn trợ năng), `fill:Nhãn ô=giá trị`,
+  `wait:ms`, `labels` (in nhãn đang có để biết bấm gì), `shot:tên`. Biến: `SIZE` (mặc định 1280x800), `OUT`, `USER_EMAIL`, `USER_PW`.
+- Đăng nhập tự thử lại tối đa 4 lần (ô mật khẩu Flutter web đôi khi không nhận chữ ngay). Chụp cả `SIZE=1280x800` và `SIZE=390x844` (quy tắc 7 trong CLAUDE.md).

@@ -46,6 +46,18 @@
    - Không có ảnh bằng chứng thì không được báo "đã sửa xong". Không chạy được app (thiếu Docker, lỗi dựng…) thì nói rõ lý do, không giả lập kết quả,
      và nêu việc còn chưa kiểm chứng.
    - Ảnh chụp để trong `/tmp` hoặc thư mục scratchpad, **không commit** (trừ khi cập nhật ảnh trợ giúp / tài liệu theo quy tắc 2).
+   - **Luôn chụp cả hai cỡ: desktop 1280×800 và điện thoại 390×844**, gửi cả hai cho chủ dự án. Công cụ: `tools/mobile-audit/flow.js`
+     (`NODE_PATH=$(npm root -g) SIZE=390x844 OUT=/tmp/shots node tools/mobile-audit/flow.js goto:/payroll "Bậc lương" "Thêm bậc lương" shot:m1`;
+     đổi `SIZE=1280x800` cho desktop; bước `goto:` điều hướng trong app — đừng tải lại trang, hay mất phiên và về màn đăng nhập).
+   - **Tự xem lại từng ảnh trước khi gửi** (dùng `Read` mở ảnh), đối chiếu với yêu cầu: có đúng chỗ được yêu cầu không, có chữ cắt / tràn / xuống dòng lẻ,
+     nút mồ côi, thừa khoảng trắng không. Thấy lỗi bố cục thì sửa rồi chụp lại, **không gửi ảnh còn lỗi rồi mới chờ chủ dự án chê**.
+8. **Giao diện: làm đúng và gọn, không tự thêm.**
+   - Chỉ làm đúng thứ được yêu cầu. **Không tự thêm** ghi chú, gợi ý (`helperText`), chú thích, tooltip, biểu ngữ, nút phụ hay chữ giải thích
+     vào màn hình khi chủ dự án không đòi; giải thích nghiệp vụ để ở trang trợ giúp / tài liệu. Cần thêm thì hỏi trước.
+   - Cụm lựa chọn ít mục (2–4: loại tính lương, trạng thái…) xếp **một hàng** bằng `SegmentedButton` / `AppDropdown`, không dùng nhiều `RadioListTile`
+     trong `Wrap` (mục cuối rớt dòng lẻ). Bố cục phải gọn ở cả 390 px lẫn desktop; không đặt chiều rộng cố định cho từng mục.
+   - Dùng lại widget có sẵn (mục "Component & Widget"), không tự dựng kiểu mới khi đã có; xem màn tương tự trong app để giữ cùng phong cách.
+   - Đổi thứ gì thì xoá luôn phần thừa đi kèm (khoá l10n, biến, import không còn dùng) — rồi sinh lại l10n bằng `flutter gen-l10n` nếu sửa `.arb`.
 
 ## Chạy & quản lý server dev (khi chủ dự án yêu cầu)
 - Script ở `dev/` (Windows PowerShell): `dev\start.cmd [backend|frontend]`, `dev\status.cmd`, `dev\stop.cmd [-Force]`,
