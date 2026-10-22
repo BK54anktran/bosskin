@@ -257,6 +257,62 @@ public class UniversalExcelService {
     public record ExportMeta(List<ColumnMeta> columns, List<FilterDefinition> filters,
                               List<DeptItem> departments) {}
 
+    // ─── QUICK SETUP: dòng nhập tại chỗ → file Excel trong bộ nhớ ────────────
+
+    public static final int MAX_QUICK_ROWS = 500;
+
+    /**
+     * Thiết lập nhanh: dựng file Excel (một sheet, cột Lệnh = MERGE) từ các dòng người dùng nhập trực tiếp (khoá cột → giá trị),
+     * để xem trước / nhập đi qua ĐÚNG đường của nhập file — cùng kiểm tra mã trùng, phạm vi quyền, tạo tài khoản.
+     * Chỉ nhận cột nhập được của module; dòng trống hoàn toàn bị bỏ qua.
+     */
+    public byte[] workbookFromRows(String type, List<Map<String, String>> rows, java.util.Locale locale, Set<String> allowedTypes) {
+        if (type == null || !allowedTypes.contains(type)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        ExcelEntityDescriptor<?> desc = descriptors.stream()
+            .filter(d -> d.type().equals(type) && d.importable()).findFirst()
+            .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied"));
+        if (rows == null || rows.isEmpty()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "error.excel.file_empty");
+        }
+        if (rows.size() > MAX_QUICK_ROWS) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "error.excel.too_many_rows|" + MAX_QUICK_ROWS);
+        }
+        List<com.bosskin.util.ExcelColumn<Object>> cols = columnsOf(desc).stream()
+            .filter(c -> c.isImportable() && !c.isHidden()).toList();
+        try (XSSFWorkbook wb = new XSSFWorkbook()) {
+            Sheet sheet = wb.createSheet(sanitize(excelI18n.resolve(desc.sheetKey(), locale)));
+            Row header = sheet.createRow(0);
+            header.createCell(0).setCellValue(excelI18n.resolve("excel.col.command", locale));
+            for (int i = 0; i < cols.size(); i++) {
+                com.bosskin.util.ExcelColumn<Object> c = cols.get(i);
+                header.createCell(i + 1).setCellValue(c.isI18n() ? excelI18n.resolve(c.getHeaderKey(), locale) : c.getHeader());
+            }
+            int r = 1;
+            for (Map<String, String> row : rows) {
+                if (row == null || row.values().stream().allMatch(v -> v == null || v.isBlank())) continue;
+                Row out = sheet.createRow(r++);
+                out.createCell(0).setCellValue("MERGE");
+                for (int i = 0; i < cols.size(); i++) {
+                    String v = row.get(cols.get(i).getColumnKey());
+                    if (v != null && !v.isBlank()) out.createCell(i + 1).setCellValue(v.trim());
+                }
+            }
+            if (r == 1) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "error.excel.file_empty");
+            }
+            return toBytes(wb);
+        } catch (IOException e) {
+            throw new RuntimeException("error.excel.import_failed", e);
+        }
+    }
+
     // ─── PREVIEW ─────────────────────────────────────────────────────────────
 
     public Map<String, List<UniversalImportDiff>> previewImport(

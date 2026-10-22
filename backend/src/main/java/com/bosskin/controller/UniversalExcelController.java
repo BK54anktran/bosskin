@@ -115,6 +115,33 @@ public class UniversalExcelController {
                 ExcelModulePermissions.importableTypes(user));
     }
 
+    /** Thiết lập nhanh: dòng nhập tại chỗ (khoá cột → giá trị) của một module. */
+    public record RowsRequest(String type, List<Map<String, String>> rows) {}
+
+    @PostMapping("/rows/preview")
+    public ResponseEntity<Map<String, List<UniversalImportDiff>>> previewRows(
+            @RequestBody RowsRequest req,
+            @AuthenticationPrincipal User user) {
+        if (!user.can("excel.import")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        var allowed = ExcelModulePermissions.importableTypes(user);
+        byte[] file = universalExcelService.workbookFromRows(req.type(), req.rows(), LocaleContextHolder.getLocale(), allowed);
+        return ResponseEntity.ok(universalExcelService.previewImport(user.getCompanyId(), user.getId(), file, allowed));
+    }
+
+    @PostMapping("/rows/import")
+    public ResponseEntity<byte[]> importRows(
+            @RequestBody RowsRequest req,
+            @AuthenticationPrincipal User user) {
+        if (!user.can("excel.import")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        var allowed = ExcelModulePermissions.importableTypes(user);
+        byte[] file = universalExcelService.workbookFromRows(req.type(), req.rows(), LocaleContextHolder.getLocale(), allowed);
+        return universalExcelService.importAll(user.getCompanyId(), user.getId(), file, LocaleContextHolder.getLocale(), allowed);
+    }
+
     @GetMapping("/history/{id}/download")
     public ResponseEntity<byte[]> downloadHistory(
             @PathVariable Long id,
