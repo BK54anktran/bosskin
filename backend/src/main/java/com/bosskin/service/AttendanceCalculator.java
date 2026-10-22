@@ -98,7 +98,7 @@ public class AttendanceCalculator {
         return r;
     }
 
-    private static List<int[]> subtractAll(List<int[]> src, List<int[]> remove) {
+    static List<int[]> subtractAll(List<int[]> src, List<int[]> remove) {
         var cur = new ArrayList<>(src);
         for (int[] rm : remove) {
             var next = new ArrayList<int[]>();
@@ -113,7 +113,7 @@ public class AttendanceCalculator {
         return s < e ? new int[]{s, e} : null;
     }
 
-    private static List<int[]> intersectAll(List<int[]> a, List<int[]> b) {
+    static List<int[]> intersectAll(List<int[]> a, List<int[]> b) {
         var r = new ArrayList<int[]>();
         for (int[] ai : a) for (int[] bi : b) {
             var x = intersect(ai, bi);
@@ -122,12 +122,12 @@ public class AttendanceCalculator {
         return r;
     }
 
-    private static double toHours(List<int[]> iv) {
+    static double toHours(List<int[]> iv) {
         return iv.stream().mapToInt(i -> i[1] - i[0]).sum() / 60.0;
     }
 
     /** Giờ ban ngày: giao với khung [ds, de] của mọi ngày mà khoảng chạm tới (từ hôm trước tới hai ngày sau ngày công). */
-    private static double dayHours(List<int[]> intervals, int ds, int de) {
+    static double dayHours(List<int[]> intervals, int ds, int de) {
         var daySlots = new ArrayList<int[]>();
         for (int k = -1; k <= 2; k++) daySlots.add(new int[]{ds + k * MINS, de + k * MINS});
         return toHours(intersectAll(intervals, daySlots));

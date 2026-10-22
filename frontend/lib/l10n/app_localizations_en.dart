@@ -90,6 +90,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading...';
 
   @override
+  String get send => 'Send';
+
+  @override
   String get sendRequest => 'Send request';
 
   @override
@@ -808,10 +811,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otDayNight => 'Day / night OT';
 
   @override
-  String get otBand => 'Overtime time band';
+  String get overtimeFromTime => 'From';
 
   @override
-  String get otBandAuto => 'Split automatically by time present';
+  String get overtimeToTime => 'To';
 
   @override
   String get otScope => 'OT scope';

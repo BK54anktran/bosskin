@@ -58,6 +58,8 @@
      backend báo `Access denied for user 'user_…'` khi Flyway kết nối, không lên được, seed lỗi `Connection refused`. `run.sh up` đã đặt `DB_USERNAME=bosskin DB_PASSWORD=bosskin123` riêng cho tiến trình backend
      (chỉ trỏ MySQL local `/tmp/my8.sock`, không đụng MySQL ngoài). Chạy backend tay thì phải tự đặt hai biến đó; thấy `Access denied` → kiểm tra `env | grep ^DB_` trước. MySQL ngoài từ cloud có thể không tới được
      (hết thời gian chờ TCP — do Network access / firewall), không tự thử cách khác. Việc này không liên quan `docker`/Testcontainers (test tự dựng MySQL riêng).
+   - **Quy trình khi sửa (chủ dự án đặt 22/10/2026):** sửa **giao diện** → dựng ảnh thay đổi (ảnh minh hoạ hoặc app thật) gửi chủ dự án xem TRƯỚC, **chỉ làm khi chủ dự án đồng ý**, không commit / push trước khi họ duyệt ảnh;
+     sửa **backend** → làm luôn rồi đưa kết quả. Cuối cùng luôn có **ảnh app thật sau khi sửa** (desktop + điện thoại) và, nếu là backend, **bằng chứng cụ thể** (test đạt, số liệu / đầu ra lệnh gọi API, dòng DB trước / sau).
    - **Tự xem lại từng ảnh trước khi gửi** (dùng `Read` mở ảnh), đối chiếu với yêu cầu: có đúng chỗ được yêu cầu không, có chữ cắt / tràn / xuống dòng lẻ,
      nút mồ côi, thừa khoảng trắng không. Thấy lỗi bố cục thì sửa rồi chụp lại, **không gửi ảnh còn lỗi rồi mới chờ chủ dự án chê**.
 8. **Giao diện: làm đúng và gọn, không tự thêm.**
@@ -156,7 +158,7 @@ frontend/lib/l10n/
 
 ### 2. Hàm dùng chung
 - Format tiền, ngày, giờ, số → đặt trong `core/utils/`
-- Các utils hiện có: `error_utils.dart`, `dialog_utils.dart`, `text_utils.dart`, `attendance_message_utils.dart`, `locale_utils.dart`
+- Các utils hiện có: `error_utils.dart`, `dialog_utils.dart`, `text_utils.dart`, `attendance_message_utils.dart`, `locale_utils.dart`, `time_input_utils.dart` (`normalizeTimeInput`: ô nhập giờ gõ nhanh `7`, `17`, `705`, `750` → `07:00`…, cùng quy tắc `TimeText` backend — ô giờ mới dùng hàm này khi rời ô và trước khi gửi)
   (`localeCode`, `weekdayShort`, `monthShort`, `fullDayLabel`, nhãn trạng thái công / lương — **không** viết cứng locale `'vi'`, thứ `T2…CN` hay hiện `enum.name` ra giao diện)
 - Không copy-paste cùng một hàm vào nhiều file — tạo util mới nếu chưa có
 
@@ -403,7 +405,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V48** (`V48__overtime_request_band.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V49** (`V49__overtime_request_range.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -428,8 +430,8 @@ V45 công tắc công ty `companies.show_punch_location` (mặc định bật; C
 Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụng" nên app gửi kèm `roundingSet=true` để máy chủ ghi đè cả null (thiếu cờ = giữ giá trị cũ cho app cũ; test `RoundingClearTest`)
 V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigned`; tạo nhân viên không chọn phòng ban — form hoặc Excel để trống — thì vào phòng này, `DepartmentService.getOrCreateUnassigned`; `employees.department_id` vẫn NOT NULL; chỉ người xem cả công ty mới tạo được; đầu cột Excel "Phòng ban (*)" cũ vẫn nhận qua khoá `excel.col.employee.departmentCode.alias`, `ExcelI18n.allValues` đọc cả `<khoá>.alias`; test `OptionalDepartmentTest`)
 V47 loại lương tháng cho bậc lương (`salary_grades.pay_type` thêm `MONTHLY`; Dashboard ước tính chi phí theo `BASE_RATE / công chuẩn / giờ-ngày`; import Excel báo `error.grade.pay_type_invalid` thay vì rơi về DAILY; test `SalaryGradeMonthlyTest`)
-V48 đơn tăng ca chọn khung giờ tính công (`attendance_requests.requested_overtime_band_id`; công ty bật khung giờ thì form đơn OT có ô "Khung giờ OT", phút OT của đơn đã duyệt ghi thẳng vào khung đó khi duyệt công, đơn không chọn = tự chia theo giờ có mặt; `GET /attendance-requests/overtime-bands`; hệ số OT do công ty tự đặt bằng biến Global; giờ ngoài mọi khung vẫn là giờ thường, không dồn sang khung nào; test `TimeBandTest`, `TimeBandSplitterTest`)
-→ Migration tiếp theo phải là **V49**
+V48 (chọn khung giờ cho đơn OT) đã thay bằng V49: đơn tăng ca theo khoảng giờ (`attendance_requests.requested_overtime_from/_to`; form chỉ còn "Từ giờ – Đến giờ", chấm công tự tính trong ca / ngoài ca, ngày / đêm và chia khung giờ tính công đúng từng phút; đơn cũ số phút vẫn tính như trước; hệ số OT do công ty tự đặt bằng biến Global; giờ ngoài mọi khung vẫn là giờ thường, không dồn sang khung nào; test `OvertimeRangeTest`, `TimeBandTest`, `TimeBandSplitterTest`)
+→ Migration tiếp theo phải là **V50**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -765,7 +767,7 @@ V48 đơn tăng ca chọn khung giờ tính công (`attendance_requests.requeste
 - Nhập lại nguyên file vừa xuất phải là "không đổi" ở cả xem trước lẫn nhập thật (không ghi đè, không tạo dòng rỗng). Bảng công /
   chấm công theo ngày so với chính dòng bảng công như file xuất (`TimesheetSource`, giờ làm tròn, giờ nghỉ ca, tăng ca tính sẵn)
   và chỉ ghi ô đã đổi. Kiểm thử vòng xuất → sửa → nhập: `ExcelRoundTripTest` (thêm luồng Excel mới → thêm ca test ở đó).
-- Giờ gõ trong Excel chấm công (giờ vào / ra, giờ sửa tay) được chuẩn hoá bằng `util/TimeText.normalize`: `7`, `17`, `7h`, `7:5`, `17h30`, `7.30` → `07:00`, `17:00`, `07:00`, `07:05`, `17:30`, `07:30` (giờ > 23 / phút > 59 giữ nguyên để báo `error.attendance.invalid_time`; test `TimeTextTest`). Áp ở mọi chỗ đọc giờ từ Excel / form: nhập chấm công (danh sách + bảng công `~`), nhập ca làm (giờ ca, nghỉ giữa ca), ô ca tuỳ chỉnh trong lưới phân ca (`7-17`, `7:00~15:00(12:00~13:00)`), khung giờ tính công (`TimeBandService`). Thêm chỗ đọc giờ mới → dùng `TimeText.normalize`, đừng `LocalTime.parse(…, "HH:mm")` trực tiếp (không nhận `7:00`).
+- Giờ gõ trong Excel chấm công (giờ vào / ra, giờ sửa tay) được chuẩn hoá bằng `util/TimeText.normalize`: `7`, `17`, `7h`, `7:5`, `17h30`, `7.30`, `705`, `750` → `07:00`, `17:00`, `07:00`, `07:05`, `17:30`, `07:30`, `07:05`, `07:50` (giờ > 23 / phút > 59 giữ nguyên để báo `error.attendance.invalid_time`; test `TimeTextTest`). Áp ở mọi chỗ đọc giờ từ Excel / form: nhập chấm công (danh sách + bảng công `~`), nhập ca làm (giờ ca, nghỉ giữa ca), ô ca tuỳ chỉnh trong lưới phân ca (`7-17`, `7:00~15:00(12:00~13:00)`), khung giờ tính công (`TimeBandService`). Thêm chỗ đọc giờ mới → dùng `TimeText.normalize`, đừng `LocalTime.parse(…, "HH:mm")` trực tiếp (không nhận `7:00`).
 - File mẫu nhập (`util/ExcelTemplate`): `GET /api/v1/excel/template?types=`, `/contracts/template`, `/holidays/template` — sinh từ chính danh sách
   cột nhập (chỉ tiêu đề, cột nhập được) + sheet "Hướng dẫn" CUỐI (màn nhập đọc sheet theo thứ tự). Ví dụ / ghi chú cột: `excel.example.X` /
   `excel.note.X` theo `excel.col.X` trong excel_*.properties. FE `widgets/excel_template_button.dart`. Excel chung: dòng để trống cột Lệnh bị

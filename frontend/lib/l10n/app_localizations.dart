@@ -260,6 +260,12 @@ abstract class AppLocalizations {
   /// **'Đang tải...'**
   String get loading;
 
+  /// No description provided for @send.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get send;
+
   /// No description provided for @sendRequest.
   ///
   /// In vi, this message translates to:
@@ -1641,17 +1647,17 @@ abstract class AppLocalizations {
   /// **'OT ngày / đêm'**
   String get otDayNight;
 
-  /// No description provided for @otBand.
+  /// No description provided for @overtimeFromTime.
   ///
   /// In vi, this message translates to:
-  /// **'Khung giờ OT'**
-  String get otBand;
+  /// **'Từ giờ'**
+  String get overtimeFromTime;
 
-  /// No description provided for @otBandAuto.
+  /// No description provided for @overtimeToTime.
   ///
   /// In vi, this message translates to:
-  /// **'Tự chia theo giờ có mặt'**
-  String get otBandAuto;
+  /// **'Đến giờ'**
+  String get overtimeToTime;
 
   /// No description provided for @otScope.
   ///

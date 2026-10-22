@@ -60,10 +60,15 @@ public class AttendanceRequest extends BaseEntity implements ManagerApprovable {
     @Column(name = "requested_overtime_period", length = 20)
     private OvertimePeriod requestedOvertimePeriod;
 
-    /** V48: khung giờ tính công của số phút OT (chỉ đơn OT, công ty bật khung giờ); null = tự chia theo giờ có mặt. */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "requested_overtime_band_id")
-    private TimeBand requestedOvertimeBand;
+    /**
+     * V49: đơn OT theo khoảng giờ (từ – đến; đến ≤ từ nghĩa là qua nửa đêm). Có khoảng giờ thì chấm công tự tính phần trong ca /
+     * ngoài ca, ngày / đêm và khung giờ; scope + period để trống, số phút = độ dài khoảng. Null = đơn cũ (số phút + phạm vi + ngày / đêm).
+     */
+    @Column(name = "requested_overtime_from")
+    private LocalTime requestedOvertimeFrom;
+
+    @Column(name = "requested_overtime_to")
+    private LocalTime requestedOvertimeTo;
 
     @Column(name = "applied", nullable = false)
     @Builder.Default

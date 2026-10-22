@@ -35,8 +35,6 @@ public class AttendanceRequestService {
     private final DeptScopeService deptScopeService;
     private final com.bosskin.audit.AuditService audit;
     private final ManagerApprovalService managerApproval;
-    private final com.bosskin.repository.TimeBandRepository timeBandRepository;
-    private final com.bosskin.repository.CompanyRepository companyRepository;
 
     public List<AttendanceRequestDTO.Response> getRequests(User user, String statusStr, String typeStr, Long departmentId) {
         AttendanceRequest.Status status = parseStatus(statusStr);
@@ -109,7 +107,6 @@ public class AttendanceRequestService {
     public List<AttendanceRequestDTO.Response> createRequest(User user, AttendanceRequestDTO.CreateRequest req) {
         Employee emp = getEmployeeOrThrow(user);
         validateRequest(req);
-        com.bosskin.entity.TimeBand otBand = resolveOvertimeBand(emp, req);
         periodLockService.requireOpen(emp.getCompany().getId(), req.getRequestDate());
 
         ShiftAssignment shift = resolveShiftAssignment(emp, req);
@@ -122,10 +119,11 @@ public class AttendanceRequestService {
                 .shiftAssignment(shift)
                 .requestDate(req.getRequestDate())
                 .requestType(type)
-                .requestedOvertimeMinutes(req.getRequestedOvertimeMinutes())
-                .requestedOvertimeScope(req.getRequestedOvertimeScope())
-                .requestedOvertimePeriod(req.getRequestedOvertimePeriod())
-                .requestedOvertimeBand(otBand)
+                .requestedOvertimeMinutes(hasOvertimeRange(req) ? overtimeRangeMinutes(req) : req.getRequestedOvertimeMinutes())
+                .requestedOvertimeScope(hasOvertimeRange(req) ? null : req.getRequestedOvertimeScope())
+                .requestedOvertimePeriod(hasOvertimeRange(req) ? null : req.getRequestedOvertimePeriod())
+                .requestedOvertimeFrom(hasOvertimeRange(req) ? req.getRequestedOvertimeFrom() : null)
+                .requestedOvertimeTo(hasOvertimeRange(req) ? req.getRequestedOvertimeTo() : null)
                 .note(req.getNote())
                 .build());
         } else {
@@ -428,36 +426,17 @@ public class AttendanceRequestService {
         return AttendanceRequest.Status.valueOf(statusStr.toUpperCase());
     }
 
-    /**
-     * V48: khung giờ của đơn OT. Không chọn = null (tự chia). Chọn khung mà không phải đơn OT, công ty chưa bật khung giờ,
-     * hoặc khung không thuộc công ty / đã ngừng dùng thì báo lỗi.
-     */
-    private com.bosskin.entity.TimeBand resolveOvertimeBand(Employee emp, AttendanceRequestDTO.CreateRequest req) {
-        if (req.getRequestedOvertimeBandId() == null) return null;
-        if (req.getRequestType() != AttendanceRequest.Type.OT) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.ot_band_only_ot");
-        }
-        Long companyId = emp.getCompany().getId();
-        boolean enabled = companyRepository.findById(companyId).map(com.bosskin.entity.Company::timeBandActive).orElse(false);
-        if (!enabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.time_band.disabled");
-        return timeBandRepository.findByIdAndCompanyId(req.getRequestedOvertimeBandId(), companyId)
-            .filter(com.bosskin.entity.TimeBand::isActive)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.ot_band_invalid"));
+    /** V49: đơn OT theo khoảng giờ (từ – đến). */
+    private static boolean hasOvertimeRange(AttendanceRequestDTO.CreateRequest req) {
+        return req.getRequestType() == AttendanceRequest.Type.OT
+            && req.getRequestedOvertimeFrom() != null && req.getRequestedOvertimeTo() != null;
     }
 
-    /** Khung giờ đang dùng cho ô chọn trong đơn tăng ca; công ty chưa bật khung giờ → danh sách rỗng. */
-    @Transactional(readOnly = true)
-    public List<AttendanceRequestDTO.OvertimeBand> overtimeBands(User user) {
-        if (user == null || user.getCompany() == null) return List.of();
-        Long companyId = user.getCompany().getId();
-        boolean enabled = companyRepository.findById(companyId).map(com.bosskin.entity.Company::timeBandActive).orElse(false);
-        if (!enabled) return List.of();
-        return timeBandRepository.findByCompanyIdAndActiveTrueOrderBySortOrderAscStartTimeAscIdAsc(companyId).stream()
-            .map(b -> AttendanceRequestDTO.OvertimeBand.builder()
-                .id(b.getId()).code(b.getCode()).name(b.getName())
-                .startTime(b.getStartTime().toString()).endTime(b.getEndTime().toString())
-                .build())
-            .toList();
+    /** Số phút của khoảng giờ OT; đến ≤ từ là qua nửa đêm (+24 giờ). */
+    private static int overtimeRangeMinutes(AttendanceRequestDTO.CreateRequest req) {
+        int from = req.getRequestedOvertimeFrom().getHour() * 60 + req.getRequestedOvertimeFrom().getMinute();
+        int to = req.getRequestedOvertimeTo().getHour() * 60 + req.getRequestedOvertimeTo().getMinute();
+        return to > from ? to - from : to + 1440 - from;
     }
 
     private AttendanceRequest.Type parseType(String typeStr) {
@@ -468,6 +447,17 @@ public class AttendanceRequestService {
     private void validateRequest(AttendanceRequestDTO.CreateRequest req) {
         if (req.getRequestDate() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.date_required");
+        }
+        if (req.getRequestType() == AttendanceRequest.Type.OT
+                && (req.getRequestedOvertimeFrom() != null || req.getRequestedOvertimeTo() != null)) {
+            // V49: đơn OT theo khoảng giờ — cần đủ từ + đến và khác nhau
+            if (req.getRequestedOvertimeFrom() == null || req.getRequestedOvertimeTo() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.ot_range_required");
+            }
+            if (req.getRequestedOvertimeFrom().equals(req.getRequestedOvertimeTo())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.ot_range_invalid");
+            }
+            return;
         }
         if (req.getRequestedCheckIn() == null && req.getRequestedCheckOut() == null
                 && req.getRequestedOvertimeMinutes() == null) {
@@ -612,8 +602,8 @@ public class AttendanceRequestService {
             .requestedOvertimeMinutes(r.getRequestedOvertimeMinutes())
             .requestedOvertimeScope(r.getRequestedOvertimeScope())
             .requestedOvertimePeriod(r.getRequestedOvertimePeriod())
-            .requestedOvertimeBandId(r.getRequestedOvertimeBand() != null ? r.getRequestedOvertimeBand().getId() : null)
-            .requestedOvertimeBandName(r.getRequestedOvertimeBand() != null ? r.getRequestedOvertimeBand().getName() : null)
+            .requestedOvertimeFrom(r.getRequestedOvertimeFrom())
+            .requestedOvertimeTo(r.getRequestedOvertimeTo())
             .applied(r.isApplied())
             .note(r.getNote())
             .status(r.getStatus())

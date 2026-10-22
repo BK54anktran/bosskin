@@ -645,8 +645,8 @@ class AttendanceChangeRequest {
   final int? requestedOvertimeMinutes;
   final String? requestedOvertimeScope;
   final String? requestedOvertimePeriod;
-  final int? requestedOvertimeBandId;
-  final String? requestedOvertimeBandName;
+  final String? requestedOvertimeFrom;
+  final String? requestedOvertimeTo;
   final int? shiftAssignmentId;
   final String? shiftName;
   final String? shiftStart;
@@ -678,8 +678,8 @@ class AttendanceChangeRequest {
     this.requestedOvertimeMinutes,
     this.requestedOvertimeScope,
     this.requestedOvertimePeriod,
-    this.requestedOvertimeBandId,
-    this.requestedOvertimeBandName,
+    this.requestedOvertimeFrom,
+    this.requestedOvertimeTo,
     this.shiftAssignmentId,
     this.shiftName,
     this.shiftStart,
@@ -741,8 +741,8 @@ class AttendanceChangeRequest {
           requestedOvertimeScope ?? this.requestedOvertimeScope,
       requestedOvertimePeriod:
           requestedOvertimePeriod ?? this.requestedOvertimePeriod,
-      requestedOvertimeBandId: requestedOvertimeBandId,
-      requestedOvertimeBandName: requestedOvertimeBandName,
+      requestedOvertimeFrom: requestedOvertimeFrom,
+      requestedOvertimeTo: requestedOvertimeTo,
       shiftAssignmentId: shiftAssignmentId ?? this.shiftAssignmentId,
       shiftName: shiftName ?? this.shiftName,
       shiftStart: shiftStart ?? this.shiftStart,
@@ -777,8 +777,8 @@ class AttendanceChangeRequest {
             (j['requestedOvertimeMinutes'] as num?)?.toInt(),
         requestedOvertimeScope: j['requestedOvertimeScope'] as String?,
         requestedOvertimePeriod: j['requestedOvertimePeriod'] as String?,
-        requestedOvertimeBandId: (j['requestedOvertimeBandId'] as num?)?.toInt(),
-        requestedOvertimeBandName: j['requestedOvertimeBandName'] as String?,
+        requestedOvertimeFrom: j['requestedOvertimeFrom'] as String?,
+        requestedOvertimeTo: j['requestedOvertimeTo'] as String?,
         shiftAssignmentId: (j['shiftAssignmentId'] as num?)?.toInt(),
         shiftName: j['shiftName'] as String?,
         shiftStart: j['shiftStart'] as String?,

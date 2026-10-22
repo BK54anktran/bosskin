@@ -42,7 +42,7 @@ Use this when you forgot to clock in, clocked at the wrong time, or need to regi
 4. Enter the requested **check-in / check-out time** (click the clock icon to pick) and a note with the reason.
 5. Click **Send request**.
 
-**Overtime requests when the company uses *Pay time bands*:** the form has an extra **Overtime time band** field. Pick a band (for example *Evening 17h–24h*) and the request's overtime minutes are counted in that band (at the band rate of the pay grade); leave it on **Split automatically by time present** to let the system split by when you were actually present. Overtime that spans two bands: send two requests, one per band, or choose *Split automatically*.
+**Overtime requests:** enter the **From** and **To** time (for example 17:00 – 19:30; across midnight *To* is earlier than *From*, e.g. 22:00 – 01:00). The system works out the part inside / outside the shift, day / night hours and the pay time band by itself — only the time you were actually present counts. Times can be typed quickly: `7` → 07:00, `17` → 17:00, `705` → 07:05, `750` → 07:50, `1730` → 17:30.
 
 ![Create an attendance request](img:att-request-new)
 

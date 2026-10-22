@@ -90,6 +90,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loading => 'Đang tải...';
 
   @override
+  String get send => 'Gửi';
+
+  @override
   String get sendRequest => 'Gửi yêu cầu chỉnh sửa';
 
   @override
@@ -810,10 +813,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get otDayNight => 'OT ngày / đêm';
 
   @override
-  String get otBand => 'Khung giờ OT';
+  String get overtimeFromTime => 'Từ giờ';
 
   @override
-  String get otBandAuto => 'Tự chia theo giờ có mặt';
+  String get overtimeToTime => 'Đến giờ';
 
   @override
   String get otScope => 'Phạm vi OT';

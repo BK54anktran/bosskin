@@ -40,9 +40,9 @@ Dùng khi quên chấm, chấm sai giờ hoặc cần đăng ký làm thêm gi�
 2. Chọn **ngày**; hộp hiện các ca của bạn trong ngày đó.
 3. Chọn **Loại yêu cầu** (*Check-in / Check-out* để sửa giờ, hoặc *Tăng ca*).
 4. Nhập **giờ check-in / check-out yêu cầu** (bấm biểu tượng đồng hồ để chọn) và ghi chú lý do.
-5. Bấm **Gửi yêu cầu chỉnh sửa**.
+5. Bấm **Gửi**.
 
-**Đơn tăng ca khi công ty bật *Khung giờ tính công*:** form có thêm ô **Khung giờ OT**. Chọn khung (ví dụ *Tối 17h–24h*) thì số phút OT của đơn được tính vào đúng khung đó (đơn giá theo khung của bậc lương); để **Tự chia theo giờ có mặt** thì hệ thống chia theo khung giờ bạn thực sự có mặt. OT dài qua hai khung: gửi hai đơn, mỗi đơn một khung, hoặc chọn *Tự chia*.
+**Đơn Tăng ca:** nhập **Từ giờ** và **Đến giờ** (ví dụ 17:00 – 19:30; qua nửa đêm thì *Đến giờ* nhỏ hơn *Từ giờ*, như 22:00 – 01:00). Hệ thống tự tính phần nằm trong ca / ngoài ca, giờ ngày / đêm và khung giờ tính công — chỉ tính phần bạn thực sự có mặt. Giờ gõ nhanh được: `7` → 07:00, `17` → 17:00, `705` → 07:05, `750` → 07:50, `1730` → 17:30.
 
 ![Tạo yêu cầu chấm công](img:att-request-new)
 
