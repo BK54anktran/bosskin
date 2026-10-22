@@ -28,6 +28,12 @@ void main() {
       expect(canAccessRoute(user({'CALENDAR_VIEW'}), AppRoutes.companySettings), isTrue);
     });
 
+    test('Thiết lập nhanh cần quyền nhập Excel', () {
+      expect(canAccessRoute(user({'EXCEL_IMPORT'}), AppRoutes.quickSetup), isTrue);
+      expect(canAccessRoute(user({'EXCEL_EXPORT'}), AppRoutes.quickSetup), isFalse);
+      expect(canAccessRoute(user({'ATTENDANCE_SELF'}), AppRoutes.quickSetup), isFalse);
+    });
+
     test('system admin vào mọi màn; chưa đăng nhập không vào màn nào', () {
       final sa = user({}, type: UserType.system);
       for (final r in routeAnyOf.keys) {

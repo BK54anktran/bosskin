@@ -7,6 +7,20 @@ summary: Chấm công, phép, người duyệt đơn, cảnh báo hợp đồng,
 
 Mở **Cài đặt công ty** (cuối menu). Hai tab: **Chung** và **Lịch làm việc**.
 
+## Thiết lập nhanh (công ty mới)
+
+Mục **Thiết lập nhanh** ở nhóm *Hệ thống* giúp nhập dữ liệu ban đầu theo 5 bước: **Thông tin công ty → Phòng ban → Chức vụ → Bậc lương và ca làm → Nhân viên**. Làm theo thứ tự để bước sau dùng được mã của bước trước, nhưng bước nào cũng bỏ qua được.
+
+Mỗi bước có ba cách nhập:
+
+- **Nhập bảng**: gõ trực tiếp vào bảng, hoặc bấm **Dán từ Excel** để dán cả bảng đã copy từ Excel / Google Sheets (cột cách nhau bằng tab). Bấm **Xem trước** để kiểm tra rồi **Xác nhận** mới lưu.
+- **File Excel**: tải file mẫu, điền xong chọn file lên; vẫn có bước xem trước.
+- **Từng dòng**: mở màn quản lý tương ứng để thêm bằng biểu mẫu.
+
+Nhân viên **không bắt buộc** chọn phòng ban hay chức vụ: để trống phòng ban thì nhân viên vào phòng **Chưa phân phòng ban** (chuyển phòng sau ở form sửa). Chỉ người xem được toàn công ty mới tạo được nhân viên kiểu này.
+
+Màn **Tổng quan** có thẻ *Hoàn tất thiết lập* cho người nhập được Excel, hiện tiến độ và tự mất khi xong cả 5 bước; bấm **Ẩn** để tắt thẻ trên máy đó.
+
 ## Tab Chung
 
 ![Thiết lập chấm công, phép, người duyệt](img:settings-general)

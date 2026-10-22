@@ -6578,4 +6578,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreActions => 'More actions';
+
+  @override
+  String get quickSetupTitle => 'Quick setup';
+
+  @override
+  String get quickSetupIntro => 'Enter your starting data in 5 steps. Best done in order, and every step can be skipped.';
+
+  @override
+  String quickSetupStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get quickSetupStepCompany => 'Company info';
+
+  @override
+  String get quickSetupStepDepartments => 'Departments';
+
+  @override
+  String get quickSetupStepPositions => 'Positions';
+
+  @override
+  String get quickSetupStepPayShift => 'Salary grades and shifts';
+
+  @override
+  String get quickSetupStepEmployees => 'Employees';
+
+  @override
+  String get quickSetupStepOptional => 'Optional';
+
+  @override
+  String get quickSetupModeGrid => 'Table';
+
+  @override
+  String get quickSetupModeExcel => 'Excel file';
+
+  @override
+  String get quickSetupModeForm => 'One by one';
+
+  @override
+  String get quickSetupGridHint => 'Type directly, or paste several rows from Excel into the first cell of the table.';
+
+  @override
+  String get quickSetupAddRows => 'Add 5 rows';
+
+  @override
+  String get quickSetupClearRows => 'Clear all';
+
+  @override
+  String quickSetupRowCount(int count) {
+    return '$count rows';
+  }
+
+  @override
+  String get quickSetupPreview => 'Preview';
+
+  @override
+  String get quickSetupSkip => 'Skip this step';
+
+  @override
+  String get quickSetupBack => 'Back';
+
+  @override
+  String get quickSetupNext => 'Continue';
+
+  @override
+  String get quickSetupFinish => 'Finish';
+
+  @override
+  String get quickSetupExcelHint => 'Download the template, fill it in, then pick the file to preview before saving.';
+
+  @override
+  String get quickSetupFormHint => 'Open the management screen to add items one by one with a form.';
+
+  @override
+  String get quickSetupOpenScreen => 'Open management screen';
+
+  @override
+  String get quickSetupGrades => 'Salary grades';
+
+  @override
+  String get quickSetupShifts => 'Shifts';
+
+  @override
+  String quickSetupSaved(int count) {
+    return 'Saved $count rows';
+  }
+
+  @override
+  String get quickSetupAllDone => 'All 5 steps are done. Your company is ready to use.';
+
+  @override
+  String quickSetupCardTitle(int done, int total) {
+    return 'Finish setup: $done of $total steps';
+  }
+
+  @override
+  String get quickSetupCardBody => 'Once done, you can track attendance and run payroll right away.';
+
+  @override
+  String get quickSetupCardAction => 'Continue setup';
+
+  @override
+  String get quickSetupCardHide => 'Hide';
+
+  @override
+  String get quickSetupPaste => 'Paste from Excel';
 }

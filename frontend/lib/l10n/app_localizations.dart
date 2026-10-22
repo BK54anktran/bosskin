@@ -12088,6 +12088,204 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thao tác khác'**
   String get moreActions;
+
+  /// No description provided for @quickSetupTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết lập nhanh'**
+  String get quickSetupTitle;
+
+  /// No description provided for @quickSetupIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.'**
+  String get quickSetupIntro;
+
+  /// No description provided for @quickSetupStepOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {n} trên {total}'**
+  String quickSetupStepOf(int n, int total);
+
+  /// No description provided for @quickSetupStepCompany.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin công ty'**
+  String get quickSetupStepCompany;
+
+  /// No description provided for @quickSetupStepDepartments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng ban'**
+  String get quickSetupStepDepartments;
+
+  /// No description provided for @quickSetupStepPositions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chức vụ'**
+  String get quickSetupStepPositions;
+
+  /// No description provided for @quickSetupStepPayShift.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bậc lương và ca làm'**
+  String get quickSetupStepPayShift;
+
+  /// No description provided for @quickSetupStepEmployees.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên'**
+  String get quickSetupStepEmployees;
+
+  /// No description provided for @quickSetupStepOptional.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn'**
+  String get quickSetupStepOptional;
+
+  /// No description provided for @quickSetupModeGrid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập bảng'**
+  String get quickSetupModeGrid;
+
+  /// No description provided for @quickSetupModeExcel.
+  ///
+  /// In vi, this message translates to:
+  /// **'File Excel'**
+  String get quickSetupModeExcel;
+
+  /// No description provided for @quickSetupModeForm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từng dòng'**
+  String get quickSetupModeForm;
+
+  /// No description provided for @quickSetupGridHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.'**
+  String get quickSetupGridHint;
+
+  /// No description provided for @quickSetupAddRows.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm 5 dòng'**
+  String get quickSetupAddRows;
+
+  /// No description provided for @quickSetupClearRows.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá hết'**
+  String get quickSetupClearRows;
+
+  /// No description provided for @quickSetupRowCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} dòng'**
+  String quickSetupRowCount(int count);
+
+  /// No description provided for @quickSetupPreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get quickSetupPreview;
+
+  /// No description provided for @quickSetupSkip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua bước này'**
+  String get quickSetupSkip;
+
+  /// No description provided for @quickSetupBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get quickSetupBack;
+
+  /// No description provided for @quickSetupNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get quickSetupNext;
+
+  /// No description provided for @quickSetupFinish.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tất'**
+  String get quickSetupFinish;
+
+  /// No description provided for @quickSetupExcelHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.'**
+  String get quickSetupExcelHint;
+
+  /// No description provided for @quickSetupFormHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở màn quản lý để thêm từng dòng bằng biểu mẫu.'**
+  String get quickSetupFormHint;
+
+  /// No description provided for @quickSetupOpenScreen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở màn quản lý'**
+  String get quickSetupOpenScreen;
+
+  /// No description provided for @quickSetupGrades.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bậc lương'**
+  String get quickSetupGrades;
+
+  /// No description provided for @quickSetupShifts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ca làm'**
+  String get quickSetupShifts;
+
+  /// No description provided for @quickSetupSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {count} dòng'**
+  String quickSetupSaved(int count);
+
+  /// No description provided for @quickSetupAllDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xong cả 5 bước. Công ty sẵn sàng dùng.'**
+  String get quickSetupAllDone;
+
+  /// No description provided for @quickSetupCardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tất thiết lập: {done} trên {total} bước'**
+  String quickSetupCardTitle(int done, int total);
+
+  /// No description provided for @quickSetupCardBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm xong là chấm công và tính lương được ngay.'**
+  String get quickSetupCardBody;
+
+  /// No description provided for @quickSetupCardAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục thiết lập'**
+  String get quickSetupCardAction;
+
+  /// No description provided for @quickSetupCardHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn'**
+  String get quickSetupCardHide;
+
+  /// No description provided for @quickSetupPaste.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán từ Excel'**
+  String get quickSetupPaste;
 }
 
 class _AppLocalizationsDelegate

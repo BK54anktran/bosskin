@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-45 controller, 346 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+46 controller, 349 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -37,6 +37,7 @@
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
 | [SalaryGradeController](#salarygradecontroller) | `/api/v1/salary-grades` | 4 |
 | [SalaryHistoryController](#salaryhistorycontroller) | `/api/v1/salary-histories` | 4 |
+| [SetupController](#setupcontroller) | `/api/v1/setup` | 1 |
 | [ShiftPlanController](#shiftplancontroller) | `/` | 12 |
 | [ShiftRegistrationController](#shiftregistrationcontroller) | `/` | 13 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
@@ -45,7 +46,7 @@
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
-| [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 8 |
+| [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 10 |
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
 | [UserController](#usercontroller) | `/api/v1/users` | 11 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
@@ -501,6 +502,14 @@
 | PUT | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `update` |
 | DELETE | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `delete` |
 
+## SetupController
+
+`backend/src/main/java/com/bosskin/controller/SetupController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/setup/progress` | EXCEL_IMPORT | `progress` |
+
 ## ShiftPlanController
 
 `backend/src/main/java/com/bosskin/controller/ShiftPlanController.java`
@@ -623,6 +632,8 @@
 | GET | `/api/v1/excel/template` | EXCEL_IMPORT | `template` |
 | POST | `/api/v1/excel/preview-import` | EXCEL_IMPORT | `previewImport` |
 | POST | `/api/v1/excel/import` | EXCEL_IMPORT | `importAll` |
+| POST | `/api/v1/excel/rows/preview` | EXCEL_IMPORT | `previewRows` |
+| POST | `/api/v1/excel/rows/import` | EXCEL_IMPORT | `importRows` |
 | GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT | `downloadHistory` |
 | GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT | `history` |
 

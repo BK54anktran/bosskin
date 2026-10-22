@@ -257,6 +257,7 @@ class _AppShellState extends State<AppShell>
       AppRoutes.profile => s.profile,
       AppRoutes.notifications => s.notifications,
       AppRoutes.excelImportExport => s.navImportExport,
+      AppRoutes.quickSetup => s.quickSetupTitle,
       AppRoutes.reports => s.reportScreenTitle,
       AppRoutes.auditLogs => s.auditLogTitle,
       AppRoutes.orgChart => s.orgChartTitle,

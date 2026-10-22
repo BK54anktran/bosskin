@@ -2217,5 +2217,60 @@
   "punchDetailManual": "Giờ sửa tay",
   "punchDetailManualNote": "Ghi chú sửa tay",
   "punchDetailApprovedBy": "Duyệt bởi",
-  "moreActions": "Thao tác khác"
+  "moreActions": "Thao tác khác",
+  "quickSetupTitle": "Thiết lập nhanh",
+  "quickSetupIntro": "Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.",
+  "quickSetupStepOf": "Bước {n} trên {total}",
+  "@quickSetupStepOf": {
+    "placeholders": {
+      "n": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "quickSetupStepCompany": "Thông tin công ty",
+  "quickSetupStepDepartments": "Phòng ban",
+  "quickSetupStepPositions": "Chức vụ",
+  "quickSetupStepPayShift": "Bậc lương và ca làm",
+  "quickSetupStepEmployees": "Nhân viên",
+  "quickSetupStepOptional": "Tuỳ chọn",
+  "quickSetupModeGrid": "Nhập bảng",
+  "quickSetupModeExcel": "File Excel",
+  "quickSetupModeForm": "Từng dòng",
+  "quickSetupGridHint": "Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.",
+  "quickSetupAddRows": "Thêm 5 dòng",
+  "quickSetupClearRows": "Xoá hết",
+  "quickSetupRowCount": "{count} dòng",
+  "@quickSetupRowCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "quickSetupPreview": "Xem trước",
+  "quickSetupSkip": "Bỏ qua bước này",
+  "quickSetupBack": "Quay lại",
+  "quickSetupNext": "Tiếp tục",
+  "quickSetupFinish": "Hoàn tất",
+  "quickSetupExcelHint": "Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.",
+  "quickSetupFormHint": "Mở màn quản lý để thêm từng dòng bằng biểu mẫu.",
+  "quickSetupOpenScreen": "Mở màn quản lý",
+  "quickSetupGrades": "Bậc lương",
+  "quickSetupShifts": "Ca làm",
+  "quickSetupSaved": "Đã lưu {count} dòng",
+  "@quickSetupSaved": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "quickSetupAllDone": "Đã xong cả 5 bước. Công ty sẵn sàng dùng.",
+  "quickSetupCardTitle": "Hoàn tất thiết lập: {done} trên {total} bước",
+  "@quickSetupCardTitle": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "quickSetupCardBody": "Làm xong là chấm công và tính lương được ngay.",
+  "quickSetupCardAction": "Tiếp tục thiết lập",
+  "quickSetupCardHide": "Ẩn",
+  "quickSetupPaste": "Dán từ Excel"
 }

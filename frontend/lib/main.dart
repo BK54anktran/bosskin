@@ -34,6 +34,7 @@ import 'presentation/screens/company_settings/company_settings_screen.dart';
 import 'presentation/screens/payroll/payroll_tab_screen.dart';
 import 'presentation/screens/payroll/self_payroll_screen.dart';
 import 'presentation/screens/excel/excel_import_export_screen.dart';
+import 'presentation/screens/setup/quick_setup_screen.dart';
 import 'presentation/screens/report/report_screen.dart';
 import 'presentation/screens/audit/audit_log_screen.dart';
 import 'presentation/screens/shift/shift_swap_screen.dart';
@@ -257,6 +258,11 @@ final _router = GoRouter(
           path: AppRoutes.excelImportExport,
           pageBuilder: (_, __) =>
               const NoTransitionPage(child: ExcelImportExportScreen()),
+        ),
+        GoRoute(
+          path: AppRoutes.quickSetup,
+          pageBuilder: (_, __) =>
+              const NoTransitionPage(child: QuickSetupScreen()),
         ),
         GoRoute(
           path: AppRoutes.reports,

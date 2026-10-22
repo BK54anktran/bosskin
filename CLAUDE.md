@@ -862,6 +862,11 @@ V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigne
 - Tài liệu in đi sale `docs/in-an/` (poster A3, tờ giới thiệu A4 2 mặt, phiếu đăng ký A4, phiếu thu / biên lai thanh toán A4 + hoá đơn thanh toán gửi khách A4 (+ .docx, ô tích bấm được), kịch bản bán hàng `kich-ban-ban-hang.md` → PDF + docx): HTML + `build.py` (Playwright) → `pdf/*.pdf`
   (commit PDF), ảnh từ `landing/assets/`, font Be Vietnam Pro nhúng sẵn. Đổi liên hệ / tính năng chính → sửa cả ở đây (README trong thư mục).
 
+## Thiết lập nhanh (22/10/2026)
+- Màn `/quick-setup` (menu *Hệ thống*, quyền `EXCEL_IMPORT`, tính năng `DATA_EXCEL`): 5 bước công ty → phòng ban → chức vụ → bậc lương + ca → nhân viên, mỗi bước nhập bảng / file Excel / mở màn quản lý. Không thêm nghiệp vụ mới: bảng nhập gửi
+  `{type, rows}` tới `POST /excel/rows/preview|import` (`UniversalExcelService.workbookFromRows` dựng file trong bộ nhớ) nên dùng đúng kiểm tra của nhập Excel; tiến độ `GET /setup/progress` tính từ dữ liệu thật (`SetupController`, không có bảng).
+  Thêm module vào thiết lập nhanh = thêm `_TableDef` ở `quick_setup_screen.dart` (khoá cột lấy từ `GET /excel/meta`). Bảng nhập dùng chung `widgets/editable_rows_grid.dart`; thẻ tiến độ `widgets/setup_progress_card.dart` ở Tổng quan. Test: `QuickSetupTest`.
+
 ## Tài liệu hệ thống & trang trợ giúp (10/2026)
 - `docs/he-thong/`: tài liệu kỹ thuật (kiến trúc, phân quyền, nghiệp vụ, bảo mật, triển khai). `api.md`, `csdl.md`, `quyen.md` **tự sinh**
   — không sửa tay: `MYSQL_CMD="docker exec -i <container> mysql -uroot -p<pw> bosskin" python3 tools/docs/gen_he_thong.py`

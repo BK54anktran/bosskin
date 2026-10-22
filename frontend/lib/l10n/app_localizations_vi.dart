@@ -6562,4 +6562,111 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get moreActions => 'Thao tác khác';
+
+  @override
+  String get quickSetupTitle => 'Thiết lập nhanh';
+
+  @override
+  String get quickSetupIntro => 'Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.';
+
+  @override
+  String quickSetupStepOf(int n, int total) {
+    return 'Bước $n trên $total';
+  }
+
+  @override
+  String get quickSetupStepCompany => 'Thông tin công ty';
+
+  @override
+  String get quickSetupStepDepartments => 'Phòng ban';
+
+  @override
+  String get quickSetupStepPositions => 'Chức vụ';
+
+  @override
+  String get quickSetupStepPayShift => 'Bậc lương và ca làm';
+
+  @override
+  String get quickSetupStepEmployees => 'Nhân viên';
+
+  @override
+  String get quickSetupStepOptional => 'Tuỳ chọn';
+
+  @override
+  String get quickSetupModeGrid => 'Nhập bảng';
+
+  @override
+  String get quickSetupModeExcel => 'File Excel';
+
+  @override
+  String get quickSetupModeForm => 'Từng dòng';
+
+  @override
+  String get quickSetupGridHint => 'Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.';
+
+  @override
+  String get quickSetupAddRows => 'Thêm 5 dòng';
+
+  @override
+  String get quickSetupClearRows => 'Xoá hết';
+
+  @override
+  String quickSetupRowCount(int count) {
+    return '$count dòng';
+  }
+
+  @override
+  String get quickSetupPreview => 'Xem trước';
+
+  @override
+  String get quickSetupSkip => 'Bỏ qua bước này';
+
+  @override
+  String get quickSetupBack => 'Quay lại';
+
+  @override
+  String get quickSetupNext => 'Tiếp tục';
+
+  @override
+  String get quickSetupFinish => 'Hoàn tất';
+
+  @override
+  String get quickSetupExcelHint => 'Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.';
+
+  @override
+  String get quickSetupFormHint => 'Mở màn quản lý để thêm từng dòng bằng biểu mẫu.';
+
+  @override
+  String get quickSetupOpenScreen => 'Mở màn quản lý';
+
+  @override
+  String get quickSetupGrades => 'Bậc lương';
+
+  @override
+  String get quickSetupShifts => 'Ca làm';
+
+  @override
+  String quickSetupSaved(int count) {
+    return 'Đã lưu $count dòng';
+  }
+
+  @override
+  String get quickSetupAllDone => 'Đã xong cả 5 bước. Công ty sẵn sàng dùng.';
+
+  @override
+  String quickSetupCardTitle(int done, int total) {
+    return 'Hoàn tất thiết lập: $done trên $total bước';
+  }
+
+  @override
+  String get quickSetupCardBody => 'Làm xong là chấm công và tính lương được ngay.';
+
+  @override
+  String get quickSetupCardAction => 'Tiếp tục thiết lập';
+
+  @override
+  String get quickSetupCardHide => 'Ẩn';
+
+  @override
+  String get quickSetupPaste => 'Dán từ Excel';
 }

@@ -43,6 +43,7 @@ class AppRoutes {
   static const String teamApprovals = '/team-approvals';
   static const String contracts = '/contracts';
   static const String documents = '/documents';
+  static const String quickSetup = '/quick-setup';
 
   // Admin routes
   static const String adminLogin = '/admin/login';

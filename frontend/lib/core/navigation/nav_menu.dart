@@ -64,6 +64,7 @@ List<NavGroup> navGroups(AppLocalizations s) => [
         NavEntry(s.navImportExport, Icons.import_export_outlined, AppRoutes.excelImportExport),
       ]),
       NavGroup('system', s.navGroupSystem, [
+        NavEntry(s.quickSetupTitle, Icons.rocket_launch_outlined, AppRoutes.quickSetup),
         NavEntry(s.companySettings, Icons.tune_outlined, AppRoutes.companySettings),
         NavEntry(s.roles, Icons.admin_panel_settings_outlined, AppRoutes.roles),
         NavEntry(s.auditLogTitle, Icons.history_outlined, AppRoutes.auditLogs),

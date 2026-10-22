@@ -333,7 +333,40 @@ class UniversalExcelRepository {
       data: form,
       options: Options(responseType: ResponseType.bytes),
     );
+    return _toImportResult(res);
+  }
 
+  /// Thiết lập nhanh: xem trước các dòng nhập tại chỗ (khoá cột → giá trị) — đi qua đúng đường xem trước của file.
+  Future<Map<String, List<UniversalImportDiff>>> previewRows(
+    String type,
+    List<Map<String, String>> rows,
+  ) async {
+    final res = await _api.dio.post<Map<String, dynamic>>(
+      '/excel/rows/preview',
+      data: {'type': type, 'rows': rows},
+    );
+    final data = res.data ?? {};
+    return data.map((key, value) {
+      final list = (value as List<dynamic>)
+          .map((e) => UniversalImportDiff.fromJson(e as Map<String, dynamic>))
+          .toList();
+      return MapEntry(key, list);
+    });
+  }
+
+  Future<UniversalImportResult> importRows(
+    String type,
+    List<Map<String, String>> rows,
+  ) async {
+    final res = await _api.dio.post<List<int>>(
+      '/excel/rows/import',
+      data: {'type': type, 'rows': rows},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return _toImportResult(res);
+  }
+
+  UniversalImportResult _toImportResult(Response<List<int>> res) {
     int ok = 0, error = 0, skip = 0;
     final summary = res.headers.value('x-import-summary');
     if (summary != null) {

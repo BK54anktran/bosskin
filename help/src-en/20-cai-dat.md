@@ -7,6 +7,20 @@ summary: Attendance, leave, request approvers, contract alerts, payroll and insu
 
 Open **Company settings** (bottom of the menu). Two tabs: **General** and **Work calendar**.
 
+## Quick setup (new companies)
+
+**Quick setup** in the *System* group helps you enter your starting data in 5 steps: **Company info → Departments → Positions → Salary grades and shifts → Employees**. Work in order so later steps can use the codes from earlier ones, but any step can be skipped.
+
+Each step offers three ways to enter data:
+
+- **Table**: type straight into the table, or click **Paste from Excel** to paste a whole table copied from Excel / Google Sheets (columns separated by tabs). Click **Preview** to check, then **Confirm** to save.
+- **Excel file**: download the template, fill it in and pick the file; there is still a preview step.
+- **One by one**: open the matching management screen to add items with a form.
+
+Employees do **not** have to be given a department or position: leave the department empty and the employee goes to the **Unassigned** department (move them later in the edit form). Only people who can see the whole company can create employees this way.
+
+The **Overview** screen shows a *Finish setup* card to people who can import Excel; it shows progress and disappears when all 5 steps are done. Click **Hide** to turn the card off on that device.
+
 ## General tab
 
 ![Attendance, leave and approver settings](img:settings-general)

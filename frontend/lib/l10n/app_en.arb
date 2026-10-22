@@ -2210,5 +2210,60 @@
   "punchDetailManual": "Manually edited time",
   "punchDetailManualNote": "Edit note",
   "punchDetailApprovedBy": "Approved by",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "quickSetupTitle": "Quick setup",
+  "quickSetupIntro": "Enter your starting data in 5 steps. Best done in order, and every step can be skipped.",
+  "quickSetupStepOf": "Step {n} of {total}",
+  "@quickSetupStepOf": {
+    "placeholders": {
+      "n": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "quickSetupStepCompany": "Company info",
+  "quickSetupStepDepartments": "Departments",
+  "quickSetupStepPositions": "Positions",
+  "quickSetupStepPayShift": "Salary grades and shifts",
+  "quickSetupStepEmployees": "Employees",
+  "quickSetupStepOptional": "Optional",
+  "quickSetupModeGrid": "Table",
+  "quickSetupModeExcel": "Excel file",
+  "quickSetupModeForm": "One by one",
+  "quickSetupGridHint": "Type directly, or paste several rows from Excel into the first cell of the table.",
+  "quickSetupAddRows": "Add 5 rows",
+  "quickSetupClearRows": "Clear all",
+  "quickSetupRowCount": "{count} rows",
+  "@quickSetupRowCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "quickSetupPreview": "Preview",
+  "quickSetupSkip": "Skip this step",
+  "quickSetupBack": "Back",
+  "quickSetupNext": "Continue",
+  "quickSetupFinish": "Finish",
+  "quickSetupExcelHint": "Download the template, fill it in, then pick the file to preview before saving.",
+  "quickSetupFormHint": "Open the management screen to add items one by one with a form.",
+  "quickSetupOpenScreen": "Open management screen",
+  "quickSetupGrades": "Salary grades",
+  "quickSetupShifts": "Shifts",
+  "quickSetupSaved": "Saved {count} rows",
+  "@quickSetupSaved": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "quickSetupAllDone": "All 5 steps are done. Your company is ready to use.",
+  "quickSetupCardTitle": "Finish setup: {done} of {total} steps",
+  "@quickSetupCardTitle": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "quickSetupCardBody": "Once done, you can track attendance and run payroll right away.",
+  "quickSetupCardAction": "Continue setup",
+  "quickSetupCardHide": "Hide",
+  "quickSetupPaste": "Paste from Excel"
 }

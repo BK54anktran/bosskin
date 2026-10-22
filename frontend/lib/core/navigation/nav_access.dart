@@ -33,6 +33,8 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.companySettings: ['COMPANY_SETTING_VIEW', 'CALENDAR_VIEW'],
   // Backend lọc từng sheet theo quyền module; vào màn chỉ cần một trong hai quyền Excel.
   AppRoutes.excelImportExport: ['EXCEL_EXPORT', 'EXCEL_IMPORT'],
+  // Thiết lập nhanh nhập dữ liệu qua đường nhập Excel chung → cần quyền nhập; backend lọc tiếp theo quyền từng module
+  AppRoutes.quickSetup: ['EXCEL_IMPORT'],
   AppRoutes.reports: ['REPORT_VIEW'],
   AppRoutes.auditLogs: ['AUDIT_VIEW'],
   // Duyệt yêu cầu sửa hồ sơ — backend yêu cầu EMPLOYEE_UPDATE.
@@ -57,6 +59,7 @@ const Map<String, String> routeFeature = {
   AppRoutes.teamApprovals: 'HR_MANAGER_APPROVAL',
   AppRoutes.reports: 'RPT_OVERVIEW',
   AppRoutes.excelImportExport: 'DATA_EXCEL',
+  AppRoutes.quickSetup: 'DATA_EXCEL',
 };
 
 /// Màn chỉ dành cho bản thân nhân viên — ẩn khi system admin đang impersonate.

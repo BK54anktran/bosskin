@@ -81,7 +81,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `EXCEL_EXPORT` | Xuất Excel tổng hợp (theo quyền từng module) |  | 5 | nav_access, permission_labels |
-| `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 7 | excel_import_export_screen, nav_access, permission_labels |
+| `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 10 | excel_import_export_screen, nav_access, permission_labels |
 
 ## LEAVE
 

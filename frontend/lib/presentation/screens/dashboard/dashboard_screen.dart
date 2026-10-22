@@ -11,6 +11,7 @@ import '../../../data/repositories/company_setting_repository.dart';
 import '../../../data/repositories/dashboard_repository.dart';
 import '../../../data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';
+import '../../widgets/setup_progress_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -481,6 +482,7 @@ class _OverviewBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SetupProgressCard(),
         _KpiStrip(kpiData: kpiData, loading: kpiLoading, s: s),
         const SizedBox(height: 16),
         _StatsGrid(stats: data.todayStats, s: s),
