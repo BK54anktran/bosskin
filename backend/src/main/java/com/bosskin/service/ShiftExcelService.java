@@ -63,6 +63,15 @@ public class ShiftExcelService {
 
     @Transactional(readOnly = true)
     public ResponseEntity<byte[]> export(Long companyId, LocalDate from, LocalDate to, List<Long> departmentIds, java.util.Locale locale) {
+        return export(companyId, from, to, departmentIds, locale, null, null);
+    }
+
+    /**
+     * {@code scope} = phạm vi SHIFT_VIEW đã phân giải của người xuất (null / rỗng = cả công ty); {@code selfEmployeeId} dùng cho phạm vi "chỉ bản thân".
+     * Danh sách phòng ban rỗng KHÔNG có nghĩa là "tất cả" khi người xuất bị giới hạn phạm vi — lọc theo từng nhân viên ở đây.
+     */
+    public ResponseEntity<byte[]> export(Long companyId, LocalDate from, LocalDate to, List<Long> departmentIds, java.util.Locale locale,
+                                         java.util.Set<Long> scope, Long selfEmployeeId) {
         List<WorkShift> shifts = shiftRepo.findByCompanyIdAndActiveTrue(companyId);
         List<ShiftAssignment> assignments = assignRepo.findByCompanyAndDateRange(companyId, from, to);
 
@@ -78,6 +87,7 @@ public class ShiftExcelService {
             .stream()
             .filter(e -> e.getStatus() == com.bosskin.entity.Employee.Status.ACTIVE)
             .filter(e -> departmentIds == null || departmentIds.isEmpty() || departmentIds.contains(e.getDepartment() != null ? e.getDepartment().getId() : null))
+            .filter(e -> EmployeeScopeGuard.inScope(scope, e, selfEmployeeId))
             .sorted(Comparator.comparing(com.bosskin.entity.Employee::getFullName))
             .collect(Collectors.toList());
 

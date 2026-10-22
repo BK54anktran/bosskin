@@ -70,19 +70,10 @@ public class WorkShiftController {
         }
         // Áp dụng scope của user: nếu user không xem được toàn công ty → lọc theo scope
         Set<Long> userScope = deptScopeService.resolvedScopes(user.getId(), "SHIFT_VIEW");
-        List<Long> effectiveDeptIds;
-        if (userScope.isEmpty()) {
-            // User xem toàn công ty → dùng filter từ frontend (nếu có)
-            effectiveDeptIds = (departmentIds != null && !departmentIds.isEmpty()) ? departmentIds : null;
-        } else {
-            // User chỉ xem scope nhất định → intersect với filter frontend
-            Set<Long> scopeSet = userScope.stream().filter(id -> id != null && id > 0).collect(Collectors.toSet());
-            if (departmentIds != null && !departmentIds.isEmpty()) {
-                scopeSet.retainAll(new java.util.HashSet<>(departmentIds));
-            }
-            effectiveDeptIds = new ArrayList<>(scopeSet);
-        }
-        return shiftExcelService.export(user.getCompany().getId(), dateFrom, dateTo, effectiveDeptIds, LocaleContextHolder.getLocale());
+        List<Long> effectiveDeptIds = (departmentIds != null && !departmentIds.isEmpty()) ? departmentIds : null;
+        // Người bị giới hạn phạm vi: lọc theo từng nhân viên trong service (danh sách phòng ban rỗng không được hiểu là "tất cả")
+        Long selfEmployeeId = user.getEmployee() != null ? user.getEmployee().getId() : null;
+        return shiftExcelService.export(user.getCompany().getId(), dateFrom, dateTo, effectiveDeptIds, LocaleContextHolder.getLocale(), userScope, selfEmployeeId);
     }
 
     @GetMapping("/export-list")

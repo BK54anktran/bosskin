@@ -160,6 +160,36 @@ public interface PayrollRepository extends JpaRepository<Payroll, Long> {
         @Param("month") int month
     );
 
+    /** Thẻ lương ở Tổng quan: như các truy vấn theo công ty nhưng lọc thêm theo phòng ban của phiếu (null = cả công ty). */
+    @Query("""
+        SELECT SUM(p.netSalary) FROM Payroll p
+        JOIN p.employee e
+        WHERE p.year = :year AND p.month = :month AND e.company.id = :companyId
+          AND (:departmentId IS NULL OR COALESCE(p.departmentId, e.department.id) = :departmentId)
+        """)
+    BigDecimal sumNetSalaryByCompanyMonthDept(@Param("companyId") Long companyId, @Param("year") int year,
+                                              @Param("month") int month, @Param("departmentId") Long departmentId);
+
+    @Query("""
+        SELECT COUNT(p) FROM Payroll p
+        JOIN p.employee e
+        WHERE p.year = :year AND p.month = :month AND e.company.id = :companyId
+          AND (:departmentId IS NULL OR COALESCE(p.departmentId, e.department.id) = :departmentId)
+        """)
+    long countByCompanyMonthDept(@Param("companyId") Long companyId, @Param("year") int year,
+                                 @Param("month") int month, @Param("departmentId") Long departmentId);
+
+    @Query("""
+        SELECT p.status, COUNT(p) FROM Payroll p
+        JOIN p.employee e
+        WHERE p.year = :year AND p.month = :month AND e.company.id = :companyId
+          AND (:departmentId IS NULL OR COALESCE(p.departmentId, e.department.id) = :departmentId)
+        GROUP BY p.status
+        ORDER BY COUNT(p) DESC
+        """)
+    List<Object[]> findStatusSummaryByCompanyMonthDept(@Param("companyId") Long companyId, @Param("year") int year,
+                                                       @Param("month") int month, @Param("departmentId") Long departmentId);
+
     @Query("""
         SELECT DISTINCT p FROM Payroll p
         JOIN FETCH p.employee e

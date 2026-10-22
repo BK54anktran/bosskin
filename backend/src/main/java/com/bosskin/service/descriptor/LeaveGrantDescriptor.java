@@ -118,8 +118,14 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
 
         List<LeaveGrant> grants = grantRepo.findForCompany(companyId, null, null);
 
+        // Xuất cũng theo phạm vi LEAVE_VIEW như nhập (userId null = job nền / system admin: không giới hạn)
+        java.util.Set<Long> scope = userId == null ? java.util.Set.of() : deptScopeService.resolvedScopes(userId, "LEAVE_VIEW");
+        Long selfEmployeeId = userId == null ? null
+            : userRepo.findById(userId).map(u -> u.getEmployee() != null ? u.getEmployee().getId() : null).orElse(null);
+
         return grants.stream()
             .filter(g -> g.getEmployee() != null)
+            .filter(g -> com.bosskin.service.EmployeeScopeGuard.inScope(scope, g.getEmployee(), selfEmployeeId))
             .filter(g -> {
                 Employee e = g.getEmployee();
                 String code = e.getEmployeeCode() != null ? e.getEmployeeCode() : "";

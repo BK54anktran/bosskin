@@ -157,7 +157,7 @@ public class DashboardService {
             .late(late)
             .build();
 
-        DashboardDTO.RecentPayroll recentPayroll = latestPayroll(companyId, YearMonth.from(com.bosskin.core.CompanyZone.today()));
+        DashboardDTO.RecentPayroll recentPayroll = latestPayroll(companyId, YearMonth.from(com.bosskin.core.CompanyZone.today()), departmentId);
 
         return DashboardDTO.Response.builder()
             .date(today)
@@ -495,7 +495,7 @@ public class DashboardService {
             ? Math.round((double) todayPresent / (total - onLeave) * 1000.0) / 10.0
             : 0.0;
 
-        DashboardDTO.RecentPayroll payroll = latestPayroll(companyId, YearMonth.from(today));
+        DashboardDTO.RecentPayroll payroll = latestPayroll(companyId, YearMonth.from(today), departmentId);
 
         return DashboardDTO.KpiResponse.builder()
             .totalActiveEmployees((int) total)
@@ -701,25 +701,25 @@ public class DashboardService {
      * phiếu nháp. Chưa có kỳ nào chốt xong → kỳ gần nhất có phiếu bất kỳ. Trước đây lấy tháng hiện tại dù
      * mới có 1 phiếu nháp.
      */
-    private DashboardDTO.RecentPayroll latestPayroll(Long companyId, YearMonth from) {
+    private DashboardDTO.RecentPayroll latestPayroll(Long companyId, YearMonth from, Long departmentId) {
         DashboardDTO.RecentPayroll firstAny = null;
         for (int i = 0; i < 12; i++) {
             YearMonth ym = from.minusMonths(i);
-            long count = payrollRepository.countByCompanyAndMonth(companyId, ym.getYear(), ym.getMonthValue());
+            long count = payrollRepository.countByCompanyMonthDept(companyId, ym.getYear(), ym.getMonthValue(), departmentId);
             if (count == 0) continue;
-            DashboardDTO.RecentPayroll p = buildRecentPayroll(companyId, ym);
-            boolean hasDraft = payrollRepository.findStatusSummaryByCompanyAndMonth(companyId, ym.getYear(), ym.getMonthValue())
+            DashboardDTO.RecentPayroll p = buildRecentPayroll(companyId, ym, departmentId);
+            boolean hasDraft = payrollRepository.findStatusSummaryByCompanyMonthDept(companyId, ym.getYear(), ym.getMonthValue(), departmentId)
                 .stream().anyMatch(row -> row[0] == Payroll.Status.DRAFT);
             if (!hasDraft) return p;
             if (firstAny == null) firstAny = p;
         }
-        return firstAny != null ? firstAny : buildRecentPayroll(companyId, from);
+        return firstAny != null ? firstAny : buildRecentPayroll(companyId, from, departmentId);
     }
 
-    private DashboardDTO.RecentPayroll buildRecentPayroll(Long companyId, YearMonth ym) {
-        long count = payrollRepository.countByCompanyAndMonth(companyId, ym.getYear(), ym.getMonthValue());
-        BigDecimal total = payrollRepository.sumNetSalaryByCompanyAndMonth(companyId, ym.getYear(), ym.getMonthValue());
-        List<Object[]> statusRows = payrollRepository.findStatusSummaryByCompanyAndMonth(companyId, ym.getYear(), ym.getMonthValue());
+    private DashboardDTO.RecentPayroll buildRecentPayroll(Long companyId, YearMonth ym, Long departmentId) {
+        long count = payrollRepository.countByCompanyMonthDept(companyId, ym.getYear(), ym.getMonthValue(), departmentId);
+        BigDecimal total = payrollRepository.sumNetSalaryByCompanyMonthDept(companyId, ym.getYear(), ym.getMonthValue(), departmentId);
+        List<Object[]> statusRows = payrollRepository.findStatusSummaryByCompanyMonthDept(companyId, ym.getYear(), ym.getMonthValue(), departmentId);
 
         String dominantStatus = "DRAFT";
         if (!statusRows.isEmpty()) {
