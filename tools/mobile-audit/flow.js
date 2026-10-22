@@ -19,14 +19,19 @@ const labels = (page) => page.evaluate(() => Array.from(document.querySelectorAl
   await page.waitForTimeout(3000);
   await page.evaluate(() => { const p = document.querySelector('flt-semantics-placeholder'); if (p) p.click(); });
   await page.waitForTimeout(1500);
+  // Đăng nhập: Flutter web chỉ nhận chữ khi ô đã được focus bằng chuột và gõ bằng bàn phím thật; page.fill() ngay sau khi tải
+  // thường làm ô mật khẩu trống (màn đăng nhập hiện lại). Nên: bật trợ năng, chờ ổn định, bấm ô, gõ từng phím, kiểm tra, thử lại.
+  const typeInto = async (sel, text) => {
+    await page.click(sel); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace');
+    await page.keyboard.type(text, { delay: 25 });
+  };
   for (let t = 0; t < 4; t++) {
-    await page.fill('input[aria-label="Email"]', EMAIL);
+    await page.waitForSelector('input[type=password]', { timeout: 30000 });
+    await typeInto('input[aria-label="Email"]', EMAIL);
+    await typeInto('input[type=password]', PW);
     await page.waitForTimeout(500);
-    await page.fill('input[type=password]', PW);
-    await page.waitForTimeout(800);
     await page.keyboard.press('Enter'); await page.waitForTimeout(8000);
-    const l = await labels(page);
-    if (!l.includes('Chào mừng trở lại! Vui lòng đăng nhập.')) break;
+    if (!(await labels(page)).includes('Chào mừng trở lại! Vui lòng đăng nhập.')) break;
     console.log('đăng nhập lại', t + 1);
   }
   for (const step of process.argv.slice(2)) {

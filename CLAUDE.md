@@ -49,6 +49,11 @@
    - **Luôn chụp cả hai cỡ: desktop 1280×800 và điện thoại 390×844**, gửi cả hai cho chủ dự án. Công cụ: `tools/mobile-audit/flow.js`
      (`NODE_PATH=$(npm root -g) SIZE=390x844 OUT=/tmp/shots node tools/mobile-audit/flow.js goto:/payroll "Bậc lương" "Thêm bậc lương" shot:m1`;
      đổi `SIZE=1280x800` cho desktop; bước `goto:` điều hướng trong app — đừng tải lại trang, hay mất phiên và về màn đăng nhập).
+   - **Đăng nhập Flutter web chập chờn (đã gặp 22/10/2026) — nguyên nhân + cách tránh:** `page.fill()` ngay sau khi tải làm ô mật khẩu trống (màn đăng nhập hiện lại,
+     email có chữ nhưng mật khẩu không) vì Flutter chỉ nhận chữ khi ô được focus và nhận phím thật. Luôn đăng nhập bằng *bấm ô → gõ từng phím* (`keyboard.type`),
+     chờ ô `input[type=password]` xuất hiện, kiểm tra đã rời màn đăng nhập, không thì thử lại — `tools/mobile-audit/flow.js` đã làm sẵn, **dùng nó, đừng viết script chụp mới**.
+     `page.goto(url)` / tải lại trang giữa chừng cũng hay về màn đăng nhập: điều hướng bằng bước `goto:` (pushState) trong cùng một phiên trình duyệt.
+     Backend khởi động chậm: đợi `/actuator/health` = 200 và web `:3000` = 200 rồi mới chụp (`run.sh up` đã chờ).
    - **Tự xem lại từng ảnh trước khi gửi** (dùng `Read` mở ảnh), đối chiếu với yêu cầu: có đúng chỗ được yêu cầu không, có chữ cắt / tràn / xuống dòng lẻ,
      nút mồ côi, thừa khoảng trắng không. Thấy lỗi bố cục thì sửa rồi chụp lại, **không gửi ảnh còn lỗi rồi mới chờ chủ dự án chê**.
 8. **Giao diện: làm đúng và gọn, không tự thêm.**
