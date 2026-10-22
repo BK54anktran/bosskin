@@ -35,6 +35,18 @@
 6. **Hỏi advisor (Opus) ở 3 thời điểm:** trước khi chốt kế hoạch, khi gặp cùng một lỗi lần thứ hai,
    và trước khi báo một việc là xong.
 
+7. **Phiên cloud (Claude Code trên web): luôn chạy app + dữ liệu mẫu và đưa ảnh chụp màn hình làm bằng chứng.**
+   - Đầu phiên: dựng môi trường chạy thử rồi **khởi động backend + frontend + dữ liệu mẫu** trước khi sửa bất kỳ vấn đề nào:
+     `bash tools/mobile-audit/setup.sh` (một lần / đã nằm trong Setup script), rồi `tools/mobile-audit/run.sh up`
+     (MySQL + backend :8080 + công ty mẫu "Nội thất An Phát" + Flutter web :3000; tài khoản `admin@anphat.local` / `AnPhat2026demo`).
+     Sau khi sửa Dart: `tools/mobile-audit/run.sh reload`; sau khi sửa backend: dựng lại / khởi động lại backend.
+   - Sửa lỗi hoặc làm tính năng liên quan tới giao diện / luồng: **tái hiện trước (chụp ảnh "trước"), sửa, rồi chụp ảnh "sau"** trên app thật
+     (`tools/mobile-audit/shot_flow.py` hoặc `shot.js`; cỡ điện thoại 390×844 và/hoặc desktop) và **gửi ảnh cho chủ dự án** (`SendUserFile`)
+     trước khi báo xong. Lỗi chỉ ở backend / API: chụp màn hình nơi lỗi hiện ra, kèm đầu ra lệnh gọi API trước / sau nếu cần.
+   - Không có ảnh bằng chứng thì không được báo "đã sửa xong". Không chạy được app (thiếu Docker, lỗi dựng…) thì nói rõ lý do, không giả lập kết quả,
+     và nêu việc còn chưa kiểm chứng.
+   - Ảnh chụp để trong `/tmp` hoặc thư mục scratchpad, **không commit** (trừ khi cập nhật ảnh trợ giúp / tài liệu theo quy tắc 2).
+
 ## Chạy & quản lý server dev (khi chủ dự án yêu cầu)
 - Script ở `dev/` (Windows PowerShell): `dev\start.cmd [backend|frontend]`, `dev\status.cmd`, `dev\stop.cmd [-Force]`,
   `dev\reset-db.cmd` (xoá sạch DB dev, migrate lại, tạo system admin từ `BOOTSTRAP_SYSADMIN_*` trong `backend/.env`),
