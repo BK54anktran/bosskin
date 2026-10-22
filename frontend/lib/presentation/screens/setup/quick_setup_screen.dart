@@ -11,6 +11,7 @@ import '../../../data/repositories/setup_repository.dart';
 import '../../../data/repositories/universal_excel_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/editable_rows_grid.dart';
+import '../../widgets/empty_state.dart';
 import '../../widgets/excel_template_button.dart';
 import '../../widgets/universal_import_preview_dialog.dart';
 
@@ -43,26 +44,47 @@ class _StepDef {
 const _steps = <_StepDef>[
   _StepDef('company', []),
   _StepDef('departments', [
-    _TableDef('department', ['department.code', 'department.name', 'department.parentCode'], AppRoutes.departments),
+    _TableDef(
+        'department',
+        ['department.code', 'department.name', 'department.parentCode'],
+        AppRoutes.departments),
   ]),
   _StepDef('positions', [
-    _TableDef('position', ['position.code', 'position.name', 'position.departmentCode'], AppRoutes.departments),
+    _TableDef(
+        'position',
+        ['position.code', 'position.name', 'position.departmentCode'],
+        AppRoutes.departments),
   ]),
   _StepDef('payShift', [
-    _TableDef('salary_grade', ['grade.code', 'grade.name', 'grade.payType', 'grade.baseRate'], AppRoutes.payroll),
-    _TableDef('shift', ['shift.code', 'shift.name', 'shift.startTime', 'shift.endTime', 'shift.breakStart', 'shift.breakEnd'],
+    _TableDef(
+        'salary_grade',
+        ['grade.code', 'grade.name', 'grade.payType', 'grade.baseRate'],
+        AppRoutes.payroll),
+    _TableDef(
+        'shift',
+        [
+          'shift.code',
+          'shift.name',
+          'shift.startTime',
+          'shift.endTime',
+          'shift.breakStart',
+          'shift.breakEnd'
+        ],
         AppRoutes.shifts),
   ]),
   _StepDef('employees', [
-    _TableDef('employee', [
-      'employee.fullName',
-      'employee.email',
-      'employee.joinDate',
-      'employee.phone',
-      'employee.departmentCode',
-      'employee.positionCode',
-      'employee.salaryGradeCode',
-    ], AppRoutes.employees),
+    _TableDef(
+        'employee',
+        [
+          'employee.fullName',
+          'employee.email',
+          'employee.joinDate',
+          'employee.phone',
+          'employee.departmentCode',
+          'employee.positionCode',
+          'employee.salaryGradeCode',
+        ],
+        AppRoutes.employees),
   ]),
 ];
 
@@ -73,6 +95,7 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   SetupProgress? _progress;
   Map<String, ExportMeta> _meta = const {};
   bool _loading = true;
+  bool _featureOff = false;
   int _stepIndex = 0;
   int _tableIndex = 0;
   _Mode _mode = _Mode.grid;
@@ -86,7 +109,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
 
   Future<void> _load() async {
     try {
-      final results = await Future.wait([_setupRepo.getProgress(), _excelRepo.getMeta()]);
+      final results =
+          await Future.wait([_setupRepo.getProgress(), _excelRepo.getMeta()]);
       if (!mounted) return;
       final progress = results[0] as SetupProgress;
       setState(() {
@@ -101,8 +125,14 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _showError(serverMsg(e));
+      final msg = serverMsg(e);
+      // Công ty chưa bật tính năng Excel: màn này dùng chung API nhập Excel nên hiện thông báo trong màn, không báo lỗi đỏ.
+      final off = msg == serverKeyMsg('error.company.feature_disabled');
+      setState(() {
+        _loading = false;
+        _featureOff = off;
+      });
+      if (!off) _showError(msg);
     }
   }
 
@@ -115,7 +145,10 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
 
   void _showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: AppTheme.error, behavior: SnackBarBehavior.floating),
+      SnackBar(
+          content: Text(msg),
+          backgroundColor: AppTheme.error,
+          behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -169,7 +202,10 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
 
   void _showSaved(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: AppTheme.success, behavior: SnackBarBehavior.floating),
+      SnackBar(
+          content: Text(msg),
+          backgroundColor: AppTheme.success,
+          behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -185,7 +221,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
         (ctx) => UniversalImportPreviewDialog(
           diffs: diffs,
           onConfirm: () async {
-            final result = await _excelRepo.importAll(file.bytes, file.filename);
+            final result =
+                await _excelRepo.importAll(file.bytes, file.filename);
             if (!mounted) return;
             _showSaved(s.quickSetupSaved(result.ok));
             await _refreshProgress();
@@ -214,27 +251,32 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
     return Scaffold(
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : LayoutBuilder(builder: (context, c) {
-              final wide = c.maxWidth >= 860;
-              final content = _content(s);
-              if (wide) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: 280, child: _stepList(s)),
-                    VerticalDivider(width: 1, color: AppTheme.border),
-                    Expanded(child: content),
-                  ],
-                );
-              }
-              return Column(
-                children: [
-                  _stepChips(s),
-                  Divider(height: 1, color: AppTheme.border),
-                  Expanded(child: content),
-                ],
-              );
-            }),
+          : _featureOff
+              ? EmptyState(
+                  icon: Icons.lock_outline,
+                  message: serverKeyMsg('error.company.feature_disabled'),
+                )
+              : LayoutBuilder(builder: (context, c) {
+                  final wide = c.maxWidth >= 860;
+                  final content = _content(s);
+                  if (wide) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: 280, child: _stepList(s)),
+                        VerticalDivider(width: 1, color: AppTheme.border),
+                        Expanded(child: content),
+                      ],
+                    );
+                  }
+                  return Column(
+                    children: [
+                      _stepChips(s),
+                      Divider(height: 1, color: AppTheme.border),
+                      Expanded(child: content),
+                    ],
+                  );
+                }),
     );
   }
 
@@ -250,7 +292,9 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
       radius: 14,
       backgroundColor: selected ? AppTheme.primary : AppTheme.surfaceAlt,
       child: Text('${i + 1}',
-          style: TextStyle(fontSize: 13, color: selected ? Colors.white : AppTheme.textSecondary)),
+          style: TextStyle(
+              fontSize: 13,
+              color: selected ? Colors.white : AppTheme.textSecondary)),
     );
   }
 
@@ -258,17 +302,24 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(s.quickSetupIntro, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+        Text(s.quickSetupIntro,
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 12),
         for (var i = 0; i < _steps.length; i++)
           ListTile(
             selected: i == _stepIndex,
             selectedTileColor: AppTheme.tint(AppTheme.primary),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            leading: _stepIcon(i, _progress?.isDone(_steps[i].key) ?? false, i == _stepIndex),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            leading: _stepIcon(
+                i, _progress?.isDone(_steps[i].key) ?? false, i == _stepIndex),
             title: Text(_stepName(s, _steps[i].key),
-                style: TextStyle(fontWeight: i == _stepIndex ? FontWeight.w600 : FontWeight.w400)),
-            subtitle: _steps[i].key == 'positions' ? Text(s.quickSetupStepOptional) : null,
+                style: TextStyle(
+                    fontWeight:
+                        i == _stepIndex ? FontWeight.w600 : FontWeight.w400)),
+            subtitle: _steps[i].key == 'positions'
+                ? Text(s.quickSetupStepOptional)
+                : null,
             onTap: () => _goStep(i),
           ),
       ],
@@ -287,7 +338,9 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
           final done = _progress?.isDone(_steps[i].key) ?? false;
           return ChoiceChip(
             selected: i == _stepIndex,
-            avatar: done ? Icon(Icons.check, size: 16, color: AppTheme.success) : null,
+            avatar: done
+                ? Icon(Icons.check, size: 16, color: AppTheme.success)
+                : null,
             label: Text('${i + 1}. ${_stepName(s, _steps[i].key)}'),
             onSelected: (_) => _goStep(i),
           );
@@ -305,9 +358,14 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(s.quickSetupStepOf(_stepIndex + 1, _steps.length),
-              style: TextStyle(color: AppTheme.primary, fontSize: 13, fontWeight: FontWeight.w600)),
+              style: TextStyle(
+                  color: AppTheme.primary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text(_stepName(s, step.key), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          Text(_stepName(s, step.key),
+              style:
+                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           if (step.tables.isEmpty)
             Expanded(child: _companyStep(s))
@@ -320,15 +378,20 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
           Row(
             children: [
               OutlinedButton(
-                onPressed: _stepIndex == 0 ? null : () => _goStep(_stepIndex - 1),
+                onPressed:
+                    _stepIndex == 0 ? null : () => _goStep(_stepIndex - 1),
                 child: Text(s.quickSetupBack),
               ),
               const Spacer(),
               if (!last && step.tables.isNotEmpty)
-                TextButton(onPressed: () => _goStep(_stepIndex + 1), child: Text(s.quickSetupSkip)),
+                TextButton(
+                    onPressed: () => _goStep(_stepIndex + 1),
+                    child: Text(s.quickSetupSkip)),
               const SizedBox(width: 8),
               FilledButton(
-                onPressed: () => last ? context.go(AppRoutes.dashboard) : _goStep(_stepIndex + 1),
+                onPressed: () => last
+                    ? context.go(AppRoutes.dashboard)
+                    : _goStep(_stepIndex + 1),
                 child: Text(last ? s.quickSetupFinish : s.quickSetupNext),
               ),
             ],
@@ -342,7 +405,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(s.quickSetupFormHint, style: TextStyle(color: AppTheme.textSecondary)),
+        Text(s.quickSetupFormHint,
+            style: TextStyle(color: AppTheme.textSecondary)),
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => context.go(AppRoutes.companySettings),
@@ -363,7 +427,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
           segments: [
             ButtonSegment(value: _Mode.grid, label: Text(s.quickSetupModeGrid)),
             ButtonSegment(value: _Mode.form, label: Text(s.quickSetupModeForm)),
-            ButtonSegment(value: _Mode.excel, label: Text(s.quickSetupModeExcel)),
+            ButtonSegment(
+                value: _Mode.excel, label: Text(s.quickSetupModeExcel)),
           ],
           selected: {_mode},
           onSelectionChanged: (v) => setState(() => _mode = v.first),
@@ -373,7 +438,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
             showSelectedIcon: false,
             segments: [
               for (var i = 0; i < step.tables.length; i++)
-                ButtonSegment(value: i, label: Text(_tableName(s, step.tables[i].type))),
+                ButtonSegment(
+                    value: i, label: Text(_tableName(s, step.tables[i].type))),
             ],
             selected: {_tableIndex},
             onSelectionChanged: (v) => setState(() => _tableIndex = v.first),
@@ -393,7 +459,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
         children: [
           for (final t in step.tables)
             EditableRowsGrid(
-              key: _gridKeys.putIfAbsent(t.type, () => GlobalKey<EditableRowsGridState>()),
+              key: _gridKeys.putIfAbsent(
+                  t.type, () => GlobalKey<EditableRowsGridState>()),
               columns: _columnsOf(t),
               submitLabel: s.quickSetupPreview,
               onSubmit: (rows) => _submitRows(t, rows),
@@ -415,14 +482,19 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.quickSetupExcelHint, style: TextStyle(color: AppTheme.textSecondary)),
+            Text(s.quickSetupExcelHint,
+                style: TextStyle(color: AppTheme.textSecondary)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                ExcelTemplateButton(path: '/excel/template', query: {'types': step.tables.map((t) => t.type).toList()}),
-                FilledButton(onPressed: _pickAndPreviewFile, child: Text(s.quickSetupModeExcel)),
+                ExcelTemplateButton(
+                    path: '/excel/template',
+                    query: {'types': step.tables.map((t) => t.type).toList()}),
+                FilledButton(
+                    onPressed: _pickAndPreviewFile,
+                    child: Text(s.quickSetupModeExcel)),
               ],
             ),
           ],
@@ -431,9 +503,12 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.quickSetupFormHint, style: TextStyle(color: AppTheme.textSecondary)),
+            Text(s.quickSetupFormHint,
+                style: TextStyle(color: AppTheme.textSecondary)),
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: () => context.go(table.route), child: Text(s.quickSetupOpenScreen)),
+            OutlinedButton(
+                onPressed: () => context.go(table.route),
+                child: Text(s.quickSetupOpenScreen)),
           ],
         );
     }
