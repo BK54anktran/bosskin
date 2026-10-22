@@ -166,7 +166,7 @@ public class Fixture {
             return id;
         }
 
-        /** Bậc lương theo ngày (DAILY) hoặc giờ (HOURLY). */
+        /** Bậc lương theo ngày (DAILY), giờ (HOURLY) hoặc tháng (MONTHLY). */
         public long createSalaryGrade(String code, String payType, long baseRate) {
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("code", code);

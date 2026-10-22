@@ -216,7 +216,8 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                 SalaryGrade.PayType payType;
                 try {
                     payType = SalaryGrade.PayType.valueOf(
-                        data.getPayType() != null ? data.getPayType().trim().toUpperCase() : "DAILY");
+                        data.getPayType() != null && !data.getPayType().isBlank()
+                            ? data.getPayType().trim().toUpperCase() : "DAILY");
                 } catch (Exception e) {
                     results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.pay_type_invalid"));
                     continue;

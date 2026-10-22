@@ -46,7 +46,7 @@ class SalaryGradeMonthlyTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Tạo / sửa / lọc bậc MONTHLY; giá trị loại tính không hợp lệ bị từ chối")
+    @DisplayName("Tạo / sửa bậc MONTHLY; giá trị loại tính không hợp lệ bị từ chối")
     void createUpdateAndFilterMonthlyGrade() {
         var c = fixture.standardCompany();
         long id = c.createSalaryGrade("THANG1", "MONTHLY", 22_000_000);
