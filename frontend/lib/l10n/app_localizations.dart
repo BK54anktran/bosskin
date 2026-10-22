@@ -12245,6 +12245,12 @@ abstract class AppLocalizations {
   /// **'Ca làm'**
   String get quickSetupShifts;
 
+  /// No description provided for @quickSetupExisting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có {count} dòng trong hệ thống. Nhập trùng mã sẽ cập nhật dòng đó, xem hoặc sửa ở màn quản lý.'**
+  String quickSetupExisting(int count);
+
   /// No description provided for @quickSetupSaved.
   ///
   /// In vi, this message translates to:

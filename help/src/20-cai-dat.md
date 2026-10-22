@@ -14,8 +14,10 @@ Mục **Thiết lập nhanh** ở nhóm *Hệ thống* giúp nhập dữ liệu 
 Mỗi bước có ba cách nhập:
 
 - **Nhập bảng**: gõ trực tiếp vào bảng, hoặc bấm **Dán từ Excel** để dán cả bảng đã copy từ Excel / Google Sheets (cột cách nhau bằng tab). Bấm **Xem trước** để kiểm tra rồi **Xác nhận** mới lưu.
-- **File Excel**: tải file mẫu, điền xong chọn file lên; vẫn có bước xem trước.
 - **Từng dòng**: mở màn quản lý tương ứng để thêm bằng biểu mẫu.
+- **File Excel**: tải file mẫu, điền xong chọn file lên; vẫn có bước xem trước.
+
+Bảng luôn bắt đầu trống và chỉ dùng để thêm / cập nhật; nếu công ty đã có dữ liệu, phía trên bảng ghi *Đã có N dòng*. Nhập một mã đã tồn tại thì dòng đó được cập nhật, không tạo trùng. Muốn xem hoặc sửa dữ liệu đã có, dùng màn quản lý tương ứng.
 
 Nhân viên **không bắt buộc** chọn phòng ban hay chức vụ: để trống phòng ban thì nhân viên vào phòng **Chưa phân phòng ban** (chuyển phòng sau ở form sửa). Chỉ người xem được toàn công ty mới tạo được nhân viên kiểu này.
 

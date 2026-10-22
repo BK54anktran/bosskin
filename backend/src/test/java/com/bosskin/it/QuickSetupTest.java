@@ -91,4 +91,18 @@ class QuickSetupTest extends IntegrationTest {
         assertThat(api.post(c.adminToken, "/api/v1/excel/rows/preview", req("department", List.of())).status()).isEqualTo(400);
         assertThat(api.post(c.adminToken, "/api/v1/excel/rows/preview", req("department", List.of(Map.of(code, " ")))).status()).isEqualTo(400);
     }
+
+    @Test
+    @DisplayName("Cột + số dòng đã có: /setup/columns trả nhãn cho 5 loại, /setup/progress trả counts")
+    void columnsAndCounts() {
+        var c = fixture.newCompany();
+        JsonNode cols = api.get(c.adminToken, "/api/v1/setup/columns").expectOk().body();
+        for (String type : List.of("department", "position", "salary_grade", "shift", "employee")) {
+            assertThat(cols.path(type)).as(type).isNotEmpty();
+            assertThat(cols.path(type).get(0).path("label").asText()).as("nhãn " + type).isNotBlank().doesNotContain(".");
+        }
+        var p = api.get(c.adminToken, "/api/v1/setup/progress").expectOk().body();
+        assertThat(p.path("counts").path("department").asLong()).isZero();
+        assertThat(p.path("counts").has("employee")).isTrue();
+    }
 }

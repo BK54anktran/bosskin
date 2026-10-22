@@ -2248,6 +2248,12 @@
   "quickSetupOpenScreen": "Open management screen",
   "quickSetupGrades": "Salary grades",
   "quickSetupShifts": "Shifts",
+  "quickSetupExisting": "{count} rows already in the system. Entering an existing code updates that row; view or edit it on the management screen.",
+  "@quickSetupExisting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "quickSetupSaved": "Saved {count} rows",
   "@quickSetupSaved": {
     "placeholders": {

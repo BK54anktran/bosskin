@@ -14,8 +14,10 @@ Open **Company settings** (bottom of the menu). Two tabs: **General** and **Work
 Each step offers three ways to enter data:
 
 - **Table**: type straight into the table, or click **Paste from Excel** to paste a whole table copied from Excel / Google Sheets (columns separated by tabs). Click **Preview** to check, then **Confirm** to save.
-- **Excel file**: download the template, fill it in and pick the file; there is still a preview step.
 - **One by one**: open the matching management screen to add items with a form.
+- **Excel file**: download the template, fill it in and pick the file; there is still a preview step.
+
+The table always starts empty and is only for adding / updating; if the company already has data, a line above the table says *N rows already in the system*. Entering an existing code updates that row instead of creating a duplicate. To view or edit existing data, use the matching management screen.
 
 Employees do **not** have to be given a department or position: leave the department empty and the employee goes to the **Unassigned** department (move them later in the edit form). Only people who can see the whole company can create employees this way.
 

@@ -19,7 +19,10 @@ class SetupProgress {
   final int done;
   final int total;
 
-  const SetupProgress({required this.steps, required this.done, required this.total});
+  /// Số dòng đã có theo loại dữ liệu (department | position | salary_grade | shift | employee).
+  final Map<String, int> counts;
+
+  const SetupProgress({required this.steps, required this.done, required this.total, this.counts = const {}});
 
   bool get complete => done >= total;
 
@@ -31,5 +34,7 @@ class SetupProgress {
             .toList(),
         done: (j['done'] as num?)?.toInt() ?? 0,
         total: (j['total'] as num?)?.toInt() ?? 0,
+        counts: (j['counts'] as Map<String, dynamic>? ?? const <String, dynamic>{})
+            .map((k, v) => MapEntry(k, (v as num).toInt())),
       );
 }

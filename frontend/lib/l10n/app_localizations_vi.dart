@@ -6646,6 +6646,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickSetupShifts => 'Ca làm';
 
   @override
+  String quickSetupExisting(int count) {
+    return 'Đã có $count dòng trong hệ thống. Nhập trùng mã sẽ cập nhật dòng đó, xem hoặc sửa ở màn quản lý.';
+  }
+
+  @override
   String quickSetupSaved(int count) {
     return 'Đã lưu $count dòng';
   }

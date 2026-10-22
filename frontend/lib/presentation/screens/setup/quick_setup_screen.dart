@@ -93,7 +93,7 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   final _excelRepo = UniversalExcelRepository();
 
   SetupProgress? _progress;
-  Map<String, ExportMeta> _meta = const {};
+  Map<String, List<ExcelColumnMeta>> _meta = const {};
   bool _loading = true;
   bool _featureOff = false;
   int _stepIndex = 0;
@@ -110,12 +110,12 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   Future<void> _load() async {
     try {
       final results =
-          await Future.wait([_setupRepo.getProgress(), _excelRepo.getMeta()]);
+          await Future.wait([_setupRepo.getProgress(), _setupRepo.getColumns()]);
       if (!mounted) return;
       final progress = results[0] as SetupProgress;
       setState(() {
         _progress = progress;
-        _meta = results[1] as Map<String, ExportMeta>;
+        _meta = results[1] as Map<String, List<ExcelColumnMeta>>;
         _loading = false;
         // Mở đúng bước đầu tiên chưa xong (lần đầu vào màn)
         if (_stepIndex == 0) {
@@ -168,7 +168,7 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
       };
 
   List<GridColumn> _columnsOf(_TableDef t) {
-    final cols = _meta[t.type]?.columns ?? const <ExcelColumnMeta>[];
+    final cols = _meta[t.type] ?? const <ExcelColumnMeta>[];
     return t.columns.map((k) {
       final found = cols.where((c) => c.key == k);
       return GridColumn(key: k, label: found.isEmpty ? k : found.first.label);
@@ -468,10 +468,24 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
         ],
       ),
     );
-    return Stack(fit: StackFit.expand, children: [
-      grids,
-      if (_mode != _Mode.grid) _otherModeBody(s, step, table),
-    ]);
+    final existing = _progress?.counts[table.type] ?? 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (existing > 0 && _mode == _Mode.grid)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(s.quickSetupExisting(existing),
+                style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+          ),
+        Expanded(
+          child: Stack(fit: StackFit.expand, children: [
+            grids,
+            if (_mode != _Mode.grid) _otherModeBody(s, step, table),
+          ]),
+        ),
+      ],
+    );
   }
 
   Widget _otherModeBody(AppLocalizations s, _StepDef step, _TableDef table) {

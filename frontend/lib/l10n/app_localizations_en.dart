@@ -6662,6 +6662,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickSetupShifts => 'Shifts';
 
   @override
+  String quickSetupExisting(int count) {
+    return '$count rows already in the system. Entering an existing code updates that row; view or edit it on the management screen.';
+  }
+
+  @override
   String quickSetupSaved(int count) {
     return 'Saved $count rows';
   }

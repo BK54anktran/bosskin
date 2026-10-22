@@ -864,8 +864,8 @@ V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigne
 
 ## Thiết lập nhanh (22/10/2026)
 - Màn `/quick-setup` (menu *Hệ thống*, quyền `EXCEL_IMPORT`, tính năng `DATA_EXCEL`): 5 bước công ty → phòng ban → chức vụ → bậc lương + ca → nhân viên, mỗi bước nhập bảng / file Excel / mở màn quản lý. Không thêm nghiệp vụ mới: bảng nhập gửi
-  `{type, rows}` tới `POST /excel/rows/preview|import` (`UniversalExcelService.workbookFromRows` dựng file trong bộ nhớ) nên dùng đúng kiểm tra của nhập Excel; tiến độ `GET /setup/progress` tính từ dữ liệu thật (`SetupController`, không có bảng).
-  Thêm module vào thiết lập nhanh = thêm `_TableDef` ở `quick_setup_screen.dart` (khoá cột lấy từ `GET /excel/meta`). Bảng nhập dùng chung `widgets/editable_rows_grid.dart`; thẻ tiến độ `widgets/setup_progress_card.dart` ở Tổng quan. Test: `QuickSetupTest`.
+  `{type, rows}` tới `POST /excel/rows/preview|import` (`UniversalExcelService.workbookFromRows` dựng file trong bộ nhớ) nên dùng đúng kiểm tra của nhập Excel; tiến độ `GET /setup/progress` (kèm `counts` đã có theo loại) tính từ dữ liệu thật (`SetupController`, không có bảng); cột + nhãn bảng nhập lấy ở `GET /setup/columns` (không lọc theo quyền xuất từng loại).
+  Thêm module vào thiết lập nhanh = thêm `_TableDef` ở `quick_setup_screen.dart` (khoá cột lấy từ `GET /setup/columns`). Bảng nhập dùng chung `widgets/editable_rows_grid.dart`; thẻ tiến độ `widgets/setup_progress_card.dart` ở Tổng quan. Test: `QuickSetupTest`.
 
 ## Tài liệu hệ thống & trang trợ giúp (10/2026)
 - `docs/he-thong/`: tài liệu kỹ thuật (kiến trúc, phân quyền, nghiệp vụ, bảo mật, triển khai). `api.md`, `csdl.md`, `quyen.md` **tự sinh**

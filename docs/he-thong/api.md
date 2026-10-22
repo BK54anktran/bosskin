@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-46 controller, 349 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+46 controller, 350 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -37,7 +37,7 @@
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
 | [SalaryGradeController](#salarygradecontroller) | `/api/v1/salary-grades` | 4 |
 | [SalaryHistoryController](#salaryhistorycontroller) | `/api/v1/salary-histories` | 4 |
-| [SetupController](#setupcontroller) | `/api/v1/setup` | 1 |
+| [SetupController](#setupcontroller) | `/api/v1/setup` | 2 |
 | [ShiftPlanController](#shiftplancontroller) | `/` | 12 |
 | [ShiftRegistrationController](#shiftregistrationcontroller) | `/` | 13 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
@@ -509,6 +509,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/setup/progress` | EXCEL_IMPORT | `progress` |
+| GET | `/api/v1/setup/columns` | EXCEL_IMPORT | `columns` |
 
 ## ShiftPlanController
 

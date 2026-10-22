@@ -2255,6 +2255,12 @@
   "quickSetupOpenScreen": "Mở màn quản lý",
   "quickSetupGrades": "Bậc lương",
   "quickSetupShifts": "Ca làm",
+  "quickSetupExisting": "Đã có {count} dòng trong hệ thống. Nhập trùng mã sẽ cập nhật dòng đó, xem hoặc sửa ở màn quản lý.",
+  "@quickSetupExisting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "quickSetupSaved": "Đã lưu {count} dòng",
   "@quickSetupSaved": {
     "placeholders": {
