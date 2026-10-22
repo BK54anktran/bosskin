@@ -3909,12 +3909,6 @@ abstract class AppLocalizations {
   /// **'tháng'**
   String get unitMonth;
 
-  /// No description provided for @baseRateMonthlyHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập lương cả tháng. Đơn giá ngày = lương tháng / số ngày công chuẩn; công thức lương cần dùng BASE_RATE theo cách này.'**
-  String get baseRateMonthlyHint;
-
   /// No description provided for @baseRate.
   ///
   /// In vi, this message translates to:

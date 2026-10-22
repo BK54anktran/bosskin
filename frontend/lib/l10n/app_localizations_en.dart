@@ -1985,10 +1985,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitMonth => 'month';
 
   @override
-  String get baseRateMonthlyHint =>
-      'Enter the full monthly salary. Daily rate = monthly salary / standard work days; the payroll formula must use BASE_RATE accordingly.';
-
-  @override
   String get baseRate => 'Base rate';
 
   @override

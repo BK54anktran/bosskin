@@ -1986,10 +1986,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unitMonth => 'tháng';
 
   @override
-  String get baseRateMonthlyHint =>
-      'Nhập lương cả tháng. Đơn giá ngày = lương tháng / số ngày công chuẩn; công thức lương cần dùng BASE_RATE theo cách này.';
-
-  @override
   String get baseRate => 'Đơn giá cơ bản';
 
   @override

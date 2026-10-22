@@ -474,8 +474,6 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
               decoration: InputDecoration(
                 labelText: s.baseRate,
                 suffixText: currencySuffix(),
-                helperText: _payType == 'MONTHLY' ? s.baseRateMonthlyHint : null,
-                helperMaxLines: 3,
               ),
               keyboardType: TextInputType.number,
             ),
