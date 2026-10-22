@@ -55,9 +55,7 @@ public class DashboardService {
         Long companyId = user.getCompanyId();
         LocalDate today = date != null ? date : com.bosskin.core.CompanyZone.today();
 
-        long totalEmployees = departmentId != null
-            ? employeeRepository.countByCompanyIdAndDepartmentId(companyId, departmentId)
-            : employeeRepository.countByCompanyId(companyId);
+        long totalEmployees = headcount(companyId, departmentId);
 
         List<Attendance> todayAttendances = departmentId != null
             ? attendanceRepository.findByCompanyAndDateAndDept(companyId, today, departmentId)
@@ -70,40 +68,15 @@ public class DashboardService {
             .filter(r -> r.getStatus() == AttendanceRequest.Status.APPROVED && r.isApplied())
             .collect(Collectors.groupingBy(r -> r.getEmployee().getId()));
 
-        long onLeave = departmentId != null
-            ? leaveRequestRepository.findApprovedByCompanyAndDateAndDept(companyId, today, departmentId).size()
-            : leaveRequestRepository.findApprovedByCompanyAndDate(companyId, today).size();
-
-        // Co mat thuc su: phai co checkIn, hoac override, hoac da approve voi snap hours > 0
-        long present = todayAttendances.stream()
-            .filter(a -> calcSvc.isActuallyPresent(a))
-            .count();
-
-        // LATE: dung workFlags neu da approved (nguon chinh xac nhat),
-        // nguoc lai dung status == LATE duoc set luc check-in theo shift + tolerance
-        long late = todayAttendances.stream()
-            .filter(a -> calcSvc.isActuallyPresent(a) && calcSvc.isLate(a))
-            .count();
-
+        // Đếm theo NGƯỜI (không theo dòng công): một người chấm 2 lượt hay có 2 ca vẫn tính 1
+        TodayCounts counts = todayCounts(companyId, today, departmentId, todayAttendances);
+        long onLeave = counts.leaveIds().size();
+        long present = counts.presentIds().size();
+        long late = counts.lateIds().size();
         // Vắng = NV có ca hôm nay ĐÃ KẾT THÚC nhưng chưa có mặt và không nghỉ phép. NV không có ca (T7/CN, NV mới
-        // chưa xếp ca) không tính là vắng — trước đây lấy tổng NV trừ có mặt trừ nghỉ. Ca chưa tới giờ / đang
-        // diễn ra mà chưa check-in thì chưa tính vắng (13/10/2026).
-        java.util.Set<Long> scheduled = shiftAssignmentRepository.findByCompanyAndDate(companyId, today).stream()
-            .filter(sa -> departmentId == null || (sa.getEmployee().getDepartment() != null
-                && departmentId.equals(sa.getEmployee().getDepartment().getId())))
-            .filter(sa -> calcSvc.shiftEnded(today, calcSvc.resolveShiftTimes(sa)))
-            .map(sa -> sa.getEmployee().getId())
-            .collect(Collectors.toSet());
-        java.util.Set<Long> presentIds = todayAttendances.stream()
-            .filter(a -> calcSvc.isActuallyPresent(a))
-            .map(a -> a.getEmployee().getId())
-            .collect(Collectors.toSet());
-        java.util.Set<Long> leaveIds = (departmentId != null
-                ? leaveRequestRepository.findApprovedByCompanyAndDateAndDept(companyId, today, departmentId)
-                : leaveRequestRepository.findApprovedByCompanyAndDate(companyId, today)).stream()
-            .map(l -> l.getEmployee().getId())
-            .collect(Collectors.toSet());
-        long absent = scheduled.stream().filter(id -> !presentIds.contains(id) && !leaveIds.contains(id)).count();
+        // chưa xếp ca) không tính là vắng. Ca chưa tới giờ / đang diễn ra mà chưa check-in thì chưa tính vắng (13/10/2026).
+        long absent = counts.scheduledEnded().stream()
+            .filter(id -> !counts.presentIds().contains(id) && !counts.leaveIds().contains(id)).count();
 
         List<DashboardDTO.AttendanceRow> attendanceRows = todayAttendances.stream()
             .map(a -> {
@@ -184,9 +157,7 @@ public class DashboardService {
     public DashboardDTO.RangeResponse getRangeDashboard(User user, Long departmentId, LocalDate from, LocalDate to) {
         Long companyId = user.getCompanyId();
 
-        long totalEmployees = departmentId != null
-            ? employeeRepository.countByCompanyIdAndDepartmentId(companyId, departmentId)
-            : employeeRepository.countByCompanyId(companyId);
+        long totalEmployees = headcount(companyId, departmentId);
 
         List<Attendance> attendances = departmentId != null
             ? attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, from, to, departmentId)
@@ -226,6 +197,22 @@ public class DashboardService {
             return calcSvc.deriveDisplayStatus(att, sa, effectiveCheckIn, flagCheckIn, flagCheckOut, shift, policy);
         };
 
+        // Trạng thái của MỘT ngày của MỘT nhân viên từ các dòng công trong ngày: có mặt (đi muộn nếu có lượt muộn) > nghỉ phép > vắng
+        java.util.function.Function<List<Attendance>, Attendance.Status> dayStatus = dayRows -> {
+            boolean anyLate = false, anyPresent = false, anyLeave = false, anyAbsent = false;
+            for (Attendance a : dayRows) {
+                Attendance.Status st = deriveStatus.apply(a);
+                if (st == Attendance.Status.LATE) anyLate = true;
+                else if (st == Attendance.Status.PRESENT) anyPresent = true;
+                else if (st == Attendance.Status.LEAVE) anyLeave = true;
+                else if (st == Attendance.Status.ABSENT) anyAbsent = true;
+            }
+            if (anyLate) return Attendance.Status.LATE;
+            if (anyPresent) return Attendance.Status.PRESENT;
+            if (anyLeave) return Attendance.Status.LEAVE;
+            return anyAbsent ? Attendance.Status.ABSENT : Attendance.Status.PRESENT;
+        };
+
         // Group by employee
         Map<Long, List<Attendance>> byEmployee = attendances.stream()
             .collect(Collectors.groupingBy(a -> a.getEmployee().getId()));
@@ -237,10 +224,17 @@ public class DashboardService {
             List<Attendance> empAtts = entry.getValue();
             Employee emp = empAtts.get(0).getEmployee();
 
-            long present = empAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.PRESENT).count();
-            long late    = empAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.LATE).count();
-            long absent  = empAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.ABSENT).count();
-            long leave   = empAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.LEAVE).count();
+            // Mỗi NGÀY một trạng thái (nhiều lượt chấm / nhiều ca trong ngày không nhân đôi số ngày công)
+            long present = 0, late = 0, absent = 0, leave = 0;
+            for (List<Attendance> dayRows : empAtts.stream().collect(Collectors.groupingBy(Attendance::getDate)).values()) {
+                switch (dayStatus.apply(dayRows)) {
+                    case PRESENT -> present++;
+                    case LATE -> late++;
+                    case LEAVE -> leave++;
+                    case ABSENT -> absent++;
+                    default -> { }
+                }
+            }
 
             totalWorkDays   += present + late;
             totalLateDays   += late;
@@ -268,10 +262,16 @@ public class DashboardService {
             .sorted(Map.Entry.comparingByKey())
             .map(e -> {
                 List<Attendance> dayAtts = e.getValue();
-                long p  = dayAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.PRESENT).count();
-                long l  = dayAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.LATE).count();
-                long ab = dayAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.ABSENT).count();
-                long lv = dayAtts.stream().filter(a -> deriveStatus.apply(a) == Attendance.Status.LEAVE).count();
+                long p = 0, l = 0, ab = 0, lv = 0;
+                for (List<Attendance> perEmp : dayAtts.stream().collect(Collectors.groupingBy(a -> a.getEmployee().getId())).values()) {
+                    switch (dayStatus.apply(perEmp)) {
+                        case PRESENT -> p++;
+                        case LATE -> l++;
+                        case LEAVE -> lv++;
+                        case ABSENT -> ab++;
+                        default -> { }
+                    }
+                }
                 return DashboardDTO.RangeDailyPoint.builder()
                     .date(e.getKey())
                     .present(p)
@@ -383,12 +383,23 @@ public class DashboardService {
                 .map(DashboardDTO.DailyAttendanceGradeBreakdown::getEstimatedCost)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(0, RoundingMode.HALF_UP);
-            long present = dayAttendances.stream().filter(a -> calcSvc.isActuallyPresent(a) && !calcSvc.isLate(a)).count();
-            long late    = dayAttendances.stream().filter(a -> calcSvc.isActuallyPresent(a) &&  calcSvc.isLate(a)).count();
-            long absent  = dayAttendances.stream().filter(a -> {
-                java.util.Set<LocalDate> sd = trendShiftDates.getOrDefault(a.getEmployee().getId(), java.util.Set.of());
-                return calcSvc.isAbsent(a, sd.contains(a.getDate()));
-            }).count();
+            // Đếm theo NGƯỜI trong ngày: đi muộn nếu có lượt muộn; vắng chỉ khi cả ngày không có lượt nào có mặt
+            java.util.Set<Long> dayPresent = new java.util.HashSet<>(), dayLate = new java.util.HashSet<>(), dayAbsent = new java.util.HashSet<>();
+            for (Attendance a : dayAttendances) {
+                Long empId = a.getEmployee().getId();
+                if (calcSvc.isActuallyPresent(a)) {
+                    if (calcSvc.isLate(a)) dayLate.add(empId); else dayPresent.add(empId);
+                } else {
+                    java.util.Set<LocalDate> sd = trendShiftDates.getOrDefault(empId, java.util.Set.of());
+                    if (calcSvc.isAbsent(a, sd.contains(a.getDate()))) dayAbsent.add(empId);
+                }
+            }
+            dayPresent.removeAll(dayLate);
+            dayAbsent.removeAll(dayLate);
+            dayAbsent.removeAll(dayPresent);
+            long present = dayPresent.size();
+            long late = dayLate.size();
+            long absent = dayAbsent.size();
             double totalHours = gradeBreakdown.stream()
                 .mapToDouble(DashboardDTO.DailyAttendanceGradeBreakdown::getTotalHours)
                 .sum();
@@ -420,19 +431,25 @@ public class DashboardService {
             ? attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, yearStart, yearEnd, departmentId)
             : attendanceRepository.findByCompanyAndDateRange(companyId, yearStart, yearEnd);
 
-        long totalEmployees = departmentId != null
-            ? employeeRepository.countByCompanyIdAndDepartmentId(companyId, departmentId)
-            : employeeRepository.countByCompanyId(companyId);
+        long totalEmployees = headcount(companyId, departmentId);
 
         Map<Long, List<Attendance>> byEmp = yearAtts.stream()
             .collect(Collectors.groupingBy(a -> a.getEmployee().getId()));
 
         long totalWorkDays = 0, totalLate = 0, totalAbsent = 0, totalLeave = 0;
+        // Đếm theo NGÀY của từng nhân viên (nhiều lượt chấm trong ngày chỉ tính một ngày)
         for (List<Attendance> empAtts : byEmp.values()) {
-            totalWorkDays += empAtts.stream().filter(a -> calcSvc.isActuallyPresent(a)).count();
-            totalLate     += empAtts.stream().filter(a -> calcSvc.isActuallyPresent(a) && calcSvc.isLate(a)).count();
-            totalAbsent   += empAtts.stream().filter(a -> Attendance.Status.ABSENT == a.getStatus()).count();
-            totalLeave    += empAtts.stream().filter(a -> Attendance.Status.LEAVE  == a.getStatus()).count();
+            for (List<Attendance> dayRows : empAtts.stream().collect(Collectors.groupingBy(Attendance::getDate)).values()) {
+                boolean present = dayRows.stream().anyMatch(a -> calcSvc.isActuallyPresent(a));
+                if (present) {
+                    totalWorkDays++;
+                    if (dayRows.stream().anyMatch(a -> calcSvc.isActuallyPresent(a) && calcSvc.isLate(a))) totalLate++;
+                } else if (dayRows.stream().anyMatch(a -> Attendance.Status.LEAVE == a.getStatus())) {
+                    totalLeave++;
+                } else if (dayRows.stream().anyMatch(a -> Attendance.Status.ABSENT == a.getStatus())) {
+                    totalAbsent++;
+                }
+            }
         }
 
         return DashboardDTO.AnalyticsResponse.builder()
@@ -461,9 +478,7 @@ public class DashboardService {
         LocalDate lastMonthStart = monthStart.minusMonths(1);
         LocalDate lastMonthEnd = monthStart.minusDays(1);
 
-        long total = departmentId != null
-            ? employeeRepository.countByCompanyIdAndDepartmentId(companyId, departmentId)
-            : employeeRepository.countByCompanyId(companyId);
+        long total = headcount(companyId, departmentId);
 
         long newHiresThis = employeeRepository.countJoinedBetween(companyId, monthStart, today, departmentId);
         long newHiresLast = employeeRepository.countJoinedBetween(companyId, lastMonthStart, lastMonthEnd, departmentId);
@@ -476,24 +491,20 @@ public class DashboardService {
             ? attendanceRepository.findByCompanyAndDateAndDept(companyId, today, departmentId)
             : attendanceRepository.findByCompanyAndDate(companyId, today);
 
-        long onLeave = departmentId != null
-            ? leaveRequestRepository.findApprovedByCompanyAndDateAndDept(companyId, today, departmentId).size()
-            : leaveRequestRepository.findApprovedByCompanyAndDate(companyId, today).size();
+        TodayCounts counts = todayCounts(companyId, today, departmentId, todayAtts);
+        long onLeave = counts.leaveIds().size();
+        long todayPresent = counts.presentIds().size();
+        long todayLate = counts.lateIds().size();
+        // Vắng: cùng định nghĩa với thẻ "Hôm nay" (ca đã kết thúc, chưa có mặt, không nghỉ phép)
+        long todayAbsent = counts.scheduledEnded().stream()
+            .filter(id -> !counts.presentIds().contains(id) && !counts.leaveIds().contains(id)).count();
 
-        long todayPresent = todayAtts.stream().filter(a -> calcSvc.isActuallyPresent(a)).count();
-        long todayLate    = todayAtts.stream().filter(a -> calcSvc.isActuallyPresent(a) && calcSvc.isLate(a)).count();
-        // Vắng = NV có ca hôm nay chưa có mặt, không nghỉ phép (giống todayStats)
-        java.util.Set<Long> kpiPresentIds = todayAtts.stream().filter(a -> calcSvc.isActuallyPresent(a))
-            .map(a -> a.getEmployee().getId()).collect(Collectors.toSet());
-        java.util.Set<Long> kpiScheduled = shiftAssignmentRepository.findByCompanyAndDate(companyId, today).stream()
-            .filter(sa -> departmentId == null || (sa.getEmployee().getDepartment() != null
-                && departmentId.equals(sa.getEmployee().getDepartment().getId())))
-            .map(sa -> sa.getEmployee().getId()).collect(Collectors.toSet());
-        long todayAbsent  = Math.max(0, kpiScheduled.stream().filter(id -> !kpiPresentIds.contains(id)).count() - onLeave);
-
-        double attendanceRate = total > onLeave
-            ? Math.round((double) todayPresent / (total - onLeave) * 1000.0) / 10.0
-            : 0.0;
+        // Tỷ lệ chuyên cần = số người có mặt / số người dự kiến làm hôm nay (có ca hoặc đã chấm công) trừ người nghỉ phép
+        java.util.Set<Long> expected = new java.util.HashSet<>(counts.scheduledAll());
+        expected.addAll(counts.presentIds());
+        expected.removeIf(id -> counts.leaveIds().contains(id) && !counts.presentIds().contains(id));
+        double attendanceRate = expected.isEmpty() ? 0.0
+            : Math.round((double) counts.presentIds().size() / expected.size() * 1000.0) / 10.0;
 
         DashboardDTO.RecentPayroll payroll = latestPayroll(companyId, YearMonth.from(today), departmentId);
 
@@ -733,5 +744,42 @@ public class DashboardService {
             .employeeCount(count)
             .status(dominantStatus)
             .build();
+    }
+
+    /** Quân số hiện có: bỏ NV đã nghỉ việc (INACTIVE); NV nghỉ dài hạn (ON_LEAVE) vẫn là nhân sự của công ty. */
+    private long headcount(Long companyId, Long departmentId) {
+        return departmentId != null
+            ? employeeRepository.countByCompanyIdAndDepartmentIdAndStatusNot(companyId, departmentId, Employee.Status.INACTIVE)
+            : employeeRepository.countByCompanyIdAndStatusNot(companyId, Employee.Status.INACTIVE);
+    }
+
+    /** Số liệu một ngày theo NGƯỜI (id nhân viên), dùng chung cho thẻ "Hôm nay" và KPI để hai nơi không lệch nhau. */
+    private record TodayCounts(java.util.Set<Long> presentIds, java.util.Set<Long> lateIds, java.util.Set<Long> leaveIds,
+                               java.util.Set<Long> scheduledAll, java.util.Set<Long> scheduledEnded) {}
+
+    private TodayCounts todayCounts(Long companyId, LocalDate today, Long departmentId, List<Attendance> atts) {
+        java.util.Set<Long> presentIds = new java.util.HashSet<>();
+        java.util.Set<Long> lateIds = new java.util.HashSet<>();
+        for (Attendance a : atts) {
+            if (!calcSvc.isActuallyPresent(a)) continue;
+            Long id = a.getEmployee().getId();
+            presentIds.add(id);
+            if (calcSvc.isLate(a)) lateIds.add(id);
+        }
+        java.util.Set<Long> leaveIds = (departmentId != null
+                ? leaveRequestRepository.findApprovedByCompanyAndDateAndDept(companyId, today, departmentId)
+                : leaveRequestRepository.findApprovedByCompanyAndDate(companyId, today)).stream()
+            .map(l -> l.getEmployee().getId())
+            .collect(Collectors.toSet());
+        java.util.Set<Long> scheduledAll = new java.util.HashSet<>();
+        java.util.Set<Long> scheduledEnded = new java.util.HashSet<>();
+        for (var sa : shiftAssignmentRepository.findByCompanyAndDate(companyId, today)) {
+            Employee e = sa.getEmployee();
+            if (e.getStatus() == Employee.Status.INACTIVE) continue;
+            if (departmentId != null && (e.getDepartment() == null || !departmentId.equals(e.getDepartment().getId()))) continue;
+            scheduledAll.add(e.getId());
+            if (calcSvc.shiftEnded(today, calcSvc.resolveShiftTimes(sa))) scheduledEnded.add(e.getId());
+        }
+        return new TodayCounts(presentIds, lateIds, leaveIds, scheduledAll, scheduledEnded);
     }
 }

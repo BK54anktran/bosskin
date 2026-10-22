@@ -293,7 +293,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     @Query("""
         SELECT e.id, e.employeeCode, e.fullName,
                COALESCE(d.name, ''),
-               COUNT(a) as lateCount
+               COUNT(DISTINCT a.date) as lateCount
         FROM Attendance a
         JOIN a.employee e
         LEFT JOIN e.department d
@@ -301,6 +301,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
           AND a.date BETWEEN :from AND :to
           AND a.deleted = false
           AND a.approved = true
+          AND e.status <> com.bosskin.entity.Employee.Status.INACTIVE
           AND a.status = com.bosskin.entity.Attendance.Status.LATE
           AND (:departmentId IS NULL OR d.id = :departmentId)
         GROUP BY e.id, e.employeeCode, e.fullName, d.name

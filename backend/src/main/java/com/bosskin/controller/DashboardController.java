@@ -39,12 +39,13 @@ public class DashboardController {
     public ResponseEntity<DashboardDTO.AnalyticsResponse> getAnalytics(
         @AuthenticationPrincipal User user,
         @RequestParam(required = false) Long departmentId,
-        @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().getYear()}") int year
+        @RequestParam(required = false) Integer year
     ) {
         if (!user.can("dashboard.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(dashboardService.getAnalytics(user, dashboardService.scopedDepartment(user, departmentId), year));
+        return ResponseEntity.ok(dashboardService.getAnalytics(user, dashboardService.scopedDepartment(user, departmentId),
+            year != null ? year : com.bosskin.core.CompanyZone.today().getYear()));
     }
 
     @GetMapping("/kpi")

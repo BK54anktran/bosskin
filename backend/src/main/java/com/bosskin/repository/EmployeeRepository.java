@@ -23,6 +23,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     Optional<Employee> findByEmployeeCodeAndCompanyId(String employeeCode, Long companyId);
     long countByCompanyId(Long companyId);
     long countByCompanyIdAndDepartmentId(Long companyId, Long departmentId);
+    /** Quân số hiện có (loại NV đã nghỉ việc INACTIVE) — dùng cho các số liệu Tổng quan. */
+    long countByCompanyIdAndStatusNot(Long companyId, Employee.Status status);
+    long countByCompanyIdAndDepartmentIdAndStatusNot(Long companyId, Long departmentId, Employee.Status status);
 
     /** D10: số NV theo phòng ban trong một câu (cây phòng ban trước đây nạp toàn bộ NV từng phòng). */
     /** Khoá dòng nhân viên tới hết giao dịch: nối tiếp các yêu cầu tạo phiếu lương cùng nhân viên (kiểm tra chồng ngày rồi mới ghi). */
@@ -121,6 +124,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     @Query(value = """
         SELECT COUNT(*) FROM employees
         WHERE company_id = :companyId
+          AND deleted = 0
           AND leave_date BETWEEN :from AND :to
           AND (:deptId IS NULL OR department_id = :deptId)
         """, nativeQuery = true)
