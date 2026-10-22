@@ -141,7 +141,7 @@ public class FormulaEngine {
         put("HOLIDAY_DAYS",     new SystemVar("Số ngày lễ hưởng lương rơi vào ngày làm theo lịch", "Chấm công — ngày"));
         put("HOLIDAY_OT_HOURS", new SystemVar("Tổng giờ làm vào ngày lễ / nghỉ bù",              "Chấm công — giờ"));
         // Lương & Hợp đồng
-        put("BASE_RATE",          new SystemVar("Đơn giá cơ bản từ bậc lương",   "Lương & Hợp đồng"));
+        put("BASE_RATE",          new SystemVar("Đơn giá cơ bản từ bậc lương (1 ngày / 1 giờ / cả tháng tuỳ loại bậc)",   "Lương & Hợp đồng"));
         put("CONTRACT_SALARY",    new SystemVar("Lương cơ bản theo hợp đồng (bình quân theo công chuẩn nếu đổi lương giữa kỳ)", "Lương & Hợp đồng"));
         put("INSURANCE_SALARY",   new SystemVar("Lương đóng BH theo hợp đồng (chưa áp trần)", "Lương & Hợp đồng"));
         put("CONTRACT_ALLOWANCE", new SystemVar("Tổng phụ cấp theo hợp đồng / phụ lục", "Lương & Hợp đồng"));

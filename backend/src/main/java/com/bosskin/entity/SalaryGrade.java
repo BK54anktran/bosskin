@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 @Builder
 public class SalaryGrade extends BaseEntity {
 
-    public enum PayType { DAILY, HOURLY }
+    public enum PayType { DAILY, HOURLY, MONTHLY }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

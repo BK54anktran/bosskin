@@ -659,9 +659,7 @@ public class DashboardService {
             double actualHours = resolveActualHours(attendance);
             if (actualHours <= 0d) continue;
 
-            BigDecimal hourlyRate = grade.getPayType() == SalaryGrade.PayType.HOURLY
-                ? grade.getBaseRate()
-                : grade.getBaseRate().divide(hoursPerDay, 8, RoundingMode.HALF_UP);
+            BigDecimal hourlyRate = hourlyRateOf(grade, company, hoursPerDay);
             BigDecimal estimated = hourlyRate.multiply(BigDecimal.valueOf(actualHours));
 
             GradeAcc acc = byGrade.computeIfAbsent(grade.getId(), k -> new GradeAcc(grade));
@@ -681,6 +679,18 @@ public class DashboardService {
                 .employeeCount(acc.employeeIds.size())
                 .build())
             .toList();
+    }
+
+    /** Đơn giá giờ ước tính của bậc: giờ = BASE_RATE; ngày = /giờ mỗi ngày; tháng = /công chuẩn /giờ mỗi ngày. */
+    private static BigDecimal hourlyRateOf(SalaryGrade grade, Company company, BigDecimal hoursPerDay) {
+        BigDecimal base = grade.getBaseRate();
+        if (grade.getPayType() == SalaryGrade.PayType.HOURLY) return base;
+        BigDecimal perDay = base;
+        if (grade.getPayType() == SalaryGrade.PayType.MONTHLY) {
+            int std = company.getStandardWorkDays() > 0 ? company.getStandardWorkDays() : 22;
+            perDay = base.divide(BigDecimal.valueOf(std), 8, RoundingMode.HALF_UP);
+        }
+        return perDay.divide(hoursPerDay, 8, RoundingMode.HALF_UP);
     }
 
     private static class GradeAcc {

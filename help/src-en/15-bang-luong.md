@@ -10,7 +10,7 @@ you only need to generate, check, approve and pay in the first tab.
 
 ## Salary grades
 
-Each grade is a group with its own way of paying: **daily** or **hourly**, with a rate. An employee is linked to one grade (in their profile). A grade that employees use (now or in their job history) cannot be deleted: change those employees' grade first.
+Each grade is a group with its own way of paying: **daily**, **hourly** or **monthly**, with a rate (monthly grade: enter the full monthly salary; daily rate = monthly salary / standard work days, and unpaid leave or a mid-month start is deducted by standard days in the formula, e.g. `ROUND(MIN(BASE_RATE, BASE_RATE / STANDARD_WORK_DAYS * (PRESENT_DAYS + PAID_LEAVE_DAYS)))`). An employee is linked to one grade (in their profile). A grade that employees use (now or in their job history) cannot be deleted: change those employees' grade first.
 
 ![Salary grades](img:salary-grades)
 

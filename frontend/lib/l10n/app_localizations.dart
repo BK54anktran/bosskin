@@ -3891,6 +3891,30 @@ abstract class AppLocalizations {
   /// **'Giờ công'**
   String get payTypeHourly;
 
+  /// No description provided for @payTypeMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng công'**
+  String get payTypeMonthly;
+
+  /// No description provided for @payMonthShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng'**
+  String get payMonthShort;
+
+  /// No description provided for @unitMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'tháng'**
+  String get unitMonth;
+
+  /// No description provided for @baseRateMonthlyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lương cả tháng. Đơn giá ngày = lương tháng / số ngày công chuẩn; công thức lương cần dùng BASE_RATE theo cách này.'**
+  String get baseRateMonthlyHint;
+
   /// No description provided for @baseRate.
   ///
   /// In vi, this message translates to:

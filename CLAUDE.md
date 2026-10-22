@@ -349,7 +349,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
   (tab "Thuế & BH", nhật ký `TAX_POLICY_*`). Biến: `PERSONAL_DEDUCTION`, `DEPENDENT_DEDUCTION`, `DEPENDENTS` (0 tới bước M),
   `FAMILY_DEDUCTION`, `INSURANCE_BASE/CAP`, `UNEMPLOYMENT_BASE/CAP`. Phiếu lưu snapshot `family_deduction`, `insurance_base`.
   Test tạo chính sách phải dùng ngày xa (vd. 2099) và xoá lại — bảng dùng chung mọi công ty.
-- `pay_type`: `DAILY` (lương theo ngày) hoặc `HOURLY` (lương theo giờ) — lấy từ `SalaryGrade`
+- `pay_type`: `DAILY` (lương theo ngày), `HOURLY` (lương theo giờ) hoặc `MONTHLY` (lương tháng, V47: `BASE_RATE` = lương cả tháng, đơn giá ngày = `BASE_RATE / STANDARD_WORK_DAYS`; cách trừ nghỉ không lương nằm trong công thức lương) — lấy từ `SalaryGrade`
 - `standard_work_days`: số ngày công tiêu chuẩn/tháng, lưu trong `Company` (default 22), snapshot vào `Payroll` khi generate
 
 ## Entities quan trọng
@@ -357,7 +357,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 |--------|------|---------|
 | `Company` | `companies` | `standard_work_days` INT default 22 |
 | `Employee` | `employees` | FK → Company, SalaryGrade |
-| `SalaryGrade` | `salary_grades` | `pay_type` ENUM(DAILY, HOURLY), `base_salary` |
+| `SalaryGrade` | `salary_grades` | `pay_type` ENUM(DAILY, HOURLY, MONTHLY), `base_salary` |
 | `Payroll` | `payrolls` | snapshot lương, unique(employee_id, year, month) |
 | `TaxPolicy` | `tax_policies` | thông số thuế / BH theo `effective_from`, dùng chung mọi công ty |
 | `Role` | `roles` | `roleViewAllCompany` bool, `roleViewDepartment` FK |
@@ -370,7 +370,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V46** (`V46__department_unassigned.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V47** (`V47__salary_grade_monthly.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -394,7 +394,8 @@ V44 điền `payrolls.period_from/period_to` cho phiếu tháng cũ còn NULL (t
 V45 công tắc công ty `companies.show_punch_location` (mặc định bật; Cài đặt công ty → Chấm công → "Hiện vị trí lúc chấm cho quản lý"; tắt → `AttendanceController` xoá toạ độ khỏi dòng bảng công / theo ngày của quản lý (`clearPunchLocation`), lịch sử của chính nhân viên vẫn có; test `PunchLocationVisibilityTest`)
 Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụng" nên app gửi kèm `roundingSet=true` để máy chủ ghi đè cả null (thiếu cờ = giữ giá trị cũ cho app cũ; test `RoundingClearTest`)
 V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigned`; tạo nhân viên không chọn phòng ban — form hoặc Excel để trống — thì vào phòng này, `DepartmentService.getOrCreateUnassigned`; `employees.department_id` vẫn NOT NULL; chỉ người xem cả công ty mới tạo được; đầu cột Excel "Phòng ban (*)" cũ vẫn nhận qua khoá `excel.col.employee.departmentCode.alias`, `ExcelI18n.allValues` đọc cả `<khoá>.alias`; test `OptionalDepartmentTest`)
-→ Migration tiếp theo phải là **V47**
+V47 loại lương tháng cho bậc lương (`salary_grades.pay_type` thêm `MONTHLY`; Dashboard ước tính chi phí theo `BASE_RATE / công chuẩn / giờ-ngày`; import Excel báo `error.grade.pay_type_invalid` thay vì rơi về DAILY; test `SalaryGradeMonthlyTest`)
+→ Migration tiếp theo phải là **V48**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

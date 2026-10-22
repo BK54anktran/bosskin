@@ -89,7 +89,8 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
             FilterDefinition.select("departmentCode", "filter.department", deptOptions),
             FilterDefinition.select("payType", "filter.grade.payType", List.of(
                 FilterDefinition.opt("DAILY",  "filter.grade.payType.daily"),
-                FilterDefinition.opt("HOURLY", "filter.grade.payType.hourly")
+                FilterDefinition.opt("HOURLY", "filter.grade.payType.hourly"),
+                FilterDefinition.opt("MONTHLY", "filter.grade.payType.monthly")
             ))
         );
     }
@@ -217,7 +218,8 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     payType = SalaryGrade.PayType.valueOf(
                         data.getPayType() != null ? data.getPayType().trim().toUpperCase() : "DAILY");
                 } catch (Exception e) {
-                    payType = SalaryGrade.PayType.DAILY;
+                    results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.pay_type_invalid"));
+                    continue;
                 }
 
                 // NO_CHANGE / diff summary for existing grade

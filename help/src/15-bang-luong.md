@@ -10,7 +10,7 @@ chỉ cần tạo – kiểm tra – duyệt – trả ở tab đầu.
 
 ## Bậc lương
 
-Mỗi bậc là một nhóm cách trả lương: **theo ngày** hoặc **theo giờ**, kèm đơn giá. Nhân viên gắn với một bậc (ở hồ sơ). Bậc đang có nhân viên dùng (hiện tại hoặc trong quá trình công tác) không xoá được: đổi bậc cho nhân viên trước.
+Mỗi bậc là một nhóm cách trả lương: **theo ngày**, **theo giờ** hoặc **theo tháng**, kèm đơn giá (bậc theo tháng: nhập lương cả tháng; đơn giá ngày = lương tháng / số ngày công chuẩn, nghỉ không lương hay vào giữa tháng được trừ theo công chuẩn trong công thức, vd. `ROUND(MIN(BASE_RATE, BASE_RATE / STANDARD_WORK_DAYS * (PRESENT_DAYS + PAID_LEAVE_DAYS)))`). Nhân viên gắn với một bậc (ở hồ sơ). Bậc đang có nhân viên dùng (hiện tại hoặc trong quá trình công tác) không xoá được: đổi bậc cho nhân viên trước.
 
 ![Bậc lương](img:salary-grades)
 
