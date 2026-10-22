@@ -128,6 +128,8 @@ public class FormulaEngine {
         put("LATE_IN_DAYS",   new SystemVar("Số ngày đi trễ",                    "Chấm công — ngày"));
         put("EARLY_OUT_DAYS", new SystemVar("Số ngày về sớm",                    "Chấm công — ngày"));
         put("OVERTIME_DAYS",  new SystemVar("Số ngày có OT",                     "Chấm công — ngày"));
+        put("PAID_LEAVE_DAYS",   new SystemVar("Số ngày nghỉ phép có lương",     "Chấm công — ngày"));
+        put("UNPAID_LEAVE_DAYS", new SystemVar("Số ngày nghỉ phép không lương",  "Chấm công — ngày"));
         // Ngày công — giờ
         put("DAY_HOURS",      new SystemVar("Tổng giờ ca ngày",                  "Chấm công — giờ"));
         put("NIGHT_HOURS",    new SystemVar("Tổng giờ ca đêm",                   "Chấm công — giờ"));
@@ -150,6 +152,9 @@ public class FormulaEngine {
         put("STANDARD_WORK_DAYS", new SystemVar("Số ngày công chuẩn của kỳ (cố định hoặc theo lịch làm việc)", "Lương & Hợp đồng"));
         put("HOURS_PER_DAY",      new SystemVar("Số giờ làm/ngày",              "Lương & Hợp đồng"));
         put("GROSS",              new SystemVar("Lương gộp (kết quả công thức Gross)", "Lương & Hợp đồng"));
+        put("BONUS",              new SystemVar("Thưởng nhập tay trên bảng lương nháp", "Lương & Hợp đồng"));
+        put("ALLOWANCE_MANUAL",   new SystemVar("Phụ cấp nhập tay trên bảng lương nháp", "Lương & Hợp đồng"));
+        put("OTHER_DEDUCTIONS",   new SystemVar("Khấu trừ khác nhập tay trên bảng lương nháp", "Lương & Hợp đồng"));
         // Thuế & bảo hiểm (bước I — theo chính sách thuế của kỳ)
         put("PERSONAL_DEDUCTION",  new SystemVar("Giảm trừ bản thân / tháng",              "Thuế & bảo hiểm"));
         put("DEPENDENT_DEDUCTION", new SystemVar("Giảm trừ mỗi người phụ thuộc / tháng",  "Thuế & bảo hiểm"));
@@ -160,11 +165,28 @@ public class FormulaEngine {
         put("INSURANCE_FLOOR",     new SystemVar("Sàn lương đóng BH (lương tối thiểu vùng)", "Thuế & bảo hiểm"));
         put("UNEMPLOYMENT_BASE",   new SystemVar("Lương đóng BHTN (đã áp sàn, trần)",       "Thuế & bảo hiểm"));
         put("UNEMPLOYMENT_CAP",    new SystemVar("Trần lương đóng BHTN theo vùng",          "Thuế & bảo hiểm"));
+        put("SOCIAL_INS",          new SystemVar("BHXH người lao động đóng (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
+        put("HEALTH_INS",          new SystemVar("BHYT người lao động đóng (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
+        put("UNEMPLOYMENT_INS",    new SystemVar("BHTN người lao động đóng (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
+        put("TOTAL_INSURANCE",     new SystemVar("Tổng BHXH + BHYT + BHTN người lao động đóng",   "Thuế & bảo hiểm"));
+        put("PIT",                 new SystemVar("Thuế TNCN (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
         // Thâm niên
         put("TENURE_YEARS",  new SystemVar("Số năm đã làm việc tại công ty",    "Thâm niên"));
         put("TENURE_MONTHS", new SystemVar("Tổng số tháng đã làm việc",         "Thâm niên"));
         put("TENURE_DAYS",   new SystemVar("Tổng số ngày đã làm việc",          "Thâm niên"));
     }};
+
+    /** Biến hệ thống mà công ty được tự định nghĩa lại bằng biến Global cùng tên (bảo hiểm / thuế tính sau GROSS). */
+    public static final Set<String> OVERRIDABLE_VARS = Set.of("SOCIAL_INS", "HEALTH_INS", "UNEMPLOYMENT_INS", "TOTAL_INSURANCE", "PIT");
+
+    /**
+     * Tên đã là biến hệ thống (được dùng trong công thức hoặc có trong danh sách hiển thị) nên biến Global không được đặt trùng —
+     * trừ {@link #OVERRIDABLE_VARS}. Một nơi duy nhất cho kiểm tên khi tạo biến và khi nhập Excel.
+     */
+    public static boolean isSystemName(String name) {
+        if (name == null || OVERRIDABLE_VARS.contains(name)) return false;
+        return ALLOWED_VARIABLES.contains(name) || SYSTEM_VARS.containsKey(name);
+    }
 
     // Backward-compat: map name -> description (dùng ở validate cũ)
     public static final java.util.LinkedHashMap<String, String> SYSTEM_VAR_DESCRIPTIONS =

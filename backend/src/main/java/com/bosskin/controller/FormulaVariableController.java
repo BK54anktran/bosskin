@@ -28,7 +28,7 @@ public class FormulaVariableController {
 
     private final FormulaVariableRepository repo;
     private final SalaryFormulaRepository formulaRepo;
-    private final FormulaEngine formulaEngine;
+    private final com.bosskin.service.FormulaValidationService formulaValidation;
     private final com.bosskin.i18n.AppText appText;
     private final com.bosskin.service.TimeBandService timeBandService;
 
@@ -62,10 +62,14 @@ public class FormulaVariableController {
         requirePermission(user, "PAYROLL_VIEW");
         List<AllVariableDTO> result = new ArrayList<>();
 
-        // 1. System variables (read-only)
-        FormulaEngine.SYSTEM_VARS.forEach((name, sv) ->
-                result.add(AllVariableDTO.system(name, appText.t("var.desc." + name), appText.t(FormulaEngine.categoryKey(sv.category()))
-                        , appText.t("var.scope.system"))));
+        // 1. System variables (read-only) — biến công ty đã tự định nghĩa lại (bảo hiểm / thuế) thì chỉ hiện bản của công ty
+        java.util.Set<String> globalNames = repo.findByCompanyIdOrderByName(user.getCompany().getId()).stream()
+                .map(com.bosskin.entity.FormulaVariable::getName).collect(Collectors.toSet());
+        FormulaEngine.SYSTEM_VARS.forEach((name, sv) -> {
+            if (FormulaEngine.OVERRIDABLE_VARS.contains(name) && globalNames.contains(name)) return;
+            result.add(AllVariableDTO.system(name, appText.t("var.desc." + name), appText.t(FormulaEngine.categoryKey(sv.category()))
+                    , appText.t("var.scope.system")));
+        });
 
         // 1b. Biến theo khung giờ công (V38) — chỉ hiện khi công ty đã khai báo khung
         timeBandService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
@@ -134,10 +138,7 @@ public class FormulaVariableController {
                 .collect(Collectors.toMap(FormulaVariable::getName, FormulaVariable::getExpression));
         existing.put(body.getName(), body.getExpression());
 
-        Set<String> allowed = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
-        allowed.addAll(timeBandService.variableNames(user.getCompany().getId()));
-        allowed.addAll(existing.keySet());
-        List<String> errors = formulaEngine.validateCustomVars(existing, allowed);
+        List<String> errors = formulaValidation.validateGlobalVariables(user.getCompany().getId(), existing);
         return ResponseEntity.ok(new ValidationResult(errors.isEmpty(), errors));
     }
 
@@ -237,7 +238,7 @@ public class FormulaVariableController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_reserved|" + name);
         }
-        if (FormulaEngine.SYSTEM_VAR_DESCRIPTIONS.containsKey(name) || timeBandService.isBandVariable(companyId, name)) {
+        if (FormulaEngine.isSystemName(name) || timeBandService.isBandVariable(companyId, name)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_system|" + name);
         }
@@ -250,12 +251,8 @@ public class FormulaVariableController {
                 .collect(Collectors.toMap(FormulaVariable::getName, FormulaVariable::getExpression));
         allVars.put(name, expression);
 
-        // allowed = system vars + tất cả tên global vars (để biến có thể tham chiếu lẫn nhau)
-        Set<String> allowed = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
-        allowed.addAll(timeBandService.variableNames(companyId));
-        allowed.addAll(allVars.keySet());
-
-        List<String> errors = formulaEngine.validateCustomVars(allVars, allowed);
+        // biến Global được tham chiếu lẫn nhau: kiểm tra chung với công thức lương (FormulaValidationService)
+        List<String> errors = formulaValidation.validateGlobalVariables(companyId, allVars);
         if (!errors.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.formula.invalid|" + String.join("; ", errors).replace('|', '/'));

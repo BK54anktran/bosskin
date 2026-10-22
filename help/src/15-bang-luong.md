@@ -32,6 +32,9 @@ Biến tự định nghĩa (thưởng chuyên cần, hệ số…) dùng trong c
 | `CONTRACT_SALARY`, `ALLOWANCE_<mã>` | Lương và phụ cấp theo hợp đồng / phụ lục hiệu lực trong kỳ |
 | `INSURANCE_BASE`, `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` | Lương đóng BH (đã áp sàn / trần) và từng khoản BH người lao động đóng |
 | `PIT` | Thuế TNCN tính theo biểu hiện hành |
+| `BONUS`, `ALLOWANCE_MANUAL`, `OTHER_DEDUCTIONS` | Thưởng, phụ cấp, khấu trừ khác nhập tay ở phiếu lương nháp |
+
+Tên biến Global không được trùng biến hệ thống ở trên; riêng `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE`, `PIT` công ty được tự định nghĩa lại bằng biến Global cùng tên.
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Giảm trừ bản thân, số người phụ thuộc, tổng giảm trừ gia cảnh |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Ngày lễ hưởng lương, giờ làm ngày lễ |
 | `<TÊN>`, `<TÊN>_OT`, `<TÊN>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | Khi bật *Khung giờ tính công*: mỗi khung có giờ thường, giờ tăng ca, đơn giá của bậc lương; `BAND_PAY` = tổng giờ × đơn giá các khung, `BAND_OT_PAY` = tổng giờ OT × đơn giá (chưa nhân hệ số OT) |

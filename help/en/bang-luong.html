@@ -214,19 +214,15 @@ you only need to generate, check, approve and pay in the first tab.</p>
 <td>Personal income tax (PIT) calculated under the current tax table</td>
 </tr>
 <tr>
-<td><code>PERSONAL_DEDUCTION</code>, <code>DEPENDENTS</code>, <code>FAMILY_DEDUCTION</code></td>
-<td>Personal deduction, number of dependents, total family deduction</td>
-</tr>
-<tr>
-<td><code>HOLIDAY_DAYS</code>, <code>HOLIDAY_OT_HOURS</code></td>
-<td>Paid holiday days, hours worked on holidays</td>
-</tr>
-<tr>
-<td><code>&lt;NAME&gt;</code>, <code>&lt;NAME&gt;_OT</code>, <code>&lt;NAME&gt;_RATE</code>, <code>BAND_PAY</code>, <code>BAND_OT_PAY</code></td>
-<td>With <em>Pay time bands</em> on: each band has regular hours, overtime hours and the salary grade's rate; <code>BAND_PAY</code> = sum of hours × band rates, <code>BAND_OT_PAY</code> = sum of OT hours × band rates (before any OT multiplier)</td>
+<td><code>BONUS</code>, <code>ALLOWANCE_MANUAL</code>, <code>OTHER_DEDUCTIONS</code></td>
+<td>Bonus, allowance and other deductions entered by hand on the draft payroll</td>
 </tr>
 </tbody>
 </table>
+<p>A Global variable cannot reuse a system variable name above; only <code>SOCIAL_INS</code>, <code>HEALTH_INS</code>, <code>UNEMPLOYMENT_INS</code>, <code>TOTAL_INSURANCE</code> and <code>PIT</code> may be redefined by the company with a Global variable of the same name.
+| <code>PERSONAL_DEDUCTION</code>, <code>DEPENDENTS</code>, <code>FAMILY_DEDUCTION</code> | Personal deduction, number of dependents, total family deduction |
+| <code>HOLIDAY_DAYS</code>, <code>HOLIDAY_OT_HOURS</code> | Paid holiday days, hours worked on holidays |
+| <code>&lt;NAME&gt;</code>, <code>&lt;NAME&gt;_OT</code>, <code>&lt;NAME&gt;_RATE</code>, <code>BAND_PAY</code>, <code>BAND_OT_PAY</code> | With <em>Pay time bands</em> on: each band has regular hours, overtime hours and the salary grade's rate; <code>BAND_PAY</code> = sum of hours × band rates, <code>BAND_OT_PAY</code> = sum of OT hours × band rates (before any OT multiplier) |</p>
 <figure><a href="../img-en/salary-variables.webp" class="zoom"><img src="../img-en/salary-variables.webp" alt="Variables" loading="lazy" width="1440" height="900"></a><figcaption>Variables</figcaption></figure>
 
 <h2 id="salary-formulas">Salary formulas</h2>

@@ -49,6 +49,7 @@ public class DashboardService {
     private final ContractService contractService;
     private final DeptScopeService deptScopeService;
     private final DocumentService documentService;
+    private final WorkCalendarService workCalendarService;
 
     @Transactional(readOnly = true)
     public DashboardDTO.Response getDashboard(User user, Long departmentId, LocalDate date) {
@@ -651,6 +652,7 @@ public class DashboardService {
             : BigDecimal.valueOf(8);
 
         Map<Long, GradeAcc> byGrade = new java.util.LinkedHashMap<>();
+        Map<String, BigDecimal> standardDaysCache = new java.util.HashMap<>();
         for (Attendance attendance : attendances) {
             if (attendance == null || attendance.getEmployee() == null) continue;
             SalaryGrade grade = attendance.getEmployee().getSalaryGrade();
@@ -659,7 +661,9 @@ public class DashboardService {
             double actualHours = resolveActualHours(attendance);
             if (actualHours <= 0d) continue;
 
-            BigDecimal hourlyRate = hourlyRateOf(grade, company, hoursPerDay);
+            BigDecimal standardDays = grade.getPayType() == SalaryGrade.PayType.MONTHLY
+                ? standardDaysOf(company, attendance, standardDaysCache) : BigDecimal.ONE;
+            BigDecimal hourlyRate = hourlyRateOf(grade, standardDays, hoursPerDay);
             BigDecimal estimated = hourlyRate.multiply(BigDecimal.valueOf(actualHours));
 
             GradeAcc acc = byGrade.computeIfAbsent(grade.getId(), k -> new GradeAcc(grade));
@@ -681,14 +685,25 @@ public class DashboardService {
             .toList();
     }
 
+    /**
+     * Công chuẩn của kỳ lương chứa ngày công — cùng cách tính với phiếu lương (biến STANDARD_WORK_DAYS,
+     * {@link WorkCalendarService#standardDaysOf}); lưu theo (kỳ, phòng ban) để không dựng lịch lại cho từng dòng công.
+     */
+    private BigDecimal standardDaysOf(Company company, Attendance attendance, Map<String, BigDecimal> cache) {
+        com.bosskin.core.PayrollPeriod period = com.bosskin.core.PayrollPeriod.containing(attendance.getDate(), company.getPayrollCutoffDay());
+        Long deptId = attendance.getEmployee().getDepartment() != null ? attendance.getEmployee().getDepartment().getId() : null;
+        return cache.computeIfAbsent(period.from() + "|" + deptId, k -> WorkCalendarService.standardDaysOf(company,
+            workCalendarService.view(company.getId(), period.from(), period.to()), deptId, period.from(), period.to(), false));
+    }
+
     /** Đơn giá giờ ước tính của bậc: giờ = BASE_RATE; ngày = /giờ mỗi ngày; tháng = /công chuẩn /giờ mỗi ngày. */
-    private static BigDecimal hourlyRateOf(SalaryGrade grade, Company company, BigDecimal hoursPerDay) {
+    static BigDecimal hourlyRateOf(SalaryGrade grade, BigDecimal standardDays, BigDecimal hoursPerDay) {
         BigDecimal base = grade.getBaseRate();
         if (grade.getPayType() == SalaryGrade.PayType.HOURLY) return base;
         BigDecimal perDay = base;
         if (grade.getPayType() == SalaryGrade.PayType.MONTHLY) {
-            int std = company.getStandardWorkDays() > 0 ? company.getStandardWorkDays() : 22;
-            perDay = base.divide(BigDecimal.valueOf(std), 8, RoundingMode.HALF_UP);
+            BigDecimal std = standardDays != null && standardDays.signum() > 0 ? standardDays : BigDecimal.valueOf(22);
+            perDay = base.divide(std, 8, RoundingMode.HALF_UP);
         }
         return perDay.divide(hoursPerDay, 8, RoundingMode.HALF_UP);
     }

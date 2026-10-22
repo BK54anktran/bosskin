@@ -10,6 +10,13 @@ import java.time.LocalDate;
  */
 public record PayrollPeriod(LocalDate from, LocalDate to) {
 
+    /** Kỳ lương chứa ngày {@code date}: ngày chốt ≤ 1 → tháng của ngày; ngày từ ngày chốt trở đi thuộc kỳ của tháng kế tiếp. */
+    public static PayrollPeriod containing(LocalDate date, int cutoffDay) {
+        java.time.YearMonth ym = java.time.YearMonth.from(date);
+        if (cutoffDay > 1 && date.getDayOfMonth() >= Math.min(cutoffDay, date.lengthOfMonth())) ym = ym.plusMonths(1);
+        return of(ym.getYear(), ym.getMonthValue(), cutoffDay);
+    }
+
     public static PayrollPeriod of(int year, int month, int cutoffDay) {
         if (cutoffDay <= 1) {
             LocalDate from = LocalDate.of(year, month, 1);

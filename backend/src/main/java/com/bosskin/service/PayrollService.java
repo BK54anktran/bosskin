@@ -769,8 +769,8 @@ public class PayrollService {
         // L3: biến cài đặt trước đây được công bố nhưng không bao giờ gán giá trị
         Company company = employee.getCompany();
         WorkCalendarService.PeriodDays periodDays = calendar.periodDays(deptId, period.from(), period.to());
-        vars.put("STANDARD_WORK_DAYS", (company.isStandardDaysFromCalendar() || customRange) // khoảng ngày tuỳ chọn: luôn theo lịch
-            ? periodDays.standardDays() : BigDecimal.valueOf(company.getStandardWorkDays()));
+        // khoảng ngày tuỳ chọn: luôn theo lịch; cách tính dùng chung với Tổng quan (WorkCalendarService.standardDaysOf)
+        vars.put("STANDARD_WORK_DAYS", WorkCalendarService.standardDaysOf(company, calendar, deptId, period.from(), period.to(), customRange));
         vars.put("HOLIDAY_DAYS", periodDays.holidayDays());
         double holidayHours = attendances.stream()
             .filter(a -> calendar.isHolidayOff(a.getDate()))

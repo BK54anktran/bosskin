@@ -214,19 +214,15 @@ chỉ cần tạo – kiểm tra – duyệt – trả ở tab đầu.</p>
 <td>Thuế TNCN tính theo biểu hiện hành</td>
 </tr>
 <tr>
-<td><code>PERSONAL_DEDUCTION</code>, <code>DEPENDENTS</code>, <code>FAMILY_DEDUCTION</code></td>
-<td>Giảm trừ bản thân, số người phụ thuộc, tổng giảm trừ gia cảnh</td>
-</tr>
-<tr>
-<td><code>HOLIDAY_DAYS</code>, <code>HOLIDAY_OT_HOURS</code></td>
-<td>Ngày lễ hưởng lương, giờ làm ngày lễ</td>
-</tr>
-<tr>
-<td><code>&lt;TÊN&gt;</code>, <code>&lt;TÊN&gt;_OT</code>, <code>&lt;TÊN&gt;_RATE</code>, <code>BAND_PAY</code>, <code>BAND_OT_PAY</code></td>
-<td>Khi bật <em>Khung giờ tính công</em>: mỗi khung có giờ thường, giờ tăng ca, đơn giá của bậc lương; <code>BAND_PAY</code> = tổng giờ × đơn giá các khung, <code>BAND_OT_PAY</code> = tổng giờ OT × đơn giá (chưa nhân hệ số OT)</td>
+<td><code>BONUS</code>, <code>ALLOWANCE_MANUAL</code>, <code>OTHER_DEDUCTIONS</code></td>
+<td>Thưởng, phụ cấp, khấu trừ khác nhập tay ở phiếu lương nháp</td>
 </tr>
 </tbody>
 </table>
+<p>Tên biến Global không được trùng biến hệ thống ở trên; riêng <code>SOCIAL_INS</code>, <code>HEALTH_INS</code>, <code>UNEMPLOYMENT_INS</code>, <code>TOTAL_INSURANCE</code>, <code>PIT</code> công ty được tự định nghĩa lại bằng biến Global cùng tên.
+| <code>PERSONAL_DEDUCTION</code>, <code>DEPENDENTS</code>, <code>FAMILY_DEDUCTION</code> | Giảm trừ bản thân, số người phụ thuộc, tổng giảm trừ gia cảnh |
+| <code>HOLIDAY_DAYS</code>, <code>HOLIDAY_OT_HOURS</code> | Ngày lễ hưởng lương, giờ làm ngày lễ |
+| <code>&lt;TÊN&gt;</code>, <code>&lt;TÊN&gt;_OT</code>, <code>&lt;TÊN&gt;_RATE</code>, <code>BAND_PAY</code>, <code>BAND_OT_PAY</code> | Khi bật <em>Khung giờ tính công</em>: mỗi khung có giờ thường, giờ tăng ca, đơn giá của bậc lương; <code>BAND_PAY</code> = tổng giờ × đơn giá các khung, <code>BAND_OT_PAY</code> = tổng giờ OT × đơn giá (chưa nhân hệ số OT) |</p>
 <figure><a href="img/salary-variables.webp" class="zoom"><img src="img/salary-variables.webp" alt="Biến số" loading="lazy" width="1440" height="900"></a><figcaption>Biến số</figcaption></figure>
 
 <h2 id="cong-thuc-luong">Công thức lương</h2>

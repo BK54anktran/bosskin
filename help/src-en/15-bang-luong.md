@@ -32,6 +32,9 @@ Custom variables (attendance bonus, coefficients, etc.) used in formulas. There 
 | `CONTRACT_SALARY`, `ALLOWANCE_<code>` | Salary and allowances under the contract / appendix in effect during the period |
 | `INSURANCE_BASE`, `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` | Insurance salary (with floor / cap applied) and each insurance contribution paid by the employee |
 | `PIT` | Personal income tax (PIT) calculated under the current tax table |
+| `BONUS`, `ALLOWANCE_MANUAL`, `OTHER_DEDUCTIONS` | Bonus, allowance and other deductions entered by hand on the draft payroll |
+
+A Global variable cannot reuse a system variable name above; only `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` and `PIT` may be redefined by the company with a Global variable of the same name.
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Personal deduction, number of dependents, total family deduction |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Paid holiday days, hours worked on holidays |
 | `<NAME>`, `<NAME>_OT`, `<NAME>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | With *Pay time bands* on: each band has regular hours, overtime hours and the salary grade's rate; `BAND_PAY` = sum of hours × band rates, `BAND_OT_PAY` = sum of OT hours × band rates (before any OT multiplier) |

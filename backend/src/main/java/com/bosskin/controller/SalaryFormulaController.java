@@ -33,7 +33,7 @@ public class SalaryFormulaController {
     private final SalaryGradeRepository gradeRepo;
     private final FormulaVariableRepository varRepo;
     private final FormulaEngine formulaEngine;
-    private final com.bosskin.service.TimeBandService timeBandService;
+    private final com.bosskin.service.FormulaValidationService formulaValidation;
 
     @GetMapping
     public ResponseEntity<List<SalaryFormulaDTO>> list(
@@ -62,36 +62,14 @@ public class SalaryFormulaController {
             @RequestBody ValidateRequest body
     ) {
         requirePermission(user, "PAYROLL_VIEW");
-        Map<String, String> globalVars = loadGlobalVars(user.getCompany().getId());
         Map<String, String> privateVars = body.getCustomVars() != null ? body.getCustomVars() : Map.of();
         Map<String, SalaryFormula.DeductionVar> deductionVars = body.getDeductionVars() != null ? body.getDeductionVars() : Map.of();
         Map<String, SalaryFormula.DeductionVar> incomeVars    = body.getIncomeVars()    != null ? body.getIncomeVars()    : Map.of();
         Map<String, SalaryFormula.DeductionVar> allowanceVars = body.getAllowanceVars() != null ? body.getAllowanceVars() : Map.of();
         Map<String, SalaryFormula.DeductionVar> displayVars   = body.getDisplayVars()   != null ? body.getDisplayVars()   : Map.of();
-
-        Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
-        baseForPrivate.addAll(globalVars.keySet());
-        baseForPrivate.addAll(timeBandService.variableNames(user.getCompany().getId()));
-
-        Set<String> allowed = new HashSet<>(baseForPrivate);
-        allowed.addAll(privateVars.keySet());
-        allowed.addAll(deductionVars.keySet());
-        allowed.addAll(incomeVars.keySet());
-        allowed.addAll(allowanceVars.keySet());
-
-        List<String> errPrivate = formulaEngine.validateCustomVars(privateVars, baseForPrivate);
-        List<String> errDeduction = new java.util.ArrayList<>();
-        for (Map<String, SalaryFormula.DeductionVar> group : List.of(deductionVars, incomeVars, allowanceVars, displayVars)) {
-            for (Map.Entry<String, SalaryFormula.DeductionVar> e : group.entrySet()) {
-                if (e.getValue() == null || e.getValue().getExpression() == null) continue;
-                List<String> errs = formulaEngine.validate(e.getValue().getExpression(), allowed);
-                for (String err : errs) errDeduction.add("[" + e.getKey() + "] " + err);
-            }
-        }
-        List<String> errorsGross = formulaEngine.validate(body.getExpressionGross(), allowed);
-        List<String> errorsNet   = formulaEngine.validate(body.getExpressionNet(), allowed);
-        boolean valid = errPrivate.isEmpty() && errDeduction.isEmpty() && errorsGross.isEmpty() && errorsNet.isEmpty();
-        return ResponseEntity.ok(new ValidationResult(valid, errPrivate, errDeduction, errorsGross, errorsNet));
+        var r = formulaValidation.validateFormula(user.getCompany().getId(), body.getExpressionGross(), body.getExpressionNet(),
+            privateVars, deductionVars, incomeVars, allowanceVars, displayVars);
+        return ResponseEntity.ok(new ValidationResult(r.valid(), r.privateVars(), r.deductionVars(), r.gross(), r.net()));
     }
 
     @PostMapping
@@ -181,29 +159,8 @@ public class SalaryFormulaController {
                                   Map<String, SalaryFormula.DeductionVar> allowanceVars,
                                   Map<String, SalaryFormula.DeductionVar> displayVars,
                                   Long companyId) {
-        Map<String, String> globalVars = loadGlobalVars(companyId);
-
-        Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
-        baseForPrivate.addAll(globalVars.keySet());
-        baseForPrivate.addAll(timeBandService.variableNames(companyId));
-
-        Set<String> allowed = new HashSet<>(baseForPrivate);
-        allowed.addAll(privateVars.keySet());
-        allowed.addAll(deductionVars.keySet());
-        allowed.addAll(incomeVars.keySet());
-        allowed.addAll(allowanceVars.keySet());
-
-        List<String> all = new java.util.ArrayList<>();
-        all.addAll(formulaEngine.validateCustomVars(privateVars, baseForPrivate));
-        for (Map<String, SalaryFormula.DeductionVar> group : List.of(deductionVars, incomeVars, allowanceVars, displayVars)) {
-            for (Map.Entry<String, SalaryFormula.DeductionVar> e : group.entrySet()) {
-                if (e.getValue() == null || e.getValue().getExpression() == null) continue;
-                for (String err : formulaEngine.validate(e.getValue().getExpression(), allowed))
-                    all.add("[" + e.getKey() + "] " + err);
-            }
-        }
-        all.addAll(formulaEngine.validate(gross, allowed));
-        all.addAll(formulaEngine.validate(net, allowed));
+        List<String> all = formulaValidation.validateFormula(companyId, gross, net, privateVars,
+            deductionVars, incomeVars, allowanceVars, displayVars).all();
         if (!all.isEmpty()) {
             // Lỗi chi tiết cho FE: "error.formula.invalid|lỗi 1; lỗi 2"
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,

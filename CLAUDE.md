@@ -476,6 +476,12 @@ V48 (chọn khung giờ cho đơn OT) đã thay bằng V49: đơn tăng ca theo 
 - Hết phiên / không token → **401** `error.auth.unauthorized` (`security/RestAuthenticationEntryPoint` trong `SecurityConfig`), **403** = đã đăng nhập nhưng thiếu quyền. FE chỉ tự refresh khi 401 (`api_service.dart`);
   đừng bỏ entry point này — mặc định Spring trả 403 cho token hết hạn nên app để lâu sẽ báo 403 mãi. Test: `UnauthorizedStatusTest`.
 
+## Công thức lương dùng chung (23/10/2026)
+- Chỉ một nơi tính: `FormulaEngine` + `PayrollService.computePayroll` (tạo phiếu tháng / khoảng ngày, tính lại, sửa tay phiếu nháp đều đi qua). Chỉ một nơi kiểm tra: `FormulaValidationService` (`validateFormula`, `validateGlobalVariables`) — màn "kiểm tra" và lúc lưu dùng chung, không copy ở controller.
+- Danh mục biến: mọi biến trong `ALLOWED_VARIABLES` phải có trong `SYSTEM_VARS` (hiện ở tab Biến số + file Excel) và có `var.desc.<tên>` vi + en (test `FormulaCatalogTest`). Thêm biến hệ thống mới → thêm vào cả hai + hai file messages.
+  Tên biến Global không được trùng biến hệ thống: `FormulaEngine.isSystemName` (dùng ở tạo biến và nhập Excel); riêng `OVERRIDABLE_VARS` (`SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE`, `PIT`) công ty được định nghĩa lại bằng biến Global cùng tên (tab Biến số chỉ hiện bản của công ty).
+- Công chuẩn: `WorkCalendarService.standardDaysOf` dùng chung cho biến `STANDARD_WORK_DAYS` của phiếu lương và ước tính chi phí bậc lương tháng ở Tổng quan (theo lịch làm việc của kỳ lương chứa ngày công, `PayrollPeriod.containing`). Test `FormulaConsistencyTest`.
+
 ## Ca làm (Mốc 2b)
 - `WorkShift.shiftType`: `FIXED` | `FLEXIBLE` (linh hoạt: `requiredMinutes` trong khung `startTime–endTime`, thiếu giờ = LATE).
   Loại ca và số phút được snapshot vào `shift_assignments` như giờ ca.
@@ -689,7 +695,7 @@ V48 (chọn khung giờ cho đơn OT) đã thay bằng V49: đơn tăng ca theo 
 - Lúc **duyệt công** (2 chỗ trong `AttendanceController`: `doApprove` + duyệt import) `AttendanceCalculationService.applyBandSnapshot` chia giờ thường + OT theo khung (`TimeBandSplitter`; `AttendanceCalculator.Result` trả thêm
   `regularIntervals/outsideIntervals`) và lưu phút vào `attendances.snap_band_hours` (JSON `{"CODE":{"m","ot"}}`, đọc / ghi bằng `Attendance.readBandMinutes/writeBandMinutes`). Công đã duyệt trước khi bật = không có (biến = 0). Sửa khung không đổi công đã duyệt.
 - Lương: `PayrollService.putBandVars` — `<MÃ>`, `<MÃ>_OT`, `<MÃ>_RATE` cho MỌI khung (kể cả ngừng dùng), `BAND_PAY`, `BAND_OT_PAY` (có trong `FormulaEngine.ALLOWED_VARIABLES` / `SYSTEM_VARS`). Công thức hợp lệ thêm tên khung qua `TimeBandService.variableNames(companyId)`
-  (4 chỗ validate ở `SalaryFormulaController` / `FormulaVariableController`); biến công ty không được trùng tên khung. Đơn giá: `salary_grade_band_rates` (`GET/PUT /salary-grades/{id}/band-rates`); thiếu giá → `error.payroll.band_rate_missing|NV|mã`.
+  (kiểm tra công thức / biến Global ở MỘT chỗ: `FormulaValidationService`); biến công ty không được trùng tên khung. Đơn giá: `salary_grade_band_rates` (`GET/PUT /salary-grades/{id}/band-rates`); thiếu giá → `error.payroll.band_rate_missing|NV|mã`.
 - FE: thẻ ở Cài đặt → Chung (`company_settings/time_band_section.dart`), ô "Đơn giá theo khung giờ" trong hộp Bậc lương (`CompanyFeatureService.timeBand`). Test: `TimeBandTest`, `TimeBandSplitterTest`.
 - Công đã duyệt TRƯỚC khi có khung (hoặc sau khi sửa khung) không có giờ khung → phiếu lương 0: dùng `POST /attendances/recalculate-bands {from,to}` (nút ở thẻ Khung giờ) rồi "Tính lại theo công thức" ở phiếu nháp.
 - Chưa làm: cột giờ theo khung ở bảng công / phiếu lương / Excel xuất, Excel nhập danh mục khung.

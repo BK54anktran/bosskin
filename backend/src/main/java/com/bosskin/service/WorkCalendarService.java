@@ -251,4 +251,16 @@ public class WorkCalendarService {
     }
 
     public record PeriodDays(BigDecimal standardDays, BigDecimal holidayDays) {}
+
+    /**
+     * Công chuẩn của kỳ {@code from..to} — MỘT cách tính cho phiếu lương (biến {@code STANDARD_WORK_DAYS}) và ước tính ở Tổng quan:
+     * công ty bật "công chuẩn theo lịch làm việc" (hoặc kỳ tuỳ chọn {@code forceCalendar}) → theo lịch + ngày lễ; ngược lại số cố định của công ty.
+     */
+    public static BigDecimal standardDaysOf(com.bosskin.entity.Company company, CalendarView calendar, Long departmentId,
+                                            LocalDate from, LocalDate to, boolean forceCalendar) {
+        if (company.isStandardDaysFromCalendar() || forceCalendar) {
+            return calendar.periodDays(departmentId, from, to).standardDays();
+        }
+        return BigDecimal.valueOf(company.getStandardWorkDays());
+    }
 }
