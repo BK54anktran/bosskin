@@ -362,8 +362,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
           showSelectedIcon: false,
           segments: [
             ButtonSegment(value: _Mode.grid, label: Text(s.quickSetupModeGrid)),
-            ButtonSegment(value: _Mode.excel, label: Text(s.quickSetupModeExcel)),
             ButtonSegment(value: _Mode.form, label: Text(s.quickSetupModeForm)),
+            ButtonSegment(value: _Mode.excel, label: Text(s.quickSetupModeExcel)),
           ],
           selected: {_mode},
           onSelectionChanged: (v) => setState(() => _mode = v.first),
@@ -383,16 +383,34 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   }
 
   Widget _modeBody(AppLocalizations s, _StepDef step) {
-    final table = step.tables[_tableIndex.clamp(0, step.tables.length - 1)];
+    final tableIdx = _tableIndex.clamp(0, step.tables.length - 1);
+    final table = step.tables[tableIdx];
+    // Giữ mọi bảng của bước luôn nằm trong cây (ẩn đi khi không dùng) để chuyển bảng / chế độ không mất dòng đang gõ.
+    final grids = Offstage(
+      offstage: _mode != _Mode.grid,
+      child: IndexedStack(
+        index: tableIdx,
+        children: [
+          for (final t in step.tables)
+            EditableRowsGrid(
+              key: _gridKeys.putIfAbsent(t.type, () => GlobalKey<EditableRowsGridState>()),
+              columns: _columnsOf(t),
+              submitLabel: s.quickSetupPreview,
+              onSubmit: (rows) => _submitRows(t, rows),
+            ),
+        ],
+      ),
+    );
+    return Stack(fit: StackFit.expand, children: [
+      grids,
+      if (_mode != _Mode.grid) _otherModeBody(s, step, table),
+    ]);
+  }
+
+  Widget _otherModeBody(AppLocalizations s, _StepDef step, _TableDef table) {
     switch (_mode) {
       case _Mode.grid:
-        final key = _gridKeys.putIfAbsent(table.type, () => GlobalKey<EditableRowsGridState>());
-        return EditableRowsGrid(
-          key: key,
-          columns: _columnsOf(table),
-          submitLabel: s.quickSetupPreview,
-          onSubmit: (rows) => _submitRows(table, rows),
-        );
+        return const SizedBox.shrink();
       case _Mode.excel:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
