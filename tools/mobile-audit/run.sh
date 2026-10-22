@@ -21,7 +21,7 @@ up() {
     CREATE USER IF NOT EXISTS 'bosskin'@'%' IDENTIFIED BY 'bosskin123'; GRANT ALL ON bosskin.* TO 'bosskin'@'%';"
   # Backend (Flyway chạy khi khởi động lần đầu)
   [ -f "$ROOT/backend/target/bosskin-1.0.0.jar" ] || (cd "$ROOT/backend" && mvn -q -DskipTests package)
-  (cd $W && DB_URL="$DBURL" JWT_SECRET="test-secret-for-local-audit-0123456789abcdefghijklmnop" REQUIRE_SYSADMIN_2FA=false SPRING_FLYWAY_ENABLED="${FLYWAY:-true}" SPRING_JPA_HIBERNATE_DDL_AUTO=none \
+  (cd $W && DB_URL="$DBURL" DB_USERNAME=bosskin DB_PASSWORD=bosskin123 JWT_SECRET="test-secret-for-local-audit-0123456789abcdefghijklmnop" REQUIRE_SYSADMIN_2FA=false SPRING_FLYWAY_ENABLED="${FLYWAY:-true}" SPRING_JPA_HIBERNATE_DDL_AUTO=none \
      BOOTSTRAP_SYSADMIN_EMAIL=sys@bosskin.local BOOTSTRAP_SYSADMIN_PASSWORD='SysAudit2026x' APP_DOCUMENTS_STORAGE=local \
      nohup java -jar "$ROOT/backend/target/bosskin-1.0.0.jar" > $W/backend.log 2>&1 &)
   for i in $(seq 1 60); do curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/actuator/health | grep -q 200 && break; sleep 3; done

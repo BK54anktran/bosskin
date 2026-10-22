@@ -54,6 +54,10 @@
      chờ ô `input[type=password]` xuất hiện, kiểm tra đã rời màn đăng nhập, không thì thử lại — `tools/mobile-audit/flow.js` đã làm sẵn, **dùng nó, đừng viết script chụp mới**.
      `page.goto(url)` / tải lại trang giữa chừng cũng hay về màn đăng nhập: điều hướng bằng bước `goto:` (pushState) trong cùng một phiên trình duyệt.
      Backend khởi động chậm: đợi `/actuator/health` = 200 và web `:3000` = 200 rồi mới chụp (`run.sh up` đã chờ).
+   - **Phiên cloud có biến `DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` (MySQL ngoài) — đã gặp 22/10/2026:** `application.yml` đọc `DB_USERNAME` / `DB_PASSWORD` từ môi trường nên chúng ghi đè tài khoản local `bosskin`;
+     backend báo `Access denied for user 'user_…'` khi Flyway kết nối, không lên được, seed lỗi `Connection refused`. `run.sh up` đã đặt `DB_USERNAME=bosskin DB_PASSWORD=bosskin123` riêng cho tiến trình backend
+     (chỉ trỏ MySQL local `/tmp/my8.sock`, không đụng MySQL ngoài). Chạy backend tay thì phải tự đặt hai biến đó; thấy `Access denied` → kiểm tra `env | grep ^DB_` trước. MySQL ngoài từ cloud có thể không tới được
+     (hết thời gian chờ TCP — do Network access / firewall), không tự thử cách khác. Việc này không liên quan `docker`/Testcontainers (test tự dựng MySQL riêng).
    - **Tự xem lại từng ảnh trước khi gửi** (dùng `Read` mở ảnh), đối chiếu với yêu cầu: có đúng chỗ được yêu cầu không, có chữ cắt / tràn / xuống dòng lẻ,
      nút mồ côi, thừa khoảng trắng không. Thấy lỗi bố cục thì sửa rồi chụp lại, **không gửi ảnh còn lỗi rồi mới chờ chủ dự án chê**.
 8. **Giao diện: làm đúng và gọn, không tự thêm.**
