@@ -45,7 +45,11 @@
      trước khi báo xong. Lỗi chỉ ở backend / API: chụp màn hình nơi lỗi hiện ra, kèm đầu ra lệnh gọi API trước / sau nếu cần.
    - Không có ảnh bằng chứng thì không được báo "đã sửa xong". Không chạy được app (thiếu Docker, lỗi dựng…) thì nói rõ lý do, không giả lập kết quả,
      và nêu việc còn chưa kiểm chứng.
-   - Ảnh chụp để trong `/tmp` hoặc thư mục scratchpad, **không commit** (trừ khi cập nhật ảnh trợ giúp / tài liệu theo quy tắc 2).
+   - Ảnh chụp thử / ảnh "trước" / ảnh lỗi để trong `/tmp` hoặc thư mục scratchpad, **không commit**.
+   - **Lưu ảnh làm tư liệu (chủ dự án đặt 23/10/2026):** ảnh "sau khi sửa" đã được chủ dự án duyệt (desktop + điện thoại) của mỗi tính năng / thay đổi giao diện phải **giữ lại** để dựng tài liệu, trợ giúp, video:
+     `python3 tools/docs/luu_anh.py <chu-de> "<màn hình>" "<mô tả>" <ảnh.png>...` → nén webp vào `docs/hinh-anh/<yyyy-mm-dd>-<chu-de>/` và thêm dòng vào mục lục `docs/hinh-anh/README.md`;
+     commit cùng đợt với thay đổi. Chỉ lưu ảnh app thật đã xem lại, không lưu ảnh lỗi bố cục, ảnh trùng, ảnh có dữ liệu thật của khách (dùng công ty mẫu). Đây là tư liệu nguồn, không phải ảnh trợ giúp:
+     ảnh trong `help/img` vẫn do `help/tools/capture.py` chụp theo quy tắc 2.
    - **Luôn chụp cả hai cỡ: desktop 1280×800 và điện thoại 390×844**, gửi cả hai cho chủ dự án. Công cụ: `tools/mobile-audit/flow.js`
      (`NODE_PATH=$(npm root -g) SIZE=390x844 OUT=/tmp/shots node tools/mobile-audit/flow.js goto:/payroll "Bậc lương" "Thêm bậc lương" shot:m1`;
      đổi `SIZE=1280x800` cho desktop; bước `goto:` điều hướng trong app — đừng tải lại trang, hay mất phiên và về màn đăng nhập).
