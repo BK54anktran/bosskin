@@ -2284,5 +2284,10 @@
   "quickSetupCardBody": "Làm xong là chấm công và tính lương được ngay.",
   "quickSetupCardAction": "Tiếp tục thiết lập",
   "quickSetupCardHide": "Ẩn",
-  "quickSetupPaste": "Dán từ Excel"
+  "quickSetupPaste": "Dán từ Excel",
+  "punchNoteEnabled": "Cho nhân viên ghi chú lúc chấm công",
+  "attendanceNotesSearchHint": "Tìm tên hoặc mã nhân viên",
+  "attendanceNotesEmpty": "Không có ghi chú nào trong khoảng ngày này",
+  "attendanceNotesColKind": "Loại",
+  "attendanceNotesColTime": "Giờ"
 }

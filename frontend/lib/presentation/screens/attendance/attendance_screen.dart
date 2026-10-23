@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../data/services/auth_service.dart';
+import '../../../data/services/company_feature_service.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import '../../widgets/actions_menu_button.dart';
 import 'attendance_shared.dart';
 import 'tabs/attendance_timesheet_tab.dart';
 import 'tabs/attendance_day_tab.dart';
+import 'tabs/attendance_notes_tab.dart';
 import 'widgets/bulk_approve_dialog.dart';
 import 'widgets/period_lock_dialog.dart';
 export 'tabs/attendance_day_tab.dart' show AttendanceDayTabKey;
@@ -34,15 +36,32 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   bool _exporting = false;
   bool _importing = false;
 
+  /// V50: tab "Ghi chú" chỉ có khi công ty bật ghi chú lúc chấm công.
+  bool get _hasNotesTab => CompanyFeatureService.instance.punchNote;
+  int get _tabCount => _hasNotesTab ? 5 : 4;
+  bool get _onNotesTab => _hasNotesTab && _tab.index == 4;
+
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 4, vsync: this);
+    _tab = TabController(length: _tabCount, vsync: this);
     _tab.addListener(() => setState(() {}));
+    CompanyFeatureService.instance.addListener(_onFeatureChanged);
+  }
+
+  void _onFeatureChanged() {
+    if (!mounted || _tab.length == _tabCount) return;
+    final old = _tab;
+    setState(() {
+      _tab = TabController(length: _tabCount, vsync: this, initialIndex: old.index.clamp(0, _tabCount - 1));
+      _tab.addListener(() => setState(() {}));
+    });
+    old.dispose();
   }
 
   @override
   void dispose() {
+    CompanyFeatureService.instance.removeListener(_onFeatureChanged);
     _tab.dispose();
     super.dispose();
   }
@@ -77,6 +96,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     Tab(text: s.viewRangeWeek),
                     Tab(text: s.byMonth),
                     Tab(text: s.viewRangeCustom),
+                    if (_hasNotesTab) Tab(text: s.note),
                   ],
                   onTap: (_) => setState(() {}),
                 );
@@ -143,7 +163,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       ),
                     ],
                   ]);
-              final hasActions = canView || canManage;
+              final hasActions = (canView || canManage) && !_onNotesTab;
               if (narrow) {
                 // Điện thoại: các thao tác gom vào một nút "⋯" cạnh hàng tab (nút to không còn chiếm chỗ / bị cắt)
                 return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -180,6 +200,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               AttendanceTimesheetTab(key: _weekKey,   initialMode: AttViewRangeMode.week),
               AttendanceTimesheetTab(key: _monthKey,  initialMode: AttViewRangeMode.payroll),
               AttendanceTimesheetTab(key: _customKey, initialMode: AttViewRangeMode.custom),
+              if (_hasNotesTab) const AttendanceNotesTab(),
             ],
           ),
         ),

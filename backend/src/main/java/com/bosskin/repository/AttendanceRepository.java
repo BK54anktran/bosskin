@@ -289,6 +289,65 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         Pageable pageable
     );
 
+    /** Danh sách ghi chú lúc chấm (V37): dòng công có ghi chú vào hoặc ra; {@code kw} rỗng = không lọc, khác rỗng = "%chữ thường%". */
+    @Query(value = """
+        SELECT a FROM Attendance a
+        JOIN FETCH a.employee e
+        JOIN FETCH e.department
+        WHERE a.date BETWEEN :from AND :to
+          AND e.company.id = :companyId AND a.deleted = false
+          AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND (:employeeId IS NULL OR e.id = :employeeId)
+          AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
+        ORDER BY a.date DESC, a.id DESC
+        """,
+        countQuery = """
+        SELECT COUNT(a) FROM Attendance a
+        JOIN a.employee e
+        WHERE a.date BETWEEN :from AND :to
+          AND e.company.id = :companyId AND a.deleted = false
+          AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND (:employeeId IS NULL OR e.id = :employeeId)
+          AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
+        """)
+    Page<Attendance> findPunchNotes(
+        @Param("from") LocalDate from,
+        @Param("to") LocalDate to,
+        @Param("companyId") Long companyId,
+        @Param("employeeId") Long employeeId,
+        @Param("kw") String kw,
+        Pageable pageable
+    );
+
+    @Query(value = """
+        SELECT a FROM Attendance a
+        JOIN FETCH a.employee e
+        JOIN FETCH e.department
+        WHERE a.date BETWEEN :from AND :to
+          AND e.company.id = :companyId AND a.deleted = false
+          AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND e.department.id IN :deptIds
+          AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
+        ORDER BY a.date DESC, a.id DESC
+        """,
+        countQuery = """
+        SELECT COUNT(a) FROM Attendance a
+        JOIN a.employee e
+        WHERE a.date BETWEEN :from AND :to
+          AND e.company.id = :companyId AND a.deleted = false
+          AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND e.department.id IN :deptIds
+          AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
+        """)
+    Page<Attendance> findPunchNotesWithDeptScope(
+        @Param("from") LocalDate from,
+        @Param("to") LocalDate to,
+        @Param("companyId") Long companyId,
+        @Param("deptIds") Collection<Long> deptIds,
+        @Param("kw") String kw,
+        Pageable pageable
+    );
+
     // Top nhân viên đi muộn — trả về [employeeId, employeeCode, fullName, deptName, lateCount]
     @Query("""
         SELECT e.id, e.employeeCode, e.fullName,

@@ -6708,4 +6708,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickSetupPaste => 'Paste from Excel';
+
+  @override
+  String get punchNoteEnabled =>
+      'Let employees add a note when checking in / out';
+
+  @override
+  String get attendanceNotesSearchHint => 'Search by employee name or code';
+
+  @override
+  String get attendanceNotesEmpty => 'No notes in this date range';
+
+  @override
+  String get attendanceNotesColKind => 'Type';
+
+  @override
+  String get attendanceNotesColTime => 'Time';
 }

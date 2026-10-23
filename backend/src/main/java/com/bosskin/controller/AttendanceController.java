@@ -273,6 +273,45 @@ public class AttendanceController {
         return ResponseEntity.ok(rows);
     }
 
+    /**
+     * Danh sách ghi chú lúc chấm (tab "Ghi chú" ở Chấm công): lọc theo khoảng ngày và tên / mã nhân viên, theo phạm vi ATTENDANCE_VIEW.
+     * Phân trang theo dòng công (một dòng công có thể cho 2 ghi chú: vào và ra).
+     */
+    @GetMapping("/notes")
+    public ResponseEntity<Page<AttendanceDTO.NoteRow>> getPunchNotes(
+        @AuthenticationPrincipal User user,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+        @RequestParam(required = false) String keyword,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "50") int size
+    ) {
+        requirePermission(user, "ATTENDANCE_VIEW");
+        if (!getSelfCompany(user).isPunchNoteEnabled()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.punch_note.disabled");
+        }
+        if (to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 366) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
+        }
+        var pageable = PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 200));
+        String kw = keyword == null || keyword.isBlank() ? "" : "%" + keyword.trim().toLowerCase() + "%";
+        Long companyId = user.getCompany().getId();
+        Set<Long> scopeIds = deptScopeService.resolvedScopes(user.getId(), "ATTENDANCE_VIEW");
+        Page<Attendance> result;
+        if (scopeIds.contains(-1L)) {
+            result = attendanceRepository.findPunchNotes(from, to, companyId, getSelfEmployee(user).getId(), kw, pageable);
+        } else if (!scopeIds.isEmpty()) {
+            Set<Long> deptScope = scopeIds.stream().filter(id -> id != null && id > 0).collect(Collectors.toSet());
+            if (deptScope.isEmpty()) return ResponseEntity.ok(Page.empty(pageable));
+            result = attendanceRepository.findPunchNotesWithDeptScope(from, to, companyId, deptScope, kw, pageable);
+        } else {
+            result = attendanceRepository.findPunchNotes(from, to, companyId, null, kw, pageable);
+        }
+        List<AttendanceDTO.NoteRow> rows = result.getContent().stream()
+            .flatMap(a -> AttendanceDTO.NoteRow.from(a).stream()).toList();
+        return ResponseEntity.ok(new org.springframework.data.domain.PageImpl<>(rows, pageable, result.getTotalElements()));
+    }
+
     /** Danh sách nhân viên để chọn ở bảng công (theo phạm vi ATTENDANCE_VIEW, không cần quyền xem nhân viên). */
     @GetMapping("/employees")
     public ResponseEntity<List<com.bosskin.dto.EmployeeDTO.Response>> getPickerEmployees(@AuthenticationPrincipal User user) {
@@ -1457,8 +1496,9 @@ public class AttendanceController {
         return ResponseEntity.ok(buildSelfToday(user, null, locale));
     }
 
-    /** Ghi chú lúc chấm (tuỳ chọn, ≤ 255 ký tự); rỗng → null. */
-    private static String punchNote(Map<String, Object> body) {
+    /** Ghi chú lúc chấm (tuỳ chọn, ≤ 255 ký tự); rỗng → null. Công ty tắt ghi chú (V50) thì bỏ qua ghi chú app gửi lên. */
+    private String punchNote(User user, Map<String, Object> body) {
+        if (!getSelfCompany(user).isPunchNoteEnabled()) return null;
         Object v = body == null ? null : body.get("note");
         if (v == null) return null;
         String t = v.toString().trim();
@@ -1490,7 +1530,7 @@ public class AttendanceController {
         target.attendance().setStatus(status);
         target.attendance().setCheckInLatitude(lat);
         target.attendance().setCheckInLongitude(lng);
-        target.attendance().setCheckInNote(punchNote(body));
+        target.attendance().setCheckInNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
         if (status == Attendance.Status.LATE && target.shiftStart() != null) {
             alertService.lateCheckIn(employee, now, target.shiftStart());
@@ -1519,7 +1559,7 @@ public class AttendanceController {
         target.attendance().setCheckOut(checkOut);
         target.attendance().setCheckOutLatitude(lat);
         target.attendance().setCheckOutLongitude(lng);
-        target.attendance().setCheckOutNote(punchNote(body));
+        target.attendance().setCheckOutNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
         notifyIfEarlyLeave(employee, target, checkOut);
         return ResponseEntity.ok(buildSelfToday(user, null, locale));

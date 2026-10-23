@@ -103,6 +103,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _deviceBindingEnabled = false;
   bool _checkInWithoutShift = false;
   bool _showPunchLocation = true;
+  bool _punchNoteEnabled = true;
   final _noShiftSessionCtrl = TextEditingController();
   final _noShiftCountedCtrl = TextEditingController();
   static String _hoursText(Object? v) {
@@ -195,6 +196,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _deviceBindingEnabled = attendance['deviceBindingEnabled'] == true;
         _checkInWithoutShift = attendance['checkInWithoutShift'] == true;
         _showPunchLocation = attendance['showPunchLocation'] != false;
+        _punchNoteEnabled = attendance['punchNoteEnabled'] != false;
         _noShiftSessionCtrl.text = _hoursText(attendance['noShiftMaxSessionHours']);
         _noShiftCountedCtrl.text = _hoursText(attendance['noShiftMaxCountedHours']);
         _checkInLat = (attendance['checkInLatitude'] as num?)?.toDouble();
@@ -310,6 +312,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'deviceBindingEnabled': _deviceBindingEnabled,
           'checkInWithoutShift': _checkInWithoutShift,
           'showPunchLocation': _showPunchLocation,
+          'punchNoteEnabled': _punchNoteEnabled,
           'noShiftLimitsSet': true,
           'noShiftMaxSessionHours': double.tryParse(_noShiftSessionCtrl.text.trim().replaceAll(',', '.')),
           'noShiftMaxCountedHours': double.tryParse(_noShiftCountedCtrl.text.trim().replaceAll(',', '.')),
@@ -703,6 +706,12 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             onChanged: (v) => setState(() => _showPunchLocation = v),
                             title: Text(s.showPunchLocationEnabled),
                             subtitle: Text(s.showPunchLocationHint, style: const TextStyle(fontSize: 12)),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _punchNoteEnabled,
+                            onChanged: (v) => setState(() => _punchNoteEnabled = v),
+                            title: Text(s.punchNoteEnabled),
                           ),
                           if (_has('ATT_NOSHIFT'))
                           SwitchListTile(

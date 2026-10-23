@@ -13,6 +13,7 @@ Open **Attendance**. There are four views:
 - **Week** — a 7-day grid.
 - **By month** — each day of one employee (pick them in the *Employee* field).
 - **Custom range** — a summary over several days.
+- **Notes** (only when your company allows check-in notes) — a list of the notes employees typed at check-in / check-out; filter by date range (last 7 days by default) and employee name or code.
 
 Filter by **department**; you only see employees within your assigned scope. Holidays and calendar days off are shaded.
 

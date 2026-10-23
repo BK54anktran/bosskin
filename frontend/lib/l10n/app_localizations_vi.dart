@@ -6691,4 +6691,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quickSetupPaste => 'Dán từ Excel';
+
+  @override
+  String get punchNoteEnabled => 'Cho nhân viên ghi chú lúc chấm công';
+
+  @override
+  String get attendanceNotesSearchHint => 'Tìm tên hoặc mã nhân viên';
+
+  @override
+  String get attendanceNotesEmpty =>
+      'Không có ghi chú nào trong khoảng ngày này';
+
+  @override
+  String get attendanceNotesColKind => 'Loại';
+
+  @override
+  String get attendanceNotesColTime => 'Giờ';
 }

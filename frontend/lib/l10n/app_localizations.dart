@@ -12328,6 +12328,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dán từ Excel'**
   String get quickSetupPaste;
+
+  /// No description provided for @punchNoteEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho nhân viên ghi chú lúc chấm công'**
+  String get punchNoteEnabled;
+
+  /// No description provided for @attendanceNotesSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm tên hoặc mã nhân viên'**
+  String get attendanceNotesSearchHint;
+
+  /// No description provided for @attendanceNotesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có ghi chú nào trong khoảng ngày này'**
+  String get attendanceNotesEmpty;
+
+  /// No description provided for @attendanceNotesColKind.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại'**
+  String get attendanceNotesColKind;
+
+  /// No description provided for @attendanceNotesColTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get attendanceNotesColTime;
 }
 
 class _AppLocalizationsDelegate

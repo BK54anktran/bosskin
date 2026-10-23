@@ -2277,5 +2277,10 @@
   "quickSetupCardBody": "Once done, you can track attendance and run payroll right away.",
   "quickSetupCardAction": "Continue setup",
   "quickSetupCardHide": "Hide",
-  "quickSetupPaste": "Paste from Excel"
+  "quickSetupPaste": "Paste from Excel",
+  "punchNoteEnabled": "Let employees add a note when checking in / out",
+  "attendanceNotesSearchHint": "Search by employee name or code",
+  "attendanceNotesEmpty": "No notes in this date range",
+  "attendanceNotesColKind": "Type",
+  "attendanceNotesColTime": "Time"
 }

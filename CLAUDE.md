@@ -409,7 +409,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V49** (`V49__overtime_request_range.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V50** (`V50__punch_note_enabled.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -435,7 +435,8 @@ Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụ
 V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigned`; tạo nhân viên không chọn phòng ban — form hoặc Excel để trống — thì vào phòng này, `DepartmentService.getOrCreateUnassigned`; `employees.department_id` vẫn NOT NULL; chỉ người xem cả công ty mới tạo được; đầu cột Excel "Phòng ban (*)" cũ vẫn nhận qua khoá `excel.col.employee.departmentCode.alias`, `ExcelI18n.allValues` đọc cả `<khoá>.alias`; test `OptionalDepartmentTest`)
 V47 loại lương tháng cho bậc lương (`salary_grades.pay_type` thêm `MONTHLY`; Dashboard ước tính chi phí theo `BASE_RATE / công chuẩn / giờ-ngày`; import Excel báo `error.grade.pay_type_invalid` thay vì rơi về DAILY; test `SalaryGradeMonthlyTest`)
 V48 (chọn khung giờ cho đơn OT) đã thay bằng V49: đơn tăng ca theo khoảng giờ (`attendance_requests.requested_overtime_from/_to`; form chỉ còn "Từ giờ – Đến giờ", chấm công tự tính trong ca / ngoài ca, ngày / đêm và chia khung giờ tính công đúng từng phút; đơn cũ số phút vẫn tính như trước; hệ số OT do công ty tự đặt bằng biến Global; giờ ngoài mọi khung vẫn là giờ thường, không dồn sang khung nào; test `OvertimeRangeTest`, `TimeBandTest`, `TimeBandSplitterTest`)
-→ Migration tiếp theo phải là **V50**
+V50 công tắc công ty `companies.punch_note_enabled` (mặc định bật; Cài đặt công ty → Chấm công → "Cho nhân viên ghi chú lúc chấm công"; tắt → màn Check-in ẩn ô ghi chú, Chấm công ẩn tab "Ghi chú" (`CompanyFeatureService.punchNote`), `AttendanceController.punchNote` bỏ qua ghi chú gửi lên, `GET /attendances/notes` trả 403 `error.punch_note.disabled`; ghi chú đã lưu giữ nguyên). Tab "Ghi chú" (`attendance/tabs/attendance_notes_tab.dart`, `GET /api/v1/attendances/notes?from&to&keyword&page&size`, ATTENDANCE_VIEW + phạm vi phòng ban; phân trang theo dòng công — một dòng công có ghi chú vào + ra cho 2 dòng danh sách; test `PunchNoteListTest`)
+→ Migration tiếp theo phải là **V51**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

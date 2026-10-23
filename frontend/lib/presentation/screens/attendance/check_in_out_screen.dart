@@ -1,3 +1,4 @@
+import '../../../data/services/company_feature_service.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -314,7 +315,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                         ? _formatHours(att!.workingHours!)
                         : '',
                   ),
-                  ...[
+                  if (CompanyFeatureService.instance.punchNote) ...[
                     const SizedBox(height: 16),
                     TextField(
                       controller: _noteCtrl,

@@ -92,6 +92,11 @@ public class Company extends BaseEntity {
     @Builder.Default
     private boolean showPunchLocation = true;
 
+    /** V50: cho nhân viên nhập ghi chú lúc chấm vào / ra; tắt thì ẩn ô ghi chú + tab "Ghi chú", API bỏ qua ghi chú gửi lên. */
+    @Column(name = "punch_note_enabled", nullable = false)
+    @Builder.Default
+    private boolean punchNoteEnabled = true;
+
     /** V34: quá số phút này từ lúc chấm vào không theo ca thì không chấm ra được nữa (NULL = 24 giờ). */
     @Column(name = "no_shift_max_session_minutes")
     private Integer noShiftMaxSessionMinutes;
