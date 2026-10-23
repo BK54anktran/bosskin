@@ -36,44 +36,71 @@
 <body>
   <script src="env.js"></script>
   <script>
-    // Nút cài một chạm cho Android: trang giới thiệu mở app với ?cai-dat=1 → hiện thanh "Cài đặt"; bấm thì Chrome hỏi xác nhận.
-    // Trình duyệt không hỗ trợ (iPhone, Firefox, trình duyệt trong app) hoặc đã cài rồi thì không hiện gì.
+    // Thanh "Cài đặt" khi trang giới thiệu mở app với ?cai-dat=1.
+    //  - Android / máy tính (Chrome, Edge…): bắt beforeinstallprompt → bấm "Cài đặt" thì trình duyệt tự hỏi xác nhận.
+    //  - iPhone / iPad: Apple không cho trang web tự cài → nút "Mở Chia sẻ" mở bảng Chia sẻ (navigator.share), chọn "Thêm vào MH chính".
+    // Trình duyệt không hỗ trợ hoặc app đã cài rồi (chạy dạng ứng dụng) thì không hiện gì.
     (function () {
       if (!/[?&]cai-dat(=|&|$)/.test(location.search)) return;
-      if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return;
+      if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) return;
       var vi = (navigator.language || 'vi').toLowerCase().indexOf('vi') === 0;
+      var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var bar = null;
       function hide() { if (bar && bar.parentNode) bar.parentNode.removeChild(bar); bar = null; }
-      function show(ev) {
-        bar = document.createElement('div');
-        bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;background:#fff;border-radius:14px;' +
-          'box-shadow:0 6px 24px rgba(0,0,0,.28);padding:12px 14px;display:flex;align-items:center;gap:12px;' +
-          'font:500 15px Roboto,Arial,sans-serif;color:#1b2540;max-width:480px;margin:0 auto';
-        var icon = document.createElement('img');
+      function el(tag, css, text) {
+        var e = document.createElement(tag);
+        if (css) e.style.cssText = css;
+        if (text) e.textContent = text;
+        return e;
+      }
+      // sub: dòng phụ dưới tên; hint: dòng hướng dẫn (có thể rỗng); label: chữ nút; act: việc khi bấm nút
+      function show(sub, hint, label, act) {
+        hide();
+        bar = el('div', 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;' +
+          'background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:12px 14px;max-width:480px;margin:0 auto;' +
+          'font:500 15px -apple-system,Roboto,Arial,sans-serif;color:#1b2540');
+        var row = el('div', 'display:flex;align-items:center;gap:12px');
+        var icon = el('img', 'border-radius:10px');
         icon.src = 'icons/Icon-192.png'; icon.width = 40; icon.height = 40; icon.alt = '';
-        icon.style.cssText = 'border-radius:10px';
-        var txt = document.createElement('div');
-        txt.style.cssText = 'flex:1;line-height:1.25';
-        var b = document.createElement('b'); b.textContent = 'BossKin';
-        var sub = document.createElement('div');
-        sub.style.cssText = 'font-weight:400;font-size:13px;color:#5b6784';
-        sub.textContent = vi ? 'Cài lên màn hình chính' : 'Add to home screen';
-        txt.appendChild(b); txt.appendChild(sub);
-        var ok = document.createElement('button');
-        ok.type = 'button'; ok.textContent = vi ? 'Cài đặt' : 'Install';
-        ok.style.cssText = 'background:#2563eb;color:#fff;border:0;border-radius:20px;padding:10px 18px;font:600 15px Roboto,Arial,sans-serif;cursor:pointer';
-        ok.onclick = function () {
-          ev.prompt();
-          if (ev.userChoice) ev.userChoice.then(hide, hide); else hide();
-        };
-        var x = document.createElement('button');
-        x.type = 'button'; x.textContent = '\u2715'; x.setAttribute('aria-label', vi ? 'Đóng' : 'Close');
-        x.style.cssText = 'background:none;border:0;color:#8a93a6;font-size:20px;padding:0 2px;cursor:pointer';
-        x.onclick = hide;
-        bar.appendChild(icon); bar.appendChild(txt); bar.appendChild(ok); bar.appendChild(x);
+        var txt = el('div', 'flex:1;line-height:1.25');
+        txt.appendChild(el('b', '', 'BossKin'));
+        txt.appendChild(el('div', 'font-weight:400;font-size:13px;color:#5b6784', sub));
+        row.appendChild(icon); row.appendChild(txt);
+        if (act) {
+          var ok = el('button', 'background:#2563eb;color:#fff;border:0;border-radius:20px;padding:10px 16px;font:600 15px -apple-system,Roboto,Arial,sans-serif;cursor:pointer', label);
+          ok.type = 'button'; ok.onclick = act;
+          row.appendChild(ok);
+        }
+        var x = el('button', 'background:none;border:0;color:#8a93a6;font-size:20px;padding:0 2px;cursor:pointer', '\u2715');
+        x.type = 'button'; x.setAttribute('aria-label', vi ? 'Đóng' : 'Close'); x.onclick = hide;
+        row.appendChild(x);
+        bar.appendChild(row);
+        if (hint) bar.appendChild(el('div', 'margin-top:10px;font-weight:400;font-size:13px;color:#5b6784;line-height:1.4', hint));
         document.body.appendChild(bar);
       }
-      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); show(e); });
+      if (isIos) {
+        var iosHint = vi ? 'Bấm \u201cMở Chia sẻ\u201d \u2192 chọn \u201cThêm vào MH chính\u201d \u2192 bấm \u201cThêm\u201d.'
+                         : 'Tap \u201cShare\u201d \u2192 choose \u201cAdd to Home Screen\u201d \u2192 tap \u201cAdd\u201d.';
+        var iosSub = vi ? 'Thêm vào màn hình chính' : 'Add to Home Screen';
+        document.addEventListener('DOMContentLoaded', function () {
+          if (navigator.share) {
+            show(iosSub, iosHint, vi ? 'Mở Chia sẻ' : 'Share', function () {
+              // chia sẻ địa chỉ trang hiện tại, bỏ ?cai-dat để biểu tượng mở thẳng app
+              navigator.share({ title: 'BossKin', url: location.origin + location.pathname }).then(hide, function () { /* người dùng đóng bảng chia sẻ: giữ thanh */ });
+            });
+          } else {
+            show(iosSub, vi ? 'Bấm nút Chia sẻ ở thanh Safari \u2192 \u201cThêm vào MH chính\u201d \u2192 \u201cThêm\u201d.' : 'Tap the Share button in Safari \u2192 \u201cAdd to Home Screen\u201d \u2192 \u201cAdd\u201d.', '', null);
+          }
+        });
+        return;
+      }
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        show(vi ? 'Cài lên màn hình chính' : 'Add to home screen', '', vi ? 'Cài đặt' : 'Install', function () {
+          e.prompt();
+          if (e.userChoice) e.userChoice.then(hide, hide); else hide();
+        });
+      });
       window.addEventListener('appinstalled', hide);
     })();
   </script>
