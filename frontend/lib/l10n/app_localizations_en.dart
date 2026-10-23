@@ -6722,7 +6722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifGroupMine => 'Mine';
 
   @override
-  String get notifGroupManager => 'As a manager';
+  String get notifGroupManager => 'Manager';
 
   @override
   String get notifGroupHr => 'HR & admin';

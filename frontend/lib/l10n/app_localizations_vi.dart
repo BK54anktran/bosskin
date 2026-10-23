@@ -6705,7 +6705,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifGroupMine => 'Của tôi';
 
   @override
-  String get notifGroupManager => 'Với tư cách quản lý';
+  String get notifGroupManager => 'Quản lý';
 
   @override
   String get notifGroupHr => 'Nhân sự & quản trị';

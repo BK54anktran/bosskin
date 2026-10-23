@@ -12356,7 +12356,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifGroupManager.
   ///
   /// In vi, this message translates to:
-  /// **'Với tư cách quản lý'**
+  /// **'Quản lý'**
   String get notifGroupManager;
 
   /// No description provided for @notifGroupHr.

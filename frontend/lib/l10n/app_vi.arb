@@ -2289,7 +2289,7 @@
   "companyGroupLocationDevice": "Vị trí & thiết bị",
   "companyGroupShiftSchedule": "Ca & lịch làm việc",
   "notifGroupMine": "Của tôi",
-  "notifGroupManager": "Với tư cách quản lý",
+  "notifGroupManager": "Quản lý",
   "notifGroupHr": "Nhân sự & quản trị",
   "notifGroupCount": "{on}/{total} bật",
   "notifCatRequestResultTitle": "Kết quả duyệt đơn",

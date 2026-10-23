@@ -2282,7 +2282,7 @@
   "companyGroupLocationDevice": "Location & device",
   "companyGroupShiftSchedule": "Shifts & scheduling",
   "notifGroupMine": "Mine",
-  "notifGroupManager": "As a manager",
+  "notifGroupManager": "Manager",
   "notifGroupHr": "HR & admin",
   "notifGroupCount": "{on}/{total} on",
   "notifCatRequestResultTitle": "Request results",

@@ -30,7 +30,7 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-23 | cai-dat-cong-ty-nhom-gap | Cài đặt công ty → Chung | phone 390×844 | Nhóm Giờ làm & tính công, gồm Khung giờ (điện thoại) | [gio-lam-tinh-cong-phone.webp](2026-10-23-cai-dat-cong-ty-nhom-gap/gio-lam-tinh-cong-phone.webp) |
 | 2026-10-23 | cai-dat-cong-ty-nhom-gap | Cài đặt công ty → Chung | phone 390×844 | Nhóm Lương (điện thoại) | [luong-phone.webp](2026-10-23-cai-dat-cong-ty-nhom-gap/luong-phone.webp) |
 | 2026-10-23 | cai-dat-cong-ty-nhom-gap | Cài đặt công ty → Chung | desktop 1280×800 | Nhóm Giờ làm & tính công mở, thanh Lưu cố định bên phải (desktop) | [gio-lam-tinh-cong-desktop.webp](2026-10-23-cai-dat-cong-ty-nhom-gap/gio-lam-tinh-cong-desktop.webp) |
-| 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (quản lý, điện thoại) | phone 390×844 | Nhóm Của tôi + Với tư cách quản lý, chỉ hiện mục đủ quyền | [gd-390-b.webp](2026-10-23-thong-bao-cai-dat/gd-390-b.webp) |
-| 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (quản lý, desktop) | desktop 1280×800 | Nhóm Của tôi + Với tư cách quản lý | [gd-1280-b.webp](2026-10-23-thong-bao-cai-dat/gd-1280-b.webp) |
 | 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (nhân sự, điện thoại) | phone 390×844 | Nhóm Nhân sự & quản trị | [ad-390-open.webp](2026-10-23-thong-bao-cai-dat/ad-390-open.webp) |
 | 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (nhân sự, desktop) | desktop 1280×800 | Nhóm Nhân sự & quản trị | [ad-1280-open.webp](2026-10-23-thong-bao-cai-dat/ad-1280-open.webp) |
+| 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (quản lý, điện thoại) | phone 390×844 | Nhóm Của tôi + Quản lý, chỉ hiện mục đủ quyền | [gd2-390.webp](2026-10-23-thong-bao-cai-dat/gd2-390.webp) |
+| 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (quản lý, desktop) | desktop 1280×800 | Nhóm Của tôi + Quản lý | [gd2-1280.webp](2026-10-23-thong-bao-cai-dat/gd2-1280.webp) |
