@@ -836,7 +836,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
             border: Border(top: BorderSide(color: AppTheme.border)),
           ),
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          alignment: Alignment.centerLeft,
+          alignment: Alignment.centerRight,
           child: FilledButton.icon(
             onPressed: _saving ? null : _save,
             icon: const Icon(Icons.save_outlined),
