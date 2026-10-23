@@ -2,9 +2,11 @@
 window.BOSSKIN = {
   // Trang đăng nhập app web. '' = ẩn nút "Đăng nhập" (khi app chưa lên mạng). 8099 = chạy thử trên máy dev.
   appUrl: location.port === '8099' ? 'http://localhost:3000/login' : 'https://app.bosskin.io.vn/login',
-  // File cài cho Android (nút "Tải cho Android" ở mục Cài đặt). '' = nút Android chỉ hướng dẫn thêm lối tắt trình duyệt.
+  // File cài cho Android (nút "Tải cho Android" ở mục Cài đặt). '' = nút Android cài bằng trình duyệt (nút "Cài đặt" một chạm, giống iPhone).
   // File do máy dev build + ký khoá phát hành rồi đưa lên release "app-latest" (landing/README.md).
-  apkUrl: 'https://github.com/BK54anktran/bosskin-releases/releases/download/app-latest/bosskin.apk',
+  // TẠM ẨN (23/10/2026): app còn sửa nhiều, không để người dùng tải file liên tục. Cần mở lại → điền:
+  //   'https://github.com/BK54anktran/bosskin-releases/releases/download/app-latest/bosskin.apk'
+  apkUrl: '',
   // Nơi nhận form dùng thử (phải có một trong hai), theo thứ tự ưu tiên:
   //  1. apiUrl — backend BossKin (vd 'https://api.ten-mien.vn'), xem ở /admin → Yêu cầu dùng thử;
   //  2. supabaseUrl + supabaseKey — bảng trial_requests trên Supabase.

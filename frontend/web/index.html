@@ -35,6 +35,48 @@
 </head>
 <body>
   <script src="env.js"></script>
+  <script>
+    // Nút cài một chạm cho Android: trang giới thiệu mở app với ?cai-dat=1 → hiện thanh "Cài đặt"; bấm thì Chrome hỏi xác nhận.
+    // Trình duyệt không hỗ trợ (iPhone, Firefox, trình duyệt trong app) hoặc đã cài rồi thì không hiện gì.
+    (function () {
+      if (!/[?&]cai-dat(=|&|$)/.test(location.search)) return;
+      if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return;
+      var vi = (navigator.language || 'vi').toLowerCase().indexOf('vi') === 0;
+      var bar = null;
+      function hide() { if (bar && bar.parentNode) bar.parentNode.removeChild(bar); bar = null; }
+      function show(ev) {
+        bar = document.createElement('div');
+        bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;background:#fff;border-radius:14px;' +
+          'box-shadow:0 6px 24px rgba(0,0,0,.28);padding:12px 14px;display:flex;align-items:center;gap:12px;' +
+          'font:500 15px Roboto,Arial,sans-serif;color:#1b2540;max-width:480px;margin:0 auto';
+        var icon = document.createElement('img');
+        icon.src = 'icons/Icon-192.png'; icon.width = 40; icon.height = 40; icon.alt = '';
+        icon.style.cssText = 'border-radius:10px';
+        var txt = document.createElement('div');
+        txt.style.cssText = 'flex:1;line-height:1.25';
+        var b = document.createElement('b'); b.textContent = 'BossKin';
+        var sub = document.createElement('div');
+        sub.style.cssText = 'font-weight:400;font-size:13px;color:#5b6784';
+        sub.textContent = vi ? 'Cài lên màn hình chính' : 'Add to home screen';
+        txt.appendChild(b); txt.appendChild(sub);
+        var ok = document.createElement('button');
+        ok.type = 'button'; ok.textContent = vi ? 'Cài đặt' : 'Install';
+        ok.style.cssText = 'background:#2563eb;color:#fff;border:0;border-radius:20px;padding:10px 18px;font:600 15px Roboto,Arial,sans-serif;cursor:pointer';
+        ok.onclick = function () {
+          ev.prompt();
+          if (ev.userChoice) ev.userChoice.then(hide, hide); else hide();
+        };
+        var x = document.createElement('button');
+        x.type = 'button'; x.textContent = '\u2715'; x.setAttribute('aria-label', vi ? 'Đóng' : 'Close');
+        x.style.cssText = 'background:none;border:0;color:#8a93a6;font-size:20px;padding:0 2px;cursor:pointer';
+        x.onclick = hide;
+        bar.appendChild(icon); bar.appendChild(txt); bar.appendChild(ok); bar.appendChild(x);
+        document.body.appendChild(bar);
+      }
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); show(e); });
+      window.addEventListener('appinstalled', hide);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
