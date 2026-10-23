@@ -5829,12 +5829,6 @@ abstract class AppLocalizations {
   /// **'Tất cả'**
   String get excelFilterAll;
 
-  /// No description provided for @notificationSettings.
-  ///
-  /// In vi, this message translates to:
-  /// **'Cài đặt thông báo'**
-  String get notificationSettings;
-
   /// No description provided for @shiftReminderTitle.
   ///
   /// In vi, this message translates to:
@@ -11363,18 +11357,6 @@ abstract class AppLocalizations {
   /// **'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.'**
   String get notificationsNoDevice;
 
-  /// No description provided for @managerAlertsTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Báo cho quản lý'**
-  String get managerAlertsTitle;
-
-  /// No description provided for @managerAlertsDesc.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư.'**
-  String get managerAlertsDesc;
-
   /// No description provided for @lateAlertTitle.
   ///
   /// In vi, this message translates to:
@@ -12364,6 +12346,126 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ca & lịch làm việc'**
   String get companyGroupShiftSchedule;
+
+  /// No description provided for @notifGroupMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của tôi'**
+  String get notifGroupMine;
+
+  /// No description provided for @notifGroupManager.
+  ///
+  /// In vi, this message translates to:
+  /// **'Với tư cách quản lý'**
+  String get notifGroupManager;
+
+  /// No description provided for @notifGroupHr.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân sự & quản trị'**
+  String get notifGroupHr;
+
+  /// No description provided for @notifGroupCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{on}/{total} bật'**
+  String notifGroupCount(int on, int total);
+
+  /// No description provided for @notifCatRequestResultTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả duyệt đơn'**
+  String get notifCatRequestResultTitle;
+
+  /// No description provided for @notifCatRequestResultDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nghỉ, sửa công, đổi ca, sửa hồ sơ, tài liệu được duyệt hoặc từ chối'**
+  String get notifCatRequestResultDesc;
+
+  /// No description provided for @notifCatPayrollTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu lương'**
+  String get notifCatPayrollTitle;
+
+  /// No description provided for @notifCatPayrollDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu lương được duyệt, lương đã chi trả'**
+  String get notifCatPayrollDesc;
+
+  /// No description provided for @notifCatShiftChangedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ca làm bị thay đổi'**
+  String get notifCatShiftChangedTitle;
+
+  /// No description provided for @notifCatShiftChangedDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng nghiệp đổi ca với bạn và được duyệt'**
+  String get notifCatShiftChangedDesc;
+
+  /// No description provided for @notifCatShiftRegistrationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đợt đăng ký lịch mở'**
+  String get notifCatShiftRegistrationTitle;
+
+  /// No description provided for @notifCatShiftRegistrationDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có đợt đăng ký lịch làm việc mới'**
+  String get notifCatShiftRegistrationDesc;
+
+  /// No description provided for @notifCatTeamApprovalTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn chờ tôi duyệt'**
+  String get notifCatTeamApprovalTitle;
+
+  /// No description provided for @notifCatTeamApprovalDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ phép, sửa công, đổi ca của nhân viên bạn quản lý'**
+  String get notifCatTeamApprovalDesc;
+
+  /// No description provided for @notifCatContractExpiringTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hợp đồng sắp hết hạn'**
+  String get notifCatContractExpiringTitle;
+
+  /// No description provided for @notifCatContractExpiringDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn đúng số ngày báo trước, 7 ngày và 0 ngày'**
+  String get notifCatContractExpiringDesc;
+
+  /// No description provided for @notifCatDocumentExpiringTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu sắp hết hạn'**
+  String get notifCatDocumentExpiringTitle;
+
+  /// No description provided for @notifCatDocumentExpiringDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn đúng số ngày báo trước, 7 ngày và 0 ngày'**
+  String get notifCatDocumentExpiringDesc;
+
+  /// No description provided for @notifCatProfileEditTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu sửa hồ sơ mới'**
+  String get notifCatProfileEditTitle;
+
+  /// No description provided for @notifCatProfileEditDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên gửi yêu cầu sửa thông tin hồ sơ'**
+  String get notifCatProfileEditDesc;
 }
 
 class _AppLocalizationsDelegate

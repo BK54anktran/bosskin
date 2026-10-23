@@ -1049,7 +1049,6 @@
   ,"excelFilterMonth": "Month"
   ,"excelFilterStatus": "Status"
   ,"excelFilterAll": "All"
-  ,"notificationSettings": "Notification settings"
   ,"shiftReminderTitle": "Shift reminder"
   ,"shiftReminderDesc": "Receive a notification before your shift starts"
   ,"shiftReminderMinutesLabel": "Remind before (minutes)"
@@ -2090,8 +2089,6 @@
   ,"notificationsSharedHintShort": "The inbox is shared across every device signed in to this account."
   ,"notificationsPushOn": "Receiving push alerts on one device (the one you turned them on last)"
   ,"notificationsNoDevice": "No device receives push alerts yet — turn on a reminder below and save on your phone."
-  ,"managerAlertsTitle": "Manager alerts"
-  ,"managerAlertsDesc": "Shown only if you are a direct manager. Sent to the device that receives your alerts and kept in your inbox."
   ,"lateAlertTitle": "Employee is late"
   ,"lateAlertDesc": "Notify when someone you manage checks in late for their shift."
   ,"earlyLeaveAlertTitle": "Employee leaves early"
@@ -2283,5 +2280,26 @@
   "companyGroupWorkTime": "Work hours & time bands",
   "companyGroupPunchMode": "How employees check in",
   "companyGroupLocationDevice": "Location & device",
-  "companyGroupShiftSchedule": "Shifts & scheduling"
+  "companyGroupShiftSchedule": "Shifts & scheduling",
+  "notifGroupMine": "Mine",
+  "notifGroupManager": "As a manager",
+  "notifGroupHr": "HR & admin",
+  "notifGroupCount": "{on}/{total} on",
+  "notifCatRequestResultTitle": "Request results",
+  "notifCatRequestResultDesc": "Leave, attendance correction, shift swap, profile change and document approved or rejected",
+  "notifCatPayrollTitle": "Payslip",
+  "notifCatPayrollDesc": "Payslip approved, salary paid",
+  "notifCatShiftChangedTitle": "Shift changed",
+  "notifCatShiftChangedDesc": "A colleague swapped a shift with you and it was approved",
+  "notifCatShiftRegistrationTitle": "Schedule registration open",
+  "notifCatShiftRegistrationDesc": "A new work schedule registration round opened",
+  "notifCatTeamApprovalTitle": "Requests waiting for me",
+  "notifCatTeamApprovalDesc": "Leave, attendance correction and shift swap from people you manage",
+  "notifCatContractExpiringTitle": "Contracts expiring",
+  "notifCatContractExpiringDesc": "At the warning days, 7 days and 0 days left",
+  "notifCatDocumentExpiringTitle": "Documents expiring",
+  "notifCatDocumentExpiringDesc": "At the warning days, 7 days and 0 days left",
+  "notifCatProfileEditTitle": "New profile change request",
+  "notifCatProfileEditDesc": "An employee requested a change to their profile",
+  "@notifGroupCount": { "placeholders": { "on": { "type": "int" }, "total": { "type": "int" } } }
 }

@@ -3005,9 +3005,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelFilterAll => 'Tất cả';
 
   @override
-  String get notificationSettings => 'Cài đặt thông báo';
-
-  @override
   String get shiftReminderTitle => 'Nhắc nhở ca làm';
 
   @override
@@ -6147,13 +6144,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.';
 
   @override
-  String get managerAlertsTitle => 'Báo cho quản lý';
-
-  @override
-  String get managerAlertsDesc =>
-      'Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư.';
-
-  @override
   String get lateAlertTitle => 'Nhân viên đi trễ';
 
   @override
@@ -6710,4 +6700,73 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get companyGroupShiftSchedule => 'Ca & lịch làm việc';
+
+  @override
+  String get notifGroupMine => 'Của tôi';
+
+  @override
+  String get notifGroupManager => 'Với tư cách quản lý';
+
+  @override
+  String get notifGroupHr => 'Nhân sự & quản trị';
+
+  @override
+  String notifGroupCount(int on, int total) {
+    return '$on/$total bật';
+  }
+
+  @override
+  String get notifCatRequestResultTitle => 'Kết quả duyệt đơn';
+
+  @override
+  String get notifCatRequestResultDesc =>
+      'Đơn nghỉ, sửa công, đổi ca, sửa hồ sơ, tài liệu được duyệt hoặc từ chối';
+
+  @override
+  String get notifCatPayrollTitle => 'Phiếu lương';
+
+  @override
+  String get notifCatPayrollDesc => 'Phiếu lương được duyệt, lương đã chi trả';
+
+  @override
+  String get notifCatShiftChangedTitle => 'Ca làm bị thay đổi';
+
+  @override
+  String get notifCatShiftChangedDesc =>
+      'Đồng nghiệp đổi ca với bạn và được duyệt';
+
+  @override
+  String get notifCatShiftRegistrationTitle => 'Đợt đăng ký lịch mở';
+
+  @override
+  String get notifCatShiftRegistrationDesc =>
+      'Có đợt đăng ký lịch làm việc mới';
+
+  @override
+  String get notifCatTeamApprovalTitle => 'Đơn chờ tôi duyệt';
+
+  @override
+  String get notifCatTeamApprovalDesc =>
+      'Nghỉ phép, sửa công, đổi ca của nhân viên bạn quản lý';
+
+  @override
+  String get notifCatContractExpiringTitle => 'Hợp đồng sắp hết hạn';
+
+  @override
+  String get notifCatContractExpiringDesc =>
+      'Còn đúng số ngày báo trước, 7 ngày và 0 ngày';
+
+  @override
+  String get notifCatDocumentExpiringTitle => 'Tài liệu sắp hết hạn';
+
+  @override
+  String get notifCatDocumentExpiringDesc =>
+      'Còn đúng số ngày báo trước, 7 ngày và 0 ngày';
+
+  @override
+  String get notifCatProfileEditTitle => 'Yêu cầu sửa hồ sơ mới';
+
+  @override
+  String get notifCatProfileEditDesc =>
+      'Nhân viên gửi yêu cầu sửa thông tin hồ sơ';
 }

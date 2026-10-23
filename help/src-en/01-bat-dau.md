@@ -70,7 +70,8 @@ open the **Notifications** menu (*My space* group) to see everything, mark as re
 
 - **The inbox follows your account**: a notification sent to phone A is still there when you sign in on device B (another phone or a computer).
   Settings are saved per account too. Push alerts (shown outside the app) go to one device only — the one where you turned them on last.
-- **Settings** tab: **Shift reminder** (get a notification before your shift starts), **Quick check-in / check-out notification** (a clock-in/out button right in the notification, phone),
+- The **Settings** tab is split into collapsible groups (several can be open at once; the sub-line shows how many items are on): **Mine**, **As a manager**, **HR & admin**. Only the groups / items you have permission for, and whose feature your company has turned on, are shown. *Mine* also has **Request results** (leave, attendance correction, shift swap, profile change, document approved / rejected), **Payslip** (approved, paid), **Shift changed** and **Schedule registration open**; *As a manager* has **Requests waiting for me**; *HR & admin* has **Contracts expiring**, **Documents expiring** and **New profile change request**. In detail:
+  **Shift reminder** (get a notification before your shift starts), **Quick check-in / check-out notification** (a clock-in/out button right in the notification, phone),
   and — if you are a direct manager of employees — **Manager alerts**: **Employee is late** / **Employee leaves early** (notified when someone you manage
   checks in late or checks out before the shift ends, using the company's tolerance) and **Employee is absent** (notified when someone has a shift but still has not checked in
   after it started; set the delay in **Alert after shift start (minutes)**, from 5 to 120, default 15). Each shift is reported only once; flexible shifts, public holidays and days with an approved leave are skipped.

@@ -37,6 +37,7 @@ public class PushService {
 
     /** Lưu hộp thư + đẩy tới thiết bị của tài khoản. {@code data} có thể null; khoá "type" trong data được thêm tự động. */
     public void notifyUser(User user, String type, String title, String body, Map<String, String> data) {
+        if (!user.wantsNotification(type)) return;
         record(user.getId(), type, title, body, data);
         Map<String, String> payload = new HashMap<>(data != null ? data : Map.of());
         payload.put("type", type);

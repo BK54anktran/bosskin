@@ -6,8 +6,9 @@ class CollapsibleCard extends StatelessWidget {
   final String title;
   final List<Widget> children;
   final bool initiallyExpanded;
+  final String? subtitle;
 
-  const CollapsibleCard({super.key, required this.title, required this.children, this.initiallyExpanded = false});
+  const CollapsibleCard({super.key, required this.title, required this.children, this.initiallyExpanded = false, this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +24,7 @@ class CollapsibleCard extends StatelessWidget {
           expandedAlignment: Alignment.centerLeft,
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: subtitle == null ? null : Text(subtitle!, style: const TextStyle(fontSize: 12)),
           children: children,
         ),
       ),

@@ -1052,7 +1052,6 @@
   ,"excelFilterMonth": "Tháng"
   ,"excelFilterStatus": "Trạng thái"
   ,"excelFilterAll": "Tất cả"
-  ,"notificationSettings": "Cài đặt thông báo"
   ,"shiftReminderTitle": "Nhắc nhở ca làm"
   ,"shiftReminderDesc": "Nhận thông báo trước khi ca bắt đầu"
   ,"shiftReminderMinutesLabel": "Nhắc trước (phút)"
@@ -2097,8 +2096,6 @@
   ,"notificationsSharedHintShort": "Hộp thư dùng chung cho mọi thiết bị đăng nhập tài khoản này."
   ,"notificationsPushOn": "Đang nhận thông báo đẩy trên một thiết bị (máy bật sau cùng)"
   ,"notificationsNoDevice": "Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại."
-  ,"managerAlertsTitle": "Báo cho quản lý"
-  ,"managerAlertsDesc": "Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư."
   ,"lateAlertTitle": "Nhân viên đi trễ"
   ,"lateAlertDesc": "Báo khi nhân viên bạn quản lý check-in trễ so với ca."
   ,"earlyLeaveAlertTitle": "Nhân viên về sớm"
@@ -2290,5 +2287,26 @@
   "companyGroupWorkTime": "Giờ làm & tính công",
   "companyGroupPunchMode": "Cách chấm công",
   "companyGroupLocationDevice": "Vị trí & thiết bị",
-  "companyGroupShiftSchedule": "Ca & lịch làm việc"
+  "companyGroupShiftSchedule": "Ca & lịch làm việc",
+  "notifGroupMine": "Của tôi",
+  "notifGroupManager": "Với tư cách quản lý",
+  "notifGroupHr": "Nhân sự & quản trị",
+  "notifGroupCount": "{on}/{total} bật",
+  "notifCatRequestResultTitle": "Kết quả duyệt đơn",
+  "notifCatRequestResultDesc": "Đơn nghỉ, sửa công, đổi ca, sửa hồ sơ, tài liệu được duyệt hoặc từ chối",
+  "notifCatPayrollTitle": "Phiếu lương",
+  "notifCatPayrollDesc": "Phiếu lương được duyệt, lương đã chi trả",
+  "notifCatShiftChangedTitle": "Ca làm bị thay đổi",
+  "notifCatShiftChangedDesc": "Đồng nghiệp đổi ca với bạn và được duyệt",
+  "notifCatShiftRegistrationTitle": "Đợt đăng ký lịch mở",
+  "notifCatShiftRegistrationDesc": "Có đợt đăng ký lịch làm việc mới",
+  "notifCatTeamApprovalTitle": "Đơn chờ tôi duyệt",
+  "notifCatTeamApprovalDesc": "Nghỉ phép, sửa công, đổi ca của nhân viên bạn quản lý",
+  "notifCatContractExpiringTitle": "Hợp đồng sắp hết hạn",
+  "notifCatContractExpiringDesc": "Còn đúng số ngày báo trước, 7 ngày và 0 ngày",
+  "notifCatDocumentExpiringTitle": "Tài liệu sắp hết hạn",
+  "notifCatDocumentExpiringDesc": "Còn đúng số ngày báo trước, 7 ngày và 0 ngày",
+  "notifCatProfileEditTitle": "Yêu cầu sửa hồ sơ mới",
+  "notifCatProfileEditDesc": "Nhân viên gửi yêu cầu sửa thông tin hồ sơ",
+  "@notifGroupCount": { "placeholders": { "on": { "type": "int" }, "total": { "type": "int" } } }
 }

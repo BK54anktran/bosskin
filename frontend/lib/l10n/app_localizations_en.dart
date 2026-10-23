@@ -3001,9 +3001,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelFilterAll => 'All';
 
   @override
-  String get notificationSettings => 'Notification settings';
-
-  @override
   String get shiftReminderTitle => 'Shift reminder';
 
   @override
@@ -6165,13 +6162,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No device receives push alerts yet — turn on a reminder below and save on your phone.';
 
   @override
-  String get managerAlertsTitle => 'Manager alerts';
-
-  @override
-  String get managerAlertsDesc =>
-      'Shown only if you are a direct manager. Sent to the device that receives your alerts and kept in your inbox.';
-
-  @override
   String get lateAlertTitle => 'Employee is late';
 
   @override
@@ -6727,4 +6717,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companyGroupShiftSchedule => 'Shifts & scheduling';
+
+  @override
+  String get notifGroupMine => 'Mine';
+
+  @override
+  String get notifGroupManager => 'As a manager';
+
+  @override
+  String get notifGroupHr => 'HR & admin';
+
+  @override
+  String notifGroupCount(int on, int total) {
+    return '$on/$total on';
+  }
+
+  @override
+  String get notifCatRequestResultTitle => 'Request results';
+
+  @override
+  String get notifCatRequestResultDesc =>
+      'Leave, attendance correction, shift swap, profile change and document approved or rejected';
+
+  @override
+  String get notifCatPayrollTitle => 'Payslip';
+
+  @override
+  String get notifCatPayrollDesc => 'Payslip approved, salary paid';
+
+  @override
+  String get notifCatShiftChangedTitle => 'Shift changed';
+
+  @override
+  String get notifCatShiftChangedDesc =>
+      'A colleague swapped a shift with you and it was approved';
+
+  @override
+  String get notifCatShiftRegistrationTitle => 'Schedule registration open';
+
+  @override
+  String get notifCatShiftRegistrationDesc =>
+      'A new work schedule registration round opened';
+
+  @override
+  String get notifCatTeamApprovalTitle => 'Requests waiting for me';
+
+  @override
+  String get notifCatTeamApprovalDesc =>
+      'Leave, attendance correction and shift swap from people you manage';
+
+  @override
+  String get notifCatContractExpiringTitle => 'Contracts expiring';
+
+  @override
+  String get notifCatContractExpiringDesc =>
+      'At the warning days, 7 days and 0 days left';
+
+  @override
+  String get notifCatDocumentExpiringTitle => 'Documents expiring';
+
+  @override
+  String get notifCatDocumentExpiringDesc =>
+      'At the warning days, 7 days and 0 days left';
+
+  @override
+  String get notifCatProfileEditTitle => 'New profile change request';
+
+  @override
+  String get notifCatProfileEditDesc =>
+      'An employee requested a change to their profile';
 }

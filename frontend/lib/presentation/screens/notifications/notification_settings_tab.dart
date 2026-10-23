@@ -5,9 +5,9 @@ import 'package:bosskin/l10n/app_localizations.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_utils.dart';
-import '../../../data/services/auth_service.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../data/services/profile_service.dart';
+import '../../widgets/collapsible_card.dart';
 
 /// Cài đặt thông báo của tài khoản (lưu ở máy chủ, dùng chung mọi thiết bị): nhắc ca, nhắc check-in / check-out,
 /// và — với quản lý trực tiếp — báo nhân viên đi trễ / về sớm / vắng mặt.
@@ -28,7 +28,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   bool _testing = false;
 
   int _devices = 0;
-  bool _manager = false;
+  Map<String, bool> _cats = {};
+  Map<String, bool> _avail = {};
   bool _shiftEnabled = false;
   int _shiftMinutes = 30;
   bool _checkInOutEnabled = false;
@@ -40,8 +41,9 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   bool _missedCheckoutAlert = false;
   final _missedCheckoutMinutesCtrl = TextEditingController(text: '15');
 
-  /// Nhắc ca / check-in cần gắn nhân viên; tài khoản quản trị công ty không có thì chỉ có mục báo cho quản lý (nếu có).
-  bool get _hasEmployee => AuthService.instance.currentUser?.employeeId != null;
+  /// Mục chỉ hiện khi đủ quyền và tính năng / cài đặt công ty đang bật (máy chủ quyết định).
+  bool _av(String key) => _avail[key] == true;
+  bool _on(String key) => _cats[key] ?? true;
 
   @override
   void initState() {
@@ -77,7 +79,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
       if (!mounted) return;
       setState(() {
         _devices = n.deviceCount;
-        _manager = n.manager;
+        _cats = Map.of(n.categories);
+        _avail = n.available;
         _shiftEnabled = n.shiftReminderMinutes != null;
         _shiftMinutes = n.shiftReminderMinutes ?? 30;
         _checkInOutEnabled = n.checkInOutNotifMinutes != null;
@@ -96,7 +99,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
     }
   }
 
-  bool get _wantsPush => _shiftEnabled || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert || _absentAlert || _missedCheckoutAlert;
+  bool get _wantsPush => (_av('SHIFT_REMINDER') && _shiftEnabled) || (_av('CHECK_IN_OUT') && _checkInOutEnabled) || _cats.entries.any((e) => e.value && _av(e.key)) || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert || _absentAlert || _missedCheckoutAlert;
 
   void _snack(String msg, {bool success = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -108,7 +111,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   /// Gắn thiết bị này vào tài khoản (nếu có bật gì) và lưu cài đặt.
   Future<void> _save() async {
     final s = AppLocalizations.of(context);
-    if (_manager && ((_absentAlert && _absentMinutes == null) || (_missedCheckoutAlert && _missedCheckoutMinutes == null))) {
+    if (_av('MANAGER_ATTENDANCE') && ((_absentAlert && _absentMinutes == null) || (_missedCheckoutAlert && _missedCheckoutMinutes == null))) {
       _snack(s.absentMinutesInvalid);
       return;
     }
@@ -126,6 +129,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           absentMinutes: _absentMinutes,
           missedCheckoutAlert: false,
           missedCheckoutMinutes: _missedCheckoutMinutes,
+          categories: _cats,
         );
       } else {
         // Bản web: trình duyệt chỉ cho xin quyền thông báo ngay sau một lần bấm nút
@@ -144,6 +148,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           absentMinutes: _absentMinutes,
           missedCheckoutAlert: _missedCheckoutAlert,
           missedCheckoutMinutes: _missedCheckoutMinutes,
+          categories: _cats,
         );
       }
       await _load();
@@ -181,6 +186,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         absentMinutes: _absentMinutes,
         missedCheckoutAlert: _missedCheckoutAlert,
         missedCheckoutMinutes: _missedCheckoutMinutes,
+        categories: _cats,
       );
       await ProfileService.instance.sendTestNotification(
         title: s.notificationTestTitle,
@@ -208,8 +214,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         ]),
       );
     }
-    // Tài khoản không gắn nhân viên và không phải quản lý trực tiếp: không có gì để cài → nói rõ thay vì hiện thẻ trống
-    if (!_hasEmployee && !_manager) {
+    // Không có mục nào đủ điều kiện hiện (tài khoản không gắn nhân viên, không quản lý, không có quyền) → nói rõ thay vì hiện thẻ trống
+    if (!_avail.values.any((v) => v)) {
       return Padding(
         padding: const EdgeInsets.all(24),
         child: Align(
@@ -222,154 +228,201 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
       );
     }
     final busy = _saving || _testing;
+    final cat = <String, (String, String)>{
+      'REQUEST_RESULT': (s.notifCatRequestResultTitle, s.notifCatRequestResultDesc),
+      'PAYROLL': (s.notifCatPayrollTitle, s.notifCatPayrollDesc),
+      'SHIFT_CHANGED': (s.notifCatShiftChangedTitle, s.notifCatShiftChangedDesc),
+      'SHIFT_REGISTRATION': (s.notifCatShiftRegistrationTitle, s.notifCatShiftRegistrationDesc),
+      'TEAM_APPROVAL': (s.notifCatTeamApprovalTitle, s.notifCatTeamApprovalDesc),
+      'CONTRACT_EXPIRING': (s.notifCatContractExpiringTitle, s.notifCatContractExpiringDesc),
+      'DOCUMENT_EXPIRING': (s.notifCatDocumentExpiringTitle, s.notifCatDocumentExpiringDesc),
+      'PROFILE_EDIT': (s.notifCatProfileEditTitle, s.notifCatProfileEditDesc),
+    };
+    Widget catRow(String key) => _NotifRow(
+          title: cat[key]!.$1,
+          subtitle: cat[key]!.$2,
+          value: _on(key),
+          onChanged: busy ? null : (v) => setState(() => _cats[key] = v),
+        );
+    Widget gap() => const SizedBox(height: 12);
+    List<Widget> rows(List<Widget> items) {
+      final out = <Widget>[];
+      for (final w in items) {
+        if (out.isNotEmpty) out.add(gap());
+        out.add(w);
+      }
+      return out;
+    }
+
+    final mine = <Widget>[
+      if (_av('SHIFT_REMINDER'))
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _NotifRow(
+            title: s.shiftReminderTitle,
+            subtitle: s.shiftReminderDesc,
+            value: _shiftEnabled,
+            onChanged: busy ? null : (v) => setState(() => _shiftEnabled = v),
+          ),
+          if (_shiftEnabled) ...[
+            gap(),
+            _MinutesDropdown(
+              label: s.shiftReminderMinutesLabel,
+              value: _shiftMinutes,
+              options: _reminderOptions,
+              onChanged: busy ? null : (v) => setState(() => _shiftMinutes = v),
+            ),
+          ],
+        ]),
+      if (_av('CHECK_IN_OUT'))
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _NotifRow(
+            title: s.checkInOutNotifTitle,
+            subtitle: s.checkInOutNotifDesc,
+            value: _checkInOutEnabled,
+            onChanged: busy ? null : (v) => setState(() => _checkInOutEnabled = v),
+          ),
+          if (_checkInOutEnabled) ...[
+            gap(),
+            _MinutesDropdown(
+              label: s.checkInOutNotifMinutesLabel,
+              value: _checkInOutMinutes,
+              options: _checkInOutOptions,
+              onChanged: busy ? null : (v) => setState(() => _checkInOutMinutes = v),
+            ),
+          ],
+        ]),
+      for (final k in ['REQUEST_RESULT', 'PAYROLL', 'SHIFT_CHANGED', 'SHIFT_REGISTRATION'])
+        if (_av(k)) catRow(k),
+    ];
+    final manager = <Widget>[
+      if (_av('TEAM_APPROVAL')) catRow('TEAM_APPROVAL'),
+      if (_av('MANAGER_ATTENDANCE')) ...[
+        _NotifRow(
+          title: s.lateAlertTitle,
+          subtitle: s.lateAlertDesc,
+          value: _lateAlert,
+          onChanged: busy ? null : (v) => setState(() => _lateAlert = v),
+        ),
+        _NotifRow(
+          title: s.earlyLeaveAlertTitle,
+          subtitle: s.earlyLeaveAlertDesc,
+          value: _earlyLeaveAlert,
+          onChanged: busy ? null : (v) => setState(() => _earlyLeaveAlert = v),
+        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _NotifRow(
+            title: s.absentAlertTitle,
+            subtitle: s.absentAlertDesc,
+            value: _absentAlert,
+            onChanged: busy ? null : (v) => setState(() => _absentAlert = v),
+          ),
+          if (_absentAlert) ...[
+            gap(),
+            _MinutesField(
+              controller: _absentMinutesCtrl,
+              label: s.absentMinutesLabel,
+              invalidText: s.absentMinutesInvalid,
+              valid: _absentMinutes != null,
+              enabled: !busy,
+              onChanged: () => setState(() {}),
+            ),
+          ],
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _NotifRow(
+            title: s.missedCheckoutAlertTitle,
+            subtitle: s.missedCheckoutAlertDesc,
+            value: _missedCheckoutAlert,
+            onChanged: busy ? null : (v) => setState(() => _missedCheckoutAlert = v),
+          ),
+          if (_missedCheckoutAlert) ...[
+            gap(),
+            _MinutesField(
+              controller: _missedCheckoutMinutesCtrl,
+              label: s.missedCheckoutMinutesLabel,
+              invalidText: s.absentMinutesInvalid,
+              valid: _missedCheckoutMinutes != null,
+              enabled: !busy,
+              onChanged: () => setState(() {}),
+            ),
+          ],
+        ]),
+      ],
+    ];
+    final hr = <Widget>[
+      for (final k in ['CONTRACT_EXPIRING', 'DOCUMENT_EXPIRING', 'PROFILE_EDIT'])
+        if (_av(k)) catRow(k),
+    ];
+    // Số mục đang bật / tổng số mục của nhóm (hiện ở dòng phụ của tiêu đề nhóm)
+    String count(List<bool> flags) => s.notifGroupCount(flags.where((f) => f).length, flags.length);
+    final mineFlags = [
+      if (_av('SHIFT_REMINDER')) _shiftEnabled,
+      if (_av('CHECK_IN_OUT')) _checkInOutEnabled,
+      for (final k in ['REQUEST_RESULT', 'PAYROLL', 'SHIFT_CHANGED', 'SHIFT_REGISTRATION']) if (_av(k)) _on(k),
+    ];
+    final managerFlags = [
+      if (_av('TEAM_APPROVAL')) _on('TEAM_APPROVAL'),
+      if (_av('MANAGER_ATTENDANCE')) ...[_lateAlert, _earlyLeaveAlert, _absentAlert, _missedCheckoutAlert],
+    ];
+    final hrFlags = [
+      for (final k in ['CONTRACT_EXPIRING', 'DOCUMENT_EXPIRING', 'PROFILE_EDIT']) if (_av(k)) _on(k),
+    ];
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(s.notificationSettings,
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                    const SizedBox(height: 6),
-                    Text(s.notificationsSharedHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    const SizedBox(height: 4),
-                    Text(
-                      _devices > 0 ? s.notificationsPushOn : s.notificationsNoDevice,
-                      style: TextStyle(fontSize: 12, color: _devices > 0 ? AppTheme.secondary : AppTheme.warning),
-                    ),
-                    const SizedBox(height: 16),
-                    if (_hasEmployee) ...[
-                      _NotifRow(
-                        title: s.shiftReminderTitle,
-                        subtitle: s.shiftReminderDesc,
-                        value: _shiftEnabled,
-                        onChanged: busy ? null : (v) => setState(() => _shiftEnabled = v),
-                      ),
-                      if (_shiftEnabled) ...[
-                        const SizedBox(height: 12),
-                        _MinutesDropdown(
-                          label: s.shiftReminderMinutesLabel,
-                          value: _shiftMinutes,
-                          options: _reminderOptions,
-                          onChanged: busy ? null : (v) => setState(() => _shiftMinutes = v),
-                        ),
-                      ],
-                      const Divider(height: 28),
-                      _NotifRow(
-                        title: s.checkInOutNotifTitle,
-                        subtitle: s.checkInOutNotifDesc,
-                        value: _checkInOutEnabled,
-                        onChanged: busy ? null : (v) => setState(() => _checkInOutEnabled = v),
-                      ),
-                      if (_checkInOutEnabled) ...[
-                        const SizedBox(height: 12),
-                        _MinutesDropdown(
-                          label: s.checkInOutNotifMinutesLabel,
-                          value: _checkInOutMinutes,
-                          options: _checkInOutOptions,
-                          onChanged: busy ? null : (v) => setState(() => _checkInOutMinutes = v),
-                        ),
-                      ],
-                    ],
-                    if (_manager) ...[
-                      if (_hasEmployee) const Divider(height: 28),
-                      Text(s.managerAlertsTitle,
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                      const SizedBox(height: 4),
-                      Text(s.managerAlertsDesc, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                      const SizedBox(height: 12),
-                      _NotifRow(
-                        title: s.lateAlertTitle,
-                        subtitle: s.lateAlertDesc,
-                        value: _lateAlert,
-                        onChanged: busy ? null : (v) => setState(() => _lateAlert = v),
-                      ),
-                      const SizedBox(height: 12),
-                      _NotifRow(
-                        title: s.earlyLeaveAlertTitle,
-                        subtitle: s.earlyLeaveAlertDesc,
-                        value: _earlyLeaveAlert,
-                        onChanged: busy ? null : (v) => setState(() => _earlyLeaveAlert = v),
-                      ),
-                      const SizedBox(height: 12),
-                      _NotifRow(
-                        title: s.absentAlertTitle,
-                        subtitle: s.absentAlertDesc,
-                        value: _absentAlert,
-                        onChanged: busy ? null : (v) => setState(() => _absentAlert = v),
-                      ),
-                      if (_absentAlert) ...[
-                        const SizedBox(height: 12),
-                        _MinutesField(
-                          controller: _absentMinutesCtrl,
-                          label: s.absentMinutesLabel,
-                          invalidText: s.absentMinutesInvalid,
-                          valid: _absentMinutes != null,
-                          enabled: !busy,
-                          onChanged: () => setState(() {}),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      _NotifRow(
-                        title: s.missedCheckoutAlertTitle,
-                        subtitle: s.missedCheckoutAlertDesc,
-                        value: _missedCheckoutAlert,
-                        onChanged: busy ? null : (v) => setState(() => _missedCheckoutAlert = v),
-                      ),
-                      if (_missedCheckoutAlert) ...[
-                        const SizedBox(height: 12),
-                        _MinutesField(
-                          controller: _missedCheckoutMinutesCtrl,
-                          label: s.missedCheckoutMinutesLabel,
-                          invalidText: s.absentMinutesInvalid,
-                          valid: _missedCheckoutMinutes != null,
-                          enabled: !busy,
-                          onChanged: () => setState(() {}),
-                        ),
-                      ],
-                    ],
-                    if (NotificationService.instance.available) ...[
-                      const SizedBox(height: 16),
-                      Text(s.notificationTestHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    ],
-                    const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Wrap(
-                        spacing: 12,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.end,
-                        children: [
-                          if (NotificationService.instance.available)
-                            OutlinedButton.icon(
-                              onPressed: busy ? null : _sendTest,
-                              icon: _testing
-                                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                                  : const Icon(Icons.send_outlined, size: 18),
-                              label: Text(s.notificationTestButton),
-                            ),
-                          FilledButton.icon(
-                            onPressed: busy ? null : _save,
-                            icon: _saving
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                : const Icon(Icons.notifications_outlined, size: 18),
-                            label: Text(s.save),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.notificationsSharedHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                const SizedBox(height: 4),
+                Text(
+                  _devices > 0 ? s.notificationsPushOn : s.notificationsNoDevice,
+                  style: TextStyle(fontSize: 12, color: _devices > 0 ? AppTheme.secondary : AppTheme.warning),
                 ),
-              ),
+                const SizedBox(height: 12),
+                if (mine.isNotEmpty)
+                  CollapsibleCard(title: s.notifGroupMine, subtitle: count(mineFlags), initiallyExpanded: true, children: rows(mine)),
+                if (manager.isNotEmpty)
+                  CollapsibleCard(title: s.notifGroupManager, subtitle: count(managerFlags), children: rows(manager)),
+                if (hr.isNotEmpty)
+                  CollapsibleCard(title: s.notifGroupHr, subtitle: count(hrFlags), children: rows(hr)),
+                if (NotificationService.instance.available) ...[
+                  const SizedBox(height: 12),
+                  Text(s.notificationTestHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                ],
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.end,
+                    children: [
+                      if (NotificationService.instance.available)
+                        OutlinedButton.icon(
+                          onPressed: busy ? null : _sendTest,
+                          icon: _testing
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.send_outlined, size: 18),
+                          label: Text(s.notificationTestButton),
+                        ),
+                      FilledButton.icon(
+                        onPressed: busy ? null : _save,
+                        icon: _saving
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Icon(Icons.notifications_outlined, size: 18),
+                        label: Text(s.save),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
