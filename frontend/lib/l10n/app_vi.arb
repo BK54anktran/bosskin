@@ -603,7 +603,6 @@
   ,"daysSuffix": "ngày"
   ,"hourSuffix": "giờ"
   ,"companySettings": "Cài đặt công ty"
-  ,"companySettingAttendanceTitle": "Thiết lập chấm công"
   ,"companySettingDayNightMode": "Phân biệt ngày/đêm"
   ,"companySettingOtMode": "Bật chế độ OT"
   ,"companySettingDayFrom": "Ban ngày từ"
@@ -1899,7 +1898,6 @@
   ,"@emailDomainHint": { "placeholders": { "domain": { "type": "String" } } }
   ,"shiftRegMenu": "Đăng ký lịch"
   ,"shiftRegTab": "Đăng ký lịch"
-  ,"shiftRegSettingTitle": "Đăng ký lịch làm việc"
   ,"shiftRegSettingEnabled": "Cho nhân viên đăng ký lịch làm việc"
   ,"shiftRegSettingHelper": "Bật: hiện menu \"Đăng ký lịch\" cho nhân viên và tab \"Đăng ký lịch\" ở Ca làm. Quản lý mở / đóng từng đợt (tuần, tháng hoặc khoảng ngày tuỳ chọn). Tắt: ẩn cả hai, dữ liệu cũ giữ nguyên."
   ,"shiftRegTabHelper": "Mở đợt cho nhân viên tự đăng ký ngày làm và khung giờ; duyệt theo ngày để tạo phân ca."
@@ -2157,7 +2155,6 @@
   ,"workLocationBulkSelected": "Đã chọn {count} nhân viên"
   ,"workLocationBulkApply": "Áp dụng"
   ,"workLocationBulkDone": "Đã cập nhật địa điểm cho {count} ca"
-  ,"shiftLocationSettingTitle": "Địa điểm làm việc"
   ,"shiftLocationSettingEnabled": "Gắn địa điểm làm việc vào ca"
   ,"shiftLocationSettingHelper": "Bật: có tab \"Địa điểm\" ở Ca làm (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên."
   ,"featureShiftLocation": "Địa điểm làm việc"
@@ -2181,7 +2178,6 @@
   ,"openGoogleMapsFailed": "Không mở được Google Maps"
   ,"punchNoteLabel": "Ghi chú (tuỳ chọn)"
   ,"punchNoteHint": "Ghi chú sẽ lưu cùng lần check-in / check-out này"
-  ,"timeBandSettingTitle": "Khung giờ tính công"
   ,"timeBandSettingEnabled": "Chia giờ công theo khung giờ"
   ,"timeBandSettingHelper": "Khai báo các khung giờ trong ngày (ví dụ 07:00–17:00, 17:00–22:00, 22:00–05:00) và đơn giá mỗi khung ở Bậc lương. Khi duyệt công, giờ làm được chia theo khung; công thức lương dùng biến theo tên khung. Công đã duyệt trước khi bật không có giờ theo khung."
   ,"timeBandSaveFirst": "Lưu cài đặt để bắt đầu khai báo khung giờ."
@@ -2290,5 +2286,9 @@
   "attendanceNotesEmpty": "Không có ghi chú nào trong khoảng ngày này",
   "attendanceNotesColKind": "Loại",
   "attendanceNotesColTime": "Giờ",
-  "attendanceSheetTab": "Bảng công"
+  "attendanceSheetTab": "Bảng công",
+  "companyGroupWorkTime": "Giờ làm & tính công",
+  "companyGroupPunchMode": "Cách chấm công",
+  "companyGroupLocationDevice": "Vị trí & thiết bị",
+  "companyGroupShiftSchedule": "Ca & lịch làm việc"
 }

@@ -600,7 +600,6 @@
   ,"daysSuffix": "days"
   ,"hourSuffix": "hours"
   ,"companySettings": "Company settings"
-  ,"companySettingAttendanceTitle": "Attendance settings"
   ,"companySettingDayNightMode": "Enable day/night mode"
   ,"companySettingOtMode": "Enable OT mode"
   ,"companySettingDayFrom": "Day starts at"
@@ -1892,7 +1891,6 @@
   ,"emailDomainHint": "e.g. name@{domain}"
   ,"shiftRegMenu": "Schedule registration"
   ,"shiftRegTab": "Registration"
-  ,"shiftRegSettingTitle": "Schedule registration"
   ,"shiftRegSettingEnabled": "Let employees register their work schedule"
   ,"shiftRegSettingHelper": "On: show \"Schedule registration\" for employees and the \"Registration\" tab in Shifts. Managers open / close each round (a week, a month or any range). Off: hide both; existing data is kept."
   ,"shiftRegTabHelper": "Open a round for employees to register work days and hours; approve by day to create shift assignments."
@@ -2150,7 +2148,6 @@
   ,"workLocationBulkSelected": "{count} employees selected"
   ,"workLocationBulkApply": "Apply"
   ,"workLocationBulkDone": "Updated the location of {count} shifts"
-  ,"shiftLocationSettingTitle": "Work locations"
   ,"shiftLocationSettingEnabled": "Assign a work location to shifts"
   ,"shiftLocationSettingHelper": "On: adds a \"Locations\" tab in Shifts (home, warehouse, store, site A / B / C…), a location picker when assigning shifts, and location info in timesheets and reports. Off: hides them; existing data is kept."
   ,"featureShiftLocation": "Work locations"
@@ -2174,7 +2171,6 @@
   ,"openGoogleMapsFailed": "Could not open Google Maps"
   ,"punchNoteLabel": "Note (optional)"
   ,"punchNoteHint": "Saved with this check-in / check-out"
-  ,"timeBandSettingTitle": "Pay time bands"
   ,"timeBandSettingEnabled": "Split worked hours by time band"
   ,"timeBandSettingHelper": "Define the bands of the day (e.g. 07:00–17:00, 17:00–22:00, 22:00–05:00) and the rate of each band on the Salary grade. When attendance is approved, worked hours are split by band and payroll formulas use variables named after the bands. Attendance approved before enabling has no band hours."
   ,"timeBandSaveFirst": "Save the settings to start defining time bands."
@@ -2283,5 +2279,9 @@
   "attendanceNotesEmpty": "No notes in this date range",
   "attendanceNotesColKind": "Type",
   "attendanceNotesColTime": "Time",
-  "attendanceSheetTab": "Timesheet"
+  "attendanceSheetTab": "Timesheet",
+  "companyGroupWorkTime": "Work hours & time bands",
+  "companyGroupPunchMode": "How employees check in",
+  "companyGroupLocationDevice": "Location & device",
+  "companyGroupShiftSchedule": "Shifts & scheduling"
 }

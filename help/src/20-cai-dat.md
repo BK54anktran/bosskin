@@ -25,6 +25,8 @@ Màn **Tổng quan** có thẻ *Hoàn tất thiết lập* cho người nhập �
 
 ## Tab Chung
 
+Các cài đặt xếp thành nhóm gập: **Khu vực & tiền tệ**, **Giờ làm & tính công**, **Cách chấm công**, **Vị trí & thiết bị**, **Phạm vi giờ check-in/out**, **Ca & lịch làm việc**, **Thiết lập phép**, **Người duyệt đơn**, **Lương**. Bấm tên nhóm để mở / đóng, mở được nhiều nhóm cùng lúc. Nút **Lưu** nằm cố định ở đáy màn và lưu mọi thay đổi ở tất cả nhóm, kể cả nhóm đang đóng.
+
 ![Thiết lập chấm công, phép, người duyệt](img:settings-general)
 
 | Mục | Ý nghĩa |

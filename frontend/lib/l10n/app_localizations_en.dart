@@ -1702,9 +1702,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companySettings => 'Company settings';
 
   @override
-  String get companySettingAttendanceTitle => 'Attendance settings';
-
-  @override
   String get companySettingDayNightMode => 'Enable day/night mode';
 
   @override
@@ -5568,9 +5565,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shiftRegTab => 'Registration';
 
   @override
-  String get shiftRegSettingTitle => 'Schedule registration';
-
-  @override
   String get shiftRegSettingEnabled =>
       'Let employees register their work schedule';
 
@@ -6368,9 +6362,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shiftLocationSettingTitle => 'Work locations';
-
-  @override
   String get shiftLocationSettingEnabled => 'Assign a work location to shifts';
 
   @override
@@ -6447,9 +6438,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get punchNoteHint => 'Saved with this check-in / check-out';
-
-  @override
-  String get timeBandSettingTitle => 'Pay time bands';
 
   @override
   String get timeBandSettingEnabled => 'Split worked hours by time band';
@@ -6727,4 +6715,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceSheetTab => 'Timesheet';
+
+  @override
+  String get companyGroupWorkTime => 'Work hours & time bands';
+
+  @override
+  String get companyGroupPunchMode => 'How employees check in';
+
+  @override
+  String get companyGroupLocationDevice => 'Location & device';
+
+  @override
+  String get companyGroupShiftSchedule => 'Shifts & scheduling';
 }

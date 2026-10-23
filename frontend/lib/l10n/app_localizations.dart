@@ -3369,12 +3369,6 @@ abstract class AppLocalizations {
   /// **'Cài đặt công ty'**
   String get companySettings;
 
-  /// No description provided for @companySettingAttendanceTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thiết lập chấm công'**
-  String get companySettingAttendanceTitle;
-
   /// No description provided for @companySettingDayNightMode.
   ///
   /// In vi, this message translates to:
@@ -10301,12 +10295,6 @@ abstract class AppLocalizations {
   /// **'Đăng ký lịch'**
   String get shiftRegTab;
 
-  /// No description provided for @shiftRegSettingTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng ký lịch làm việc'**
-  String get shiftRegSettingTitle;
-
   /// No description provided for @shiftRegSettingEnabled.
   ///
   /// In vi, this message translates to:
@@ -11723,12 +11711,6 @@ abstract class AppLocalizations {
   /// **'Đã cập nhật địa điểm cho {count} ca'**
   String workLocationBulkDone(Object count);
 
-  /// No description provided for @shiftLocationSettingTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Địa điểm làm việc'**
-  String get shiftLocationSettingTitle;
-
   /// No description provided for @shiftLocationSettingEnabled.
   ///
   /// In vi, this message translates to:
@@ -11866,12 +11848,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ghi chú sẽ lưu cùng lần check-in / check-out này'**
   String get punchNoteHint;
-
-  /// No description provided for @timeBandSettingTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Khung giờ tính công'**
-  String get timeBandSettingTitle;
 
   /// No description provided for @timeBandSettingEnabled.
   ///
@@ -12364,6 +12340,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bảng công'**
   String get attendanceSheetTab;
+
+  /// No description provided for @companyGroupWorkTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ làm & tính công'**
+  String get companyGroupWorkTime;
+
+  /// No description provided for @companyGroupPunchMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách chấm công'**
+  String get companyGroupPunchMode;
+
+  /// No description provided for @companyGroupLocationDevice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí & thiết bị'**
+  String get companyGroupLocationDevice;
+
+  /// No description provided for @companyGroupShiftSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ca & lịch làm việc'**
+  String get companyGroupShiftSchedule;
 }
 
 class _AppLocalizationsDelegate

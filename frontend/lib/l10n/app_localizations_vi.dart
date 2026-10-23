@@ -1702,9 +1702,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get companySettings => 'Cài đặt công ty';
 
   @override
-  String get companySettingAttendanceTitle => 'Thiết lập chấm công';
-
-  @override
   String get companySettingDayNightMode => 'Phân biệt ngày/đêm';
 
   @override
@@ -5557,9 +5554,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shiftRegTab => 'Đăng ký lịch';
 
   @override
-  String get shiftRegSettingTitle => 'Đăng ký lịch làm việc';
-
-  @override
   String get shiftRegSettingEnabled => 'Cho nhân viên đăng ký lịch làm việc';
 
   @override
@@ -6352,9 +6346,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get shiftLocationSettingTitle => 'Địa điểm làm việc';
-
-  @override
   String get shiftLocationSettingEnabled => 'Gắn địa điểm làm việc vào ca';
 
   @override
@@ -6432,9 +6423,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get punchNoteHint =>
       'Ghi chú sẽ lưu cùng lần check-in / check-out này';
-
-  @override
-  String get timeBandSettingTitle => 'Khung giờ tính công';
 
   @override
   String get timeBandSettingEnabled => 'Chia giờ công theo khung giờ';
@@ -6710,4 +6698,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get attendanceSheetTab => 'Bảng công';
+
+  @override
+  String get companyGroupWorkTime => 'Giờ làm & tính công';
+
+  @override
+  String get companyGroupPunchMode => 'Cách chấm công';
+
+  @override
+  String get companyGroupLocationDevice => 'Vị trí & thiết bị';
+
+  @override
+  String get companyGroupShiftSchedule => 'Ca & lịch làm việc';
 }

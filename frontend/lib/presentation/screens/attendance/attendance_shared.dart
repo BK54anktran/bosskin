@@ -35,7 +35,7 @@ List<AttCol> attCols(AppLocalizations s, {bool dayNight = true, bool otEnabled =
     if (dayNight) AttCol(s.nightHours, 78),
     if (dayNight && otEnabled) AttCol(s.nightOT, 78),
     AttCol(s.workStatus, 140),
-    AttCol(s.action, 68),
+    AttCol(s.action, 92),  // 3 nút 24 px (sửa, xoá, duyệt) + đệm trái 8: 68 làm nút cuối bị cắt ở mép phải
   ];
 }
 

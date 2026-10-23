@@ -25,6 +25,8 @@ The **Overview** screen shows a *Finish setup* card to people who can import Exc
 
 ## General tab
 
+The settings are grouped into collapsible sections: **Region & currency**, **Work hours & time bands**, **How employees check in**, **Location & device**, **Check-in/out time window**, **Shifts & scheduling**, **Leave settings**, **Request approval**, **Payroll**. Click a section name to open or close it; several can be open at once. The **Save** button stays pinned to the bottom of the screen and saves the changes in all sections, including closed ones.
+
 ![Attendance, leave and approver settings](img:settings-general)
 
 | Item | Meaning |
