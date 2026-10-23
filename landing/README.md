@@ -34,10 +34,10 @@ Khi backend lên mạng: đặt `apiUrl` (và `appUrl`) trong `site-config.js`, 
 ## File cài Android trên trang (nút "Tải cho Android", 11/10/2026)
 
 - Nút ở mục **Cài đặt** tải `apkUrl` trong `site-config.js` = file `bosskin.apk` của release **`app-latest`** ở repo công khai `BK54anktran/bosskin-releases` (CI chép sang từ repo mã nguồn). `apkUrl` trống → nút
-  chuyển sang hướng dẫn thêm lối tắt trình duyệt. iPhone luôn là hướng dẫn "Thêm vào MH chính" (Apple không cho trang web tự cài).
+  chuyển sang hướng dẫn thêm lối tắt trình duyệt. iPhone luôn là hướng dẫn "Thêm vào MH chính" (Apple không cho trang web tự cài; bảng chia sẻ mở từ JavaScript `navigator.share` KHÔNG có mục này — thử trên iPhone thật 23/10/2026): nút "Mở BossKin" mở app kèm `?cai-dat=1` → thanh "Xem hướng dẫn" → hướng dẫn từng bước của thư viện add-to-homescreen (tự lưu ở `frontend/web/add-to-homescreen/`, xem README ở đó).
 - **Tạm ẩn file cài (23/10/2026):** `apkUrl` đang để trống vì app còn sửa nhiều, không để người dùng tải file liên tục — cần mở lại thì điền lại URL ghi trong chú thích ở `site-config.js`.
   Khi trống, nút Android mở hộp "Cài BossKin trên Android" → nút **Cài đặt** mở `app.bosskin.io.vn/login?cai-dat=1`; `frontend/web/index.html` bắt `beforeinstallprompt` và hiện thanh
-  "Cài đặt" một chạm (Chrome tự hỏi xác nhận). Chỉ hiện khi có `?cai-dat` và chưa chạy dạng ứng dụng; trình duyệt không hỗ trợ (iPhone, Firefox…) dùng hướng dẫn thủ công trong hộp thoại.
+  "Cài đặt" một chạm (Chrome tự hỏi xác nhận). Chỉ hiện khi có `?cai-dat` và chưa chạy dạng ứng dụng; trình duyệt không hỗ trợ (Firefox…) dùng hướng dẫn thủ công trong hộp thoại.
 - **Khoá ký phát hành** nằm trên máy dev, KHÔNG có trong repo: `frontend/android/app/release.jks` + `frontend/android/key.properties`
   (mật khẩu). Mất hai file này thì mọi người dùng phải gỡ app cài lại mới cập nhật được → sao lưu ra nơi an toàn.
   Bản sao của khoá nằm ở GitHub Secrets `ANDROID_KEYSTORE_BASE64` / `_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (đưa lên bằng API, 11/10/2026).

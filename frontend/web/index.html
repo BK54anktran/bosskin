@@ -38,7 +38,7 @@
   <script>
     // Thanh "Cài đặt" khi trang giới thiệu mở app với ?cai-dat=1.
     //  - Android / máy tính (Chrome, Edge…): bắt beforeinstallprompt → bấm "Cài đặt" thì trình duyệt tự hỏi xác nhận.
-    //  - iPhone / iPad: Apple không cho trang web tự cài → nút "Mở Chia sẻ" mở bảng Chia sẻ (navigator.share), chọn "Thêm vào MH chính".
+    //  - iPhone / iPad: Apple không cho trang web tự cài → nút "Xem hướng dẫn" mở hướng dẫn từng bước của thư viện add-to-homescreen (nạp lúc bấm).
     // Trình duyệt không hỗ trợ hoặc app đã cài rồi (chạy dạng ứng dụng) thì không hiện gì.
     (function () {
       if (!/[?&]cai-dat(=|&|$)/.test(location.search)) return;
@@ -79,18 +79,33 @@
         document.body.appendChild(bar);
       }
       if (isIos) {
-        var iosHint = vi ? 'Bấm \u201cMở Chia sẻ\u201d \u2192 chọn \u201cThêm vào MH chính\u201d \u2192 bấm \u201cThêm\u201d.'
-                         : 'Tap \u201cShare\u201d \u2192 choose \u201cAdd to Home Screen\u201d \u2192 tap \u201cAdd\u201d.';
+        // Bảng chia sẻ mở từ JavaScript (navigator.share) không có mục "Thêm vào MH chính" (thử trên iPhone thật 23/10/2026) →
+        // dùng thư viện add-to-homescreen (tự lưu ở add-to-homescreen/, chỉ nạp khi bấm nút) hiện hướng dẫn theo trình duyệt / bản iOS.
         var iosSub = vi ? 'Thêm vào màn hình chính' : 'Add to Home Screen';
-        document.addEventListener('DOMContentLoaded', function () {
-          if (navigator.share) {
-            show(iosSub, iosHint, vi ? 'Mở Chia sẻ' : 'Share', function () {
-              // chia sẻ địa chỉ trang hiện tại, bỏ ?cai-dat để biểu tượng mở thẳng app
-              navigator.share({ title: 'BossKin', url: location.origin + location.pathname }).then(hide, function () { /* người dùng đóng bảng chia sẻ: giữ thanh */ });
-            });
-          } else {
-            show(iosSub, vi ? 'Bấm nút Chia sẻ ở thanh Safari \u2192 \u201cThêm vào MH chính\u201d \u2192 \u201cThêm\u201d.' : 'Tap the Share button in Safari \u2192 \u201cAdd to Home Screen\u201d \u2192 \u201cAdd\u201d.', '', null);
+        var iosFallback = vi ? 'Mở bằng Safari, bấm nút Chia sẻ ở thanh Safari \u2192 \u201cThêm vào MH chính\u201d \u2192 \u201cThêm\u201d.'
+                             : 'Open in Safari, tap the Share button on the Safari bar \u2192 \u201cAdd to Home Screen\u201d \u2192 \u201cAdd\u201d.';
+        var guideLoaded = false;
+        function openGuide() {
+          hide();   // thanh cài đè lên mũi tên chỉ của hướng dẫn nếu để lại
+          function go() {
+            window.AddToHomeScreen({
+              appName: 'BossKin', appNameDisplay: 'standalone', appIconUrl: 'icons/Icon-192.png',
+              assetUrl: 'add-to-homescreen/img/', displayOptions: { showMobile: true, showDesktop: false },
+              allowClose: true, showArrow: true
+            }).show(vi ? 'vn' : 'en');
           }
+          if (guideLoaded) return go();
+          var css = document.createElement('link');
+          css.rel = 'stylesheet'; css.href = 'add-to-homescreen/add-to-homescreen.min.css';
+          document.head.appendChild(css);
+          var js = document.createElement('script');
+          js.src = 'add-to-homescreen/add-to-homescreen_' + (vi ? 'vn' : 'en') + '.min.js';
+          js.onload = function () { guideLoaded = true; go(); };
+          js.onerror = function () { show(iosSub, iosFallback, '', null); };
+          document.head.appendChild(js);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          show(iosSub, '', vi ? 'Xem hướng dẫn' : 'Show guide', openGuide);
         });
         return;
       }
