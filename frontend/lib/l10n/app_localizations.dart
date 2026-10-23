@@ -12358,6 +12358,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giờ'**
   String get attendanceNotesColTime;
+
+  /// No description provided for @attendanceSheetTab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng công'**
+  String get attendanceSheetTab;
 }
 
 class _AppLocalizationsDelegate

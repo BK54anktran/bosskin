@@ -1,3 +1,4 @@
+import '../../widgets/view_range_dropdown.dart';
 import '../../../core/utils/locale_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
@@ -1092,47 +1093,14 @@ class _MonthNav extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         child: Row(children: [
-          IntrinsicWidth(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 150),
-              child: PopupMenuButton<_ViewRangeMode>(
-                initialValue: mode,
-                onSelected: onModeChanged,
-                offset: const Offset(0, 48),
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: _ViewRangeMode.payroll, child: Text(AppLocalizations.of(context).viewRangePayroll)),
-                  PopupMenuItem(value: _ViewRangeMode.week, child: Text(AppLocalizations.of(context).viewRangeWeek)),
-                  PopupMenuItem(value: _ViewRangeMode.custom, child: Text(AppLocalizations.of(context).viewRangeCustom)),
-                ],
-                child: InputDecorator(
-                  isEmpty: false,
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).viewRange,
-                    isDense: true,
-                    border: const OutlineInputBorder(),
-                    contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-                    floatingLabelBehavior: FloatingLabelBehavior.always,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          switch (mode) {
-                            _ViewRangeMode.payroll => AppLocalizations.of(context).viewRangePayroll,
-                            _ViewRangeMode.week => AppLocalizations.of(context).viewRangeWeek,
-                            _ViewRangeMode.custom => AppLocalizations.of(context).viewRangeCustom,
-                          },
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Icon(Icons.arrow_drop_down, size: 20),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          ViewRangeDropdown<_ViewRangeMode>(
+            value: mode,
+            options: [
+              (_ViewRangeMode.payroll, AppLocalizations.of(context).viewRangePayroll),
+              (_ViewRangeMode.week, AppLocalizations.of(context).viewRangeWeek),
+              (_ViewRangeMode.custom, AppLocalizations.of(context).viewRangeCustom),
+            ],
+            onChanged: onModeChanged,
           ),
           const SizedBox(width: 8),
           IconButton(

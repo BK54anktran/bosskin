@@ -6724,4 +6724,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attendanceNotesColTime => 'Time';
+
+  @override
+  String get attendanceSheetTab => 'Timesheet';
 }

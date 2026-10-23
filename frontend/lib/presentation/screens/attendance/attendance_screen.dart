@@ -8,6 +8,7 @@ import 'attendance_shared.dart';
 import 'tabs/attendance_timesheet_tab.dart';
 import 'tabs/attendance_day_tab.dart';
 import 'tabs/attendance_notes_tab.dart';
+import 'widgets/attendance_view_mode_button.dart';
 import 'widgets/bulk_approve_dialog.dart';
 import 'widgets/period_lock_dialog.dart';
 export 'tabs/attendance_day_tab.dart' show AttendanceDayTabKey;
@@ -29,17 +30,21 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   final _weekKey   = AttendanceTimesheetTabKey();
   final _customKey = AttendanceTimesheetTabKey();
 
-  AttendanceTimesheetTabKey? get _activeTimesheetKey => switch (_tab.index) {
-    1 => _weekKey, 2 => _monthKey, 3 => _customKey, _ => null,
+  /// Cách xem hiện tại (ô xổ xuống thay cho bốn tab cũ); chỉ dựng tab khi lần đầu chọn tới để khỏi tải dữ liệu thừa.
+  AttView _view = AttView.day;
+  final Set<AttView> _visited = {AttView.day};
+
+  AttendanceTimesheetTabKey? get _activeTimesheetKey => switch (_view) {
+    AttView.week => _weekKey, AttView.month => _monthKey, AttView.custom => _customKey, AttView.day => null,
   };
 
   bool _exporting = false;
   bool _importing = false;
 
-  /// V50: tab "Ghi chú" chỉ có khi công ty bật ghi chú lúc chấm công.
+  /// V50: tab "Ghi chú" chỉ có khi công ty bật ghi chú lúc chấm công; tắt thì không có thanh tab, chỉ còn bảng công.
   bool get _hasNotesTab => CompanyFeatureService.instance.punchNote;
-  int get _tabCount => _hasNotesTab ? 5 : 4;
-  bool get _onNotesTab => _hasNotesTab && _tab.index == 4;
+  int get _tabCount => _hasNotesTab ? 2 : 1;
+  bool get _onNotesTab => _hasNotesTab && _tab.index == 1;
 
   @override
   void initState() {
@@ -66,6 +71,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     super.dispose();
   }
 
+  Widget _viewTab(AttView v, Widget mode, Widget? trailing) => switch (v) {
+        AttView.day => AttendanceDayTab(key: _dayKey, modeSelector: mode, trailing: trailing),
+        AttView.week => AttendanceTimesheetTab(key: _weekKey, initialMode: AttViewRangeMode.week, modeSelector: mode, trailing: trailing),
+        AttView.month => AttendanceTimesheetTab(key: _monthKey, initialMode: AttViewRangeMode.payroll, modeSelector: mode, trailing: trailing),
+        AttView.custom => AttendanceTimesheetTab(key: _customKey, initialMode: AttViewRangeMode.custom, modeSelector: mode, trailing: trailing),
+      };
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
@@ -77,33 +89,26 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     final canLockPeriod = canView &&
         (isSysAdmin || (AuthService.instance.currentUser?.can('ATTENDANCE_PERIOD_LOCK') ?? false));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          color: AppTheme.background,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8, right: 12),
-            child: LayoutBuilder(builder: (context, c) {
-              final narrow = c.maxWidth < 760;
-              final tabBar = TabBar(
-                  controller: _tab,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  dividerColor: Colors.transparent,
-                  tabs: [
-                    Tab(text: s.byDay),
-                    Tab(text: s.viewRangeWeek),
-                    Tab(text: s.byMonth),
-                    Tab(text: s.viewRangeCustom),
-                    if (_hasNotesTab) Tab(text: s.note),
-                  ],
-                  onTap: (_) => setState(() {}),
-                );
+    final mode = AttendanceViewModeButton(
+      value: _view,
+      onChanged: (v) => setState(() { _view = v; _visited.add(v); }),
+    );
+    return LayoutBuilder(builder: (context, outer) {
+      final narrow = outer.maxWidth < 760;
+              final tabBar = _hasNotesTab
+                  ? TabBar(
+                      controller: _tab,
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      dividerColor: Colors.transparent,
+                      tabs: [Tab(text: s.attendanceSheetTab), Tab(text: s.note)],
+                      onTap: (_) => setState(() {}),
+                    )
+                  : const SizedBox(height: 8);
               Future<void> onBulkApprove() async {
                 final changed = await showBulkApproveDialog(context);
                 if (changed == true) {
-                  if (_tab.index == 0) {
+                  if (_view == AttView.day) {
                     await _dayKey.reload();
                   } else {
                     await _activeTimesheetKey?.reload();
@@ -112,7 +117,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               }
               Future<void> onExport() async {
                 setState(() => _exporting = true);
-                if (_tab.index == 0) {
+                if (_view == AttView.day) {
                   await _dayKey.exportExcel();
                 } else {
                   await _activeTimesheetKey?.exportExcel();
@@ -121,7 +126,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               }
               Future<void> onImport() async {
                 setState(() => _importing = true);
-                if (_tab.index == 0) {
+                if (_view == AttView.day) {
                   await _dayKey.importExcel();
                 } else {
                   await _activeTimesheetKey?.importExcel();
@@ -163,48 +168,59 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       ),
                     ],
                   ]);
-              final hasActions = (canView || canManage) && !_onNotesTab;
-              if (narrow) {
-                // Điện thoại: các thao tác gom vào một nút "⋯" cạnh hàng tab (nút to không còn chiếm chỗ / bị cắt)
-                return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  Expanded(child: tabBar),
-                  if (hasActions)
-                    ActionsMenuButton(items: [
-                      if (canApprove)
-                        ActionMenuItem(icon: Icons.done_all, label: s.bulkApproveMonthButton, onTap: onBulkApprove),
-                      if (canLockPeriod)
-                        ActionMenuItem(icon: Icons.lock_clock_outlined, label: s.periodLockButton,
-                            onTap: () => showPeriodLockDialog(context)),
-                      ActionMenuItem(icon: Icons.upload_outlined, label: s.exportExcel, onTap: onExport, loading: _exporting),
-                      if (canManage)
-                        ActionMenuItem(icon: Icons.download_outlined, label: s.importExcel, onTap: onImport, loading: _importing),
-                    ]),
-                ]);
-              }
-              return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Flexible(child: tabBar),
-                if (hasActions) ...[
-                  const SizedBox(width: 8),
-                  Padding(padding: const EdgeInsets.only(bottom: 4), child: actions),
-                ],
-              ]);
-            }),
+      final hasActions = (canView || canManage) && !_onNotesTab;
+      final phoneMenu = ActionsMenuButton(items: [
+        if (canApprove)
+          ActionMenuItem(icon: Icons.done_all, label: s.bulkApproveMonthButton, onTap: onBulkApprove),
+        if (canLockPeriod)
+          ActionMenuItem(icon: Icons.lock_clock_outlined, label: s.periodLockButton,
+              onTap: () => showPeriodLockDialog(context)),
+        ActionMenuItem(icon: Icons.upload_outlined, label: s.exportExcel, onTap: onExport, loading: _exporting),
+        if (canManage)
+          ActionMenuItem(icon: Icons.download_outlined, label: s.importExcel, onTap: onImport, loading: _importing),
+      ]);
+      // Điện thoại + không có tab Ghi chú: không còn thanh tab, nút "⋯" vào hàng bộ lọc cho khỏi thừa một dải trống
+      final menuInFilters = narrow && !_hasNotesTab;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!menuInFilters)
+            Container(
+              color: AppTheme.background,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8, right: 12),
+                child: narrow
+                    // Điện thoại: các thao tác gom vào một nút "⋯" cạnh hàng tab (nút to không còn chiếm chỗ / bị cắt)
+                    ? Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                        Expanded(child: tabBar),
+                        if (hasActions) phoneMenu,
+                      ])
+                    : Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Flexible(child: tabBar),
+                        if (hasActions) ...[
+                          const SizedBox(width: 8),
+                          Padding(padding: const EdgeInsets.only(bottom: 4), child: actions),
+                        ],
+                      ]),
+              ),
+            ),
+          Expanded(
+            child: TabBarView(
+              controller: _tab,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                IndexedStack(index: _view.index, children: [
+                  for (final v in AttView.values)
+                    _visited.contains(v)
+                        ? _viewTab(v, mode, menuInFilters && hasActions ? phoneMenu : null)
+                        : const SizedBox.shrink(),
+                ]),
+                if (_hasNotesTab) const AttendanceNotesTab(),
+              ],
+            ),
           ),
-        ),
-        Expanded(
-          child: TabBarView(
-            controller: _tab,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              AttendanceDayTab(key: _dayKey),
-              AttendanceTimesheetTab(key: _weekKey,   initialMode: AttViewRangeMode.week),
-              AttendanceTimesheetTab(key: _monthKey,  initialMode: AttViewRangeMode.payroll),
-              AttendanceTimesheetTab(key: _customKey, initialMode: AttViewRangeMode.custom),
-              if (_hasNotesTab) const AttendanceNotesTab(),
-            ],
-          ),
-        ),
-      ],
-    );
+        ],
+      );
+    });
   }
 }

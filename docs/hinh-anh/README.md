@@ -17,3 +17,10 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-23 | ghi-chu-cham-cong | Check-in / Check-out (điện thoại) | phone 390×844 | Ghi chú BẬT: có ô Ghi chú (tuỳ chọn) | [on_checkin.webp](2026-10-23-ghi-chu-cham-cong/on_checkin.webp) |
 | 2026-10-23 | ghi-chu-cham-cong | Check-in / Check-out (điện thoại) | phone 390×844 | Ghi chú TẮT: ẩn ô ghi chú | [off_checkin.webp](2026-10-23-ghi-chu-cham-cong/off_checkin.webp) |
 | 2026-10-23 | ghi-chu-cham-cong | Chấm công | desktop 1280×800 | Ghi chú TẮT: chỉ còn 4 tab | [off_tabs.webp](2026-10-23-ghi-chu-cham-cong/off_tabs.webp) |
+| 2026-10-23 | cham-cong-xem-theo | Chấm công | phone 390×844 | Ô Xem theo xổ ra bốn cách xem (điện thoại) | [xem-theo-phone-menu.webp](2026-10-23-cham-cong-xem-theo/xem-theo-phone-menu.webp) |
+| 2026-10-23 | cham-cong-xem-theo | Chấm công | phone 390×844 | Tuần: Phòng ban + Nhân viên cạnh nhau (điện thoại) | [tuan-phone.webp](2026-10-23-cham-cong-xem-theo/tuan-phone.webp) |
+| 2026-10-23 | cham-cong-xem-theo | Chấm công | phone 390×844 | Theo tháng (điện thoại) | [theo-thang-phone.webp](2026-10-23-cham-cong-xem-theo/theo-thang-phone.webp) |
+| 2026-10-23 | cham-cong-xem-theo | Chấm công | phone 390×844 | Theo ngày, có thanh tab Bảng công / Ghi chú (điện thoại) | [theo-ngay-phone.webp](2026-10-23-cham-cong-xem-theo/theo-ngay-phone.webp) |
+| 2026-10-23 | cham-cong-xem-theo | Chấm công | desktop 1280×800 | Theo ngày (desktop) | [theo-ngay-desktop.webp](2026-10-23-cham-cong-xem-theo/theo-ngay-desktop.webp) |
+| 2026-10-23 | cham-cong-xem-theo | Chấm công | desktop 1280×800 | Theo tháng (desktop) | [theo-thang-desktop.webp](2026-10-23-cham-cong-xem-theo/theo-thang-desktop.webp) |
+| 2026-10-23 | cham-cong-xem-theo | Chấm công | phone 390×844 | Ghi chú tắt: không còn thanh tab, nút ⋯ nằm trong hàng bộ lọc (điện thoại) | [tat-ghi-chu-phone.webp](2026-10-23-cham-cong-xem-theo/tat-ghi-chu-phone.webp) |

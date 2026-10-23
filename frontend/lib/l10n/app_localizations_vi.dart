@@ -6707,4 +6707,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get attendanceNotesColTime => 'Giờ';
+
+  @override
+  String get attendanceSheetTab => 'Bảng công';
 }

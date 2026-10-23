@@ -2289,5 +2289,6 @@
   "attendanceNotesSearchHint": "Tìm tên hoặc mã nhân viên",
   "attendanceNotesEmpty": "Không có ghi chú nào trong khoảng ngày này",
   "attendanceNotesColKind": "Loại",
-  "attendanceNotesColTime": "Giờ"
+  "attendanceNotesColTime": "Giờ",
+  "attendanceSheetTab": "Bảng công"
 }

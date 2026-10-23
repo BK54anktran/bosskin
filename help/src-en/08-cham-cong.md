@@ -7,13 +7,14 @@ summary: View attendance by day / week / month, edit and approve it, approve a w
 
 ## View the timesheet
 
-Open **Attendance**. There are four views:
+Open **Attendance** and pick a view in the **View by** field (on a phone it sits on the same row as the date; the department / employee filters are tucked below). There are four views, all the same table:
 
 - **By day** — every employee for one day: shift, check-in / out, break, total hours, overtime, status.
 - **Week** — a 7-day grid.
 - **By month** — each day of one employee (pick them in the *Employee* field).
 - **Custom range** — a summary over several days.
-- **Notes** (only when your company allows check-in notes) — a list of the notes employees typed at check-in / check-out; filter by date range (last 7 days by default) and employee name or code.
+
+If your company allows check-in notes, the screen also has a **Notes** tab (next to **Timesheet**): a list of the notes employees typed at check-in / check-out, filtered by date range (last 7 days by default) and employee name or code.
 
 Filter by **department**; you only see employees within your assigned scope. Holidays and calendar days off are shaded.
 
