@@ -32,6 +32,7 @@ public class ShiftSwapService {
 
     private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm");
 
+    private final EmployeeNotifier employeeNotifier;
     private final ShiftSwapRequestRepository swapRepo;
     private final ShiftAssignmentRepository assignRepo;
     private final EmployeeRepository employeeRepo;
@@ -123,6 +124,10 @@ public class ShiftSwapService {
             assignRepo.save(theirs);
         }
         r.setStatus(ShiftSwapRequest.Status.APPROVED);
+        String swapDay = String.valueOf(mine.getWorkDate());
+        employeeNotifier.notify(r.getRequester(), "REQUEST_RESULT", "swapApproved", java.util.Map.of("kind", "SWAP"), swapDay);
+        if (!r.getTargetEmployee().getId().equals(r.getRequester().getId()))
+            employeeNotifier.notify(r.getTargetEmployee(), "SHIFT_CHANGED", "swapTarget", java.util.Map.of("kind", "SWAP"), r.getRequester().getFullName(), swapDay);
         r.setProcessedBy(user);
         r.setProcessedAt(LocalDateTime.now(clock));
         r.setAdminNote(note);
@@ -139,6 +144,7 @@ public class ShiftSwapService {
 
     private ShiftSwapDTO.Response doReject(ShiftSwapRequest r, User user, String note) {
         r.setStatus(ShiftSwapRequest.Status.REJECTED);
+        employeeNotifier.notify(r.getRequester(), "REQUEST_RESULT", "swapRejected", java.util.Map.of("kind", "SWAP"), String.valueOf(r.getRequesterAssignment().getWorkDate()));
         r.setProcessedBy(user);
         r.setProcessedAt(LocalDateTime.now(clock));
         r.setAdminNote(note);

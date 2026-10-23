@@ -40,6 +40,7 @@ public class PayrollService {
     private static final BigDecimal DEFAULT_HEALTH_INS_RATE   = new BigDecimal("0.015");
     private static final BigDecimal DEFAULT_UNEMPLOYMENT_RATE = new BigDecimal("0.01");
 
+    private final EmployeeNotifier employeeNotifier;
     private final PayrollRepository          payrollRepository;
     private final EmployeeRepository         employeeRepository;
     private final AttendanceRepository       attendanceRepository;
@@ -483,6 +484,7 @@ public class PayrollService {
         payroll.setStatus(Payroll.Status.APPROVED);
         payroll.setApprovedAt(com.bosskin.core.CompanyZone.now());
         payroll.setApprovedById(approvedById);
+        employeeNotifier.notify(payroll.getEmployee(), "PAYROLL", "payrollApproved", java.util.Map.of("kind", "PAYROLL"), payroll.getMonth() + "/" + payroll.getYear());
         return payrollRepository.save(payroll);
     }
 
@@ -501,6 +503,7 @@ public class PayrollService {
         payroll.setStatus(Payroll.Status.PAID);
         payroll.setPaidAt(com.bosskin.core.CompanyZone.now());
         payroll.setPaidById(paidById);
+        employeeNotifier.notify(payroll.getEmployee(), "PAYROLL", "payrollPaid", java.util.Map.of("kind", "PAYROLL"), payroll.getMonth() + "/" + payroll.getYear());
         return payrollRepository.save(payroll);
     }
 

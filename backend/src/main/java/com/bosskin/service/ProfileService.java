@@ -33,6 +33,7 @@ public class ProfileService {
     private final com.bosskin.audit.AuditService audit;
     private final FcmService fcmService;
     private final PushService pushService;
+    private final EmployeeNotifier employeeNotifier;
     private final com.bosskin.repository.FcmTokenRepository fcmTokenRepository;
 
     public ProfileDTO.ProfileResponse getMyProfile(User user) {
@@ -170,6 +171,7 @@ public class ProfileService {
         audit.log("PROFILE_EDIT_APPROVE").entity("EMPLOYEE", emp.getId()).summary(emp.getEmployeeCode())
             .detail(com.bosskin.audit.AuditService.map(
                 "before", changedFields(req, true), "after", changedFields(req, false))).save();
+        employeeNotifier.notify(emp, "REQUEST_RESULT", "profileApproved", java.util.Map.of("kind", "PROFILE"));
         return toEditRequestResponse(editRequestRepository.save(req));
     }
 
@@ -186,6 +188,7 @@ public class ProfileService {
         req.setAdminNote(body.getAdminNote());
         audit.log("PROFILE_EDIT_REJECT").entity("EMPLOYEE", req.getEmployee().getId())
             .summary(req.getEmployee().getEmployeeCode()).save();
+        employeeNotifier.notify(req.getEmployee(), "REQUEST_RESULT", "profileRejected", java.util.Map.of("kind", "PROFILE"));
         return toEditRequestResponse(editRequestRepository.save(req));
     }
 

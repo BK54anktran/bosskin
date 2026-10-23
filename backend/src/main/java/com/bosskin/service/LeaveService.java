@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class LeaveService {
 
+    private final EmployeeNotifier employeeNotifier;
     private final LeaveTypeRepository leaveTypeRepository;
     private final PeriodLockService periodLockService;
     private final LeaveGrantRepository leaveGrantRepository;
@@ -284,7 +285,12 @@ public class LeaveService {
         request.setAdminNote(body != null ? body.getAdminNote() : null);
         request.setProcessedBy(admin);
         request.setProcessedAt(com.bosskin.core.CompanyZone.now());
+        employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "leaveApproved", java.util.Map.of("kind", "LEAVE"), leavePeriod(request));
         return saveAndReload(request, companyId);
+    }
+
+    private static String leavePeriod(LeaveRequest r) {
+        return r.getFromDate().equals(r.getToDate()) ? r.getFromDate().toString() : r.getFromDate() + " – " + r.getToDate();
     }
 
     @Transactional
@@ -322,6 +328,7 @@ public class LeaveService {
             refundBalance(request, hpd);
         }
         request.setStatus(LeaveRequest.Status.REJECTED);
+        employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "leaveRejected", java.util.Map.of("kind", "LEAVE"), leavePeriod(request));
         request.setAdminNote(note);
         request.setProcessedBy(admin);
         request.setProcessedAt(com.bosskin.core.CompanyZone.now());

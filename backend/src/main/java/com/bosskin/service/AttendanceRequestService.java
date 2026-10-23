@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class AttendanceRequestService {
 
+    private final EmployeeNotifier employeeNotifier;
     private final AttendanceRequestRepository requestRepository;
     private final PeriodLockService periodLockService;
     private final AttendanceRepository attendanceRepository;
@@ -211,6 +212,7 @@ public class AttendanceRequestService {
         approvePairedRequest(request, admin, body != null ? body.getAdminNote() : null);
         clearAttendanceSnapIfApproved(request.getEmployee().getId(), request.getRequestDate());
         auditRequest("ATTENDANCE_REQUEST_APPROVE", request);
+        employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "attReqApproved", java.util.Map.of("kind", "ATTENDANCE"), String.valueOf(request.getRequestDate()));
         return toResponse(getRequestOrThrow(requestId, admin.getCompany().getId()));
     }
 
@@ -236,6 +238,7 @@ public class AttendanceRequestService {
         rejectPairedRequest(request, admin, note);
         clearAttendanceSnapIfApproved(request.getEmployee().getId(), request.getRequestDate());
         auditRequest("ATTENDANCE_REQUEST_REJECT", request);
+        employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "attReqRejected", java.util.Map.of("kind", "ATTENDANCE"), String.valueOf(request.getRequestDate()));
     }
 
     /** Bước K: quản lý trực tiếp duyệt bước 1 (kèm đơn vào/ra đi cặp). */

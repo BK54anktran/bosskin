@@ -732,6 +732,8 @@ V50 công tắc công ty `companies.punch_note_enabled` (mặc định bật; C�
   Chống trùng: `ShiftAssignmentRepository.claimAbsentAlert` / `claimMissedCheckoutAlert` = `UPDATE … SET <absent_alert_sent_at | missed_checkout_alert_sent_at> WHERE id = ? AND <cột> IS NULL`, chỉ gửi khi cập nhật được 1 dòng, mỗi lần chiếm một giao dịch riêng
   (tối đa một lần / phân ca / loại, hai loại độc lập, an toàn khi nhiều instance; gửi lỗi sau khi chiếm thì không gửi bù). Giờ lấy từ bean `Clock` đổi sang múi giờ công ty của quản lý. Test: `AbsentAlertTest`, `MissedCheckoutAlertTest`.
 
+- 23/10/2026 báo kết quả cho nhân viên: `service/EmployeeNotifier.notify(employee, type, key, data, args)` (khoá `push.<key>.title/body`, lỗi gửi chỉ ghi log) gọi ở duyệt / từ chối đơn nghỉ (`LeaveService`), sửa công, đổi ca (+ báo người nhận ca `SHIFT_CHANGED`), sửa hồ sơ, tài liệu, phiếu lương duyệt / chi trả (`PayrollService`). Luôn bật; công tắc theo nhóm (Của tôi / Quản lý / Nhân sự) chờ chủ dự án duyệt ảnh bố cục. Test: `RequestResultNotifyTest`.
+
 ## Màn hình Flutter
 | Screen | Path |
 |--------|------|

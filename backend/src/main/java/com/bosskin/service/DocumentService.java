@@ -57,6 +57,7 @@ public class DocumentService {
     private final DeptScopeService deptScopeService;
     private final DocumentStorageService storage;
     private final PushService pushService;
+    private final EmployeeNotifier employeeNotifier;
     private final AuditService audit;
     private final Clock clock;
 
@@ -199,6 +200,7 @@ public class DocumentService {
         d = repository.save(d);
         audit.log(approve ? "DOCUMENT_APPROVE" : "DOCUMENT_REJECT").entity("EMPLOYEE", d.getEmployee().getId())
             .summary(summary(d)).detail(AuditService.map("documentId", d.getId(), "note", d.getReviewNote())).save();
+        employeeNotifier.notify(d.getEmployee(), "REQUEST_RESULT", approve ? "docApproved" : "docRejected", java.util.Map.of("kind", "DOCUMENT"), d.getDocumentType().getName());
         return toResponse(d);
     }
 
