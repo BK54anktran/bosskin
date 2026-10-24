@@ -124,7 +124,8 @@ Workflow **Frontend build** (`.github/workflows/frontend-build.yml`) chạy cho 
 (hoặc chạy tay), gồm job **check** (`flutter analyze` — lỗi mới chặn, chuỗi tiếng Việt viết cứng, `flutter test`) rồi **web**.
 Job **apk** (khoảng 8 phút) **không chạy theo push**: chỉ chạy tay — GitHub → Actions → Frontend build → *Run workflow* → tích ô **apk**
 (APK lỗi không chặn gói web; triển khai web chỉ cần job web xanh).
-Kết quả tải ở GitHub → Actions → lần chạy → *Artifacts*: `bosskin-web-<số>` và `bosskin-apk-<số>`.
+Gói web của nhánh `main` nằm ở release `web-latest` (Docker build lấy từ đó), không lưu artifact; nhánh khác / PR có artifact `bosskin-web-<số>` (giữ 3 ngày). APK: Actions → lần chạy → *Artifacts* `bosskin-apk-<số>` hoặc release `app-latest`.
+Cảnh báo: artifact chiếm hạn mức lưu trữ của GitHub — hết hạn mức thì bước upload artifact đỏ (job web đỏ dù gói đã đăng release); đừng tăng `retention-days`.
 Số build = số lần chạy workflow (versionCode luôn tăng, cài đè được lên bản cũ).
 
 **Biến repo** (Settings → Secrets and variables → Actions → *Variables*):
