@@ -338,4 +338,53 @@ class WorkflowTest extends IntegrationTest {
         assertThat(api.post(aTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).status()).isEqualTo(403);
         api.post(lTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).expectOk();
     }
+
+    @Test
+    @DisplayName("WORKFLOW_MANAGE theo phạm vi phòng ban: chỉ thấy đơn / tệp của phòng được chỉ định; người duyệt phải có WORKFLOW_SUBMIT")
+    void manageScope_and_approverNeedsSubmit() {
+        var c = fixture.standardCompany();
+        long kt = c.departments.get("KT"), sx = c.departments.get("SX");
+        var ktEmp = c.employees.stream().filter(x -> x.departmentId() == kt).findFirst().orElseThrow();
+        var sxEmp = c.employees.stream().filter(x -> x.departmentId() == sx).findFirst().orElseThrow();
+        var lead = c.employees.stream().filter(x -> x.departmentId() == sx && x.id() != sxEmp.id()).findFirst().orElseThrow();
+        setManager(c, sxEmp, lead);
+        setManager(c, ktEmp, c.employees.stream().filter(x -> x.departmentId() == kt && x.id() != ktEmp.id()).findFirst().orElseThrow());
+
+        long roleId = api.post(c.adminToken, "/api/v1/roles", Map.of(
+            "name", "Quản lý quy trình KT", "description", "test",
+            "permissions", List.of("WORKFLOW_SUBMIT", "WORKFLOW_MANAGE"), "roleViewAllCompany", true,
+            "deptScopes", Map.of("WORKFLOW_MANAGE", List.of(kt)))).expectOk().id();
+        api.put(c.adminToken, "/api/v1/users/" + ktEmp.userId() + "/roles", Map.of("roleIds", List.of(roleId))).expectOk();
+        String mgr = c.tokenOf(ktEmp);
+
+        var approver = c.employees.stream().filter(x -> x.departmentId() != kt && x.departmentId() != sx).findFirst().orElseThrow();
+        long tpl = template(c, approver.userId());
+        Map<String, Object> vals = Map.of("reason", "Công tác", "amount", 500000);
+        long fromSx = api.post(c.tokenOf(sxEmp), "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", vals)).expectOk().id();
+        long fromKt = api.post(c.tokenOf(ktEmp), "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", vals)).expectOk().id();
+
+        var all = api.get(mgr, "/api/v1/workflows/requests?scope=all").expectOk().body().get("content");
+        List<Long> ids = new java.util.ArrayList<>();
+        all.forEach(n -> ids.add(n.path("id").asLong()));
+        assertThat(ids).contains(fromKt).doesNotContain(fromSx);
+        assertThat(api.get(mgr, "/api/v1/workflows/requests/" + fromSx).status()).isEqualTo(403);
+        // admin (không giới hạn) thấy cả hai
+        var adminAll = api.get(c.adminToken, "/api/v1/workflows/requests?scope=all").expectOk().body().get("content");
+        List<Long> adminIds = new java.util.ArrayList<>();
+        adminAll.forEach(n -> adminIds.add(n.path("id").asLong()));
+        assertThat(adminIds).contains(fromKt, fromSx);
+
+        // người duyệt không có WORKFLOW_SUBMIT: không hiện trong danh sách chọn, không chọn được
+        long noSub = api.post(c.adminToken, "/api/v1/roles", Map.of("name", "Chỉ xem NV", "description", "test",
+            "permissions", List.of("EMPLOYEE_VIEW"), "roleViewAllCompany", true)).expectOk().id();
+        var other = c.employees.stream().filter(x -> x.id() != ktEmp.id() && x.id() != sxEmp.id() && x.id() != lead.id() && x.id() != approver.id()).findFirst().orElseThrow();
+        api.put(c.adminToken, "/api/v1/users/" + other.userId() + "/roles", Map.of("roleIds", List.of(noSub))).expectOk();
+        var opts = api.get(c.adminToken, "/api/v1/workflows/approver-options").expectOk().body();
+        assertThat(opts.get("users").toString()).doesNotContain(other.code());
+        assertThat(opts.get("roles").toString()).doesNotContain("Chỉ xem NV");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "X"); body.put("fields", List.of(field("a", "A", "TEXT", true)));
+        body.put("steps", List.of(step("Duyệt", "USER", Map.of("userId", other.userId()))));
+        assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", body).raw()).contains("error.workflow.step_invalid");
+    }
 }

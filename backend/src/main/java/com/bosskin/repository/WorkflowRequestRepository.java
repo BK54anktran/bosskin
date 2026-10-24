@@ -41,5 +41,16 @@ public interface WorkflowRequestRepository extends JpaRepository<WorkflowRequest
           AND EXISTS (SELECT 1 FROM WorkflowApprover a WHERE a.requestId = r.id AND a.stepIndex = r.currentStep AND a.userId = :userId)""")
     long countPendingFor(@Param("companyId") Long companyId, @Param("userId") Long userId);
 
+    /** Đơn cho người quản lý quy trình: toàn công ty (unrestricted) hoặc đơn của chính mình / của nhân viên thuộc các phòng ban trong phạm vi. */
+    @Query("""
+        SELECT r FROM WorkflowRequest r
+        WHERE r.companyId = :companyId AND (:status IS NULL OR r.status = :status)
+          AND (:unrestricted = true OR r.requesterUserId = :userId
+               OR EXISTS (SELECT 1 FROM Employee e WHERE e.id = r.requesterEmployeeId AND e.department.id IN :depts))
+        ORDER BY r.id DESC""")
+    Page<WorkflowRequest> findForManage(@Param("companyId") Long companyId, @Param("status") WorkflowRequest.Status status,
+                                        @Param("unrestricted") boolean unrestricted, @Param("userId") Long userId,
+                                        @Param("depts") java.util.Collection<Long> depts, Pageable pageable);
+
     boolean existsByTemplateId(Long templateId);
 }

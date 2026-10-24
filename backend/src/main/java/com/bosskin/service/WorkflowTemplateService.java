@@ -48,9 +48,11 @@ public class WorkflowTemplateService {
     public WorkflowDTO.ApproverOptions approverOptions(User user) {
         Long companyId = user.getCompanyId();
         List<Map<String, Object>> roles = roleRepository.findByCompanyId(companyId).stream()
+            .filter(r -> r.getPermissionCodes().contains("WORKFLOW_SUBMIT"))   // người duyệt phải vào được màn Quy trình
             .sorted(Comparator.comparing(com.bosskin.entity.Role::getName))
             .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName())).toList();
         List<Map<String, Object>> users = userRepository.findByCompanyId(companyId).stream().filter(User::isEnabled)
+            .filter(u -> u.hasPermission("WORKFLOW_SUBMIT"))
             .map(u -> Map.<String, Object>of("id", u.getId(), "name", pickerLabel(u)))
             .sorted(Comparator.comparing(m -> String.valueOf(m.get("name")))).toList();
         return WorkflowDTO.ApproverOptions.builder().roles(roles).users(users).build();
@@ -179,14 +181,15 @@ public class WorkflowTemplateService {
                     s.setRoleId(null); s.setUserId(null);
                 }
                 case "ROLE" -> {
-                    if (s.getRoleId() == null || roleRepository.findByCompanyId(companyId).stream().noneMatch(r -> r.getId().equals(s.getRoleId()))) {
+                    if (s.getRoleId() == null || roleRepository.findByCompanyId(companyId).stream()
+                        .noneMatch(r -> r.getId().equals(s.getRoleId()) && r.getPermissionCodes().contains("WORKFLOW_SUBMIT"))) {
                         throw bad("error.workflow.step_invalid|" + n);
                     }
                     s.setLevel(null); s.setUserId(null);
                 }
                 default -> {
                     if (s.getUserId() == null || userRepository.findById(s.getUserId())
-                        .filter(u -> companyId.equals(u.getCompanyId()) && u.isEnabled()).isEmpty()) {
+                        .filter(u -> companyId.equals(u.getCompanyId()) && u.isEnabled() && u.hasPermission("WORKFLOW_SUBMIT")).isEmpty()) {
                         throw bad("error.workflow.step_invalid|" + n);
                     }
                     s.setLevel(null); s.setRoleId(null);

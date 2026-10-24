@@ -54,6 +54,7 @@ public class WorkflowRequestService {
     private final PushService pushService;
     private final ObjectMapper mapper;
     private final AuditService audit;
+    private final DeptScopeService deptScopeService;
 
     // ── Gửi / sửa / huỷ ─────────────────────────────────────────────────────
 
@@ -159,6 +160,7 @@ public class WorkflowRequestService {
     @Transactional
     public WorkflowDTO.Detail retryAction(User user, Long id) {
         WorkflowRequest r = getForUpdate(id, user.getCompanyId());
+        if (!inManageScope(user, r)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         if (r.getStatus() != WorkflowRequest.Status.ACTION_FAILED) throw conflict("error.workflow.not_failed");
         r.setStatus(WorkflowRequest.Status.PENDING);
         advance(r, user, templateService.steps(r.getStepsJson()), r.getCurrentStep());
@@ -183,8 +185,11 @@ public class WorkflowRequestService {
             case "pending" -> p = requests.findPendingFor(companyId, user.getId(), pr);
             case "all" -> {
                 if (!user.hasPermission("WORKFLOW_MANAGE")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
-                p = status == null || status.isBlank() ? requests.findByCompanyIdOrderByIdDesc(companyId, pr)
-                    : requests.findByCompanyIdAndStatusOrderByIdDesc(companyId, parseStatus(status), pr);
+                Set<Long> deptScope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_MANAGE");
+                Set<Long> depts = new HashSet<>(deptScope);
+                depts.add(-999L);   // IN () rỗng không hợp lệ
+                p = requests.findForManage(companyId, status == null || status.isBlank() ? null : parseStatus(status),
+                    deptScope.isEmpty(), user.getId(), depts, pr);
             }
             default -> p = requests.findByCompanyIdAndRequesterUserIdOrderByIdDesc(companyId, user.getId(), pr);
         }
@@ -226,7 +231,7 @@ public class WorkflowRequestService {
     public DocumentDTO.Link fileLink(User user, Long fileId) {
         WorkflowFile f = files.findByIdAndCompanyId(fileId, user.getCompanyId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.file_not_found"));
-        boolean ok = f.getUploadedBy().equals(user.getId()) || user.hasPermission("WORKFLOW_MANAGE");
+        boolean ok = f.getUploadedBy().equals(user.getId());
         if (!ok && f.getRequestId() != null) {
             WorkflowRequest r = requests.findById(f.getRequestId()).orElse(null);
             ok = r != null && canSee(user, r);
@@ -252,8 +257,19 @@ public class WorkflowRequestService {
         if (!r.getRequesterUserId().equals(user.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
     }
 
+    /** WORKFLOW_MANAGE bị giới hạn theo phạm vi phòng ban của quyền (phòng ban của người gửi đơn); rỗng = toàn công ty. */
+    private boolean inManageScope(User user, WorkflowRequest r) {
+        if (!user.hasPermission("WORKFLOW_MANAGE")) return false;
+        Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_MANAGE");
+        if (scope.isEmpty()) return true;
+        if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && r.getRequesterUserId().equals(user.getId())) return true;
+        Long deptId = r.getRequesterEmployeeId() == null ? null : employeeRepository.findById(r.getRequesterEmployeeId())
+            .map(e -> e.getDepartment() == null ? null : e.getDepartment().getId()).orElse(null);
+        return deptId != null && scope.contains(deptId);
+    }
+
     private boolean canSee(User user, WorkflowRequest r) {
-        return r.getRequesterUserId().equals(user.getId()) || user.hasPermission("WORKFLOW_MANAGE")
+        return r.getRequesterUserId().equals(user.getId()) || inManageScope(user, r)
             || approvers.findByRequestId(r.getId()).stream().anyMatch(a -> a.getUserId().equals(user.getId()));
     }
 
@@ -364,7 +380,7 @@ public class WorkflowRequestService {
     private void notifyManagers(WorkflowRequest r) {
         try {
             for (User u : userRepository.findByCompanyId(r.getCompanyId())) {
-                if (!u.isEnabled() || !u.hasPermission("WORKFLOW_MANAGE")) continue;
+                if (!u.isEnabled() || !inManageScope(u, r)) continue;
                 var loc = AppText.localeOf(u.getLanguage());
                 pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push.workflowActionFailed.title"),
                     AppText.msgIn(loc, "push.workflowActionFailed.body", r.getTemplateName(), r.getRequesterName()),
@@ -441,7 +457,9 @@ public class WorkflowRequestService {
             default -> userRepository.findById(s.getUserId() == null ? -1L : s.getUserId())
                 .filter(u -> companyId.equals(u.getCompanyId())).ifPresent(out::add);
         }
-        return out.stream().filter(User::isEnabled).filter(u -> !u.getId().equals(requesterUserId)).distinct().toList();
+        // người duyệt phải có WORKFLOW_SUBMIT (không thì không mở được màn Quy trình để duyệt)
+        return out.stream().filter(User::isEnabled).filter(u -> u.hasPermission("WORKFLOW_SUBMIT"))
+            .filter(u -> !u.getId().equals(requesterUserId)).distinct().toList();
     }
 
     // ── Kiểm tra và chuẩn hoá giá trị ───────────────────────────────────────
@@ -626,7 +644,7 @@ public class WorkflowRequestService {
             .files(files.findByRequestId(r.getId()).stream().map(this::fileView).toList())
             .canAct(canAct).canResubmit(mine && r.getStatus() == WorkflowRequest.Status.NEEDS_INFO)
             .canCancel(mine && (r.getStatus() == WorkflowRequest.Status.PENDING || r.getStatus() == WorkflowRequest.Status.NEEDS_INFO))
-            .canRetry(r.getStatus() == WorkflowRequest.Status.ACTION_FAILED && user.hasPermission("WORKFLOW_MANAGE")).build();
+            .canRetry(r.getStatus() == WorkflowRequest.Status.ACTION_FAILED && inManageScope(user, r)).build();
     }
 
     private WorkflowDTO.FileView fileView(WorkflowFile f) {

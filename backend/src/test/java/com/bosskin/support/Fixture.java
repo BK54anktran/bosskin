@@ -36,10 +36,10 @@ public class Fixture {
     public static final List<String> PERMS_QUAN_LY_CONG = List.of(
         "ATTENDANCE_VIEW", "ATTENDANCE_MANAGE", "ATTENDANCE_APPROVE", "ATTENDANCE_REQUEST_APPROVE",
         "SHIFT_VIEW", "SHIFT_MANAGE", "SHIFT_SWAP_APPROVE", "EMPLOYEE_VIEW", "DEPARTMENT_VIEW",
-        "LEAVE_VIEW", "LEAVE_REQUEST_APPROVE");
+        "LEAVE_VIEW", "LEAVE_REQUEST_APPROVE", "WORKFLOW_SUBMIT");
     public static final List<String> PERMS_KE_TOAN = List.of(
         "PAYROLL_VIEW", "PAYROLL_CREATE", "PAYROLL_APPROVE", "PAYROLL_PAY",
-        "EMPLOYEE_VIEW", "ATTENDANCE_VIEW", "DASHBOARD_VIEW");
+        "EMPLOYEE_VIEW", "ATTENDANCE_VIEW", "DASHBOARD_VIEW", "WORKFLOW_SUBMIT");
 
     private static final AtomicInteger SEQ = new AtomicInteger();
 
