@@ -7,6 +7,7 @@ import '../../../core/utils/workflow_utils.dart';
 import '../../../data/models/workflow.dart';
 import '../../../data/repositories/workflow_repository.dart';
 import '../../widgets/app_dropdown.dart';
+import '../../widgets/searchable_select_field.dart';
 
 class _FieldRow {
   final String key;
@@ -430,21 +431,23 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
               ),
             if (st.kind == 'ROLE')
               SizedBox(
-                width: 240,
-                child: AppDropdown<int>(
-                  value: _roles.any((r) => r.id == st.roleId) ? st.roleId : null,
+                width: 260,
+                child: SearchableSelectField<int>(
                   label: s.wfStepRole,
-                  items: _roles.map((r) => DropdownMenuItem(value: r.id, child: Text(r.name))).toList(),
+                  value: _roles.any((r) => r.id == st.roleId) ? st.roleId : null,
+                  options: [for (final r in _roles) (id: r.id, label: r.name)],
+                  clearable: false,
                   onChanged: (v) => setState(() => st.roleId = v),
                 ),
               ),
             if (st.kind == 'USER')
               SizedBox(
-                width: 240,
-                child: AppDropdown<int>(
-                  value: _users.any((u) => u.id == st.userId) ? st.userId : null,
+                width: 320,
+                child: SearchableSelectField<int>(
                   label: s.wfStepUser,
-                  items: _users.map((u) => DropdownMenuItem(value: u.id, child: Text(u.name, overflow: TextOverflow.ellipsis))).toList(),
+                  value: _users.any((u) => u.id == st.userId) ? st.userId : null,
+                  options: [for (final u in _users) (id: u.id, label: u.name)],
+                  clearable: false,
                   onChanged: (v) => setState(() => st.userId = v),
                 ),
               ),

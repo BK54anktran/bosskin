@@ -22,7 +22,7 @@ Menu **Mẫu đơn & quy trình** (nhóm *Hệ thống*) → **Thêm quy trình*
    - **Quản lý trực tiếp** của người gửi,
    - **Cấp trên của quản lý** (cấp 2 đến 5),
    - **Một vai trò** (ai thuộc vai trò đó đều duyệt được; một người duyệt là bước qua),
-   - **Một người cụ thể**.
+   - **Một người cụ thể** (hộp chọn có ô tìm kiếm, gõ không dấu cũng ra tên).
    Người gửi không bao giờ tự duyệt đơn của mình. Nếu một bước không có người duyệt phù hợp (ví dụ người gửi chưa có quản lý trực tiếp), hệ thống báo ngay khi gửi đơn.
 ![Trình dựng quy trình: biểu mẫu và chuỗi duyệt](img:workflow-builder)
 

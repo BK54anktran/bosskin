@@ -6989,10 +6989,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wfStepLevel => 'Manager level';
 
   @override
-  String get wfStepRole => 'Role';
+  String get wfStepRole => 'Pick a role';
 
   @override
-  String get wfStepUser => 'Approver';
+  String get wfStepUser => 'Pick a person';
 
   @override
   String get wfKindDirectManager => 'Direct manager';

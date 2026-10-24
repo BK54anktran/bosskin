@@ -6971,10 +6971,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wfStepLevel => 'Cấp trên thứ';
 
   @override
-  String get wfStepRole => 'Vai trò';
+  String get wfStepRole => 'Chọn vai trò';
 
   @override
-  String get wfStepUser => 'Người duyệt';
+  String get wfStepUser => 'Chọn người';
 
   @override
   String get wfKindDirectManager => 'Quản lý trực tiếp';

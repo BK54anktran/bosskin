@@ -12860,13 +12860,13 @@ abstract class AppLocalizations {
   /// No description provided for @wfStepRole.
   ///
   /// In vi, this message translates to:
-  /// **'Vai trò'**
+  /// **'Chọn vai trò'**
   String get wfStepRole;
 
   /// No description provided for @wfStepUser.
   ///
   /// In vi, this message translates to:
-  /// **'Người duyệt'**
+  /// **'Chọn người'**
   String get wfStepUser;
 
   /// No description provided for @wfKindDirectManager.
