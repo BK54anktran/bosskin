@@ -51,7 +51,7 @@ public class WorkflowTemplateService {
             .sorted(Comparator.comparing(com.bosskin.entity.Role::getName))
             .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName())).toList();
         List<Map<String, Object>> users = userRepository.findByCompanyId(companyId).stream().filter(User::isEnabled)
-            .map(u -> Map.<String, Object>of("id", u.getId(), "name", displayName(u)))
+            .map(u -> Map.<String, Object>of("id", u.getId(), "name", pickerLabel(u)))
             .sorted(Comparator.comparing(m -> String.valueOf(m.get("name")))).toList();
         return WorkflowDTO.ApproverOptions.builder().roles(roles).users(users).build();
     }
@@ -214,10 +214,17 @@ public class WorkflowTemplateService {
                 if (roles == null) roles = roleRepository.findByCompanyId(companyId);
                 s.setTargetName(roles.stream().filter(r -> r.getId().equals(s.getRoleId())).map(com.bosskin.entity.Role::getName).findFirst().orElse(null));
             } else if ("USER".equals(s.getKind()) && s.getUserId() != null) {
-                s.setTargetName(userRepository.findById(s.getUserId()).map(WorkflowTemplateService::displayName).orElse(null));
+                s.setTargetName(userRepository.findById(s.getUserId()).map(WorkflowTemplateService::pickerLabel).orElse(null));
             }
         }
         return steps;
+    }
+
+    /** Nhãn trong hộp chọn người: tên · mã nhân viên · phòng ban (tránh nhầm người trùng tên); tài khoản không gắn nhân viên → email. */
+    static String pickerLabel(User u) {
+        if (u.getEmployee() == null) return u.getEmail();
+        var e = u.getEmployee();
+        return e.getFullName() + " · " + e.getEmployeeCode() + (e.getDepartment() != null ? " · " + e.getDepartment().getName() : "");
     }
 
     static String displayName(User u) {

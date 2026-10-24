@@ -138,6 +138,8 @@ class WorkflowTest extends IntegrationTest {
         assertThat(api.put(sTok, "/api/v1/workflows/templates/" + tpl, valid).status()).isEqualTo(403);
         assertThat(api.delete(sTok, "/api/v1/workflows/templates/" + tpl).status()).isEqualTo(403);
         assertThat(api.get(sTok, "/api/v1/workflows/templates").expectOk().body()).hasSize(1);
+        var approvers = api.get(c.adminToken, "/api/v1/workflows/approver-options").expectOk().body().get("users");
+        assertThat(approvers.toString()).contains(" · " + staff.code() + " · ");   // tên · mã · phòng ban
         assertThat(api.get(sTok, "/api/v1/workflows/requests?scope=all").status()).isEqualTo(403);
 
         // staff chưa có quản lý trực tiếp → bước 1 không có người duyệt
