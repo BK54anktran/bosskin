@@ -7034,9 +7034,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get permUiWorkflowSubmit => 'Menu Quy trình (gửi đơn)';
 
   @override
-  String get permModuleWorkflowView => 'Quy trình — xem đơn';
-
-  @override
   String get permUiWorkflowView => 'Xem mọi đơn quy trình';
 
   @override

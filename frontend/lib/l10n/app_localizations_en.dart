@@ -7052,9 +7052,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permUiWorkflowSubmit => 'Workflows menu (submit requests)';
 
   @override
-  String get permModuleWorkflowView => 'Workflows — view requests';
-
-  @override
   String get permUiWorkflowView => 'View all workflow requests';
 
   @override
