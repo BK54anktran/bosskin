@@ -33,8 +33,25 @@ class _StepRow {
   int? roleId;
   int? userId;
 
-  _StepRow({String name = '', this.kind = 'DIRECT_MANAGER', this.level = 2, this.roleId, this.userId})
-      : name = TextEditingController(text: name);
+  /// Bước hành động: ACTION + mã hành động + khoá ô nhân viên / giá trị mới / ngày hiệu lực.
+  final bool isAction;
+  String action;
+  String? empKey;
+  String? valueKey;
+  String? dateKey;
+
+  _StepRow({
+    String name = '',
+    this.kind = 'DIRECT_MANAGER',
+    this.level = 2,
+    this.roleId,
+    this.userId,
+    this.isAction = false,
+    this.action = 'SET_SALARY_GRADE',
+    this.empKey,
+    this.valueKey,
+    this.dateKey,
+  }) : name = TextEditingController(text: name);
 
   void dispose() => name.dispose();
 }
@@ -74,7 +91,18 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
         if (n != null && n >= _nextKey) _nextKey = n + 1;
       }
       for (final st in t.steps) {
-        _steps.add(_StepRow(name: st.name, kind: st.kind, level: st.level ?? 2, roleId: st.roleId, userId: st.userId));
+        _steps.add(_StepRow(
+          name: st.name,
+          kind: st.kind,
+          level: st.level ?? 2,
+          roleId: st.roleId,
+          userId: st.userId,
+          isAction: st.isAction,
+          action: st.action ?? 'SET_SALARY_GRADE',
+          empKey: st.params['employee'],
+          valueKey: st.params['value'],
+          dateKey: st.params['date'],
+        ));
       }
     } else {
       _fields.add(_FieldRow(key: 'f${_nextKey++}'));
@@ -128,10 +156,14 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
     for (var i = 0; i < _steps.length; i++) {
       final st = _steps[i];
       final missing = st.name.text.trim().isEmpty ||
-          (st.kind == 'ROLE' && st.roleId == null) ||
-          (st.kind == 'USER' && st.userId == null);
+          (!st.isAction && st.kind == 'ROLE' && st.roleId == null) ||
+          (!st.isAction && st.kind == 'USER' && st.userId == null);
       if (missing) {
         _toast(serverKeyMsg('error.workflow.step_invalid|${i + 1}'));
+        return;
+      }
+      if (st.isAction && (st.empKey == null || st.valueKey == null || st.dateKey == null)) {
+        _toast(serverKeyMsg('error.workflow.action_invalid|${i + 1}'));
         return;
       }
     }
@@ -154,7 +186,14 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
       ],
       steps: [
         for (final st in _steps)
-          WorkflowStep(name: st.name.text.trim(), kind: st.kind, level: st.level, roleId: st.roleId, userId: st.userId),
+          st.isAction
+              ? WorkflowStep(
+                  name: st.name.text.trim(),
+                  type: 'ACTION',
+                  action: st.action,
+                  params: {'employee': st.empKey!, 'value': st.valueKey!, 'date': st.dateKey!},
+                )
+              : WorkflowStep(name: st.name.text.trim(), kind: st.kind, level: st.level, roleId: st.roleId, userId: st.userId),
       ],
     );
     setState(() => _saving = true);
@@ -201,14 +240,20 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
             Text(s.wfSectionSteps, style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             for (var i = 0; i < _steps.length; i++) _stepCard(i, s),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
+            Wrap(spacing: 8, children: [
+              TextButton.icon(
                 onPressed: _steps.length >= 10 ? null : () => setState(() => _steps.add(_StepRow())),
                 icon: const Icon(Icons.add, size: 18),
                 label: Text(s.wfAddStep),
               ),
-            ),
+              TextButton.icon(
+                onPressed: _steps.length >= 10 || _steps.every((x) => x.isAction)
+                    ? null
+                    : () => setState(() => _steps.add(_StepRow(isAction: true))),
+                icon: const Icon(Icons.bolt, size: 18),
+                label: Text(s.wfAddAction),
+              ),
+            ]),
           ]),
         ),
       ),
@@ -279,8 +324,78 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
     );
   }
 
+  /// Ô của biểu mẫu (khoá + nhãn) có thể gán cho tham số của bước hành động.
+  List<DropdownMenuItem<String>> _fieldItems(bool Function(_FieldRow) test) =>
+      [for (final f in _fields.where(test)) DropdownMenuItem(value: f.key, child: Text(f.label.text.trim().isEmpty ? f.key : f.label.text.trim(), overflow: TextOverflow.ellipsis))];
+
+  Widget _actionCard(int i, AppLocalizations s) {
+    final st = _steps[i];
+    final source = workflowActionKinds[st.action];
+    final emp = _fieldItems((f) => f.type == 'EMPLOYEE');
+    final val = _fieldItems((f) => f.type == 'SELECT' && f.source == source);
+    final date = _fieldItems((f) => f.type == 'DATE');
+    String? pick(String? key, List<DropdownMenuItem<String>> items) => items.any((x) => x.value == key) ? key : null;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const CircleAvatar(radius: 11, backgroundColor: AppTheme.secondary, child: Icon(Icons.bolt, size: 14, color: Colors.white)),
+            const SizedBox(width: 8),
+            Expanded(child: TextField(controller: st.name, maxLength: 100, decoration: InputDecoration(labelText: s.wfStepName, counterText: ''))),
+            _rowActions(_steps, i),
+          ]),
+          const SizedBox(height: 8),
+          Wrap(spacing: 12, runSpacing: 8, children: [
+            SizedBox(
+              width: 220,
+              child: AppDropdown<String>(
+                value: st.action,
+                label: s.wfActionKind,
+                items: workflowActionKinds.keys.map((k) => DropdownMenuItem(value: k, child: Text(workflowActionKindLabel(s, k)))).toList(),
+                onChanged: (v) => setState(() {
+                  st.action = v ?? 'SET_SALARY_GRADE';
+                  st.valueKey = null;
+                }),
+              ),
+            ),
+            SizedBox(
+              width: 220,
+              child: AppDropdown<String>(
+                value: pick(st.empKey, emp),
+                label: s.wfActEmployeeField,
+                items: emp,
+                onChanged: (v) => setState(() => st.empKey = v),
+              ),
+            ),
+            SizedBox(
+              width: 220,
+              child: AppDropdown<String>(
+                value: pick(st.valueKey, val),
+                label: s.wfActValueField,
+                items: val,
+                onChanged: (v) => setState(() => st.valueKey = v),
+              ),
+            ),
+            SizedBox(
+              width: 220,
+              child: AppDropdown<String>(
+                value: pick(st.dateKey, date),
+                label: s.wfActDateField,
+                items: date,
+                onChanged: (v) => setState(() => st.dateKey = v),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
   Widget _stepCard(int i, AppLocalizations s) {
     final st = _steps[i];
+    if (st.isAction) return _actionCard(i, s);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(

@@ -101,6 +101,19 @@ class _WorkflowDetailDialogState extends State<WorkflowDetailDialog> {
     }
   }
 
+  Future<void> _retry() async {
+    setState(() => _busy = true);
+    try {
+      final d = await _repo.act(widget.requestId, 'retry-action');
+      _changed = true;
+      if (mounted) setState(() => _d = d);
+    } catch (e) {
+      _toast(serverMsg(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _cancel() async {
     final s = AppLocalizations.of(context);
     if (!await confirmDialog(context, message: s.wfCancelConfirm, confirmLabel: s.wfCancelRequest)) return;
@@ -138,6 +151,7 @@ class _WorkflowDetailDialogState extends State<WorkflowDetailDialog> {
         actions: [
           if (d != null && d.canCancel)
             TextButton(onPressed: _busy ? null : _cancel, child: Text(s.wfCancelRequest, style: const TextStyle(color: AppTheme.error))),
+          if (d != null && d.canRetry) FilledButton(onPressed: _busy ? null : _retry, child: Text(s.wfRetryAction)),
           if (d != null && d.canResubmit) FilledButton(onPressed: _busy ? null : _resubmit, child: Text(s.wfResubmit)),
           if (d != null && d.canAct) ...[
             OutlinedButton(onPressed: _busy ? null : () => _act('request-info', s.wfRequestInfo, noteRequired: true), child: Text(s.wfRequestInfo)),
@@ -191,7 +205,9 @@ class _WorkflowDetailDialogState extends State<WorkflowDetailDialog> {
             padding: const EdgeInsets.only(bottom: 6),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${workflowActionLabel(s, a.action)} · ${a.actorName} · ${workflowDateTime(a.at)}', style: const TextStyle(fontSize: 13)),
-              if (a.note != null) Text(a.note!, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              if (a.note != null)
+                Text(a.action == 'ACTION_FAILED' ? serverKeyMsg(a.note!) : a.note!,
+                    style: TextStyle(fontSize: 12, color: a.action == 'ACTION_FAILED' ? AppTheme.error : AppTheme.textSecondary)),
             ]),
           ),
       ],
@@ -199,13 +215,15 @@ class _WorkflowDetailDialogState extends State<WorkflowDetailDialog> {
   }
 
   Widget _stepRow(WorkflowStepView st, int i, AppLocalizations s) {
-    final (icon, color) = switch (st.state) {
+    var (icon, color) = switch (st.state) {
       'DONE' => (Icons.check_circle, AppTheme.secondary),
       'CURRENT' => (Icons.radio_button_checked, AppTheme.primary),
       'REJECTED' => (Icons.cancel, AppTheme.error),
+      'FAILED' => (Icons.error, AppTheme.error),
       'CANCELLED' => (Icons.block, AppTheme.textMuted),
       _ => (Icons.radio_button_unchecked, AppTheme.textMuted),
     };
+    if (st.type == 'ACTION' && st.state == 'DONE') icon = Icons.bolt;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -214,6 +232,7 @@ class _WorkflowDetailDialogState extends State<WorkflowDetailDialog> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${i + 1}. ${st.name}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            if (st.type == 'ACTION') Text(workflowActionKindLabel(s, st.action), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             if (st.approvers.isNotEmpty && st.state != 'WAITING')
               Text(st.approvers.join(', '), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           ]),

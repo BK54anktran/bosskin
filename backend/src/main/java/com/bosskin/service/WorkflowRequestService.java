@@ -47,6 +47,7 @@ public class WorkflowRequestService {
     private final WorkflowFileRepository files;
     private final WorkflowTemplateService templateService;
     private final WorkflowSourceService sources;
+    private final JobHistoryService jobHistoryService;
     private final EmployeeRepository employeeRepository;
     private final UserRepository userRepository;
     private final DocumentStorageService storage;
@@ -65,7 +66,7 @@ public class WorkflowRequestService {
         List<WorkflowDTO.FieldDef> fields = templateService.fields(t.getFieldsJson());
         List<WorkflowDTO.StepDef> steps = templateService.steps(t.getStepsJson());
         Long employeeId = user.getEmployeeId();
-        for (WorkflowDTO.StepDef s : steps) requireApprovers(s, companyId, employeeId, user.getId());
+        for (WorkflowDTO.StepDef s : steps) if (!isAction(s)) requireApprovers(s, companyId, employeeId, user.getId());
         Map<String, Object> values = cleanValues(fields, body.getValues(), user, null, companyId);
 
         WorkflowRequest r = requests.save(WorkflowRequest.builder()
@@ -121,17 +122,7 @@ public class WorkflowRequestService {
     public WorkflowDTO.Detail approve(User user, Long id, String note) {
         WorkflowRequest r = pendingFor(user, id);
         record(r, r.getCurrentStep(), user, WorkflowAction.Type.APPROVE, clean(note));
-        List<WorkflowDTO.StepDef> steps = templateService.steps(r.getStepsJson());
-        if (r.getCurrentStep() + 1 < steps.size()) {
-            r.setCurrentStep(r.getCurrentStep() + 1);
-            requests.save(r);
-            openStep(r, r.getCurrentStep(), steps);
-        } else {
-            r.setStatus(WorkflowRequest.Status.APPROVED);
-            r.setFinishedAt(LocalDateTime.now());
-            requests.save(r);
-            notifyRequester(r, "workflowApproved", null);
-        }
+        advance(r, user, templateService.steps(r.getStepsJson()), r.getCurrentStep() + 1);
         audit.log("WORKFLOW_APPROVE").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
         return detail(user, r);
     }
@@ -157,6 +148,17 @@ public class WorkflowRequestService {
         record(r, r.getCurrentStep(), user, WorkflowAction.Type.REQUEST_INFO, clean(note));
         notifyRequester(r, "workflowNeedsInfo", clean(note));
         audit.log("WORKFLOW_REQUEST_INFO").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
+        return detail(user, r);
+    }
+
+    /** Thực thi lại bước hành động đã lỗi (người có WORKFLOW_MANAGE), sau khi sửa nguyên nhân (ví dụ chức vụ không thuộc phòng ban). */
+    @Transactional
+    public WorkflowDTO.Detail retryAction(User user, Long id) {
+        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        if (r.getStatus() != WorkflowRequest.Status.ACTION_FAILED) throw conflict("error.workflow.not_failed");
+        r.setStatus(WorkflowRequest.Status.PENDING);
+        advance(r, user, templateService.steps(r.getStepsJson()), r.getCurrentStep());
+        audit.log("WORKFLOW_ACTION_RETRY").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
         return detail(user, r);
     }
 
@@ -259,6 +261,95 @@ public class WorkflowRequestService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.not_approver");
         }
         return r;
+    }
+
+    private static boolean isAction(WorkflowDTO.StepDef s) {
+        return "ACTION".equals(s.getType());
+    }
+
+    /**
+     * Sang bước {@code from}: chạy lần lượt các bước hành động liền nhau (dừng ở ACTION_FAILED nếu lỗi), rồi mở bước duyệt kế tiếp
+     * hoặc hoàn tất đơn.
+     */
+    private void advance(WorkflowRequest r, User actor, List<WorkflowDTO.StepDef> steps, int from) {
+        int n = from;
+        while (n < steps.size() && isAction(steps.get(n))) {
+            r.setCurrentStep(n);
+            String error = runAction(r, steps.get(n), actor);
+            if (error != null) {
+                r.setStatus(WorkflowRequest.Status.ACTION_FAILED);
+                requests.save(r);
+                record(r, n, actor, WorkflowAction.Type.ACTION_FAILED, cut(error));
+                audit.log("WORKFLOW_ACTION_FAILED").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName())
+                    .detail(AuditService.map("step", steps.get(n).getName(), "error", error)).save();
+                notifyManagers(r);
+                return;
+            }
+            record(r, n, actor, WorkflowAction.Type.ACTION_DONE, null);
+            audit.log("WORKFLOW_ACTION_DONE").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName())
+                .detail(AuditService.map("step", steps.get(n).getName(), "action", steps.get(n).getAction())).save();
+            n++;
+        }
+        if (n < steps.size()) {
+            r.setCurrentStep(n);
+            requests.save(r);
+            openStep(r, n, steps);
+        } else {
+            r.setCurrentStep(Math.max(steps.size() - 1, 0));
+            r.setStatus(WorkflowRequest.Status.APPROVED);
+            r.setFinishedAt(LocalDateTime.now());
+            requests.save(r);
+            notifyRequester(r, "workflowApproved", null);
+        }
+    }
+
+    /** Chạy một bước hành động; trả mã lỗi (null = xong). Ghi mốc công tác ở giao dịch riêng nên lỗi không làm hỏng việc duyệt. */
+    private String runAction(WorkflowRequest r, WorkflowDTO.StepDef s, User actor) {
+        try {
+            Map<String, Object> values = readValues(r.getValuesJson());
+            Map<String, String> p = s.getParams() == null ? Map.of() : s.getParams();
+            Object emp = values.get(p.get("employee"));
+            Object val = values.get(p.get("value"));
+            Object date = values.get(p.get("date"));
+            if (!(emp instanceof Number) || !(val instanceof Number) || date == null) return "error.workflow.value_invalid|" + s.getName();
+            LocalDate from = LocalDate.parse(String.valueOf(date));
+            String note = r.getTemplateName() + " #" + r.getId();
+            Long e = ((Number) emp).longValue();
+            Long v = ((Number) val).longValue();
+            switch (s.getAction()) {
+                case "SET_SALARY_GRADE" -> jobHistoryService.applyFromWorkflow(r.getCompanyId(), actor.getId(), e,
+                    EmployeeJobHistory.ChangeType.SALARY_CHANGE, null, null, v, from, note);
+                case "SET_POSITION" -> jobHistoryService.applyFromWorkflow(r.getCompanyId(), actor.getId(), e,
+                    EmployeeJobHistory.ChangeType.PROMOTION, null, v, null, from, note);
+                case "TRANSFER_DEPARTMENT" -> jobHistoryService.applyFromWorkflow(r.getCompanyId(), actor.getId(), e,
+                    EmployeeJobHistory.ChangeType.TRANSFER, v, null, null, from, note);
+                default -> { return "error.workflow.action_invalid|" + s.getName(); }
+            }
+            return null;
+        } catch (ResponseStatusException ex) {
+            return ex.getReason() != null ? ex.getReason() : "error.internal";
+        } catch (RuntimeException ex) {
+            log.warn("Hành động của đơn quy trình {} lỗi: {}", r.getId(), ex.getMessage());
+            return "error.internal";
+        }
+    }
+
+    private void notifyManagers(WorkflowRequest r) {
+        try {
+            for (User u : userRepository.findByCompanyId(r.getCompanyId())) {
+                if (!u.isEnabled() || !u.hasPermission("WORKFLOW_MANAGE")) continue;
+                var loc = AppText.localeOf(u.getLanguage());
+                pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push.workflowActionFailed.title"),
+                    AppText.msgIn(loc, "push.workflowActionFailed.body", r.getTemplateName(), r.getRequesterName()),
+                    Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId())));
+            }
+        } catch (RuntimeException ex) {
+            log.warn("Không gửi được thông báo lỗi hành động đơn quy trình {}: {}", r.getId(), ex.getMessage());
+        }
+    }
+
+    private static String cut(String s) {
+        return s.length() > 1000 ? s.substring(0, 1000) : s;
     }
 
     private void record(WorkflowRequest r, int step, User actor, WorkflowAction.Type type, String note) {
@@ -475,12 +566,14 @@ public class WorkflowRequestService {
             else state = switch (r.getStatus()) {
                 case REJECTED -> "REJECTED";
                 case CANCELLED -> "CANCELLED";
+                case ACTION_FAILED -> "FAILED";
                 default -> "CURRENT";
             };
             List<String> names = aps.stream().filter(a -> a.getStepIndex() == idx)
                 .map(a -> userRepository.findById(a.getUserId()).map(WorkflowTemplateService::displayName).orElse("?")).toList();
             stepViews.add(WorkflowDTO.StepView.builder().name(steps.get(i).getName()).kind(steps.get(i).getKind())
-                .state(state).approvers(names).build());
+                .type(isAction(steps.get(i)) ? "ACTION" : "APPROVE").action(steps.get(i).getAction())
+                .state(state).approvers(isAction(steps.get(i)) ? List.of() : names).build());
         }
         Map<String, String> labels = new LinkedHashMap<>();
         for (WorkflowDTO.FieldDef f : fields) {
@@ -505,7 +598,8 @@ public class WorkflowRequestService {
                 .step(a.getStepIndex()).action(a.getAction().name()).actorName(a.getActorName()).note(a.getNote()).at(a.getCreatedAt()).build()).toList())
             .files(files.findByRequestId(r.getId()).stream().map(this::fileView).toList())
             .canAct(canAct).canResubmit(mine && r.getStatus() == WorkflowRequest.Status.NEEDS_INFO)
-            .canCancel(mine && (r.getStatus() == WorkflowRequest.Status.PENDING || r.getStatus() == WorkflowRequest.Status.NEEDS_INFO)).build();
+            .canCancel(mine && (r.getStatus() == WorkflowRequest.Status.PENDING || r.getStatus() == WorkflowRequest.Status.NEEDS_INFO))
+            .canRetry(r.getStatus() == WorkflowRequest.Status.ACTION_FAILED && user.hasPermission("WORKFLOW_MANAGE")).build();
     }
 
     private WorkflowDTO.FileView fileView(WorkflowFile f) {

@@ -1,6 +1,7 @@
 /// Quy trình tự tạo (V52): mẫu đơn do công ty dựng + đơn đã gửi.
 const workflowFieldTypes = ['TEXT', 'TEXTAREA', 'NUMBER', 'MONEY', 'DATE', 'SELECT', 'BOOL', 'FILE', 'EMPLOYEE'];
 const workflowSelectSources = ['CUSTOM', 'DEPARTMENT', 'POSITION', 'SALARY_GRADE', 'LEAVE_TYPE', 'WORK_SHIFT', 'WORK_LOCATION'];
+const workflowActionKinds = {'SET_SALARY_GRADE': 'SALARY_GRADE', 'SET_POSITION': 'POSITION', 'TRANSFER_DEPARTMENT': 'DEPARTMENT'};
 const workflowStepKinds = ['DIRECT_MANAGER', 'MANAGER_LEVEL', 'ROLE', 'USER'];
 
 class WorkflowField {
@@ -53,7 +54,26 @@ class WorkflowStep {
   /// Tên vai trò / người được chỉ định (chỉ có ở phản hồi).
   final String? targetName;
 
-  const WorkflowStep({required this.name, required this.kind, this.level, this.roleId, this.userId, this.targetName});
+  /// ACTION = hành động tự đổi dữ liệu; APPROVE = bước duyệt.
+  final String type;
+
+  /// Bước ACTION: mã hành động + tham số → khoá ô (employee, value, date).
+  final String? action;
+  final Map<String, String> params;
+
+  bool get isAction => type == 'ACTION';
+
+  const WorkflowStep({
+    required this.name,
+    this.kind = 'DIRECT_MANAGER',
+    this.level,
+    this.roleId,
+    this.userId,
+    this.targetName,
+    this.type = 'APPROVE',
+    this.action,
+    this.params = const {},
+  });
 
   factory WorkflowStep.fromJson(Map<String, dynamic> j) => WorkflowStep(
         name: j['name'] as String? ?? '',
@@ -62,15 +82,21 @@ class WorkflowStep {
         roleId: (j['roleId'] as num?)?.toInt(),
         userId: (j['userId'] as num?)?.toInt(),
         targetName: j['targetName'] as String?,
+        type: j['type'] as String? ?? 'APPROVE',
+        action: j['action'] as String?,
+        params: Map<String, String>.from((j['params'] as Map? ?? const {}).map((k, v) => MapEntry(k.toString(), v.toString()))),
       );
 
-  Map<String, dynamic> toJson() => {
-        'name': name,
-        'kind': kind,
-        if (kind == 'MANAGER_LEVEL') 'level': level,
-        if (kind == 'ROLE') 'roleId': roleId,
-        if (kind == 'USER') 'userId': userId,
-      };
+  Map<String, dynamic> toJson() => isAction
+      ? {'name': name, 'type': 'ACTION', 'action': action, 'params': params}
+      : {
+          'name': name,
+          'type': 'APPROVE',
+          'kind': kind,
+          if (kind == 'MANAGER_LEVEL') 'level': level,
+          if (kind == 'ROLE') 'roleId': roleId,
+          if (kind == 'USER') 'userId': userId,
+        };
 }
 
 class WorkflowTemplate {
@@ -151,15 +177,28 @@ class WorkflowStepView {
   final String name;
   final String kind;
 
-  /// DONE | CURRENT | WAITING | REJECTED | CANCELLED
+  /// APPROVE | ACTION
+  final String type;
+  final String? action;
+
+  /// DONE | CURRENT | WAITING | REJECTED | CANCELLED | FAILED
   final String state;
   final List<String> approvers;
 
-  const WorkflowStepView({required this.name, required this.kind, required this.state, required this.approvers});
+  const WorkflowStepView({
+    required this.name,
+    required this.kind,
+    this.type = 'APPROVE',
+    this.action,
+    required this.state,
+    required this.approvers,
+  });
 
   factory WorkflowStepView.fromJson(Map<String, dynamic> j) => WorkflowStepView(
         name: j['name'] as String? ?? '',
         kind: j['kind'] as String? ?? '',
+        type: j['type'] as String? ?? 'APPROVE',
+        action: j['action'] as String?,
         state: j['state'] as String? ?? 'WAITING',
         approvers: ((j['approvers'] as List?) ?? const []).map((e) => e.toString()).toList(),
       );
@@ -218,6 +257,7 @@ class WorkflowDetail {
   final bool canAct;
   final bool canResubmit;
   final bool canCancel;
+  final bool canRetry;
 
   const WorkflowDetail({
     required this.id,
@@ -236,6 +276,7 @@ class WorkflowDetail {
     required this.canAct,
     required this.canResubmit,
     required this.canCancel,
+    this.canRetry = false,
   });
 
   factory WorkflowDetail.fromJson(Map<String, dynamic> j) => WorkflowDetail(
@@ -255,6 +296,7 @@ class WorkflowDetail {
         canAct: j['canAct'] as bool? ?? false,
         canResubmit: j['canResubmit'] as bool? ?? false,
         canCancel: j['canCancel'] as bool? ?? false,
+        canRetry: j['canRetry'] as bool? ?? false,
       );
 }
 

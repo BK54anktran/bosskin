@@ -17,6 +17,9 @@ public class WorkflowDTO {
     public static final Set<String> FIELD_TYPES =
         Set.of("TEXT", "TEXTAREA", "NUMBER", "MONEY", "DATE", "SELECT", "BOOL", "FILE", "EMPLOYEE");
     public static final Set<String> STEP_KINDS = Set.of("DIRECT_MANAGER", "MANAGER_LEVEL", "ROLE", "USER");
+    /** Hành động tự đổi dữ liệu (đợt 2) → nguồn của ô "giá trị mới": SALARY_GRADE / POSITION / DEPARTMENT. */
+    public static final java.util.Map<String, String> ACTIONS =
+        java.util.Map.of("SET_SALARY_GRADE", "SALARY_GRADE", "SET_POSITION", "POSITION", "TRANSFER_DEPARTMENT", "DEPARTMENT");
 
     /** Một ô của biểu mẫu. {@code key} cố định để giá trị cũ vẫn khớp khi sửa nhãn. */
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @JsonIgnoreProperties(ignoreUnknown = true)
@@ -40,6 +43,12 @@ public class WorkflowDTO {
         private Long userId;
         /** Chỉ có ở phản hồi: tên vai trò / người được chỉ định. */
         private String targetName;
+        /** APPROVE (mặc định) = bước duyệt; ACTION = hành động tự thực thi sau các bước duyệt trước nó. */
+        private String type;
+        /** Bước ACTION: mã hành động trong {@link #ACTIONS}. */
+        private String action;
+        /** Bước ACTION: tham số → khoá ô của biểu mẫu: employee (ô Nhân viên), value (ô chọn giá trị mới), date (ô Ngày hiệu lực). */
+        private java.util.Map<String, String> params;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -104,7 +113,10 @@ public class WorkflowDTO {
     public static class StepView {
         private String name;
         private String kind;
-        /** DONE | CURRENT | WAITING | REJECTED | CANCELLED */
+        /** APPROVE | ACTION */
+        private String type;
+        private String action;
+        /** DONE | CURRENT | WAITING | REJECTED | CANCELLED | FAILED (bước hành động lỗi) */
         private String state;
         private List<String> approvers;
     }
@@ -148,6 +160,8 @@ public class WorkflowDTO {
         private boolean canAct;
         private boolean canResubmit;
         private boolean canCancel;
+        /** Đơn dừng ở bước hành động lỗi và người xem có WORKFLOW_MANAGE: được thực thi lại. */
+        private boolean canRetry;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor

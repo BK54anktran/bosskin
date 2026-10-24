@@ -222,4 +222,63 @@ class WorkflowTest extends IntegrationTest {
         assertThat(api.post(lTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("who", other.id()))).status()).isEqualTo(400);
         assertThat(api.post(lTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("who", staff.id()))).status()).isEqualTo(201);
     }
+
+    private Map<String, Object> actionStep(String name, String action, String emp, String value, String date) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", name); m.put("type", "ACTION"); m.put("action", action);
+        m.put("params", Map.of("employee", emp, "value", value, "date", date));
+        return m;
+    }
+
+    @Test
+    @DisplayName("Bước hành động: duyệt xong tự đổi bậc lương (ghi mốc công tác); ngày hiệu lực trước ngày vào làm → ACTION_FAILED, chỉ WORKFLOW_MANAGE được thực thi lại")
+    void actionStep_setsSalaryGrade_orFails() {
+        var c = fixture.standardCompany();
+        var lead = c.emp(5); var staff = c.emp(7);
+        setManager(c, staff, lead);
+        Long gradeId = jdbc.queryForObject("SELECT id FROM salary_grades WHERE company_id = ? AND deleted = 0 LIMIT 1", Long.class, c.id);
+        Map<String, Object> grade = field("grade", "Bậc mới", "SELECT", true);
+        grade.put("source", "SALARY_GRADE");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "Nâng bậc");
+        body.put("fields", List.of(field("emp", "Nhân viên", "EMPLOYEE", true), grade, field("from", "Ngày hiệu lực", "DATE", true)));
+        body.put("steps", List.of(step("Quản lý", "DIRECT_MANAGER", Map.of()), actionStep("Đổi bậc", "SET_SALARY_GRADE", "emp", "grade", "from")));
+        long tpl = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+
+        String sTok = c.tokenOf(staff), lTok = c.tokenOf(lead);
+        jdbc.update("UPDATE employees SET salary_grade_id = NULL WHERE id = ?", staff.id());
+        long ok = api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl,
+            "values", Map.of("emp", staff.id(), "grade", gradeId, "from", java.time.LocalDate.now().toString()))).expectOk().id();
+        var done = api.post(lTok, "/api/v1/workflows/requests/" + ok + "/approve", Map.of()).expectOk();
+        assertThat(done.text("status")).isEqualTo("APPROVED");
+        assertThat(jdbc.queryForObject("SELECT salary_grade_id FROM employees WHERE id = ?", Long.class, staff.id())).isEqualTo(gradeId);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM employee_job_histories WHERE employee_id = ? AND change_type = 'SALARY_CHANGE' AND note LIKE 'Nâng bậc #%'", Long.class, staff.id())).isEqualTo(1L);
+        assertThat(done.body().get("actions").toString()).contains("ACTION_DONE");
+
+        long bad = api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl,
+            "values", Map.of("emp", staff.id(), "grade", gradeId, "from", "2020-01-01"))).expectOk().id();
+        var failed = api.post(lTok, "/api/v1/workflows/requests/" + bad + "/approve", Map.of()).expectOk();
+        assertThat(failed.text("status")).isEqualTo("ACTION_FAILED");
+        assertThat(failed.body().get("canRetry").asBoolean()).isFalse();
+        assertThat(api.get(c.adminToken, "/api/v1/workflows/requests/" + bad).expectOk().body().get("canRetry").asBoolean()).isTrue();
+        assertThat(api.post(lTok, "/api/v1/workflows/requests/" + bad + "/retry-action", Map.of()).status()).isEqualTo(403);
+        assertThat(api.post(c.adminToken, "/api/v1/workflows/requests/" + bad + "/retry-action", Map.of()).expectOk().text("status")).isEqualTo("ACTION_FAILED");
+    }
+
+    @Test
+    @DisplayName("Dựng mẫu: bước hành động đứng đầu / ô tham chiếu sai loại hoặc không bắt buộc → 400")
+    void actionStep_validation() {
+        var c = fixture.standardCompany();
+        Map<String, Object> grade = field("grade", "Bậc mới", "SELECT", true);
+        grade.put("source", "SALARY_GRADE");
+        List<Object> fields = List.of(field("emp", "Nhân viên", "EMPLOYEE", true), grade, field("from", "Ngày", "DATE", true));
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "X"); body.put("fields", fields);
+        body.put("steps", List.of(actionStep("Đổi bậc", "SET_SALARY_GRADE", "emp", "grade", "from"), step("Quản lý", "DIRECT_MANAGER", Map.of())));
+        assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", body).raw()).contains("error.workflow.action_invalid");
+        body.put("steps", List.of(step("Quản lý", "DIRECT_MANAGER", Map.of()), actionStep("Đổi chức vụ", "SET_POSITION", "emp", "grade", "from")));
+        assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", body).raw()).contains("error.workflow.action_invalid");
+        body.put("steps", List.of(step("Quản lý", "DIRECT_MANAGER", Map.of()), actionStep("Đổi bậc", "SET_SALARY_GRADE", "emp", "grade", "from")));
+        assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", body).status()).isEqualTo(201);
+    }
 }

@@ -13,6 +13,7 @@ String workflowStatusLabel(AppLocalizations s, String status) => switch (status)
       'APPROVED' => s.wfStatusApproved,
       'REJECTED' => s.wfStatusRejected,
       'CANCELLED' => s.wfStatusCancelled,
+      'ACTION_FAILED' => s.wfStatusActionFailed,
       _ => status,
     };
 
@@ -20,6 +21,7 @@ Color workflowStatusColor(String status) => switch (status) {
       'APPROVED' => AppTheme.secondary,
       'REJECTED' => AppTheme.error,
       'NEEDS_INFO' => AppTheme.warning,
+      'ACTION_FAILED' => AppTheme.error,
       'CANCELLED' => AppTheme.textMuted,
       _ => AppTheme.primary,
     };
@@ -48,6 +50,13 @@ String workflowSourceLabel(AppLocalizations s, String source) => switch (source)
       _ => source,
     };
 
+String workflowActionKindLabel(AppLocalizations s, String? action) => switch (action) {
+      'SET_SALARY_GRADE' => s.wfActKindSalaryGrade,
+      'SET_POSITION' => s.wfActKindPosition,
+      'TRANSFER_DEPARTMENT' => s.wfActKindTransfer,
+      _ => action ?? '',
+    };
+
 String workflowStepKindLabel(AppLocalizations s, String kind) => switch (kind) {
       'DIRECT_MANAGER' => s.wfKindDirectManager,
       'MANAGER_LEVEL' => s.wfKindManagerLevel,
@@ -63,6 +72,8 @@ String workflowActionLabel(AppLocalizations s, String action) => switch (action)
       'REQUEST_INFO' => s.wfActionRequestInfo,
       'RESUBMIT' => s.wfActionResubmit,
       'CANCEL' => s.wfActionCancel,
+      'ACTION_DONE' => s.wfActionDone,
+      'ACTION_FAILED' => s.wfActionFailed,
       _ => action,
     };
 

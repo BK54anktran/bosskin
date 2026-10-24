@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class WorkflowRequest extends BaseEntity {
 
-    public enum Status { PENDING, NEEDS_INFO, APPROVED, REJECTED, CANCELLED }
+    public enum Status { PENDING, NEEDS_INFO, APPROVED, REJECTED, CANCELLED, ACTION_FAILED }
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

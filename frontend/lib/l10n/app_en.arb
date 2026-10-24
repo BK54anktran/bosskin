@@ -2406,5 +2406,20 @@
   "wfSourceWorkShift": "Shifts",
   "wfSourceWorkLocation": "Work locations",
   "wfNoMatch": "No match",
-  "wfClearSelection": "Clear selection"
+  "wfClearSelection": "Clear selection",
+  "wfStatusActionFailed": "Action failed",
+  "wfActionDone": "Action executed",
+  "wfActionFailed": "Action failed",
+  "wfAddAction": "Add action",
+  "wfActionKind": "Action",
+  "wfActKindSalaryGrade": "Change salary grade",
+  "wfActKindPosition": "Change position",
+  "wfActKindTransfer": "Transfer department",
+  "wfActEmployeeField": "Employee from field",
+  "wfActValueField": "New value from field",
+  "wfActDateField": "Effective date from field",
+  "wfRetryAction": "Retry action",
+  "auditActWorkflowActionDone": "Workflow action executed",
+  "auditActWorkflowActionFailed": "Workflow action failed",
+  "auditActWorkflowActionRetry": "Workflow action retried"
 }

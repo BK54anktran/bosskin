@@ -7102,4 +7102,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wfClearSelection => 'Clear selection';
+
+  @override
+  String get wfStatusActionFailed => 'Action failed';
+
+  @override
+  String get wfActionDone => 'Action executed';
+
+  @override
+  String get wfActionFailed => 'Action failed';
+
+  @override
+  String get wfAddAction => 'Add action';
+
+  @override
+  String get wfActionKind => 'Action';
+
+  @override
+  String get wfActKindSalaryGrade => 'Change salary grade';
+
+  @override
+  String get wfActKindPosition => 'Change position';
+
+  @override
+  String get wfActKindTransfer => 'Transfer department';
+
+  @override
+  String get wfActEmployeeField => 'Employee from field';
+
+  @override
+  String get wfActValueField => 'New value from field';
+
+  @override
+  String get wfActDateField => 'Effective date from field';
+
+  @override
+  String get wfRetryAction => 'Retry action';
+
+  @override
+  String get auditActWorkflowActionDone => 'Workflow action executed';
+
+  @override
+  String get auditActWorkflowActionFailed => 'Workflow action failed';
+
+  @override
+  String get auditActWorkflowActionRetry => 'Workflow action retried';
 }

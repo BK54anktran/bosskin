@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class WorkflowAction {
 
-    public enum Type { SUBMIT, APPROVE, REJECT, REQUEST_INFO, RESUBMIT, CANCEL }
+    public enum Type { SUBMIT, APPROVE, REJECT, REQUEST_INFO, RESUBMIT, CANCEL, ACTION_DONE, ACTION_FAILED }
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

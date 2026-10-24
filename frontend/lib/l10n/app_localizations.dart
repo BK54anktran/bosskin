@@ -13072,6 +13072,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ chọn'**
   String get wfClearSelection;
+
+  /// No description provided for @wfStatusActionFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi thực thi'**
+  String get wfStatusActionFailed;
+
+  /// No description provided for @wfActionDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thực thi'**
+  String get wfActionDone;
+
+  /// No description provided for @wfActionFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi lỗi'**
+  String get wfActionFailed;
+
+  /// No description provided for @wfAddAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hành động'**
+  String get wfAddAction;
+
+  /// No description provided for @wfActionKind.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hành động'**
+  String get wfActionKind;
+
+  /// No description provided for @wfActKindSalaryGrade.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi bậc lương'**
+  String get wfActKindSalaryGrade;
+
+  /// No description provided for @wfActKindPosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi chức vụ'**
+  String get wfActKindPosition;
+
+  /// No description provided for @wfActKindTransfer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chuyển phòng ban'**
+  String get wfActKindTransfer;
+
+  /// No description provided for @wfActEmployeeField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên lấy từ ô'**
+  String get wfActEmployeeField;
+
+  /// No description provided for @wfActValueField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị mới lấy từ ô'**
+  String get wfActValueField;
+
+  /// No description provided for @wfActDateField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày hiệu lực lấy từ ô'**
+  String get wfActDateField;
+
+  /// No description provided for @wfRetryAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi lại'**
+  String get wfRetryAction;
+
+  /// No description provided for @auditActWorkflowActionDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi hành động đơn quy trình'**
+  String get auditActWorkflowActionDone;
+
+  /// No description provided for @auditActWorkflowActionFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hành động đơn quy trình lỗi'**
+  String get auditActWorkflowActionFailed;
+
+  /// No description provided for @auditActWorkflowActionRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi lại hành động đơn quy trình'**
+  String get auditActWorkflowActionRetry;
 }
 
 class _AppLocalizationsDelegate

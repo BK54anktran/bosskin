@@ -26,7 +26,10 @@ Menu **Mẫu đơn & quy trình** (nhóm *Hệ thống*) → **Thêm quy trình*
    Người gửi không bao giờ tự duyệt đơn của mình. Nếu một bước không có người duyệt phù hợp (ví dụ người gửi chưa có quản lý trực tiếp), hệ thống báo ngay khi gửi đơn.
 ![Trình dựng quy trình: biểu mẫu và chuỗi duyệt](img:workflow-builder)
 
-4. Bấm **Lưu**. Sửa quy trình về sau **không ảnh hưởng đơn đã gửi** (mỗi đơn giữ bản mẫu lúc gửi). Xoá quy trình chỉ ẩn nó, đơn cũ vẫn xem được.
+4. **Thêm hành động** (tuỳ chọn) — bước tự đổi dữ liệu nhân sự khi các bước duyệt trước nó đã đồng ý. Hiện có ba hành động: **Đổi bậc lương**, **Đổi chức vụ**, **Điều chuyển phòng ban**. Chọn ba ô của biểu mẫu để gán vào hành động: ô *Nhân viên*, ô *Chọn một* lấy từ nguồn tương ứng (Bậc lương / Chức vụ / Phòng ban) làm giá trị mới, và ô *Ngày* làm ngày hiệu lực. Ba ô này phải ở chế độ *Bắt buộc*; hành động phải đứng sau ít nhất một bước duyệt. Hành động ghi một mốc vào **Quá trình công tác** của nhân viên (ngày hiệu lực ở tương lai thì tự áp dụng khi tới ngày) và ghi vào nhật ký. Người dựng quy trình cần quyền *Sửa nhân viên*.
+![Trình dựng có bước hành động Đổi bậc lương](img:workflow-action)
+
+5. Bấm **Lưu**. Sửa quy trình về sau **không ảnh hưởng đơn đã gửi** (mỗi đơn giữ bản mẫu lúc gửi). Xoá quy trình chỉ ẩn nó, đơn cũ vẫn xem được.
 
 ## Gửi đơn
 
@@ -36,6 +39,7 @@ Tab **Đơn của tôi** cho biết đơn đang ở bước nào. Mở đơn đ�
 ![Đơn của tôi và bước hiện tại](img:workflow-requests)
 
 - Người duyệt yêu cầu **bổ sung** → đơn chuyển sang *Cần bổ sung*, bạn mở đơn, **Gửi lại** sau khi sửa.
+- Đơn có bước hành động bị lỗi (ví dụ ngày hiệu lực trước ngày vào làm của nhân viên) dừng ở trạng thái **Lỗi thực thi**: người có quyền *Dựng mẫu đơn và quy trình* mở đơn, xem lý do ở **Lịch sử** rồi bấm **Thực thi lại** sau khi sửa nguyên nhân.
 - Chưa được duyệt xong bạn có thể **Huỷ đơn**. Đơn đã duyệt hoặc bị từ chối thì không đổi nữa.
 
 ## Duyệt đơn
@@ -52,4 +56,4 @@ Người có quyền *Dựng mẫu đơn và quy trình* còn thấy tab **Tất
 - **Dựng mẫu đơn và quy trình**: cấp sẵn cho *Admin*.
 - Thông báo **Đơn quy trình** (có đơn chờ duyệt, kết quả đơn đã gửi) bật / tắt ở Thông báo → Cài đặt → nhóm *Của tôi*.
 
-> Đợt này chỉ lưu và duyệt đơn. Duyệt xong chưa tự động đổi dữ liệu khác (như nâng bậc lương); những hành động đó sẽ bổ sung ở các đợt sau.
+> Hành động tự đổi dữ liệu hiện có ba loại (bậc lương, chức vụ, điều chuyển). Các hành động khác (nghỉ việc, cộng phép, thưởng, tạm ứng, hợp đồng…) sẽ bổ sung ở các đợt sau.

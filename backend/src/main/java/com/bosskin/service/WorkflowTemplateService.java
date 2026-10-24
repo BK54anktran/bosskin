@@ -66,7 +66,7 @@ public class WorkflowTemplateService {
 
     @Transactional
     public WorkflowDTO.TemplateResponse create(User user, WorkflowDTO.TemplateUpsert req) {
-        validate(user.getCompanyId(), req);
+        validate(user, req);
         WorkflowTemplate t = WorkflowTemplate.builder().companyId(user.getCompanyId()).createdBy(user.getId()).build();
         apply(t, req);
         t = repository.save(t);
@@ -77,7 +77,7 @@ public class WorkflowTemplateService {
     @Transactional
     public WorkflowDTO.TemplateResponse update(User user, Long id, WorkflowDTO.TemplateUpsert req) {
         WorkflowTemplate t = getOrThrow(id, user.getCompanyId());
-        validate(user.getCompanyId(), req);
+        validate(user, req);
         apply(t, req);
         t.setVersion(t.getVersion() + 1);
         t = repository.save(t);
@@ -107,7 +107,8 @@ public class WorkflowTemplateService {
         t.setStepsJson(json(req.getSteps().stream().peek(s -> s.setTargetName(null)).toList()));
     }
 
-    private void validate(Long companyId, WorkflowDTO.TemplateUpsert req) {
+    private void validate(User user, WorkflowDTO.TemplateUpsert req) {
+        Long companyId = user.getCompanyId();
         Set<String> keys = new HashSet<>();
         for (WorkflowDTO.FieldDef f : req.getFields()) {
             String label = f.getLabel() == null ? "" : f.getLabel().trim();
@@ -139,13 +140,38 @@ public class WorkflowTemplateService {
             }
         }
         int n = 0;
+        boolean seenApprove = false;
+        boolean hasAction = false;
+        Map<String, WorkflowDTO.FieldDef> byKey = new HashMap<>();
+        req.getFields().forEach(f -> byKey.put(f.getKey(), f));
         for (WorkflowDTO.StepDef s : req.getSteps()) {
             n++;
             String name = s.getName() == null ? "" : s.getName().trim();
-            if (name.isEmpty() || name.length() > 100 || s.getKind() == null || !WorkflowDTO.STEP_KINDS.contains(s.getKind())) {
+            if (name.isEmpty() || name.length() > 100) throw bad("error.workflow.step_invalid|" + n);
+            s.setName(name);
+            if ("ACTION".equals(s.getType())) {
+                // Hành động chỉ đứng sau ít nhất một bước duyệt; mọi ô tham chiếu phải có thật, đúng loại và bắt buộc (luôn có giá trị)
+                String source = seenApprove ? WorkflowDTO.ACTIONS.get(s.getAction()) : null;
+                Map<String, String> p = s.getParams() == null ? Map.of() : s.getParams();
+                WorkflowDTO.FieldDef emp = byKey.get(p.get("employee"));
+                WorkflowDTO.FieldDef val = byKey.get(p.get("value"));
+                WorkflowDTO.FieldDef date = byKey.get(p.get("date"));
+                if (source == null || emp == null || val == null || date == null
+                    || !"EMPLOYEE".equals(emp.getType()) || !emp.isRequired()
+                    || !"SELECT".equals(val.getType()) || !source.equals(val.getSource()) || !val.isRequired()
+                    || !"DATE".equals(date.getType()) || !date.isRequired()) {
+                    throw bad("error.workflow.action_invalid|" + n);
+                }
+                s.setParams(Map.of("employee", emp.getKey(), "value", val.getKey(), "date", date.getKey()));
+                s.setKind(null); s.setLevel(null); s.setRoleId(null); s.setUserId(null);
+                hasAction = true;
+                continue;
+            }
+            s.setType("APPROVE"); s.setAction(null); s.setParams(null);
+            seenApprove = true;
+            if (s.getKind() == null || !WorkflowDTO.STEP_KINDS.contains(s.getKind())) {
                 throw bad("error.workflow.step_invalid|" + n);
             }
-            s.setName(name);
             switch (s.getKind()) {
                 case "DIRECT_MANAGER" -> { s.setLevel(null); s.setRoleId(null); s.setUserId(null); }
                 case "MANAGER_LEVEL" -> {
@@ -166,6 +192,11 @@ public class WorkflowTemplateService {
                     s.setLevel(null); s.setRoleId(null);
                 }
             }
+        }
+        if (!seenApprove) throw bad("error.workflow.step_invalid|1");
+        // Hành động đổi dữ liệu nhân sự: người dựng quy trình phải có quyền sửa nhân viên
+        if (hasAction && !user.hasPermission("EMPLOYEE_UPDATE")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.action_permission");
         }
     }
 

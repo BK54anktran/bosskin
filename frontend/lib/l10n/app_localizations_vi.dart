@@ -7084,4 +7084,50 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wfClearSelection => 'Bỏ chọn';
+
+  @override
+  String get wfStatusActionFailed => 'Lỗi thực thi';
+
+  @override
+  String get wfActionDone => 'Đã thực thi';
+
+  @override
+  String get wfActionFailed => 'Thực thi lỗi';
+
+  @override
+  String get wfAddAction => 'Thêm hành động';
+
+  @override
+  String get wfActionKind => 'Hành động';
+
+  @override
+  String get wfActKindSalaryGrade => 'Đổi bậc lương';
+
+  @override
+  String get wfActKindPosition => 'Đổi chức vụ';
+
+  @override
+  String get wfActKindTransfer => 'Điều chuyển phòng ban';
+
+  @override
+  String get wfActEmployeeField => 'Nhân viên lấy từ ô';
+
+  @override
+  String get wfActValueField => 'Giá trị mới lấy từ ô';
+
+  @override
+  String get wfActDateField => 'Ngày hiệu lực lấy từ ô';
+
+  @override
+  String get wfRetryAction => 'Thực thi lại';
+
+  @override
+  String get auditActWorkflowActionDone => 'Thực thi hành động đơn quy trình';
+
+  @override
+  String get auditActWorkflowActionFailed => 'Hành động đơn quy trình lỗi';
+
+  @override
+  String get auditActWorkflowActionRetry =>
+      'Thực thi lại hành động đơn quy trình';
 }

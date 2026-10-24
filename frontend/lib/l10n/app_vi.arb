@@ -2413,5 +2413,20 @@
   "wfSourceWorkShift": "Ca làm",
   "wfSourceWorkLocation": "Địa điểm làm việc",
   "wfNoMatch": "Không có kết quả",
-  "wfClearSelection": "Bỏ chọn"
+  "wfClearSelection": "Bỏ chọn",
+  "wfStatusActionFailed": "Lỗi thực thi",
+  "wfActionDone": "Đã thực thi",
+  "wfActionFailed": "Thực thi lỗi",
+  "wfAddAction": "Thêm hành động",
+  "wfActionKind": "Hành động",
+  "wfActKindSalaryGrade": "Đổi bậc lương",
+  "wfActKindPosition": "Đổi chức vụ",
+  "wfActKindTransfer": "Điều chuyển phòng ban",
+  "wfActEmployeeField": "Nhân viên lấy từ ô",
+  "wfActValueField": "Giá trị mới lấy từ ô",
+  "wfActDateField": "Ngày hiệu lực lấy từ ô",
+  "wfRetryAction": "Thực thi lại",
+  "auditActWorkflowActionDone": "Thực thi hành động đơn quy trình",
+  "auditActWorkflowActionFailed": "Hành động đơn quy trình lỗi",
+  "auditActWorkflowActionRetry": "Thực thi lại hành động đơn quy trình"
 }

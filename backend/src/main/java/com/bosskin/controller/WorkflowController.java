@@ -141,6 +141,13 @@ public class WorkflowController {
         return requests.reject(user, id, body == null ? null : body.getNote());
     }
 
+    /** Thực thi lại bước hành động đã lỗi — WORKFLOW_MANAGE. */
+    @PostMapping("/requests/{id}/retry-action")
+    public WorkflowDTO.Detail retryAction(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        require(user, "WORKFLOW_MANAGE");
+        return requests.retryAction(user, id);
+    }
+
     @PostMapping("/requests/{id}/request-info")
     public WorkflowDTO.Detail requestInfo(@PathVariable Long id, @Valid @RequestBody(required = false) WorkflowDTO.NoteBody body,
                                           @AuthenticationPrincipal User user) {

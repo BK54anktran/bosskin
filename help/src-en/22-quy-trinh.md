@@ -27,7 +27,10 @@ Menu **Request templates & workflows** (*System* group) → **Add workflow**:
    Requesters never approve their own requests. If a step has no suitable approver (for example the requester has no direct manager) the system tells the requester when submitting.
 ![Workflow builder: form and approval chain](img:workflow-builder)
 
-4. Click **Save**. Editing a workflow later **does not affect requests already submitted** (each request keeps the template as it was). Deleting a workflow only hides it; old requests stay viewable.
+4. **Add action** (optional) — a step that changes HR data automatically once the approval steps before it have agreed. Three actions exist for now: **Change salary grade**, **Change position**, **Transfer department**. Pick three form fields to feed the action: the *Employee* field, a *Choose one* field taking its options from the matching source (Salary grades / Positions / Departments) as the new value, and a *Date* field as the effective date. These three fields must be *Required*; an action must come after at least one approval step. The action writes an entry to the employee's **Career history** (a future effective date applies by itself when it arrives) and to the audit log. Whoever builds the workflow needs the *Edit employees* permission.
+![Builder with a Change salary grade action step](img:workflow-action)
+
+5. Click **Save**. Editing a workflow later **does not affect requests already submitted** (each request keeps the template as it was). Deleting a workflow only hides it; old requests stay viewable.
 
 ## Submitting a request
 
@@ -37,6 +40,7 @@ The **My requests** tab shows which step each request is at. Open a request to s
 ![My requests and the current step](img:workflow-requests)
 
 - If an approver asks for **more information**, the request becomes *Needs info*; open it and **Resubmit** after editing.
+- A request whose action step fails (for example an effective date before the employee's join date) stays in **Action failed**: someone with the *Build request templates and workflows* permission opens it, reads the reason in **History** and clicks **Retry action** after fixing the cause.
 - Until it is fully approved you can **Cancel** the request. Approved or rejected requests no longer change.
 
 ## Approving
@@ -53,4 +57,4 @@ People with the build permission also see the **All requests** tab for the whole
 - **Build request templates and workflows**: granted to *Admin*.
 - The **Workflow requests** notification (a request waits for you, results of requests you submitted) is switched on or off at Notifications → Settings → *Mine*.
 
-> This first release only stores and approves requests. Approval does not yet change other data automatically (such as raising a salary grade); those actions will come in later releases.
+> Actions that change data automatically currently come in three kinds (salary grade, position, transfer). Other actions (resignation, leave grants, bonuses, advances, contracts…) will come in later releases.
