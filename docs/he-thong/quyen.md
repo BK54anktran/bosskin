@@ -145,11 +145,6 @@
 |---|---|---|---|---|
 | `WORKFLOW_SUBMIT` | Gửi đơn theo quy trình tự tạo của công ty |  | 8 | audit_log_screen, nav_access, permission_labels, workflow_requests_screen |
 | `WORKFLOW_MANAGE` | Tạo / sửa quy trình và mẫu đơn | `WORKFLOW_VIEW` | 9 | nav_access, permission_labels |
-
-## WORKFLOW_VIEW
-
-| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
-|---|---|---|---|---|
 | `WORKFLOW_VIEW` | Xem mọi đơn quy trình của công ty (theo phạm vi phòng ban) |  | 1 | nav_access, permission_labels, roles_screen, workflow_requests_screen |
 
 ## Kiểm tra đồng bộ
