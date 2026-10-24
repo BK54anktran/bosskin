@@ -8,6 +8,10 @@
    (`Co-Authored-By`, `Claude-Session`...). Production (khi có) vẫn phải hỏi trước.
    Push từ thư mục repo trên máy chủ dự án (D:\bosskin): git ở đó đã có token qua
    `credential.helper store --file=.git/.git-credentials` (file trong `.git`, không commit).
+1b. **Hai nhánh: `dev` và `main` (chủ dự án đặt 24/10/2026).** `dev` song song với `main`, chủ dự án chạy `dev` ở máy local để thử.
+   Mọi thay đổi **luôn vào `dev` trước**, chủ dự án thử xong đồng ý mới gộp `dev` → `main` (không đẩy thẳng lên `main`; riêng sửa lỗi khẩn do chủ dự án yêu cầu rõ thì vẫn vào `dev` trước rồi gộp ngay).
+   "Triển khai trên dev" = đẩy lên nhánh `dev` (CI chạy theo `dev`), **không** redeploy Vibe Host (API / Web / Home chỉ lấy từ `main`, theo quy tắc 2b, 2c). Khi chủ dự án nói gộp / lên main: `git checkout main && git merge --no-ff dev` rồi đẩy.
+   Chung migration: số `V{n}` của `dev` và `main` phải nối tiếp nhau — gộp xong phải kiểm tra không trùng số.
 2. **Tài liệu – design – code – database luôn đi cùng nhau.** Sửa một trong bốn mà ảnh hưởng
    đến cái khác thì **bắt buộc** sửa theo trong cùng đợt:
    - code đổi API/nghiệp vụ → cập nhật `docs/` (kế hoạch, đánh giá, tài liệu hệ thống `docs/he-thong/`);
