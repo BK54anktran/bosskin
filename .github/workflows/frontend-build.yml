@@ -136,12 +136,14 @@ jobs:
           gh release upload web-latest "$RUNNER_TEMP/bosskin-web.tar.gz" --clobber
           gh release edit web-latest --notes "Commit: ${GITHUB_SHA}  ·  Build: $(date -u +%Y-%m-%dT%H:%M:%SZ)  ·  Run: ${GITHUB_RUN_NUMBER}"
 
+      # Nhánh main đã đăng gói lên release web-latest (nguồn của Docker build) nên không lưu thêm artifact — bản 30 ngày mỗi lần push làm đầy hạn mức lưu trữ của GitHub.
       - name: Upload web
+        if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: bosskin-web-${{ github.run_number }}
           path: frontend/build/web
-          retention-days: 30
+          retention-days: 3
 
   apk:
     # Chỉ chạy tay: Actions → Frontend build → Run workflow → tích ô apk. Giữ trong cùng workflow để số build (versionCode = run_number) luôn tăng.
