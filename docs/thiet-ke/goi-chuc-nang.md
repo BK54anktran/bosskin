@@ -13,7 +13,7 @@ Trạng thái: **giai đoạn 1 xong (15/10/2026)**, giai đoạn 2 đang chờ.
 7 gói thô (ATTENDANCE, SHIFT, LEAVE, PAYROLL, CONTRACT, DOCUMENT, REPORT), chặn bằng tiền tố mã quyền. Không đủ mịn: nhiều tính năng con dùng chung một mã quyền
 (vd. `SHIFT_MANAGE` phủ phân ca + xoay ca; `ATTENDANCE_SELF` là quyền "tôi là nhân viên" dùng cả cho phiếu lương và đổi ca), và cột 200 ký tự không chứa nổi ~40 mã.
 
-## Danh mục (35 tính năng bật / tắt được + 7 mục nền luôn có). `?` = chưa chắc nên tách, giữ tách theo ý chủ dự án "càng chi tiết càng tốt"
+## Danh mục (36 tính năng bật / tắt được + 7 mục nền luôn có). `?` = chưa chắc nên tách, giữ tách theo ý chủ dự án "càng chi tiết càng tốt"
 Quy ước "Tắt thì sao": **API** = trả 403 `error.company.module_disabled`; **UI** = ẩn; **Dữ liệu** = giữ nguyên, chỉ đọc / bỏ qua; **Job** = bỏ qua công ty đó.
 
 ### 0. Nền — luôn có, không tính tiền riêng
@@ -68,6 +68,7 @@ Ràng buộc kiểm lúc LƯU (không phải cạnh phụ thuộc, hết vòng):
 | HR_ORGCHART | Sơ đồ tổ chức + quản lý trực tiếp | — | Ẩn sơ đồ + ô quản lý; liên kết quản lý giữ |
 | HR_JOBHISTORY | Quá trình công tác, mốc tương lai | — | Ẩn hộp; job 00:05 `applyDue` bỏ qua (mốc tương lai không tự áp) |
 | HR_MANAGER_APPROVAL | Duyệt 2 cấp (quản lý → HR), màn duyệt của quản lý | HR_ORGCHART | Chế độ MANAGER_THEN_HR bị bỏ qua (về PERMISSION); ẩn màn; đơn chờ quản lý: HR duyệt thẳng |
+| WORKFLOW | Quy trình tự tạo (V52): mẫu đơn công ty tự dựng + chuỗi duyệt, gửi / duyệt đơn có tệp đính kèm | — | Ẩn menu Quy trình + Mẫu đơn & quy trình; API `/workflows/**` 403; đơn đã gửi giữ nguyên |
 
 ### 7. Báo cáo & dữ liệu
 | RPT_OVERVIEW | Báo cáo nhân sự / chấm công / tổng quan năm | — | API báo cáo 403; ẩn Báo cáo |

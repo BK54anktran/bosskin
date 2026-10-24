@@ -648,7 +648,7 @@ V52 quy trình tự tạo (đợt 1, 24/10/2026, nhánh `dev`; xem mục "Quy tr
 - Chưa làm: xuất Excel lưới, nhắc trước hạn chót, ảnh trợ giúp, đợt mẫu trong seed.
 
 ## Tính năng theo công ty (V26, 15/10/2026; thay gói chức năng V24)
-- System admin bật / tắt **35 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
+- System admin bật / tắt **36 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
   `core/CompanyFeatures` (danh mục + "cần"), `companies.disabled_features` (NULL = bật hết), nhật ký `COMPANY_FEATURES`. Lõi (nhân viên, phòng ban, phân quyền,
   cài đặt, tổng quan, nhật ký, bảo mật) luôn có. Thiết kế + danh mục: `docs/thiet-ke/goi-chuc-nang.md`; cơ chế chặn: `docs/he-thong/phan-quyen.md`.
 - Chặn 3 lớp: `User.getPermissions()` bỏ quyền gắn riêng tính năng tắt; `security/FeatureRouteInterceptor` + `core/FeatureRoutes` (đường dẫn → tính năng) trả 403
