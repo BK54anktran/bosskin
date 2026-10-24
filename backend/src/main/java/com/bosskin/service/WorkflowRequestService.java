@@ -83,12 +83,16 @@ public class WorkflowRequestService {
 
     @Transactional
     public WorkflowDTO.Detail resubmit(User user, Long id, WorkflowDTO.ResubmitBody body) {
-        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        WorkflowRequest r = getForUpdate(id, user.getCompanyId());
         requireRequester(user, r);
         if (r.getStatus() != WorkflowRequest.Status.NEEDS_INFO) throw conflict("error.workflow.not_editable");
         List<WorkflowDTO.FieldDef> fields = templateService.fields(r.getFieldsJson());
         Map<String, Object> values = cleanValues(fields, body.getValues(), user, r.getId(), r.getCompanyId());
+        List<WorkflowDTO.StepDef> allSteps = templateService.steps(r.getStepsJson());
+        // đổi ô mà bước hành động dùng (nhân viên / giá trị / ngày) → các bước đã duyệt không còn đúng, duyệt lại từ bước đầu
+        boolean actionInputChanged = changedActionInputs(readValues(r.getValuesJson()), values, allSteps);
         r.setValuesJson(templateService.json(values));
+        if (actionInputChanged) r.setCurrentStep(0);
         // tệp đã gắn mà bị bỏ khỏi đơn thì gỡ khỏi đơn
         Set<Long> keep = fileIds(fields, values);
         for (WorkflowFile f : files.findByRequestId(r.getId())) if (!keep.contains(f.getId())) files.delete(f);
@@ -103,7 +107,7 @@ public class WorkflowRequestService {
 
     @Transactional
     public WorkflowDTO.Detail cancel(User user, Long id, String note) {
-        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        WorkflowRequest r = getForUpdate(id, user.getCompanyId());
         requireRequester(user, r);
         if (r.getStatus() != WorkflowRequest.Status.PENDING && r.getStatus() != WorkflowRequest.Status.NEEDS_INFO) {
             throw conflict("error.workflow.not_pending");
@@ -154,7 +158,7 @@ public class WorkflowRequestService {
     /** Thực thi lại bước hành động đã lỗi (người có WORKFLOW_MANAGE), sau khi sửa nguyên nhân (ví dụ chức vụ không thuộc phòng ban). */
     @Transactional
     public WorkflowDTO.Detail retryAction(User user, Long id) {
-        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        WorkflowRequest r = getForUpdate(id, user.getCompanyId());
         if (r.getStatus() != WorkflowRequest.Status.ACTION_FAILED) throw conflict("error.workflow.not_failed");
         r.setStatus(WorkflowRequest.Status.PENDING);
         advance(r, user, templateService.steps(r.getStepsJson()), r.getCurrentStep());
@@ -239,6 +243,11 @@ public class WorkflowRequestService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.request_not_found"));
     }
 
+    private WorkflowRequest getForUpdate(Long id, Long companyId) {
+        return requests.findByIdAndCompanyIdForUpdate(id, companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.request_not_found"));
+    }
+
     private void requireRequester(User user, WorkflowRequest r) {
         if (!r.getRequesterUserId().equals(user.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
     }
@@ -254,13 +263,23 @@ public class WorkflowRequestService {
 
     /** Đơn đang chờ đúng người này duyệt ở bước hiện tại; người gửi không tự duyệt. */
     private WorkflowRequest pendingFor(User user, Long id) {
-        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        WorkflowRequest r = getForUpdate(id, user.getCompanyId());
         if (r.getRequesterUserId().equals(user.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.cannot_process_own");
         if (r.getStatus() != WorkflowRequest.Status.PENDING) throw conflict("error.workflow.not_pending");
         if (!approvers.existsByRequestIdAndStepIndexAndUserId(r.getId(), r.getCurrentStep(), user.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.not_approver");
         }
         return r;
+    }
+
+    private static boolean changedActionInputs(Map<String, Object> before, Map<String, Object> after, List<WorkflowDTO.StepDef> steps) {
+        for (WorkflowDTO.StepDef s : steps) {
+            if (!isAction(s) || s.getParams() == null) continue;
+            for (String key : s.getParams().values()) {
+                if (!String.valueOf(before.get(key)).equals(String.valueOf(after.get(key)))) return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isAction(WorkflowDTO.StepDef s) {
@@ -272,6 +291,14 @@ public class WorkflowRequestService {
      * hoặc hoàn tất đơn.
      */
     private void advance(WorkflowRequest r, User actor, List<WorkflowDTO.StepDef> steps, int from) {
+        // Kiểm người duyệt của bước duyệt kế tiếp TRƯỚC khi chạy hành động: hành động ghi ở giao dịch riêng,
+        // nếu để lỗi no_approver ném sau đó thì giao dịch duyệt rollback còn hành động đã áp (duyệt lại sẽ chạy lần hai).
+        int next = from;
+        while (next < steps.size() && isAction(steps.get(next))) next++;
+        if (next < steps.size() && next > from
+            && resolve(steps.get(next), r.getCompanyId(), r.getRequesterEmployeeId(), r.getRequesterUserId()).isEmpty()) {
+            throw conflict("error.workflow.no_approver|" + steps.get(next).getName());
+        }
         int n = from;
         while (n < steps.size() && isAction(steps.get(n))) {
             r.setCurrentStep(n);

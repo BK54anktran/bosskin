@@ -283,4 +283,59 @@ class WorkflowTest extends IntegrationTest {
         body.put("steps", List.of(step("Quản lý", "DIRECT_MANAGER", Map.of()), actionStep("Đổi bậc", "SET_SALARY_GRADE", "emp", "grade", "from")));
         assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", body).status()).isEqualTo(201);
     }
+
+    private long actionTemplate(Fixture.TestCompany c, Long hrUserId) {
+        Map<String, Object> grade = field("grade", "Bậc mới", "SELECT", true);
+        grade.put("source", "SALARY_GRADE");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "Nâng bậc");
+        body.put("fields", List.of(field("emp", "Nhân viên", "EMPLOYEE", true), grade, field("from", "Ngày hiệu lực", "DATE", true)));
+        List<Object> steps = new java.util.ArrayList<>(List.of(step("Quản lý", "DIRECT_MANAGER", Map.of())));
+        if (hrUserId != null) steps.add(step("Nhân sự", "USER", Map.of("userId", hrUserId)));
+        steps.add(actionStep("Đổi bậc", "SET_SALARY_GRADE", "emp", "grade", "from"));
+        body.put("steps", steps);
+        return api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+    }
+
+    @Test
+    @DisplayName("Duyệt hai lần cùng lúc: hành động chỉ chạy một lần (khoá dòng đơn)")
+    void concurrentApproveRunsActionOnce() throws Exception {
+        var c = fixture.standardCompany();
+        var lead = c.emp(5); var staff = c.emp(7);
+        setManager(c, staff, lead);
+        Long gradeId = jdbc.queryForObject("SELECT id FROM salary_grades WHERE company_id = ? AND deleted = 0 LIMIT 1", Long.class, c.id);
+        long tpl = actionTemplate(c, null);
+        String sTok = c.tokenOf(staff), lTok = c.tokenOf(lead);
+        long id = api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl,
+            "values", Map.of("emp", staff.id(), "grade", gradeId, "from", java.time.LocalDate.now().toString()))).expectOk().id();
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var a = pool.submit(() -> { start.await(); return api.post(lTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).status(); });
+        var b = pool.submit(() -> { start.await(); return api.post(lTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).status(); });
+        start.countDown();
+        int sa = a.get(), sb = b.get();
+        pool.shutdown();
+        assertThat(java.util.List.of(sa, sb)).as("một 200, một 409").containsExactlyInAnyOrder(200, 409);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM employee_job_histories WHERE employee_id = ? AND change_type = 'SALARY_CHANGE' AND note LIKE 'Nâng bậc #%'", Long.class, staff.id())).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("Gửi lại sau khi bị yêu cầu bổ sung mà đổi ô của bước hành động → duyệt lại từ bước đầu")
+    void resubmitChangingActionInputRestartsApproval() {
+        var c = fixture.standardCompany();
+        var lead = c.emp(5); var staff = c.emp(7); var acc = c.emp(2);
+        setManager(c, staff, lead);
+        Long gradeId = jdbc.queryForObject("SELECT id FROM salary_grades WHERE company_id = ? AND deleted = 0 LIMIT 1", Long.class, c.id);
+        long tpl = actionTemplate(c, acc.userId());
+        String sTok = c.tokenOf(staff), lTok = c.tokenOf(lead), aTok = c.tokenOf(acc);
+        long id = api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl,
+            "values", Map.of("emp", staff.id(), "grade", gradeId, "from", java.time.LocalDate.now().toString()))).expectOk().id();
+        api.post(lTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).expectOk();
+        api.post(aTok, "/api/v1/workflows/requests/" + id + "/request-info", Map.of("note", "Cần xác nhận")).expectOk();
+        // đổi ngày hiệu lực → quay lại bước quản lý
+        api.put(sTok, "/api/v1/workflows/requests/" + id, Map.of("values",
+            Map.of("emp", staff.id(), "grade", gradeId, "from", java.time.LocalDate.now().minusDays(1).toString()))).expectOk();
+        assertThat(api.post(aTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).status()).isEqualTo(403);
+        api.post(lTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).expectOk();
+    }
 }

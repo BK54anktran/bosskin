@@ -4,14 +4,22 @@ import com.bosskin.entity.WorkflowRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import jakarta.persistence.LockModeType;
 
 import java.util.Optional;
 
 public interface WorkflowRequestRepository extends JpaRepository<WorkflowRequest, Long> {
 
     Optional<WorkflowRequest> findByIdAndCompanyId(Long id, Long companyId);
+
+    /** Khoá dòng đơn khi đổi trạng thái: hai người duyệt / bấm đúp cùng lúc phải đi lần lượt. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM WorkflowRequest r WHERE r.id = :id AND r.companyId = :companyId")
+    Optional<WorkflowRequest> findByIdAndCompanyIdForUpdate(@Param("id") Long id, @Param("companyId") Long companyId);
 
     Page<WorkflowRequest> findByCompanyIdAndRequesterUserIdOrderByIdDesc(Long companyId, Long userId, Pageable pageable);
 
