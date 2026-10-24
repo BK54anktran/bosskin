@@ -21,6 +21,9 @@ public class PermissionConsistencyService {
 
     private final PermissionRepository permissionRepository;
 
+    /** Quyền dùng cho chính mình, không cần (và không kéo theo) quyền xem của nhóm — vd. gửi đơn quy trình không có nghĩa là xem mọi đơn. */
+    private static final Set<String> NO_VIEW_REQUIRED = Set.of("WORKFLOW_SUBMIT");
+
     public Set<String> normalizePermissionCodes(Collection<String> requestedCodes) {
         if (requestedCodes == null || requestedCodes.isEmpty()) {
             return new LinkedHashSet<>();
@@ -53,13 +56,10 @@ public class PermissionConsistencyService {
                 }
             ));
 
-        // Quy trình: WORKFLOW_VIEW (xem mọi đơn) ở nhóm riêng để quyền Gửi đơn không kéo theo nó; Quản lý mẫu đơn cần có Xem.
-        if (selected.contains("WORKFLOW_MANAGE") && byCode.containsKey("WORKFLOW_VIEW")) selected.add("WORKFLOW_VIEW");
-
         Set<String> modulesNeedingView = new LinkedHashSet<>();
         for (String code : selected) {
             Permission p = byCode.get(code);
-            if (p != null && !code.endsWith("_VIEW")) {
+            if (p != null && !code.endsWith("_VIEW") && !NO_VIEW_REQUIRED.contains(code)) {
                 modulesNeedingView.add(p.getModule());
             }
         }
@@ -76,7 +76,7 @@ public class PermissionConsistencyService {
 
         return selected.stream()
             .filter(code -> {
-                if (code.endsWith("_VIEW")) {
+                if (code.endsWith("_VIEW") || NO_VIEW_REQUIRED.contains(code)) {
                     return true;
                 }
                 Permission p = byCode.get(code);

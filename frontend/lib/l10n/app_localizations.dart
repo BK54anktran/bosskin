@@ -12971,12 +12971,6 @@ abstract class AppLocalizations {
   /// **'Menu Quy trình (gửi đơn)'**
   String get permUiWorkflowSubmit;
 
-  /// No description provided for @permModuleWorkflowView.
-  ///
-  /// In vi, this message translates to:
-  /// **'Quy trình — xem đơn'**
-  String get permModuleWorkflowView;
-
   /// No description provided for @permUiWorkflowView.
   ///
   /// In vi, this message translates to:

@@ -2397,7 +2397,6 @@
   "notifCatWorkflowTitle": "Đơn quy trình",
   "notifCatWorkflowDesc": "Có đơn chờ bạn duyệt, kết quả đơn bạn đã gửi",
   "permUiWorkflowSubmit": "Menu Quy trình (gửi đơn)",
-  "permModuleWorkflowView": "Quy trình — xem đơn",
   "permUiWorkflowView": "Xem mọi đơn quy trình",
   "permDescWorkflowView": "Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban",
   "permUiWorkflowManage": "Dựng mẫu đơn và quy trình",

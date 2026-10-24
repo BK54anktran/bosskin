@@ -2390,7 +2390,6 @@
   "notifCatWorkflowTitle": "Workflow requests",
   "notifCatWorkflowDesc": "A request is waiting for you, results of requests you submitted",
   "permUiWorkflowSubmit": "Workflows menu (submit requests)",
-  "permModuleWorkflowView": "Workflows — view requests",
   "permUiWorkflowView": "View all workflow requests",
   "permDescWorkflowView": "See every workflow request in the company, within the department scope",
   "permUiWorkflowManage": "Build request templates and workflows",

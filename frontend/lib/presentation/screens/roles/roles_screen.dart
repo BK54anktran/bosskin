@@ -800,13 +800,18 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
                 style: TextStyle(
                     fontSize: 11, color: AppTheme.textSecondary)),
             if (_permUiHint(s, perm.code) != null)
-              Row(children: [
-                const Icon(Icons.visibility_outlined,
-                    size: 10, color: AppTheme.primary),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Icon(Icons.visibility_outlined,
+                      size: 10, color: AppTheme.primary),
+                ),
                 const SizedBox(width: 3),
-                Text(_permUiHint(s, perm.code)!,
-                    style: const TextStyle(
-                        fontSize: 10, color: AppTheme.primary)),
+                Expanded(
+                  child: Text(_permUiHint(s, perm.code)!,
+                      style: const TextStyle(
+                          fontSize: 10, color: AppTheme.primary)),
+                ),
               ]),
           ],
         ),
@@ -1844,17 +1849,28 @@ class _UserRoleDialogState extends State<_UserRoleDialog>
                                                 fontSize: 11,
                                                 color: AppTheme.textSecondary)),
                                         if (_permUiHint(s, p.code) != null)
-                                          Row(children: [
-                                            const Icon(
-                                                Icons.visibility_outlined,
-                                                size: 10,
-                                                color: AppTheme.primary),
-                                            const SizedBox(width: 3),
-                                            Text(_permUiHint(s, p.code)!,
-                                                style: const TextStyle(
-                                                    fontSize: 10,
-                                                    color: AppTheme.primary)),
-                                          ]),
+                                          Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                const Padding(
+                                                  padding:
+                                                      EdgeInsets.only(top: 2),
+                                                  child: Icon(
+                                                      Icons.visibility_outlined,
+                                                      size: 10,
+                                                      color: AppTheme.primary),
+                                                ),
+                                                const SizedBox(width: 3),
+                                                Expanded(
+                                                  child: Text(
+                                                      _permUiHint(s, p.code)!,
+                                                      style: const TextStyle(
+                                                          fontSize: 10,
+                                                          color:
+                                                              AppTheme.primary)),
+                                                ),
+                                              ]),
                                       ],
                                     ),
                                     value: isChecked,

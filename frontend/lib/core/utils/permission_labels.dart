@@ -21,7 +21,6 @@ String permissionModuleLabel(AppLocalizations s, String module) => switch (modul
       'COMPANY_SETTING' => s.companySettings,
       'REPORT' => s.reportScreenTitle,
       'WORKFLOW' => s.wfTitle,
-      'WORKFLOW_VIEW' => s.permModuleWorkflowView,
       _ => module,
     };
 
