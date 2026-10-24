@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-54 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+56 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -138,6 +138,13 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `USER_MANAGE` | Quản lý tài khoản người dùng |  | 12 | employee_screen, permission_labels, roles_screen |
+
+## WORKFLOW
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `WORKFLOW_SUBMIT` | Gửi đơn theo quy trình tự tạo của công ty |  | 7 | audit_log_screen, nav_access, permission_labels, workflow_requests_screen |
+| `WORKFLOW_MANAGE` | Tạo / sửa quy trình và mẫu đơn, xem mọi đơn quy trình | `WORKFLOW_SUBMIT` | 7 | nav_access, permission_labels, workflow_requests_screen |
 
 ## Kiểm tra đồng bộ
 

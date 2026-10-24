@@ -34,3 +34,16 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (nhân sự, desktop) | desktop 1280×800 | Nhóm Nhân sự & quản trị | [ad-1280-open.webp](2026-10-23-thong-bao-cai-dat/ad-1280-open.webp) |
 | 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (quản lý, điện thoại) | phone 390×844 | Nhóm Của tôi + Quản lý, chỉ hiện mục đủ quyền | [gd2-390.webp](2026-10-23-thong-bao-cai-dat/gd2-390.webp) |
 | 2026-10-23 | thong-bao-cai-dat | Thông báo → Cài đặt (quản lý, desktop) | desktop 1280×800 | Nhóm Của tôi + Quản lý | [gd2-1280.webp](2026-10-23-thong-bao-cai-dat/gd2-1280.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Mẫu đơn & quy trình — danh sách (điện thoại) | phone 390×844 | Các mẫu đơn công ty đã dựng | [wf-templates-390.webp](2026-10-24-quy-trinh-tu-tao/wf-templates-390.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Mẫu đơn & quy trình — danh sách (desktop) | desktop 1280×800 | Các mẫu đơn công ty đã dựng | [wf-templates-1280.webp](2026-10-24-quy-trinh-tu-tao/wf-templates-1280.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Trình dựng quy trình (điện thoại) | phone 390×844 | Biểu mẫu + chuỗi duyệt | [wf-builder-390.webp](2026-10-24-quy-trinh-tu-tao/wf-builder-390.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Trình dựng quy trình (điện thoại) | phone 390×844 | Biểu mẫu + chuỗi duyệt | [wf-builder-390b.webp](2026-10-24-quy-trinh-tu-tao/wf-builder-390b.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Trình dựng quy trình (desktop) | desktop 1280×800 | Biểu mẫu + chuỗi duyệt | [wf-builder-1280.webp](2026-10-24-quy-trinh-tu-tao/wf-builder-1280.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — đơn của tôi / tạo đơn (điện thoại) | phone 390×844 | Danh sách đơn, form theo mẫu | [wf-mine-390.webp](2026-10-24-quy-trinh-tu-tao/wf-mine-390.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — đơn của tôi / tạo đơn (điện thoại) | phone 390×844 | Danh sách đơn, form theo mẫu | [wf-pick-390.webp](2026-10-24-quy-trinh-tu-tao/wf-pick-390.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — đơn của tôi / tạo đơn (điện thoại) | phone 390×844 | Danh sách đơn, form theo mẫu | [wf-form-390.webp](2026-10-24-quy-trinh-tu-tao/wf-form-390.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — đơn của tôi / chọn mẫu (desktop) | desktop 1280×800 | Danh sách đơn, chọn mẫu | [wf-mine-1280.webp](2026-10-24-quy-trinh-tu-tao/wf-mine-1280.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — đơn của tôi / chọn mẫu (desktop) | desktop 1280×800 | Danh sách đơn, chọn mẫu | [wf-pick-1280.webp](2026-10-24-quy-trinh-tu-tao/wf-pick-1280.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — người duyệt | phone 390×844 | Chờ tôi duyệt và chi tiết đơn | [wf-pending-390.webp](2026-10-24-quy-trinh-tu-tao/wf-pending-390.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — người duyệt | phone 390×844 | Chờ tôi duyệt và chi tiết đơn | [wf-detail-390.webp](2026-10-24-quy-trinh-tu-tao/wf-detail-390.webp) |
+| 2026-10-24 | quy-trinh-tu-tao | Quy trình — người duyệt | desktop 1280×800 | Chờ tôi duyệt và chi tiết đơn | [wf-detail-1280.webp](2026-10-24-quy-trinh-tu-tao/wf-detail-1280.webp) |

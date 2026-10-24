@@ -1,0 +1,520 @@
+package com.bosskin.service;
+
+import com.bosskin.audit.AuditService;
+import com.bosskin.dto.DocumentDTO;
+import com.bosskin.dto.WorkflowDTO;
+import com.bosskin.entity.*;
+import com.bosskin.i18n.AppText;
+import com.bosskin.repository.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Đơn theo quy trình tự tạo (V52): gửi, duyệt tuần tự, từ chối, yêu cầu bổ sung, gửi lại, huỷ.
+ * Người duyệt mỗi bước tính từ định nghĩa bước (quản lý trực tiếp, cấp trên N, vai trò, người cụ thể), luôn loại người gửi
+ * (không tự duyệt đơn của mình) và phải có ít nhất một người — nếu không thì không cho gửi / sang bước để đơn không bị kẹt.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class WorkflowRequestService {
+
+    private static final int MAX_FILES_PER_FIELD = 10;
+
+    private final WorkflowRequestRepository requests;
+    private final WorkflowTemplateRepository templates;
+    private final WorkflowApproverRepository approvers;
+    private final WorkflowActionRepository actions;
+    private final WorkflowFileRepository files;
+    private final WorkflowTemplateService templateService;
+    private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
+    private final DocumentStorageService storage;
+    private final PushService pushService;
+    private final ObjectMapper mapper;
+    private final AuditService audit;
+
+    // ── Gửi / sửa / huỷ ─────────────────────────────────────────────────────
+
+    @Transactional
+    public WorkflowDTO.Detail submit(User user, WorkflowDTO.SubmitBody body) {
+        Long companyId = user.getCompanyId();
+        WorkflowTemplate t = templates.findByIdAndCompanyId(body.getTemplateId(), companyId)
+            .filter(WorkflowTemplate::isActive)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.template_not_found"));
+        List<WorkflowDTO.FieldDef> fields = templateService.fields(t.getFieldsJson());
+        List<WorkflowDTO.StepDef> steps = templateService.steps(t.getStepsJson());
+        Long employeeId = user.getEmployeeId();
+        for (WorkflowDTO.StepDef s : steps) requireApprovers(s, companyId, employeeId, user.getId());
+        Map<String, Object> values = cleanValues(fields, body.getValues(), user, null, companyId);
+
+        WorkflowRequest r = requests.save(WorkflowRequest.builder()
+            .companyId(companyId).templateId(t.getId()).templateName(t.getName()).templateVersion(t.getVersion())
+            .fieldsJson(t.getFieldsJson()).stepsJson(t.getStepsJson())
+            .requesterUserId(user.getId()).requesterEmployeeId(employeeId).requesterName(nameOf(user))
+            .valuesJson(templateService.json(values)).build());
+        attachFiles(r, fields, values, user);
+        record(r, 0, user, WorkflowAction.Type.SUBMIT, null);
+        openStep(r, 0, steps);
+        audit.log("WORKFLOW_SUBMIT").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
+        return detail(user, r);
+    }
+
+    @Transactional
+    public WorkflowDTO.Detail resubmit(User user, Long id, WorkflowDTO.ResubmitBody body) {
+        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        requireRequester(user, r);
+        if (r.getStatus() != WorkflowRequest.Status.NEEDS_INFO) throw conflict("error.workflow.not_editable");
+        List<WorkflowDTO.FieldDef> fields = templateService.fields(r.getFieldsJson());
+        Map<String, Object> values = cleanValues(fields, body.getValues(), user, r.getId(), r.getCompanyId());
+        r.setValuesJson(templateService.json(values));
+        // tệp đã gắn mà bị bỏ khỏi đơn thì gỡ khỏi đơn
+        Set<Long> keep = fileIds(fields, values);
+        for (WorkflowFile f : files.findByRequestId(r.getId())) if (!keep.contains(f.getId())) files.delete(f);
+        attachFiles(r, fields, values, user);
+        r.setStatus(WorkflowRequest.Status.PENDING);
+        requests.save(r);
+        record(r, r.getCurrentStep(), user, WorkflowAction.Type.RESUBMIT, null);
+        openStep(r, r.getCurrentStep(), templateService.steps(r.getStepsJson()));
+        audit.log("WORKFLOW_RESUBMIT").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
+        return detail(user, r);
+    }
+
+    @Transactional
+    public WorkflowDTO.Detail cancel(User user, Long id, String note) {
+        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        requireRequester(user, r);
+        if (r.getStatus() != WorkflowRequest.Status.PENDING && r.getStatus() != WorkflowRequest.Status.NEEDS_INFO) {
+            throw conflict("error.workflow.not_pending");
+        }
+        r.setStatus(WorkflowRequest.Status.CANCELLED);
+        r.setFinishedAt(LocalDateTime.now());
+        requests.save(r);
+        record(r, r.getCurrentStep(), user, WorkflowAction.Type.CANCEL, clean(note));
+        audit.log("WORKFLOW_CANCEL").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
+        return detail(user, r);
+    }
+
+    // ── Duyệt ───────────────────────────────────────────────────────────────
+
+    @Transactional
+    public WorkflowDTO.Detail approve(User user, Long id, String note) {
+        WorkflowRequest r = pendingFor(user, id);
+        record(r, r.getCurrentStep(), user, WorkflowAction.Type.APPROVE, clean(note));
+        List<WorkflowDTO.StepDef> steps = templateService.steps(r.getStepsJson());
+        if (r.getCurrentStep() + 1 < steps.size()) {
+            r.setCurrentStep(r.getCurrentStep() + 1);
+            requests.save(r);
+            openStep(r, r.getCurrentStep(), steps);
+        } else {
+            r.setStatus(WorkflowRequest.Status.APPROVED);
+            r.setFinishedAt(LocalDateTime.now());
+            requests.save(r);
+            notifyRequester(r, "workflowApproved", null);
+        }
+        audit.log("WORKFLOW_APPROVE").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
+        return detail(user, r);
+    }
+
+    @Transactional
+    public WorkflowDTO.Detail reject(User user, Long id, String note) {
+        WorkflowRequest r = pendingFor(user, id);
+        r.setStatus(WorkflowRequest.Status.REJECTED);
+        r.setFinishedAt(LocalDateTime.now());
+        requests.save(r);
+        record(r, r.getCurrentStep(), user, WorkflowAction.Type.REJECT, clean(note));
+        notifyRequester(r, "workflowRejected", clean(note));
+        audit.log("WORKFLOW_REJECT").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
+        return detail(user, r);
+    }
+
+    @Transactional
+    public WorkflowDTO.Detail requestInfo(User user, Long id, String note) {
+        if (clean(note) == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.note_required");
+        WorkflowRequest r = pendingFor(user, id);
+        r.setStatus(WorkflowRequest.Status.NEEDS_INFO);
+        requests.save(r);
+        record(r, r.getCurrentStep(), user, WorkflowAction.Type.REQUEST_INFO, clean(note));
+        notifyRequester(r, "workflowNeedsInfo", clean(note));
+        audit.log("WORKFLOW_REQUEST_INFO").entity("WORKFLOW_REQUEST", r.getId()).summary(r.getTemplateName()).save();
+        return detail(user, r);
+    }
+
+    // ── Đọc ─────────────────────────────────────────────────────────────────
+
+    public WorkflowDTO.Detail get(User user, Long id) {
+        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        requireVisible(user, r);
+        return detail(user, r);
+    }
+
+    /** scope: mine (đơn tôi gửi) | pending (chờ tôi duyệt) | all (mọi đơn của công ty — WORKFLOW_MANAGE, lọc status tuỳ chọn). */
+    public WorkflowDTO.PageResult<WorkflowDTO.Summary> list(User user, String scope, String status, int page, int size) {
+        Long companyId = user.getCompanyId();
+        PageRequest pr = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        Page<WorkflowRequest> p;
+        switch (scope == null ? "mine" : scope) {
+            case "pending" -> p = requests.findPendingFor(companyId, user.getId(), pr);
+            case "all" -> {
+                if (!user.hasPermission("WORKFLOW_MANAGE")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+                p = status == null || status.isBlank() ? requests.findByCompanyIdOrderByIdDesc(companyId, pr)
+                    : requests.findByCompanyIdAndStatusOrderByIdDesc(companyId, parseStatus(status), pr);
+            }
+            default -> p = requests.findByCompanyIdAndRequesterUserIdOrderByIdDesc(companyId, user.getId(), pr);
+        }
+        return WorkflowDTO.PageResult.<WorkflowDTO.Summary>builder()
+            .content(p.getContent().stream().map(this::summary).toList()).total(p.getTotalElements()).build();
+    }
+
+    public long pendingCount(User user) {
+        return requests.countPendingFor(user.getCompanyId(), user.getId());
+    }
+
+    // ── Tệp ─────────────────────────────────────────────────────────────────
+
+    @Transactional
+    public WorkflowDTO.FileView upload(User user, MultipartFile file) {
+        if (file == null || file.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.s3.file_empty");
+        if (file.getSize() > DocumentService.MAX_FILE_SIZE) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.s3.file_too_large");
+        String contentType = file.getContentType();
+        if (contentType == null || !DocumentService.ALLOWED_TYPES.contains(contentType)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.s3.invalid_type");
+        }
+        String fileName = file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()
+            ? "file" : file.getOriginalFilename().replaceAll("[\\\\/\\r\\n]", "_");
+        if (fileName.length() > 255) fileName = fileName.substring(fileName.length() - 255);
+        String key;
+        try {
+            key = storage.store(user.getCompanyId(), file.getBytes(), fileName, contentType);
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.s3.upload_failed");
+        }
+        WorkflowFile f = files.save(WorkflowFile.builder().companyId(user.getCompanyId()).uploadedBy(user.getId())
+            .fileKey(key).fileName(fileName).contentType(contentType).fileSize(file.getSize())
+            .createdAt(LocalDateTime.now()).build());
+        return fileView(f);
+    }
+
+    /** Link ký tạm: người tải lên, người gửi / người được duyệt của đơn, hoặc WORKFLOW_MANAGE. */
+    @Transactional
+    public DocumentDTO.Link fileLink(User user, Long fileId) {
+        WorkflowFile f = files.findByIdAndCompanyId(fileId, user.getCompanyId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.file_not_found"));
+        boolean ok = f.getUploadedBy().equals(user.getId()) || user.hasPermission("WORKFLOW_MANAGE");
+        if (!ok && f.getRequestId() != null) {
+            WorkflowRequest r = requests.findById(f.getRequestId()).orElse(null);
+            ok = r != null && canSee(user, r);
+        }
+        if (!ok) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        audit.log("WORKFLOW_FILE_VIEW").entity("WORKFLOW_REQUEST", f.getRequestId()).summary(f.getFileName()).save();
+        return storage.link(f.getFileKey(), f.getFileName(), f.getContentType());
+    }
+
+    // ── Nội bộ ──────────────────────────────────────────────────────────────
+
+    private WorkflowRequest getOrThrow(Long id, Long companyId) {
+        return requests.findByIdAndCompanyId(id, companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.request_not_found"));
+    }
+
+    private void requireRequester(User user, WorkflowRequest r) {
+        if (!r.getRequesterUserId().equals(user.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+    }
+
+    private boolean canSee(User user, WorkflowRequest r) {
+        return r.getRequesterUserId().equals(user.getId()) || user.hasPermission("WORKFLOW_MANAGE")
+            || approvers.findByRequestId(r.getId()).stream().anyMatch(a -> a.getUserId().equals(user.getId()));
+    }
+
+    private void requireVisible(User user, WorkflowRequest r) {
+        if (!canSee(user, r)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+    }
+
+    /** Đơn đang chờ đúng người này duyệt ở bước hiện tại; người gửi không tự duyệt. */
+    private WorkflowRequest pendingFor(User user, Long id) {
+        WorkflowRequest r = getOrThrow(id, user.getCompanyId());
+        if (r.getRequesterUserId().equals(user.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.cannot_process_own");
+        if (r.getStatus() != WorkflowRequest.Status.PENDING) throw conflict("error.workflow.not_pending");
+        if (!approvers.existsByRequestIdAndStepIndexAndUserId(r.getId(), r.getCurrentStep(), user.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.not_approver");
+        }
+        return r;
+    }
+
+    private void record(WorkflowRequest r, int step, User actor, WorkflowAction.Type type, String note) {
+        actions.save(WorkflowAction.builder().requestId(r.getId()).stepIndex(step).actorUserId(actor.getId())
+            .actorName(nameOf(actor)).action(type).note(note).createdAt(LocalDateTime.now()).build());
+    }
+
+    /** Chọn người duyệt của bước (thay dòng cũ nếu có) rồi báo họ. */
+    private void openStep(WorkflowRequest r, int step, List<WorkflowDTO.StepDef> steps) {
+        List<User> list = resolve(steps.get(step), r.getCompanyId(), r.getRequesterEmployeeId(), r.getRequesterUserId());
+        if (list.isEmpty()) throw conflict("error.workflow.no_approver|" + steps.get(step).getName());
+        approvers.deleteByRequestIdAndStepIndex(r.getId(), step);
+        approvers.flush();
+        for (User u : list) approvers.save(WorkflowApprover.builder().requestId(r.getId()).stepIndex(step).userId(u.getId()).build());
+        for (User u : list) {
+            try {
+                var loc = AppText.localeOf(u.getLanguage());
+                pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push.workflowPending.title"),
+                    AppText.msgIn(loc, "push.workflowPending.body", r.getTemplateName(), r.getRequesterName()),
+                    Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId())));
+            } catch (RuntimeException ex) {
+                log.warn("Không gửi được thông báo đơn quy trình cho {}: {}", u.getId(), ex.getMessage());
+            }
+        }
+    }
+
+    private void notifyRequester(WorkflowRequest r, String key, String note) {
+        try {
+            userRepository.findById(r.getRequesterUserId()).filter(User::isEnabled).ifPresent(u -> {
+                var loc = AppText.localeOf(u.getLanguage());
+                pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push." + key + ".title"),
+                    AppText.msgIn(loc, "push." + key + ".body", r.getTemplateName(), note == null ? "" : note),
+                    Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId())));
+            });
+        } catch (RuntimeException ex) {
+            log.warn("Không gửi được thông báo kết quả đơn quy trình {}: {}", r.getId(), ex.getMessage());
+        }
+    }
+
+    private void requireApprovers(WorkflowDTO.StepDef s, Long companyId, Long employeeId, Long requesterUserId) {
+        if (resolve(s, companyId, employeeId, requesterUserId).isEmpty()) {
+            throw conflict("error.workflow.no_approver|" + s.getName());
+        }
+    }
+
+    /** Người duyệt của một bước (đang hoạt động, không gồm người gửi). */
+    private List<User> resolve(WorkflowDTO.StepDef s, Long companyId, Long requesterEmployeeId, Long requesterUserId) {
+        List<User> out = new ArrayList<>();
+        switch (s.getKind()) {
+            case "DIRECT_MANAGER", "MANAGER_LEVEL" -> {
+                int level = "DIRECT_MANAGER".equals(s.getKind()) ? 1 : (s.getLevel() == null ? 1 : s.getLevel());
+                Employee e = requesterEmployeeId == null ? null : employeeRepository.findById(requesterEmployeeId).orElse(null);
+                Set<Long> seen = new HashSet<>();
+                for (int i = 0; i < level && e != null; i++) {
+                    if (!seen.add(e.getId())) { e = null; break; }
+                    e = e.getManager();
+                }
+                if (e != null) userRepository.findByEmployeeId(e.getId()).ifPresent(out::add);
+            }
+            case "ROLE" -> userRepository.findByCompanyId(companyId).stream()
+                .filter(u -> u.getRoles().stream().anyMatch(role -> role.getId().equals(s.getRoleId()))).forEach(out::add);
+            default -> userRepository.findById(s.getUserId() == null ? -1L : s.getUserId())
+                .filter(u -> companyId.equals(u.getCompanyId())).ifPresent(out::add);
+        }
+        return out.stream().filter(User::isEnabled).filter(u -> !u.getId().equals(requesterUserId)).distinct().toList();
+    }
+
+    // ── Kiểm tra và chuẩn hoá giá trị ───────────────────────────────────────
+
+    private Map<String, Object> cleanValues(List<WorkflowDTO.FieldDef> fields, Map<String, Object> in, User user, Long requestId, Long companyId) {
+        Map<String, Object> raw = in == null ? Map.of() : in;
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (WorkflowDTO.FieldDef f : fields) {
+            Object v = raw.get(f.getKey());
+            Object clean = switch (f.getType()) {
+                case "TEXT" -> text(v, 255, f);
+                case "TEXTAREA" -> text(v, 4000, f);
+                case "NUMBER", "MONEY" -> number(v, f);
+                case "DATE" -> date(v, f);
+                case "SELECT" -> select(v, f);
+                case "BOOL" -> v == null ? Boolean.FALSE : Boolean.valueOf(String.valueOf(v));
+                case "EMPLOYEE" -> employee(v, f, companyId);
+                default -> fileList(v, f, user, requestId, companyId);
+            };
+            boolean empty = clean == null || (clean instanceof List<?> l && l.isEmpty());
+            if (empty && f.isRequired()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.field_required|" + f.getLabel());
+            if (!empty) out.put(f.getKey(), clean);
+        }
+        return out;
+    }
+
+    private static String text(Object v, int max, WorkflowDTO.FieldDef f) {
+        if (v == null) return null;
+        String s = String.valueOf(v).trim();
+        if (s.isEmpty()) return null;
+        if (s.length() > max) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        return s;
+    }
+
+    private static BigDecimal number(Object v, WorkflowDTO.FieldDef f) {
+        if (v == null || String.valueOf(v).isBlank()) return null;
+        try {
+            BigDecimal n = new BigDecimal(String.valueOf(v).trim());
+            if (n.abs().compareTo(new BigDecimal("1000000000000")) > 0 || ("MONEY".equals(f.getType()) && n.signum() < 0)) throw new NumberFormatException();
+            return n;
+        } catch (NumberFormatException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        }
+    }
+
+    private static String date(Object v, WorkflowDTO.FieldDef f) {
+        if (v == null || String.valueOf(v).isBlank()) return null;
+        try {
+            return LocalDate.parse(String.valueOf(v).trim()).toString();
+        } catch (DateTimeParseException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        }
+    }
+
+    private static String select(Object v, WorkflowDTO.FieldDef f) {
+        if (v == null || String.valueOf(v).isBlank()) return null;
+        String s = String.valueOf(v).trim();
+        if (f.getOptions() == null || !f.getOptions().contains(s)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        }
+        return s;
+    }
+
+    private Long employee(Object v, WorkflowDTO.FieldDef f, Long companyId) {
+        if (v == null || String.valueOf(v).isBlank()) return null;
+        try {
+            Long id = Long.valueOf(String.valueOf(v).trim());
+            if (employeeRepository.findByIdAndCompanyId(id, companyId).isEmpty()) throw new NumberFormatException();
+            return id;
+        } catch (NumberFormatException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        }
+    }
+
+    private List<Long> fileList(Object v, WorkflowDTO.FieldDef f, User user, Long requestId, Long companyId) {
+        if (v == null) return List.of();
+        if (!(v instanceof Collection<?> c)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        List<Long> ids = new ArrayList<>();
+        try {
+            for (Object o : c) ids.add(Long.valueOf(String.valueOf(o)));
+        } catch (NumberFormatException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        }
+        ids = ids.stream().distinct().toList();
+        if (ids.size() > MAX_FILES_PER_FIELD) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.too_many_files|" + f.getLabel());
+        List<WorkflowFile> found = files.findByIdInAndCompanyId(ids, companyId);
+        for (WorkflowFile x : found) {
+            boolean mine = x.getRequestId() == null ? x.getUploadedBy().equals(user.getId()) : x.getRequestId().equals(requestId);
+            if (!mine) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        }
+        if (found.size() != ids.size()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        return ids;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Set<Long> fileIds(List<WorkflowDTO.FieldDef> fields, Map<String, Object> values) {
+        Set<Long> ids = new HashSet<>();
+        for (WorkflowDTO.FieldDef f : fields) {
+            if ("FILE".equals(f.getType()) && values.get(f.getKey()) instanceof List<?> l) l.forEach(o -> ids.add(((Number) o).longValue()));
+        }
+        return ids;
+    }
+
+    /** Gắn các tệp đã tải lên vào đơn (ô nào, đơn nào). */
+    private void attachFiles(WorkflowRequest r, List<WorkflowDTO.FieldDef> fields, Map<String, Object> values, User user) {
+        for (WorkflowDTO.FieldDef f : fields) {
+            if (!"FILE".equals(f.getType()) || !(values.get(f.getKey()) instanceof List<?> l) || l.isEmpty()) continue;
+            List<Long> ids = l.stream().map(o -> ((Number) o).longValue()).toList();
+            for (WorkflowFile x : files.findByIdInAndCompanyId(ids, r.getCompanyId())) {
+                x.setRequestId(r.getId());
+                x.setFieldKey(f.getKey());
+                files.save(x);
+            }
+        }
+    }
+
+    // ── Dựng phản hồi ───────────────────────────────────────────────────────
+
+    private WorkflowDTO.Summary summary(WorkflowRequest r) {
+        List<WorkflowDTO.StepDef> steps = templateService.steps(r.getStepsJson());
+        String cur = r.getCurrentStep() < steps.size() ? steps.get(r.getCurrentStep()).getName() : null;
+        return WorkflowDTO.Summary.builder().id(r.getId()).templateName(r.getTemplateName()).status(r.getStatus().name())
+            .requesterUserId(r.getRequesterUserId()).requesterName(r.getRequesterName()).currentStep(r.getCurrentStep())
+            .stepCount(steps.size()).currentStepName(cur).createdAt(r.getCreatedAt()).finishedAt(r.getFinishedAt()).build();
+    }
+
+    private WorkflowDTO.Detail detail(User user, WorkflowRequest r) {
+        List<WorkflowDTO.FieldDef> fields = templateService.fields(r.getFieldsJson());
+        List<WorkflowDTO.StepDef> steps = templateService.steps(r.getStepsJson());
+        Map<String, Object> values = readValues(r.getValuesJson());
+        List<WorkflowApprover> aps = approvers.findByRequestId(r.getId());
+        List<WorkflowDTO.StepView> stepViews = new ArrayList<>();
+        for (int i = 0; i < steps.size(); i++) {
+            final int idx = i;
+            String state;
+            if (r.getStatus() == WorkflowRequest.Status.APPROVED || i < r.getCurrentStep()) state = "DONE";
+            else if (i > r.getCurrentStep()) state = "WAITING";
+            else state = switch (r.getStatus()) {
+                case REJECTED -> "REJECTED";
+                case CANCELLED -> "CANCELLED";
+                default -> "CURRENT";
+            };
+            List<String> names = aps.stream().filter(a -> a.getStepIndex() == idx)
+                .map(a -> userRepository.findById(a.getUserId()).map(WorkflowTemplateService::displayName).orElse("?")).toList();
+            stepViews.add(WorkflowDTO.StepView.builder().name(steps.get(i).getName()).kind(steps.get(i).getKind())
+                .state(state).approvers(names).build());
+        }
+        Map<String, String> labels = new LinkedHashMap<>();
+        for (WorkflowDTO.FieldDef f : fields) {
+            if ("EMPLOYEE".equals(f.getType()) && values.get(f.getKey()) instanceof Number n) {
+                employeeRepository.findByIdAndCompanyId(n.longValue(), r.getCompanyId())
+                    .ifPresent(e -> labels.put(f.getKey(), e.getFullName()));
+            }
+        }
+        boolean mine = r.getRequesterUserId().equals(user.getId());
+        boolean canAct = !mine && r.getStatus() == WorkflowRequest.Status.PENDING
+            && approvers.existsByRequestIdAndStepIndexAndUserId(r.getId(), r.getCurrentStep(), user.getId());
+        return WorkflowDTO.Detail.builder().id(r.getId()).templateId(r.getTemplateId()).templateName(r.getTemplateName())
+            .status(r.getStatus().name()).currentStep(r.getCurrentStep()).requesterUserId(r.getRequesterUserId())
+            .requesterName(r.getRequesterName()).createdAt(r.getCreatedAt()).finishedAt(r.getFinishedAt())
+            .fields(fields).values(values).valueLabels(labels).steps(stepViews)
+            .actions(actions.findByRequestIdOrderByIdAsc(r.getId()).stream().map(a -> WorkflowDTO.ActionView.builder()
+                .step(a.getStepIndex()).action(a.getAction().name()).actorName(a.getActorName()).note(a.getNote()).at(a.getCreatedAt()).build()).toList())
+            .files(files.findByRequestId(r.getId()).stream().map(this::fileView).toList())
+            .canAct(canAct).canResubmit(mine && r.getStatus() == WorkflowRequest.Status.NEEDS_INFO)
+            .canCancel(mine && (r.getStatus() == WorkflowRequest.Status.PENDING || r.getStatus() == WorkflowRequest.Status.NEEDS_INFO)).build();
+    }
+
+    private WorkflowDTO.FileView fileView(WorkflowFile f) {
+        return WorkflowDTO.FileView.builder().id(f.getId()).fieldKey(f.getFieldKey()).fileName(f.getFileName())
+            .contentType(f.getContentType()).size(f.getFileSize()).build();
+    }
+
+    private Map<String, Object> readValues(String j) {
+        try { return mapper.readValue(j, new TypeReference<LinkedHashMap<String, Object>>() {}); }
+        catch (JsonProcessingException e) { throw new IllegalStateException(e); }
+    }
+
+    private String nameOf(User u) {
+        return employeeRepository.findByUserIdFetch(u.getId()).map(Employee::getFullName).orElse(u.getEmail());
+    }
+
+    private static WorkflowRequest.Status parseStatus(String s) {
+        try { return WorkflowRequest.Status.valueOf(s); }
+        catch (IllegalArgumentException e) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.status_invalid"); }
+    }
+
+    private static String clean(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    private static ResponseStatusException conflict(String key) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, key);
+    }
+}

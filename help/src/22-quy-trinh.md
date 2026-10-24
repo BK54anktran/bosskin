@@ -1,0 +1,55 @@
+---
+title: Quy trình tự tạo (mẫu đơn và chuỗi duyệt)
+group: Quản trị
+who: Người dựng quy trình (quyền Dựng mẫu đơn và quy trình); mọi nhân viên gửi đơn
+summary: Công ty tự dựng mẫu đơn (các ô nhập, tệp / ảnh đính kèm) và chuỗi người duyệt; nhân viên gửi đơn, người duyệt xử lý ngay trên app.
+---
+
+## Quy trình tự tạo là gì
+
+Ngoài các đơn có sẵn (nghỉ phép, sửa công, đổi ca…), công ty tự tạo **loại đơn riêng**: thanh toán chi phí, đề xuất mua sắm, cấp thiết bị,
+đi công tác, góp ý… Mỗi loại đơn là một **quy trình** gồm **biểu mẫu** (các ô cần điền) và **chuỗi duyệt** (ai duyệt, theo thứ tự).
+Tính năng này do quản trị hệ thống bật cho công ty (*Quy trình tự tạo*); menu **Quy trình** nằm ở nhóm *Đơn từ & phê duyệt*.
+
+## Dựng quy trình (người có quyền Dựng mẫu đơn và quy trình)
+
+Menu **Mẫu đơn & quy trình** (nhóm *Hệ thống*) → **Thêm quy trình**:
+
+1. **Tên, mô tả, Đang dùng** — tắt *Đang dùng* thì nhân viên không còn thấy mẫu này khi tạo đơn (đơn đã gửi vẫn chạy bình thường).
+2. **Biểu mẫu** — thêm các ô, đổi thứ tự bằng mũi tên: *Chữ ngắn*, *Chữ dài*, *Số*, *Tiền*, *Ngày*, *Chọn một* (nhập mỗi lựa chọn một dòng), *Có / không*,
+   *Tệp / ảnh* (tối đa 10 tệp mỗi ô, PDF / ảnh / Word, mỗi tệp ≤ 10 MB) và *Nhân viên*. Bật **Bắt buộc** cho ô nào phải điền.
+3. **Chuỗi duyệt** — thêm các bước duyệt theo thứ tự, mỗi bước chọn người duyệt:
+   - **Quản lý trực tiếp** của người gửi,
+   - **Cấp trên của quản lý** (cấp 2 đến 5),
+   - **Một vai trò** (ai thuộc vai trò đó đều duyệt được; một người duyệt là bước qua),
+   - **Một người cụ thể**.
+   Người gửi không bao giờ tự duyệt đơn của mình. Nếu một bước không có người duyệt phù hợp (ví dụ người gửi chưa có quản lý trực tiếp), hệ thống báo ngay khi gửi đơn.
+![Trình dựng quy trình: biểu mẫu và chuỗi duyệt](img:workflow-builder)
+
+4. Bấm **Lưu**. Sửa quy trình về sau **không ảnh hưởng đơn đã gửi** (mỗi đơn giữ bản mẫu lúc gửi). Xoá quy trình chỉ ẩn nó, đơn cũ vẫn xem được.
+
+## Gửi đơn
+
+Menu **Quy trình** → **Tạo đơn** → chọn mẫu → điền các ô, **Thêm tệp / ảnh** nếu có (điện thoại chọn ảnh từ thư viện) → **Gửi đơn**.
+Tab **Đơn của tôi** cho biết đơn đang ở bước nào. Mở đơn để xem **đường đi** (ai đã duyệt, đang chờ ai) và lịch sử.
+
+![Đơn của tôi và bước hiện tại](img:workflow-requests)
+
+- Người duyệt yêu cầu **bổ sung** → đơn chuyển sang *Cần bổ sung*, bạn mở đơn, **Gửi lại** sau khi sửa.
+- Chưa được duyệt xong bạn có thể **Huỷ đơn**. Đơn đã duyệt hoặc bị từ chối thì không đổi nữa.
+
+## Duyệt đơn
+
+Người được chỉ định ở bước hiện tại nhận thông báo, đơn nằm ở tab **Chờ tôi duyệt**. Mở đơn rồi chọn **Duyệt** (sang bước kế tiếp hoặc hoàn tất),
+**Từ chối** hoặc **Yêu cầu bổ sung** (bắt buộc ghi rõ cần bổ sung gì). Mọi thao tác ghi vào lịch sử của đơn và nhật ký hệ thống.
+![Người duyệt xem đơn, đường đi và các nút xử lý](img:workflow-approve)
+
+Người có quyền *Dựng mẫu đơn và quy trình* còn thấy tab **Tất cả đơn** của công ty.
+
+## Quyền và thông báo
+
+- **Menu Quy trình (gửi đơn)**: cấp sẵn cho vai trò *Nhân viên* mặc định. Người duyệt cần có quyền này mới thấy menu; vai trò tuỳ chỉnh nhớ tích quyền này.
+- **Dựng mẫu đơn và quy trình**: cấp sẵn cho *Admin*.
+- Thông báo **Đơn quy trình** (có đơn chờ duyệt, kết quả đơn đã gửi) bật / tắt ở Thông báo → Cài đặt → nhóm *Của tôi*.
+
+> Đợt này chỉ lưu và duyệt đơn. Duyệt xong chưa tự động đổi dữ liệu khác (như nâng bậc lương); những hành động đó sẽ bổ sung ở các đợt sau.

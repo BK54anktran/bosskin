@@ -237,6 +237,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
       'CONTRACT_EXPIRING': (s.notifCatContractExpiringTitle, s.notifCatContractExpiringDesc),
       'DOCUMENT_EXPIRING': (s.notifCatDocumentExpiringTitle, s.notifCatDocumentExpiringDesc),
       'PROFILE_EDIT': (s.notifCatProfileEditTitle, s.notifCatProfileEditDesc),
+      'WORKFLOW': (s.notifCatWorkflowTitle, s.notifCatWorkflowDesc),
     };
     Widget catRow(String key) => _NotifRow(
           title: cat[key]!.$1,
@@ -291,7 +292,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
             ),
           ],
         ]),
-      for (final k in ['REQUEST_RESULT', 'PAYROLL', 'SHIFT_CHANGED', 'SHIFT_REGISTRATION'])
+      for (final k in ['REQUEST_RESULT', 'PAYROLL', 'SHIFT_CHANGED', 'SHIFT_REGISTRATION', 'WORKFLOW'])
         if (_av(k)) catRow(k),
     ];
     final manager = <Widget>[
@@ -358,7 +359,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
     final mineFlags = [
       if (_av('SHIFT_REMINDER')) _shiftEnabled,
       if (_av('CHECK_IN_OUT')) _checkInOutEnabled,
-      for (final k in ['REQUEST_RESULT', 'PAYROLL', 'SHIFT_CHANGED', 'SHIFT_REGISTRATION']) if (_av(k)) _on(k),
+      for (final k in ['REQUEST_RESULT', 'PAYROLL', 'SHIFT_CHANGED', 'SHIFT_REGISTRATION', 'WORKFLOW']) if (_av(k)) _on(k),
     ];
     final managerFlags = [
       if (_av('TEAM_APPROVAL')) _on('TEAM_APPROVAL'),

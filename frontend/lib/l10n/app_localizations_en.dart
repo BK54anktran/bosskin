@@ -6786,4 +6786,290 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifCatProfileEditDesc =>
       'An employee requested a change to their profile';
+
+  @override
+  String get featureWorkflow =>
+      'Custom workflows (request templates + approval chain)';
+
+  @override
+  String get wfTitle => 'Workflows';
+
+  @override
+  String get wfTemplatesTitle => 'Request templates & workflows';
+
+  @override
+  String get wfTabMine => 'My requests';
+
+  @override
+  String get wfTabPending => 'Waiting for me';
+
+  @override
+  String get wfTabAll => 'All requests';
+
+  @override
+  String get wfCreate => 'New request';
+
+  @override
+  String get wfPickTemplate => 'Choose a template';
+
+  @override
+  String get wfNoTemplates => 'No active request template yet';
+
+  @override
+  String get wfEmptyMine => 'You have not submitted any request';
+
+  @override
+  String get wfEmptyPending => 'No request is waiting for your approval';
+
+  @override
+  String get wfEmptyAll => 'No request yet';
+
+  @override
+  String get wfStatusPending => 'Pending';
+
+  @override
+  String get wfStatusNeedsInfo => 'Needs info';
+
+  @override
+  String get wfStatusApproved => 'Approved';
+
+  @override
+  String get wfStatusRejected => 'Rejected';
+
+  @override
+  String get wfStatusCancelled => 'Cancelled';
+
+  @override
+  String get wfSubmit => 'Submit';
+
+  @override
+  String get wfResubmit => 'Resubmit';
+
+  @override
+  String get wfCancelRequest => 'Cancel request';
+
+  @override
+  String get wfCancelConfirm => 'Cancel this request?';
+
+  @override
+  String get wfApprove => 'Approve';
+
+  @override
+  String get wfReject => 'Reject';
+
+  @override
+  String get wfRequestInfo => 'Request more info';
+
+  @override
+  String get wfNoteLabel => 'Note';
+
+  @override
+  String get wfFiles => 'Attachments';
+
+  @override
+  String get wfAddFile => 'Add file / photo';
+
+  @override
+  String get wfPath => 'Request path';
+
+  @override
+  String get wfHistory => 'History';
+
+  @override
+  String wfStepOf(int current, int total, String name) {
+    return 'Step $current/$total: $name';
+  }
+
+  @override
+  String get wfActionSubmit => 'Submitted';
+
+  @override
+  String get wfActionApprove => 'Approved';
+
+  @override
+  String get wfActionReject => 'Rejected';
+
+  @override
+  String get wfActionRequestInfo => 'Requested more info';
+
+  @override
+  String get wfActionResubmit => 'Resubmitted';
+
+  @override
+  String get wfActionCancel => 'Cancelled';
+
+  @override
+  String get wfYes => 'Yes';
+
+  @override
+  String get wfNo => 'No';
+
+  @override
+  String get wfAddTemplate => 'Add workflow';
+
+  @override
+  String get wfTemplatesEmpty =>
+      'No workflow yet. Click \"Add workflow\" to build your first request template.';
+
+  @override
+  String wfDeleteTemplateConfirm(String name) {
+    return 'Delete workflow \"$name\"? Requests already submitted stay viewable.';
+  }
+
+  @override
+  String get wfTplName => 'Workflow name';
+
+  @override
+  String get wfTplDescription => 'Description';
+
+  @override
+  String get wfTplActive => 'In use';
+
+  @override
+  String get wfTplInactive => 'Paused';
+
+  @override
+  String get wfSectionFields => 'Form';
+
+  @override
+  String get wfSectionSteps => 'Approval chain';
+
+  @override
+  String get wfAddField => 'Add field';
+
+  @override
+  String get wfAddStep => 'Add approval step';
+
+  @override
+  String get wfFieldLabel => 'Field name';
+
+  @override
+  String get wfFieldType => 'Field type';
+
+  @override
+  String get wfFieldRequired => 'Required';
+
+  @override
+  String get wfFieldOptions => 'Options (one per line)';
+
+  @override
+  String get wfTypeText => 'Short text';
+
+  @override
+  String get wfTypeTextarea => 'Long text';
+
+  @override
+  String get wfTypeNumber => 'Number';
+
+  @override
+  String get wfTypeMoney => 'Money';
+
+  @override
+  String get wfTypeDate => 'Date';
+
+  @override
+  String get wfTypeSelect => 'Choose one';
+
+  @override
+  String get wfTypeBool => 'Yes / no';
+
+  @override
+  String get wfTypeFile => 'File / photo';
+
+  @override
+  String get wfTypeEmployee => 'Employee';
+
+  @override
+  String get wfStepName => 'Step name';
+
+  @override
+  String get wfStepKind => 'Approver';
+
+  @override
+  String get wfStepLevel => 'Manager level';
+
+  @override
+  String get wfStepRole => 'Role';
+
+  @override
+  String get wfStepUser => 'Approver';
+
+  @override
+  String get wfKindDirectManager => 'Direct manager';
+
+  @override
+  String get wfKindManagerLevel => 'Manager\'s manager';
+
+  @override
+  String get wfKindRole => 'A role';
+
+  @override
+  String get wfKindUser => 'A specific person';
+
+  @override
+  String get wfNameRequired => 'Please enter a workflow name';
+
+  @override
+  String get wfFieldNameRequired => 'Please name every field';
+
+  @override
+  String wfFieldsCount(int count) {
+    return '$count fields';
+  }
+
+  @override
+  String wfStepsCount(int count) {
+    return '$count approval steps';
+  }
+
+  @override
+  String get notifCatWorkflowTitle => 'Workflow requests';
+
+  @override
+  String get notifCatWorkflowDesc =>
+      'A request is waiting for you, results of requests you submitted';
+
+  @override
+  String get permUiWorkflowSubmit => 'Workflows menu (submit requests)';
+
+  @override
+  String get permUiWorkflowManage => 'Build request templates and workflows';
+
+  @override
+  String get permDescWorkflowSubmit =>
+      'Submit requests from the company\'s own workflows, see your own requests';
+
+  @override
+  String get permDescWorkflowManage =>
+      'Create / edit workflows and request templates, see all workflow requests';
+
+  @override
+  String get auditActWorkflowTemplateCreate => 'Create workflow';
+
+  @override
+  String get auditActWorkflowTemplateUpdate => 'Edit workflow';
+
+  @override
+  String get auditActWorkflowTemplateDelete => 'Delete workflow';
+
+  @override
+  String get auditActWorkflowSubmit => 'Submit workflow request';
+
+  @override
+  String get auditActWorkflowResubmit => 'Resubmit workflow request';
+
+  @override
+  String get auditActWorkflowApprove => 'Approve workflow request';
+
+  @override
+  String get auditActWorkflowReject => 'Reject workflow request';
+
+  @override
+  String get auditActWorkflowRequestInfo => 'Request info on workflow request';
+
+  @override
+  String get auditActWorkflowCancel => 'Cancel workflow request';
+
+  @override
+  String get auditActWorkflowFileView => 'View workflow request file';
 }

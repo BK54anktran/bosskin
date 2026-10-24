@@ -39,6 +39,8 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.auditLogs: ['AUDIT_VIEW'],
   // Duyệt yêu cầu sửa hồ sơ — backend yêu cầu EMPLOYEE_UPDATE.
   AppRoutes.editRequests: ['EMPLOYEE_UPDATE'],
+  AppRoutes.workflows: ['WORKFLOW_SUBMIT', 'WORKFLOW_MANAGE'],
+  AppRoutes.workflowTemplates: ['WORKFLOW_MANAGE'],
 };
 
 /// V26: màn thuộc tính năng của công ty (khớp backend core/FeatureRoutes) → ẩn khi công ty tắt tính năng đó.
@@ -57,6 +59,8 @@ const Map<String, String> routeFeature = {
   AppRoutes.documents: 'HR_DOCUMENT',
   AppRoutes.orgChart: 'HR_ORGCHART',
   AppRoutes.teamApprovals: 'HR_MANAGER_APPROVAL',
+  AppRoutes.workflows: 'WORKFLOW',
+  AppRoutes.workflowTemplates: 'WORKFLOW',
   AppRoutes.reports: 'RPT_OVERVIEW',
   AppRoutes.excelImportExport: 'DATA_EXCEL',
   AppRoutes.quickSetup: 'DATA_EXCEL',
