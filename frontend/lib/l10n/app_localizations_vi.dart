@@ -6769,4 +6769,393 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get notifCatProfileEditDesc =>
       'Nhân viên gửi yêu cầu sửa thông tin hồ sơ';
+
+  @override
+  String get featureWorkflow => 'Quy trình tự tạo (mẫu đơn + chuỗi duyệt)';
+
+  @override
+  String get wfTitle => 'Quy trình';
+
+  @override
+  String get wfTemplatesTitle => 'Mẫu đơn & quy trình';
+
+  @override
+  String get wfTabMine => 'Đơn của tôi';
+
+  @override
+  String get wfTabPending => 'Chờ tôi duyệt';
+
+  @override
+  String get wfSearchHint => 'Tìm theo tên đơn, người gửi';
+
+  @override
+  String get wfSettingEnabled =>
+      'Bật quy trình tự tạo (mẫu đơn, duyệt nhiều bước)';
+
+  @override
+  String get wfFilterScope => 'Hiển thị';
+
+  @override
+  String get wfFilterStatus => 'Trạng thái';
+
+  @override
+  String get wfFilterTemplate => 'Mẫu đơn';
+
+  @override
+  String get wfFilterAll => 'Tất cả';
+
+  @override
+  String get wfTabAll => 'Tất cả đơn';
+
+  @override
+  String get wfCreate => 'Tạo đơn';
+
+  @override
+  String get wfPickTemplate => 'Chọn mẫu đơn';
+
+  @override
+  String get wfNoTemplates => 'Chưa có mẫu đơn nào đang dùng';
+
+  @override
+  String get wfEmptyMine => 'Bạn chưa gửi đơn nào';
+
+  @override
+  String get wfEmptyPending => 'Không có đơn nào chờ bạn duyệt';
+
+  @override
+  String get wfEmptyAll => 'Chưa có đơn nào';
+
+  @override
+  String get wfStatusPending => 'Chờ duyệt';
+
+  @override
+  String get wfStatusNeedsInfo => 'Cần bổ sung';
+
+  @override
+  String get wfStatusApproved => 'Đã duyệt';
+
+  @override
+  String get wfStatusRejected => 'Từ chối';
+
+  @override
+  String get wfStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get wfSubmit => 'Gửi đơn';
+
+  @override
+  String get wfResubmit => 'Gửi lại';
+
+  @override
+  String get wfCancelRequest => 'Huỷ đơn';
+
+  @override
+  String get wfCancelConfirm => 'Huỷ đơn này?';
+
+  @override
+  String get wfApprove => 'Duyệt';
+
+  @override
+  String get wfReject => 'Từ chối';
+
+  @override
+  String get wfRequestInfo => 'Yêu cầu bổ sung';
+
+  @override
+  String get wfNoteLabel => 'Ghi chú';
+
+  @override
+  String get wfFiles => 'Tệp đính kèm';
+
+  @override
+  String get wfAddFile => 'Thêm tệp / ảnh';
+
+  @override
+  String get wfPath => 'Đường đi của đơn';
+
+  @override
+  String get wfHistory => 'Lịch sử';
+
+  @override
+  String wfStepOf(int current, int total, String name) {
+    return 'Bước $current/$total: $name';
+  }
+
+  @override
+  String get wfActionSubmit => 'Gửi đơn';
+
+  @override
+  String get wfActionApprove => 'Đã duyệt';
+
+  @override
+  String get wfActionReject => 'Từ chối';
+
+  @override
+  String get wfActionRequestInfo => 'Yêu cầu bổ sung';
+
+  @override
+  String get wfActionResubmit => 'Gửi lại';
+
+  @override
+  String get wfActionCancel => 'Huỷ đơn';
+
+  @override
+  String get wfYes => 'Có';
+
+  @override
+  String get wfNo => 'Không';
+
+  @override
+  String get wfAddTemplate => 'Thêm quy trình';
+
+  @override
+  String get wfTemplatesEmpty =>
+      'Chưa có quy trình nào. Bấm \"Thêm quy trình\" để dựng mẫu đơn đầu tiên.';
+
+  @override
+  String wfDeleteTemplateConfirm(String name) {
+    return 'Xoá quy trình \"$name\"? Các đơn đã gửi vẫn xem được.';
+  }
+
+  @override
+  String get wfTplName => 'Tên quy trình';
+
+  @override
+  String get wfTplDescription => 'Mô tả';
+
+  @override
+  String get wfTplActive => 'Đang dùng';
+
+  @override
+  String get wfTplInactive => 'Tạm ngưng';
+
+  @override
+  String get wfSectionFields => 'Biểu mẫu';
+
+  @override
+  String get wfSectionSteps => 'Chuỗi duyệt';
+
+  @override
+  String get wfAddField => 'Thêm ô';
+
+  @override
+  String get wfAddStep => 'Thêm bước duyệt';
+
+  @override
+  String get wfFieldLabel => 'Tên ô';
+
+  @override
+  String get wfFieldType => 'Loại ô';
+
+  @override
+  String get wfFieldRequired => 'Bắt buộc';
+
+  @override
+  String get wfFieldOptions => 'Các lựa chọn (mỗi dòng một lựa chọn)';
+
+  @override
+  String get wfTypeText => 'Chữ ngắn';
+
+  @override
+  String get wfTypeTextarea => 'Chữ dài';
+
+  @override
+  String get wfTypeNumber => 'Số';
+
+  @override
+  String get wfTypeMoney => 'Tiền';
+
+  @override
+  String get wfTypeDate => 'Ngày';
+
+  @override
+  String get wfTypeSelect => 'Chọn một';
+
+  @override
+  String get wfTypeBool => 'Có / không';
+
+  @override
+  String get wfTypeFile => 'Tệp / ảnh';
+
+  @override
+  String get wfTypeEmployee => 'Nhân viên';
+
+  @override
+  String get wfStepName => 'Tên bước';
+
+  @override
+  String get wfStepKind => 'Người duyệt';
+
+  @override
+  String get wfStepLevel => 'Cấp trên thứ';
+
+  @override
+  String get wfStepRole => 'Chọn vai trò';
+
+  @override
+  String get wfStepUser => 'Chọn người';
+
+  @override
+  String get wfKindDirectManager => 'Quản lý trực tiếp';
+
+  @override
+  String get wfKindManagerLevel => 'Cấp trên của quản lý';
+
+  @override
+  String get wfKindRole => 'Một vai trò';
+
+  @override
+  String get wfKindUser => 'Một người cụ thể';
+
+  @override
+  String get wfNameRequired => 'Vui lòng nhập tên quy trình';
+
+  @override
+  String get wfFieldNameRequired => 'Vui lòng nhập tên cho mọi ô';
+
+  @override
+  String wfFieldsCount(int count) {
+    return '$count ô';
+  }
+
+  @override
+  String wfStepsCount(int count) {
+    return '$count bước duyệt';
+  }
+
+  @override
+  String get notifCatWorkflowTitle => 'Đơn quy trình';
+
+  @override
+  String get notifCatWorkflowDesc =>
+      'Có đơn chờ bạn duyệt, kết quả đơn bạn đã gửi';
+
+  @override
+  String get permUiWorkflowSubmit => 'Menu Quy trình (gửi đơn)';
+
+  @override
+  String get permModuleWorkflowView => 'Quy trình — xem đơn';
+
+  @override
+  String get permUiWorkflowView => 'Xem mọi đơn quy trình';
+
+  @override
+  String get permDescWorkflowView =>
+      'Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban';
+
+  @override
+  String get permUiWorkflowManage => 'Dựng mẫu đơn và quy trình';
+
+  @override
+  String get permDescWorkflowSubmit =>
+      'Gửi đơn theo quy trình tự tạo của công ty, xem đơn của mình';
+
+  @override
+  String get permDescWorkflowManage => 'Tạo / sửa quy trình và mẫu đơn';
+
+  @override
+  String get auditActWorkflowTemplateCreate => 'Tạo quy trình';
+
+  @override
+  String get auditActWorkflowTemplateUpdate => 'Sửa quy trình';
+
+  @override
+  String get auditActWorkflowTemplateDelete => 'Xoá quy trình';
+
+  @override
+  String get auditActWorkflowSubmit => 'Gửi đơn quy trình';
+
+  @override
+  String get auditActWorkflowResubmit => 'Gửi lại đơn quy trình';
+
+  @override
+  String get auditActWorkflowApprove => 'Duyệt đơn quy trình';
+
+  @override
+  String get auditActWorkflowReject => 'Từ chối đơn quy trình';
+
+  @override
+  String get auditActWorkflowRequestInfo => 'Yêu cầu bổ sung đơn quy trình';
+
+  @override
+  String get auditActWorkflowCancel => 'Huỷ đơn quy trình';
+
+  @override
+  String get auditActWorkflowFileView => 'Xem tệp đơn quy trình';
+
+  @override
+  String get wfSource => 'Nguồn lựa chọn';
+
+  @override
+  String get wfSourceCustom => 'Tự nhập danh sách';
+
+  @override
+  String get wfSourceDepartment => 'Phòng ban';
+
+  @override
+  String get wfSourcePosition => 'Chức vụ';
+
+  @override
+  String get wfSourceSalaryGrade => 'Bậc lương';
+
+  @override
+  String get wfSourceLeaveType => 'Loại phép';
+
+  @override
+  String get wfSourceWorkShift => 'Ca làm';
+
+  @override
+  String get wfSourceWorkLocation => 'Địa điểm làm việc';
+
+  @override
+  String get wfNoMatch => 'Không có kết quả';
+
+  @override
+  String get wfClearSelection => 'Bỏ chọn';
+
+  @override
+  String get wfStatusActionFailed => 'Lỗi thực thi';
+
+  @override
+  String get wfActionDone => 'Đã thực thi';
+
+  @override
+  String get wfActionFailed => 'Thực thi lỗi';
+
+  @override
+  String get wfAddAction => 'Thêm hành động';
+
+  @override
+  String get wfActionKind => 'Hành động';
+
+  @override
+  String get wfActKindSalaryGrade => 'Đổi bậc lương';
+
+  @override
+  String get wfActKindPosition => 'Đổi chức vụ';
+
+  @override
+  String get wfActKindTransfer => 'Điều chuyển phòng ban';
+
+  @override
+  String get wfActEmployeeField => 'Nhân viên lấy từ ô';
+
+  @override
+  String get wfActValueField => 'Giá trị mới lấy từ ô';
+
+  @override
+  String get wfActDateField => 'Ngày hiệu lực lấy từ ô';
+
+  @override
+  String get wfRetryAction => 'Thực thi lại';
+
+  @override
+  String get auditActWorkflowActionDone => 'Thực thi hành động đơn quy trình';
+
+  @override
+  String get auditActWorkflowActionFailed => 'Hành động đơn quy trình lỗi';
+
+  @override
+  String get auditActWorkflowActionRetry =>
+      'Thực thi lại hành động đơn quy trình';
 }

@@ -12466,6 +12466,756 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhân viên gửi yêu cầu sửa thông tin hồ sơ'**
   String get notifCatProfileEditDesc;
+
+  /// No description provided for @featureWorkflow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy trình tự tạo (mẫu đơn + chuỗi duyệt)'**
+  String get featureWorkflow;
+
+  /// No description provided for @wfTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy trình'**
+  String get wfTitle;
+
+  /// No description provided for @wfTemplatesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu đơn & quy trình'**
+  String get wfTemplatesTitle;
+
+  /// No description provided for @wfTabMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn của tôi'**
+  String get wfTabMine;
+
+  /// No description provided for @wfTabPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ tôi duyệt'**
+  String get wfTabPending;
+
+  /// No description provided for @wfSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tên đơn, người gửi'**
+  String get wfSearchHint;
+
+  /// No description provided for @wfSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật quy trình tự tạo (mẫu đơn, duyệt nhiều bước)'**
+  String get wfSettingEnabled;
+
+  /// No description provided for @wfFilterScope.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiển thị'**
+  String get wfFilterScope;
+
+  /// No description provided for @wfFilterStatus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get wfFilterStatus;
+
+  /// No description provided for @wfFilterTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu đơn'**
+  String get wfFilterTemplate;
+
+  /// No description provided for @wfFilterAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get wfFilterAll;
+
+  /// No description provided for @wfTabAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả đơn'**
+  String get wfTabAll;
+
+  /// No description provided for @wfCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo đơn'**
+  String get wfCreate;
+
+  /// No description provided for @wfPickTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn mẫu đơn'**
+  String get wfPickTemplate;
+
+  /// No description provided for @wfNoTemplates.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mẫu đơn nào đang dùng'**
+  String get wfNoTemplates;
+
+  /// No description provided for @wfEmptyMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa gửi đơn nào'**
+  String get wfEmptyMine;
+
+  /// No description provided for @wfEmptyPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có đơn nào chờ bạn duyệt'**
+  String get wfEmptyPending;
+
+  /// No description provided for @wfEmptyAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đơn nào'**
+  String get wfEmptyAll;
+
+  /// No description provided for @wfStatusPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get wfStatusPending;
+
+  /// No description provided for @wfStatusNeedsInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần bổ sung'**
+  String get wfStatusNeedsInfo;
+
+  /// No description provided for @wfStatusApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get wfStatusApproved;
+
+  /// No description provided for @wfStatusRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get wfStatusRejected;
+
+  /// No description provided for @wfStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get wfStatusCancelled;
+
+  /// No description provided for @wfSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đơn'**
+  String get wfSubmit;
+
+  /// No description provided for @wfResubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại'**
+  String get wfResubmit;
+
+  /// No description provided for @wfCancelRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ đơn'**
+  String get wfCancelRequest;
+
+  /// No description provided for @wfCancelConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ đơn này?'**
+  String get wfCancelConfirm;
+
+  /// No description provided for @wfApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt'**
+  String get wfApprove;
+
+  /// No description provided for @wfReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get wfReject;
+
+  /// No description provided for @wfRequestInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu bổ sung'**
+  String get wfRequestInfo;
+
+  /// No description provided for @wfNoteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get wfNoteLabel;
+
+  /// No description provided for @wfFiles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp đính kèm'**
+  String get wfFiles;
+
+  /// No description provided for @wfAddFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tệp / ảnh'**
+  String get wfAddFile;
+
+  /// No description provided for @wfPath.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi của đơn'**
+  String get wfPath;
+
+  /// No description provided for @wfHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử'**
+  String get wfHistory;
+
+  /// No description provided for @wfStepOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {current}/{total}: {name}'**
+  String wfStepOf(int current, int total, String name);
+
+  /// No description provided for @wfActionSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đơn'**
+  String get wfActionSubmit;
+
+  /// No description provided for @wfActionApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get wfActionApprove;
+
+  /// No description provided for @wfActionReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get wfActionReject;
+
+  /// No description provided for @wfActionRequestInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu bổ sung'**
+  String get wfActionRequestInfo;
+
+  /// No description provided for @wfActionResubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại'**
+  String get wfActionResubmit;
+
+  /// No description provided for @wfActionCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ đơn'**
+  String get wfActionCancel;
+
+  /// No description provided for @wfYes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có'**
+  String get wfYes;
+
+  /// No description provided for @wfNo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get wfNo;
+
+  /// No description provided for @wfAddTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm quy trình'**
+  String get wfAddTemplate;
+
+  /// No description provided for @wfTemplatesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quy trình nào. Bấm \"Thêm quy trình\" để dựng mẫu đơn đầu tiên.'**
+  String get wfTemplatesEmpty;
+
+  /// No description provided for @wfDeleteTemplateConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá quy trình \"{name}\"? Các đơn đã gửi vẫn xem được.'**
+  String wfDeleteTemplateConfirm(String name);
+
+  /// No description provided for @wfTplName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên quy trình'**
+  String get wfTplName;
+
+  /// No description provided for @wfTplDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả'**
+  String get wfTplDescription;
+
+  /// No description provided for @wfTplActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get wfTplActive;
+
+  /// No description provided for @wfTplInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm ngưng'**
+  String get wfTplInactive;
+
+  /// No description provided for @wfSectionFields.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu mẫu'**
+  String get wfSectionFields;
+
+  /// No description provided for @wfSectionSteps.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuỗi duyệt'**
+  String get wfSectionSteps;
+
+  /// No description provided for @wfAddField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ô'**
+  String get wfAddField;
+
+  /// No description provided for @wfAddStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bước duyệt'**
+  String get wfAddStep;
+
+  /// No description provided for @wfFieldLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên ô'**
+  String get wfFieldLabel;
+
+  /// No description provided for @wfFieldType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại ô'**
+  String get wfFieldType;
+
+  /// No description provided for @wfFieldRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc'**
+  String get wfFieldRequired;
+
+  /// No description provided for @wfFieldOptions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lựa chọn (mỗi dòng một lựa chọn)'**
+  String get wfFieldOptions;
+
+  /// No description provided for @wfTypeText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ ngắn'**
+  String get wfTypeText;
+
+  /// No description provided for @wfTypeTextarea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ dài'**
+  String get wfTypeTextarea;
+
+  /// No description provided for @wfTypeNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số'**
+  String get wfTypeNumber;
+
+  /// No description provided for @wfTypeMoney.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền'**
+  String get wfTypeMoney;
+
+  /// No description provided for @wfTypeDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get wfTypeDate;
+
+  /// No description provided for @wfTypeSelect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một'**
+  String get wfTypeSelect;
+
+  /// No description provided for @wfTypeBool.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có / không'**
+  String get wfTypeBool;
+
+  /// No description provided for @wfTypeFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp / ảnh'**
+  String get wfTypeFile;
+
+  /// No description provided for @wfTypeEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên'**
+  String get wfTypeEmployee;
+
+  /// No description provided for @wfStepName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bước'**
+  String get wfStepName;
+
+  /// No description provided for @wfStepKind.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người duyệt'**
+  String get wfStepKind;
+
+  /// No description provided for @wfStepLevel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp trên thứ'**
+  String get wfStepLevel;
+
+  /// No description provided for @wfStepRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn vai trò'**
+  String get wfStepRole;
+
+  /// No description provided for @wfStepUser.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn người'**
+  String get wfStepUser;
+
+  /// No description provided for @wfKindDirectManager.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý trực tiếp'**
+  String get wfKindDirectManager;
+
+  /// No description provided for @wfKindManagerLevel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp trên của quản lý'**
+  String get wfKindManagerLevel;
+
+  /// No description provided for @wfKindRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một vai trò'**
+  String get wfKindRole;
+
+  /// No description provided for @wfKindUser.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một người cụ thể'**
+  String get wfKindUser;
+
+  /// No description provided for @wfNameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tên quy trình'**
+  String get wfNameRequired;
+
+  /// No description provided for @wfFieldNameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tên cho mọi ô'**
+  String get wfFieldNameRequired;
+
+  /// No description provided for @wfFieldsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ô'**
+  String wfFieldsCount(int count);
+
+  /// No description provided for @wfStepsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bước duyệt'**
+  String wfStepsCount(int count);
+
+  /// No description provided for @notifCatWorkflowTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn quy trình'**
+  String get notifCatWorkflowTitle;
+
+  /// No description provided for @notifCatWorkflowDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có đơn chờ bạn duyệt, kết quả đơn bạn đã gửi'**
+  String get notifCatWorkflowDesc;
+
+  /// No description provided for @permUiWorkflowSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Menu Quy trình (gửi đơn)'**
+  String get permUiWorkflowSubmit;
+
+  /// No description provided for @permModuleWorkflowView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy trình — xem đơn'**
+  String get permModuleWorkflowView;
+
+  /// No description provided for @permUiWorkflowView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem mọi đơn quy trình'**
+  String get permUiWorkflowView;
+
+  /// No description provided for @permDescWorkflowView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban'**
+  String get permDescWorkflowView;
+
+  /// No description provided for @permUiWorkflowManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dựng mẫu đơn và quy trình'**
+  String get permUiWorkflowManage;
+
+  /// No description provided for @permDescWorkflowSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đơn theo quy trình tự tạo của công ty, xem đơn của mình'**
+  String get permDescWorkflowSubmit;
+
+  /// No description provided for @permDescWorkflowManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo / sửa quy trình và mẫu đơn'**
+  String get permDescWorkflowManage;
+
+  /// No description provided for @auditActWorkflowTemplateCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo quy trình'**
+  String get auditActWorkflowTemplateCreate;
+
+  /// No description provided for @auditActWorkflowTemplateUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa quy trình'**
+  String get auditActWorkflowTemplateUpdate;
+
+  /// No description provided for @auditActWorkflowTemplateDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá quy trình'**
+  String get auditActWorkflowTemplateDelete;
+
+  /// No description provided for @auditActWorkflowSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đơn quy trình'**
+  String get auditActWorkflowSubmit;
+
+  /// No description provided for @auditActWorkflowResubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại đơn quy trình'**
+  String get auditActWorkflowResubmit;
+
+  /// No description provided for @auditActWorkflowApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt đơn quy trình'**
+  String get auditActWorkflowApprove;
+
+  /// No description provided for @auditActWorkflowReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối đơn quy trình'**
+  String get auditActWorkflowReject;
+
+  /// No description provided for @auditActWorkflowRequestInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu bổ sung đơn quy trình'**
+  String get auditActWorkflowRequestInfo;
+
+  /// No description provided for @auditActWorkflowCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ đơn quy trình'**
+  String get auditActWorkflowCancel;
+
+  /// No description provided for @auditActWorkflowFileView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tệp đơn quy trình'**
+  String get auditActWorkflowFileView;
+
+  /// No description provided for @wfSource.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn lựa chọn'**
+  String get wfSource;
+
+  /// No description provided for @wfSourceCustom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự nhập danh sách'**
+  String get wfSourceCustom;
+
+  /// No description provided for @wfSourceDepartment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng ban'**
+  String get wfSourceDepartment;
+
+  /// No description provided for @wfSourcePosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chức vụ'**
+  String get wfSourcePosition;
+
+  /// No description provided for @wfSourceSalaryGrade.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bậc lương'**
+  String get wfSourceSalaryGrade;
+
+  /// No description provided for @wfSourceLeaveType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại phép'**
+  String get wfSourceLeaveType;
+
+  /// No description provided for @wfSourceWorkShift.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ca làm'**
+  String get wfSourceWorkShift;
+
+  /// No description provided for @wfSourceWorkLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm làm việc'**
+  String get wfSourceWorkLocation;
+
+  /// No description provided for @wfNoMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có kết quả'**
+  String get wfNoMatch;
+
+  /// No description provided for @wfClearSelection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chọn'**
+  String get wfClearSelection;
+
+  /// No description provided for @wfStatusActionFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi thực thi'**
+  String get wfStatusActionFailed;
+
+  /// No description provided for @wfActionDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thực thi'**
+  String get wfActionDone;
+
+  /// No description provided for @wfActionFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi lỗi'**
+  String get wfActionFailed;
+
+  /// No description provided for @wfAddAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hành động'**
+  String get wfAddAction;
+
+  /// No description provided for @wfActionKind.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hành động'**
+  String get wfActionKind;
+
+  /// No description provided for @wfActKindSalaryGrade.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi bậc lương'**
+  String get wfActKindSalaryGrade;
+
+  /// No description provided for @wfActKindPosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi chức vụ'**
+  String get wfActKindPosition;
+
+  /// No description provided for @wfActKindTransfer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chuyển phòng ban'**
+  String get wfActKindTransfer;
+
+  /// No description provided for @wfActEmployeeField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên lấy từ ô'**
+  String get wfActEmployeeField;
+
+  /// No description provided for @wfActValueField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị mới lấy từ ô'**
+  String get wfActValueField;
+
+  /// No description provided for @wfActDateField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày hiệu lực lấy từ ô'**
+  String get wfActDateField;
+
+  /// No description provided for @wfRetryAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi lại'**
+  String get wfRetryAction;
+
+  /// No description provided for @auditActWorkflowActionDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi hành động đơn quy trình'**
+  String get auditActWorkflowActionDone;
+
+  /// No description provided for @auditActWorkflowActionFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hành động đơn quy trình lỗi'**
+  String get auditActWorkflowActionFailed;
+
+  /// No description provided for @auditActWorkflowActionRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực thi lại hành động đơn quy trình'**
+  String get auditActWorkflowActionRetry;
 }
 
 class _AppLocalizationsDelegate

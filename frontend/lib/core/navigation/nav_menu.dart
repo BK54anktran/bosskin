@@ -44,6 +44,7 @@ List<NavGroup> navGroups(AppLocalizations s) => [
         NavEntry(s.leaves, Icons.beach_access_outlined, AppRoutes.leaves),
         NavEntry(s.swapMenu, Icons.swap_horiz, AppRoutes.shiftSwaps),
         NavEntry(s.teamApprovalsTitle, Icons.how_to_reg_outlined, AppRoutes.teamApprovals),
+        NavEntry(s.wfTitle, Icons.assignment_turned_in_outlined, AppRoutes.workflows),
         NavEntry(s.editRequests, Icons.assignment_outlined, AppRoutes.editRequests,
             activeColor: AppTheme.warning),
       ]),
@@ -66,6 +67,7 @@ List<NavGroup> navGroups(AppLocalizations s) => [
       NavGroup('system', s.navGroupSystem, [
         NavEntry(s.quickSetupTitle, Icons.rocket_launch_outlined, AppRoutes.quickSetup),
         NavEntry(s.companySettings, Icons.tune_outlined, AppRoutes.companySettings),
+        NavEntry(s.wfTemplatesTitle, Icons.schema_outlined, AppRoutes.workflowTemplates),
         NavEntry(s.roles, Icons.admin_panel_settings_outlined, AppRoutes.roles),
         NavEntry(s.auditLogTitle, Icons.history_outlined, AppRoutes.auditLogs),
       ]),

@@ -43,6 +43,8 @@ import 'presentation/screens/employee/org_chart_screen.dart';
 import 'presentation/screens/contracts/contracts_screen.dart';
 import 'presentation/screens/documents/documents_screen.dart';
 import 'presentation/screens/team_approvals/team_approvals_screen.dart';
+import 'presentation/screens/workflows/workflow_requests_screen.dart';
+import 'presentation/screens/workflows/workflow_templates_screen.dart';
 import 'presentation/widgets/app_shell.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 
@@ -185,6 +187,14 @@ final _router = GoRouter(
         GoRoute(
           path: AppRoutes.teamApprovals,
           pageBuilder: (_, __) => const NoTransitionPage(child: TeamApprovalsScreen()),
+        ),
+        GoRoute(
+          path: AppRoutes.workflows,
+          pageBuilder: (_, __) => const NoTransitionPage(child: WorkflowRequestsScreen()),
+        ),
+        GoRoute(
+          path: AppRoutes.workflowTemplates,
+          pageBuilder: (_, __) => const NoTransitionPage(child: WorkflowTemplatesScreen()),
         ),
         GoRoute(
           path: AppRoutes.departments,

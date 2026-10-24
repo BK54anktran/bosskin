@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V51 – notification muted**, 58 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V55 – workflow enabled**, 63 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -16,7 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`time_bands`](#time_bands), [`work_locations`](#work_locations)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`time_bands`](#time_bands), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
 
@@ -78,6 +78,7 @@ Duy nhất: (code) · (domain)
 | `time_band_enabled` | tinyint(1) |  | 0 |  |
 | `show_punch_location` | tinyint(1) |  | 1 |  |
 | `punch_note_enabled` | tinyint(1) |  | 1 |  |
+| `workflow_enabled` | tinyint(1) |  | 1 |  |
 
 ### fcm_notification_logs
 
@@ -1181,3 +1182,80 @@ Duy nhất: (company_id, code_key)
 | `updated_at` | datetime(6) |  | ∅ |  |
 | `code_key` | varchar(20) | có | ∅ |  |
 | `radius_meters` | int |  | 100 |  |
+
+### workflow_actions
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `request_id` | bigint |  | ∅ | ↗ [workflow_requests](#workflow_requests).id (cascade) |
+| `step_index` | int |  | ∅ |  |
+| `actor_user_id` | bigint |  | ∅ |  |
+| `actor_name` | varchar(150) |  | ∅ |  |
+| `action` | enum('SUBMIT','APPROVE','REJECT','REQUEST_INFO','RESUBMIT','CANCEL','ACTION_DONE','ACTION_FAILED') |  | ∅ |  |
+| `note` | varchar(1000) | có | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+
+### workflow_approvers
+
+Duy nhất: (request_id, step_index, user_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `request_id` | bigint |  | ∅ | ↗ [workflow_requests](#workflow_requests).id (cascade) |
+| `step_index` | int |  | ∅ |  |
+| `user_id` | bigint |  | ∅ |  |
+
+### workflow_files
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `request_id` | bigint | có | ∅ | ↗ [workflow_requests](#workflow_requests).id (cascade) |
+| `field_key` | varchar(40) | có | ∅ |  |
+| `uploaded_by` | bigint |  | ∅ |  |
+| `file_key` | varchar(255) |  | ∅ |  |
+| `file_name` | varchar(255) |  | ∅ |  |
+| `content_type` | varchar(100) |  | ∅ |  |
+| `file_size` | bigint |  | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+
+### workflow_requests
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `template_id` | bigint |  | ∅ | ↗ [workflow_templates](#workflow_templates).id |
+| `template_name` | varchar(120) |  | ∅ |  |
+| `template_version` | int |  | ∅ |  |
+| `fields_json` | mediumtext |  | ∅ |  |
+| `steps_json` | mediumtext |  | ∅ |  |
+| `requester_user_id` | bigint |  | ∅ |  |
+| `requester_employee_id` | bigint | có | ∅ |  |
+| `requester_name` | varchar(150) |  | ∅ |  |
+| `values_json` | mediumtext |  | ∅ |  |
+| `status` | enum('PENDING','NEEDS_INFO','APPROVED','REJECTED','CANCELLED','ACTION_FAILED') |  | PENDING |  |
+| `current_step` | int |  | 0 |  |
+| `finished_at` | datetime(6) | có | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
+### workflow_templates
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `name` | varchar(120) |  | ∅ |  |
+| `description` | varchar(500) | có | ∅ |  |
+| `fields_json` | mediumtext |  | ∅ |  |
+| `steps_json` | mediumtext |  | ∅ |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `version` | int |  | 1 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `created_by` | bigint | có | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |

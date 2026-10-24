@@ -310,6 +310,7 @@ public class ProfileService {
         m.put("CONTRACT_EXPIRING", u.hasPermission("CONTRACT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_CONTRACT_ALERT));
         m.put("DOCUMENT_EXPIRING", u.hasPermission("EMPLOYEE_DOCUMENT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_DOCUMENT_ALERT));
         m.put("PROFILE_EDIT", u.hasPermission("EMPLOYEE_UPDATE"));
+        m.put("WORKFLOW", on.test(com.bosskin.core.CompanyFeatures.WORKFLOW) && co.workflowActive() && (u.hasPermission("WORKFLOW_SUBMIT") || u.hasPermission("WORKFLOW_VIEW") || u.hasPermission("WORKFLOW_MANAGE")));
         return m;
     }
 

@@ -53,6 +53,9 @@ public class PermissionConsistencyService {
                 }
             ));
 
+        // Quy trình: WORKFLOW_VIEW (xem mọi đơn) ở nhóm riêng để quyền Gửi đơn không kéo theo nó; Quản lý mẫu đơn cần có Xem.
+        if (selected.contains("WORKFLOW_MANAGE") && byCode.containsKey("WORKFLOW_VIEW")) selected.add("WORKFLOW_VIEW");
+
         Set<String> modulesNeedingView = new LinkedHashSet<>();
         for (String code : selected) {
             Permission p = byCode.get(code);

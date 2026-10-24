@@ -152,6 +152,9 @@ public class CompanySettingService {
             c.setContractExpiryWarningDays(days);
         }
 
+        if (req.getWorkflow() != null) {
+            c.setWorkflowEnabled(req.getWorkflow().isEnabled());
+        }
         if (req.getShiftRegistration() != null) {
             c.setShiftRegistrationEnabled(req.getShiftRegistration().isEnabled());
         }
@@ -247,6 +250,9 @@ public class CompanySettingService {
                 .build())
             .timeBand(CompanySettingDTO.TimeBandSetting.builder()
                 .enabled(c.isTimeBandEnabled())
+                .build())
+            .workflow(CompanySettingDTO.WorkflowSetting.builder()
+                .enabled(c.isWorkflowEnabled())
                 .build())
             .build();
     }

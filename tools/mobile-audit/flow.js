@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // Chụp một luồng màn hình trên app đang chạy ở :3000 (run.sh up). Dùng:
 //   NODE_PATH=$(npm root -g) SIZE=390x844 OUT=/tmp/shots node tools/mobile-audit/flow.js goto:/payroll "Bậc lương" "Thêm bậc lương" shot:a
 // Bước: `goto:/đường-dẫn` (điều hướng trong app, KHÔNG tải lại trang vì tải lại hay mất phiên), `Nhãn` (bấm theo nhãn trợ năng),
-//   `fill:Nhãn ô=giá trị`, `wait:ms`, `scroll:px` (cuộn nội dung xuống), `hscroll:px` (cuộn bảng sang phải), `labels` (in các nhãn đang có), `shot:tên` (chụp $OUT/tên.png).
+//   `fill:Nhãn ô=giá trị`, `wait:ms`, `scroll:px` (cuộn nội dung xuống), `hscroll:px` (cuộn bảng sang phải), `click:x,y` (bấm theo toạ độ khi mục không có nhãn trợ năng), `labels` (in các nhãn đang có), `shot:tên` (chụp $OUT/tên.png).
 // Biến: SIZE (mặc định 1280x800; điện thoại 390x844), OUT, USER_EMAIL, USER_PW.
 const OUT = process.env.OUT || '/tmp/shots';
 require('fs').mkdirSync(OUT, { recursive: true });
@@ -42,6 +42,7 @@ const labels = (page) => page.evaluate(() => Array.from(document.querySelectorAl
       if (ok) { await page.keyboard.press('Control+A'); await page.keyboard.type(v); } console.log('fill', l, ok); await page.waitForTimeout(500); }
     else if (step.startsWith('goto:')) { await page.evaluate(p => { history.pushState(null, '', p); window.dispatchEvent(new PopStateEvent('popstate', { state: null })); }, step.slice(5)); await page.waitForTimeout(4000); }
     else if (step.startsWith('wait:')) await page.waitForTimeout(+step.slice(5));
+    else if (step.startsWith('click:')) { const [x, y] = step.slice(6).split(',').map(Number); await page.mouse.click(x, y); await page.waitForTimeout(1200); }
     else if (step.startsWith('hscroll:')) { await page.mouse.move(VW / 2, VH / 2 + 100); await page.mouse.wheel(+step.slice(8), 0); await page.waitForTimeout(1000); }
     else if (step.startsWith('scroll:')) { await page.mouse.move(VW / 2 + 100, VH / 2); await page.mouse.wheel(0, +step.slice(7)); await page.waitForTimeout(1000); }
     else { const ok = await page.evaluate(t => { const e = Array.from(document.querySelectorAll('flt-semantics')).find(e => (e.getAttribute('aria-label') || e.textContent || '').trim() === t); if (!e) return false; e.click(); return true; }, step);
