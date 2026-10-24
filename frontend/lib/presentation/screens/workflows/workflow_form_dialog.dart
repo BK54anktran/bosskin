@@ -6,9 +6,8 @@ import '../../../core/utils/error_utils.dart';
 import '../../../core/utils/file_picker_utils.dart';
 import '../../../data/models/workflow.dart';
 import '../../../data/repositories/workflow_repository.dart';
-import '../../widgets/app_dropdown.dart';
 import '../../widgets/date_field.dart';
-import '../../widgets/manager_dropdown.dart';
+import '../../widgets/searchable_select_field.dart';
 
 /// Điền và gửi đơn theo mẫu (hoặc sửa và gửi lại khi được yêu cầu bổ sung). Trả true khi đã gửi.
 class WorkflowFormDialog extends StatefulWidget {
@@ -42,6 +41,8 @@ class _WorkflowFormDialogState extends State<WorkflowFormDialog> {
   final _files = <String, List<WorkflowFile>>{};
   bool _saving = false;
   bool _uploading = false;
+  final _sourceOptions = <String, List<({int id, String label})>>{};
+  List<({int id, String label})>? _employees;
 
   @override
   void initState() {
@@ -58,6 +59,32 @@ class _WorkflowFormDialogState extends State<WorkflowFormDialog> {
           _files[f.key] = widget.initialFiles.where((x) => x.fieldKey == f.key).toList();
         default:
           if (v != null) _values[f.key] = v;
+      }
+    }
+    _loadChoices();
+  }
+
+  /// Nạp danh sách có sẵn cho các ô chọn từ nguồn (phòng ban, bậc lương…) và ô chọn nhân viên.
+  Future<void> _loadChoices() async {
+    for (final f in widget.fields) {
+      if (f.fromSource && !_sourceOptions.containsKey(f.source)) {
+        _sourceOptions[f.source] = const [];
+        _repo.getSourceOptions(f.source).then((l) {
+          if (mounted) setState(() => _sourceOptions[f.source] = l);
+        }).catchError((Object e) {
+          if (mounted) _toast(serverMsg(e));
+        });
+      }
+    }
+    if (widget.fields.any((f) => f.type == 'EMPLOYEE')) {
+      try {
+        final list = await _repo.getSourceOptions('EMPLOYEE');
+        if (mounted) setState(() => _employees = list);
+      } catch (e) {
+        if (mounted) {
+          setState(() => _employees = const []);
+          _toast(serverMsg(e));
+        }
       }
     }
   }
@@ -154,10 +181,22 @@ class _WorkflowFormDialogState extends State<WorkflowFormDialog> {
           onChanged: (d) => setState(() => _values[f.key] = d == null ? null : _iso(d)),
         );
       case 'SELECT':
-        return AppDropdown<String>(
-          value: _values[f.key] as String?,
+        if (f.fromSource) {
+          final opts = _sourceOptions[f.source];
+          return SearchableSelectField<int>(
+            label: label,
+            value: (_values[f.key] as num?)?.toInt(),
+            options: opts ?? const [],
+            loading: opts == null || (opts.isEmpty && !_sourceOptions.containsKey(f.source)),
+            clearable: !f.required,
+            onChanged: (v) => setState(() => _values[f.key] = v),
+          );
+        }
+        return SearchableSelectField<String>(
           label: label,
-          items: f.options.map((o) => DropdownMenuItem(value: o, child: Text(o))).toList(),
+          value: _values[f.key] as String?,
+          options: [for (final o in f.options) (id: o, label: o)],
+          clearable: !f.required,
           onChanged: (v) => setState(() => _values[f.key] = v),
         );
       case 'BOOL':
@@ -168,10 +207,12 @@ class _WorkflowFormDialogState extends State<WorkflowFormDialog> {
           onChanged: (v) => setState(() => _values[f.key] = v),
         );
       case 'EMPLOYEE':
-        return ManagerDropdown(
-          value: (_values[f.key] as num?)?.toInt(),
+        return SearchableSelectField<int>(
           label: label,
-          allowNone: !f.required,
+          value: (_values[f.key] as num?)?.toInt(),
+          options: _employees ?? const [],
+          loading: _employees == null,
+          clearable: !f.required,
           onChanged: (v) => setState(() => _values[f.key] = v),
         );
       default:

@@ -26,6 +26,8 @@ public class WorkflowDTO {
         private String type;
         private boolean required;
         private List<String> options;
+        /** Chỉ cho ô SELECT: CUSTOM (tự nhập {@code options}, mặc định) hoặc lấy từ danh sách có sẵn của công ty. */
+        private String source;
     }
 
     /** Một bước duyệt: quản lý trực tiếp, cấp trên N, một vai trò hoặc một người cụ thể. */

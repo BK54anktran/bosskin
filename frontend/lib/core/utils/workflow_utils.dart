@@ -37,6 +37,17 @@ String workflowFieldTypeLabel(AppLocalizations s, String type) => switch (type) 
       _ => type,
     };
 
+String workflowSourceLabel(AppLocalizations s, String source) => switch (source) {
+      'CUSTOM' => s.wfSourceCustom,
+      'DEPARTMENT' => s.wfSourceDepartment,
+      'POSITION' => s.wfSourcePosition,
+      'SALARY_GRADE' => s.wfSourceSalaryGrade,
+      'LEAVE_TYPE' => s.wfSourceLeaveType,
+      'WORK_SHIFT' => s.wfSourceWorkShift,
+      'WORK_LOCATION' => s.wfSourceWorkLocation,
+      _ => source,
+    };
+
 String workflowStepKindLabel(AppLocalizations s, String kind) => switch (kind) {
       'DIRECT_MANAGER' => s.wfKindDirectManager,
       'MANAGER_LEVEL' => s.wfKindManagerLevel,
@@ -72,6 +83,8 @@ String workflowValueText(AppLocalizations s, WorkflowField f, Map<String, dynami
       return d == null ? v.toString() : DateFormat('dd/MM/yyyy').format(d);
     case 'EMPLOYEE':
       return labels[f.key] ?? v.toString();
+    case 'SELECT':
+      return f.fromSource ? (labels[f.key] ?? v.toString()) : v.toString();
     default:
       return v.toString();
   }

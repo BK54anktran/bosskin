@@ -2396,5 +2396,15 @@
   "auditActWorkflowReject": "Reject workflow request",
   "auditActWorkflowRequestInfo": "Request info on workflow request",
   "auditActWorkflowCancel": "Cancel workflow request",
-  "auditActWorkflowFileView": "View workflow request file"
+  "auditActWorkflowFileView": "View workflow request file",
+  "wfSource": "Options source",
+  "wfSourceCustom": "Type my own list",
+  "wfSourceDepartment": "Departments",
+  "wfSourcePosition": "Positions",
+  "wfSourceSalaryGrade": "Salary grades",
+  "wfSourceLeaveType": "Leave types",
+  "wfSourceWorkShift": "Shifts",
+  "wfSourceWorkLocation": "Work locations",
+  "wfNoMatch": "No match",
+  "wfClearSelection": "Clear selection"
 }

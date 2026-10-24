@@ -118,6 +118,15 @@ public class WorkflowTemplateService {
             if (!keys.add(f.getKey())) throw bad("error.workflow.field_duplicate|" + label);
             f.setLabel(label);
             if ("SELECT".equals(f.getType())) {
+                String src = f.getSource() == null || f.getSource().isBlank() ? WorkflowSourceService.CUSTOM : f.getSource();
+                if (!WorkflowSourceService.CUSTOM.equals(src) && !WorkflowSourceService.SOURCES.contains(src)) {
+                    throw bad("error.workflow.field_invalid|" + label);
+                }
+                f.setSource(src);
+                if (!WorkflowSourceService.CUSTOM.equals(src)) {
+                    f.setOptions(null);
+                    continue;
+                }
                 List<String> opts = f.getOptions() == null ? List.of()
                     : f.getOptions().stream().filter(Objects::nonNull).map(String::trim).filter(o -> !o.isEmpty()).distinct().toList();
                 if (opts.isEmpty() || opts.size() > 30 || opts.stream().anyMatch(o -> o.length() > 100)) {
@@ -126,6 +135,7 @@ public class WorkflowTemplateService {
                 f.setOptions(opts);
             } else {
                 f.setOptions(null);
+                f.setSource(null);
             }
         }
         int n = 0;

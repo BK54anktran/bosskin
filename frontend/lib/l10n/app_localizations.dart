@@ -13012,6 +13012,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem tệp đơn quy trình'**
   String get auditActWorkflowFileView;
+
+  /// No description provided for @wfSource.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn lựa chọn'**
+  String get wfSource;
+
+  /// No description provided for @wfSourceCustom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự nhập danh sách'**
+  String get wfSourceCustom;
+
+  /// No description provided for @wfSourceDepartment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng ban'**
+  String get wfSourceDepartment;
+
+  /// No description provided for @wfSourcePosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chức vụ'**
+  String get wfSourcePosition;
+
+  /// No description provided for @wfSourceSalaryGrade.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bậc lương'**
+  String get wfSourceSalaryGrade;
+
+  /// No description provided for @wfSourceLeaveType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại phép'**
+  String get wfSourceLeaveType;
+
+  /// No description provided for @wfSourceWorkShift.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ca làm'**
+  String get wfSourceWorkShift;
+
+  /// No description provided for @wfSourceWorkLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm làm việc'**
+  String get wfSourceWorkLocation;
+
+  /// No description provided for @wfNoMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có kết quả'**
+  String get wfNoMatch;
+
+  /// No description provided for @wfClearSelection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chọn'**
+  String get wfClearSelection;
 }
 
 class _AppLocalizationsDelegate

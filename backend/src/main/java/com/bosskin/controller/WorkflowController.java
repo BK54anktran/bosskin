@@ -4,6 +4,7 @@ import com.bosskin.dto.DocumentDTO;
 import com.bosskin.dto.WorkflowDTO;
 import com.bosskin.entity.User;
 import com.bosskin.service.WorkflowRequestService;
+import com.bosskin.service.WorkflowSourceService;
 import com.bosskin.service.WorkflowTemplateService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class WorkflowController {
 
     private final WorkflowTemplateService templates;
     private final WorkflowRequestService requests;
+    private final WorkflowSourceService sources;
 
     // ── Mẫu ─────────────────────────────────────────────────────────────────
 
@@ -38,6 +40,16 @@ public class WorkflowController {
                                                             @AuthenticationPrincipal User user) {
         requireAny(user, "WORKFLOW_SUBMIT", "WORKFLOW_MANAGE");
         return templates.list(user, forSubmit);
+    }
+
+    /** Danh sách có sẵn (phòng ban, chức vụ, bậc lương, loại phép, ca làm, địa điểm) cho ô "Chọn một" lấy từ nguồn. */
+    @GetMapping("/source-options")
+    public List<Map<String, Object>> sourceOptions(@RequestParam String source, @AuthenticationPrincipal User user) {
+        requireAny(user, "WORKFLOW_SUBMIT", "WORKFLOW_MANAGE");
+        if (!WorkflowSourceService.SOURCES.contains(source) && !"EMPLOYEE".equals(source)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.field_invalid|" + source);
+        }
+        return sources.options(user, source);
     }
 
     @GetMapping("/approver-options")

@@ -39,6 +39,13 @@ class WorkflowRepository {
         },
       );
 
+  /// Danh sách có sẵn cho ô "Chọn một" lấy từ nguồn (DEPARTMENT, POSITION, SALARY_GRADE, LEAVE_TYPE, WORK_SHIFT, WORK_LOCATION).
+  Future<List<({int id, String label})>> getSourceOptions(String source) => _api.get(
+        '/workflows/source-options',
+        (d) => (d as List).map((e) => (id: ((e as Map)['id'] as num).toInt(), label: e['name'].toString())).toList(),
+        queryParams: {'source': source},
+      );
+
   // ── Đơn ──
   /// scope: mine | pending | all (all cần WORKFLOW_MANAGE).
   Future<WorkflowPage> getRequests({required String scope, String? status, int page = 0, int size = 20}) => _api.get(

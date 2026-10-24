@@ -169,4 +169,57 @@ class WorkflowTest extends IntegrationTest {
         assertThat(d.get("steps")).hasSize(2);
         assertThat(api.get(c.adminToken, "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("Ô chọn một lấy từ danh sách có sẵn (phòng ban): lưu id, hiện tên; id lạ → 400; nguồn lạ → 400")
+    void selectFromSource_department() {
+        var c = fixture.standardCompany();
+        var staff = c.emp(7); var lead = c.emp(5);
+        setManager(c, staff, lead);
+        Map<String, Object> dept = field("dept", "Phòng ban", "SELECT", true);
+        dept.put("source", "DEPARTMENT");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "Điều chuyển"); body.put("fields", List.of(dept));
+        body.put("steps", List.of(step("Quản lý", "DIRECT_MANAGER", Map.of())));
+        long tpl = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+
+        String sTok = c.tokenOf(staff);
+        var opts = api.get(sTok, "/api/v1/workflows/source-options?source=DEPARTMENT").expectOk().body();
+        assertThat(opts.size()).isGreaterThan(0);
+        long deptId = opts.get(0).get("id").asLong();
+        String deptName = opts.get(0).get("name").asText();
+        assertThat(api.get(sTok, "/api/v1/workflows/source-options?source=NOPE").status()).isEqualTo(400);
+
+        assertThat(api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("dept", 999999))).status()).isEqualTo(400);
+        var created = api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("dept", deptId))).expectOk();
+        assertThat(created.body().get("values").get("dept").asLong()).isEqualTo(deptId);
+        assertThat(created.body().get("valueLabels").get("dept").asText()).isEqualTo(deptName);
+
+        Map<String, Object> badSrc = new LinkedHashMap<>(body);
+        Map<String, Object> f2 = field("x", "X", "SELECT", false);
+        f2.put("source", "SALARY");
+        badSrc.put("fields", List.of(f2));
+        assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", badSrc).raw()).contains("error.workflow.field_invalid");
+    }
+
+    @Test
+    @DisplayName("Ô chọn nhân viên: không có quyền xem nhân viên thì chỉ chọn được mình + cấp dưới trực tiếp; người khác → 400")
+    void employeeField_limitedToSelfAndReports() {
+        var c = fixture.standardCompany();
+        var lead = c.emp(5); var staff = c.emp(7); var other = c.emp(8);
+        setManager(c, staff, lead);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "Đề xuất"); body.put("fields", List.of(field("who", "Nhân viên", "EMPLOYEE", true)));
+        body.put("steps", List.of(step("Kế toán", "USER", Map.of("userId", c.emp(1).userId()))));
+        long tpl = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+
+        String lTok = c.tokenOf(lead);
+        var opts = api.get(lTok, "/api/v1/workflows/source-options?source=EMPLOYEE").expectOk().body();
+        java.util.Set<Long> ids = new java.util.HashSet<>();
+        opts.forEach(o -> ids.add(o.get("id").asLong()));
+        assertThat(ids).contains(lead.id(), staff.id()).doesNotContain(other.id());
+
+        assertThat(api.post(lTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("who", other.id()))).status()).isEqualTo(400);
+        assertThat(api.post(lTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("who", staff.id()))).status()).isEqualTo(201);
+    }
 }

@@ -17,7 +17,7 @@ purchase proposals, equipment requests, business trips, feedback… Each kind is
 Menu **Request templates & workflows** (*System* group) → **Add workflow**:
 
 1. **Name, description, In use** — turning *In use* off hides the template when employees create requests (submitted requests keep running).
-2. **Form** — add fields and reorder them with the arrows: *Short text*, *Long text*, *Number*, *Money*, *Date*, *Choose one* (one option per line),
+2. **Form** — add fields and reorder them with the arrows: *Short text*, *Long text*, *Number*, *Money*, *Date*, *Choose one* (**Options source**: *Type my own list* — one option per line — or take them from the company's existing lists: *Departments*, *Positions*, *Salary grades*, *Leave types*, *Shifts*, *Work locations*),
    *Yes / no*, *File / photo* (up to 10 files per field, PDF / image / Word, each ≤ 10 MB) and *Employee*. Turn on **Required** for fields that must be filled.
 3. **Approval chain** — add approval steps in order; each step names its approver:
    - the requester's **direct manager**,
@@ -31,7 +31,7 @@ Menu **Request templates & workflows** (*System* group) → **Add workflow**:
 
 ## Submitting a request
 
-Menu **Workflows** → **New request** → choose a template → fill in the fields, **Add file / photo** if needed (on a phone pick from the gallery) → **Submit**.
+Menu **Workflows** → **New request** → choose a template → fill in the fields (choice fields open a box with a **search field**, accent-insensitive; the *Employee* field lists people within your viewing scope, always including yourself and your direct reports), **Add file / photo** if needed (on a phone pick from the gallery) → **Submit**.
 The **My requests** tab shows which step each request is at. Open a request to see its **path** (who approved, who it is waiting for) and history.
 
 ![My requests and the current step](img:workflow-requests)

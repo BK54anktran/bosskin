@@ -13,9 +13,10 @@ class _FieldRow {
   final TextEditingController label;
   final TextEditingController options;
   String type;
+  String source;
   bool required;
 
-  _FieldRow({required this.key, String label = '', this.type = 'TEXT', this.required = false, String options = ''})
+  _FieldRow({required this.key, String label = '', this.type = 'TEXT', this.required = false, String options = '', this.source = 'CUSTOM'})
       : label = TextEditingController(text: label),
         options = TextEditingController(text: options);
 
@@ -68,7 +69,7 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
       _desc.text = t.description ?? '';
       _active = t.active;
       for (final f in t.fields) {
-        _fields.add(_FieldRow(key: f.key, label: f.label, type: f.type, required: f.required, options: f.options.join('\n')));
+        _fields.add(_FieldRow(key: f.key, label: f.label, type: f.type, required: f.required, options: f.options.join('\n'), source: f.source));
         final n = int.tryParse(f.key.replaceAll(RegExp(r'[^0-9]'), ''));
         if (n != null && n >= _nextKey) _nextKey = n + 1;
       }
@@ -145,7 +146,8 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
             label: f.label.text.trim(),
             type: f.type,
             required: f.required,
-            options: f.type == 'SELECT'
+            source: f.type == 'SELECT' ? f.source : 'CUSTOM',
+            options: f.type == 'SELECT' && f.source == 'CUSTOM'
                 ? f.options.text.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
                 : const [],
           ),
@@ -258,7 +260,19 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
           ]),
           if (f.type == 'SELECT') ...[
             const SizedBox(height: 8),
-            TextField(controller: f.options, minLines: 2, maxLines: 6, decoration: InputDecoration(labelText: s.wfFieldOptions)),
+            SizedBox(
+              width: 260,
+              child: AppDropdown<String>(
+                value: f.source,
+                label: s.wfSource,
+                items: workflowSelectSources.map((x) => DropdownMenuItem(value: x, child: Text(workflowSourceLabel(s, x)))).toList(),
+                onChanged: (v) => setState(() => f.source = v ?? 'CUSTOM'),
+              ),
+            ),
+            if (f.source == 'CUSTOM') ...[
+              const SizedBox(height: 8),
+              TextField(controller: f.options, minLines: 2, maxLines: 6, decoration: InputDecoration(labelText: s.wfFieldOptions)),
+            ],
           ],
         ]),
       ),

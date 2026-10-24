@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-47 controller, 368 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+47 controller, 369 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -52,7 +52,7 @@
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
 | [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 20 |
-| [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 17 |
+| [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 18 |
 
 ## AuditLogController
 
@@ -734,6 +734,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/workflows/templates` | WORKFLOW_SUBMIT, WORKFLOW_MANAGE | `listTemplates` |
+| GET | `/api/v1/workflows/source-options` | WORKFLOW_SUBMIT, WORKFLOW_MANAGE | `sourceOptions` |
 | GET | `/api/v1/workflows/approver-options` | WORKFLOW_MANAGE | `approverOptions` |
 | GET | `/api/v1/workflows/templates/{id}` | WORKFLOW_SUBMIT, WORKFLOW_MANAGE | `getTemplate` |
 | POST | `/api/v1/workflows/templates` | WORKFLOW_MANAGE | `createTemplate` |

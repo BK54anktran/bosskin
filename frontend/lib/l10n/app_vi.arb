@@ -2403,5 +2403,15 @@
   "auditActWorkflowReject": "Từ chối đơn quy trình",
   "auditActWorkflowRequestInfo": "Yêu cầu bổ sung đơn quy trình",
   "auditActWorkflowCancel": "Huỷ đơn quy trình",
-  "auditActWorkflowFileView": "Xem tệp đơn quy trình"
+  "auditActWorkflowFileView": "Xem tệp đơn quy trình",
+  "wfSource": "Nguồn lựa chọn",
+  "wfSourceCustom": "Tự nhập danh sách",
+  "wfSourceDepartment": "Phòng ban",
+  "wfSourcePosition": "Chức vụ",
+  "wfSourceSalaryGrade": "Bậc lương",
+  "wfSourceLeaveType": "Loại phép",
+  "wfSourceWorkShift": "Ca làm",
+  "wfSourceWorkLocation": "Địa điểm làm việc",
+  "wfNoMatch": "Không có kết quả",
+  "wfClearSelection": "Bỏ chọn"
 }

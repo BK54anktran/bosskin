@@ -1,5 +1,6 @@
 /// Quy trình tự tạo (V52): mẫu đơn do công ty dựng + đơn đã gửi.
 const workflowFieldTypes = ['TEXT', 'TEXTAREA', 'NUMBER', 'MONEY', 'DATE', 'SELECT', 'BOOL', 'FILE', 'EMPLOYEE'];
+const workflowSelectSources = ['CUSTOM', 'DEPARTMENT', 'POSITION', 'SALARY_GRADE', 'LEAVE_TYPE', 'WORK_SHIFT', 'WORK_LOCATION'];
 const workflowStepKinds = ['DIRECT_MANAGER', 'MANAGER_LEVEL', 'ROLE', 'USER'];
 
 class WorkflowField {
@@ -9,12 +10,18 @@ class WorkflowField {
   final bool required;
   final List<String> options;
 
+  /// Ô SELECT: CUSTOM = tự nhập [options]; còn lại lấy từ danh sách có sẵn của công ty (giá trị lưu là id).
+  final String source;
+
+  bool get fromSource => type == 'SELECT' && source != 'CUSTOM';
+
   const WorkflowField({
     required this.key,
     required this.label,
     required this.type,
     this.required = false,
     this.options = const [],
+    this.source = 'CUSTOM',
   });
 
   factory WorkflowField.fromJson(Map<String, dynamic> j) => WorkflowField(
@@ -23,6 +30,7 @@ class WorkflowField {
         type: j['type'] as String? ?? 'TEXT',
         required: j['required'] as bool? ?? false,
         options: ((j['options'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        source: j['source'] as String? ?? 'CUSTOM',
       );
 
   Map<String, dynamic> toJson() => {
@@ -30,7 +38,8 @@ class WorkflowField {
         'label': label,
         'type': type,
         'required': required,
-        if (type == 'SELECT') 'options': options,
+        if (type == 'SELECT') 'source': source,
+        if (type == 'SELECT' && source == 'CUSTOM') 'options': options,
       };
 }
 

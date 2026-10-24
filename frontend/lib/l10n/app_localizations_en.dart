@@ -7072,4 +7072,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActWorkflowFileView => 'View workflow request file';
+
+  @override
+  String get wfSource => 'Options source';
+
+  @override
+  String get wfSourceCustom => 'Type my own list';
+
+  @override
+  String get wfSourceDepartment => 'Departments';
+
+  @override
+  String get wfSourcePosition => 'Positions';
+
+  @override
+  String get wfSourceSalaryGrade => 'Salary grades';
+
+  @override
+  String get wfSourceLeaveType => 'Leave types';
+
+  @override
+  String get wfSourceWorkShift => 'Shifts';
+
+  @override
+  String get wfSourceWorkLocation => 'Work locations';
+
+  @override
+  String get wfNoMatch => 'No match';
+
+  @override
+  String get wfClearSelection => 'Clear selection';
 }

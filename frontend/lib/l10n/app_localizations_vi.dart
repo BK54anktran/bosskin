@@ -7054,4 +7054,34 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActWorkflowFileView => 'Xem tệp đơn quy trình';
+
+  @override
+  String get wfSource => 'Nguồn lựa chọn';
+
+  @override
+  String get wfSourceCustom => 'Tự nhập danh sách';
+
+  @override
+  String get wfSourceDepartment => 'Phòng ban';
+
+  @override
+  String get wfSourcePosition => 'Chức vụ';
+
+  @override
+  String get wfSourceSalaryGrade => 'Bậc lương';
+
+  @override
+  String get wfSourceLeaveType => 'Loại phép';
+
+  @override
+  String get wfSourceWorkShift => 'Ca làm';
+
+  @override
+  String get wfSourceWorkLocation => 'Địa điểm làm việc';
+
+  @override
+  String get wfNoMatch => 'Không có kết quả';
+
+  @override
+  String get wfClearSelection => 'Bỏ chọn';
 }

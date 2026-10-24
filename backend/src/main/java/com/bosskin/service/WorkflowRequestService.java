@@ -46,6 +46,7 @@ public class WorkflowRequestService {
     private final WorkflowActionRepository actions;
     private final WorkflowFileRepository files;
     private final WorkflowTemplateService templateService;
+    private final WorkflowSourceService sources;
     private final EmployeeRepository employeeRepository;
     private final UserRepository userRepository;
     private final DocumentStorageService storage;
@@ -337,9 +338,9 @@ public class WorkflowRequestService {
                 case "TEXTAREA" -> text(v, 4000, f);
                 case "NUMBER", "MONEY" -> number(v, f);
                 case "DATE" -> date(v, f);
-                case "SELECT" -> select(v, f);
+                case "SELECT" -> select(v, f, companyId);
                 case "BOOL" -> v == null ? Boolean.FALSE : Boolean.valueOf(String.valueOf(v));
-                case "EMPLOYEE" -> employee(v, f, companyId);
+                case "EMPLOYEE" -> employee(v, f, user);
                 default -> fileList(v, f, user, requestId, companyId);
             };
             boolean empty = clean == null || (clean instanceof List<?> l && l.isEmpty());
@@ -377,20 +378,31 @@ public class WorkflowRequestService {
         }
     }
 
-    private static String select(Object v, WorkflowDTO.FieldDef f) {
+    /** Tự nhập → chuỗi nằm trong danh sách; lấy từ danh sách có sẵn của công ty → id (phải còn tồn tại). */
+    private Object select(Object v, WorkflowDTO.FieldDef f, Long companyId) {
         if (v == null || String.valueOf(v).isBlank()) return null;
         String s = String.valueOf(v).trim();
+        String src = f.getSource();
+        if (src != null && !WorkflowSourceService.CUSTOM.equals(src)) {
+            try {
+                Long id = Long.valueOf(s);
+                if (sources.load(companyId, src).containsKey(id)) return id;
+            } catch (NumberFormatException ignored) {
+                // rơi xuống báo lỗi bên dưới
+            }
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
+        }
         if (f.getOptions() == null || !f.getOptions().contains(s)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
         }
         return s;
     }
 
-    private Long employee(Object v, WorkflowDTO.FieldDef f, Long companyId) {
+    private Long employee(Object v, WorkflowDTO.FieldDef f, User user) {
         if (v == null || String.valueOf(v).isBlank()) return null;
         try {
             Long id = Long.valueOf(String.valueOf(v).trim());
-            if (employeeRepository.findByIdAndCompanyId(id, companyId).isEmpty()) throw new NumberFormatException();
+            if (!sources.employees(user).containsKey(id)) throw new NumberFormatException();
             return id;
         } catch (NumberFormatException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.workflow.value_invalid|" + f.getLabel());
@@ -472,6 +484,11 @@ public class WorkflowRequestService {
         }
         Map<String, String> labels = new LinkedHashMap<>();
         for (WorkflowDTO.FieldDef f : fields) {
+            if ("SELECT".equals(f.getType()) && f.getSource() != null && !WorkflowSourceService.CUSTOM.equals(f.getSource())
+                && values.get(f.getKey()) instanceof Number n) {
+                String name = sources.load(r.getCompanyId(), f.getSource()).get(n.longValue());
+                if (name != null) labels.put(f.getKey(), name);
+            }
             if ("EMPLOYEE".equals(f.getType()) && values.get(f.getKey()) instanceof Number n) {
                 employeeRepository.findByIdAndCompanyId(n.longValue(), r.getCompanyId())
                     .ifPresent(e -> labels.put(f.getKey(), e.getFullName()));

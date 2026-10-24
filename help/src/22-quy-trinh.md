@@ -16,7 +16,7 @@ Tính năng này do quản trị hệ thống bật cho công ty (*Quy trình t�
 Menu **Mẫu đơn & quy trình** (nhóm *Hệ thống*) → **Thêm quy trình**:
 
 1. **Tên, mô tả, Đang dùng** — tắt *Đang dùng* thì nhân viên không còn thấy mẫu này khi tạo đơn (đơn đã gửi vẫn chạy bình thường).
-2. **Biểu mẫu** — thêm các ô, đổi thứ tự bằng mũi tên: *Chữ ngắn*, *Chữ dài*, *Số*, *Tiền*, *Ngày*, *Chọn một* (nhập mỗi lựa chọn một dòng), *Có / không*,
+2. **Biểu mẫu** — thêm các ô, đổi thứ tự bằng mũi tên: *Chữ ngắn*, *Chữ dài*, *Số*, *Tiền*, *Ngày*, *Chọn một* (**Nguồn lựa chọn**: *Tự nhập danh sách* — mỗi lựa chọn một dòng — hoặc lấy từ danh sách có sẵn của công ty: *Phòng ban*, *Chức vụ*, *Bậc lương*, *Loại phép*, *Ca làm*, *Địa điểm làm việc*), *Có / không*,
    *Tệp / ảnh* (tối đa 10 tệp mỗi ô, PDF / ảnh / Word, mỗi tệp ≤ 10 MB) và *Nhân viên*. Bật **Bắt buộc** cho ô nào phải điền.
 3. **Chuỗi duyệt** — thêm các bước duyệt theo thứ tự, mỗi bước chọn người duyệt:
    - **Quản lý trực tiếp** của người gửi,
@@ -30,7 +30,7 @@ Menu **Mẫu đơn & quy trình** (nhóm *Hệ thống*) → **Thêm quy trình*
 
 ## Gửi đơn
 
-Menu **Quy trình** → **Tạo đơn** → chọn mẫu → điền các ô, **Thêm tệp / ảnh** nếu có (điện thoại chọn ảnh từ thư viện) → **Gửi đơn**.
+Menu **Quy trình** → **Tạo đơn** → chọn mẫu → điền các ô (ô chọn mở hộp có **ô tìm kiếm**, gõ không dấu cũng tìm được; ô *Nhân viên* cho chọn người trong phạm vi bạn được xem, luôn gồm chính bạn và cấp dưới trực tiếp), **Thêm tệp / ảnh** nếu có (điện thoại chọn ảnh từ thư viện) → **Gửi đơn**.
 Tab **Đơn của tôi** cho biết đơn đang ở bước nào. Mở đơn để xem **đường đi** (ai đã duyệt, đang chờ ai) và lịch sử.
 
 ![Đơn của tôi và bước hiện tại](img:workflow-requests)
