@@ -6786,6 +6786,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wfTabPending => 'Chờ tôi duyệt';
 
   @override
+  String get wfSearchHint => 'Tìm theo tên đơn, người gửi';
+
+  @override
+  String get wfSettingEnabled =>
+      'Bật quy trình tự tạo (mẫu đơn, duyệt nhiều bước)';
+
+  @override
+  String get wfFilterScope => 'Hiển thị';
+
+  @override
+  String get wfFilterStatus => 'Trạng thái';
+
+  @override
+  String get wfFilterTemplate => 'Mẫu đơn';
+
+  @override
+  String get wfFilterAll => 'Tất cả';
+
+  @override
   String get wfTabAll => 'Tất cả đơn';
 
   @override
@@ -7015,6 +7034,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get permUiWorkflowSubmit => 'Menu Quy trình (gửi đơn)';
 
   @override
+  String get permModuleWorkflowView => 'Quy trình — xem đơn';
+
+  @override
+  String get permUiWorkflowView => 'Xem mọi đơn quy trình';
+
+  @override
+  String get permDescWorkflowView =>
+      'Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban';
+
+  @override
   String get permUiWorkflowManage => 'Dựng mẫu đơn và quy trình';
 
   @override
@@ -7022,8 +7051,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Gửi đơn theo quy trình tự tạo của công ty, xem đơn của mình';
 
   @override
-  String get permDescWorkflowManage =>
-      'Tạo / sửa quy trình và mẫu đơn, xem mọi đơn quy trình';
+  String get permDescWorkflowManage => 'Tạo / sửa quy trình và mẫu đơn';
 
   @override
   String get auditActWorkflowTemplateCreate => 'Tạo quy trình';

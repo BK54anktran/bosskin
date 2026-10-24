@@ -160,7 +160,7 @@ public class WorkflowRequestService {
     @Transactional
     public WorkflowDTO.Detail retryAction(User user, Long id) {
         WorkflowRequest r = getForUpdate(id, user.getCompanyId());
-        if (!inManageScope(user, r)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        if (!user.hasPermission("WORKFLOW_MANAGE") || !inViewScope(user, r)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         if (r.getStatus() != WorkflowRequest.Status.ACTION_FAILED) throw conflict("error.workflow.not_failed");
         r.setStatus(WorkflowRequest.Status.PENDING);
         advance(r, user, templateService.steps(r.getStepsJson()), r.getCurrentStep());
@@ -177,21 +177,23 @@ public class WorkflowRequestService {
     }
 
     /** scope: mine (đơn tôi gửi) | pending (chờ tôi duyệt) | all (mọi đơn của công ty — WORKFLOW_MANAGE, lọc status tuỳ chọn). */
-    public WorkflowDTO.PageResult<WorkflowDTO.Summary> list(User user, String scope, String status, int page, int size) {
+    public WorkflowDTO.PageResult<WorkflowDTO.Summary> list(User user, String scope, String status, Long templateId, String keyword, int page, int size) {
         Long companyId = user.getCompanyId();
+        String kw = keyword == null ? "" : keyword.trim();
+        WorkflowRequest.Status st = status == null || status.isBlank() ? null : parseStatus(status);
         PageRequest pr = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
         Page<WorkflowRequest> p;
         switch (scope == null ? "mine" : scope) {
-            case "pending" -> p = requests.findPendingFor(companyId, user.getId(), pr);
+            case "pending" -> p = requests.searchPendingFor(companyId, user.getId(), templateId, kw, pr);
             case "all" -> {
-                if (!user.hasPermission("WORKFLOW_MANAGE")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
-                Set<Long> deptScope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_MANAGE");
+                if (!user.hasPermission("WORKFLOW_VIEW")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+                Set<Long> deptScope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_VIEW");
                 Set<Long> depts = new HashSet<>(deptScope);
                 depts.add(-999L);   // IN () rỗng không hợp lệ
-                p = requests.findForManage(companyId, status == null || status.isBlank() ? null : parseStatus(status),
+                p = requests.findForManage(companyId, st, templateId, kw,
                     deptScope.isEmpty(), user.getId(), depts, pr);
             }
-            default -> p = requests.findByCompanyIdAndRequesterUserIdOrderByIdDesc(companyId, user.getId(), pr);
+            default -> p = requests.searchMine(companyId, user.getId(), st, templateId, kw, pr);
         }
         return WorkflowDTO.PageResult.<WorkflowDTO.Summary>builder()
             .content(p.getContent().stream().map(this::summary).toList()).total(p.getTotalElements()).build();
@@ -257,10 +259,10 @@ public class WorkflowRequestService {
         if (!r.getRequesterUserId().equals(user.getId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
     }
 
-    /** WORKFLOW_MANAGE bị giới hạn theo phạm vi phòng ban của quyền (phòng ban của người gửi đơn); rỗng = toàn công ty. */
-    private boolean inManageScope(User user, WorkflowRequest r) {
-        if (!user.hasPermission("WORKFLOW_MANAGE")) return false;
-        Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_MANAGE");
+    /** WORKFLOW_VIEW (xem mọi đơn) bị giới hạn theo phạm vi phòng ban của quyền (phòng ban của người gửi đơn); rỗng = toàn công ty. */
+    private boolean inViewScope(User user, WorkflowRequest r) {
+        if (!user.hasPermission("WORKFLOW_VIEW")) return false;
+        Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_VIEW");
         if (scope.isEmpty()) return true;
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && r.getRequesterUserId().equals(user.getId())) return true;
         Long deptId = r.getRequesterEmployeeId() == null ? null : employeeRepository.findById(r.getRequesterEmployeeId())
@@ -269,7 +271,7 @@ public class WorkflowRequestService {
     }
 
     private boolean canSee(User user, WorkflowRequest r) {
-        return r.getRequesterUserId().equals(user.getId()) || inManageScope(user, r)
+        return r.getRequesterUserId().equals(user.getId()) || inViewScope(user, r)
             || approvers.findByRequestId(r.getId()).stream().anyMatch(a -> a.getUserId().equals(user.getId()));
     }
 
@@ -380,7 +382,7 @@ public class WorkflowRequestService {
     private void notifyManagers(WorkflowRequest r) {
         try {
             for (User u : userRepository.findByCompanyId(r.getCompanyId())) {
-                if (!u.isEnabled() || !inManageScope(u, r)) continue;
+                if (!u.isEnabled() || !u.hasPermission("WORKFLOW_MANAGE") || !inViewScope(u, r)) continue;
                 var loc = AppText.localeOf(u.getLanguage());
                 pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push.workflowActionFailed.title"),
                     AppText.msgIn(loc, "push.workflowActionFailed.body", r.getTemplateName(), r.getRequesterName()),
@@ -644,7 +646,7 @@ public class WorkflowRequestService {
             .files(files.findByRequestId(r.getId()).stream().map(this::fileView).toList())
             .canAct(canAct).canResubmit(mine && r.getStatus() == WorkflowRequest.Status.NEEDS_INFO)
             .canCancel(mine && (r.getStatus() == WorkflowRequest.Status.PENDING || r.getStatus() == WorkflowRequest.Status.NEEDS_INFO))
-            .canRetry(r.getStatus() == WorkflowRequest.Status.ACTION_FAILED && inManageScope(user, r)).build();
+            .canRetry(r.getStatus() == WorkflowRequest.Status.ACTION_FAILED && user.hasPermission("WORKFLOW_MANAGE") && inViewScope(user, r)).build();
     }
 
     private WorkflowDTO.FileView fileView(WorkflowFile f) {

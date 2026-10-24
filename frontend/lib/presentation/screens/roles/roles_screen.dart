@@ -60,7 +60,7 @@ const _deptScopeablePerms = {
   'LEAVE_VIEW',
   'ROLE_VIEW',
   'USER_MANAGE',
-  'WORKFLOW_MANAGE',
+  'WORKFLOW_VIEW',
 };
 
 const _selfScopePerms = {

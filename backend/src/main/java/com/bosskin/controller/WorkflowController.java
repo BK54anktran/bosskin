@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import com.bosskin.repository.CompanyRepository;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -22,7 +23,7 @@ import java.util.Map;
  * Quy trình tự tạo (V52).
  * Mẫu: GET đọc được với WORKFLOW_SUBMIT hoặc WORKFLOW_MANAGE; POST / PUT / DELETE: WORKFLOW_MANAGE.
  * Đơn: gửi / sửa / huỷ / tải tệp: WORKFLOW_SUBMIT; duyệt: người được chỉ định ở bước hiện tại (không cần quyền riêng);
- * xem mọi đơn (scope=all): WORKFLOW_MANAGE.
+ * xem mọi đơn (scope=all): WORKFLOW_VIEW (theo phạm vi phòng ban).
  */
 @RestController
 @RequestMapping("/api/v1/workflows")
@@ -32,6 +33,15 @@ public class WorkflowController {
     private final WorkflowTemplateService templates;
     private final WorkflowRequestService requests;
     private final WorkflowSourceService sources;
+    private final CompanyRepository companyRepository;
+
+    /** V55: công ty tắt quy trình → mọi API của controller này trả 403 (chạy trước từng handler). */
+    @ModelAttribute
+    void requireEnabled(@AuthenticationPrincipal User user) {
+        if (user == null || user.getCompanyId() == null) return;
+        boolean on = companyRepository.findById(user.getCompanyId()).map(com.bosskin.entity.Company::workflowActive).orElse(false);
+        if (!on) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.disabled");
+    }
 
     // ── Mẫu ─────────────────────────────────────────────────────────────────
 
@@ -91,11 +101,13 @@ public class WorkflowController {
     @GetMapping("/requests")
     public WorkflowDTO.PageResult<WorkflowDTO.Summary> listRequests(@RequestParam(defaultValue = "mine") String scope,
                                                                     @RequestParam(required = false) String status,
+                                                                    @RequestParam(required = false) Long templateId,
+                                                                    @RequestParam(required = false) String keyword,
                                                                     @RequestParam(defaultValue = "0") int page,
                                                                     @RequestParam(defaultValue = "20") int size,
                                                                     @AuthenticationPrincipal User user) {
-        if (!"pending".equals(scope)) requireAny(user, "WORKFLOW_SUBMIT", "WORKFLOW_MANAGE");
-        return requests.list(user, scope, status, page, size);
+        if (!"pending".equals(scope)) requireAny(user, "WORKFLOW_SUBMIT", "WORKFLOW_VIEW", "WORKFLOW_MANAGE");
+        return requests.list(user, scope, status, templateId, keyword, page, size);
     }
 
     @GetMapping("/requests/pending-count")

@@ -35,7 +35,7 @@ Menu **Request templates & workflows** (*System* group) → **Add workflow**:
 ## Submitting a request
 
 Menu **Workflows** → **New request** → choose a template → fill in the fields (choice fields open a box with a **search field**, accent-insensitive; the *Employee* field lists people within your viewing scope, always including yourself and your direct reports), **Add file / photo** if needed (on a phone pick from the gallery) → **Submit**.
-The **My requests** tab shows which step each request is at. Open a request to see its **path** (who approved, who it is waiting for) and history.
+The list has a **search field** (request name, requester) and filters **Show** (my requests / waiting for me / all requests), **Status** and **Template**; **New request** sits on the same row. Choose *My requests* to see which step each request is at. Open a request to see its **path** (who approved, who it is waiting for) and history.
 
 ![My requests and the current step](img:workflow-requests)
 
@@ -49,12 +49,15 @@ The approver of the current step gets a notification and the request appears in 
 **Reject** or **Request more info** (you must say what is needed). Every action is added to the request history and to the audit log.
 ![An approver sees the request, its path and the action buttons](img:workflow-approve)
 
-People with the build permission also see the **All requests** tab for the whole company.
+People with the *View all workflow requests* permission can also choose **All requests** in the Show filter — only requests of employees in the departments assigned to the permission (empty = whole company).
 
 ## Permissions and notifications
 
 - **Workflows menu (submit requests)**: granted to the default *Employee* role. Approvers need it to see the menu; remember to tick it for custom roles.
-- **Build request templates and workflows**: granted to *Admin*.
+- **View all workflow requests**: granted to *Admin*; has a department scope like other view permissions (set on the Roles screen).
+- **Build request templates and workflows**: granted to *Admin*, requires *View all workflow requests*.
+- **Approvers must be allowed to submit requests** (Workflows menu): people or roles without it do not appear in the picker.
+- **On / off**: Company settings → *Workflows* card. Turning it off hides the Workflows and Templates menus.
 - The **Workflow requests** notification (a request waits for you, results of requests you submitted) is switched on or off at Notifications → Settings → *Mine*.
 
 > Actions that change data automatically currently come in three kinds (salary grade, position, transfer). Other actions (resignation, leave grants, bonuses, advances, contracts…) will come in later releases.

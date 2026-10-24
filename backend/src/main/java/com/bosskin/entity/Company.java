@@ -199,6 +199,11 @@ public class Company extends BaseEntity {
         return shiftRegistrationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_REGISTRATION);
     }
 
+    /** V55: công tắc công ty + tính năng WORKFLOW (system admin) đều bật. */
+    public boolean workflowActive() {
+        return workflowEnabled && hasFeature(com.bosskin.core.CompanyFeatures.WORKFLOW);
+    }
+
     public boolean shiftLocationActive() {
         return shiftLocationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_LOCATION);
     }
@@ -216,6 +221,11 @@ public class Company extends BaseEntity {
     @Column(name = "shift_registration_enabled", nullable = false)
     @Builder.Default
     private boolean shiftRegistrationEnabled = false;
+
+    /** V55: bật quy trình tự tạo (mặc định bật; tắt thì ẩn menu và chặn API). */
+    @Column(name = "workflow_enabled", nullable = false)
+    @Builder.Default
+    private boolean workflowEnabled = true;
 
     /** V35: gắn địa điểm làm việc vào phân ca (ẩn menu / tab và chặn API khi tắt). */
     @Column(name = "shift_location_enabled", nullable = false)

@@ -6804,6 +6804,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wfTabPending => 'Waiting for me';
 
   @override
+  String get wfSearchHint => 'Search by request or requester';
+
+  @override
+  String get wfSettingEnabled =>
+      'Enable custom workflows (request templates, multi-step approval)';
+
+  @override
+  String get wfFilterScope => 'Show';
+
+  @override
+  String get wfFilterStatus => 'Status';
+
+  @override
+  String get wfFilterTemplate => 'Template';
+
+  @override
+  String get wfFilterAll => 'All';
+
+  @override
   String get wfTabAll => 'All requests';
 
   @override
@@ -7033,6 +7052,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permUiWorkflowSubmit => 'Workflows menu (submit requests)';
 
   @override
+  String get permModuleWorkflowView => 'Workflows — view requests';
+
+  @override
+  String get permUiWorkflowView => 'View all workflow requests';
+
+  @override
+  String get permDescWorkflowView =>
+      'See every workflow request in the company, within the department scope';
+
+  @override
   String get permUiWorkflowManage => 'Build request templates and workflows';
 
   @override
@@ -7041,7 +7070,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permDescWorkflowManage =>
-      'Create / edit workflows and request templates, see all workflow requests';
+      'Create / edit workflows and request templates';
 
   @override
   String get auditActWorkflowTemplateCreate => 'Create workflow';

@@ -12497,6 +12497,42 @@ abstract class AppLocalizations {
   /// **'Chờ tôi duyệt'**
   String get wfTabPending;
 
+  /// No description provided for @wfSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tên đơn, người gửi'**
+  String get wfSearchHint;
+
+  /// No description provided for @wfSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật quy trình tự tạo (mẫu đơn, duyệt nhiều bước)'**
+  String get wfSettingEnabled;
+
+  /// No description provided for @wfFilterScope.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiển thị'**
+  String get wfFilterScope;
+
+  /// No description provided for @wfFilterStatus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get wfFilterStatus;
+
+  /// No description provided for @wfFilterTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu đơn'**
+  String get wfFilterTemplate;
+
+  /// No description provided for @wfFilterAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get wfFilterAll;
+
   /// No description provided for @wfTabAll.
   ///
   /// In vi, this message translates to:
@@ -12935,6 +12971,24 @@ abstract class AppLocalizations {
   /// **'Menu Quy trình (gửi đơn)'**
   String get permUiWorkflowSubmit;
 
+  /// No description provided for @permModuleWorkflowView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy trình — xem đơn'**
+  String get permModuleWorkflowView;
+
+  /// No description provided for @permUiWorkflowView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem mọi đơn quy trình'**
+  String get permUiWorkflowView;
+
+  /// No description provided for @permDescWorkflowView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban'**
+  String get permDescWorkflowView;
+
   /// No description provided for @permUiWorkflowManage.
   ///
   /// In vi, this message translates to:
@@ -12950,7 +13004,7 @@ abstract class AppLocalizations {
   /// No description provided for @permDescWorkflowManage.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo / sửa quy trình và mẫu đơn, xem mọi đơn quy trình'**
+  /// **'Tạo / sửa quy trình và mẫu đơn'**
   String get permDescWorkflowManage;
 
   /// No description provided for @auditActWorkflowTemplateCreate.

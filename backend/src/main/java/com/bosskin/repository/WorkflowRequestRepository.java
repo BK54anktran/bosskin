@@ -35,6 +35,27 @@ public interface WorkflowRequestRepository extends JpaRepository<WorkflowRequest
         ORDER BY r.id DESC""")
     Page<WorkflowRequest> findPendingFor(@Param("companyId") Long companyId, @Param("userId") Long userId, Pageable pageable);
 
+    /** Đơn chờ tôi duyệt, có lọc: trạng thái (luôn PENDING nên bỏ qua), mẫu đơn, từ khoá (tên mẫu / người gửi; "" = không lọc). */
+    @Query("""
+        SELECT r FROM WorkflowRequest r
+        WHERE r.companyId = :companyId AND r.status = com.bosskin.entity.WorkflowRequest.Status.PENDING
+          AND (:templateId IS NULL OR r.templateId = :templateId)
+          AND (:kw = '' OR r.templateName LIKE CONCAT('%', :kw, '%') OR r.requesterName LIKE CONCAT('%', :kw, '%'))
+          AND EXISTS (SELECT 1 FROM WorkflowApprover a WHERE a.requestId = r.id AND a.stepIndex = r.currentStep AND a.userId = :userId)
+        ORDER BY r.id DESC""")
+    Page<WorkflowRequest> searchPendingFor(@Param("companyId") Long companyId, @Param("userId") Long userId,
+                                           @Param("templateId") Long templateId, @Param("kw") String kw, Pageable pageable);
+
+    @Query("""
+        SELECT r FROM WorkflowRequest r
+        WHERE r.companyId = :companyId AND r.requesterUserId = :userId
+          AND (:status IS NULL OR r.status = :status) AND (:templateId IS NULL OR r.templateId = :templateId)
+          AND (:kw = '' OR r.templateName LIKE CONCAT('%', :kw, '%') OR r.requesterName LIKE CONCAT('%', :kw, '%'))
+        ORDER BY r.id DESC""")
+    Page<WorkflowRequest> searchMine(@Param("companyId") Long companyId, @Param("userId") Long userId,
+                                     @Param("status") WorkflowRequest.Status status, @Param("templateId") Long templateId,
+                                     @Param("kw") String kw, Pageable pageable);
+
     @Query("""
         SELECT COUNT(r) FROM WorkflowRequest r
         WHERE r.companyId = :companyId AND r.status = com.bosskin.entity.WorkflowRequest.Status.PENDING
@@ -44,11 +65,13 @@ public interface WorkflowRequestRepository extends JpaRepository<WorkflowRequest
     /** Đơn cho người quản lý quy trình: toàn công ty (unrestricted) hoặc đơn của chính mình / của nhân viên thuộc các phòng ban trong phạm vi. */
     @Query("""
         SELECT r FROM WorkflowRequest r
-        WHERE r.companyId = :companyId AND (:status IS NULL OR r.status = :status)
+        WHERE r.companyId = :companyId AND (:status IS NULL OR r.status = :status) AND (:templateId IS NULL OR r.templateId = :templateId)
+          AND (:kw = '' OR r.templateName LIKE CONCAT('%', :kw, '%') OR r.requesterName LIKE CONCAT('%', :kw, '%'))
           AND (:unrestricted = true OR r.requesterUserId = :userId
                OR EXISTS (SELECT 1 FROM Employee e WHERE e.id = r.requesterEmployeeId AND e.department.id IN :depts))
         ORDER BY r.id DESC""")
     Page<WorkflowRequest> findForManage(@Param("companyId") Long companyId, @Param("status") WorkflowRequest.Status status,
+                                        @Param("templateId") Long templateId, @Param("kw") String kw,
                                         @Param("unrestricted") boolean unrestricted, @Param("userId") Long userId,
                                         @Param("depts") java.util.Collection<Long> depts, Pageable pageable);
 

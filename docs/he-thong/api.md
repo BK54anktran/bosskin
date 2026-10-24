@@ -740,7 +740,7 @@
 | POST | `/api/v1/workflows/templates` | WORKFLOW_MANAGE | `createTemplate` |
 | PUT | `/api/v1/workflows/templates/{id}` | WORKFLOW_MANAGE | `updateTemplate` |
 | DELETE | `/api/v1/workflows/templates/{id}` | WORKFLOW_MANAGE | `deleteTemplate` |
-| GET | `/api/v1/workflows/requests` | WORKFLOW_SUBMIT, WORKFLOW_MANAGE | `listRequests` |
+| GET | `/api/v1/workflows/requests` | WORKFLOW_SUBMIT, WORKFLOW_VIEW, WORKFLOW_MANAGE | `listRequests` |
 | GET | `/api/v1/workflows/requests/pending-count` | — | `pendingCount` |
 | GET | `/api/v1/workflows/requests/{id}` | — | `getRequest` |
 | POST | `/api/v1/workflows/requests` | WORKFLOW_SUBMIT | `submit` |

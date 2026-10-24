@@ -48,7 +48,7 @@ class WorkflowRepository {
 
   // ── Đơn ──
   /// scope: mine | pending | all (all cần WORKFLOW_MANAGE).
-  Future<WorkflowPage> getRequests({required String scope, String? status, int page = 0, int size = 20}) => _api.get(
+  Future<WorkflowPage> getRequests({required String scope, String? status, int? templateId, String? keyword, int page = 0, int size = 20}) => _api.get(
         '/workflows/requests',
         (d) {
           final m = d as Map<String, dynamic>;
@@ -57,7 +57,7 @@ class WorkflowRepository {
             (m['total'] as num?)?.toInt() ?? 0,
           );
         },
-        queryParams: {'scope': scope, if (status != null) 'status': status, 'page': page, 'size': size},
+        queryParams: {'scope': scope, if (status != null) 'status': status, if (templateId != null) 'templateId': templateId, if (keyword != null && keyword.isNotEmpty) 'keyword': keyword, 'page': page, 'size': size},
       );
 
   Future<WorkflowDetail> getRequest(int id) =>

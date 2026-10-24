@@ -34,7 +34,7 @@ Menu **Mẫu đơn & quy trình** (nhóm *Hệ thống*) → **Thêm quy trình*
 ## Gửi đơn
 
 Menu **Quy trình** → **Tạo đơn** → chọn mẫu → điền các ô (ô chọn mở hộp có **ô tìm kiếm**, gõ không dấu cũng tìm được; ô *Nhân viên* cho chọn người trong phạm vi bạn được xem, luôn gồm chính bạn và cấp dưới trực tiếp), **Thêm tệp / ảnh** nếu có (điện thoại chọn ảnh từ thư viện) → **Gửi đơn**.
-Tab **Đơn của tôi** cho biết đơn đang ở bước nào. Mở đơn để xem **đường đi** (ai đã duyệt, đang chờ ai) và lịch sử.
+Danh sách có **ô tìm kiếm** (tên đơn, người gửi) và các ô lọc **Hiển thị** (đơn của tôi / chờ tôi duyệt / tất cả đơn), **Trạng thái**, **Mẫu đơn**; **Tạo đơn** nằm cùng hàng. Chọn *Đơn của tôi* để biết đơn đang ở bước nào. Mở đơn để xem **đường đi** (ai đã duyệt, đang chờ ai) và lịch sử.
 
 ![Đơn của tôi và bước hiện tại](img:workflow-requests)
 
@@ -48,12 +48,15 @@ Người được chỉ định ở bước hiện tại nhận thông báo, đ�
 **Từ chối** hoặc **Yêu cầu bổ sung** (bắt buộc ghi rõ cần bổ sung gì). Mọi thao tác ghi vào lịch sử của đơn và nhật ký hệ thống.
 ![Người duyệt xem đơn, đường đi và các nút xử lý](img:workflow-approve)
 
-Người có quyền *Dựng mẫu đơn và quy trình* còn thấy tab **Tất cả đơn** của công ty.
+Người có quyền *Xem mọi đơn quy trình* còn chọn được **Tất cả đơn** ở ô Hiển thị — chỉ gồm đơn của nhân viên thuộc các phòng ban được chỉ định trong quyền (để trống = toàn công ty).
 
 ## Quyền và thông báo
 
 - **Menu Quy trình (gửi đơn)**: cấp sẵn cho vai trò *Nhân viên* mặc định. Người duyệt cần có quyền này mới thấy menu; vai trò tuỳ chỉnh nhớ tích quyền này.
-- **Dựng mẫu đơn và quy trình**: cấp sẵn cho *Admin*.
+- **Xem mọi đơn quy trình**: cấp sẵn cho *Admin*; có phạm vi phòng ban như các quyền xem khác (chọn ở màn Phân quyền).
+- **Dựng mẫu đơn và quy trình**: cấp sẵn cho *Admin*, cần có quyền *Xem mọi đơn quy trình*.
+- **Người được chọn làm người duyệt phải có quyền gửi đơn** (menu Quy trình): người hoặc vai trò thiếu quyền không hiện trong hộp chọn.
+- **Bật / tắt**: Cài đặt công ty → thẻ *Quy trình*. Tắt thì ẩn menu Quy trình và Mẫu đơn.
 - Thông báo **Đơn quy trình** (có đơn chờ duyệt, kết quả đơn đã gửi) bật / tắt ở Thông báo → Cài đặt → nhóm *Của tôi*.
 
 > Hành động tự đổi dữ liệu hiện có ba loại (bậc lương, chức vụ, điều chuyển). Các hành động khác (nghỉ việc, cộng phép, thưởng, tạm ứng, hợp đồng…) sẽ bổ sung ở các đợt sau.

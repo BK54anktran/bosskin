@@ -69,6 +69,11 @@ class WorkflowTest extends IntegrationTest {
         assertThat(created.text("status")).isEqualTo("PENDING");
         assertThat(created.body().get("files")).hasSize(1);
         assertThat(types(lead.userId())).containsExactly("WORKFLOW");
+        // tìm kiếm / lọc danh sách
+        assertThat(api.get(sTok, "/api/v1/workflows/requests?scope=mine&keyword=chi").expectOk().body().get("total").asInt()).isEqualTo(1);
+        assertThat(api.get(sTok, "/api/v1/workflows/requests?scope=mine&keyword=zzzkhongco").expectOk().body().get("total").asInt()).isZero();
+        assertThat(api.get(sTok, "/api/v1/workflows/requests?scope=mine&status=REJECTED").expectOk().body().get("total").asInt()).isZero();
+        assertThat(api.get(sTok, "/api/v1/workflows/requests?scope=mine&templateId=" + tpl).expectOk().body().get("total").asInt()).isEqualTo(1);
 
         // người ngoài / người gửi không duyệt được; kế toán chưa tới lượt
         assertThat(api.post(sTok, "/api/v1/workflows/requests/" + id + "/approve", Map.of()).status()).isEqualTo(403);
@@ -340,7 +345,7 @@ class WorkflowTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("WORKFLOW_MANAGE theo phạm vi phòng ban: chỉ thấy đơn / tệp của phòng được chỉ định; người duyệt phải có WORKFLOW_SUBMIT")
+    @DisplayName("WORKFLOW_VIEW theo phạm vi phòng ban: chỉ thấy đơn / tệp của phòng được chỉ định; người duyệt phải có WORKFLOW_SUBMIT")
     void manageScope_and_approverNeedsSubmit() {
         var c = fixture.standardCompany();
         long kt = c.departments.get("KT"), sx = c.departments.get("SX");
@@ -352,8 +357,8 @@ class WorkflowTest extends IntegrationTest {
 
         long roleId = api.post(c.adminToken, "/api/v1/roles", Map.of(
             "name", "Quản lý quy trình KT", "description", "test",
-            "permissions", List.of("WORKFLOW_SUBMIT", "WORKFLOW_MANAGE"), "roleViewAllCompany", true,
-            "deptScopes", Map.of("WORKFLOW_MANAGE", List.of(kt)))).expectOk().id();
+            "permissions", List.of("WORKFLOW_SUBMIT", "WORKFLOW_VIEW"), "roleViewAllCompany", true,
+            "deptScopes", Map.of("WORKFLOW_VIEW", List.of(kt)))).expectOk().id();
         api.put(c.adminToken, "/api/v1/users/" + ktEmp.userId() + "/roles", Map.of("roleIds", List.of(roleId))).expectOk();
         String mgr = c.tokenOf(ktEmp);
 
@@ -386,5 +391,32 @@ class WorkflowTest extends IntegrationTest {
         body.put("name", "X"); body.put("fields", List.of(field("a", "A", "TEXT", true)));
         body.put("steps", List.of(step("Duyệt", "USER", Map.of("userId", other.userId()))));
         assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", body).raw()).contains("error.workflow.step_invalid");
+    }
+
+    @Test
+    @DisplayName("Lưu vai trò có WORKFLOW_MANAGE mà thiếu WORKFLOW_VIEW → tự thêm Xem; Gửi đơn không kéo theo Xem")
+    void manageImpliesView_submitDoesNot() {
+        var c = fixture.standardCompany();
+        long r1 = api.post(c.adminToken, "/api/v1/roles", Map.of("name", "Dựng mẫu", "description", "t",
+            "permissions", List.of("WORKFLOW_SUBMIT", "WORKFLOW_MANAGE"), "roleViewAllCompany", true)).expectOk().id();
+        long r2 = api.post(c.adminToken, "/api/v1/roles", Map.of("name", "Chỉ gửi", "description", "t",
+            "permissions", List.of("WORKFLOW_SUBMIT"), "roleViewAllCompany", true)).expectOk().id();
+        assertThat(jdbc.queryForList("SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?", String.class, r1))
+            .contains("WORKFLOW_VIEW", "WORKFLOW_MANAGE");
+        assertThat(jdbc.queryForList("SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?", String.class, r2))
+            .containsExactly("WORKFLOW_SUBMIT");
+    }
+
+    @Test
+    @DisplayName("Công ty tắt quy trình (companies.workflow_enabled) → API quy trình 403 error.workflow.disabled; bật lại dùng được")
+    void companySwitch_disablesApi() {
+        var c = fixture.standardCompany();
+        assertThat(api.get(c.adminToken, "/api/v1/workflows/templates").status()).isEqualTo(200);
+        jdbc.update("UPDATE companies SET workflow_enabled = 0 WHERE id = ?", c.id);
+        var off = api.get(c.adminToken, "/api/v1/workflows/templates");
+        assertThat(off.status()).isEqualTo(403);
+        assertThat(off.raw()).contains("error.workflow.disabled");
+        jdbc.update("UPDATE companies SET workflow_enabled = 1 WHERE id = ?", c.id);
+        assertThat(api.get(c.adminToken, "/api/v1/workflows/templates").status()).isEqualTo(200);
     }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 
@@ -8,8 +10,10 @@ import '../../../core/utils/workflow_utils.dart';
 import '../../../data/models/workflow.dart';
 import '../../../data/repositories/workflow_repository.dart';
 import '../../../data/services/auth_service.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/pagination_bar.dart';
+import '../../widgets/search_text_field.dart';
 import '../../widgets/status_badge.dart';
 import 'workflow_detail_dialog.dart';
 import 'workflow_form_dialog.dart';
@@ -29,21 +33,46 @@ class _WorkflowRequestsScreenState extends State<WorkflowRequestsScreen> {
   String? _error;
   int _page = 0;
   int _size = 20;
+  final _searchCtrl = TextEditingController();
+  Timer? _debounce;
+  String? _status;
+  int? _templateId;
+  List<WorkflowTemplate> _templates = [];
 
   bool get _canSubmit => AuthService.instance.currentUser?.can('WORKFLOW_SUBMIT') ?? false;
-  bool get _canManage => AuthService.instance.currentUser?.can('WORKFLOW_MANAGE') ?? false;
+  bool get _canManage => AuthService.instance.currentUser?.can('WORKFLOW_VIEW') ?? false;
 
   @override
   void initState() {
     super.initState();
     _scope = _canSubmit ? 'mine' : 'pending';
     _load(firstOpen: true);
+    _loadTemplates();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadTemplates() async {
+    try {
+      final t = await _repo.getTemplates(forSubmit: !_canManage);
+      if (mounted) setState(() => _templates = t);
+    } catch (_) {}
+  }
+
+  void _onFilterChanged() {
+    _page = 0;
+    _load();
   }
 
   /// [firstOpen]: người duyệt chưa gửi đơn nào mà có đơn chờ duyệt thì mở thẳng tab "Chờ tôi duyệt".
   Future<void> _load({bool firstOpen = false}) async {
     try {
-      var d = await _repo.getRequests(scope: _scope, page: _page, size: _size);
+      var d = await _repo.getRequests(scope: _scope, status: _scope == 'pending' ? null : _status, templateId: _templateId, keyword: _searchCtrl.text.trim(), page: _page, size: _size);
       if (firstOpen && _scope == 'mine' && d.total == 0) {
         final p = await _repo.getRequests(scope: 'pending', page: 0, size: _size);
         if (p.total > 0) {
@@ -58,7 +87,7 @@ class _WorkflowRequestsScreenState extends State<WorkflowRequestsScreen> {
   }
 
   void _setScope(String scope) {
-    setState(() { _scope = scope; _page = 0; _data = null; });
+    setState(() { _scope = scope; _page = 0; _data = null; if (scope == 'pending') _status = null; });
     _load();
   }
 
@@ -117,12 +146,75 @@ class _WorkflowRequestsScreenState extends State<WorkflowRequestsScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          if (_canSubmit) ChoiceChip(label: Text(s.wfTabMine), selected: _scope == 'mine', onSelected: (_) => _setScope('mine')),
-          ChoiceChip(label: Text(s.wfTabPending), selected: _scope == 'pending', onSelected: (_) => _setScope('pending')),
-          if (_canManage) ChoiceChip(label: Text(s.wfTabAll), selected: _scope == 'all', onSelected: (_) => _setScope('all')),
-          if (_canSubmit) FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add, size: 18), label: Text(s.wfCreate)),
-        ]),
+        child: LayoutBuilder(builder: (context, c) {
+          final search = SearchTextField(
+            controller: _searchCtrl,
+            hint: s.wfSearchHint,
+            onChanged: (_) {
+              setState(() {});
+              _debounce?.cancel();
+              _debounce = Timer(const Duration(milliseconds: 350), _onFilterChanged);
+            },
+            onClear: () { setState(() {}); _onFilterChanged(); },
+          );
+          final scope = AppDropdown<String>(
+            value: _scope,
+            label: s.wfFilterScope,
+            items: [
+              if (_canSubmit) DropdownMenuItem(value: 'mine', child: Text(s.wfTabMine)),
+              DropdownMenuItem(value: 'pending', child: Text(s.wfTabPending)),
+              if (_canManage) DropdownMenuItem(value: 'all', child: Text(s.wfTabAll)),
+            ],
+            onChanged: (v) { if (v != null) _setScope(v); },
+          );
+          final create = _canSubmit
+              ? FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add, size: 18), label: Text(s.wfCreate))
+              : null;
+          final status = AppDropdown<String?>(
+            value: _status,
+            label: s.wfFilterStatus,
+            items: [
+              DropdownMenuItem(value: null, child: Text(s.wfFilterAll)),
+              for (final v in const ['PENDING', 'NEEDS_INFO', 'APPROVED', 'REJECTED', 'CANCELLED', 'ACTION_FAILED'])
+                DropdownMenuItem(value: v, child: Text(workflowStatusLabel(s, v))),
+            ],
+            onChanged: (v) { setState(() => _status = v); _onFilterChanged(); },
+          );
+          final template = AppDropdown<int?>(
+            value: _templates.any((t) => t.id == _templateId) ? _templateId : null,
+            label: s.wfFilterTemplate,
+            items: [
+              DropdownMenuItem(value: null, child: Text(s.wfFilterAll)),
+              for (final t in _templates) DropdownMenuItem(value: t.id, child: Text(t.name, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) { setState(() => _templateId = v); _onFilterChanged(); },
+          );
+          final showStatus = _scope != 'pending';
+          if (c.maxWidth < 600) {
+            return Column(children: [
+              search,
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: scope),
+                if (showStatus) ...[const SizedBox(width: 8), Expanded(child: status)],
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: template),
+                if (create != null) ...[const SizedBox(width: 8), create],
+              ]),
+            ]);
+          }
+          return Row(children: [
+            Expanded(flex: 3, child: search),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: scope),
+            if (showStatus) ...[const SizedBox(width: 8), Expanded(flex: 2, child: status)],
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: template),
+            if (create != null) ...[const SizedBox(width: 8), create],
+          ]);
+        }),
       ),
       Expanded(
         child: _error != null

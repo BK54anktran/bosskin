@@ -21,6 +21,7 @@ String permissionModuleLabel(AppLocalizations s, String module) => switch (modul
       'COMPANY_SETTING' => s.companySettings,
       'REPORT' => s.reportScreenTitle,
       'WORKFLOW' => s.wfTitle,
+      'WORKFLOW_VIEW' => s.permModuleWorkflowView,
       _ => module,
     };
 
@@ -51,6 +52,7 @@ String? permissionUiHint(AppLocalizations s, String code) => switch (code) {
       'SHIFT_REGISTRATION_SELF' => s.permUiShiftRegistrationSelf,
       'SHIFT_REGISTRATION_MANAGE' => s.permUiShiftRegistrationManage,
       'WORKFLOW_SUBMIT' => s.permUiWorkflowSubmit,
+      'WORKFLOW_VIEW' => s.permUiWorkflowView,
       'WORKFLOW_MANAGE' => s.permUiWorkflowManage,
       'TIME_BAND_MANAGE' => s.permUiTimeBandManage,
       'WORK_LOCATION_VIEW' => s.permUiWorkLocationView,
@@ -111,6 +113,7 @@ String permissionDescription(AppLocalizations s, String code, String fallback) =
       'SHIFT_REGISTRATION_SELF' => s.permDescShiftRegistrationSelf,
       'SHIFT_REGISTRATION_MANAGE' => s.permDescShiftRegistrationManage,
       'WORKFLOW_SUBMIT' => s.permDescWorkflowSubmit,
+      'WORKFLOW_VIEW' => s.permDescWorkflowView,
       'WORKFLOW_MANAGE' => s.permDescWorkflowManage,
       'TIME_BAND_MANAGE' => s.permDescTimeBandManage,
       'WORK_LOCATION_VIEW' => s.permDescWorkLocationView,

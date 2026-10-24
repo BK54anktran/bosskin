@@ -95,6 +95,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   /// Bước K: PERMISSION (mặc định) | MANAGER_THEN_HR
   String _approvalMode = 'PERMISSION';
   bool _shiftRegistrationEnabled = false;
+  bool _workflowEnabled = true;
   bool _shiftLocationEnabled = false;
   /// V38: khung giờ tính công — bật (đang chỉnh) / đã lưu trên máy chủ (mới quản lý được khung).
   bool _timeBandEnabled = false;
@@ -188,6 +189,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _employerUnemploymentCtrl.text = _percentText(payroll?['employerUnemploymentPercent'], '1');
         _approvalMode = ((data['approval'] as Map?)?['mode'] as String?) ?? 'PERMISSION';
         _shiftRegistrationEnabled = (data['shiftRegistration'] as Map?)?['enabled'] == true;
+        _workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false;
         _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
         _timeBandEnabled = (data['timeBand'] as Map?)?['enabled'] == true;
         _timeBandSaved = _timeBandEnabled;
@@ -348,6 +350,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         'approval': {'mode': _approvalMode},
         'contract': {'expiryWarningDays': int.tryParse(_contractWarningCtrl.text.trim()) ?? 30},
         'shiftRegistration': {'enabled': _shiftRegistrationEnabled},
+        if (_has('WORKFLOW')) 'workflow': {'enabled': _workflowEnabled},
         'shiftLocation': {'enabled': _shiftLocationEnabled},
         if (_canManageTimeBand) 'timeBand': {'enabled': _timeBandEnabled},
       });
@@ -680,6 +683,18 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                                 .toList(),
                             onChanged: (v) => setState(() => _roundWorkMinutes = v),
                           ),
+                    ],
+                  ),
+                  if (_has('WORKFLOW'))
+                  CollapsibleCard(
+                    title: s.wfTitle,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _workflowEnabled,
+                        onChanged: (v) => setState(() => _workflowEnabled = v),
+                        title: Text(s.wfSettingEnabled),
+                      ),
                     ],
                   ),
                   if (_has('SHIFT_REGISTRATION') || _has('SHIFT_LOCATION'))
