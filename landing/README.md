@@ -129,4 +129,7 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
 - Các bài chuyên đề hiện có (tools/landing/topics/): `cham-cong-bang-gps`, `cham-cong-ca-dem-ca-gay-ca-linh-hoat`, `chuyen-du-lieu-cham-cong-tu-excel`, `tinh-luong-bhxh-thue-tncn`, `quan-ly-nghi-phep-va-duyet-don`.
   Mỗi bài dẫn tới nhau ở mục liên quan và được trang chủ liên kết ở khối tính năng tương ứng. Viết bài mới: chỉ nêu điều đối chiếu được với trợ giúp / mã nguồn, không số liệu khách hàng hay so sánh đối thủ; không tạo nhiều trang mỏng.
 - Ảnh trong bài: viết `{{img:/assets/x.webp|mô tả (alt)|chú thích}}` trong file nguồn; `build_topics.py` tự đọc kích thước thật (width / height, ảnh lười tải) và báo lỗi nếu thiếu file. Chỉ dùng ảnh trong `landing/assets/` hoặc `help/img/` (dữ liệu hư cấu "Nội thất An Phát", không dùng ảnh có dữ liệu thật).
+- Bản tiếng Anh của bài: `tools/landing/topics-en/<slug Việt>.html` (viết tay, cùng tên file), metadata + slug tiếng Anh ở dict `EN` trong `build_topics.py` → `landing/en/<slug-en>/index.html`
+  (canonical riêng, `hreflang` vi / en / x-default hai chiều, menu đổi ngôn ngữ, JSON-LD `inLanguage: en`). Sửa bài Việt thì sửa luôn bản Anh. Trang chủ có mục "Bài viết" (`#bai-viet`, 5 thẻ) và mục menu
+  "Bài viết / Articles" (`chrome.NAV`); `build_i18n.py` đổi liên kết bài ở trang `/en/` sang bản tiếng Anh. Sitemap có cả hai ngôn ngữ (`build_help.py`).
 

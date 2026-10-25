@@ -1,0 +1,51 @@
+<p class="lead">Companies with night shifts, split shifts or flexible hours often track attendance by hand or in Excel, because simple software only understands one fixed shift a day. This article explains how BossKin handles each kind of shift, how to schedule them, and what to watch at period close.</p>
+
+<h2 id="night">Night shifts (overnight)</h2>
+<p>When you create a shift you enter a start and an end time. A shift that ends after midnight is treated as an <strong>overnight shift</strong>: for example, a 22:00 – 06:00 shift belongs to the day it starts, and the clock-out that falls on the next day is still matched to that shift rather than split into two days.</p>
+<ul>
+  <li><strong>Times are stored with the full date.</strong> Clock-in, clock-out and manual corrections all keep their date, so the timesheet shows a small “+1” when the clock-out is on the next day instead of guessing.</li>
+  <li><strong>Day / night split.</strong> When the company turns on “Day / night mode”, working hours are divided into day-shift and night-shift hours; payroll has the variables <code>DAY_HOURS</code>, <code>NIGHT_HOURS</code>, <code>DAY_OT</code> and <code>NIGHT_OT</code> so you can set your own rates or multipliers.</li>
+  <li><strong>Arbitrary time bands (optional).</strong> If the company pays different rates at different times of day (for example 07:00–17:00, 17:00–22:00, 22:00–05:00), turn on “Time bands” and enter a rate for each band on the pay grade.</li>
+</ul>
+
+<h2 id="split">Split shifts (several shifts in one day)</h2>
+<p>A split shift divides the working day into two or more parts, for example morning and evening in a restaurant or café. In BossKin each part is its own shift, and a day can have <strong>at most 4 shifts, which must not overlap</strong>. Employees clock in and out for each shift, and the timesheet shows them one by one so managers can check easily.</p>
+<p>Illustration: shift A 08:00 – 12:00 and shift B 17:00 – 21:00 on the same day. Create the two shifts once, then assign both to an employee on the days that need a split shift.</p>
+
+<h2 id="flexible">Flexible shifts</h2>
+<p>A flexible shift only requires the employee to <strong>work the required number of hours within an allowed window</strong>, not to arrive at a fixed time. For example, with a 07:00 – 19:00 window and 8 required hours, arriving at any time is fine as long as the total reaches 8 hours. Working fewer hours than required counts as late. Because there are no fixed in and out times, flexible shifts are also skipped in the “absent” and “forgot to check out” alerts sent to managers.</p>
+
+<h2 id="scheduling">Scheduling many people quickly</h2>
+{{img:/assets/man-xep-ca.webp|The shift assignment grid by employee and day|The assignment grid: rows are employees, columns are the days of the period (sample data).}}
+<ul>
+  <li><strong>The assignment grid:</strong> rows are employees and columns are the days of the period; click a cell to choose a shift, or use “Quick fill” to click many cells in a row.</li>
+  <li><strong>Rotation templates:</strong> for teams on a rotating pattern, for example 6 days of shift 1, 6 days of shift 2, 2 days off. Apply a template to a group of employees (each person can start on a different day) and optionally skip public holidays.</li>
+  <li><strong>Schedule registration (optional):</strong> the company opens a round, employees pick the shifts or time windows they can work, and managers approve by day or cell, which creates the assignments.</li>
+  <li><strong>Swapping and handing over shifts:</strong> employees request a swap, and someone with approval rights confirms it.</li>
+  <li><strong>Excel:</strong> export the assignment grid, edit it and import it again; see <a href="/en/import-employee-data-from-excel/">importing data from Excel</a>.</li>
+</ul>
+
+<h2 id="no-shift">When an employee has no shift</h2>
+<p>The company can turn on “Allow clock-in and clock-out when no shift is assigned”. Then on days without a shift an employee can still clock in several times a day, each session being one attendance row; the hours are not tied to a shift, lateness is not assessed, hours follow the actual time, and they still need approval. You can set a maximum length for one session and a maximum number of hours counted, so a forgotten clock-out does not distort the figures.</p>
+
+<h2 id="notes">Things to keep in mind</h2>
+<ul>
+  <li>A day that already has attendance data (clock-in or clock-out, approved attendance, or an approved time-correction in effect) cannot have its shift removed; time corrections that are still pending must be handled first.</li>
+  <li>The standard working days of a period can follow the company's work calendar and holidays (when “Standard days from the work calendar” is on) instead of a fixed number; see <a href="/en/payroll-insurance-personal-income-tax/">payroll</a>.</li>
+  <li>Night-shift clock-in can still use location checking; see <a href="/en/gps-time-attendance/">GPS time and attendance</a> for radius and limits.</li>
+  <li>Forgetting to check out is a common night-shift error: direct managers can turn on “forgot to check out” and “absent” alerts to deal with it during the shift.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>If a night shift ends the next morning, which day gets the hours?</summary>
+  <p>The hours belong to the day the shift starts. The next day's clock-out is matched to that shift and shown with a “+1” on the timesheet.</p></details>
+<details><summary>How many shifts can I assign in one day?</summary>
+  <p>Up to 4, and they must not overlap.</p></details>
+<details><summary>Do flexible shifts count as late?</summary>
+  <p>Yes, but by hours: if the total worked inside the window is less than the required hours, it counts as short (late). There is no fixed start time.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Try night and split shifts for your own company</h2>
+  <p>Start a free trial and BossKin helps you create shifts and schedule your first group on day one.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start free trial</a>
+</div>

@@ -245,6 +245,12 @@
   .role .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; color: #fff; }
   @media (max-width: 960px) { .roles { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .roles { grid-template-columns: 1fr; } }
+  .role.art { display: block; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  .role.art:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .role.art h3 { margin-top: 0; }
+  .articles { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 960px) { .articles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .articles { grid-template-columns: 1fr; } }
 
   /* ── steps ── */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
@@ -333,7 +339,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="assets/logo-80.png" width="38" height="38" alt="">BossKin</a>
     <nav class="links">
-      <a href="#cai-dat">Cài đặt</a><a href="#video">Video</a><a href="#tinh-nang">Tính năng</a><a href="#vai-tro">Cho ai</a><a href="#bang-gia">Bảng giá</a><a href="#hoi-dap">Hỏi đáp</a><a href="help/">Trợ giúp</a>
+      <a href="#cai-dat">Cài đặt</a><a href="#video">Video</a><a href="#tinh-nang">Tính năng</a><a href="#vai-tro">Cho ai</a><a href="#bang-gia">Bảng giá</a><a href="#bai-viet">Bài viết</a><a href="#hoi-dap">Hỏi đáp</a><a href="help/">Trợ giúp</a>
     </nav>
     <div class="actions"><!--lang-dd--><details class="lang-dd"><summary aria-label="Language">VI</summary><div class="lang-menu"><a href="./" hreflang="vi" lang="vi" data-lang="vi" class="on" aria-current="true">Tiếng Việt</a><a href="en/" hreflang="en" lang="en" data-lang="en">English</a></div></details><!--/lang-dd--><a class="btn btn-ghost js-app" href="/login">Đăng nhập</a></div>
     <button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
@@ -659,6 +665,19 @@
       </article>
     </div>
     <p class="price-note"><strong>Dùng thử miễn phí 1 tháng</strong> với dữ liệu thật, có người hỗ trợ cài đặt và <strong>xử lý sự cố 24/24</strong>. Giá chưa gồm VAT. Doanh nghiệp bật hoặc tắt từng chức năng bất cứ lúc nào.</p>
+  </div>
+</section>
+
+<section id="bai-viet">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Bài viết</span><h2>Hướng dẫn chi tiết từng chức năng</h2></div>
+    <div class="roles articles">
+      <a class="role art" href="cham-cong-bang-gps/"><h3>Chấm công bằng GPS</h3><p>BossKin kiểm tra gì khi nhân viên check-in, cách đặt bán kính và giới hạn của GPS.</p></a>
+      <a class="role art" href="cham-cong-ca-dem-ca-gay-ca-linh-hoat/"><h3>Ca đêm, ca gãy, ca linh hoạt</h3><p>Ca qua đêm, nhiều ca một ngày, giờ làm linh hoạt, xoay ca và đổi ca.</p></a>
+      <a class="role art" href="chuyen-du-lieu-cham-cong-tu-excel/"><h3>Nhập dữ liệu từ Excel</h3><p>Dán vào bảng hoặc dùng file mẫu, luôn có bước xem trước trước khi lưu.</p></a>
+      <a class="role art" href="tinh-luong-bhxh-thue-tncn/"><h3>Tính lương, BHXH và thuế</h3><p>Bậc lương, công thức tự đặt, bảo hiểm, thuế luỹ tiến và quy trình hằng tháng.</p></a>
+      <a class="role art" href="quan-ly-nghi-phep-va-duyet-don/"><h3>Quản lý nghỉ phép</h3><p>Quỹ phép, duyệt một hoặc hai bước, sổ trừ hoàn từng ngày phép.</p></a>
+    </div>
   </div>
 </section>
 

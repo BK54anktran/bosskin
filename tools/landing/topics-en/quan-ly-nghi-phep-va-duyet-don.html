@@ -1,0 +1,55 @@
+<p class="lead">Leave is hardest to manage at the balance: who has how many days left, how a rejected or cancelled request is refunded, and who approves first. This article describes how BossKin manages leave pools, approvals and a ledger of every deduction and refund so that figures can be reconciled.</p>
+
+<h2 id="types">Leave types and leave pools</h2>
+<p>The company creates leave types: annual leave, sick leave, personal leave, unpaid leave and so on. Each type has a unit (<strong>days or hours</strong>), whether it is paid, and <strong>whether it deducts from a leave pool</strong> (turned off for types such as unpaid leave).</p>
+<p>Days of leave are stored in <strong>pools</strong>. A pool can be a general pool used by every type that deducts, or a dedicated pool for one leave type. When a request is created, BossKin deducts from the dedicated pool of that type first, then from the general pool. A pool can have an effective period, and once it expires it can no longer be used.</p>
+
+<h2 id="accrual">Automatic accrual and manual grants</h2>
+<ul>
+  <li><strong>Automatic accrual:</strong> set rules to add leave monthly or yearly by length of service; the system runs every night.</li>
+  <li><strong>Manual grants:</strong> use them for opening balances, bonus leave or make-up leave; choose the employee, the pool, the amount, the effective period and a note.</li>
+  <li><strong>Opening balances from Excel:</strong> when switching systems, import the days still available (not the full-year entitlement). See <a href="/en/import-employee-data-from-excel/">moving data from Excel</a>.</li>
+</ul>
+
+<h2 id="requests">Employees create requests</h2>
+<p>Employees choose the leave type, the request kind (by day, one or several days, or by hour), the period and a reason, right on their phone. BossKin calculates the amount by the company's rules:</p>
+<ul>
+  <li>Only <strong>days on which the employee has a shift</strong> are counted; public holidays and days off by the work calendar are skipped.</li>
+  <li>Hourly leave does not count the mid-shift break.</li>
+  <li>A type that deducts from a pool needs enough balance before the request can be created.</li>
+  <li>A request for a public holiday or a day without a shift is rejected at creation.</li>
+</ul>
+<p>The employee sees the remaining balance, which is the total of the pools still in effect.</p>
+
+<h2 id="approval">Approval: one step or two</h2>
+<p>There are two approval modes, chosen in Company settings:</p>
+<ul>
+  <li><strong>By permission and scope:</strong> someone with leave approval permission in their department scope approves directly.</li>
+  <li><strong>Direct manager first, then HR:</strong> the request shows “Waiting for manager” until the employee's direct manager approves step 1; HR approves at the end. Managers get a push notification when a request arrives and have a dedicated screen for their team's requests.</li>
+</ul>
+<p>Approving keeps the leave that was already deducted; rejecting (with a reason) or cancelling returns it.</p>
+{{img:/assets/man-nghi-phep.webp|The list of leave requests with Approve, Reject and Cancel request buttons|The leave request list: a pending request has Approve, Reject and Cancel request buttons (sample data).}}
+
+<h2 id="ledger">The deduction / refund ledger: trace every day of leave</h2>
+<p>Each time leave is deducted, BossKin records how much came from each pool, against the original request. When a request is <strong>rejected</strong> or <strong>cancelled</strong> (including one that was already approved), the leave is <strong>returned to exactly the pools it was taken from</strong> (the pool deducted last is refunded first). An employee's leave history has a “Deduction/refund ledger” tab showing, for each request, how much was deducted or refunded and from which pool, so any question about a balance can be traced straight to its cause.</p>
+
+<h2 id="related">How it connects to attendance and payroll</h2>
+<ul>
+  <li>Approved leave days are not treated as absences in the alerts sent to managers.</li>
+  <li>Paid and unpaid leave days flow into payroll as system variables; see <a href="/en/payroll-insurance-personal-income-tax/">payroll</a>.</li>
+  <li>Holidays and the work calendar decide which days count as days off; see also <a href="/en/night-split-flexible-shift-scheduling/">scheduling shifts</a>.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>Can employees take half a day or a few hours?</summary>
+  <p>Yes, with a leave type counted in hours or by choosing the “by hour” request kind. The mid-shift break is not counted as leave.</p></details>
+<details><summary>What if I want to cancel a request that is already approved?</summary>
+  <p>Someone with permission cancels the request; the leave is returned to exactly the pool it was taken from, and this appears in the deduction/refund ledger.</p></details>
+<details><summary>Does unused leave carry over to next year?</summary>
+  <p>A pool has an effective period the company sets when granting it. Whether leftover leave carries over depends on company policy; when needed, grant a new pool with a longer effective period manually.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Manage leave in one app</h2>
+  <p>Start a free trial to try creating leave types, leave pools and approving your first request with your own company's data.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start free trial</a>
+</div>

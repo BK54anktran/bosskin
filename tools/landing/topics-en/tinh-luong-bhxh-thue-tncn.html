@@ -1,0 +1,55 @@
+<p class="lead">Monthly payroll has three error-prone parts: totalling attendance correctly, calculating social insurance and personal income tax (PIT) with the right parameters, and issuing a payslip to everyone. This article explains how BossKin does these, what the company can configure, and what an accountant should still check.</p>
+
+<h2 id="pay-types">Pay grades: pay by day, hour or month</h2>
+<p>Every employee belongs to a pay grade, and each grade is a way of paying: <strong>per day</strong>, <strong>per hour</strong> or <strong>per month</strong>, with a rate. For a monthly grade the daily rate equals the monthly salary divided by the standard working days; unpaid leave or joining mid-month is deducted against the standard days in the formula. If the company pays different rates at different times of the day, turn on “Time bands” and enter a rate for each band (for example, a higher rate at night).</p>
+
+<h2 id="formulas">Formulas the company sets itself</h2>
+<p>Each pay grade has two formulas, <strong>GROSS</strong> (total pay) and <strong>NET</strong> (take-home), effective from a date. They are written with variables, arithmetic, <code>IF</code>, <code>ROUND</code> and the tax function <code>PIT_VN</code>. For example:</p>
+<pre>GROSS:  CONTRACT_SALARY * PRESENT_DAYS / STANDARD_WORK_DAYS + CONTRACT_ALLOWANCE + BONUS
+NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
+<p>BossKin provides system variables computed from real data: standard and actual working days, paid and unpaid leave days, number of late days, day and night shift hours, overtime hours, salary and allowances from the contract and appendices in force in the period, the insurance salary, each insurance contribution and the tax, and family deductions. The company adds its own variables (attendance bonus, overtime multiplier…) and uses them in formulas. Overtime multipliers are not built in; the company sets them, so they always match internal policy.</p>
+<p>When a formula fails for someone, the system names the person and the variable at fault instead of silently producing a wrong payslip.</p>
+{{img:/help/img/salary-formulas.webp|The list of Gross and Net pay formulas for two pay grades|Gross and Net formulas for two pay grades in the Pay formulas tab (sample data).}}
+
+<h2 id="insurance">Social, health and unemployment insurance</h2>
+<p>The employee's share is calculated at these rates: social insurance 8%, health insurance 1.5%, unemployment insurance 1%, on the insurance salary (with a floor and ceiling from the parameters in force). The insurance salary follows the contract: a specific amount if the contract states one, otherwise salary plus the allowances that are subject to insurance. The employer's share is also calculated so the payslip export has “Employer insurance” and “Total cost” columns; those rates are set in Company settings and are not deducted from the employee's pay.</p>
+
+<h2 id="tax">Progressive personal income tax</h2>
+<p>PIT is calculated on the progressive scale after deducting insurance and allowances: the <strong>personal deduction</strong> and the <strong>dependent deduction</strong>. Dependents are recorded on the employee's profile (relationship, tax code, months in which the deduction applies), and BossKin counts the dependents who are deductible for the payslip's month.</p>
+<p>An important point: <strong>deduction amounts, tax brackets and insurance ceilings are not hard-coded in formulas</strong>. They live in a table of parameters by effective date, maintained by the system administrator according to the regulations, and each pay period uses the parameters in force on its last day. When regulations change you do not have to edit the formula of every pay grade.</p>
+
+<h2 id="workflow">The monthly workflow</h2>
+<ol>
+  <li><strong>Approve attendance and lock the period.</strong> Payslips only count approved attendance.</li>
+  <li><strong>Create payslips</strong> by month or by any date range (up to 93 days, not overlapping another payslip of the same employee); choose employees and create them.</li>
+  <li><strong>Check and adjust</strong> the draft: enter bonuses, allowances or other deductions, then recalculate.</li>
+  <li><strong>Approve, then mark as paid</strong>, in bulk if you like. Nobody can approve, edit or pay their own payslip.</li>
+  <li><strong>Distribute payslips:</strong> employees see their own payslip on their phone once it is approved; accountants export to Excel for filing or reconciliation.</li>
+</ol>
+{{img:/assets/man-bang-luong.webp|The monthly payslip list with base salary, gross pay and net pay|The monthly payroll with the status of each payslip (sample data).}}
+{{img:/assets/dt-phieu-luong.webp|An employee's payslip on the phone|The payslip an employee sees on the phone (sample data).}}
+
+<h2 id="calendar">Standard days and public holidays</h2>
+<p>When “Standard days from the work calendar” is on, the period's standard days follow the company calendar: full days, half days, days off, paid public holidays and swapped workdays. Each department can use its own calendar (for example, a workshop working Saturday mornings). When it is off, the standard days are a fixed number the company sets. Sample public holidays are prepared by the system administrator, and the company can adjust them to the annual announcement.</p>
+
+<h2 id="notes">Things to keep in mind</h2>
+<ul>
+  <li><strong>This is a support tool, not accounting or tax advice.</strong> The company still has to check results before paying or filing.</li>
+  <li><strong>Run in parallel for 1–2 periods</strong> when moving from another system and compare person by person; see <a href="/en/import-employee-data-from-excel/">moving data from Excel</a>.</li>
+  <li>Correct attendance is a precondition for correct pay: see <a href="/en/night-split-flexible-shift-scheduling/">night, split and flexible shifts</a> and <a href="/en/gps-time-attendance/">GPS time and attendance</a>.</li>
+  <li>Sensitive numbers such as tax code, insurance book number and bank account are masked for people without permission to see sensitive data, including in exported Excel files.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>Can it calculate hourly pay and overtime?</summary>
+  <p>Yes. Hourly pay grades use an hourly rate; day and night overtime hours each have their own variable, and the overtime multiplier is set by the company in the formula.</p></details>
+<details><summary>If the family deduction changes, do I have to edit formulas?</summary>
+  <p>No. The deduction lives in the parameters by effective date; a period uses the parameters in force on its last day.</p></details>
+<details><summary>From when can employees see their payslip?</summary>
+  <p>From the moment it is approved. Draft payslips are visible only to people with payroll permission.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Try payroll with your own company's data</h2>
+  <p>Start a free trial and BossKin helps you set up pay grades and formulas, and compare one pay period with your old system before switching fully.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start free trial</a>
+</div>

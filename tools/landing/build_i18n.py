@@ -15,6 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chrome
+import build_topics
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'landing', 'index.html')
@@ -142,6 +143,9 @@ def build():
     res = res.replace('content="vi_VN"', 'content="en_US"')
     # trợ giúp có bản tiếng Anh riêng ở help/en/
     res = re.sub(r'href="\.\./help/(?!en/)', 'href="../help/en/', res)
+    # bài chuyên đề: trang /en/ dẫn tới bản tiếng Anh của bài (cùng thư mục /en/), không phải bản tiếng Việt
+    for tp in build_topics.TOPICS:
+        res = res.replace(f'href="../{tp["slug"]}/"', f'href="{build_topics.EN[tp["slug"]]["slug"]}/"')
     res = res.replace('@@LANGDD@@', '<!--lang-dd-->' + chrome.lang_dropdown('en') + '<!--/lang-dd-->')
     return res, missing
 

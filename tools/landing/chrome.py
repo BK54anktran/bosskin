@@ -9,6 +9,7 @@ NAV = [
     ('tinh-nang', 'Tính năng', 'Features'),
     ('vai-tro', 'Cho ai', "Who it's for"),
     ('bang-gia', 'Bảng giá', 'Pricing'),
+    ('bai-viet', 'Bài viết', 'Articles'),
     ('hoi-dap', 'Hỏi đáp', 'FAQ'),
 ]
 HELP = ('Trợ giúp', 'Help')

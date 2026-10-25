@@ -20,6 +20,7 @@ import chrome
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LANDING = os.path.join(ROOT, 'landing')
 SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'topics')
+SRC_DIR_EN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'topics-en')   # bản tiếng Anh viết tay, cùng tên file với bản Việt
 SITE = 'https://bosskin.io.vn'
 
 # slug (cũng là đường dẫn /<slug>/), tiêu đề trang, mô tả meta, h1, ngày đăng (YYYY-MM-DD), ngày sửa nội dung
@@ -89,6 +90,67 @@ EXTRA_CSS = '''
 '''
 
 
+# Bản tiếng Anh của từng bài (khoá = slug tiếng Việt): slug riêng (đường dẫn /en/<slug>/), tiêu đề, mô tả, h1. Nội dung ở tools/landing/topics-en/<slug Việt>.html
+EN = {
+    'cham-cong-bang-gps': {
+        'slug': 'gps-time-attendance',
+        'title': 'GPS time and attendance: how it works | BossKin',
+        'description': 'How GPS clock-in works in BossKin: what is checked, how to set the radius and work locations, and the limits to know before you roll it out.',
+        'h1': 'GPS time and attendance: how it works, how to set it up, and its limits',
+        'card': 'GPS time and attendance',
+        'blurb': 'What BossKin checks at clock-in, how to set the radius, and the limits of GPS.',
+    },
+    'cham-cong-ca-dem-ca-gay-ca-linh-hoat': {
+        'slug': 'night-split-flexible-shift-scheduling',
+        'title': 'Night, split and flexible shifts | BossKin',
+        'description': 'How to schedule and calculate hours for night shifts, split shifts, flexible shifts, rotations and shift swaps in BossKin, with points to watch at period close.',
+        'h1': 'Night, split and flexible shifts: how to schedule and calculate hours correctly',
+        'card': 'Night, split and flexible shifts',
+        'blurb': 'Overnight shifts, several shifts a day, flexible hours, rotations and swaps.',
+    },
+    'chuyen-du-lieu-cham-cong-tu-excel': {
+        'slug': 'import-employee-data-from-excel',
+        'title': 'Import employee data from Excel | BossKin',
+        'description': 'Import employees, departments, shifts and leave balances from Excel into BossKin: paste into a table or use the template, always with a preview, plus common errors.',
+        'h1': 'Moving employee data from Excel into BossKin: steps and common errors',
+        'card': 'Import data from Excel',
+        'blurb': 'Paste into a table or use the template, always with a preview before saving.',
+    },
+    'tinh-luong-bhxh-thue-tncn': {
+        'slug': 'payroll-insurance-personal-income-tax',
+        'title': 'Payroll, insurance and income tax in Vietnam | BossKin',
+        'description': 'How BossKin calculates pay by day, hour or month, social insurance and progressive personal income tax, with your own formulas and a monthly approval workflow.',
+        'h1': 'Payroll, insurance and personal income tax in BossKin: how it works',
+        'card': 'Payroll, insurance and tax',
+        'blurb': 'Pay grades, your own formulas, Vietnamese insurance and tax, and the monthly workflow.',
+    },
+    'quan-ly-nghi-phep-va-duyet-don': {
+        'slug': 'leave-management-and-approvals',
+        'title': 'Leave management and approvals on your phone | BossKin',
+        'description': 'Leave pools, automatic accrual, one- or two-step approval and the deduction/refund ledger in BossKin: trace every day of leave that was deducted or returned.',
+        'h1': 'Leave management: pools, approvals and the deduction ledger',
+        'card': 'Leave management',
+        'blurb': 'Leave pools, one- or two-step approval and a ledger of every deduction and refund.',
+    },
+}
+
+# Chuỗi giao diện của trang bài theo ngôn ngữ
+STR = {
+    'vi': {'lang': 'vi', 'locale': 'vi_VN', 'nav_i': 1, 'nav_prefix': '/#', 'help': '/help/', 'help_label': chrome.HELP[0], 'try': 'Dùng thử',
+           'home': '/', 'home_label': 'Về trang chủ', 'foot': '© BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.', 'name': 'Tiếng Việt'},
+    'en': {'lang': 'en', 'locale': 'en_US', 'nav_i': 2, 'nav_prefix': '/en/#', 'help': '/help/en/', 'help_label': chrome.HELP[1], 'try': 'Free trial',
+           'home': '/en/', 'home_label': 'Back to home', 'foot': '© BossKin. Accurate attendance · Fast payroll · Easy management.', 'name': 'English'},
+}
+
+
+def page_url(t, lang):
+    return f"{SITE}/{t['slug']}/" if lang == 'vi' else f"{SITE}/en/{EN[t['slug']]['slug']}/"
+
+
+def page_path(t, lang):
+    return os.path.join(LANDING, t['slug'], 'index.html') if lang == 'vi' else os.path.join(LANDING, 'en', EN[t['slug']]['slug'], 'index.html')
+
+
 IMAGES = {
     'cham-cong-bang-gps': 'dt-cham-cong.webp',
     'cham-cong-ca-dem-ca-gay-ca-linh-hoat': 'man-xep-ca.webp',
@@ -128,44 +190,62 @@ def landing_style():
     return m.group(1)
 
 
-def nav():
-    return ''.join(f'<a href="/#{a}">{vi}</a>' for a, vi, _ in chrome.NAV) + f'<a href="/help/">{chrome.HELP[0]}</a>'
+def nav(lang):
+    s = STR[lang]
+    return ''.join(f'<a href="{s["nav_prefix"]}{n[0]}">{n[s["nav_i"]]}</a>' for n in chrome.NAV) + f'<a href="{s["help"]}">{s["help_label"]}</a>'
 
 
-def jsonld(t, url):
+def lang_menu(t, cur):
+    items = ''.join(
+        f'<a href="{page_url(t, c).replace(SITE, "")}" hreflang="{c}" lang="{c}" data-lang="{c}"' + (' class="on" aria-current="true"' if c == cur else '') + f'>{STR[c]["name"]}</a>'
+        for c in ('vi', 'en'))
+    return f'<details class="lang-dd"><summary aria-label="Language">{cur.upper()}</summary><div class="lang-menu">{items}</div></details>'
+
+
+def jsonld(t, lang):
+    s = STR[lang]
+    meta = t if lang == 'vi' else {**t, **EN[t['slug']]}
+    url = page_url(t, lang)
+    crumb = meta['h1'].split(':')[0]
     data = {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'Article', 'headline': t['h1'], 'description': t['description'], 'inLanguage': 'vi', 'mainEntityOfPage': url,
+        {'@type': 'Article', 'headline': meta['h1'], 'description': meta['description'], 'inLanguage': s['lang'], 'mainEntityOfPage': url,
          'datePublished': t['published'], 'dateModified': t['modified'],
          'author': {'@type': 'Organization', 'name': 'BossKin', 'url': SITE + '/'},
          'publisher': {'@type': 'Organization', 'name': 'BossKin', 'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/logo-192.png'}},
          'image': img(t)},
         {'@type': 'BreadcrumbList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': 1, 'name': 'BossKin', 'item': SITE + '/'},
-            {'@type': 'ListItem', 'position': 2, 'name': t['h1'], 'item': url}]},
+            {'@type': 'ListItem', 'position': 1, 'name': 'BossKin', 'item': SITE + s['home']},
+            {'@type': 'ListItem', 'position': 2, 'name': crumb, 'item': url}]},
     ]}
     return json.dumps(data, ensure_ascii=False, indent=1).replace('</', '<\\/')
 
 
-def build(t):
-    url = f"{SITE}/{t['slug']}/"
-    body = IMG_TAG.sub(figure, open(os.path.join(SRC_DIR, t['slug'] + '.html'), encoding='utf-8').read().rstrip('\n'))
-    q = lambda s: html.escape(s, quote=True)
+def build(t, lang='vi'):
+    s = STR[lang]
+    meta = t if lang == 'vi' else {**t, **EN[t['slug']]}
+    url = page_url(t, lang)
+    src = os.path.join(SRC_DIR if lang == 'vi' else SRC_DIR_EN, t['slug'] + '.html')
+    body = IMG_TAG.sub(figure, open(src, encoding='utf-8').read().rstrip('\n'))
+    q = lambda x: html.escape(x, quote=True)
     return f'''<!doctype html>
-<html lang="vi">
+<html lang="{s['lang']}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(t['title'])}</title>
-<meta name="description" content="{q(t['description'])}">
-<meta property="og:title" content="{q(t['title'])}">
-<meta property="og:description" content="{q(t['description'])}">
+<title>{html.escape(meta['title'])}</title>
+<meta name="description" content="{q(meta['description'])}">
+<meta property="og:title" content="{q(meta['title'])}">
+<meta property="og:description" content="{q(meta['description'])}">
 <meta property="og:image" content="{img(t)}">
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="article">
-<meta property="og:locale" content="vi_VN">
+<meta property="og:locale" content="{s['locale']}">
 <link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="vi" href="{page_url(t, 'vi')}">
+<link rel="alternate" hreflang="en" href="{page_url(t, 'en')}">
+<link rel="alternate" hreflang="x-default" href="{page_url(t, 'vi')}">
 <script type="application/ld+json">
-{jsonld(t, url)}
+{jsonld(t, lang)}
 </script>
 <link rel="icon" href="/assets/logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,21 +257,21 @@ def build(t):
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><img src="/assets/logo-80.png" width="38" height="38" alt="">BossKin</a>
-    <nav class="links">{nav()}</nav>
-    <div class="actions"><a class="btn btn-primary" href="/#lien-he">Dùng thử</a></div>
+    <a class="brand" href="{s['home']}"><img src="/assets/logo-80.png" width="38" height="38" alt="">BossKin</a>
+    <nav class="links">{nav(lang)}</nav>
+    <div class="actions">{lang_menu(t, lang)}<a class="btn btn-primary" href="{s['nav_prefix']}lien-he">{s['try']}</a></div>
   </div>
 </header>
 <main>
 <article class="article">
-  <p class="crumbs"><a href="/">BossKin</a> › {html.escape(t['h1'].split(':')[0])}</p>
-  <h1>{html.escape(t['h1'])}</h1>
+  <p class="crumbs"><a href="{s['home']}">BossKin</a> › {html.escape(meta['h1'].split(':')[0])}</p>
+  <h1>{html.escape(meta['h1'])}</h1>
 {body}
 </article>
 </main>
 <footer class="site">
   <div class="foot-bottom">
-    <div class="wrap"><span>© BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.</span><a href="/">Về trang chủ</a></div>
+    <div class="wrap"><span>{s['foot']}</span><a href="{s['home']}">{s['home_label']}</a></div>
   </div>
 </footer>
 </body>
@@ -202,20 +282,21 @@ def build(t):
 def main():
     bad = []
     for t in TOPICS:
-        out = os.path.join(LANDING, t['slug'], 'index.html')
-        res = build(t)
-        if '--check' in sys.argv:
-            cur = open(out, encoding='utf-8').read() if os.path.isfile(out) else ''
-            if cur != res:
-                bad.append(os.path.relpath(out, ROOT))
-        else:
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            open(out, 'w', encoding='utf-8', newline='\n').write(res)
-            print('đã dựng', os.path.relpath(out, ROOT))
+        for lang in ('vi', 'en'):
+            out = page_path(t, lang)
+            res = build(t, lang)
+            if '--check' in sys.argv:
+                cur = open(out, encoding='utf-8').read() if os.path.isfile(out) else ''
+                if cur != res:
+                    bad.append(os.path.relpath(out, ROOT))
+            else:
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                open(out, 'w', encoding='utf-8', newline='\n').write(res)
+                print('đã dựng', os.path.relpath(out, ROOT))
     if bad:
-        sys.exit('✘ cũ so với nguồn tools/landing/topics — chạy python3 tools/landing/build_topics.py: ' + ', '.join(bad))
+        sys.exit('✘ cũ so với nguồn tools/landing/topics / topics-en — chạy python3 tools/landing/build_topics.py: ' + ', '.join(bad))
     if '--check' in sys.argv:
-        print('✔ trang chuyên đề khớp nguồn')
+        print('✔ trang chuyên đề (vi + en) khớp nguồn')
 
 
 if __name__ == '__main__':

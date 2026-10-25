@@ -325,7 +325,8 @@ def write_sitemap(pages_by_lang):
     Trang đăng nhập / ứng dụng ở app.bosskin.io.vn, API ở api.bosskin.io.vn: tên miền khác, không thuộc sitemap này."""
     landing_mod = lastmod(os.path.join(LANDING, 'index.html'), os.path.join(LANDING, 'i18n', 'en.json'))
     entries = [(SITE + '/', landing_mod), (SITE + '/en/', landing_mod)]
-    entries += [(f"{SITE}/{tp['slug']}/", tp['modified']) for tp in build_topics.TOPICS]   # trang chuyên đề SEO (tools/landing/build_topics.py)
+    for tp in build_topics.TOPICS:   # trang chuyên đề SEO, vi + en (tools/landing/build_topics.py)
+        entries += [(build_topics.page_url(tp, 'vi'), tp['modified']), (build_topics.page_url(tp, 'en'), tp['modified'])]
     for lang, pages in pages_by_lang.items():
         d = 'src' if lang == 'vi' else 'src-en'
         src = lambda p: os.path.join(ROOT, d, p['order'])

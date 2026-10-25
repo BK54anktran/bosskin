@@ -271,6 +271,12 @@
   .role .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; color: #fff; }
   @media (max-width: 960px) { .roles { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .roles { grid-template-columns: 1fr; } }
+  .role.art { display: block; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  .role.art:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .role.art h3 { margin-top: 0; }
+  .articles { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 960px) { .articles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .articles { grid-template-columns: 1fr; } }
 
   /* ── steps ── */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
@@ -359,7 +365,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="../assets/logo-80.png" width="38" height="38" alt="">BossKin</a>
     <nav class="links">
-      <a href="#cai-dat">Install</a><a href="#video">Video</a><a href="#tinh-nang">Features</a><a href="#vai-tro">Who it's for</a><a href="#bang-gia">Pricing</a><a href="#hoi-dap">FAQ</a><a href="../help/en/">Help</a>
+      <a href="#cai-dat">Install</a><a href="#video">Video</a><a href="#tinh-nang">Features</a><a href="#vai-tro">Who it's for</a><a href="#bang-gia">Pricing</a><a href="#bai-viet">Articles</a><a href="#hoi-dap">FAQ</a><a href="../help/en/">Help</a>
     </nav>
     <div class="actions"><!--lang-dd--><details class="lang-dd"><summary aria-label="Language">EN</summary><div class="lang-menu"><a href="../" hreflang="vi" lang="vi" data-lang="vi">Tiếng Việt</a><a href="../en/" hreflang="en" lang="en" data-lang="en" class="on" aria-current="true">English</a></div></details><!--/lang-dd--><a class="btn btn-ghost js-app" href="/login">Log in</a></div>
     <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -460,7 +466,7 @@
             <li>Tie each account to one phone (optional) — hard to clock in for someone else</li>
             <li>Rejects spoofed locations and very weak GPS signals</li>
           </ul>
-          <p><a href="../cham-cong-bang-gps/">Learn about GPS clock-in (article in Vietnamese) →</a></p>
+          <p><a href="gps-time-attendance/">Learn about GPS clock-in →</a></p>
         </div>
         <figure class="phone-pair"><img loading="lazy" src="../assets/dt-cham-cong.webp" srcset="../assets/dt-cham-cong-w360.webp 360w, ../assets/dt-cham-cong.webp 600w" sizes="(max-width: 700px) 45vw, 240px" width="600" height="1298" alt="Successful clock-in on the phone"></figure>
       </article>
@@ -475,7 +481,7 @@
             <li>Employees request to swap or hand over shifts, managers approve</li>
             <li>Work calendars per department (half-day Saturdays…) and yearly holidays, for correct standard working days</li>
           </ul>
-          <p><a href="../cham-cong-ca-dem-ca-gay-ca-linh-hoat/">Read more: night, split and flexible shifts (Vietnamese) →</a></p>
+          <p><a href="night-split-flexible-shift-scheduling/">Read more: night, split and flexible shifts →</a></p>
         </div>
         <figure><img loading="lazy" src="../assets/man-xep-ca.webp" srcset="../assets/man-xep-ca-w800.webp 800w, ../assets/man-xep-ca.webp 1400w" sizes="(max-width: 700px) 92vw, 560px" width="1400" height="787" alt="Monthly shift roster"></figure>
       </article>
@@ -489,7 +495,7 @@
             <li>Leave by the day or by the hour, automatically excluding lunch break</li>
             <li>Leave accrues monthly according to your company's rules</li>
           </ul>
-          <p><a href="../quan-ly-nghi-phep-va-duyet-don/">Read more: leave balances and approvals (Vietnamese) →</a></p>
+          <p><a href="leave-management-and-approvals/">Read more: leave pools and approvals →</a></p>
         </div>
         <figure><img loading="lazy" src="../assets/man-nghi-phep.webp" srcset="../assets/man-nghi-phep-w800.webp 800w, ../assets/man-nghi-phep.webp 1400w" sizes="(max-width: 700px) 92vw, 560px" width="1400" height="787" alt="List of leave requests with approve buttons"></figure>
       </article>
@@ -517,7 +523,7 @@
             <li>Pay grades by day or by hour, with your own variables and formulas</li>
             <li>Accountants cannot approve or pay out their own salary</li>
           </ul>
-          <p><a href="../tinh-luong-bhxh-thue-tncn/">Read more: payroll, insurance and tax (Vietnamese) →</a></p>
+          <p><a href="payroll-insurance-personal-income-tax/">Read more: payroll, insurance and tax →</a></p>
         </div>
         <figure class="phone-pair">
           <img loading="lazy" src="../assets/dt-phieu-luong.webp" srcset="../assets/dt-phieu-luong-w360.webp 360w, ../assets/dt-phieu-luong.webp 600w" sizes="(max-width: 700px) 45vw, 240px" width="600" height="1298" alt="An employee's payslip on the phone">
@@ -576,7 +582,7 @@
       <h2>Up and running on day one</h2>
     </div>
     <div class="steps">
-      <div class="step"><h3>Import employees from Excel</h3><p>Use the ready-made template; preview every row before importing. <a href="../chuyen-du-lieu-cham-cong-tu-excel/">See the guide (Vietnamese) →</a></p></div>
+      <div class="step"><h3>Import employees from Excel</h3><p>Use the ready-made template; preview every row before importing. <a href="import-employee-data-from-excel/">See the guide →</a></p></div>
       <div class="step"><h3>Create shifts and schedule</h3><p>Define shifts, apply a rotation template or import the roster from Excel.</p></div>
       <div class="step"><h3>Employees install the app</h3><p>Log in with the issued account, change the password the first time, and start clocking in.</p></div>
     </div>
@@ -687,6 +693,19 @@
   </div>
 </section>
 
+<section id="bai-viet">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Articles</span><h2>Detailed guides for each feature</h2></div>
+    <div class="roles articles">
+      <a class="role art" href="gps-time-attendance/"><h3>GPS clock-in</h3><p>What BossKin checks at clock-in, how to set the radius, and the limits of GPS.</p></a>
+      <a class="role art" href="night-split-flexible-shift-scheduling/"><h3>Night, split and flexible shifts</h3><p>Overnight shifts, several shifts a day, flexible hours, rotations and swaps.</p></a>
+      <a class="role art" href="import-employee-data-from-excel/"><h3>Import data from Excel</h3><p>Paste into a table or use the template, always with a preview before saving.</p></a>
+      <a class="role art" href="payroll-insurance-personal-income-tax/"><h3>Payroll, insurance and tax</h3><p>Pay grades, your own formulas, insurance, progressive tax and the monthly workflow.</p></a>
+      <a class="role art" href="leave-management-and-approvals/"><h3>Leave management</h3><p>Leave pools, one- or two-step approval, and a ledger of every deduction and refund.</p></a>
+    </div>
+  </div>
+</section>
+
 <section id="hoi-dap" style="background:var(--bg-soft)">
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">FAQ</span><h2>Frequently asked questions</h2></div>
@@ -763,7 +782,7 @@
         <li><a href="#vai-tro">Who it's for</a></li>
         <li><a href="#bang-gia">Pricing</a></li>
         <li><a href="#hoi-dap">FAQ</a></li>
-        <li><a href="../cham-cong-bang-gps/">GPS clock-in (Vietnamese)</a></li>
+        <li><a href="gps-time-attendance/">GPS clock-in</a></li>
       </ul>
     </div>
     <div class="foot-col">
