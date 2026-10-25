@@ -14,7 +14,7 @@ window.BOSSKIN = {
   apiUrl: location.port === '8099' ? '' : 'https://api.bosskin.io.vn',
   supabaseUrl: 'https://apcppqwwnoyliwlhqtyx.supabase.co',
   supabaseKey: 'sb_publishable_lmZvVB_ao3EZrwiKl4174A_1dCrGFWV',   // khoá công khai: chỉ được THÊM dòng (RLS)
-  contactEmail: '',          // email liên hệ (mục dùng thử + chân trang), vd 'lienhe@ten-mien.vn'
+  contactEmail: 'bosskinhrm@gmail.com',   // email liên hệ (mục dùng thử + chân trang), vd 'lienhe@ten-mien.vn'
   contactPhone: '0865 854 002',   // số điện thoại / Zalo (mục dùng thử + chân trang)
   // Mạng xã hội ở chân trang — để '' thì ẩn biểu tượng đó
   facebookUrl: 'https://www.facebook.com/1353132977886335',   // trang Facebook BossKin (id trang)
