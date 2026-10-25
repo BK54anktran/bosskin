@@ -8,6 +8,7 @@ import '../../../data/services/team_approval_service.dart';
 import '../../../data/repositories/company_setting_repository.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import '../../widgets/app_dropdown.dart';
+import '../../widgets/collapsible_card.dart';
 import '../../widgets/location_picker_field.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../core/utils/company_currency_utils.dart';
@@ -94,6 +95,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   /// Bước K: PERMISSION (mặc định) | MANAGER_THEN_HR
   String _approvalMode = 'PERMISSION';
   bool _shiftRegistrationEnabled = false;
+  bool _workflowEnabled = true;
   bool _shiftLocationEnabled = false;
   /// V38: khung giờ tính công — bật (đang chỉnh) / đã lưu trên máy chủ (mới quản lý được khung).
   bool _timeBandEnabled = false;
@@ -103,6 +105,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _deviceBindingEnabled = false;
   bool _checkInWithoutShift = false;
   bool _showPunchLocation = true;
+  bool _punchNoteEnabled = true;
   final _noShiftSessionCtrl = TextEditingController();
   final _noShiftCountedCtrl = TextEditingController();
   static String _hoursText(Object? v) {
@@ -186,6 +189,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _employerUnemploymentCtrl.text = _percentText(payroll?['employerUnemploymentPercent'], '1');
         _approvalMode = ((data['approval'] as Map?)?['mode'] as String?) ?? 'PERMISSION';
         _shiftRegistrationEnabled = (data['shiftRegistration'] as Map?)?['enabled'] == true;
+        _workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false;
         _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
         _timeBandEnabled = (data['timeBand'] as Map?)?['enabled'] == true;
         _timeBandSaved = _timeBandEnabled;
@@ -195,6 +199,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _deviceBindingEnabled = attendance['deviceBindingEnabled'] == true;
         _checkInWithoutShift = attendance['checkInWithoutShift'] == true;
         _showPunchLocation = attendance['showPunchLocation'] != false;
+        _punchNoteEnabled = attendance['punchNoteEnabled'] != false;
         _noShiftSessionCtrl.text = _hoursText(attendance['noShiftMaxSessionHours']);
         _noShiftCountedCtrl.text = _hoursText(attendance['noShiftMaxCountedHours']);
         _checkInLat = (attendance['checkInLatitude'] as num?)?.toDouble();
@@ -310,6 +315,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'deviceBindingEnabled': _deviceBindingEnabled,
           'checkInWithoutShift': _checkInWithoutShift,
           'showPunchLocation': _showPunchLocation,
+          'punchNoteEnabled': _punchNoteEnabled,
           'noShiftLimitsSet': true,
           'noShiftMaxSessionHours': double.tryParse(_noShiftSessionCtrl.text.trim().replaceAll(',', '.')),
           'noShiftMaxCountedHours': double.tryParse(_noShiftCountedCtrl.text.trim().replaceAll(',', '.')),
@@ -344,6 +350,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         'approval': {'mode': _approvalMode},
         'contract': {'expiryWarningDays': int.tryParse(_contractWarningCtrl.text.trim()) ?? 30},
         'shiftRegistration': {'enabled': _shiftRegistrationEnabled},
+        if (_has('WORKFLOW')) 'workflow': {'enabled': _workflowEnabled},
         'shiftLocation': {'enabled': _shiftLocationEnabled},
         if (_canManageTimeBand) 'timeBand': {'enabled': _timeBandEnabled},
       });
@@ -373,27 +380,55 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_error != null)
-                    Text(_error!, style: const TextStyle(color: AppTheme.error)),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.companySettingAttendanceTitle,
-                              style: const TextStyle(fontWeight: FontWeight.w700)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _load,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_error != null)
+                          Text(_error!, style: const TextStyle(color: AppTheme.error)),
+                  CollapsibleCard(
+                    title: s.regionalSettings,
+                    children: [
+                          const SizedBox(height: 12),
+                          AppDropdown<String>(
+                            value: _timezone,
+                            label: s.timezoneLabel,
+                            items: [
+                              for (final z in {..._timezoneChoices, _timezone})
+                                DropdownMenuItem(value: z, child: Text(z)),
+                            ],
+                            onChanged: (v) => setState(() => _timezone = v ?? _timezone),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(s.timezoneHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          const SizedBox(height: 12),
+                          AppDropdown<String>(
+                            value: _currencyCode,
+                            label: s.currencyLabel,
+                            items: [
+                              for (final c in companyCurrencies)
+                                DropdownMenuItem(value: c.code, child: Text('${c.code} (${c.symbol})')),
+                            ],
+                            onChanged: (v) => setState(() => _currencyCode = v ?? _currencyCode),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(s.currencyHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    ],
+                  ),
+                  CollapsibleCard(
+                    title: s.companyGroupWorkTime,
+                    children: [
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             value: _dayNightMode,
@@ -436,76 +471,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             onChanged: (v) => setState(() => _otEnabled = v),
                             title: Text(s.companySettingOtMode),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.companySettingLeaveTitle,
-                              style: const TextStyle(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _hoursPerDayCtrl,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: InputDecoration(labelText: s.leaveHoursPerDay),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_has('SHIFT_REGISTRATION'))
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.shiftRegSettingTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _shiftRegistrationEnabled,
-                            onChanged: (v) => setState(() => _shiftRegistrationEnabled = v),
-                            title: Text(s.shiftRegSettingEnabled),
-                          ),
-                          Text(s.shiftRegSettingHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_has('SHIFT_LOCATION'))
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.shiftLocationSettingTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _shiftLocationEnabled,
-                            onChanged: (v) => setState(() => _shiftLocationEnabled = v),
-                            title: Text(s.shiftLocationSettingEnabled),
-                          ),
-                          Text(s.shiftLocationSettingHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_canManageTimeBand)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.timeBandSettingTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          if (_canManageTimeBand) ...[
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             value: _timeBandEnabled,
@@ -519,190 +485,17 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             if (_timeBandSaved) const TimeBandSection() else Text(s.timeBandSaveFirst,
                                 style: const TextStyle(fontSize: 12, color: AppTheme.warning)),
                           ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_has('HR_MANAGER_APPROVAL') || _has('HR_CONTRACT_ALERT'))
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (_has('HR_MANAGER_APPROVAL')) ...[
-                          Text(s.approvalModeTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 8),
-                          AppDropdown<String>(
-                            value: _approvalMode,
-                            label: s.approvalModeLabel,
-                            items: [
-                              DropdownMenuItem(value: 'PERMISSION', child: Text(s.approvalModePermission)),
-                              DropdownMenuItem(value: 'MANAGER_THEN_HR', child: Text(s.approvalModeManagerThenHr)),
-                            ],
-                            onChanged: (v) => setState(() => _approvalMode = v ?? 'PERMISSION'),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(s.approvalModeHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                           ],
-                          if (_has('HR_CONTRACT_ALERT')) ...[
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _contractWarningCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText: s.companyContractWarningDays,
-                              helperText: s.companyContractWarningDaysHelper,
-                            ),
-                          ),
-                          ],
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.regionalSettings, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 12),
-                          AppDropdown<String>(
-                            value: _timezone,
-                            label: s.timezoneLabel,
-                            items: [
-                              for (final z in {..._timezoneChoices, _timezone})
-                                DropdownMenuItem(value: z, child: Text(z)),
-                            ],
-                            onChanged: (v) => setState(() => _timezone = v ?? _timezone),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(s.timezoneHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                          const SizedBox(height: 12),
-                          AppDropdown<String>(
-                            value: _currencyCode,
-                            label: s.currencyLabel,
-                            items: [
-                              for (final c in companyCurrencies)
-                                DropdownMenuItem(value: c.code, child: Text('${c.code} (${c.symbol})')),
-                            ],
-                            onChanged: (v) => setState(() => _currencyCode = v ?? _currencyCode),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(s.currencyHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.payrollSettings, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  CollapsibleCard(
+                    title: s.companyGroupPunchMode,
+                    children: [
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            value: _standardDaysFromCalendar,
-                            onChanged: (v) => setState(() => _standardDaysFromCalendar = v),
-                            title: Text(s.standardDaysFromCalendar),
-                            subtitle: Text(s.standardDaysFromCalendarHint, style: const TextStyle(fontSize: 12)),
-                          ),
-                          if (!_standardDaysFromCalendar) ...[
-                            const SizedBox(height: 8),
-                            TextFormField(
-                              controller: _standardWorkDaysCtrl,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: s.standardWorkDaysLabel,
-                                suffixText: s.daysSuffix,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            controller: _cutoffDayCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText: s.payrollCutoffDayLabel,
-                              suffixText: s.daysSuffix,
-                              helperText: s.uiPayrollCutoffDayHelper,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          AppDropdown<int>(
-                            value: _minWageRegion,
-                            label: s.minWageRegionLabel,
-                            items: [
-                              for (var r = 1; r <= 4; r++)
-                                DropdownMenuItem(value: r, child: Text(s.minWageRegionOption(r))),
-                            ],
-                            onChanged: (v) => setState(() => _minWageRegion = v ?? 1),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(s.minWageRegionHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                          if (_has('PAY_EMPLOYER_COST')) ...[
-                          const SizedBox(height: 16),
-                          Text(s.employerInsuranceTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 8),
-                          Row(children: [
-                            for (final (ctrl, label) in [
-                              (_employerSocialCtrl, s.employerSocialPercent),
-                              (_employerHealthCtrl, s.employerHealthPercent),
-                              (_employerUnemploymentCtrl, s.employerUnemploymentPercent),
-                            ]) ...[
-                              Expanded(
-                                child: TextFormField(
-                                  controller: ctrl,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: InputDecoration(labelText: label, suffixText: '%'),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
-                          ]),
-                          const SizedBox(height: 4),
-                          Text(s.employerInsuranceHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_has('ATT_GEOFENCE') || _has('ATT_DEVICE') || _has('ATT_NOSHIFT'))
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.checkInRadius,
-                              style: const TextStyle(fontWeight: FontWeight.w700)),
-                          if (_has('ATT_GEOFENCE'))
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _locationCheckEnabled,
-                            onChanged: (v) => setState(() => _locationCheckEnabled = v),
-                            title: Text(s.locationCheckEnabled),
-                          ),
-                          if (_has('ATT_DEVICE'))
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _deviceBindingEnabled,
-                            onChanged: (v) => setState(() => _deviceBindingEnabled = v),
-                            title: Text(s.deviceBindingEnabled),
-                            subtitle: Text(s.deviceBindingHint, style: const TextStyle(fontSize: 12)),
-                          ),
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _showPunchLocation,
-                            onChanged: (v) => setState(() => _showPunchLocation = v),
-                            title: Text(s.showPunchLocationEnabled),
-                            subtitle: Text(s.showPunchLocationHint, style: const TextStyle(fontSize: 12)),
+                            value: _punchNoteEnabled,
+                            onChanged: (v) => setState(() => _punchNoteEnabled = v),
+                            title: Text(s.punchNoteEnabled),
                           ),
                           if (_has('ATT_NOSHIFT'))
                           SwitchListTile(
@@ -742,6 +535,33 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                               ),
                             ]),
                           ],
+                    ],
+                  ),
+                  CollapsibleCard(
+                    title: s.companyGroupLocationDevice,
+                    children: [
+                          if (_has('ATT_GEOFENCE'))
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _locationCheckEnabled,
+                            onChanged: (v) => setState(() => _locationCheckEnabled = v),
+                            title: Text(s.locationCheckEnabled),
+                          ),
+                          if (_has('ATT_DEVICE'))
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _deviceBindingEnabled,
+                            onChanged: (v) => setState(() => _deviceBindingEnabled = v),
+                            title: Text(s.deviceBindingEnabled),
+                            subtitle: Text(s.deviceBindingHint, style: const TextStyle(fontSize: 12)),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _showPunchLocation,
+                            onChanged: (v) => setState(() => _showPunchLocation = v),
+                            title: Text(s.showPunchLocationEnabled),
+                            subtitle: Text(s.showPunchLocationHint, style: const TextStyle(fontSize: 12)),
+                          ),
                           if (_locationCheckEnabled && _has('ATT_GEOFENCE')) ...[
                             const SizedBox(height: 8),
                             LocationPickerField(
@@ -755,18 +575,11 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                               }),
                             ),
                           ],
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(s.companySettingAttendanceWindowTitle,
-                              style: const TextStyle(fontWeight: FontWeight.w700)),
+                  CollapsibleCard(
+                    title: s.companySettingAttendanceWindowTitle,
+                    children: [
                           const SizedBox(height: 12),
                           Row(
                             children: [
@@ -870,25 +683,182 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                                 .toList(),
                             onChanged: (v) => setState(() => _roundWorkMinutes = v),
                           ),
-                        ],
+                    ],
+                  ),
+                  if (_has('WORKFLOW'))
+                  CollapsibleCard(
+                    title: s.wfTitle,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _workflowEnabled,
+                        onChanged: (v) => setState(() => _workflowEnabled = v),
+                        title: Text(s.wfSettingEnabled),
                       ),
+                    ],
+                  ),
+                  if (_has('SHIFT_REGISTRATION') || _has('SHIFT_LOCATION'))
+                  CollapsibleCard(
+                    title: s.companyGroupShiftSchedule,
+                    children: [
+                          if (_has('SHIFT_REGISTRATION')) ...[
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _shiftRegistrationEnabled,
+                            onChanged: (v) => setState(() => _shiftRegistrationEnabled = v),
+                            title: Text(s.shiftRegSettingEnabled),
+                          ),
+                          Text(s.shiftRegSettingHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          ],
+                          if (_has('SHIFT_LOCATION')) ...[
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _shiftLocationEnabled,
+                            onChanged: (v) => setState(() => _shiftLocationEnabled = v),
+                            title: Text(s.shiftLocationSettingEnabled),
+                          ),
+                          Text(s.shiftLocationSettingHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          ],
+                    ],
+                  ),
+                  CollapsibleCard(
+                    title: s.companySettingLeaveTitle,
+                    children: [
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: _hoursPerDayCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(labelText: s.leaveHoursPerDay),
+                          ),
+                    ],
+                  ),
+                  if (_has('HR_MANAGER_APPROVAL') || _has('HR_CONTRACT_ALERT'))
+                  CollapsibleCard(
+                    title: s.approvalModeTitle,
+                    children: [
+                          if (_has('HR_MANAGER_APPROVAL')) ...[
+                          const SizedBox(height: 8),
+                          AppDropdown<String>(
+                            value: _approvalMode,
+                            label: s.approvalModeLabel,
+                            items: [
+                              DropdownMenuItem(value: 'PERMISSION', child: Text(s.approvalModePermission)),
+                              DropdownMenuItem(value: 'MANAGER_THEN_HR', child: Text(s.approvalModeManagerThenHr)),
+                            ],
+                            onChanged: (v) => setState(() => _approvalMode = v ?? 'PERMISSION'),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(s.approvalModeHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          ],
+                          if (_has('HR_CONTRACT_ALERT')) ...[
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _contractWarningCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: s.companyContractWarningDays,
+                              helperText: s.companyContractWarningDaysHelper,
+                            ),
+                          ),
+                          ],
+                    ],
+                  ),
+                  CollapsibleCard(
+                    title: s.payrollSettings,
+                    children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _standardDaysFromCalendar,
+                            onChanged: (v) => setState(() => _standardDaysFromCalendar = v),
+                            title: Text(s.standardDaysFromCalendar),
+                            subtitle: Text(s.standardDaysFromCalendarHint, style: const TextStyle(fontSize: 12)),
+                          ),
+                          if (!_standardDaysFromCalendar) ...[
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              controller: _standardWorkDaysCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: s.standardWorkDaysLabel,
+                                suffixText: s.daysSuffix,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _cutoffDayCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: s.payrollCutoffDayLabel,
+                              suffixText: s.daysSuffix,
+                              helperText: s.uiPayrollCutoffDayHelper,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          AppDropdown<int>(
+                            value: _minWageRegion,
+                            label: s.minWageRegionLabel,
+                            items: [
+                              for (var r = 1; r <= 4; r++)
+                                DropdownMenuItem(value: r, child: Text(s.minWageRegionOption(r))),
+                            ],
+                            onChanged: (v) => setState(() => _minWageRegion = v ?? 1),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(s.minWageRegionHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          if (_has('PAY_EMPLOYER_COST')) ...[
+                          const SizedBox(height: 16),
+                          Text(s.employerInsuranceTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          Row(children: [
+                            for (final (ctrl, label) in [
+                              (_employerSocialCtrl, s.employerSocialPercent),
+                              (_employerHealthCtrl, s.employerHealthPercent),
+                              (_employerUnemploymentCtrl, s.employerUnemploymentPercent),
+                            ]) ...[
+                              Expanded(
+                                child: TextFormField(
+                                  controller: ctrl,
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  decoration: InputDecoration(labelText: label, suffixText: '%'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                          ]),
+                          const SizedBox(height: 4),
+                          Text(s.employerInsuranceHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          ],
+                    ],
+                  ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      onPressed: _saving ? null : _save,
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(s.save),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+        // Nút Lưu cố định ở đáy: lưu mọi thay đổi ở các mục, kể cả mục đang đóng
+        Container(
+          decoration: BoxDecoration(
+            color: AppTheme.background,
+            border: Border(top: BorderSide(color: AppTheme.border)),
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            onPressed: _saving ? null : _save,
+            icon: const Icon(Icons.save_outlined),
+            label: Text(s.save),
+          ),
+        ),
+      ],
     );
   }
 }

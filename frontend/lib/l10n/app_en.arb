@@ -27,6 +27,7 @@
   "retry": "Retry",
   "close": "Close",
   "loading": "Loading...",
+  "send": "Send",
   "sendRequest": "Send request",
   "saveChanges": "Save changes",
   "editInfoTitle": "Edit personal information",
@@ -100,6 +101,7 @@
   "serverHint": "http://192.168.x.x:8080",
   "loginFailed": "Incorrect email or password",
   "loginCompanyInactive": "This company has been deactivated. Please contact the administrator.",
+  "loginTooManyAttempts": "This account is temporarily locked after too many failed attempts. Please try again in 15 minutes or ask an administrator to reset the password.",
   "impersonatingCompanyNotice": "You are logged in as system administrator.\nThis screen is only available for company employees.",
   "passwordMinLength": "Password must be at least 6 characters",
   "todayAttendance": "Today's attendance",
@@ -260,6 +262,8 @@
   "@bulkActionDone": { "placeholders": { "success": { "type": "int" }, "total": { "type": "int" } } },
   "dayShifts": "Shifts of the day",
   "otDayNight": "Day / night OT",
+  "overtimeFromTime": "From",
+  "overtimeToTime": "To",
   "otScope": "OT scope",
   "overtimeDuration": "OT duration",
   "timeFormatHint": "HH:mm",
@@ -597,7 +601,6 @@
   ,"daysSuffix": "days"
   ,"hourSuffix": "hours"
   ,"companySettings": "Company settings"
-  ,"companySettingAttendanceTitle": "Attendance settings"
   ,"companySettingDayNightMode": "Enable day/night mode"
   ,"companySettingOtMode": "Enable OT mode"
   ,"companySettingDayFrom": "Day starts at"
@@ -707,6 +710,9 @@
   ,"salaryGradeName": "Name"
   ,"payTypeDaily": "Daily"
   ,"payTypeHourly": "Hourly"
+  ,"payTypeMonthly": "Monthly"
+  ,"payMonthShort": "Monthly"
+  ,"unitMonth": "month"
   ,"baseRate": "Base rate"
   ,"salaryFormula": "Salary Formula"
   ,"formulaGross": "Gross formula"
@@ -1044,7 +1050,6 @@
   ,"excelFilterMonth": "Month"
   ,"excelFilterStatus": "Status"
   ,"excelFilterAll": "All"
-  ,"notificationSettings": "Notification settings"
   ,"shiftReminderTitle": "Shift reminder"
   ,"shiftReminderDesc": "Receive a notification before your shift starts"
   ,"shiftReminderMinutesLabel": "Remind before (minutes)"
@@ -1874,6 +1879,14 @@
   ,"excelDownloadTemplate": "Download template"
   ,"excelDownloadTemplateHint": "An empty Excel file with exactly the import columns, plus a Guide sheet with an example for each column"
   ,"excelTemplateIntro": "Importing for the first time? Download the template, fill it in using the Guide sheet, then choose the file below."
+  ,"companyPlan": "Usage status"
+  ,"companyPlanActive": "In use"
+  ,"companyPlanTrial": "Trial"
+  ,"companyTrialExpiresAt": "Trial expires"
+  ,"companyTrialUntil": "Trial until {date}",
+    "@companyTrialUntil": {"placeholders": {"date": {"type": "String"}}}
+  ,"companyTrialExpiredOn": "Trial expired {date}",
+    "@companyTrialExpiredOn": {"placeholders": {"date": {"type": "String"}}}
   ,"editCompany": "Edit company"
   ,"companyCodeRule": "2–12 uppercase letters / digits, starting with a letter. Used as the employee code prefix (e.g. TH → TH00001); cannot be changed after creation."
   ,"companyCodeInvalid": "Company code must be 2–12 uppercase letters / digits, starting with a letter"
@@ -1886,7 +1899,6 @@
   ,"emailDomainHint": "e.g. name@{domain}"
   ,"shiftRegMenu": "Schedule registration"
   ,"shiftRegTab": "Registration"
-  ,"shiftRegSettingTitle": "Schedule registration"
   ,"shiftRegSettingEnabled": "Let employees register their work schedule"
   ,"shiftRegSettingHelper": "On: show \"Schedule registration\" for employees and the \"Registration\" tab in Shifts. Managers open / close each round (a week, a month or any range). Off: hide both; existing data is kept."
   ,"shiftRegTabHelper": "Open a round for employees to register work days and hours; approve by day to create shift assignments."
@@ -2086,8 +2098,6 @@
   ,"notificationsSharedHintShort": "The inbox is shared across every device signed in to this account."
   ,"notificationsPushOn": "Receiving push alerts on one device (the one you turned them on last)"
   ,"notificationsNoDevice": "No device receives push alerts yet — turn on a reminder below and save on your phone."
-  ,"managerAlertsTitle": "Manager alerts"
-  ,"managerAlertsDesc": "Shown only if you are a direct manager. Sent to the device that receives your alerts and kept in your inbox."
   ,"lateAlertTitle": "Employee is late"
   ,"lateAlertDesc": "Notify when someone you manage checks in late for their shift."
   ,"earlyLeaveAlertTitle": "Employee leaves early"
@@ -2144,7 +2154,6 @@
   ,"workLocationBulkSelected": "{count} employees selected"
   ,"workLocationBulkApply": "Apply"
   ,"workLocationBulkDone": "Updated the location of {count} shifts"
-  ,"shiftLocationSettingTitle": "Work locations"
   ,"shiftLocationSettingEnabled": "Assign a work location to shifts"
   ,"shiftLocationSettingHelper": "On: adds a \"Locations\" tab in Shifts (home, warehouse, store, site A / B / C…), a location picker when assigning shifts, and location info in timesheets and reports. Off: hides them; existing data is kept."
   ,"featureShiftLocation": "Work locations"
@@ -2168,7 +2177,6 @@
   ,"openGoogleMapsFailed": "Could not open Google Maps"
   ,"punchNoteLabel": "Note (optional)"
   ,"punchNoteHint": "Saved with this check-in / check-out"
-  ,"timeBandSettingTitle": "Pay time bands"
   ,"timeBandSettingEnabled": "Split worked hours by time band"
   ,"timeBandSettingHelper": "Define the bands of the day (e.g. 07:00–17:00, 17:00–22:00, 22:00–05:00) and the rate of each band on the Salary grade. When attendance is approved, worked hours are split by band and payroll formulas use variables named after the bands. Attendance approved before enabling has no band hours."
   ,"timeBandSaveFirst": "Save the settings to start defining time bands."
@@ -2271,5 +2279,164 @@
   "quickSetupCardBody": "Once done, you can track attendance and run payroll right away.",
   "quickSetupCardAction": "Continue setup",
   "quickSetupCardHide": "Hide",
-  "quickSetupPaste": "Paste from Excel"
+  "quickSetupPaste": "Paste from Excel",
+  "punchNoteEnabled": "Let employees add a note when checking in / out",
+  "attendanceNotesSearchHint": "Search by employee name or code",
+  "attendanceNotesEmpty": "No notes in this date range",
+  "attendanceNotesColKind": "Type",
+  "attendanceNotesColTime": "Time",
+  "attendanceSheetTab": "Timesheet",
+  "companyGroupWorkTime": "Work hours & time bands",
+  "companyGroupPunchMode": "How employees check in",
+  "companyGroupLocationDevice": "Location & device",
+  "companyGroupShiftSchedule": "Shifts & scheduling",
+  "notifGroupMine": "Mine",
+  "notifGroupManager": "Manager",
+  "notifGroupHr": "HR & admin",
+  "notifGroupCount": "{on}/{total} on",
+  "notifCatRequestResultTitle": "Request results",
+  "notifCatRequestResultDesc": "Leave, attendance correction, shift swap, profile change and document approved or rejected",
+  "notifCatPayrollTitle": "Payslip",
+  "notifCatPayrollDesc": "Payslip approved, salary paid",
+  "notifCatShiftChangedTitle": "Shift changed",
+  "notifCatShiftChangedDesc": "A colleague swapped a shift with you and it was approved",
+  "notifCatShiftRegistrationTitle": "Schedule registration open",
+  "notifCatShiftRegistrationDesc": "A new work schedule registration round opened",
+  "notifCatTeamApprovalTitle": "Requests waiting for me",
+  "notifCatTeamApprovalDesc": "Leave, attendance correction and shift swap from people you manage",
+  "notifCatContractExpiringTitle": "Contracts expiring",
+  "notifCatContractExpiringDesc": "At the warning days, 7 days and 0 days left",
+  "notifCatDocumentExpiringTitle": "Documents expiring",
+  "notifCatDocumentExpiringDesc": "At the warning days, 7 days and 0 days left",
+  "notifCatProfileEditTitle": "New profile change request",
+  "notifCatProfileEditDesc": "An employee requested a change to their profile",
+  "@notifGroupCount": { "placeholders": { "on": { "type": "int" }, "total": { "type": "int" } } },
+  "featureWorkflow": "Custom workflows (request templates + approval chain)",
+  "wfTitle": "Workflows",
+  "wfTemplatesTitle": "Request templates & workflows",
+  "wfTabMine": "My requests",
+  "wfTabPending": "Waiting for me",
+  "wfSearchHint": "Search by request or requester",
+  "wfSettingEnabled": "Enable custom workflows (request templates, multi-step approval)",
+  "wfFilterScope": "Show",
+  "wfFilterStatus": "Status",
+  "wfFilterTemplate": "Template",
+  "wfFilterAll": "All",
+  "wfTabAll": "All requests",
+  "wfCreate": "New request",
+  "wfPickTemplate": "Choose a template",
+  "wfNoTemplates": "No active request template yet",
+  "wfEmptyMine": "You have not submitted any request",
+  "wfEmptyPending": "No request is waiting for your approval",
+  "wfEmptyAll": "No request yet",
+  "wfStatusPending": "Pending",
+  "wfStatusNeedsInfo": "Needs info",
+  "wfStatusApproved": "Approved",
+  "wfStatusRejected": "Rejected",
+  "wfStatusCancelled": "Cancelled",
+  "wfSubmit": "Submit",
+  "wfResubmit": "Resubmit",
+  "wfCancelRequest": "Cancel request",
+  "wfCancelConfirm": "Cancel this request?",
+  "wfApprove": "Approve",
+  "wfReject": "Reject",
+  "wfRequestInfo": "Request more info",
+  "wfNoteLabel": "Note",
+  "wfFiles": "Attachments",
+  "wfAddFile": "Add file / photo",
+  "wfPath": "Request path",
+  "wfHistory": "History",
+  "wfStepOf": "Step {current}/{total}: {name}",
+  "@wfStepOf": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}, "name": {"type": "String"}}},
+  "wfActionSubmit": "Submitted",
+  "wfActionApprove": "Approved",
+  "wfActionReject": "Rejected",
+  "wfActionRequestInfo": "Requested more info",
+  "wfActionResubmit": "Resubmitted",
+  "wfActionCancel": "Cancelled",
+  "wfYes": "Yes",
+  "wfNo": "No",
+  "wfAddTemplate": "Add workflow",
+  "wfTemplatesEmpty": "No workflow yet. Click \"Add workflow\" to build your first request template.",
+  "wfDeleteTemplateConfirm": "Delete workflow \"{name}\"? Requests already submitted stay viewable.",
+  "@wfDeleteTemplateConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "wfTplName": "Workflow name",
+  "wfTplDescription": "Description",
+  "wfTplActive": "In use",
+  "wfTplInactive": "Paused",
+  "wfSectionFields": "Form",
+  "wfSectionSteps": "Approval chain",
+  "wfAddField": "Add field",
+  "wfAddStep": "Add approval step",
+  "wfFieldLabel": "Field name",
+  "wfFieldType": "Field type",
+  "wfFieldRequired": "Required",
+  "wfFieldOptions": "Options (one per line)",
+  "wfTypeText": "Short text",
+  "wfTypeTextarea": "Long text",
+  "wfTypeNumber": "Number",
+  "wfTypeMoney": "Money",
+  "wfTypeDate": "Date",
+  "wfTypeSelect": "Choose one",
+  "wfTypeBool": "Yes / no",
+  "wfTypeFile": "File / photo",
+  "wfTypeEmployee": "Employee",
+  "wfStepName": "Step name",
+  "wfStepKind": "Approver",
+  "wfStepLevel": "Manager level",
+  "wfStepRole": "Pick a role",
+  "wfStepUser": "Pick a person",
+  "wfKindDirectManager": "Direct manager",
+  "wfKindManagerLevel": "Manager's manager",
+  "wfKindRole": "A role",
+  "wfKindUser": "A specific person",
+  "wfNameRequired": "Please enter a workflow name",
+  "wfFieldNameRequired": "Please name every field",
+  "wfFieldsCount": "{count} fields",
+  "@wfFieldsCount": {"placeholders": {"count": {"type": "int"}}},
+  "wfStepsCount": "{count} approval steps",
+  "@wfStepsCount": {"placeholders": {"count": {"type": "int"}}},
+  "notifCatWorkflowTitle": "Workflow requests",
+  "notifCatWorkflowDesc": "A request is waiting for you, results of requests you submitted",
+  "permUiWorkflowSubmit": "Workflows menu (submit requests)",
+  "permUiWorkflowView": "View all workflow requests",
+  "permDescWorkflowView": "See every workflow request in the company, within the department scope",
+  "permUiWorkflowManage": "Build request templates and workflows",
+  "permDescWorkflowSubmit": "Submit requests from the company's own workflows, see your own requests",
+  "permDescWorkflowManage": "Create / edit workflows and request templates",
+  "auditActWorkflowTemplateCreate": "Create workflow",
+  "auditActWorkflowTemplateUpdate": "Edit workflow",
+  "auditActWorkflowTemplateDelete": "Delete workflow",
+  "auditActWorkflowSubmit": "Submit workflow request",
+  "auditActWorkflowResubmit": "Resubmit workflow request",
+  "auditActWorkflowApprove": "Approve workflow request",
+  "auditActWorkflowReject": "Reject workflow request",
+  "auditActWorkflowRequestInfo": "Request info on workflow request",
+  "auditActWorkflowCancel": "Cancel workflow request",
+  "auditActWorkflowFileView": "View workflow request file",
+  "wfSource": "Options source",
+  "wfSourceCustom": "Type my own list",
+  "wfSourceDepartment": "Departments",
+  "wfSourcePosition": "Positions",
+  "wfSourceSalaryGrade": "Salary grades",
+  "wfSourceLeaveType": "Leave types",
+  "wfSourceWorkShift": "Shifts",
+  "wfSourceWorkLocation": "Work locations",
+  "wfNoMatch": "No match",
+  "wfClearSelection": "Clear selection",
+  "wfStatusActionFailed": "Action failed",
+  "wfActionDone": "Action executed",
+  "wfActionFailed": "Action failed",
+  "wfAddAction": "Add action",
+  "wfActionKind": "Action",
+  "wfActKindSalaryGrade": "Change salary grade",
+  "wfActKindPosition": "Change position",
+  "wfActKindTransfer": "Transfer department",
+  "wfActEmployeeField": "Employee from field",
+  "wfActValueField": "New value from field",
+  "wfActDateField": "Effective date from field",
+  "wfRetryAction": "Retry action",
+  "auditActWorkflowActionDone": "Workflow action executed",
+  "auditActWorkflowActionFailed": "Workflow action failed",
+  "auditActWorkflowActionRetry": "Workflow action retried"
 }

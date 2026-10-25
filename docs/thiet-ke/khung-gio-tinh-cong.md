@@ -24,13 +24,23 @@ khung giờ trong ngày để tính công kiểu 7–17h là 30k, 17–22h là 5
 
 ## Cách chia giờ (`TimeBandSplitter`, `AttendanceCalculationService.applyBandSnapshot`)
 Giờ thường và giờ tăng ca là hai nhóm; mỗi nhóm có TỔNG phút cuối cùng (sau làm tròn, giới hạn ca linh hoạt / không ca, sửa tay, đơn làm thêm) và các **khoảng giờ thật**
-(`AttendanceCalculator.Result.regularIntervals/outsideIntervals`) làm tỉ trọng. Phút mỗi khung = tổng nhóm chia theo phần chồng giữa khoảng giờ và khung, làm tròn theo phần dư lớn nhất
-để cộng lại đúng bằng tổng nhóm.
+(`AttendanceCalculator.Result.regularIntervals/outsideIntervals`) làm tỉ trọng. Phút mỗi khung = tổng nhóm × (phần chồng giữa khoảng giờ và khung) / (độ dài TOÀN BỘ khoảng giờ), làm tròn theo phần dư lớn nhất.
+**Giờ nằm ngoài mọi khung vẫn là giờ thường (`DAY_HOURS` / `NIGHT_HOURS`) nhưng không dồn sang khung nào** (ví dụ ca 05–13 với khung 07–17: `TIME_7_17` = 6 giờ, 2 giờ 05–07 chỉ nằm trong giờ thường);
+công ty muốn tách thì trừ trong công thức (vd. `DAY_HOURS + NIGHT_HOURS - TIME_7_17 - TIME_17_24 - …`). Khung phủ kín trong ca thì tổng phút các khung vẫn đúng bằng tổng nhóm.
 - Nhóm thường: khoảng giờ trong ca (không có ca: toàn bộ giờ làm), trừ phần OT chuyển từ giờ thường.
 - Nhóm OT: phần có mặt **ngoài ca** (theo thứ tự thời gian) trước; phần OT "chuyển từ giờ thường" lấy từ **cuối** giờ trong ca.
 - Nhóm có tổng nhưng không có khoảng giờ (đơn làm thêm bổ sung, sửa tay giờ OT): chia theo phần chồng của khung với giờ trong ca; vẫn không có thì không tính vào khung nào.
 - Giờ sửa tay có giờ vào / ra dùng khoảng giờ theo giờ sửa (giờ nghỉ đặt giữa khoảng làm — chỉ xấp xỉ). Khoảng không thuộc khung nào (khung hở) = không tính vào khung.
 - Khung không được chồng nhau (kể cả qua nửa đêm), không dài 0 phút. Sửa khung sau khi đã duyệt công **không** làm đổi công đã duyệt (snapshot); muốn áp khung mới thì bỏ duyệt rồi duyệt lại.
+
+## Đơn tăng ca theo khoảng giờ (V49)
+- Đơn **OT** nhập "từ giờ – đến giờ" (`attendance_requests.requested_overtime_from/_to`, đến ≤ từ = qua nửa đêm; `requested_overtime_minutes` = độ dài khoảng, scope + period để trống). Đơn cũ (số phút + phạm vi + ngày / đêm) vẫn nhận và tính như trước (V48 đã thêm rồi bỏ cột chọn khung, thay bằng V49).
+  Lỗi: `error.attendance.ot_range_required` (thiếu một đầu), `error.attendance.ot_range_invalid` (từ = đến).
+- Lúc duyệt công (`AttendanceCalculationService.rangeOvertime`): mỗi khoảng OT được đặt lên trục giờ tuyệt đối (hôm nay hoặc hôm sau — bên chồng nhiều hơn với giờ có mặt, cho ca qua đêm) rồi lấy phần TRÙNG giờ có mặt, tách **trong ca**
+  (chuyển từ giờ thường sang OT) và **ngoài ca** (cộng thêm); mỗi phút chỉ tính cho một đơn. Ngày / đêm theo khung ban ngày của công ty khi bật chế độ ngày / đêm (tắt thì tất cả là ngày).
+- Khung giờ tính công: phút OT của các đơn theo khoảng giờ chia theo khung đúng từng phút của khoảng (`TimeBandSplitter.distribute`); phần OT còn lại (đơn cũ, giờ ngoài đơn) chia theo giờ có mặt như trước.
+- Hệ số OT (150 % / 200 % / 300 %) **không** do hệ thống tạo: công ty tự đặt biến Global và nhân trong công thức (`TIME_17_24_OT * TIME_17_24_RATE * HE_SO_OT`).
+- Giờ nằm ngoài mọi khung vẫn là giờ thường nhưng không dồn sang khung nào (xem "Cách chia giờ").
 
 ## Lương
 `PayrollService.putBandVars`: mỗi khung (kể cả ngừng dùng) có `<MÃ>` (giờ thường), `<MÃ>_OT` (giờ OT), `<MÃ>_RATE` (đơn giá của bậc lương hiệu lực cuối kỳ); `BAND_PAY` = Σ giờ × đơn giá,

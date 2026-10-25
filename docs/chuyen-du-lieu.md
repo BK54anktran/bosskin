@@ -8,7 +8,7 @@ chỉ đúng khi file trước đã nhập xong. `tools/onboarding/mau/vi-du/` l
 | File | Sheet | Ghi chú |
 |---|---|---|
 | `1-phong-ban.xlsx` | Phòng ban | Mã phòng ban, phòng cha, toạ độ + bán kính chấm công (để trống thì chấm ở đâu cũng được) |
-| `2-danh-muc.xlsx` | Chức vụ, Bậc lương, Danh sách ca, Loại nghỉ phép | Bậc lương DAILY / HOURLY + mức cơ bản; ca cố định (ca linh hoạt tạo ở màn Ca làm) |
+| `2-danh-muc.xlsx` | Chức vụ, Bậc lương, Danh sách ca, Loại nghỉ phép | Bậc lương DAILY / HOURLY / MONTHLY + mức cơ bản; ca cố định (ca linh hoạt tạo ở màn Ca làm) |
 | `3-nhan-vien.xlsx` | Nhân viên | Đủ cột hồ sơ: CCCD, tài khoản ngân hàng, MST, số sổ BHXH, lương hợp đồng… |
 | `4-so-du-phep-phan-ca.xlsx` | Số dư phép, Phân công ca | Phép còn lại lúc chuyển hệ thống; lịch ca những ngày đầu |
 

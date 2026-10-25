@@ -79,6 +79,29 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
     @Builder.Default
     private boolean notifLateAlert = false;
 
+    /** Các loại thông báo kết quả / nhắc việc đã TẮT, cách nhau bằng dấu phẩy; null = bật hết (V51). */
+    @Column(name = "notif_muted", length = 255)
+    private String notifMuted;
+
+    /** Mã loại thông báo cho phép bật / tắt (khớp {@code type} của {@code PushService.notifyUser}). */
+    public static final java.util.List<String> NOTIF_CATEGORIES = java.util.List.of(
+        "REQUEST_RESULT", "PAYROLL", "SHIFT_CHANGED", "SHIFT_REGISTRATION",
+        "TEAM_APPROVAL", "CONTRACT_EXPIRING", "DOCUMENT_EXPIRING", "PROFILE_EDIT", "WORKFLOW");
+
+    /** Loại ngoài {@link #NOTIF_CATEGORIES} luôn được gửi (tự có công tắc riêng hoặc không tắt được). */
+    public boolean wantsNotification(String type) {
+        if (notifMuted == null || notifMuted.isBlank()) return true;
+        return !java.util.Arrays.asList(notifMuted.split(",")).contains(type);
+    }
+
+    public void setNotificationCategory(String type, boolean on) {
+        if (!NOTIF_CATEGORIES.contains(type)) return;
+        java.util.LinkedHashSet<String> muted = new java.util.LinkedHashSet<>();
+        if (notifMuted != null && !notifMuted.isBlank()) muted.addAll(java.util.Arrays.asList(notifMuted.split(",")));
+        if (on) muted.remove(type); else muted.add(type);
+        notifMuted = muted.isEmpty() ? null : String.join(",", muted);
+    }
+
     /** Quản lý: nhận báo khi nhân viên mình quản lý trực tiếp check-out sớm hơn giờ kết thúc ca (V33). */
     @Column(name = "notif_early_leave_alert", nullable = false)
     @Builder.Default

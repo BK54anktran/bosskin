@@ -35,6 +35,90 @@
 </head>
 <body>
   <script src="env.js"></script>
+  <script>
+    // Thanh "Cài đặt" khi trang giới thiệu mở app với ?cai-dat=1.
+    //  - Android / máy tính (Chrome, Edge…): bắt beforeinstallprompt → bấm "Cài đặt" thì trình duyệt tự hỏi xác nhận.
+    //  - iPhone / iPad: Apple không cho trang web tự cài → nút "Xem hướng dẫn" mở hướng dẫn từng bước của thư viện add-to-homescreen (nạp lúc bấm).
+    // Trình duyệt không hỗ trợ hoặc app đã cài rồi (chạy dạng ứng dụng) thì không hiện gì.
+    (function () {
+      if (!/[?&]cai-dat(=|&|$)/.test(location.search)) return;
+      if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) return;
+      var vi = (navigator.language || 'vi').toLowerCase().indexOf('vi') === 0;
+      var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var bar = null;
+      function hide() { if (bar && bar.parentNode) bar.parentNode.removeChild(bar); bar = null; }
+      function el(tag, css, text) {
+        var e = document.createElement(tag);
+        if (css) e.style.cssText = css;
+        if (text) e.textContent = text;
+        return e;
+      }
+      // sub: dòng phụ dưới tên; hint: dòng hướng dẫn (có thể rỗng); label: chữ nút; act: việc khi bấm nút
+      function show(sub, hint, label, act) {
+        hide();
+        bar = el('div', 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;' +
+          'background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:12px 14px;max-width:480px;margin:0 auto;' +
+          'font:500 15px -apple-system,Roboto,Arial,sans-serif;color:#1b2540');
+        var row = el('div', 'display:flex;align-items:center;gap:12px');
+        var icon = el('img', 'border-radius:10px');
+        icon.src = 'icons/Icon-192.png'; icon.width = 40; icon.height = 40; icon.alt = '';
+        var txt = el('div', 'flex:1;line-height:1.25');
+        txt.appendChild(el('b', '', 'BossKin'));
+        txt.appendChild(el('div', 'font-weight:400;font-size:13px;color:#5b6784', sub));
+        row.appendChild(icon); row.appendChild(txt);
+        if (act) {
+          var ok = el('button', 'background:#2563eb;color:#fff;border:0;border-radius:20px;padding:10px 16px;font:600 15px -apple-system,Roboto,Arial,sans-serif;cursor:pointer', label);
+          ok.type = 'button'; ok.onclick = act;
+          row.appendChild(ok);
+        }
+        var x = el('button', 'background:none;border:0;color:#8a93a6;font-size:20px;padding:0 2px;cursor:pointer', '\u2715');
+        x.type = 'button'; x.setAttribute('aria-label', vi ? 'Đóng' : 'Close'); x.onclick = hide;
+        row.appendChild(x);
+        bar.appendChild(row);
+        if (hint) bar.appendChild(el('div', 'margin-top:10px;font-weight:400;font-size:13px;color:#5b6784;line-height:1.4', hint));
+        document.body.appendChild(bar);
+      }
+      if (isIos) {
+        // Bảng chia sẻ mở từ JavaScript (navigator.share) không có mục "Thêm vào MH chính" (thử trên iPhone thật 23/10/2026) →
+        // dùng thư viện add-to-homescreen (tự lưu ở add-to-homescreen/, chỉ nạp khi bấm nút) hiện hướng dẫn theo trình duyệt / bản iOS.
+        var iosSub = vi ? 'Thêm vào màn hình chính' : 'Add to Home Screen';
+        var iosFallback = vi ? 'Mở bằng Safari, bấm nút Chia sẻ ở thanh Safari \u2192 \u201cThêm vào MH chính\u201d \u2192 \u201cThêm\u201d.'
+                             : 'Open in Safari, tap the Share button on the Safari bar \u2192 \u201cAdd to Home Screen\u201d \u2192 \u201cAdd\u201d.';
+        var guideLoaded = false;
+        function openGuide() {
+          hide();   // thanh cài đè lên mũi tên chỉ của hướng dẫn nếu để lại
+          function go() {
+            window.AddToHomeScreen({
+              appName: 'BossKin', appNameDisplay: 'standalone', appIconUrl: 'icons/Icon-192.png',
+              assetUrl: 'add-to-homescreen/img/', displayOptions: { showMobile: true, showDesktop: false },
+              allowClose: true, showArrow: true
+            }).show(vi ? 'vn' : 'en');
+          }
+          if (guideLoaded) return go();
+          var css = document.createElement('link');
+          css.rel = 'stylesheet'; css.href = 'add-to-homescreen/add-to-homescreen.min.css';
+          document.head.appendChild(css);
+          var js = document.createElement('script');
+          js.src = 'add-to-homescreen/add-to-homescreen_' + (vi ? 'vn' : 'en') + '.min.js';
+          js.onload = function () { guideLoaded = true; go(); };
+          js.onerror = function () { show(iosSub, iosFallback, '', null); };
+          document.head.appendChild(js);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          show(iosSub, '', vi ? 'Xem hướng dẫn' : 'Show guide', openGuide);
+        });
+        return;
+      }
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        show(vi ? 'Cài lên màn hình chính' : 'Add to home screen', '', vi ? 'Cài đặt' : 'Install', function () {
+          e.prompt();
+          if (e.userChoice) e.userChoice.then(hide, hide); else hide();
+        });
+      });
+      window.addEventListener('appinstalled', hide);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -34,9 +34,11 @@ public class AuthService {
     private final UserSessionRepository       userSessionRepository;
     private final UserPermDeptScopeRepository deptScopeRepo;
     private final CompanyRepository           companyRepository;
+    private final java.time.Clock             clock;
     private final JwtUtil                     jwtUtil;
     private final PasswordEncoder             passwordEncoder;
     private final com.bosskin.security.LoginAttemptService loginAttemptService;
+    private final com.bosskin.audit.LoginEventService loginEvents;
     private final TwoFactorService twoFactorService;
 
     /** Bước C: system admin bắt buộc 2FA (tắt được bằng cấu hình, chỉ dùng cho test). */
@@ -59,10 +61,15 @@ public class AuthService {
             loginAttemptService.recordSuccess(req.getEmail());
         }
         if (!user.isEnabled() || user.isDeleted()) {
+            loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_REJECTED, user.getEmail(), "account_disabled", null);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
-        if (!companyRepository.existsByIdAndActiveTrue(user.getCompanyId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.inactive");
+        try {
+            requireCompanyUsable(user.getCompanyId());
+        } catch (ResponseStatusException e) {
+            loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_REJECTED, user.getEmail(),
+                String.valueOf(e.getReason()).replace("error.company.", ""), null);
+            throw e;
         }
 
         String deviceId = req.getDeviceId() != null ? req.getDeviceId() : UUID.randomUUID().toString();
@@ -84,6 +91,7 @@ public class AuthService {
     }
 
     private AuthDTO.LoginResponse issueCompanyTokens(User user, String deviceId) {
+        loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_SUCCESS, user.getEmail(), null, null);
         String jti = jwtUtil.newJti();
 
         String accessToken  = jwtUtil.generateToken(user, deviceId);
@@ -165,9 +173,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.auth.account_disabled");
         }
 
-        if (!companyRepository.existsByIdAndActiveTrue(user.getCompanyId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.inactive");
-        }
+        requireCompanyUsable(user.getCompanyId());
 
         String newJti          = jwtUtil.newJti();
         String newAccessToken  = jwtUtil.generateToken(user, deviceId);
@@ -245,6 +251,7 @@ public class AuthService {
             loginAttemptService.recordSuccess(attemptKey);
         }
         if (!admin.isEnabled()) {
+            loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_REJECTED, attemptKey, "account_disabled", null);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
         if (admin.isTotpEnabled()) {
@@ -257,6 +264,7 @@ public class AuthService {
     }
 
     private AuthDTO.LoginResponse issueSystemTokens(SystemAdmin admin) {
+        loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_SUCCESS, "system:" + admin.getEmail(), null, null);
         return AuthDTO.LoginResponse.builder()
             .accessToken(jwtUtil.generateSystemToken(admin))
             .tokenType("Bearer")
@@ -281,10 +289,20 @@ public class AuthService {
         return c;
     }
 
+    /** Công ty bị khoá → error.company.inactive; dùng thử đã quá hạn → error.company.trial_expired (V57). */
+    private void requireCompanyUsable(Long companyId) {
+        if (!companyRepository.existsByIdAndActiveTrue(companyId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.inactive");
+        }
+        if (!companyRepository.existsUsable(companyId, java.time.LocalDate.now(clock))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.trial_expired");
+        }
+    }
+
     private User challengeUser(io.jsonwebtoken.Claims c) {
         User user = userRepository.findByEmail(c.getSubject())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.challenge_invalid"));
-        if (!user.isEnabled() || user.isDeleted() || !companyRepository.existsByIdAndActiveTrue(user.getCompanyId())) {
+        if (!user.isEnabled() || user.isDeleted() || !companyRepository.existsUsable(user.getCompanyId(), java.time.LocalDate.now(clock))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
         return user;
@@ -304,7 +322,7 @@ public class AuthService {
         loginAttemptService.checkNotLocked(c.getSubject());
         User user = challengeUser(c);
         if (!twoFactorService.check(user, req.getCode())) {
-            loginAttemptService.recordFailure(c.getSubject());
+            loginAttemptService.recordFailure(c.getSubject(), "2fa_invalid_code");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.invalid_code");
         }
         loginAttemptService.recordSuccess(c.getSubject());
@@ -338,7 +356,7 @@ public class AuthService {
         loginAttemptService.checkNotLocked(key);
         SystemAdmin admin = challengeAdmin(c);
         if (!twoFactorService.check(admin, req.getCode())) {
-            loginAttemptService.recordFailure(key);
+            loginAttemptService.recordFailure(key, "2fa_invalid_code");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.invalid_code");
         }
         loginAttemptService.recordSuccess(key);

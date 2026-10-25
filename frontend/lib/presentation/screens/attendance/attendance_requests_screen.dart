@@ -5,6 +5,7 @@ import '../../../core/utils/locale_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/error_utils.dart';
+import '../../../core/utils/time_input_utils.dart';
 import '../../../core/utils/attendance_message_utils.dart';
 import '../../../data/models/attendance.dart';
 import '../../../data/models/department_model.dart';
@@ -433,11 +434,11 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
   final _checkInCtrl = TextEditingController();
   final _checkOutCtrl = TextEditingController();
   final _otCtrl = TextEditingController();
+  final _otFromCtrl = TextEditingController();
+  final _otToCtrl = TextEditingController();
 
   DateTime _requestDate = companyNow();
   String _type = 'CHECK_IN_OUT';
-  String _otScope = 'IN_SHIFT';
-  String _otPeriod = 'DAY';
   String _extraPeriod = 'DAY';
   int? _shiftAssignmentId;
   SelfTodayAttendance? _requestDayInfo;
@@ -456,6 +457,8 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
     _checkInCtrl.dispose();
     _checkOutCtrl.dispose();
     _otCtrl.dispose();
+    _otFromCtrl.dispose();
+    _otToCtrl.dispose();
     super.dispose();
   }
 
@@ -582,6 +585,9 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
 
   Future<bool> _submit() async {
     final s = AppLocalizations.of(context);
+    for (final c in [_checkInCtrl, _checkOutCtrl, _otFromCtrl, _otToCtrl]) {
+      c.text = normalizeTimeInput(c.text);
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return false;
     final shifts = _requestDayInfo?.shifts ?? const [];
     final effectiveShiftId = shifts.length > 1
@@ -604,15 +610,10 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
         shiftAssignmentId: effectiveShiftId,
         requestedCheckIn: _type == 'CHECK_IN_OUT' && _checkInCtrl.text.trim().isNotEmpty ? _checkInCtrl.text.trim() : null,
         requestedCheckOut: _type == 'CHECK_IN_OUT' && _checkOutCtrl.text.trim().isNotEmpty ? _checkOutCtrl.text.trim() : null,
-        requestedOvertimeMinutes: (_type == 'OT' || _type == 'EXTRA')
-            ? _parseDurationMinutes(_otCtrl.text.trim(), s)
-            : null,
-        requestedOvertimeScope: _type == 'OT' ? _otScope : null,
-        requestedOvertimePeriod: _type == 'OT'
-            ? _otPeriod
-            : _type == 'EXTRA'
-                ? _extraPeriod
-                : null,
+        requestedOvertimeMinutes: _type == 'EXTRA' ? _parseDurationMinutes(_otCtrl.text.trim(), s) : null,
+        requestedOvertimePeriod: _type == 'EXTRA' ? _extraPeriod : null,
+        requestedOvertimeFrom: _type == 'OT' ? _otFromCtrl.text.trim() : null,
+        requestedOvertimeTo: _type == 'OT' ? _otToCtrl.text.trim() : null,
         note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
       );
       if (!mounted) return false;
@@ -639,11 +640,13 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
         _checkInCtrl.clear();
         _checkOutCtrl.clear();
       }
-      if (v != 'OT' && v != 'EXTRA') {
+      if (v != 'EXTRA') {
         _otCtrl.clear();
-        _otScope = 'IN_SHIFT';
-        _otPeriod = 'DAY';
         _extraPeriod = 'DAY';
+      }
+      if (v != 'OT') {
+        _otFromCtrl.clear();
+        _otToCtrl.clear();
       }
     });
   }
@@ -666,27 +669,19 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
             loadingDayInfo: _loadingRequestDayInfo,
             type: _type,
             otEnabled: widget.otEnabled,
-            otScope: _otScope,
-            otPeriod: _otPeriod,
             extraPeriod: _extraPeriod,
             shiftAssignmentId: _shiftAssignmentId,
             checkInCtrl: _checkInCtrl,
             checkOutCtrl: _checkOutCtrl,
             otCtrl: _otCtrl,
+            otFromCtrl: _otFromCtrl,
+            otToCtrl: _otToCtrl,
             noteCtrl: _noteCtrl,
             submitting: _submitting,
             onPickDate: _pickDate,
             onPickTime: _pickTime,
             onTypeChanged: _onTypeChanged,
             onShiftChanged: (v) => setState(() => _shiftAssignmentId = v),
-            onOtScopeChanged: (v) {
-              if (v == null) return;
-              setState(() => _otScope = v);
-            },
-            onOtPeriodChanged: (v) {
-              if (v == null) return;
-              setState(() => _otPeriod = v);
-            },
             onExtraPeriodChanged: (v) {
               if (v == null) return;
               setState(() => _extraPeriod = v);
@@ -706,21 +701,19 @@ class _RequestForm extends StatelessWidget {
   final bool loadingDayInfo;
   final String type;
   final bool otEnabled;
-  final String otScope;
-  final String otPeriod;
   final String extraPeriod;
   final int? shiftAssignmentId;
   final TextEditingController checkInCtrl;
   final TextEditingController checkOutCtrl;
   final TextEditingController otCtrl;
+  final TextEditingController otFromCtrl;
+  final TextEditingController otToCtrl;
   final TextEditingController noteCtrl;
   final bool submitting;
   final VoidCallback onPickDate;
   final Future<void> Function(TextEditingController) onPickTime;
   final ValueChanged<String> onTypeChanged;
   final ValueChanged<int?> onShiftChanged;
-  final ValueChanged<String?> onOtScopeChanged;
-  final ValueChanged<String?> onOtPeriodChanged;
   final ValueChanged<String?> onExtraPeriodChanged;
   final VoidCallback onSubmit;
 
@@ -731,21 +724,19 @@ class _RequestForm extends StatelessWidget {
     required this.loadingDayInfo,
     required this.type,
     this.otEnabled = true,
-    required this.otScope,
-    required this.otPeriod,
     required this.extraPeriod,
     required this.shiftAssignmentId,
     required this.checkInCtrl,
     required this.checkOutCtrl,
     required this.otCtrl,
+    required this.otFromCtrl,
+    required this.otToCtrl,
     required this.noteCtrl,
     required this.submitting,
     required this.onPickDate,
     required this.onPickTime,
     required this.onTypeChanged,
     required this.onShiftChanged,
-    required this.onOtScopeChanged,
-    required this.onOtPeriodChanged,
     required this.onExtraPeriodChanged,
     required this.onSubmit,
   });
@@ -885,80 +876,31 @@ class _RequestForm extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    s.otDayNight,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ChoiceChip(
-                        label: Text(s.day),
-                        selected: otPeriod == 'DAY',
-                        onSelected: (_) => onOtPeriodChanged('DAY'),
-                        showCheckmark: true,
+                      Expanded(
+                        child: _TimeInput(
+                          controller: otFromCtrl,
+                          label: s.overtimeFromTime,
+                          onPick: () => onPickTime(otFromCtrl),
+                          validator: (v) => _validateOtTime(v, s),
+                        ),
                       ),
-                      ChoiceChip(
-                        label: Text(s.night),
-                        selected: otPeriod == 'NIGHT',
-                        onSelected: (_) => onOtPeriodChanged('NIGHT'),
-                        showCheckmark: true,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _TimeInput(
+                          controller: otToCtrl,
+                          label: s.overtimeToTime,
+                          onPick: () => onPickTime(otToCtrl),
+                          validator: (v) {
+                            final err = _validateOtTime(v, s);
+                            if (err != null) return err;
+                            return v!.trim() == otFromCtrl.text.trim() ? s.validHhmmFormat : null;
+                          },
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    s.otScope,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      ChoiceChip(
-                        label: Text(s.insideShift),
-                        selected: otScope == 'IN_SHIFT',
-                        onSelected: (_) => onOtScopeChanged('IN_SHIFT'),
-                        showCheckmark: true,
-                      ),
-                      ChoiceChip(
-                        label: Text(s.outsideShift),
-                        selected: otScope == 'OUTSIDE_SHIFT',
-                        onSelected: (_) => onOtScopeChanged('OUTSIDE_SHIFT'),
-                        showCheckmark: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: otCtrl,
-                    decoration: InputDecoration(
-                      labelText: s.overtimeDuration,
-                      hintText: s.timeFormatHint,
-                      border: const OutlineInputBorder(),
-                    ),
-                    validator: (v) {
-                      if (type != 'OT') return null;
-                      final text = v?.trim() ?? '';
-                      if (text.isEmpty) return s.pleaseEnterOvertimeDuration;
-                      try {
-                        _parseDurationMinutes(text, s);
-                        return null;
-                      } catch (_) {
-                        return s.validHhmmFormat;
-                      }
-                    },
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -1049,7 +991,7 @@ class _RequestForm extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.send_outlined),
-                    label: Text(s.sendRequest),
+                    label: Text(s.send),
                   ),
                 ),
               ],
@@ -1450,14 +1392,19 @@ class _TimeInput extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: TextFormField(
-            controller: controller,
-            decoration: InputDecoration(
-              labelText: label,
-              hintText: s.timeFormatHint,
-              border: const OutlineInputBorder(),
+          child: Focus(
+            onFocusChange: (focused) {
+              if (!focused) controller.text = normalizeTimeInput(controller.text);
+            },
+            child: TextFormField(
+              controller: controller,
+              decoration: InputDecoration(
+                labelText: label,
+                hintText: s.timeFormatHint,
+                border: const OutlineInputBorder(),
+              ),
+              validator: validator,
             ),
-            validator: validator,
           ),
         ),
         const SizedBox(width: 8),
@@ -1719,6 +1666,9 @@ class _RequestListState extends State<_RequestList> {
     if (r.requestType == 'CHECK_OUT') {
       return '${s.checkOutRequest}: ${r.requestedCheckOut ?? ''}';
     }
+    if (r.requestType == 'OT' && r.requestedOvertimeFrom != null) {
+      return '${s.overtime}: ${r.requestedOvertimeFrom} – ${r.requestedOvertimeTo ?? ''}';
+    }
     final minutes = r.requestedOvertimeMinutes ?? 0;
     final hh = minutes ~/ 60;
     final mm = minutes % 60;
@@ -1734,6 +1684,15 @@ class _RequestListState extends State<_RequestList> {
     ].join(' • ');
     return '${s.overtime}${tags.isNotEmpty ? ' ($tags)' : ''}: $duration';
   }
+}
+
+/// Giờ OT dạng HH:mm hợp lệ (bắt buộc); báo lỗi khi trống hoặc sai định dạng.
+String? _validateOtTime(String? v, AppLocalizations s) {
+  final text = v?.trim() ?? '';
+  if (text.isEmpty) return s.pleaseEnterOvertimeDuration;
+  final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(text);
+  if (m == null || int.parse(m.group(1)!) > 23 || int.parse(m.group(2)!) > 59) return s.validHhmmFormat;
+  return null;
 }
 
 String _formatTimeOfDay(TimeOfDay time) =>

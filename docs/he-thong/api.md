@@ -2,13 +2,14 @@
 
 # Danh sách API
 
-46 controller, 350 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+49 controller, 375 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
 | [AuditLogController](#auditlogcontroller) | `/` | 2 |
+| [LoginEventController](#logineventcontroller) | `/` | 2 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
-| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 26 |
+| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 27 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
 | [AuthController](#authcontroller) | `/` | 10 |
@@ -45,6 +46,7 @@
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
+| [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
 | [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 10 |
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
@@ -52,6 +54,7 @@
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
 | [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 20 |
+| [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 19 |
 
 ## AuditLogController
 
@@ -61,6 +64,15 @@
 |---|---|---|---|
 | GET | `/api/v1/audit-logs` | AUDIT_VIEW | `companyLogs` |
 | GET | `/admin/audit-logs` | SYSTEM_ADMIN | `systemLogs` |
+
+## LoginEventController
+
+`backend/src/main/java/com/bosskin/audit/LoginEventController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/login-events` | AUDIT_VIEW | `companyEvents` |
+| GET | `/admin/login-events` | SYSTEM_ADMIN | `systemEvents` |
 
 ## AdminStatsController
 
@@ -79,6 +91,7 @@
 | GET | `/api/v1/attendances` | ATTENDANCE_VIEW | `getByMonth` |
 | GET | `/api/v1/attendances/timesheet` | ATTENDANCE_VIEW | `getTimesheet` |
 | GET | `/api/v1/attendances/timesheet-range` | ATTENDANCE_VIEW | `getTimesheetRange` |
+| GET | `/api/v1/attendances/notes` | ATTENDANCE_VIEW | `getPunchNotes` |
 | GET | `/api/v1/attendances/employees` | ATTENDANCE_VIEW | `getPickerEmployees` |
 | GET | `/api/v1/attendances/day-view` | ATTENDANCE_VIEW | `getDayView` |
 | POST | `/api/v1/attendances/approve` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `approve` |
@@ -608,6 +621,16 @@
 | PATCH | `/admin/trial-requests/{id}` | SYSTEM_ADMIN | `update` |
 | GET | `/admin/trial-requests/export` | SYSTEM_ADMIN | `export` |
 
+## TrialSignupController
+
+`backend/src/main/java/com/bosskin/controller/TrialSignupController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/public/trial-signups/preview` | — | `preview` |
+| GET | `/api/v1/public/trial-signups/domain-check` | — | `domainCheck` |
+| POST | `/api/v1/public/trial-signups/activate` | — | `activate` |
+
 ## TwoFactorController
 
 `backend/src/main/java/com/bosskin/controller/TwoFactorController.java`
@@ -724,3 +747,29 @@
 | POST | `/api/v1/shifts/assignments/location` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkSetLocation` |
 | DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignmentById` |
 | DELETE | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignment` |
+
+## WorkflowController
+
+`backend/src/main/java/com/bosskin/controller/WorkflowController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/workflows/templates` | WORKFLOW_SUBMIT, WORKFLOW_MANAGE | `listTemplates` |
+| GET | `/api/v1/workflows/source-options` | WORKFLOW_SUBMIT, WORKFLOW_MANAGE | `sourceOptions` |
+| GET | `/api/v1/workflows/approver-options` | WORKFLOW_MANAGE | `approverOptions` |
+| GET | `/api/v1/workflows/templates/{id}` | WORKFLOW_SUBMIT, WORKFLOW_MANAGE | `getTemplate` |
+| POST | `/api/v1/workflows/templates` | WORKFLOW_MANAGE | `createTemplate` |
+| PUT | `/api/v1/workflows/templates/{id}` | WORKFLOW_MANAGE | `updateTemplate` |
+| DELETE | `/api/v1/workflows/templates/{id}` | WORKFLOW_MANAGE | `deleteTemplate` |
+| GET | `/api/v1/workflows/requests` | WORKFLOW_SUBMIT, WORKFLOW_VIEW, WORKFLOW_MANAGE | `listRequests` |
+| GET | `/api/v1/workflows/requests/pending-count` | — | `pendingCount` |
+| GET | `/api/v1/workflows/requests/{id}` | — | `getRequest` |
+| POST | `/api/v1/workflows/requests` | WORKFLOW_SUBMIT | `submit` |
+| PUT | `/api/v1/workflows/requests/{id}` | WORKFLOW_SUBMIT | `resubmit` |
+| POST | `/api/v1/workflows/requests/{id}/cancel` | WORKFLOW_SUBMIT | `cancel` |
+| POST | `/api/v1/workflows/requests/{id}/approve` | — | `approve` |
+| POST | `/api/v1/workflows/requests/{id}/reject` | — | `reject` |
+| POST | `/api/v1/workflows/requests/{id}/retry-action` | WORKFLOW_MANAGE | `retryAction` |
+| POST | `/api/v1/workflows/requests/{id}/request-info` | — | `requestInfo` |
+| POST | `/api/v1/workflows/files` | WORKFLOW_SUBMIT | `upload` |
+| GET | `/api/v1/workflows/files/{id}/link` | — | `fileLink` |

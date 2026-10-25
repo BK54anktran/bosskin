@@ -28,11 +28,18 @@ A disabled package: the menu is hidden for everyone in the company (admins inclu
 (ticking Attendance ticks Shifts automatically). Employees, departments, permissions and company settings are always available. Each change is logged as `COMPANY_MODULES`.
 People who are signed in see the change after signing in again (or when the session refreshes itself, within 30 minutes at most).
 
+**In use / Trial:** the edit-company box has a *Usage status* field. A *Trial* company also has *Trial expires* (usable through the end of that day);
+after it nobody in the company can sign in ("trial has ended"), the data is kept, and you can still **sign in as** the company to look. Switch to *In use* to reopen it, or change the date to extend.
+The company card shows "Trial until …" (red once expired). Companies that customers sign up for on the landing page (see below) start as a 30-day *Trial*.
+
 ![Company list](img:admin-tab-2)
 
 ## Trial requests
 
 Requests submitted from the landing page. Filter by status (New, Contacted, Trialing, Not a fit), add notes, export to Excel.
+
+**Automatic trial signup** (once email sending is configured): the customer fills in the form (email required) → gets an email with a confirmation link (single use, valid 24 hours) → opens it and sets a password →
+the system creates a 30-day *Trial* company (no employee limit, full-rights admin) and emails the account details. On the activation page the customer **chooses the company email suffix** (it applies to every account; if another company already uses it they are told right away to change it), so the default admin account is `admin@<chosen suffix>`. Each email can create only one trial company. The request stays in this list so you can call to close the sale; the new company shows in the Companies tab with a trial label.
 
 ![Trial requests](img:admin-tab-3)
 

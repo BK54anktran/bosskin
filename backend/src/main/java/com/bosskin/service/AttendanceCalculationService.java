@@ -84,7 +84,9 @@ public class AttendanceCalculationService {
         /** Ca linh hoạt: số phút phải làm; null = ca cố định (Mốc 2b). */
         Integer flexRequiredMinutes,
         /** Kết quả tính giờ thô (kèm các khoảng giờ thật) để chia khung giờ công (V38); null khi không có giờ vào / ra. */
-        AttendanceCalculator.Result bandCalc
+        AttendanceCalculator.Result bandCalc,
+        /** V49: khoảng giờ OT (phút trong ngày, đến &gt; từ; qua nửa đêm đã cộng 1440) của các đơn OT theo khoảng giờ đã duyệt, còn áp dụng. */
+        List<int[]> otRanges
     ) {}
 
     // ── Policy ────────────────────────────────────────────────────────────────
@@ -250,7 +252,7 @@ public class AttendanceCalculationService {
         int outsideBudget = hoursToMinutes(calc.outsideShiftHours());
 
         for (AttendanceRequest r : req.appliedOvertimeRequests()) {
-            if (r.getRequestedOvertimeMinutes() == null) continue;
+            if (r.getRequestedOvertimeMinutes() == null || r.getRequestedOvertimeFrom() != null) continue;
             int overtimeMinutes = Math.max(0, r.getRequestedOvertimeMinutes());
             if (r.getRequestedOvertimeScope() == AttendanceRequest.OvertimeScope.IN_SHIFT) {
                 if (r.getRequestedOvertimePeriod() == AttendanceRequest.OvertimePeriod.NIGHT) {
@@ -265,6 +267,23 @@ public class AttendanceCalculationService {
                 if (r.getRequestedOvertimePeriod() == AttendanceRequest.OvertimePeriod.NIGHT) otNightMin += overtimeMinutes;
                 else otDayMin += overtimeMinutes;
             }
+        }
+        // V49: đơn OT theo khoảng giờ — phần có mặt trong ca chuyển từ giờ thường sang OT, phần ngoài ca cộng thêm; ngày / đêm theo khung ban ngày
+        List<int[]> ranges = otRanges(req);
+        if (!ranges.isEmpty() && calc.regularIntervals() != null) {
+            OtParts parts = rangeOvertime(calc.regularIntervals(), calc.outsideIntervals(), ranges);
+            int ds = minuteOfDay(dayStart), de = dayEndMinute(dayEnd);
+            int inAll = sumMinutes(parts.inShift());
+            int inDay = Math.min(inAll, hoursToMinutes(AttendanceCalculator.dayHours(parts.inShift(), ds, de)));
+            int movedDay = Math.min(inDay, regDayMin);
+            int movedNight = Math.min(inAll - inDay, regNightMin);
+            regDayMin -= movedDay;     otDayMin += movedDay;
+            regNightMin -= movedNight; otNightMin += movedNight;
+            int outAll = sumMinutes(parts.outside());
+            int outDay = Math.min(outAll, hoursToMinutes(AttendanceCalculator.dayHours(parts.outside(), ds, de)));
+            actualMin += outAll;
+            otDayMin += outDay;
+            otNightMin += outAll - outDay;
         }
         for (AttendanceRequest r : req.appliedExtraRequests()) {
             if (r.getRequestedOvertimeMinutes() == null) continue;
@@ -400,8 +419,56 @@ public class AttendanceCalculationService {
             workHours.actualHours(), workHours.regularDayHours(), workHours.otDayHours(),
             workHours.regularNightHours(), workHours.otNightHours(),
             assignment != null ? assignment.flexibleRequiredMinutes() : null,
-            (checkInMin == null || checkOutMin == null) ? null : rawCalc(shift, checkInMin, checkOutMin, dayStart, dayEnd, leaveFrom, leaveTo)
+            (checkInMin == null || checkOutMin == null) ? null : rawCalc(shift, checkInMin, checkOutMin, dayStart, dayEnd, leaveFrom, leaveTo),
+            otRanges(req)
         );
+    }
+
+    /** V49: khoảng giờ OT (phút trong ngày; đến ≤ từ thì cộng 1440) của các đơn OT theo khoảng giờ đã duyệt và còn áp dụng. */
+    private static List<int[]> otRanges(ResolvedRequests req) {
+        List<int[]> out = new ArrayList<>();
+        for (AttendanceRequest r : req.appliedOvertimeRequests()) {
+            if (r.getRequestedOvertimeFrom() == null || r.getRequestedOvertimeTo() == null) continue;
+            int from = minuteOfDay(r.getRequestedOvertimeFrom());
+            int to = minuteOfDay(r.getRequestedOvertimeTo());
+            if (to <= from) to += 1440;
+            out.add(new int[]{from, to});
+        }
+        return out;
+    }
+
+    /** Phần giờ có mặt rơi vào các khoảng OT, tách trong ca / ngoài ca. */
+    record OtParts(List<int[]> inShift, List<int[]> outside) {}
+
+    /**
+     * V49: đặt từng khoảng OT lên trục tuyệt đối (hôm nay hoặc hôm sau — lấy bên chồng nhiều nhất với giờ có mặt, cho ca qua đêm)
+     * rồi lấy phần trùng giờ có mặt, tách trong ca / ngoài ca. Mỗi phút chỉ tính cho một đơn (đơn chồng nhau không cộng đôi).
+     */
+    static OtParts rangeOvertime(List<int[]> regularIv, List<int[]> outsideIv, List<int[]> ranges) {
+        List<int[]> presence = new ArrayList<>(regularIv);
+        presence.addAll(outsideIv);
+        List<int[]> used = new ArrayList<>(), inShift = new ArrayList<>(), outside = new ArrayList<>();
+        for (int[] range : ranges) {
+            int bestK = 0;
+            long bestOverlap = -1;
+            for (int k = 0; k <= 1; k++) {
+                long ov = sumMinutes(AttendanceCalculator.intersectAll(presence,
+                    List.of(new int[]{range[0] + k * 1440, range[1] + k * 1440})));
+                if (ov > bestOverlap) { bestOverlap = ov; bestK = k; }
+            }
+            List<int[]> iv = AttendanceCalculator.subtractAll(
+                List.of(new int[]{range[0] + bestK * 1440, range[1] + bestK * 1440}), used);
+            inShift.addAll(AttendanceCalculator.intersectAll(regularIv, iv));
+            outside.addAll(AttendanceCalculator.intersectAll(outsideIv, iv));
+            used.addAll(iv);
+        }
+        return new OtParts(inShift, outside);
+    }
+
+    static int sumMinutes(List<int[]> iv) {
+        int t = 0;
+        for (int[] x : iv) t += x[1] - x[0];
+        return t;
     }
 
     // ── Hours ─────────────────────────────────────────────────────────────────
@@ -485,9 +552,28 @@ public class AttendanceCalculationService {
         int otTotal = hoursToMinutes(snap.otDayHours() + snap.otNightHours());
         List<TimeBandSplitter.Band> defs = bands.stream()
             .map(b -> new TimeBandSplitter.Band(b.getCode(), b.startMinute(), b.endMinute())).toList();
-        var split = TimeBandSplitter.split(defs, regular, outside, regularTotal, otTotal);
+        // V49: đơn OT theo khoảng giờ → phút OT chia theo khung đúng từng phút của khoảng giờ (phần ngoài mọi khung không dồn sang khung nào);
+        // phần OT còn lại (đơn cũ số phút, giờ ngoài đơn) chia theo giờ có mặt như trước trên phần giờ chưa bị đơn khoảng giờ chiếm.
+        List<int[]> otIv = new ArrayList<>();
+        List<int[]> ranges = data.otRanges() != null ? data.otRanges() : List.of();
+        if (!ranges.isEmpty()) {
+            OtParts parts = rangeOvertime(regular, outside, ranges);
+            otIv.addAll(parts.inShift());
+            otIv.addAll(parts.outside());
+        }
+        int explicitTotal = Math.min(otTotal, sumMinutes(otIv));
+        int[] explicit = explicitTotal > 0 ? TimeBandSplitter.distribute(defs, otIv, explicitTotal) : new int[defs.size()];
+        var split = TimeBandSplitter.split(defs,
+            otIv.isEmpty() ? regular : AttendanceCalculator.subtractAll(regular, otIv),
+            otIv.isEmpty() ? outside : AttendanceCalculator.subtractAll(outside, otIv),
+            regularTotal, otTotal - explicitTotal);
+        java.util.Map<String, Integer> explicitByCode = new java.util.HashMap<>();
+        for (int i = 0; i < defs.size(); i++) explicitByCode.put(defs.get(i).code(), explicit[i]);
         java.util.Map<String, int[]> stored = new java.util.LinkedHashMap<>();
-        split.forEach((code, m) -> { if (m.regular() > 0 || m.ot() > 0) stored.put(code, new int[]{m.regular(), m.ot()}); });
+        split.forEach((code, m) -> {
+            int ot = m.ot() + explicitByCode.getOrDefault(code, 0);
+            if (m.regular() > 0 || ot > 0) stored.put(code, new int[]{m.regular(), ot});
+        });
         att.writeBandMinutes(stored);
     }
 

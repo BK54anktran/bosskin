@@ -29,12 +29,19 @@ Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 
   Secrets đặt ở Supabase → Edge Functions → Secrets (không commit): `GMAIL_USER`, `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng), `NOTIFY_TO`, `CONTACT_PHONE` (tuỳ chọn).
   Deploy lại function: dán `index.ts` vào Supabase (verify_jwt tắt). Gmail giới hạn ~500 thư/ngày.
 
+**Đăng ký dùng thử tự động (V57):** form gửi `language` + bắt buộc email; backend gửi email có liên kết tới `kich-hoat.html` (trang kích hoạt: đọc `?t=<token>&lang=`, gọi
+`/api/v1/public/trial-signups/preview|activate` qua `apiUrl`, khách tự đặt mật khẩu → tạo công ty dùng thử 30 ngày). Cần `apiUrl` (không để Supabase trực tiếp), CORS, SMTP và `TRIAL_AUTO_SIGNUP=true` (xem `docs/runbook.md`).
+Chưa bật thì form vẫn chạy như cũ (chỉ lưu yêu cầu để gọi lại) nhưng ghi chú "thông tin tài khoản gửi qua email" trên form chưa đúng — chỉ đăng trang lên khi đã bật.
+
 Khi backend lên mạng: đặt `apiUrl` (và `appUrl`) trong `site-config.js`, thêm tên miền trang vào `CORS_ALLOWED_ORIGINS` — form chuyển sang lưu vào BossKin.
 
 ## File cài Android trên trang (nút "Tải cho Android", 11/10/2026)
 
 - Nút ở mục **Cài đặt** tải `apkUrl` trong `site-config.js` = file `bosskin.apk` của release **`app-latest`** ở repo công khai `BK54anktran/bosskin-releases` (CI chép sang từ repo mã nguồn). `apkUrl` trống → nút
-  chuyển sang hướng dẫn thêm lối tắt trình duyệt. iPhone luôn là hướng dẫn "Thêm vào MH chính" (Apple không cho trang web tự cài).
+  chuyển sang hướng dẫn thêm lối tắt trình duyệt. iPhone luôn là hướng dẫn "Thêm vào MH chính" (Apple không cho trang web tự cài; bảng chia sẻ mở từ JavaScript `navigator.share` KHÔNG có mục này — thử trên iPhone thật 23/10/2026): nút "Mở BossKin" mở app kèm `?cai-dat=1` → thanh "Xem hướng dẫn" → hướng dẫn từng bước của thư viện add-to-homescreen (tự lưu ở `frontend/web/add-to-homescreen/`, xem README ở đó).
+- **Tạm ẩn file cài (23/10/2026):** `apkUrl` đang để trống vì app còn sửa nhiều, không để người dùng tải file liên tục — cần mở lại thì điền lại URL ghi trong chú thích ở `site-config.js`.
+  Khi trống, nút Android mở hộp "Cài BossKin trên Android" → nút **Cài đặt** mở `app.bosskin.io.vn/login?cai-dat=1`; `frontend/web/index.html` bắt `beforeinstallprompt` và hiện thanh
+  "Cài đặt" một chạm (Chrome tự hỏi xác nhận). Chỉ hiện khi có `?cai-dat` và chưa chạy dạng ứng dụng; trình duyệt không hỗ trợ (Firefox…) dùng hướng dẫn thủ công trong hộp thoại.
 - **Khoá ký phát hành** nằm trên máy dev, KHÔNG có trong repo: `frontend/android/app/release.jks` + `frontend/android/key.properties`
   (mật khẩu). Mất hai file này thì mọi người dùng phải gỡ app cài lại mới cập nhật được → sao lưu ra nơi an toàn.
   Bản sao của khoá nằm ở GitHub Secrets `ANDROID_KEYSTORE_BASE64` / `_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (đưa lên bằng API, 11/10/2026).

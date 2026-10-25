@@ -15,6 +15,10 @@ public class UpdateCompanyRequest {
     private String address;
     private String phone;
     private String companyEmail;
+    /** V57: ACTIVE (đang sử dụng) | TRIAL (dùng thử). Không gửi = giữ nguyên. */
+    private com.bosskin.entity.Company.Plan plan;
+    /** V57: ngày hết hạn dùng thử (còn dùng được hết ngày đó); chỉ có nghĩa khi TRIAL. Gửi plan=TRIAL mà không có ngày → giữ ngày cũ. */
+    private java.time.LocalDate trialExpiresAt;
     /** V26: tính năng BẬT (core/CompanyFeatures.ALL); không gửi = giữ nguyên. Ưu tiên hơn {@code modules}. */
     private java.util.List<String> features;
     /** V24 (tương thích): gói chức năng BẬT; chỉ dùng khi không gửi {@code features}. */

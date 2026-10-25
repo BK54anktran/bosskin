@@ -41,6 +41,8 @@ class AppRoutes {
   static const String auditLogs = '/audit-logs';
   static const String orgChart = '/org-chart';
   static const String teamApprovals = '/team-approvals';
+  static const String workflows = '/workflows';
+  static const String workflowTemplates = '/workflow-templates';
   static const String contracts = '/contracts';
   static const String documents = '/documents';
   static const String quickSetup = '/quick-setup';

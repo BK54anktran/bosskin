@@ -10,11 +10,13 @@ chỉ cần tạo – kiểm tra – duyệt – trả ở tab đầu.
 
 ## Bậc lương
 
-Mỗi bậc là một nhóm cách trả lương: **theo ngày** hoặc **theo giờ**, kèm đơn giá. Nhân viên gắn với một bậc (ở hồ sơ). Bậc đang có nhân viên dùng (hiện tại hoặc trong quá trình công tác) không xoá được: đổi bậc cho nhân viên trước.
+Mỗi bậc là một nhóm cách trả lương: **theo ngày**, **theo giờ** hoặc **theo tháng**, kèm đơn giá (bậc theo tháng: nhập lương cả tháng; đơn giá ngày = lương tháng / số ngày công chuẩn, nghỉ không lương hay vào giữa tháng được trừ theo công chuẩn trong công thức, vd. `ROUND(MIN(BASE_RATE, BASE_RATE / STANDARD_WORK_DAYS * (PRESENT_DAYS + PAID_LEAVE_DAYS)))`). Nhân viên gắn với một bậc (ở hồ sơ). Bậc đang có nhân viên dùng (hiện tại hoặc trong quá trình công tác) không xoá được: đổi bậc cho nhân viên trước.
 
 ![Bậc lương](img:salary-grades)
 
 **Phiếu ra 0 dù đã có khung?** Công duyệt trước khi khai báo khung chưa có giờ theo khung. Admin vào *Cài đặt → Chung → Khung giờ tính công* → **Tính lại giờ theo khung cho công đã duyệt** (chọn khoảng ngày), rồi mở phiếu lương nháp bấm **Tính lại theo công thức**.
+
+**Hệ số OT (150 %, 200 %…) do công ty tự đặt:** hệ thống không có hệ số OT sẵn — `<TÊN>_OT` chỉ là số giờ, `BAND_OT_PAY` = giờ OT × đơn giá khung (100 %). Tạo biến Global (ví dụ `HE_SO_OT` = `1.5`) ở tab **Biến số** rồi nhân trong công thức, ví dụ `TIME_17_24_OT * TIME_17_24_RATE * HE_SO_OT`. Giờ nằm ngoài mọi khung vẫn là giờ thường (`DAY_HOURS` / `NIGHT_HOURS`), không dồn sang khung nào; cần tách thì trừ trong công thức.
 
 **Đơn giá theo khung giờ** (khi công ty bật *Khung giờ tính công* ở Cài đặt): trong hộp sửa bậc lương có thêm ô đơn giá cho từng khung (ví dụ 07:00–17:00 là 30.000, 17:00–22:00 là 50.000, 22:00–05:00 là 90.000). Để trống = chưa nhập giá; nếu đã nhập giá cho một số khung mà nhân viên có giờ ở khung chưa có giá thì tính lương báo lỗi.
 
@@ -30,6 +32,9 @@ Biến tự định nghĩa (thưởng chuyên cần, hệ số…) dùng trong c
 | `CONTRACT_SALARY`, `ALLOWANCE_<mã>` | Lương và phụ cấp theo hợp đồng / phụ lục hiệu lực trong kỳ |
 | `INSURANCE_BASE`, `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` | Lương đóng BH (đã áp sàn / trần) và từng khoản BH người lao động đóng |
 | `PIT` | Thuế TNCN tính theo biểu hiện hành |
+| `BONUS`, `ALLOWANCE_MANUAL`, `OTHER_DEDUCTIONS` | Thưởng, phụ cấp, khấu trừ khác nhập tay ở phiếu lương nháp |
+
+Tên biến Global không được trùng biến hệ thống ở trên; riêng `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE`, `PIT` công ty được tự định nghĩa lại bằng biến Global cùng tên.
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Giảm trừ bản thân, số người phụ thuộc, tổng giảm trừ gia cảnh |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Ngày lễ hưởng lương, giờ làm ngày lễ |
 | `<TÊN>`, `<TÊN>_OT`, `<TÊN>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | Khi bật *Khung giờ tính công*: mỗi khung có giờ thường, giờ tăng ca, đơn giá của bậc lương; `BAND_PAY` = tổng giờ × đơn giá các khung, `BAND_OT_PAY` = tổng giờ OT × đơn giá (chưa nhân hệ số OT) |

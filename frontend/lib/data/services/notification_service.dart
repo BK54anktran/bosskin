@@ -603,6 +603,7 @@ class NotificationService {
     int? absentMinutes,
     bool? missedCheckoutAlert,
     int? missedCheckoutMinutes,
+    Map<String, bool>? categories,
   }) async {
     final token = await deviceToken();
     await ProfileService.instance.updateNotificationSettings(
@@ -615,6 +616,7 @@ class NotificationService {
       absentMinutes: absentMinutes,
       missedCheckoutAlert: missedCheckoutAlert,
       missedCheckoutMinutes: missedCheckoutMinutes,
+      categories: categories,
     );
   }
 
@@ -628,6 +630,7 @@ class NotificationService {
     int? absentMinutes,
     bool? missedCheckoutAlert,
     int? missedCheckoutMinutes,
+    Map<String, bool>? categories,
   }) =>
       ProfileService.instance.updateNotificationSettings(
         fcmToken: null,
@@ -639,5 +642,6 @@ class NotificationService {
         absentMinutes: absentMinutes,
         missedCheckoutAlert: missedCheckoutAlert,
         missedCheckoutMinutes: missedCheckoutMinutes,
+        categories: categories,
       );
 }

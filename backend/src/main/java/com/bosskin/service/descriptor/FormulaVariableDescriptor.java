@@ -94,6 +94,7 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
         // System vars (read-only reference — import will skip these)
         if (pickedNames.isEmpty()) {
             FormulaEngine.SYSTEM_VARS.forEach((name, sv) -> {
+                if (FormulaEngine.OVERRIDABLE_VARS.contains(name)) return;   // công ty có thể định nghĩa lại: không xuất dòng tham chiếu để nhập lại không đè
                 if (!categoryFilter.isEmpty() && !categoryFilter.equals(sv.category())) return;
                 Row r = new Row();
                 r.setName(name);
@@ -143,7 +144,6 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
             List<RowWithCommand<Row>> rows,
             boolean dryRun) {
 
-        Set<String> systemVarNames = FormulaEngine.SYSTEM_VARS.keySet();
 
         Map<String, FormulaVariable> existing = variableRepo.findByCompanyIdOrderByName(companyId)
             .stream().collect(Collectors.toMap(
@@ -165,7 +165,7 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
                 }
                 String nameKey = data.getName().trim().toUpperCase();
                 // System vars are read-only reference rows — skip silently
-                if (systemVarNames.contains(nameKey)) {
+                if (FormulaEngine.isSystemName(nameKey)) {
                     results.add(SheetImportResult.RowResult.skip(rowNum));
                     continue;
                 }

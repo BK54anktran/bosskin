@@ -201,6 +201,7 @@
  "Trên 300": "Over 300",
  "Bạn cần giải quyết việc gì?": "What do you need to solve?",
  "Tôi đồng ý để BossKin dùng thông tin trên để liên hệ tư vấn dùng thử.": "I agree that BossKin may use the information above to contact me about the trial.",
+ "Email là bắt buộc: nội dung đăng ký dùng thử sẽ được gửi về email này. Dùng thử miễn phí 30 ngày, không giới hạn nhân viên; mỗi email chỉ đăng ký được một lần.": "Email is required: the trial signup details will be sent to this email. Free 30-day trial, no limit on employees; each email can sign up only once.",
  "Gửi yêu cầu dùng thử": "Send trial request",
  "Phần mềm chấm công, xếp ca, nghỉ phép và tính lương cho doanh nghiệp Việt Nam. Dùng trên điện thoại Android và trình duyệt web, tiếng Việt và tiếng Anh.": "Time & attendance, shift scheduling, leave and payroll software for Vietnamese businesses. Works on Android phones and the web browser, in Vietnamese and English.",
  "Sản phẩm": "Product",
@@ -234,5 +235,12 @@
  "Chấm công bằng GPS có chính xác không, có chấm công hộ được không?": "Is GPS clock-in accurate, and can someone clock in for a colleague?",
  "BossKin chỉ ghi nhận khi nhân viên đang trong bán kính chấm công bạn đặt cho công ty, phòng ban hoặc địa điểm làm việc. Vị trí giả lập và tín hiệu GPS quá kém bị từ chối, và mỗi tài khoản gắn với một điện thoại nên không chấm hộ được.": "BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected, and each account is tied to one phone, so nobody can clock in for someone else.",
  "Ứng dụng chấm công bằng GPS, xếp ca, nghỉ phép và tính lương theo quy định Việt Nam cho doanh nghiệp vừa và nhỏ.": "GPS time and attendance, shift scheduling, leave and payroll by Vietnamese regulations for small and mid-sized businesses.",
- "Từ 5.000đ mỗi nhân viên mỗi tháng": "From 5,000 VND per employee per month"
+ "Từ 5.000đ mỗi nhân viên mỗi tháng": "From 5,000 VND per employee per month",
+  "bên dưới — BossKin mở trong": "below — BossKin opens in",
+  "Cài đặt BossKin": "Install BossKin",
+  "ở cuối màn hình, rồi bấm": "at the bottom of the screen, then tap",
+  "khi điện thoại hỏi xác nhận.": "when the phone asks you to confirm.",
+  "Không thấy nút? Bấm dấu": "Don’t see the button? Tap the",
+  "Xem hướng dẫn": "Show guide",
+  "ở cuối màn hình rồi làm theo từng bước (mũi tên xanh chỉ nút cần bấm).": "button at the bottom of the screen and follow the steps (the blue arrow points to the button to tap)."
 }

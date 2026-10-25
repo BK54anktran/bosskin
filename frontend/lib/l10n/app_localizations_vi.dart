@@ -90,6 +90,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loading => 'Đang tải...';
 
   @override
+  String get send => 'Gửi';
+
+  @override
   String get sendRequest => 'Gửi yêu cầu chỉnh sửa';
 
   @override
@@ -312,6 +315,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get loginCompanyInactive =>
       'Công ty đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút hoặc nhờ quản trị đặt lại mật khẩu.';
 
   @override
   String get impersonatingCompanyNotice =>
@@ -808,6 +815,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get otDayNight => 'OT ngày / đêm';
+
+  @override
+  String get overtimeFromTime => 'Từ giờ';
+
+  @override
+  String get overtimeToTime => 'Đến giờ';
 
   @override
   String get otScope => 'Phạm vi OT';
@@ -1693,9 +1706,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get companySettings => 'Cài đặt công ty';
 
   @override
-  String get companySettingAttendanceTitle => 'Thiết lập chấm công';
-
-  @override
   String get companySettingDayNightMode => 'Phân biệt ngày/đêm';
 
   @override
@@ -1975,6 +1985,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get payTypeHourly => 'Giờ công';
+
+  @override
+  String get payTypeMonthly => 'Tháng công';
+
+  @override
+  String get payMonthShort => 'Tháng';
+
+  @override
+  String get unitMonth => 'tháng';
 
   @override
   String get baseRate => 'Đơn giá cơ bản';
@@ -2990,9 +3009,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelFilterAll => 'Tất cả';
 
   @override
-  String get notificationSettings => 'Cài đặt thông báo';
-
-  @override
   String get shiftReminderTitle => 'Nhắc nhở ca làm';
 
   @override
@@ -3806,34 +3822,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get checkInWithoutShiftHint =>
       'Ngày nhân viên không có ca vẫn chấm vào / ra được một lần; công không gắn ca, không xét đi muộn, giờ làm tính theo giờ thực tế và vẫn cần duyệt.';
-
-  @override
-  String get showPunchLocationEnabled =>
-      'Hiện vị trí lúc chấm cho quản lý';
-
-  @override
-  String get showPunchLocationHint =>
-      'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.';
-
-  @override
-  String get punchDetailRaw =>
-      'Giờ chấm thực tế';
-
-  @override
-  String get punchDetailCounted =>
-      'Giờ tính công';
-
-  @override
-  String get punchDetailManual =>
-      'Giờ sửa tay';
-
-  @override
-  String get punchDetailManualNote =>
-      'Ghi chú sửa tay';
-
-  @override
-  String get punchDetailApprovedBy =>
-      'Duyệt bởi';
 
   @override
   String get attendanceNoShiftFreeCheckIn =>
@@ -5523,6 +5511,28 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lần đầu nhập dữ liệu? Tải file mẫu, điền theo sheet Hướng dẫn rồi chọn file ở dưới.';
 
   @override
+  String get companyPlan => 'Trạng thái sử dụng';
+
+  @override
+  String get companyPlanActive => 'Đang sử dụng';
+
+  @override
+  String get companyPlanTrial => 'Dùng thử';
+
+  @override
+  String get companyTrialExpiresAt => 'Hết hạn dùng thử';
+
+  @override
+  String companyTrialUntil(String date) {
+    return 'Dùng thử đến $date';
+  }
+
+  @override
+  String companyTrialExpiredOn(String date) {
+    return 'Hết hạn dùng thử $date';
+  }
+
+  @override
   String get editCompany => 'Sửa công ty';
 
   @override
@@ -5565,9 +5575,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shiftRegTab => 'Đăng ký lịch';
-
-  @override
-  String get shiftRegSettingTitle => 'Đăng ký lịch làm việc';
 
   @override
   String get shiftRegSettingEnabled => 'Cho nhân viên đăng ký lịch làm việc';
@@ -6163,13 +6170,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.';
 
   @override
-  String get managerAlertsTitle => 'Báo cho quản lý';
-
-  @override
-  String get managerAlertsDesc =>
-      'Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư.';
-
-  @override
   String get lateAlertTitle => 'Nhân viên đi trễ';
 
   @override
@@ -6362,9 +6362,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get shiftLocationSettingTitle => 'Địa điểm làm việc';
-
-  @override
   String get shiftLocationSettingEnabled => 'Gắn địa điểm làm việc vào ca';
 
   @override
@@ -6442,9 +6439,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get punchNoteHint =>
       'Ghi chú sẽ lưu cùng lần check-in / check-out này';
-
-  @override
-  String get timeBandSettingTitle => 'Khung giờ tính công';
 
   @override
   String get timeBandSettingEnabled => 'Chia giờ công theo khung giờ';
@@ -6561,13 +6555,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActAttendanceRecalcBands => 'Tính lại giờ theo khung giờ';
 
   @override
+  String get showPunchLocationEnabled => 'Hiện vị trí lúc chấm cho quản lý';
+
+  @override
+  String get showPunchLocationHint =>
+      'Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.';
+
+  @override
+  String get punchDetailRaw => 'Giờ chấm thực tế';
+
+  @override
+  String get punchDetailCounted => 'Giờ tính công';
+
+  @override
+  String get punchDetailManual => 'Giờ sửa tay';
+
+  @override
+  String get punchDetailManualNote => 'Ghi chú sửa tay';
+
+  @override
+  String get punchDetailApprovedBy => 'Duyệt bởi';
+
+  @override
   String get moreActions => 'Thao tác khác';
 
   @override
   String get quickSetupTitle => 'Thiết lập nhanh';
 
   @override
-  String get quickSetupIntro => 'Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.';
+  String get quickSetupIntro =>
+      'Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.';
 
   @override
   String quickSetupStepOf(int n, int total) {
@@ -6602,7 +6619,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickSetupModeForm => 'Từng dòng';
 
   @override
-  String get quickSetupGridHint => 'Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.';
+  String get quickSetupGridHint =>
+      'Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.';
 
   @override
   String get quickSetupAddRows => 'Thêm 5 dòng';
@@ -6631,10 +6649,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickSetupFinish => 'Hoàn tất';
 
   @override
-  String get quickSetupExcelHint => 'Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.';
+  String get quickSetupExcelHint =>
+      'Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.';
 
   @override
-  String get quickSetupFormHint => 'Mở màn quản lý để thêm từng dòng bằng biểu mẫu.';
+  String get quickSetupFormHint =>
+      'Mở màn quản lý để thêm từng dòng bằng biểu mẫu.';
 
   @override
   String get quickSetupOpenScreen => 'Mở màn quản lý';
@@ -6664,7 +6684,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get quickSetupCardBody => 'Làm xong là chấm công và tính lương được ngay.';
+  String get quickSetupCardBody =>
+      'Làm xong là chấm công và tính lương được ngay.';
 
   @override
   String get quickSetupCardAction => 'Tiếp tục thiết lập';
@@ -6674,4 +6695,490 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quickSetupPaste => 'Dán từ Excel';
+
+  @override
+  String get punchNoteEnabled => 'Cho nhân viên ghi chú lúc chấm công';
+
+  @override
+  String get attendanceNotesSearchHint => 'Tìm tên hoặc mã nhân viên';
+
+  @override
+  String get attendanceNotesEmpty =>
+      'Không có ghi chú nào trong khoảng ngày này';
+
+  @override
+  String get attendanceNotesColKind => 'Loại';
+
+  @override
+  String get attendanceNotesColTime => 'Giờ';
+
+  @override
+  String get attendanceSheetTab => 'Bảng công';
+
+  @override
+  String get companyGroupWorkTime => 'Giờ làm & tính công';
+
+  @override
+  String get companyGroupPunchMode => 'Cách chấm công';
+
+  @override
+  String get companyGroupLocationDevice => 'Vị trí & thiết bị';
+
+  @override
+  String get companyGroupShiftSchedule => 'Ca & lịch làm việc';
+
+  @override
+  String get notifGroupMine => 'Của tôi';
+
+  @override
+  String get notifGroupManager => 'Quản lý';
+
+  @override
+  String get notifGroupHr => 'Nhân sự & quản trị';
+
+  @override
+  String notifGroupCount(int on, int total) {
+    return '$on/$total bật';
+  }
+
+  @override
+  String get notifCatRequestResultTitle => 'Kết quả duyệt đơn';
+
+  @override
+  String get notifCatRequestResultDesc =>
+      'Đơn nghỉ, sửa công, đổi ca, sửa hồ sơ, tài liệu được duyệt hoặc từ chối';
+
+  @override
+  String get notifCatPayrollTitle => 'Phiếu lương';
+
+  @override
+  String get notifCatPayrollDesc => 'Phiếu lương được duyệt, lương đã chi trả';
+
+  @override
+  String get notifCatShiftChangedTitle => 'Ca làm bị thay đổi';
+
+  @override
+  String get notifCatShiftChangedDesc =>
+      'Đồng nghiệp đổi ca với bạn và được duyệt';
+
+  @override
+  String get notifCatShiftRegistrationTitle => 'Đợt đăng ký lịch mở';
+
+  @override
+  String get notifCatShiftRegistrationDesc =>
+      'Có đợt đăng ký lịch làm việc mới';
+
+  @override
+  String get notifCatTeamApprovalTitle => 'Đơn chờ tôi duyệt';
+
+  @override
+  String get notifCatTeamApprovalDesc =>
+      'Nghỉ phép, sửa công, đổi ca của nhân viên bạn quản lý';
+
+  @override
+  String get notifCatContractExpiringTitle => 'Hợp đồng sắp hết hạn';
+
+  @override
+  String get notifCatContractExpiringDesc =>
+      'Còn đúng số ngày báo trước, 7 ngày và 0 ngày';
+
+  @override
+  String get notifCatDocumentExpiringTitle => 'Tài liệu sắp hết hạn';
+
+  @override
+  String get notifCatDocumentExpiringDesc =>
+      'Còn đúng số ngày báo trước, 7 ngày và 0 ngày';
+
+  @override
+  String get notifCatProfileEditTitle => 'Yêu cầu sửa hồ sơ mới';
+
+  @override
+  String get notifCatProfileEditDesc =>
+      'Nhân viên gửi yêu cầu sửa thông tin hồ sơ';
+
+  @override
+  String get featureWorkflow => 'Quy trình tự tạo (mẫu đơn + chuỗi duyệt)';
+
+  @override
+  String get wfTitle => 'Quy trình';
+
+  @override
+  String get wfTemplatesTitle => 'Mẫu đơn & quy trình';
+
+  @override
+  String get wfTabMine => 'Đơn của tôi';
+
+  @override
+  String get wfTabPending => 'Chờ tôi duyệt';
+
+  @override
+  String get wfSearchHint => 'Tìm theo tên đơn, người gửi';
+
+  @override
+  String get wfSettingEnabled =>
+      'Bật quy trình tự tạo (mẫu đơn, duyệt nhiều bước)';
+
+  @override
+  String get wfFilterScope => 'Hiển thị';
+
+  @override
+  String get wfFilterStatus => 'Trạng thái';
+
+  @override
+  String get wfFilterTemplate => 'Mẫu đơn';
+
+  @override
+  String get wfFilterAll => 'Tất cả';
+
+  @override
+  String get wfTabAll => 'Tất cả đơn';
+
+  @override
+  String get wfCreate => 'Tạo đơn';
+
+  @override
+  String get wfPickTemplate => 'Chọn mẫu đơn';
+
+  @override
+  String get wfNoTemplates => 'Chưa có mẫu đơn nào đang dùng';
+
+  @override
+  String get wfEmptyMine => 'Bạn chưa gửi đơn nào';
+
+  @override
+  String get wfEmptyPending => 'Không có đơn nào chờ bạn duyệt';
+
+  @override
+  String get wfEmptyAll => 'Chưa có đơn nào';
+
+  @override
+  String get wfStatusPending => 'Chờ duyệt';
+
+  @override
+  String get wfStatusNeedsInfo => 'Cần bổ sung';
+
+  @override
+  String get wfStatusApproved => 'Đã duyệt';
+
+  @override
+  String get wfStatusRejected => 'Từ chối';
+
+  @override
+  String get wfStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get wfSubmit => 'Gửi đơn';
+
+  @override
+  String get wfResubmit => 'Gửi lại';
+
+  @override
+  String get wfCancelRequest => 'Huỷ đơn';
+
+  @override
+  String get wfCancelConfirm => 'Huỷ đơn này?';
+
+  @override
+  String get wfApprove => 'Duyệt';
+
+  @override
+  String get wfReject => 'Từ chối';
+
+  @override
+  String get wfRequestInfo => 'Yêu cầu bổ sung';
+
+  @override
+  String get wfNoteLabel => 'Ghi chú';
+
+  @override
+  String get wfFiles => 'Tệp đính kèm';
+
+  @override
+  String get wfAddFile => 'Thêm tệp / ảnh';
+
+  @override
+  String get wfPath => 'Đường đi của đơn';
+
+  @override
+  String get wfHistory => 'Lịch sử';
+
+  @override
+  String wfStepOf(int current, int total, String name) {
+    return 'Bước $current/$total: $name';
+  }
+
+  @override
+  String get wfActionSubmit => 'Gửi đơn';
+
+  @override
+  String get wfActionApprove => 'Đã duyệt';
+
+  @override
+  String get wfActionReject => 'Từ chối';
+
+  @override
+  String get wfActionRequestInfo => 'Yêu cầu bổ sung';
+
+  @override
+  String get wfActionResubmit => 'Gửi lại';
+
+  @override
+  String get wfActionCancel => 'Huỷ đơn';
+
+  @override
+  String get wfYes => 'Có';
+
+  @override
+  String get wfNo => 'Không';
+
+  @override
+  String get wfAddTemplate => 'Thêm quy trình';
+
+  @override
+  String get wfTemplatesEmpty =>
+      'Chưa có quy trình nào. Bấm \"Thêm quy trình\" để dựng mẫu đơn đầu tiên.';
+
+  @override
+  String wfDeleteTemplateConfirm(String name) {
+    return 'Xoá quy trình \"$name\"? Các đơn đã gửi vẫn xem được.';
+  }
+
+  @override
+  String get wfTplName => 'Tên quy trình';
+
+  @override
+  String get wfTplDescription => 'Mô tả';
+
+  @override
+  String get wfTplActive => 'Đang dùng';
+
+  @override
+  String get wfTplInactive => 'Tạm ngưng';
+
+  @override
+  String get wfSectionFields => 'Biểu mẫu';
+
+  @override
+  String get wfSectionSteps => 'Chuỗi duyệt';
+
+  @override
+  String get wfAddField => 'Thêm ô';
+
+  @override
+  String get wfAddStep => 'Thêm bước duyệt';
+
+  @override
+  String get wfFieldLabel => 'Tên ô';
+
+  @override
+  String get wfFieldType => 'Loại ô';
+
+  @override
+  String get wfFieldRequired => 'Bắt buộc';
+
+  @override
+  String get wfFieldOptions => 'Các lựa chọn (mỗi dòng một lựa chọn)';
+
+  @override
+  String get wfTypeText => 'Chữ ngắn';
+
+  @override
+  String get wfTypeTextarea => 'Chữ dài';
+
+  @override
+  String get wfTypeNumber => 'Số';
+
+  @override
+  String get wfTypeMoney => 'Tiền';
+
+  @override
+  String get wfTypeDate => 'Ngày';
+
+  @override
+  String get wfTypeSelect => 'Chọn một';
+
+  @override
+  String get wfTypeBool => 'Có / không';
+
+  @override
+  String get wfTypeFile => 'Tệp / ảnh';
+
+  @override
+  String get wfTypeEmployee => 'Nhân viên';
+
+  @override
+  String get wfStepName => 'Tên bước';
+
+  @override
+  String get wfStepKind => 'Người duyệt';
+
+  @override
+  String get wfStepLevel => 'Cấp trên thứ';
+
+  @override
+  String get wfStepRole => 'Chọn vai trò';
+
+  @override
+  String get wfStepUser => 'Chọn người';
+
+  @override
+  String get wfKindDirectManager => 'Quản lý trực tiếp';
+
+  @override
+  String get wfKindManagerLevel => 'Cấp trên của quản lý';
+
+  @override
+  String get wfKindRole => 'Một vai trò';
+
+  @override
+  String get wfKindUser => 'Một người cụ thể';
+
+  @override
+  String get wfNameRequired => 'Vui lòng nhập tên quy trình';
+
+  @override
+  String get wfFieldNameRequired => 'Vui lòng nhập tên cho mọi ô';
+
+  @override
+  String wfFieldsCount(int count) {
+    return '$count ô';
+  }
+
+  @override
+  String wfStepsCount(int count) {
+    return '$count bước duyệt';
+  }
+
+  @override
+  String get notifCatWorkflowTitle => 'Đơn quy trình';
+
+  @override
+  String get notifCatWorkflowDesc =>
+      'Có đơn chờ bạn duyệt, kết quả đơn bạn đã gửi';
+
+  @override
+  String get permUiWorkflowSubmit => 'Menu Quy trình (gửi đơn)';
+
+  @override
+  String get permUiWorkflowView => 'Xem mọi đơn quy trình';
+
+  @override
+  String get permDescWorkflowView =>
+      'Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban';
+
+  @override
+  String get permUiWorkflowManage => 'Dựng mẫu đơn và quy trình';
+
+  @override
+  String get permDescWorkflowSubmit =>
+      'Gửi đơn theo quy trình tự tạo của công ty, xem đơn của mình';
+
+  @override
+  String get permDescWorkflowManage => 'Tạo / sửa quy trình và mẫu đơn';
+
+  @override
+  String get auditActWorkflowTemplateCreate => 'Tạo quy trình';
+
+  @override
+  String get auditActWorkflowTemplateUpdate => 'Sửa quy trình';
+
+  @override
+  String get auditActWorkflowTemplateDelete => 'Xoá quy trình';
+
+  @override
+  String get auditActWorkflowSubmit => 'Gửi đơn quy trình';
+
+  @override
+  String get auditActWorkflowResubmit => 'Gửi lại đơn quy trình';
+
+  @override
+  String get auditActWorkflowApprove => 'Duyệt đơn quy trình';
+
+  @override
+  String get auditActWorkflowReject => 'Từ chối đơn quy trình';
+
+  @override
+  String get auditActWorkflowRequestInfo => 'Yêu cầu bổ sung đơn quy trình';
+
+  @override
+  String get auditActWorkflowCancel => 'Huỷ đơn quy trình';
+
+  @override
+  String get auditActWorkflowFileView => 'Xem tệp đơn quy trình';
+
+  @override
+  String get wfSource => 'Nguồn lựa chọn';
+
+  @override
+  String get wfSourceCustom => 'Tự nhập danh sách';
+
+  @override
+  String get wfSourceDepartment => 'Phòng ban';
+
+  @override
+  String get wfSourcePosition => 'Chức vụ';
+
+  @override
+  String get wfSourceSalaryGrade => 'Bậc lương';
+
+  @override
+  String get wfSourceLeaveType => 'Loại phép';
+
+  @override
+  String get wfSourceWorkShift => 'Ca làm';
+
+  @override
+  String get wfSourceWorkLocation => 'Địa điểm làm việc';
+
+  @override
+  String get wfNoMatch => 'Không có kết quả';
+
+  @override
+  String get wfClearSelection => 'Bỏ chọn';
+
+  @override
+  String get wfStatusActionFailed => 'Lỗi thực thi';
+
+  @override
+  String get wfActionDone => 'Đã thực thi';
+
+  @override
+  String get wfActionFailed => 'Thực thi lỗi';
+
+  @override
+  String get wfAddAction => 'Thêm hành động';
+
+  @override
+  String get wfActionKind => 'Hành động';
+
+  @override
+  String get wfActKindSalaryGrade => 'Đổi bậc lương';
+
+  @override
+  String get wfActKindPosition => 'Đổi chức vụ';
+
+  @override
+  String get wfActKindTransfer => 'Điều chuyển phòng ban';
+
+  @override
+  String get wfActEmployeeField => 'Nhân viên lấy từ ô';
+
+  @override
+  String get wfActValueField => 'Giá trị mới lấy từ ô';
+
+  @override
+  String get wfActDateField => 'Ngày hiệu lực lấy từ ô';
+
+  @override
+  String get wfRetryAction => 'Thực thi lại';
+
+  @override
+  String get auditActWorkflowActionDone => 'Thực thi hành động đơn quy trình';
+
+  @override
+  String get auditActWorkflowActionFailed => 'Hành động đơn quy trình lỗi';
+
+  @override
+  String get auditActWorkflowActionRetry =>
+      'Thực thi lại hành động đơn quy trình';
 }

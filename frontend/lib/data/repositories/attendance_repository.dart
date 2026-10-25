@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 import '../models/attendance.dart';
+import '../models/punch_note.dart';
 import '../models/employee.dart';
 import '../models/attendance_period.dart';
 export '../models/attendance_period.dart';
@@ -77,6 +78,30 @@ class AttendanceRepository {
           .map((e) => TimesheetRow.fromJson(e as Map<String, dynamic>))
           .toList(),
       queryParams: {'employeeId': employeeId, 'from': from, 'to': to},
+    );
+  }
+
+  /// Danh sách ghi chú lúc chấm (tab "Ghi chú"): lọc khoảng ngày + tên / mã nhân viên, phân trang theo dòng công.
+  Future<({List<PunchNote> rows, int total})> getPunchNotes({
+    required DateTime from,
+    required DateTime to,
+    String? keyword,
+    int page = 0,
+    int size = 50,
+  }) async {
+    return _api.get(
+      '/attendances/notes',
+      (data) => (
+        rows: (data['content'] as List).map((e) => PunchNote.fromJson(e as Map<String, dynamic>)).toList(),
+        total: (data['totalElements'] as num).toInt(),
+      ),
+      queryParams: {
+        'from': from.toIso8601String().split('T').first,
+        'to': to.toIso8601String().split('T').first,
+        if (keyword != null && keyword.trim().isNotEmpty) 'keyword': keyword.trim(),
+        'page': page,
+        'size': size,
+      },
     );
   }
 
@@ -233,6 +258,8 @@ class AttendanceRepository {
     int? requestedOvertimeMinutes,
     String? requestedOvertimeScope,
     String? requestedOvertimePeriod,
+    String? requestedOvertimeFrom,
+    String? requestedOvertimeTo,
     String? note,
   }) async {
     return _api.post(
@@ -252,6 +279,8 @@ class AttendanceRepository {
           'requestedOvertimeScope': requestedOvertimeScope,
         if (requestedOvertimePeriod != null)
           'requestedOvertimePeriod': requestedOvertimePeriod,
+        if (requestedOvertimeFrom != null) 'requestedOvertimeFrom': requestedOvertimeFrom,
+        if (requestedOvertimeTo != null) 'requestedOvertimeTo': requestedOvertimeTo,
         if (note != null && note.isNotEmpty) 'note': note,
       },
     );

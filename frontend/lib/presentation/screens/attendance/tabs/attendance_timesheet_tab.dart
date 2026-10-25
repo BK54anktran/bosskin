@@ -39,7 +39,11 @@ class AttendanceTimesheetTabKey extends GlobalKey<_AttendanceTimesheetTabState> 
 
 class AttendanceTimesheetTab extends StatefulWidget {
   final AttViewRangeMode initialMode;
-  const AttendanceTimesheetTab({super.key, this.initialMode = AttViewRangeMode.payroll});
+  /// Ô chọn cách xem do màn Chấm công đặt vào đầu thanh bộ lọc.
+  final Widget? modeSelector;
+  /// Nút "⋯" thao tác (điện thoại, khi màn không có thanh tab) đặt cuối hàng điều hướng.
+  final Widget? trailing;
+  const AttendanceTimesheetTab({super.key, this.initialMode = AttViewRangeMode.payroll, this.modeSelector, this.trailing});
 
   @override
   State<AttendanceTimesheetTab> createState() => _AttendanceTimesheetTabState();
@@ -690,82 +694,64 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_loading) const LinearProgressIndicator(minHeight: 2),
-        // Range nav
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-          child: Row(children: [
-            IconButton(icon: const Icon(Icons.chevron_left, size: 20),
+        // Toolbar: cách xem + khoảng + phòng ban + nhân viên + làm mới + chọn nhiều (điện thoại: hai hàng gọn)
+        Container(
+          color: AppTheme.background,
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: LayoutBuilder(builder: (context, c) {
+            final narrow = c.maxWidth < 900;
+            final prev = IconButton(icon: const Icon(Icons.chevron_left, size: 20),
                 onPressed: () => _shiftRange(-1), padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28)),
-            InkWell(
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28));
+            final next = IconButton(icon: const Icon(Icons.chevron_right, size: 20),
+                onPressed: () => _shiftRange(1), padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28));
+            final label = InkWell(
               onTap: _pickMonth, borderRadius: BorderRadius.circular(6),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(_rangeLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-              ),
-            ),
-            IconButton(icon: const Icon(Icons.chevron_right, size: 20),
-                onPressed: () => _shiftRange(1), padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28)),
-            const Spacer(),
-          ]),
-        ),
-        // Filters
-        Container(
-          color: AppTheme.background,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Wrap(spacing: 12, runSpacing: 10, children: [
-            SizedBox(
-              width: 220, height: 56,
-              child: DepartmentPickerField(
-                compact: true, departments: _depts, value: _filterDept,
-                label: s.department, allowAll: true,
-                onChanged: (v) {
-                  setState(() {
-                    _filterDept = v;
-                    final emps = _filteredEmps;
-                    if (emps.isNotEmpty &&
-                        (_selected == null || !emps.any((e) => e.id == _selected!.id))) {
-                      _selected = emps.first;
-                      _loadTimesheet();
-                    }
-                  });
-                },
-              ),
-            ),
-            SizedBox(
-              width: 320, height: 56,
-              child: DropdownButtonFormField<int?>(
-                initialValue: _selected?.id,
-                borderRadius: BorderRadius.circular(8),
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: s.employee,
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(_rangeLabel,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                 ),
-                items: _filteredEmps
-                    .map((e) => DropdownMenuItem(
-                        value: e.id, child: Text(e.fullName, overflow: TextOverflow.ellipsis)))
-                    .toList(),
-                onChanged: (v) {
-                  if (v == null) return;
-                  _selectEmployee(_employees.firstWhere((e) => e.id == v));
-                },
               ),
-            ),
-          ]),
-        ),
-        const Divider(height: 1),
-        // Toolbar
-        Container(
-          color: AppTheme.background,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Row(children: [
-            const Spacer(),
-            Tooltip(
+            );
+            final dept = DepartmentPickerField(
+              compact: true, departments: _depts, value: _filterDept,
+              label: s.department, allowAll: true,
+              onChanged: (v) {
+                setState(() {
+                  _filterDept = v;
+                  final emps = _filteredEmps;
+                  if (emps.isNotEmpty &&
+                      (_selected == null || !emps.any((e) => e.id == _selected!.id))) {
+                    _selected = emps.first;
+                    _loadTimesheet();
+                  }
+                });
+              },
+            );
+            final employee = DropdownButtonFormField<int?>(
+              initialValue: _selected?.id,
+              borderRadius: BorderRadius.circular(8),
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: s.employee,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              ),
+              items: _filteredEmps
+                  .map((e) => DropdownMenuItem(
+                      value: e.id, child: Text(e.fullName, overflow: TextOverflow.ellipsis)))
+                  .toList(),
+              onChanged: (v) {
+                if (v == null) return;
+                _selectEmployee(_employees.firstWhere((e) => e.id == v));
+              },
+            );
+            final checklist = Tooltip(
               message: s.bulkEdit,
               child: IconButton(
                 icon: Icon(Icons.checklist_outlined, size: 20,
@@ -780,9 +766,43 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
-            ),
-          ]),
+            );
+            if (narrow) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  if (widget.modeSelector != null) ...[widget.modeSelector!, const SizedBox(width: 4)],
+                  prev,
+                  Expanded(child: Center(child: label)),
+                  next,
+                  IconButton(icon: const Icon(Icons.refresh, size: 20), tooltip: s.refresh, onPressed: _loadTimesheet,
+                      padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 32, minHeight: 32)),
+                  checklist,
+                  if (widget.trailing != null) widget.trailing!,
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: SizedBox(height: 56, child: dept)),
+                  const SizedBox(width: 8),
+                  Expanded(child: SizedBox(height: 56, child: employee)),
+                ]),
+              ]);
+            }
+            return Row(children: [
+              if (widget.modeSelector != null) ...[widget.modeSelector!, const SizedBox(width: 12)],
+              prev, label, next,
+              const SizedBox(width: 12),
+              SizedBox(width: 220, height: 56, child: dept),
+              const SizedBox(width: 12),
+              SizedBox(width: 280, height: 56, child: employee),
+              const SizedBox(width: 8),
+              TextButton.icon(onPressed: _loadTimesheet,
+                  icon: const Icon(Icons.refresh, size: 18), label: Text(s.refresh)),
+              const Spacer(),
+              checklist,
+            ]);
+          }),
         ),
+        const Divider(height: 1),
         // Bulk action bar
         if (_selectionMode)
           Container(

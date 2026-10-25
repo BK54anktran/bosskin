@@ -22,6 +22,7 @@ public class CompanySettingDTO {
         private boolean deviceBindingEnabled;
         private boolean checkInWithoutShift;
         private boolean showPunchLocation;
+        private boolean punchNoteEnabled;
         /** Giờ tối đa của một lượt chấm không theo ca; null = 24. */
         private Double noShiftMaxSessionHours;
         /** Giờ tối đa được tính công của một lượt không theo ca; null = không giới hạn. */
@@ -100,6 +101,11 @@ public class CompanySettingDTO {
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class WorkflowSetting {
+        private boolean enabled;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class Response {
         private AttendanceSetting attendance;
         private LeaveSetting leaves;
@@ -110,6 +116,7 @@ public class CompanySettingDTO {
         private ShiftRegistrationSetting shiftRegistration;
         private ShiftLocationSetting shiftLocation;
         private TimeBandSetting timeBand;
+        private WorkflowSetting workflow;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -124,6 +131,7 @@ public class CompanySettingDTO {
         private Boolean deviceBindingEnabled;
         private Boolean checkInWithoutShift;
         private Boolean showPunchLocation;
+        private Boolean punchNoteEnabled;
         /** Gửi kèm {@code noShiftLimitsSet=true} để ghi đè (kể cả null = bỏ giới hạn). */
         private Boolean noShiftLimitsSet;
         private Double noShiftMaxSessionHours;
@@ -188,6 +196,8 @@ public class CompanySettingDTO {
         private ShiftLocationSetting shiftLocation;
         /** V38. Không gửi = giữ nguyên; gửi = cần quyền TIME_BAND_MANAGE. */
         private TimeBandSetting timeBand;
+        /** V55. Không gửi = giữ nguyên. */
+        private WorkflowSetting workflow;
         /** V32. Không gửi = giữ nguyên. */
         private RegionalSetting regional;
     }

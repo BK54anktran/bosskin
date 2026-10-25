@@ -1,4 +1,4 @@
-enum PayType { daily, hourly }
+enum PayType { daily, hourly, monthly }
 
 class SalaryGrade {
   final int id;
@@ -27,7 +27,11 @@ class SalaryGrade {
         departmentName: j['departmentName'] as String?,
         code: j['code'] as String,
         name: j['name'] as String,
-        payType: (j['payType'] as String) == 'HOURLY' ? PayType.hourly : PayType.daily,
+        payType: switch (j['payType'] as String) {
+          'HOURLY' => PayType.hourly,
+          'MONTHLY' => PayType.monthly,
+          _ => PayType.daily,
+        },
         baseRate: (j['baseRate'] as num).toDouble(),
         createdAt: j['createdAt'] != null ? DateTime.tryParse(j['createdAt'] as String) : null,
       );

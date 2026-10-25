@@ -7,18 +7,20 @@ summary: Xem công theo ngày / tuần / tháng, sửa và duyệt công, duyệ
 
 ## Xem bảng công
 
-Mở **Chấm công**. Có bốn cách xem:
+Mở **Chấm công**, chọn cách xem ở ô **Xem theo** (trên điện thoại ô này nằm cùng hàng với ngày; bộ lọc phòng ban / nhân viên xếp gọn bên dưới). Có bốn cách xem, cùng một bảng:
 
 - **Theo ngày** — mọi nhân viên trong một ngày: ca, giờ vào / ra, giờ nghỉ, tổng giờ, tăng ca, trạng thái.
 - **Tuần** — lưới 7 ngày.
 - **Theo tháng** — từng ngày của một nhân viên (chọn ở ô *Nhân viên*).
 - **Khoảng thời gian** — tổng hợp nhiều ngày.
 
+Nếu công ty bật ghi chú lúc chấm, màn có thêm tab **Ghi chú** (cạnh tab **Bảng công**): danh sách ghi chú nhân viên nhập lúc check-in / check-out, lọc theo khoảng ngày (mặc định 7 ngày gần nhất) và tên hoặc mã nhân viên.
+
 Lọc theo **phòng ban**; bạn chỉ thấy nhân viên trong phạm vi được cấp. Ngày lễ / ngày nghỉ theo lịch được tô màu.
 
 > **Địa điểm làm việc:** biểu tượng ghim cạnh tên ca (khi công ty bật chức năng địa điểm) bấm được — mở Google Maps tại đúng vị trí của địa điểm (hoặc tìm theo địa chỉ nếu chưa có toạ độ); rê chuột để xem tên địa điểm.
 
-> **Ghi chú lúc chấm:** nếu nhân viên nhập ghi chú khi check-in / check-out, ô giờ vào / ra có biểu tượng tờ ghi chú nhỏ ở góc — rê chuột (hoặc chạm trên điện thoại) để đọc. Cột *Ghi chú check-in* / *Ghi chú check-out* cũng có trong file Excel xuất (chỉ để tham khảo, nhập lại không đổi gì).
+> **Ghi chú lúc chấm:** nếu nhân viên nhập ghi chú khi check-in / check-out, ô giờ vào / ra có biểu tượng tờ ghi chú nhỏ ở góc — rê chuột (hoặc chạm trên điện thoại) để đọc. Tab **Ghi chú** gom mọi ghi chú vào một danh sách. Cột *Ghi chú check-in* / *Ghi chú check-out* cũng có trong file Excel xuất (chỉ để tham khảo, nhập lại không đổi gì).
 
 ![Chấm công theo ngày](img:att-day)
 

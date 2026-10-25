@@ -60,6 +60,16 @@ public class AttendanceRequest extends BaseEntity implements ManagerApprovable {
     @Column(name = "requested_overtime_period", length = 20)
     private OvertimePeriod requestedOvertimePeriod;
 
+    /**
+     * V49: đơn OT theo khoảng giờ (từ – đến; đến ≤ từ nghĩa là qua nửa đêm). Có khoảng giờ thì chấm công tự tính phần trong ca /
+     * ngoài ca, ngày / đêm và khung giờ; scope + period để trống, số phút = độ dài khoảng. Null = đơn cũ (số phút + phạm vi + ngày / đêm).
+     */
+    @Column(name = "requested_overtime_from")
+    private LocalTime requestedOvertimeFrom;
+
+    @Column(name = "requested_overtime_to")
+    private LocalTime requestedOvertimeTo;
+
     @Column(name = "applied", nullable = false)
     @Builder.Default
     private boolean applied = true;

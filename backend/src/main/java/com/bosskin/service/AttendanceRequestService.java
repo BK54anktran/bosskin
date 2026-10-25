@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class AttendanceRequestService {
 
+    private final EmployeeNotifier employeeNotifier;
     private final AttendanceRequestRepository requestRepository;
     private final PeriodLockService periodLockService;
     private final AttendanceRepository attendanceRepository;
@@ -119,9 +120,11 @@ public class AttendanceRequestService {
                 .shiftAssignment(shift)
                 .requestDate(req.getRequestDate())
                 .requestType(type)
-                .requestedOvertimeMinutes(req.getRequestedOvertimeMinutes())
-                .requestedOvertimeScope(req.getRequestedOvertimeScope())
-                .requestedOvertimePeriod(req.getRequestedOvertimePeriod())
+                .requestedOvertimeMinutes(hasOvertimeRange(req) ? overtimeRangeMinutes(req) : req.getRequestedOvertimeMinutes())
+                .requestedOvertimeScope(hasOvertimeRange(req) ? null : req.getRequestedOvertimeScope())
+                .requestedOvertimePeriod(hasOvertimeRange(req) ? null : req.getRequestedOvertimePeriod())
+                .requestedOvertimeFrom(hasOvertimeRange(req) ? req.getRequestedOvertimeFrom() : null)
+                .requestedOvertimeTo(hasOvertimeRange(req) ? req.getRequestedOvertimeTo() : null)
                 .note(req.getNote())
                 .build());
         } else {
@@ -209,6 +212,7 @@ public class AttendanceRequestService {
         approvePairedRequest(request, admin, body != null ? body.getAdminNote() : null);
         clearAttendanceSnapIfApproved(request.getEmployee().getId(), request.getRequestDate());
         auditRequest("ATTENDANCE_REQUEST_APPROVE", request);
+        employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "attReqApproved", java.util.Map.of("kind", "ATTENDANCE"), String.valueOf(request.getRequestDate()));
         return toResponse(getRequestOrThrow(requestId, admin.getCompany().getId()));
     }
 
@@ -234,6 +238,7 @@ public class AttendanceRequestService {
         rejectPairedRequest(request, admin, note);
         clearAttendanceSnapIfApproved(request.getEmployee().getId(), request.getRequestDate());
         auditRequest("ATTENDANCE_REQUEST_REJECT", request);
+        employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "attReqRejected", java.util.Map.of("kind", "ATTENDANCE"), String.valueOf(request.getRequestDate()));
     }
 
     /** Bước K: quản lý trực tiếp duyệt bước 1 (kèm đơn vào/ra đi cặp). */
@@ -424,6 +429,19 @@ public class AttendanceRequestService {
         return AttendanceRequest.Status.valueOf(statusStr.toUpperCase());
     }
 
+    /** V49: đơn OT theo khoảng giờ (từ – đến). */
+    private static boolean hasOvertimeRange(AttendanceRequestDTO.CreateRequest req) {
+        return req.getRequestType() == AttendanceRequest.Type.OT
+            && req.getRequestedOvertimeFrom() != null && req.getRequestedOvertimeTo() != null;
+    }
+
+    /** Số phút của khoảng giờ OT; đến ≤ từ là qua nửa đêm (+24 giờ). */
+    private static int overtimeRangeMinutes(AttendanceRequestDTO.CreateRequest req) {
+        int from = req.getRequestedOvertimeFrom().getHour() * 60 + req.getRequestedOvertimeFrom().getMinute();
+        int to = req.getRequestedOvertimeTo().getHour() * 60 + req.getRequestedOvertimeTo().getMinute();
+        return to > from ? to - from : to + 1440 - from;
+    }
+
     private AttendanceRequest.Type parseType(String typeStr) {
         if (typeStr == null || typeStr.isBlank()) return null;
         return AttendanceRequest.Type.valueOf(typeStr.toUpperCase());
@@ -432,6 +450,17 @@ public class AttendanceRequestService {
     private void validateRequest(AttendanceRequestDTO.CreateRequest req) {
         if (req.getRequestDate() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.date_required");
+        }
+        if (req.getRequestType() == AttendanceRequest.Type.OT
+                && (req.getRequestedOvertimeFrom() != null || req.getRequestedOvertimeTo() != null)) {
+            // V49: đơn OT theo khoảng giờ — cần đủ từ + đến và khác nhau
+            if (req.getRequestedOvertimeFrom() == null || req.getRequestedOvertimeTo() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.ot_range_required");
+            }
+            if (req.getRequestedOvertimeFrom().equals(req.getRequestedOvertimeTo())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.ot_range_invalid");
+            }
+            return;
         }
         if (req.getRequestedCheckIn() == null && req.getRequestedCheckOut() == null
                 && req.getRequestedOvertimeMinutes() == null) {
@@ -576,6 +605,8 @@ public class AttendanceRequestService {
             .requestedOvertimeMinutes(r.getRequestedOvertimeMinutes())
             .requestedOvertimeScope(r.getRequestedOvertimeScope())
             .requestedOvertimePeriod(r.getRequestedOvertimePeriod())
+            .requestedOvertimeFrom(r.getRequestedOvertimeFrom())
+            .requestedOvertimeTo(r.getRequestedOvertimeTo())
             .applied(r.isApplied())
             .note(r.getNote())
             .status(r.getStatus())

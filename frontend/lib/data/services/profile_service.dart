@@ -232,6 +232,7 @@ class ProfileService {
     int? absentMinutes,
     bool? missedCheckoutAlert,
     int? missedCheckoutMinutes,
+    Map<String, bool>? categories,
   }) async {
     await _dio.patch('/profile/notification-settings', data: {
       'fcmToken': fcmToken,
@@ -243,6 +244,7 @@ class ProfileService {
       if (absentMinutes != null) 'absentMinutes': absentMinutes,
       if (missedCheckoutAlert != null) 'missedCheckoutAlert': missedCheckoutAlert,
       if (missedCheckoutMinutes != null) 'missedCheckoutMinutes': missedCheckoutMinutes,
+      if (categories != null) 'categories': categories,
     });
   }
 
@@ -277,6 +279,10 @@ class NotificationSettings {
   /// Có nhân viên quản lý trực tiếp → hiện mục báo đi trễ / về sớm.
   final bool manager;
 
+  /// Bật / tắt theo loại thông báo, và mục nào được hiện (đủ quyền + tính năng công ty đang bật).
+  final Map<String, bool> categories;
+  final Map<String, bool> available;
+
   const NotificationSettings({
     required this.enabled,
     this.deviceCount = 0,
@@ -289,6 +295,8 @@ class NotificationSettings {
     this.missedCheckoutAlert = false,
     this.missedCheckoutMinutes = 15,
     this.manager = false,
+    this.categories = const {},
+    this.available = const {},
   });
 
   factory NotificationSettings.fromJson(Map<String, dynamic> j) =>
@@ -304,5 +312,10 @@ class NotificationSettings {
         missedCheckoutAlert: j['missedCheckoutAlert'] as bool? ?? false,
         missedCheckoutMinutes: (j['missedCheckoutMinutes'] as num?)?.toInt() ?? 15,
         manager: j['manager'] as bool? ?? false,
+        categories: _boolMap(j['categories']),
+        available: _boolMap(j['available']),
       );
+
+  static Map<String, bool> _boolMap(dynamic v) =>
+      v is Map ? {for (final e in v.entries) e.key as String: e.value == true} : const {};
 }

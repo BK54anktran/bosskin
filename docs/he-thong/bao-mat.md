@@ -5,7 +5,8 @@
 | Hạng mục | Cách làm | Ở đâu |
 |---|---|---|
 | Mật khẩu | BCrypt; tối thiểu 8 ký tự, có chữ và số. Mật khẩu do người khác đặt (tạo NV, đặt lại, nhập Excel) → `must_change_password`, bắt đổi ở lần đăng nhập đầu | `PasswordPolicy`, `AuthService` |
-| Chống dò mật khẩu / mã 2FA | Sai 5 lần trong 15 phút → khoá đăng nhập tài khoản đó 15 phút (`app.security.login.*`). Bộ đếm dùng chung cho mật khẩu và mã 2FA; tài khoản có 2FA **không** xoá bộ đếm khi đúng mật khẩu, chỉ xoá khi nhập đúng mã (nếu không, đăng nhập lại sẽ reset và dò mã không giới hạn) | `LoginAttemptService`, `AuthService` |
+| Chống dò mật khẩu / mã 2FA | Sai quá số lần cho phép trong 15 phút → khoá đăng nhập tài khoản đó 15 phút (`app.security.login.*`: `max-failures` mặc định 5 trong code, **prod đặt 10** qua biến `APP_SECURITY_LOGIN_MAX_FAILURES`; `window-minutes` 15; `lock-minutes` 15). Bộ đếm dùng chung cho mật khẩu và mã 2FA; tài khoản có 2FA **không** xoá bộ đếm khi đúng mật khẩu, chỉ xoá khi nhập đúng mã (nếu không, đăng nhập lại sẽ reset và dò mã không giới hạn) | `LoginAttemptService`, `AuthService` |
+| Trạng thái khoá đăng nhập | Khoá **chỉ nằm trong bộ nhớ** của API (không có bảng); khởi động lại API hoặc quản trị **đặt lại mật khẩu** (nút 🔑, xuất mật khẩu tạm, system admin) là gỡ khoá (`LoginAttemptService.unlock`). Dấu vết nằm ở `login_events` (xem mục Nhật ký). Màn đăng nhập hiện câu "Tài khoản tạm khoá do nhập sai nhiều lần…" (`loginTooManyAttempts`) khi API trả 429, tách khỏi "Email hoặc mật khẩu không đúng" | `LoginAttemptService`, `login_screen.dart` |
 | Access token | JWT ký HS (`JWT_SECRET` ≥ 32 byte, không có mặc định — thiếu thì app không chạy), sống 30 phút | `JwtUtil` |
 | Hết phiên → 401 | Yêu cầu không có token / token hết hạn hoặc sai trả **401** `error.auth.unauthorized` (`RestAuthenticationEntryPoint`, áp cho `/api/v1/**` và `/admin/**`); **403** chỉ dành cho đã đăng nhập nhưng thiếu quyền. App chỉ tự refresh khi gặp 401 — trước đây Spring trả 403 cho token hết hạn nên để app lâu là mọi API báo 403 cho tới khi đăng nhập lại | `SecurityConfig`, `UnauthorizedStatusTest` |
 | Refresh token | 7 ngày, mỗi phiên một dòng `user_sessions` (jti, thiết bị) — đăng xuất / khoá tài khoản / đặt lại mật khẩu thu hồi được | `AuthService` |
@@ -30,6 +31,8 @@
 - **Xoá**: phần lớn là xoá mềm (`deleted`); dữ liệu đã chốt (kỳ công khoá, phiếu lương đã duyệt) không sửa được.
 
 ## Nhật ký
+
+`login_events` (V58, chỉ ghi thêm) ghi riêng mọi sự kiện đăng nhập & mật khẩu: `LOGIN_SUCCESS`, `LOGIN_FAILED` (kèm số lần `n/5`, lý do `bad_credentials` | `2fa_invalid_code`), `ACCOUNT_LOCKED`, `LOGIN_BLOCKED` (đang khoá; tối đa 1 dòng / phút / tài khoản), `LOGIN_REJECTED` (đúng mật khẩu nhưng tài khoản / công ty bị khoá hoặc dùng thử hết hạn), `LOCK_CLEARED`, `PASSWORD_RESET` (kèm người đặt lại), `PASSWORD_CHANGED`. Mỗi dòng có email, tài khoản + công ty (tra từ email), IP, trình duyệt, mã request. Đăng nhập sai / bị chặn ghi bằng giao dịch riêng (yêu cầu bị từ chối vẫn có dòng). Xem: `GET /api/v1/login-events` (quyền `AUDIT_VIEW`, chỉ công ty mình), `GET /admin/login-events` (system admin, thấy cả email không tồn tại). Chưa có màn hình và chưa tự xoá dòng cũ.
 
 `audit_logs` chỉ ghi thêm, gồm: thao tác công / kỳ công, lương, vai trò / quyền / phạm vi, tài khoản (khoá, đặt lại mật khẩu, xuất mật khẩu tạm,
 2FA, thiết bị), hợp đồng, người phụ thuộc, tài liệu (kể cả xem), hồ sơ, quá trình công tác, lịch, ngày lễ, thông số thuế, quản trị hệ thống

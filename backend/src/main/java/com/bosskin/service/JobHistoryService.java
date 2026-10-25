@@ -146,6 +146,54 @@ public class JobHistoryService {
         return toResponse(h, false, displayName(user));
     }
 
+    /**
+     * Quy trình tự tạo (đợt 2): ghi một mốc công tác sau khi chuỗi duyệt đã đồng ý — người duyệt đã là thẩm quyền, nên không kiểm
+     * phạm vi xem như màn Quá trình công tác. Lấy bản hiệu lực ở {@code effectiveFrom} làm gốc rồi đổi đúng một thông tin
+     * (phòng ban / chức vụ / bậc lương); chạy giao dịch riêng để lỗi không làm hỏng việc duyệt đơn.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public void applyFromWorkflow(Long companyId, Long actorUserId, Long employeeId, ChangeType type,
+                                  Long departmentId, Long positionId, Long salaryGradeId, LocalDate effectiveFrom, String note) {
+        Employee e = employee(employeeId, companyId);
+        if (effectiveFrom.isBefore(e.getJoinDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.job_history.before_join_date");
+        }
+        EmployeeJobHistory base = repository.effectiveOn(e.getId(), effectiveFrom).orElse(null);
+        Department dept = base != null ? base.getDepartment() : e.getDepartment();
+        Position pos = base != null ? base.getPosition() : e.getPosition();
+        SalaryGrade grade = base != null && base.getSalaryGrade() != null ? base.getSalaryGrade() : e.getSalaryGrade();
+        Employee manager = base != null ? base.getManager() : e.getManager();
+        if (departmentId != null) {
+            dept = departmentRepository.findByIdAndCompanyId(departmentId, companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.department.not_found"));
+            if (pos != null && !pos.usableIn(dept.getId())) pos = null; // chức vụ riêng của phòng cũ không còn dùng được
+        }
+        if (positionId != null) {
+            pos = positionRepository.findByIdAndCompanyId(positionId, companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.position.not_found"));
+        }
+        if (pos != null && dept != null && !pos.usableIn(dept.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.position.not_in_department");
+        }
+        if (salaryGradeId != null) {
+            grade = salaryGradeRepository.findById(salaryGradeId)
+                .filter(g -> g.getCompany() != null && g.getCompany().getId().equals(companyId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.salary_grade.not_found"));
+        }
+        EmployeeJobHistory h = repository.save(EmployeeJobHistory.builder()
+            .companyId(companyId).employee(e).effectiveFrom(effectiveFrom).changeType(type)
+            .department(dept).position(pos).salaryGrade(grade).manager(manager)
+            .note(blankToNull(note)).createdBy(actorUserId)
+            .build());
+        sync(e);
+        audit.log("JOB_HISTORY_CREATE").entity("EMPLOYEE", e.getId())
+            .summary(e.getFullName() + " · " + type + " · " + effectiveFrom)
+            .detail(AuditService.map("historyId", h.getId(), "effectiveFrom", effectiveFrom, "changeType", type,
+                "department", dept != null ? dept.getName() : null, "position", pos != null ? pos.getName() : null,
+                "salaryGrade", grade != null ? grade.getCode() : null, "note", h.getNote(), "source", "WORKFLOW"))
+            .save();
+    }
+
     /** Chỉ xoá được mốc chưa tới ngày — mốc đã áp dụng là lịch sử. */
     @Transactional
     public void delete(Long companyId, User user, Long id) {

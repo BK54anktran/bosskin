@@ -586,13 +586,13 @@
     <p class="sub">Do this on the phone you want to install it on.</p>
     <ol>
       <li>Tap <b>Open BossKin</b> below — the login page opens in <b>Safari</b>.</li>
-      <li>Tap the <b>Share</b> button (the square with an up arrow) in the bottom bar.</li>
+      <li>Tap the <b>Show guide</b> button at the bottom of the screen and follow the steps (the blue arrow points to the button to tap).</li>
       <li>Scroll down and choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li>
       <li>The BossKin icon appears on your home screen — open it from there and log in.</li>
     </ol>
     <div class="acts">
       <button class="btn btn-plain" type="button" data-close>Close</button>
-      <a class="btn btn-primary js-app" href="/login">Open BossKin</a>
+      <a class="btn btn-primary js-app js-app-install" href="/login">Open BossKin</a>
     </div>
   </div>
 </dialog>
@@ -620,14 +620,14 @@
     <h3 id="howto-android-h">Install BossKin on Android</h3>
     <p class="sub">Do this on the phone you want to install it on.</p>
     <ol>
-      <li>Tap <b>Open BossKin</b> below — the login page opens in <b>Chrome</b>.</li>
-      <li>Tap the <b>three dots ⋮</b> in the top right corner.</li>
-      <li>Choose <b>Add to Home screen</b> (or <b>Install app</b>), then tap <b>Add</b>.</li>
+      <li>Tap <b>Install</b> below — BossKin opens in <b>Chrome</b>.</li>
+      <li>Tap the <b>Install BossKin</b> at the bottom of the screen, then tap <b>Install</b> when the phone asks you to confirm.</li>
       <li>The BossKin icon appears on your home screen — open it from there and log in.</li>
     </ol>
+    <p class="sub" style="margin-bottom:16px">Don’t see the button? Tap the <b>three dots ⋮</b> → <b>Add to Home screen</b>.</p>
     <div class="acts">
       <button class="btn btn-plain" type="button" data-close>Close</button>
-      <a class="btn btn-primary js-app" href="/login">Open BossKin</a>
+      <a class="btn btn-primary js-app js-app-install" href="/login">Install</a>
     </div>
   </div>
 </dialog>
@@ -722,13 +722,14 @@
       </div>
       <div class="row">
         <label>Phone number<input name="phone" type="tel" required autocomplete="tel"></label>
-        <label>Email<input name="email" type="email" autocomplete="email"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
       </div>
       <label>Number of employees
         <select name="size"><option>Under 20</option><option selected>20 – 100</option><option>100 – 300</option><option>Over 300</option></select>
       </label>
       <label>What do you need to solve?<textarea name="need" rows="3" placeholder="Example: attendance for a 2-shift factory, payroll by work days"></textarea></label>
       <label class="consent"><input type="checkbox" name="consent" value="1"> I agree that BossKin may use the information above to contact me about the trial.</label>
+      <p class="note">Email is required: the trial signup details will be sent to this email. Free 30-day trial, no limit on employees; each email can sign up only once.</p>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn btn-primary" type="submit" style="justify-content:center">Send trial request</button>
       <p id="formMsg" role="status"></p>
@@ -793,10 +794,10 @@
     var L = document.documentElement.lang === 'en' ? 'en' : 'vi';
     var TXT = {
       vi: { phone: 'Điện thoại / Zalo', sending: 'Đang gửi…', required: 'Vui lòng nhập họ tên, công ty và số điện thoại.',
-            ok: 'Đã nhận yêu cầu của bạn.', sent: 'Đã nhận yêu cầu của bạn. Chúng tôi sẽ liên hệ qua số điện thoại bạn để lại.',
+            ok: 'Đã nhận yêu cầu của bạn.', sent: 'Đã nhận yêu cầu của bạn. Vui lòng kiểm tra email (kể cả thư rác) để nhận thông tin tài khoản dùng thử. Chúng tôi cũng sẽ liên hệ qua số điện thoại bạn để lại.',
             fail: 'Chưa gửi được, vui lòng thử lại.', net: 'Không kết nối được máy chủ, vui lòng thử lại.' },
       en: { phone: 'Phone / Zalo', sending: 'Sending…', required: 'Please enter your name, company and phone number.',
-            ok: 'We have received your request.', sent: 'We have received your request. We will contact you on the phone number you left.',
+            ok: 'We have received your request.', sent: 'We have received your request. Please check your email (including spam) for your trial account details. We will also contact you on the phone number you left.',
             fail: 'Could not send, please try again.', net: 'Cannot reach the server, please try again.' }
     }[L];
     // Nhớ ngôn ngữ người dùng chọn bằng nút VI / EN; trang tiếng Việt tự chuyển sang /en/ nếu đã chọn English
@@ -813,6 +814,8 @@
     tg.addEventListener('click', function () { var o = top.classList.toggle('open'); tg.setAttribute('aria-expanded', o); tg.textContent = o ? '✕' : '☰'; });
     document.querySelectorAll('nav.links a').forEach(function (a) { a.addEventListener('click', function () { top.classList.remove('open'); tg.setAttribute('aria-expanded', 'false'); tg.textContent = '☰'; }); });
     document.querySelectorAll('.js-app').forEach(function (a) { if (cfg.appUrl) a.href = cfg.appUrl; else a.hidden = true; });
+    // Nút cài một chạm của Android: mở app kèm ?cai-dat=1 → app hiện thanh "Cài đặt" (frontend/web/index.html)
+    document.querySelectorAll('.js-app-install').forEach(function (a) { if (cfg.appUrl) a.href = cfg.appUrl + (cfg.appUrl.indexOf('?') < 0 ? '?' : '&') + 'cai-dat=1'; });
     document.querySelectorAll('.js-app-row').forEach(function (r) { r.hidden = !cfg.appUrl; });
     // Có apkUrl → nút Android tải file cài; không có → hướng dẫn thêm lối tắt trình duyệt
     document.querySelectorAll('.js-apk').forEach(function (a) { if (cfg.apkUrl) a.href = cfg.apkUrl; });
@@ -852,6 +855,7 @@
         'error.trial.company_required': 'Vui lòng nhập tên công ty.',
         'error.trial.phone_invalid': 'Số điện thoại chưa đúng.',
         'error.trial.email_invalid': 'Email chưa đúng.',
+        'error.trial.email_required': 'Vui lòng nhập email: nội dung đăng ký dùng thử sẽ được gửi về email này.',
         'error.trial.consent_required': 'Vui lòng đánh dấu đồng ý để được liên hệ.',
         'error.trial.too_many': 'Bạn đã gửi nhiều lần, vui lòng thử lại sau ít phút.'
       },
@@ -860,6 +864,7 @@
         'error.trial.company_required': 'Please enter your company name.',
         'error.trial.phone_invalid': 'The phone number is not valid.',
         'error.trial.email_invalid': 'The email is not valid.',
+        'error.trial.email_required': 'Please enter your email: the trial signup details will be sent to it.',
         'error.trial.consent_required': 'Please tick the box to agree to be contacted.',
         'error.trial.too_many': 'You have sent too many requests, please try again in a few minutes.'
       }
@@ -871,9 +876,10 @@
       e.preventDefault();
       var d = new FormData(form);
       if (!d.get('name') || !d.get('company') || !d.get('phone')) { say(TXT.required, '#dc2626'); return; }
+      if (!d.get('email')) { say(ERR['error.trial.email_required'], '#dc2626'); return; }
       if (!d.get('consent')) { say(ERR['error.trial.consent_required'], '#dc2626'); return; }
       var body = { fullName: d.get('name'), companyName: d.get('company'), phone: d.get('phone'), email: d.get('email') || null,
-                   companySize: d.get('size'), need: d.get('need') || null, consent: true, website: d.get('website') || '',
+                   companySize: d.get('size'), need: d.get('need') || null, consent: true, website: d.get('website') || '', language: L,
                    source: (location.host + location.pathname).slice(0, 200) };
       btn.disabled = true; say(TXT.sending, '#475569');
       // Có backend → lưu vào BossKin; không thì Supabase (/admin → Yêu cầu dùng thử đọc cả hai, xem site-config.js).

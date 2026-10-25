@@ -31,11 +31,29 @@ class TimeBandSplitterTest {
     }
 
     @Test
-    @DisplayName("Ca đêm 22:00–06:00 qua nửa đêm: 420 phút trong khung đêm 22–05; 1 giờ 05–06 ngoài mọi khung bị bỏ")
+    @DisplayName("Ca đêm 22:00–06:00 qua nửa đêm: khung đêm 22–05 nhận 420 phút; 1 giờ 05–06 ngoài mọi khung không dồn sang khung nào")
     void overnightShift() {
         var r = TimeBandSplitter.split(BANDS, iv(22, 30), List.of(), 480, 0);
-        assertThat(r.get("DEM").regular()).isEqualTo(480); // tổng nhóm 480, chỉ khung đêm chồng → nhận đủ theo tỉ trọng
+        assertThat(r.get("DEM").regular()).isEqualTo(420);
         assertThat(r.get("NGAY").regular()).isZero();
+    }
+
+    @Test
+    @DisplayName("Ca 05:00–13:00: 2 giờ 05–07 ngoài mọi khung không cộng vào khung ngày, khung ngày chỉ nhận 07–13 = 360 phút")
+    void hoursOutsideBandsStayOutside() {
+        var bands = List.of(new Band("DEM", 0, m(5)), new Band("NGAY", m(7), m(17)), new Band("CHIEU", m(17), m(24)));
+        var r = TimeBandSplitter.split(bands, iv(5, 13), List.of(), 480, 0);
+        assertThat(r.get("NGAY").regular()).isEqualTo(360);
+        assertThat(r.get("DEM").regular()).isZero();
+        assertThat(r.get("CHIEU").regular()).isZero();
+    }
+
+    @Test
+    @DisplayName("Giờ ngoài khung + tổng đã làm tròn: phần khung nhận tỉ lệ theo toàn bộ khoảng giờ")
+    void outsideBandsWithRoundedTotal() {
+        var bands = List.of(new Band("NGAY", m(7), m(17)));
+        var r = TimeBandSplitter.split(bands, iv(5, 17), List.of(), 690, 0);   // 12 giờ, làm tròn xuống 11h30; 10/12 trong khung
+        assertThat(r.get("NGAY").regular()).isEqualTo(575);
     }
 
     @Test

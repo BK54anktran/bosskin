@@ -645,6 +645,8 @@ class AttendanceChangeRequest {
   final int? requestedOvertimeMinutes;
   final String? requestedOvertimeScope;
   final String? requestedOvertimePeriod;
+  final String? requestedOvertimeFrom;
+  final String? requestedOvertimeTo;
   final int? shiftAssignmentId;
   final String? shiftName;
   final String? shiftStart;
@@ -676,6 +678,8 @@ class AttendanceChangeRequest {
     this.requestedOvertimeMinutes,
     this.requestedOvertimeScope,
     this.requestedOvertimePeriod,
+    this.requestedOvertimeFrom,
+    this.requestedOvertimeTo,
     this.shiftAssignmentId,
     this.shiftName,
     this.shiftStart,
@@ -737,6 +741,8 @@ class AttendanceChangeRequest {
           requestedOvertimeScope ?? this.requestedOvertimeScope,
       requestedOvertimePeriod:
           requestedOvertimePeriod ?? this.requestedOvertimePeriod,
+      requestedOvertimeFrom: requestedOvertimeFrom,
+      requestedOvertimeTo: requestedOvertimeTo,
       shiftAssignmentId: shiftAssignmentId ?? this.shiftAssignmentId,
       shiftName: shiftName ?? this.shiftName,
       shiftStart: shiftStart ?? this.shiftStart,
@@ -771,6 +777,8 @@ class AttendanceChangeRequest {
             (j['requestedOvertimeMinutes'] as num?)?.toInt(),
         requestedOvertimeScope: j['requestedOvertimeScope'] as String?,
         requestedOvertimePeriod: j['requestedOvertimePeriod'] as String?,
+        requestedOvertimeFrom: j['requestedOvertimeFrom'] as String?,
+        requestedOvertimeTo: j['requestedOvertimeTo'] as String?,
         shiftAssignmentId: (j['shiftAssignmentId'] as num?)?.toInt(),
         shiftName: j['shiftName'] as String?,
         shiftStart: j['shiftStart'] as String?,

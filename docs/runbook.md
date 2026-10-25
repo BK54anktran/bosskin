@@ -22,6 +22,10 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `JWT_SECRET` | ✔ | ≥ 32 byte ngẫu nhiên: `openssl rand -base64 48`. Thiếu → app không khởi động |
 | `CORS_ALLOWED_ORIGINS` | ✔ (bản web) | `https://app.<tên-miền>,https://<tên-miền trang giới thiệu>` (nhiều giá trị cách dấu phẩy; trang giới thiệu gửi form dùng thử vào API) |
 | `TRIAL_MAX_PER_IP_HOUR` | Không | Số yêu cầu dùng thử tối đa mỗi IP mỗi giờ, mặc định 5 |
+| `TRIAL_AUTO_SIGNUP` | Không | `true` → bật đăng ký dùng thử tự động (V57): form trang giới thiệu → email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày. Cần SMTP bên dưới + `apiUrl` ở `landing/site-config.js` + `CORS_ALLOWED_ORIGINS` có tên miền trang giới thiệu. Mặc định `false` (chỉ lưu yêu cầu) |
+| `APP_SECURITY_LOGIN_MAX_FAILURES`, `APP_SECURITY_LOGIN_WINDOW_MINUTES`, `APP_SECURITY_LOGIN_LOCK_MINUTES` | Không (mặc định 5 / 15 / 15) | Chống dò mật khẩu: sai bấy nhiêu lần trong cửa sổ bấy nhiêu phút thì khoá bấy nhiêu phút. Prod (Vibe Host) đặt `MAX_FAILURES=10` (25/10/2026). Cần khởi động lại API để có hiệu lực |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true`, `SMTP_FROM` | Khi bật dùng thử tự động | SMTP gửi email xác nhận / chào mừng (vd Gmail: `smtp.gmail.com`, 587, mật khẩu ứng dụng; hoặc SES / Brevo). Không đặt host + `SMTP_FROM` thì tính năng tự tắt |
+| `TRIAL_ACTIVATE_URL`, `TRIAL_APP_URL`, `TRIAL_MAX_PER_DAY`, `TRIAL_CONTACT_PHONE` | Không | Trang kích hoạt (`https://bosskin.io.vn/kich-hoat.html`), trang đăng nhập app, trần đăng ký tự động mỗi 24 giờ (mặc định 100), số liên hệ trong email |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Không | Đặt cả hai → yêu cầu dùng thử đọc/ghi bảng `trial_requests` trên Supabase (nguồn chung với trang giới thiệu). Khoá bí mật lấy ở Supabase → Project Settings → API Keys (`sb_secret_…`), chỉ để ở biến môi trường |
 | Secrets Edge Function `notify-trial-request` (đặt ở Supabase, không phải API) | Không | `GMAIL_USER`, `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng Gmail), `NOTIFY_TO`, `CONTACT_PHONE`: gửi email báo + xác nhận cho khách khi có yêu cầu dùng thử mới (xem `landing/README.md`) |
 | `BOOTSTRAP_SYSADMIN_EMAIL`, `BOOTSTRAP_SYSADMIN_PASSWORD` | Lần đầu | Chỉ dùng khi DB chưa có system admin. Xoá sau khi đăng nhập được |
@@ -124,7 +128,8 @@ Workflow **Frontend build** (`.github/workflows/frontend-build.yml`) chạy cho 
 (hoặc chạy tay), gồm job **check** (`flutter analyze` — lỗi mới chặn, chuỗi tiếng Việt viết cứng, `flutter test`) rồi **web**.
 Job **apk** (khoảng 8 phút) **không chạy theo push**: chỉ chạy tay — GitHub → Actions → Frontend build → *Run workflow* → tích ô **apk**
 (APK lỗi không chặn gói web; triển khai web chỉ cần job web xanh).
-Kết quả tải ở GitHub → Actions → lần chạy → *Artifacts*: `bosskin-web-<số>` và `bosskin-apk-<số>`.
+Gói web của nhánh `main` nằm ở release `web-latest` (Docker build lấy từ đó), không lưu artifact; nhánh khác / PR có artifact `bosskin-web-<số>` (giữ 3 ngày). APK: Actions → lần chạy → *Artifacts* `bosskin-apk-<số>` hoặc release `app-latest`.
+Cảnh báo: artifact chiếm hạn mức lưu trữ của GitHub — hết hạn mức thì bước upload artifact đỏ (job web đỏ dù gói đã đăng release); đừng tăng `retention-days`.
 Số build = số lần chạy workflow (versionCode luôn tăng, cài đè được lên bản cũ).
 
 **Biến repo** (Settings → Secrets and variables → Actions → *Variables*):

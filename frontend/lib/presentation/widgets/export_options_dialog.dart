@@ -480,6 +480,7 @@ class _FilterField extends StatelessWidget {
     'filter.grade.payType'        => s.xlFilterPayType,
     'filter.grade.payType.daily'  => s.byDay,
     'filter.grade.payType.hourly' => s.leaveByHour,
+    'filter.grade.payType.monthly' => s.payTypeMonthly,
     'filter.variable.category'    => s.xlFilterVariableCategory,
     _                             => null,
   };

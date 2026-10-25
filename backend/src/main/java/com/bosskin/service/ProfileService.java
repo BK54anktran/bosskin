@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@lombok.extern.slf4j.Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProfileService {
@@ -31,8 +32,10 @@ public class ProfileService {
     private final PasswordEncoder passwordEncoder;
     private final DeptScopeService deptScopeService;
     private final com.bosskin.audit.AuditService audit;
+    private final com.bosskin.audit.LoginEventService loginEvents;
     private final FcmService fcmService;
     private final PushService pushService;
+    private final EmployeeNotifier employeeNotifier;
     private final com.bosskin.repository.FcmTokenRepository fcmTokenRepository;
 
     public ProfileDTO.ProfileResponse getMyProfile(User user) {
@@ -65,6 +68,20 @@ public class ProfileService {
                 user.hasPermission("EMPLOYEE_UPDATE"));
     }
 
+    /** Báo người có quyền sửa nhân viên (trừ người gửi) khi có yêu cầu sửa hồ sơ mới. Lỗi gửi không làm hỏng việc gửi yêu cầu. */
+    private void notifyEditRequest(User sender, Employee emp) {
+        try {
+            for (User u : userRepository.findByCompanyId(sender.getCompanyId())) {
+                if (!u.isEnabled() || u.getId().equals(sender.getId()) || !u.hasPermission("EMPLOYEE_UPDATE")) continue;
+                var loc = com.bosskin.i18n.AppText.localeOf(u.getLanguage());
+                pushService.notifyUser(u, "PROFILE_EDIT", com.bosskin.i18n.AppText.msgIn(loc, "push.profileEdit.title"),
+                    com.bosskin.i18n.AppText.msgIn(loc, "push.profileEdit.body", emp.getFullName()), null);
+            }
+        } catch (RuntimeException ex) {
+            log.warn("Không gửi được thông báo yêu cầu sửa hồ sơ: {}", ex.getMessage());
+        }
+    }
+
     @Transactional
     public ProfileDTO.EditRequestResponse submitEditRequest(User user, ProfileDTO.EditRequestCreate req) {
         Employee emp = getEmployeeOrThrow(user);
@@ -84,7 +101,9 @@ public class ProfileService {
                 .phone(req.getPhone())
                 .personalEmail(req.getPersonalEmail())
                 .build();
-        return toEditRequestResponse(editRequestRepository.save(request));
+        var saved = editRequestRepository.save(request);
+        notifyEditRequest(user, emp);
+        return toEditRequestResponse(saved);
     }
 
     public List<ProfileDTO.EditRequestResponse> getEditRequests(User user, String statusStr, Long departmentId) {
@@ -140,6 +159,7 @@ public class ProfileService {
         account.setMustChangePassword(false);
         userRepository.save(account);
         userSessionRepository.revokeAllByUserId(account.getId());
+        loginEvents.recordInTx(com.bosskin.audit.LoginEventService.PASSWORD_CHANGED, account.getEmail(), "self_change", null, null);
     }
 
     @Transactional
@@ -170,6 +190,7 @@ public class ProfileService {
         audit.log("PROFILE_EDIT_APPROVE").entity("EMPLOYEE", emp.getId()).summary(emp.getEmployeeCode())
             .detail(com.bosskin.audit.AuditService.map(
                 "before", changedFields(req, true), "after", changedFields(req, false))).save();
+        employeeNotifier.notify(emp, "REQUEST_RESULT", "profileApproved", java.util.Map.of("kind", "PROFILE"));
         return toEditRequestResponse(editRequestRepository.save(req));
     }
 
@@ -186,6 +207,7 @@ public class ProfileService {
         req.setAdminNote(body.getAdminNote());
         audit.log("PROFILE_EDIT_REJECT").entity("EMPLOYEE", req.getEmployee().getId())
             .summary(req.getEmployee().getEmployeeCode()).save();
+        employeeNotifier.notify(req.getEmployee(), "REQUEST_RESULT", "profileRejected", java.util.Map.of("kind", "PROFILE"));
         return toEditRequestResponse(editRequestRepository.save(req));
     }
 
@@ -215,6 +237,7 @@ public class ProfileService {
             u.setNotifMissedCheckoutMinutes(req.getMissedCheckoutMinutes());
         }
         if (req.getMissedCheckoutAlert() != null) u.setNotifMissedCheckoutAlert(req.getMissedCheckoutAlert());
+        if (req.getCategories() != null) req.getCategories().forEach((k, v) -> { if (v != null) u.setNotificationCategory(k, v); });
         userRepository.save(u);
         return toNotificationSettingsResponse(u);
     }
@@ -261,7 +284,36 @@ public class ProfileService {
                 .missedCheckoutMinutes(u.effectiveMissedCheckoutMinutes())
                 .manager(u.getEmployeeId() != null && employeeRepository.existsByManagerIdAndStatusNot(
                         u.getEmployeeId(), com.bosskin.entity.Employee.Status.INACTIVE))
+                .available(availableNotifications(u))
+                .categories(User.NOTIF_CATEGORIES.stream().collect(java.util.stream.Collectors.toMap(
+                        c -> c, u::wantsNotification, (a, b) -> a, java.util.LinkedHashMap::new)))
                 .build();
+    }
+
+    /** Mục thông báo nào hiện ở cài đặt: phải đủ quyền VÀ tính năng / cài đặt công ty đang bật, không hiện thừa. */
+    private java.util.Map<String, Boolean> availableNotifications(User detached) {
+        User u = userRepository.findById(detached.getId()).orElse(detached); // bản đang quản lý: công ty / quyền là LAZY
+        var co = u.getCompany();
+        boolean emp = u.getEmployeeId() != null;
+        boolean mgr = emp && employeeRepository.existsByManagerIdAndStatusNot(
+                u.getEmployeeId(), com.bosskin.entity.Employee.Status.INACTIVE);
+        java.util.function.Predicate<String> on = co::hasFeature;
+        var m = new java.util.LinkedHashMap<String, Boolean>();
+        m.put("SHIFT_REMINDER", emp && on.test(com.bosskin.core.CompanyFeatures.SHIFT_REMINDER));
+        m.put("CHECK_IN_OUT", emp && on.test(com.bosskin.core.CompanyFeatures.ATT_SELF));
+        m.put("REQUEST_RESULT", emp && (on.test(com.bosskin.core.CompanyFeatures.LEAVE_BASIC)
+                || on.test(com.bosskin.core.CompanyFeatures.ATT_REQUEST) || on.test(com.bosskin.core.CompanyFeatures.SHIFT_SWAP)));
+        m.put("PAYROLL", emp && on.test(com.bosskin.core.CompanyFeatures.PAY_BASIC));
+        m.put("SHIFT_CHANGED", emp && on.test(com.bosskin.core.CompanyFeatures.SHIFT_SWAP));
+        m.put("SHIFT_REGISTRATION", emp && co.shiftRegistrationActive() && u.hasPermission("SHIFT_REGISTRATION_SELF"));
+        m.put("MANAGER_ATTENDANCE", mgr && on.test(com.bosskin.core.CompanyFeatures.ATT_SELF)
+                && on.test(com.bosskin.core.CompanyFeatures.SHIFT_BASIC));
+        m.put("TEAM_APPROVAL", mgr && co.effectiveApprovalMode() == com.bosskin.entity.Company.ApprovalMode.MANAGER_THEN_HR);
+        m.put("CONTRACT_EXPIRING", u.hasPermission("CONTRACT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_CONTRACT_ALERT));
+        m.put("DOCUMENT_EXPIRING", u.hasPermission("EMPLOYEE_DOCUMENT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_DOCUMENT_ALERT));
+        m.put("PROFILE_EDIT", u.hasPermission("EMPLOYEE_UPDATE"));
+        m.put("WORKFLOW", on.test(com.bosskin.core.CompanyFeatures.WORKFLOW) && co.workflowActive() && (u.hasPermission("WORKFLOW_SUBMIT") || u.hasPermission("WORKFLOW_VIEW") || u.hasPermission("WORKFLOW_MANAGE")));
+        return m;
     }
 
     // ── helpers ─────────────────────────────────────────────────────────

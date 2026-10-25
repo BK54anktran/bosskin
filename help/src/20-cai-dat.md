@@ -25,6 +25,8 @@ Màn **Tổng quan** có thẻ *Hoàn tất thiết lập* cho người nhập �
 
 ## Tab Chung
 
+Các cài đặt xếp thành nhóm gập: **Khu vực & tiền tệ**, **Giờ làm & tính công**, **Cách chấm công**, **Vị trí & thiết bị**, **Phạm vi giờ check-in/out**, **Ca & lịch làm việc**, **Thiết lập phép**, **Người duyệt đơn**, **Lương**. Bấm tên nhóm để mở / đóng, mở được nhiều nhóm cùng lúc. Nút **Lưu** nằm cố định ở đáy màn và lưu mọi thay đổi ở tất cả nhóm, kể cả nhóm đang đóng.
+
 ![Thiết lập chấm công, phép, người duyệt](img:settings-general)
 
 | Mục | Ý nghĩa |
@@ -56,6 +58,7 @@ Màn **Tổng quan** có thẻ *Hoàn tất thiết lập* cho người nhập �
 | Bật kiểm tra vị trí check-in | Bắt nhân viên đứng trong bán kính quanh vị trí công ty (hoặc vị trí riêng của phòng ban). Đặt vị trí bằng bản đồ, nút **Lấy vị trí hiện tại**, nút **Dán link Google Maps** (dán link địa điểm, kể cả link rút gọn, hệ thống tự lấy toạ độ) hoặc nhập vĩ độ / kinh độ |
 | Chỉ chấm công trên thiết bị đã gắn | Lần chấm đầu tự gắn máy; máy khác bị chặn. Đổi máy: nhân sự gỡ thiết bị ở hồ sơ nhân viên |
 | Cho chấm vào / ra khi không được xếp ca | Ngày nhân viên không có ca vẫn chấm vào / ra được nhiều lượt trong ngày (mỗi lượt một dòng công; chưa chấm ra thì chưa vào lượt mới): công không gắn ca, không xét đi muộn, giờ làm theo giờ thực tế, vẫn cần duyệt. Ngày có ca vẫn chấm theo khung giờ ca |
+| Cho nhân viên ghi chú lúc chấm công | Bật (mặc định): màn Check-in có ô ghi chú và Chấm công có tab **Ghi chú**. Tắt: ẩn ô ghi chú và tab; ghi chú đã lưu trước đó vẫn còn ở dữ liệu, ghi chú gửi lên sau khi tắt bị bỏ qua |
 | Hiện vị trí lúc chấm cho quản lý | Bật (mặc định): ô giờ vào / ra ở bảng công và chấm công theo ngày có ghim 📍, bấm để xem bản đồ và mở Google Maps. Tắt: máy chủ không trả toạ độ cho quản lý; nhân viên vẫn xem được vị trí của chính mình |
 | Giờ tối đa của một lượt chấm (không ca) | Hiện khi bật mục trên. Quá số giờ này kể từ lúc chấm vào mà chưa chấm ra thì không chấm ra được nữa — lượt đó coi như không có check-out (nhân viên gửi đơn sửa công, lượt mới vẫn chấm vào được). Để trống = 24 giờ (tối đa 48) |
 | Giờ tối đa được tính công mỗi lượt | Chấm ra muộn hơn vẫn chỉ tính tối đa số giờ này, ví dụ đặt 8: vào 8:00, ra 19:00 vẫn tính 8 giờ. Để trống = không giới hạn (tối đa 24) |

@@ -87,6 +87,9 @@ public class CompanySettingService {
         if (req.getAttendance().getShowPunchLocation() != null) {
             c.setShowPunchLocation(req.getAttendance().getShowPunchLocation());
         }
+        if (req.getAttendance().getPunchNoteEnabled() != null) {
+            c.setPunchNoteEnabled(req.getAttendance().getPunchNoteEnabled());
+        }
         if (req.getAttendance().getCheckInWithoutShift() != null) {
             c.setCheckInWithoutShift(req.getAttendance().getCheckInWithoutShift());
         }
@@ -149,6 +152,9 @@ public class CompanySettingService {
             c.setContractExpiryWarningDays(days);
         }
 
+        if (req.getWorkflow() != null) {
+            c.setWorkflowEnabled(req.getWorkflow().isEnabled());
+        }
         if (req.getShiftRegistration() != null) {
             c.setShiftRegistrationEnabled(req.getShiftRegistration().isEnabled());
         }
@@ -198,6 +204,7 @@ public class CompanySettingService {
                 .deviceBindingEnabled(c.isDeviceBindingEnabled())
                 .checkInWithoutShift(c.isCheckInWithoutShift())
                 .showPunchLocation(c.isShowPunchLocation())
+                .punchNoteEnabled(c.isPunchNoteEnabled())
                 .noShiftMaxSessionHours(c.getNoShiftMaxSessionMinutes() == null ? null : c.getNoShiftMaxSessionMinutes() / 60.0)
                 .noShiftMaxCountedHours(c.getNoShiftMaxCountedMinutes() == null ? null : c.getNoShiftMaxCountedMinutes() / 60.0)
                 .checkInLatitude(c.getCheckInLatitude())
@@ -243,6 +250,9 @@ public class CompanySettingService {
                 .build())
             .timeBand(CompanySettingDTO.TimeBandSetting.builder()
                 .enabled(c.isTimeBandEnabled())
+                .build())
+            .workflow(CompanySettingDTO.WorkflowSetting.builder()
+                .enabled(c.isWorkflowEnabled())
                 .build())
             .build();
     }

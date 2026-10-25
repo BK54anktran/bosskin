@@ -90,6 +90,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading...';
 
   @override
+  String get send => 'Send';
+
+  @override
   String get sendRequest => 'Send request';
 
   @override
@@ -312,6 +315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginCompanyInactive =>
       'This company has been deactivated. Please contact the administrator.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'This account is temporarily locked after too many failed attempts. Please try again in 15 minutes or ask an administrator to reset the password.';
 
   @override
   String get impersonatingCompanyNotice =>
@@ -806,6 +813,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otDayNight => 'Day / night OT';
+
+  @override
+  String get overtimeFromTime => 'From';
+
+  @override
+  String get overtimeToTime => 'To';
 
   @override
   String get otScope => 'OT scope';
@@ -1693,9 +1706,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companySettings => 'Company settings';
 
   @override
-  String get companySettingAttendanceTitle => 'Attendance settings';
-
-  @override
   String get companySettingDayNightMode => 'Enable day/night mode';
 
   @override
@@ -1974,6 +1984,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payTypeHourly => 'Hourly';
+
+  @override
+  String get payTypeMonthly => 'Monthly';
+
+  @override
+  String get payMonthShort => 'Monthly';
+
+  @override
+  String get unitMonth => 'month';
 
   @override
   String get baseRate => 'Base rate';
@@ -2986,9 +3005,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelFilterAll => 'All';
 
   @override
-  String get notificationSettings => 'Notification settings';
-
-  @override
   String get shiftReminderTitle => 'Shift reminder';
 
   @override
@@ -3808,34 +3824,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkInWithoutShiftHint =>
       'On days without a shift, employees can still check in and out once; the record has no shift, lateness is not checked, hours follow actual times and still need approval.';
-
-  @override
-  String get showPunchLocationEnabled =>
-      'Show check-in location to managers';
-
-  @override
-  String get showPunchLocationHint =>
-      'Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.';
-
-  @override
-  String get punchDetailRaw =>
-      'Actual punch time';
-
-  @override
-  String get punchDetailCounted =>
-      'Counted time';
-
-  @override
-  String get punchDetailManual =>
-      'Manually edited time';
-
-  @override
-  String get punchDetailManualNote =>
-      'Edit note';
-
-  @override
-  String get punchDetailApprovedBy =>
-      'Approved by';
 
   @override
   String get attendanceNoShiftFreeCheckIn =>
@@ -5534,6 +5522,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Importing for the first time? Download the template, fill it in using the Guide sheet, then choose the file below.';
 
   @override
+  String get companyPlan => 'Usage status';
+
+  @override
+  String get companyPlanActive => 'In use';
+
+  @override
+  String get companyPlanTrial => 'Trial';
+
+  @override
+  String get companyTrialExpiresAt => 'Trial expires';
+
+  @override
+  String companyTrialUntil(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
+  String companyTrialExpiredOn(String date) {
+    return 'Trial expired $date';
+  }
+
+  @override
   String get editCompany => 'Edit company';
 
   @override
@@ -5576,9 +5586,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shiftRegTab => 'Registration';
-
-  @override
-  String get shiftRegSettingTitle => 'Schedule registration';
 
   @override
   String get shiftRegSettingEnabled =>
@@ -6181,13 +6188,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No device receives push alerts yet — turn on a reminder below and save on your phone.';
 
   @override
-  String get managerAlertsTitle => 'Manager alerts';
-
-  @override
-  String get managerAlertsDesc =>
-      'Shown only if you are a direct manager. Sent to the device that receives your alerts and kept in your inbox.';
-
-  @override
   String get lateAlertTitle => 'Employee is late';
 
   @override
@@ -6378,9 +6378,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shiftLocationSettingTitle => 'Work locations';
-
-  @override
   String get shiftLocationSettingEnabled => 'Assign a work location to shifts';
 
   @override
@@ -6457,9 +6454,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get punchNoteHint => 'Saved with this check-in / check-out';
-
-  @override
-  String get timeBandSettingTitle => 'Pay time bands';
 
   @override
   String get timeBandSettingEnabled => 'Split worked hours by time band';
@@ -6577,13 +6571,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActAttendanceRecalcBands => 'Recalculate time-band hours';
 
   @override
+  String get showPunchLocationEnabled => 'Show check-in location to managers';
+
+  @override
+  String get showPunchLocationHint =>
+      'Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.';
+
+  @override
+  String get punchDetailRaw => 'Actual punch time';
+
+  @override
+  String get punchDetailCounted => 'Counted time';
+
+  @override
+  String get punchDetailManual => 'Manually edited time';
+
+  @override
+  String get punchDetailManualNote => 'Edit note';
+
+  @override
+  String get punchDetailApprovedBy => 'Approved by';
+
+  @override
   String get moreActions => 'More actions';
 
   @override
   String get quickSetupTitle => 'Quick setup';
 
   @override
-  String get quickSetupIntro => 'Enter your starting data in 5 steps. Best done in order, and every step can be skipped.';
+  String get quickSetupIntro =>
+      'Enter your starting data in 5 steps. Best done in order, and every step can be skipped.';
 
   @override
   String quickSetupStepOf(int n, int total) {
@@ -6618,7 +6635,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickSetupModeForm => 'One by one';
 
   @override
-  String get quickSetupGridHint => 'Type directly, or paste several rows from Excel into the first cell of the table.';
+  String get quickSetupGridHint =>
+      'Type directly, or paste several rows from Excel into the first cell of the table.';
 
   @override
   String get quickSetupAddRows => 'Add 5 rows';
@@ -6647,10 +6665,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickSetupFinish => 'Finish';
 
   @override
-  String get quickSetupExcelHint => 'Download the template, fill it in, then pick the file to preview before saving.';
+  String get quickSetupExcelHint =>
+      'Download the template, fill it in, then pick the file to preview before saving.';
 
   @override
-  String get quickSetupFormHint => 'Open the management screen to add items one by one with a form.';
+  String get quickSetupFormHint =>
+      'Open the management screen to add items one by one with a form.';
 
   @override
   String get quickSetupOpenScreen => 'Open management screen';
@@ -6672,7 +6692,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quickSetupAllDone => 'All 5 steps are done. Your company is ready to use.';
+  String get quickSetupAllDone =>
+      'All 5 steps are done. Your company is ready to use.';
 
   @override
   String quickSetupCardTitle(int done, int total) {
@@ -6680,7 +6701,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quickSetupCardBody => 'Once done, you can track attendance and run payroll right away.';
+  String get quickSetupCardBody =>
+      'Once done, you can track attendance and run payroll right away.';
 
   @override
   String get quickSetupCardAction => 'Continue setup';
@@ -6690,4 +6712,491 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickSetupPaste => 'Paste from Excel';
+
+  @override
+  String get punchNoteEnabled =>
+      'Let employees add a note when checking in / out';
+
+  @override
+  String get attendanceNotesSearchHint => 'Search by employee name or code';
+
+  @override
+  String get attendanceNotesEmpty => 'No notes in this date range';
+
+  @override
+  String get attendanceNotesColKind => 'Type';
+
+  @override
+  String get attendanceNotesColTime => 'Time';
+
+  @override
+  String get attendanceSheetTab => 'Timesheet';
+
+  @override
+  String get companyGroupWorkTime => 'Work hours & time bands';
+
+  @override
+  String get companyGroupPunchMode => 'How employees check in';
+
+  @override
+  String get companyGroupLocationDevice => 'Location & device';
+
+  @override
+  String get companyGroupShiftSchedule => 'Shifts & scheduling';
+
+  @override
+  String get notifGroupMine => 'Mine';
+
+  @override
+  String get notifGroupManager => 'Manager';
+
+  @override
+  String get notifGroupHr => 'HR & admin';
+
+  @override
+  String notifGroupCount(int on, int total) {
+    return '$on/$total on';
+  }
+
+  @override
+  String get notifCatRequestResultTitle => 'Request results';
+
+  @override
+  String get notifCatRequestResultDesc =>
+      'Leave, attendance correction, shift swap, profile change and document approved or rejected';
+
+  @override
+  String get notifCatPayrollTitle => 'Payslip';
+
+  @override
+  String get notifCatPayrollDesc => 'Payslip approved, salary paid';
+
+  @override
+  String get notifCatShiftChangedTitle => 'Shift changed';
+
+  @override
+  String get notifCatShiftChangedDesc =>
+      'A colleague swapped a shift with you and it was approved';
+
+  @override
+  String get notifCatShiftRegistrationTitle => 'Schedule registration open';
+
+  @override
+  String get notifCatShiftRegistrationDesc =>
+      'A new work schedule registration round opened';
+
+  @override
+  String get notifCatTeamApprovalTitle => 'Requests waiting for me';
+
+  @override
+  String get notifCatTeamApprovalDesc =>
+      'Leave, attendance correction and shift swap from people you manage';
+
+  @override
+  String get notifCatContractExpiringTitle => 'Contracts expiring';
+
+  @override
+  String get notifCatContractExpiringDesc =>
+      'At the warning days, 7 days and 0 days left';
+
+  @override
+  String get notifCatDocumentExpiringTitle => 'Documents expiring';
+
+  @override
+  String get notifCatDocumentExpiringDesc =>
+      'At the warning days, 7 days and 0 days left';
+
+  @override
+  String get notifCatProfileEditTitle => 'New profile change request';
+
+  @override
+  String get notifCatProfileEditDesc =>
+      'An employee requested a change to their profile';
+
+  @override
+  String get featureWorkflow =>
+      'Custom workflows (request templates + approval chain)';
+
+  @override
+  String get wfTitle => 'Workflows';
+
+  @override
+  String get wfTemplatesTitle => 'Request templates & workflows';
+
+  @override
+  String get wfTabMine => 'My requests';
+
+  @override
+  String get wfTabPending => 'Waiting for me';
+
+  @override
+  String get wfSearchHint => 'Search by request or requester';
+
+  @override
+  String get wfSettingEnabled =>
+      'Enable custom workflows (request templates, multi-step approval)';
+
+  @override
+  String get wfFilterScope => 'Show';
+
+  @override
+  String get wfFilterStatus => 'Status';
+
+  @override
+  String get wfFilterTemplate => 'Template';
+
+  @override
+  String get wfFilterAll => 'All';
+
+  @override
+  String get wfTabAll => 'All requests';
+
+  @override
+  String get wfCreate => 'New request';
+
+  @override
+  String get wfPickTemplate => 'Choose a template';
+
+  @override
+  String get wfNoTemplates => 'No active request template yet';
+
+  @override
+  String get wfEmptyMine => 'You have not submitted any request';
+
+  @override
+  String get wfEmptyPending => 'No request is waiting for your approval';
+
+  @override
+  String get wfEmptyAll => 'No request yet';
+
+  @override
+  String get wfStatusPending => 'Pending';
+
+  @override
+  String get wfStatusNeedsInfo => 'Needs info';
+
+  @override
+  String get wfStatusApproved => 'Approved';
+
+  @override
+  String get wfStatusRejected => 'Rejected';
+
+  @override
+  String get wfStatusCancelled => 'Cancelled';
+
+  @override
+  String get wfSubmit => 'Submit';
+
+  @override
+  String get wfResubmit => 'Resubmit';
+
+  @override
+  String get wfCancelRequest => 'Cancel request';
+
+  @override
+  String get wfCancelConfirm => 'Cancel this request?';
+
+  @override
+  String get wfApprove => 'Approve';
+
+  @override
+  String get wfReject => 'Reject';
+
+  @override
+  String get wfRequestInfo => 'Request more info';
+
+  @override
+  String get wfNoteLabel => 'Note';
+
+  @override
+  String get wfFiles => 'Attachments';
+
+  @override
+  String get wfAddFile => 'Add file / photo';
+
+  @override
+  String get wfPath => 'Request path';
+
+  @override
+  String get wfHistory => 'History';
+
+  @override
+  String wfStepOf(int current, int total, String name) {
+    return 'Step $current/$total: $name';
+  }
+
+  @override
+  String get wfActionSubmit => 'Submitted';
+
+  @override
+  String get wfActionApprove => 'Approved';
+
+  @override
+  String get wfActionReject => 'Rejected';
+
+  @override
+  String get wfActionRequestInfo => 'Requested more info';
+
+  @override
+  String get wfActionResubmit => 'Resubmitted';
+
+  @override
+  String get wfActionCancel => 'Cancelled';
+
+  @override
+  String get wfYes => 'Yes';
+
+  @override
+  String get wfNo => 'No';
+
+  @override
+  String get wfAddTemplate => 'Add workflow';
+
+  @override
+  String get wfTemplatesEmpty =>
+      'No workflow yet. Click \"Add workflow\" to build your first request template.';
+
+  @override
+  String wfDeleteTemplateConfirm(String name) {
+    return 'Delete workflow \"$name\"? Requests already submitted stay viewable.';
+  }
+
+  @override
+  String get wfTplName => 'Workflow name';
+
+  @override
+  String get wfTplDescription => 'Description';
+
+  @override
+  String get wfTplActive => 'In use';
+
+  @override
+  String get wfTplInactive => 'Paused';
+
+  @override
+  String get wfSectionFields => 'Form';
+
+  @override
+  String get wfSectionSteps => 'Approval chain';
+
+  @override
+  String get wfAddField => 'Add field';
+
+  @override
+  String get wfAddStep => 'Add approval step';
+
+  @override
+  String get wfFieldLabel => 'Field name';
+
+  @override
+  String get wfFieldType => 'Field type';
+
+  @override
+  String get wfFieldRequired => 'Required';
+
+  @override
+  String get wfFieldOptions => 'Options (one per line)';
+
+  @override
+  String get wfTypeText => 'Short text';
+
+  @override
+  String get wfTypeTextarea => 'Long text';
+
+  @override
+  String get wfTypeNumber => 'Number';
+
+  @override
+  String get wfTypeMoney => 'Money';
+
+  @override
+  String get wfTypeDate => 'Date';
+
+  @override
+  String get wfTypeSelect => 'Choose one';
+
+  @override
+  String get wfTypeBool => 'Yes / no';
+
+  @override
+  String get wfTypeFile => 'File / photo';
+
+  @override
+  String get wfTypeEmployee => 'Employee';
+
+  @override
+  String get wfStepName => 'Step name';
+
+  @override
+  String get wfStepKind => 'Approver';
+
+  @override
+  String get wfStepLevel => 'Manager level';
+
+  @override
+  String get wfStepRole => 'Pick a role';
+
+  @override
+  String get wfStepUser => 'Pick a person';
+
+  @override
+  String get wfKindDirectManager => 'Direct manager';
+
+  @override
+  String get wfKindManagerLevel => 'Manager\'s manager';
+
+  @override
+  String get wfKindRole => 'A role';
+
+  @override
+  String get wfKindUser => 'A specific person';
+
+  @override
+  String get wfNameRequired => 'Please enter a workflow name';
+
+  @override
+  String get wfFieldNameRequired => 'Please name every field';
+
+  @override
+  String wfFieldsCount(int count) {
+    return '$count fields';
+  }
+
+  @override
+  String wfStepsCount(int count) {
+    return '$count approval steps';
+  }
+
+  @override
+  String get notifCatWorkflowTitle => 'Workflow requests';
+
+  @override
+  String get notifCatWorkflowDesc =>
+      'A request is waiting for you, results of requests you submitted';
+
+  @override
+  String get permUiWorkflowSubmit => 'Workflows menu (submit requests)';
+
+  @override
+  String get permUiWorkflowView => 'View all workflow requests';
+
+  @override
+  String get permDescWorkflowView =>
+      'See every workflow request in the company, within the department scope';
+
+  @override
+  String get permUiWorkflowManage => 'Build request templates and workflows';
+
+  @override
+  String get permDescWorkflowSubmit =>
+      'Submit requests from the company\'s own workflows, see your own requests';
+
+  @override
+  String get permDescWorkflowManage =>
+      'Create / edit workflows and request templates';
+
+  @override
+  String get auditActWorkflowTemplateCreate => 'Create workflow';
+
+  @override
+  String get auditActWorkflowTemplateUpdate => 'Edit workflow';
+
+  @override
+  String get auditActWorkflowTemplateDelete => 'Delete workflow';
+
+  @override
+  String get auditActWorkflowSubmit => 'Submit workflow request';
+
+  @override
+  String get auditActWorkflowResubmit => 'Resubmit workflow request';
+
+  @override
+  String get auditActWorkflowApprove => 'Approve workflow request';
+
+  @override
+  String get auditActWorkflowReject => 'Reject workflow request';
+
+  @override
+  String get auditActWorkflowRequestInfo => 'Request info on workflow request';
+
+  @override
+  String get auditActWorkflowCancel => 'Cancel workflow request';
+
+  @override
+  String get auditActWorkflowFileView => 'View workflow request file';
+
+  @override
+  String get wfSource => 'Options source';
+
+  @override
+  String get wfSourceCustom => 'Type my own list';
+
+  @override
+  String get wfSourceDepartment => 'Departments';
+
+  @override
+  String get wfSourcePosition => 'Positions';
+
+  @override
+  String get wfSourceSalaryGrade => 'Salary grades';
+
+  @override
+  String get wfSourceLeaveType => 'Leave types';
+
+  @override
+  String get wfSourceWorkShift => 'Shifts';
+
+  @override
+  String get wfSourceWorkLocation => 'Work locations';
+
+  @override
+  String get wfNoMatch => 'No match';
+
+  @override
+  String get wfClearSelection => 'Clear selection';
+
+  @override
+  String get wfStatusActionFailed => 'Action failed';
+
+  @override
+  String get wfActionDone => 'Action executed';
+
+  @override
+  String get wfActionFailed => 'Action failed';
+
+  @override
+  String get wfAddAction => 'Add action';
+
+  @override
+  String get wfActionKind => 'Action';
+
+  @override
+  String get wfActKindSalaryGrade => 'Change salary grade';
+
+  @override
+  String get wfActKindPosition => 'Change position';
+
+  @override
+  String get wfActKindTransfer => 'Transfer department';
+
+  @override
+  String get wfActEmployeeField => 'Employee from field';
+
+  @override
+  String get wfActValueField => 'New value from field';
+
+  @override
+  String get wfActDateField => 'Effective date from field';
+
+  @override
+  String get wfRetryAction => 'Retry action';
+
+  @override
+  String get auditActWorkflowActionDone => 'Workflow action executed';
+
+  @override
+  String get auditActWorkflowActionFailed => 'Workflow action failed';
+
+  @override
+  String get auditActWorkflowActionRetry => 'Workflow action retried';
 }

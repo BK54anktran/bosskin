@@ -139,7 +139,7 @@ QUY TẮC HÌNH ẢNH (rất quan trọng):
 4. Cảnh nền (người thật, quán, văn phòng): cảnh đời thường ở Việt Nam hoặc không lộ quốc gia (tay gõ máy tính, nhìn đồng hồ, quán cà phê, bàn làm việc); không có chữ nước ngoài, không logo thương hiệu khác.
 5. Chuyển cảnh: cắt nhanh hoặc mờ nhẹ, KHÔNG làm tối đen giữa các cảnh. Video liên tục, toàn màn hình, không viền, không nền màu khối.
 6. Phụ đề tiếng Việt cố định ở 1/3 dưới màn hình, chữ trắng viền tối, mỗi lần 1 câu ngắn khớp giọng đọc. Không lặp chữ nhỏ trùng với phụ đề. Không thêm chữ nào ngoài lời đọc và câu kết.
-7. Cảnh cuối (3–4 giây): logo BossKin + câu "Dùng thử miễn phí 60 ngày" + địa chỉ "bosskin.io.vn". Không thêm số điện thoại hay thông tin khác.
+7. Cảnh cuối (3–4 giây): logo BossKin + câu "Dùng thử miễn phí 30 ngày" + địa chỉ "bosskin.io.vn". Không thêm số điện thoại hay thông tin khác.
 8. Không nhạc ồn; nếu có nhạc nền thì rất nhỏ, không lời.
 
 DANH SÁCH ẢNH APP (tải từ các link, dùng đúng mục đích ghi bên cạnh):

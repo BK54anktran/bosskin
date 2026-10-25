@@ -224,16 +224,20 @@ class _GradeCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: (g.payType == PayType.hourly ? AppTheme.warning : AppTheme.primary)
+                          color: (g.payType == PayType.hourly ? AppTheme.warning : g.payType == PayType.monthly ? AppTheme.secondary : AppTheme.primary)
                               .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          g.payType == PayType.hourly ? s.payHourShort : s.payDayShort,
+                          switch (g.payType) {
+                            PayType.hourly => s.payHourShort,
+                            PayType.monthly => s.payMonthShort,
+                            PayType.daily => s.payDayShort,
+                          },
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: g.payType == PayType.hourly ? AppTheme.warning : AppTheme.primary,
+                            color: g.payType == PayType.hourly ? AppTheme.warning : g.payType == PayType.monthly ? AppTheme.secondary : AppTheme.primary,
                           ),
                         ),
                       ),
@@ -247,7 +251,7 @@ class _GradeCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${_currFmt.format(g.baseRate)}${currencySuffix()} / ${g.payType == PayType.hourly ? s.unitHour : s.unitDay}',
+                    '${_currFmt.format(g.baseRate)}${currencySuffix()} / ${switch (g.payType) { PayType.hourly => s.unitHour, PayType.monthly => s.unitMonth, PayType.daily => s.unitDay }}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppTheme.secondary,
@@ -315,7 +319,11 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
       _codeCtrl.text = e.code;
       _nameCtrl.text = e.name;
       _rateCtrl.text = e.baseRate.toStringAsFixed(0);
-      _payType = e.payType == PayType.hourly ? 'HOURLY' : 'DAILY';
+      _payType = switch (e.payType) {
+        PayType.hourly => 'HOURLY',
+        PayType.monthly => 'MONTHLY',
+        PayType.daily => 'DAILY',
+      };
       _deptId = e.departmentId;
     }
   }
@@ -440,31 +448,20 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
               decoration: InputDecoration(labelText: s.salaryGradeName),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: RadioListTile<String>(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(s.payTypeDaily, style: const TextStyle(fontSize: 13)),
-                    value: 'DAILY',
-                    groupValue: _payType,
-                    onChanged: (v) => setState(() => _payType = v!),
-                  ),
-                ),
-                Expanded(
-                  child: RadioListTile<String>(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(s.payTypeHourly, style: const TextStyle(fontSize: 13)),
-                    value: 'HOURLY',
-                    groupValue: _payType,
-                    onChanged: (v) => setState(() => _payType = v!),
-                  ),
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 'DAILY', label: Text(s.payTypeDaily)),
+                  ButtonSegment(value: 'HOURLY', label: Text(s.payTypeHourly)),
+                  ButtonSegment(value: 'MONTHLY', label: Text(s.payTypeMonthly)),
+                ],
+                selected: {_payType},
+                onSelectionChanged: (v) => setState(() => _payType = v.first),
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _rateCtrl,
               decoration: InputDecoration(

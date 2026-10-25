@@ -10,11 +10,13 @@ you only need to generate, check, approve and pay in the first tab.
 
 ## Salary grades
 
-Each grade is a group with its own way of paying: **daily** or **hourly**, with a rate. An employee is linked to one grade (in their profile). A grade that employees use (now or in their job history) cannot be deleted: change those employees' grade first.
+Each grade is a group with its own way of paying: **daily**, **hourly** or **monthly**, with a rate (monthly grade: enter the full monthly salary; daily rate = monthly salary / standard work days, and unpaid leave or a mid-month start is deducted by standard days in the formula, e.g. `ROUND(MIN(BASE_RATE, BASE_RATE / STANDARD_WORK_DAYS * (PRESENT_DAYS + PAID_LEAVE_DAYS)))`). An employee is linked to one grade (in their profile). A grade that employees use (now or in their job history) cannot be deleted: change those employees' grade first.
 
 ![Salary grades](img:salary-grades)
 
 **Payslip shows 0 although bands exist?** Attendance approved before the bands were defined has no band hours. An Admin opens *Settings → General → Pay time bands* → **Recalculate time-band hours for approved attendance** (pick a date range), then opens the draft payslip and presses **Recalculate by formula**.
+
+**OT multipliers (150 %, 200 %…) are set by the company:** the system has no built-in OT multiplier — `<NAME>_OT` is only hours, and `BAND_OT_PAY` = OT hours × band rate (100 %). Create a Global variable (for example `OT_FACTOR` = `1.5`) on the **Variables** tab and multiply it in the formula, e.g. `TIME_17_24_OT * TIME_17_24_RATE * OT_FACTOR`. Hours outside every band stay regular hours (`DAY_HOURS` / `NIGHT_HOURS`) and are not pushed into any band; subtract them in the formula if you need to separate them.
 
 **Rates by time band** (when the company enabled *Pay time bands* in Settings): the salary grade dialog gets a rate field per band (e.g. 07:00–17:00 = 30,000, 17:00–22:00 = 50,000, 22:00–05:00 = 90,000). Empty = rate not set; if some bands have a rate and an employee worked in a band without one, payroll calculation reports an error.
 
@@ -30,6 +32,9 @@ Custom variables (attendance bonus, coefficients, etc.) used in formulas. There 
 | `CONTRACT_SALARY`, `ALLOWANCE_<code>` | Salary and allowances under the contract / appendix in effect during the period |
 | `INSURANCE_BASE`, `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` | Insurance salary (with floor / cap applied) and each insurance contribution paid by the employee |
 | `PIT` | Personal income tax (PIT) calculated under the current tax table |
+| `BONUS`, `ALLOWANCE_MANUAL`, `OTHER_DEDUCTIONS` | Bonus, allowance and other deductions entered by hand on the draft payroll |
+
+A Global variable cannot reuse a system variable name above; only `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` and `PIT` may be redefined by the company with a Global variable of the same name.
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Personal deduction, number of dependents, total family deduction |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Paid holiday days, hours worked on holidays |
 | `<NAME>`, `<NAME>_OT`, `<NAME>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | With *Pay time bands* on: each band has regular hours, overtime hours and the salary grade's rate; `BAND_PAY` = sum of hours × band rates, `BAND_OT_PAY` = sum of OT hours × band rates (before any OT multiplier) |

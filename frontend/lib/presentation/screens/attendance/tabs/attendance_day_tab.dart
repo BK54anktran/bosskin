@@ -37,7 +37,11 @@ class AttendanceDayTabKey extends GlobalKey<_AttendanceDayTabState> {
 // ── Tab widget ────────────────────────────────────────────────────────────────
 
 class AttendanceDayTab extends StatefulWidget {
-  const AttendanceDayTab({super.key});
+  /// Ô chọn cách xem (Theo ngày / Tuần / Theo tháng / Khoảng thời gian) do màn Chấm công đặt vào đầu thanh bộ lọc.
+  final Widget? modeSelector;
+  /// Nút "⋯" thao tác (điện thoại, khi màn không có thanh tab) đặt cuối hàng điều hướng.
+  final Widget? trailing;
+  const AttendanceDayTab({super.key, this.modeSelector, this.trailing});
 
   @override
   State<AttendanceDayTab> createState() => _AttendanceDayTabState();
@@ -591,50 +595,41 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Toolbar
+        // Toolbar: cách xem + ngày + phòng ban + làm mới + chọn nhiều (điện thoại: hai hàng gọn)
         Container(
           color: AppTheme.background,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              IconButton(icon: const Icon(Icons.chevron_left, size: 20),
-                  onPressed: () { setState(() { _date = _date.subtract(const Duration(days: 1)); _page = 0; }); _loadRows(); },
-                  padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28)),
-              InkWell(
-                onTap: _pickDate, borderRadius: BorderRadius.circular(6),
-                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: Text(_dayLabel(_date),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
-              ),
-              IconButton(icon: const Icon(Icons.chevron_right, size: 20),
-                  onPressed: () { setState(() { _date = _date.add(const Duration(days: 1)); _page = 0; }); _loadRows(); },
-                  padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28)),
-            ]),
-            const SizedBox(height: 4),
-            Row(children: [
-              DepartmentPickerField(
-                departments: _depts, value: _filterDept, label: s.departmentShort,
-                allowAll: true, compact: true,
-                onChanged: (v) { setState(() { _filterDept = v; _page = 0; }); _loadRows(); },
-              ),
-              const SizedBox(width: 8),
-              if (_loading)
-                const Padding(padding: EdgeInsets.only(right: 8),
-                    child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
-              TextButton.icon(onPressed: _loadRows,
-                  icon: const Icon(Icons.refresh, size: 18), label: Text(s.refresh)),
-              const Spacer(),
-            ]),
-          ]),
-        ),
-        const Divider(height: 1),
-        // Checklist toolbar
-        Container(
-          color: AppTheme.background,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Row(children: [
-            const Spacer(),
-            Tooltip(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: LayoutBuilder(builder: (context, c) {
+            final narrow = c.maxWidth < 760;
+            final prev = IconButton(icon: const Icon(Icons.chevron_left, size: 20),
+                onPressed: () { setState(() { _date = _date.subtract(const Duration(days: 1)); _page = 0; }); _loadRows(); },
+                padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28));
+            final next = IconButton(icon: const Icon(Icons.chevron_right, size: 20),
+                onPressed: () { setState(() { _date = _date.add(const Duration(days: 1)); _page = 0; }); _loadRows(); },
+                padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28));
+            final label = InkWell(
+              onTap: _pickDate, borderRadius: BorderRadius.circular(6),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(narrow
+                            ? (widget.trailing != null
+                                ? DateFormat('dd/MM/yyyy').format(_date)   // thêm nút ⋯ nên hàng chật: bỏ thứ để chữ không bị co nhỏ
+                                : '${weekdayShort(context, _date.weekday)}, ${DateFormat('dd/MM/yyyy').format(_date)}')
+                            : _dayLabel(_date),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  )),
+            );
+            final dept = DepartmentPickerField(
+              departments: _depts, value: _filterDept, label: s.departmentShort,
+              allowAll: true, compact: true,
+              onChanged: (v) { setState(() { _filterDept = v; _page = 0; }); _loadRows(); },
+            );
+            final loading = _loading
+                ? const Padding(padding: EdgeInsets.only(right: 8),
+                    child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
+                : const SizedBox.shrink();
+            final checklist = Tooltip(
               message: s.bulkEdit,
               child: IconButton(
                 icon: Icon(Icons.checklist_outlined, size: 20,
@@ -649,9 +644,39 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
-            ),
-          ]),
+            );
+            if (narrow) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  if (widget.modeSelector != null) ...[widget.modeSelector!, const SizedBox(width: 4)],
+                  prev,
+                  Expanded(child: Center(child: label)),
+                  next,
+                  loading,
+                  IconButton(icon: const Icon(Icons.refresh, size: 20), tooltip: s.refresh, onPressed: _loadRows,
+                      padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 32, minHeight: 32)),
+                  checklist,
+                  if (widget.trailing != null) widget.trailing!,
+                ]),
+                const SizedBox(height: 8),
+                dept,
+              ]);
+            }
+            return Row(children: [
+              if (widget.modeSelector != null) ...[widget.modeSelector!, const SizedBox(width: 12)],
+              prev, label, next,
+              const SizedBox(width: 12),
+              dept,
+              const SizedBox(width: 8),
+              loading,
+              TextButton.icon(onPressed: _loadRows,
+                  icon: const Icon(Icons.refresh, size: 18), label: Text(s.refresh)),
+              const Spacer(),
+              checklist,
+            ]);
+          }),
         ),
+        const Divider(height: 1),
         // Bulk action bar
         if (_daySelectionMode)
           Container(

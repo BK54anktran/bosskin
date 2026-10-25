@@ -20,6 +20,16 @@ class TimeTextTest {
     }
 
     @Test
+    void normalizesThreeAndFourDigits() {
+        assertThat(TimeText.normalize("705")).isEqualTo("07:05");
+        assertThat(TimeText.normalize("750")).isEqualTo("07:50");
+        assertThat(TimeText.normalize("1730")).isEqualTo("17:30");
+        assertThat(TimeText.normalize("0730")).isEqualTo("07:30");
+        assertThat(TimeText.normalize("1260")).isEqualTo("1260");
+        assertThat(TimeText.normalize("789")).isEqualTo("789");
+    }
+
+    @Test
     void keepsInvalidOrBlankAsIs() {
         assertThat(TimeText.normalize("24")).isEqualTo("24");
         assertThat(TimeText.normalize("12:60")).isEqualTo("12:60");

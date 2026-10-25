@@ -24,6 +24,11 @@ public class AttendanceRequestDTO {
         private Integer requestedOvertimeMinutes;
         private AttendanceRequest.OvertimeScope requestedOvertimeScope;
         private AttendanceRequest.OvertimePeriod requestedOvertimePeriod;
+        /** V49: khoảng giờ OT (đơn OT); đến ≤ từ nghĩa là qua nửa đêm. Có khoảng giờ thì bỏ qua số phút / phạm vi / ngày-đêm. */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime requestedOvertimeFrom;
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime requestedOvertimeTo;
         private Long shiftAssignmentId;
         @Size(max = 1000)
         private String note;
@@ -46,6 +51,10 @@ public class AttendanceRequestDTO {
         private Integer requestedOvertimeMinutes;
         private AttendanceRequest.OvertimeScope requestedOvertimeScope;
         private AttendanceRequest.OvertimePeriod requestedOvertimePeriod;
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime requestedOvertimeFrom;
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime requestedOvertimeTo;
         private Long shiftAssignmentId;
         private String shiftName;
         @JsonFormat(pattern = "HH:mm")
@@ -83,6 +92,8 @@ public class AttendanceRequestDTO {
                 .requestedOvertimeMinutes(r.getRequestedOvertimeMinutes())
                 .requestedOvertimeScope(r.getRequestedOvertimeScope())
                 .requestedOvertimePeriod(r.getRequestedOvertimePeriod())
+                .requestedOvertimeFrom(r.getRequestedOvertimeFrom())
+                .requestedOvertimeTo(r.getRequestedOvertimeTo())
                 .shiftAssignmentId(r.getShiftAssignment() != null ? r.getShiftAssignment().getId() : null)
                 .shiftName(r.getShiftAssignment() != null && r.getShiftAssignment().getShift() != null
                     ? r.getShiftAssignment().getShift().getName()

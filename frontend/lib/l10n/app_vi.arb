@@ -27,6 +27,7 @@
   "retry": "Thử lại",
   "close": "Đóng",
   "loading": "Đang tải...",
+  "send": "Gửi",
   "sendRequest": "Gửi yêu cầu chỉnh sửa",
   "saveChanges": "Lưu thay đổi",
   "editInfoTitle": "Yêu cầu chỉnh sửa thông tin cá nhân",
@@ -100,6 +101,7 @@
   "serverHint": "http://192.168.x.x:8080",
   "loginFailed": "Email hoặc mật khẩu không đúng",
   "loginCompanyInactive": "Công ty đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.",
+  "loginTooManyAttempts": "Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút hoặc nhờ quản trị đặt lại mật khẩu.",
   "impersonatingCompanyNotice": "Bạn đang đăng nhập với vai trò quản trị viên hệ thống.\nMàn hình này chỉ dành cho nhân viên của công ty.",
   "passwordMinLength": "Mật khẩu ít nhất 6 ký tự",
   "todayAttendance": "Chấm công hôm nay",
@@ -260,6 +262,8 @@
   "@bulkActionDone": { "placeholders": { "success": { "type": "int" }, "total": { "type": "int" } } },
   "dayShifts": "Ca làm trong ngày",
   "otDayNight": "OT ngày / đêm",
+  "overtimeFromTime": "Từ giờ",
+  "overtimeToTime": "Đến giờ",
   "otScope": "Phạm vi OT",
   "overtimeDuration": "Thời lượng OT",
   "timeFormatHint": "HH:mm",
@@ -600,7 +604,6 @@
   ,"daysSuffix": "ngày"
   ,"hourSuffix": "giờ"
   ,"companySettings": "Cài đặt công ty"
-  ,"companySettingAttendanceTitle": "Thiết lập chấm công"
   ,"companySettingDayNightMode": "Phân biệt ngày/đêm"
   ,"companySettingOtMode": "Bật chế độ OT"
   ,"companySettingDayFrom": "Ban ngày từ"
@@ -710,6 +713,9 @@
   ,"salaryGradeName": "Tên bậc"
   ,"payTypeDaily": "Ngày công"
   ,"payTypeHourly": "Giờ công"
+  ,"payTypeMonthly": "Tháng công"
+  ,"payMonthShort": "Tháng"
+  ,"unitMonth": "tháng"
   ,"baseRate": "Đơn giá cơ bản"
   ,"salaryFormula": "Công thức lương"
   ,"formulaGross": "Công thức lương gộp"
@@ -1047,7 +1053,6 @@
   ,"excelFilterMonth": "Tháng"
   ,"excelFilterStatus": "Trạng thái"
   ,"excelFilterAll": "Tất cả"
-  ,"notificationSettings": "Cài đặt thông báo"
   ,"shiftReminderTitle": "Nhắc nhở ca làm"
   ,"shiftReminderDesc": "Nhận thông báo trước khi ca bắt đầu"
   ,"shiftReminderMinutesLabel": "Nhắc trước (phút)"
@@ -1879,6 +1884,14 @@
   ,"excelDownloadTemplate": "Tải file mẫu"
   ,"excelDownloadTemplateHint": "File Excel trống đúng các cột cần nhập, kèm sheet Hướng dẫn và ví dụ cho từng cột"
   ,"excelTemplateIntro": "Lần đầu nhập dữ liệu? Tải file mẫu, điền theo sheet Hướng dẫn rồi chọn file ở dưới."
+  ,"companyPlan": "Trạng thái sử dụng"
+  ,"companyPlanActive": "Đang sử dụng"
+  ,"companyPlanTrial": "Dùng thử"
+  ,"companyTrialExpiresAt": "Hết hạn dùng thử"
+  ,"companyTrialUntil": "Dùng thử đến {date}",
+    "@companyTrialUntil": {"placeholders": {"date": {"type": "String"}}}
+  ,"companyTrialExpiredOn": "Hết hạn dùng thử {date}",
+    "@companyTrialExpiredOn": {"placeholders": {"date": {"type": "String"}}}
   ,"editCompany": "Sửa công ty"
   ,"companyCodeRule": "2–12 ký tự chữ hoa / số, bắt đầu bằng chữ. Là tiền tố mã nhân viên (VD: TH → TH00001), không đổi được sau khi tạo."
   ,"companyCodeInvalid": "Mã công ty 2–12 ký tự chữ hoa / số, bắt đầu bằng chữ"
@@ -1893,7 +1906,6 @@
   ,"@emailDomainHint": { "placeholders": { "domain": { "type": "String" } } }
   ,"shiftRegMenu": "Đăng ký lịch"
   ,"shiftRegTab": "Đăng ký lịch"
-  ,"shiftRegSettingTitle": "Đăng ký lịch làm việc"
   ,"shiftRegSettingEnabled": "Cho nhân viên đăng ký lịch làm việc"
   ,"shiftRegSettingHelper": "Bật: hiện menu \"Đăng ký lịch\" cho nhân viên và tab \"Đăng ký lịch\" ở Ca làm. Quản lý mở / đóng từng đợt (tuần, tháng hoặc khoảng ngày tuỳ chọn). Tắt: ẩn cả hai, dữ liệu cũ giữ nguyên."
   ,"shiftRegTabHelper": "Mở đợt cho nhân viên tự đăng ký ngày làm và khung giờ; duyệt theo ngày để tạo phân ca."
@@ -2093,8 +2105,6 @@
   ,"notificationsSharedHintShort": "Hộp thư dùng chung cho mọi thiết bị đăng nhập tài khoản này."
   ,"notificationsPushOn": "Đang nhận thông báo đẩy trên một thiết bị (máy bật sau cùng)"
   ,"notificationsNoDevice": "Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại."
-  ,"managerAlertsTitle": "Báo cho quản lý"
-  ,"managerAlertsDesc": "Chỉ hiện khi bạn là quản lý trực tiếp của nhân viên. Thông báo gửi tới thiết bị đang nhận thông báo của bạn và lưu trong hộp thư."
   ,"lateAlertTitle": "Nhân viên đi trễ"
   ,"lateAlertDesc": "Báo khi nhân viên bạn quản lý check-in trễ so với ca."
   ,"earlyLeaveAlertTitle": "Nhân viên về sớm"
@@ -2151,7 +2161,6 @@
   ,"workLocationBulkSelected": "Đã chọn {count} nhân viên"
   ,"workLocationBulkApply": "Áp dụng"
   ,"workLocationBulkDone": "Đã cập nhật địa điểm cho {count} ca"
-  ,"shiftLocationSettingTitle": "Địa điểm làm việc"
   ,"shiftLocationSettingEnabled": "Gắn địa điểm làm việc vào ca"
   ,"shiftLocationSettingHelper": "Bật: có tab \"Địa điểm\" ở Ca làm (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên."
   ,"featureShiftLocation": "Địa điểm làm việc"
@@ -2175,7 +2184,6 @@
   ,"openGoogleMapsFailed": "Không mở được Google Maps"
   ,"punchNoteLabel": "Ghi chú (tuỳ chọn)"
   ,"punchNoteHint": "Ghi chú sẽ lưu cùng lần check-in / check-out này"
-  ,"timeBandSettingTitle": "Khung giờ tính công"
   ,"timeBandSettingEnabled": "Chia giờ công theo khung giờ"
   ,"timeBandSettingHelper": "Khai báo các khung giờ trong ngày (ví dụ 07:00–17:00, 17:00–22:00, 22:00–05:00) và đơn giá mỗi khung ở Bậc lương. Khi duyệt công, giờ làm được chia theo khung; công thức lương dùng biến theo tên khung. Công đã duyệt trước khi bật không có giờ theo khung."
   ,"timeBandSaveFirst": "Lưu cài đặt để bắt đầu khai báo khung giờ."
@@ -2278,5 +2286,164 @@
   "quickSetupCardBody": "Làm xong là chấm công và tính lương được ngay.",
   "quickSetupCardAction": "Tiếp tục thiết lập",
   "quickSetupCardHide": "Ẩn",
-  "quickSetupPaste": "Dán từ Excel"
+  "quickSetupPaste": "Dán từ Excel",
+  "punchNoteEnabled": "Cho nhân viên ghi chú lúc chấm công",
+  "attendanceNotesSearchHint": "Tìm tên hoặc mã nhân viên",
+  "attendanceNotesEmpty": "Không có ghi chú nào trong khoảng ngày này",
+  "attendanceNotesColKind": "Loại",
+  "attendanceNotesColTime": "Giờ",
+  "attendanceSheetTab": "Bảng công",
+  "companyGroupWorkTime": "Giờ làm & tính công",
+  "companyGroupPunchMode": "Cách chấm công",
+  "companyGroupLocationDevice": "Vị trí & thiết bị",
+  "companyGroupShiftSchedule": "Ca & lịch làm việc",
+  "notifGroupMine": "Của tôi",
+  "notifGroupManager": "Quản lý",
+  "notifGroupHr": "Nhân sự & quản trị",
+  "notifGroupCount": "{on}/{total} bật",
+  "notifCatRequestResultTitle": "Kết quả duyệt đơn",
+  "notifCatRequestResultDesc": "Đơn nghỉ, sửa công, đổi ca, sửa hồ sơ, tài liệu được duyệt hoặc từ chối",
+  "notifCatPayrollTitle": "Phiếu lương",
+  "notifCatPayrollDesc": "Phiếu lương được duyệt, lương đã chi trả",
+  "notifCatShiftChangedTitle": "Ca làm bị thay đổi",
+  "notifCatShiftChangedDesc": "Đồng nghiệp đổi ca với bạn và được duyệt",
+  "notifCatShiftRegistrationTitle": "Đợt đăng ký lịch mở",
+  "notifCatShiftRegistrationDesc": "Có đợt đăng ký lịch làm việc mới",
+  "notifCatTeamApprovalTitle": "Đơn chờ tôi duyệt",
+  "notifCatTeamApprovalDesc": "Nghỉ phép, sửa công, đổi ca của nhân viên bạn quản lý",
+  "notifCatContractExpiringTitle": "Hợp đồng sắp hết hạn",
+  "notifCatContractExpiringDesc": "Còn đúng số ngày báo trước, 7 ngày và 0 ngày",
+  "notifCatDocumentExpiringTitle": "Tài liệu sắp hết hạn",
+  "notifCatDocumentExpiringDesc": "Còn đúng số ngày báo trước, 7 ngày và 0 ngày",
+  "notifCatProfileEditTitle": "Yêu cầu sửa hồ sơ mới",
+  "notifCatProfileEditDesc": "Nhân viên gửi yêu cầu sửa thông tin hồ sơ",
+  "@notifGroupCount": { "placeholders": { "on": { "type": "int" }, "total": { "type": "int" } } },
+  "featureWorkflow": "Quy trình tự tạo (mẫu đơn + chuỗi duyệt)",
+  "wfTitle": "Quy trình",
+  "wfTemplatesTitle": "Mẫu đơn & quy trình",
+  "wfTabMine": "Đơn của tôi",
+  "wfTabPending": "Chờ tôi duyệt",
+  "wfSearchHint": "Tìm theo tên đơn, người gửi",
+  "wfSettingEnabled": "Bật quy trình tự tạo (mẫu đơn, duyệt nhiều bước)",
+  "wfFilterScope": "Hiển thị",
+  "wfFilterStatus": "Trạng thái",
+  "wfFilterTemplate": "Mẫu đơn",
+  "wfFilterAll": "Tất cả",
+  "wfTabAll": "Tất cả đơn",
+  "wfCreate": "Tạo đơn",
+  "wfPickTemplate": "Chọn mẫu đơn",
+  "wfNoTemplates": "Chưa có mẫu đơn nào đang dùng",
+  "wfEmptyMine": "Bạn chưa gửi đơn nào",
+  "wfEmptyPending": "Không có đơn nào chờ bạn duyệt",
+  "wfEmptyAll": "Chưa có đơn nào",
+  "wfStatusPending": "Chờ duyệt",
+  "wfStatusNeedsInfo": "Cần bổ sung",
+  "wfStatusApproved": "Đã duyệt",
+  "wfStatusRejected": "Từ chối",
+  "wfStatusCancelled": "Đã huỷ",
+  "wfSubmit": "Gửi đơn",
+  "wfResubmit": "Gửi lại",
+  "wfCancelRequest": "Huỷ đơn",
+  "wfCancelConfirm": "Huỷ đơn này?",
+  "wfApprove": "Duyệt",
+  "wfReject": "Từ chối",
+  "wfRequestInfo": "Yêu cầu bổ sung",
+  "wfNoteLabel": "Ghi chú",
+  "wfFiles": "Tệp đính kèm",
+  "wfAddFile": "Thêm tệp / ảnh",
+  "wfPath": "Đường đi của đơn",
+  "wfHistory": "Lịch sử",
+  "wfStepOf": "Bước {current}/{total}: {name}",
+  "@wfStepOf": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}, "name": {"type": "String"}}},
+  "wfActionSubmit": "Gửi đơn",
+  "wfActionApprove": "Đã duyệt",
+  "wfActionReject": "Từ chối",
+  "wfActionRequestInfo": "Yêu cầu bổ sung",
+  "wfActionResubmit": "Gửi lại",
+  "wfActionCancel": "Huỷ đơn",
+  "wfYes": "Có",
+  "wfNo": "Không",
+  "wfAddTemplate": "Thêm quy trình",
+  "wfTemplatesEmpty": "Chưa có quy trình nào. Bấm \"Thêm quy trình\" để dựng mẫu đơn đầu tiên.",
+  "wfDeleteTemplateConfirm": "Xoá quy trình \"{name}\"? Các đơn đã gửi vẫn xem được.",
+  "@wfDeleteTemplateConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "wfTplName": "Tên quy trình",
+  "wfTplDescription": "Mô tả",
+  "wfTplActive": "Đang dùng",
+  "wfTplInactive": "Tạm ngưng",
+  "wfSectionFields": "Biểu mẫu",
+  "wfSectionSteps": "Chuỗi duyệt",
+  "wfAddField": "Thêm ô",
+  "wfAddStep": "Thêm bước duyệt",
+  "wfFieldLabel": "Tên ô",
+  "wfFieldType": "Loại ô",
+  "wfFieldRequired": "Bắt buộc",
+  "wfFieldOptions": "Các lựa chọn (mỗi dòng một lựa chọn)",
+  "wfTypeText": "Chữ ngắn",
+  "wfTypeTextarea": "Chữ dài",
+  "wfTypeNumber": "Số",
+  "wfTypeMoney": "Tiền",
+  "wfTypeDate": "Ngày",
+  "wfTypeSelect": "Chọn một",
+  "wfTypeBool": "Có / không",
+  "wfTypeFile": "Tệp / ảnh",
+  "wfTypeEmployee": "Nhân viên",
+  "wfStepName": "Tên bước",
+  "wfStepKind": "Người duyệt",
+  "wfStepLevel": "Cấp trên thứ",
+  "wfStepRole": "Chọn vai trò",
+  "wfStepUser": "Chọn người",
+  "wfKindDirectManager": "Quản lý trực tiếp",
+  "wfKindManagerLevel": "Cấp trên của quản lý",
+  "wfKindRole": "Một vai trò",
+  "wfKindUser": "Một người cụ thể",
+  "wfNameRequired": "Vui lòng nhập tên quy trình",
+  "wfFieldNameRequired": "Vui lòng nhập tên cho mọi ô",
+  "wfFieldsCount": "{count} ô",
+  "@wfFieldsCount": {"placeholders": {"count": {"type": "int"}}},
+  "wfStepsCount": "{count} bước duyệt",
+  "@wfStepsCount": {"placeholders": {"count": {"type": "int"}}},
+  "notifCatWorkflowTitle": "Đơn quy trình",
+  "notifCatWorkflowDesc": "Có đơn chờ bạn duyệt, kết quả đơn bạn đã gửi",
+  "permUiWorkflowSubmit": "Menu Quy trình (gửi đơn)",
+  "permUiWorkflowView": "Xem mọi đơn quy trình",
+  "permDescWorkflowView": "Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban",
+  "permUiWorkflowManage": "Dựng mẫu đơn và quy trình",
+  "permDescWorkflowSubmit": "Gửi đơn theo quy trình tự tạo của công ty, xem đơn của mình",
+  "permDescWorkflowManage": "Tạo / sửa quy trình và mẫu đơn",
+  "auditActWorkflowTemplateCreate": "Tạo quy trình",
+  "auditActWorkflowTemplateUpdate": "Sửa quy trình",
+  "auditActWorkflowTemplateDelete": "Xoá quy trình",
+  "auditActWorkflowSubmit": "Gửi đơn quy trình",
+  "auditActWorkflowResubmit": "Gửi lại đơn quy trình",
+  "auditActWorkflowApprove": "Duyệt đơn quy trình",
+  "auditActWorkflowReject": "Từ chối đơn quy trình",
+  "auditActWorkflowRequestInfo": "Yêu cầu bổ sung đơn quy trình",
+  "auditActWorkflowCancel": "Huỷ đơn quy trình",
+  "auditActWorkflowFileView": "Xem tệp đơn quy trình",
+  "wfSource": "Nguồn lựa chọn",
+  "wfSourceCustom": "Tự nhập danh sách",
+  "wfSourceDepartment": "Phòng ban",
+  "wfSourcePosition": "Chức vụ",
+  "wfSourceSalaryGrade": "Bậc lương",
+  "wfSourceLeaveType": "Loại phép",
+  "wfSourceWorkShift": "Ca làm",
+  "wfSourceWorkLocation": "Địa điểm làm việc",
+  "wfNoMatch": "Không có kết quả",
+  "wfClearSelection": "Bỏ chọn",
+  "wfStatusActionFailed": "Lỗi thực thi",
+  "wfActionDone": "Đã thực thi",
+  "wfActionFailed": "Thực thi lỗi",
+  "wfAddAction": "Thêm hành động",
+  "wfActionKind": "Hành động",
+  "wfActKindSalaryGrade": "Đổi bậc lương",
+  "wfActKindPosition": "Đổi chức vụ",
+  "wfActKindTransfer": "Điều chuyển phòng ban",
+  "wfActEmployeeField": "Nhân viên lấy từ ô",
+  "wfActValueField": "Giá trị mới lấy từ ô",
+  "wfActDateField": "Ngày hiệu lực lấy từ ô",
+  "wfRetryAction": "Thực thi lại",
+  "auditActWorkflowActionDone": "Thực thi hành động đơn quy trình",
+  "auditActWorkflowActionFailed": "Hành động đơn quy trình lỗi",
+  "auditActWorkflowActionRetry": "Thực thi lại hành động đơn quy trình"
 }

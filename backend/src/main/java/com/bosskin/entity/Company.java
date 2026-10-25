@@ -49,6 +49,26 @@ public class Company extends BaseEntity {
     @Builder.Default
     private boolean active = true;
 
+    /** V57: ACTIVE = đang sử dụng; TRIAL = dùng thử, hết hạn ở {@link #trialExpiresAt} thì khoá đăng nhập (giữ dữ liệu). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "plan", nullable = false, length = 10)
+    @Builder.Default
+    private Plan plan = Plan.ACTIVE;
+
+    @Column(name = "trial_expires_at")
+    private java.time.LocalDate trialExpiresAt;
+
+    /** V57: email khách đăng ký dùng thử (unique). */
+    @Column(name = "signup_email", length = 150)
+    private String signupEmail;
+
+    public enum Plan { ACTIVE, TRIAL }
+
+    /** Dùng thử đã quá hạn tính tới {@code today} (ngày hết hạn còn dùng được hết ngày đó). */
+    public boolean trialExpired(java.time.LocalDate today) {
+        return plan == Plan.TRIAL && trialExpiresAt != null && trialExpiresAt.isBefore(today);
+    }
+
     @Column(name = "day_start_time", nullable = false)
     @Builder.Default
     private LocalTime dayStartTime = LocalTime.of(6, 0);
@@ -91,6 +111,11 @@ public class Company extends BaseEntity {
     @Column(name = "show_punch_location", nullable = false)
     @Builder.Default
     private boolean showPunchLocation = true;
+
+    /** V50: cho nhân viên nhập ghi chú lúc chấm vào / ra; tắt thì ẩn ô ghi chú + tab "Ghi chú", API bỏ qua ghi chú gửi lên. */
+    @Column(name = "punch_note_enabled", nullable = false)
+    @Builder.Default
+    private boolean punchNoteEnabled = true;
 
     /** V34: quá số phút này từ lúc chấm vào không theo ca thì không chấm ra được nữa (NULL = 24 giờ). */
     @Column(name = "no_shift_max_session_minutes")
@@ -194,6 +219,11 @@ public class Company extends BaseEntity {
         return shiftRegistrationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_REGISTRATION);
     }
 
+    /** V55: công tắc công ty + tính năng WORKFLOW (system admin) đều bật. */
+    public boolean workflowActive() {
+        return workflowEnabled && hasFeature(com.bosskin.core.CompanyFeatures.WORKFLOW);
+    }
+
     public boolean shiftLocationActive() {
         return shiftLocationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_LOCATION);
     }
@@ -211,6 +241,11 @@ public class Company extends BaseEntity {
     @Column(name = "shift_registration_enabled", nullable = false)
     @Builder.Default
     private boolean shiftRegistrationEnabled = false;
+
+    /** V55: bật quy trình tự tạo (mặc định bật; tắt thì ẩn menu và chặn API). */
+    @Column(name = "workflow_enabled", nullable = false)
+    @Builder.Default
+    private boolean workflowEnabled = true;
 
     /** V35: gắn địa điểm làm việc vào phân ca (ẩn menu / tab và chặn API khi tắt). */
     @Column(name = "shift_location_enabled", nullable = false)

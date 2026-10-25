@@ -39,6 +39,8 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.auditLogs: ['AUDIT_VIEW'],
   // Duyệt yêu cầu sửa hồ sơ — backend yêu cầu EMPLOYEE_UPDATE.
   AppRoutes.editRequests: ['EMPLOYEE_UPDATE'],
+  AppRoutes.workflows: ['WORKFLOW_SUBMIT', 'WORKFLOW_VIEW', 'WORKFLOW_MANAGE'],
+  AppRoutes.workflowTemplates: ['WORKFLOW_MANAGE'],
 };
 
 /// V26: màn thuộc tính năng của công ty (khớp backend core/FeatureRoutes) → ẩn khi công ty tắt tính năng đó.
@@ -57,6 +59,8 @@ const Map<String, String> routeFeature = {
   AppRoutes.documents: 'HR_DOCUMENT',
   AppRoutes.orgChart: 'HR_ORGCHART',
   AppRoutes.teamApprovals: 'HR_MANAGER_APPROVAL',
+  AppRoutes.workflows: 'WORKFLOW',
+  AppRoutes.workflowTemplates: 'WORKFLOW',
   AppRoutes.reports: 'RPT_OVERVIEW',
   AppRoutes.excelImportExport: 'DATA_EXCEL',
   AppRoutes.quickSetup: 'DATA_EXCEL',
@@ -85,6 +89,8 @@ bool showInMenu(AuthUser? user, String route) {
   if (AuthService.instance.isImpersonating && selfOnlyRoutes.contains(route)) return false;
   // V23: chỉ hiện khi công ty bật đăng ký lịch làm việc
   if (route == AppRoutes.shiftRegistration && !CompanyFeatureService.instance.shiftRegistration) return false;
+  // V55: công ty tắt quy trình tự tạo → ẩn cả hai menu
+  if ((route == AppRoutes.workflows || route == AppRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
   // Bước K: quyền đến từ quan hệ quản lý trực tiếp (backend kiểm), menu chỉ hiện khi có cấp dưới + chế độ bật
   if (route == AppRoutes.teamApprovals) {
     return user != null && !user.isSystemAdmin && TeamApprovalService.instance.visible;

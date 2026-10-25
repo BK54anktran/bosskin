@@ -2,14 +2,14 @@
 
 # Danh mục quyền
 
-54 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+57 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 23 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
+| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 24 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
 | `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 14 | attendance_screen, attendance_shared, nav_access, permission_labels |
 | `ATTENDANCE_SELF` | Tự check-in/check-out | `ATTENDANCE_VIEW` | 15 | app_shell, nav_access, permission_labels, shift_swap_screen |
 | `ATTENDANCE_REQUEST_APPROVE` | Duyệt yêu cầu chấm công | `ATTENDANCE_VIEW` | 8 | attendance_requests_screen, audit_log_screen, nav_access, permission_labels |
@@ -20,7 +20,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `AUDIT_VIEW` | Xem nhật ký thao tác |  | 1 | nav_access, permission_labels |
+| `AUDIT_VIEW` | Xem nhật ký thao tác |  | 2 | nav_access, permission_labels |
 
 ## CALENDAR
 
@@ -81,7 +81,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `EXCEL_EXPORT` | Xuất Excel tổng hợp (theo quyền từng module) |  | 5 | nav_access, permission_labels |
-| `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 10 | excel_import_export_screen, nav_access, permission_labels |
+| `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 11 | excel_import_export_screen, nav_access, permission_labels |
 
 ## LEAVE
 
@@ -138,6 +138,14 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `USER_MANAGE` | Quản lý tài khoản người dùng |  | 12 | employee_screen, permission_labels, roles_screen |
+
+## WORKFLOW
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `WORKFLOW_SUBMIT` | Gửi đơn theo quy trình tự tạo của công ty |  | 8 | audit_log_screen, nav_access, permission_labels, workflow_requests_screen |
+| `WORKFLOW_MANAGE` | Tạo / sửa quy trình và mẫu đơn | `WORKFLOW_VIEW` | 9 | nav_access, permission_labels |
+| `WORKFLOW_VIEW` | Xem mọi đơn quy trình của công ty (theo phạm vi phòng ban) |  | 1 | nav_access, permission_labels, roles_screen, workflow_requests_screen |
 
 ## Kiểm tra đồng bộ
 

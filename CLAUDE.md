@@ -4,10 +4,14 @@
 
 1. **Môi trường dev — toàn quyền.** Được tự commit, gộp và **push lên `main`** mà không cần hỏi.
    Database local (dev) được toàn quyền tạo / sửa / xoá dữ liệu và schema.
-   Commit đứng tên `bk54anktran <ankankbk54@gmail.com>`, **không** thêm chữ ký Claude
+   Commit đứng tên `bk54anktran <bosskinhrm@gmail.com>`, **không** thêm chữ ký Claude
    (`Co-Authored-By`, `Claude-Session`...). Production (khi có) vẫn phải hỏi trước.
    Push từ thư mục repo trên máy chủ dự án (D:\bosskin): git ở đó đã có token qua
    `credential.helper store --file=.git/.git-credentials` (file trong `.git`, không commit).
+1b. **Hai nhánh: `dev` và `main` (chủ dự án đặt 24/10/2026).** `dev` song song với `main`, chủ dự án chạy `dev` ở máy local để thử.
+   Mọi thay đổi **luôn vào `dev` trước**, chủ dự án thử xong đồng ý mới gộp `dev` → `main` (không đẩy thẳng lên `main`; riêng sửa lỗi khẩn do chủ dự án yêu cầu rõ thì vẫn vào `dev` trước rồi gộp ngay).
+   "Triển khai trên dev" = đẩy lên nhánh `dev` (CI chạy theo `dev`), **không** redeploy Vibe Host (API / Web / Home chỉ lấy từ `main`, theo quy tắc 2b, 2c). Khi chủ dự án nói gộp / lên main: `git checkout main && git merge --no-ff dev` rồi đẩy.
+   Chung migration: số `V{n}` của `dev` và `main` phải nối tiếp nhau — gộp xong phải kiểm tra không trùng số.
 2. **Tài liệu – design – code – database luôn đi cùng nhau.** Sửa một trong bốn mà ảnh hưởng
    đến cái khác thì **bắt buộc** sửa theo trong cùng đợt:
    - code đổi API/nghiệp vụ → cập nhật `docs/` (kế hoạch, đánh giá, tài liệu hệ thống `docs/he-thong/`);
@@ -34,6 +38,45 @@
    tiếp tục đúng giờ reset (được tạo phiên mới nếu cần).
 6. **Hỏi advisor (Opus) ở 3 thời điểm:** trước khi chốt kế hoạch, khi gặp cùng một lỗi lần thứ hai,
    và trước khi báo một việc là xong.
+
+7. **Phiên cloud (Claude Code trên web): luôn chạy app + dữ liệu mẫu và đưa ảnh chụp màn hình làm bằng chứng.**
+   - Đầu phiên: dựng môi trường chạy thử rồi **khởi động backend + frontend + dữ liệu mẫu** trước khi sửa bất kỳ vấn đề nào:
+     `bash tools/mobile-audit/setup.sh` (một lần / đã nằm trong Setup script), rồi `tools/mobile-audit/run.sh up`
+     (MySQL + backend :8080 + công ty mẫu "Nội thất An Phát" + Flutter web :3000; tài khoản `admin@anphat.local` / `AnPhat2026demo`).
+     Sau khi sửa Dart: `tools/mobile-audit/run.sh reload`; sau khi sửa backend: dựng lại / khởi động lại backend.
+   - Sửa lỗi hoặc làm tính năng liên quan tới giao diện / luồng: **tái hiện trước (chụp ảnh "trước"), sửa, rồi chụp ảnh "sau"** trên app thật
+     (`tools/mobile-audit/shot_flow.py` hoặc `shot.js`; cỡ điện thoại 390×844 và/hoặc desktop) và **gửi ảnh cho chủ dự án** (`SendUserFile`)
+     trước khi báo xong. Lỗi chỉ ở backend / API: chụp màn hình nơi lỗi hiện ra, kèm đầu ra lệnh gọi API trước / sau nếu cần.
+   - Không có ảnh bằng chứng thì không được báo "đã sửa xong". Không chạy được app (thiếu Docker, lỗi dựng…) thì nói rõ lý do, không giả lập kết quả,
+     và nêu việc còn chưa kiểm chứng.
+   - Ảnh chụp thử / ảnh "trước" / ảnh lỗi để trong `/tmp` hoặc thư mục scratchpad, **không commit**.
+   - **Lưu ảnh làm tư liệu (chủ dự án đặt 23/10/2026):** ảnh "sau khi sửa" đã được chủ dự án duyệt (desktop + điện thoại) của mỗi tính năng / thay đổi giao diện phải **giữ lại** để dựng tài liệu, trợ giúp, video:
+     `python3 tools/docs/luu_anh.py <chu-de> "<màn hình>" "<mô tả>" <ảnh.png>...` → nén webp vào `docs/hinh-anh/<yyyy-mm-dd>-<chu-de>/` và thêm dòng vào mục lục `docs/hinh-anh/README.md`;
+     commit cùng đợt với thay đổi. Chỉ lưu ảnh app thật đã xem lại, không lưu ảnh lỗi bố cục, ảnh trùng, ảnh có dữ liệu thật của khách (dùng công ty mẫu). Đây là tư liệu nguồn, không phải ảnh trợ giúp:
+     ảnh trong `help/img` vẫn do `help/tools/capture.py` chụp theo quy tắc 2.
+   - **Luôn chụp cả hai cỡ: desktop 1280×800 và điện thoại 390×844**, gửi cả hai cho chủ dự án. Công cụ: `tools/mobile-audit/flow.js`
+     (`NODE_PATH=$(npm root -g) SIZE=390x844 OUT=/tmp/shots node tools/mobile-audit/flow.js goto:/payroll "Bậc lương" "Thêm bậc lương" shot:m1`;
+     đổi `SIZE=1280x800` cho desktop; bước `goto:` điều hướng trong app — đừng tải lại trang, hay mất phiên và về màn đăng nhập).
+   - **Đăng nhập Flutter web chập chờn (đã gặp 22/10/2026) — nguyên nhân + cách tránh:** `page.fill()` ngay sau khi tải làm ô mật khẩu trống (màn đăng nhập hiện lại,
+     email có chữ nhưng mật khẩu không) vì Flutter chỉ nhận chữ khi ô được focus và nhận phím thật. Luôn đăng nhập bằng *bấm ô → gõ từng phím* (`keyboard.type`),
+     chờ ô `input[type=password]` xuất hiện, kiểm tra đã rời màn đăng nhập, không thì thử lại — `tools/mobile-audit/flow.js` đã làm sẵn, **dùng nó, đừng viết script chụp mới**.
+     `page.goto(url)` / tải lại trang giữa chừng cũng hay về màn đăng nhập: điều hướng bằng bước `goto:` (pushState) trong cùng một phiên trình duyệt.
+     Backend khởi động chậm: đợi `/actuator/health` = 200 và web `:3000` = 200 rồi mới chụp (`run.sh up` đã chờ).
+   - **Phiên cloud có biến `DB_HOST` / `DB_USERNAME` / `DB_PASSWORD` (MySQL ngoài) — đã gặp 22/10/2026:** `application.yml` đọc `DB_USERNAME` / `DB_PASSWORD` từ môi trường nên chúng ghi đè tài khoản local `bosskin`;
+     backend báo `Access denied for user 'user_…'` khi Flyway kết nối, không lên được, seed lỗi `Connection refused`. `run.sh up` đã đặt `DB_USERNAME=bosskin DB_PASSWORD=bosskin123` riêng cho tiến trình backend
+     (chỉ trỏ MySQL local `/tmp/my8.sock`, không đụng MySQL ngoài). Chạy backend tay thì phải tự đặt hai biến đó; thấy `Access denied` → kiểm tra `env | grep ^DB_` trước. MySQL ngoài từ cloud có thể không tới được
+     (hết thời gian chờ TCP — do Network access / firewall), không tự thử cách khác. Việc này không liên quan `docker`/Testcontainers (test tự dựng MySQL riêng).
+   - **Quy trình khi sửa (chủ dự án đặt 22/10/2026):** sửa **giao diện** → dựng ảnh thay đổi (ảnh minh hoạ hoặc app thật) gửi chủ dự án xem TRƯỚC, **chỉ làm khi chủ dự án đồng ý**, không commit / push trước khi họ duyệt ảnh;
+     sửa **backend** → làm luôn rồi đưa kết quả. Cuối cùng luôn có **ảnh app thật sau khi sửa** (desktop + điện thoại) và, nếu là backend, **bằng chứng cụ thể** (test đạt, số liệu / đầu ra lệnh gọi API, dòng DB trước / sau).
+   - **Tự xem lại từng ảnh trước khi gửi** (dùng `Read` mở ảnh), đối chiếu với yêu cầu: có đúng chỗ được yêu cầu không, có chữ cắt / tràn / xuống dòng lẻ,
+     nút mồ côi, thừa khoảng trắng không. Thấy lỗi bố cục thì sửa rồi chụp lại, **không gửi ảnh còn lỗi rồi mới chờ chủ dự án chê**.
+8. **Giao diện: làm đúng và gọn, không tự thêm.**
+   - Chỉ làm đúng thứ được yêu cầu. **Không tự thêm** ghi chú, gợi ý (`helperText`), chú thích, tooltip, biểu ngữ, nút phụ hay chữ giải thích
+     vào màn hình khi chủ dự án không đòi; giải thích nghiệp vụ để ở trang trợ giúp / tài liệu. Cần thêm thì hỏi trước.
+   - Cụm lựa chọn ít mục (2–4: loại tính lương, trạng thái…) xếp **một hàng** bằng `SegmentedButton` / `AppDropdown`, không dùng nhiều `RadioListTile`
+     trong `Wrap` (mục cuối rớt dòng lẻ). Bố cục phải gọn ở cả 390 px lẫn desktop; không đặt chiều rộng cố định cho từng mục.
+   - Dùng lại widget có sẵn (mục "Component & Widget"), không tự dựng kiểu mới khi đã có; xem màn tương tự trong app để giữ cùng phong cách.
+   - Đổi thứ gì thì xoá luôn phần thừa đi kèm (khoá l10n, biến, import không còn dùng) — rồi sinh lại l10n bằng `flutter gen-l10n` nếu sửa `.arb`.
 
 ## Chạy & quản lý server dev (khi chủ dự án yêu cầu)
 - Script ở `dev/` (Windows PowerShell): `dev\start.cmd [backend|frontend]`, `dev\status.cmd`, `dev\stop.cmd [-Force]`,
@@ -123,7 +166,7 @@ frontend/lib/l10n/
 
 ### 2. Hàm dùng chung
 - Format tiền, ngày, giờ, số → đặt trong `core/utils/`
-- Các utils hiện có: `error_utils.dart`, `dialog_utils.dart`, `text_utils.dart`, `attendance_message_utils.dart`, `locale_utils.dart`
+- Các utils hiện có: `error_utils.dart`, `dialog_utils.dart`, `text_utils.dart`, `attendance_message_utils.dart`, `locale_utils.dart`, `time_input_utils.dart` (`normalizeTimeInput`: ô nhập giờ gõ nhanh `7`, `17`, `705`, `750` → `07:00`…, cùng quy tắc `TimeText` backend — ô giờ mới dùng hàm này khi rời ô và trước khi gửi)
   (`localeCode`, `weekdayShort`, `monthShort`, `fullDayLabel`, nhãn trạng thái công / lương — **không** viết cứng locale `'vi'`, thứ `T2…CN` hay hiện `enum.name` ra giao diện)
 - Không copy-paste cùng một hàm vào nhiều file — tạo util mới nếu chưa có
 
@@ -349,7 +392,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
   (tab "Thuế & BH", nhật ký `TAX_POLICY_*`). Biến: `PERSONAL_DEDUCTION`, `DEPENDENT_DEDUCTION`, `DEPENDENTS` (0 tới bước M),
   `FAMILY_DEDUCTION`, `INSURANCE_BASE/CAP`, `UNEMPLOYMENT_BASE/CAP`. Phiếu lưu snapshot `family_deduction`, `insurance_base`.
   Test tạo chính sách phải dùng ngày xa (vd. 2099) và xoá lại — bảng dùng chung mọi công ty.
-- `pay_type`: `DAILY` (lương theo ngày) hoặc `HOURLY` (lương theo giờ) — lấy từ `SalaryGrade`
+- `pay_type`: `DAILY` (lương theo ngày), `HOURLY` (lương theo giờ) hoặc `MONTHLY` (lương tháng, V47: `BASE_RATE` = lương cả tháng, đơn giá ngày = `BASE_RATE / STANDARD_WORK_DAYS`; cách trừ nghỉ không lương nằm trong công thức lương) — lấy từ `SalaryGrade`
 - `standard_work_days`: số ngày công tiêu chuẩn/tháng, lưu trong `Company` (default 22), snapshot vào `Payroll` khi generate
 
 ## Entities quan trọng
@@ -357,7 +400,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 |--------|------|---------|
 | `Company` | `companies` | `standard_work_days` INT default 22 |
 | `Employee` | `employees` | FK → Company, SalaryGrade |
-| `SalaryGrade` | `salary_grades` | `pay_type` ENUM(DAILY, HOURLY), `base_salary` |
+| `SalaryGrade` | `salary_grades` | `pay_type` ENUM(DAILY, HOURLY, MONTHLY), `base_salary` |
 | `Payroll` | `payrolls` | snapshot lương, unique(employee_id, year, month) |
 | `TaxPolicy` | `tax_policies` | thông số thuế / BH theo `effective_from`, dùng chung mọi công ty |
 | `Role` | `roles` | `roleViewAllCompany` bool, `roleViewDepartment` FK |
@@ -370,7 +413,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V46** (`V46__department_unassigned.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V58** (`V58__login_events.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -394,7 +437,18 @@ V44 điền `payrolls.period_from/period_to` cho phiếu tháng cũ còn NULL (t
 V45 công tắc công ty `companies.show_punch_location` (mặc định bật; Cài đặt công ty → Chấm công → "Hiện vị trí lúc chấm cho quản lý"; tắt → `AttendanceController` xoá toạ độ khỏi dòng bảng công / theo ngày của quản lý (`clearPunchLocation`), lịch sử của chính nhân viên vẫn có; test `PunchLocationVisibilityTest`)
 Làm tròn giờ chấm (`attendance.rounding*Minutes`): null = "Không áp dụng" nên app gửi kèm `roundingSet=true` để máy chủ ghi đè cả null (thiếu cờ = giữ giá trị cũ cho app cũ; test `RoundingClearTest`)
 V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigned`; tạo nhân viên không chọn phòng ban — form hoặc Excel để trống — thì vào phòng này, `DepartmentService.getOrCreateUnassigned`; `employees.department_id` vẫn NOT NULL; chỉ người xem cả công ty mới tạo được; đầu cột Excel "Phòng ban (*)" cũ vẫn nhận qua khoá `excel.col.employee.departmentCode.alias`, `ExcelI18n.allValues` đọc cả `<khoá>.alias`; test `OptionalDepartmentTest`)
-→ Migration tiếp theo phải là **V47**
+V47 loại lương tháng cho bậc lương (`salary_grades.pay_type` thêm `MONTHLY`; Dashboard ước tính chi phí theo `BASE_RATE / công chuẩn / giờ-ngày`; import Excel báo `error.grade.pay_type_invalid` thay vì rơi về DAILY; test `SalaryGradeMonthlyTest`)
+V48 (chọn khung giờ cho đơn OT) đã thay bằng V49: đơn tăng ca theo khoảng giờ (`attendance_requests.requested_overtime_from/_to`; form chỉ còn "Từ giờ – Đến giờ", chấm công tự tính trong ca / ngoài ca, ngày / đêm và chia khung giờ tính công đúng từng phút; đơn cũ số phút vẫn tính như trước; hệ số OT do công ty tự đặt bằng biến Global; giờ ngoài mọi khung vẫn là giờ thường, không dồn sang khung nào; test `OvertimeRangeTest`, `TimeBandTest`, `TimeBandSplitterTest`)
+V50 công tắc công ty `companies.punch_note_enabled` (mặc định bật; Cài đặt công ty → Chấm công → "Cho nhân viên ghi chú lúc chấm công"; tắt → màn Check-in ẩn ô ghi chú, Chấm công ẩn tab "Ghi chú" (`CompanyFeatureService.punchNote`), `AttendanceController.punchNote` bỏ qua ghi chú gửi lên, `GET /attendances/notes` trả 403 `error.punch_note.disabled`; ghi chú đã lưu giữ nguyên). Tab "Ghi chú" (`attendance/tabs/attendance_notes_tab.dart`, `GET /api/v1/attendances/notes?from&to&keyword&page&size`, ATTENDANCE_VIEW + phạm vi phòng ban; phân trang theo dòng công — một dòng công có ghi chú vào + ra cho 2 dòng danh sách; test `PunchNoteListTest`)
+V51 công tắc thông báo theo loại (`users.notif_muted` = danh sách mã loại đang TẮT, NULL = bật hết; mã hợp lệ `User.NOTIF_CATEGORIES` = REQUEST_RESULT, PAYROLL, SHIFT_CHANGED, SHIFT_REGISTRATION, TEAM_APPROVAL, CONTRACT_EXPIRING, DOCUMENT_EXPIRING, PROFILE_EDIT; `PushService.notifyUser` bỏ qua người đã tắt loại đó; `PATCH /profile/notification-settings` nhận `categories`, `GET` trả `categories` + `available` — mục nào hiện ở FE do máy chủ quyết định theo quyền + tính năng / cài đặt công ty đang bật, `ProfileService.availableNotifications`; màn Thông báo → Cài đặt chia 3 nhóm gấp `CollapsibleCard`; thêm loại thông báo mới có công tắc → thêm mã vào `NOTIF_CATEGORIES`, `availableNotifications`, `notification_settings_tab.dart` + l10n; test `RequestResultNotifyTest`)
+V52 quy trình tự tạo (đợt 1, 24/10/2026, nhánh `dev`; xem mục "Quy trình tự tạo")
+V53 quy trình tự tạo đợt 2: trạng thái đơn `ACTION_FAILED` + lịch sử `ACTION_DONE` / `ACTION_FAILED` (bước hành động)
+V54 quyền `WORKFLOW_VIEW` (xem mọi đơn quy trình, nhóm riêng; cấp cho vai trò / người đang có `WORKFLOW_MANAGE`, chuyển phạm vi phòng ban từ MANAGE sang VIEW)
+V55 công tắc công ty `companies.workflow_enabled` (mặc định bật; Cài đặt công ty → thẻ "Quy trình" — hiện khi tính năng `WORKFLOW` bật; tắt → ẩn menu Quy trình + Mẫu đơn, mọi API `/workflows/**` trả 403 `error.workflow.disabled` qua `@ModelAttribute` của `WorkflowController`; `Company.workflowActive()`, `CompanyFeatureService.workflow`; test `WorkflowTest.companySwitch_disablesApi`)
+V56 `WORKFLOW_VIEW` về chung nhóm `WORKFLOW` (màn Phân quyền hiện một nhóm Quy trình, Xem đứng trên Quản lý)
+V57 dùng thử tự động 30 ngày (`companies.plan` ACTIVE | TRIAL, `trial_expires_at`, `signup_email` unique; bảng `trial_signups` chờ xác nhận email; xem mục "Dùng thử tự động")
+V58 nhật ký đăng nhập & mật khẩu (`login_events`, `audit/LoginEvent*`; ghi qua `LoginEventService.record` (giao dịch riêng, cho đăng nhập sai / bị chặn) và `recordInTx` (cùng giao dịch, cho đổi / đặt lại mật khẩu); móc vào `LoginAttemptService` (sai, khoá, chặn, `unlock`) + `AuthService` (thành công, bị từ chối); `GET /api/v1/login-events` (AUDIT_VIEW) + `GET /admin/login-events`; đặt lại mật khẩu gỡ khoá đăng nhập của tài khoản đó; test `LoginEventTest`; chưa có màn hình / chưa tự dọn dòng cũ)
+→ Migration tiếp theo phải là **V59**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -438,6 +492,12 @@ V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigne
 - Mã lỗi có tham số: `"error.x.y|a|b"` → FE thay `{0}`, `{1}` trong bản dịch (error_utils.dart).
 - Hết phiên / không token → **401** `error.auth.unauthorized` (`security/RestAuthenticationEntryPoint` trong `SecurityConfig`), **403** = đã đăng nhập nhưng thiếu quyền. FE chỉ tự refresh khi 401 (`api_service.dart`);
   đừng bỏ entry point này — mặc định Spring trả 403 cho token hết hạn nên app để lâu sẽ báo 403 mãi. Test: `UnauthorizedStatusTest`.
+
+## Công thức lương dùng chung (23/10/2026)
+- Chỉ một nơi tính: `FormulaEngine` + `PayrollService.computePayroll` (tạo phiếu tháng / khoảng ngày, tính lại, sửa tay phiếu nháp đều đi qua). Chỉ một nơi kiểm tra: `FormulaValidationService` (`validateFormula`, `validateGlobalVariables`) — màn "kiểm tra" và lúc lưu dùng chung, không copy ở controller.
+- Danh mục biến: mọi biến trong `ALLOWED_VARIABLES` phải có trong `SYSTEM_VARS` (hiện ở tab Biến số + file Excel) và có `var.desc.<tên>` vi + en (test `FormulaCatalogTest`). Thêm biến hệ thống mới → thêm vào cả hai + hai file messages.
+  Tên biến Global không được trùng biến hệ thống: `FormulaEngine.isSystemName` (dùng ở tạo biến và nhập Excel); riêng `OVERRIDABLE_VARS` (`SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE`, `PIT`) công ty được định nghĩa lại bằng biến Global cùng tên (tab Biến số chỉ hiện bản của công ty).
+- Công chuẩn: `WorkCalendarService.standardDaysOf` dùng chung cho biến `STANDARD_WORK_DAYS` của phiếu lương và ước tính chi phí bậc lương tháng ở Tổng quan (theo lịch làm việc của kỳ lương chứa ngày công, `PayrollPeriod.containing`). Test `FormulaConsistencyTest`.
 
 ## Ca làm (Mốc 2b)
 - `WorkShift.shiftType`: `FIXED` | `FLEXIBLE` (linh hoạt: `requiredMinutes` trong khung `startTime–endTime`, thiếu giờ = LATE).
@@ -594,7 +654,7 @@ V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigne
 - Chưa làm: xuất Excel lưới, nhắc trước hạn chót, ảnh trợ giúp, đợt mẫu trong seed.
 
 ## Tính năng theo công ty (V26, 15/10/2026; thay gói chức năng V24)
-- System admin bật / tắt **35 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
+- System admin bật / tắt **36 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
   `core/CompanyFeatures` (danh mục + "cần"), `companies.disabled_features` (NULL = bật hết), nhật ký `COMPANY_FEATURES`. Lõi (nhân viên, phòng ban, phân quyền,
   cài đặt, tổng quan, nhật ký, bảo mật) luôn có. Thiết kế + danh mục: `docs/thiet-ke/goi-chuc-nang.md`; cơ chế chặn: `docs/he-thong/phan-quyen.md`.
 - Chặn 3 lớp: `User.getPermissions()` bỏ quyền gắn riêng tính năng tắt; `security/FeatureRouteInterceptor` + `core/FeatureRoutes` (đường dẫn → tính năng) trả 403
@@ -652,7 +712,7 @@ V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigne
 - Lúc **duyệt công** (2 chỗ trong `AttendanceController`: `doApprove` + duyệt import) `AttendanceCalculationService.applyBandSnapshot` chia giờ thường + OT theo khung (`TimeBandSplitter`; `AttendanceCalculator.Result` trả thêm
   `regularIntervals/outsideIntervals`) và lưu phút vào `attendances.snap_band_hours` (JSON `{"CODE":{"m","ot"}}`, đọc / ghi bằng `Attendance.readBandMinutes/writeBandMinutes`). Công đã duyệt trước khi bật = không có (biến = 0). Sửa khung không đổi công đã duyệt.
 - Lương: `PayrollService.putBandVars` — `<MÃ>`, `<MÃ>_OT`, `<MÃ>_RATE` cho MỌI khung (kể cả ngừng dùng), `BAND_PAY`, `BAND_OT_PAY` (có trong `FormulaEngine.ALLOWED_VARIABLES` / `SYSTEM_VARS`). Công thức hợp lệ thêm tên khung qua `TimeBandService.variableNames(companyId)`
-  (4 chỗ validate ở `SalaryFormulaController` / `FormulaVariableController`); biến công ty không được trùng tên khung. Đơn giá: `salary_grade_band_rates` (`GET/PUT /salary-grades/{id}/band-rates`); thiếu giá → `error.payroll.band_rate_missing|NV|mã`.
+  (kiểm tra công thức / biến Global ở MỘT chỗ: `FormulaValidationService`); biến công ty không được trùng tên khung. Đơn giá: `salary_grade_band_rates` (`GET/PUT /salary-grades/{id}/band-rates`); thiếu giá → `error.payroll.band_rate_missing|NV|mã`.
 - FE: thẻ ở Cài đặt → Chung (`company_settings/time_band_section.dart`), ô "Đơn giá theo khung giờ" trong hộp Bậc lương (`CompanyFeatureService.timeBand`). Test: `TimeBandTest`, `TimeBandSplitterTest`.
 - Công đã duyệt TRƯỚC khi có khung (hoặc sau khi sửa khung) không có giờ khung → phiếu lương 0: dùng `POST /attendances/recalculate-bands {from,to}` (nút ở thẻ Khung giờ) rồi "Tính lại theo công thức" ở phiếu nháp.
 - Chưa làm: cột giờ theo khung ở bảng công / phiếu lương / Excel xuất, Excel nhập danh mục khung.
@@ -683,6 +743,30 @@ V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigne
   Cửa sổ 60 phút để khởi động lại / bật công tắc muộn không báo dồn. Cả hai bỏ qua công ty tắt `ATT_SELF` / `SHIFT_BASIC`.
   Chống trùng: `ShiftAssignmentRepository.claimAbsentAlert` / `claimMissedCheckoutAlert` = `UPDATE … SET <absent_alert_sent_at | missed_checkout_alert_sent_at> WHERE id = ? AND <cột> IS NULL`, chỉ gửi khi cập nhật được 1 dòng, mỗi lần chiếm một giao dịch riêng
   (tối đa một lần / phân ca / loại, hai loại độc lập, an toàn khi nhiều instance; gửi lỗi sau khi chiếm thì không gửi bù). Giờ lấy từ bean `Clock` đổi sang múi giờ công ty của quản lý. Test: `AbsentAlertTest`, `MissedCheckoutAlertTest`.
+
+- 23/10/2026 báo kết quả cho nhân viên: `service/EmployeeNotifier.notify(employee, type, key, data, args)` (khoá `push.<key>.title/body`, lỗi gửi chỉ ghi log) gọi ở duyệt / từ chối đơn nghỉ (`LeaveService`), sửa công, đổi ca (+ báo người nhận ca `SHIFT_CHANGED`), sửa hồ sơ, tài liệu, phiếu lương duyệt / chi trả (`PayrollService`). Luôn bật; công tắc theo nhóm (Của tôi / Quản lý / Nhân sự) chờ chủ dự án duyệt ảnh bố cục. Test: `RequestResultNotifyTest`.
+
+## Quy trình tự tạo (V52, 24/10/2026 — đợt 1, nhánh dev)
+- Công ty tự dựng mẫu đơn: các ô (TEXT, TEXTAREA, NUMBER, MONEY, DATE, SELECT, BOOL, FILE, EMPLOYEE; SELECT có `source`: CUSTOM tự nhập `options`, hoặc DEPARTMENT / POSITION / SALARY_GRADE / LEAVE_TYPE / WORK_SHIFT / WORK_LOCATION lấy từ danh sách có sẵn — giá trị lưu là id, `valueLabels` trả tên; `GET /workflows/source-options?source=` (kèm EMPLOYEE: theo phạm vi EMPLOYEE_VIEW + mình + cấp dưới trực tiếp, `WorkflowSourceService`); FE ô chọn có tìm kiếm không dấu `widgets/searchable_select_field.dart`) + chuỗi duyệt tuần tự (bước: DIRECT_MANAGER, MANAGER_LEVEL cấp 2–5, ROLE, USER). Mẫu lưu JSON ở `workflow_templates` (`fields_json` / `steps_json`, `version` tăng khi sửa);
+  mỗi đơn `workflow_requests` chụp lại bản mẫu lúc gửi (sửa / xoá mẫu không ảnh hưởng đơn cũ); `workflow_approvers` = người được duyệt ở bước hiện tại (tính lại khi sang bước), `workflow_actions` = lịch sử, `workflow_files` = tệp (tải trước, gắn khi gửi; kho riêng `DocumentStorageService`).
+- 24/10/2026 (sau advisor review; V54): quyền **`WORKFLOW_VIEW`** (xem mọi đơn) tách riêng, cùng nhóm `WORKFLOW` (V56; `WORKFLOW_SUBMIT` được miễn "phải có Xem" ở `PermissionConsistencyService.NO_VIEW_REQUIRED` để Gửi đơn không kéo theo Xem), có **phạm vi phòng ban** như quyền `*_VIEW` khác (cấu hình ở màn Phân quyền, theo phòng ban của người gửi đơn; trống = toàn công ty; `inViewScope`, `findForManage`) — áp cho danh sách `scope=all`, xem đơn / tệp, thực thi lại hành động, báo lỗi hành động. `WORKFLOW_MANAGE` (dựng mẫu, thực thi lại) yêu cầu có `WORKFLOW_VIEW` (`PermissionConsistencyService` tự thêm). Danh sách đơn có tìm kiếm (`keyword`: tên mẫu / người gửi) + lọc `status`, `templateId`, ô "Hiển thị" (đơn của tôi / chờ tôi duyệt / tất cả). Người duyệt (vai trò / người cụ thể / quản lý) **phải có `WORKFLOW_SUBMIT`**: không hiện ở hộp chọn, lưu mẫu chọn người không có quyền → `error.workflow.step_invalid`, `resolve()` bỏ qua người thiếu quyền. Đơn bị khoá dòng (`findByIdAndCompanyIdForUpdate`) khi duyệt / từ chối / huỷ / gửi lại / thực thi lại; kiểm người duyệt bước sau trước khi chạy hành động; gửi lại mà đổi ô của bước hành động → duyệt lại từ bước đầu.
+- Trạng thái đơn PENDING → APPROVED / REJECTED; NEEDS_INFO (người duyệt yêu cầu bổ sung, người gửi sửa và gửi lại về đúng bước đó); CANCELLED (người gửi huỷ). Người gửi không tự duyệt; bước không có người duyệt (vd. chưa có quản lý trực tiếp) → 409 `error.workflow.no_approver|<tên bước>` ngay lúc gửi.
+- Quyền (module `WORKFLOW`): `WORKFLOW_SUBMIT` (gửi đơn + xem đơn của mình; cấp cho Admin và vai trò mặc định, `CompanyService.DEFAULT_EMPLOYEE_PERMISSIONS`), `WORKFLOW_MANAGE` (dựng mẫu + xem mọi đơn). Người được chỉ định duyệt không cần quyền riêng (kiểm theo `workflow_approvers`) nhưng cần `WORKFLOW_SUBMIT` để thấy menu.
+  Tính năng công ty `WORKFLOW` (nhóm HR, `FeatureRoutes` `/api/v1/workflows/**`). Thông báo loại `WORKFLOW` (có công tắc ở nhóm "Của tôi", `User.NOTIF_CATEGORIES`). Nhật ký `WORKFLOW_*`.
+- API `/api/v1/workflows`: `templates` (GET theo quyền, `?forSubmit`), `approver-options`, `requests` (`?scope=mine|pending|all`), `requests/{id}` + `approve|reject|request-info|cancel`, `PUT requests/{id}` (gửi lại), `files` (tải) + `files/{id}/link`. FE: `screens/workflows/` (đơn, chi tiết, form theo mẫu, danh sách + trình dựng mẫu), menu "Quy trình" (nhóm Đơn từ & phê duyệt) + "Mẫu đơn & quy trình" (Hệ thống). Test: `WorkflowTest`.
+- Đợt 2 (V53) — bước **hành động** (`StepDef.type = ACTION`, `action`, `params` {employee, value, date} = khoá ô của biểu mẫu): `SET_SALARY_GRADE` (nguồn SALARY_GRADE), `SET_POSITION` (POSITION), `TRANSFER_DEPARTMENT` (DEPARTMENT) → `JobHistoryService.applyFromWorkflow` (giao dịch riêng `REQUIRES_NEW`, ghi mốc Quá trình công tác theo ngày hiệu lực, không kiểm phạm vi vì chuỗi duyệt là thẩm quyền; `ChangeType` SALARY_CHANGE / PROMOTION / TRANSFER).
+  Hành động chỉ đứng sau ít nhất một bước duyệt, ba ô tham chiếu phải đúng loại + `required`, người dựng cần `EMPLOYEE_UPDATE` (`error.workflow.action_invalid|n`, `action_permission`). Duyệt xong bước trước → `WorkflowRequestService.advance` chạy các bước hành động liền nhau; lỗi → đơn `ACTION_FAILED` (lịch sử `ACTION_FAILED` kèm mã lỗi, báo người có `WORKFLOW_MANAGE`), `POST /requests/{id}/retry-action` (WORKFLOW_MANAGE) thực thi lại; thành công / lỗi ghi nhật ký `WORKFLOW_ACTION_DONE|FAILED|RETRY`. Thêm hành động mới → `WorkflowDTO.ACTIONS` + `runAction` + `workflowActionKinds` / nhãn FE.
+- Chưa làm (các đợt sau): điều kiện rẽ nhánh theo giá trị ô, hạn xử lý + nhắc quá hạn, người duyệt thay khi vắng, duyệt song song, hành động khác (nghỉ việc, cộng phép, gán địa điểm, thưởng / tạm ứng / phụ lục hợp đồng dạng bản nháp chờ xác nhận), xuất giấy xác nhận mẫu.
+
+## Dùng thử tự động (V57, 25/10/2026)
+- Luồng: form trang giới thiệu (email bắt buộc, gửi `language`) → `POST /api/v1/public/trial-requests` lưu yêu cầu như cũ + `TrialSignupService.start` gửi email **liên kết xác nhận** (token ngẫu nhiên 256-bit, chỉ lưu băm SHA-256 ở `trial_signups`, một lần, 24 giờ) →
+  khách mở `landing/kich-hoat.html?t=…` (gọi `GET /api/v1/public/trial-signups/preview` + `POST …/activate {token,password}`), **tự đặt mật khẩu** → tạo công ty bằng `CompanyService.create` (admin toàn quyền, `must_change_password=false`)
+  với `plan=TRIAL`, hết hạn = hôm nay + `CompanyService.TRIAL_DAYS` (30), `signup_email` = email khách → email chào mừng. Bấm lại token đã dùng = trả lại thông tin đăng nhập, không tạo thêm; đăng ký lại cùng email = email nhắc tài khoản (luôn trả `received:true`, không lộ email đã có).
+- Chỉ chạy khi `app.trial.auto-signup` (`TRIAL_AUTO_SIGNUP=true`) VÀ có SMTP (`SmtpMailService.available()`: `SPRING_MAIL_HOST` + `SMTP_FROM`); không thì chỉ lưu yêu cầu để gọi tay như trước. Trần `app.trial.max-per-day` (100) đăng ký tự động / 24 giờ; quá thì chỉ lưu yêu cầu. Cấu hình ở `docs/runbook.md`.
+- Mã công ty sinh từ tên (bỏ dấu, ≤ 6 ký tự, trùng thì thêm số; tuần tự hoá bằng khoá trong JVM + thử mã khác khi trùng / trùng tiền tố). **Đuôi email do khách chọn** ở trang kích hoạt (ghi chú: áp cho mọi tài khoản của công ty; ô kiểm tra ngay `GET …/domain-check?token&domain` — chỉ người có liên kết còn hiệu lực hỏi được; trùng công ty khác → 409 `error.company.domain_duplicate|đuôi` để đổi); tài khoản mặc định `admin@<đuôi khách chọn>`. Không kiểm khách có sở hữu tên miền đó (chỉ là đuôi định danh, không gửi thư tới); đổi đuôi sau này chỉ khi không còn tài khoản đuôi cũ (`domain_accounts_mismatch`).
+- **Mỗi email chỉ được tạo một công ty dùng thử** (`companies.signup_email` unique, kiểm không phân biệt hoa thường; kích hoạt lại = 409 `error.trial.email_used`; đăng ký lại cùng email = email nhắc tài khoản). Chưa có luồng quên mật khẩu nên khách quên thì system admin đặt lại.
+- Hết hạn: `Company.trialExpired`, `CompanyRepository.existsUsable` dùng ở `AuthService` (đăng nhập, làm mới, 2FA → 403 `error.company.trial_expired`) và `JwtAuthFilter` (token cũ cũng bị chặn ngay). System admin vẫn đăng nhập thay (impersonate) được. Dữ liệu giữ nguyên, không xoá tự động. System admin đổi ở hộp "Sửa công ty": *Trạng thái sử dụng* (Đang sử dụng / Dùng thử) + *Hết hạn dùng thử* (gia hạn); nhật ký `COMPANY_PLAN`, `TRIAL_SIGNUP_ACTIVATE`. Thẻ công ty hiện "Dùng thử đến …".
+- Chưa làm: lọc việc nền / thông báo đẩy cho công ty hết hạn (hiện chỉ chặn đăng nhập, như công ty `active=false`), nhắc trước 7 / 3 / 1 ngày, hạn mức dung lượng tệp cho công ty dùng thử, CAPTCHA, thu hồi quyền INSERT của anon trên Supabase khi form chuyển sang `apiUrl`, giới hạn IP lưu trong DB. Test: `TrialSignupTest` (mail giả `MailStub`).
 
 ## Màn hình Flutter
 | Screen | Path |
@@ -730,7 +814,7 @@ V46 phòng ban mặc định "Chưa phân phòng ban" (`departments.is_unassigne
 - Nhập lại nguyên file vừa xuất phải là "không đổi" ở cả xem trước lẫn nhập thật (không ghi đè, không tạo dòng rỗng). Bảng công /
   chấm công theo ngày so với chính dòng bảng công như file xuất (`TimesheetSource`, giờ làm tròn, giờ nghỉ ca, tăng ca tính sẵn)
   và chỉ ghi ô đã đổi. Kiểm thử vòng xuất → sửa → nhập: `ExcelRoundTripTest` (thêm luồng Excel mới → thêm ca test ở đó).
-- Giờ gõ trong Excel chấm công (giờ vào / ra, giờ sửa tay) được chuẩn hoá bằng `util/TimeText.normalize`: `7`, `17`, `7h`, `7:5`, `17h30`, `7.30` → `07:00`, `17:00`, `07:00`, `07:05`, `17:30`, `07:30` (giờ > 23 / phút > 59 giữ nguyên để báo `error.attendance.invalid_time`; test `TimeTextTest`). Áp ở mọi chỗ đọc giờ từ Excel / form: nhập chấm công (danh sách + bảng công `~`), nhập ca làm (giờ ca, nghỉ giữa ca), ô ca tuỳ chỉnh trong lưới phân ca (`7-17`, `7:00~15:00(12:00~13:00)`), khung giờ tính công (`TimeBandService`). Thêm chỗ đọc giờ mới → dùng `TimeText.normalize`, đừng `LocalTime.parse(…, "HH:mm")` trực tiếp (không nhận `7:00`).
+- Giờ gõ trong Excel chấm công (giờ vào / ra, giờ sửa tay) được chuẩn hoá bằng `util/TimeText.normalize`: `7`, `17`, `7h`, `7:5`, `17h30`, `7.30`, `705`, `750` → `07:00`, `17:00`, `07:00`, `07:05`, `17:30`, `07:30`, `07:05`, `07:50` (giờ > 23 / phút > 59 giữ nguyên để báo `error.attendance.invalid_time`; test `TimeTextTest`). Áp ở mọi chỗ đọc giờ từ Excel / form: nhập chấm công (danh sách + bảng công `~`), nhập ca làm (giờ ca, nghỉ giữa ca), ô ca tuỳ chỉnh trong lưới phân ca (`7-17`, `7:00~15:00(12:00~13:00)`), khung giờ tính công (`TimeBandService`). Thêm chỗ đọc giờ mới → dùng `TimeText.normalize`, đừng `LocalTime.parse(…, "HH:mm")` trực tiếp (không nhận `7:00`).
 - File mẫu nhập (`util/ExcelTemplate`): `GET /api/v1/excel/template?types=`, `/contracts/template`, `/holidays/template` — sinh từ chính danh sách
   cột nhập (chỉ tiêu đề, cột nhập được) + sheet "Hướng dẫn" CUỐI (màn nhập đọc sheet theo thứ tự). Ví dụ / ghi chú cột: `excel.example.X` /
   `excel.note.X` theo `excel.col.X` trong excel_*.properties. FE `widgets/excel_template_button.dart`. Excel chung: dòng để trống cột Lệnh bị

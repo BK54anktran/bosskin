@@ -339,6 +339,49 @@ public class AttendanceDTO {
         }
     }
 
+    /** Một ghi chú lúc chấm (V37): mỗi dòng công có ghi chú vào và / hoặc ra cho ra một hoặc hai dòng. */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class NoteRow {
+        public enum Kind { CHECK_IN, CHECK_OUT }
+
+        private Long attendanceId;
+        private Long employeeId;
+        private String employeeCode;
+        private String employeeFullName;
+        private String departmentName;
+        private LocalDate date;
+        private Kind kind;
+        /** Giờ chấm thực tế của lượt vào / ra (có thể null nếu dòng công chỉ có giờ sửa tay). */
+        private LocalDateTime time;
+        private String note;
+
+        public static java.util.List<NoteRow> from(Attendance a) {
+            var e = a.getEmployee();
+            var dep = e != null ? e.getDepartment() : null;
+            java.util.List<NoteRow> rows = new java.util.ArrayList<>(2);
+            if (a.getCheckInNote() != null && !a.getCheckInNote().isBlank())
+                rows.add(of(a, e, dep, Kind.CHECK_IN, a.getCheckIn(), a.getCheckInNote()));
+            if (a.getCheckOutNote() != null && !a.getCheckOutNote().isBlank())
+                rows.add(of(a, e, dep, Kind.CHECK_OUT, a.getCheckOut(), a.getCheckOutNote()));
+            return rows;
+        }
+
+        private static NoteRow of(Attendance a, com.bosskin.entity.Employee e, com.bosskin.entity.Department dep,
+                                  Kind kind, LocalDateTime time, String note) {
+            return NoteRow.builder()
+                .attendanceId(a.getId())
+                .employeeId(e != null ? e.getId() : null)
+                .employeeCode(e != null ? e.getEmployeeCode() : null)
+                .employeeFullName(e != null ? e.getFullName() : null)
+                .departmentName(dep != null ? dep.getName() : null)
+                .date(a.getDate())
+                .kind(kind)
+                .time(time)
+                .note(note)
+                .build();
+        }
+    }
+
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class AllowedLocation {
         private double latitude;
