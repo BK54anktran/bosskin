@@ -28,7 +28,7 @@ Nhóm **đời thường** (ghi "**Đời thường.**"): mở bằng một tìn
 | 20 | Cuối tháng ngồi đối chiếu bảng công đến khuya | **Đời thường.** Chốt công bằng giấy và Excel; BossKin: bảng công, duyệt hàng loạt, sửa giờ (không bịa số phút tiết kiệm) | chờ |
 | 12 | Quản lý biết ai đi trễ ngay lúc đó | Báo đi trễ / về sớm cho quản lý trực tiếp, hộp thư thông báo dùng chung; BossKin: thông báo cho quản lý | chờ |
 | 21 | Chủ đi vắng vẫn biết hôm nay ai đi làm | **Đời thường.** Đi công tác vẫn xem được; BossKin: màn Tổng quan, ai đã chấm công / nghỉ phép / chưa chấm | chờ |
-| 13 | Từ file Excel sang BossKin: nhập dữ liệu có khó không? | Nhập Excel có xem trước, file mẫu; BossKin: nhập / xuất Excel, xem trước trước khi nhập | chờ |
+| 13 | Từ file Excel sang BossKin: nhập dữ liệu có khó không? | Nhập Excel có xem trước, file mẫu; BossKin: nhập / xuất Excel, xem trước trước khi nhập | đã dựng 2026-10-20 (dựng lại 2026-10-24 theo chuẩn 30 ngày) |
 | 22 | Ca đêm: vào tối nay, ra sáng mai thì chấm thế nào? | **Đời thường.** Ca qua ngày hay bị tính nhầm; BossKin: chấm công qua đêm, công tính về đúng ngày làm (không nêu quy định luật) | chờ |
 | 4 | Người phụ thuộc: đăng ký thế nào để khỏi sót | Giảm trừ 6,2 triệu/người/tháng (NQ 110/2025/UBTVQH15), hồ sơ đăng ký, mã số thuế người phụ thuộc; BossKin: quản lý người phụ thuộc theo tháng | tạm bỏ (về luật) |
 | 23 | Nhân viên mới tuần đầu: tài khoản, hồ sơ, hợp đồng ở đâu? | **Đời thường.** Tuần đầu tiên rối giấy tờ; BossKin: hồ sơ nhân viên, hợp đồng, giấy tờ, cảnh báo hết hạn (chỉ nói tính năng) | chờ |
