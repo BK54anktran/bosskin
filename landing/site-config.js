@@ -10,7 +10,8 @@ window.BOSSKIN = {
   // Nơi nhận form dùng thử (phải có một trong hai), theo thứ tự ưu tiên:
   //  1. apiUrl — backend BossKin (vd 'https://api.ten-mien.vn'), xem ở /admin → Yêu cầu dùng thử;
   //  2. supabaseUrl + supabaseKey — bảng trial_requests trên Supabase.
-  apiUrl: '',                 // đang dùng Supabase làm nơi lưu chung (app BossKin đọc từ đó)
+  // Từ 25/10/2026 form gửi vào backend (đăng ký dùng thử tự động: email xác nhận → kích hoạt); backend vẫn ghi yêu cầu vào Supabase. Máy dev (cổng 8099) dùng Supabase trực tiếp.
+  apiUrl: location.port === '8099' ? '' : 'https://api.bosskin.io.vn',
   supabaseUrl: 'https://apcppqwwnoyliwlhqtyx.supabase.co',
   supabaseKey: 'sb_publishable_lmZvVB_ao3EZrwiKl4174A_1dCrGFWV',   // khoá công khai: chỉ được THÊM dòng (RLS)
   contactEmail: '',          // email liên hệ (mục dùng thử + chân trang), vd 'lienhe@ten-mien.vn'
