@@ -32,6 +32,7 @@ public class ProfileService {
     private final PasswordEncoder passwordEncoder;
     private final DeptScopeService deptScopeService;
     private final com.bosskin.audit.AuditService audit;
+    private final com.bosskin.audit.LoginEventService loginEvents;
     private final FcmService fcmService;
     private final PushService pushService;
     private final EmployeeNotifier employeeNotifier;
@@ -158,6 +159,7 @@ public class ProfileService {
         account.setMustChangePassword(false);
         userRepository.save(account);
         userSessionRepository.revokeAllByUserId(account.getId());
+        loginEvents.recordInTx(com.bosskin.audit.LoginEventService.PASSWORD_CHANGED, account.getEmail(), "self_change", null, null);
     }
 
     @Transactional

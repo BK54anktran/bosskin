@@ -413,7 +413,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V50** (`V50__punch_note_enabled.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V58** (`V58__login_events.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -447,7 +447,8 @@ V54 quyền `WORKFLOW_VIEW` (xem mọi đơn quy trình, nhóm riêng; cấp cho
 V55 công tắc công ty `companies.workflow_enabled` (mặc định bật; Cài đặt công ty → thẻ "Quy trình" — hiện khi tính năng `WORKFLOW` bật; tắt → ẩn menu Quy trình + Mẫu đơn, mọi API `/workflows/**` trả 403 `error.workflow.disabled` qua `@ModelAttribute` của `WorkflowController`; `Company.workflowActive()`, `CompanyFeatureService.workflow`; test `WorkflowTest.companySwitch_disablesApi`)
 V56 `WORKFLOW_VIEW` về chung nhóm `WORKFLOW` (màn Phân quyền hiện một nhóm Quy trình, Xem đứng trên Quản lý)
 V57 dùng thử tự động 30 ngày (`companies.plan` ACTIVE | TRIAL, `trial_expires_at`, `signup_email` unique; bảng `trial_signups` chờ xác nhận email; xem mục "Dùng thử tự động")
-→ Migration tiếp theo phải là **V58**
+V58 nhật ký đăng nhập & mật khẩu (`login_events`, `audit/LoginEvent*`; ghi qua `LoginEventService.record` (giao dịch riêng, cho đăng nhập sai / bị chặn) và `recordInTx` (cùng giao dịch, cho đổi / đặt lại mật khẩu); móc vào `LoginAttemptService` (sai, khoá, chặn, `unlock`) + `AuthService` (thành công, bị từ chối); `GET /api/v1/login-events` (AUDIT_VIEW) + `GET /admin/login-events`; đặt lại mật khẩu gỡ khoá đăng nhập của tài khoản đó; test `LoginEventTest`; chưa có màn hình / chưa tự dọn dòng cũ)
+→ Migration tiếp theo phải là **V59**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
