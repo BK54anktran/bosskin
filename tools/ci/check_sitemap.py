@@ -13,6 +13,9 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'landing'))
+import build_topics
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://bosskin.io.vn'
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
@@ -33,6 +36,12 @@ def url_to_file(url):
         return 'help/index.html'
     if path == '/help/en/':
         return 'help/en/index.html'
+    m = re.fullmatch(r'/([\w-]+)/', path)
+    if m and m.group(1) in {tp['slug'] for tp in build_topics.TOPICS}:
+        return f'landing/{m.group(1)}/index.html'
+    m = re.fullmatch(r'/en/([\w-]+)/', path)
+    if m and m.group(1) in {build_topics.EN[tp['slug']]['slug'] for tp in build_topics.TOPICS}:
+        return f'landing/en/{m.group(1)}/index.html'
     m = re.fullmatch(r'/help/(en/)?([\w-]+\.html)', path)
     return f'help/{m.group(1) or ""}{m.group(2)}' if m else None
 
@@ -77,7 +86,8 @@ def main():
     en_slugs = {re.sub(r'^\d+-', '', f[:-3]) for f in os.listdir(os.path.join(ROOT, 'help', 'src-en')) if f.endswith('.md')}
     if en_slugs != slugs:
         errors.append(f'help/src-en lệch help/src: thiếu {sorted(slugs - en_slugs)}, thừa {sorted(en_slugs - slugs)}')
-    expected = ({SITE + '/', SITE + '/en/', SITE + '/help/', SITE + '/help/en/'} | {f'{SITE}/help/{s}.html' for s in slugs}
+    expected = ({SITE + '/', SITE + '/en/', SITE + '/help/', SITE + '/help/en/'} | {u for tp in build_topics.TOPICS for u in (build_topics.page_url(tp, 'vi'), build_topics.page_url(tp, 'en'))}
+                | {f'{SITE}/help/{s}.html' for s in slugs}
                 | {f'{SITE}/help/en/{s}.html' for s in slugs})
     if set(urls) != expected:
         errors.append(f'thiếu: {sorted(expected - set(urls))}; thừa: {sorted(set(urls) - expected)} '

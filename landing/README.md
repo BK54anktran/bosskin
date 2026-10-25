@@ -117,3 +117,19 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
 - Chạy hoàn toàn trên cloud: `video/tts_edge.py "<lời>" vo.mp3` lồng tiếng chỉ bằng thư viện chuẩn Python (không cần pip edge-tts).
   Bộ dựng đóng gói sẵn ở `https://bosskin.io.vn/social/kit.tar.gz` (giải nén ra đúng cấu trúc repo). Sửa script/ảnh thì đóng gói lại:
   `tar czf landing/social/kit.tar.gz landing/video/{make_post.py,make_reel_vertical.py,make_reel.py,script_reel.json,tts_edge.py,shots} frontend/assets/images/bosskin_icons/round_512x512.png`
+
+## SEO (25/10/2026)
+- `<title>` / mô tả meta nhắm cụm "chấm công bằng GPS"; JSON-LD ở `<head>`: `Organization` + `SoftwareApplication` (viết tay trong `index.html`) và `FAQPage` **sinh tự động** từ mục Hỏi đáp
+  giữa hai dấu `<!--ld-faq-->…<!--/ld-faq-->` (do `tools/landing/build_i18n.py` đồng bộ; CI `--check` báo lệch). Thêm / sửa câu hỏi ở `index.html` rồi thêm bản dịch vào `i18n/en.json` và chạy lại script.
+  Bản `/en/` dịch cả JSON-LD qua `en.json` (đặt `inLanguage`, `url` về `/en/`).
+- Thêm trang công khai mới → thêm vào `write_sitemap` ở `help/tools/build_help.py` (xem `tools/ci/check_sitemap.py`).
+- Trang chuyên đề SEO (chỉ tiếng Việt, tự dựng): nội dung ở `tools/landing/topics/<slug>.html`, danh sách `TOPICS` + dựng bằng `python3 tools/landing/build_topics.py` → `landing/<slug>/index.html`
+  (CSS lấy nguyên khối `<style>` của trang chủ, menu từ `chrome.NAV`, JSON-LD `Article` + `BreadcrumbList`); URL tự vào sitemap (`build_help.py`), CI `site-check.yml` chạy `--check`.
+  Chỉ nêu tính năng đang có thật; không viết số liệu / so sánh đối thủ không kiểm chứng được.
+- Các bài chuyên đề hiện có (tools/landing/topics/): `cham-cong-bang-gps`, `cham-cong-ca-dem-ca-gay-ca-linh-hoat`, `chuyen-du-lieu-cham-cong-tu-excel`, `tinh-luong-bhxh-thue-tncn`, `quan-ly-nghi-phep-va-duyet-don`.
+  Mỗi bài dẫn tới nhau ở mục liên quan và được trang chủ liên kết ở khối tính năng tương ứng. Viết bài mới: chỉ nêu điều đối chiếu được với trợ giúp / mã nguồn, không số liệu khách hàng hay so sánh đối thủ; không tạo nhiều trang mỏng.
+- Ảnh trong bài: viết `{{img:/assets/x.webp|mô tả (alt)|chú thích}}` trong file nguồn; `build_topics.py` tự đọc kích thước thật (width / height, ảnh lười tải) và báo lỗi nếu thiếu file. Chỉ dùng ảnh trong `landing/assets/` hoặc `help/img/` (dữ liệu hư cấu "Nội thất An Phát", không dùng ảnh có dữ liệu thật).
+- Bản tiếng Anh của bài: `tools/landing/topics-en/<slug Việt>.html` (viết tay, cùng tên file), metadata + slug tiếng Anh ở dict `EN` trong `build_topics.py` → `landing/en/<slug-en>/index.html`
+  (canonical riêng, `hreflang` vi / en / x-default hai chiều, menu đổi ngôn ngữ, JSON-LD `inLanguage: en`). Sửa bài Việt thì sửa luôn bản Anh. Trang chủ có mục "Bài viết" (`#bai-viet`, 5 thẻ) và mục menu
+  "Bài viết / Articles" (`chrome.NAV`); `build_i18n.py` đổi liên kết bài ở trang `/en/` sang bản tiếng Anh. Sitemap có cả hai ngôn ngữ (`build_help.py`).
+

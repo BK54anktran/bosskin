@@ -7,6 +7,7 @@
 
 Sửa chữ ở landing/index.html → thêm/sửa dòng tương ứng trong en.json rồi chạy lại (chữ chưa có bản dịch bị báo).
 Phần JS của trang đọc <html lang> để chọn chuỗi vi / en, nên không đi qua bảng này."""
+import html as htmllib
 import json
 import os
 import re
@@ -14,6 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chrome
+import build_topics
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'landing', 'index.html')
@@ -35,9 +37,23 @@ def esc(t):
     return re.sub(r'&(?!#?\w+;)', '&amp;', t)
 
 
+def faq_jsonld(html):
+    """FAQPage JSON-LD dựng từ chính các câu hỏi hiển thị ở mục Hỏi đáp (không để lệch với nội dung trang)."""
+    block = re.search(r'<div class="faq">(.*?)</div>\s*</div>\s*</section>', html, re.S)
+    qa = re.findall(r'<details><summary>(.*?)</summary>\s*<p>(.*?)</p></details>', block.group(1) if block else '', re.S)
+    plain = lambda s: norm(htmllib.unescape(re.sub(r'<[^>]+>', '', s)))
+    data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': 'vi',
+            'mainEntity': [{'@type': 'Question', 'name': plain(q),
+                            'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in qa]}
+    return json.dumps(data, ensure_ascii=False, indent=1).replace('</', '<\\/')
+
+
 def synced_source():
-    """index.html với menu đầu trang lấy từ chrome.NAV (một nguồn chung với trang trợ giúp)."""
+    """index.html với menu đầu trang lấy từ chrome.NAV (một nguồn chung với trang trợ giúp) và FAQPage JSON-LD từ mục Hỏi đáp."""
     html = open(SRC, encoding='utf-8').read()
+    html = re.sub(r'<!--ld-faq-->.*?<!--/ld-faq-->',
+                  lambda m: '<!--ld-faq--><script type="application/ld+json">\n' + faq_jsonld(html) + '\n</script><!--/ld-faq-->',
+                  html, count=1, flags=re.S)
     html = re.sub(r'(<nav class="links">\s*).*?(\s*</nav>)', lambda m: m.group(1) + chrome.landing_nav() + m.group(2), html, count=1, flags=re.S)
     return re.sub(r'<!--lang-dd-->.*?<!--/lang-dd-->', lambda m: '<!--lang-dd-->' + chrome.lang_dropdown(chrome.ROOT_LANG) + '<!--/lang-dd-->', html, count=1, flags=re.S)
 
@@ -68,7 +84,26 @@ def build():
             return f'{name}={q}../{val}{q}'
         return m.group(0)
 
-    out, skip = [], None
+    def tr_ld(node):
+        """Dịch chuỗi trong JSON-LD (khoá tra = chữ hiển thị đã gộp khoảng trắng, & ở dạng &amp; như trong HTML)."""
+        if isinstance(node, dict):
+            res = {}
+            for k, v in node.items():
+                if k == 'inLanguage':
+                    res[k] = 'en'
+                elif k in ('url', 'item') and v == SITE + '/':
+                    res[k] = SITE + '/en/'
+                else:
+                    res[k] = tr_ld(v)
+            return res
+        if isinstance(node, list):
+            return [tr_ld(v) for v in node]
+        if isinstance(node, str) and HAS_VI.search(node):
+            v = tr(node.replace('&', '&amp;'))
+            return htmllib.unescape(v) if v is not None else node
+        return node
+
+    out, skip, ld = [], None, False
     for part in TAG.split(html):
         if not part:
             continue
@@ -78,6 +113,7 @@ def build():
             m = re.match(r'<(/?)(script|style)\b', part, re.I)
             if m:
                 skip = None if m.group(1) else m.group(2).lower()
+                ld = bool(not m.group(1) and 'application/ld+json' in part)
             if 'src="site-config.js"' in part:
                 part = part.replace('src="site-config.js"', 'src="../site-config.js"')
             elif part.startswith('<html'):
@@ -88,6 +124,8 @@ def build():
                 part = re.sub(r'([\w-]+)=(")([^"]*)"', attr_sub, part)
             out.append(part)
         elif skip:
+            if ld and part.strip():
+                part = '\n' + json.dumps(tr_ld(json.loads(part)), ensure_ascii=False, indent=1).replace('</', '<\\/') + '\n'
             out.append(part)
         else:
             k = norm(part)
@@ -105,6 +143,9 @@ def build():
     res = res.replace('content="vi_VN"', 'content="en_US"')
     # trợ giúp có bản tiếng Anh riêng ở help/en/
     res = re.sub(r'href="\.\./help/(?!en/)', 'href="../help/en/', res)
+    # bài chuyên đề: trang /en/ dẫn tới bản tiếng Anh của bài (cùng thư mục /en/), không phải bản tiếng Việt
+    for tp in build_topics.TOPICS:
+        res = res.replace(f'href="../{tp["slug"]}/"', f'href="{build_topics.EN[tp["slug"]]["slug"]}/"')
     res = res.replace('@@LANGDD@@', '<!--lang-dd-->' + chrome.lang_dropdown('en') + '<!--/lang-dd-->')
     return res, missing
 

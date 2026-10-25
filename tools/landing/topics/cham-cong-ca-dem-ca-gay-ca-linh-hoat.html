@@ -1,0 +1,51 @@
+<p class="lead">Công ty có ca đêm, ca gãy hoặc giờ làm linh hoạt thường phải chấm công bằng tay hoặc Excel vì các phần mềm đơn giản chỉ hiểu một ca cố định mỗi ngày. Bài này giải thích BossKin xử lý từng loại ca ra sao, cách xếp ca và những điểm cần lưu ý khi chốt công.</p>
+
+<h2 id="ca-dem">Ca đêm (ca qua đêm)</h2>
+<p>Khi tạo ca, bạn nhập giờ bắt đầu và giờ kết thúc. Ca kết thúc sau 0 giờ được hiểu là <strong>ca qua đêm</strong>: ví dụ ca 22:00 – 06:00 thuộc ngày bắt đầu ca, và giờ chấm ra rơi sang ngày hôm sau vẫn được ghép đúng vào ca đó, không bị tách thành hai ngày.</p>
+<ul>
+  <li><strong>Giờ chấm lưu đủ ngày giờ.</strong> Giờ vào, giờ ra và cả giờ sửa tay đều lưu kèm ngày, nên bảng công hiện dấu “+1” nhỏ khi giờ ra sang ngày kế tiếp thay vì đoán.</li>
+  <li><strong>Tách giờ ngày / đêm.</strong> Khi công ty bật “Phân biệt ngày / đêm”, giờ làm được chia thành giờ ca ngày và giờ ca đêm; bảng lương có sẵn các biến <code>DAY_HOURS</code>, <code>NIGHT_HOURS</code>, <code>DAY_OT</code>, <code>NIGHT_OT</code> để bạn đặt đơn giá hoặc hệ số riêng.</li>
+  <li><strong>Khung giờ tính công tuỳ ý (tuỳ chọn).</strong> Nếu công ty trả theo nhiều khung giờ trong ngày (ví dụ 07:00–17:00, 17:00–22:00, 22:00–05:00 với đơn giá khác nhau), bật “Khung giờ tính công” và nhập đơn giá từng khung ở bậc lương.</li>
+</ul>
+
+<h2 id="ca-gay">Ca gãy (nhiều ca trong một ngày)</h2>
+<p>Ca gãy là ngày làm việc bị chia làm hai hoặc nhiều đoạn, ví dụ sáng và tối ở nhà hàng, quán cà phê. Trong BossKin, mỗi đoạn là một ca riêng và một ngày được xếp <strong>tối đa 4 ca, các ca không được chồng giờ</strong>. Nhân viên chấm vào / ra cho từng ca; bảng công hiện từng ca một nên quản lý dễ kiểm tra.</p>
+<p>Ví dụ minh hoạ: ca A 08:00 – 12:00 và ca B 17:00 – 21:00 trong cùng một ngày. Tạo hai ca này một lần, sau đó gán cả hai cho nhân viên ở những ngày cần làm ca gãy.</p>
+
+<h2 id="ca-linh-hoat">Ca linh hoạt</h2>
+<p>Ca linh hoạt chỉ yêu cầu nhân viên <strong>làm đủ số giờ trong một khung giờ cho phép</strong>, không bắt đến đúng giờ cố định. Ví dụ khung 07:00 – 19:00, yêu cầu 8 giờ: nhân viên đến lúc nào cũng được miễn là tổng giờ làm đủ. Nếu làm thiếu giờ so với yêu cầu thì tính là đi muộn. Vì không có giờ vào – ra cố định, ca linh hoạt cũng được bỏ qua trong các thông báo “vắng mặt” và “quên check-out” gửi cho quản lý.</p>
+
+<h2 id="xep-ca">Xếp ca nhanh cho nhiều người</h2>
+{{img:/assets/man-xep-ca.webp|Lưới phân công ca theo nhân viên và theo ngày trong kỳ|Lưới phân công ca: dòng là nhân viên, cột là ngày trong kỳ (dữ liệu minh hoạ).}}
+<ul>
+  <li><strong>Lưới phân công:</strong> dòng là nhân viên, cột là ngày trong kỳ; bấm ô để chọn ca, hoặc dùng “Điền nhanh ca” để bấm nhiều ô liên tiếp.</li>
+  <li><strong>Mẫu xoay ca:</strong> cho tổ làm xoay vòng, ví dụ 6 ngày ca 1 – 6 ngày ca 2 – 2 ngày nghỉ. Áp mẫu cho một nhóm nhân viên (có thể lệch ngày bắt đầu từng người) và tuỳ chọn bỏ qua ngày lễ.</li>
+  <li><strong>Đăng ký lịch làm việc (tuỳ chọn):</strong> công ty mở đợt đăng ký, nhân viên chọn ca hoặc khung giờ mình rảnh, quản lý duyệt theo ngày hoặc từng ô và hệ thống tạo phân ca.</li>
+  <li><strong>Đổi ca, nhường ca:</strong> nhân viên gửi yêu cầu đổi ca cho nhau, người có quyền duyệt xác nhận.</li>
+  <li><strong>Excel:</strong> xuất lưới phân ca, sửa và nhập lại; xem thêm <a href="/chuyen-du-lieu-cham-cong-tu-excel/">nhập dữ liệu từ Excel</a>.</li>
+</ul>
+
+<h2 id="khong-ca">Khi nhân viên không được xếp ca</h2>
+<p>Công ty có thể bật “Cho chấm vào / ra khi không được xếp ca”. Lúc đó ngày không có ca nhân viên vẫn chấm được nhiều lượt trong ngày, mỗi lượt là một dòng công; công không gắn ca, không xét đi muộn, giờ làm theo giờ thực tế và vẫn cần duyệt. Bạn có thể đặt giờ tối đa của một lượt và số giờ tối đa được tính công để tránh quên chấm ra làm sai số liệu.</p>
+
+<h2 id="luu-y">Những điểm cần lưu ý</h2>
+<ul>
+  <li>Ngày đã có dữ liệu chấm công (đã check-in / check-out, đã duyệt công, hoặc có đơn sửa giờ đã duyệt) thì không xoá ca được; đơn sửa giờ đang chờ duyệt phải xử lý trước.</li>
+  <li>Công chuẩn trong kỳ có thể tính theo lịch làm việc và ngày lễ của công ty (khi bật “Công chuẩn theo lịch làm việc”) thay vì một số ngày cố định; xem thêm <a href="/tinh-luong-bhxh-thue-tncn/">tính lương</a>.</li>
+  <li>Chấm công ca đêm vẫn có thể dùng kiểm tra vị trí; xem <a href="/cham-cong-bang-gps/">chấm công bằng GPS</a> để biết bán kính và giới hạn.</li>
+  <li>Quên check-out là lỗi hay gặp ở ca đêm: quản lý trực tiếp có thể bật thông báo “quên check-out” và “vắng mặt” để xử lý ngay trong ca.</li>
+</ul>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Ca đêm kết thúc sáng hôm sau thì công tính vào ngày nào?</summary>
+  <p>Công tính cho ngày bắt đầu ca. Giờ ra của hôm sau được ghép vào ca đó và hiển thị kèm dấu “+1” trên bảng công.</p></details>
+<details><summary>Một ngày xếp được mấy ca?</summary>
+  <p>Tối đa 4 ca, các ca không được chồng giờ nhau.</p></details>
+<details><summary>Ca linh hoạt có tính đi muộn không?</summary>
+  <p>Có, nhưng theo số giờ: nếu tổng giờ làm trong khung chưa đủ số giờ yêu cầu thì tính là thiếu giờ (đi muộn). Không có mốc giờ vào cố định.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Thử xếp ca đêm, ca gãy cho công ty của bạn</h2>
+  <p>Đăng ký dùng thử, BossKin hỗ trợ bạn tạo ca và xếp lịch cho nhóm đầu tiên ngay trong ngày đầu.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>

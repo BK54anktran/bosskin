@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển dữ liệu nhân sự từ Excel sang phần mềm | BossKin</title>
+<meta name="description" content="Nhập nhân viên, phòng ban, ca và số dư phép từ Excel vào BossKin: dán vào bảng hoặc dùng file mẫu, luôn có bước xem trước, và các lỗi hay gặp.">
+<meta property="og:title" content="Chuyển dữ liệu nhân sự từ Excel sang phần mềm | BossKin">
+<meta property="og:description" content="Nhập nhân viên, phòng ban, ca và số dư phép từ Excel vào BossKin: dán vào bảng hoặc dùng file mẫu, luôn có bước xem trước, và các lỗi hay gặp.">
+<meta property="og:image" content="https://bosskin.io.vn/assets/man-tong-quan.webp">
+<meta property="og:url" content="https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="vi_VN">
+<link rel="canonical" href="https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/">
+<link rel="alternate" hreflang="vi" href="https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/">
+<link rel="alternate" hreflang="en" href="https://bosskin.io.vn/en/import-employee-data-from-excel/">
+<link rel="alternate" hreflang="x-default" href="https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "headline": "Chuyển dữ liệu nhân sự từ Excel sang BossKin: các bước và lỗi hay gặp",
+   "description": "Nhập nhân viên, phòng ban, ca và số dư phép từ Excel vào BossKin: dán vào bảng hoặc dùng file mẫu, luôn có bước xem trước, và các lỗi hay gặp.",
+   "inLanguage": "vi",
+   "mainEntityOfPage": "https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/",
+   "datePublished": "2026-10-25",
+   "dateModified": "2026-10-25",
+   "author": {
+    "@type": "Organization",
+    "name": "BossKin",
+    "url": "https://bosskin.io.vn/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "BossKin",
+    "logo": {
+     "@type": "ImageObject",
+     "url": "https://bosskin.io.vn/assets/logo-192.png"
+    }
+   },
+   "image": "https://bosskin.io.vn/assets/man-tong-quan.webp"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "BossKin",
+     "item": "https://bosskin.io.vn/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Chuyển dữ liệu nhân sự từ Excel sang BossKin",
+     "item": "https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="icon" href="/assets/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root {
+    --ink: #0f172a; --ink-2: #334155; --muted: #56657a; --line: #e2e8f0; --accent: #1d4ed8; --accent-bg: rgba(37,99,235,.1);
+    --bg: #ffffff; --bg-soft: #f4f7fc; --card: #ffffff;
+    --navy: #0b1630; --navy-2: #16306a; --blue: #2563eb; --blue-d: #1d4ed8; --sky: #5fa9d2;
+    --green: #10b981; --red: #ef4444; --amber: #f59e0b;
+    --radius: 18px; --shadow: 0 18px 50px -20px rgba(15, 23, 42, .28);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8eefb; --ink-2: #c5d0e6; --muted: #a3b0c8; --line: #24324f; --accent: #8ab4ff; --accent-bg: rgba(138,180,255,.14); --bg: #0a1224; --bg-soft: #0f1a33;
+            --card: #121f3d; --shadow: 0 18px 50px -20px rgba(0, 0, 0, .6); color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+         color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 17px; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
+  h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.01em; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .lead { color: var(--muted); font-size: 18px; max-width: 62ch; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font-weight: 700;
+         text-decoration: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; transition: transform .15s, background .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-d); }
+  .btn-ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+
+  /* ── header ── */
+  header.top { position: sticky; top: 0; z-index: 20; background: rgba(11,22,48,.86); backdrop-filter: blur(10px); color: #fff; }
+  header.top .wrap { display: flex; align-items: center; gap: 24px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; }
+  .brand img { width: 38px; height: 38px; border-radius: 50%; }
+  nav.links { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
+  nav.links a { text-decoration: none; opacity: .82; } nav.links a:hover { opacity: 1; }
+  header.top .btn { padding: 10px 18px; font-size: 15px; white-space: nowrap; }
+  .lang-dd { position: relative; margin-right: 8px; }
+  .lang-dd summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; user-select: none; }
+  .lang-dd summary::-webkit-details-marker { display: none; }
+  .lang-dd summary::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
+  @media (max-width: 400px) { header.top .brand { font-size: 0; } }
+  @media (max-width: 440px) { header.top .wrap { gap: 8px; } .brand { font-size: 18px; gap: 8px; } .brand img { width: 34px; height: 34px; } header.top .btn, .lang-dd summary { padding: 8px 11px; font-size: 14px; } .lang-dd summary { gap: 6px; } .lang-dd { margin-right: 2px; } .nav-toggle { width: 38px; height: 38px; } }
+  .lang-dd summary:hover, .lang-dd[open] summary { background: rgba(255,255,255,.1); }
+  .lang-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 160px; padding: 6px; border-radius: 14px; background: #0b1630; border: 1px solid rgba(255,255,255,.2); box-shadow: 0 14px 34px rgba(0,0,0,.35); z-index: 30; }
+  .lang-menu a { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 9px 12px; border-radius: 10px; color: #fff; text-decoration: none; font-size: 15px; }
+  .lang-menu a:hover { background: rgba(255,255,255,.1); } .lang-menu a.on { font-weight: 700; } .lang-menu a.on::after { content: '✓'; margin-left: auto; }
+  header.top .actions { display: flex; align-items: center; }
+  .nav-toggle { display: none; margin-left: 4px; width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); color: #fff; font-size: 20px; cursor: pointer; }
+  @media (max-width: 820px) {
+    header.top .wrap { position: relative; }
+    nav.links { display: none; } header.top .actions { margin-left: auto; }
+    header.top .wrap { gap: 12px; } header.top .btn, .lang-dd summary { padding: 9px 14px; } .lang-dd { margin-right: 6px; }
+    .nav-toggle { display: inline-grid; place-items: center; }
+    header.top.open nav.links { display: flex; flex-direction: column; gap: 0; position: absolute; top: 68px; left: 0; right: 0; margin: 0;
+      padding: 6px 20px 14px; background: #0b1630; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); border-bottom: 1px solid rgba(255,255,255,.12); }
+    header.top.open nav.links a { padding: 13px 0; font-size: 17px; opacity: .92; border-bottom: 1px solid rgba(255,255,255,.08); }
+    header.top.open nav.links a:last-child { border-bottom: 0; }
+  }
+
+  /* ── hero ── */
+  .hero { background: radial-gradient(1000px 520px at 85% -10%, rgba(64,120,220,.55), transparent 60%),
+                      linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.02fr 1fr; gap: 48px; align-items: center; padding-block: 72px 96px; }
+  .hero h1 { font-size: clamp(34px, 4.6vw, 56px); font-weight: 800; letter-spacing: -.02em; }
+  .hero h1 em { font-style: normal; color: #9cc8ff; }
+  .hero p { color: #c8d6f2; font-size: 19px; margin: 22px 0 30px; max-width: 54ch; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+  .hero-install { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; color: rgba(255,255,255,.82); font-size: 15px; font-weight: 600; }
+  .hero-install button { font: inherit; font-weight: 700; color: #fff; cursor: pointer; padding: 8px 18px; border-radius: 999px;
+                         background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.34); }
+  .hero-install button:hover { background: rgba(255,255,255,.2); }
+  .hero .facts { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 34px; font-size: 15px; color: #c8d6f2; }
+  .hero .facts span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; }
+  .shots { position: relative; min-width: 0; }
+  .shots .desk { border-radius: 14px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.12); }
+  .shots .phone { position: absolute; width: 30%; right: -2%; bottom: -14%; border-radius: 28px; border: 8px solid #0c0e14;
+                  box-shadow: 0 30px 60px -20px rgba(0,0,0,.7); }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; padding-block: 48px 90px; } .shots .phone { right: 2%; } }
+
+  /* ── proof strip ── */
+  .proof { border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+  .proof .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding-block: 34px; }
+  .proof b { display: block; font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .proof span { color: var(--muted); font-size: 15px; }
+  @media (max-width: 760px) { .proof .wrap { grid-template-columns: repeat(2, 1fr); } }
+
+  section { padding-block: 88px; }
+  .section-head { display: grid; gap: 14px; margin-bottom: 44px; }
+
+  /* ── video ── */
+  .video-box { border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); background: #000; aspect-ratio: 16 / 9; max-width: 100%; }
+  .video-box video { width: 100%; height: 100%; display: block; }
+
+  /* ── features ── */
+  .features { display: grid; gap: 22px; }
+  .feature { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; padding: 34px;
+             background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  .feature:nth-child(even) .feature-text { order: 2; }
+  .feature-text { min-width: 0; }
+  .feature h3 { font-size: 26px; font-weight: 800; margin: 8px 0 12px; }
+  .feature p { color: var(--muted); margin: 0 0 14px; }
+  .feature ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .feature li { padding-left: 28px; position: relative; color: var(--ink-2); }
+  .feature li::before { content: ''; position: absolute; left: 0; top: 8px; width: 16px; height: 9px; border-left: 3px solid var(--green);
+                        border-bottom: 3px solid var(--green); transform: rotate(-45deg); }
+  .feature figure { margin: 0; min-width: 0; }
+  .feature figure img { border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .feature figure.phone-pair { display: flex; gap: 16px; justify-content: center; }
+  .feature figure.phone-pair img { width: min(46%, 240px); border-radius: 24px; border: 6px solid #0c0e14; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+         color: var(--accent); background: var(--accent-bg); padding: 4px 10px; border-radius: 999px; }
+  @media (max-width: 860px) { .feature { grid-template-columns: 1fr; padding: 22px; gap: 22px; } .feature:nth-child(even) .feature-text { order: 0; } }
+
+  /* ── roles ── */
+  /* ── bảng giá ── */
+  .price-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin: 22px 0 6px; }
+  .price-hero .from { color: var(--muted); font-weight: 600; }
+  .price-hero .num { font-size: clamp(40px, 6vw, 60px); font-weight: 800; color: var(--accent); letter-spacing: -.02em; line-height: 1; }
+  .price-hero .unit { color: var(--ink-2); font-weight: 600; font-size: 18px; }
+  .price-formula { display: inline-block; margin: 14px 0 0; padding: 10px 16px; border-radius: 12px; background: var(--accent-bg); color: var(--accent); font-weight: 700; font-size: 15.5px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
+  .plan.hot { border: 2px solid var(--blue); box-shadow: var(--shadow); }
+  .plan h3 { font-size: 20px; margin-bottom: 4px; }
+  .plan .p { font-size: 26px; font-weight: 800; color: var(--accent); margin: 8px 0 2px; }
+  .plan .p small { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .plan .d { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+  .plan ul { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15.5px; }
+  .plan li { padding-left: 24px; position: relative; }
+  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+  .plan .btn { margin-top: auto; justify-content: center; }
+  .price-note { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
+  @media (max-width: 900px) { .plans { grid-template-columns: 1fr; } }
+  .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .role { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .role h3 { font-size: 19px; margin-bottom: 8px; }
+  .role p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .role .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; color: #fff; }
+  @media (max-width: 960px) { .roles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .roles { grid-template-columns: 1fr; } }
+  .role.art { display: block; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  .role.art:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .role.art h3 { margin-top: 0; }
+  .articles { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 960px) { .articles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .articles { grid-template-columns: 1fr; } }
+
+  /* ── steps ── */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+  .step { padding: 26px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--line); }
+  .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 38px; height: 38px;
+                  border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; margin-bottom: 14px; }
+  .step h3 { font-size: 19px; margin-bottom: 6px; } .step p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+  /* ── faq ── */
+  .faq { display: grid; gap: 12px; max-width: 860px; }
+  .faq details { border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; background: var(--card); }
+  .faq summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::after { content: '+'; color: var(--accent); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq p { margin: 12px 0 0; color: var(--muted); }
+
+  /* ── contact ── */
+  .contact { background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; }
+  .contact .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .contact p { color: #c8d6f2; }
+  .contact form { background: #fff; color: #0f172a; border-radius: 20px; padding: 28px; display: grid; gap: 14px; box-shadow: 0 30px 60px -25px rgba(0,0,0,.6); color-scheme: light; }
+  .contact input:-webkit-autofill, .contact input:-webkit-autofill:hover, .contact input:-webkit-autofill:focus {
+         -webkit-text-fill-color: #0f172a; caret-color: #0f172a; -webkit-box-shadow: 0 0 0 1000px #eaf1ff inset; box-shadow: 0 0 0 1000px #eaf1ff inset; }
+  .contact input::placeholder, .contact textarea::placeholder { color: #7a8699; }
+  .contact input:focus, .contact select:focus, .contact textarea:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+  .contact label { font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
+  .contact input, .contact select, .contact textarea { font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #cbd5e1;
+         border-radius: 10px; background: #f8fafc; color: #0f172a; width: 100%; }
+  .contact .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .contact .note { font-size: 14px; color: #64748b; margin: 0; }
+  .contact .direct { margin-top: 24px; display: grid; gap: 8px; font-size: 17px; }
+  .contact .direct b { user-select: all; }
+  #formMsg { font-size: 15px; margin: 0; }
+  .contact label.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; color: #334155; }
+  .contact label.consent input { width: 18px; height: 18px; margin-top: 3px; flex: none; accent-color: var(--blue); }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 860px) { .contact .wrap { grid-template-columns: 1fr; } .contact .row { grid-template-columns: 1fr; } }
+
+  /* ── chân trang (dùng chung kiểu với trang trợ giúp help/) ── */
+  footer.site { background: var(--navy); color: rgba(255,255,255,.72); font-size: 15px; }
+  footer.site a { color: rgba(255,255,255,.72); text-decoration: none; }
+  footer.site a:hover { color: #fff; }
+  footer.site a.btn-primary { color: #fff; }   /* chữ trắng trên nền xanh: tương phản 5,2:1 (WCAG AA) */
+  .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 40px; padding-block: 56px 40px; }
+  footer.site .foot-brand .brand { color: #fff; margin-bottom: 14px; }
+  .foot-brand p { margin: 0 0 18px; line-height: 1.65; max-width: 340px; }
+  .foot-col .foot-h { margin: 4px 0 14px; color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .foot-contact li { display: flex; gap: 10px; align-items: flex-start; }
+  .foot-contact .ic { flex: none; width: 20px; opacity: .7; }
+  .foot-bottom { border-top: 1px solid rgba(255,255,255,.1); }
+  .foot-bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 18px; font-size: 14px; color: rgba(255,255,255,.55); }
+  footer.site .btn { padding: 10px 18px; font-size: 15px; }
+  .socials { display: flex; gap: 10px; margin: 0 0 18px; }
+  .socials a { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #fff !important; }
+  .socials a:hover { background: rgba(255,255,255,.18); }
+  .zalo-txt { font-size: 10.5px; font-weight: 800; letter-spacing: -.01em; }
+  @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; } .foot-brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .foot-grid { gap: 28px 20px; padding-block: 44px 28px; } .foot-col:last-child { grid-column: 1 / -1; } }
+
+  /* ── cài lên điện thoại (lối tắt màn hình chính) ── */
+  .install { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .install .os { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .install .os .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--blue); }
+  .install .os h3 { font-size: 20px; margin: 0; }
+  .install .os p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .install .os .btn { margin-top: 6px; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+  @media (max-width: 760px) { .install { grid-template-columns: 1fr; } }
+  dialog.howto { border: 1px solid var(--line); border-radius: var(--radius); padding: 0; max-width: min(520px, calc(100vw - 32px)); width: 100%;
+                 background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgba(2, 8, 23, .35); }
+  dialog.howto::backdrop { background: rgba(2, 8, 23, .6); }
+  dialog.howto .body { padding: 24px 24px 22px; }
+  dialog.howto h3 { font-size: 21px; margin: 0 0 4px; }
+  dialog.howto .sub { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+  dialog.howto ol { margin: 0 0 18px; padding-left: 22px; display: grid; gap: 10px; font-size: 16px; }
+  dialog.howto ol b { white-space: nowrap; }
+  dialog.howto .acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  dialog.howto .acts .btn { padding: 11px 20px; font-size: 15.5px; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+  dialog.howto .btn-plain { background: transparent; color: var(--accent); border: 1px solid var(--line) !important; }
+
+  .article { max-width: 780px; margin: 0 auto; padding: 48px 20px 72px; }
+  .article h1 { font-size: clamp(28px, 4.2vw, 40px); line-height: 1.2; margin: 8px 0 18px; }
+  .article h2 { font-size: 24px; margin: 40px 0 12px; scroll-margin-top: 90px; }
+  .article p, .article li { font-size: 17px; line-height: 1.7; color: var(--ink-2); }
+  .article ul, .article ol { padding-left: 22px; }
+  .article li { margin: 8px 0; }
+  .article pre { overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft); font-size: 14px; line-height: 1.6; }
+  .article code { font-size: .92em; overflow-wrap: anywhere; }
+  .article figure { margin: 22px 0; }
+  .article figure img { display: block; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  .article figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .article .lead { font-size: 19px; color: var(--ink); }
+  .article a { color: var(--accent); text-decoration: underline; }
+  .article .btn-primary { color: #fff; text-decoration: none; }
+  .article details { border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; margin: 10px 0; background: var(--card); }
+  .article summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--ink); }
+  .article .crumbs { font-size: 14px; color: var(--muted); }
+  .article .crumbs a { color: var(--muted); }
+  .cta-box { margin-top: 48px; padding: 28px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/logo-80.png" width="38" height="38" alt="">BossKin</a>
+    <nav class="links"><a href="/#cai-dat">Cài đặt</a><a href="/#video">Video</a><a href="/#tinh-nang">Tính năng</a><a href="/#vai-tro">Cho ai</a><a href="/#bang-gia">Bảng giá</a><a href="/#bai-viet">Bài viết</a><a href="/#hoi-dap">Hỏi đáp</a><a href="/help/">Trợ giúp</a></nav>
+    <div class="actions"><details class="lang-dd"><summary aria-label="Language">VI</summary><div class="lang-menu"><a href="/chuyen-du-lieu-cham-cong-tu-excel/" hreflang="vi" lang="vi" data-lang="vi" class="on" aria-current="true">Tiếng Việt</a><a href="/en/import-employee-data-from-excel/" hreflang="en" lang="en" data-lang="en">English</a></div></details><a class="btn btn-primary" href="/#lien-he">Dùng thử</a></div>
+  </div>
+</header>
+<main>
+<article class="article">
+  <p class="crumbs"><a href="/">BossKin</a> › Chuyển dữ liệu nhân sự từ Excel sang BossKin</p>
+  <h1>Chuyển dữ liệu nhân sự từ Excel sang BossKin: các bước và lỗi hay gặp</h1>
+<p class="lead">Chuyển từ Excel sang phần mềm thường bị chậm ở khâu nhập dữ liệu ban đầu. BossKin cho nhập theo hai cách: dán thẳng từ Excel vào bảng, hoặc tải file mẫu, điền rồi nhập, và lúc nào cũng có bước xem trước trước khi lưu. Bài này hướng dẫn các bước và những lỗi hay gặp.</p>
+
+<h2 id="nhap-gi">Nên nhập gì, theo thứ tự nào</h2>
+<p>Dữ liệu sau dùng mã của dữ liệu trước nên nhập theo thứ tự: <strong>phòng ban → chức vụ → bậc lương → ca → loại nghỉ phép → nhân viên → số dư phép → phân ca</strong>. BossKin tự sắp thứ tự nhập theo phụ thuộc khi bạn nhập chung một file; bạn cũng có thể điền phòng ban và nhân viên thuộc phòng ban đó trong cùng một file, bản xem trước hiểu phòng ban sẽ được tạo trước.</p>
+
+<h2 id="cach-1">Cách 1: Thiết lập nhanh — dán từ Excel vào bảng</h2>
+<p>Với công ty mới, màn <strong>Thiết lập nhanh</strong> đi qua 5 bước: thông tin công ty, phòng ban, chức vụ, bậc lương và ca, nhân viên. Mỗi bước có bảng nhập:</p>
+<ol>
+  <li>Bấm vào ô đầu tiên của bảng rồi dán cả khối đã copy từ Excel hoặc Google Sheets (các cột cách nhau bằng tab), hoặc gõ trực tiếp.</li>
+  <li>Bấm <em>Xem trước</em>: hệ thống cho biết dòng nào tạo mới, dòng nào cập nhật, dòng nào lỗi và lỗi ở đâu.</li>
+  <li>Sửa lỗi nếu có, rồi <em>Xác nhận nhập</em> mới lưu.</li>
+</ol>
+<p>Nhập trùng mã đã có thì dòng đó được cập nhật, không tạo bản sao.</p>
+
+<h2 id="cach-2">Cách 2: Tải file mẫu, điền rồi nhập</h2>
+<ol>
+  <li>Ở màn <em>Import / Export</em> bấm <em>Tải file mẫu</em>. Mỗi loại dữ liệu một sheet với đúng các cột nhập được; sheet cuối <em>Hướng dẫn</em> ghi cột nào bắt buộc, ví dụ và ghi chú định dạng.</li>
+  <li>Điền từ dòng 2. Cột <em>Lệnh</em> ghi <code>MERGE</code> (thêm mới hoặc cập nhật theo mã), <code>CREATE</code>, <code>UPDATE</code> hoặc <code>DELETE</code>; dòng để trống cột Lệnh bị bỏ qua.</li>
+  <li>Chọn file <code>.xlsx</code>, xem trước từng dòng (tạo mới, cập nhật kèm giá trị cũ → mới, xoá, cảnh báo, lỗi) rồi xác nhận.</li>
+  <li>Tải <em>file kết quả</em> để xem dòng lỗi, sửa và nhập lại. Nhập lại cùng file không tạo trùng.</li>
+</ol>
+<figure><img loading="lazy" src="/help/img/excel-template.webp" width="2160" height="1350" alt="Màn Import / Export với nút Tải file mẫu và khung Nhập dữ liệu"><figcaption>Nút Tải file mẫu (khoanh đỏ) ở khung Nhập dữ liệu của màn Import / Export (dữ liệu minh hoạ).</figcaption></figure>
+
+<h2 id="loi-hay-gap">Lỗi hay gặp và cách tránh</h2>
+<ul>
+  <li><strong>Mã nhân viên và email.</strong> Nhân viên mới để trống mã, hệ thống tự cấp theo mã công ty. Nếu tự điền, mã phải bắt đầu bằng mã công ty và email phải có đúng đuôi email của công ty, sai thì bản xem trước báo lỗi ở dòng đó.</li>
+  <li><strong>Mất số 0 đầu.</strong> Số điện thoại và CCCD là cột chữ; file xuất đã định dạng Text nên giữ nguyên số 0. Nếu dán từ file khác bị Excel đổi thành số, số điện thoại 9 chữ số và CCCD 10–11 chữ số được tự bù số 0 khi nhập. Số tài khoản ngân hàng không đoán được, hãy để dạng Text.</li>
+  <li><strong>Định dạng ngày giờ.</strong> Ngày theo <code>dd/MM/yyyy</code>. Giờ chấm công gõ kiểu <code>7</code>, <code>17h30</code> hay <code>7:5</code> đều được chuẩn hoá thành <code>07:00</code>, <code>17:30</code>, <code>07:05</code> ở bước xem trước; giờ lớn hơn 23 hoặc phút lớn hơn 59 bị báo lỗi.</li>
+  <li><strong>Tham chiếu chưa có.</strong> Nhân viên trỏ tới phòng ban hay chức vụ chưa tồn tại sẽ báo lỗi, trừ khi chính file đó tạo phòng ban ở sheet trước.</li>
+  <li><strong>Thiếu quyền.</strong> Nhập Excel dùng đúng kiểm tra quyền và phạm vi phòng ban như thao tác thường; người chỉ xem một phòng không nhập được cho phòng khác.</li>
+</ul>
+
+<h2 id="tai-khoan">Sau khi nhập nhân viên: tài khoản và mật khẩu</h2>
+<p>Mỗi nhân viên có email được tạo tài khoản với mật khẩu ngẫu nhiên. Vào <em>Phân quyền → Người dùng → Xuất mật khẩu tạm</em> để lấy file mật khẩu phát cho từng người; mỗi người phải đổi mật khẩu ở lần đăng nhập đầu. Xuất lần nữa thì mật khẩu tạm cũ hết hiệu lực. File này nhạy cảm, nên phát xong thì xoá và không gửi vào nhóm chat chung.</p>
+
+<h2 id="chuyen-he-thong">Chuyển hệ thống mà không gián đoạn</h2>
+<ul>
+  <li><strong>Số dư phép:</strong> nhập số ngày còn được nghỉ lúc chuyển hệ thống (không phải số được cấp cả năm); sửa sau bằng cách sửa file rồi nhập lại.</li>
+  <li><strong>Chấm công và lương cũ:</strong> thường không cần nhập; giữ ở hệ thống cũ và <strong>chạy song song 1–2 kỳ lương</strong>, cuối kỳ so công và lương từng người giữa hai hệ thống để phát hiện cấu hình lệch (ca đêm, ngày lễ, công thức).</li>
+  <li><strong>Xuất, sửa, nhập lại:</strong> bất kỳ lúc nào bạn cũng có thể xuất dữ liệu ra Excel, sửa hàng loạt rồi nhập lại; nhập lại nguyên file vừa xuất sẽ báo không có thay đổi.</li>
+</ul>
+<p>Xem thêm: <a href="/cham-cong-ca-dem-ca-gay-ca-linh-hoat/">xếp ca đêm, ca gãy</a> và <a href="/tinh-luong-bhxh-thue-tncn/">tính lương</a> để cấu hình tiếp sau khi nhập xong.</p>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Nhập sai có sửa lại được không?</summary>
+  <p>Có. Nhập lại với lệnh <code>MERGE</code> hoặc <code>UPDATE</code> sẽ cập nhật theo mã; thao tác nhạy cảm đều được ghi vào nhật ký để đối soát.</p></details>
+<details><summary>File Excel xuất ra bằng tiếng Anh có nhập lại được không?</summary>
+  <p>Được. Tiêu đề cột theo ngôn ngữ người xuất và khi nhập hệ thống nhận cả bản tiếng Việt lẫn tiếng Anh.</p></details>
+<details><summary>Có nhập được cả trăm nhân viên một lần không?</summary>
+  <p>Có, bằng file Excel. Bảng nhập tại chỗ của Thiết lập nhanh phù hợp với dưới vài chục dòng mỗi lần.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Chuyển dữ liệu từ Excel vào BossKin</h2>
+  <p>Đăng ký dùng thử và nhập thử danh sách nhân viên của bạn: luôn có bước xem trước, chưa bấm xác nhận thì chưa lưu gì.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>
+</article>
+</main>
+<footer class="site">
+  <div class="foot-bottom">
+    <div class="wrap"><span>© BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.</span><a href="/">Về trang chủ</a></div>
+  </div>
+</footer>
+</body>
+</html>

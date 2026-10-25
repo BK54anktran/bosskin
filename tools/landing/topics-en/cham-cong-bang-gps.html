@@ -1,0 +1,67 @@
+<p class="lead">GPS time and attendance records an employee's clock-in and clock-out on their phone and checks that they are actually at the workplace. This article explains how BossKin does that, how to set it up for a small company, and the limits you should know before relying on it.</p>
+
+<h2 id="what-is-it">What is GPS time and attendance?</h2>
+<p>Instead of swiping a card or pressing a finger on a fixed device, employees open the app on their phone and tap <strong>Check-in</strong> when they arrive and <strong>Check-out</strong> when they leave. The app sends the time and the phone's GPS coordinates to the system. The company defines workplaces in advance, each with an allowed radius; if an employee is outside that radius, the clock-in is rejected.</p>
+<p>It suits small companies because there is no time clock to buy and install, and it suits staff who work in several places (a warehouse, a shop, a site) because each place can have its own clock-in zone.</p>
+
+<h2 id="checks">What does BossKin check when someone clocks in?</h2>
+<ul>
+  <li><strong>The position is inside the allowed radius.</strong> When the company turns on location checking, employees must be within the radius around the company location, their department's own location, or the work location attached to their shift. Outside it, the app reports that they are out of range and names the location.</li>
+  <li><strong>Spoofed locations are rejected.</strong> If the phone runs a fake-location app, the clock-in is refused. This relies on the “mock location” flag that the phone's operating system reports.</li>
+  <li><strong>Very weak GPS signals are rejected.</strong> When the estimated GPS error is larger than 150 m, the system does not accept the coordinates, to avoid recording the wrong place.</li>
+  <li><strong>One account, one phone (optional).</strong> When the company turns on “Only clock in on the registered device”, the first clock-in registers the phone to the account and other phones are blocked. If someone changes phone, HR removes the old device from the employee's record. This is the most important protection against clocking in for a colleague, because the person would need the registered phone itself.</li>
+  <li><strong>Within the shift's time window.</strong> On days with a shift, clocking in follows the shift's window; outside it, the employee sends an attendance request for a manager to approve.</li>
+</ul>
+<p>Each clock-in can carry a note (for example “visiting a client”), and the company can allow clocking in and out on days when no shift is assigned. Both are optional company settings.</p>
+{{img:/assets/dt-cham-cong.webp|Phone screen showing a successful clock-in|An employee clocks in successfully on the phone (sample data).}}
+
+<h2 id="setup">Set up GPS clock-in in 4 steps</h2>
+<ol>
+  <li><strong>Set the company location.</strong> Open <em>Company settings</em>, turn on location checking at clock-in, then choose the location on the map, tap <em>Use current location</em>, paste a Google Maps link (short links work too), or type latitude and longitude. Set a suitable radius.</li>
+  <li><strong>Give a department its own location (if needed).</strong> A department that works elsewhere can have its own clock-in location in place of the company one.</li>
+  <li><strong>Add work locations (if you have several places).</strong> Companies that turn on work locations define warehouses, shops and sites with a position and radius, then attach a location to each shift. A shift with a location that has coordinates uses that location's clock-in zone.</li>
+  <li><strong>Turn on “Only clock in on the registered device” and run a trial.</strong> Ask a few employees to clock in at the workplace to check that the radius fits before rolling it out company-wide.</li>
+</ol>
+<p>Step-by-step guides with screenshots are on the <a href="/help/en/cai-dat.html">Company settings</a> and <a href="/help/en/cham-cong-ca-nhan.html">My attendance</a> help pages.</p>
+
+<h2 id="managers">How managers follow attendance</h2>
+<ul>
+  <li><strong>The timesheet and the daily view</strong> show in, out and the on-time / late / early status of each person. Tapping a time opens the details of that clock-in, including the note and a small map with a button to open Google Maps.</li>
+  <li><strong>A privacy switch.</strong> The company can turn off “Show clock-in location to managers”. When it is off, the server does not return coordinates to managers; employees still see their own location.</li>
+  <li><strong>Notifications to the direct manager.</strong> Each manager can switch on alerts when an employee is late, leaves early, is absent or forgets to check out.</li>
+  <li><strong>Approval and payroll.</strong> Approved attendance goes straight into payroll, so nothing is retyped from Excel.</li>
+</ul>
+{{img:/assets/man-duyet-cong.webp|The Approve period dialog on the timesheet|A manager approves a whole period for one or all departments (sample data).}}
+
+<h2 id="limits">The limits of GPS attendance</h2>
+<p>GPS is not perfect, so set your policy accordingly:</p>
+<ul>
+  <li><strong>Indoors, basements and areas with many tall buildings</strong> the signal can be off or weak. Make the radius wide enough for that error, and give employees a way to send an attendance request when clocking in fails.</li>
+  <li><strong>Detecting fake locations depends on the phone.</strong> The system trusts the flag the operating system reports; combine it with “Only clock in on the registered device” and review unusual clock-ins.</li>
+  <li><strong>GPS shows where a phone is, not who is holding it.</strong> BossKin does not use face or fingerprint recognition. Protection against clocking in for someone else relies on device registration, the audit log and manager review.</li>
+  <li><strong>Remind employees about privacy.</strong> The company should tell employees clearly that location is recorded only when they clock in.</li>
+</ul>
+
+<h2 id="more">Keep reading</h2>
+<ul>
+  <li><a href="/en/night-split-flexible-shift-scheduling/">Night, split and flexible shifts</a></li>
+  <li><a href="/en/leave-management-and-approvals/">Leave management: pools, approvals and the deduction ledger</a></li>
+  <li><a href="/en/payroll-insurance-personal-income-tax/">Payroll, insurance and personal income tax</a></li>
+  <li><a href="/en/import-employee-data-from-excel/">Moving employee data from Excel</a></li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>What about staff on a site with no fixed office?</summary>
+  <p>Define each work location with a position and radius, then attach the location to each shift. A shift whose location has coordinates uses that location's zone.</p></details>
+<details><summary>What if someone forgets to clock in or their phone battery is dead?</summary>
+  <p>They send an attendance request with the actual time for a manager to approve. Edits and approvals are recorded in the audit log.</p></details>
+<details><summary>Do we need to buy a time clock?</summary>
+  <p>No. Employees clock in with their own phones; managers and accountants use the web version on a computer.</p></details>
+<details><summary>Is the trial free?</summary>
+  <p>BossKin offers a free 1-month trial with your real data; afterwards pricing depends on the number of employees and the features you use, from 5,000 VND per employee per month.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Try GPS clock-in with your own company's data</h2>
+  <p>Start a free trial and BossKin helps you set the locations and have employees clock in on day one.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start free trial</a>
+</div>
