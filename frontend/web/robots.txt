@@ -1,0 +1,4 @@
+# Ứng dụng (app.bosskin.io.vn) không lập chỉ mục: thẻ noindex nằm ở index.html.
+# Không Disallow ở đây, vì chặn thu thập thì Google không đọc được thẻ noindex.
+User-agent: *
+Allow: /
