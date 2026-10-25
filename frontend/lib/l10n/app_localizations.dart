@@ -704,6 +704,12 @@ abstract class AppLocalizations {
   /// **'Công ty đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.'**
   String get loginCompanyInactive;
 
+  /// No description provided for @loginTooManyAttempts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút hoặc nhờ quản trị đặt lại mật khẩu.'**
+  String get loginTooManyAttempts;
+
   /// No description provided for @impersonatingCompanyNotice.
   ///
   /// In vi, this message translates to:

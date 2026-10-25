@@ -317,6 +317,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Công ty đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.';
 
   @override
+  String get loginTooManyAttempts =>
+      'Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút hoặc nhờ quản trị đặt lại mật khẩu.';
+
+  @override
   String get impersonatingCompanyNotice =>
       'Bạn đang đăng nhập với vai trò quản trị viên hệ thống.\nMàn hình này chỉ dành cho nhân viên của công ty.';
 

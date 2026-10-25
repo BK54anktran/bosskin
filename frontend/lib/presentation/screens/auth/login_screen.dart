@@ -94,6 +94,8 @@ class _LoginScreenState extends State<LoginScreen> {
         final serverKey = (data is Map) ? data['message'] as String? : null;
         if (serverKey == 'error.company.inactive') {
           msg = s.loginCompanyInactive;
+        } else if (e.response?.statusCode == 429) {
+          msg = s.loginTooManyAttempts;
         }
       }
       setState(() => _errorMessage = msg);
@@ -202,10 +204,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             const Icon(Icons.error_outline,
                                 color: AppTheme.error, size: 18),
                             const SizedBox(width: 8),
-                            Text(
-                              _errorMessage!,
-                              style: const TextStyle(
-                                  color: AppTheme.error, fontSize: 13),
+                            Expanded(
+                              child: Text(
+                                _errorMessage!,
+                                style: const TextStyle(
+                                    color: AppTheme.error, fontSize: 13),
+                              ),
                             ),
                           ],
                         ),

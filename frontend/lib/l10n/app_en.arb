@@ -101,6 +101,7 @@
   "serverHint": "http://192.168.x.x:8080",
   "loginFailed": "Incorrect email or password",
   "loginCompanyInactive": "This company has been deactivated. Please contact the administrator.",
+  "loginTooManyAttempts": "This account is temporarily locked after too many failed attempts. Please try again in 15 minutes or ask an administrator to reset the password.",
   "impersonatingCompanyNotice": "You are logged in as system administrator.\nThis screen is only available for company employees.",
   "passwordMinLength": "Password must be at least 6 characters",
   "todayAttendance": "Today's attendance",
