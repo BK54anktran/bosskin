@@ -26,8 +26,8 @@ SITE = 'https://bosskin.io.vn'
 TOPICS = [
     {
         'slug': 'cham-cong-bang-gps',
-        'title': 'Chấm công bằng GPS: cách hoạt động, thiết lập và giới hạn | BossKin',
-        'description': 'Chấm công bằng GPS trên điện thoại hoạt động thế nào, BossKin kiểm tra gì khi check-in, cách thiết lập bán kính và địa điểm làm việc, và những giới hạn cần biết.',
+        'title': 'Chấm công bằng GPS: cách hoạt động, cách thiết lập | BossKin',
+        'description': 'Chấm công bằng GPS hoạt động thế nào, BossKin kiểm tra gì khi check-in, cách đặt bán kính, địa điểm làm việc và những giới hạn cần biết.',
         'h1': 'Chấm công bằng GPS: cách hoạt động, cách thiết lập và giới hạn cần biết',
         'published': '2026-10-25',
         'modified': '2026-10-25',

@@ -245,6 +245,6 @@
  "BossKin chỉ ghi nhận khi nhân viên đang trong bán kính chấm công bạn đặt cho công ty, phòng ban hoặc địa điểm làm việc. Vị trí giả lập và tín hiệu GPS quá kém bị từ chối; khi bật “chỉ chấm công trên thiết bị đã gắn”, mỗi tài khoản chỉ chấm được trên một điện thoại nên khó chấm hộ.": "BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected; when “only clock in on the registered device” is on, each account can clock in from one phone only, so it is hard to clock in for someone else.",
  "Cài BossKin trên Android bằng file cài": "Install BossKin on Android with the install file",
  "Cài BossKin trên Android bằng trình duyệt": "Install BossKin on Android from the browser",
- "Tìm hiểu chấm công bằng GPS →": "Learn about GPS clock-in →",
- "Chấm công bằng GPS": "GPS clock-in"
+ "Tìm hiểu chấm công bằng GPS →": "Learn about GPS clock-in (article in Vietnamese) →",
+ "Chấm công bằng GPS": "GPS clock-in (Vietnamese)"
 }
