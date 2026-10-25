@@ -297,6 +297,9 @@
   .article li { margin: 8px 0; }
   .article pre { overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft); font-size: 14px; line-height: 1.6; }
   .article code { font-size: .92em; overflow-wrap: anywhere; }
+  .article figure { margin: 22px 0; }
+  .article figure img { display: block; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  .article figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
   .article .lead { font-size: 19px; color: var(--ink); }
   .article a { color: var(--accent); text-decoration: underline; }
   .article .btn-primary { color: #fff; text-decoration: none; }
@@ -348,6 +351,7 @@
   <li><strong>Quản lý trực tiếp duyệt trước, rồi nhân sự:</strong> đơn mang nhãn “Chờ quản lý” cho tới khi quản lý trực tiếp của nhân viên duyệt bước 1; nhân sự duyệt cuối. Quản lý nhận thông báo đẩy khi có đơn mới, và có màn riêng để duyệt đơn của nhóm mình.</li>
 </ul>
 <p>Duyệt giữ nguyên số phép đã trừ; từ chối (kèm lý do) hoặc huỷ đơn thì phép được hoàn lại.</p>
+<figure><img loading="lazy" src="/assets/man-nghi-phep.webp" width="1400" height="787" alt="Danh sách yêu cầu nghỉ phép với các nút Duyệt, Từ chối và Hủy yêu cầu"><figcaption>Danh sách yêu cầu phép: đơn chờ duyệt có nút Duyệt, Từ chối, Hủy yêu cầu (dữ liệu minh hoạ).</figcaption></figure>
 
 <h2 id="so-tru-hoan">Sổ trừ / hoàn: đối soát được từng ngày phép</h2>
 <p>Mỗi lần trừ phép, BossKin ghi lại phần trừ trên từng quỹ theo đơn gốc. Khi đơn bị <strong>từ chối</strong> hoặc <strong>huỷ</strong> (kể cả đơn đã duyệt), phép được <strong>hoàn đúng các quỹ đã trừ</strong> (quỹ trừ sau được hoàn trước). Ở lịch sử phép của từng nhân viên có tab “Sổ trừ / hoàn” cho thấy mỗi đơn đã trừ hay hoàn bao nhiêu, ở quỹ nào, nên khi có thắc mắc về số dư bạn lần ra ngay nguyên nhân.</p>

@@ -9,6 +9,7 @@
 NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
 <p>BossKin có sẵn các biến hệ thống tính từ dữ liệu thật: ngày công chuẩn và ngày công thực tế, ngày nghỉ có lương / không lương, số ngày đi muộn, giờ ca ngày / đêm, giờ tăng ca, lương và phụ cấp theo hợp đồng và phụ lục hiệu lực trong kỳ, lương đóng bảo hiểm, từng khoản bảo hiểm và thuế, giảm trừ gia cảnh. Công ty tự thêm biến của mình (thưởng chuyên cần, hệ số tăng ca…) và nhân vào công thức. Hệ số tăng ca không có sẵn mà công ty tự đặt, nên luôn khớp với quy chế nội bộ.</p>
 <p>Công thức lỗi với ai thì hệ thống báo rõ tên người và biến gây lỗi, không ra phiếu sai âm thầm.</p>
+{{img:/help/img/salary-formulas.webp|Danh sách công thức lương Gross và Net của hai bậc lương|Công thức Gross và Net của hai bậc lương trong tab Công thức lương (dữ liệu minh hoạ).}}
 
 <h2 id="bhxh">Bảo hiểm xã hội, y tế, thất nghiệp</h2>
 <p>Phần người lao động đóng được tính theo tỷ lệ: bảo hiểm xã hội 8%, bảo hiểm y tế 1,5%, bảo hiểm thất nghiệp 1%, trên lương đóng bảo hiểm (có áp sàn và trần theo thông số hiệu lực). Lương đóng bảo hiểm lấy theo hợp đồng: mức riêng nếu hợp đồng ghi, hoặc lương cộng các phụ cấp được đóng bảo hiểm. Phần doanh nghiệp đóng cũng được tính để phiếu có thêm “BH công ty đóng” và “Tổng chi phí”; tỷ lệ này công ty đặt ở Cài đặt công ty và không trừ vào lương nhân viên.</p>
@@ -25,6 +26,8 @@ NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
   <li><strong>Duyệt rồi đánh dấu đã trả</strong>, làm hàng loạt được. Không ai tự duyệt, sửa hay trả phiếu lương của chính mình.</li>
   <li><strong>Phát phiếu lương:</strong> nhân viên xem phiếu của mình trên điện thoại từ khi phiếu được duyệt; kế toán xuất Excel để lưu hoặc đối chiếu.</li>
 </ol>
+{{img:/assets/man-bang-luong.webp|Danh sách phiếu lương theo tháng với lương cơ bản, tổng lương gộp và lương thực nhận|Bảng lương tháng với trạng thái từng phiếu (dữ liệu minh hoạ).}}
+{{img:/assets/dt-phieu-luong.webp|Phiếu lương của nhân viên trên điện thoại|Phiếu lương nhân viên xem trên điện thoại (dữ liệu minh hoạ).}}
 
 <h2 id="cong-chuan">Công chuẩn và ngày lễ</h2>
 <p>Khi bật “Công chuẩn theo lịch làm việc”, số công chuẩn của kỳ tính theo lịch của công ty: ngày làm cả ngày, nửa ngày, ngày nghỉ, ngày lễ có lương, ngày làm bù hoán đổi. Mỗi phòng ban có thể dùng một lịch riêng (ví dụ xưởng làm sáng thứ Bảy). Nếu tắt, công chuẩn là số cố định công ty đặt. Ngày lễ mẫu do quản trị hệ thống chuẩn bị, công ty có thể tự chỉnh theo thông báo hằng năm.</p>

@@ -75,6 +75,9 @@ EXTRA_CSS = '''
   .article li { margin: 8px 0; }
   .article pre { overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft); font-size: 14px; line-height: 1.6; }
   .article code { font-size: .92em; overflow-wrap: anywhere; }
+  .article figure { margin: 22px 0; }
+  .article figure img { display: block; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  .article figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
   .article .lead { font-size: 19px; color: var(--ink); }
   .article a { color: var(--accent); text-decoration: underline; }
   .article .btn-primary { color: #fff; text-decoration: none; }
@@ -97,6 +100,27 @@ IMAGES = {
 
 def img(t):
     return SITE + '/assets/' + IMAGES.get(t['slug'], 'man-tong-quan.webp')
+
+
+IMG_TAG = re.compile(r'\{\{img:([^|}]+)\|([^|}]+)\|([^}]+)\}\}')
+
+
+def figure(m):
+    """{{img:/assets/x.webp|mô tả (alt)|chú thích}} → <figure> có width / height thật (khỏi giật bố cục), ảnh lười tải."""
+    src, alt, cap = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
+    if src.startswith('/assets/'):
+        path = os.path.join(LANDING, src[1:])
+    elif src.startswith('/help/img/'):
+        path = os.path.join(ROOT, src[1:])
+    else:
+        raise SystemExit(f'ảnh ngoài /assets/ và /help/img/: {src}')
+    if not os.path.isfile(path):
+        raise SystemExit(f'không có ảnh {src} ({path})')
+    from PIL import Image
+    w, h = Image.open(path).size
+    q = lambda s: html.escape(s, quote=True)
+    return (f'<figure><img loading="lazy" src="{q(src)}" width="{w}" height="{h}" alt="{q(alt)}">'
+            f'<figcaption>{html.escape(cap)}</figcaption></figure>')
 
 
 def landing_style():
@@ -124,7 +148,7 @@ def jsonld(t, url):
 
 def build(t):
     url = f"{SITE}/{t['slug']}/"
-    body = open(os.path.join(SRC_DIR, t['slug'] + '.html'), encoding='utf-8').read().rstrip('\n')
+    body = IMG_TAG.sub(figure, open(os.path.join(SRC_DIR, t['slug'] + '.html'), encoding='utf-8').read().rstrip('\n'))
     q = lambda s: html.escape(s, quote=True)
     return f'''<!doctype html>
 <html lang="vi">

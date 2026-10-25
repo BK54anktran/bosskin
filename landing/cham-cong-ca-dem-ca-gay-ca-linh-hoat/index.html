@@ -297,6 +297,9 @@
   .article li { margin: 8px 0; }
   .article pre { overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft); font-size: 14px; line-height: 1.6; }
   .article code { font-size: .92em; overflow-wrap: anywhere; }
+  .article figure { margin: 22px 0; }
+  .article figure img { display: block; max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  .article figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); }
   .article .lead { font-size: 19px; color: var(--ink); }
   .article a { color: var(--accent); text-decoration: underline; }
   .article .btn-primary { color: #fff; text-decoration: none; }
@@ -337,6 +340,7 @@
 <p>Ca linh hoạt chỉ yêu cầu nhân viên <strong>làm đủ số giờ trong một khung giờ cho phép</strong>, không bắt đến đúng giờ cố định. Ví dụ khung 07:00 – 19:00, yêu cầu 8 giờ: nhân viên đến lúc nào cũng được miễn là tổng giờ làm đủ. Nếu làm thiếu giờ so với yêu cầu thì tính là đi muộn. Vì không có giờ vào – ra cố định, ca linh hoạt cũng được bỏ qua trong các thông báo “vắng mặt” và “quên check-out” gửi cho quản lý.</p>
 
 <h2 id="xep-ca">Xếp ca nhanh cho nhiều người</h2>
+<figure><img loading="lazy" src="/assets/man-xep-ca.webp" width="1400" height="787" alt="Lưới phân công ca theo nhân viên và theo ngày trong kỳ"><figcaption>Lưới phân công ca: dòng là nhân viên, cột là ngày trong kỳ (dữ liệu minh hoạ).</figcaption></figure>
 <ul>
   <li><strong>Lưới phân công:</strong> dòng là nhân viên, cột là ngày trong kỳ; bấm ô để chọn ca, hoặc dùng “Điền nhanh ca” để bấm nhiều ô liên tiếp.</li>
   <li><strong>Mẫu xoay ca:</strong> cho tổ làm xoay vòng, ví dụ 6 ngày ca 1 – 6 ngày ca 2 – 2 ngày nghỉ. Áp mẫu cho một nhóm nhân viên (có thể lệch ngày bắt đầu từng người) và tuỳ chọn bỏ qua ngày lễ.</li>
