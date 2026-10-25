@@ -4,7 +4,7 @@
 
 1. **Môi trường dev — toàn quyền.** Được tự commit, gộp và **push lên `main`** mà không cần hỏi.
    Database local (dev) được toàn quyền tạo / sửa / xoá dữ liệu và schema.
-   Commit đứng tên `bk54anktran <ankankbk54@gmail.com>`, **không** thêm chữ ký Claude
+   Commit đứng tên `bk54anktran <bosskinhrm@gmail.com>`, **không** thêm chữ ký Claude
    (`Co-Authored-By`, `Claude-Session`...). Production (khi có) vẫn phải hỏi trước.
    Push từ thư mục repo trên máy chủ dự án (D:\bosskin): git ở đó đã có token qua
    `credential.helper store --file=.git/.git-credentials` (file trong `.git`, không commit).
