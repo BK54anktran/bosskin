@@ -86,6 +86,19 @@ EXTRA_CSS = '''
 '''
 
 
+IMAGES = {
+    'cham-cong-bang-gps': 'dt-cham-cong.webp',
+    'cham-cong-ca-dem-ca-gay-ca-linh-hoat': 'man-xep-ca.webp',
+    'chuyen-du-lieu-cham-cong-tu-excel': 'man-tong-quan.webp',
+    'tinh-luong-bhxh-thue-tncn': 'dt-phieu-luong.webp',
+    'quan-ly-nghi-phep-va-duyet-don': 'man-nghi-phep.webp',
+}
+
+
+def img(t):
+    return SITE + '/assets/' + IMAGES.get(t['slug'], 'man-tong-quan.webp')
+
+
 def landing_style():
     m = re.search(r'<style>(.*?)</style>', open(os.path.join(LANDING, 'index.html'), encoding='utf-8').read(), re.S)
     return m.group(1)
@@ -101,7 +114,7 @@ def jsonld(t, url):
          'datePublished': t['published'], 'dateModified': t['modified'],
          'author': {'@type': 'Organization', 'name': 'BossKin', 'url': SITE + '/'},
          'publisher': {'@type': 'Organization', 'name': 'BossKin', 'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/logo-192.png'}},
-         'image': SITE + '/assets/dt-cham-cong.webp'},
+         'image': img(t)},
         {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'BossKin', 'item': SITE + '/'},
             {'@type': 'ListItem', 'position': 2, 'name': t['h1'], 'item': url}]},
@@ -122,7 +135,7 @@ def build(t):
 <meta name="description" content="{q(t['description'])}">
 <meta property="og:title" content="{q(t['title'])}">
 <meta property="og:description" content="{q(t['description'])}">
-<meta property="og:image" content="{SITE}/assets/dt-cham-cong.webp">
+<meta property="og:image" content="{img(t)}">
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="vi_VN">
