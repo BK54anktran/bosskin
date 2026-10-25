@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BossKin — Time &amp; attendance, shift scheduling, leave and payroll</title>
-<meta name="description" content="BossKin brings phone clock-in, shift scheduling, leave and payroll into one app for small and mid-sized businesses.">
-<meta property="og:title" content="BossKin — Accurate attendance, fast payroll">
+<title>BossKin — GPS time &amp; attendance, shift scheduling and payroll software</title>
+<meta name="description" content="BossKin: GPS clock-in on the phone, shift scheduling, leave approval and payroll by Vietnamese regulations for small and mid-sized businesses.">
+<meta property="og:title" content="BossKin — GPS clock-in, fast payroll">
 <meta property="og:description" content="GPS clock-in on the phone, shift scheduling, leave, period close and payroll by Vietnamese regulations — in one app.">
 <meta property="og:image" content="https://bosskin.io.vn/assets/man-tong-quan.webp">
 <meta property="og:url" content="https://bosskin.io.vn/en/">
@@ -15,6 +15,111 @@
 <link rel="alternate" hreflang="vi" href="https://bosskin.io.vn/">
 <link rel="alternate" hreflang="en" href="https://bosskin.io.vn/en/">
 <link rel="alternate" hreflang="x-default" href="https://bosskin.io.vn/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://bosskin.io.vn/#org",
+   "name": "BossKin",
+   "url": "https://bosskin.io.vn/en/",
+   "logo": "https://bosskin.io.vn/assets/logo-192.png"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "BossKin",
+   "url": "https://bosskin.io.vn/en/",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Android, Web",
+   "inLanguage": "en",
+   "description": "GPS time and attendance, shift scheduling, leave and payroll by Vietnamese regulations for small and mid-sized businesses.",
+   "publisher": {
+    "@id": "https://bosskin.io.vn/#org"
+   },
+   "offers": {
+    "@type": "Offer",
+    "price": "5000",
+    "priceCurrency": "VND",
+    "description": "From 5,000 VND per employee per month"
+   }
+  }
+ ]
+}
+</script>
+<!--ld-faq--><script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "inLanguage": "en",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "How is BossKin priced?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pricing is by number of employees and the features you turn on, from just 5,000 VND per employee per month. You get a 1-month free trial with real data, help with setup and 24/7 incident support, then receive a quote matched to your size and the features you need."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Do I need to buy a time clock?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Employees clock in with their own phones; BossKin checks the GPS location and only accepts the device registered to the account."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is GPS clock-in accurate, and can someone clock in for a colleague?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected, and each account is tied to one phone, so nobody can clock in for someone else."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What if an employee changes phones?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "An administrator unbinds the device for that employee; the next clock-in on the new phone is bound again. The action is recorded in the audit log."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does payroll include insurance and tax?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Payroll calculates social insurance 8%, health insurance 1.5%, unemployment insurance 1% and progressive personal income tax. You can define your own pay formulas and variables."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Are overnight, split and flexible shifts supported?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Up to 4 shifts per day; overnight shifts count night hours correctly; flexible shifts only require the full number of hours within the allowed window."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What devices does it run on?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "An Android app for employees and a web version for managers, HR and accountants on a computer. The interface is available in Vietnamese and English."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I move my existing Excel data over?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Employees, departments, shifts and rosters can be imported from Excel; every import shows a preview of the changes before saving."
+   }
+  }
+ ]
+}
+</script><!--/ld-faq-->
 <link rel="icon" href="../assets/logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -266,7 +371,7 @@
   <div class="wrap">
     <div>
       <h1>Time &amp; attendance, shift scheduling, leave and payroll — <em>all in one app</em></h1>
-      <p>No more chasing timesheets and month-end Excel files. Employees clock in from their phone, managers approve with one tap, and payroll calculates itself by the rules.</p>
+      <p>No more chasing timesheets and month-end Excel files. Employees clock in with GPS from their phone, managers approve with one tap, and payroll calculates itself by the rules.</p>
       <div class="ctas">
         <a class="btn btn-primary" href="#lien-he">Start free trial</a>
         <a class="btn btn-ghost" href="#video">▶ Watch the 1-minute video</a>
@@ -348,7 +453,7 @@
       <article class="feature">
         <div class="feature-text">
           <span class="tag">Attendance</span>
-          <h3>Clock in right on your phone</h3>
+          <h3>GPS clock-in right on your phone</h3>
           <p>Employees open the app and tap Check-in. BossKin verifies location and device before recording.</p>
           <ul>
             <li>Clock-in only works within a radius around the office, set per company or per department</li>
@@ -586,6 +691,8 @@
         <p>Pricing is by number of employees and the features you turn on, from just 5,000 VND per employee per month. You get a 1-month free trial with real data, help with setup and 24/7 incident support, then receive a quote matched to your size and the features you need.</p></details>
       <details><summary>Do I need to buy a time clock?</summary>
         <p>No. Employees clock in with their own phones; BossKin checks the GPS location and only accepts the device registered to the account.</p></details>
+      <details><summary>Is GPS clock-in accurate, and can someone clock in for a colleague?</summary>
+        <p>BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected, and each account is tied to one phone, so nobody can clock in for someone else.</p></details>
       <details><summary>What if an employee changes phones?</summary>
         <p>An administrator unbinds the device for that employee; the next clock-in on the new phone is bound again. The action is recorded in the audit log.</p></details>
       <details><summary>Does payroll include insurance and tax?</summary>

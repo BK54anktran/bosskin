@@ -1,5 +1,5 @@
 {
- "BossKin — Chấm công, xếp ca, nghỉ phép và tính lương": "BossKin — Time & attendance, shift scheduling, leave and payroll",
+ "BossKin — Phần mềm chấm công bằng GPS, xếp ca và tính lương": "BossKin — GPS time & attendance, shift scheduling and payroll software",
  "Cài đặt": "Install",
  "Tính năng": "Features",
  "Cho ai": "Who it's for",
@@ -9,7 +9,7 @@
  "Đăng nhập": "Log in",
  "Chấm công, xếp ca, nghỉ phép và tính lương —": "Time & attendance, shift scheduling, leave and payroll —",
  "gọn trong một ứng dụng": "all in one app",
- "Không còn chạy theo bảng chấm công và file Excel cuối tháng. Nhân viên chấm công bằng điện thoại, quản lý duyệt bằng một chạm, bảng lương tự tính đúng quy định.": "No more chasing timesheets and month-end Excel files. Employees clock in from their phone, managers approve with one tap, and payroll calculates itself by the rules.",
+ "Không còn chạy theo bảng chấm công và file Excel cuối tháng. Nhân viên chấm công bằng GPS trên điện thoại, quản lý duyệt bằng một chạm, bảng lương tự tính đúng quy định.": "No more chasing timesheets and month-end Excel files. Employees clock in with GPS from their phone, managers approve with one tap, and payroll calculates itself by the rules.",
  "Đăng ký dùng thử": "Start free trial",
  "▶ Xem video 1 phút": "▶ Watch the 1-minute video",
  "Cài lên điện thoại:": "Install on your phone:",
@@ -40,7 +40,7 @@
  "Xem bản đầy đủ 90 giây →": "Watch the full 90-second version →",
  "Mọi việc nhân sự hằng ngày, ở một chỗ": "Everything HR does every day, in one place",
  "Chấm công": "Attendance",
- "Chấm công ngay trên điện thoại": "Clock in right on your phone",
+ "Chấm công bằng GPS ngay trên điện thoại": "GPS clock-in right on your phone",
  "Nhân viên mở app, bấm Check-in. BossKin kiểm tra vị trí và thiết bị trước khi ghi nhận.": "Employees open the app and tap Check-in. BossKin verifies location and device before recording.",
  "Chỉ chấm được trong bán kính quanh văn phòng, theo công ty hoặc từng phòng ban": "Clock-in only works within a radius around the office, set per company or per department",
  "Mỗi tài khoản gắn với đúng một điện thoại — không chấm hộ được": "Each account is tied to exactly one phone — no buddy punching",
@@ -218,8 +218,8 @@
  "Đăng nhập BossKin": "Log in to BossKin",
  "BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.": "BossKin. Accurate attendance · Fast payroll · Easy management.",
  "Lên đầu trang ↑": "Back to top ↑",
- "BossKin gom chấm công trên điện thoại, xếp ca, nghỉ phép và tính lương vào một ứng dụng cho doanh nghiệp vừa và nhỏ.": "BossKin brings phone clock-in, shift scheduling, leave and payroll into one app for small and mid-sized businesses.",
- "BossKin — Chấm công đúng, tính lương nhanh": "BossKin — Accurate attendance, fast payroll",
+ "BossKin: chấm công bằng GPS trên điện thoại, xếp ca, duyệt nghỉ phép và tính lương theo quy định Việt Nam cho doanh nghiệp vừa và nhỏ.": "BossKin: GPS clock-in on the phone, shift scheduling, leave approval and payroll by Vietnamese regulations for small and mid-sized businesses.",
+ "BossKin — Chấm công bằng GPS, tính lương nhanh": "BossKin — GPS clock-in, fast payroll",
  "Chấm công GPS trên điện thoại, xếp ca, nghỉ phép, chốt công và tính lương theo quy định Việt Nam — trong một ứng dụng.": "GPS clock-in on the phone, shift scheduling, leave, period close and payroll by Vietnamese regulations — in one app.",
  "Mở menu": "Open menu",
  "Màn hình tổng quan BossKin: số nhân viên có mặt, nghỉ phép, vắng mặt hôm nay và lương kỳ gần nhất": "BossKin overview screen: employees present, on leave, absent today and the latest payroll",
@@ -230,5 +230,9 @@
  "Hộp thoại duyệt công cả kỳ": "Dialog to approve a whole period",
  "Phiếu lương của nhân viên trên điện thoại": "An employee's payslip on the phone",
  "Nhật ký thao tác": "Audit log",
- "Ví dụ: chấm công cho xưởng 2 ca, tính lương theo ngày công": "Example: attendance for a 2-shift factory, payroll by work days"
+ "Ví dụ: chấm công cho xưởng 2 ca, tính lương theo ngày công": "Example: attendance for a 2-shift factory, payroll by work days",
+ "Chấm công bằng GPS có chính xác không, có chấm công hộ được không?": "Is GPS clock-in accurate, and can someone clock in for a colleague?",
+ "BossKin chỉ ghi nhận khi nhân viên đang trong bán kính chấm công bạn đặt cho công ty, phòng ban hoặc địa điểm làm việc. Vị trí giả lập và tín hiệu GPS quá kém bị từ chối, và mỗi tài khoản gắn với một điện thoại nên không chấm hộ được.": "BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected, and each account is tied to one phone, so nobody can clock in for someone else.",
+ "Ứng dụng chấm công bằng GPS, xếp ca, nghỉ phép và tính lương theo quy định Việt Nam cho doanh nghiệp vừa và nhỏ.": "GPS time and attendance, shift scheduling, leave and payroll by Vietnamese regulations for small and mid-sized businesses.",
+ "Từ 5.000đ mỗi nhân viên mỗi tháng": "From 5,000 VND per employee per month"
 }

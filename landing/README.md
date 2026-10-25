@@ -110,3 +110,9 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
 - Chạy hoàn toàn trên cloud: `video/tts_edge.py "<lời>" vo.mp3` lồng tiếng chỉ bằng thư viện chuẩn Python (không cần pip edge-tts).
   Bộ dựng đóng gói sẵn ở `https://bosskin.io.vn/social/kit.tar.gz` (giải nén ra đúng cấu trúc repo). Sửa script/ảnh thì đóng gói lại:
   `tar czf landing/social/kit.tar.gz landing/video/{make_post.py,make_reel_vertical.py,make_reel.py,script_reel.json,tts_edge.py,shots} frontend/assets/images/bosskin_icons/round_512x512.png`
+
+## SEO (25/10/2026)
+- `<title>` / mô tả meta nhắm cụm "chấm công bằng GPS"; JSON-LD ở `<head>`: `Organization` + `SoftwareApplication` (viết tay trong `index.html`) và `FAQPage` **sinh tự động** từ mục Hỏi đáp
+  giữa hai dấu `<!--ld-faq-->…<!--/ld-faq-->` (do `tools/landing/build_i18n.py` đồng bộ; CI `--check` báo lệch). Thêm / sửa câu hỏi ở `index.html` rồi thêm bản dịch vào `i18n/en.json` và chạy lại script.
+  Bản `/en/` dịch cả JSON-LD qua `en.json` (đặt `inLanguage`, `url` về `/en/`).
+- Thêm trang công khai mới → thêm vào `write_sitemap` ở `help/tools/build_help.py` (xem `tools/ci/check_sitemap.py`).
