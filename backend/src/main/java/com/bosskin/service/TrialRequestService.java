@@ -30,6 +30,7 @@ public class TrialRequestService {
     private static final long WINDOW_SECONDS = 3600;
 
     private final TrialRequestStore store;
+    private final TrialSignupService signupService;
     private final AuditService audit;
     private final Clock clock;
     /** IP → mốc gửi trong 1 giờ gần nhất (bộ nhớ của một instance, như LoginAttemptService). */
@@ -50,6 +51,7 @@ public class TrialRequestService {
         if (phone == null || !PHONE_CHARS.matcher(phone).matches() || digits(phone) < 9 || digits(phone) > 15)
             throw bad("error.trial.phone_invalid");
         if (email != null && !EMAIL.matcher(email).matches()) throw bad("error.trial.email_invalid");
+        if (email == null && signupService.enabled()) throw bad("error.trial.email_required");   // V57: tài khoản dùng thử gửi qua email
         if (!Boolean.TRUE.equals(r.getConsent())) throw bad("error.trial.consent_required");
         rateLimit(ip);
         String normPhone = phone.replaceAll("[^+0-9]", "");

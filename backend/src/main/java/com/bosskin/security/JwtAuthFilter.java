@@ -28,6 +28,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final UserRepository userRepository;
     private final SystemAdminRepository systemAdminRepository;
     private final CompanyRepository companyRepository;
+    private final java.time.Clock clock;
 
     @Override
     protected void doFilterInternal(
@@ -76,7 +77,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     if (user != null && user.isEnabled() && !user.isDeleted()
                             && jwtUtil.isTokenValid(jwt, user)
                             && user.getCompanyId() != null
-                            && companyRepository.existsByIdAndActiveTrue(user.getCompanyId())) {
+                            && companyRepository.existsUsable(user.getCompanyId(), java.time.LocalDate.now(clock))) {
                         if (user.isMustChangePassword() && !allowedBeforePasswordChange(request)) {
                             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                             response.setContentType("application/json;charset=UTF-8");

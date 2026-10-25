@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-47 controller, 370 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+48 controller, 373 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -45,6 +45,7 @@
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
+| [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
 | [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 10 |
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
@@ -609,6 +610,16 @@
 | GET | `/admin/trial-requests/count-new` | SYSTEM_ADMIN | `countNew` |
 | PATCH | `/admin/trial-requests/{id}` | SYSTEM_ADMIN | `update` |
 | GET | `/admin/trial-requests/export` | SYSTEM_ADMIN | `export` |
+
+## TrialSignupController
+
+`backend/src/main/java/com/bosskin/controller/TrialSignupController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/public/trial-signups/preview` | — | `preview` |
+| GET | `/api/v1/public/trial-signups/domain-check` | — | `domainCheck` |
+| POST | `/api/v1/public/trial-signups/activate` | — | `activate` |
 
 ## TwoFactorController
 

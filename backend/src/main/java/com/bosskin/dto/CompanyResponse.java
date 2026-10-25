@@ -17,6 +17,9 @@ public class CompanyResponse {
     private String phone;
     private String email;
     private boolean active;
+    /** V57 */
+    private com.bosskin.entity.Company.Plan plan;
+    private java.time.LocalDate trialExpiresAt;
     /** Bước C: bắt buộc 2FA với quản trị công ty. */
     private boolean requireAdmin2fa;
     private boolean selfAttendanceEnabled;

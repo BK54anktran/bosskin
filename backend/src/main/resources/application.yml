@@ -53,6 +53,15 @@ server:
 app:
   trial-request:
     max-per-ip-hour: ${TRIAL_MAX_PER_IP_HOUR:5}   # form dùng thử ở trang giới thiệu (V12)
+  # V57: đăng ký dùng thử tự động (email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày). Cần SMTP (xem SmtpMailService).
+  trial:
+    auto-signup: ${TRIAL_AUTO_SIGNUP:false}
+    activate-url: ${TRIAL_ACTIVATE_URL:https://bosskin.io.vn/kich-hoat.html}
+    app-url: ${TRIAL_APP_URL:https://app.bosskin.io.vn/login}
+    max-per-day: ${TRIAL_MAX_PER_DAY:100}                            # trần số đăng ký tự động mỗi 24 giờ; quá thì chỉ lưu yêu cầu để xử lý tay
+    contact-phone: ${TRIAL_CONTACT_PHONE:0865 854 002}
+  mail:
+    from: ${SMTP_FROM:}
   # Đặt cả hai → yêu cầu dùng thử đọc/ghi bảng trial_requests trên Supabase (trang giới thiệu ghi thẳng vào đó).
   # Khoá bí mật (sb_secret_… hoặc service_role) chỉ để ở biến môi trường, không commit.
   supabase:

@@ -49,6 +49,26 @@ public class Company extends BaseEntity {
     @Builder.Default
     private boolean active = true;
 
+    /** V57: ACTIVE = đang sử dụng; TRIAL = dùng thử, hết hạn ở {@link #trialExpiresAt} thì khoá đăng nhập (giữ dữ liệu). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "plan", nullable = false, length = 10)
+    @Builder.Default
+    private Plan plan = Plan.ACTIVE;
+
+    @Column(name = "trial_expires_at")
+    private java.time.LocalDate trialExpiresAt;
+
+    /** V57: email khách đăng ký dùng thử (unique). */
+    @Column(name = "signup_email", length = 150)
+    private String signupEmail;
+
+    public enum Plan { ACTIVE, TRIAL }
+
+    /** Dùng thử đã quá hạn tính tới {@code today} (ngày hết hạn còn dùng được hết ngày đó). */
+    public boolean trialExpired(java.time.LocalDate today) {
+        return plan == Plan.TRIAL && trialExpiresAt != null && trialExpiresAt.isBefore(today);
+    }
+
     @Column(name = "day_start_time", nullable = false)
     @Builder.Default
     private LocalTime dayStartTime = LocalTime.of(6, 0);

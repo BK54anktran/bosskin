@@ -5507,6 +5507,28 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lần đầu nhập dữ liệu? Tải file mẫu, điền theo sheet Hướng dẫn rồi chọn file ở dưới.';
 
   @override
+  String get companyPlan => 'Trạng thái sử dụng';
+
+  @override
+  String get companyPlanActive => 'Đang sử dụng';
+
+  @override
+  String get companyPlanTrial => 'Dùng thử';
+
+  @override
+  String get companyTrialExpiresAt => 'Hết hạn dùng thử';
+
+  @override
+  String companyTrialUntil(String date) {
+    return 'Dùng thử đến $date';
+  }
+
+  @override
+  String companyTrialExpiredOn(String date) {
+    return 'Hết hạn dùng thử $date';
+  }
+
+  @override
   String get editCompany => 'Sửa công ty';
 
   @override

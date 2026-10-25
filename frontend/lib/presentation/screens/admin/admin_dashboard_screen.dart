@@ -14,6 +14,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../core/localization/language_service.dart';
 import '../../../core/config/server_config.dart';
+import '../../widgets/app_dropdown.dart';
+import '../../widgets/date_field.dart';
 import 'trial_requests_tab.dart';
 import 'system_admins_tab.dart';
 import 'tax_policies_tab.dart';
@@ -365,6 +367,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final features = <String>{
       ...((company['features'] as List?)?.map((e) => e.toString()) ?? companyFeatureCatalog.map((f) => f.code))
     };
+    // V57: đang sử dụng / dùng thử + ngày hết hạn dùng thử
+    String plan = company['plan'] as String? ?? 'ACTIVE';
+    DateTime? trialExpires = DateTime.tryParse(company['trialExpiresAt'] as String? ?? '');
     bool isLoading = false;
 
     showInstantDialog(
@@ -405,6 +410,30 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     ]),
                     const SizedBox(height: 10),
                     _DialogField(ctrl: addressCtrl, label: s.address),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(
+                        child: AppDropdown<String>(
+                          value: plan,
+                          label: s.companyPlan,
+                          items: [
+                            DropdownMenuItem(value: 'ACTIVE', child: Text(s.companyPlanActive)),
+                            DropdownMenuItem(value: 'TRIAL', child: Text(s.companyPlanTrial)),
+                          ],
+                          onChanged: (v) => setS(() => plan = v ?? 'ACTIVE'),
+                        ),
+                      ),
+                      if (plan == 'TRIAL') ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: DateField(
+                            label: s.companyTrialExpiresAt,
+                            value: trialExpires,
+                            onChanged: (d) => setS(() => trialExpires = d),
+                          ),
+                        ),
+                      ],
+                    ]),
                     const SizedBox(height: 16),
                     Text(s.companyFeaturesTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
@@ -451,6 +480,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     'phone': phoneCtrl.text.trim(),
                     'companyEmail': emailCtrl.text.trim(),
                     'address': addressCtrl.text.trim(),
+                    'plan': plan,
+                    if (plan == 'TRIAL' && trialExpires != null) 'trialExpiresAt': DateFormat('yyyy-MM-dd').format(trialExpires!),
                     'features': companyFeatureCatalog.map((f) => f.code).where(features.contains).toList(),
                   });
                   if (ctx.mounted) Navigator.pop(ctx);
@@ -946,13 +977,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           border: Border(bottom: BorderSide(color: AppTheme.border)),
         ),
         child: Row(children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.companyManagementTitle,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-            Text(s.companyManagementSubtitle,
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-          ]),
-          const Spacer(),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.companyManagementTitle,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+              Text(s.companyManagementSubtitle,
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+          const SizedBox(width: 12),
           ElevatedButton.icon(
             onPressed: _showCreateCompanyDialog,
             icon: const Icon(Icons.add, size: 18),
@@ -1114,6 +1147,20 @@ class _CompanyCard extends StatelessWidget {
                   maxLines: 1, overflow: TextOverflow.ellipsis)),
             ] else const Spacer(),
           ]),
+          if (company['plan'] == 'TRIAL' && company['trialExpiresAt'] != null) ...[
+            const SizedBox(height: 6),
+            Builder(builder: (_) {
+              final until = DateTime.tryParse(company['trialExpiresAt'] as String);
+              final expired = until != null && until.isBefore(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
+              final text = until == null ? '' : DateFormat('dd/MM/yyyy').format(until);
+              return Row(children: [
+                Icon(Icons.hourglass_bottom, size: 13, color: expired ? AppTheme.error : AppTheme.warning),
+                const SizedBox(width: 4),
+                Text(expired ? s.companyTrialExpiredOn(text) : s.companyTrialUntil(text),
+                    style: TextStyle(fontSize: 12, color: expired ? AppTheme.error : AppTheme.warning)),
+              ]);
+            }),
+          ],
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
