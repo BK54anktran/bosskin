@@ -325,7 +325,7 @@
   <li><strong>Tài khoản và hồ sơ nhân sự</strong> do công ty nhập: họ tên, email, phòng ban, chức vụ, hợp đồng lao động, bậc lương, mã số thuế, sổ bảo hiểm, người phụ thuộc, giấy tờ nhân sự. Số tài khoản ngân hàng, số CCCD, mã số thuế và số sổ bảo hiểm được che với người không có quyền xem dữ liệu nhạy cảm.</li>
   <li><strong>Dữ liệu chấm công:</strong> giờ vào, giờ ra, ghi chú lúc chấm (nếu có), toạ độ GPS lúc bấm chấm công khi công ty bật kiểm tra vị trí, và mã thiết bị khi công ty bật “chỉ chấm công trên thiết bị đã gắn”. BossKin không theo dõi vị trí liên tục; vị trí chỉ được gửi khi nhân viên bấm chấm công.</li>
   <li><strong>Đơn từ, bảng công và bảng lương:</strong> đơn nghỉ phép, đổi ca, sửa công, công đã duyệt, phiếu lương và các báo cáo công ty tạo ra.</li>
-  <li><strong>Nhật ký:</strong> nhật ký đăng nhập và nhật ký thao tác (ai làm gì, lúc nào) để bảo vệ tài khoản và phục vụ đối soát.</li>
+  <li><strong>Nhật ký:</strong> nhật ký đăng nhập (kết quả đăng nhập, thời điểm, địa chỉ IP và thông tin trình duyệt / thiết bị) và nhật ký thao tác (ai làm gì, lúc nào, giá trị trước và sau khi sửa) để bảo vệ tài khoản và phục vụ đối soát. Biểu mẫu đăng ký dùng thử cũng ghi địa chỉ IP để chống gửi lặp và lạm dụng.</li>
   <li><strong>Thông báo đẩy:</strong> mã thiết bị nhận thông báo (mỗi tài khoản một thiết bị).</li>
 </ul>
 
@@ -344,6 +344,7 @@
   <li><strong>Google Firebase Cloud Messaging</strong> để gửi thông báo đẩy tới điện thoại.</li>
   <li><strong>Supabase</strong> để lưu yêu cầu dùng thử gửi từ trang giới thiệu.</li>
   <li><strong>Dịch vụ gửi email</strong> để gửi email xác nhận dùng thử và thông báo.</li>
+  <li><strong>Google Fonts</strong> để tải phông chữ cho trang giới thiệu và trang trợ giúp; khi bạn mở các trang này, trình duyệt kết nối tới Google nên Google nhận được địa chỉ IP của bạn.</li>
   <li><strong>OpenStreetMap</strong> để hiển thị bản đồ; trình duyệt không gọi thẳng mà đi qua máy chủ BossKin, có lưu đệm hình bản đồ.</li>
 </ul>
 <p>BossKin không bán dữ liệu cá nhân cho bên thứ ba.</p>
@@ -362,7 +363,7 @@
 <p>Công ty khách hàng quyết định có bật kiểm tra vị trí hay không và có cho quản lý xem toạ độ lúc chấm hay không (công tắc “Hiện vị trí lúc chấm cho quản lý”). Công ty nên thông báo rõ cho nhân viên về việc thu thập vị trí khi chấm công. Nhân viên luôn xem được vị trí lúc chấm của chính mình.</p>
 
 <h2>7. Lưu trữ cục bộ trên trình duyệt và thiết bị</h2>
-<p>Trang giới thiệu này chỉ lưu lựa chọn ngôn ngữ trên trình duyệt của bạn và không dùng công cụ theo dõi quảng cáo của bên thứ ba. Ứng dụng BossKin lưu phiên đăng nhập trên thiết bị để bạn không phải đăng nhập lại liên tục; đăng xuất sẽ xoá phiên đó.</p>
+<p>Trang giới thiệu này chỉ lưu lựa chọn ngôn ngữ trên trình duyệt của bạn và không dùng công cụ theo dõi hay quảng cáo của bên thứ ba (ngoài việc tải phông chữ nêu ở mục 4). Ứng dụng BossKin lưu phiên đăng nhập trên thiết bị để bạn không phải đăng nhập lại liên tục; đăng xuất sẽ xoá phiên đó.</p>
 
 <h2>8. Thời gian lưu và yêu cầu về dữ liệu</h2>
 <p>Dữ liệu được lưu trong thời gian công ty khách hàng sử dụng dịch vụ và theo thoả thuận với công ty. Công ty khách hàng có thể liên hệ BossKin để yêu cầu xuất hoặc xoá dữ liệu của công ty mình; phạm vi và thời hạn được trao đổi theo từng trường hợp. Một số dữ liệu đã chốt (ví dụ kỳ công đã khoá, phiếu lương đã duyệt) và nhật ký thao tác được giữ lại để bảo đảm tính toàn vẹn và đối soát.</p>
