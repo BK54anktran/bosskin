@@ -74,7 +74,7 @@
    "name": "Is GPS clock-in accurate, and can someone clock in for a colleague?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected, and each account is tied to one phone, so nobody can clock in for someone else."
+    "text": "BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected; when “only clock in on the registered device” is on, each account can clock in from one phone only, so it is hard to clock in for someone else."
    }
   },
   {
@@ -457,9 +457,10 @@
           <p>Employees open the app and tap Check-in. BossKin verifies location and device before recording.</p>
           <ul>
             <li>Clock-in only works within a radius around the office, set per company or per department</li>
-            <li>Each account is tied to exactly one phone — no buddy punching</li>
+            <li>Tie each account to one phone (optional) — hard to clock in for someone else</li>
             <li>Rejects spoofed locations and very weak GPS signals</li>
           </ul>
+          <p><a href="../cham-cong-bang-gps/">Learn about GPS clock-in →</a></p>
         </div>
         <figure class="phone-pair"><img loading="lazy" src="../assets/dt-cham-cong.webp" srcset="../assets/dt-cham-cong-w360.webp 360w, ../assets/dt-cham-cong.webp 600w" sizes="(max-width: 700px) 45vw, 240px" width="600" height="1298" alt="Successful clock-in on the phone"></figure>
       </article>
@@ -599,7 +600,7 @@
 
 <dialog class="howto" id="howto-apk" aria-labelledby="howto-apk-h">
   <div class="body">
-    <h3 id="howto-apk-h">Install BossKin on Android</h3>
+    <h3 id="howto-apk-h">Install BossKin on Android with the install file</h3>
     <p class="sub">Do this on the phone you want to install it on. The file is about 70 MB — use Wi-Fi.</p>
     <ol>
       <li>Tap <b>Download the install file</b> below, wait for it to finish, then tap <b>Open</b>.</li>
@@ -617,7 +618,7 @@
 
 <dialog class="howto" id="howto-android" aria-labelledby="howto-android-h">
   <div class="body">
-    <h3 id="howto-android-h">Install BossKin on Android</h3>
+    <h3 id="howto-android-h">Install BossKin on Android from the browser</h3>
     <p class="sub">Do this on the phone you want to install it on.</p>
     <ol>
       <li>Tap <b>Install</b> below — BossKin opens in <b>Chrome</b>.</li>
@@ -692,7 +693,7 @@
       <details><summary>Do I need to buy a time clock?</summary>
         <p>No. Employees clock in with their own phones; BossKin checks the GPS location and only accepts the device registered to the account.</p></details>
       <details><summary>Is GPS clock-in accurate, and can someone clock in for a colleague?</summary>
-        <p>BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected, and each account is tied to one phone, so nobody can clock in for someone else.</p></details>
+        <p>BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected; when “only clock in on the registered device” is on, each account can clock in from one phone only, so it is hard to clock in for someone else.</p></details>
       <details><summary>What if an employee changes phones?</summary>
         <p>An administrator unbinds the device for that employee; the next clock-in on the new phone is bound again. The action is recorded in the audit log.</p></details>
       <details><summary>Does payroll include insurance and tax?</summary>
@@ -759,6 +760,7 @@
         <li><a href="#vai-tro">Who it's for</a></li>
         <li><a href="#bang-gia">Pricing</a></li>
         <li><a href="#hoi-dap">FAQ</a></li>
+        <li><a href="../cham-cong-bang-gps/">GPS clock-in</a></li>
       </ul>
     </div>
     <div class="foot-col">

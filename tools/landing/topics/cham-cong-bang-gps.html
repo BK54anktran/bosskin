@@ -1,0 +1,57 @@
+<p class="lead">Chấm công bằng GPS là cách ghi nhận giờ vào – giờ ra của nhân viên ngay trên điện thoại, kèm kiểm tra nhân viên có đang đứng ở nơi làm việc hay không. Bài này giải thích BossKin làm việc đó thế nào, cách thiết lập cho công ty nhỏ, và những giới hạn bạn nên biết trước khi áp dụng.</p>
+
+<h2 id="la-gi">Chấm công bằng GPS là gì?</h2>
+<p>Thay vì quẹt thẻ hay đặt vân tay ở một máy cố định, nhân viên mở ứng dụng trên điện thoại và bấm <strong>Check-in</strong> khi đến, <strong>Check-out</strong> khi về. Ứng dụng gửi giờ cùng toạ độ GPS của điện thoại lên hệ thống. Công ty khai báo trước nơi làm việc và một bán kính cho phép; nếu nhân viên đứng ngoài bán kính đó thì lượt chấm bị từ chối.</p>
+<p>Cách này hợp với công ty nhỏ vì không phải mua và lắp máy chấm công, và hợp với nhân viên làm ở nhiều chỗ (kho, cửa hàng, công trình) vì mỗi chỗ có thể có vùng chấm công riêng.</p>
+
+<h2 id="kiem-tra">BossKin kiểm tra gì khi nhân viên bấm Check-in?</h2>
+<ul>
+  <li><strong>Vị trí nằm trong bán kính cho phép.</strong> Khi công ty bật “kiểm tra vị trí check-in”, nhân viên phải đứng trong bán kính quanh vị trí công ty, vị trí riêng của phòng ban, hoặc vị trí của địa điểm làm việc gắn với ca của họ. Ngoài bán kính, ứng dụng báo “Ngoài phạm vi” và nêu tên địa điểm.</li>
+  <li><strong>Từ chối vị trí giả lập.</strong> Nếu điện thoại bật ứng dụng giả vị trí, lượt chấm bị từ chối. Việc phát hiện này dựa vào cờ “vị trí giả” mà hệ điều hành điện thoại báo về.</li>
+  <li><strong>Từ chối tín hiệu GPS quá kém.</strong> Khi độ sai lệch ước tính của GPS lớn hơn 150 m, hệ thống không nhận toạ độ đó để tránh chấm nhầm.</li>
+  <li><strong>Gắn một tài khoản với một điện thoại (tuỳ chọn).</strong> Khi công ty bật “chỉ chấm công trên thiết bị đã gắn”, lần chấm đầu tiên gắn máy cho tài khoản, máy khác bị chặn. Đổi điện thoại thì nhân sự gỡ thiết bị cũ ở hồ sơ nhân viên. Đây là lớp chống chấm công hộ quan trọng nhất, vì người chấm hộ phải có đúng chiếc điện thoại đã gắn.</li>
+  <li><strong>Đúng khung giờ của ca.</strong> Ngày có ca thì chấm theo khung giờ ca; ngoài khung thì nhân viên gửi yêu cầu chấm công để quản lý duyệt.</li>
+</ul>
+<p>Mỗi lượt chấm có thể kèm ghi chú (ví dụ “đi gặp khách”), và công ty có thể cho phép chấm vào / ra cả ngày không được xếp ca. Cả hai đều là tuỳ chọn ở cài đặt công ty.</p>
+
+<h2 id="thiet-lap">Thiết lập chấm công bằng GPS trong 4 bước</h2>
+<ol>
+  <li><strong>Đặt vị trí công ty.</strong> Vào <em>Cài đặt công ty</em>, bật <em>Bật kiểm tra vị trí check-in</em>, rồi chọn vị trí trên bản đồ, bấm <em>Lấy vị trí hiện tại</em>, dán link Google Maps (kể cả link rút gọn), hoặc nhập vĩ độ / kinh độ. Đặt bán kính phù hợp.</li>
+  <li><strong>Đặt vị trí riêng cho phòng ban (nếu cần).</strong> Phòng ban làm ở chỗ khác có thể có vị trí check-in riêng, thay cho vị trí chung của công ty.</li>
+  <li><strong>Thêm địa điểm làm việc (nếu có nhiều chỗ).</strong> Công ty bật chức năng địa điểm sẽ khai báo kho, cửa hàng, công trình kèm vị trí và bán kính, rồi gắn địa điểm cho từng ca. Ca nào gắn địa điểm có toạ độ thì dùng đúng vùng chấm công của địa điểm đó.</li>
+  <li><strong>Bật “chỉ chấm công trên thiết bị đã gắn” và cho nhân viên thử.</strong> Nhờ vài nhân viên check-in thử ở nơi làm việc để kiểm tra bán kính đã vừa chưa, rồi mới áp dụng cho cả công ty.</li>
+</ol>
+<p>Hướng dẫn từng bước kèm ảnh chụp màn hình có ở trang <a href="/help/cai-dat.html">Cài đặt công ty</a> và <a href="/help/cham-cong-ca-nhan.html">Chấm công của tôi</a>.</p>
+
+<h2 id="quan-ly">Quản lý theo dõi thế nào?</h2>
+<ul>
+  <li><strong>Bảng công và chấm công theo ngày</strong> hiện giờ vào, giờ ra, trạng thái đúng giờ / đi muộn / về sớm của từng người. Bấm vào ô giờ để xem chi tiết lượt chấm, gồm ghi chú và bản đồ nhỏ có nút mở Google Maps.</li>
+  <li><strong>Công tắc quyền riêng tư.</strong> Công ty có thể tắt “Hiện vị trí lúc chấm cho quản lý”. Khi tắt, máy chủ không trả toạ độ cho quản lý; nhân viên vẫn xem được vị trí của chính mình.</li>
+  <li><strong>Thông báo cho quản lý trực tiếp.</strong> Mỗi quản lý tự bật thông báo khi nhân viên đi trễ, về sớm, vắng mặt hoặc quên check-out.</li>
+  <li><strong>Duyệt công và tính lương.</strong> Công đã duyệt đi thẳng vào bảng lương, nên không phải nhập lại từ Excel.</li>
+</ul>
+
+<h2 id="gioi-han">Giới hạn của chấm công bằng GPS</h2>
+<p>GPS không hoàn hảo, và bạn nên đặt chính sách cho phù hợp:</p>
+<ul>
+  <li><strong>Trong nhà, tầng hầm, khu nhiều nhà cao tầng</strong> tín hiệu có thể lệch hoặc yếu. Đặt bán kính đủ rộng cho độ sai lệch này, và để nhân viên có đường gửi yêu cầu chấm công khi không chấm được.</li>
+  <li><strong>Phát hiện vị trí giả phụ thuộc vào điện thoại.</strong> Hệ thống tin vào cờ mà hệ điều hành báo; vì vậy kết hợp thêm “chỉ chấm công trên thiết bị đã gắn” và xem lại lượt chấm bất thường.</li>
+  <li><strong>GPS xác nhận điện thoại ở đâu, không xác nhận ai đang cầm.</strong> BossKin không dùng nhận diện khuôn mặt hay vân tay. Chống chấm công hộ dựa vào việc gắn thiết bị, nhật ký thao tác và sự kiểm tra của quản lý.</li>
+  <li><strong>Nhắc nhân viên về quyền riêng tư.</strong> Công ty nên thông báo rõ cho nhân viên rằng vị trí chỉ được ghi khi họ chấm công.</li>
+</ul>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Nhân viên làm ngoài công trường, không có văn phòng cố định thì sao?</summary>
+  <p>Khai báo từng địa điểm làm việc kèm vị trí và bán kính, rồi gắn địa điểm cho từng ca. Ca nào gắn địa điểm có toạ độ sẽ chấm theo đúng vùng của địa điểm đó.</p></details>
+<details><summary>Nhân viên quên chấm công hoặc điện thoại hết pin?</summary>
+  <p>Nhân viên gửi yêu cầu chấm công kèm giờ thực tế để quản lý duyệt. Các thao tác sửa và duyệt công đều được ghi vào nhật ký.</p></details>
+<details><summary>Có cần mua máy chấm công không?</summary>
+  <p>Không. Nhân viên chấm công bằng điện thoại của mình, quản lý và kế toán dùng bản web trên máy tính.</p></details>
+<details><summary>Dùng thử có mất phí không?</summary>
+  <p>BossKin cho dùng thử miễn phí 1 tháng với dữ liệu thật; sau đó giá tính theo số nhân viên và chức năng bạn dùng, từ 5.000đ mỗi nhân viên mỗi tháng.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Thử chấm công bằng GPS với dữ liệu của công ty bạn</h2>
+  <p>Đăng ký dùng thử, BossKin hỗ trợ bạn thiết lập vị trí và cho nhân viên chấm thử trong ngày đầu.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>

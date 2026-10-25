@@ -123,3 +123,6 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
   giữa hai dấu `<!--ld-faq-->…<!--/ld-faq-->` (do `tools/landing/build_i18n.py` đồng bộ; CI `--check` báo lệch). Thêm / sửa câu hỏi ở `index.html` rồi thêm bản dịch vào `i18n/en.json` và chạy lại script.
   Bản `/en/` dịch cả JSON-LD qua `en.json` (đặt `inLanguage`, `url` về `/en/`).
 - Thêm trang công khai mới → thêm vào `write_sitemap` ở `help/tools/build_help.py` (xem `tools/ci/check_sitemap.py`).
+- Trang chuyên đề SEO (chỉ tiếng Việt, tự dựng): nội dung ở `tools/landing/topics/<slug>.html`, danh sách `TOPICS` + dựng bằng `python3 tools/landing/build_topics.py` → `landing/<slug>/index.html`
+  (CSS lấy nguyên khối `<style>` của trang chủ, menu từ `chrome.NAV`, JSON-LD `Article` + `BreadcrumbList`); URL tự vào sitemap (`build_help.py`), CI `site-check.yml` chạy `--check`.
+  Chỉ nêu tính năng đang có thật; không viết số liệu / so sánh đối thủ không kiểm chứng được.
