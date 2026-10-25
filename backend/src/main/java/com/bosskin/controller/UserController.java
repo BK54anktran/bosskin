@@ -44,6 +44,7 @@ public class UserController {
     private final com.bosskin.audit.AuditService audit;
     private final com.bosskin.util.ExcelI18n excelI18n;
     private final com.bosskin.repository.CompanyRepository companyRepository;
+    private final com.bosskin.security.LoginAttemptService loginAttemptService;
 
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> listUsers(@AuthenticationPrincipal User caller) {
@@ -143,6 +144,8 @@ public class UserController {
         user.setMustChangePassword(true);
         userRepository.save(user);
         userSessionRepository.revokeAllByUserId(user.getId());
+        // Người bị đặt lại thường vừa nhập sai nhiều lần và đang bị tạm khoá: mở khoá để mật khẩu mới dùng được ngay
+        loginAttemptService.recordSuccess(user.getEmail());
         return pw;
     }
 

@@ -33,4 +33,19 @@ class ResetPasswordByEmployeeTest extends IntegrationTest {
         assertThat(missing.status()).isEqualTo(404);
         assertThat(missing.raw()).contains("error.employee.no_account");
     }
+
+    @Test
+    @DisplayName("Tài khoản đang bị tạm khoá vì nhập sai nhiều lần: đặt lại mật khẩu mở khoá, mật khẩu mới đăng nhập được ngay")
+    void resetClearsLoginLock() {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+
+        for (int i = 0; i < 6; i++) api.login(e.email(), "Sai-mat-khau-" + i);
+        assertThat(api.login(e.email(), Fixture.PASSWORD).status()).isEqualTo(429);
+
+        String pw = api.post(c.adminToken, "/api/v1/users/by-employee/" + e.id() + "/reset-password", Map.of())
+            .expectOk().body().path("password").asText();
+        var after = api.login(e.email(), pw);
+        assertThat(after.status()).as(after.raw()).isEqualTo(200);
+    }
 }

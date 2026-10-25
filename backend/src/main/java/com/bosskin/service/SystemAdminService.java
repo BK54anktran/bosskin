@@ -28,6 +28,7 @@ public class SystemAdminService {
     private final SystemAdminRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final AuditService audit;
+    private final com.bosskin.security.LoginAttemptService loginAttemptService;
 
     public List<SystemAdmin> list() { return repository.findAll(); }
 
@@ -66,6 +67,7 @@ public class SystemAdminService {
         String pw = generatePassword();
         a.setPassword(passwordEncoder.encode(pw));
         repository.save(a);
+        loginAttemptService.recordSuccess("system:" + a.getEmail());
         audit.log("SYSADMIN_RESET_PASSWORD").entity("SYSTEM_ADMIN", a.getId()).summary(a.getEmail()).save();
         return pw;
     }
