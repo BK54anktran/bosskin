@@ -126,7 +126,3 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
 - Trang chuyên đề SEO (chỉ tiếng Việt, tự dựng): nội dung ở `tools/landing/topics/<slug>.html`, danh sách `TOPICS` + dựng bằng `python3 tools/landing/build_topics.py` → `landing/<slug>/index.html`
   (CSS lấy nguyên khối `<style>` của trang chủ, menu từ `chrome.NAV`, JSON-LD `Article` + `BreadcrumbList`); URL tự vào sitemap (`build_help.py`), CI `site-check.yml` chạy `--check`.
   Chỉ nêu tính năng đang có thật; không viết số liệu / so sánh đối thủ không kiểm chứng được.
-- Trang thông tin `/gioi-thieu/`, `/lien-he/`, `/chinh-sach-bao-mat/`, `/dieu-khoan/` (cũng dựng bởi `build_topics.py`, `kind: 'page'`): thông tin pháp lý và liên hệ lấy từ `site-config.js`
-  (`legalName`, `taxCode`, `address`, `contactEmail`, `contactPhone`) bằng thuộc tính `data-cfg`; **giá trị rỗng thì dòng đó (và cả khối nếu rỗng hết) tự ẩn**, không hiện ô trống.
-  Điền khi đã có mã số thuế / tên pháp nhân / địa chỉ. Nội dung chính sách và điều khoản bám tính năng thật (`docs/he-thong/bao-mat.md`); đổi cách xử lý dữ liệu thì sửa lại cho khớp.
-

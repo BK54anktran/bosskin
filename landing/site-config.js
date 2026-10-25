@@ -16,10 +16,6 @@ window.BOSSKIN = {
   supabaseKey: 'sb_publishable_lmZvVB_ao3EZrwiKl4174A_1dCrGFWV',   // khoá công khai: chỉ được THÊM dòng (RLS)
   contactEmail: 'bosskinhrm@gmail.com',   // email liên hệ (mục dùng thử + chân trang), vd 'lienhe@ten-mien.vn'
   contactPhone: '0865 854 002',   // số điện thoại / Zalo (mục dùng thử + chân trang)
-  // Thông tin đơn vị vận hành (trang Giới thiệu / Liên hệ / Chính sách / Điều khoản): '' = ẩn dòng đó. Điền khi đã có.
-  legalName: '',   // tên pháp nhân / tên đơn vị đứng tên vận hành BossKin
-  taxCode: '',     // mã số thuế
-  address: '',     // địa chỉ liên hệ
   // Mạng xã hội ở chân trang — để '' thì ẩn biểu tượng đó
   facebookUrl: 'https://www.facebook.com/1353132977886335',   // trang Facebook BossKin (id trang)
   tiktokUrl: 'https://www.tiktok.com/@bosskin_hrm',
