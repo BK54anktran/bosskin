@@ -20,7 +20,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `AUDIT_VIEW` | Xem nhật ký thao tác |  | 1 | nav_access, permission_labels |
+| `AUDIT_VIEW` | Xem nhật ký thao tác |  | 2 | nav_access, permission_labels |
 
 ## CALENDAR
 

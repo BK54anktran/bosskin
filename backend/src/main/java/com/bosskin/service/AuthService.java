@@ -38,6 +38,7 @@ public class AuthService {
     private final JwtUtil                     jwtUtil;
     private final PasswordEncoder             passwordEncoder;
     private final com.bosskin.security.LoginAttemptService loginAttemptService;
+    private final com.bosskin.audit.LoginEventService loginEvents;
     private final TwoFactorService twoFactorService;
 
     /** Bước C: system admin bắt buộc 2FA (tắt được bằng cấu hình, chỉ dùng cho test). */
@@ -60,9 +61,16 @@ public class AuthService {
             loginAttemptService.recordSuccess(req.getEmail());
         }
         if (!user.isEnabled() || user.isDeleted()) {
+            loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_REJECTED, user.getEmail(), "account_disabled", null);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
-        requireCompanyUsable(user.getCompanyId());
+        try {
+            requireCompanyUsable(user.getCompanyId());
+        } catch (ResponseStatusException e) {
+            loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_REJECTED, user.getEmail(),
+                String.valueOf(e.getReason()).replace("error.company.", ""), null);
+            throw e;
+        }
 
         String deviceId = req.getDeviceId() != null ? req.getDeviceId() : UUID.randomUUID().toString();
         // Bước C: đã bật 2FA → chờ mã; công ty bắt buộc 2FA với quản trị mà chưa cài → bắt cài
@@ -83,6 +91,7 @@ public class AuthService {
     }
 
     private AuthDTO.LoginResponse issueCompanyTokens(User user, String deviceId) {
+        loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_SUCCESS, user.getEmail(), null, null);
         String jti = jwtUtil.newJti();
 
         String accessToken  = jwtUtil.generateToken(user, deviceId);
@@ -242,6 +251,7 @@ public class AuthService {
             loginAttemptService.recordSuccess(attemptKey);
         }
         if (!admin.isEnabled()) {
+            loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_REJECTED, attemptKey, "account_disabled", null);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
         if (admin.isTotpEnabled()) {
@@ -254,6 +264,7 @@ public class AuthService {
     }
 
     private AuthDTO.LoginResponse issueSystemTokens(SystemAdmin admin) {
+        loginEvents.record(com.bosskin.audit.LoginEventService.LOGIN_SUCCESS, "system:" + admin.getEmail(), null, null);
         return AuthDTO.LoginResponse.builder()
             .accessToken(jwtUtil.generateSystemToken(admin))
             .tokenType("Bearer")
@@ -311,7 +322,7 @@ public class AuthService {
         loginAttemptService.checkNotLocked(c.getSubject());
         User user = challengeUser(c);
         if (!twoFactorService.check(user, req.getCode())) {
-            loginAttemptService.recordFailure(c.getSubject());
+            loginAttemptService.recordFailure(c.getSubject(), "2fa_invalid_code");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.invalid_code");
         }
         loginAttemptService.recordSuccess(c.getSubject());
@@ -345,7 +356,7 @@ public class AuthService {
         loginAttemptService.checkNotLocked(key);
         SystemAdmin admin = challengeAdmin(c);
         if (!twoFactorService.check(admin, req.getCode())) {
-            loginAttemptService.recordFailure(key);
+            loginAttemptService.recordFailure(key, "2fa_invalid_code");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.invalid_code");
         }
         loginAttemptService.recordSuccess(key);

@@ -106,7 +106,8 @@ public class AuditService {
         return null;
     }
 
-    private static String clientIp() {
+    /** IP máy gọi của request hiện tại (ưu tiên X-Forwarded-For); null khi không ở trong request. */
+    public static String clientIp() {
         if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
         HttpServletRequest req = attrs.getRequest();
         String fwd = req.getHeader("X-Forwarded-For");

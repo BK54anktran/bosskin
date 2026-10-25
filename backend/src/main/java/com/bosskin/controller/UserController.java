@@ -45,6 +45,7 @@ public class UserController {
     private final com.bosskin.util.ExcelI18n excelI18n;
     private final com.bosskin.repository.CompanyRepository companyRepository;
     private final com.bosskin.security.LoginAttemptService loginAttemptService;
+    private final com.bosskin.audit.LoginEventService loginEvents;
 
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> listUsers(@AuthenticationPrincipal User caller) {
@@ -87,7 +88,7 @@ public class UserController {
         }
         accountGuard.requireNotFirstAdmin(caller, user);
         accountGuard.requireNotHigherPrivileged(caller, user);
-        String pw = issueTemporaryPassword(user);
+        String pw = issueTemporaryPassword(user, caller);
         audit.log("USER_RESET_PASSWORD").entity("USER", user.getId()).summary(user.getEmail()).save();
         return ResponseEntity.ok(Map.of("password", pw));
     }
@@ -122,7 +123,7 @@ public class UserController {
             }
             int r = 1;
             for (User u : targets) {
-                String pw = issueTemporaryPassword(u);
+                String pw = issueTemporaryPassword(u, caller);
                 Employee e = u.getEmployee();
                 var row = sh.createRow(r++);
                 String[] v = {e == null ? "" : e.getEmployeeCode(), e == null ? "" : e.getFullName(),
@@ -138,14 +139,15 @@ public class UserController {
         }
     }
 
-    private String issueTemporaryPassword(User user) {
+    private String issueTemporaryPassword(User user, User caller) {
         String pw = com.bosskin.core.PasswordPolicy.generate(10);
         user.setPassword(passwordEncoder.encode(pw));
         user.setMustChangePassword(true);
         userRepository.save(user);
         userSessionRepository.revokeAllByUserId(user.getId());
         // Người bị đặt lại thường vừa nhập sai nhiều lần và đang bị tạm khoá: mở khoá để mật khẩu mới dùng được ngay
-        loginAttemptService.recordSuccess(user.getEmail());
+        loginAttemptService.unlock(user.getEmail(), caller.getEmail());
+        loginEvents.recordInTx(com.bosskin.audit.LoginEventService.PASSWORD_RESET, user.getEmail(), "admin_reset", null, caller.getEmail());
         return pw;
     }
 

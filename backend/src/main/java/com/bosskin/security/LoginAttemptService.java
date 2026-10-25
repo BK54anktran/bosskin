@@ -1,5 +1,7 @@
 package com.bosskin.security;
 
+import com.bosskin.audit.LoginEventService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -29,6 +31,11 @@ public class LoginAttemptService {
     private final int maxFailures;
     private final Duration window;
     private final Duration lockDuration;
+    private final Map<String, Instant> lastBlockedLogged = new ConcurrentHashMap<>();
+
+    /** Nhật ký đăng nhập (V58); không bắt buộc để test đơn vị dựng bằng tay vẫn chạy. */
+    @Autowired(required = false)
+    private LoginEventService events;
 
     @org.springframework.beans.factory.annotation.Autowired
     public LoginAttemptService(
@@ -50,13 +57,19 @@ public class LoginAttemptService {
     public void checkNotLocked(String email) {
         Attempts a = attempts.get(key(email));
         if (a != null && a.lockedUntil() != null && clock.instant().isBefore(a.lockedUntil())) {
+            logBlocked(email, a.lockedUntil());
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "error.auth.too_many_attempts");
         }
     }
 
     public void recordFailure(String email) {
+        recordFailure(email, "bad_credentials");
+    }
+
+    /** {@code reason}: bad_credentials (sai mật khẩu) | 2fa_invalid_code (sai mã 2FA). */
+    public void recordFailure(String email, String reason) {
         Instant now = clock.instant();
-        attempts.compute(key(email), (k, a) -> {
+        Attempts after = attempts.compute(key(email), (k, a) -> {
             if (a == null || now.isAfter(a.windowStart().plus(window))) {
                 a = new Attempts(0, now, null);
             }
@@ -64,10 +77,44 @@ public class LoginAttemptService {
             Instant lockedUntil = failures >= maxFailures ? now.plus(lockDuration) : a.lockedUntil();
             return new Attempts(failures, a.windowStart(), lockedUntil);
         });
+        if (events != null) {
+            events.record(LoginEventService.LOGIN_FAILED, email, reason, after.failures() + "/" + maxFailures);
+            if (after.failures() == maxFailures) {
+                events.record(LoginEventService.ACCOUNT_LOCKED, email, reason,
+                    "Khoá đến " + after.lockedUntil() + " (UTC) sau " + maxFailures + " lần sai");
+            }
+        }
     }
 
+    /** Đăng nhập đúng: xoá bộ đếm sai. */
     public void recordSuccess(String email) {
         attempts.remove(key(email));
+    }
+
+    /**
+     * Gỡ khoá / bộ đếm sai của một tài khoản (quản trị đặt lại mật khẩu). Ghi nhật ký LOCK_CLEARED khi thật sự có gì để gỡ.
+     * @return true nếu tài khoản đang có bộ đếm sai hoặc đang bị khoá
+     */
+    public boolean unlock(String email, String actorEmail) {
+        Attempts removed = attempts.remove(key(email));
+        boolean had = removed != null;
+        if (had && events != null) {
+            boolean locked = removed.lockedUntil() != null && clock.instant().isBefore(removed.lockedUntil());
+            events.recordInTx(LoginEventService.LOCK_CLEARED, email, locked ? "was_locked" : "had_failures",
+                removed.failures() + " lần sai trước đó", actorEmail);
+        }
+        return had;
+    }
+
+    /** Chặn thì ghi nhật ký nhưng tối đa 1 dòng / phút / tài khoản để kẻ dò mật khẩu không làm phình bảng. */
+    private void logBlocked(String email, Instant lockedUntil) {
+        if (events == null) return;
+        Instant now = clock.instant();
+        String k = key(email);
+        Instant last = lastBlockedLogged.get(k);
+        if (last != null && now.isBefore(last.plusSeconds(60))) return;
+        lastBlockedLogged.put(k, now);
+        events.record(LoginEventService.LOGIN_BLOCKED, email, "locked", "Còn khoá đến " + lockedUntil + " (UTC)");
     }
 
     private static String key(String email) {
