@@ -247,9 +247,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _changePassword() async {
     final s = AppLocalizations.of(context);
-    final current = _currentPasswordCtrl.text.trim();
-    final next = _newPasswordCtrl.text.trim();
-    final confirm = _confirmPasswordCtrl.text.trim();
+    final current = _currentPasswordCtrl.text;
+    final next = _newPasswordCtrl.text;
+    final confirm = _confirmPasswordCtrl.text;
 
     if (current.isEmpty || next.isEmpty || confirm.isEmpty) {
       _showSnack(s.fillAllPasswordFields);
