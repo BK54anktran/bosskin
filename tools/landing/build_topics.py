@@ -97,40 +97,30 @@ EN = {
         'title': 'GPS time and attendance: how it works | BossKin',
         'description': 'How GPS clock-in works in BossKin: what is checked, how to set the radius and work locations, and the limits to know before you roll it out.',
         'h1': 'GPS time and attendance: how it works, how to set it up, and its limits',
-        'card': 'GPS time and attendance',
-        'blurb': 'What BossKin checks at clock-in, how to set the radius, and the limits of GPS.',
     },
     'cham-cong-ca-dem-ca-gay-ca-linh-hoat': {
         'slug': 'night-split-flexible-shift-scheduling',
         'title': 'Night, split and flexible shifts | BossKin',
         'description': 'How to schedule and calculate hours for night shifts, split shifts, flexible shifts, rotations and shift swaps in BossKin, with points to watch at period close.',
         'h1': 'Night, split and flexible shifts: how to schedule and calculate hours correctly',
-        'card': 'Night, split and flexible shifts',
-        'blurb': 'Overnight shifts, several shifts a day, flexible hours, rotations and swaps.',
     },
     'chuyen-du-lieu-cham-cong-tu-excel': {
         'slug': 'import-employee-data-from-excel',
         'title': 'Import employee data from Excel | BossKin',
         'description': 'Import employees, departments, shifts and leave balances from Excel into BossKin: paste into a table or use the template, always with a preview, plus common errors.',
         'h1': 'Moving employee data from Excel into BossKin: steps and common errors',
-        'card': 'Import data from Excel',
-        'blurb': 'Paste into a table or use the template, always with a preview before saving.',
     },
     'tinh-luong-bhxh-thue-tncn': {
         'slug': 'payroll-insurance-personal-income-tax',
         'title': 'Payroll, insurance and income tax in Vietnam | BossKin',
         'description': 'How BossKin calculates pay by day, hour or month, social insurance and progressive personal income tax, with your own formulas and a monthly approval workflow.',
         'h1': 'Payroll, insurance and personal income tax in BossKin: how it works',
-        'card': 'Payroll, insurance and tax',
-        'blurb': 'Pay grades, your own formulas, Vietnamese insurance and tax, and the monthly workflow.',
     },
     'quan-ly-nghi-phep-va-duyet-don': {
         'slug': 'leave-management-and-approvals',
         'title': 'Leave management and approvals on your phone | BossKin',
         'description': 'Leave pools, automatic accrual, one- or two-step approval and the deduction/refund ledger in BossKin: trace every day of leave that was deducted or returned.',
         'h1': 'Leave management: pools, approvals and the deduction ledger',
-        'card': 'Leave management',
-        'blurb': 'Leave pools, one- or two-step approval and a ledger of every deduction and refund.',
     },
 }
 
@@ -167,6 +157,22 @@ def img(t):
 IMG_TAG = re.compile(r'\{\{img:([^|}]+)\|([^|}]+)\|([^}]+)\}\}')
 
 
+def image_size(path):
+    """Kích thước ảnh WebP đọc thẳng từ đầu file (VP8X / VP8 / VP8L) để CI không cần cài Pillow."""
+    d = open(path, 'rb').read(40)
+    if d[:4] != b'RIFF' or d[8:12] != b'WEBP':
+        raise SystemExit(f'{path}: không phải WebP')
+    kind = d[12:16]
+    if kind == b'VP8X':
+        return 1 + int.from_bytes(d[24:27], 'little'), 1 + int.from_bytes(d[27:30], 'little')
+    if kind == b'VP8 ':
+        return int.from_bytes(d[26:28], 'little') & 0x3FFF, int.from_bytes(d[28:30], 'little') & 0x3FFF
+    if kind == b'VP8L':
+        b = int.from_bytes(d[21:25], 'little')
+        return 1 + (b & 0x3FFF), 1 + ((b >> 14) & 0x3FFF)
+    raise SystemExit(f'{path}: kiểu WebP lạ {kind!r}')
+
+
 def figure(m):
     """{{img:/assets/x.webp|mô tả (alt)|chú thích}} → <figure> có width / height thật (khỏi giật bố cục), ảnh lười tải."""
     src, alt, cap = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
@@ -178,8 +184,7 @@ def figure(m):
         raise SystemExit(f'ảnh ngoài /assets/ và /help/img/: {src}')
     if not os.path.isfile(path):
         raise SystemExit(f'không có ảnh {src} ({path})')
-    from PIL import Image
-    w, h = Image.open(path).size
+    w, h = image_size(path)
     q = lambda s: html.escape(s, quote=True)
     return (f'<figure><img loading="lazy" src="{q(src)}" width="{w}" height="{h}" alt="{q(alt)}">'
             f'<figcaption>{html.escape(cap)}</figcaption></figure>')
