@@ -1,0 +1,55 @@
+<p class="lead">Chuyển từ Excel sang phần mềm thường bị chậm ở khâu nhập dữ liệu ban đầu. BossKin cho nhập theo hai cách: dán thẳng từ Excel vào bảng, hoặc tải file mẫu, điền rồi nhập, và lúc nào cũng có bước xem trước trước khi lưu. Bài này hướng dẫn các bước và những lỗi hay gặp.</p>
+
+<h2 id="nhap-gi">Nên nhập gì, theo thứ tự nào</h2>
+<p>Dữ liệu sau dùng mã của dữ liệu trước nên nhập theo thứ tự: <strong>phòng ban → chức vụ → bậc lương → ca → loại nghỉ phép → nhân viên → số dư phép → phân ca</strong>. BossKin tự sắp thứ tự nhập theo phụ thuộc khi bạn nhập chung một file; bạn cũng có thể điền phòng ban và nhân viên thuộc phòng ban đó trong cùng một file, bản xem trước hiểu phòng ban sẽ được tạo trước.</p>
+
+<h2 id="cach-1">Cách 1: Thiết lập nhanh — dán từ Excel vào bảng</h2>
+<p>Với công ty mới, màn <strong>Thiết lập nhanh</strong> đi qua 5 bước: thông tin công ty, phòng ban, chức vụ, bậc lương và ca, nhân viên. Mỗi bước có bảng nhập:</p>
+<ol>
+  <li>Bấm vào ô đầu tiên của bảng rồi dán cả khối đã copy từ Excel hoặc Google Sheets (các cột cách nhau bằng tab), hoặc gõ trực tiếp.</li>
+  <li>Bấm <em>Xem trước</em>: hệ thống cho biết dòng nào tạo mới, dòng nào cập nhật, dòng nào lỗi và lỗi ở đâu.</li>
+  <li>Sửa lỗi nếu có, rồi <em>Xác nhận nhập</em> mới lưu.</li>
+</ol>
+<p>Nhập trùng mã đã có thì dòng đó được cập nhật, không tạo bản sao.</p>
+
+<h2 id="cach-2">Cách 2: Tải file mẫu, điền rồi nhập</h2>
+<ol>
+  <li>Ở màn <em>Import / Export</em> bấm <em>Tải file mẫu</em>. Mỗi loại dữ liệu một sheet với đúng các cột nhập được; sheet cuối <em>Hướng dẫn</em> ghi cột nào bắt buộc, ví dụ và ghi chú định dạng.</li>
+  <li>Điền từ dòng 2. Cột <em>Lệnh</em> ghi <code>MERGE</code> (thêm mới hoặc cập nhật theo mã), <code>CREATE</code>, <code>UPDATE</code> hoặc <code>DELETE</code>; dòng để trống cột Lệnh bị bỏ qua.</li>
+  <li>Chọn file <code>.xlsx</code>, xem trước từng dòng (tạo mới, cập nhật kèm giá trị cũ → mới, xoá, cảnh báo, lỗi) rồi xác nhận.</li>
+  <li>Tải <em>file kết quả</em> để xem dòng lỗi, sửa và nhập lại. Nhập lại cùng file không tạo trùng.</li>
+</ol>
+
+<h2 id="loi-hay-gap">Lỗi hay gặp và cách tránh</h2>
+<ul>
+  <li><strong>Mã nhân viên và email.</strong> Nhân viên mới để trống mã, hệ thống tự cấp theo mã công ty. Nếu tự điền, mã phải bắt đầu bằng mã công ty và email phải có đúng đuôi email của công ty, sai thì bản xem trước báo lỗi ở dòng đó.</li>
+  <li><strong>Mất số 0 đầu.</strong> Số điện thoại và CCCD là cột chữ; file xuất đã định dạng Text nên giữ nguyên số 0. Nếu dán từ file khác bị Excel đổi thành số, số điện thoại 9 chữ số và CCCD 10–11 chữ số được tự bù số 0 khi nhập. Số tài khoản ngân hàng không đoán được, hãy để dạng Text.</li>
+  <li><strong>Định dạng ngày giờ.</strong> Ngày theo <code>dd/MM/yyyy</code>. Giờ chấm công gõ kiểu <code>7</code>, <code>17h30</code> hay <code>7:5</code> đều được chuẩn hoá thành <code>07:00</code>, <code>17:30</code>, <code>07:05</code> ở bước xem trước; giờ lớn hơn 23 hoặc phút lớn hơn 59 bị báo lỗi.</li>
+  <li><strong>Tham chiếu chưa có.</strong> Nhân viên trỏ tới phòng ban hay chức vụ chưa tồn tại sẽ báo lỗi, trừ khi chính file đó tạo phòng ban ở sheet trước.</li>
+  <li><strong>Thiếu quyền.</strong> Nhập Excel dùng đúng kiểm tra quyền và phạm vi phòng ban như thao tác thường; người chỉ xem một phòng không nhập được cho phòng khác.</li>
+</ul>
+
+<h2 id="tai-khoan">Sau khi nhập nhân viên: tài khoản và mật khẩu</h2>
+<p>Mỗi nhân viên có email được tạo tài khoản với mật khẩu ngẫu nhiên. Vào <em>Phân quyền → Người dùng → Xuất mật khẩu tạm</em> để lấy file mật khẩu phát cho từng người; mỗi người phải đổi mật khẩu ở lần đăng nhập đầu. Xuất lần nữa thì mật khẩu tạm cũ hết hiệu lực. File này nhạy cảm, nên phát xong thì xoá và không gửi vào nhóm chat chung.</p>
+
+<h2 id="chuyen-he-thong">Chuyển hệ thống mà không gián đoạn</h2>
+<ul>
+  <li><strong>Số dư phép:</strong> nhập số ngày còn được nghỉ lúc chuyển hệ thống (không phải số được cấp cả năm); sửa sau bằng cách sửa file rồi nhập lại.</li>
+  <li><strong>Chấm công và lương cũ:</strong> thường không cần nhập; giữ ở hệ thống cũ và <strong>chạy song song 1–2 kỳ lương</strong>, cuối kỳ so công và lương từng người giữa hai hệ thống để phát hiện cấu hình lệch (ca đêm, ngày lễ, công thức).</li>
+  <li><strong>Xuất, sửa, nhập lại:</strong> bất kỳ lúc nào bạn cũng có thể xuất dữ liệu ra Excel, sửa hàng loạt rồi nhập lại; nhập lại nguyên file vừa xuất sẽ báo không có thay đổi.</li>
+</ul>
+<p>Xem thêm: <a href="/cham-cong-ca-dem-ca-gay-ca-linh-hoat/">xếp ca đêm, ca gãy</a> và <a href="/tinh-luong-bhxh-thue-tncn/">tính lương</a> để cấu hình tiếp sau khi nhập xong.</p>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Nhập sai có sửa lại được không?</summary>
+  <p>Có. Nhập lại với lệnh <code>MERGE</code> hoặc <code>UPDATE</code> sẽ cập nhật theo mã; thao tác nhạy cảm đều được ghi vào nhật ký để đối soát.</p></details>
+<details><summary>File Excel xuất ra bằng tiếng Anh có nhập lại được không?</summary>
+  <p>Được. Tiêu đề cột theo ngôn ngữ người xuất và khi nhập hệ thống nhận cả bản tiếng Việt lẫn tiếng Anh.</p></details>
+<details><summary>Có nhập được cả trăm nhân viên một lần không?</summary>
+  <p>Có, bằng file Excel. Bảng nhập tại chỗ của Thiết lập nhanh phù hợp với dưới vài chục dòng mỗi lần.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Chuyển dữ liệu từ Excel vào BossKin</h2>
+  <p>Đăng ký dùng thử và nhập thử danh sách nhân viên của bạn: luôn có bước xem trước, chưa bấm xác nhận thì chưa lưu gì.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>

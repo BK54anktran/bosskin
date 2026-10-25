@@ -32,6 +32,38 @@ TOPICS = [
         'published': '2026-10-25',
         'modified': '2026-10-25',
     },
+    {
+        'slug': 'cham-cong-ca-dem-ca-gay-ca-linh-hoat',
+        'title': 'Chấm công ca đêm, ca gãy, ca linh hoạt | BossKin',
+        'description': 'Cách xếp ca và tính công cho ca đêm, ca gãy, ca linh hoạt, xoay ca và đổi ca trong BossKin, kèm những điểm cần lưu ý khi chốt công.',
+        'h1': 'Chấm công ca đêm, ca gãy và ca linh hoạt: cách xếp ca và tính công đúng',
+        'published': '2026-10-25',
+        'modified': '2026-10-25',
+    },
+    {
+        'slug': 'chuyen-du-lieu-cham-cong-tu-excel',
+        'title': 'Chuyển dữ liệu nhân sự từ Excel sang phần mềm | BossKin',
+        'description': 'Nhập nhân viên, phòng ban, ca và số dư phép từ Excel vào BossKin: dán vào bảng hoặc dùng file mẫu, luôn có bước xem trước, và các lỗi hay gặp.',
+        'h1': 'Chuyển dữ liệu nhân sự từ Excel sang BossKin: các bước và lỗi hay gặp',
+        'published': '2026-10-25',
+        'modified': '2026-10-25',
+    },
+    {
+        'slug': 'tinh-luong-bhxh-thue-tncn',
+        'title': 'Tính lương, BHXH và thuế TNCN trong phần mềm | BossKin',
+        'description': 'BossKin tính lương theo ngày, giờ, tháng, bảo hiểm và thuế TNCN luỹ tiến thế nào, công thức tự đặt, quy trình duyệt và trả lương hằng tháng.',
+        'h1': 'Tính lương, bảo hiểm và thuế TNCN trong BossKin: cách hoạt động',
+        'published': '2026-10-25',
+        'modified': '2026-10-25',
+    },
+    {
+        'slug': 'quan-ly-nghi-phep-va-duyet-don',
+        'title': 'Quản lý nghỉ phép và duyệt đơn trên điện thoại | BossKin',
+        'description': 'Quỹ phép, cộng phép tự động, duyệt đơn một hoặc hai bước và sổ trừ hoàn phép trong BossKin: lần ra từng ngày phép đã trừ hay hoàn.',
+        'h1': 'Quản lý nghỉ phép: quỹ phép, duyệt đơn và sổ trừ hoàn',
+        'published': '2026-10-25',
+        'modified': '2026-10-25',
+    },
 ]
 
 EXTRA_CSS = '''
@@ -41,6 +73,8 @@ EXTRA_CSS = '''
   .article p, .article li { font-size: 17px; line-height: 1.7; color: var(--ink-2); }
   .article ul, .article ol { padding-left: 22px; }
   .article li { margin: 8px 0; }
+  .article pre { overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft); font-size: 14px; line-height: 1.6; }
+  .article code { font-size: .92em; overflow-wrap: anywhere; }
   .article .lead { font-size: 19px; color: var(--ink); }
   .article a { color: var(--accent); text-decoration: underline; }
   .article .btn-primary { color: #fff; text-decoration: none; }

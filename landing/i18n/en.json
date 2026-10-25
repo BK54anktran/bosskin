@@ -99,7 +99,6 @@
  "Bắt đầu": "Get started",
  "Dùng được ngay trong ngày đầu tiên": "Up and running on day one",
  "Nhập nhân viên từ Excel": "Import employees from Excel",
- "Dùng file mẫu có sẵn; xem trước từng dòng trước khi nhập.": "Use the ready-made template; preview every row before importing.",
  "Tạo ca và xếp lịch": "Create shifts and schedule",
  "Khai báo ca, áp mẫu xoay ca hoặc nhập bảng phân ca bằng Excel.": "Define shifts, apply a rotation template or import the roster from Excel.",
  "Nhân viên cài app": "Employees install the app",
@@ -246,5 +245,10 @@
  "Cài BossKin trên Android bằng file cài": "Install BossKin on Android with the install file",
  "Cài BossKin trên Android bằng trình duyệt": "Install BossKin on Android from the browser",
  "Tìm hiểu chấm công bằng GPS →": "Learn about GPS clock-in (article in Vietnamese) →",
- "Chấm công bằng GPS": "GPS clock-in (Vietnamese)"
+ "Chấm công bằng GPS": "GPS clock-in (Vietnamese)",
+ "Dùng file mẫu có sẵn; xem trước từng dòng trước khi nhập.": "Use the ready-made template; preview every row before importing.",
+ "Xem hướng dẫn →": "See the guide (Vietnamese) →",
+ "Đọc thêm: ca đêm, ca gãy, ca linh hoạt →": "Read more: night, split and flexible shifts (Vietnamese) →",
+ "Đọc thêm: quỹ phép và duyệt đơn →": "Read more: leave balances and approvals (Vietnamese) →",
+ "Đọc thêm: tính lương, bảo hiểm và thuế →": "Read more: payroll, insurance and tax (Vietnamese) →"
 }

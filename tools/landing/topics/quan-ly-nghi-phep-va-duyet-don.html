@@ -1,0 +1,53 @@
+<p class="lead">Nghỉ phép rối nhất ở chỗ số dư: ai còn bao nhiêu ngày, đơn bị từ chối hoặc huỷ thì hoàn lại thế nào, và ai duyệt trước. Bài này mô tả cách BossKin quản lý quỹ phép, duyệt đơn và lưu lại mọi lần trừ, hoàn để đối soát được.</p>
+
+<h2 id="loai-phep">Loại nghỉ phép và quỹ phép</h2>
+<p>Công ty tạo các loại nghỉ: phép năm, nghỉ ốm, việc riêng, nghỉ không lương… Mỗi loại có đơn vị (<strong>ngày hoặc giờ</strong>), có lương hay không, và <strong>có trừ quỹ phép hay không</strong> (tắt với loại như nghỉ không lương).</p>
+<p>Số ngày phép được lưu theo <strong>quỹ phép</strong>. Một quỹ có thể là quỹ chung dùng cho mọi loại có trừ quỹ, hoặc quỹ riêng cho một loại nghỉ. Khi một đơn được duyệt, BossKin trừ quỹ riêng của loại đó trước, rồi mới trừ quỹ chung. Mỗi quỹ có thể có thời gian hiệu lực, hết hạn thì không dùng được nữa.</p>
+
+<h2 id="cong-phep">Cộng phép tự động và cấp thủ công</h2>
+<ul>
+  <li><strong>Cộng tự động:</strong> đặt quy tắc cộng phép hằng tháng hoặc hằng năm theo thâm niên; hệ thống chạy mỗi đêm.</li>
+  <li><strong>Cấp thủ công:</strong> dùng khi nhập số dư đầu kỳ, thưởng phép hoặc bù phép; chọn nhân viên, quỹ, số lượng, thời gian hiệu lực và ghi chú.</li>
+  <li><strong>Số dư đầu kỳ bằng Excel:</strong> khi chuyển hệ thống, nhập số ngày còn được nghỉ (không phải số được cấp cả năm). Xem <a href="/chuyen-du-lieu-cham-cong-tu-excel/">chuyển dữ liệu từ Excel</a>.</li>
+</ul>
+
+<h2 id="tao-don">Nhân viên tạo đơn</h2>
+<p>Nhân viên chọn loại nghỉ, kiểu đơn (theo ngày — một hoặc nhiều ngày — hoặc theo giờ), khoảng thời gian và lý do, ngay trên điện thoại. BossKin tự tính số ngày nghỉ theo quy tắc của công ty:</p>
+<ul>
+  <li>Chỉ tính <strong>những ngày nhân viên có ca</strong>; bỏ qua ngày lễ và ngày nghỉ theo lịch làm việc.</li>
+  <li>Nghỉ theo giờ không tính giờ nghỉ giữa ca.</li>
+  <li>Loại có trừ quỹ thì phải còn đủ số dư mới tạo được đơn.</li>
+  <li>Xin nghỉ đúng ngày lễ hoặc ngày không có ca sẽ bị từ chối ngay khi tạo.</li>
+</ul>
+
+<h2 id="duyet-don">Duyệt đơn: một bước hoặc hai bước</h2>
+<p>Có hai chế độ duyệt, chọn ở Cài đặt công ty:</p>
+<ul>
+  <li><strong>Theo quyền và phạm vi:</strong> người có quyền duyệt nghỉ phép trong phạm vi phòng ban của mình duyệt thẳng.</li>
+  <li><strong>Quản lý trực tiếp duyệt trước, rồi nhân sự:</strong> đơn mang nhãn “Chờ quản lý” cho tới khi quản lý trực tiếp của nhân viên duyệt bước 1; nhân sự duyệt cuối. Quản lý nhận thông báo đẩy khi có đơn mới, và có màn riêng để duyệt đơn của nhóm mình.</li>
+</ul>
+<p>Duyệt là trừ phép vào quỹ; từ chối thì ghi lý do.</p>
+
+<h2 id="so-tru-hoan">Sổ trừ / hoàn: đối soát được từng ngày phép</h2>
+<p>Mỗi lần trừ phép, BossKin ghi lại phần trừ trên từng quỹ theo đơn gốc. Khi đơn đã duyệt bị <strong>huỷ</strong> hoặc quản lý từ chối, phép được <strong>hoàn đúng các quỹ đã trừ</strong> (quỹ trừ sau được hoàn trước). Ở lịch sử phép của từng nhân viên có tab “Sổ trừ / hoàn” cho thấy mỗi đơn đã trừ hay hoàn bao nhiêu, ở quỹ nào, nên khi có thắc mắc về số dư bạn lần ra ngay nguyên nhân.</p>
+
+<h2 id="lien-ket">Liên quan đến chấm công và lương</h2>
+<ul>
+  <li>Ngày nghỉ đã duyệt không bị tính là vắng mặt trong thông báo cho quản lý.</li>
+  <li>Số ngày nghỉ có lương / không lương đi vào bảng lương qua biến hệ thống, xem <a href="/tinh-luong-bhxh-thue-tncn/">tính lương</a>.</li>
+  <li>Ngày lễ và lịch làm việc quyết định ngày nào được tính là ngày nghỉ, xem thêm <a href="/cham-cong-ca-dem-ca-gay-ca-linh-hoat/">xếp ca</a>.</li>
+</ul>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Nghỉ nửa ngày hoặc vài giờ có được không?</summary>
+  <p>Được, với loại nghỉ tính theo giờ hoặc khi tạo đơn kiểu “theo giờ”. Giờ nghỉ giữa ca không bị tính vào thời gian nghỉ.</p></details>
+<details><summary>Đơn đã duyệt rồi muốn huỷ thì sao?</summary>
+  <p>Người có quyền huỷ yêu cầu; phép được hoàn lại đúng quỹ đã trừ và việc này hiện trong sổ trừ / hoàn.</p></details>
+<details><summary>Phép dư năm này có chuyển sang năm sau không?</summary>
+  <p>Quỹ phép có thời gian hiệu lực do công ty đặt khi cấp. Phép dư có được chuyển sang năm sau hay không tuỳ quy chế của công ty; khi cần, bạn cấp thủ công một quỹ mới có hiệu lực dài hơn.</p></details>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Quản lý nghỉ phép gọn trong một ứng dụng</h2>
+  <p>Đăng ký dùng thử để thử tạo loại phép, quỹ phép và duyệt một đơn nghỉ đầu tiên với dữ liệu thật của công ty.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>
