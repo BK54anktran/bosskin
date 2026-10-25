@@ -1,0 +1,66 @@
+<p class="lead">Trang này mô tả BossKin thu thập, sử dụng và bảo vệ dữ liệu như thế nào. Cập nhật lần cuối: 25/10/2026.</p>
+
+<h2>1. Ai quyết định dữ liệu nhân sự</h2>
+<p>BossKin là phần mềm do các công ty khách hàng dùng để quản lý nhân viên của chính họ. Dữ liệu nhân sự (hồ sơ, chấm công, lương, giấy tờ…) do công ty khách hàng nhập và quản lý; công ty quyết định ai được xem, được sửa và dùng vào mục đích gì. BossKin xử lý dữ liệu đó để cung cấp dịch vụ cho công ty. Nhân viên muốn xem, sửa hoặc hỏi về dữ liệu của mình nên liên hệ trước với bộ phận nhân sự của công ty mình.</p>
+
+<h2>2. Dữ liệu BossKin xử lý</h2>
+<ul>
+  <li><strong>Khi đăng ký dùng thử:</strong> họ tên, tên công ty, số điện thoại, email, quy mô công ty và ngôn ngữ bạn chọn ở biểu mẫu.</li>
+  <li><strong>Tài khoản và hồ sơ nhân sự</strong> do công ty nhập: họ tên, email, phòng ban, chức vụ, hợp đồng lao động, bậc lương, mã số thuế, sổ bảo hiểm, người phụ thuộc, giấy tờ nhân sự. Số tài khoản ngân hàng, số CCCD, mã số thuế và số sổ bảo hiểm được che với người không có quyền xem dữ liệu nhạy cảm.</li>
+  <li><strong>Dữ liệu chấm công:</strong> giờ vào, giờ ra, ghi chú lúc chấm (nếu có), toạ độ GPS lúc bấm chấm công khi công ty bật kiểm tra vị trí, và mã thiết bị khi công ty bật “chỉ chấm công trên thiết bị đã gắn”. BossKin không theo dõi vị trí liên tục; vị trí chỉ được gửi khi nhân viên bấm chấm công.</li>
+  <li><strong>Đơn từ, bảng công và bảng lương:</strong> đơn nghỉ phép, đổi ca, sửa công, công đã duyệt, phiếu lương và các báo cáo công ty tạo ra.</li>
+  <li><strong>Nhật ký:</strong> nhật ký đăng nhập và nhật ký thao tác (ai làm gì, lúc nào) để bảo vệ tài khoản và phục vụ đối soát.</li>
+  <li><strong>Thông báo đẩy:</strong> mã thiết bị nhận thông báo (mỗi tài khoản một thiết bị).</li>
+</ul>
+
+<h2>3. Mục đích sử dụng</h2>
+<ul>
+  <li>Cung cấp các chức năng chấm công, xếp ca, nghỉ phép, tính lương và quản lý hồ sơ nhân sự cho công ty khách hàng.</li>
+  <li>Liên hệ, hỗ trợ cài đặt và gửi thông tin tài khoản cho người đăng ký dùng thử.</li>
+  <li>Bảo mật: phát hiện đăng nhập bất thường, khoá tài khoản khi nhập sai quá số lần cho phép, truy vết thao tác nhạy cảm.</li>
+  <li>Gửi thông báo trong ứng dụng và thông báo đẩy theo cài đặt của người dùng.</li>
+</ul>
+
+<h2>4. Bên xử lý và dịch vụ bên thứ ba</h2>
+<p>BossKin dùng một số dịch vụ bên ngoài để vận hành. Dữ liệu chỉ được chuyển cho các dịch vụ này trong phạm vi cần thiết:</p>
+<ul>
+  <li><strong>Nhà cung cấp máy chủ và cơ sở dữ liệu</strong> nơi chạy ứng dụng và lưu dữ liệu.</li>
+  <li><strong>Google Firebase Cloud Messaging</strong> để gửi thông báo đẩy tới điện thoại.</li>
+  <li><strong>Supabase</strong> để lưu yêu cầu dùng thử gửi từ trang giới thiệu.</li>
+  <li><strong>Dịch vụ gửi email</strong> để gửi email xác nhận dùng thử và thông báo.</li>
+  <li><strong>OpenStreetMap</strong> để hiển thị bản đồ; trình duyệt không gọi thẳng mà đi qua máy chủ BossKin, có lưu đệm hình bản đồ.</li>
+</ul>
+<p>BossKin không bán dữ liệu cá nhân cho bên thứ ba.</p>
+
+<h2>5. Cách BossKin bảo vệ dữ liệu</h2>
+<ul>
+  <li>Mật khẩu được mã hoá một chiều; chính sách mật khẩu tối thiểu 8 ký tự gồm chữ và số; khoá đăng nhập tạm thời khi nhập sai nhiều lần.</li>
+  <li>Phiên đăng nhập có thời hạn và bị thu hồi khi đăng xuất hoặc khoá tài khoản; quản trị hệ thống bắt buộc xác thực 2 lớp, quản trị công ty có thể bật.</li>
+  <li>Dữ liệu của mỗi công ty được tách riêng; mỗi người chỉ thấy dữ liệu trong phạm vi quyền và phòng ban được phân.</li>
+  <li>Giấy tờ nhân sự lưu ở nơi không công khai và chỉ mở qua đường dẫn tạm thời; mỗi lần xem đều được ghi nhật ký.</li>
+  <li>Kết nối đến BossKin dùng HTTPS.</li>
+</ul>
+<p>Không hệ thống nào an toàn tuyệt đối. Nếu phát hiện lỗ hổng hoặc nghi ngờ lộ thông tin, vui lòng báo qua trang <a href="/lien-he/">Liên hệ</a>.</p>
+
+<h2>6. Vị trí và quyền riêng tư của nhân viên</h2>
+<p>Công ty khách hàng quyết định có bật kiểm tra vị trí hay không và có cho quản lý xem toạ độ lúc chấm hay không (công tắc “Hiện vị trí lúc chấm cho quản lý”). Công ty nên thông báo rõ cho nhân viên về việc thu thập vị trí khi chấm công. Nhân viên luôn xem được vị trí lúc chấm của chính mình.</p>
+
+<h2>7. Lưu trữ cục bộ trên trình duyệt và thiết bị</h2>
+<p>Trang giới thiệu này chỉ lưu lựa chọn ngôn ngữ trên trình duyệt của bạn và không dùng công cụ theo dõi quảng cáo của bên thứ ba. Ứng dụng BossKin lưu phiên đăng nhập trên thiết bị để bạn không phải đăng nhập lại liên tục; đăng xuất sẽ xoá phiên đó.</p>
+
+<h2>8. Thời gian lưu và yêu cầu về dữ liệu</h2>
+<p>Dữ liệu được lưu trong thời gian công ty khách hàng sử dụng dịch vụ và theo thoả thuận với công ty. Công ty khách hàng có thể liên hệ BossKin để yêu cầu xuất hoặc xoá dữ liệu của công ty mình; phạm vi và thời hạn được trao đổi theo từng trường hợp. Một số dữ liệu đã chốt (ví dụ kỳ công đã khoá, phiếu lương đã duyệt) và nhật ký thao tác được giữ lại để bảo đảm tính toàn vẹn và đối soát.</p>
+
+<h2>9. Thay đổi chính sách</h2>
+<p>BossKin có thể cập nhật chính sách này khi sản phẩm hoặc quy định thay đổi. Ngày cập nhật gần nhất ghi ở đầu trang.</p>
+
+<div class="legal-block" data-cfg-group hidden>
+  <h2>Liên hệ về dữ liệu cá nhân</h2>
+  <ul>
+    <li data-cfg="legalName" hidden><strong>Đơn vị:</strong> <span class="v"></span></li>
+    <li data-cfg="taxCode" hidden><strong>Mã số thuế:</strong> <span class="v"></span></li>
+    <li data-cfg="address" hidden><strong>Địa chỉ:</strong> <span class="v"></span></li>
+    <li data-cfg="contactEmail" data-link="mailto" hidden><strong>Email:</strong> <span class="v"></span></li>
+    <li data-cfg="contactPhone" data-link="tel" hidden><strong>Điện thoại:</strong> <span class="v"></span></li>
+  </ul>
+</div>

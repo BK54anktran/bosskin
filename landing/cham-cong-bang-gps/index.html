@@ -260,6 +260,8 @@
   .foot-contact li { display: flex; gap: 10px; align-items: flex-start; }
   .foot-contact .ic { flex: none; width: 20px; opacity: .7; }
   .foot-bottom { border-top: 1px solid rgba(255,255,255,.1); }
+  .foot-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .foot-legal a { color: rgba(255,255,255,.75); }
   .foot-bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 18px; font-size: 14px; color: rgba(255,255,255,.55); }
   footer.site .btn { padding: 10px 18px; font-size: 15px; }
   .socials { display: flex; gap: 10px; margin: 0 0 18px; }
@@ -302,6 +304,11 @@
   .article summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--ink); }
   .article .crumbs { font-size: 14px; color: var(--muted); }
   .article .crumbs a { color: var(--muted); }
+  .legal-block { margin: 24px 0; padding: 18px 22px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  .legal-block h2 { margin-top: 0; font-size: 20px; }
+  .legal-block ul { list-style: none; padding: 0; margin: 0; }
+  .foot-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .foot-legal a { color: rgba(255,255,255,.75); }
   .cta-box { margin-top: 48px; padding: 28px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--line); }
 </style>
 </head>
@@ -378,8 +385,30 @@
 </main>
 <footer class="site">
   <div class="foot-bottom">
-    <div class="wrap"><span>© BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.</span><a href="/">Về trang chủ</a></div>
+    <div class="wrap"><span>© BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.</span><span class="foot-legal"><a href="/gioi-thieu/">Giới thiệu</a><a href="/lien-he/">Liên hệ</a><a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a><a href="/dieu-khoan/">Điều khoản sử dụng</a><a href="/">Về trang chủ</a></span></div>
   </div>
 </footer>
+<script src="/site-config.js"></script>
+<script>
+(function () {
+  var c = window.BOSSKIN || {};
+  var any = false;
+  document.querySelectorAll('[data-cfg]').forEach(function (el) {
+    var v = c[el.getAttribute('data-cfg')];
+    if (!v) return;
+    var out = el.querySelector('.v') || el, d = String(v).replace(/[^0-9+]/g, ''), kind = el.getAttribute('data-link');
+    if (kind) {
+      var a = document.createElement('a');
+      a.textContent = v;
+      a.href = kind === 'mailto' ? 'mailto:' + v : kind === 'zalo' ? 'https://zalo.me/' + d : 'tel:' + d;
+      if (kind === 'zalo') { a.target = '_blank'; a.rel = 'noopener'; }
+      out.textContent = ''; out.appendChild(a);
+    } else { out.textContent = v; }
+    el.hidden = false; any = true;
+  });
+  document.querySelectorAll('[data-cfg-group]').forEach(function (g) { g.hidden = !g.querySelector('[data-cfg]:not([hidden])'); });
+  document.querySelectorAll('[data-cfg-none]').forEach(function (n) { n.hidden = any; });
+})();
+</script>
 </body>
 </html>
