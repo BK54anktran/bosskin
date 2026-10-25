@@ -34,6 +34,7 @@ public class AuthService {
     private final UserSessionRepository       userSessionRepository;
     private final UserPermDeptScopeRepository deptScopeRepo;
     private final CompanyRepository           companyRepository;
+    private final java.time.Clock             clock;
     private final JwtUtil                     jwtUtil;
     private final PasswordEncoder             passwordEncoder;
     private final com.bosskin.security.LoginAttemptService loginAttemptService;
@@ -61,9 +62,7 @@ public class AuthService {
         if (!user.isEnabled() || user.isDeleted()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
-        if (!companyRepository.existsByIdAndActiveTrue(user.getCompanyId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.inactive");
-        }
+        requireCompanyUsable(user.getCompanyId());
 
         String deviceId = req.getDeviceId() != null ? req.getDeviceId() : UUID.randomUUID().toString();
         // Bước C: đã bật 2FA → chờ mã; công ty bắt buộc 2FA với quản trị mà chưa cài → bắt cài
@@ -165,9 +164,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.auth.account_disabled");
         }
 
-        if (!companyRepository.existsByIdAndActiveTrue(user.getCompanyId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.inactive");
-        }
+        requireCompanyUsable(user.getCompanyId());
 
         String newJti          = jwtUtil.newJti();
         String newAccessToken  = jwtUtil.generateToken(user, deviceId);
@@ -281,10 +278,20 @@ public class AuthService {
         return c;
     }
 
+    /** Công ty bị khoá → error.company.inactive; dùng thử đã quá hạn → error.company.trial_expired (V57). */
+    private void requireCompanyUsable(Long companyId) {
+        if (!companyRepository.existsByIdAndActiveTrue(companyId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.inactive");
+        }
+        if (!companyRepository.existsUsable(companyId, java.time.LocalDate.now(clock))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.trial_expired");
+        }
+    }
+
     private User challengeUser(io.jsonwebtoken.Claims c) {
         User user = userRepository.findByEmail(c.getSubject())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.challenge_invalid"));
-        if (!user.isEnabled() || user.isDeleted() || !companyRepository.existsByIdAndActiveTrue(user.getCompanyId())) {
+        if (!user.isEnabled() || user.isDeleted() || !companyRepository.existsUsable(user.getCompanyId(), java.time.LocalDate.now(clock))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.auth.account_disabled");
         }
         return user;

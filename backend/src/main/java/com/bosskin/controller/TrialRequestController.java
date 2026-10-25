@@ -5,6 +5,7 @@ import com.bosskin.entity.SystemAdmin;
 import com.bosskin.entity.TrialRequest;
 import com.bosskin.service.trial.TrialRequestStore;
 import com.bosskin.service.TrialRequestService;
+import com.bosskin.service.TrialSignupService;
 import com.bosskin.util.ExcelI18n;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -38,10 +39,11 @@ public class TrialRequestController {
     private final TrialRequestService service;
     private final TrialRequestStore store;
     private final ExcelI18n excelI18n;
+    private final TrialSignupService signupService;
 
     @PostMapping("/api/v1/public/trial-requests")
     public ResponseEntity<Map<String, Object>> submit(@RequestBody TrialRequestDTO.SubmitRequest body, HttpServletRequest req) {
-        service.submit(body, req.getRemoteAddr());
+        if (service.submit(body, req.getRemoteAddr())) signupService.start(body, req.getRemoteAddr());   // V57: email xác nhận (nếu bật)
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("received", true));
     }
 

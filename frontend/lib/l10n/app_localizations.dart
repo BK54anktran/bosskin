@@ -10217,6 +10217,42 @@ abstract class AppLocalizations {
   /// **'Lần đầu nhập dữ liệu? Tải file mẫu, điền theo sheet Hướng dẫn rồi chọn file ở dưới.'**
   String get excelTemplateIntro;
 
+  /// No description provided for @companyPlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái sử dụng'**
+  String get companyPlan;
+
+  /// No description provided for @companyPlanActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang sử dụng'**
+  String get companyPlanActive;
+
+  /// No description provided for @companyPlanTrial.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng thử'**
+  String get companyPlanTrial;
+
+  /// No description provided for @companyTrialExpiresAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn dùng thử'**
+  String get companyTrialExpiresAt;
+
+  /// No description provided for @companyTrialUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng thử đến {date}'**
+  String companyTrialUntil(String date);
+
+  /// No description provided for @companyTrialExpiredOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn dùng thử {date}'**
+  String companyTrialExpiredOn(String date);
+
   /// No description provided for @editCompany.
   ///
   /// In vi, this message translates to:

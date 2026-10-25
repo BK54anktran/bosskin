@@ -1883,6 +1883,14 @@
   ,"excelDownloadTemplate": "Tải file mẫu"
   ,"excelDownloadTemplateHint": "File Excel trống đúng các cột cần nhập, kèm sheet Hướng dẫn và ví dụ cho từng cột"
   ,"excelTemplateIntro": "Lần đầu nhập dữ liệu? Tải file mẫu, điền theo sheet Hướng dẫn rồi chọn file ở dưới."
+  ,"companyPlan": "Trạng thái sử dụng"
+  ,"companyPlanActive": "Đang sử dụng"
+  ,"companyPlanTrial": "Dùng thử"
+  ,"companyTrialExpiresAt": "Hết hạn dùng thử"
+  ,"companyTrialUntil": "Dùng thử đến {date}",
+    "@companyTrialUntil": {"placeholders": {"date": {"type": "String"}}}
+  ,"companyTrialExpiredOn": "Hết hạn dùng thử {date}",
+    "@companyTrialExpiredOn": {"placeholders": {"date": {"type": "String"}}}
   ,"editCompany": "Sửa công ty"
   ,"companyCodeRule": "2–12 ký tự chữ hoa / số, bắt đầu bằng chữ. Là tiền tố mã nhân viên (VD: TH → TH00001), không đổi được sau khi tạo."
   ,"companyCodeInvalid": "Mã công ty 2–12 ký tự chữ hoa / số, bắt đầu bằng chữ"

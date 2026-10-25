@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kích hoạt dùng thử — BossKin</title>
+<link rel="icon" href="assets/logo-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="site-config.js"></script>
+<style>
+  :root { --ink:#0f172a; --muted:#56657a; --line:#cbd5e1; --blue:#2563eb; --blue-d:#1d4ed8; --navy:#0b1630; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:20px; font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+         background:linear-gradient(160deg,#0b1630,#16306a); color:var(--ink); }
+  .card { width:100%; max-width:460px; background:#fff; border-radius:18px; padding:28px; box-shadow:0 18px 50px -20px rgba(15,23,42,.5); }
+  .brand { font-weight:800; font-size:20px; color:var(--blue-d); margin:0 0 18px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  p { margin:0 0 14px; color:var(--muted); line-height:1.5; }
+  label { display:block; font-weight:600; font-size:14px; margin:12px 0 6px; }
+  input { width:100%; font:inherit; font-size:16px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#f8fafc; color:var(--ink); }
+  button, .btn { display:block; width:100%; margin-top:18px; padding:13px; border:0; border-radius:12px; background:var(--blue); color:#fff; font:inherit; font-weight:700;
+                 font-size:16px; text-align:center; text-decoration:none; cursor:pointer; }
+  button:hover, .btn:hover { background:var(--blue-d); }
+  button:disabled { opacity:.6; cursor:default; }
+  .msg { font-size:15px; margin:12px 0 0; min-height:20px; }
+  .hint { font-size:13px; margin:6px 0 0; }
+  #domMsg { margin:4px 0 0; min-height:18px; font-size:14px; }
+  .ok { color:#0f766e; }
+  .err { color:#dc2626; }
+  .box { background:#f1f5f9; border-radius:12px; padding:14px; margin:14px 0; font-size:15px; color:var(--ink); }
+  .box b { user-select:all; word-break:break-all; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="card">
+  <p class="brand">BossKin</p>
+  <div id="loading"><p id="tLoading"></p></div>
+
+  <form id="setForm" hidden novalidate>
+    <h1 id="tTitle"></h1>
+    <p id="tIntro"></p>
+    <label for="dom" id="tDom"></label>
+    <input id="dom" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <p class="hint" id="tDomHint"></p>
+    <p class="msg" id="domMsg" role="status"></p>
+    <label for="pw" id="tPw"></label>
+    <input id="pw" type="password" autocomplete="new-password" minlength="8">
+    <label for="pw2" id="tPw2"></label>
+    <input id="pw2" type="password" autocomplete="new-password" minlength="8">
+    <button type="submit" id="tSubmit"></button>
+    <p class="msg err" id="formErr" role="alert"></p>
+  </form>
+
+  <div id="done" hidden>
+    <h1 id="tDoneTitle"></h1>
+    <div class="box">
+      <div id="tLogin"></div><b id="loginEmail"></b><br><br>
+      <div id="tPass"></div>
+      <div id="tUntil"></div><b id="until"></b>
+    </div>
+    <p id="tNote"></p>
+    <a class="btn" id="goApp" href="#"></a>
+  </div>
+
+  <div id="bad" hidden>
+    <h1 id="tBadTitle"></h1>
+    <p id="badMsg"></p>
+    <a class="btn" href="/" id="tHome"></a>
+  </div>
+</div>
+<script>
+(function () {
+  var cfg = window.BOSSKIN || {};
+  var q = new URLSearchParams(location.search);
+  var L = q.get('lang') === 'en' ? 'en' : 'vi';
+  document.documentElement.lang = L;
+  var T = {
+    vi: { title: 'Kích hoạt dùng thử BossKin', loading: 'Đang kiểm tra liên kết…',
+          intro: function (c) { return 'Công ty "' + c + '" sẽ được tạo để dùng thử miễn phí 30 ngày. Hãy đặt mật khẩu cho tài khoản quản trị.'; },
+          dom: 'Đuôi email của công ty', domPh: 'ví dụ: noithatsaomai.vn',
+          domHint: 'Áp dụng cho TOÀN BỘ tài khoản trong công ty (quản trị và nhân viên đều có dạng ten@đuôi-này). Tài khoản quản trị mặc định là admin@đuôi-này. Sau khi tạo khó đổi.',
+          domBad: 'Đuôi email chưa đúng (ví dụ: noithatsaomai.vn).', domFree: 'Dùng được', domTaken: 'Đuôi này đã có công ty khác dùng, vui lòng chọn đuôi khác.',
+          pw: 'Mật khẩu (ít nhất 8 ký tự, có chữ và số)', pw2: 'Nhập lại mật khẩu', submit: 'Tạo công ty và bắt đầu dùng thử',
+          mismatch: 'Hai mật khẩu chưa giống nhau.', weak: 'Mật khẩu cần ít nhất 8 ký tự, có cả chữ và số.', net: 'Không kết nối được máy chủ, vui lòng thử lại.',
+          doneTitle: 'Tài khoản dùng thử đã sẵn sàng', login: 'Email đăng nhập quản trị:', pass: 'Mật khẩu: mật khẩu bạn vừa đặt.',
+          until: 'Dùng thử đến hết ngày: ', note: 'Chúng tôi cũng đã gửi thông tin này qua email của bạn.', goApp: 'Đăng nhập BossKin',
+          badTitle: 'Liên kết không dùng được', home: 'Về trang chủ BossKin',
+          'error.trial.token_invalid': 'Liên kết không đúng hoặc đã bị thay thế. Vui lòng đăng ký dùng thử lại.',
+          'error.trial.token_expired': 'Liên kết đã hết hạn (hiệu lực 24 giờ). Vui lòng đăng ký dùng thử lại.',
+          'error.trial.code_unavailable': 'Chưa tạo được công ty lúc này. Vui lòng thử lại sau ít phút.',
+          'error.trial.email_used': 'Email này đã được dùng để dùng thử, mỗi email chỉ tạo được một công ty.' },
+    en: { title: 'Activate your BossKin trial', loading: 'Checking the link…',
+          intro: function (c) { return 'The company "' + c + '" will be created for a free 30-day trial. Set a password for the admin account.'; },
+          dom: 'Company email suffix', domPh: 'e.g. saomaifurniture.com',
+          domHint: 'Applies to ALL accounts in the company (admins and employees all look like name@this-suffix). The default admin account is admin@this-suffix. Hard to change after creation.',
+          domBad: 'The email suffix is not valid (e.g. saomaifurniture.com).', domFree: 'Available', domTaken: 'Another company already uses this suffix, please choose a different one.',
+          pw: 'Password (at least 8 characters, with letters and digits)', pw2: 'Repeat password', submit: 'Create company and start the trial',
+          mismatch: 'The two passwords do not match.', weak: 'The password needs at least 8 characters, with letters and digits.', net: 'Cannot reach the server, please try again.',
+          doneTitle: 'Your trial account is ready', login: 'Admin sign-in email:', pass: 'Password: the one you just set.',
+          until: 'Trial runs until the end of: ', note: 'We also emailed you these details.', goApp: 'Sign in to BossKin',
+          badTitle: 'This link cannot be used', home: 'Back to BossKin home',
+          'error.trial.token_invalid': 'The link is not valid or has been replaced. Please sign up for the trial again.',
+          'error.trial.token_expired': 'The link has expired (valid for 24 hours). Please sign up for the trial again.',
+          'error.trial.code_unavailable': 'Could not create the company right now. Please try again in a few minutes.',
+          'error.trial.email_used': 'This email has already been used for a trial; each email can create only one company.' }
+  }[L];
+  var token = q.get('t') || '';
+  function $(id) { return document.getElementById(id); }
+  function show(id) { ['loading', 'setForm', 'done', 'bad'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function bad(key) { $('tBadTitle').textContent = T.badTitle; $('badMsg').textContent = T[key] || T['error.trial.token_invalid']; $('tHome').textContent = T.home; show('bad'); }
+  function fmt(d) { var p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (d || ''); }
+  function done(r) {
+    document.title = T.doneTitle; $('tDoneTitle').textContent = T.doneTitle; $('tLogin').textContent = T.login; $('loginEmail').textContent = r.loginEmail || '';
+    $('tPass').textContent = T.pass; $('tUntil').textContent = T.until; $('until').textContent = fmt(r.trialExpiresAt); $('tNote').textContent = T.note;
+    var a = $('goApp'); a.textContent = T.goApp; a.href = cfg.appUrl || 'https://app.bosskin.io.vn/login'; show('done');
+  }
+  document.title = T.title + ' — BossKin'; $('tLoading').textContent = T.loading;
+  var api = (cfg.apiUrl || '').replace(/\/$/, '');
+  function call(path, opts) {
+    return fetch(api + path, opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+  if (!token || !api) { bad(); return; }
+  call('/api/v1/public/trial-signups/preview?token=' + encodeURIComponent(token), { headers: { 'Accept-Language': L } }).then(function (r) {
+    if (!r.ok) { bad(r.j && r.j.message); return; }
+    if (r.j.completed) { done(r.j); return; }
+    $('tTitle').textContent = T.title; $('tIntro').textContent = T.intro(r.j.companyName); $('tDom').textContent = T.dom; $('dom').placeholder = T.domPh; $('tDomHint').textContent = T.domHint; $('tPw').textContent = T.pw; $('tPw2').textContent = T.pw2; $('tSubmit').textContent = T.submit;
+    show('setForm');
+  }).catch(function () { bad(); });
+  var DOMAIN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  function domainValue() { return $('dom').value.trim().toLowerCase().replace(/^@+/, ''); }
+  var domTimer = null, domOk = false;
+  function domSay(text, cls) { var m = $('domMsg'); m.textContent = text; m.className = 'msg ' + (cls || ''); }
+  function checkDomain() {
+    var d = domainValue(); domOk = false;
+    if (!d) { domSay(''); return Promise.resolve(false); }
+    if (d.length > 100 || !DOMAIN.test(d)) { domSay(T.domBad, 'err'); return Promise.resolve(false); }
+    return call('/api/v1/public/trial-signups/domain-check?token=' + encodeURIComponent(token) + '&domain=' + encodeURIComponent(d), { headers: { 'Accept-Language': L } })
+      .then(function (r) {
+        if (!r.ok) { domSay(T.domBad, 'err'); return false; }
+        domOk = !!r.j.available; domSay(domOk ? T.domFree : T.domTaken, domOk ? 'ok' : 'err'); return domOk;
+      }).catch(function () { return false; });
+  }
+  $('dom').addEventListener('input', function () { clearTimeout(domTimer); domOk = false; domSay(''); domTimer = setTimeout(checkDomain, 450); });
+  $('dom').addEventListener('blur', function () { clearTimeout(domTimer); checkDomain(); });
+  $('setForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = $('pw').value, err = $('formErr'); err.textContent = '';
+    var dom = domainValue();
+    if (!dom || dom.length > 100 || !DOMAIN.test(dom)) { domSay(T.domBad, 'err'); $('dom').focus(); return; }
+    if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(pw)) { err.textContent = T.weak; return; }
+    if (pw !== $('pw2').value) { err.textContent = T.mismatch; return; }
+    var b = $('tSubmit'); b.disabled = true;
+    call('/api/v1/public/trial-signups/activate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': L }, body: JSON.stringify({ token: token, password: pw, domain: dom }) })
+      .then(function (r) {
+        if (r.ok) { done(r.j); return; }
+        var k = String((r.j && r.j.message) || '').split('|')[0];
+        if (k === 'error.company.domain_duplicate') { domSay(T.domTaken, 'err'); $('dom').focus(); b.disabled = false; return; }
+        if (k === 'error.company.domain_invalid' || k === 'error.company.domain_required') { domSay(T.domBad, 'err'); b.disabled = false; return; }
+        if (k === 'error.trial.token_invalid' || k === 'error.trial.token_expired') { bad(k); return; }
+        err.textContent = T[k] || T.weak; b.disabled = false;
+      }).catch(function () { err.textContent = T.net; b.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

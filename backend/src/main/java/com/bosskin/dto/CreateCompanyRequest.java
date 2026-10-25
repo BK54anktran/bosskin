@@ -36,4 +36,12 @@ public class CreateCompanyRequest {
     /** V32: tiền tệ (ISO 4217) và múi giờ IANA; trống = VND, Asia/Ho_Chi_Minh. */
     private String currencyCode;
     private String timezone;
+
+    /** V57: dùng thử (TRIAL) + ngày hết hạn; trống = ACTIVE. */
+    private com.bosskin.entity.Company.Plan plan;
+    private java.time.LocalDate trialExpiresAt;
+    /** V57: email khách đăng ký dùng thử (unique). */
+    private String signupEmail;
+    /** V57: mật khẩu admin do chính khách đặt (kích hoạt dùng thử) → không bắt đổi lại ở lần đăng nhập đầu. */
+    private boolean adminPasswordChosen;
 }

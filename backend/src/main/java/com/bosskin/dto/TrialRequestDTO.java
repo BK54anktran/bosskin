@@ -19,6 +19,8 @@ public class TrialRequestDTO {
         private Boolean consent;
         private String source;
         private String website;
+        /** Ngôn ngữ trang gửi form ("vi" | "en"): chọn ngôn ngữ email dùng thử. */
+        private String language;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder

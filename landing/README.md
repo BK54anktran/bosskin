@@ -29,6 +29,10 @@ Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 
   Secrets đặt ở Supabase → Edge Functions → Secrets (không commit): `GMAIL_USER`, `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng), `NOTIFY_TO`, `CONTACT_PHONE` (tuỳ chọn).
   Deploy lại function: dán `index.ts` vào Supabase (verify_jwt tắt). Gmail giới hạn ~500 thư/ngày.
 
+**Đăng ký dùng thử tự động (V57):** form gửi `language` + bắt buộc email; backend gửi email có liên kết tới `kich-hoat.html` (trang kích hoạt: đọc `?t=<token>&lang=`, gọi
+`/api/v1/public/trial-signups/preview|activate` qua `apiUrl`, khách tự đặt mật khẩu → tạo công ty dùng thử 30 ngày). Cần `apiUrl` (không để Supabase trực tiếp), CORS, SMTP và `TRIAL_AUTO_SIGNUP=true` (xem `docs/runbook.md`).
+Chưa bật thì form vẫn chạy như cũ (chỉ lưu yêu cầu để gọi lại) nhưng ghi chú "thông tin tài khoản gửi qua email" trên form chưa đúng — chỉ đăng trang lên khi đã bật.
+
 Khi backend lên mạng: đặt `apiUrl` (và `appUrl`) trong `site-config.js`, thêm tên miền trang vào `CORS_ALLOWED_ORIGINS` — form chuyển sang lưu vào BossKin.
 
 ## File cài Android trên trang (nút "Tải cho Android", 11/10/2026)

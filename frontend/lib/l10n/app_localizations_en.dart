@@ -5518,6 +5518,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Importing for the first time? Download the template, fill it in using the Guide sheet, then choose the file below.';
 
   @override
+  String get companyPlan => 'Usage status';
+
+  @override
+  String get companyPlanActive => 'In use';
+
+  @override
+  String get companyPlanTrial => 'Trial';
+
+  @override
+  String get companyTrialExpiresAt => 'Trial expires';
+
+  @override
+  String companyTrialUntil(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
+  String companyTrialExpiredOn(String date) {
+    return 'Trial expired $date';
+  }
+
+  @override
   String get editCompany => 'Edit company';
 
   @override

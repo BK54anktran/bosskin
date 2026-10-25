@@ -28,11 +28,19 @@ Gói bị tắt: menu ẩn với mọi người trong công ty (kể cả admin)
 (tích Chấm công tự tích Ca làm). Nhân viên, phòng ban, phân quyền, cài đặt công ty luôn có. Mỗi lần đổi ghi nhật ký `COMPANY_MODULES`.
 Người đang đăng nhập thấy thay đổi sau khi đăng nhập lại (hoặc khi phiên tự làm mới, tối đa 30 phút).
 
+**Đang sử dụng / Dùng thử:** hộp sửa công ty có ô *Trạng thái sử dụng*. Công ty *Dùng thử* có thêm ô *Hết hạn dùng thử* (còn dùng được hết ngày đó);
+qua ngày đó mọi người trong công ty không đăng nhập được (báo "đã hết thời gian dùng thử"), dữ liệu vẫn giữ, bạn vẫn **đăng nhập thay** vào xem được.
+Chuyển sang *Đang sử dụng* để mở lại, hoặc đổi ngày hết hạn để gia hạn. Thẻ công ty hiện dòng "Dùng thử đến …" (đỏ khi đã quá hạn).
+Công ty do khách tự đăng ký trên trang giới thiệu (xem mục dưới) mặc định là *Dùng thử* 30 ngày.
+
 ![Danh sách công ty](img:admin-tab-2)
 
 ## Yêu cầu dùng thử
 
 Yêu cầu gửi từ trang giới thiệu. Lọc theo trạng thái (Mới, Đã liên hệ, Đang dùng thử, Không phù hợp), ghi chú, xuất Excel.
+
+**Đăng ký dùng thử tự động** (khi đã cấu hình gửi email): khách điền form (bắt buộc email) → nhận email có liên kết xác nhận (một lần, hiệu lực 24 giờ) → bấm liên kết, tự đặt mật khẩu →
+hệ thống tạo công ty *Dùng thử* 30 ngày (không giới hạn nhân viên, admin toàn quyền) và gửi email báo tài khoản. Ở trang kích hoạt khách **chọn đuôi email công ty** (áp cho mọi tài khoản; trùng công ty khác thì báo ngay để đổi) nên tài khoản quản trị mặc định là `admin@<đuôi khách chọn>`. Mỗi email chỉ tạo được một công ty dùng thử. Yêu cầu vẫn nằm ở danh sách này để bạn gọi chốt; công ty mới hiện ở tab Công ty với nhãn dùng thử.
 
 ![Yêu cầu dùng thử](img:admin-tab-3)
 

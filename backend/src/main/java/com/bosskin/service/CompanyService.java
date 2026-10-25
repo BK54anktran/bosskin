@@ -51,6 +51,9 @@ public class CompanyService {
     public static final java.util.Set<String> DEFAULT_EMPLOYEE_PERMISSIONS = java.util.Set.of(
         "ATTENDANCE_VIEW", "ATTENDANCE_SELF", "LEAVE_VIEW", "LEAVE_REQUEST_CREATE", "SHIFT_REGISTRATION_SELF", "WORKFLOW_SUBMIT");
 
+    /** Số ngày dùng thử mặc định (đăng ký tự động từ trang giới thiệu, hoặc chuyển công ty sang dùng thử mà chưa có ngày). */
+    public static final int TRIAL_DAYS = 30;
+
     @Transactional
     public CompanyResponse create(CreateCompanyRequest req) {
         com.bosskin.core.PasswordPolicy.require(req.getAdminPassword());
@@ -83,6 +86,11 @@ public class CompanyService {
         company.setPhone(req.getPhone());
         company.setEmail(req.getCompanyEmail());
         company.setActive(true);
+        if (req.getPlan() == Company.Plan.TRIAL) {
+            company.setPlan(Company.Plan.TRIAL);
+            company.setTrialExpiresAt(req.getTrialExpiresAt());
+        }
+        company.setSignupEmail(req.getSignupEmail());
         company = companyRepository.save(company);
 
         // 2. Tạo role "Admin" cho công ty với toàn quyền
@@ -116,7 +124,7 @@ public class CompanyService {
         User admin = User.builder()
             .email(adminEmail)
             .password(passwordEncoder.encode(req.getAdminPassword()))
-            .mustChangePassword(true)
+            .mustChangePassword(!req.isAdminPasswordChosen())
             .company(company)
             .roles(Set.of(adminRole))
             .enabled(true)
@@ -161,6 +169,23 @@ public class CompanyService {
         if (req.getAddress()      != null) company.setAddress(req.getAddress());
         if (req.getPhone()        != null) company.setPhone(req.getPhone());
         if (req.getCompanyEmail() != null) company.setEmail(req.getCompanyEmail());
+        if (req.getPlan() != null || req.getTrialExpiresAt() != null) {
+            String before = company.getPlan() + (company.getTrialExpiresAt() == null ? "" : " " + company.getTrialExpiresAt());
+            if (req.getPlan() == Company.Plan.ACTIVE) {
+                company.setPlan(Company.Plan.ACTIVE);
+                company.setTrialExpiresAt(null);
+            } else if (req.getPlan() == Company.Plan.TRIAL || company.getPlan() == Company.Plan.TRIAL) {
+                company.setPlan(Company.Plan.TRIAL);
+                if (req.getTrialExpiresAt() != null) company.setTrialExpiresAt(req.getTrialExpiresAt());
+                else if (company.getTrialExpiresAt() == null) company.setTrialExpiresAt(com.bosskin.core.CompanyZone.today().plusDays(TRIAL_DAYS));
+            }
+            String after = company.getPlan() + (company.getTrialExpiresAt() == null ? "" : " " + company.getTrialExpiresAt());
+            if (!after.equals(before)) {
+                audit.log("COMPANY_PLAN").company(id).entity("COMPANY", id)
+                    .summary(company.getCode() + ": " + before + " → " + after)
+                    .detail(com.bosskin.audit.AuditService.map("before", before, "after", after)).save();
+            }
+        }
         if (req.getFeatures() != null || req.getModules() != null) {
             java.util.Set<String> before = company.disabledFeatureSet();
             java.util.Set<String> disabled = req.getFeatures() != null
@@ -212,7 +237,7 @@ public class CompanyService {
             .id(c.getId()).name(c.getName()).code(c.getCode())
             .domain(c.getDomain()).currencyCode(c.getCurrencyCode()).timezone(c.getTimezone()).address(c.getAddress())
             .phone(c.getPhone()).email(c.getEmail())
-            .active(c.isActive())
+            .active(c.isActive()).plan(c.getPlan()).trialExpiresAt(c.getTrialExpiresAt())
             .requireAdmin2fa(c.isRequireAdmin2fa())
             .selfAttendanceEnabled(c.isSelfAttendanceEnabled())
             .modules(com.bosskin.core.CompanyFeatures.modulesOf(c.disabledFeatureSet()))

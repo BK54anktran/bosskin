@@ -1878,6 +1878,14 @@
   ,"excelDownloadTemplate": "Download template"
   ,"excelDownloadTemplateHint": "An empty Excel file with exactly the import columns, plus a Guide sheet with an example for each column"
   ,"excelTemplateIntro": "Importing for the first time? Download the template, fill it in using the Guide sheet, then choose the file below."
+  ,"companyPlan": "Usage status"
+  ,"companyPlanActive": "In use"
+  ,"companyPlanTrial": "Trial"
+  ,"companyTrialExpiresAt": "Trial expires"
+  ,"companyTrialUntil": "Trial until {date}",
+    "@companyTrialUntil": {"placeholders": {"date": {"type": "String"}}}
+  ,"companyTrialExpiredOn": "Trial expired {date}",
+    "@companyTrialExpiredOn": {"placeholders": {"date": {"type": "String"}}}
   ,"editCompany": "Edit company"
   ,"companyCodeRule": "2–12 uppercase letters / digits, starting with a letter. Used as the employee code prefix (e.g. TH → TH00001); cannot be changed after creation."
   ,"companyCodeInvalid": "Company code must be 2–12 uppercase letters / digits, starting with a letter"
