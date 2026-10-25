@@ -1,0 +1,30 @@
+# BossKin
+
+> BossKin is a time and attendance, shift scheduling, leave approval and payroll web/mobile app for small and mid-sized businesses in Vietnam. It supports GPS clock-in on the phone, night/split/flexible shifts, leave pools and approvals, and payroll with Vietnamese social insurance and progressive personal income tax. / BossKin là phần mềm chấm công bằng GPS, xếp ca, duyệt nghỉ phép và tính lương theo quy định Việt Nam cho doanh nghiệp vừa và nhỏ.
+
+Website: https://bosskin.io.vn/ (Vietnamese), https://bosskin.io.vn/en/ (English). The web app is at https://app.bosskin.io.vn (login required, not indexed).
+
+## Guides (Vietnamese)
+
+- [Chấm công bằng GPS](https://bosskin.io.vn/cham-cong-bang-gps/): cách hoạt động, bán kính, địa điểm làm việc, giới hạn.
+- [Chấm công ca đêm, ca gãy, ca linh hoạt](https://bosskin.io.vn/cham-cong-ca-dem-ca-gay-ca-linh-hoat/): xếp ca, xoay ca, đổi ca, chốt công.
+- [Chuyển dữ liệu nhân sự từ Excel](https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/): nhập nhân viên, phòng ban, ca, số dư phép; luôn có bước xem trước.
+- [Tính lương, BHXH và thuế TNCN](https://bosskin.io.vn/tinh-luong-bhxh-thue-tncn/): lương ngày / giờ / tháng, công thức tự đặt, duyệt và trả lương.
+- [Quản lý nghỉ phép và duyệt đơn](https://bosskin.io.vn/quan-ly-nghi-phep-va-duyet-don/): quỹ phép, cộng phép tự động, duyệt một hoặc hai bước, sổ trừ hoàn phép.
+
+## Guides (English)
+
+- [GPS time and attendance](https://bosskin.io.vn/en/gps-time-attendance/)
+- [Night, split and flexible shifts](https://bosskin.io.vn/en/night-split-flexible-shift-scheduling/)
+- [Import employee data from Excel](https://bosskin.io.vn/en/import-employee-data-from-excel/)
+- [Payroll, insurance and income tax in Vietnam](https://bosskin.io.vn/en/payroll-insurance-personal-income-tax/)
+- [Leave management and approvals](https://bosskin.io.vn/en/leave-management-and-approvals/)
+
+## Help center
+
+- [Trợ giúp (Vietnamese)](https://bosskin.io.vn/help/): hướng dẫn theo vai trò (nhân viên, quản lý, nhân sự, quản trị).
+- [Help center (English)](https://bosskin.io.vn/help/en/)
+
+## Optional
+
+- [Sitemap](https://bosskin.io.vn/sitemap.xml)

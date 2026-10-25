@@ -1,4 +1,4 @@
-# Ứng dụng (app.bosskin.io.vn) không lập chỉ mục: thẻ noindex nằm ở index.html.
-# Không Disallow ở đây, vì chặn thu thập thì Google không đọc được thẻ noindex.
+# App host (app.bosskin.io.vn) is not indexed: the noindex meta tag is in index.html.
+# Do not Disallow here: if crawling is blocked, Google cannot read the noindex tag.
 User-agent: *
 Allow: /

@@ -262,7 +262,7 @@ def build(t, lang='vi'):
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="{s['home']}"><img src="/assets/logo-80.png" width="38" height="38" alt="">BossKin</a>
+    <a class="brand" href="{s['home']}"><img src="/assets/logo-80.png" width="38" height="38" alt="BossKin">BossKin</a>
     <nav class="links">{nav(lang)}</nav>
     <div class="actions">{lang_menu(t, lang)}<a class="btn btn-primary" href="{s['nav_prefix']}lien-he">{s['try']}</a></div>
   </div>
