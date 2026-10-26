@@ -71,6 +71,11 @@ DELETE x FROM fcm_notification_logs x JOIN users u ON u.id = x.user_id WHERE u.c
 DELETE x FROM fcm_tokens x JOIN users u ON u.id = x.user_id WHERE u.company_id = @cid;
 DELETE x FROM user_notifications x JOIN users u ON u.id = x.user_id WHERE u.company_id = @cid;
 DELETE FROM login_events WHERE company_id = @cid OR user_id IN (SELECT id FROM users WHERE company_id = @cid);
+-- Dòng sót không gắn company_id: đăng nhập sai / email lạ (company_id trống) của tài khoản @test.com,
+-- và nhật ký thao tác của system admin trên chính công ty này (tạo / sửa công ty, bật tính năng).
+-- Đuôi test.com là duy nhất của công ty TEST (định danh V22) nên khớp theo email là an toàn. Chạy được cả khi công ty đã xoá bằng bản script cũ.
+DELETE FROM login_events WHERE email LIKE '%@test.com';
+DELETE FROM audit_logs WHERE entity_type = 'COMPANY' AND entity_id = CAST(@cid AS CHAR);
 DELETE FROM excel_history WHERE company_id = @cid;
 DELETE FROM audit_logs WHERE company_id = @cid;
 DELETE FROM employees WHERE company_id = @cid;
