@@ -1,7 +1,7 @@
 -- Xoá HẲN "Công ty test" (mã TEST, đuôi @test.com) do tools/demo/seed_test_company.py tạo, cùng toàn bộ dữ liệu của nó.
 -- Không đụng công ty khác. Chạy lại seed_test_company.py sau đó để tạo mới.
 --
--- CẢNH BÁO: xoá cứng, không hoàn tác. Sao lưu DB trước (runbook mục 5). Chỉ chạy khi chắc chắn muốn bỏ công ty TEST.
+-- CẢNH BÁO: xoá cứng, không hoàn tác. Sao lưu DB trước (runbook mục 5). Chỉ chạy khi chắc chắn muốn bỏ công ty đang đặt ở @code / @domain bên dưới.
 -- Cách chạy: mysql -h <host> -u <user> -p <tên DB> < tools/demo/clear_test_company.sql
 --            (hoặc dán cả file vào khung SQL của công cụ quản trị DB). Lược đồ: V58 (cập nhật 26/10/2026: thêm quy trình, khung giờ, địa điểm, thông báo, nhật ký đăng nhập, đăng ký dùng thử).
 -- Không xoá file tài liệu đã tải lên kho (S3 / thư mục local, đường dẫn company-<id>/...) — dọn tay nếu cần.
@@ -12,8 +12,12 @@
 -- MySQL Workbench bật "safe update" mặc định (lỗi 1175 với UPDATE / DELETE … JOIN) → tắt trong phiên này, bật lại ở cuối.
 SET SQL_SAFE_UPDATES = 0;
 
-SET @cid := (SELECT id FROM companies WHERE code = 'TEST' AND domain = 'test.com');
-SELECT IFNULL(CONCAT('Xoá công ty TEST, id = ', @cid), 'Không có công ty TEST / test.com — không xoá gì') AS thong_bao;
+-- Công ty cần xoá: chỉ sửa HAI dòng dưới (mã + đuôi email). COLLATE để khớp cột, tránh lỗi 1267 khi kết nối Workbench dùng collation khác.
+SET @code   := 'TEST'     COLLATE utf8mb4_unicode_ci;
+SET @domain := 'test.com' COLLATE utf8mb4_unicode_ci;
+
+SET @cid := (SELECT id FROM companies WHERE code = @code AND domain = @domain);
+SELECT IFNULL(CONCAT('Xoá công ty ', @code, ', id = ', @cid), CONCAT('Không có công ty ', @code, ' / ', @domain, ' — không xoá gì')) AS thong_bao;
 
 START TRANSACTION;
 
@@ -74,7 +78,7 @@ DELETE FROM login_events WHERE company_id = @cid OR user_id IN (SELECT id FROM u
 -- Dòng sót không gắn company_id: đăng nhập sai / email lạ (company_id trống) của tài khoản @test.com,
 -- và nhật ký thao tác của system admin trên chính công ty này (tạo / sửa công ty, bật tính năng).
 -- Đuôi test.com là duy nhất của công ty TEST (định danh V22) nên khớp theo email là an toàn. Chạy được cả khi công ty đã xoá bằng bản script cũ.
-DELETE FROM login_events WHERE email LIKE '%@test.com';
+DELETE FROM login_events WHERE email LIKE CONCAT('%@', @domain) COLLATE utf8mb4_unicode_ci;
 DELETE FROM audit_logs WHERE entity_type = 'COMPANY' AND entity_id = CAST(@cid AS CHAR) COLLATE utf8mb4_unicode_ci;
 DELETE FROM excel_history WHERE company_id = @cid;
 DELETE FROM audit_logs WHERE company_id = @cid;
@@ -104,7 +108,8 @@ DELETE FROM companies WHERE id = @cid;
 
 COMMIT;
 
-SELECT IF(EXISTS (SELECT 1 FROM companies WHERE code = 'TEST'), 'CÒN công ty TEST — kiểm tra lỗi phía trên', 'Đã xoá xong công ty TEST')
+SELECT IF(@cid IS NULL, CONCAT('Không có công ty ', @code, ' — không xoá gì'),
+          IF(EXISTS (SELECT 1 FROM companies WHERE id = @cid), CONCAT('CÒN công ty ', @code, ' — kiểm tra lỗi phía trên'), CONCAT('Đã xoá xong công ty ', @code)))
   AS ket_qua;
 
 SET SQL_SAFE_UPDATES = 1;
