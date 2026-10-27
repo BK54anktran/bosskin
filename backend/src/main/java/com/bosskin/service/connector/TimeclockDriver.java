@@ -48,6 +48,11 @@ public interface TimeclockDriver {
      */
     ObjectNode normalize(JsonNode config, Map<String, String> secrets);
 
+    /** Driver này cần "cách đọc dữ liệu" ({@code mapping}) của máy (HTTP, WebSocket, MQTT: dữ liệu tự mô tả; ZK TCP: nhị phân cố định nên không). */
+    default boolean needsMapping() {
+        return false;
+    }
+
     /** Chu kỳ gọi (giây) — chỉ POLLING. */
     default int intervalSeconds(JsonNode config) {
         return 300;

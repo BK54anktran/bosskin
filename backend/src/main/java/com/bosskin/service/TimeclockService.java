@@ -117,6 +117,7 @@ public class TimeclockService {
             pullService.apply(d, pullIn);
         }
         if (driverType) {
+            if (registry.require(vendor).needsMapping()) requirePullMapping(d.getMappingJson());
             if (req.getDriverConfig() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
             applyDriver(d, req.getDriverConfig(), req.getSecrets());
             d.setPullNextAt(TimeclockPullService.sysNow());
@@ -231,7 +232,7 @@ public class TimeclockService {
      */
     public TimeclockDTO.ConnectionTestResponse testConnection(Long companyId, TimeclockDTO.ConnectionTestRequest req) {
         var driver = registry.require(req.getVendor().trim().toUpperCase());
-        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(driver.type()) || driver.mode() != com.bosskin.service.connector.TimeclockDriver.Mode.POLLING) {
+        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(driver.type())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.test_unsupported");
         }
         java.util.Map<String, String> secrets = new java.util.LinkedHashMap<>();
@@ -261,7 +262,8 @@ public class TimeclockService {
         java.time.ZoneId zone = java.time.ZoneId.of(companyRepo.findById(companyId).map(Company::getTimezone).filter(z -> z != null && !z.isBlank()).orElse("Asia/Ho_Chi_Minh"));
         long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
         var r = driver.test(new com.bosskin.service.connector.TimeclockDriver.TestContext(cfg,
-            new com.bosskin.service.connector.TimeclockDriver.Secrets(secrets), req.getMapping(), zone, 5, deadline));
+            new com.bosskin.service.connector.TimeclockDriver.Secrets(secrets),
+            req.getMapping() == null ? null : TimeclockMappingParser.normalize(req.getMapping()), zone, 5, deadline));
         audit.log("TIMECLOCK_DEVICE_TEST").entity("TIMECLOCK_DEVICE", req.getDeviceId()).summary(driver.type() + (r.ok() ? " OK" : " " + r.error())).save();
         return TimeclockDTO.ConnectionTestResponse.builder().ok(r.ok()).error(r.error()).total(r.total()).note(r.note())
             .rows(r.rows().stream().map(x -> TimeclockDTO.PreviewRow.builder().code(maskCode(x.code())).at(x.at()).build()).toList()).build();

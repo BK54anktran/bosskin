@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ConnectorScheduler {
 
     private final ConnectorRuntime runtime;
+    private final StreamManager streams;
     private final AtomicInteger seq = new AtomicInteger();
     private final ExecutorService pool = Executors.newFixedThreadPool(4, r -> {
         Thread t = new Thread(r, "timeclock-pull-" + seq.incrementAndGet());
@@ -30,6 +31,11 @@ public class ConnectorScheduler {
     @Scheduled(fixedDelay = 30_000, initialDelay = 60_000)
     public void pollDue() {
         runtime.pollDue(pool);
+    }
+
+    @Scheduled(fixedDelay = StreamManager.TICK_SECONDS * 1000L, initialDelay = 45_000)
+    public void streamTick() {
+        streams.tick();
     }
 
     @PreDestroy
