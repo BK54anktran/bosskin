@@ -209,6 +209,14 @@ public class TimeclockPullService {
     /** Gắn cấu hình đã kiểm tra + mật khẩu đã mã hoá vào máy. Mật khẩu trống khi sửa = giữ mật khẩu cũ. */
     public void apply(TimeclockDevice d, TimeclockPull in) {
         TimeclockPull p = normalize(in);
+        // Đổi nơi gọi (địa chỉ, địa chỉ đăng nhập, tên đăng nhập) mà không gửi mật khẩu mới thì bỏ mật khẩu cũ: không để mật khẩu đã lưu đi theo địa chỉ mới
+        TimeclockPull old = readPull(d.getPullJson());
+        boolean noPassword = p.getPassword() == null || p.getPassword().isEmpty();
+        if (old != null && noPassword && !java.util.Objects.equals(
+            java.util.List.of(String.valueOf(old.getUrl()), String.valueOf(old.getLoginUrl()), String.valueOf(old.getUsername())),
+            java.util.List.of(String.valueOf(p.getUrl()), String.valueOf(p.getLoginUrl()), String.valueOf(p.getUsername())))) {
+            d.setPullSecret(null);
+        }
         if (p.getPassword() != null && !p.getPassword().isEmpty()) {
             if (p.getPassword().length() > 300) throw bad("password");
             d.setPullSecret(SecretBox.encrypt(p.getPassword(), secret, SECRET_PURPOSE));

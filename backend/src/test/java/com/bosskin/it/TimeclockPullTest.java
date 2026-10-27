@@ -266,6 +266,19 @@ class TimeclockPullTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Đổi địa chỉ gọi vào máy mà không gửi lại mật khẩu → mật khẩu cũ không đi theo (pull_invalid|password); cùng địa chỉ thì giữ")
+    void passwordDoesNotFollowNewUrl() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/basic", "authType", "BASIC", "username", "admin", "password", "s3cret"));
+        String put = "/api/v1/timeclock/devices/" + s.deviceId();
+        api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", base + "/basic", "authType", "BASIC", "username", "admin", "intervalSeconds", 600))).expectOk();
+        assertThat(device(s).path("pullHasSecret").asBoolean()).isTrue();
+        assertThat(api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", "http://10.9.9.9/x", "authType", "BASIC", "username", "admin"))).raw())
+            .contains("pull_invalid|password");
+        assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getPullSecret()).isNotBlank();
+    }
+
+    @Test
     @DisplayName("Đăng nhập lấy token trước: token trong JSON phản hồi hoặc trong header phản hồi, rồi dùng {token}; đăng nhập sai → login_http_401")
     void loginToken() throws Exception {
         String base = start();

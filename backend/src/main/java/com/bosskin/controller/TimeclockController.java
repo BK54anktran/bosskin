@@ -51,14 +51,14 @@ public class TimeclockController {
     @ResponseStatus(HttpStatus.CREATED)
     public TimeclockDTO.DeviceResponse createDevice(@Valid @RequestBody TimeclockDTO.DeviceUpsert req, @AuthenticationPrincipal User user) {
         requireManage(user);
-        return service.createDevice(user.getCompany().getId(), req);
+        return service.createDevice(user.getCompany().getId(), req, user.getId());
     }
 
     @PutMapping("/devices/{id}")
     public TimeclockDTO.DeviceResponse updateDevice(@PathVariable Long id, @Valid @RequestBody TimeclockDTO.DeviceUpsert req,
                                                     @AuthenticationPrincipal User user) {
         requireManage(user);
-        return service.updateDevice(id, user.getCompany().getId(), req);
+        return service.updateDevice(id, user.getCompany().getId(), req, user.getId());
     }
 
     @DeleteMapping("/devices/{id}")

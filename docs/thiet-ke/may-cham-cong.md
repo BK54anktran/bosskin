@@ -72,7 +72,7 @@ Chủ dự án chốt: chỉ hai cách nhận dữ liệu — (1) **máy đẩy 
 - **Không làm**: chương trình trung gian kéo qua LAN (chủ dự án loại — kết nối phải nằm trong backend), SDK nhị phân của hãng (xem mục dưới về cách thêm driver).
 
 ## Chưa làm (các đợt sau)
-- Trang trợ giúp; giao diện cho loại máy `ZK_TCP` / `WEBSOCKET` / `MQTT` và nút "Thử kết nối" (API đã có, giao diện chờ chủ dự án duyệt ảnh); giao diện nhập file xuất của máy (API đã có). Màn hình FE (Lượt quẹt / Máy / Mã chưa gán, chọn đẩy / kéo, mẫu, tuỳ chỉnh, trạng thái) đã được chủ dự án duyệt ảnh 27/10/2026 — ảnh tư liệu ở `docs/hinh-anh/2026-10-27-may-cham-cong/`.
+- Trang trợ giúp; giao diện nhập file xuất của máy (API đã có). Màn hình FE (Lượt quẹt / Máy / Mã chưa gán, chọn đẩy / kéo, mẫu, tuỳ chỉnh, trạng thái; mẫu ZKTeco TCP / WebSocket / MQTT + nút Thử kết nối) đã được chủ dự án duyệt ảnh 27/10/2026 — ảnh tư liệu ở `docs/hinh-anh/2026-10-27-may-cham-cong/` và `…-driver/`.
 - Cột "Mã chấm công" ở Excel nhân viên.
 - Chương trình trung gian kéo qua LAN (đã loại), đối chiếu các mẫu hãng và các driver bên dưới với máy thật.
 - Đẩy danh sách nhân viên xuống máy (`getrequest`/`devicecmd`), danh sách IP cho phép, ảnh lúc quẹt.
@@ -110,10 +110,13 @@ Mọi cách kết nối do **server chủ động mở** (HTTP, WebSocket, MQTT,
 - Giới hạn: thân ≤ 1 MB, gói ZK ≤ 1 MB / tổng ≤ 8 MB, ≤ 500 dòng / tin, ≤ 20 000 bản ghi / lần, mọi thao tác có thời gian chờ và tổng ngân sách 60 giây / lần gọi.
 - Bí mật mã hoá AES-GCM, **không bao giờ** trả ra API (chỉ trả tên khoá đã đặt: `secretsSet`), không ghi vào nhật ký, màn thử kết nối che mã nhân viên (`**01`). Sửa không gửi khoá = giữ bí mật cũ; gửi chuỗi rỗng = xoá.
 - **Cổng TCP 4370 của ZKTeco không mã hoá và xác thực yếu: không bao giờ mở ra Internet.** Chỉ dùng trong LAN / VPN (server phải ở cùng mạng với máy hoặc qua VPN); nếu server trên cloud thì dùng cách máy đẩy lên.
+- **Bí mật không đi theo địa chỉ mới**: bí mật đã lưu chỉ được dùng lại (thử kết nối với `deviceId`, sửa máy không gửi lại bí mật) khi "nơi kết nối" không đổi (ZK: host + cổng; WebSocket: url; MQTT: broker + tên đăng nhập; HTTP: url + url đăng nhập + tên đăng nhập). Đổi nơi mà không gửi lại bí mật thì bí mật cũ bị bỏ (cần bí mật thì báo `config_invalid|token` / `pull_invalid|password`) — chặn việc dùng quyền quản lý để chuyển hướng bí mật tới máy chủ khác. Lưu người sửa cấu hình gần nhất ở `config_updated_by` / `config_updated_at`.
 - Mọi API cần `TIMECLOCK_MANAGE`; nhật ký `TIMECLOCK_DEVICE_CREATE|UPDATE|DELETE|TEST`.
 
 **API mới**: `POST/PUT /api/v1/timeclock/devices` nhận `driverConfig` + `secrets`; phản hồi thêm `driverConfig`, `secretsSet`, `configVersion`, `lastSyncOkAt`, `lastErrorAt`, `lastEventAt`; `POST /api/v1/timeclock/devices/test-connection` (`vendor`, `driverConfig`, `secrets`, `mapping`, `deviceId` tuỳ chọn để dùng bí mật đã lưu) trả `ok`, `error`, `total`, `rows` (che mã), `note` (`no_messages` / `broker_only` / `truncated`) — không ghi lượt quẹt nào, tối đa ~20 giây.
 
 **Kiểm thử**: `ZkProtocolTest`, `ZkTcpDriverTest` (17 ca: đọc có / không bộ đệm, kích thước bản ghi 8 / 16 / 40, mật khẩu đúng / sai / thiếu, timeout, sai magic, khung quá lớn, `ACK_ERROR`, rớt giữa chừng, giờ không hợp lệ, lặp, cắt theo giới hạn, địa chỉ bị chặn), `TimeclockZkConnectorTest`, `TimeclockWsConnectorTest`, `TimeclockMqttConnectorTest` (đi qua API thật + CSDL thật), cộng bộ hồi quy ADMS / Generic / Pull / Parser.
+
+**Giới hạn đã biết của `ZK_TCP`**: (1) mỗi lần gọi đọc **toàn bộ** nhật ký trên máy (giao thức không lọc theo giờ) và ta không bao giờ xoá dữ liệu máy, nên khi vượt trần 8 MB (~200 nghìn bản ghi, 40 byte / bản ghi) mọi lần gọi đều lỗi `too_large` — cần dọn nhật ký trên máy theo quy trình của hãng hoặc dùng cách khác; (2) giờ máy hiểu theo múi giờ công ty và mốc chỉ gối 30 phút: máy chạy chậm hơn server quá 30 phút thì lượt quẹt có thể bị bỏ sót sau khi mốc đã vượt qua; chỉnh đồng hồ máy cho đúng.
 
 **Chưa kiểm chứng trên máy thật** (toàn bộ): ZK TCP (khung, checksum, mật khẩu kết nối, cách đọc có bộ đệm, độ dài bản ghi 8 / 16 / 40 tuỳ firmware, mã hoá giờ) chỉ khớp với máy giả viết theo mô tả giao thức; WebSocket và MQTT chỉ thử với máy chủ giả; broker có TLS, tài khoản phân quyền chủ đề chưa thử. Chưa làm: ZK qua UDP, đọc theo mã người dùng 24 byte nhiều firmware khác nhau, MQTT 5, kiểm TLS tuỳ chỉnh (chứng chỉ riêng).

@@ -68,7 +68,7 @@ public class TimeclockService {
     }
 
     @Transactional
-    public TimeclockDTO.DeviceResponse createDevice(Long companyId, TimeclockDTO.DeviceUpsert req) {
+    public TimeclockDTO.DeviceResponse createDevice(Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
         String vendor = req.getVendor() == null || req.getVendor().isBlank() ? TimeclockDevice.VENDOR_ZK_ADMS : req.getVendor().trim().toUpperCase();
         TimeclockMapping mappingIn = req.getMapping();
         TimeclockPull pullIn = req.getPull();
@@ -120,6 +120,7 @@ public class TimeclockService {
             if (registry.require(vendor).needsMapping()) requirePullMapping(d.getMappingJson());
             if (req.getDriverConfig() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
             applyDriver(d, req.getDriverConfig(), req.getSecrets());
+            d.setConfigUpdatedBy(userId);
             d.setPullNextAt(TimeclockPullService.sysNow());
         }
         String token = null;
@@ -135,7 +136,7 @@ public class TimeclockService {
     }
 
     @Transactional
-    public TimeclockDTO.DeviceResponse updateDevice(Long id, Long companyId, TimeclockDTO.DeviceUpsert req) {
+    public TimeclockDTO.DeviceResponse updateDevice(Long id, Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
         TimeclockDevice d = getDevice(id, companyId);
         d.setName(req.getName().trim());
         if (req.getActive() != null) d.setActive(req.getActive());
@@ -150,6 +151,7 @@ public class TimeclockService {
         if (registry.find(d.getVendor()).isPresent() && !TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())
             && (req.getDriverConfig() != null || (req.getSecrets() != null && !req.getSecrets().isEmpty()))) {
             applyDriver(d, req.getDriverConfig() != null ? req.getDriverConfig() : readJson(d.getDriverJson()), req.getSecrets());
+            d.setConfigUpdatedBy(userId);
             d.setPullNextAt(TimeclockPullService.sysNow());
         }
         d = deviceRepo.save(d);
@@ -188,6 +190,10 @@ public class TimeclockService {
         } catch (java.io.IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.timeclock.config_invalid|secrets");
         }
+        // Đổi nơi kết nối: bí mật cũ không đi theo; khoá nào không gửi lại thì mất (ví dụ cần token mà không gửi → config_invalid|token)
+        if (d.getDriverJson() != null && !targetOf(d.getVendor(), readJson(d.getDriverJson())).equals(targetOf(d.getVendor(), config))) {
+            stored.clear();
+        }
         java.util.Map<String, String> plainEffective = new java.util.LinkedHashMap<>();
         for (var e : stored.entrySet()) {
             String v = connector.decryptSecret(e.getValue());
@@ -218,6 +224,19 @@ public class TimeclockService {
         d.setConfigUpdatedAt(TimeclockPullService.sysNow());
     }
 
+    /** "Nơi" driver kết nối tới: bí mật đã lưu chỉ được dùng lại khi nơi này không đổi (không để bí mật đi theo địa chỉ mới). */
+    static String targetOf(String vendor, com.fasterxml.jackson.databind.JsonNode c) {
+        if (c == null) return "";
+        String v = vendor == null ? "" : vendor;
+        String t = switch (v) {
+            case TimeclockDevice.VENDOR_ZK_TCP -> c.path("host").asText("") + "|" + c.path("port").asText("");
+            case TimeclockDevice.VENDOR_WEBSOCKET -> c.path("url").asText("");
+            case TimeclockDevice.VENDOR_MQTT -> c.path("brokerUrl").asText("") + "|" + c.path("username").asText("");
+            default -> c.toString();
+        };
+        return t.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     private static com.fasterxml.jackson.databind.JsonNode readJson(String json) {
         try {
             return json == null ? null : JSON.readTree(json);
@@ -239,8 +258,10 @@ public class TimeclockService {
         if (req.getDeviceId() != null) {
             TimeclockDevice d = getDevice(req.getDeviceId(), companyId);
             if (!d.getVendor().equals(driver.type())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.vendor_invalid");
+            boolean sameTarget = req.getDriverConfig() != null
+                && targetOf(d.getVendor(), readJson(d.getDriverJson())).equals(targetOf(d.getVendor(), req.getDriverConfig()));
             try {
-                if (d.getSecretsJson() != null && !d.getSecretsJson().isBlank()) {
+                if (sameTarget && d.getSecretsJson() != null && !d.getSecretsJson().isBlank()) {
                     var enc = JSON.readValue(d.getSecretsJson(), new com.fasterxml.jackson.core.type.TypeReference<java.util.LinkedHashMap<String, String>>() {});
                     for (var e : enc.entrySet()) {
                         String v = connector.decryptSecret(e.getValue());
@@ -417,7 +438,8 @@ public class TimeclockService {
         if (TimeclockDevice.STREAMING_VENDORS.contains(d.getVendor())) {
             if (d.getLastSeenAt() == null) return d.getPullLastError() != null ? "ERROR" : "NEVER";
             if (d.getPullLastError() != null) return "ERROR";
-            return java.time.Duration.between(d.getLastSeenAt(), now).getSeconds() <= STREAM_ONLINE_SECONDS ? "ONLINE" : "OFFLINE";
+            // last_seen_at của streaming ghi bằng giờ cố định của lịch (như pull_*), không theo múi giờ công ty
+            return java.time.Duration.between(d.getLastSeenAt(), TimeclockPullService.sysNow()).getSeconds() <= STREAM_ONLINE_SECONDS ? "ONLINE" : "OFFLINE";
         }
         if (d.getLastSeenAt() == null) return "NEVER";
         long limit = TimeclockDevice.VENDOR_ZK_ADMS.equals(d.getVendor()) ? ADMS_ONLINE_SECONDS : GENERIC_ONLINE_SECONDS;

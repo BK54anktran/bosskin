@@ -5,6 +5,7 @@ import com.bosskin.entity.TimeclockDevice;
 import com.bosskin.repository.TimeclockDeviceRepository;
 import com.bosskin.service.TimeclockAdmsService;
 import com.bosskin.service.TimeclockGenericService;
+import com.bosskin.service.TimeclockPullService;
 import com.bosskin.service.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.TimeclockDriver.PunchSink;
 import com.bosskin.service.connector.TimeclockDriver.StreamContext;
@@ -14,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -44,7 +44,6 @@ public class StreamManager {
     private final TimeclockAdmsService adms;
     private final TimeclockGenericService generic;
     private final ConnectorRuntime runtime;
-    private final Clock clock;
 
     private final String owner = "node-" + UUID.randomUUID().toString().substring(0, 8);
     private final Map<Long, Running> running = new ConcurrentHashMap<>();
@@ -72,7 +71,7 @@ public class StreamManager {
         for (Long id : List.copyOf(running.keySet())) {
             if (!ids.contains(id)) stop(id);
         }
-        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime now = TimeclockPullService.sysNow();
         for (Long id : ids) {
             try {
                 TimeclockDevice d = deviceRepo.findById(id).orElse(null);
@@ -100,11 +99,11 @@ public class StreamManager {
         PunchSink sink = new PunchSink() {
             @Override public void accept(Incoming punch) {
                 generic.storeIncoming(id, zone, List.of(punch), 0);
-                deviceRepo.streamAlive(id, LocalDateTime.now(clock), true);
+                deviceRepo.streamAlive(id, TimeclockPullService.sysNow(), true);
             }
-            @Override public void alive() { deviceRepo.streamAlive(id, LocalDateTime.now(clock), false); }
+            @Override public void alive() { deviceRepo.streamAlive(id, TimeclockPullService.sysNow(), false); }
             @Override public void invalid() { log.debug("Máy {}: tin không đọc được", id); }
-            @Override public void failed(String code) { deviceRepo.streamFailed(id, LocalDateTime.now(clock), code); }
+            @Override public void failed(String code) { deviceRepo.streamFailed(id, TimeclockPullService.sysNow(), code); }
         };
         StreamSession s = driver.open(new StreamContext(d, l.config(), l.secrets(), mapping, zone, pool), sink);
         running.put(id, new Running(d.getConfigVersion(), s));

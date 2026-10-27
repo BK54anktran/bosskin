@@ -129,13 +129,12 @@ class TimeclockWsConnectorTest extends IntegrationTest {
     @DisplayName("Giữ chỗ nghe: instance khác đang giữ thì không mở; chỗ hết hạn thì tiếp quản; tắt máy → đóng kết nối và nhả chỗ; đổi cấu hình → mở lại")
     void leaseAndLifecycle() throws Exception {
         var s = setup(Map.of());
-        var now = java.time.LocalDateTime.now(clock);
-        int others = streams.runningCount();   // phiên của các test trước dùng chung ngữ cảnh Spring
+        var now = com.bosskin.service.TimeclockPullService.sysNow();
         assertThat(deviceRepo.claimStream(s.deviceId(), "other-node", now, now.plusSeconds(60))).isEqualTo(1);
         streams.reconcile();
         Thread.sleep(500);
         assertThat(ws.connections.get()).isZero();
-        assertThat(streams.runningCount()).isEqualTo(others);
+        assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getStreamOwner()).isEqualTo("other-node");
 
         assertThat(deviceRepo.claimStream(s.deviceId(), "other-node", now, now.minusSeconds(5))).isEqualTo(1);   // chỗ đã hết hạn
         streams.reconcile();
@@ -149,7 +148,7 @@ class TimeclockWsConnectorTest extends IntegrationTest {
 
         api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy WS", "active", false)).expectOk();
         streams.reconcile();
-        await(() -> streams.runningCount() == others, "đóng");
+        await(() -> deviceRepo.findById(s.deviceId()).orElseThrow().getStreamOwner() == null, "nhả chỗ");
         assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getStreamOwner()).isNull();
         assertThat(device(s).path("status").asText()).isEqualTo("DISABLED");
     }
@@ -182,5 +181,33 @@ class TimeclockWsConnectorTest extends IntegrationTest {
         assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "driverConfig", cfg)).expectOk().body().path("error").asText()).isEqualTo("config");
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "WEBSOCKET", "name", "X", "driverConfig", Map.of("url", "http://a/b"), "mapping", MAPPING)).raw()).contains("config_invalid|url");
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "WEBSOCKET", "name", "X", "driverConfig", Map.of("url", ws.url()))).raw()).contains("mapping_invalid");
+    }
+
+    @Test
+    @DisplayName("Bí mật đã lưu không đi theo địa chỉ mới: thử kết nối / sửa máy sang địa chỉ khác mà không gửi lại token bị từ chối; cùng địa chỉ thì dùng lại được")
+    void savedSecretDoesNotFollowNewTarget() throws Exception {
+        var s = setup(Map.of("secrets", Map.of("token", "T0K"), "authType", "BEARER"));
+        try (FakeWsServer other = new FakeWsServer()) {
+            String url = "/api/v1/timeclock/devices/test-connection";
+            // cùng địa chỉ: dùng lại token đã lưu → kết nối được
+            JsonNode same = api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "deviceId", s.deviceId(), "mapping", MAPPING,
+                "driverConfig", Map.of("url", ws.url(), "authType", "BEARER"))).expectOk().body();
+            assertThat(same.path("ok").asBoolean()).isTrue();
+            assertThat(ws.authHeaders).contains("Bearer T0K");
+            // địa chỉ khác: token cũ không đi theo → cần nhập lại, và máy kia không nhận được token
+            assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "deviceId", s.deviceId(), "mapping", MAPPING,
+                "driverConfig", Map.of("url", other.url(), "authType", "BEARER"))).raw()).contains("config_invalid|token");
+            assertThat(other.authHeaders).isEmpty();
+            assertThat(other.connections.get()).isZero();
+            // sửa máy sang địa chỉ khác không gửi token → từ chối, cấu hình cũ giữ nguyên
+            String before = deviceRepo.findById(s.deviceId()).orElseThrow().getDriverJson();
+            assertThat(api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy WS",
+                "driverConfig", Map.of("url", other.url(), "authType", "BEARER"))).raw()).contains("config_invalid|token");
+            assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getDriverJson()).isEqualTo(before);
+            // gửi lại token thì được
+            api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy WS",
+                "driverConfig", Map.of("url", other.url(), "authType", "BEARER"), "secrets", Map.of("token", "MỚI"))).expectOk();
+            assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getConfigUpdatedBy()).isNotNull();
+        }
     }
 }

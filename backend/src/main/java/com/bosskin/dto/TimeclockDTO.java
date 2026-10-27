@@ -50,7 +50,7 @@ public class TimeclockDTO {
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class DeviceUpsert {
-        /** Chỉ dùng khi tạo: ZK_ADMS (mặc định) hoặc GENERIC. */
+        /** Chỉ dùng khi tạo: ZK_ADMS (mặc định), GENERIC, HTTP_PULL, ZK_TCP, WEBSOCKET hoặc MQTT. */
         @Size(max = 20)
         private String vendor;
         /** Chỉ dùng khi tạo: mã mẫu có sẵn ({@code GET /timeclock/templates}); {@code mapping} / {@code pull} gửi kèm thì ghi đè phần tương ứng của mẫu. */
