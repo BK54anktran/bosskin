@@ -13565,6 +13565,108 @@ abstract class AppLocalizations {
   /// **'Giao thức'**
   String get timeclockFieldScheme;
 
+  /// No description provided for @timeclockTplZktecoTcp.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKTeco (TCP 4370)'**
+  String get timeclockTplZktecoTcp;
+
+  /// No description provided for @timeclockTplWebSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'WebSocket (nhận tin liên tục)'**
+  String get timeclockTplWebSocket;
+
+  /// No description provided for @timeclockTplMqtt.
+  ///
+  /// In vi, this message translates to:
+  /// **'MQTT (đăng ký chủ đề trên broker)'**
+  String get timeclockTplMqtt;
+
+  /// No description provided for @timeclockFieldPort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cổng'**
+  String get timeclockFieldPort;
+
+  /// No description provided for @timeclockFieldCommKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu kết nối của máy (nếu có)'**
+  String get timeclockFieldCommKey;
+
+  /// No description provided for @timeclockFieldUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ (ws:// hoặc wss://)'**
+  String get timeclockFieldUrl;
+
+  /// No description provided for @timeclockFieldToken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Token (nếu có)'**
+  String get timeclockFieldToken;
+
+  /// No description provided for @timeclockFieldBrokerUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ broker (tcp:// hoặc ssl://)'**
+  String get timeclockFieldBrokerUrl;
+
+  /// No description provided for @timeclockFieldTopic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ đề'**
+  String get timeclockFieldTopic;
+
+  /// No description provided for @timeclockTestConnection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử kết nối'**
+  String get timeclockTestConnection;
+
+  /// No description provided for @timeclockTestOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được'**
+  String get timeclockTestOk;
+
+  /// No description provided for @timeclockTestOkRows.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được, máy có {count} bản ghi'**
+  String timeclockTestOkRows(int count);
+
+  /// No description provided for @timeclockTestOkNoMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được, chưa nhận được tin nào'**
+  String get timeclockTestOkNoMessages;
+
+  /// No description provided for @timeclockTestOkBroker.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được broker (chưa chứng minh máy chấm công đang gửi)'**
+  String get timeclockTestOkBroker;
+
+  /// No description provided for @timeclockTestFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được: {detail}'**
+  String timeclockTestFailed(String detail);
+
+  /// No description provided for @timeclockLastSyncOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ thành công lần cuối: {time}'**
+  String timeclockLastSyncOk(String time);
+
+  /// No description provided for @timeclockFieldHostName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ máy (IP hoặc tên)'**
+  String get timeclockFieldHostName;
+
   /// No description provided for @timeclockFieldHost.
   ///
   /// In vi, this message translates to:

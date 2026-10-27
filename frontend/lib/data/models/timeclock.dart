@@ -153,6 +153,12 @@ class TimeclockDevice {
   final bool pullHasSecret;
   final DateTime? pullLastAt;
   final String? pullLastError;
+  final DateTime? lastSyncOkAt;
+  final DateTime? lastErrorAt;
+
+  /// Cấu hình riêng của ZK_TCP / WEBSOCKET / MQTT (không có bí mật) và tên các bí mật đã lưu.
+  final Map<String, dynamic>? driverConfig;
+  final List<String> secretsSet;
 
   /// Chỉ có ngay sau khi tạo máy / tạo lại mã; lần khác là null.
   final String? ingestToken;
@@ -173,9 +179,17 @@ class TimeclockDevice {
     this.pullHasSecret = false,
     this.pullLastAt,
     this.pullLastError,
+    this.lastSyncOkAt,
+    this.lastErrorAt,
+    this.driverConfig,
+    this.secretsSet = const [],
     this.ingestToken,
   });
 
+  static const driverVendors = {'ZK_TCP', 'WEBSOCKET', 'MQTT'};
+
+  /// Loại máy dùng driver kết nối riêng (không phải HTTP / máy đẩy lên).
+  bool get isDriver => driverVendors.contains(vendor);
   bool get isPull => vendor == 'HTTP_PULL';
   bool get isGeneric => vendor == 'GENERIC';
 
@@ -197,6 +211,10 @@ class TimeclockDevice {
         pullHasSecret: m['pullHasSecret'] as bool? ?? false,
         pullLastAt: _dt(m['pullLastAt']),
         pullLastError: m['pullLastError'] as String?,
+        lastSyncOkAt: _dt(m['lastSyncOkAt']),
+        lastErrorAt: _dt(m['lastErrorAt']),
+        driverConfig: m['driverConfig'] == null ? null : Map<String, dynamic>.from(m['driverConfig'] as Map),
+        secretsSet: ((m['secretsSet'] as List?) ?? const []).map((e) => e as String).toList(),
         ingestToken: m['ingestToken'] as String?,
       );
 }
@@ -366,5 +384,29 @@ class TimeclockIngestResult {
         rejected: (m['rejected'] as num?)?.toInt() ?? 0,
         existing: (m['existing'] as num?)?.toInt() ?? 0,
         invalid: (m['invalid'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// Kết quả "Thử kết nối": không ghi gì. [rows] đã che mã nhân viên.
+class TimeclockConnectionTest {
+  final bool ok;
+  final String? error;
+  final int total;
+  final String? note;
+  final List<TimeclockParsedRow> rows;
+  const TimeclockConnectionTest({required this.ok, this.error, this.total = 0, this.note, this.rows = const []});
+
+  factory TimeclockConnectionTest.fromJson(Map<String, dynamic> m) => TimeclockConnectionTest(
+        ok: m['ok'] as bool? ?? false,
+        error: m['error'] as String?,
+        total: (m['total'] as num?)?.toInt() ?? 0,
+        note: m['note'] as String?,
+        rows: ((m['rows'] as List?) ?? const [])
+            .map((e) => TimeclockParsedRow(
+                  line: 0,
+                  code: (e as Map)['code'] as String?,
+                  at: e['at'] == null ? null : DateTime.parse(e['at'] as String),
+                ))
+            .toList(),
       );
 }

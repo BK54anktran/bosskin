@@ -159,7 +159,19 @@ public final class TimeclockTemplates {
         bio.setPageSize(100); bio.setMaxPages(50);
         d.add(new Def("SUPREMA_BIOSTAR2", "PULL", TimeclockDevice.VENDOR_HTTP_PULL, List.of(scheme("https"), text("host", true), text("username", true), password()),
             json("EventCollection.rows", "user_id.user_id", "datetime", "ISO"), bio));
+
+        // Giao thức khác HTTP: danh sách trường để dựng form; cấu hình kết nối (driverConfig) do app dựng và gửi kèm khi tạo máy.
+        d.add(new Def("ZKTECO_TCP", "PULL", TimeclockDevice.VENDOR_ZK_TCP,
+            List.of(text("host", true), TemplateField.builder().key("port").type("TEXT").required(true).defaultValue("4370").build(), secret("commKey", false)), null, null));
+        d.add(new Def("WEBSOCKET_JSON", "PULL", TimeclockDevice.VENDOR_WEBSOCKET, List.of(text("url", true), secret("token", false)),
+            json(null, "employeeNo", "time", "ISO"), null));
+        d.add(new Def("MQTT_JSON", "PULL", TimeclockDevice.VENDOR_MQTT,
+            List.of(text("brokerUrl", true), text("topic", true), text("username", false), secret("password", false)), json(null, "employeeNo", "time", "ISO"), null));
         return d;
+    }
+
+    private static TemplateField secret(String key, boolean required) {
+        return TemplateField.builder().key(key).type("PASSWORD").required(required).build();
     }
 
     private static TimeclockPull base(String url, String method, String auth) {

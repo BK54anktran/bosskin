@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/theme/app_theme.dart';
 
 import '../../../core/utils/company_currency_utils.dart';
 import '../../../core/utils/dialog_utils.dart';
@@ -41,7 +44,9 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
   late TimeclockMapping _mapping;
   late TimeclockPull _pull;
   bool _saving = false;
+  bool _testing = false;
   String? _error;
+  TimeclockConnectionTest? _testResult;
 
   bool get _isEdit => widget.device != null;
   TimeclockTemplate? get _tpl => _tplId == _custom ? null : _templates.firstWhere((t) => t.id == _tplId);
@@ -55,7 +60,7 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
     _active = d?.active ?? true;
     _mapping = d?.mapping ?? TimeclockMapping();
     _pull = d?.pull ?? TimeclockPull();
-    if (!_isEdit) _loadTemplates();
+    if (!_isEdit || (d?.isDriver ?? false)) _loadTemplates();
   }
 
   @override
@@ -74,13 +79,88 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
       if (!mounted) return;
       setState(() {
         _templates = list;
-        _pickDefaultTemplate();
+        if (_isEdit) {
+          _prepareEditFields();
+        } else {
+          _pickDefaultTemplate();
+        }
       });
     } catch (e) {
       if (mounted) setState(() => _error = serverMsg(e));
     } finally {
       if (mounted) setState(() => _loadingTpl = false);
     }
+  }
+
+  /// Sửa máy dùng driver: dựng các ô theo mẫu của loại máy và điền giá trị đã lưu (bí mật để trống = giữ).
+  void _prepareEditFields() {
+    final d = widget.device!;
+    final tp = _templates.where((t) => t.vendor == d.vendor).toList();
+    if (tp.isEmpty) return;
+    _tplId = tp.first.id;
+    final cfg = d.driverConfig ?? const {};
+    for (final f in tp.first.fields) {
+      final saved = f.type == 'PASSWORD' ? '' : (cfg[f.key]?.toString() ?? '');
+      _fieldCtrls[f.key] = TextEditingController(text: saved);
+    }
+  }
+
+  /// Cấu hình kết nối và bí mật gửi lên cho loại máy dùng driver riêng.
+  (Map<String, dynamic>, Map<String, String>) _driverPayload(String vendor, Map<String, String> v) {
+    String t(String k) => (v[k] ?? '').trim();
+    final secrets = <String, String>{};
+    // Sửa máy: giữ các tuỳ chọn đã lưu mà form không có (vd. chu kỳ gọi)
+    final cfg = <String, dynamic>{...?widget.device?.driverConfig};
+    switch (vendor) {
+      case 'ZK_TCP':
+        cfg['host'] = t('host');
+        cfg['port'] = int.tryParse(t('port')) ?? 4370;
+        if (!_isEdit) cfg['intervalSeconds'] = _pull.intervalSeconds;
+        if (t('commKey').isNotEmpty) secrets['commKey'] = t('commKey');
+      case 'WEBSOCKET':
+        cfg['url'] = t('url');
+        final hasToken = t('token').isNotEmpty || (widget.device?.secretsSet.contains('token') ?? false);
+        cfg['authType'] = hasToken ? 'BEARER' : 'NONE';
+        if (t('token').isNotEmpty) secrets['token'] = t('token');
+      case 'MQTT':
+        cfg['brokerUrl'] = t('brokerUrl');
+        cfg['topic'] = t('topic');
+        cfg['qos'] = 1;
+        if (t('username').isNotEmpty) cfg['username'] = t('username');
+        if (t('password').isNotEmpty) secrets['password'] = t('password');
+    }
+    return (cfg, secrets);
+  }
+
+  String get _driverVendor => _isEdit ? widget.device!.vendor : (_tpl?.vendor ?? '');
+  bool get _isDriver => TimeclockDevice.driverVendors.contains(_driverVendor);
+
+  Future<void> _testConnection() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _testing = true;
+      _testResult = null;
+      _error = null;
+    });
+    try {
+      final (cfg, secrets) = _driverPayload(_driverVendor, _values());
+      final body = <String, dynamic>{'vendor': _driverVendor, 'driverConfig': cfg, 'secrets': secrets};
+      if (_isEdit) body['deviceId'] = widget.device!.id;
+      if (_driverVendor != 'ZK_TCP') body['mapping'] = _mapping.toJson();
+      final r = await _repo.testConnection(body);
+      if (mounted) setState(() => _testResult = r);
+    } catch (e) {
+      if (mounted) setState(() => _error = serverMsg(e));
+    } finally {
+      if (mounted) setState(() => _testing = false);
+    }
+  }
+
+  String _testText(AppLocalizations s, TimeclockConnectionTest r) {
+    if (!r.ok) return s.timeclockTestFailed(timeclockPullErrorLabel(s, r.error ?? ''));
+    if (r.note == 'no_messages') return s.timeclockTestOkNoMessages;
+    if (r.note == 'broker_only') return s.timeclockTestOkBroker;
+    return _driverVendor == 'ZK_TCP' ? s.timeclockTestOkRows(r.total) : s.timeclockTestOk;
   }
 
   List<TimeclockTemplate> get _modeTemplates => _templates.where((t) => t.mode == _mode).toList();
@@ -120,6 +200,12 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
         'host' => s.timeclockFieldHost,
         'username' => s.timeclockFieldUsername,
         'password' => s.timeclockFieldPassword,
+        'port' => s.timeclockFieldPort,
+        'commKey' => s.timeclockFieldCommKey,
+        'url' => s.timeclockFieldUrl,
+        'token' => s.timeclockFieldToken,
+        'brokerUrl' => s.timeclockFieldBrokerUrl,
+        'topic' => s.timeclockFieldTopic,
         _ => key,
       };
 
@@ -157,8 +243,13 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
       final d = widget.device;
       TimeclockDevice saved;
       if (d != null) {
-        if (d.vendor != 'ZK_ADMS') base['mapping'] = _mapping.toJson();
+        if (d.vendor != 'ZK_ADMS' && d.vendor != 'ZK_TCP') base['mapping'] = _mapping.toJson();
         if (d.isPull) base['pull'] = _pull.toJson();
+        if (d.isDriver) {
+          final (cfg, secrets) = _driverPayload(d.vendor, _values());
+          base['driverConfig'] = cfg;
+          if (secrets.isNotEmpty) base['secrets'] = secrets;
+        }
         saved = await _repo.updateDevice(d.id, base);
       } else {
         final t = _tpl;
@@ -166,6 +257,12 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
           base['vendor'] = _mode == 'PULL' ? 'HTTP_PULL' : 'GENERIC';
           base['mapping'] = _mapping.toJson();
           if (_mode == 'PULL') base['pull'] = _pull.toJson();
+        } else if (TimeclockDevice.driverVendors.contains(t.vendor)) {
+          final (cfg, secrets) = _driverPayload(t.vendor, _values());
+          base['vendor'] = t.vendor;
+          base['driverConfig'] = cfg;
+          if (secrets.isNotEmpty) base['secrets'] = secrets;
+          if (t.vendor != 'ZK_TCP') base['mapping'] = _mapping.toJson();
         } else {
           final v = _values();
           base['template'] = t.id;
@@ -199,9 +296,10 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
     final d = widget.device;
     final custom = !_isEdit && t == null;
     // Khối cấu hình: sửa máy (theo loại máy), thêm với "Tuỳ chỉnh", hoặc mẫu máy đẩy lên loại chung (chỉnh tên trường)
-    final showMapping = _isEdit ? d!.vendor != 'ZK_ADMS' : (custom || t?.vendor == 'GENERIC');
+    final driverMapping = _isDriver && _driverVendor != 'ZK_TCP';
+    final showMapping = _isEdit ? (d!.vendor != 'ZK_ADMS' && d.vendor != 'ZK_TCP') : (custom || t?.vendor == 'GENERIC' || driverMapping);
     final showPull = _isEdit ? d!.isPull : (_mode == 'PULL' && custom);
-    final pullTemplate = !_isEdit && _mode == 'PULL' && t != null;
+    final pullTemplate = !_isEdit && _mode == 'PULL' && t != null && (t.vendor == 'HTTP_PULL' || t.vendor == 'ZK_TCP');
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
@@ -255,8 +353,8 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
                   decoration: InputDecoration(labelText: s.timeclockDeviceName, counterText: ''),
                   validator: (v) => (v ?? '').trim().isEmpty ? s.requiredField : null,
                 ),
-                if (t != null)
-                  for (final f in t.fields) ...[
+                if (t != null || (_isEdit && d!.isDriver && _tpl != null))
+                  for (final f in (_tpl ?? t)!.fields) ...[
                     const SizedBox(height: 12),
                     if (f.type == 'SELECT')
                       AppDropdown<String>(
@@ -269,7 +367,10 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
                       TextFormField(
                         controller: _fieldCtrls[f.key],
                         obscureText: f.type == 'PASSWORD',
-                        decoration: InputDecoration(labelText: _fieldLabel(s, f.key)),
+                        decoration: InputDecoration(
+                          labelText: f.key == 'host' && _driverVendor == 'ZK_TCP' ? s.timeclockFieldHostName : _fieldLabel(s, f.key),
+                          hintText: f.type == 'PASSWORD' && (d?.secretsSet.contains(f.key) ?? false) ? '••••••••' : null,
+                        ),
                         validator: (v) => f.required && (v ?? '').trim().isEmpty ? s.requiredField : null,
                       ),
                   ],
@@ -319,6 +420,26 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
                       ),
                     ],
                   ),
+                ],
+                if (_isDriver && _tpl != null) ...[
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton(
+                      onPressed: _testing || _saving ? null : _testConnection,
+                      child: _testing
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(s.timeclockTestConnection),
+                    ),
+                  ),
+                  if (_testResult != null) ...[
+                    const SizedBox(height: 8),
+                    Text(_testText(s, _testResult!),
+                        style: TextStyle(fontSize: 12, color: _testResult!.ok ? AppTheme.success : Theme.of(context).colorScheme.error)),
+                    for (final r in _testResult!.rows)
+                      Text('${r.code ?? ''}  ${r.at == null ? '' : DateFormat('dd/MM HH:mm:ss').format(r.at!)}',
+                          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  ],
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 8),

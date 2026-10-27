@@ -7354,6 +7354,65 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timeclockFieldScheme => 'Giao thức';
 
   @override
+  String get timeclockTplZktecoTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockTplWebSocket => 'WebSocket (nhận tin liên tục)';
+
+  @override
+  String get timeclockTplMqtt => 'MQTT (đăng ký chủ đề trên broker)';
+
+  @override
+  String get timeclockFieldPort => 'Cổng';
+
+  @override
+  String get timeclockFieldCommKey => 'Mật khẩu kết nối của máy (nếu có)';
+
+  @override
+  String get timeclockFieldUrl => 'Địa chỉ (ws:// hoặc wss://)';
+
+  @override
+  String get timeclockFieldToken => 'Token (nếu có)';
+
+  @override
+  String get timeclockFieldBrokerUrl => 'Địa chỉ broker (tcp:// hoặc ssl://)';
+
+  @override
+  String get timeclockFieldTopic => 'Chủ đề';
+
+  @override
+  String get timeclockTestConnection => 'Thử kết nối';
+
+  @override
+  String get timeclockTestOk => 'Kết nối được';
+
+  @override
+  String timeclockTestOkRows(int count) {
+    return 'Kết nối được, máy có $count bản ghi';
+  }
+
+  @override
+  String get timeclockTestOkNoMessages =>
+      'Kết nối được, chưa nhận được tin nào';
+
+  @override
+  String get timeclockTestOkBroker =>
+      'Kết nối được broker (chưa chứng minh máy chấm công đang gửi)';
+
+  @override
+  String timeclockTestFailed(String detail) {
+    return 'Không kết nối được: $detail';
+  }
+
+  @override
+  String timeclockLastSyncOk(String time) {
+    return 'Đồng bộ thành công lần cuối: $time';
+  }
+
+  @override
+  String get timeclockFieldHostName => 'Địa chỉ máy (IP hoặc tên)';
+
+  @override
   String get timeclockFieldHost => 'Địa chỉ máy (IP:cổng)';
 
   @override

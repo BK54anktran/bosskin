@@ -50,6 +50,9 @@ String timeclockTemplateLabel(AppLocalizations s, String id) => switch (id) {
       'HIKVISION_ISAPI' => s.timeclockTplHikvision,
       'ZKBIO_TIME' => s.timeclockTplZkbio,
       'SUPREMA_BIOSTAR2' => s.timeclockTplBiostar,
+      'ZKTECO_TCP' => s.timeclockTplZktecoTcp,
+      'WEBSOCKET_JSON' => s.timeclockTplWebSocket,
+      'MQTT_JSON' => s.timeclockTplMqtt,
       _ => id,
     };
 

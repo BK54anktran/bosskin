@@ -41,6 +41,13 @@ class TimeclockRepository {
         {'mapping': mapping.toJson(), 'sample': sample},
       );
 
+  /// Thử kết nối với cấu hình đang soạn (chưa lưu): không ghi gì, mã nhân viên trong xem trước đã che.
+  Future<TimeclockConnectionTest> testConnection(Map<String, dynamic> body) => _api.post(
+        '/timeclock/devices/test-connection',
+        (d) => TimeclockConnectionTest.fromJson(d as Map<String, dynamic>),
+        body,
+      );
+
   Future<void> deleteDevice(int id) => _api.delete('/timeclock/devices/$id');
 
   Future<TimeclockPunchPage> getPunches({

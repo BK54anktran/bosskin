@@ -7372,6 +7372,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeclockFieldScheme => 'Protocol';
 
   @override
+  String get timeclockTplZktecoTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockTplWebSocket => 'WebSocket (continuous messages)';
+
+  @override
+  String get timeclockTplMqtt => 'MQTT (subscribe to a topic on a broker)';
+
+  @override
+  String get timeclockFieldPort => 'Port';
+
+  @override
+  String get timeclockFieldCommKey => 'Device connection password (if any)';
+
+  @override
+  String get timeclockFieldUrl => 'Address (ws:// or wss://)';
+
+  @override
+  String get timeclockFieldToken => 'Token (if any)';
+
+  @override
+  String get timeclockFieldBrokerUrl => 'Broker address (tcp:// or ssl://)';
+
+  @override
+  String get timeclockFieldTopic => 'Topic';
+
+  @override
+  String get timeclockTestConnection => 'Test connection';
+
+  @override
+  String get timeclockTestOk => 'Connected';
+
+  @override
+  String timeclockTestOkRows(int count) {
+    return 'Connected, the device holds $count records';
+  }
+
+  @override
+  String get timeclockTestOkNoMessages => 'Connected, no messages received yet';
+
+  @override
+  String get timeclockTestOkBroker =>
+      'Connected to the broker (does not prove the timeclock is sending)';
+
+  @override
+  String timeclockTestFailed(String detail) {
+    return 'Could not connect: $detail';
+  }
+
+  @override
+  String timeclockLastSyncOk(String time) {
+    return 'Last successful sync: $time';
+  }
+
+  @override
+  String get timeclockFieldHostName => 'Device address (IP or name)';
+
+  @override
   String get timeclockFieldHost => 'Device address (IP:port)';
 
   @override

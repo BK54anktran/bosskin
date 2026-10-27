@@ -172,11 +172,13 @@ class _DeviceCard extends StatelessWidget {
                 if (d.serialNo != null) StatusBadge(label: d.serialNo!, color: AppTheme.textSecondary),
               ]),
               const SizedBox(height: 4),
-              if (d.isPull) ...[
+              if (d.isPull || d.isDriver) ...[
                 if (d.pullLastAt != null)
                   Text(s.timeclockLastPoll(timeclockDateTime(d.pullLastAt!)), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                 if (d.pullLastError != null)
                   Text(timeclockPullErrorLabel(s, d.pullLastError!), style: const TextStyle(fontSize: 12, color: AppTheme.error)),
+                if (d.pullLastError != null && d.lastSyncOkAt != null)
+                  Text(s.timeclockLastSyncOk(timeclockDateTime(d.lastSyncOkAt!)), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
               ] else if (d.lastSeenAt != null)
                 Text(s.timeclockLastSeen(timeclockDateTime(d.lastSeenAt!)), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
               Text(
@@ -188,7 +190,7 @@ class _DeviceCard extends StatelessWidget {
           PermissionGuard(
             permission: 'TIMECLOCK_MANAGE',
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (d.isPull)
+              if (d.isPull || d.vendor == 'ZK_TCP')
                 MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: IconButton(tooltip: s.timeclockPollNow, icon: const Icon(Icons.sync, size: 20), onPressed: onPoll),
