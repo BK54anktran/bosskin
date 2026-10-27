@@ -81,6 +81,14 @@ public class TimeclockController {
         return connector.syncNow(user, id);
     }
 
+    /** Thử kết nối với cấu hình đang soạn (chưa lưu). Không ghi lượt quẹt nào; mã nhân viên trong xem trước đã che. */
+    @PostMapping("/devices/test-connection")
+    public TimeclockDTO.ConnectionTestResponse testConnection(@Valid @RequestBody TimeclockDTO.ConnectionTestRequest req,
+                                                              @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return service.testConnection(user.getCompany().getId(), req);
+    }
+
     /** Mẫu cấu hình theo hãng (chọn mẫu, nhập vài trường). Chưa mẫu nào đối chiếu với máy thật. */
     @GetMapping("/templates")
     public List<TimeclockDTO.TemplateResponse> templates(@AuthenticationPrincipal User user) {

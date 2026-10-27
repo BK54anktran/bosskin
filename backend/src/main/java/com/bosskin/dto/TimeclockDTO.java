@@ -35,6 +35,15 @@ public class TimeclockDTO {
         private String pullLastError;
         /** Máy loại chung: đã có mã bí mật nhận dữ liệu. */
         private boolean hasToken;
+        /** Cấu hình riêng của driver (ZK_TCP, WEBSOCKET, MQTT…) — KHÔNG có bí mật; chỉ người quản lý mới thấy. */
+        private com.fasterxml.jackson.databind.JsonNode driverConfig;
+        /** Tên các bí mật đã lưu (vd. {@code commKey}) — không bao giờ trả giá trị. */
+        private java.util.List<String> secretsSet;
+        private Integer configVersion;
+        private LocalDateTime configUpdatedAt;
+        private LocalDateTime lastSyncOkAt;
+        private LocalDateTime lastErrorAt;
+        private LocalDateTime lastEventAt;
         /** Mã bí mật nhận dữ liệu — chỉ trả đúng một lần, khi tạo máy hoặc tạo lại mã; lần khác là null. */
         private String ingestToken;
     }
@@ -53,6 +62,10 @@ public class TimeclockDTO {
         private TimeclockMapping mapping;
         /** Cách gọi vào máy; bắt buộc với máy HTTP_PULL. Trống khi sửa = giữ nguyên; mật khẩu trống = giữ mật khẩu cũ. */
         private TimeclockPull pull;
+        /** Cấu hình của driver mới (ZK_TCP…): JSON object, không chứa bí mật. Trống khi sửa = giữ nguyên. */
+        private com.fasterxml.jackson.databind.JsonNode driverConfig;
+        /** Bí mật (vd. {@code commKey}): chỉ ghi. Thiếu khoá = giữ giá trị cũ; chuỗi rỗng = xoá. */
+        private java.util.Map<String, String> secrets;
         /** Chỉ dùng khi tạo; không đổi được sau đó. */
         @Size(max = 40)
         private String serialNo;
@@ -197,5 +210,34 @@ public class TimeclockDTO {
         private java.util.List<TemplateField> fields;
         private TimeclockMapping mapping;
         private TimeclockPull pull;
+    }
+
+    /** Thử kết nối: {@code deviceId} có thì dùng bí mật đã lưu của máy đó cho khoá không gửi kèm. Không ghi gì. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class ConnectionTestRequest {
+        @NotBlank @Size(max = 20)
+        private String vendor;
+        private Long deviceId;
+        private com.fasterxml.jackson.databind.JsonNode driverConfig;
+        private java.util.Map<String, String> secrets;
+        private TimeclockMapping mapping;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class ConnectionTestResponse {
+        private boolean ok;
+        /** Mã lỗi ngắn ({@code auth}, {@code timeout}, {@code connect}…); null = thành công. */
+        private String error;
+        /** Tổng số bản ghi máy trả về (gồm dòng không đọc được). */
+        private int total;
+        /** Vài dòng mới nhất; mã nhân viên đã che. */
+        private java.util.List<PreviewRow> rows;
+        private String note;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class PreviewRow {
+        private String code;
+        private LocalDateTime at;
     }
 }

@@ -14,8 +14,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.Socket;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +72,7 @@ public class ZkTcpDriver implements TimeclockDriver {
     public SyncResult poll(SyncContext ctx) {
         int[] invalid = {0};
         List<AttRecord> all = readAll(ctx.config(), ctx.secrets().get("commKey"), ctx.deadlineNanos(), invalid);
-        List<AttRecord> fresh = all.stream().filter(r -> !r.at().isBefore(ctx.from()) && !r.at().isAfter(ctx.now().plusMinutes(5)))
+        List<AttRecord> fresh = all.stream().filter(r -> !r.at().isBefore(ctx.from()))
             .sorted(Comparator.comparing(AttRecord::at)).toList();
         boolean truncated = fresh.size() > ctx.maxRecords();
         List<Incoming> out = fresh.stream().limit(ctx.maxRecords()).map(r -> toIncoming(r, ctx.device() == null ? null : ctx.device().getId())).toList();

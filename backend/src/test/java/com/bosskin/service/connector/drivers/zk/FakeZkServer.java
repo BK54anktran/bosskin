@@ -18,31 +18,31 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static com.bosskin.service.connector.drivers.zk.ZkProtocol.*;
 
 /** Máy ZKTeco giả cho test (chỉ lắng nghe 127.0.0.1): hiểu đúng các lệnh chỉ-đọc mà driver dùng, và có các kiểu hỏng cố ý. */
-final class FakeZkServer implements AutoCloseable {
+public final class FakeZkServer implements AutoCloseable {
 
-    enum Fault { NONE, HANG_ON_CONNECT, BAD_MAGIC, ATTLOG_ERROR, DROP_MID_STREAM, BAD_RECORD_SIZE, GARBAGE_TIME, OVERSIZE_FRAME }
+    public enum Fault { NONE, HANG_ON_CONNECT, BAD_MAGIC, ATTLOG_ERROR, DROP_MID_STREAM, BAD_RECORD_SIZE, GARBAGE_TIME, OVERSIZE_FRAME }
 
-    record Rec(String userId, LocalDateTime at) {}
+    public record Rec(String userId, LocalDateTime at) {}
 
     private final ServerSocket server;
     private final Thread thread;
     private volatile boolean closed;
-    final List<Rec> records = new ArrayList<>();
-    volatile Long password;          // null = máy không đặt mật khẩu
-    volatile boolean buffered = true; // false: máy đời cũ, từ chối đọc có bộ đệm
-    volatile int recordSize = 40;
-    volatile Fault fault = Fault.NONE;
-    final AtomicInteger connections = new AtomicInteger();
-    final AtomicInteger destructive = new AtomicInteger(); // số lệnh lạ / ghi mà client gửi (phải luôn 0)
+    public final List<Rec> records = new ArrayList<>();
+    public volatile Long password;          // null = máy không đặt mật khẩu
+    public volatile boolean buffered = true; // false: máy đời cũ, từ chối đọc có bộ đệm
+    public volatile int recordSize = 40;
+    public volatile Fault fault = Fault.NONE;
+    public final AtomicInteger connections = new AtomicInteger();
+    public final AtomicInteger destructive = new AtomicInteger(); // số lệnh lạ / ghi mà client gửi (phải luôn 0)
 
-    FakeZkServer() throws IOException {
+    public FakeZkServer() throws IOException {
         server = new ServerSocket(0, 5, InetAddress.getLoopbackAddress());
         thread = new Thread(this::loop, "fake-zk");
         thread.setDaemon(true);
         thread.start();
     }
 
-    int port() { return server.getLocalPort(); }
+    public int port() { return server.getLocalPort(); }
 
     private void loop() {
         while (!closed) {
