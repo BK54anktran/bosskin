@@ -23,3 +23,10 @@ python3 tools/timeclock-mock/mock_timeclock.py serve --port 9100 --pins 1001,100
 
 Gọi vào `127.0.0.1` / mạng riêng cần backend chạy với `TIMECLOCK_PULL_ALLOW_PRIVATE=true`. Giờ quẹt phải nằm trong khung chấm công
 của ca và sau ngày "Nhận lượt quẹt từ" của máy, nếu không lượt bị từ chối (có lý do ở tab Lượt quẹt). Trên Windows dùng `python` thay `python3`.
+
+## `zk_tcp_mock.py` — máy ZKTeco giả qua TCP 4370 (server gọi vào máy, loại `ZK_TCP`)
+
+```bash
+python3 tools/timeclock-mock/zk_tcp_mock.py --port 4370 --pins 1001,1002 [--password 123456] [--plain] [--fault hang|badmagic|attlog_error|drop]
+```
+Mỗi lần kết nối trả các lượt quẹt giả của vài phút trước. Chỉ lắng nghe 127.0.0.1; backend cần `TIMECLOCK_PULL_ALLOW_PRIVATE=true`. Mô phỏng theo mô tả giao thức (kiểm thử tự động nằm ở `ZkTcpDriverTest` với máy giả Java) — **chưa đối chiếu với máy thật hay thư viện pyzk**.
