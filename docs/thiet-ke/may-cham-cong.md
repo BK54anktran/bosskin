@@ -28,7 +28,7 @@ Trạng thái: **giai đoạn 1 đã làm xong phần backend + API trên `dev`*
    - Trước ngày `accept_from` của máy → `REJECTED` / `before_accept_from`.
    - Chưa ánh xạ mã → `UNMAPPED` (hiện ở danh sách chưa gán; gán xong thì xử lý lại các lượt của mã đó).
    - Nhân viên đã nghỉ việc → `REJECTED` / `employee_inactive`; giờ quẹt quá 5 phút sau giờ máy chủ → `time_in_future`.
-   - Cách một lượt đã ghi của cùng nhân viên < 120 giây → `DUPLICATE` (quẹt lặp, hai phía).
+   - Cách một lượt đã ghi của cùng nhân viên < 120 giây → `DUPLICATE` (quẹt lặp, hai phía). Quẹt sát sau lúc chấm vào (< 120 giây, kể cả chấm vào bằng app hoặc máy khác) cũng là `DUPLICATE`, không đóng dòng công.
    - Ngày công nằm trong kỳ đã khoá → `REJECTED` / `period_locked` (kiểm bằng `PeriodLockService.isLocked`, không ném lỗi).
    - Còn lại dùng **đúng logic chọn ca của chấm công bằng app** (`AttendancePunchService`, tách ra từ `AttendanceController`): có dòng công đang mở (đã vào, chưa ra) → chấm ra; không thì tìm ca đang trong khung chấm vào → chấm vào; ngày không có ca mà công ty bật "chấm công không cần xếp ca" → lượt không theo ca. Không khớp → `REJECTED` / `outside_window` hoặc `no_shift` (quản lý sửa công tay).
    - Dòng công đã duyệt → `REJECTED` / `already_approved`; không chọn được ca → `no_shift` (ngày không có ca), `already_punched` (ca đã đủ vào / ra), `outside_window` (ngoài khung chấm).
@@ -48,7 +48,7 @@ Hướng quẹt (vào / ra) của máy **không được tin**: nhiều máy đ�
 - `GET /devices`, `POST /devices`, `PUT /devices/{id}`, `DELETE /devices/{id}` (xoá mềm) — `TIMECLOCK_VIEW` / `TIMECLOCK_MANAGE`.
 - `GET /punches?from&to&status&deviceId&employeeId&page&size` — theo phạm vi phòng ban của nhân viên (lượt chưa ánh xạ chỉ người xem cả công ty thấy); mặc định 7 ngày gần nhất.
 - `GET /unmapped` (mã chưa gán + số lượt + lần cuối), `POST /unmapped/{code}/assign {employeeId}` — gán mã cho nhân viên (kiểm phạm vi + không trùng mã) rồi xử lý lại mọi lượt của mã đó theo thứ tự thời gian.
-- `POST /punches/reprocess {from,to}` — xử lý lại các lượt `REJECTED` / `UNMAPPED` trong khoảng ≤ 62 ngày (sau khi mở khoá kỳ, bổ sung ca…). Gán mã và xử lý lại cần xem được cả công ty.
+- `POST /punches/reprocess {from,to}` — xử lý lại các lượt `REJECTED` / `UNMAPPED` trong khoảng ≤ 62 ngày (sau khi mở khoá kỳ, bổ sung ca…). Luôn đọc lại `accept_from` của máy: lượt cũ hơn vẫn bị từ chối, hạ ngày nhận rồi xử lý lại thì lịch sử mới được ghi. Gán mã và xử lý lại cần xem được cả công ty.
 - `PUT /api/v1/employees/{id}` nhận `timeclockCode` (null = giữ, rỗng = xoá).
 
 ## Kiểm thử

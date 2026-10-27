@@ -276,6 +276,50 @@ class TimeclockAdmsTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Xử lý lại không vượt ngày nhận của máy: lượt cũ vẫn bị từ chối; hạ ngày nhận rồi xử lý lại thì mới ghi vào công")
+    void reprocess_respectsAcceptFrom() {
+        var s = setup();
+        s.c().assign(s.emp(), "HC", MON);
+        var created = api.post(s.c().adminToken, "/api/v1/timeclock/devices",
+            Map.of("serialNo", "OLD" + System.nanoTime(), "name", "Máy mới", "acceptFrom", "2026-12-01")).expectOk();
+        clock.set(MON.atTime(8, 30));
+        push(created.text("serialNo"), "ATTLOG", line("1001", MON.atTime(7, 58)));
+        assertThat(punches(s.c()).get(0).path("reason").asText()).isEqualTo("error.timeclock.before_accept_from");
+
+        var again = api.post(s.c().adminToken, "/api/v1/timeclock/punches/reprocess",
+            Map.of("from", "2026-11-01", "to", "2026-11-30")).expectOk();
+        assertThat(again.body().path("applied").asInt()).isEqualTo(0);
+        assertThat(again.body().path("rejected").asInt()).isEqualTo(1);
+        assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).isEmpty();
+
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + created.id(),
+            Map.of("name", "Máy mới", "acceptFrom", "2026-01-01")).expectOk();
+        var lowered = api.post(s.c().adminToken, "/api/v1/timeclock/punches/reprocess",
+            Map.of("from", "2026-11-01", "to", "2026-11-30")).expectOk();
+        assertThat(lowered.body().path("applied").asInt()).isEqualTo(1);
+        assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Chấm vào bằng app rồi máy quẹt sát sau (< 2 phút) là quẹt lặp, không đóng dòng công; lượt 17:05 mới là chấm ra")
+    void appCheckIn_thenDeviceSwipe_isDuplicate() {
+        var s = setup();
+        s.c().assign(s.emp(), "HC", MON);
+        clock.set(MON.atTime(7, 58));
+        api.post(s.c().tokenOf(s.emp()), "/api/v1/attendances/self/check-in", Map.of()).expectOk();
+
+        clock.set(MON.atTime(8, 0));
+        push(s.serial(), "ATTLOG", line("1001", MON.atTime(7, 59)));
+        assertThat(statuses(punches(s.c()))).containsExactly("DUPLICATE");
+        assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON).get(0).getCheckOut()).isNull();
+
+        clock.set(MON.atTime(17, 10));
+        push(s.serial(), "ATTLOG", line("1001", MON.atTime(17, 5)));
+        assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON).get(0).getCheckOut()).isEqualTo(MON.atTime(17, 5));
+        assertThat(statuses(punches(s.c()))).containsExactlyInAnyOrder("DUPLICATE", "APPLIED");
+    }
+
+    @Test
     @DisplayName("Dòng sai định dạng bị bỏ, các dòng đúng trong cùng lô vẫn được nhận; thân quá lớn bị từ chối")
     void malformedLines_andOversize() throws Exception {
         var s = setup();

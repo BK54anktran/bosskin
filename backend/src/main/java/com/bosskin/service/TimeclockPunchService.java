@@ -61,7 +61,7 @@ public class TimeclockPunchService {
             .company(company).device(device).code(code).punchedAt(at)
             .raw(raw == null ? null : raw.substring(0, Math.min(raw.length(), 255)))
             .status(TimeclockPunch.Status.REJECTED).build();
-        if (at.toLocalDate().isBefore(device.getAcceptFrom())) {
+        if (beforeAccept(p)) {
             reject(p, "before_accept_from");
         } else {
             Employee emp = employeeRepo.findByCompanyIdAndTimeclockCode(company.getId(), code).orElse(null);
@@ -92,7 +92,9 @@ public class TimeclockPunchService {
         }
         Company company = p.getCompany();
         Employee emp = employeeRepo.findByCompanyIdAndTimeclockCode(company.getId(), p.getCode()).orElse(null);
-        if (emp == null) {
+        if (beforeAccept(p)) {
+            reject(p, "before_accept_from");   // đọc lại ngày nhận của máy: hạ ngày này rồi xử lý lại thì lịch sử mới được ghi
+        } else if (emp == null) {
             p.setEmployee(null);
             p.setStatus(TimeclockPunch.Status.UNMAPPED);
             p.setReason(null);
@@ -121,6 +123,12 @@ public class TimeclockPunchService {
         if (target == null) { reject(p, noTargetReason(emp, company, at)); return; }
         Attendance att = target.attendance();
         if (att.isApproved()) { reject(p, "already_approved"); return; }
+        // Quẹt sát sau lúc chấm vào (kể cả chấm vào bằng app hoặc máy khác) là quẹt lặp, không phải chấm ra
+        if (isOut && att.getCheckIn() != null && at.isBefore(att.getCheckIn().plusSeconds(DEBOUNCE_SECONDS))) {
+            p.setStatus(TimeclockPunch.Status.DUPLICATE);
+            p.setReason(null);
+            return;
+        }
         if (periodLockService.isLocked(company.getId(), att.getDate())) { reject(p, "period_locked"); return; }
         if (isOut) {
             att.setCheckOut(at);
@@ -144,6 +152,11 @@ public class TimeclockPunchService {
             if (existing != null && existing.getCheckIn() != null && existing.getCheckOut() != null) return "already_punched";
         }
         return "outside_window";
+    }
+
+    /** Lượt quẹt trước ngày máy bắt đầu nhận dữ liệu (đọc từ máy mỗi lần, nên đổi ngày nhận rồi xử lý lại là có hiệu lực). */
+    private static boolean beforeAccept(TimeclockPunch p) {
+        return p.getPunchedAt().toLocalDate().isBefore(p.getDevice().getAcceptFrom());
     }
 
     private static void reject(TimeclockPunch p, String reason) {

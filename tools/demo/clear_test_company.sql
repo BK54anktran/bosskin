@@ -29,6 +29,8 @@ UPDATE roles        SET role_view_department_id = NULL WHERE company_id = @cid;
 UPDATE leave_requests SET parent_id = NULL WHERE company_id = @cid;
 
 -- 2. Chấm công, phép, ca
+DELETE FROM timeclock_punches WHERE company_id = @cid;
+DELETE FROM timeclock_devices WHERE company_id = @cid;
 DELETE al FROM attendance_approve_leaves al JOIN attendances a ON a.id = al.attendance_id
   JOIN employees e ON e.id = a.employee_id WHERE e.company_id = @cid;
 DELETE al FROM attendance_approve_leaves al JOIN leave_requests r ON r.id = al.leave_request_id WHERE r.company_id = @cid;
