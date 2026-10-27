@@ -7563,6 +7563,42 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get timeclockPullErrAuth => 'Sai mật khẩu hoặc chưa được cấp quyền';
+
+  @override
+  String get timeclockPullErrClosed => 'Kết nối bị đóng';
+
+  @override
+  String get timeclockPullErrProtocol => 'Máy trả dữ liệu không đúng giao thức';
+
+  @override
+  String get timeclockPullErrDevice => 'Máy báo lỗi';
+
+  @override
+  String get timeclockPullErrTooLarge => 'Dữ liệu quá lớn';
+
+  @override
+  String get timeclockPullErrIngest => 'Ghi lượt quẹt không thành công';
+
+  @override
+  String get timeclockPullErrConfig => 'Cấu hình chưa hợp lệ';
+
+  @override
+  String get timeclockPullErrTls => 'Lỗi chứng chỉ bảo mật (TLS)';
+
+  @override
+  String get timeclockVendorZkTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockVendorWebSocket => 'WebSocket';
+
+  @override
+  String get timeclockVendorMqtt => 'MQTT';
+
+  @override
+  String get auditActTimeclockDeviceTest => 'Thử kết nối máy chấm công';
+
+  @override
   String get timeclockPullLogin => 'Đăng nhập lấy token';
 
   @override

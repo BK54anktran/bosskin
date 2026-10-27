@@ -13955,6 +13955,78 @@ abstract class AppLocalizations {
   /// **'Lỗi: {code}'**
   String timeclockPullErrOther(String code);
 
+  /// No description provided for @timeclockPullErrAuth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai mật khẩu hoặc chưa được cấp quyền'**
+  String get timeclockPullErrAuth;
+
+  /// No description provided for @timeclockPullErrClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối bị đóng'**
+  String get timeclockPullErrClosed;
+
+  /// No description provided for @timeclockPullErrProtocol.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy trả dữ liệu không đúng giao thức'**
+  String get timeclockPullErrProtocol;
+
+  /// No description provided for @timeclockPullErrDevice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy báo lỗi'**
+  String get timeclockPullErrDevice;
+
+  /// No description provided for @timeclockPullErrTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu quá lớn'**
+  String get timeclockPullErrTooLarge;
+
+  /// No description provided for @timeclockPullErrIngest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lượt quẹt không thành công'**
+  String get timeclockPullErrIngest;
+
+  /// No description provided for @timeclockPullErrConfig.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấu hình chưa hợp lệ'**
+  String get timeclockPullErrConfig;
+
+  /// No description provided for @timeclockPullErrTls.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi chứng chỉ bảo mật (TLS)'**
+  String get timeclockPullErrTls;
+
+  /// No description provided for @timeclockVendorZkTcp.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKTeco (TCP 4370)'**
+  String get timeclockVendorZkTcp;
+
+  /// No description provided for @timeclockVendorWebSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'WebSocket'**
+  String get timeclockVendorWebSocket;
+
+  /// No description provided for @timeclockVendorMqtt.
+  ///
+  /// In vi, this message translates to:
+  /// **'MQTT'**
+  String get timeclockVendorMqtt;
+
+  /// No description provided for @auditActTimeclockDeviceTest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử kết nối máy chấm công'**
+  String get auditActTimeclockDeviceTest;
+
   /// No description provided for @timeclockPullLogin.
   ///
   /// In vi, this message translates to:

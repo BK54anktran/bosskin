@@ -7581,6 +7581,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get timeclockPullErrAuth => 'Wrong password or not authorised';
+
+  @override
+  String get timeclockPullErrClosed => 'Connection closed';
+
+  @override
+  String get timeclockPullErrProtocol =>
+      'The device sent data that does not follow the protocol';
+
+  @override
+  String get timeclockPullErrDevice => 'The device reported an error';
+
+  @override
+  String get timeclockPullErrTooLarge => 'Data too large';
+
+  @override
+  String get timeclockPullErrIngest => 'Saving the punch failed';
+
+  @override
+  String get timeclockPullErrConfig => 'The configuration is not valid';
+
+  @override
+  String get timeclockPullErrTls => 'Security certificate (TLS) error';
+
+  @override
+  String get timeclockVendorZkTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockVendorWebSocket => 'WebSocket';
+
+  @override
+  String get timeclockVendorMqtt => 'MQTT';
+
+  @override
+  String get auditActTimeclockDeviceTest => 'Test timeclock connection';
+
+  @override
   String get timeclockPullLogin => 'Log in to get a token';
 
   @override

@@ -57,6 +57,9 @@ String timeclockVendorLabel(AppLocalizations s, String vendor) => switch (vendor
       'ZK_ADMS' => s.timeclockVendorZk,
       'GENERIC' => s.timeclockVendorGeneric,
       'HTTP_PULL' => s.timeclockVendorPull,
+      'ZK_TCP' => s.timeclockVendorZkTcp,
+      'WEBSOCKET' => s.timeclockVendorWebSocket,
+      'MQTT' => s.timeclockVendorMqtt,
       _ => vendor,
     };
 
@@ -72,6 +75,14 @@ String timeclockPullErrorLabel(AppLocalizations s, String code) {
     'body_invalid' => s.timeclockPullErrBody,
     'truncated' => s.timeclockPullErrTruncated,
     'secret' => s.timeclockPullErrSecret,
+    'auth' => s.timeclockPullErrAuth,
+    'closed' => s.timeclockPullErrClosed,
+    'protocol' => s.timeclockPullErrProtocol,
+    'device_error' => s.timeclockPullErrDevice,
+    'too_large' => s.timeclockPullErrTooLarge,
+    'ingest' => s.timeclockPullErrIngest,
+    'config' => s.timeclockPullErrConfig,
+    'tls' => s.timeclockPullErrTls,
     _ => s.timeclockPullErrOther(code),
   };
 }

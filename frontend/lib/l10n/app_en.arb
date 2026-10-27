@@ -2568,6 +2568,18 @@
   "timeclockPullErrSecret": "Password must be re-entered",
   "timeclockPullErrOther": "Error: {code}",
   "@timeclockPullErrOther": {"placeholders": {"code": {"type": "String"}}},
+  "timeclockPullErrAuth": "Wrong password or not authorised",
+  "timeclockPullErrClosed": "Connection closed",
+  "timeclockPullErrProtocol": "The device sent data that does not follow the protocol",
+  "timeclockPullErrDevice": "The device reported an error",
+  "timeclockPullErrTooLarge": "Data too large",
+  "timeclockPullErrIngest": "Saving the punch failed",
+  "timeclockPullErrConfig": "The configuration is not valid",
+  "timeclockPullErrTls": "Security certificate (TLS) error",
+  "timeclockVendorZkTcp": "ZKTeco (TCP 4370)",
+  "timeclockVendorWebSocket": "WebSocket",
+  "timeclockVendorMqtt": "MQTT",
+  "auditActTimeclockDeviceTest": "Test timeclock connection",
   "timeclockPullLogin": "Log in to get a token",
   "timeclockPullPaging": "Paging"
 }

@@ -2575,6 +2575,18 @@
   "timeclockPullErrSecret": "Cần nhập lại mật khẩu",
   "timeclockPullErrOther": "Lỗi: {code}",
   "@timeclockPullErrOther": {"placeholders": {"code": {"type": "String"}}},
+  "timeclockPullErrAuth": "Sai mật khẩu hoặc chưa được cấp quyền",
+  "timeclockPullErrClosed": "Kết nối bị đóng",
+  "timeclockPullErrProtocol": "Máy trả dữ liệu không đúng giao thức",
+  "timeclockPullErrDevice": "Máy báo lỗi",
+  "timeclockPullErrTooLarge": "Dữ liệu quá lớn",
+  "timeclockPullErrIngest": "Ghi lượt quẹt không thành công",
+  "timeclockPullErrConfig": "Cấu hình chưa hợp lệ",
+  "timeclockPullErrTls": "Lỗi chứng chỉ bảo mật (TLS)",
+  "timeclockVendorZkTcp": "ZKTeco (TCP 4370)",
+  "timeclockVendorWebSocket": "WebSocket",
+  "timeclockVendorMqtt": "MQTT",
+  "auditActTimeclockDeviceTest": "Thử kết nối máy chấm công",
   "timeclockPullLogin": "Đăng nhập lấy token",
   "timeclockPullPaging": "Phân trang"
 }
