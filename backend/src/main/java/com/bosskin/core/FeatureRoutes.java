@@ -22,6 +22,7 @@ public final class FeatureRoutes {
         any("/api/v1/attendances/recalculate-bands", CompanyFeatures.TIME_BAND),
         any("/api/v1/attendances/self/**", CompanyFeatures.ATT_SELF),
         any("/api/v1/attendance-requests/**", CompanyFeatures.ATT_REQUEST),
+        any("/api/v1/timeclock/**", CompanyFeatures.TIMECLOCK),
         any("/api/v1/attendance-periods/**", CompanyFeatures.ATT_SHEET),
         any("/api/v1/attendances/**", CompanyFeatures.ATT_SHEET),
         any("/api/v1/employees/*/locations/**", CompanyFeatures.ATT_GEOFENCE),

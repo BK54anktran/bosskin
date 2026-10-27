@@ -13252,6 +13252,72 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thực thi lại hành động đơn quy trình'**
   String get auditActWorkflowActionRetry;
+
+  /// No description provided for @featureTimeclock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chấm công'**
+  String get featureTimeclock;
+
+  /// No description provided for @permModuleTimeclock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chấm công'**
+  String get permModuleTimeclock;
+
+  /// No description provided for @permUiTimeclockView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem máy chấm công và lượt quẹt'**
+  String get permUiTimeclockView;
+
+  /// No description provided for @permDescTimeclockView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem danh sách máy chấm công và lượt quẹt của nhân viên trong phạm vi phòng ban được chọn'**
+  String get permDescTimeclockView;
+
+  /// No description provided for @permUiTimeclockManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý máy chấm công'**
+  String get permUiTimeclockManage;
+
+  /// No description provided for @permDescTimeclockManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)'**
+  String get permDescTimeclockManage;
+
+  /// No description provided for @auditActTimeclockDeviceCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm máy chấm công'**
+  String get auditActTimeclockDeviceCreate;
+
+  /// No description provided for @auditActTimeclockDeviceUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa máy chấm công'**
+  String get auditActTimeclockDeviceUpdate;
+
+  /// No description provided for @auditActTimeclockDeviceDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá máy chấm công'**
+  String get auditActTimeclockDeviceDelete;
+
+  /// No description provided for @auditActTimeclockAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán mã máy chấm công cho nhân viên'**
+  String get auditActTimeclockAssign;
+
+  /// No description provided for @auditActTimeclockReprocess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý lại lượt quẹt máy chấm công'**
+  String get auditActTimeclockReprocess;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,102 @@
+package com.bosskin.controller;
+
+import com.bosskin.dto.TimeclockDTO;
+import com.bosskin.entity.TimeclockPunch;
+import com.bosskin.entity.User;
+import com.bosskin.service.TimeclockService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * Máy chấm công (V59). Xem: TIMECLOCK_VIEW (lượt quẹt lọc theo phạm vi phòng ban); thêm / sửa máy, gán mã chưa ánh xạ,
+ * xử lý lại: TIMECLOCK_MANAGE (cần TIMECLOCK_VIEW trước; gán mã và xử lý lại còn cần xem được cả công ty).
+ * Máy gửi dữ liệu qua cổng riêng {@link IclockController}, không qua đây.
+ */
+@RestController
+@RequestMapping("/api/v1/timeclock")
+@RequiredArgsConstructor
+public class TimeclockController {
+
+    private final TimeclockService service;
+
+    @GetMapping("/devices")
+    public List<TimeclockDTO.DeviceResponse> devices(@AuthenticationPrincipal User user) {
+        require(user, "TIMECLOCK_VIEW");
+        return service.listDevices(user.getCompany().getId());
+    }
+
+    @PostMapping("/devices")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TimeclockDTO.DeviceResponse createDevice(@Valid @RequestBody TimeclockDTO.DeviceUpsert req, @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return service.createDevice(user.getCompany().getId(), req);
+    }
+
+    @PutMapping("/devices/{id}")
+    public TimeclockDTO.DeviceResponse updateDevice(@PathVariable Long id, @Valid @RequestBody TimeclockDTO.DeviceUpsert req,
+                                                    @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return service.updateDevice(id, user.getCompany().getId(), req);
+    }
+
+    @DeleteMapping("/devices/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDevice(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        requireManage(user);
+        service.deleteDevice(id, user.getCompany().getId());
+    }
+
+    @GetMapping("/punches")
+    public Page<TimeclockDTO.PunchResponse> punches(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) TimeclockPunch.Status status,
+            @RequestParam(required = false) Long deviceId,
+            @RequestParam(required = false) Long employeeId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size,
+            @AuthenticationPrincipal User user) {
+        require(user, "TIMECLOCK_VIEW");
+        return service.listPunches(user, from, to, status, deviceId, employeeId, page, size);
+    }
+
+    @GetMapping("/unmapped")
+    public List<TimeclockDTO.UnmappedResponse> unmapped(@AuthenticationPrincipal User user) {
+        requireManage(user);
+        return service.unmapped(user);
+    }
+
+    @PostMapping("/unmapped/{code}/assign")
+    public TimeclockDTO.ReprocessResult assign(@PathVariable String code, @Valid @RequestBody TimeclockDTO.AssignRequest req,
+                                               @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return service.assign(user, code, req.getEmployeeId());
+    }
+
+    @PostMapping("/punches/reprocess")
+    public TimeclockDTO.ReprocessResult reprocess(@Valid @RequestBody TimeclockDTO.ReprocessRequest req, @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return service.reprocess(user, req.getFrom(), req.getTo());
+    }
+
+    /** Quản lý cần có Xem trước, rồi mới tới Quản lý. */
+    private static void requireManage(User user) {
+        require(user, "TIMECLOCK_VIEW");
+        require(user, "TIMECLOCK_MANAGE");
+    }
+
+    private static void require(User user, String permission) {
+        if (user == null || !user.hasPermission(permission)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+    }
+}

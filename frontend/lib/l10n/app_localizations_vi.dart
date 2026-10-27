@@ -7181,4 +7181,39 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get auditActWorkflowActionRetry =>
       'Thực thi lại hành động đơn quy trình';
+
+  @override
+  String get featureTimeclock => 'Máy chấm công';
+
+  @override
+  String get permModuleTimeclock => 'Máy chấm công';
+
+  @override
+  String get permUiTimeclockView => 'Xem máy chấm công và lượt quẹt';
+
+  @override
+  String get permDescTimeclockView =>
+      'Xem danh sách máy chấm công và lượt quẹt của nhân viên trong phạm vi phòng ban được chọn';
+
+  @override
+  String get permUiTimeclockManage => 'Quản lý máy chấm công';
+
+  @override
+  String get permDescTimeclockManage =>
+      'Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)';
+
+  @override
+  String get auditActTimeclockDeviceCreate => 'Thêm máy chấm công';
+
+  @override
+  String get auditActTimeclockDeviceUpdate => 'Sửa máy chấm công';
+
+  @override
+  String get auditActTimeclockDeviceDelete => 'Xoá máy chấm công';
+
+  @override
+  String get auditActTimeclockAssign => 'Gán mã máy chấm công cho nhân viên';
+
+  @override
+  String get auditActTimeclockReprocess => 'Xử lý lại lượt quẹt máy chấm công';
 }

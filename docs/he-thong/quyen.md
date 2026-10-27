@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-57 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+59 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -132,6 +132,13 @@
 | `WORK_LOCATION_VIEW` | Xem danh mục địa điểm làm việc | `SHIFT_VIEW` | 9 | permission_labels, report_screen, shift_screen |
 | `WORK_LOCATION_MANAGE` | Tạo / sửa / xoá địa điểm làm việc | `WORK_LOCATION_VIEW` | 3 | permission_labels, work_location_form_dialog, work_location_tab |
 | `WORK_LOCATION_ASSIGN` | Gán địa điểm làm việc khi xếp ca | `WORK_LOCATION_VIEW` | 4 | permission_labels, shift_screen |
+
+## TIMECLOCK
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `TIMECLOCK_VIEW` | Xem máy chấm công và lượt quẹt (theo phạm vi phòng ban) |  | 8 | permission_labels, roles_screen |
+| `TIMECLOCK_MANAGE` | Thêm / sửa máy chấm công, gán mã chưa ánh xạ, xử lý lại lượt quẹt | `TIMECLOCK_VIEW` | 6 | permission_labels |
 
 ## USER
 

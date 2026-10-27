@@ -111,6 +111,12 @@ Bảng dưới viết cho AWS; trên Vibe Host: sức khoẻ = healthcheck của
 | Khách hàng mới | Tạo công ty ở `/admin`, chuyển dữ liệu theo [chuyen-du-lieu.md](../chuyen-du-lieu.md), nghiệm thu theo [uat-kich-ban.md](../uat-kich-ban.md) |
 | Tài khoản | Đặt lại mật khẩu, gỡ 2FA, xuất mật khẩu tạm: runbook mục 11, 14 |
 
+## Máy chấm công (V59, chỉ thử trên `dev`)
+- Máy họ ZKTeco / Ronald Jack có chế độ "đẩy lên server" (ADMS / Cloud): đặt địa chỉ server là `api.bosskin.io.vn`, cổng 443, bật HTTPS (nếu firmware chỉ hỗ trợ HTTP thì phải thử riêng — một số firmware không nhận chứng chỉ tự ký), bật "tên miền". Máy gọi `/iclock/cdata` (không nằm dưới `/api/v1`, không cần đăng nhập).
+- Trước đó admin công ty phải khai báo máy (số serial in trên máy / trong menu thông tin máy) ở `/api/v1/timeclock/devices`; máy chưa khai báo bị bỏ qua. Máy phải đặt đúng giờ và đúng múi giờ của công ty (máy gửi giờ địa phương, không kèm múi giờ).
+- Tính năng `TIMECLOCK` do system admin bật cho công ty. Thân yêu cầu ≤ 1 MB / 2000 dòng mỗi lần; máy gửi lại thì bỏ qua lượt đã có.
+- Chưa kiểm chứng trên máy thật: phản hồi bắt tay (`GET /iclock/cdata?options=all`), tham số `Stamp`, định dạng dòng ngoài `PIN⇥giờ⇥trạng thái⇥xác thực`. Kết nối máy thật đầu tiên phải theo dõi log `TimeclockAdmsService` / `IclockController` và bảng `timeclock_punches`.
+
 ## Giới hạn hiện tại cần biết
 
 - Job chạy nền chạy trên mọi máy EB → trước khi tăng lên > 1 máy cần khoá phân tán.

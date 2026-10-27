@@ -1,0 +1,63 @@
+# Kết nối máy chấm công (thiết kế, 27/10/2026 — nhánh `dev`)
+
+Trạng thái: **giai đoạn 1 đã làm xong phần backend + API trên `dev`** (nhận dữ liệu từ máy họ ZKTeco/ADMS, ghép vào công, quản lý máy, gán mã). Chưa có màn hình FE (làm sau khi chủ dự án duyệt ảnh). **Giao thức ADMS chưa kiểm chứng trên máy thật**: phần ghép công đã có test (`TimeclockAdmsTest`), phần phản hồi bắt tay / `Stamp` lấy từ bản cài mã nguồn mở.
+
+## Mục tiêu và phạm vi
+- Nhân viên không có điện thoại thông minh (xưởng, công nhân) vẫn chấm công được bằng máy vân tay / khuôn mặt; dữ liệu máy đi vào **đúng bảng công đang dùng** (`attendances`), nên duyệt công, làm tròn, tăng ca, khung giờ, lương không phải làm lại.
+- Tách phần "nói chuyện với từng hãng" khỏi phần "tính công": mọi hãng quy về một **lượt quẹt chuẩn** (`timeclock_punches`); phần ghép công chỉ đọc lượt quẹt chuẩn.
+- Giai đoạn 1 chỉ làm bộ chuyển đổi **ZKTeco ADMS / iClock** (máy tự đẩy dữ liệu; cũng là giao thức của Ronald Jack, eSSL, Anviz…). Hãng khác (Hikvision ISAPI, kéo qua LAN bằng chương trình trung gian, nhập file) thêm sau bằng bộ chuyển đổi mới, không đổi phần ghép công.
+- **Không** làm trong giai đoạn 1: đẩy danh sách nhân viên xuống máy, ảnh chụp lúc quẹt, chương trình trung gian tại khách, Hikvision, nhập file từ máy, màn hình quản lý (xem "Chưa làm").
+
+## Nguồn tham khảo giao thức (chưa có đặc tả chính thức của hãng — phải thử trên máy thật)
+- ADMS: máy gọi `GET /iclock/cdata?SN=…&options=all&pushver=…` (bắt tay), `POST /iclock/cdata?SN=…&table=ATTLOG&Stamp=…` (lượt quẹt, mỗi dòng `PIN⇥YYYY-MM-DD HH:MM:SS⇥status⇥verify⇥…`), `GET /iclock/getrequest?SN=…` (lệnh / nhịp tim), `POST /iclock/devicecmd`, `GET /iclock/ping`, `POST /iclock/fdata`. Phản hồi nhận lượt quẹt: `OK: 1` (một số firmware cần `OK:<số dòng>`).
+- Nguồn: gói `tanemrahman/zkteco-adms`, mô-đun Odoo "ADMS Push Attendance" (cộng đồng). Cần đối chiếu với tài liệu PUSH SDK của hãng và máy thật trước khi cam kết với khách.
+
+## Mô hình dữ liệu (migration V59)
+- `timeclock_devices`: `company_id`, `vendor` (`ZK_ADMS`), `serial_no` (unique toàn hệ thống — máy chỉ gửi số serial), `name`, `active`, `accept_from` (chỉ nhận lượt quẹt từ ngày này), `last_seen_at`, `last_ip`, `last_punch_at`. Không xoá mềm: máy đã có lượt quẹt chỉ tắt được (`error.timeclock.device_in_use`), máy chưa dùng xoá được.
+- `timeclock_punches` (lượt quẹt thô, **không bao giờ xoá**; chỉ ghi lại để chạy lại): `company_id`, `device_id`, `code` (mã trên máy, PIN), `punched_at` (giờ địa phương công ty, `datetime(0)`), `raw` (dòng gốc ≤ 255 ký tự; hướng vào / ra và kiểu xác thực của máy nằm trong đó, **không dùng để ghép**), `employee_id` (NULL nếu chưa ánh xạ), `status` (`APPLIED` | `DUPLICATE` | `UNMAPPED` | `REJECTED`), `reason` (mã lỗi `error.timeclock.*`), `attendance_id`, `created_at` (= lúc nhận). Unique `(device_id, code, punched_at)` → máy gửi lại không tạo trùng.
+- `employees.timeclock_code` (NULL = chưa có mã trên máy; unique theo công ty bằng cột sinh `timeclock_code_key`, giống các unique khác có xoá mềm). Một mã dùng chung cho mọi máy của công ty.
+- Không thêm cột vào `attendances`: lượt chấm nào đến từ máy nào tra ngược qua `timeclock_punches.attendance_id` (hiện ở popup chi tiết: chưa làm).
+- Quyền (nhóm `TIMECLOCK`): `TIMECLOCK_VIEW` (xem máy + lượt quẹt, theo phạm vi phòng ban của nhân viên), `TIMECLOCK_MANAGE` (thêm / sửa / tắt máy, gán mã chưa ánh xạ; cần `TIMECLOCK_VIEW`). Cấp sẵn cho Admin hiện có.
+- Tính năng công ty `TIMECLOCK` (nhóm ATTENDANCE, cần `ATT_SHEET`), system admin bật / tắt ở "Sửa công ty". Tắt → API quản lý 403 `error.company.feature_disabled`, máy gửi lên thì bị từ chối như máy lạ.
+
+## Luồng nhận dữ liệu (ADMS)
+1. Admin công ty khai báo máy: số serial + tên (+ ngày bắt đầu nhận). Máy chưa khai báo / bị tắt / công ty tắt tính năng hoặc dùng thử hết hạn → **bị bỏ qua** (trả `OK` để máy không thử lại vô hạn, ghi log mức debug) — không tạo dữ liệu.
+2. Máy gọi `/iclock/cdata` (không cần đăng nhập, không phải `/api/v1`): xác định máy bằng `SN`. `last_seen_at` / `last_ip` cập nhật mỗi lần gọi.
+3. Mỗi dòng ATTLOG đọc được (regex mã + ngày + giờ; dòng sai bị bỏ): sắp theo giờ, lưu thô rồi **xử lý ngay**, mỗi lượt một giao dịch riêng (`REQUIRES_NEW`, `READ_COMMITTED`, khoá dòng nhân viên) — dòng lỗi không làm hỏng cả lô, hai máy đẩy cùng lúc không cùng ghi một dòng công. Lỗi hệ thống thì ném ra để máy gửi lại cả lô (lượt đã lưu được bỏ qua nhờ unique).
+4. Xử lý một lượt quẹt (`TimeclockPunchService.apply`):
+   - Trước ngày `accept_from` của máy → `REJECTED` / `before_accept_from`.
+   - Chưa ánh xạ mã → `UNMAPPED` (hiện ở danh sách chưa gán; gán xong thì xử lý lại các lượt của mã đó).
+   - Nhân viên đã nghỉ việc → `REJECTED` / `employee_inactive`; giờ quẹt quá 5 phút sau giờ máy chủ → `time_in_future`.
+   - Cách một lượt đã ghi của cùng nhân viên < 120 giây → `DUPLICATE` (quẹt lặp, hai phía).
+   - Ngày công nằm trong kỳ đã khoá → `REJECTED` / `period_locked` (kiểm bằng `PeriodLockService.isLocked`, không ném lỗi).
+   - Còn lại dùng **đúng logic chọn ca của chấm công bằng app** (`AttendancePunchService`, tách ra từ `AttendanceController`): có dòng công đang mở (đã vào, chưa ra) → chấm ra; không thì tìm ca đang trong khung chấm vào → chấm vào; ngày không có ca mà công ty bật "chấm công không cần xếp ca" → lượt không theo ca. Không khớp → `REJECTED` / `outside_window` hoặc `no_shift` (quản lý sửa công tay).
+   - Dòng công đã duyệt → `REJECTED` / `already_approved`; không chọn được ca → `no_shift` (ngày không có ca), `already_punched` (ca đã đủ vào / ra), `outside_window` (ngoài khung chấm).
+   - Trạng thái đi muộn tính như app (`checkInStatus`). Không kiểm GPS / gắn thiết bị / ghi chú (không áp dụng cho máy). **Không gửi thông báo đi muộn / về sớm** cho lượt quẹt từ máy (dữ liệu có thể đến muộn hàng giờ).
+5. Phản hồi `OK: <số dòng đọc được>`. Bắt tay `GET /iclock/cdata?SN=…&options=all` trả các tuỳ chọn (`Realtime=1`, `TimeZone=<giờ lệch của công ty>`, `ATTLOGStamp=None`, chỉ `TransFlag=TransData AttLog`) — **chưa kiểm chứng**.
+
+Hướng quẹt (vào / ra) của máy **không được tin**: nhiều máy để mặc định "vào". Ghép dựa vào ca và trạng thái dòng công, giống app.
+
+## Bảo mật
+- Giao thức ADMS không có xác thực thật → máy chỉ được nhận khi **số serial đã khai báo** và tính năng + công ty còn hoạt động. Serial là bí mật yếu: tài liệu hướng dẫn khách không công khai serial; sau này thêm danh sách IP cho phép từng máy.
+- Cổng nhận nằm ngoài `/api/v1` nên có chuỗi bảo mật riêng (`/iclock/**` công khai, không phiên, không CSRF), giới hạn kích thước thân yêu cầu (≤ 1 MB, ≤ 2000 dòng / lần) và chỉ ghi dữ liệu theo công ty của máy.
+- Máy có thể dùng HTTPS cổng 443 (nên dùng, qua `api.bosskin.io.vn`); firmware đời cũ có thể chỉ HTTP — phải thử trên máy thật.
+- Giờ trên máy là giờ địa phương không kèm múi giờ: coi là giờ theo **múi giờ của công ty** (máy phải đặt đúng múi giờ). Lượt quẹt có giờ ở tương lai (> 5 phút so với giờ máy chủ) bị `REJECTED` / `time_in_future`.
+- Mọi lượt quẹt thô được giữ; thay đổi trên dòng công do máy ghi nhật ký `TIMECLOCK_*` (gán mã, tắt máy, xử lý lại).
+
+## API quản lý (`/api/v1/timeclock`)
+- `GET /devices`, `POST /devices`, `PUT /devices/{id}`, `DELETE /devices/{id}` (xoá mềm) — `TIMECLOCK_VIEW` / `TIMECLOCK_MANAGE`.
+- `GET /punches?from&to&status&deviceId&employeeId&page&size` — theo phạm vi phòng ban của nhân viên (lượt chưa ánh xạ chỉ người xem cả công ty thấy); mặc định 7 ngày gần nhất.
+- `GET /unmapped` (mã chưa gán + số lượt + lần cuối), `POST /unmapped/{code}/assign {employeeId}` — gán mã cho nhân viên (kiểm phạm vi + không trùng mã) rồi xử lý lại mọi lượt của mã đó theo thứ tự thời gian.
+- `POST /punches/reprocess {from,to}` — xử lý lại các lượt `REJECTED` / `UNMAPPED` trong khoảng ≤ 62 ngày (sau khi mở khoá kỳ, bổ sung ca…). Gán mã và xử lý lại cần xem được cả công ty.
+- `PUT /api/v1/employees/{id}` nhận `timeclockCode` (null = giữ, rỗng = xoá).
+
+## Kiểm thử
+- Máy giả lập: test gọi `/iclock/cdata` bằng đúng định dạng ADMS (không cần máy thật): ca hành chính, ca qua đêm, ca gãy, không ca, quẹt lặp, máy lạ, mã chưa gán rồi gán, kỳ đã khoá, dòng công đã duyệt, đến muộn không gửi thông báo, máy tắt / tính năng tắt.
+- Hồi quy: các test chấm công hiện có (`SelfCheckInTest`, `CheckInWithoutShiftTest`, `AttendanceDateTimeTest`, `AbsentAlertTest`, `MissedCheckoutAlertTest`…) phải xanh sau khi tách `AttendancePunchService`.
+
+## Chưa làm (các đợt sau)
+- Màn hình Thiết bị / Lượt quẹt / Mã chưa gán ở FE và trang trợ giúp.
+- Nhập lượt quẹt từ file xuất của máy (Excel/CSV), cột "Mã chấm công" ở Excel nhân viên.
+- Chương trình trung gian kéo dữ liệu qua LAN, Hikvision ISAPI, các hãng khác.
+- Đẩy danh sách nhân viên xuống máy (`getrequest`/`devicecmd`), danh sách IP cho phép, ảnh lúc quẹt.
+- Thông báo cho quản lý khi máy mất kết nối, dọn lượt quẹt cũ.

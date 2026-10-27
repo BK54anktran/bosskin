@@ -413,7 +413,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V58** (`V58__login_events.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V59** (`V59__timeclock.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -448,7 +448,8 @@ V55 công tắc công ty `companies.workflow_enabled` (mặc định bật; Cài
 V56 `WORKFLOW_VIEW` về chung nhóm `WORKFLOW` (màn Phân quyền hiện một nhóm Quy trình, Xem đứng trên Quản lý)
 V57 dùng thử tự động 30 ngày (`companies.plan` ACTIVE | TRIAL, `trial_expires_at`, `signup_email` unique; bảng `trial_signups` chờ xác nhận email; xem mục "Dùng thử tự động")
 V58 nhật ký đăng nhập & mật khẩu (`login_events`, `audit/LoginEvent*`; ghi qua `LoginEventService.record` (giao dịch riêng, cho đăng nhập sai / bị chặn) và `recordInTx` (cùng giao dịch, cho đổi / đặt lại mật khẩu); móc vào `LoginAttemptService` (sai, khoá, chặn, `unlock`) + `AuthService` (thành công, bị từ chối); `GET /api/v1/login-events` (AUDIT_VIEW) + `GET /admin/login-events`; đặt lại mật khẩu gỡ khoá đăng nhập của tài khoản đó; test `LoginEventTest`; chưa có màn hình / chưa tự dọn dòng cũ)
-→ Migration tiếp theo phải là **V59**
+V59 máy chấm công (`timeclock_devices`, `timeclock_punches`, `employees.timeclock_code`, quyền `TIMECLOCK_VIEW` / `TIMECLOCK_MANAGE`, tính năng `TIMECLOCK`; xem mục "Máy chấm công"; test `TimeclockAdmsTest`)
+→ Migration tiếp theo phải là **V60**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -654,7 +655,7 @@ V58 nhật ký đăng nhập & mật khẩu (`login_events`, `audit/LoginEvent*`
 - Chưa làm: xuất Excel lưới, nhắc trước hạn chót, ảnh trợ giúp, đợt mẫu trong seed.
 
 ## Tính năng theo công ty (V26, 15/10/2026; thay gói chức năng V24)
-- System admin bật / tắt **36 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
+- System admin bật / tắt **37 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
   `core/CompanyFeatures` (danh mục + "cần"), `companies.disabled_features` (NULL = bật hết), nhật ký `COMPANY_FEATURES`. Lõi (nhân viên, phòng ban, phân quyền,
   cài đặt, tổng quan, nhật ký, bảo mật) luôn có. Thiết kế + danh mục: `docs/thiet-ke/goi-chuc-nang.md`; cơ chế chặn: `docs/he-thong/phan-quyen.md`.
 - Chặn 3 lớp: `User.getPermissions()` bỏ quyền gắn riêng tính năng tắt; `security/FeatureRouteInterceptor` + `core/FeatureRoutes` (đường dẫn → tính năng) trả 403
@@ -767,6 +768,15 @@ V58 nhật ký đăng nhập & mật khẩu (`login_events`, `audit/LoginEvent*`
 - **Mỗi email chỉ được tạo một công ty dùng thử** (`companies.signup_email` unique, kiểm không phân biệt hoa thường; kích hoạt lại = 409 `error.trial.email_used`; đăng ký lại cùng email = email nhắc tài khoản). Chưa có luồng quên mật khẩu nên khách quên thì system admin đặt lại.
 - Hết hạn: `Company.trialExpired`, `CompanyRepository.existsUsable` dùng ở `AuthService` (đăng nhập, làm mới, 2FA → 403 `error.company.trial_expired`) và `JwtAuthFilter` (token cũ cũng bị chặn ngay). System admin vẫn đăng nhập thay (impersonate) được. Dữ liệu giữ nguyên, không xoá tự động. System admin đổi ở hộp "Sửa công ty": *Trạng thái sử dụng* (Đang sử dụng / Dùng thử) + *Hết hạn dùng thử* (gia hạn); nhật ký `COMPANY_PLAN`, `TRIAL_SIGNUP_ACTIVATE`. Thẻ công ty hiện "Dùng thử đến …".
 - Chưa làm: lọc việc nền / thông báo đẩy cho công ty hết hạn (hiện chỉ chặn đăng nhập, như công ty `active=false`), nhắc trước 7 / 3 / 1 ngày, hạn mức dung lượng tệp cho công ty dùng thử, CAPTCHA, thu hồi quyền INSERT của anon trên Supabase khi form chuyển sang `apiUrl`, giới hạn IP lưu trong DB. Test: `TrialSignupTest` (mail giả `MailStub`).
+
+## Máy chấm công (V59, 27/10/2026 — nhánh `dev`, chưa gộp `main`)
+- Thiết kế + quyết định: `docs/thiet-ke/may-cham-cong.md`. Giai đoạn 1 = **backend + API**, bộ chuyển đổi **ZKTeco ADMS / iClock** (máy tự đẩy dữ liệu; cũng là giao thức của Ronald Jack, eSSL, Anviz…). **Chưa có màn hình FE** (làm sau khi chủ dự án duyệt ảnh), chưa kiểm chứng giao thức trên máy thật — phần ghép công đã có test, phần giao thức (phản hồi bắt tay, `Stamp`) lấy từ các bản cài ADMS mã nguồn mở.
+- Kiến trúc: mọi hãng quy về **lượt quẹt chuẩn** `timeclock_punches` (giữ thô, không xoá, unique `(máy, mã, giờ)` nên máy gửi lại không tạo trùng); ghép vào dòng công do `TimeclockPunchService` + **`AttendancePunchService`** (tách từ `AttendanceController`: chọn ca theo khung chấm vào / ra, ca qua đêm, ca linh hoạt, chấm không cần xếp ca) — chấm bằng app và bằng máy cùng một luật. Thêm hãng mới = một bộ chuyển đổi mới (như `TimeclockAdmsService`) gọi `TimeclockPunchService.ingest`, không đổi phần ghép.
+- Cổng nhận `/iclock/**` (`IclockController`, chuỗi bảo mật riêng `Order(3)` công khai, ngoài `/api/v1`): máy chỉ gửi số serial → phải **khai báo trước** ở `/api/v1/timeclock/devices`, máy lạ / bị tắt / công ty tắt tính năng hoặc dùng thử hết hạn = bỏ qua (vẫn trả `OK`). Đọc thân yêu cầu TRƯỚC khi phân tích query (form urlencoded nuốt thân). Thân ≤ 1 MB, ≤ 2000 dòng; dòng sai định dạng bị bỏ, lỗi hệ thống ném ra để máy gửi lại cả lô.
+- Mỗi lượt quẹt một giao dịch riêng `REQUIRES_NEW` + `READ_COMMITTED` + khoá dòng nhân viên (`EmployeeRepository.lockById`) — một dòng lỗi không làm hỏng lô, hai máy đẩy cùng lúc không cùng ghi một dòng công. Hướng vào / ra của máy **không được tin**: có dòng công đang mở thì là chấm ra, không thì chấm vào ca trong khung. Trạng thái `APPLIED | DUPLICATE (cách < 120 giây) | UNMAPPED | REJECTED` + `reason` = mã `error.timeclock.*` (`before_accept_from`, `time_in_future`, `employee_inactive`, `period_locked`, `already_approved`, `no_shift`, `outside_window`, `already_punched`). Không gửi thông báo đi muộn / về sớm cho lượt từ máy. Giờ máy = giờ theo múi giờ công ty; máy chỉ nhận từ `accept_from` (mặc định ngày khai báo) để không tự tạo công các tháng cũ khi máy đẩy lịch sử.
+- Mã (PIN) của nhân viên trên máy: `employees.timeclock_code` (unique theo công ty, dùng chung mọi máy; `PUT /employees/{id}` nhận `timeclockCode`, null = giữ, rỗng = xoá). Lượt chưa gán mã = UNMAPPED → `GET /timeclock/unmapped`, `POST /timeclock/unmapped/{code}/assign` (gán xong xử lý lại theo thứ tự thời gian; việc gán commit trước, không để chung giao dịch với xử lý lại), `POST /timeclock/punches/reprocess {from,to}`. Gán mã / xử lý lại cần xem được cả công ty (lượt chưa gán không thuộc phòng ban nào). `GET /timeclock/punches` lọc theo phạm vi phòng ban của `TIMECLOCK_VIEW`.
+- Máy đã có lượt quẹt không xoá được (chỉ tắt `active`). Nhật ký `TIMECLOCK_DEVICE_CREATE|UPDATE|DELETE`, `TIMECLOCK_ASSIGN`, `TIMECLOCK_REPROCESS`. Tính năng `TIMECLOCK` (nhóm ATTENDANCE, cần `ATT_SHEET`; `FeatureRoutes` `/api/v1/timeclock/**`).
+- Chưa làm: màn hình Thiết bị / Lượt quẹt / Mã chưa gán + trang trợ giúp; nhập lượt quẹt từ file xuất của máy (Excel / CSV, bộ chuyển đổi thứ hai); cột "Mã chấm công" ở Excel nhân viên; chương trình trung gian kéo qua LAN, Hikvision ISAPI; đẩy danh sách nhân viên xuống máy; danh sách IP cho phép; hiện máy ở popup chi tiết lượt chấm (qua `timeclock_punches.attendance_id`); cảnh báo máy mất kết nối; dọn lượt quẹt cũ.
 
 ## Màn hình Flutter
 | Screen | Path |

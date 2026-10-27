@@ -98,6 +98,8 @@ public class EmployeeDTO {
         private String socialInsuranceNo;
         private String healthInsurancePlace;
         private LocalDate insuranceJoinDate;
+        /** Mã trên máy chấm công (V59). */
+        private String timeclockCode;
         private LocalDateTime createdAt;
     }
 
@@ -142,6 +144,9 @@ public class EmployeeDTO {
         private String socialInsuranceNo;
         private String healthInsurancePlace;
         private LocalDate insuranceJoinDate;
+        /** Mã trên máy chấm công (V59), tuỳ chọn. */
+        @Size(max = 32)
+        private String timeclockCode;
     }
 
     /** Nghỉ việc: ngày làm cuối (trống = hôm nay). */
@@ -179,6 +184,9 @@ public class EmployeeDTO {
         private String socialInsuranceNo;
         private String healthInsurancePlace;
         private LocalDate insuranceJoinDate;
+        /** Mã trên máy chấm công (V59): null = giữ nguyên, chuỗi rỗng = xoá mã. */
+        @Size(max = 32)
+        private String timeclockCode;
 
         /** Bước K — quản lý trực tiếp; có gửi trường (kể cả null = bỏ quản lý) mới đổi. */
         private Long managerId;

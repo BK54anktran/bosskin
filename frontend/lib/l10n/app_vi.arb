@@ -2445,5 +2445,16 @@
   "wfRetryAction": "Thực thi lại",
   "auditActWorkflowActionDone": "Thực thi hành động đơn quy trình",
   "auditActWorkflowActionFailed": "Hành động đơn quy trình lỗi",
-  "auditActWorkflowActionRetry": "Thực thi lại hành động đơn quy trình"
+  "auditActWorkflowActionRetry": "Thực thi lại hành động đơn quy trình",
+  "featureTimeclock": "Máy chấm công",
+  "permModuleTimeclock": "Máy chấm công",
+  "permUiTimeclockView": "Xem máy chấm công và lượt quẹt",
+  "permDescTimeclockView": "Xem danh sách máy chấm công và lượt quẹt của nhân viên trong phạm vi phòng ban được chọn",
+  "permUiTimeclockManage": "Quản lý máy chấm công",
+  "permDescTimeclockManage": "Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)",
+  "auditActTimeclockDeviceCreate": "Thêm máy chấm công",
+  "auditActTimeclockDeviceUpdate": "Sửa máy chấm công",
+  "auditActTimeclockDeviceDelete": "Xoá máy chấm công",
+  "auditActTimeclockAssign": "Gán mã máy chấm công cho nhân viên",
+  "auditActTimeclockReprocess": "Xử lý lại lượt quẹt máy chấm công"
 }

@@ -2438,5 +2438,16 @@
   "wfRetryAction": "Retry action",
   "auditActWorkflowActionDone": "Workflow action executed",
   "auditActWorkflowActionFailed": "Workflow action failed",
-  "auditActWorkflowActionRetry": "Workflow action retried"
+  "auditActWorkflowActionRetry": "Workflow action retried",
+  "featureTimeclock": "Time clock devices",
+  "permModuleTimeclock": "Time clocks",
+  "permUiTimeclockView": "View time clocks and punches",
+  "permDescTimeclockView": "See the time clock devices and employees' punches within the selected department scope",
+  "permUiTimeclockManage": "Manage time clocks",
+  "permDescTimeclockManage": "Add / edit / disable time clocks, assign unmapped codes to employees, reprocess punches (needs company-wide view)",
+  "auditActTimeclockDeviceCreate": "Add time clock",
+  "auditActTimeclockDeviceUpdate": "Edit time clock",
+  "auditActTimeclockDeviceDelete": "Delete time clock",
+  "auditActTimeclockAssign": "Assign time clock code to employee",
+  "auditActTimeclockReprocess": "Reprocess time clock punches"
 }

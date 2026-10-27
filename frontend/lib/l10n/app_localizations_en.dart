@@ -7199,4 +7199,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActWorkflowActionRetry => 'Workflow action retried';
+
+  @override
+  String get featureTimeclock => 'Time clock devices';
+
+  @override
+  String get permModuleTimeclock => 'Time clocks';
+
+  @override
+  String get permUiTimeclockView => 'View time clocks and punches';
+
+  @override
+  String get permDescTimeclockView =>
+      'See the time clock devices and employees\' punches within the selected department scope';
+
+  @override
+  String get permUiTimeclockManage => 'Manage time clocks';
+
+  @override
+  String get permDescTimeclockManage =>
+      'Add / edit / disable time clocks, assign unmapped codes to employees, reprocess punches (needs company-wide view)';
+
+  @override
+  String get auditActTimeclockDeviceCreate => 'Add time clock';
+
+  @override
+  String get auditActTimeclockDeviceUpdate => 'Edit time clock';
+
+  @override
+  String get auditActTimeclockDeviceDelete => 'Delete time clock';
+
+  @override
+  String get auditActTimeclockAssign => 'Assign time clock code to employee';
+
+  @override
+  String get auditActTimeclockReprocess => 'Reprocess time clock punches';
 }
