@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V61 – timeclock pull**, 67 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V62 – timeclock connector**, 67 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -1228,10 +1228,21 @@ Duy nhất: (serial_no) · (ingest_token_hash)
 | `pull_next_at` | datetime(6) | có | ∅ |  |
 | `pull_last_at` | datetime(6) | có | ∅ |  |
 | `pull_last_error` | varchar(100) | có | ∅ |  |
+| `pull_cursor` | datetime(6) | có | ∅ |  |
+| `driver_json` | text | có | ∅ |  |
+| `secrets_json` | text | có | ∅ |  |
+| `config_version` | int |  | 1 |  |
+| `config_updated_by` | bigint | có | ∅ |  |
+| `config_updated_at` | datetime(6) | có | ∅ |  |
+| `last_sync_ok_at` | datetime(6) | có | ∅ |  |
+| `last_error_at` | datetime(6) | có | ∅ |  |
+| `last_event_at` | datetime(6) | có | ∅ |  |
+| `stream_owner` | varchar(64) | có | ∅ |  |
+| `stream_lease_until` | datetime(6) | có | ∅ |  |
 
 ### timeclock_punches
 
-Duy nhất: (device_id, code, punched_at)
+Duy nhất: (device_id, code, punched_at) · (device_id, source_ref)
 
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|
@@ -1247,6 +1258,9 @@ Duy nhất: (device_id, code, punched_at)
 | `attendance_id` | bigint | có | ∅ | ↗ [attendances](#attendances).id (set null) |
 | `created_at` | datetime(6) |  | ∅ |  |
 | `updated_at` | datetime(6) |  | ∅ |  |
+| `source_ref` | varchar(64) | có | ∅ |  |
+| `source_type` | varchar(20) | có | ∅ |  |
+| `source_device` | varchar(64) | có | ∅ |  |
 
 ### work_locations
 

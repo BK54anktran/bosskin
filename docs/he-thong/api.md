@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-52 controller, 397 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+52 controller, 398 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -46,7 +46,7 @@
 | [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
-| [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 15 |
+| [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 16 |
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
@@ -631,12 +631,13 @@
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/api/v1/timeclock/devices` | TIMECLOCK_VIEW | `devices` |
+| GET | `/api/v1/timeclock/devices` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `devices` |
 | POST | `/api/v1/timeclock/devices` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `createDevice` |
 | PUT | `/api/v1/timeclock/devices/{id}` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `updateDevice` |
 | DELETE | `/api/v1/timeclock/devices/{id}` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `deleteDevice` |
 | POST | `/api/v1/timeclock/devices/{id}/regenerate-token` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `regenerateToken` |
 | POST | `/api/v1/timeclock/devices/{id}/poll` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `poll` |
+| POST | `/api/v1/timeclock/devices/test-connection` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `testConnection` |
 | GET | `/api/v1/timeclock/templates` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `templates` |
 | GET | `/api/v1/timeclock/mapping/presets` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `presets` |
 | POST | `/api/v1/timeclock/mapping/test` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `testMapping` |

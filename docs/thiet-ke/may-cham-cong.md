@@ -69,11 +69,51 @@ Chủ dự án chốt: chỉ hai cách nhận dữ liệu — (1) **máy đẩy 
 - **Chống SSRF** (server là bên gọi, địa chỉ do admin công ty nhập): chỉ http / https, không đi theo chuyển hướng, không `user:pass@` trong URL, chặn link-local (gồm metadata đám mây 169.254.x), multicast, 0.0.0.0; loopback / mạng riêng chỉ khi bật `TIMECLOCK_PULL_ALLOW_PRIVATE=true` (cần khi server nằm cùng mạng với máy); kiểm mọi địa chỉ DNS ở mỗi lần gọi (còn khe hở DNS rebinding giữa lúc kiểm và lúc kết nối); thân phản hồi ≤ 1 MB, thời gian chờ 20 giây. Máy ở mạng riêng mà server trên cloud thì không gọi tới được (cần VPN hoặc mở cổng) — nên dùng cách máy đẩy lên.
 - **Mẫu theo hãng** (`GET /templates`, tạo máy bằng `template` + `templateValues`, gửi kèm `mapping` / `pull` thì ghi đè phần đó): `ZKTECO_ADMS`, `JSON_FLAT`, `CSV_HEADER`, `QUERY_PARAMS` (máy đẩy); `HIKVISION_ISAPI` (digest + phân trang 30), `ZKBIO_TIME` (đăng nhập `api-token-auth`, header `Authorization: Token`), `SUPREMA_BIOSTAR2` (đăng nhập lấy `bs-session-id`, giờ UTC) (server gọi). **Chưa mẫu nào được đối chiếu với máy / tài liệu chính thức** (`verified = false`): dựng theo tài liệu và diễn đàn công khai (tên trường, mã sự kiện, toán tử lọc có thể sai theo đời máy) — người dùng phải "Gọi thử" / "Thử cấu hình" rồi sửa.
 - **Trạng thái hoạt động** (`status` của máy): `DISABLED` (đã tắt), `NEVER` (chưa kết nối lần nào), `ONLINE`, `OFFLINE`, `ERROR` (lần gọi vào máy gần nhất lỗi; mã lỗi ở `pullLastError`: `http_401`, `timeout`, `connect`, `blocked_address`, `login_*`…). Máy ZK: còn sống nếu thấy trong 10 phút; máy `GENERIC` chỉ gửi khi có lượt quẹt nên mốc là 24 giờ (không thể biết chắc "mất kết nối"); máy kéo: lần gọi gần nhất trong 2 chu kỳ + 60 giây.
-- **Không làm**: WebSocket (máy chỉ đẩy qua WebSocket chưa dùng được), giao thức riêng không phải HTTP (ZKTeco TCP 4370, SDK của hãng), chương trình trung gian kéo qua LAN.
+- **Không làm**: chương trình trung gian kéo qua LAN (chủ dự án loại — kết nối phải nằm trong backend), SDK nhị phân của hãng (xem mục dưới về cách thêm driver).
 
 ## Chưa làm (các đợt sau)
-- Trang trợ giúp; giao diện nhập file xuất của máy (API đã có). Màn hình FE (Lượt quẹt / Máy / Mã chưa gán, chọn đẩy / kéo, mẫu, tuỳ chỉnh, trạng thái) đã được chủ dự án duyệt ảnh 27/10/2026 — ảnh tư liệu ở `docs/hinh-anh/2026-10-27-may-cham-cong/`.
+- Trang trợ giúp; giao diện cho loại máy `ZK_TCP` / `WEBSOCKET` / `MQTT` và nút "Thử kết nối" (API đã có, giao diện chờ chủ dự án duyệt ảnh); giao diện nhập file xuất của máy (API đã có). Màn hình FE (Lượt quẹt / Máy / Mã chưa gán, chọn đẩy / kéo, mẫu, tuỳ chỉnh, trạng thái) đã được chủ dự án duyệt ảnh 27/10/2026 — ảnh tư liệu ở `docs/hinh-anh/2026-10-27-may-cham-cong/`.
 - Cột "Mã chấm công" ở Excel nhân viên.
-- WebSocket, chương trình trung gian kéo qua LAN, đối chiếu các mẫu hãng với máy thật.
+- Chương trình trung gian kéo qua LAN (đã loại), đối chiếu các mẫu hãng và các driver bên dưới với máy thật.
 - Đẩy danh sách nhân viên xuống máy (`getrequest`/`devicecmd`), danh sách IP cho phép, ảnh lúc quẹt.
 - Thông báo cho quản lý khi máy mất kết nối, dọn lượt quẹt cũ.
+
+## Nền tảng kết nối đa giao thức (V62 — 27/10/2026, nhánh `dev`)
+Mọi cách kết nối do **server chủ động mở** (HTTP, WebSocket, MQTT, ZKTeco TCP) chạy trên một khung chung; lượt quẹt luôn đi qua `TimeclockPunchService.ingest` → `AttendancePunchService` như cũ, nên thêm giao thức **không** đụng tới phần ghép công.
+
+**Kiến trúc** (`service/connector/`):
+- `TimeclockDriver` (giao diện): `type()`, `mode()` = `POLLING` (runtime gọi `poll` theo chu kỳ: kết nối → đọc → ngắt) hoặc `STREAMING` (`open` một lần, driver giữ kết nối và tự nối lại), `normalize` (kiểm tra + chuẩn hoá cấu hình, ném `error.timeclock.config_invalid|<lý do>`), `secretKeys`, `needsMapping`, `test` (thử, **không ghi gì**).
+- `DriverRegistry`: Spring gom mọi `@Component` implement `TimeclockDriver`; trùng mã loại thì không khởi động. **Thêm giao thức mới = một lớp mới**, không sửa runtime, API hay phần ghép công. Giao thức nhị phân / độc quyền (SDK của hãng, giao thức riêng) **không** cấu hình được bằng giao diện: cần viết driver như trên (đó là cơ chế mở rộng, không phải "cấu hình là kết nối được mọi thứ").
+- `ConnectorRuntime` (POLLING): đọc cấu hình + bí mật, tính khoảng cần lấy từ mốc `pull_cursor` (gối 30 phút), gọi driver, ghi công, ghi kết quả; chiếm lượt bằng `UPDATE … WHERE pull_next_at <= now`. `ConnectorScheduler` quét 30 giây.
+- `StreamManager` (STREAMING): giữ chỗ nghe trong CSDL (`stream_owner`, `stream_lease_until`; gia hạn 15 giây, hết hạn 60 giây) nên chỉ một instance nghe một máy và instance khác tiếp quản khi instance giữ chỗ chết; mở lại phiên khi `config_version` đổi, đóng khi máy tắt / bị xoá / công ty hết dùng được tính năng.
+- `NetGuard`: chính sách mạng duy nhất cho mọi kết nối ra ngoài (xem "Bảo mật").
+- Bảng `timeclock_devices` thêm `driver_json` (cấu hình, không bí mật), `secrets_json` (bí mật mã hoá từng khoá, `SecretBox` mục đích `timeclock-conn`), `config_version`, `config_updated_by/at`, `last_sync_ok_at`, `last_error_at`, `last_event_at`, `stream_owner`, `stream_lease_until`; `timeclock_punches` thêm `source_ref`, `source_type`, `source_device` (unique `(device_id, source_ref)` để chống trùng theo mã bản ghi nguồn). Loại `HTTP_PULL` vẫn dùng cột V61 (`pull_json`, `pull_secret`) nên máy cũ chạy nguyên.
+
+**Các loại máy**
+
+| `vendor` | Chiều | Cấu hình (`driverConfig`) | Bí mật | Cách đọc dữ liệu | Trạng thái kiểm chứng |
+|---|---|---|---|---|---|
+| `HTTP_PULL` | gọi vào máy, chu kỳ | `pull` (V61) | `password` | `mapping` | test tích hợp với HTTP server giả; chưa với máy thật |
+| `ZK_TCP` | gọi vào máy, chu kỳ | `host`, `port` (4370), `intervalSeconds`, `windowMinutes`, `timeoutSeconds` | `commKey` | cố định (nhị phân) | test với máy ZK **giả tự viết** (Java + `tools/timeclock-mock/zk_tcp_mock.py`); **chưa kiểm chứng trên máy thật, chưa đối chiếu với thư viện tham chiếu** |
+| `WEBSOCKET` | server mở kết nối, nhận liên tục | `url` (ws/wss), `authType` NONE/BEARER, `headers`, `subscribeMessage`, `pingSeconds` | `token` | `mapping` (tin văn bản) | test với máy chủ WebSocket giả |
+| `MQTT` | server đăng ký chủ đề trên broker | `brokerUrl` (tcp/ssl), `topic`, `qos` 0/1, `keepAliveSeconds`, `username` | `password` | `mapping` (payload văn bản) | test với broker nhúng (Moquette) |
+| `ZK_ADMS`, `GENERIC` | máy / phần mềm đẩy lên (V59, V60) | — | — | — | như trước |
+
+**Con trỏ (cursor), chống trùng, lỗi**
+- POLLING: mốc chỉ đẩy khi đồng bộ **thành công**; lỗi giữ nguyên mốc; bị cắt do giới hạn (`MAX_RECORDS` = 20 000) thì dừng ở lượt mới nhất đã đọc nên lần sau lấy tiếp, không bỏ sót; mỗi lần lấy gối 30 phút. Chống trùng: khoá `(máy, mã, giờ)` và `(máy, mã bản ghi nguồn)`. **Không bao giờ xoá dữ liệu trên máy / nguồn** (ZK TCP chỉ gửi lệnh đọc: kết nối, xác thực, lấy dung lượng, đọc chấm công, thoát).
+- Tách bạch ba thời điểm: `pull_last_at` (lần thử gần nhất), `last_sync_ok_at` (thành công gần nhất), `last_error_at` + `pull_last_error` (mã ngắn: `auth`, `timeout`, `connect`, `blocked_address`, `protocol`, `closed`, `http_401`…).
+- STREAMING: tin chỉ tính "còn sống" khi có bằng chứng thật (tin, pong, qua một chu kỳ keep-alive) — socket mở mà im lặng quá `3 × pingSeconds` thì bị cắt và nối lại. Kết nối lại có lùi dần tới 60 giây kèm nhiễu. **MQTT "ONLINE" chỉ là broker còn sống, không chứng minh máy chấm công còn gửi.** MQTT dùng QoS 1 + phiên bền (`cleanSession=false`, mã khách `bosskin-<id máy>`): tin chỉ được xác nhận sau khi ghi công xong (lỗi ghi → Paho đóng kết nối, broker gửi lại); broker giữ tin khi server tạm tắt. WebSocket không có cơ chế gửi lại: tin đến lúc server đứt kết nối thì mất, chỉ lượt đã ghi mới an toàn.
+
+**Bảo mật**
+- `NetGuard` áp cho **mọi** kết nối server mở ra: luôn chặn link-local (gồm metadata đám mây), multicast, 0.0.0.0; loopback / mạng riêng chỉ khi `TIMECLOCK_PULL_ALLOW_PRIVATE=true`; kiểm **mọi** địa chỉ DNS; kiểm lại ở **mỗi lần kết nối và kết nối lại**. Socket thô (ZK TCP, MQTT `tcp://`) **ghim địa chỉ đã kiểm** vào kết nối nên chống được DNS rebinding thật sự; `java.net.http` (HTTP, WebSocket) và MQTT `ssl://` không ghim được trên Java 17: chỉ kiểm lại ở mỗi lần kết nối, còn **khe hở rất nhỏ** giữa lúc kiểm và lúc kết nối.
+- Dữ liệu từ máy không quyết định được nơi server kết nối: URL / broker / host lấy từ cấu hình, placeholder chỉ cho phép ở path / query (không ở phần host), không đi theo chuyển hướng.
+- Giới hạn: thân ≤ 1 MB, gói ZK ≤ 1 MB / tổng ≤ 8 MB, ≤ 500 dòng / tin, ≤ 20 000 bản ghi / lần, mọi thao tác có thời gian chờ và tổng ngân sách 60 giây / lần gọi.
+- Bí mật mã hoá AES-GCM, **không bao giờ** trả ra API (chỉ trả tên khoá đã đặt: `secretsSet`), không ghi vào nhật ký, màn thử kết nối che mã nhân viên (`**01`). Sửa không gửi khoá = giữ bí mật cũ; gửi chuỗi rỗng = xoá.
+- **Cổng TCP 4370 của ZKTeco không mã hoá và xác thực yếu: không bao giờ mở ra Internet.** Chỉ dùng trong LAN / VPN (server phải ở cùng mạng với máy hoặc qua VPN); nếu server trên cloud thì dùng cách máy đẩy lên.
+- Mọi API cần `TIMECLOCK_MANAGE`; nhật ký `TIMECLOCK_DEVICE_CREATE|UPDATE|DELETE|TEST`.
+
+**API mới**: `POST/PUT /api/v1/timeclock/devices` nhận `driverConfig` + `secrets`; phản hồi thêm `driverConfig`, `secretsSet`, `configVersion`, `lastSyncOkAt`, `lastErrorAt`, `lastEventAt`; `POST /api/v1/timeclock/devices/test-connection` (`vendor`, `driverConfig`, `secrets`, `mapping`, `deviceId` tuỳ chọn để dùng bí mật đã lưu) trả `ok`, `error`, `total`, `rows` (che mã), `note` (`no_messages` / `broker_only` / `truncated`) — không ghi lượt quẹt nào, tối đa ~20 giây.
+
+**Kiểm thử**: `ZkProtocolTest`, `ZkTcpDriverTest` (17 ca: đọc có / không bộ đệm, kích thước bản ghi 8 / 16 / 40, mật khẩu đúng / sai / thiếu, timeout, sai magic, khung quá lớn, `ACK_ERROR`, rớt giữa chừng, giờ không hợp lệ, lặp, cắt theo giới hạn, địa chỉ bị chặn), `TimeclockZkConnectorTest`, `TimeclockWsConnectorTest`, `TimeclockMqttConnectorTest` (đi qua API thật + CSDL thật), cộng bộ hồi quy ADMS / Generic / Pull / Parser.
+
+**Chưa kiểm chứng trên máy thật** (toàn bộ): ZK TCP (khung, checksum, mật khẩu kết nối, cách đọc có bộ đệm, độ dài bản ghi 8 / 16 / 40 tuỳ firmware, mã hoá giờ) chỉ khớp với máy giả viết theo mô tả giao thức; WebSocket và MQTT chỉ thử với máy chủ giả; broker có TLS, tài khoản phân quyền chủ đề chưa thử. Chưa làm: ZK qua UDP, đọc theo mã người dùng 24 byte nhiều firmware khác nhau, MQTT 5, kiểm TLS tuỳ chỉnh (chứng chỉ riêng).
