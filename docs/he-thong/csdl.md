@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V59 – timeclock**, 67 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V61 – timeclock pull**, 67 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -1205,14 +1205,14 @@ Duy nhất: (company_id, code)
 
 ### timeclock_devices
 
-Duy nhất: (serial_no)
+Duy nhất: (serial_no) · (ingest_token_hash)
 
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|
 | `id` | bigint |  | ∅ | 🔑 tự tăng |
 | `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
 | `vendor` | varchar(20) |  | ZK_ADMS |  |
-| `serial_no` | varchar(40) |  | ∅ |  |
+| `serial_no` | varchar(40) | có | ∅ |  |
 | `name` | varchar(100) |  | ∅ |  |
 | `active` | tinyint(1) |  | 1 |  |
 | `accept_from` | date |  | ∅ |  |
@@ -1221,6 +1221,13 @@ Duy nhất: (serial_no)
 | `last_punch_at` | datetime | có | ∅ |  |
 | `created_at` | datetime(6) |  | ∅ |  |
 | `updated_at` | datetime(6) |  | ∅ |  |
+| `ingest_token_hash` | varchar(64) | có | ∅ |  |
+| `mapping_json` | text | có | ∅ |  |
+| `pull_json` | text | có | ∅ |  |
+| `pull_secret` | varchar(500) | có | ∅ |  |
+| `pull_next_at` | datetime(6) | có | ∅ |  |
+| `pull_last_at` | datetime(6) | có | ∅ |  |
+| `pull_last_error` | varchar(100) | có | ∅ |  |
 
 ### timeclock_punches
 

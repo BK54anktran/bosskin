@@ -55,9 +55,25 @@ Hướng quẹt (vào / ra) của máy **không được tin**: nhiều máy đ�
 - Máy giả lập: test gọi `/iclock/cdata` bằng đúng định dạng ADMS (không cần máy thật): ca hành chính, ca qua đêm, ca gãy, không ca, quẹt lặp, máy lạ, mã chưa gán rồi gán, kỳ đã khoá, dòng công đã duyệt, đến muộn không gửi thông báo, máy tắt / tính năng tắt.
 - Hồi quy: các test chấm công hiện có (`SelfCheckInTest`, `CheckInWithoutShiftTest`, `AttendanceDateTimeTest`, `AbsentAlertTest`, `MissedCheckoutAlertTest`…) phải xanh sau khi tách `AttendancePunchService`.
 
+## Cổng chung: máy đẩy qua HTTP + server gọi vào máy (V60, V61 — 27/10/2026)
+Chủ dự án chốt: chỉ hai cách nhận dữ liệu — (1) **máy đẩy lên server**, (2) **server gọi vào máy**; nhập file xuất của máy coi như nhập Excel thông thường (xem trước rồi mới nhập). Mỗi cách có **mẫu theo hãng** (chỉ nhập vài trường) và chế độ **Tuỳ chỉnh** (tự khai báo mọi thứ). Không viết riêng bộ chuyển đổi cho từng hãng: mọi nguồn đều quy về `TimeclockPunchService.ingest` qua một lớp đọc dữ liệu khai báo được.
+
+| Loại máy (`vendor`) | Chiều | Nhận biết máy | Đọc dữ liệu |
+|---|---|---|---|
+| `ZK_ADMS` | máy → server (`/iclock/cdata`) | số serial | cố định theo ADMS |
+| `GENERIC` | máy / phần mềm → server (`POST /api/v1/public/timeclock/push/{token}`) | mã bí mật 256 bit (đường dẫn, hoặc header `X-Timeclock-Token` / `Authorization: Bearer`); chỉ lưu băm SHA-256, hiện đúng một lần, tạo lại được | `mapping_json` |
+| `HTTP_PULL` | server → máy (việc nền, chu kỳ 30 giây – 24 giờ) | địa chỉ + xác thực khai báo ở `pull_json` | `mapping_json` |
+
+- **Cách đọc dữ liệu (`TimeclockMapping`)**: định dạng `JSON` (đường dẫn chấm tới mảng bản ghi + tên trường mã / giờ / ngày), `CSV` (dấu ngăn cách hoặc khoảng trắng `WS`, có / không dòng tiêu đề, cột theo tên hoặc số thứ tự; file Excel đọc sheet đầu như CSV, ô đọc đúng như hiển thị), `QUERY` (tham số URL / form, chỉ cho máy đẩy). Giờ: `ISO` (có / không múi giờ), `EPOCH_S`, `EPOCH_MS` hoặc mẫu `DateTimeFormatter` đọc **nghiêm ngặt** (31/02 là lỗi); `timeZone` cho giờ không tự mang múi giờ; luôn đổi về giờ địa phương của công ty. Không dùng regex do người dùng nhập (cổng công khai, tránh ReDoS). `POST /mapping/test` thử cấu hình trên dữ liệu mẫu dán vào, không ghi gì.
+- **Gọi vào máy (`TimeclockPull`)**: URL (http hoặc https) + phương thức + header + thân; biến `{from}` `{to}` (múi giờ và định dạng khai báo) `{fromEpoch}` `{toEpoch}` `{username}` `{password}` `{token}` `{page}` `{offset}` `{pageSize}`; xác thực `NONE | BASIC | DIGEST | BEARER` hoặc tự đặt header / tham số bằng biến; **bước đăng nhập lấy token** (token trong JSON phản hồi hoặc header phản hồi); **phân trang** (`pageSize`, `maxPages`). Mỗi lần gọi lấy `windowMinutes` gần nhất, lượt đã có bị bỏ qua nên cửa sổ gối nhau an toàn. Mật khẩu mã hoá AES-GCM (`core/SecretBox`, khoá từ `JWT_SECRET`), không bao giờ trả ra API; sửa máy không gửi mật khẩu = giữ mật khẩu cũ. Việc nền `TimeclockPullScheduler` (30 giây) chiếm lượt bằng `UPDATE … WHERE pull_next_at <= now` (nhiều instance không gọi trùng); `POST /devices/{id}/poll` gọi ngay.
+- **Chống SSRF** (server là bên gọi, địa chỉ do admin công ty nhập): chỉ http / https, không đi theo chuyển hướng, không `user:pass@` trong URL, chặn link-local (gồm metadata đám mây 169.254.x), multicast, 0.0.0.0; loopback / mạng riêng chỉ khi bật `TIMECLOCK_PULL_ALLOW_PRIVATE=true` (cần khi server nằm cùng mạng với máy); kiểm mọi địa chỉ DNS ở mỗi lần gọi (còn khe hở DNS rebinding giữa lúc kiểm và lúc kết nối); thân phản hồi ≤ 1 MB, thời gian chờ 20 giây. Máy ở mạng riêng mà server trên cloud thì không gọi tới được (cần VPN hoặc mở cổng) — nên dùng cách máy đẩy lên.
+- **Mẫu theo hãng** (`GET /templates`, tạo máy bằng `template` + `templateValues`, gửi kèm `mapping` / `pull` thì ghi đè phần đó): `ZKTECO_ADMS`, `JSON_FLAT`, `CSV_HEADER`, `QUERY_PARAMS` (máy đẩy); `HIKVISION_ISAPI` (digest + phân trang 30), `ZKBIO_TIME` (đăng nhập `api-token-auth`, header `Authorization: Token`), `SUPREMA_BIOSTAR2` (đăng nhập lấy `bs-session-id`, giờ UTC) (server gọi). **Chưa mẫu nào được đối chiếu với máy / tài liệu chính thức** (`verified = false`): dựng theo tài liệu và diễn đàn công khai (tên trường, mã sự kiện, toán tử lọc có thể sai theo đời máy) — người dùng phải "Gọi thử" / "Thử cấu hình" rồi sửa.
+- **Trạng thái hoạt động** (`status` của máy): `DISABLED` (đã tắt), `NEVER` (chưa kết nối lần nào), `ONLINE`, `OFFLINE`, `ERROR` (lần gọi vào máy gần nhất lỗi; mã lỗi ở `pullLastError`: `http_401`, `timeout`, `connect`, `blocked_address`, `login_*`…). Máy ZK: còn sống nếu thấy trong 10 phút; máy `GENERIC` chỉ gửi khi có lượt quẹt nên mốc là 24 giờ (không thể biết chắc "mất kết nối"); máy kéo: lần gọi gần nhất trong 2 chu kỳ + 60 giây.
+- **Không làm**: WebSocket (máy chỉ đẩy qua WebSocket chưa dùng được), giao thức riêng không phải HTTP (ZKTeco TCP 4370, SDK của hãng), chương trình trung gian kéo qua LAN.
+
 ## Chưa làm (các đợt sau)
-- Màn hình Thiết bị / Lượt quẹt / Mã chưa gán ở FE và trang trợ giúp.
-- Nhập lượt quẹt từ file xuất của máy (Excel/CSV), cột "Mã chấm công" ở Excel nhân viên.
-- Chương trình trung gian kéo dữ liệu qua LAN, Hikvision ISAPI, các hãng khác.
+- Màn hình Thiết bị / Lượt quẹt / Mã chưa gán ở FE (bản chọn đẩy / kéo, mẫu, tuỳ chỉnh đang chờ chủ dự án duyệt ảnh) và trang trợ giúp.
+- Cột "Mã chấm công" ở Excel nhân viên.
+- WebSocket, chương trình trung gian kéo qua LAN, đối chiếu các mẫu hãng với máy thật.
 - Đẩy danh sách nhân viên xuống máy (`getrequest`/`devicecmd`), danh sách IP cho phép, ảnh lúc quẹt.
 - Thông báo cho quản lý khi máy mất kết nối, dọn lượt quẹt cũ.

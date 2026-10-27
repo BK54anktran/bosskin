@@ -413,7 +413,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V59** (`V59__timeclock.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V61** (`V61__timeclock_pull.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -449,7 +449,9 @@ V56 `WORKFLOW_VIEW` về chung nhóm `WORKFLOW` (màn Phân quyền hiện một
 V57 dùng thử tự động 30 ngày (`companies.plan` ACTIVE | TRIAL, `trial_expires_at`, `signup_email` unique; bảng `trial_signups` chờ xác nhận email; xem mục "Dùng thử tự động")
 V58 nhật ký đăng nhập & mật khẩu (`login_events`, `audit/LoginEvent*`; ghi qua `LoginEventService.record` (giao dịch riêng, cho đăng nhập sai / bị chặn) và `recordInTx` (cùng giao dịch, cho đổi / đặt lại mật khẩu); móc vào `LoginAttemptService` (sai, khoá, chặn, `unlock`) + `AuthService` (thành công, bị từ chối); `GET /api/v1/login-events` (AUDIT_VIEW) + `GET /admin/login-events`; đặt lại mật khẩu gỡ khoá đăng nhập của tài khoản đó; test `LoginEventTest`; chưa có màn hình / chưa tự dọn dòng cũ)
 V59 máy chấm công (`timeclock_devices`, `timeclock_punches`, `employees.timeclock_code`, quyền `TIMECLOCK_VIEW` / `TIMECLOCK_MANAGE`, tính năng `TIMECLOCK`; xem mục "Máy chấm công"; test `TimeclockAdmsTest`)
-→ Migration tiếp theo phải là **V60**
+V60 máy chấm công loại chung (`timeclock_devices.serial_no` cho phép NULL, `ingest_token_hash`, `mapping_json`; xem mục "Máy chấm công")
+V61 server gọi vào máy (`pull_json`, `pull_secret` mã hoá AES-GCM, `pull_next_at`, `pull_last_at`, `pull_last_error`; xem mục "Máy chấm công")
+→ Migration tiếp theo phải là **V62**
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -777,6 +779,8 @@ V59 máy chấm công (`timeclock_devices`, `timeclock_punches`, `employees.time
 - Mã (PIN) của nhân viên trên máy: `employees.timeclock_code` (unique theo công ty, dùng chung mọi máy; `PUT /employees/{id}` nhận `timeclockCode`, null = giữ, rỗng = xoá). Lượt chưa gán mã = UNMAPPED → `GET /timeclock/unmapped`, `POST /timeclock/unmapped/{code}/assign` (gán xong xử lý lại theo thứ tự thời gian; việc gán commit trước, không để chung giao dịch với xử lý lại), `POST /timeclock/punches/reprocess {from,to}`. Gán mã / xử lý lại cần xem được cả công ty (lượt chưa gán không thuộc phòng ban nào). `GET /timeclock/punches` lọc theo phạm vi phòng ban của `TIMECLOCK_VIEW`.
 - Máy đã có lượt quẹt không xoá được (chỉ tắt `active`). Nhật ký `TIMECLOCK_DEVICE_CREATE|UPDATE|DELETE`, `TIMECLOCK_ASSIGN`, `TIMECLOCK_REPROCESS`. Tính năng `TIMECLOCK` (nhóm ATTENDANCE, cần `ATT_SHEET`; `FeatureRoutes` `/api/v1/timeclock/**`).
 - Chưa làm: màn hình Thiết bị / Lượt quẹt / Mã chưa gán + trang trợ giúp; nhập lượt quẹt từ file xuất của máy (Excel / CSV, bộ chuyển đổi thứ hai); cột "Mã chấm công" ở Excel nhân viên; chương trình trung gian kéo qua LAN, Hikvision ISAPI; đẩy danh sách nhân viên xuống máy; danh sách IP cho phép; hiện máy ở popup chi tiết lượt chấm (qua `timeclock_punches.attendance_id`); cảnh báo máy mất kết nối; dọn lượt quẹt cũ.
+- **Cổng chung (V60) + server gọi vào máy (V61), 27/10/2026** — chủ dự án chốt chỉ hai cách: máy đẩy lên (1) và server gọi vào máy (2); nhập file coi như nhập Excel thường. Chi tiết: `docs/thiet-ke/may-cham-cong.md` mục "Cổng chung". Loại máy `vendor`: `ZK_ADMS` | `GENERIC` | `HTTP_PULL`; tạo bằng `template` + `templateValues` (`GET /timeclock/templates`: `ZKTECO_ADMS`, `JSON_FLAT`, `CSV_HEADER`, `QUERY_PARAMS`, `HIKVISION_ISAPI`, `ZKBIO_TIME`, `SUPREMA_BIOSTAR2`; **chưa mẫu nào đối chiếu với máy thật**, `verified=false`) hoặc tự khai báo `mapping` + `pull` ("Tuỳ chỉnh").
+  Đọc dữ liệu: `dto/TimeclockMapping` (JSON / CSV / QUERY, giờ ISO / epoch / mẫu nghiêm ngặt, múi giờ) qua `service/TimeclockMappingParser` (hàm thuần, KHÔNG dùng regex người dùng nhập vì cổng công khai); `POST /timeclock/mapping/test` thử không ghi gì; `GET /mapping/presets`. Đẩy: `POST /api/v1/public/timeclock/push[/{token}]` (`TimeclockPushController`, mã bí mật 256 bit chỉ lưu băm). Gọi vào máy: `dto/TimeclockPull` + `service/TimeclockPullService` (URL http / https, header, thân, biến `{from}{to}{username}{password}{token}{page}{offset}`, Basic / Digest / Bearer, đăng nhập lấy token, phân trang, chống SSRF, mật khẩu `core/SecretBox`), việc nền `TimeclockPullScheduler` 30 giây, `POST /devices/{id}/poll` gọi ngay. Nhập file: `/devices/{id}/preview-import` + `/import` (CSV / TXT / JSON / .xlsx). Trạng thái máy `status` = DISABLED | NEVER | ONLINE | OFFLINE | ERROR. Cấu hình: `TIMECLOCK_PULL_ENABLED`, `TIMECLOCK_PULL_ALLOW_PRIVATE` (xem runbook). Test: `TimeclockGenericTest`, `TimeclockPullTest`, `TimeclockMappingParserTest`. Chưa làm: WebSocket, chương trình trung gian LAN, giao thức riêng ngoài HTTP, màn hình FE bản v2 (đang chờ duyệt ảnh).
 
 ## Màn hình Flutter
 | Screen | Path |

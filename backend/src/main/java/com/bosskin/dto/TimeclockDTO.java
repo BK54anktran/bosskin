@@ -22,10 +22,37 @@ public class TimeclockDTO {
         private LocalDateTime lastSeenAt;
         private String lastIp;
         private LocalDateTime lastPunchAt;
+        /** Trạng thái hoạt động: DISABLED (đã tắt) | NEVER (chưa kết nối lần nào) | ONLINE | OFFLINE (quá lâu không kết nối) | ERROR (lần gọi vào máy gần nhất lỗi). */
+        private String status;
+        /** Cách đọc dữ liệu (máy loại chung, hoặc máy khác khi dùng nhập file); null = chưa khai báo. */
+        private TimeclockMapping mapping;
+        /** Máy HTTP_PULL: cách gọi vào máy (không có mật khẩu). */
+        private TimeclockPull pull;
+        /** Máy HTTP_PULL: đã lưu mật khẩu / token. */
+        private boolean pullHasSecret;
+        private LocalDateTime pullLastAt;
+        /** Mã lỗi lần gọi gần nhất ({@code http_401}, {@code timeout}, {@code connect}…); null = thành công. */
+        private String pullLastError;
+        /** Máy loại chung: đã có mã bí mật nhận dữ liệu. */
+        private boolean hasToken;
+        /** Mã bí mật nhận dữ liệu — chỉ trả đúng một lần, khi tạo máy hoặc tạo lại mã; lần khác là null. */
+        private String ingestToken;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class DeviceUpsert {
+        /** Chỉ dùng khi tạo: ZK_ADMS (mặc định) hoặc GENERIC. */
+        @Size(max = 20)
+        private String vendor;
+        /** Chỉ dùng khi tạo: mã mẫu có sẵn ({@code GET /timeclock/templates}); {@code mapping} / {@code pull} gửi kèm thì ghi đè phần tương ứng của mẫu. */
+        @Size(max = 40)
+        private String template;
+        /** Giá trị các trường của mẫu (host, tên đăng nhập, mật khẩu…). */
+        private java.util.Map<String, String> templateValues;
+        /** Cách đọc dữ liệu; bắt buộc với máy GENERIC và HTTP_PULL. Trống khi sửa = giữ nguyên. */
+        private TimeclockMapping mapping;
+        /** Cách gọi vào máy; bắt buộc với máy HTTP_PULL. Trống khi sửa = giữ nguyên; mật khẩu trống = giữ mật khẩu cũ. */
+        private TimeclockPull pull;
         /** Chỉ dùng khi tạo; không đổi được sau đó. */
         @Size(max = 40)
         private String serialNo;
@@ -82,5 +109,93 @@ public class TimeclockDTO {
         private int duplicate;
         private int unmapped;
         private int rejected;
+    }
+
+    /** Một mẫu cấu hình có sẵn. {@code verified} = đã đối chiếu với dữ liệu thật của máy (hiện chưa mẫu nào). */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class PresetResponse {
+        private String id;
+        private boolean verified;
+        private TimeclockMapping mapping;
+    }
+
+    /** Thử cấu hình trên dữ liệu mẫu: không ghi gì. QUERY: mẫu là chuỗi tham số {@code code=1001&time=…}. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class MappingTestRequest {
+        @NotNull
+        private TimeclockMapping mapping;
+        @NotNull @Size(max = 65536)
+        private String sample;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class ParsedRow {
+        private int line;
+        private String code;
+        private LocalDateTime at;
+        /** Mã lỗi {@code error.timeclock.row_*}; null = đọc được. */
+        private String error;
+        /** Xem trước nhập file: NEW | EXISTING | BEFORE_ACCEPT | UNMAPPED | INVALID. */
+        private String status;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class MappingTestResponse {
+        private int total;
+        private int valid;
+        private int invalid;
+        private java.util.List<ParsedRow> rows;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class ImportPreview {
+        private int total;
+        private int invalid;
+        private int newCount;
+        private int existing;
+        private int beforeAcceptFrom;
+        private int unmapped;
+        private java.util.List<UnmappedResponse> unmappedCodes;
+        /** Tối đa 100 dòng đầu + các dòng lỗi. */
+        private java.util.List<ParsedRow> rows;
+    }
+
+    /** Kết quả nhận dữ liệu (máy đẩy qua HTTP hoặc nhập file): số lượt theo trạng thái. */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class IngestResult {
+        private int received;
+        private int applied;
+        private int duplicate;
+        private int unmapped;
+        private int rejected;
+        /** Lượt đã có từ trước (máy gửi lại). */
+        private int existing;
+        /** Dòng không đọc được. */
+        private int invalid;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class TemplateField {
+        private String key;
+        /** TEXT | PASSWORD | SELECT. */
+        private String type;
+        private boolean required;
+        private String defaultValue;
+        private java.util.List<String> options;
+    }
+
+    /** Mẫu cấu hình theo hãng: chỉ cần nhập các {@code fields}, phần còn lại điền sẵn. Tên hiển thị do app dịch theo {@code id}. */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class TemplateResponse {
+        private String id;
+        /** PUSH (máy đẩy lên) hoặc PULL (server gọi vào máy). */
+        private String mode;
+        /** Loại máy sẽ được tạo: ZK_ADMS | GENERIC | HTTP_PULL. */
+        private String vendor;
+        /** Đã đối chiếu với máy / tài liệu chính thức chưa (hiện chưa mẫu nào). */
+        private boolean verified;
+        private java.util.List<TemplateField> fields;
+        private TimeclockMapping mapping;
+        private TimeclockPull pull;
     }
 }

@@ -58,10 +58,23 @@ public class TimeclockAdmsService {
         String sn = normalizeSerial(serial);
         if (sn.isEmpty() || sn.length() > 40) return Optional.empty();
         TimeclockDevice d = deviceRepo.findBySerialNo(sn).orElse(null);
-        if (d == null || !d.isActive()) {
+        if (d == null || !d.isActive() || !TimeclockDevice.VENDOR_ZK_ADMS.equals(d.getVendor())) {
             log.debug("Máy chấm công không dùng được (chưa khai báo hoặc đã tắt): {}", sn);
             return Optional.empty();
         }
+        return refFor(d, ip);
+    }
+
+    /** Như {@link #refFor} nhưng nạp máy (và công ty) trong giao dịch — dùng cho việc nền không có phiên JPA mở sẵn. */
+    @Transactional
+    public Optional<DeviceRef> refForId(Long deviceId, String ip) {
+        return deviceRepo.findById(deviceId).flatMap(d -> refFor(d, ip));
+    }
+
+    /** Máy đã nhận biết (theo serial hoặc mã bí mật): còn dùng được khi công ty còn có tính năng và chưa hết hạn; ghi nhận "đã kết nối". */
+    @Transactional
+    public Optional<DeviceRef> refFor(TimeclockDevice d, String ip) {
+        String sn = d.getSerialNo() != null ? d.getSerialNo() : "#" + d.getId();
         Company company = d.getCompany();
         ZoneId zone = CompanyZone.parseOrDefault(company.getTimezone());
         LocalDate today = LocalDate.now(clock.withZone(zone));

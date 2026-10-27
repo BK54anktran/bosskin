@@ -117,6 +117,8 @@ Bảng dưới viết cho AWS; trên Vibe Host: sức khoẻ = healthcheck của
 - Tính năng `TIMECLOCK` do system admin bật cho công ty. Thân yêu cầu ≤ 1 MB / 2000 dòng mỗi lần; máy gửi lại thì bỏ qua lượt đã có.
 - Chưa kiểm chứng trên máy thật: phản hồi bắt tay (`GET /iclock/cdata?options=all`), tham số `Stamp`, định dạng dòng ngoài `PIN⇥giờ⇥trạng thái⇥xác thực`. Kết nối máy thật đầu tiên phải theo dõi log `TimeclockAdmsService` / `IclockController` và bảng `timeclock_punches`.
 
+- V60 / V61: máy loại chung đẩy tới `https://api.bosskin.io.vn/api/v1/public/timeclock/push/<mã bí mật>` (mã hiện một lần khi tạo máy). Máy loại "server gọi vào máy" cần server tới được máy: máy ở mạng nội bộ thì server trên cloud không gọi được (dùng VPN / mở cổng, hoặc chọn cách máy đẩy lên); biến `TIMECLOCK_PULL_ALLOW_PRIVATE=true` chỉ bật khi server nằm cùng mạng với máy, `TIMECLOCK_PULL_ENABLED=false` tắt việc nền gọi máy (chạy nhiều instance thì mỗi lượt gọi chỉ một instance chiếm được).
+
 ## Giới hạn hiện tại cần biết
 
 - Job chạy nền chạy trên mọi máy EB → trước khi tăng lên > 1 máy cần khoá phân tán.

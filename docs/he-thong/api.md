@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-51 controller, 389 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+52 controller, 397 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -46,7 +46,8 @@
 | [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
-| [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 8 |
+| [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 15 |
+| [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
@@ -634,10 +635,25 @@
 | POST | `/api/v1/timeclock/devices` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `createDevice` |
 | PUT | `/api/v1/timeclock/devices/{id}` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `updateDevice` |
 | DELETE | `/api/v1/timeclock/devices/{id}` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `deleteDevice` |
+| POST | `/api/v1/timeclock/devices/{id}/regenerate-token` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `regenerateToken` |
+| POST | `/api/v1/timeclock/devices/{id}/poll` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `poll` |
+| GET | `/api/v1/timeclock/templates` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `templates` |
+| GET | `/api/v1/timeclock/mapping/presets` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `presets` |
+| POST | `/api/v1/timeclock/mapping/test` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `testMapping` |
+| POST | `/api/v1/timeclock/devices/{id}/preview-import` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `previewImport` |
+| POST | `/api/v1/timeclock/devices/{id}/import` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `importFile` |
 | GET | `/api/v1/timeclock/punches` | TIMECLOCK_VIEW | `punches` |
 | GET | `/api/v1/timeclock/unmapped` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `unmapped` |
 | POST | `/api/v1/timeclock/unmapped/{code}/assign` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `assign` |
 | POST | `/api/v1/timeclock/punches/reprocess` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `reprocess` |
+
+## TimeclockPushController
+
+`backend/src/main/java/com/bosskin/controller/TimeclockPushController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| POST | `/api/v1/public/timeclock/push` | — | `push` |
 
 ## TrialRequestController
 

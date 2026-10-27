@@ -12,8 +12,13 @@ import java.time.LocalDateTime;
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class TimeclockDevice extends BaseEntity {
 
-    /** Giao thức / hãng. Hiện chỉ có ZK_ADMS (máy họ ZKTeco tự đẩy dữ liệu). */
+    /** Máy họ ZKTeco tự đẩy dữ liệu theo giao thức ADMS / iClock (nhận biết bằng số serial). */
     public static final String VENDOR_ZK_ADMS = "ZK_ADMS";
+    /** Máy / phần mềm bất kỳ đẩy dữ liệu qua HTTP (mã bí mật trong địa chỉ) hoặc nhập file; cách đọc do công ty khai báo ({@code mappingJson}). */
+    public static final String VENDOR_GENERIC = "GENERIC";
+
+    /** Server định kỳ gọi HTTP vào máy / phần mềm hãng để lấy lượt quẹt (cấu hình ở {@code pullJson}). */
+    public static final String VENDOR_HTTP_PULL = "HTTP_PULL";
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -26,8 +31,17 @@ public class TimeclockDevice extends BaseEntity {
     @Builder.Default
     private String vendor = VENDOR_ZK_ADMS;
 
-    @Column(name = "serial_no", nullable = false, length = 40)
+    /** Bắt buộc với máy ZK_ADMS; máy GENERIC có thể không có. */
+    @Column(name = "serial_no", length = 40)
     private String serialNo;
+
+    /** Băm SHA-256 (hex) của mã bí mật nhận dữ liệu — chỉ máy GENERIC. */
+    @Column(name = "ingest_token_hash", length = 64)
+    private String ingestTokenHash;
+
+    /** Cách đọc dữ liệu: JSON của {@link com.bosskin.dto.TimeclockMapping}. */
+    @Column(name = "mapping_json", columnDefinition = "text")
+    private String mappingJson;
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -48,4 +62,22 @@ public class TimeclockDevice extends BaseEntity {
 
     @Column(name = "last_punch_at")
     private LocalDateTime lastPunchAt;
+
+    /** Cấu hình gọi vào máy: JSON của {@link com.bosskin.dto.TimeclockPull} (không có mật khẩu). */
+    @Column(name = "pull_json", columnDefinition = "text")
+    private String pullJson;
+
+    /** Mật khẩu / token đã mã hoá ({@link com.bosskin.core.SecretBox}). */
+    @Column(name = "pull_secret", length = 500)
+    private String pullSecret;
+
+    @Column(name = "pull_next_at")
+    private LocalDateTime pullNextAt;
+
+    @Column(name = "pull_last_at")
+    private LocalDateTime pullLastAt;
+
+    /** Mã lỗi ngắn của lần gọi gần nhất; null = thành công. */
+    @Column(name = "pull_last_error", length = 100)
+    private String pullLastError;
 }

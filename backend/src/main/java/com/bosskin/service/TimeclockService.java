@@ -3,6 +3,8 @@ package com.bosskin.service;
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.CompanyZone;
 import com.bosskin.dto.TimeclockDTO;
+import com.bosskin.dto.TimeclockMapping;
+import com.bosskin.dto.TimeclockPull;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Employee;
 import com.bosskin.entity.TimeclockDevice;
@@ -23,6 +25,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -45,6 +48,8 @@ public class TimeclockService {
     private final CompanyRepository companyRepo;
     private final EmployeeService employeeService;
     private final TimeclockPunchService punchService;
+    private final TimeclockPullService pullService;
+    private final java.time.Clock clock;
     private final DeptScopeService deptScopeService;
     private final AuditService audit;
     private final PlatformTransactionManager txManager;
@@ -53,28 +58,67 @@ public class TimeclockService {
 
     @Transactional(readOnly = true)
     public List<TimeclockDTO.DeviceResponse> listDevices(Long companyId) {
-        return deviceRepo.findByCompanyIdOrderByNameAsc(companyId).stream().map(TimeclockService::toResponse).toList();
+        return deviceRepo.findByCompanyIdOrderByNameAsc(companyId).stream().map(this::toResponse).toList();
     }
 
     @Transactional
     public TimeclockDTO.DeviceResponse createDevice(Long companyId, TimeclockDTO.DeviceUpsert req) {
-        String serial = TimeclockAdmsService.normalizeSerial(req.getSerialNo());
-        if (!SERIAL.matcher(serial).matches()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.serial_invalid");
+        String vendor = req.getVendor() == null || req.getVendor().isBlank() ? TimeclockDevice.VENDOR_ZK_ADMS : req.getVendor().trim().toUpperCase();
+        TimeclockMapping mappingIn = req.getMapping();
+        TimeclockPull pullIn = req.getPull();
+        String serialIn = req.getSerialNo();
+        if (req.getTemplate() != null && !req.getTemplate().isBlank()) {
+            TimeclockTemplates.Built b = TimeclockTemplates.build(req.getTemplate().trim(), req.getTemplateValues());
+            vendor = b.vendor();
+            if (mappingIn == null) mappingIn = b.mapping();
+            if (pullIn == null) pullIn = b.pull();
+            if (b.serial() != null) serialIn = b.serial();
         }
-        if (deviceRepo.existsBySerialNo(serial)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.serial_duplicate|" + serial);
+        boolean generic = TimeclockDevice.VENDOR_GENERIC.equals(vendor);
+        boolean pull = TimeclockDevice.VENDOR_HTTP_PULL.equals(vendor);
+        if (!generic && !pull && !TimeclockDevice.VENDOR_ZK_ADMS.equals(vendor)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.vendor_invalid");
+        }
+        String serial = null;
+        if (!generic && !pull) {
+            serial = TimeclockAdmsService.normalizeSerial(serialIn);
+            if (!SERIAL.matcher(serial).matches()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.serial_invalid");
+            }
+            if (deviceRepo.existsBySerialNo(serial)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.serial_duplicate|" + serial);
+            }
+        }
+        if ((generic || pull) && mappingIn == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|missing");
+        }
+        if (pull && pullIn == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.pull_invalid|missing");
         }
         Company company = companyRepo.findById(companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
         TimeclockDevice d = TimeclockDevice.builder()
-            .company(company).vendor(TimeclockDevice.VENDOR_ZK_ADMS).serialNo(serial).name(req.getName().trim())
+            .company(company).vendor(vendor).serialNo(serial).name(req.getName().trim())
             .active(req.getActive() == null || req.getActive())
             .acceptFrom(req.getAcceptFrom() != null ? req.getAcceptFrom() : CompanyZone.today())
             .build();
+        if (mappingIn != null) {
+            d.setMappingJson(TimeclockGenericService.writeMapping(TimeclockMappingParser.normalize(mappingIn)));
+        }
+        if (pull) {
+            requirePullMapping(d.getMappingJson());
+            pullService.apply(d, pullIn);
+        }
+        String token = null;
+        if (generic) {
+            token = TimeclockGenericService.newToken();
+            d.setIngestTokenHash(TimeclockGenericService.hash(token));
+        }
         d = deviceRepo.save(d);
-        audit.log("TIMECLOCK_DEVICE_CREATE").entity("TIMECLOCK_DEVICE", d.getId()).summary(d.getSerialNo() + " · " + d.getName()).save();
-        return toResponse(d);
+        audit.log("TIMECLOCK_DEVICE_CREATE").entity("TIMECLOCK_DEVICE", d.getId()).summary(label(d)).save();
+        TimeclockDTO.DeviceResponse res = toResponse(d);
+        res.setIngestToken(token);
+        return res;
     }
 
     @Transactional
@@ -83,9 +127,44 @@ public class TimeclockService {
         d.setName(req.getName().trim());
         if (req.getActive() != null) d.setActive(req.getActive());
         if (req.getAcceptFrom() != null) d.setAcceptFrom(req.getAcceptFrom());
+        if (req.getMapping() != null) {
+            d.setMappingJson(TimeclockGenericService.writeMapping(TimeclockMappingParser.normalize(req.getMapping())));
+        }
+        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
+            requirePullMapping(d.getMappingJson());
+            if (req.getPull() != null) pullService.apply(d, req.getPull());
+        }
         d = deviceRepo.save(d);
-        audit.log("TIMECLOCK_DEVICE_UPDATE").entity("TIMECLOCK_DEVICE", id).summary(d.getSerialNo() + " · " + d.getName()).save();
+        audit.log("TIMECLOCK_DEVICE_UPDATE").entity("TIMECLOCK_DEVICE", id).summary(label(d)).save();
         return toResponse(d);
+    }
+
+    /** Tạo lại mã bí mật của máy loại chung: mã cũ hết hiệu lực ngay, mã mới chỉ hiện một lần. */
+    @Transactional
+    public TimeclockDTO.DeviceResponse regenerateToken(Long id, Long companyId) {
+        TimeclockDevice d = getDevice(id, companyId);
+        if (!TimeclockDevice.VENDOR_GENERIC.equals(d.getVendor())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.not_generic");
+        }
+        String token = TimeclockGenericService.newToken();
+        d.setIngestTokenHash(TimeclockGenericService.hash(token));
+        d = deviceRepo.save(d);
+        audit.log("TIMECLOCK_DEVICE_TOKEN").entity("TIMECLOCK_DEVICE", id).summary(label(d)).save();
+        TimeclockDTO.DeviceResponse res = toResponse(d);
+        res.setIngestToken(token);
+        return res;
+    }
+
+    /** Máy gọi vào phải có cách đọc phản hồi; định dạng QUERY (tham số URL) chỉ hợp với máy tự đẩy lên. */
+    private static void requirePullMapping(String mappingJson) {
+        TimeclockMapping m = TimeclockGenericService.readMapping(mappingJson);
+        if (m == null || TimeclockMapping.QUERY.equals(m.getFormat())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|pull_format");
+        }
+    }
+
+    private static String label(TimeclockDevice d) {
+        return (d.getSerialNo() != null ? d.getSerialNo() : d.getVendor()) + " · " + d.getName();
     }
 
     @Transactional
@@ -94,7 +173,7 @@ public class TimeclockService {
         long punches = deviceRepo.countPunches(id);
         if (punches > 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.device_in_use|" + punches);
         deviceRepo.delete(d);
-        audit.log("TIMECLOCK_DEVICE_DELETE").entity("TIMECLOCK_DEVICE", id).summary(d.getSerialNo() + " · " + d.getName()).save();
+        audit.log("TIMECLOCK_DEVICE_DELETE").entity("TIMECLOCK_DEVICE", id).summary(label(d)).save();
     }
 
     private TimeclockDevice getDevice(Long id, Long companyId) {
@@ -194,10 +273,34 @@ public class TimeclockService {
 
     // ── Đổi sang DTO ───────────────────────────────────────────────────
 
-    private static TimeclockDTO.DeviceResponse toResponse(TimeclockDevice d) {
-        return TimeclockDTO.DeviceResponse.builder().id(d.getId()).vendor(d.getVendor()).serialNo(d.getSerialNo())
+    /** Máy ZK tự báo "còn sống" mỗi vài chục giây; quá ngần này không thấy là mất kết nối. */
+    static final long ADMS_ONLINE_SECONDS = 10 * 60;
+    /** Máy loại chung chỉ gửi khi có lượt quẹt nên không thể biết chắc "mất kết nối": quá ngần này không thấy gì thì coi là không hoạt động. */
+    static final long GENERIC_ONLINE_SECONDS = 24 * 3600;
+
+    /** Trạng thái hoạt động suy từ lần kết nối cuối (máy đẩy lên) hoặc kết quả lần gọi gần nhất (máy kéo). */
+    static String statusOf(TimeclockDevice d, LocalDateTime now) {
+        if (!d.isActive()) return "DISABLED";
+        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
+            if (d.getPullLastAt() == null) return "NEVER";
+            if (d.getPullLastError() != null) return "ERROR";
+            TimeclockPull cfg = TimeclockPullService.readPull(d.getPullJson());
+            long interval = cfg == null || cfg.getIntervalSeconds() == null ? TimeclockPullService.DEFAULT_INTERVAL : cfg.getIntervalSeconds();
+            // pull_last_at ghi theo giờ cố định của lịch gọi (TimeclockPullService.sysNow), không theo múi giờ công ty
+            return java.time.Duration.between(d.getPullLastAt(), TimeclockPullService.sysNow()).getSeconds() <= 2 * interval + 60 ? "ONLINE" : "OFFLINE";
+        }
+        if (d.getLastSeenAt() == null) return "NEVER";
+        long limit = TimeclockDevice.VENDOR_ZK_ADMS.equals(d.getVendor()) ? ADMS_ONLINE_SECONDS : GENERIC_ONLINE_SECONDS;
+        return java.time.Duration.between(d.getLastSeenAt(), now).getSeconds() <= limit ? "ONLINE" : "OFFLINE";
+    }
+
+    private TimeclockDTO.DeviceResponse toResponse(TimeclockDevice d) {
+        return TimeclockDTO.DeviceResponse.builder().status(statusOf(d, LocalDateTime.now(clock))).id(d.getId()).vendor(d.getVendor()).serialNo(d.getSerialNo())
             .name(d.getName()).active(d.isActive()).acceptFrom(d.getAcceptFrom()).lastSeenAt(d.getLastSeenAt())
-            .lastIp(d.getLastIp()).lastPunchAt(d.getLastPunchAt()).build();
+            .lastIp(d.getLastIp()).lastPunchAt(d.getLastPunchAt())
+            .mapping(TimeclockGenericService.readMapping(d.getMappingJson())).hasToken(d.getIngestTokenHash() != null)
+            .pull(TimeclockPullService.readPull(d.getPullJson())).pullHasSecret(d.getPullSecret() != null)
+            .pullLastAt(d.getPullLastAt()).pullLastError(d.getPullLastError()).build();
     }
 
     private static TimeclockDTO.PunchResponse toResponse(TimeclockPunch p) {

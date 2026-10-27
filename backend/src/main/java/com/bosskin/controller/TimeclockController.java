@@ -3,15 +3,26 @@ package com.bosskin.controller;
 import com.bosskin.dto.TimeclockDTO;
 import com.bosskin.entity.TimeclockPunch;
 import com.bosskin.entity.User;
+import com.bosskin.dto.TimeclockMapping;
+import com.bosskin.service.TimeclockGenericService;
+import com.bosskin.service.TimeclockPresets;
+import com.bosskin.service.TimeclockTemplates;
+import com.bosskin.service.TimeclockPullService;
 import com.bosskin.service.TimeclockService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.io.IOException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -27,6 +38,8 @@ import java.util.List;
 public class TimeclockController {
 
     private final TimeclockService service;
+    private final TimeclockGenericService generic;
+    private final TimeclockPullService pull;
 
     @GetMapping("/devices")
     public List<TimeclockDTO.DeviceResponse> devices(@AuthenticationPrincipal User user) {
@@ -53,6 +66,67 @@ public class TimeclockController {
     public void deleteDevice(@PathVariable Long id, @AuthenticationPrincipal User user) {
         requireManage(user);
         service.deleteDevice(id, user.getCompany().getId());
+    }
+
+    @PostMapping("/devices/{id}/regenerate-token")
+    public TimeclockDTO.DeviceResponse regenerateToken(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return service.regenerateToken(id, user.getCompany().getId());
+    }
+
+    /** Gọi ngay vào máy HTTP_PULL (không đợi chu kỳ): trả số lượt theo trạng thái; lỗi gọi → 502 kèm mã. */
+    @PostMapping("/devices/{id}/poll")
+    public TimeclockDTO.IngestResult poll(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return pull.pollNow(user, id);
+    }
+
+    /** Mẫu cấu hình theo hãng (chọn mẫu, nhập vài trường). Chưa mẫu nào đối chiếu với máy thật. */
+    @GetMapping("/templates")
+    public List<TimeclockDTO.TemplateResponse> templates(@AuthenticationPrincipal User user) {
+        requireManage(user);
+        return TimeclockTemplates.all();
+    }
+
+    /** Mẫu cấu hình đọc dữ liệu có sẵn (chưa mẫu nào đối chiếu với máy thật). */
+    @GetMapping("/mapping/presets")
+    public List<TimeclockDTO.PresetResponse> presets(@AuthenticationPrincipal User user) {
+        requireManage(user);
+        return TimeclockPresets.all();
+    }
+
+    /** Thử cấu hình trên dữ liệu mẫu dán vào: chỉ đọc, không ghi gì. */
+    @PostMapping("/mapping/test")
+    public TimeclockDTO.MappingTestResponse testMapping(@Valid @RequestBody TimeclockDTO.MappingTestRequest req,
+                                                        @AuthenticationPrincipal User user) {
+        requireManage(user);
+        return generic.test(user, req);
+    }
+
+    /** Xem trước nhập file (CSV / TXT / JSON / Excel .xlsx) — chưa ghi gì. {@code mapping} (JSON) trống = dùng cấu hình của máy. */
+    @PostMapping(value = "/devices/{id}/preview-import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public TimeclockDTO.ImportPreview previewImport(@PathVariable Long id, @RequestParam("file") MultipartFile file,
+                                                    @RequestParam(value = "mapping", required = false) String mapping,
+                                                    @AuthenticationPrincipal User user) throws IOException {
+        requireManage(user);
+        return generic.previewImport(user, id, file.getBytes(), file.getOriginalFilename(), parseMapping(mapping));
+    }
+
+    @PostMapping(value = "/devices/{id}/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public TimeclockDTO.IngestResult importFile(@PathVariable Long id, @RequestParam("file") MultipartFile file,
+                                                @RequestParam(value = "mapping", required = false) String mapping,
+                                                @AuthenticationPrincipal User user) throws IOException {
+        requireManage(user);
+        return generic.importFile(user, id, file.getBytes(), file.getOriginalFilename(), parseMapping(mapping));
+    }
+
+    private static TimeclockMapping parseMapping(String json) {
+        if (json == null || json.isBlank()) return null;
+        try {
+            return new ObjectMapper().readValue(json, TimeclockMapping.class);
+        } catch (JsonProcessingException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|json");
+        }
     }
 
     @GetMapping("/punches")
