@@ -72,7 +72,7 @@ Chủ dự án chốt: chỉ hai cách nhận dữ liệu — (1) **máy đẩy 
 - **Không làm**: WebSocket (máy chỉ đẩy qua WebSocket chưa dùng được), giao thức riêng không phải HTTP (ZKTeco TCP 4370, SDK của hãng), chương trình trung gian kéo qua LAN.
 
 ## Chưa làm (các đợt sau)
-- Màn hình Thiết bị / Lượt quẹt / Mã chưa gán ở FE (bản chọn đẩy / kéo, mẫu, tuỳ chỉnh đang chờ chủ dự án duyệt ảnh) và trang trợ giúp.
+- Trang trợ giúp; giao diện nhập file xuất của máy (API đã có). Màn hình FE (Lượt quẹt / Máy / Mã chưa gán, chọn đẩy / kéo, mẫu, tuỳ chỉnh, trạng thái) đã được chủ dự án duyệt ảnh 27/10/2026 — ảnh tư liệu ở `docs/hinh-anh/2026-10-27-may-cham-cong/`.
 - Cột "Mã chấm công" ở Excel nhân viên.
 - WebSocket, chương trình trung gian kéo qua LAN, đối chiếu các mẫu hãng với máy thật.
 - Đẩy danh sách nhân viên xuống máy (`getrequest`/`devicecmd`), danh sách IP cho phép, ảnh lúc quẹt.

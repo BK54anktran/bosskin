@@ -7216,4 +7216,355 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActTimeclockReprocess => 'Xử lý lại lượt quẹt máy chấm công';
+
+  @override
+  String get timeclockTitle => 'Máy chấm công';
+
+  @override
+  String get timeclockTabPunches => 'Lượt quẹt';
+
+  @override
+  String get timeclockTabDevices => 'Máy';
+
+  @override
+  String get timeclockTabUnmapped => 'Mã chưa gán';
+
+  @override
+  String get timeclockStatusApplied => 'Đã ghi vào công';
+
+  @override
+  String get timeclockStatusDuplicate => 'Quẹt lặp';
+
+  @override
+  String get timeclockStatusUnmapped => 'Chưa gán mã';
+
+  @override
+  String get timeclockStatusRejected => 'Bị từ chối';
+
+  @override
+  String get timeclockDevice => 'Máy';
+
+  @override
+  String get timeclockReprocess => 'Xử lý lại';
+
+  @override
+  String get timeclockPunchesEmpty => 'Không có lượt quẹt nào trong khoảng này';
+
+  @override
+  String get timeclockDeviceAdd => 'Thêm máy';
+
+  @override
+  String get timeclockDeviceEdit => 'Sửa máy';
+
+  @override
+  String get timeclockSerial => 'Số serial';
+
+  @override
+  String get timeclockSerialInvalid =>
+      'Số serial gồm chữ, số, dấu _ . - (4–40 ký tự)';
+
+  @override
+  String get timeclockDeviceName => 'Tên máy';
+
+  @override
+  String get timeclockAcceptFrom => 'Nhận lượt quẹt từ ngày';
+
+  @override
+  String get timeclockDeviceActive => 'Đang dùng';
+
+  @override
+  String get timeclockDeviceInactive => 'Đã tắt';
+
+  @override
+  String get timeclockDevicesEmpty => 'Chưa có máy chấm công nào';
+
+  @override
+  String get timeclockUnmappedEmpty => 'Không có mã nào chưa gán';
+
+  @override
+  String get timeclockAssign => 'Gán nhân viên';
+
+  @override
+  String get empTimeclockCode => 'Mã chấm công';
+
+  @override
+  String timeclockReprocessResult(int applied, int rejected) {
+    return 'Đã ghi $applied lượt, $rejected lượt còn bị từ chối';
+  }
+
+  @override
+  String timeclockDeviceDeletePrompt(String name) {
+    return 'Xoá máy \"$name\"?';
+  }
+
+  @override
+  String timeclockLastSeen(String time) {
+    return 'Kết nối lần cuối: $time';
+  }
+
+  @override
+  String timeclockAcceptFromValue(String date) {
+    return 'Nhận lượt quẹt từ $date';
+  }
+
+  @override
+  String timeclockAssignTitle(String code) {
+    return 'Gán mã $code cho nhân viên';
+  }
+
+  @override
+  String timeclockUnmappedInfo(int count, String time) {
+    return '$count lượt · gần nhất $time';
+  }
+
+  @override
+  String get timeclockModePush => 'Máy đẩy lên server';
+
+  @override
+  String get timeclockModePull => 'Server gọi vào máy';
+
+  @override
+  String get timeclockTemplate => 'Mẫu';
+
+  @override
+  String get timeclockTemplateCustom => 'Tuỳ chỉnh';
+
+  @override
+  String get timeclockTplZktecoAdms => 'ZKTeco (ADMS)';
+
+  @override
+  String get timeclockTplJsonFlat => 'JSON';
+
+  @override
+  String get timeclockTplCsvHeader => 'CSV';
+
+  @override
+  String get timeclockTplQueryParams => 'Tham số URL';
+
+  @override
+  String get timeclockTplHikvision => 'Hikvision (ISAPI)';
+
+  @override
+  String get timeclockTplZkbio => 'ZKBio Time';
+
+  @override
+  String get timeclockTplBiostar => 'Suprema BioStar 2';
+
+  @override
+  String get timeclockFieldScheme => 'Giao thức';
+
+  @override
+  String get timeclockFieldHost => 'Địa chỉ máy (IP:cổng)';
+
+  @override
+  String get timeclockFieldUsername => 'Tên đăng nhập';
+
+  @override
+  String get timeclockFieldPassword => 'Mật khẩu';
+
+  @override
+  String get timeclockAdvanced => 'Cài đặt nâng cao';
+
+  @override
+  String get timeclockMappingTitle => 'Cách đọc dữ liệu';
+
+  @override
+  String get timeclockMapFormat => 'Định dạng dữ liệu';
+
+  @override
+  String get timeclockMapFormatQuery => 'Tham số URL / form';
+
+  @override
+  String get timeclockMapRecordsPath => 'Đường dẫn danh sách bản ghi';
+
+  @override
+  String get timeclockMapCodeField => 'Trường mã nhân viên';
+
+  @override
+  String get timeclockMapTimeField => 'Trường giờ';
+
+  @override
+  String get timeclockMapDateField => 'Trường ngày (nếu tách riêng)';
+
+  @override
+  String get timeclockMapDelimiter => 'Dấu ngăn cách';
+
+  @override
+  String get timeclockMapHasHeader => 'Có dòng tiêu đề';
+
+  @override
+  String get timeclockMapTimeFormat => 'Định dạng giờ';
+
+  @override
+  String get timeclockMapTimeFormatEpochS => 'Epoch (giây)';
+
+  @override
+  String get timeclockMapTimeFormatEpochMs => 'Epoch (mili giây)';
+
+  @override
+  String get timeclockMapTimeFormatPattern => 'Mẫu tuỳ chỉnh';
+
+  @override
+  String get timeclockMapTimePattern => 'Mẫu giờ';
+
+  @override
+  String get timeclockMapTimeZone => 'Múi giờ của dữ liệu';
+
+  @override
+  String get timeclockPullTitle => 'Cách gọi vào máy';
+
+  @override
+  String get timeclockPullUrl => 'Địa chỉ gọi (http hoặc https)';
+
+  @override
+  String get timeclockPullMethod => 'Phương thức';
+
+  @override
+  String get timeclockPullHeaders => 'Header (mỗi dòng: Tên: giá trị)';
+
+  @override
+  String get timeclockPullBody => 'Thân yêu cầu';
+
+  @override
+  String get timeclockPullAuth => 'Xác thực';
+
+  @override
+  String get timeclockPullAuthNone => 'Không';
+
+  @override
+  String get timeclockPullPassword => 'Mật khẩu / token';
+
+  @override
+  String get timeclockPullInterval => 'Chu kỳ gọi (giây)';
+
+  @override
+  String get timeclockPullWindow => 'Cửa sổ lấy (phút)';
+
+  @override
+  String get timeclockPullLoginUrl => 'Địa chỉ đăng nhập lấy token';
+
+  @override
+  String get timeclockPullLoginBody => 'Thân yêu cầu đăng nhập';
+
+  @override
+  String get timeclockPullTokenPath => 'Đường dẫn token trong phản hồi';
+
+  @override
+  String get timeclockPullTokenHeader => 'Hoặc tên header chứa token';
+
+  @override
+  String get timeclockPullPageSize => 'Số bản ghi mỗi trang';
+
+  @override
+  String get timeclockPullMaxPages => 'Số trang tối đa';
+
+  @override
+  String get timeclockTestTitle => 'Thử cấu hình';
+
+  @override
+  String get timeclockTestSample => 'Dữ liệu mẫu từ máy';
+
+  @override
+  String get timeclockTestRun => 'Thử';
+
+  @override
+  String timeclockTestResult(int valid, int total) {
+    return 'Đọc được $valid/$total dòng';
+  }
+
+  @override
+  String get timeclockDevStatusDisabled => 'Đã tắt';
+
+  @override
+  String get timeclockDevStatusNever => 'Chưa kết nối';
+
+  @override
+  String get timeclockDevStatusOnline => 'Đang hoạt động';
+
+  @override
+  String get timeclockDevStatusOffline => 'Mất kết nối';
+
+  @override
+  String get timeclockDevStatusError => 'Lỗi';
+
+  @override
+  String get timeclockVendorZk => 'ZKTeco';
+
+  @override
+  String get timeclockVendorGeneric => 'HTTP';
+
+  @override
+  String get timeclockVendorPull => 'Gọi vào';
+
+  @override
+  String get timeclockPollNow => 'Gọi ngay';
+
+  @override
+  String timeclockPollResult(int received, int applied) {
+    return 'Nhận $received lượt, ghi vào công $applied';
+  }
+
+  @override
+  String timeclockLastPoll(String time) {
+    return 'Gọi lần cuối: $time';
+  }
+
+  @override
+  String get timeclockRegenToken => 'Tạo lại mã';
+
+  @override
+  String get timeclockRegenPrompt =>
+      'Mã cũ sẽ ngừng dùng được. Tạo lại mã mới?';
+
+  @override
+  String get timeclockTokenTitle => 'Địa chỉ nhận dữ liệu';
+
+  @override
+  String get timeclockCopy => 'Sao chép';
+
+  @override
+  String get timeclockCopied => 'Đã sao chép';
+
+  @override
+  String timeclockPullErrHttp(String code) {
+    return 'Máy trả lỗi $code';
+  }
+
+  @override
+  String get timeclockPullErrTimeout => 'Hết thời gian chờ';
+
+  @override
+  String get timeclockPullErrConnect => 'Không kết nối được tới máy';
+
+  @override
+  String get timeclockPullErrBlocked => 'Địa chỉ bị chặn';
+
+  @override
+  String get timeclockPullErrDns => 'Không tìm thấy tên máy';
+
+  @override
+  String get timeclockPullErrBody => 'Dữ liệu trả về không đọc được';
+
+  @override
+  String timeclockPullErrLogin(String detail) {
+    return 'Đăng nhập lỗi: $detail';
+  }
+
+  @override
+  String get timeclockPullErrTruncated =>
+      'Lấy chưa hết (chạm giới hạn số trang)';
+
+  @override
+  String get timeclockPullErrSecret => 'Cần nhập lại mật khẩu';
+
+  @override
+  String timeclockPullErrOther(String code) {
+    return 'Lỗi: $code';
+  }
+
+  @override
+  String get timeclockPullLogin => 'Đăng nhập lấy token';
+
+  @override
+  String get timeclockPullPaging => 'Phân trang';
 }

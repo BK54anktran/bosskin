@@ -7234,4 +7234,355 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActTimeclockReprocess => 'Reprocess time clock punches';
+
+  @override
+  String get timeclockTitle => 'Time clocks';
+
+  @override
+  String get timeclockTabPunches => 'Punches';
+
+  @override
+  String get timeclockTabDevices => 'Devices';
+
+  @override
+  String get timeclockTabUnmapped => 'Unmapped codes';
+
+  @override
+  String get timeclockStatusApplied => 'Recorded';
+
+  @override
+  String get timeclockStatusDuplicate => 'Duplicate';
+
+  @override
+  String get timeclockStatusUnmapped => 'Unmapped';
+
+  @override
+  String get timeclockStatusRejected => 'Rejected';
+
+  @override
+  String get timeclockDevice => 'Device';
+
+  @override
+  String get timeclockReprocess => 'Reprocess';
+
+  @override
+  String get timeclockPunchesEmpty => 'No punches in this range';
+
+  @override
+  String get timeclockDeviceAdd => 'Add device';
+
+  @override
+  String get timeclockDeviceEdit => 'Edit device';
+
+  @override
+  String get timeclockSerial => 'Serial number';
+
+  @override
+  String get timeclockSerialInvalid =>
+      'Serial number: letters, digits and _ . - (4–40 characters)';
+
+  @override
+  String get timeclockDeviceName => 'Device name';
+
+  @override
+  String get timeclockAcceptFrom => 'Accept punches from';
+
+  @override
+  String get timeclockDeviceActive => 'In use';
+
+  @override
+  String get timeclockDeviceInactive => 'Disabled';
+
+  @override
+  String get timeclockDevicesEmpty => 'No time clocks yet';
+
+  @override
+  String get timeclockUnmappedEmpty => 'No unmapped codes';
+
+  @override
+  String get timeclockAssign => 'Assign employee';
+
+  @override
+  String get empTimeclockCode => 'Time clock code';
+
+  @override
+  String timeclockReprocessResult(int applied, int rejected) {
+    return '$applied recorded, $rejected still rejected';
+  }
+
+  @override
+  String timeclockDeviceDeletePrompt(String name) {
+    return 'Delete device \"$name\"?';
+  }
+
+  @override
+  String timeclockLastSeen(String time) {
+    return 'Last connected: $time';
+  }
+
+  @override
+  String timeclockAcceptFromValue(String date) {
+    return 'Accepting punches from $date';
+  }
+
+  @override
+  String timeclockAssignTitle(String code) {
+    return 'Assign code $code to an employee';
+  }
+
+  @override
+  String timeclockUnmappedInfo(int count, String time) {
+    return '$count punches · latest $time';
+  }
+
+  @override
+  String get timeclockModePush => 'Device pushes to server';
+
+  @override
+  String get timeclockModePull => 'Server calls the device';
+
+  @override
+  String get timeclockTemplate => 'Template';
+
+  @override
+  String get timeclockTemplateCustom => 'Custom';
+
+  @override
+  String get timeclockTplZktecoAdms => 'ZKTeco (ADMS)';
+
+  @override
+  String get timeclockTplJsonFlat => 'JSON';
+
+  @override
+  String get timeclockTplCsvHeader => 'CSV';
+
+  @override
+  String get timeclockTplQueryParams => 'URL parameters';
+
+  @override
+  String get timeclockTplHikvision => 'Hikvision (ISAPI)';
+
+  @override
+  String get timeclockTplZkbio => 'ZKBio Time';
+
+  @override
+  String get timeclockTplBiostar => 'Suprema BioStar 2';
+
+  @override
+  String get timeclockFieldScheme => 'Protocol';
+
+  @override
+  String get timeclockFieldHost => 'Device address (IP:port)';
+
+  @override
+  String get timeclockFieldUsername => 'Username';
+
+  @override
+  String get timeclockFieldPassword => 'Password';
+
+  @override
+  String get timeclockAdvanced => 'Advanced settings';
+
+  @override
+  String get timeclockMappingTitle => 'How to read the data';
+
+  @override
+  String get timeclockMapFormat => 'Data format';
+
+  @override
+  String get timeclockMapFormatQuery => 'URL / form parameters';
+
+  @override
+  String get timeclockMapRecordsPath => 'Records list path';
+
+  @override
+  String get timeclockMapCodeField => 'Employee code field';
+
+  @override
+  String get timeclockMapTimeField => 'Time field';
+
+  @override
+  String get timeclockMapDateField => 'Date field (if separate)';
+
+  @override
+  String get timeclockMapDelimiter => 'Delimiter';
+
+  @override
+  String get timeclockMapHasHeader => 'Has header row';
+
+  @override
+  String get timeclockMapTimeFormat => 'Time format';
+
+  @override
+  String get timeclockMapTimeFormatEpochS => 'Epoch (seconds)';
+
+  @override
+  String get timeclockMapTimeFormatEpochMs => 'Epoch (milliseconds)';
+
+  @override
+  String get timeclockMapTimeFormatPattern => 'Custom pattern';
+
+  @override
+  String get timeclockMapTimePattern => 'Time pattern';
+
+  @override
+  String get timeclockMapTimeZone => 'Data time zone';
+
+  @override
+  String get timeclockPullTitle => 'How to call the device';
+
+  @override
+  String get timeclockPullUrl => 'Request URL (http or https)';
+
+  @override
+  String get timeclockPullMethod => 'Method';
+
+  @override
+  String get timeclockPullHeaders => 'Headers (one per line: Name: value)';
+
+  @override
+  String get timeclockPullBody => 'Request body';
+
+  @override
+  String get timeclockPullAuth => 'Authentication';
+
+  @override
+  String get timeclockPullAuthNone => 'None';
+
+  @override
+  String get timeclockPullPassword => 'Password / token';
+
+  @override
+  String get timeclockPullInterval => 'Call interval (seconds)';
+
+  @override
+  String get timeclockPullWindow => 'Fetch window (min)';
+
+  @override
+  String get timeclockPullLoginUrl => 'Login URL for a token';
+
+  @override
+  String get timeclockPullLoginBody => 'Login request body';
+
+  @override
+  String get timeclockPullTokenPath => 'Token path in the response';
+
+  @override
+  String get timeclockPullTokenHeader => 'Or response header holding the token';
+
+  @override
+  String get timeclockPullPageSize => 'Records per page';
+
+  @override
+  String get timeclockPullMaxPages => 'Max pages';
+
+  @override
+  String get timeclockTestTitle => 'Test the configuration';
+
+  @override
+  String get timeclockTestSample => 'Sample data from the device';
+
+  @override
+  String get timeclockTestRun => 'Test';
+
+  @override
+  String timeclockTestResult(int valid, int total) {
+    return 'Read $valid/$total rows';
+  }
+
+  @override
+  String get timeclockDevStatusDisabled => 'Disabled';
+
+  @override
+  String get timeclockDevStatusNever => 'Never connected';
+
+  @override
+  String get timeclockDevStatusOnline => 'Online';
+
+  @override
+  String get timeclockDevStatusOffline => 'Offline';
+
+  @override
+  String get timeclockDevStatusError => 'Error';
+
+  @override
+  String get timeclockVendorZk => 'ZKTeco';
+
+  @override
+  String get timeclockVendorGeneric => 'HTTP';
+
+  @override
+  String get timeclockVendorPull => 'Pull';
+
+  @override
+  String get timeclockPollNow => 'Call now';
+
+  @override
+  String timeclockPollResult(int received, int applied) {
+    return 'Received $received punches, applied $applied';
+  }
+
+  @override
+  String timeclockLastPoll(String time) {
+    return 'Last call: $time';
+  }
+
+  @override
+  String get timeclockRegenToken => 'Regenerate token';
+
+  @override
+  String get timeclockRegenPrompt =>
+      'The old token will stop working. Generate a new one?';
+
+  @override
+  String get timeclockTokenTitle => 'Data receiving URL';
+
+  @override
+  String get timeclockCopy => 'Copy';
+
+  @override
+  String get timeclockCopied => 'Copied';
+
+  @override
+  String timeclockPullErrHttp(String code) {
+    return 'Device returned $code';
+  }
+
+  @override
+  String get timeclockPullErrTimeout => 'Timed out';
+
+  @override
+  String get timeclockPullErrConnect => 'Cannot connect to the device';
+
+  @override
+  String get timeclockPullErrBlocked => 'Address is blocked';
+
+  @override
+  String get timeclockPullErrDns => 'Host not found';
+
+  @override
+  String get timeclockPullErrBody => 'Response could not be read';
+
+  @override
+  String timeclockPullErrLogin(String detail) {
+    return 'Login failed: $detail';
+  }
+
+  @override
+  String get timeclockPullErrTruncated =>
+      'Not fully fetched (page limit reached)';
+
+  @override
+  String get timeclockPullErrSecret => 'Password must be re-entered';
+
+  @override
+  String timeclockPullErrOther(String code) {
+    return 'Error: $code';
+  }
+
+  @override
+  String get timeclockPullLogin => 'Log in to get a token';
+
+  @override
+  String get timeclockPullPaging => 'Paging';
 }

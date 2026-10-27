@@ -20,6 +20,7 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.shiftSwaps: ['ATTENDANCE_SELF', 'SHIFT_SWAP_APPROVE'],
   AppRoutes.shiftRegistration: ['SHIFT_REGISTRATION_SELF'],
   AppRoutes.attendance: ['ATTENDANCE_VIEW'],
+  AppRoutes.timeclock: ['TIMECLOCK_VIEW'],
   AppRoutes.checkInOut: ['ATTENDANCE_SELF'],
   AppRoutes.attendanceRequests: [
     'ATTENDANCE_SELF',
@@ -47,6 +48,7 @@ const Map<String, List<String>> routeAnyOf = {
 /// Cần cả khi quyền đã bị gỡ theo tính năng: nhiều màn dùng quyền chung / quyền lõi (vd. ATTENDANCE_SELF, EMPLOYEE_VIEW).
 const Map<String, String> routeFeature = {
   AppRoutes.attendance: 'ATT_SHEET',
+  AppRoutes.timeclock: 'TIMECLOCK',
   AppRoutes.checkInOut: 'ATT_SELF',
   AppRoutes.attendanceRequests: 'ATT_REQUEST',
   AppRoutes.shifts: 'SHIFT_BASIC',

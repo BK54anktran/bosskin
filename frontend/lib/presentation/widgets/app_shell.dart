@@ -249,6 +249,7 @@ class _AppShellState extends State<AppShell>
       AppRoutes.shifts => s.shifts,
       AppRoutes.roles => s.roles,
       AppRoutes.attendance => s.attendance,
+      AppRoutes.timeclock => s.timeclockTitle,
       AppRoutes.leaves => s.leaves,
       AppRoutes.companySettings => s.companySettings,
       AppRoutes.checkInOut => s.checkInOut,

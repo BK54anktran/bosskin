@@ -51,6 +51,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
   late final TextEditingController _contractSalary;
   // Bước M — thuế / bảo hiểm
   late final TextEditingController _taxCode;
+  late final TextEditingController _timeclockCode;
   late final TextEditingController _socialInsuranceNo;
   late final TextEditingController _healthInsurancePlace;
   DateTime? _insuranceJoinDate;
@@ -96,6 +97,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
     _bankAccount = TextEditingController(text: e?.bankAccount ?? '');
     _bankName = TextEditingController(text: e?.bankName ?? '');
     _taxCode = TextEditingController(text: e?.taxCode ?? '');
+    _timeclockCode = TextEditingController(text: e?.timeclockCode ?? '');
     _socialInsuranceNo = TextEditingController(text: e?.socialInsuranceNo ?? '');
     _healthInsurancePlace = TextEditingController(text: e?.healthInsurancePlace ?? '');
     _insuranceJoinDate = e?.insuranceJoinDate;
@@ -147,6 +149,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
       _bankName,
       _contractSalary,
       _taxCode,
+      _timeclockCode,
       _socialInsuranceNo,
       _healthInsurancePlace,
     ]) {
@@ -218,6 +221,8 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
       'bankName': _bankName.text.trim().isEmpty ? null : _bankName.text.trim(),
       // Bước M: chuỗi rỗng = xoá; bản che (****1234) gửi lại nguyên thì backend giữ giá trị cũ
       'taxCode': _taxCode.text.trim(),
+      // Chuỗi rỗng = xoá mã trên máy chấm công
+      'timeclockCode': _timeclockCode.text.trim(),
       'socialInsuranceNo': _socialInsuranceNo.text.trim(),
       'healthInsurancePlace': _healthInsurancePlace.text.trim(),
       'insuranceJoinDate':
@@ -449,7 +454,11 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                   controller: _idCard,
                   decoration: InputDecoration(labelText: s.identityCardLabel),
                 )),
-                _field(const SizedBox()),
+                _field(TextFormField(
+                  controller: _timeclockCode,
+                  maxLength: 32,
+                  decoration: InputDecoration(labelText: s.empTimeclockCode, counterText: ''),
+                )),
               ]),
             ]),
             const SizedBox(height: 28),
