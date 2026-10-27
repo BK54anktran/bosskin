@@ -44,7 +44,7 @@ public class TimeclockController {
     @GetMapping("/devices")
     public List<TimeclockDTO.DeviceResponse> devices(@AuthenticationPrincipal User user) {
         require(user, "TIMECLOCK_VIEW");
-        return service.listDevices(user.getCompany().getId());
+        return service.listDevices(user.getCompany().getId(), user.hasPermission("TIMECLOCK_MANAGE"));
     }
 
     @PostMapping("/devices")

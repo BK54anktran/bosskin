@@ -227,6 +227,11 @@ public class TimeclockPullService {
 
     /** Việc nền: gọi các máy tới hạn. Mỗi máy được "chiếm" lượt bằng UPDATE có điều kiện (nhiều instance không gọi trùng). */
     public void pollDue() {
+        pollDue(Runnable::run);
+    }
+
+    /** Như {@link #pollDue()} nhưng giao việc gọi từng máy cho {@code executor} (việc nền không giữ luồng lập lịch chung). */
+    public void pollDue(java.util.concurrent.Executor executor) {
         LocalDateTime now = sysNow();
         for (Long id : deviceRepo.findDuePullIds(now)) {
             TimeclockDevice d = deviceRepo.findById(id).orElse(null);
@@ -234,13 +239,15 @@ public class TimeclockPullService {
             TimeclockPull cfg = readPull(d.getPullJson());
             int interval = cfg == null || cfg.getIntervalSeconds() == null ? DEFAULT_INTERVAL : cfg.getIntervalSeconds();
             if (deviceRepo.claimPull(id, now, now.plusSeconds(interval)) != 1) continue;
-            try {
-                poll(d);
-            } catch (PullFailure f) {
-                log.debug("Gọi máy chấm công {} lỗi: {}", id, f.code);
-            } catch (RuntimeException e) {
-                log.warn("Gọi máy chấm công {} lỗi bất ngờ", id, e);
-            }
+            executor.execute(() -> {
+                try {
+                    poll(d);
+                } catch (PullFailure f) {
+                    log.debug("Gọi máy chấm công {} lỗi: {}", id, f.code);
+                } catch (RuntimeException e) {
+                    log.warn("Gọi máy chấm công {} lỗi bất ngờ", id, e);
+                }
+            });
         }
     }
 
@@ -252,21 +259,29 @@ public class TimeclockPullService {
     private TimeclockDTO.IngestResult poll(TimeclockDevice d) {
         LocalDateTime now = sysNow();
         try {
-            TimeclockDTO.IngestResult r = doPoll(d);
-            deviceRepo.recordPull(d.getId(), now, null, nextAt(d, now));
-            return r;
+            Outcome o = doPoll(d);
+            deviceRepo.recordPull(d.getId(), now, o.truncated() ? "truncated" : null, nextAt(d, now), o.cursor());
+            return o.result();
         } catch (PullFailure f) {
-            deviceRepo.recordPull(d.getId(), now, f.code, nextAt(d, now));
+            deviceRepo.recordPull(d.getId(), now, f.code, nextAt(d, now), null);
             throw f;
         }
     }
+
+    /** {@code cursor}: mốc đã lấy tới (giờ địa phương công ty). {@code truncated}: chạm giới hạn trang / dòng / thời gian mà chưa hết dữ liệu. */
+    private record Outcome(TimeclockDTO.IngestResult result, LocalDateTime cursor, boolean truncated) {}
+
+    /** Hai lần gọi liên tiếp gối nhau chừng này: máy có thể đẩy trễ sự kiện vào danh sách sau khi xảy ra. */
+    static final int OVERLAP_MINUTES = 30;
+    /** Tổng thời gian tối đa của một lần gọi (nhiều trang); hết thì dừng và tính là bị cắt. */
+    static final long BUDGET_SECONDS = 60;
 
     private static LocalDateTime nextAt(TimeclockDevice d, LocalDateTime now) {
         TimeclockPull cfg = readPull(d.getPullJson());
         return now.plusSeconds(cfg == null || cfg.getIntervalSeconds() == null ? DEFAULT_INTERVAL : cfg.getIntervalSeconds());
     }
 
-    private TimeclockDTO.IngestResult doPoll(TimeclockDevice d) {
+    private Outcome doPoll(TimeclockDevice d) {
         DeviceRef ref = adms.refForId(d.getId(), null).orElseThrow(() -> new PullFailure("unavailable"));
         TimeclockPull cfg = readPull(d.getPullJson());
         TimeclockMapping mapping = TimeclockGenericService.readMapping(d.getMappingJson());
@@ -277,7 +292,14 @@ public class TimeclockPullService {
         ZoneId zone = ref.zone();
         ZoneId phZone = cfg.getPlaceholderZone() == null || cfg.getPlaceholderZone().equals("COMPANY") ? zone : ZoneId.of(cfg.getPlaceholderZone());
         ZonedDateTime to = ZonedDateTime.now(phZone);
-        ZonedDateTime from = to.minusMinutes(cfg.getWindowMinutes() == null ? DEFAULT_WINDOW : cfg.getWindowMinutes());
+        // Lấy từ mốc đã lấy tới (gối OVERLAP_MINUTES), nhưng không xa hơn cửa sổ; chưa có mốc thì lấy cả cửa sổ
+        int window = cfg.getWindowMinutes() == null ? DEFAULT_WINDOW : cfg.getWindowMinutes();
+        LocalDateTime nowLocal = ZonedDateTime.now(zone).toLocalDateTime();
+        LocalDateTime fromLocal = nowLocal.minusMinutes(window);
+        if (d.getPullCursor() != null && d.getPullCursor().minusMinutes(OVERLAP_MINUTES).isAfter(fromLocal)) {
+            fromLocal = d.getPullCursor().minusMinutes(OVERLAP_MINUTES);
+        }
+        ZonedDateTime from = fromLocal.atZone(zone).withZoneSameInstant(phZone);
         DateTimeFormatter pf = DateTimeFormatter.ofPattern(cfg.getPlaceholderFormat() == null ? "yyyy-MM-dd'T'HH:mm:ss" : cfg.getPlaceholderFormat(), Locale.ROOT);
         Map<String, String> vars = new java.util.HashMap<>();
         vars.put("from", from.format(pf));
@@ -293,6 +315,8 @@ public class TimeclockPullService {
         int pageSize = cfg.getPageSize() == null ? 0 : cfg.getPageSize();
         int maxPages = pageSize == 0 ? 1 : (cfg.getMaxPages() == null ? 10 : cfg.getMaxPages());
         List<TimeclockMappingParser.Row> rows = new java.util.ArrayList<>();
+        long deadline = System.nanoTime() + BUDGET_SECONDS * 1_000_000_000L;
+        boolean truncated = false;
         for (int page = 1; page <= maxPages; page++) {
             vars.put("page", String.valueOf(page));
             vars.put("offset", String.valueOf((page - 1) * Math.max(pageSize, 0)));
@@ -300,7 +324,7 @@ public class TimeclockPullService {
             URI uri = toUri(cfg.getUrl(), vars);
             checkAddress(uri);
             String method = cfg.getMethod() == null ? "GET" : cfg.getMethod();
-            String body = cfg.getBody() == null ? null : substitute(cfg.getBody(), vars, false);
+            String body = cfg.getBody() == null ? null : substituteBody(cfg.getBody(), vars);
             String text = send(uri, method, cfg, body, vars, password, null).body();
             List<TimeclockMappingParser.Row> got;
             try {
@@ -309,9 +333,21 @@ public class TimeclockPullService {
                 throw new PullFailure("body_invalid");
             }
             rows.addAll(got);
-            if (rows.size() >= MAX_ROWS_TOTAL || pageSize == 0 || got.size() < pageSize) break;
+            if (pageSize == 0 || got.size() < pageSize) {
+                truncated = pageSize == 0 && got.size() >= MAX_ROWS_TOTAL;
+                break;
+            }
+            // trang đầy: còn có thể còn dữ liệu — hết số trang / dòng / thời gian thì tính là bị cắt
+            if (page == maxPages || rows.size() >= MAX_ROWS_TOTAL || System.nanoTime() > deadline) { truncated = true; break; }
         }
-        return generic.store(d.getId(), zone, rows);
+        TimeclockDTO.IngestResult result = generic.store(d.getId(), zone, rows);
+        // Bị cắt: mốc chỉ tới lượt quẹt mới nhất đã đọc (lần sau lấy tiếp); không thì tới bây giờ
+        LocalDateTime cursor = nowLocal;
+        if (truncated) {
+            cursor = rows.stream().filter(TimeclockMappingParser.Row::valid).map(TimeclockMappingParser.Row::at)
+                .max(java.util.Comparator.naturalOrder()).orElse(fromLocal);
+        }
+        return new Outcome(result, cursor, truncated);
     }
 
     private static final int MAX_ROWS_TOTAL = 20_000;
@@ -329,7 +365,7 @@ public class TimeclockPullService {
         URI uri = toUri(cfg.getLoginUrl(), vars);
         checkAddress(uri);
         String method = cfg.getLoginMethod() == null ? "POST" : cfg.getLoginMethod();
-        String body = cfg.getLoginBody() == null ? null : substitute(cfg.getLoginBody(), vars, false);
+        String body = cfg.getLoginBody() == null ? null : substituteBody(cfg.getLoginBody(), vars);
         TimeclockPull loginCfg = new TimeclockPull();
         loginCfg.setAuthType(TimeclockPull.NONE);
         Http r;
@@ -397,14 +433,40 @@ public class TimeclockPullService {
 
     /** Thay {tên} bằng giá trị trong {@code vars}; tên không có giá trị giữ nguyên. Trong địa chỉ thì mã hoá URL. */
     private static String substitute(String template, Map<String, String> vars, boolean urlEncode) {
+        return substitute(template, vars, urlEncode, false);
+    }
+
+    /** Thân JSON: giá trị thay vào được thoát ký tự (mật khẩu có dấu " hoặc \\ không làm hỏng JSON). */
+    private static String substituteBody(String template, Map<String, String> vars) {
+        String t = template.trim();
+        return substitute(template, vars, false, t.startsWith("{") || t.startsWith("["));
+    }
+
+    private static String substitute(String template, Map<String, String> vars, boolean urlEncode, boolean jsonEscape) {
         Matcher m = PLACEHOLDER.matcher(template);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
             String v = vars.get(m.group(1));
             if (v == null) { m.appendReplacement(sb, Matcher.quoteReplacement(m.group())); continue; }
+            if (jsonEscape) v = jsonEscape(v);
             m.appendReplacement(sb, Matcher.quoteReplacement(urlEncode ? URLEncoder.encode(v, StandardCharsets.UTF_8) : v));
         }
         m.appendTail(sb);
+        return sb.toString();
+    }
+
+    private static String jsonEscape(String v) {
+        StringBuilder sb = new StringBuilder(v.length() + 8);
+        for (char c : v.toCharArray()) {
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> { if (c < 0x20) sb.append(String.format("\\u%04x", (int) c)); else sb.append(c); }
+            }
+        }
         return sb.toString();
     }
 

@@ -77,6 +77,10 @@ public class TimeclockDevice extends BaseEntity {
     @Column(name = "pull_last_at")
     private LocalDateTime pullLastAt;
 
+    /** Mốc đã lấy tới (giờ địa phương công ty); lần gọi sau lấy gối từ mốc này. */
+    @Column(name = "pull_cursor")
+    private LocalDateTime pullCursor;
+
     /** Mã lỗi ngắn của lần gọi gần nhất; null = thành công. */
     @Column(name = "pull_last_error", length = 100)
     private String pullLastError;

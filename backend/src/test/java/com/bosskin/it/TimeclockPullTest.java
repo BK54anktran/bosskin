@@ -84,6 +84,15 @@ class TimeclockPullTest extends IntegrationTest {
             seen.add(ex.getRequestURI().toString());
             reply(ex, "Token T-777".equals(ex.getRequestHeaders().getFirst("Authorization")) ? 200 : 401, EVENTS);
         });
+        // đăng nhập: thân phải là JSON hợp lệ và mật khẩu (có dấu " và \\) đúng nguyên văn
+        server.createContext("/login-esc", ex -> {
+            try {
+                JsonNode n = new com.fasterxml.jackson.databind.ObjectMapper().readTree(bodyOf(ex));
+                reply(ex, "p\"w\\x".equals(n.path("password").asText()) ? 200 : 401, "{\"token\":\"T-777\"}");
+            } catch (Exception e) {
+                reply(ex, 400, "");
+            }
+        });
         // đăng nhập lấy mã phiên trong header phản hồi
         server.createContext("/login-hdr", ex -> {
             ex.getResponseHeaders().add("bs-session-id", "SESS-9");
@@ -417,5 +426,70 @@ class TimeclockPullTest extends IntegrationTest {
         assertThat(st.get()).isEqualTo("OFFLINE");
         api.put(c.adminToken, "/api/v1/timeclock/devices/" + id, Map.of("name", "ZK", "active", false)).expectOk();
         assertThat(st.get()).isEqualTo("DISABLED");
+    }
+
+    @Test
+    @DisplayName("Mốc đã lấy tới: lần đầu lấy cả cửa sổ, lần sau chỉ gối ~30 phút; lần lỗi không đẩy mốc")
+    void cursorAdvancesOnlyOnSuccess() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events?e={fromEpoch}", "windowMinutes", 1440));
+        long nowEpoch = java.time.Instant.now().getEpochSecond();
+        poll(s);
+        assertThat(Long.parseLong(seen.get(0).replaceAll(".*e=(\\d+).*", "$1"))).isBetween(nowEpoch - 1440 * 60 - 60, nowEpoch - 1440 * 60 + 60);
+        LocalDateTime cursor = deviceRepo.findById(s.deviceId()).orElseThrow().getPullCursor();
+        assertThat(cursor).isNotNull();
+        poll(s);
+        long second = Long.parseLong(seen.get(1).replaceAll(".*e=(\\d+).*", "$1"));
+        assertThat(second).isBetween(nowEpoch - 31 * 60 - 60, nowEpoch - 29 * 60 + 60);   // gối 30 phút, không phải cả cửa sổ 24 giờ
+        // lần lỗi không đẩy mốc
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull", Map.of("url", base + "/error"))).expectOk();
+        LocalDateTime before = deviceRepo.findById(s.deviceId()).orElseThrow().getPullCursor();
+        assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/poll", Map.of()).status()).isEqualTo(502);
+        assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getPullCursor()).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("Bị cắt do hết số trang mà trang cuối còn đầy: báo 'truncated', mốc dừng ở lượt quẹt mới nhất đã đọc (lần sau lấy tiếp, không bỏ sót)")
+    void truncatedKeepsCursorAtLatestRow() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/paged?page={page}", "pageSize", 2, "maxPages", 1));
+        poll(s);
+        var d = deviceRepo.findById(s.deviceId()).orElseThrow();
+        assertThat(d.getPullLastError()).isEqualTo("truncated");
+        assertThat(device(s).path("status").asText()).isEqualTo("ERROR");
+        assertThat(d.getPullCursor()).isEqualTo(LocalDateTime.of(2026, 11, 2, 8, 0));   // trang 1 có 07:58:03 và 08:00:00
+        // đủ trang để hết dữ liệu thì không còn bị cắt
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo",
+            "pull", Map.of("url", base + "/paged?page={page}", "pageSize", 2, "maxPages", 5))).expectOk();
+        poll(s);
+        assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getPullLastError()).isNull();
+    }
+
+    @Test
+    @DisplayName("Mật khẩu có dấu \" và \\ vẫn đăng nhập được: giá trị thay vào thân JSON được thoát ký tự")
+    void jsonBodyEscapesSecrets() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/data-token", "headers", Map.of("Authorization", "Token {token}"), "username", "admin", "password", "p\"w\\x",
+            "loginUrl", base + "/login-esc", "loginBody", "{\"username\":\"{username}\",\"password\":\"{password}\"}", "tokenPath", "token"));
+        assertThat(poll(s).path("applied").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Người chỉ được xem (không có quyền quản lý) không thấy cách gọi vào máy (header có thể chứa khoá API)")
+    void viewOnlyDoesNotSeePullConfig() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "SECRET-KEY-1")));
+        String roleName = "Xem máy " + System.nanoTime();
+        s.c().createRole(roleName, List.of("TIMECLOCK_VIEW"));
+        var viewer = s.c().emp(3);
+        s.c().setRole(viewer, roleName);
+        String token = s.c().tokenOf(viewer);
+        JsonNode mine = api.get(token, "/api/v1/timeclock/devices").expectOk().body();
+        assertThat(mine).isNotEmpty();
+        assertThat(mine.toString()).doesNotContain("SECRET-KEY-1");
+        assertThat(mine.get(0).path("pull").isNull()).isTrue();
+        assertThat(mine.get(0).path("pullHasSecret").asBoolean()).isFalse();
+        assertThat(api.get(s.c().adminToken, "/api/v1/timeclock/devices").expectOk().body().toString()).contains("SECRET-KEY-1");
+        assertThat(api.post(token, "/api/v1/timeclock/devices/" + s.deviceId() + "/poll", Map.of()).status()).isEqualTo(403);
     }
 }

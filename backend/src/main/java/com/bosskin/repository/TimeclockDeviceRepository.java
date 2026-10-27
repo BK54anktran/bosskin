@@ -38,9 +38,10 @@ public interface TimeclockDeviceRepository extends JpaRepository<TimeclockDevice
 
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.transaction.annotation.Transactional
-    @org.springframework.data.jpa.repository.Query("UPDATE TimeclockDevice d SET d.pullLastAt = :at, d.pullLastError = :err, d.pullNextAt = :next WHERE d.id = :id")
+    @org.springframework.data.jpa.repository.Query("UPDATE TimeclockDevice d SET d.pullLastAt = :at, d.pullLastError = :err, d.pullNextAt = :next, d.pullCursor = COALESCE(:cursor, d.pullCursor) WHERE d.id = :id")
     int recordPull(@org.springframework.data.repository.query.Param("id") Long id,
                    @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at,
                    @org.springframework.data.repository.query.Param("err") String err,
-                   @org.springframework.data.repository.query.Param("next") java.time.LocalDateTime next);
+                   @org.springframework.data.repository.query.Param("next") java.time.LocalDateTime next,
+                   @org.springframework.data.repository.query.Param("cursor") java.time.LocalDateTime cursor);
 }

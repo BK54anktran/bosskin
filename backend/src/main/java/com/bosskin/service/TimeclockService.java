@@ -57,8 +57,11 @@ public class TimeclockService {
     // ── Máy ────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<TimeclockDTO.DeviceResponse> listDevices(Long companyId) {
-        return deviceRepo.findByCompanyIdOrderByNameAsc(companyId).stream().map(this::toResponse).toList();
+    public List<TimeclockDTO.DeviceResponse> listDevices(Long companyId, boolean canManage) {
+        return deviceRepo.findByCompanyIdOrderByNameAsc(companyId).stream().map(this::toResponse).peek(r -> {
+            // Header / thân của cách gọi vào máy có thể chứa khoá API: người chỉ được xem không thấy
+            if (!canManage) { r.setPull(null); r.setPullHasSecret(false); }
+        }).toList();
     }
 
     @Transactional
