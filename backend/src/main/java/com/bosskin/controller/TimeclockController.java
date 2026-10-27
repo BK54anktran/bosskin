@@ -39,7 +39,7 @@ public class TimeclockController {
 
     private final TimeclockService service;
     private final TimeclockGenericService generic;
-    private final TimeclockPullService pull;
+    private final com.bosskin.service.connector.ConnectorRuntime connector;
 
     @GetMapping("/devices")
     public List<TimeclockDTO.DeviceResponse> devices(@AuthenticationPrincipal User user) {
@@ -78,7 +78,7 @@ public class TimeclockController {
     @PostMapping("/devices/{id}/poll")
     public TimeclockDTO.IngestResult poll(@PathVariable Long id, @AuthenticationPrincipal User user) {
         requireManage(user);
-        return pull.pollNow(user, id);
+        return connector.syncNow(user, id);
     }
 
     /** Mẫu cấu hình theo hãng (chọn mẫu, nhập vài trường). Chưa mẫu nào đối chiếu với máy thật. */

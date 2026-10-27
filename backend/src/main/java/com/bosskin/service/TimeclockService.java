@@ -281,20 +281,42 @@ public class TimeclockService {
     /** Máy loại chung chỉ gửi khi có lượt quẹt nên không thể biết chắc "mất kết nối": quá ngần này không thấy gì thì coi là không hoạt động. */
     static final long GENERIC_ONLINE_SECONDS = 24 * 3600;
 
-    /** Trạng thái hoạt động suy từ lần kết nối cuối (máy đẩy lên) hoặc kết quả lần gọi gần nhất (máy kéo). */
+    /** Máy streaming: coi là còn sống nếu có tin / pong / xác nhận trong ngần này giây (mặc định; driver có thể đặt riêng ở {@code staleSeconds}). */
+    static final long STREAM_ONLINE_SECONDS = 180;
+
+    /**
+     * Trạng thái hoạt động. Kiểu thăm dò: ERROR nếu lần gọi gần nhất lỗi (kể cả "lấy chưa hết"), ONLINE nếu đồng bộ thành công trong 2 chu kỳ + 60 giây.
+     * Streaming: ONLINE chỉ khi có bằng chứng còn sống (tin, pong, xác nhận) trong cửa sổ — kết nối mở mà im lặng thì không tính. Với MQTT đó là bằng chứng
+     * broker còn sống, KHÔNG chứng minh máy chấm công còn sống.
+     */
     static String statusOf(TimeclockDevice d, LocalDateTime now) {
         if (!d.isActive()) return "DISABLED";
-        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
+        if (TimeclockDevice.POLLING_VENDORS.contains(d.getVendor())) {
             if (d.getPullLastAt() == null) return "NEVER";
             if (d.getPullLastError() != null) return "ERROR";
-            TimeclockPull cfg = TimeclockPullService.readPull(d.getPullJson());
-            long interval = cfg == null || cfg.getIntervalSeconds() == null ? TimeclockPullService.DEFAULT_INTERVAL : cfg.getIntervalSeconds();
-            // pull_last_at ghi theo giờ cố định của lịch gọi (TimeclockPullService.sysNow), không theo múi giờ công ty
-            return java.time.Duration.between(d.getPullLastAt(), TimeclockPullService.sysNow()).getSeconds() <= 2 * interval + 60 ? "ONLINE" : "OFFLINE";
+            if (d.getLastSyncOkAt() == null) return "OFFLINE";
+            // pull_* / last_sync_ok_at ghi theo giờ cố định của lịch gọi (TimeclockPullService.sysNow), không theo múi giờ công ty
+            return java.time.Duration.between(d.getLastSyncOkAt(), TimeclockPullService.sysNow()).getSeconds() <= 2L * intervalOf(d) + 60 ? "ONLINE" : "OFFLINE";
+        }
+        if (TimeclockDevice.STREAMING_VENDORS.contains(d.getVendor())) {
+            if (d.getLastSeenAt() == null) return d.getPullLastError() != null ? "ERROR" : "NEVER";
+            if (d.getPullLastError() != null) return "ERROR";
+            return java.time.Duration.between(d.getLastSeenAt(), now).getSeconds() <= STREAM_ONLINE_SECONDS ? "ONLINE" : "OFFLINE";
         }
         if (d.getLastSeenAt() == null) return "NEVER";
         long limit = TimeclockDevice.VENDOR_ZK_ADMS.equals(d.getVendor()) ? ADMS_ONLINE_SECONDS : GENERIC_ONLINE_SECONDS;
         return java.time.Duration.between(d.getLastSeenAt(), now).getSeconds() <= limit ? "ONLINE" : "OFFLINE";
+    }
+
+    /** Chu kỳ gọi của máy kiểu thăm dò (giây): đọc {@code intervalSeconds} trong cấu hình, mặc định 300. */
+    static long intervalOf(TimeclockDevice d) {
+        try {
+            String json = TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor()) ? d.getPullJson() : d.getDriverJson();
+            if (json == null) return TimeclockPullService.DEFAULT_INTERVAL;
+            return new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).path("intervalSeconds").asLong(TimeclockPullService.DEFAULT_INTERVAL);
+        } catch (java.io.IOException e) {
+            return TimeclockPullService.DEFAULT_INTERVAL;
+        }
     }
 
     private TimeclockDTO.DeviceResponse toResponse(TimeclockDevice d) {

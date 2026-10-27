@@ -117,16 +117,23 @@ public class TimeclockGenericService {
         return store(ref.id(), ref.zone(), rows);
     }
 
-    /** Lượt đã đọc → lượt quẹt chuẩn (xếp theo giờ, mỗi lượt một giao dịch riêng). Dùng cho mọi nguồn. */
+    /** Lượt đã đọc → lượt quẹt chuẩn (xếp theo giờ, mỗi lượt một giao dịch riêng). Dùng cho nguồn dạng bản đọc {@link TimeclockMappingParser.Row}. */
     public TimeclockDTO.IngestResult store(Long deviceId, ZoneId zone, List<Row> rows) {
-        List<Row> valid = new ArrayList<>(rows.stream().filter(Row::valid).toList());
-        valid.sort(Comparator.comparing(Row::at));
+        List<TimeclockPunchService.Incoming> in = new ArrayList<>();
+        for (Row r : rows) if (r.valid()) in.add(new TimeclockPunchService.Incoming(r.code(), r.at(), r.raw()));
+        return storeIncoming(deviceId, zone, in, rows.size() - in.size());
+    }
+
+    /** Lượt quẹt chuẩn hoá từ bất kỳ driver nào → ghép công (xếp theo giờ; nguồn gửi lại thì bỏ qua). {@code invalid}: số dòng nguồn không đọc được. */
+    public TimeclockDTO.IngestResult storeIncoming(Long deviceId, ZoneId zone, List<TimeclockPunchService.Incoming> punches, int invalid) {
+        List<TimeclockPunchService.Incoming> sorted = new ArrayList<>(punches);
+        sorted.sort(Comparator.comparing(TimeclockPunchService.Incoming::at));
         int applied = 0, duplicate = 0, unmapped = 0, rejected = 0, existing = 0;
         ZoneId previous = CompanyZone.current();
         CompanyZone.set(zone);
         try {
-            for (Row r : valid) {
-                TimeclockPunch.Status s = punchService.ingest(deviceId, r.code(), r.at(), r.raw());
+            for (TimeclockPunchService.Incoming r : sorted) {
+                TimeclockPunch.Status s = punchService.ingest(deviceId, r);
                 if (s == null) { existing++; continue; }
                 switch (s) {
                     case APPLIED -> applied++;
@@ -138,8 +145,8 @@ public class TimeclockGenericService {
         } finally {
             CompanyZone.set(previous);
         }
-        return TimeclockDTO.IngestResult.builder().received(rows.size()).applied(applied).duplicate(duplicate).unmapped(unmapped)
-            .rejected(rejected).existing(existing).invalid(rows.size() - valid.size()).build();
+        return TimeclockDTO.IngestResult.builder().received(punches.size() + invalid).applied(applied).duplicate(duplicate).unmapped(unmapped)
+            .rejected(rejected).existing(existing).invalid(invalid).build();
     }
 
     // ── Thử cấu hình ───────────────────────────────────────────────────

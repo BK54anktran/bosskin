@@ -3,7 +3,8 @@ package com.bosskin.it;
 import com.bosskin.entity.TimeclockDevice;
 import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.repository.TimeclockDeviceRepository;
-import com.bosskin.service.TimeclockPullService;
+import com.bosskin.service.connector.ConnectorRuntime;
+import com.bosskin.service.connector.NetGuard;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -42,7 +43,8 @@ class TimeclockPullTest extends IntegrationTest {
 
     @Autowired TimeclockDeviceRepository deviceRepo;
     @Autowired AttendanceRepository attendanceRepository;
-    @Autowired TimeclockPullService pullService;
+    @Autowired ConnectorRuntime runtime;
+    @Autowired NetGuard netGuard;
 
     private HttpServer server;
     private final List<String> seen = new CopyOnWriteArrayList<>();
@@ -321,19 +323,19 @@ class TimeclockPullTest extends IntegrationTest {
         var login = setup(Map.of("url", "http://127.0.0.1:1/x", "loginUrl", "http://169.254.169.254/login", "tokenPath", "t"));
         assertThat(api.post(login.c().adminToken, "/api/v1/timeclock/devices/" + login.deviceId() + "/poll", Map.of()).raw()).contains("blocked_address");
 
-        assertThat(pullService.allowed(InetAddress.getByName("169.254.169.254"))).isFalse();
-        assertThat(pullService.allowed(InetAddress.getByName("0.0.0.0"))).isFalse();
-        assertThat(pullService.allowed(InetAddress.getByName("224.0.0.1"))).isFalse();
-        assertThat(pullService.allowed(InetAddress.getByName("8.8.8.8"))).isTrue();
-        assertThat(pullService.allowed(InetAddress.getByName("192.168.1.10"))).isTrue();   // test bật allow-private
-        ReflectionTestUtils.setField(pullService, "allowPrivate", false);
+        assertThat(netGuard.allowed(InetAddress.getByName("169.254.169.254"))).isFalse();
+        assertThat(netGuard.allowed(InetAddress.getByName("0.0.0.0"))).isFalse();
+        assertThat(netGuard.allowed(InetAddress.getByName("224.0.0.1"))).isFalse();
+        assertThat(netGuard.allowed(InetAddress.getByName("8.8.8.8"))).isTrue();
+        assertThat(netGuard.allowed(InetAddress.getByName("192.168.1.10"))).isTrue();   // test bật allow-private
+        ReflectionTestUtils.setField(netGuard, "allowPrivate", false);
         try {
             for (String ip : new String[]{"127.0.0.1", "10.1.2.3", "172.16.0.9", "192.168.1.10", "100.64.0.1", "::1", "fd00::1"}) {
-                assertThat(pullService.allowed(InetAddress.getByName(ip))).as(ip).isFalse();
+                assertThat(netGuard.allowed(InetAddress.getByName(ip))).as(ip).isFalse();
             }
-            assertThat(pullService.allowed(InetAddress.getByName("8.8.8.8"))).isTrue();
+            assertThat(netGuard.allowed(InetAddress.getByName("8.8.8.8"))).isTrue();
         } finally {
-            ReflectionTestUtils.setField(pullService, "allowPrivate", true);
+            ReflectionTestUtils.setField(netGuard, "allowPrivate", true);
         }
         var zk = api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("serialNo", "ZKP" + System.nanoTime(), "name", "ZK")).expectOk();
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + zk.id() + "/poll", Map.of()).raw()).contains("not_pull");
@@ -354,12 +356,12 @@ class TimeclockPullTest extends IntegrationTest {
             deviceRepo.save(d);
         }
         int before = seen.size();
-        pullService.pollDue();
+        runtime.pollDue();
         assertThat(seen.size() - before).isEqualTo(1);
         assertThat(attendanceRepository.findByEmployeeIdAndDate(due.emp().id(), MON)).hasSize(1);
         assertThat(attendanceRepository.findByEmployeeIdAndDate(later.emp().id(), MON)).isEmpty();
         assertThat(deviceRepo.findById(due.deviceId()).orElseThrow().getPullNextAt()).isAfter(LocalDateTime.now());
-        pullService.pollDue();
+        runtime.pollDue();
         assertThat(seen.size() - before).isEqualTo(1);
     }
 
@@ -491,5 +493,22 @@ class TimeclockPullTest extends IntegrationTest {
         assertThat(mine.get(0).path("pullHasSecret").asBoolean()).isFalse();
         assertThat(api.get(s.c().adminToken, "/api/v1/timeclock/devices").expectOk().body().toString()).contains("SECRET-KEY-1");
         assertThat(api.post(token, "/api/v1/timeclock/devices/" + s.deviceId() + "/poll", Map.of()).status()).isEqualTo(403);
+    }
+
+    @Test
+    @DisplayName("Biến {…} không được nằm ở phần tên máy / cổng của địa chỉ (nội dung phản hồi hay mật khẩu không được quyết định đích kết nối)")
+    void placeholderNotAllowedInHost() {
+        var c = fixture.standardCompany();
+        String url = "/api/v1/timeclock/devices";
+        for (String bad : new String[]{"http://{token}/x", "http://{password}.evil.test/x", "http://10.0.0.5:{page}/x", "http://u:{password}@10.0.0.5/x",
+                "http://10.0.0.{page}/x", "http://{host}"}) {
+            assertThat(api.post(c.adminToken, url, Map.of("vendor", "HTTP_PULL", "name", "A", "mapping", MAPPING,
+                "pull", Map.of("url", bad))).raw()).as(bad).contains("pull_invalid|url");
+        }
+        assertThat(api.post(c.adminToken, url, Map.of("vendor", "HTTP_PULL", "name", "A", "mapping", MAPPING,
+            "pull", Map.of("url", "http://10.0.0.5/x", "loginUrl", "http://{token}/login", "tokenPath", "t"))).raw()).contains("pull_invalid|loginUrl");
+        // đường dẫn và tham số thì được
+        api.post(c.adminToken, url, Map.of("vendor", "HTTP_PULL", "name", "OK", "mapping", MAPPING,
+            "pull", Map.of("url", "http://10.0.0.5/x/{page}?from={from}&k={password}"))).expectOk();
     }
 }

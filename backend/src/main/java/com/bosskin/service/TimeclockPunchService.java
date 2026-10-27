@@ -48,18 +48,39 @@ public class TimeclockPunchService {
     private final Clock clock;
 
     /**
-     * Nhận một lượt từ máy. Trả null nếu lượt này (máy, mã, giờ) đã có — máy gửi lại thì bỏ qua, không đổi gì.
-     * {@code at} là giờ địa phương của công ty.
+     * Một lượt quẹt đã chuẩn hoá từ bất kỳ nguồn nào (V62). {@code at} là giờ địa phương của công ty; các trường {@code source*} tuỳ chọn.
+     */
+    public record Incoming(String code, LocalDateTime at, String raw, String sourceRef, String sourceType, String sourceDevice) {
+        public Incoming(String code, LocalDateTime at, String raw) { this(code, at, raw, null, null, null); }
+    }
+
+    /**
+     * Như {@link #ingest(Long, Incoming)} cho nguồn chỉ có mã + giờ + chuỗi gốc. Có giao dịch riêng: lời gọi nội bộ bên dưới
+     * không đi qua proxy nên không tự mở giao dịch.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
     public TimeclockPunch.Status ingest(Long deviceId, String code, LocalDateTime at, String raw) {
+        return ingest(deviceId, new Incoming(code, at, raw));
+    }
+
+    /**
+     * Nhận một lượt từ máy. Trả null nếu lượt này (máy, mã, giờ — hoặc máy, mã bản ghi nguồn) đã có: nguồn gửi lại thì bỏ qua, không đổi gì.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    public TimeclockPunch.Status ingest(Long deviceId, Incoming in) {
+        String code = in.code();
+        LocalDateTime at = in.at();
         TimeclockDevice device = deviceRepo.findById(deviceId).orElse(null);
         if (device == null) return null;
+        String ref = clip(in.sourceRef(), 64);
         if (punchRepo.existsByDeviceIdAndCodeAndPunchedAt(deviceId, code, at)) return null;
+        if (ref != null && punchRepo.existsByDeviceIdAndSourceRef(deviceId, ref)) return null;
         Company company = device.getCompany();
+        String raw = in.raw();
         TimeclockPunch p = TimeclockPunch.builder()
             .company(company).device(device).code(code).punchedAt(at)
             .raw(raw == null ? null : raw.substring(0, Math.min(raw.length(), 255)))
+            .sourceRef(ref).sourceType(clip(in.sourceType(), 20)).sourceDevice(clip(in.sourceDevice(), 64))
             .status(TimeclockPunch.Status.REJECTED).build();
         if (beforeAccept(p)) {
             reject(p, "before_accept_from");
@@ -103,6 +124,10 @@ public class TimeclockPunchService {
         }
         punchRepo.save(p);
         return p.getStatus();
+    }
+
+    private static String clip(String v, int max) {
+        return v == null || v.isBlank() ? null : v.trim().substring(0, Math.min(v.trim().length(), max));
     }
 
     private void apply(TimeclockPunch p, Employee emp, Company company) {

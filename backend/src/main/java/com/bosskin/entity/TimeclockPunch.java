@@ -51,4 +51,16 @@ public class TimeclockPunch extends BaseEntity {
 
     @Column(name = "attendance_id")
     private Long attendanceId;
+
+    /** V62: mã bản ghi do nguồn cấp (nếu có) — chống trùng không chỉ dựa vào giờ. */
+    @Column(name = "source_ref", length = 64)
+    private String sourceRef;
+
+    /** V62: loại sự kiện nguồn (chỉ tham khảo; hướng vào / ra của máy không được tin). */
+    @Column(name = "source_type", length = 20)
+    private String sourceType;
+
+    /** V62: mã thiết bị nguồn khi một nguồn gộp nhiều máy. */
+    @Column(name = "source_device", length = 64)
+    private String sourceDevice;
 }

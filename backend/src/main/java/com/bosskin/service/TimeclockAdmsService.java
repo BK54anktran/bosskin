@@ -71,6 +71,21 @@ public class TimeclockAdmsService {
         return deviceRepo.findById(deviceId).flatMap(d -> refFor(d, ip));
     }
 
+    /**
+     * Máy còn dùng được (công ty có tính năng, chưa hết hạn) — KHÔNG ghi {@code last_seen_at}: máy kiểu thăm dò / streaming chỉ được coi là
+     * "còn sống" khi có bằng chứng thật (phản hồi hợp lệ), không phải vì server vừa thử gọi.
+     */
+    @Transactional(readOnly = true)
+    public Optional<DeviceRef> usableRef(Long deviceId) {
+        return deviceRepo.findById(deviceId).flatMap(d -> {
+            Company company = d.getCompany();
+            ZoneId zone = CompanyZone.parseOrDefault(company.getTimezone());
+            LocalDate today = LocalDate.now(clock.withZone(zone));
+            if (!company.hasFeature(CompanyFeatures.TIMECLOCK) || !companyRepo.existsUsable(company.getId(), today)) return Optional.empty();
+            return Optional.of(new DeviceRef(d.getId(), company.getId(), zone));
+        });
+    }
+
     /** Máy đã nhận biết (theo serial hoặc mã bí mật): còn dùng được khi công ty còn có tính năng và chưa hết hạn; ghi nhận "đã kết nối". */
     @Transactional
     public Optional<DeviceRef> refFor(TimeclockDevice d, String ip) {

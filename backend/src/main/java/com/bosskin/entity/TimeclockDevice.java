@@ -19,6 +19,17 @@ public class TimeclockDevice extends BaseEntity {
 
     /** Server định kỳ gọi HTTP vào máy / phần mềm hãng để lấy lượt quẹt (cấu hình ở {@code pullJson}). */
     public static final String VENDOR_HTTP_PULL = "HTTP_PULL";
+    /** V62: ZKTeco giao thức nhị phân TCP cổng 4370 (server gọi vào máy theo chu kỳ). */
+    public static final String VENDOR_ZK_TCP = "ZK_TCP";
+    /** V62: nghe sự kiện JSON qua WebSocket. */
+    public static final String VENDOR_WEBSOCKET = "WEBSOCKET";
+    /** V62: nghe sự kiện JSON qua MQTT. */
+    public static final String VENDOR_MQTT = "MQTT";
+
+    /** Loại máy kiểu thăm dò: server gọi theo chu kỳ (lịch ở {@code pull_next_at}). */
+    public static final java.util.Set<String> POLLING_VENDORS = java.util.Set.of(VENDOR_HTTP_PULL, VENDOR_ZK_TCP);
+    /** Loại máy kiểu streaming: server giữ kết nối / đăng ký và nhận sự kiện liên tục. */
+    public static final java.util.Set<String> STREAMING_VENDORS = java.util.Set.of(VENDOR_WEBSOCKET, VENDOR_MQTT);
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -84,4 +95,41 @@ public class TimeclockDevice extends BaseEntity {
     /** Mã lỗi ngắn của lần gọi gần nhất; null = thành công. */
     @Column(name = "pull_last_error", length = 100)
     private String pullLastError;
+
+    // ── V62: nền tảng kết nối đa giao thức ──
+
+    /** Cấu hình riêng của driver mới (WEBSOCKET / MQTT / ZK_TCP) dạng JSON, không chứa bí mật. */
+    @Column(name = "driver_json", columnDefinition = "text")
+    private String driverJson;
+
+    /** Map "tên bí mật → bản mã" (JSON); xem {@link com.bosskin.core.SecretBox}. */
+    @Column(name = "secrets_json", columnDefinition = "text")
+    private String secretsJson;
+
+    @Column(name = "config_version", nullable = false)
+    @Builder.Default
+    private int configVersion = 1;
+
+    @Column(name = "config_updated_by")
+    private Long configUpdatedBy;
+
+    @Column(name = "config_updated_at")
+    private LocalDateTime configUpdatedAt;
+
+    /** Lần đồng bộ thành công gần nhất (giờ cố định của lịch gọi, như {@code pull_*}). */
+    @Column(name = "last_sync_ok_at")
+    private LocalDateTime lastSyncOkAt;
+
+    @Column(name = "last_error_at")
+    private LocalDateTime lastErrorAt;
+
+    /** Streaming: tin sự kiện gần nhất nhận được. */
+    @Column(name = "last_event_at")
+    private LocalDateTime lastEventAt;
+
+    @Column(name = "stream_owner", length = 64)
+    private String streamOwner;
+
+    @Column(name = "stream_lease_until")
+    private LocalDateTime streamLeaseUntil;
 }

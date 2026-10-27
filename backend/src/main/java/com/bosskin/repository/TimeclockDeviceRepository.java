@@ -23,10 +23,11 @@ public interface TimeclockDeviceRepository extends JpaRepository<TimeclockDevice
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(p) FROM TimeclockPunch p WHERE p.device.id = :deviceId")
     long countPunches(@org.springframework.data.repository.query.Param("deviceId") Long deviceId);
 
-    /** Máy HTTP_PULL đang bật, tới hạn gọi. */
-    @org.springframework.data.jpa.repository.Query("SELECT d.id FROM TimeclockDevice d WHERE d.vendor = 'HTTP_PULL' AND d.active = true "
+    /** Máy kiểu thăm dò (POLLING) đang bật, tới hạn gọi. */
+    @org.springframework.data.jpa.repository.Query("SELECT d.id FROM TimeclockDevice d WHERE d.vendor IN :vendors AND d.active = true "
         + "AND d.pullNextAt IS NOT NULL AND d.pullNextAt <= :now ORDER BY d.pullNextAt")
-    List<Long> findDuePullIds(@org.springframework.data.repository.query.Param("now") java.time.LocalDateTime now);
+    List<Long> findDuePollIds(@org.springframework.data.repository.query.Param("vendors") java.util.Collection<String> vendors,
+                              @org.springframework.data.repository.query.Param("now") java.time.LocalDateTime now);
 
     /** "Chiếm" lượt gọi: chỉ một instance cập nhật được (trả 1). */
     @org.springframework.data.jpa.repository.Modifying
@@ -36,12 +37,22 @@ public interface TimeclockDeviceRepository extends JpaRepository<TimeclockDevice
                   @org.springframework.data.repository.query.Param("now") java.time.LocalDateTime now,
                   @org.springframework.data.repository.query.Param("next") java.time.LocalDateTime next);
 
+    /**
+     * Ghi kết quả một lần đồng bộ kiểu thăm dò. {@code err} null (hoặc {@code truncated}: lấy được nhưng chưa hết) = thành công → cập nhật
+     * {@code last_sync_ok_at} và {@code last_seen_at}; ngược lại ghi {@code last_error_at}. Lần lỗi không đẩy mốc {@code cursor}.
+     */
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.transaction.annotation.Transactional
-    @org.springframework.data.jpa.repository.Query("UPDATE TimeclockDevice d SET d.pullLastAt = :at, d.pullLastError = :err, d.pullNextAt = :next, d.pullCursor = COALESCE(:cursor, d.pullCursor) WHERE d.id = :id")
-    int recordPull(@org.springframework.data.repository.query.Param("id") Long id,
+    @org.springframework.data.jpa.repository.Query("UPDATE TimeclockDevice d SET d.pullLastAt = :at, d.pullLastError = :err, d.pullNextAt = :next, "
+        + "d.pullCursor = COALESCE(:cursor, d.pullCursor), "
+        + "d.lastSyncOkAt = CASE WHEN :ok = true THEN :at ELSE d.lastSyncOkAt END, "
+        + "d.lastErrorAt = CASE WHEN :err IS NULL THEN d.lastErrorAt ELSE :at END, "
+        + "d.lastSeenAt = CASE WHEN :ok = true THEN :seen ELSE d.lastSeenAt END WHERE d.id = :id")
+    int recordSync(@org.springframework.data.repository.query.Param("id") Long id,
                    @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at,
                    @org.springframework.data.repository.query.Param("err") String err,
+                   @org.springframework.data.repository.query.Param("ok") boolean ok,
                    @org.springframework.data.repository.query.Param("next") java.time.LocalDateTime next,
-                   @org.springframework.data.repository.query.Param("cursor") java.time.LocalDateTime cursor);
+                   @org.springframework.data.repository.query.Param("cursor") java.time.LocalDateTime cursor,
+                   @org.springframework.data.repository.query.Param("seen") java.time.LocalDateTime seen);
 }

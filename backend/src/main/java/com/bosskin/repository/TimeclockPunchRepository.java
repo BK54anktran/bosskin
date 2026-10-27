@@ -16,6 +16,9 @@ public interface TimeclockPunchRepository extends JpaRepository<TimeclockPunch, 
 
     boolean existsByDeviceIdAndCodeAndPunchedAt(Long deviceId, String code, LocalDateTime punchedAt);
 
+    /** V62: lượt đã nhận theo mã bản ghi do nguồn cấp. */
+    boolean existsByDeviceIdAndSourceRef(Long deviceId, String sourceRef);
+
     Optional<TimeclockPunch> findByIdAndCompanyId(Long id, Long companyId);
 
     /** Có lượt đã ghi vào công của nhân viên trong khoảng [from, to] (trừ chính lượt đang xét) — để bỏ quẹt lặp. */

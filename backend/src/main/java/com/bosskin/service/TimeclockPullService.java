@@ -1,13 +1,12 @@
 package com.bosskin.service;
 
 import com.bosskin.core.SecretBox;
-import com.bosskin.dto.TimeclockDTO;
+import com.bosskin.service.connector.ConnectorException;
+import com.bosskin.service.connector.NetGuard;
 import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.dto.TimeclockPull;
 import com.bosskin.entity.TimeclockDevice;
-import com.bosskin.entity.User;
 import com.bosskin.repository.TimeclockDeviceRepository;
-import com.bosskin.service.TimeclockAdmsService.DeviceRef;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -61,7 +60,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class TimeclockPullService {
 
-    static final String SECRET_PURPOSE = "timeclock-pull";
+    public static final String SECRET_PURPOSE = "timeclock-pull";
     private static final ObjectMapper OM = new ObjectMapper();
     private static final Pattern HEADER_NAME = Pattern.compile("^[A-Za-z0-9-]{1,40}$");
     private static final Set<String> FORBIDDEN_HEADERS = Set.of("host", "authorization", "content-length", "connection",
@@ -69,17 +68,14 @@ public class TimeclockPullService {
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(from|to|fromEpoch|toEpoch|username|password|token|page|offset|pageSize)}");
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final ZoneId SYSTEM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
-    static final int DEFAULT_INTERVAL = 300;
-    static final int DEFAULT_WINDOW = 1440;
+    public static final int DEFAULT_INTERVAL = 300;
+    public static final int DEFAULT_WINDOW = 1440;
 
     private final TimeclockDeviceRepository deviceRepo;
-    private final TimeclockAdmsService adms;
-    private final TimeclockGenericService generic;
+    private final NetGuard net;
 
     @Value("${app.jwt.secret:}")
     private String secret;
-    @Value("${app.timeclock.pull.allow-private:false}")
-    private boolean allowPrivate;
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
         .followRedirects(HttpClient.Redirect.NEVER).build();
@@ -90,7 +86,7 @@ public class TimeclockPullService {
         if (in == null) throw bad("missing");
         TimeclockPull p = new TimeclockPull();
         String url = in.getUrl() == null ? "" : in.getUrl().trim();
-        if (url.isEmpty() || url.length() > 500) throw bad("url");
+        if (url.isEmpty() || url.length() > 500 || placeholderInAuthority(url)) throw bad("url");
         try {
             URI u = new URI(url.replaceAll("\\{[A-Za-z]+}", "x"));
             String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
@@ -134,7 +130,7 @@ public class TimeclockPullService {
         p.setWindowMinutes(window);
         if (in.getLoginUrl() != null && !in.getLoginUrl().isBlank()) {
             String lu = in.getLoginUrl().trim();
-            if (lu.length() > 500) throw bad("loginUrl");
+            if (lu.length() > 500 || placeholderInAuthority(lu)) throw bad("loginUrl");
             try {
                 URI u = new URI(lu.replaceAll("\\{[A-Za-z]+}", "x"));
                 String sc = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
@@ -175,6 +171,20 @@ public class TimeclockPullService {
         return p;
     }
 
+    /**
+     * Biến {@code {…}} chỉ được dùng ở đường dẫn và tham số của địa chỉ, KHÔNG ở phần tên máy / cổng / thông tin đăng nhập:
+     * nếu không, nội dung phản hồi của máy (vd. {@code {token}}) hay mật khẩu ({@code {password}}) sẽ quyết định server kết nối tới đâu / gửi tên gì ra DNS.
+     */
+    static boolean placeholderInAuthority(String url) {
+        int i = url.indexOf("://");
+        if (i < 0) return true;
+        int start = i + 3;
+        int end = start;
+        while (end < url.length() && "/?#".indexOf(url.charAt(end)) < 0) end++;
+        String authority = url.substring(start, end);
+        return authority.indexOf('{') >= 0 || authority.indexOf('}') >= 0;
+    }
+
     private static ResponseStatusException bad(String why) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.pull_invalid|" + why);
     }
@@ -210,95 +220,21 @@ public class TimeclockPullService {
     }
 
     // ── Gọi vào máy ────────────────────────────────────────────────────
-
-    /** Gọi ngay (nút "Gọi thử"). Lỗi gọi → 502 {@code error.timeclock.pull_failed|<mã>}; kết quả cũng được ghi vào máy. */
-    public TimeclockDTO.IngestResult pollNow(User user, Long deviceId) {
-        TimeclockDevice d = deviceRepo.findByIdAndCompanyId(deviceId, user.getCompany().getId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.timeclock.device_not_found"));
-        if (!TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.not_pull");
-        }
-        try {
-            return poll(d);
-        } catch (PullFailure f) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "error.timeclock.pull_failed|" + f.code);
-        }
-    }
-
-    /** Việc nền: gọi các máy tới hạn. Mỗi máy được "chiếm" lượt bằng UPDATE có điều kiện (nhiều instance không gọi trùng). */
-    public void pollDue() {
-        pollDue(Runnable::run);
-    }
-
-    /** Như {@link #pollDue()} nhưng giao việc gọi từng máy cho {@code executor} (việc nền không giữ luồng lập lịch chung). */
-    public void pollDue(java.util.concurrent.Executor executor) {
-        LocalDateTime now = sysNow();
-        for (Long id : deviceRepo.findDuePullIds(now)) {
-            TimeclockDevice d = deviceRepo.findById(id).orElse(null);
-            if (d == null) continue;
-            TimeclockPull cfg = readPull(d.getPullJson());
-            int interval = cfg == null || cfg.getIntervalSeconds() == null ? DEFAULT_INTERVAL : cfg.getIntervalSeconds();
-            if (deviceRepo.claimPull(id, now, now.plusSeconds(interval)) != 1) continue;
-            executor.execute(() -> {
-                try {
-                    poll(d);
-                } catch (PullFailure f) {
-                    log.debug("Gọi máy chấm công {} lỗi: {}", id, f.code);
-                } catch (RuntimeException e) {
-                    log.warn("Gọi máy chấm công {} lỗi bất ngờ", id, e);
-                }
-            });
-        }
-    }
-
-    private static final class PullFailure extends RuntimeException {
-        final String code;
-        PullFailure(String code) { super(code, null, false, false); this.code = code; }
-    }
-
-    private TimeclockDTO.IngestResult poll(TimeclockDevice d) {
-        LocalDateTime now = sysNow();
-        try {
-            Outcome o = doPoll(d);
-            deviceRepo.recordPull(d.getId(), now, o.truncated() ? "truncated" : null, nextAt(d, now), o.cursor());
-            return o.result();
-        } catch (PullFailure f) {
-            deviceRepo.recordPull(d.getId(), now, f.code, nextAt(d, now), null);
-            throw f;
-        }
-    }
-
-    /** {@code cursor}: mốc đã lấy tới (giờ địa phương công ty). {@code truncated}: chạm giới hạn trang / dòng / thời gian mà chưa hết dữ liệu. */
-    private record Outcome(TimeclockDTO.IngestResult result, LocalDateTime cursor, boolean truncated) {}
+    // Vòng đời (lịch gọi, chiếm lượt, ghi kết quả, mốc đã lấy tới) do service.connector.ConnectorRuntime quản lý; ở đây chỉ còn việc gọi HTTP.
 
     /** Hai lần gọi liên tiếp gối nhau chừng này: máy có thể đẩy trễ sự kiện vào danh sách sau khi xảy ra. */
-    static final int OVERLAP_MINUTES = 30;
+    public static final int OVERLAP_MINUTES = 30;
     /** Tổng thời gian tối đa của một lần gọi (nhiều trang); hết thì dừng và tính là bị cắt. */
-    static final long BUDGET_SECONDS = 60;
+    public static final long BUDGET_SECONDS = 60;
 
-    private static LocalDateTime nextAt(TimeclockDevice d, LocalDateTime now) {
-        TimeclockPull cfg = readPull(d.getPullJson());
-        return now.plusSeconds(cfg == null || cfg.getIntervalSeconds() == null ? DEFAULT_INTERVAL : cfg.getIntervalSeconds());
-    }
+    /** Kết quả một lần gọi: lượt quẹt đọc được, có bị cắt không (chạm giới hạn trang / dòng / thời gian mà chưa hết dữ liệu), số dòng không đọc được. */
+    public record FetchResult(List<TimeclockPunchService.Incoming> punches, boolean truncated, int invalid) {}
 
-    private Outcome doPoll(TimeclockDevice d) {
-        DeviceRef ref = adms.refForId(d.getId(), null).orElseThrow(() -> new PullFailure("unavailable"));
-        TimeclockPull cfg = readPull(d.getPullJson());
-        TimeclockMapping mapping = TimeclockGenericService.readMapping(d.getMappingJson());
-        if (cfg == null || mapping == null) throw new PullFailure("config");
-        String password = d.getPullSecret() == null ? null : SecretBox.decrypt(d.getPullSecret(), secret, SECRET_PURPOSE);
-        if (d.getPullSecret() != null && password == null) throw new PullFailure("secret");
-
-        ZoneId zone = ref.zone();
+    /** Gọi máy theo cấu hình và đọc phản hồi. Ném {@link ConnectorException} khi lỗi. Không ghi gì vào CSDL. */
+    public FetchResult fetch(TimeclockPull cfg, TimeclockMapping mapping, String password, ZoneId zone,
+                             LocalDateTime fromLocal, LocalDateTime nowLocal, long deadlineNanos) {
         ZoneId phZone = cfg.getPlaceholderZone() == null || cfg.getPlaceholderZone().equals("COMPANY") ? zone : ZoneId.of(cfg.getPlaceholderZone());
-        ZonedDateTime to = ZonedDateTime.now(phZone);
-        // Lấy từ mốc đã lấy tới (gối OVERLAP_MINUTES), nhưng không xa hơn cửa sổ; chưa có mốc thì lấy cả cửa sổ
-        int window = cfg.getWindowMinutes() == null ? DEFAULT_WINDOW : cfg.getWindowMinutes();
-        LocalDateTime nowLocal = ZonedDateTime.now(zone).toLocalDateTime();
-        LocalDateTime fromLocal = nowLocal.minusMinutes(window);
-        if (d.getPullCursor() != null && d.getPullCursor().minusMinutes(OVERLAP_MINUTES).isAfter(fromLocal)) {
-            fromLocal = d.getPullCursor().minusMinutes(OVERLAP_MINUTES);
-        }
+        ZonedDateTime to = nowLocal.atZone(zone).withZoneSameInstant(phZone);
         ZonedDateTime from = fromLocal.atZone(zone).withZoneSameInstant(phZone);
         DateTimeFormatter pf = DateTimeFormatter.ofPattern(cfg.getPlaceholderFormat() == null ? "yyyy-MM-dd'T'HH:mm:ss" : cfg.getPlaceholderFormat(), Locale.ROOT);
         Map<String, String> vars = new java.util.HashMap<>();
@@ -315,14 +251,13 @@ public class TimeclockPullService {
         int pageSize = cfg.getPageSize() == null ? 0 : cfg.getPageSize();
         int maxPages = pageSize == 0 ? 1 : (cfg.getMaxPages() == null ? 10 : cfg.getMaxPages());
         List<TimeclockMappingParser.Row> rows = new java.util.ArrayList<>();
-        long deadline = System.nanoTime() + BUDGET_SECONDS * 1_000_000_000L;
         boolean truncated = false;
         for (int page = 1; page <= maxPages; page++) {
             vars.put("page", String.valueOf(page));
             vars.put("offset", String.valueOf((page - 1) * Math.max(pageSize, 0)));
             vars.put("pageSize", String.valueOf(pageSize));
             URI uri = toUri(cfg.getUrl(), vars);
-            checkAddress(uri);
+            net.check(uri);
             String method = cfg.getMethod() == null ? "GET" : cfg.getMethod();
             String body = cfg.getBody() == null ? null : substituteBody(cfg.getBody(), vars);
             String text = send(uri, method, cfg, body, vars, password, null).body();
@@ -330,7 +265,7 @@ public class TimeclockPullService {
             try {
                 got = TimeclockMappingParser.parse(mapping, text, null, zone, MAX_ROWS_TOTAL);
             } catch (ResponseStatusException e) {
-                throw new PullFailure("body_invalid");
+                throw new ConnectorException("body_invalid");
             }
             rows.addAll(got);
             if (pageSize == 0 || got.size() < pageSize) {
@@ -338,16 +273,15 @@ public class TimeclockPullService {
                 break;
             }
             // trang đầy: còn có thể còn dữ liệu — hết số trang / dòng / thời gian thì tính là bị cắt
-            if (page == maxPages || rows.size() >= MAX_ROWS_TOTAL || System.nanoTime() > deadline) { truncated = true; break; }
+            if (page == maxPages || rows.size() >= MAX_ROWS_TOTAL || System.nanoTime() > deadlineNanos) { truncated = true; break; }
         }
-        TimeclockDTO.IngestResult result = generic.store(d.getId(), zone, rows);
-        // Bị cắt: mốc chỉ tới lượt quẹt mới nhất đã đọc (lần sau lấy tiếp); không thì tới bây giờ
-        LocalDateTime cursor = nowLocal;
-        if (truncated) {
-            cursor = rows.stream().filter(TimeclockMappingParser.Row::valid).map(TimeclockMappingParser.Row::at)
-                .max(java.util.Comparator.naturalOrder()).orElse(fromLocal);
+        List<TimeclockPunchService.Incoming> punches = new java.util.ArrayList<>();
+        int invalid = 0;
+        for (TimeclockMappingParser.Row r : rows) {
+            if (r.valid()) punches.add(new TimeclockPunchService.Incoming(r.code(), r.at(), r.raw()));
+            else invalid++;
         }
-        return new Outcome(result, cursor, truncated);
+        return new FetchResult(punches, truncated, invalid);
     }
 
     private static final int MAX_ROWS_TOTAL = 20_000;
@@ -356,14 +290,14 @@ public class TimeclockPullService {
         try {
             return new URI(substitute(template, vars, true));
         } catch (URISyntaxException e) {
-            throw new PullFailure("url");
+            throw new ConnectorException("url");
         }
     }
 
     /** Bước đăng nhập: lấy token từ JSON phản hồi hoặc header phản hồi. */
     private String login(TimeclockPull cfg, Map<String, String> vars, String password) {
         URI uri = toUri(cfg.getLoginUrl(), vars);
-        checkAddress(uri);
+        net.check(uri);
         String method = cfg.getLoginMethod() == null ? "POST" : cfg.getLoginMethod();
         String body = cfg.getLoginBody() == null ? null : substituteBody(cfg.getLoginBody(), vars);
         TimeclockPull loginCfg = new TimeclockPull();
@@ -371,13 +305,13 @@ public class TimeclockPullService {
         Http r;
         try {
             r = send(uri, method, loginCfg, body, vars, password, null);
-        } catch (PullFailure f) {
-            throw new PullFailure("login_" + f.code);
+        } catch (ConnectorException f) {
+            throw new ConnectorException("login_" + f.code());
         }
         String token = cfg.getTokenHeader() != null
             ? r.headers().firstValue(cfg.getTokenHeader()).orElse(null)
             : TimeclockMappingParser.jsonText(r.body(), cfg.getTokenPath());
-        if (token == null || token.isBlank()) throw new PullFailure("login_token_missing");
+        if (token == null || token.isBlank()) throw new ConnectorException("login_token_missing");
         return token.trim();
     }
 
@@ -393,7 +327,7 @@ public class TimeclockPullService {
             b.header("Authorization", "Bearer " + password);
         } else if (TimeclockPull.DIGEST.equals(auth) && digestChallenge != null) {
             String h = digestHeader(method, uri, cfg.getUsername(), password, digestChallenge);
-            if (h == null) throw new PullFailure("digest_unsupported");
+            if (h == null) throw new ConnectorException("digest_unsupported");
             b.header("Authorization", h);
         }
         if (body != null && method.equals("POST")) {
@@ -414,18 +348,18 @@ public class TimeclockPullService {
                         return send(uri, method, cfg, body, vars, password, challenge);
                     }
                 }
-                if (status < 200 || status >= 300) throw new PullFailure("http_" + status);
+                if (status < 200 || status >= 300) throw new ConnectorException("http_" + status);
                 byte[] data = in.readNBytes(TimeclockMappingParser.MAX_BODY_BYTES + 1);
-                if (data.length > TimeclockMappingParser.MAX_BODY_BYTES) throw new PullFailure("too_large");
+                if (data.length > TimeclockMappingParser.MAX_BODY_BYTES) throw new ConnectorException("too_large");
                 return new Http(new String(data, StandardCharsets.UTF_8), res.headers());
             }
         } catch (HttpTimeoutException e) {
-            throw new PullFailure("timeout");
+            throw new ConnectorException("timeout");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new PullFailure("interrupted");
+            throw new ConnectorException("interrupted");
         } catch (IOException e) {
-            throw new PullFailure("connect");
+            throw new ConnectorException("connect");
         }
     }
 
@@ -468,27 +402,6 @@ public class TimeclockPullService {
             }
         }
         return sb.toString();
-    }
-
-    /** Mọi địa chỉ của tên máy phải được phép (xem mô tả lớp). */
-    private void checkAddress(URI uri) {
-        try {
-            for (InetAddress a : InetAddress.getAllByName(uri.getHost())) {
-                if (!allowed(a)) throw new PullFailure("blocked_address");
-            }
-        } catch (UnknownHostException e) {
-            throw new PullFailure("dns");
-        }
-    }
-
-    public boolean allowed(InetAddress a) {
-        if (a.isAnyLocalAddress() || a.isMulticastAddress() || a.isLinkLocalAddress()) return false;
-        byte[] b = a.getAddress();
-        if (b.length == 4 && b[0] == 0) return false;
-        boolean internal = a.isLoopbackAddress() || a.isSiteLocalAddress()
-            || (b.length == 4 && (b[0] & 0xFF) == 100 && (b[1] & 0xC0) == 64)      // 100.64.0.0/10
-            || (b.length == 16 && (b[0] & 0xFE) == 0xFC);                            // fc00::/7
-        return !internal || allowPrivate;
     }
 
     /** Giờ dùng cho các cột lịch gọi ({@code pull_next_at}, {@code pull_last_at}) — một múi giờ cố định cho mọi công ty. */
