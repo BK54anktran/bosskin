@@ -7,6 +7,8 @@ summary: Xem công theo ngày / tuần / tháng, sửa và duyệt công, duyệ
 
 ## Xem bảng công
 
+![Video: xem bảng công theo ngày, theo tháng và duyệt cả kỳ](video:v-cham-cong-bang-cong)
+
 Mở **Chấm công**, chọn cách xem ở ô **Xem theo** (trên điện thoại ô này nằm cùng hàng với ngày; bộ lọc phòng ban / nhân viên xếp gọn bên dưới). Có bốn cách xem, cùng một bảng:
 
 - **Theo ngày** — mọi nhân viên trong một ngày: ca, giờ vào / ra, giờ nghỉ, tổng giờ, tăng ca, trạng thái.
@@ -50,6 +52,8 @@ Duyệt một lần mọi ca chưa duyệt của cả phòng (hoặc cả công 
 Chỉ duyệt các **ngày đã qua**; dòng chỉ có giờ vào hoặc chỉ có giờ ra bị bỏ lại để bạn kiểm tra và duyệt từng dòng.
 
 ## Duyệt yêu cầu chấm công
+
+![Video: duyệt yêu cầu chấm công](video:v-duyet-yeu-cau-cham-cong)
 
 Mở **Yêu cầu chấm công** → tab **Chờ duyệt**. Mỗi yêu cầu hiện giờ đang có và giờ xin sửa. Bấm **Duyệt** hoặc **Từ chối**.
 

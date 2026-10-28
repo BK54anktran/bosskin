@@ -46,7 +46,7 @@ jobs:
           GH_REPO: BK54anktran/bosskin-releases
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::warning::Chưa có RELEASES_TOKEN — bỏ qua."; exit 0; fi
-          tar -czf "$RUNNER_TEMP/bosskin-help.tar.gz" -C help $(cd help && ls *.html) img img-en en
+          tar -czf "$RUNNER_TEMP/bosskin-help.tar.gz" -C help $(cd help && ls *.html) img img-en video en
           gh release view help-latest >/dev/null 2>&1 || gh release create help-latest \
             --title "Trang trợ giúp (bản build mới nhất của main)" --prerelease \
             --notes "File do workflow site-check.yml tự cập nhật; landing/Dockerfile tải về khi build image."

@@ -33,6 +33,8 @@ Menu **Mẫu đơn & quy trình** (nhóm *Hệ thống*) → **Thêm quy trình*
 
 ## Gửi đơn
 
+![Video: gửi đơn theo mẫu](video:v-quy-trinh-gui-don)
+
 Menu **Quy trình** → **Tạo đơn** → chọn mẫu → điền các ô (ô chọn mở hộp có **ô tìm kiếm**, gõ không dấu cũng tìm được; ô *Nhân viên* cho chọn người trong phạm vi bạn được xem, luôn gồm chính bạn và cấp dưới trực tiếp), **Thêm tệp / ảnh** nếu có (điện thoại chọn ảnh từ thư viện) → **Gửi đơn**.
 Danh sách có **ô tìm kiếm** (tên đơn, người gửi) và các ô lọc **Hiển thị** (đơn của tôi / chờ tôi duyệt / tất cả đơn), **Trạng thái**, **Mẫu đơn**; **Tạo đơn** nằm cùng hàng. Chọn *Đơn của tôi* để biết đơn đang ở bước nào. Mở đơn để xem **đường đi** (ai đã duyệt, đang chờ ai) và lịch sử.
 
@@ -43,6 +45,8 @@ Danh sách có **ô tìm kiếm** (tên đơn, người gửi) và các ô lọc
 - Chưa được duyệt xong bạn có thể **Huỷ đơn**. Đơn đã duyệt hoặc bị từ chối thì không đổi nữa.
 
 ## Duyệt đơn
+
+![Video: duyệt đơn quy trình](video:v-quy-trinh-duyet-don)
 
 Người được chỉ định ở bước hiện tại nhận thông báo, đơn nằm ở tab **Chờ tôi duyệt**. Mở đơn rồi chọn **Duyệt** (sang bước kế tiếp hoặc hoàn tất),
 **Từ chối** hoặc **Yêu cầu bổ sung** (bắt buộc ghi rõ cần bổ sung gì). Mọi thao tác ghi vào lịch sử của đơn và nhật ký hệ thống.

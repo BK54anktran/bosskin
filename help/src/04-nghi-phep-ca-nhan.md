@@ -13,6 +13,8 @@ Mở **Nghỉ phép** → tab **Số dư phép hiện tại**. Số dư là tổ
 
 ## Tạo đơn nghỉ
 
+![Video: xem số phép còn lại và tạo đơn nghỉ](video:v-nghi-phep-tao-don)
+
 1. Bấm **Tạo đơn nghỉ phép**.
 2. Chọn **Loại nghỉ phép** (phép năm, nghỉ ốm…).
 3. Chọn **Kiểu đơn**: theo ngày (một hoặc nhiều ngày) hoặc theo giờ.

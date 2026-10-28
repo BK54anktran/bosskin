@@ -62,6 +62,8 @@ tên hiển thị + biểu thức (ví dụ `PRESENT_DAYS`, `TIME_7_17`). Các d
 
 ## Tạo bảng lương tháng
 
+![Video: tạo phiếu lương, xem chi tiết, duyệt và thanh toán](video:v-bang-luong-tao-phieu)
+
 1. Đảm bảo công của kỳ đã **duyệt** và (nên) **khoá kỳ công**.
 2. Tab **Bảng lương** → **Tạo phiếu lương**.
 3. Chọn **Theo tháng** (Tháng / Năm) hoặc **Theo khoảng ngày** (*Từ ngày* – *Đến ngày*, tối đa 93 ngày); tìm và thêm từng nhân viên → **Tạo**.

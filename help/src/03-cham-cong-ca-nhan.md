@@ -7,6 +7,8 @@ summary: Check-in / Check-out bằng vị trí, xem lịch sử, gửi yêu cầ
 
 ## Check-in / Check-out
 
+![Video: màn Check-in / Check-out](video:v-checkin)
+
 Mở **Check-in / Check-out** (nhóm *Của tôi*). Màn hình hiện bản đồ vị trí hiện tại, ca hôm nay và khung giờ được chấm. Thẻ ngày ở trên có **đồng hồ giờ hiện tại theo múi giờ công ty** (kèm múi giờ, vd. `UTC+07:00 · Asia/Ho_Chi_Minh`) — giờ chấm công tính theo đồng hồ này, không theo giờ trên điện thoại.
 
 1. Cho phép trình duyệt / ứng dụng **truy cập vị trí** khi được hỏi.
@@ -33,6 +35,8 @@ Những trường hợp không chấm được:
 Phần **Lịch sử chấm công** cuối trang hiện các ngày trong tháng kèm giờ vào / ra. Lượt chưa được quản lý duyệt hiện nhãn **Chờ duyệt**. Dưới giờ vào / ra có hai nhãn nhỏ **Check-in** / **Check-out** kèm biểu tượng ghim: bấm để xem vị trí lúc bạn chấm trên bản đồ nhỏ (chỉ bạn thấy trong lịch sử của mình).
 
 ## Gửi yêu cầu chấm công (quên chấm, sửa giờ, tăng ca)
+
+![Video: gửi yêu cầu chấm công](video:v-yeu-cau-cham-cong)
 
 Dùng khi quên chấm, chấm sai giờ hoặc cần đăng ký làm thêm giờ (OT).
 

@@ -7,6 +7,8 @@ summary: Duyệt đơn nghỉ, xem số dư của nhân viên, loại nghỉ ph�
 
 ## Duyệt đơn nghỉ
 
+![Video: duyệt đơn nghỉ phép](video:v-duyet-nghi-phep)
+
 Mở **Nghỉ phép** → tab **Yêu cầu phép**, lọc trạng thái *Chờ duyệt*. Mỗi đơn hiện loại phép, ngày, số ngày và lý do; đơn nhiều ngày
 liệt kê từng ngày được tính.
 
