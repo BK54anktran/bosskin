@@ -440,7 +440,7 @@ public class KpiService {
         var p = entries.search(companyId, setId, from == null ? LocalDate.of(2000, 1, 1) : from, to == null ? LocalDate.of(2100, 1, 1) : to,
             employeeId, false, visible, PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 200)));
         return KpiDTO.PageResult.<KpiDTO.EntryResponse>builder()
-            .content(p.getContent().stream().map(en -> toEntry(en, emps.get(en.getEmployeeId()))).toList()).total(p.getTotalElements()).build();
+            .content(p.getContent().stream().map(en -> toEntry(user, s, en, emps.get(en.getEmployeeId()))).toList()).total(p.getTotalElements()).build();
     }
 
     @Transactional
@@ -460,7 +460,7 @@ public class KpiService {
         attachFiles(en, spec, values);
         audit.log("KPI_ENTRY_CREATE").entity("KPI_ENTRY", en.getId()).summary(s.getName() + " → " + e.getEmployeeCode()
             + " " + en.getEntryDate()).save();
-        return toEntry(en, e);
+        return toEntry(user, s, en, e);
     }
 
     @Transactional
@@ -483,7 +483,7 @@ public class KpiService {
         for (KpiFile f : files.findByEntryId(en.getId())) if (!keep.contains(f.getId())) files.delete(f);
         attachFiles(en, spec, values);
         audit.log("KPI_ENTRY_UPDATE").entity("KPI_ENTRY", en.getId()).summary(s.getName() + " → " + e.getEmployeeCode()).save();
-        return toEntry(en, e);
+        return toEntry(user, s, en, e);
     }
 
     @Transactional
@@ -499,10 +499,12 @@ public class KpiService {
 
     /** Sửa / xoá: người quản lý KPI hoặc chính người đã ghi (và vẫn còn quyền ghi cho nhân viên đó). */
     private void requireEditable(User user, KpiSet s, Employee e, KpiEntry en) {
+        if (!canEditEntry(user, s, e, en)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+    }
+
+    private boolean canEditEntry(User user, KpiSet s, Employee e, KpiEntry en) {
         boolean author = user.getId().equals(en.getCreatedBy());
-        if (!(canManage(user) ? canWriteEmployee(user, s, e) : author && canWriteSet(user, s) && canWriteEmployee(user, s, e))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
-        }
+        return canManage(user) ? canWriteEmployee(user, s, e) : author && canWriteSet(user, s) && canWriteEmployee(user, s, e);
     }
 
     private void requireAssigned(Long setId, Long employeeId, LocalDate date) {
@@ -715,11 +717,12 @@ public class KpiService {
             .employeeCode(e.getEmployeeCode()).employeeName(e.getFullName()).fromDate(a.getFromDate()).toDate(a.getToDate()).build();
     }
 
-    private KpiDTO.EntryResponse toEntry(KpiEntry en, Employee e) {
+    private KpiDTO.EntryResponse toEntry(User user, KpiSet s, KpiEntry en, Employee e) {
         return KpiDTO.EntryResponse.builder().id(en.getId()).setId(en.getSetId()).setVersion(en.getSetVersion()).employeeId(en.getEmployeeId())
             .employeeCode(e == null ? null : e.getEmployeeCode()).employeeName(e == null ? null : e.getFullName())
             .entryDate(en.getEntryDate()).values(readValues(en.getValuesJson()))
             .files(files.findByEntryId(en.getId()).stream().map(this::toFileView).toList())
+            .canEdit(e != null && s.isActive() && canEditEntry(user, s, e, en))
             .createdBy(en.getCreatedBy()).createdAt(en.getCreatedAt()).build();
     }
 

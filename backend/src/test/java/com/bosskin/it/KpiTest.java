@@ -301,6 +301,17 @@ class KpiTest extends IntegrationTest {
         var re = api.post(c.tokenOf(c.emp(2)), "/api/v1/payrolls/" + bPayroll + "/recalculate", Map.of("formulaId", diem)).expectOk();
         assertThat(re.body().path("grossSalary").asDouble()).as("điểm 38,3333 + 5 hợp đồng × 1000")
             .isEqualTo(5038.3333d, org.assertj.core.data.Offset.offset(0.01));
+        // màn kết quả: cùng số với phiếu lương
+        var results = api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3").expectOk().body();
+        assertThat(results.path("from").asText()).isEqualTo("2026-01-01");
+        assertThat(results.path("to").asText()).isEqualTo("2026-03-31");
+        assertThat(results.path("rows")).hasSize(2);
+        for (var row : results.path("rows")) {
+            double score = row.path("result").path("score").asDouble();
+            if (row.path("employeeId").asLong() == a.id()) assertThat(score).isEqualTo(99.0);
+            else assertThat(score).isEqualTo(38.3333, org.assertj.core.data.Offset.offset(0.01));
+        }
+        assertThat(api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=2").expectOk().body().path("rows")).isEmpty();
         // người chưa được gán: mọi biến 0 nhưng công thức vẫn tính được
         assertThat(gross(c, none, heso, 3)).isZero();
 

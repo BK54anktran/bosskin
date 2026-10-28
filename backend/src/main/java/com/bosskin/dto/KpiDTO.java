@@ -165,6 +165,8 @@ public class KpiDTO {
         private LocalDate entryDate;
         private Map<String, Object> values;
         private List<FileView> files;
+        /** Người gọi sửa / xoá được bản ghi này. */
+        private boolean canEdit;
         private Long createdBy;
         private LocalDateTime createdAt;
     }
@@ -189,6 +191,24 @@ public class KpiDTO {
         private BigDecimal weight;
         /** Thiếu mục tiêu (trống hoặc 0) → tỷ lệ 0. */
         private boolean missingTarget;
+    }
+
+    /** Kết quả của mọi người ở một tháng tính + khoảng ngày KPI (null nếu tháng đó không phải tháng tính). */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class ResultPage {
+        private LocalDate from;
+        private LocalDate to;
+        private List<ResultRow> rows;
+    }
+
+    /** Kết quả KPI của một nhân viên ở một tháng tính (màn "Bản ghi & kết quả"). */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class ResultRow {
+        private Long employeeId;
+        private String employeeCode;
+        private String employeeName;
+        private String departmentName;
+        private Result result;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor

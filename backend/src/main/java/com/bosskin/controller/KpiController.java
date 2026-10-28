@@ -26,6 +26,7 @@ import java.util.Map;
 public class KpiController {
 
     private final KpiService kpi;
+    private final com.bosskin.service.KpiPayrollService kpiPayroll;
     private final RoleRepository roleRepository;
 
     @ModelAttribute
@@ -98,6 +99,13 @@ public class KpiController {
     @PutMapping("/sets/{id}/targets")
     public KpiDTO.TargetResponse setTargets(@PathVariable Long id, @Valid @RequestBody KpiDTO.TargetUpsert body, @AuthenticationPrincipal User user) {
         return kpi.setTargets(user, id, body);
+    }
+
+    /** Điểm / hệ số của từng nhân viên được gán ở một tháng tính (xem trước, không ghi). */
+    @GetMapping("/sets/{id}/results")
+    public KpiDTO.ResultPage results(@PathVariable Long id, @RequestParam int year, @RequestParam int month,
+                                          @AuthenticationPrincipal User user) {
+        return kpiPayroll.results(user, id, year, month);
     }
 
     @GetMapping("/sets/{id}/entries")

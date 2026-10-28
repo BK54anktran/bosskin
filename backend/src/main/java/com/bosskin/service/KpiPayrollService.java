@@ -33,6 +33,8 @@ public class KpiPayrollService {
     private final KpiEntryRepository entries;
     private final KpiTargetRepository targets;
     private final ObjectMapper mapper;
+    private final EmployeeRepository employees;
+    private final CompanyRepository companies;
 
     /**
      * @param period kỳ lương đang tính (tháng hoặc khoảng ngày tuỳ chọn); {@code year}/{@code month} = tháng của phiếu
@@ -78,6 +80,46 @@ public class KpiPayrollService {
             snapshot.put(set.getCode(), snap);
         }
         return new Result(vars, snapshot.isEmpty() ? null : toJson(snapshot));
+    }
+
+    /** Kết quả KPI ở một tháng tính của mọi nhân viên được gán (và người gọi xem được). Tháng không phải tháng tính → danh sách rỗng. */
+    @Transactional(readOnly = true)
+    public KpiDTO.ResultPage results(User user, Long setId, int year, int month) {
+        Long companyId = kpiService.requireEnabled(user);
+        KpiSet set = kpiService.getOrThrow(setId, companyId);
+        if (!kpiService.canSeeSet(user, set)) throw new org.springframework.web.server.ResponseStatusException(
+            org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
+        Set<Integer> calcMonths = kpiService.parseMonths(set);
+        Company company = companies.findById(companyId).orElseThrow();
+        Optional<PayrollPeriod> window = KpiCalc.window(calcMonths, year, month, company.getPayrollCutoffDay());
+        if (window.isEmpty()) return KpiDTO.ResultPage.builder().rows(List.of()).build();
+        LocalDate from = window.get().from(), to = window.get().to();
+        KpiDTO.Spec spec = kpiService.latestSpec(set);
+        Map<Long, Employee> emps = employees.findByCompanyId(companyId).stream().collect(Collectors.toMap(Employee::getId, e -> e));
+        Map<Long, List<KpiAssignment>> byEmp = assignments.findBySetIdOrderByEmployeeIdAscFromDateAsc(setId).stream()
+            .filter(a -> !a.getFromDate().isAfter(to) && (a.getToDate() == null || !a.getToDate().isBefore(from)))
+            .collect(Collectors.groupingBy(KpiAssignment::getEmployeeId, LinkedHashMap::new, Collectors.toList()));
+        Map<Long, Map<String, BigDecimal>> targetsByEmp = new HashMap<>();
+        for (KpiTarget t : targets.findBySetIdAndPeriodYearAndPeriodMonth(setId, year, month)) {
+            targetsByEmp.computeIfAbsent(t.getEmployeeId(), k -> new HashMap<>()).put(t.getIndicatorCode(), t.getTarget());
+        }
+        List<KpiDTO.ResultRow> out = new ArrayList<>();
+        for (Map.Entry<Long, List<KpiAssignment>> en : byEmp.entrySet()) {
+            Employee e = emps.get(en.getKey());
+            if (e == null || !kpiService.canViewEmployee(user, set, e)) continue;
+            List<KpiAssignment> mine = en.getValue();
+            List<KpiCalc.EntryValues> values = entries.findByCompanyIdAndEmployeeIdAndEntryDateBetween(companyId, e.getId(), from, to).stream()
+                .filter(x -> x.getSetId().equals(setId))
+                .filter(x -> mine.stream().anyMatch(a -> !a.getFromDate().isAfter(x.getEntryDate())
+                    && (a.getToDate() == null || !a.getToDate().isBefore(x.getEntryDate()))))
+                .map(x -> new KpiCalc.EntryValues(x.getEntryDate(), x.getId(), kpiService.readValues(x.getValuesJson()))).toList();
+            KpiDTO.Result r = KpiCalc.compute(spec, targetsByEmp.getOrDefault(e.getId(), Map.of()), values);
+            r.setSetId(setId); r.setSetCode(set.getCode()); r.setEmployeeId(e.getId()); r.setFrom(from); r.setTo(to); r.setVersion(set.getVersion());
+            out.add(KpiDTO.ResultRow.builder().employeeId(e.getId()).employeeCode(e.getEmployeeCode()).employeeName(e.getFullName())
+                .departmentName(e.getDepartment() == null ? null : e.getDepartment().getName()).result(r).build());
+        }
+        out.sort(Comparator.comparing(KpiDTO.ResultRow::getEmployeeName, Comparator.nullsLast(String::compareToIgnoreCase)));
+        return KpiDTO.ResultPage.builder().from(from).to(to).rows(out).build();
     }
 
     private String toJson(Object o) {
