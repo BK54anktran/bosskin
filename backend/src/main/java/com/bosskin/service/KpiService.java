@@ -3,6 +3,7 @@ package com.bosskin.service;
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.CompanyZone;
 import com.bosskin.core.KpiCalc;
+import com.bosskin.dto.DocumentDTO;
 import com.bosskin.dto.KpiDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
@@ -14,8 +15,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
@@ -40,6 +43,8 @@ public class KpiService {
     private final KpiAssignmentRepository assignments;
     private final KpiTargetRepository targets;
     private final KpiEntryRepository entries;
+    private final KpiFileRepository files;
+    private final DocumentStorageService storage;
     private final EmployeeRepository employees;
     private final RoleRepository roles;
     private final CompanyRepository companies;
@@ -448,9 +453,11 @@ public class KpiService {
         employees.lockById(e.getId());
         requireAssigned(setId, e.getId(), req.getEntryDate());
         if (req.getEntryDate().isAfter(CompanyZone.today())) throw bad("error.kpi.date_future");
-        Map<String, Object> values = cleanValues(latestSpec(s), req.getValues());
+        KpiDTO.Spec spec = latestSpec(s);
+        Map<String, Object> values = cleanValues(spec, req.getValues(), user, s.getId(), null);
         KpiEntry en = entries.save(KpiEntry.builder().companyId(companyId).setId(s.getId()).setVersion(s.getVersion())
             .employeeId(e.getId()).entryDate(req.getEntryDate()).valuesJson(json(values)).createdBy(user.getId()).build());
+        attachFiles(en, spec, values);
         audit.log("KPI_ENTRY_CREATE").entity("KPI_ENTRY", en.getId()).summary(s.getName() + " → " + e.getEmployeeCode()
             + " " + en.getEntryDate()).save();
         return toEntry(en, e);
@@ -466,10 +473,15 @@ public class KpiService {
         if (!req.getEmployeeId().equals(en.getEmployeeId())) throw bad("error.kpi.entry_employee_immutable");
         requireAssigned(s.getId(), e.getId(), req.getEntryDate());
         if (req.getEntryDate().isAfter(CompanyZone.today())) throw bad("error.kpi.date_future");
+        KpiDTO.Spec spec = latestSpec(s);
+        Map<String, Object> values = cleanValues(spec, req.getValues(), user, s.getId(), en.getId());
         en.setEntryDate(req.getEntryDate());
-        en.setValuesJson(json(cleanValues(latestSpec(s), req.getValues())));
+        en.setValuesJson(json(values));
         en.setSetVersion(s.getVersion());
         en = entries.save(en);
+        Set<Long> keep = fileIds(spec, values);
+        for (KpiFile f : files.findByEntryId(en.getId())) if (!keep.contains(f.getId())) files.delete(f);
+        attachFiles(en, spec, values);
         audit.log("KPI_ENTRY_UPDATE").entity("KPI_ENTRY", en.getId()).summary(s.getName() + " → " + e.getEmployeeCode()).save();
         return toEntry(en, e);
     }
@@ -500,7 +512,7 @@ public class KpiService {
     }
 
     /** Kiểm và chuẩn hoá giá trị theo phiên bản bộ KPI hiện hành. */
-    Map<String, Object> cleanValues(KpiDTO.Spec spec, Map<String, Object> raw) {
+    Map<String, Object> cleanValues(KpiDTO.Spec spec, Map<String, Object> raw, User user, Long setId, Long entryId) {
         Map<String, KpiDTO.FieldDef> byCode = spec.getFields().stream().collect(Collectors.toMap(KpiDTO.FieldDef::getCode, f -> f));
         for (String k : raw.keySet()) if (!byCode.containsKey(k)) throw bad("error.kpi.field_unknown|" + k);
         Map<String, Object> out = new LinkedHashMap<>();
@@ -527,6 +539,7 @@ public class KpiService {
                     if (!t.equals("true") && !t.equals("false")) throw bad("error.kpi.value_invalid|" + f.getLabel());
                     out.put(f.getCode(), Boolean.parseBoolean(t));
                 }
+                case "FILE" -> out.put(f.getCode(), cleanFileIds(f, v, user, setId, entryId));
                 case "DATE" -> {
                     try {
                         out.put(f.getCode(), LocalDate.parse(v.toString().trim()).toString());
@@ -547,6 +560,90 @@ public class KpiService {
             }
         }
         return out;
+    }
+
+    /** Tệp đã tải lên: cùng công ty + cùng bộ, chưa gắn (và do chính người này tải) hoặc đã gắn đúng bản ghi này; tối đa 10 tệp mỗi trường. */
+    private List<Long> cleanFileIds(KpiDTO.FieldDef f, Object v, User user, Long setId, Long entryId) {
+        if (!(v instanceof List<?> l)) throw bad("error.kpi.value_invalid|" + f.getLabel());
+        if (l.size() > 10) throw bad("error.kpi.value_invalid|" + f.getLabel());
+        List<Long> ids = new ArrayList<>();
+        for (Object o : l) {
+            if (!(o instanceof Number n)) throw bad("error.kpi.value_invalid|" + f.getLabel());
+            ids.add(n.longValue());
+        }
+        List<KpiFile> found = files.findByIdInAndCompanyId(ids, user.getCompanyId());
+        if (found.size() != new HashSet<>(ids).size()) throw bad("error.kpi.value_invalid|" + f.getLabel());
+        for (KpiFile x : found) {
+            boolean mine = x.getEntryId() == null ? x.getUploadedBy().equals(user.getId()) : x.getEntryId().equals(entryId);
+            if (!x.getSetId().equals(setId) || !mine) throw bad("error.kpi.value_invalid|" + f.getLabel());
+        }
+        return ids.stream().distinct().toList();
+    }
+
+    private static Set<Long> fileIds(KpiDTO.Spec spec, Map<String, Object> values) {
+        Set<Long> ids = new HashSet<>();
+        for (KpiDTO.FieldDef f : spec.getFields()) {
+            if ("FILE".equals(f.getType()) && values.get(f.getCode()) instanceof List<?> l) l.forEach(o -> ids.add(((Number) o).longValue()));
+        }
+        return ids;
+    }
+
+    private void attachFiles(KpiEntry en, KpiDTO.Spec spec, Map<String, Object> values) {
+        for (KpiDTO.FieldDef f : spec.getFields()) {
+            if (!"FILE".equals(f.getType()) || !(values.get(f.getCode()) instanceof List<?> l) || l.isEmpty()) continue;
+            List<Long> ids = l.stream().map(o -> ((Number) o).longValue()).toList();
+            for (KpiFile x : files.findByIdInAndCompanyId(ids, en.getCompanyId())) {
+                x.setEntryId(en.getId());
+                x.setFieldCode(f.getCode());
+                files.save(x);
+            }
+        }
+    }
+
+    /** Tải tệp lên trước khi gắn vào bản ghi (cần quyền ghi bộ KPI này). */
+    @Transactional
+    public KpiDTO.FileView upload(User user, Long setId, MultipartFile file) {
+        Long companyId = requireEnabled(user);
+        KpiSet s = getOrThrow(setId, companyId);
+        if (!canWriteSet(user, s)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        if (file == null || file.isEmpty()) throw bad("error.s3.file_empty");
+        if (file.getSize() > DocumentService.MAX_FILE_SIZE) throw bad("error.s3.file_too_large");
+        String contentType = file.getContentType();
+        if (contentType == null || !DocumentService.ALLOWED_TYPES.contains(contentType)) throw bad("error.s3.invalid_type");
+        String fileName = file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()
+            ? "file" : file.getOriginalFilename().replaceAll("[\\\\/\\r\\n]", "_");
+        if (fileName.length() > 255) fileName = fileName.substring(fileName.length() - 255);
+        String key;
+        try {
+            key = storage.store(companyId, file.getBytes(), fileName, contentType);
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.s3.upload_failed");
+        }
+        KpiFile f = files.save(KpiFile.builder().companyId(companyId).setId(setId).uploadedBy(user.getId()).fileKey(key)
+            .fileName(fileName).contentType(contentType).fileSize(file.getSize()).createdAt(java.time.LocalDateTime.now()).build());
+        return toFileView(f);
+    }
+
+    /** Link ký tạm: người tải lên, hoặc người xem được bản ghi chứa tệp. */
+    @Transactional
+    public DocumentDTO.Link fileLink(User user, Long fileId) {
+        Long companyId = requireEnabled(user);
+        KpiFile f = files.findByIdAndCompanyId(fileId, companyId).orElseThrow(() -> notFound("error.kpi.file_not_found"));
+        boolean ok = f.getUploadedBy().equals(user.getId());
+        if (!ok && f.getEntryId() != null) {
+            KpiEntry en = entries.findByIdAndCompanyId(f.getEntryId(), companyId).orElse(null);
+            KpiSet s = en == null ? null : sets.findByIdAndCompanyId(en.getSetId(), companyId).orElse(null);
+            Employee e = en == null ? null : employees.findByIdAndCompanyId(en.getEmployeeId(), companyId).orElse(null);
+            ok = s != null && e != null && canViewEmployee(user, s, e);
+        }
+        if (!ok) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        audit.log("KPI_FILE_VIEW").entity("KPI_ENTRY", f.getEntryId()).summary(f.getFileName()).save();
+        return storage.link(f.getFileKey(), f.getFileName(), f.getContentType());
+    }
+
+    private KpiDTO.FileView toFileView(KpiFile f) {
+        return KpiDTO.FileView.builder().id(f.getId()).fieldCode(f.getFieldCode()).fileName(f.getFileName())
+            .contentType(f.getContentType()).size(f.getFileSize()).build();
     }
 
     // ── Dùng chung cho tính lương / xem kết quả ─────────────────────────────
@@ -621,7 +718,9 @@ public class KpiService {
     private KpiDTO.EntryResponse toEntry(KpiEntry en, Employee e) {
         return KpiDTO.EntryResponse.builder().id(en.getId()).setId(en.getSetId()).setVersion(en.getSetVersion()).employeeId(en.getEmployeeId())
             .employeeCode(e == null ? null : e.getEmployeeCode()).employeeName(e == null ? null : e.getFullName())
-            .entryDate(en.getEntryDate()).values(readValues(en.getValuesJson())).createdBy(en.getCreatedBy()).createdAt(en.getCreatedAt()).build();
+            .entryDate(en.getEntryDate()).values(readValues(en.getValuesJson()))
+            .files(files.findByEntryId(en.getId()).stream().map(this::toFileView).toList())
+            .createdBy(en.getCreatedBy()).createdAt(en.getCreatedAt()).build();
     }
 
     private static ResponseStatusException bad(String key) {

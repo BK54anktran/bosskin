@@ -6872,6 +6872,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActKpiEntryDelete => 'Delete KPI entry';
 
   @override
+  String get auditActKpiFileView => 'View KPI file';
+
+  @override
   String get wfTitle => 'Workflows';
 
   @override

@@ -6854,6 +6854,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActKpiEntryDelete => 'Xoá bản ghi KPI';
 
   @override
+  String get auditActKpiFileView => 'Xem tệp KPI';
+
+  @override
   String get wfTitle => 'Quy trình';
 
   @override

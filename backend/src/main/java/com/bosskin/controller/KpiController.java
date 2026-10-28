@@ -117,6 +117,18 @@ public class KpiController {
         return kpi.createEntry(user, id, body);
     }
 
+    @PostMapping(value = "/sets/{id}/files", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public KpiDTO.FileView upload(@PathVariable Long id, @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+                                  @AuthenticationPrincipal User user) {
+        return kpi.upload(user, id, file);
+    }
+
+    @GetMapping("/files/{id}/link")
+    public com.bosskin.dto.DocumentDTO.Link fileLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        return kpi.fileLink(user, id);
+    }
+
     @PutMapping("/entries/{id}")
     public KpiDTO.EntryResponse updateEntry(@PathVariable Long id, @Valid @RequestBody KpiDTO.EntryUpsert body, @AuthenticationPrincipal User user) {
         return kpi.updateEntry(user, id, body);

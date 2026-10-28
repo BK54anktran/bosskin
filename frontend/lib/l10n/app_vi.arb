@@ -2336,6 +2336,7 @@
   "auditActKpiEntryCreate": "Ghi bản ghi KPI",
   "auditActKpiEntryUpdate": "Sửa bản ghi KPI",
   "auditActKpiEntryDelete": "Xoá bản ghi KPI",
+  "auditActKpiFileView": "Xem tệp KPI",
   "wfTitle": "Quy trình",
   "wfTemplatesTitle": "Mẫu đơn & quy trình",
   "wfTabMine": "Đơn của tôi",

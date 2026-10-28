@@ -15,7 +15,7 @@ import java.util.Set;
 /** KPI tuỳ biến theo công ty (V65, docs/thiet-ke/kpi.md). */
 public class KpiDTO {
 
-    public static final Set<String> FIELD_TYPES = Set.of("NUMBER", "MONEY", "PERCENT", "TEXT", "TEXTAREA", "DATE", "BOOL", "SELECT");
+    public static final Set<String> FIELD_TYPES = Set.of("NUMBER", "MONEY", "PERCENT", "TEXT", "TEXTAREA", "DATE", "BOOL", "SELECT", "FILE");
     public static final Set<String> NUMERIC_TYPES = Set.of("NUMBER", "MONEY", "PERCENT");
     public static final Set<String> AGGS = Set.of("SUM", "AVG", "COUNT", "MIN", "MAX", "LAST");
 
@@ -146,6 +146,15 @@ public class KpiDTO {
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class FileView {
+        private Long id;
+        private String fieldCode;
+        private String fileName;
+        private String contentType;
+        private long size;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class EntryResponse {
         private Long id;
         private Long setId;
@@ -155,6 +164,7 @@ public class KpiDTO {
         private String employeeName;
         private LocalDate entryDate;
         private Map<String, Object> values;
+        private List<FileView> files;
         private Long createdBy;
         private LocalDateTime createdAt;
     }

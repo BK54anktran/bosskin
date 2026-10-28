@@ -316,4 +316,42 @@ class KpiTest extends IntegrationTest {
         jdbc.update("UPDATE companies SET kpi_enabled = 0 WHERE id = ?", c.id);
         assertThat(api.get(c.tokenOf(c.emp(2)), "/api/v1/kpi/sets").status()).isEqualTo(403);
     }
+
+    @Test
+    @DisplayName("Trường FILE: tải lên → gắn vào bản ghi → người được xem mở được link; người ngoài không; tệp của người khác / bộ khác không gắn được")
+    void fileField() {
+        var c = fixture.standardCompany();
+        enable(c);
+        String t = c.adminToken;
+        var body = setBody("KD", List.of(), List.of());
+        @SuppressWarnings("unchecked") var spec = (Map<String, Object>) body.get("spec");
+        List<Map<String, Object>> fields = new ArrayList<>((List<Map<String, Object>>) spec.get("fields"));
+        fields.add(field("ANH", "Ảnh hợp đồng", "FILE", "SUM"));
+        spec.put("fields", fields);
+        long id = api.post(t, "/api/v1/kpi/sets", body).expectOk().id();
+        long id2 = api.post(t, "/api/v1/kpi/sets", setBody("KD2", List.of(), List.of())).expectOk().id();
+        var staff = c.emp(7); var other = c.emp(9);
+        api.post(t, "/api/v1/kpi/sets/" + id + "/assignments", assignBody(staff, "2026-01-01")).expectOk();
+        byte[] pdf = "%PDF-1.4 kpi".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        long fid = api.uploadWith(t, "/api/v1/kpi/sets/" + id + "/files", "hd.pdf", "application/pdf", pdf, Map.of()).expectOk().id();
+        long other2 = api.uploadWith(t, "/api/v1/kpi/sets/" + id2 + "/files", "x.pdf", "application/pdf", pdf, Map.of()).expectOk().id();
+
+        Map<String, Object> e = entryBody(staff, "2026-01-10", 1, 1);
+        ((Map<String, Object>) e.get("values")).put("ANH", List.of(other2));
+        assertThat(api.post(t, "/api/v1/kpi/sets/" + id + "/entries", e).raw()).as("tệp của bộ khác").contains("error.kpi.value_invalid");
+        ((Map<String, Object>) e.get("values")).put("ANH", List.of(fid));
+        var created = api.post(t, "/api/v1/kpi/sets/" + id + "/entries", e).expectOk();
+        assertThat(created.body().get("files")).hasSize(1);
+        assertThat(api.get(t, "/api/v1/kpi/files/" + fid + "/link").status()).isEqualTo(200);
+        // nhân viên được ghi nhận xem được tệp của chính mình; người ngoài (không xem được bản ghi) thì không
+        assertThat(api.get(c.tokenOf(staff), "/api/v1/kpi/files/" + fid + "/link").status()).as("chính nhân viên (KPI_SELF) mở được tệp của mình").isEqualTo(200);
+        assertThat(api.get(c.tokenOf(other), "/api/v1/kpi/files/" + fid + "/link").status()).isEqualTo(403);
+        // gắn lại tệp đã gắn vào bản ghi khác bị từ chối
+        Map<String, Object> e2 = entryBody(staff, "2026-01-11", 1, 1);
+        ((Map<String, Object>) e2.get("values")).put("ANH", List.of(fid));
+        assertThat(api.post(t, "/api/v1/kpi/sets/" + id + "/entries", e2).raw()).contains("error.kpi.value_invalid");
+        // sửa bản ghi bỏ tệp → tệp bị gỡ
+        ((Map<String, Object>) e.get("values")).remove("ANH");
+        assertThat(api.put(t, "/api/v1/kpi/entries/" + created.id(), e).expectOk().body().get("files")).isEmpty();
+    }
 }

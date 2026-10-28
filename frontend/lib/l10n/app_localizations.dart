@@ -12617,6 +12617,12 @@ abstract class AppLocalizations {
   /// **'Xoá bản ghi KPI'**
   String get auditActKpiEntryDelete;
 
+  /// No description provided for @auditActKpiFileView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tệp KPI'**
+  String get auditActKpiFileView;
+
   /// No description provided for @wfTitle.
   ///
   /// In vi, this message translates to:

@@ -2329,6 +2329,7 @@
   "auditActKpiEntryCreate": "Add KPI entry",
   "auditActKpiEntryUpdate": "Edit KPI entry",
   "auditActKpiEntryDelete": "Delete KPI entry",
+  "auditActKpiFileView": "View KPI file",
   "wfTitle": "Workflows",
   "wfTemplatesTitle": "Request templates & workflows",
   "wfTabMine": "My requests",
