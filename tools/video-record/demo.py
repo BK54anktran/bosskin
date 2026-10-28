@@ -1,0 +1,70 @@
+import asyncio, sys, time
+sys.path.insert(0, '.')
+from rec import *
+
+async def main():
+    async with async_playwright() as p:
+        r = Rec('demo'); await r.start(p, '/dashboard')
+        marks = []
+        def mk(n): marks.append((n, time.time()))
+        await r.card('BossKin', 'Quản lý nhân sự · chấm công · tính lương\\nDemo các chức năng chính', 4); await r.uncard()
+        # 1 Tổng quan
+        mk('tongquan')
+        await r.show('Tổng quan: số nhân viên, có mặt, nghỉ phép, vắng mặt trong ngày', rect={'x': 241, 'y': 295, 'w': 1019, 'h': 88}, arrow='down', secs=4)
+        await r.show('Các tab Tổng quan · Chấm công · Phân tích giúp xem nhanh tình hình công ty', label='Phân tích', arrow='down', secs=3.5)
+        # 2 Nhân viên
+        await nav(r, 'Nhân viên', 'Nhân viên: quản lý hồ sơ nhân sự của toàn công ty'); mk('nhanvien')
+        await r.show('Tìm nhanh theo tên, email hoặc mã nhân viên; lọc theo phòng ban, trạng thái', rect={'x': 232, 'y': 100, 'w': 760, 'h': 56}, arrow='down', secs=4)
+        await r.show('Thêm nhân viên mới hoặc đồng bộ tài khoản', label='Thêm nhân viên', arrow='down', secs=3.5)
+        await nav(r, 'Sơ đồ tổ chức', 'Sơ đồ tổ chức: xem theo người hoặc theo phòng ban'); mk('sodo')
+        await r.show('Chuyển giữa dạng "Theo người" và "Theo phòng ban"', label='Theo phòng ban', arrow='down', secs=3.5)
+        await nav(r, 'Hợp đồng lao động', 'Hợp đồng lao động: phụ lục, phụ cấp và cảnh báo sắp hết hạn'); mk('hopdong')
+        await r.show('Thêm hợp đồng, xuất / nhập Excel, tải file mẫu', label='Thêm hợp đồng', arrow='down', secs=4)
+        await nav(r, 'Tài liệu nhân sự', 'Tài liệu nhân sự: giấy tờ, giấy khám sức khoẻ, cảnh báo hết hạn'); mk('tailieu')
+        await r.show('Các tab: Sắp hết hạn · Thiếu bắt buộc · Chờ duyệt · Loại tài liệu', label='Sắp hết hạn', arrow='down', secs=4)
+        # 3 Ca làm & chấm công
+        await nav(r, 'Ca làm', 'Ca làm: xếp ca cho từng người theo lưới ngày'); mk('calam')
+        await r.show('Lưới phân ca theo tháng: mỗi ô là một ca, ngày nghỉ / lễ được tô màu', rect={'x': 232, 'y': 140, 'w': 1030, 'h': 420}, arrow='down', secs=4.5)
+        await r.show('Ba tab: Phân công ca · Danh sách ca · Xoay ca (tự sinh phân ca)', label='Danh sách ca', arrow='down', secs=3.5)
+        await nav(r, 'Chấm công', 'Chấm công: bảng công theo ngày / theo tháng'); mk('chamcong')
+        await r.show('Duyệt cả kỳ, khoá kỳ công, xuất / nhập Excel', label='Duyệt cả kỳ', arrow='down', secs=4)
+        await r.show('Nhân viên tự check-in / check-out bằng điện thoại (có kiểm tra vị trí); giờ hiện ngay ở bảng công', rect={'x': 232, 'y': 150, 'w': 1030, 'h': 300}, arrow='down', secs=5)
+        await nav(r, 'Máy chấm công', 'Máy chấm công: nhận lượt quẹt từ máy vân tay / khuôn mặt'); mk('may')
+        await r.show('Ba tab: Lượt quẹt · Máy · Mã chưa gán', label='Máy', arrow='down', secs=3.5)
+        # 4 Đơn từ
+        await nav(r, 'Yêu cầu chấm công', 'Yêu cầu chấm công: sửa giờ, bổ sung công khi quên chấm'); mk('yeucau')
+        await r.show('Tạo yêu cầu mới; người duyệt xử lý ở tab "Chờ duyệt"', label='Tạo yêu cầu', arrow='down', secs=4)
+        await nav(r, 'Nghỉ phép', 'Nghỉ phép: đơn nghỉ, số dư phép, loại phép'); mk('nghiphep')
+        await r.show('Các tab: Yêu cầu phép · Số dư phép · Loại nghỉ phép · Thiết lập cộng phép', label='Số dư phép hiện tại', arrow='down', secs=4)
+        await r.show('Tạo đơn nghỉ phép hoặc cấp phép thủ công', label='Tạo đơn nghỉ phép', arrow='down', secs=3.5)
+        await nav(r, 'Đổi ca', 'Đổi ca: nhân viên đổi hoặc nhường ca cho nhau'); mk('doica')
+        await r.wait(3)
+        await nav(r, 'Quy trình', 'Quy trình: đơn tự tạo (tạm ứng, mua sắm...) với chuỗi duyệt nhiều bước'); mk('quytrinh')
+        await r.show('Tạo đơn từ mẫu có sẵn; theo dõi trạng thái: chờ duyệt, đã duyệt, từ chối', label='Tạo đơn', arrow='down', secs=4)
+        # 5 Lương
+        await nav(r, 'Bảng lương', 'Bảng lương: tính lương theo công thức của công ty'); mk('luong')
+        await r.click('Tháng\nTháng 10', wait=1.2); await r.click('Tháng 9', wait=2.5)
+        await r.show('Chọn tháng, năm, phòng ban; mỗi nhân viên một phiếu lương', rect={'x': 232, 'y': 100, 'w': 560, 'h': 56}, arrow='down', secs=4)
+        await r.show('Các tab: Bảng lương · Bậc lương · Biến số · Công thức lương', label='Bậc lương', arrow='down', secs=4)
+        await r.show('Tạo phiếu lương cho kỳ; duyệt và chi trả', label='Tạo phiếu lương', arrow='down', secs=3.5)
+        await nav(r, 'KPI', 'KPI: bộ chỉ tiêu riêng cho từng công ty, điểm KPI đưa vào công thức lương'); mk('kpi')
+        await r.click('Bộ KPI\nKPI Kinh doanh', wait=1.0); await r.click('KPI tháng', wait=2.5)
+        await r.show('Chọn bộ KPI và kỳ; mỗi người một dòng với vòng tròn điểm màu', rect={'x': 232, 'y': 330, 'w': 1030, 'h': 330}, arrow='down', secs=4.5)
+        await nav(r, 'Báo cáo', 'Báo cáo: nhân sự, chấm công, lương, bảo hiểm — xuất Excel'); mk('baocao')
+        await r.wait(3)
+        await nav(r, 'Import / Export', 'Import / Export: nhập, xuất dữ liệu bằng Excel'); mk('excel')
+        await r.wait(3)
+        # 6 Hệ thống
+        await nav(r, 'Thiết lập nhanh', 'Thiết lập nhanh: dựng công ty mới qua 5 bước'); mk('nhanh')
+        await r.wait(3)
+        await nav(r, 'Mẫu đơn & quy trình', 'Mẫu đơn & quy trình: tự dựng biểu mẫu và chuỗi duyệt'); mk('mau')
+        await r.wait(3)
+        await nav(r, 'Phân quyền', 'Phân quyền: vai trò, quyền theo phòng ban, quyền riêng từng người'); mk('quyen')
+        await r.show('Tạo vai trò mới và chọn quyền cùng phạm vi dữ liệu', label='Thêm vai trò', arrow='down', secs=4)
+        await nav(r, 'Nhật ký thao tác', 'Nhật ký thao tác: ghi lại ai làm gì, lúc nào'); mk('nhatky')
+        await r.wait(3)
+        await r.card('Cảm ơn đã theo dõi', 'BossKin · bosskin.io.vn', 4)
+        await r.finish('/tmp/demo.mp4')
+        t0 = r.frames[0][0]
+        print({n: round(t - t0, 1) for n, t in marks})
+asyncio.run(main())
