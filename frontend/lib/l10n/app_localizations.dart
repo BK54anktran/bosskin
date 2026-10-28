@@ -14831,6 +14831,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhân viên: {name}'**
   String kpiFilterEmployee(String name);
+
+  /// No description provided for @kpiSelectAllShown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả ({n} người)'**
+  String kpiSelectAllShown(String n);
+
+  /// No description provided for @kpiSelectedCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn {n}'**
+  String kpiSelectedCount(String n);
+
+  /// No description provided for @kpiAssignSkippedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gán {created} người, bỏ qua {skipped}'**
+  String kpiAssignSkippedTitle(String created, String skipped);
 }
 
 class _AppLocalizationsDelegate

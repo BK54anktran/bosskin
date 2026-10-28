@@ -12,7 +12,13 @@ import '../../../data/repositories/kpi_repository.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/date_field.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/manager_dropdown.dart';
+import '../../widgets/department_picker_field.dart';
+import '../../widgets/search_text_field.dart';
+import '../../../core/utils/text_utils.dart';
+import '../../../data/models/department_model.dart';
+import '../../../data/models/employee.dart';
+import '../../../data/repositories/employee_repository.dart';
+import '../../../data/services/department_service.dart';
 
 /// Áp dụng bộ KPI cho nhân viên (khoảng ngày) và đặt mục tiêu từng người ở một tháng tính (quyền KPI_MANAGE).
 class KpiAssignTab extends StatefulWidget {
@@ -173,18 +179,76 @@ class _AssignDialog extends StatefulWidget {
 
 class _AssignDialogState extends State<_AssignDialog> {
   final _repo = KpiRepository();
-  int? _employeeId;
+  final _searchCtrl = TextEditingController();
+  List<Employee>? _employees;
+  List<DepartmentFlat> _depts = const [];
+  int? _deptId;
+  final _selected = <int>{};
   DateTime _from = companyToday();
   DateTime? _to;
   bool _saving = false;
 
   static String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
+  @override
+  void initState() {
+    super.initState();
+    EmployeeRepository().getAllForPicker().then((l) {
+      if (mounted) setState(() => _employees = l.where((e) => e.status != EmployeeStatus.inactive).toList()..sort((a, b) => a.fullName.compareTo(b.fullName)));
+    }).catchError((_) {
+      if (mounted) setState(() => _employees = const []);
+    });
+    DepartmentService.instance.getFlat(permission: 'KPI_MANAGE').then((d) {
+      if (mounted) setState(() => _depts = d);
+    }).catchError((_) {});
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Set<int> _deptWithChildren(int id) {
+    final out = {id};
+    var added = true;
+    while (added) {
+      added = false;
+      for (final d in _depts) {
+        if (d.parentId != null && out.contains(d.parentId) && out.add(d.id)) added = true;
+      }
+    }
+    return out;
+  }
+
+  List<Employee> get _visible {
+    final all = _employees ?? const <Employee>[];
+    final ids = _deptId == null ? null : _deptWithChildren(_deptId!);
+    final q = foldSearchText(_searchCtrl.text.trim());
+    return [
+      for (final e in all)
+        if ((ids == null || ids.contains(e.departmentId)) && (q.isEmpty || foldSearchText('${e.fullName} ${e.employeeCode}').contains(q))) e,
+    ];
+  }
+
   Future<void> _save() async {
-    if (_employeeId == null) return;
+    if (_selected.isEmpty) return;
+    final s = AppLocalizations.of(context);
     setState(() => _saving = true);
     try {
-      await _repo.assign(widget.setId, _employeeId!, _iso(_from), _to == null ? null : _iso(_to!));
+      final r = await _repo.assignBulk(widget.setId, _selected.toList(), _iso(_from), _to == null ? null : _iso(_to!));
+      if (!mounted) return;
+      if (r.skipped.isNotEmpty) {
+        final names = r.skipped.map((x) => '${x.name.isEmpty ? x.code : x.name}: ${serverKeyMsg(x.error)}').join('\n');
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(s.kpiAssignSkippedTitle(r.created.toString(), r.skipped.length.toString())),
+            content: SingleChildScrollView(child: Text(names)),
+            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.close))],
+          ),
+        );
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
@@ -196,21 +260,70 @@ class _AssignDialogState extends State<_AssignDialog> {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
+    final visible = _visible;
+    final allChecked = visible.isNotEmpty && visible.every((e) => _selected.contains(e.id));
     return AlertDialog(
       title: Text(s.kpiAssignEmployee),
       content: SizedBox(
-        width: 420,
+        width: 460,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ManagerDropdown(value: _employeeId, label: s.kpiEmployee, allowNone: false, onChanged: (v) => setState(() => _employeeId = v)),
+          DepartmentPickerField(
+            departments: _depts, value: _deptId, label: s.departmentShort, allowAll: true,
+            onChanged: (v) => setState(() => _deptId = v),
+          ),
+          const SizedBox(height: 8),
+          SearchTextField(controller: _searchCtrl, hint: s.kpiSearchEmployee, onChanged: (_) => setState(() {}), onClear: () => setState(() => _searchCtrl.clear())),
+          const SizedBox(height: 4),
+          if (_employees == null)
+            const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
+          else ...[
+            CheckboxListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(s.kpiSelectAllShown(visible.length.toString()), style: const TextStyle(fontWeight: FontWeight.w600)),
+              secondary: Text(s.kpiSelectedCount(_selected.length.toString()), style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+              value: allChecked,
+              onChanged: visible.isEmpty
+                  ? null
+                  : (v) => setState(() {
+                        for (final e in visible) {
+                          v == true ? _selected.add(e.id) : _selected.remove(e.id);
+                        }
+                      }),
+            ),
+            Divider(height: 1, color: AppTheme.border),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280),
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: visible.length,
+                itemBuilder: (_, i) {
+                  final e = visible[i];
+                  return CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(e.fullName, overflow: TextOverflow.ellipsis),
+                    subtitle: Text('${e.employeeCode} · ${e.departmentName}', overflow: TextOverflow.ellipsis),
+                    value: _selected.contains(e.id),
+                    onChanged: (v) => setState(() => v == true ? _selected.add(e.id) : _selected.remove(e.id)),
+                  );
+                },
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
-          DateField(label: s.kpiFromDate, value: _from, onChanged: (d) => setState(() => _from = d ?? _from)),
-          const SizedBox(height: 12),
-          DateField(label: s.kpiToDate, value: _to, clearable: true, firstDate: _from, onChanged: (d) => setState(() => _to = d)),
+          Row(children: [
+            Expanded(child: DateField(label: s.kpiFromDate, value: _from, onChanged: (d) => setState(() => _from = d ?? _from))),
+            const SizedBox(width: 8),
+            Expanded(child: DateField(label: s.kpiToDate, value: _to, clearable: true, firstDate: _from, onChanged: (d) => setState(() => _to = d))),
+          ]),
         ]),
       ),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text(s.cancel)),
-        FilledButton(onPressed: _saving || _employeeId == null ? null : _save, child: Text(s.save)),
+        FilledButton(onPressed: _saving || _selected.isEmpty ? null : _save, child: Text(s.save)),
       ],
     );
   }

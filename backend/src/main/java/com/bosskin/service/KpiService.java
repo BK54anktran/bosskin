@@ -366,6 +366,39 @@ public class KpiService {
         return toAssignment(a, e);
     }
 
+    /** Gán nhiều người một lượt; mỗi người kiểm riêng, lỗi (trùng ngày, ngoài phạm vi…) thì bỏ qua và báo lại, không huỷ cả lượt. */
+    @Transactional
+    public KpiDTO.AssignmentBulkResult assignBulk(User user, Long setId, KpiDTO.AssignmentBulk req) {
+        Long companyId = requireEnabled(user);
+        requireManage(user);
+        KpiSet s = sets.findForUpdate(setId, companyId).orElseThrow(() -> notFound("error.kpi.set_not_found"));
+        if (req.getToDate() != null && req.getToDate().isBefore(req.getFromDate())) throw bad("error.kpi.assignment_range_invalid");
+        LocalDate to = req.getToDate() == null ? LocalDate.of(9999, 12, 31) : req.getToDate();
+        int created = 0;
+        List<KpiDTO.Skipped> skipped = new ArrayList<>();
+        for (Long id : new LinkedHashSet<>(req.getEmployeeIds())) {
+            Employee e = employees.findByIdAndCompanyId(id, companyId).orElse(null);
+            if (e == null) { skipped.add(KpiDTO.Skipped.builder().employeeId(id).error("error.employee.not_found").build()); continue; }
+            String err = null;
+            if (!inScope(user, e)) err = "error.permission.denied";
+            else {
+                for (KpiAssignment a : assignments.findBySetIdAndEmployeeId(setId, e.getId())) {
+                    LocalDate aTo = a.getToDate() == null ? LocalDate.of(9999, 12, 31) : a.getToDate();
+                    if (!a.getFromDate().isAfter(to) && !aTo.isBefore(req.getFromDate())) { err = "error.kpi.assignment_overlap"; break; }
+                }
+            }
+            if (err != null) {
+                skipped.add(KpiDTO.Skipped.builder().employeeId(e.getId()).employeeCode(e.getEmployeeCode()).employeeName(e.getFullName()).error(err).build());
+                continue;
+            }
+            assignments.save(KpiAssignment.builder().companyId(companyId).setId(s.getId()).employeeId(e.getId())
+                .fromDate(req.getFromDate()).toDate(req.getToDate()).build());
+            created++;
+        }
+        audit.log("KPI_ASSIGN").entity("KPI_SET", s.getId()).summary(s.getName() + " → " + created + " / " + req.getEmployeeIds().size()).save();
+        return KpiDTO.AssignmentBulkResult.builder().created(created).skipped(skipped).build();
+    }
+
     @Transactional
     public void unassign(User user, Long assignmentId) {
         Long companyId = requireEnabled(user);

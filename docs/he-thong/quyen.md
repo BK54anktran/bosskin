@@ -88,8 +88,8 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `KPI_SELF` | Xem KPI của chính mình |  |  | nav_access, permission_labels |
-| `KPI_VIEW` | Xem KPI của nhân viên (theo phạm vi phòng ban) |  |  | nav_access, permission_labels, roles_screen |
-| `KPI_MANAGE` | Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI | `KPI_VIEW` | 1 | company_settings_screen, kpi_entries_tab, kpi_screen, nav_access, permission_lab |
+| `KPI_VIEW` | Xem KPI của nhân viên (theo phạm vi phòng ban) |  |  | kpi_entries_tab, nav_access, permission_labels, roles_screen |
+| `KPI_MANAGE` | Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI | `KPI_VIEW` | 1 | company_settings_screen, kpi_assign_tab, kpi_entries_tab, kpi_screen, nav_access |
 
 ## LEAVE
 

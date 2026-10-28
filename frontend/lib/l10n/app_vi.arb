@@ -2736,5 +2736,11 @@
   "kpiOpenEntries": "Xem bản ghi",
   "kpiRowNoTarget": "chưa có mục tiêu",
   "kpiFilterEmployee": "Nhân viên: {name}",
-  "@kpiFilterEmployee": {"placeholders": {"name": {"type": "String"}}}
+  "@kpiFilterEmployee": {"placeholders": {"name": {"type": "String"}}},
+  "kpiSelectAllShown": "Chọn tất cả ({n} người)",
+  "@kpiSelectAllShown": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSelectedCount": "Đã chọn {n}",
+  "@kpiSelectedCount": {"placeholders": {"n": {"type": "String"}}},
+  "kpiAssignSkippedTitle": "Đã gán {created} người, bỏ qua {skipped}",
+  "@kpiAssignSkippedTitle": {"placeholders": {"created": {"type": "String"}, "skipped": {"type": "String"}}}
 }
