@@ -416,7 +416,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V62** (`V62__timeclock_connector.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V63** (`V63__timeclock_sync_log.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -455,7 +455,8 @@ V59 máy chấm công (`timeclock_devices`, `timeclock_punches`, `employees.time
 V60 máy chấm công loại chung (`timeclock_devices.serial_no` cho phép NULL, `ingest_token_hash`, `mapping_json`; xem mục "Máy chấm công")
 V61 server gọi vào máy (`pull_json`, `pull_secret` mã hoá AES-GCM, `pull_next_at`, `pull_last_at`, `pull_last_error`; xem mục "Máy chấm công")
 V62 nền tảng kết nối đa giao thức (`driver_json`, `secrets_json`, `config_version`, `stream_owner`/`stream_lease_until`, `last_sync_ok_at`/`last_error_at`/`last_event_at`; `timeclock_punches.source_ref`; xem mục "Máy chấm công")
-→ Migration tiếp theo phải là **V63** (`main` mới tới V58; gộp `dev` → `main` thì kiểm số V59–V62 không trùng)
+V63 nhật ký đồng bộ máy chấm công (`timeclock_sync_logs`; ghi mỗi lần gọi vào máy / đổi trạng thái streaming; dọn theo `TIMECLOCK_LOG_RETENTION_DAYS`; `GET /timeclock/devices/{id}/logs`; xem mục "Máy chấm công")
+→ Migration tiếp theo phải là **V64** (`main` mới tới V58; gộp `dev` → `main` thì kiểm số V59–V63 không trùng)
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
@@ -987,3 +988,4 @@ V62 nền tảng kết nối đa giao thức (`driver_json`, `secrets_json`, `co
 - Loại máy: `HTTP_PULL`, `ZK_TCP` (TCP 4370, chỉ đọc), `WEBSOCKET`, `MQTT` (Paho, QoS 1, phiên bền) + `ZK_ADMS`, `GENERIC` cũ. API: `driverConfig` + `secrets` (bí mật mã hoá `SecretBox`, không trả ra, không ghi nhật ký), `POST /timeclock/devices/test-connection`. Mọi kết nối server mở phải qua `NetGuard`; **cổng 4370 không bao giờ mở ra Internet**. Chưa loại nào kiểm chứng trên máy thật.
 - Test: `ZkTcpDriverTest`/`ZkProtocolTest` (máy ZK giả Java, `tools/timeclock-mock/zk_tcp_mock.py`), `TimeclockZkConnectorTest`, `TimeclockWsConnectorTest` (`support/FakeWsServer`), `TimeclockMqttConnectorTest` (broker Moquette nhúng, `support/EmbeddedMqttBroker`). Thêm phụ thuộc: `org.eclipse.paho.client.mqttv3` (compile), `io.moquette:moquette-broker` (test).
 - Giao diện (đã duyệt ảnh 27/10/2026): ba mẫu mới `ZKTECO_TCP`, `WEBSOCKET_JSON`, `MQTT_JSON` trong "Server gọi vào máy" (`GET /templates` trả danh sách trường; app dựng `driverConfig` + `secrets` rồi gửi — `_driverPayload` ở `timeclock_device_dialog.dart`), nút "Thử kết nối", thẻ máy hiện lần gọi cuối / lần đồng bộ thành công. Ảnh tư liệu: `docs/hinh-anh/2026-10-27-may-cham-cong-driver/`.
+- Nhật ký đồng bộ (V63, 28/10/2026): `TimeclockSyncLogService` (`recordPoll` ở `ConnectorRuntime.sync`, `recordStream` ở `StreamManager` chỉ khi đổi trạng thái, `purgeOld` 03:20 hằng ngày), entity `TimeclockSyncLog`, API `GET /timeclock/devices/{id}/logs`. Ghi log không được làm hỏng đồng bộ. Màn xem: chưa làm (chờ duyệt ảnh).

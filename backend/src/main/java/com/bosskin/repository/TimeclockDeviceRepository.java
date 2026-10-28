@@ -89,4 +89,7 @@ public interface TimeclockDeviceRepository extends JpaRepository<TimeclockDevice
     @org.springframework.data.jpa.repository.Query("UPDATE TimeclockDevice d SET d.pullLastAt = :at, d.pullLastError = :err, d.lastErrorAt = :at WHERE d.id = :id")
     int streamFailed(@org.springframework.data.repository.query.Param("id") Long id, @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at,
                      @org.springframework.data.repository.query.Param("err") String err);
+
+    @org.springframework.data.jpa.repository.Query("SELECT d.company.id FROM TimeclockDevice d WHERE d.id = :id")
+    java.util.Optional<Long> findCompanyIdById(@org.springframework.data.repository.query.Param("id") Long id);
 }

@@ -60,6 +60,8 @@ app:
       enabled: ${TIMECLOCK_PULL_ENABLED:true}
       # Cho phép gọi vào địa chỉ nội bộ (loopback / mạng riêng): chỉ bật khi server nằm cùng mạng với máy. Mặc định chặn để tránh SSRF.
       allow-private: ${TIMECLOCK_PULL_ALLOW_PRIVATE:false}
+    # V63: nhật ký đồng bộ (timeclock_sync_logs) giữ bao nhiêu ngày; <= 0 = giữ mãi
+    log-retention-days: ${TIMECLOCK_LOG_RETENTION_DAYS:90}
   trial:
     auto-signup: ${TRIAL_AUTO_SIGNUP:false}
     activate-url: ${TRIAL_ACTIVATE_URL:https://bosskin.io.vn/kich-hoat.html}

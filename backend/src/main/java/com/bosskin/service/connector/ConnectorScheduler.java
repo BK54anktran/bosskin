@@ -21,6 +21,7 @@ public class ConnectorScheduler {
 
     private final ConnectorRuntime runtime;
     private final StreamManager streams;
+    private final com.bosskin.service.TimeclockSyncLogService syncLog;
     private final AtomicInteger seq = new AtomicInteger();
     private final ExecutorService pool = Executors.newFixedThreadPool(4, r -> {
         Thread t = new Thread(r, "timeclock-pull-" + seq.incrementAndGet());
@@ -36,6 +37,12 @@ public class ConnectorScheduler {
     @Scheduled(fixedDelay = StreamManager.TICK_SECONDS * 1000L, initialDelay = 45_000)
     public void streamTick() {
         streams.tick();
+    }
+
+    /** Dọn nhật ký đồng bộ quá hạn giữ (V63), mỗi ngày 03:20. */
+    @Scheduled(cron = "0 20 3 * * *")
+    public void purgeSyncLogs() {
+        syncLog.purgeOld();
     }
 
     @PreDestroy

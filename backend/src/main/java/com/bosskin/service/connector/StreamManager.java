@@ -44,6 +44,7 @@ public class StreamManager {
     private final TimeclockAdmsService adms;
     private final TimeclockGenericService generic;
     private final ConnectorRuntime runtime;
+    private final com.bosskin.service.TimeclockSyncLogService syncLog;
 
     private final String owner = "node-" + UUID.randomUUID().toString().substring(0, 8);
     private final Map<Long, Running> running = new ConcurrentHashMap<>();
@@ -53,6 +54,9 @@ public class StreamManager {
         t.setDaemon(true);
         return t;
     });
+
+    /** Trạng thái đã ghi nhật ký gần nhất của mỗi máy (OK hoặc mã lỗi): chỉ ghi khi đổi, không ghi từng lần thử nối lại. */
+    private final Map<Long, String> loggedState = new ConcurrentHashMap<>();
 
     private record Running(int version, StreamSession session) {}
 
@@ -101,12 +105,20 @@ public class StreamManager {
                 generic.storeIncoming(id, zone, List.of(punch), 0);
                 deviceRepo.streamAlive(id, TimeclockPullService.sysNow(), true);
             }
-            @Override public void alive() { deviceRepo.streamAlive(id, TimeclockPullService.sysNow(), false); }
+            @Override public void alive() {
+                deviceRepo.streamAlive(id, TimeclockPullService.sysNow(), false);
+                if (!"OK".equals(loggedState.put(id, "OK"))) syncLog.recordStream(id, true, null, "CONNECTED");
+            }
             @Override public void invalid() { log.debug("Máy {}: tin không đọc được", id); }
-            @Override public void failed(String code) { deviceRepo.streamFailed(id, TimeclockPullService.sysNow(), code); }
+            @Override public void failed(String code) {
+                deviceRepo.streamFailed(id, TimeclockPullService.sysNow(), code);
+                if (!code.equals(loggedState.put(id, code))) syncLog.recordStream(id, false, code, null);
+            }
         };
         StreamSession s = driver.open(new StreamContext(d, l.config(), l.secrets(), mapping, zone, pool), sink);
         running.put(id, new Running(d.getConfigVersion(), s));
+        loggedState.remove(id);
+        syncLog.recordStream(id, true, null, "SESSION_OPENED");
     }
 
     private void stop(Long id) {
@@ -118,6 +130,8 @@ public class StreamManager {
             log.debug("Đóng phiên máy {} lỗi", id, e);
         }
         deviceRepo.releaseStream(id, owner);
+        loggedState.remove(id);
+        syncLog.recordStream(id, true, null, "SESSION_CLOSED");
     }
 
     public int runningCount() {

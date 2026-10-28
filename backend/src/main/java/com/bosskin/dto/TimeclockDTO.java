@@ -240,4 +240,27 @@ public class TimeclockDTO {
         private String code;
         private LocalDateTime at;
     }
+
+    /** Một dòng nhật ký đồng bộ (V63). */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class SyncLogResponse {
+        private Long id;
+        private LocalDateTime at;
+        /** POLL | STREAM. */
+        private String kind;
+        /** AUTO | MANUAL. */
+        private String runBy;
+        private Long userId;
+        private boolean ok;
+        private String errorCode;
+        private String note;
+        private int received;
+        private int applied;
+        private int duplicate;
+        private int unmapped;
+        private int rejected;
+        private int existing;
+        private int invalid;
+        private int durationMs;
+    }
 }

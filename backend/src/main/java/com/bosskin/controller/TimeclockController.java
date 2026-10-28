@@ -40,6 +40,7 @@ public class TimeclockController {
     private final TimeclockService service;
     private final TimeclockGenericService generic;
     private final com.bosskin.service.connector.ConnectorRuntime connector;
+    private final com.bosskin.service.TimeclockSyncLogService syncLogs;
 
     @GetMapping("/devices")
     public List<TimeclockDTO.DeviceResponse> devices(@AuthenticationPrincipal User user) {
@@ -79,6 +80,14 @@ public class TimeclockController {
     public TimeclockDTO.IngestResult poll(@PathVariable Long id, @AuthenticationPrincipal User user) {
         requireManage(user);
         return connector.syncNow(user, id);
+    }
+
+    /** Nhật ký đồng bộ của một máy (mới nhất trước). */
+    @GetMapping("/devices/{id}/logs")
+    public Page<TimeclockDTO.SyncLogResponse> logs(@PathVariable Long id, @RequestParam(defaultValue = "0") int page,
+                                                   @RequestParam(defaultValue = "20") int size, @AuthenticationPrincipal User user) {
+        require(user, "TIMECLOCK_VIEW");
+        return syncLogs.page(user.getCompany().getId(), id, page, size);
     }
 
     /** Thử kết nối với cấu hình đang soạn (chưa lưu). Không ghi lượt quẹt nào; mã nhân viên trong xem trước đã che. */

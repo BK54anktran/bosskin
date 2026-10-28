@@ -56,6 +56,7 @@ public class ConnectorRuntime {
     private final TimeclockDeviceRepository deviceRepo;
     private final TimeclockAdmsService adms;
     private final TimeclockGenericService generic;
+    private final com.bosskin.service.TimeclockSyncLogService syncLog;
 
     @Value("${app.jwt.secret:}")
     private String jwtSecret;
@@ -112,7 +113,7 @@ public class ConnectorRuntime {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.not_pull");
         }
         try {
-            return sync(d);
+            return sync(d, true, user.getId());
         } catch (ConnectorException f) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "error.timeclock.pull_failed|" + f.code());
         }
@@ -151,6 +152,30 @@ public class ConnectorRuntime {
     }
 
     TimeclockDTO.IngestResult sync(TimeclockDevice d) {
+        return sync(d, false, null);
+    }
+
+    private final java.util.concurrent.ConcurrentHashMap<Long, Boolean> lastTruncated = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Một lần đồng bộ + ghi nhật ký (V63) cả khi thành công lẫn thất bại. manual: người dùng bấm "Gọi ngay". */
+    TimeclockDTO.IngestResult sync(TimeclockDevice d, boolean manual, Long userId) {
+        long t0 = System.nanoTime();
+        try {
+            TimeclockDTO.IngestResult r = doSync(d);
+            syncLog.recordPoll(d.getId(), manual, userId, true, null, lastTruncated.remove(d.getId()) != null ? "truncated" : null, r, (System.nanoTime() - t0) / 1_000_000);
+            return r;
+        } catch (ConnectorException f) {
+            lastTruncated.remove(d.getId());
+            syncLog.recordPoll(d.getId(), manual, userId, false, f.code(), null, null, (System.nanoTime() - t0) / 1_000_000);
+            throw f;
+        } catch (RuntimeException e) {
+            lastTruncated.remove(d.getId());
+            syncLog.recordPoll(d.getId(), manual, userId, false, "internal", null, null, (System.nanoTime() - t0) / 1_000_000);
+            throw e;
+        }
+    }
+
+    private TimeclockDTO.IngestResult doSync(TimeclockDevice d) {
         LocalDateTime attempt = TimeclockPullService.sysNow();
         int interval = TimeclockPullService.DEFAULT_INTERVAL;
         try {
@@ -174,6 +199,7 @@ public class ConnectorRuntime {
                 cursor = r.punches().stream().map(Incoming::at).max(Comparator.naturalOrder()).orElse(from);
             }
             deviceRepo.recordSync(d.getId(), attempt, r.truncated() ? "truncated" : null, true, attempt.plusSeconds(interval), cursor, nowLocal);
+            if (r.truncated()) lastTruncated.put(d.getId(), Boolean.TRUE);
             return res;
         } catch (ConnectorException f) {
             deviceRepo.recordSync(d.getId(), attempt, f.code(), false, attempt.plusSeconds(interval), null, null);

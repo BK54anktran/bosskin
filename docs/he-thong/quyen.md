@@ -137,7 +137,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `TIMECLOCK_VIEW` | Xem máy chấm công và lượt quẹt (theo phạm vi phòng ban) |  | 16 | nav_access, permission_labels, roles_screen |
+| `TIMECLOCK_VIEW` | Xem máy chấm công và lượt quẹt (theo phạm vi phòng ban) |  | 17 | nav_access, permission_labels, roles_screen |
 | `TIMECLOCK_MANAGE` | Thêm / sửa máy chấm công, gán mã chưa ánh xạ, xử lý lại lượt quẹt | `TIMECLOCK_VIEW` | 15 | permission_labels, timeclock_devices_tab, timeclock_punches_tab, timeclock_scree |
 
 ## USER

@@ -23,6 +23,8 @@ class TimeclockZkConnectorTest extends IntegrationTest {
     private static final LocalDate MON = LocalDate.of(2026, 11, 2);
     @Autowired TimeclockDeviceRepository deviceRepo;
     @Autowired AttendanceRepository attendanceRepository;
+    @Autowired com.bosskin.repository.TimeclockSyncLogRepository logRepo;
+    @Autowired com.bosskin.service.TimeclockSyncLogService logService;
 
     private FakeZkServer zk;
 
@@ -151,5 +153,47 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         assertThat(meta.path("error").asText()).isEqualTo("blocked_address");
         assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "driverConfig", cfg)).raw()).contains("test_unsupported");
         assertThat(api.post(s.c().tokenOf(s.emp()), url, Map.of("vendor", "ZK_TCP", "driverConfig", cfg)).status()).isEqualTo(403);
+    }
+
+    private JsonNode logs(Setup s) {
+        return api.get(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/logs?size=50").expectOk().body().path("content");
+    }
+
+    @Test
+    @DisplayName("Nhật ký đồng bộ: ghi cả lần thành công (kèm số lượt, người bấm) và lần lỗi (mã lỗi); không chứa bí mật / mã nhân viên; người ngoài công ty không xem được; dọn dòng quá hạn")
+    void syncLog() throws Exception {
+        var s = setup(Map.of("commKey", "123456"));
+        zk.password = 123456L;
+        // sai mật khẩu → dòng lỗi
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy ZK", "secrets", Map.of("commKey", "654321"))).expectOk();
+        assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/poll", Map.of()).status()).isEqualTo(502);
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy ZK", "secrets", Map.of("commKey", "123456"))).expectOk();
+        poll(s);
+        JsonNode rows = logs(s);
+        assertThat(rows.size()).isEqualTo(2);
+        JsonNode ok = rows.get(0), bad = rows.get(1);
+        assertThat(ok.path("ok").asBoolean()).isTrue();
+        assertThat(ok.path("kind").asText()).isEqualTo("POLL");
+        assertThat(ok.path("runBy").asText()).isEqualTo("MANUAL");
+        assertThat(ok.path("userId").isNull()).isFalse();
+        assertThat(ok.path("received").asInt()).isEqualTo(2);
+        assertThat(ok.path("applied").asInt()).isEqualTo(2);
+        assertThat(ok.path("durationMs").asInt()).isGreaterThanOrEqualTo(0);
+        assertThat(bad.path("ok").asBoolean()).isFalse();
+        assertThat(bad.path("errorCode").asText()).isEqualTo("auth");
+        assertThat(rows.toString()).doesNotContain("123456").doesNotContain("654321").doesNotContain("1001");
+
+        // người khác công ty: 404; nhân viên không có quyền xem máy: 403
+        var other = fixture.standardCompany();
+        assertThat(api.get(other.adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/logs").status()).isEqualTo(404);
+        assertThat(api.get(s.c().tokenOf(s.emp()), "/api/v1/timeclock/devices/" + s.deviceId() + "/logs").status()).isEqualTo(403);
+
+        // dọn: dòng cũ hơn thời hạn giữ bị xoá, dòng mới còn
+        var old = com.bosskin.entity.TimeclockSyncLog.builder().companyId(deviceRepo.findById(s.deviceId()).orElseThrow().getCompany().getId())
+            .deviceId(s.deviceId()).at(com.bosskin.service.TimeclockPullService.sysNow().minusDays(400)).kind("POLL").runBy("AUTO").ok(true).build();
+        logRepo.save(old);
+        assertThat(logs(s).size()).isEqualTo(3);
+        assertThat(logService.purgeOld()).isGreaterThanOrEqualTo(1);
+        assertThat(logs(s).size()).isEqualTo(2);
     }
 }

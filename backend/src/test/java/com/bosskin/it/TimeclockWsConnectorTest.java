@@ -210,4 +210,40 @@ class TimeclockWsConnectorTest extends IntegrationTest {
             assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getConfigUpdatedBy()).isNotNull();
         }
     }
+
+    @Test
+    @DisplayName("Nhật ký đồng bộ streaming: ghi lúc mở phiên, nối được, đổi mã lỗi, đóng phiên — không ghi lặp mỗi lần thử nối lại, không ghi từng tin")
+    void streamLog() throws Exception {
+        var s = setup(Map.of());
+        String logsUrl = "/api/v1/timeclock/devices/" + s.deviceId() + "/logs?size=50";
+        streams.reconcile();
+        await(() -> ws.clientCount() == 1, "kết nối");
+        ws.send(msg("1001", "2026-11-02T07:58:03+07:00"));
+        ws.send(msg("1001", "2026-11-02T17:05:00+07:00"));
+        await(() -> attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON).stream().anyMatch(a -> a.getCheckOut() != null), "công đã ghi");
+        JsonNode rows = api.get(s.c().adminToken, logsUrl).expectOk().body().path("content");
+        java.util.List<String> notes = new java.util.ArrayList<>();
+        rows.forEach(r -> notes.add(r.path("note").asText("")));
+        assertThat(notes).contains("SESSION_OPENED", "CONNECTED");
+        assertThat(rows.size()).isEqualTo(2);   // không có dòng cho từng tin
+
+        ws.rejectWith = 401;
+        ws.dropAll();
+        await(() -> "http_401".equals(device(s).path("pullLastError").asText(null)), "lỗi 401");
+        Thread.sleep(6000);   // vài lần thử nối lại cùng lỗi
+        long errs = 0;
+        for (JsonNode r : api.get(s.c().adminToken, logsUrl).expectOk().body().path("content")) {
+            if ("http_401".equals(r.path("errorCode").asText(null))) errs++;
+        }
+        assertThat(errs).isEqualTo(1);
+
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy WS", "active", false)).expectOk();
+        streams.reconcile();
+        await(() -> {
+            for (JsonNode r : api.get(s.c().adminToken, logsUrl).expectOk().body().path("content")) {
+                if ("SESSION_CLOSED".equals(r.path("note").asText(null))) return true;
+            }
+            return false;
+        }, "dòng đóng phiên");
+    }
 }
