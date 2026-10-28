@@ -41,7 +41,39 @@ public class WorkflowTemplateService {
         boolean all = !forSubmit && user.hasPermission("WORKFLOW_MANAGE");
         return (all ? repository.findByCompanyIdOrderByNameAsc(companyId)
             : repository.findByCompanyIdAndActiveTrueOrderByNameAsc(companyId))
-            .stream().map(t -> toResponse(t, companyId)).toList();
+            .stream().filter(t -> !forSubmit || canSubmit(user, t))
+            .map(t -> toResponse(t, companyId)).toList();
+    }
+
+    /** Id vai trò lưu ở mẫu (JSON); rỗng = không giới hạn. */
+    List<Long> roleIds(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            return mapper.readValue(json, new TypeReference<List<Long>>() {});
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    static boolean holdsAny(User user, Collection<Long> roleIds) {
+        return user.getRoles().stream().anyMatch(r -> roleIds.contains(r.getId()));
+    }
+
+    /** Gửi được mẫu: đã có WORKFLOW_SUBMIT, và nếu mẫu giới hạn vai trò thì giữ ít nhất một vai trò đó. */
+    public boolean canSubmit(User user, WorkflowTemplate t) {
+        List<Long> ids = roleIds(t.getSubmitRoleIds());
+        return ids.isEmpty() || holdsAny(user, ids);
+    }
+
+    /** Id các mẫu mà người này bị giới hạn không được xem đơn (mẫu giới hạn vai trò xem, người này không giữ vai trò nào, không có WORKFLOW_MANAGE). */
+    public Set<Long> hiddenTemplateIds(User user) {
+        if (user.hasPermission("WORKFLOW_MANAGE")) return Set.of();
+        Set<Long> hidden = new HashSet<>();
+        for (WorkflowTemplate t : repository.findByCompanyIdOrderByNameAsc(user.getCompanyId())) {
+            List<Long> ids = roleIds(t.getViewRoleIds());
+            if (!ids.isEmpty() && !holdsAny(user, ids)) hidden.add(t.getId());
+        }
+        return hidden;
     }
 
     /** Vai trò + người dùng đang hoạt động của công ty, để chọn người duyệt (không cần quyền xem vai trò / người dùng). */
@@ -101,16 +133,28 @@ public class WorkflowTemplateService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.template_not_found"));
     }
 
+    private String roleIdsJson(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) return null;
+        return json(ids.stream().distinct().toList());
+    }
+
     private void apply(WorkflowTemplate t, WorkflowDTO.TemplateUpsert req) {
         t.setName(req.getName().trim());
         t.setDescription(req.getDescription() == null || req.getDescription().isBlank() ? null : req.getDescription().trim());
         t.setActive(req.isActive());
+        t.setSubmitRoleIds(roleIdsJson(req.getSubmitRoleIds()));
+        t.setViewRoleIds(roleIdsJson(req.getViewRoleIds()));
         t.setFieldsJson(json(req.getFields()));
         t.setStepsJson(json(req.getSteps().stream().peek(s -> s.setTargetName(null)).toList()));
     }
 
     private void validate(User user, WorkflowDTO.TemplateUpsert req) {
         Long companyId = user.getCompanyId();
+        Set<Long> companyRoles = new HashSet<>();
+        roleRepository.findByCompanyId(companyId).forEach(r -> companyRoles.add(r.getId()));
+        for (List<Long> ids : java.util.Arrays.asList(req.getSubmitRoleIds(), req.getViewRoleIds())) {
+            if (ids != null && !companyRoles.containsAll(ids)) throw bad("error.workflow.role_invalid");
+        }
         Set<String> keys = new HashSet<>();
         for (WorkflowDTO.FieldDef f : req.getFields()) {
             String label = f.getLabel() == null ? "" : f.getLabel().trim();
@@ -206,7 +250,8 @@ public class WorkflowTemplateService {
     WorkflowDTO.TemplateResponse toResponse(WorkflowTemplate t, Long companyId) {
         return WorkflowDTO.TemplateResponse.builder().id(t.getId()).name(t.getName()).description(t.getDescription())
             .active(t.isActive()).version(t.getVersion()).fields(fields(t.getFieldsJson()))
-            .steps(namedSteps(steps(t.getStepsJson()), companyId)).createdAt(t.getCreatedAt()).build();
+            .steps(namedSteps(steps(t.getStepsJson()), companyId))
+            .submitRoleIds(roleIds(t.getSubmitRoleIds())).viewRoleIds(roleIds(t.getViewRoleIds())).createdAt(t.getCreatedAt()).build();
     }
 
     /** Điền tên vai trò / người cho các bước chỉ định cụ thể. */

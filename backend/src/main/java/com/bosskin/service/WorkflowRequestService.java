@@ -64,6 +64,7 @@ public class WorkflowRequestService {
         WorkflowTemplate t = templates.findByIdAndCompanyId(body.getTemplateId(), companyId)
             .filter(WorkflowTemplate::isActive)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.template_not_found"));
+        if (!templateService.canSubmit(user, t)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.submit_role_denied");
         List<WorkflowDTO.FieldDef> fields = templateService.fields(t.getFieldsJson());
         List<WorkflowDTO.StepDef> steps = templateService.steps(t.getStepsJson());
         Long employeeId = user.getEmployeeId();
@@ -190,8 +191,10 @@ public class WorkflowRequestService {
                 Set<Long> deptScope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_VIEW");
                 Set<Long> depts = new HashSet<>(deptScope);
                 depts.add(-999L);   // IN () rỗng không hợp lệ
+                Set<Long> hidden = new HashSet<>(templateService.hiddenTemplateIds(user));
+                hidden.add(-999L);
                 p = requests.findForManage(companyId, st, templateId, kw,
-                    deptScope.isEmpty(), user.getId(), depts, pr);
+                    deptScope.isEmpty(), user.getId(), depts, hidden, pr);
             }
             default -> p = requests.searchMine(companyId, user.getId(), st, templateId, kw, pr);
         }
@@ -262,6 +265,7 @@ public class WorkflowRequestService {
     /** WORKFLOW_VIEW (xem mọi đơn) bị giới hạn theo phạm vi phòng ban của quyền (phòng ban của người gửi đơn); rỗng = toàn công ty. */
     private boolean inViewScope(User user, WorkflowRequest r) {
         if (!user.hasPermission("WORKFLOW_VIEW")) return false;
+        if (templateService.hiddenTemplateIds(user).contains(r.getTemplateId())) return false;
         Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "WORKFLOW_VIEW");
         if (scope.isEmpty()) return true;
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && r.getRequesterUserId().equals(user.getId())) return true;
