@@ -456,7 +456,8 @@ V60 máy chấm công loại chung (`timeclock_devices.serial_no` cho phép NULL
 V61 server gọi vào máy (`pull_json`, `pull_secret` mã hoá AES-GCM, `pull_next_at`, `pull_last_at`, `pull_last_error`; xem mục "Máy chấm công")
 V62 nền tảng kết nối đa giao thức (`driver_json`, `secrets_json`, `config_version`, `stream_owner`/`stream_lease_until`, `last_sync_ok_at`/`last_error_at`/`last_event_at`; `timeclock_punches.source_ref`; xem mục "Máy chấm công")
 V63 nhật ký đồng bộ máy chấm công (`timeclock_sync_logs`; ghi mỗi lần gọi vào máy / đổi trạng thái streaming; dọn theo `TIMECLOCK_LOG_RETENTION_DAYS`; `GET /timeclock/devices/{id}/logs`; xem mục "Máy chấm công")
-→ Migration tiếp theo phải là **V64** (`main` mới tới V58; gộp `dev` → `main` thì kiểm số V59–V63 không trùng)
+V64 mẫu đơn Quy trình giới hạn vai trò (`workflow_templates.submit_role_ids` / `view_role_ids`, JSON mảng id vai trò, NULL/rỗng = không giới hạn thêm): gửi cần `WORKFLOW_SUBMIT` VÀ giữ ≥ 1 vai trò được gửi (`WorkflowTemplateService.canSubmit`, 403 `error.workflow.submit_role_denied`, hộp chọn `forSubmit` lọc theo); xem đơn: người có `WORKFLOW_VIEW` ngoài vai trò được xem không thấy đơn của mẫu đó (`hiddenTemplateIds`), người gửi / người duyệt / `WORKFLOW_MANAGE` luôn thấy; vai trò lạ công ty → 400 `error.workflow.role_invalid`; FE chọn bằng danh sách tích chọn trong hộp mẫu đơn; test `WorkflowTest`
+→ Migration tiếp theo phải là **V65** (`main` mới tới V58; gộp `dev` → `main` thì kiểm số V59–V64 không trùng)
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

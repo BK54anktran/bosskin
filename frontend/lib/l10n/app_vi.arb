@@ -2370,6 +2370,8 @@
   "wfTplName": "Tên quy trình",
   "wfTplDescription": "Mô tả",
   "wfTplActive": "Đang dùng",
+  "wfTplSubmitRoles": "Vai trò được gửi (trống = tất cả)",
+  "wfTplViewRoles": "Vai trò được xem (trống = tất cả)",
   "wfTplInactive": "Tạm ngưng",
   "wfSectionFields": "Biểu mẫu",
   "wfSectionSteps": "Chuỗi duyệt",

@@ -6953,6 +6953,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wfTplActive => 'Đang dùng';
 
   @override
+  String get wfTplSubmitRoles => 'Vai trò được gửi (trống = tất cả)';
+
+  @override
+  String get wfTplViewRoles => 'Vai trò được xem (trống = tất cả)';
+
+  @override
   String get wfTplInactive => 'Tạm ngưng';
 
   @override

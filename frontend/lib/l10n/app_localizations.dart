@@ -12809,6 +12809,18 @@ abstract class AppLocalizations {
   /// **'Đang dùng'**
   String get wfTplActive;
 
+  /// No description provided for @wfTplSubmitRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được gửi (trống = tất cả)'**
+  String get wfTplSubmitRoles;
+
+  /// No description provided for @wfTplViewRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được xem (trống = tất cả)'**
+  String get wfTplViewRoles;
+
   /// No description provided for @wfTplInactive.
   ///
   /// In vi, this message translates to:

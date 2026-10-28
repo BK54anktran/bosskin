@@ -28,11 +28,11 @@ class WorkflowRepository {
   Future<void> deleteTemplate(int id) => _api.delete('/workflows/templates/$id');
 
   /// Vai trò + người dùng có thể chọn làm người duyệt: ({id, name}) mỗi loại.
-  Future<({List<({int id, String name})> roles, List<({int id, String name})> users})> getApproverOptions() => _api.get(
+  Future<({List<({int id, String name, String description})> roles, List<({int id, String name, String description})> users})> getApproverOptions() => _api.get(
         '/workflows/approver-options',
         (d) {
-          List<({int id, String name})> pick(dynamic l) => ((l as List?) ?? const [])
-              .map((e) => (id: ((e as Map)['id'] as num).toInt(), name: e['name'].toString()))
+          List<({int id, String name, String description})> pick(dynamic l) => ((l as List?) ?? const [])
+              .map((e) => (id: ((e as Map)['id'] as num).toInt(), name: e['name'].toString(), description: (e['description'] ?? '').toString()))
               .toList();
           final m = d as Map<String, dynamic>;
           return (roles: pick(m['roles']), users: pick(m['users']));

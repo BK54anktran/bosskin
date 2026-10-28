@@ -107,6 +107,8 @@ class WorkflowTemplate {
   final int version;
   final List<WorkflowField> fields;
   final List<WorkflowStep> steps;
+  final List<int> submitRoleIds;
+  final List<int> viewRoleIds;
 
   const WorkflowTemplate({
     this.id,
@@ -116,6 +118,8 @@ class WorkflowTemplate {
     this.version = 1,
     required this.fields,
     required this.steps,
+    this.submitRoleIds = const [],
+    this.viewRoleIds = const [],
   });
 
   factory WorkflowTemplate.fromJson(Map<String, dynamic> j) => WorkflowTemplate(
@@ -126,9 +130,13 @@ class WorkflowTemplate {
         version: (j['version'] as num?)?.toInt() ?? 1,
         fields: ((j['fields'] as List?) ?? const []).map((e) => WorkflowField.fromJson(e as Map<String, dynamic>)).toList(),
         steps: ((j['steps'] as List?) ?? const []).map((e) => WorkflowStep.fromJson(e as Map<String, dynamic>)).toList(),
+        submitRoleIds: ((j['submitRoleIds'] as List?) ?? const []).map((e) => (e as num).toInt()).toList(),
+        viewRoleIds: ((j['viewRoleIds'] as List?) ?? const []).map((e) => (e as num).toInt()).toList(),
       );
 
   Map<String, dynamic> toJson() => {
+        'submitRoleIds': submitRoleIds,
+        'viewRoleIds': viewRoleIds,
         'name': name,
         'description': description,
         'active': active,

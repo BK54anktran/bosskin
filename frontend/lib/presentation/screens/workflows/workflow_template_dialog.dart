@@ -73,9 +73,11 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
   final _fields = <_FieldRow>[];
   final _steps = <_StepRow>[];
   bool _active = true;
+  final _submitRoles = <int>{};
+  final _viewRoles = <int>{};
   bool _saving = false;
-  List<({int id, String name})> _roles = const [];
-  List<({int id, String name})> _users = const [];
+  List<({int id, String name, String description})> _roles = const [];
+  List<({int id, String name, String description})> _users = const [];
   int _nextKey = 1;
 
   @override
@@ -86,6 +88,8 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
       _name.text = t.name;
       _desc.text = t.description ?? '';
       _active = t.active;
+      _submitRoles.addAll(t.submitRoleIds);
+      _viewRoles.addAll(t.viewRoleIds);
       for (final f in t.fields) {
         _fields.add(_FieldRow(key: f.key, label: f.label, type: f.type, required: f.required, options: f.options.join('\n'), source: f.source));
         final n = int.tryParse(f.key.replaceAll(RegExp(r'[^0-9]'), ''));
@@ -172,6 +176,8 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
       name: _name.text.trim(),
       description: _desc.text.trim().isEmpty ? null : _desc.text.trim(),
       active: _active,
+      submitRoleIds: _submitRoles.toList(),
+      viewRoleIds: _viewRoles.toList(),
       fields: [
         for (final f in _fields)
           WorkflowField(
@@ -213,6 +219,23 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
     }
   }
 
+  Widget _roleChips(String label, Set<int> selected) => ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: Text(label, style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+        trailing: Text(selected.isEmpty ? '' : '${selected.length}', style: const TextStyle(fontWeight: FontWeight.w700)),
+        children: [
+          for (final r in _roles)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.trailing,
+              title: Text(r.name),
+              subtitle: r.description.isEmpty ? null : Text(r.description),
+              value: selected.contains(r.id),
+              onChanged: (v) => setState(() => v == true ? selected.add(r.id) : selected.remove(r.id)),
+            ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
@@ -225,6 +248,9 @@ class _WorkflowTemplateDialogState extends State<WorkflowTemplateDialog> {
             TextField(controller: _name, maxLength: 120, decoration: InputDecoration(labelText: '${s.wfTplName} *', counterText: '')),
             TextField(controller: _desc, maxLength: 500, decoration: InputDecoration(labelText: s.wfTplDescription, counterText: '')),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(s.wfTplActive), value: _active, onChanged: (v) => setState(() => _active = v)),
+            const SizedBox(height: 4),
+            _roleChips(s.wfTplSubmitRoles, _submitRoles),
+            _roleChips(s.wfTplViewRoles, _viewRoles),
             const Divider(),
             Text(s.wfSectionFields, style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),

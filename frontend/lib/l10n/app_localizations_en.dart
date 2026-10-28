@@ -6971,6 +6971,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wfTplActive => 'In use';
 
   @override
+  String get wfTplSubmitRoles => 'Roles who can submit (empty = everyone)';
+
+  @override
+  String get wfTplViewRoles => 'Roles who can view (empty = everyone)';
+
+  @override
   String get wfTplInactive => 'Paused';
 
   @override

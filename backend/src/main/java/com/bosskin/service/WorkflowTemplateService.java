@@ -82,7 +82,7 @@ public class WorkflowTemplateService {
         List<Map<String, Object>> roles = roleRepository.findByCompanyId(companyId).stream()
             .filter(r -> r.getPermissionCodes().contains("WORKFLOW_SUBMIT"))   // người duyệt phải vào được màn Quy trình
             .sorted(Comparator.comparing(com.bosskin.entity.Role::getName))
-            .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName())).toList();
+            .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName(), "description", r.getDescription() == null ? "" : r.getDescription())).toList();
         List<Map<String, Object>> users = userRepository.findByCompanyId(companyId).stream().filter(User::isEnabled)
             .filter(u -> u.hasPermission("WORKFLOW_SUBMIT"))
             .map(u -> Map.<String, Object>of("id", u.getId(), "name", pickerLabel(u)))

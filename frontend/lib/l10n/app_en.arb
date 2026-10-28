@@ -2363,6 +2363,8 @@
   "wfTplName": "Workflow name",
   "wfTplDescription": "Description",
   "wfTplActive": "In use",
+  "wfTplSubmitRoles": "Roles who can submit (empty = everyone)",
+  "wfTplViewRoles": "Roles who can view (empty = everyone)",
   "wfTplInactive": "Paused",
   "wfSectionFields": "Form",
   "wfSectionSteps": "Approval chain",
