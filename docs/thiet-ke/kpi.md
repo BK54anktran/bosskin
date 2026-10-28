@@ -98,3 +98,48 @@ Gọi S = tập "các tháng tính" của bộ KPI. Khi tính phiếu lương th
 ## Mặc định đề xuất, chờ chủ dự án xác nhận
 1. Danh sách vai trò **rỗng = chỉ người quản lý KPI** xem / ghi được (an toàn; muốn mở cho ai thì chọn vai trò đó).
 2. **Trước khi chốt kỳ**, người đã ghi bản ghi và người quản lý KPI được sửa / xoá bản ghi đó; sau khi chốt thì không ai sửa được (muốn sửa phải bỏ chốt, có ghi nhật ký).
+
+## Quy tắc tính và kiểm tra (bổ sung 28/10/2026 từ rà soát một đặc tả tham khảo)
+
+### Ví dụ số (bộ "KPI Kinh doanh", kỳ quý 1, tháng tính 3)
+Chỉ tiêu: Doanh số (trường `DOANHSO`, gộp `SUM`, trọng số 70%, mục tiêu của A = 300 triệu); Số hợp đồng (trường `HOPDONG`, gộp `COUNT`, trọng số 30%, mục tiêu 10).
+Thực tế của A trong quý: doanh số 270 triệu, 12 hợp đồng.
+- Hoàn thành: doanh số 270 ÷ 300 = **90%**; hợp đồng 12 ÷ 10 = **120%** (trần mặc định 150% nên giữ 120%).
+- Điểm tổng = 70% × 90% + 30% × 120% = 63% + 36% = **99%**.
+- Thang mức thưởng của công ty: ≥ 100% → hệ số 1,0 (A); ≥ 90% → 0,8 (B); ≥ 70% → 0,5 (C); còn lại 0. Điểm 99% → **B, `KPI_KINHDOANH_HESO` = 0,8**.
+- Công thức lương tháng 3: `BASE_RATE * KPI_KINHDOANH_HESO` hoặc `5000000 * KPI_KINHDOANH_HESO`. Tháng 1, 2: tháng không thuộc "tháng tính" nên mọi biến bằng 0.
+
+### Các ca biên (mọi ca phải có test)
+| Ca | Quy tắc |
+|---|---|
+| Mục tiêu bằng 0 hoặc để trống | Chỉ tiêu không tính được: tỷ lệ hoàn thành = 0 và đánh dấu "thiếu mục tiêu" (không chia cho 0, không im lặng coi là 100%); người dùng thấy cảnh báo ở màn quản lý |
+| Không có bản ghi nào trong kỳ | Thực tế = 0, tỷ lệ = 0 (không lỗi) |
+| Vượt trần | Cắt ở trần cấu hình (mặc định 150%), giữ cả số thực tế chưa cắt để hiển thị |
+| Chỉ tiêu "càng thấp càng tốt" | Tỷ lệ = mục tiêu ÷ thực tế (thực tế 0 thì coi đạt trần); cùng trần |
+| Trọng số ≠ 100% | Từ chối lưu bộ KPI (`error.kpi.weight_total`); không tự chuẩn hoá |
+| Thang mức thưởng hở hoặc chồng bậc | Từ chối lưu (`error.kpi.scale_invalid`) |
+| Nhân viên chuyển phòng giữa kỳ | Việc áp dụng bộ KPI theo **người + ngày áp dụng** (không theo phòng ban tại ngày tính lương); mục tiêu lưu theo người, theo kỳ |
+| Nhân viên mới vào / nghỉ giữa kỳ | Chỉ tính bản ghi trong khoảng áp dụng của người đó; không tự quy đổi mục tiêu theo tỷ lệ ngày (công ty tự chỉnh mục tiêu của người đó) |
+| Một người áp dụng nhiều bộ KPI | Mỗi bộ có **biến riêng** nên không có chuyện "tự cộng dồn ngầm"; công thức lương quyết định cộng hay chọn. Cùng một bộ **không** được gán chồng ngày cho cùng một người (`error.kpi.assignment_overlap`) |
+| Sửa bộ KPI khi kỳ đang chạy | Tạo phiên bản mới; bản ghi đã ghi giữ phiên bản cũ; phiếu lương đã chốt không đổi |
+
+### Tiền, làm tròn, không trả hai lần
+- Số tiền và tỷ lệ dùng `BigDecimal`; tỷ lệ giữ 4 chữ số thập phân, làm tròn `HALF_UP`; số tiền cuối làm tròn theo tiền tệ công ty như công thức lương hiện có.
+- **Thưởng được tính ở MỘT nơi duy nhất là công thức lương** (nguyên tắc dự án): mô-đun KPI chỉ xuất điểm / hệ số / thực tế / mục tiêu, không có "khoản thưởng đã duyệt" thứ hai để đẩy vào lương. Vì vậy không có đường trả hai lần qua hai nơi.
+- Rủi ro còn lại là **hai phiếu lương cùng phủ một khoảng ngày**: kiểm tra chồng ngày của phiếu lương hiện có (`requireNoOverlap`) đã chặn; test thêm ca "thưởng quý chỉ ra ở phiếu tháng tính, không ra ở phiếu tháng khác".
+- **Phiếu lương đã chốt không đổi âm thầm**: lưu `payrolls.kpi_snapshot` (khoảng ngày đã dùng, phiên bản bộ, từng giá trị biến); tính lại phiếu **nháp** đọc dữ liệu mới, phiếu đã duyệt / trả giữ nguyên.
+- Bản ghi KPI trong kỳ đã dùng cho một phiếu lương đã duyệt: mặc định **khoá sửa** (kèm chốt kỳ); sửa phải bỏ chốt và ghi nhật ký.
+
+### An toàn và quyền
+- Không chạy mã tuỳ ý: trường tính và công thức dùng `FormulaEngine` hiện có (hàm có sẵn, biến cho phép), kiểm một chỗ ở `FormulaValidationService`; chặn vòng tham chiếu.
+- **Không lẫn dữ liệu giữa nhân viên**: biến KPI được nạp theo `employee_id` trong cả lượt tính lương bằng một truy vấn theo lô; test riêng với hai nhân viên cùng bộ KPI, giá trị khác nhau.
+- Quyền xem / ghi theo vai trò của từng bộ + phạm vi phòng ban + chính mình (đã mô tả ở trên); tệp / ảnh dùng link ký hạn ngắn; mọi thao tác ghi / sửa / xoá / chốt / bỏ chốt có nhật ký.
+- Đồng thời: ghi bản ghi và tính lương chạy cùng lúc — tính lương đọc trong một giao dịch nhất quán; khoá duy nhất (bộ, nhân viên, khoảng ngày áp dụng) chặn gán trùng khi hai người cùng thao tác.
+
+### Kiểm thử và tiêu chí nghiệm thu
+- Test đơn vị: tính tỷ lệ / điểm / thang với bảng ca biên ở trên; chọn khoảng ngày theo "tháng tính" (tháng, quý, năm, kỳ lương lệch ngày chốt, năm nhuận); chống trùng tên biến; kiểm công thức trường tính.
+- Test tích hợp (Testcontainers MySQL như hiện có): dựng bộ KPI → gán → ghi bản ghi → tạo phiếu lương → kiểm biến, tiền thưởng, snapshot; quyền xem / ghi từng ô vai trò × phạm vi; công tắc bật / tắt; nhân viên chỉ thấy KPI của mình; **vai trò "Nhân viên" sinh sẵn không có `KPI_VIEW`**.
+- Nghiệm thu: (1) công ty tự dựng bộ KPI có trường ảnh / tiền / số, (2) ghi bản ghi theo ngày và một bản ghi cuối tháng, (3) phiếu lương tháng 3 có biến quý đúng như ví dụ trên, tháng 1–2 bằng 0, (4) sửa bộ KPI sau đó không đổi phiếu đã duyệt, (5) `mvn verify` xanh, ảnh desktop + điện thoại đã duyệt.
+
+### Ngoài phạm vi bản đầu (đã cân nhắc, để sau)
+KPI cấp công ty với hệ số công ty × hệ số cá nhân; năm tài chính khác lịch; quy trình duyệt nhiều bước và mở lại sau duyệt; tự lấy số liệu từ chấm công / hệ thống khác; chia mục tiêu từ công ty xuống phòng ban; báo cáo tổng hợp.
