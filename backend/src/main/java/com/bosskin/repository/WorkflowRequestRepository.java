@@ -67,13 +67,15 @@ public interface WorkflowRequestRepository extends JpaRepository<WorkflowRequest
         SELECT r FROM WorkflowRequest r
         WHERE r.companyId = :companyId AND (:status IS NULL OR r.status = :status) AND (:templateId IS NULL OR r.templateId = :templateId)
           AND (:kw = '' OR r.templateName LIKE CONCAT('%', :kw, '%') OR r.requesterName LIKE CONCAT('%', :kw, '%'))
+          AND (r.requesterUserId = :userId OR r.templateId NOT IN :hidden)
           AND (:unrestricted = true OR r.requesterUserId = :userId
                OR EXISTS (SELECT 1 FROM Employee e WHERE e.id = r.requesterEmployeeId AND e.department.id IN :depts))
         ORDER BY r.id DESC""")
     Page<WorkflowRequest> findForManage(@Param("companyId") Long companyId, @Param("status") WorkflowRequest.Status status,
                                         @Param("templateId") Long templateId, @Param("kw") String kw,
                                         @Param("unrestricted") boolean unrestricted, @Param("userId") Long userId,
-                                        @Param("depts") java.util.Collection<Long> depts, Pageable pageable);
+                                        @Param("depts") java.util.Collection<Long> depts,
+                                        @Param("hidden") java.util.Collection<Long> hidden, Pageable pageable);
 
     boolean existsByTemplateId(Long templateId);
 }

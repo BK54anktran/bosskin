@@ -29,6 +29,8 @@ class Employee {
   /// Bước M: thuế / bảo hiểm. MST, sổ BHXH, CCCD, tài khoản trả về dạng che (****1234) khi thiếu quyền
   /// EMPLOYEE_SENSITIVE_VIEW; gửi lại nguyên bản che thì backend giữ giá trị cũ.
   final String? taxCode;
+  /// Mã (PIN) trên máy chấm công (V59).
+  final String? timeclockCode;
   final String? socialInsuranceNo;
   final String? healthInsurancePlace;
   final DateTime? insuranceJoinDate;
@@ -65,6 +67,7 @@ class Employee {
     this.bankName,
     this.contractSalary,
     this.taxCode,
+    this.timeclockCode,
     this.socialInsuranceNo,
     this.healthInsurancePlace,
     this.insuranceJoinDate,
@@ -100,6 +103,7 @@ class Employee {
         bankName: j['bankName'],
         contractSalary: (j['contractSalary'] as num?)?.toDouble(),
         taxCode: j['taxCode'] as String?,
+        timeclockCode: j['timeclockCode'] as String?,
         socialInsuranceNo: j['socialInsuranceNo'] as String?,
         healthInsurancePlace: j['healthInsurancePlace'] as String?,
         insuranceJoinDate: j['insuranceJoinDate'] != null ? DateTime.tryParse(j['insuranceJoinDate']) : null,

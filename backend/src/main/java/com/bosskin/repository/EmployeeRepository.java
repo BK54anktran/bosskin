@@ -169,4 +169,11 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     @Query("SELECT e FROM Employee e JOIN FETCH e.department WHERE e.manager.id = :managerId AND e.status <> com.bosskin.entity.Employee.Status.INACTIVE")
     List<Employee> findDirectReports(@Param("managerId") Long managerId);
+
+    /** Nhân viên theo mã trên máy chấm công (V59). */
+    java.util.Optional<Employee> findByCompanyIdAndTimeclockCode(Long companyId, String timeclockCode);
+
+    boolean existsByCompanyIdAndTimeclockCodeAndIdNot(Long companyId, String timeclockCode, Long id);
+
+    boolean existsByCompanyIdAndTimeclockCode(Long companyId, String timeclockCode);
 }

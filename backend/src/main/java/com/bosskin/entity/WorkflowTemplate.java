@@ -35,6 +35,13 @@ public class WorkflowTemplate extends BaseEntity {
     @Builder.Default
     private boolean active = true;
 
+    /** JSON mảng id vai trò được gửi đơn / được xem đơn; NULL hoặc rỗng = không giới hạn thêm. */
+    @Column(name = "submit_role_ids", length = 500)
+    private String submitRoleIds;
+
+    @Column(name = "view_role_ids", length = 500)
+    private String viewRoleIds;
+
     /** Tăng mỗi lần sửa; đơn đã gửi giữ bản mẫu cũ. */
     @Column(nullable = false)
     @Builder.Default

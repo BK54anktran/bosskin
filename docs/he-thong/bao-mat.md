@@ -20,6 +20,8 @@
 - **Gắn thiết bị** (bật trong cài đặt công ty): lần chấm đầu gắn mã thiết bị vào nhân viên; máy khác bị chặn đến khi nhân sự gỡ.
 - **Khung giờ**: chỉ chấm trong khoảng cho phép quanh giờ ca.
 
+- **Máy chấm công (V59)**: cổng `/iclock/**` công khai, không phiên — máy họ ZKTeco (ADMS) chỉ gửi số serial nên đó là "mật khẩu" yếu duy nhất: máy phải được công ty khai báo trước, máy lạ / bị tắt / công ty tắt tính năng bị bỏ qua. Giới hạn thân 1 MB / 2000 dòng. Chưa có giới hạn tần suất theo IP và danh sách IP cho phép từng máy; biết số serial của một máy là gửi được lượt quẹt giả cho công ty đó (chỉ ghi được vào ca của nhân viên đã có mã, trong khung chấm công, kỳ chưa khoá và dòng công chưa duyệt). Mọi lượt quẹt thô được giữ để đối chiếu. V60 / V61: máy loại chung đẩy qua `/api/v1/public/timeclock/push` bằng mã bí mật 256 bit (chỉ lưu băm SHA-256, tạo lại được, chưa có giới hạn tần suất theo IP); máy loại `HTTP_PULL` làm server gọi ra ngoài theo địa chỉ admin công ty nhập nên có chống SSRF (http / https, không theo chuyển hướng, chặn link-local / metadata / multicast, mạng riêng chỉ khi `TIMECLOCK_PULL_ALLOW_PRIVATE=true`, thân ≤ 1 MB, chờ 20 giây; còn khe hở DNS rebinding) và mật khẩu gọi vào máy mã hoá AES-GCM bằng khoá từ `JWT_SECRET` (đổi `JWT_SECRET` thì phải nhập lại mật khẩu của các máy này).
+
 ## Dữ liệu
 
 - **Tách công ty**: mọi truy vấn lọc theo `company_id` của người gọi; đối tượng lấy theo id luôn kiểm cùng công ty.

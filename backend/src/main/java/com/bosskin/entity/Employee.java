@@ -104,6 +104,10 @@ public class Employee extends BaseEntity {
     @Column(name = "bound_device_at")
     private java.time.LocalDateTime boundDeviceAt;
 
+    /** Mã (PIN) của nhân viên trên máy chấm công (V59); duy nhất trong công ty, dùng chung cho mọi máy. */
+    @Column(name = "timeclock_code", length = 32)
+    private String timeclockCode;
+
     @Column(name = "bank_account", length = 30)
     private String bankAccount;
 

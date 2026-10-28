@@ -12515,6 +12515,625 @@ abstract class AppLocalizations {
   /// **'Quy trình tự tạo (mẫu đơn + chuỗi duyệt)'**
   String get featureWorkflow;
 
+  /// No description provided for @featureKpi.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)'**
+  String get featureKpi;
+
+  /// No description provided for @kpiTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI'**
+  String get kpiTitle;
+
+  /// No description provided for @kpiTabEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản ghi & kết quả'**
+  String get kpiTabEntries;
+
+  /// No description provided for @kpiTabSets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ KPI'**
+  String get kpiTabSets;
+
+  /// No description provided for @kpiTabAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng & mục tiêu'**
+  String get kpiTabAssign;
+
+  /// No description provided for @kpiSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật KPI cho công ty'**
+  String get kpiSettingEnabled;
+
+  /// No description provided for @kpiSelectSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ KPI'**
+  String get kpiSelectSet;
+
+  /// No description provided for @kpiPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ'**
+  String get kpiPeriod;
+
+  /// No description provided for @kpiPeriodItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month} / {year}'**
+  String kpiPeriodItem(int month, int year);
+
+  /// No description provided for @kpiAllEmployees.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả nhân viên'**
+  String get kpiAllEmployees;
+
+  /// No description provided for @kpiAddEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bản ghi'**
+  String get kpiAddEntry;
+
+  /// No description provided for @kpiEditEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bản ghi'**
+  String get kpiEditEntry;
+
+  /// No description provided for @kpiDeleteEntryConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bản ghi KPI này?'**
+  String get kpiDeleteEntryConfirm;
+
+  /// No description provided for @kpiNoSets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bộ KPI nào'**
+  String get kpiNoSets;
+
+  /// No description provided for @kpiNoEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bản ghi nào'**
+  String get kpiNoEntries;
+
+  /// No description provided for @kpiNoResults.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ này chưa có nhân viên nào được gán KPI'**
+  String get kpiNoResults;
+
+  /// No description provided for @kpiDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get kpiDate;
+
+  /// No description provided for @kpiEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên'**
+  String get kpiEmployee;
+
+  /// No description provided for @kpiFiles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp'**
+  String get kpiFiles;
+
+  /// No description provided for @kpiAddFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tệp'**
+  String get kpiAddFile;
+
+  /// No description provided for @kpiGradeFactor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại {grade} · hệ số {factor}'**
+  String kpiGradeFactor(String grade, String factor);
+
+  /// No description provided for @kpiBelowScale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đạt · hệ số {factor}'**
+  String kpiBelowScale(String factor);
+
+  /// No description provided for @kpiIndicatorProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'{label} {actual} / {target} ({percent}%)'**
+  String kpiIndicatorProgress(
+      String label, String actual, String target, String percent);
+
+  /// No description provided for @kpiIndicatorNoTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'{label}: chưa đặt mục tiêu'**
+  String kpiIndicatorNoTarget(String label);
+
+  /// No description provided for @kpiAddSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bộ KPI'**
+  String get kpiAddSet;
+
+  /// No description provided for @kpiDeleteSetConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ KPI \"{name}\"?'**
+  String kpiDeleteSetConfirm(String name);
+
+  /// No description provided for @kpiSetCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bộ KPI'**
+  String get kpiSetCode;
+
+  /// No description provided for @kpiSetName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bộ KPI'**
+  String get kpiSetName;
+
+  /// No description provided for @kpiPeriodType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ tính'**
+  String get kpiPeriodType;
+
+  /// No description provided for @kpiPeriodMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo tháng'**
+  String get kpiPeriodMonthly;
+
+  /// No description provided for @kpiPeriodQuarterly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo quý'**
+  String get kpiPeriodQuarterly;
+
+  /// No description provided for @kpiPeriodYearly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo năm'**
+  String get kpiPeriodYearly;
+
+  /// No description provided for @kpiCalcMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng tính'**
+  String get kpiCalcMonths;
+
+  /// No description provided for @kpiActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get kpiActive;
+
+  /// No description provided for @kpiInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm ngưng'**
+  String get kpiInactive;
+
+  /// No description provided for @kpiSelfEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho nhân viên tự ghi cho mình'**
+  String get kpiSelfEntry;
+
+  /// No description provided for @kpiSectionFields.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung (các trường nhập)'**
+  String get kpiSectionFields;
+
+  /// No description provided for @kpiAddField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm trường'**
+  String get kpiAddField;
+
+  /// No description provided for @kpiFieldLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên trường'**
+  String get kpiFieldLabel;
+
+  /// No description provided for @kpiFieldCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã biến'**
+  String get kpiFieldCode;
+
+  /// No description provided for @kpiFieldType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại'**
+  String get kpiFieldType;
+
+  /// No description provided for @kpiFieldAgg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách gộp'**
+  String get kpiFieldAgg;
+
+  /// No description provided for @kpiRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc'**
+  String get kpiRequired;
+
+  /// No description provided for @kpiOptionsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lựa chọn (mỗi dòng: tên=giá trị số)'**
+  String get kpiOptionsLabel;
+
+  /// No description provided for @kpiTypeNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số'**
+  String get kpiTypeNumber;
+
+  /// No description provided for @kpiTypeMoney.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền'**
+  String get kpiTypeMoney;
+
+  /// No description provided for @kpiTypePercent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần trăm'**
+  String get kpiTypePercent;
+
+  /// No description provided for @kpiTypeText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản ngắn'**
+  String get kpiTypeText;
+
+  /// No description provided for @kpiTypeTextarea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản dài'**
+  String get kpiTypeTextarea;
+
+  /// No description provided for @kpiTypeDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get kpiTypeDate;
+
+  /// No description provided for @kpiTypeBool.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có / không'**
+  String get kpiTypeBool;
+
+  /// No description provided for @kpiTypeSelect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một'**
+  String get kpiTypeSelect;
+
+  /// No description provided for @kpiTypeFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh / tệp'**
+  String get kpiTypeFile;
+
+  /// No description provided for @kpiAggSum.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng'**
+  String get kpiAggSum;
+
+  /// No description provided for @kpiAggAvg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình'**
+  String get kpiAggAvg;
+
+  /// No description provided for @kpiAggCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đếm'**
+  String get kpiAggCount;
+
+  /// No description provided for @kpiAggMin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhỏ nhất'**
+  String get kpiAggMin;
+
+  /// No description provided for @kpiAggMax.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn nhất'**
+  String get kpiAggMax;
+
+  /// No description provided for @kpiAggLast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất'**
+  String get kpiAggLast;
+
+  /// No description provided for @kpiSectionIndicators.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu (chỉ tiêu, trọng số tổng 100%)'**
+  String get kpiSectionIndicators;
+
+  /// No description provided for @kpiAddIndicator.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chỉ tiêu'**
+  String get kpiAddIndicator;
+
+  /// No description provided for @kpiIndicatorLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên chỉ tiêu'**
+  String get kpiIndicatorLabel;
+
+  /// No description provided for @kpiIndicatorCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chỉ tiêu'**
+  String get kpiIndicatorCode;
+
+  /// No description provided for @kpiIndicatorField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường nguồn'**
+  String get kpiIndicatorField;
+
+  /// No description provided for @kpiWeight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trọng số (%)'**
+  String get kpiWeight;
+
+  /// No description provided for @kpiDirection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều'**
+  String get kpiDirection;
+
+  /// No description provided for @kpiHigherBetter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cao tốt'**
+  String get kpiHigherBetter;
+
+  /// No description provided for @kpiLowerBetter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thấp tốt'**
+  String get kpiLowerBetter;
+
+  /// No description provided for @kpiCapPercent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trần hoàn thành (%)'**
+  String get kpiCapPercent;
+
+  /// No description provided for @kpiSectionScale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thang mức thưởng'**
+  String get kpiSectionScale;
+
+  /// No description provided for @kpiAddScaleStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bậc'**
+  String get kpiAddScaleStep;
+
+  /// No description provided for @kpiScaleFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ điểm ≥ (%)'**
+  String get kpiScaleFrom;
+
+  /// No description provided for @kpiScaleFactor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ số'**
+  String get kpiScaleFactor;
+
+  /// No description provided for @kpiScaleLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xếp loại'**
+  String get kpiScaleLabel;
+
+  /// No description provided for @kpiViewRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được xem (trống = chỉ quản lý KPI)'**
+  String get kpiViewRoles;
+
+  /// No description provided for @kpiWriteRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được ghi (trống = chỉ quản lý KPI)'**
+  String get kpiWriteRoles;
+
+  /// No description provided for @kpiAssignEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán nhân viên'**
+  String get kpiAssignEmployee;
+
+  /// No description provided for @kpiFromDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày'**
+  String get kpiFromDate;
+
+  /// No description provided for @kpiToDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến ngày'**
+  String get kpiToDate;
+
+  /// No description provided for @kpiColRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng từ – đến'**
+  String get kpiColRange;
+
+  /// No description provided for @kpiUntilNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'nay'**
+  String get kpiUntilNow;
+
+  /// No description provided for @kpiTargetNotSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa đặt'**
+  String get kpiTargetNotSet;
+
+  /// No description provided for @kpiSetTargets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mục tiêu'**
+  String get kpiSetTargets;
+
+  /// No description provided for @kpiTargetsOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu: {name}'**
+  String kpiTargetsOf(String name);
+
+  /// No description provided for @kpiUnassignConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ gán KPI của {name}?'**
+  String kpiUnassignConfirm(String name);
+
+  /// No description provided for @kpiNoAssignments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gán nhân viên nào'**
+  String get kpiNoAssignments;
+
+  /// No description provided for @permModuleKpi.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI'**
+  String get permModuleKpi;
+
+  /// No description provided for @permUiKpiSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Menu KPI của tôi'**
+  String get permUiKpiSelf;
+
+  /// No description provided for @permDescKpiSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem KPI của chính mình'**
+  String get permDescKpiSelf;
+
+  /// No description provided for @permUiKpiView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem KPI nhân viên'**
+  String get permUiKpiView;
+
+  /// No description provided for @permDescKpiView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem KPI của nhân viên theo phạm vi phòng ban (và vai trò được xem của từng bộ)'**
+  String get permDescKpiView;
+
+  /// No description provided for @permUiKpiManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý KPI'**
+  String get permUiKpiManage;
+
+  /// No description provided for @permDescKpiManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI'**
+  String get permDescKpiManage;
+
+  /// No description provided for @auditActKpiSetCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bộ KPI'**
+  String get auditActKpiSetCreate;
+
+  /// No description provided for @auditActKpiSetUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bộ KPI'**
+  String get auditActKpiSetUpdate;
+
+  /// No description provided for @auditActKpiSetDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ KPI'**
+  String get auditActKpiSetDelete;
+
+  /// No description provided for @auditActKpiAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán KPI cho nhân viên'**
+  String get auditActKpiAssign;
+
+  /// No description provided for @auditActKpiUnassign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ gán KPI'**
+  String get auditActKpiUnassign;
+
+  /// No description provided for @auditActKpiTargetSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mục tiêu KPI'**
+  String get auditActKpiTargetSet;
+
+  /// No description provided for @auditActKpiEntryCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi bản ghi KPI'**
+  String get auditActKpiEntryCreate;
+
+  /// No description provided for @auditActKpiEntryUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bản ghi KPI'**
+  String get auditActKpiEntryUpdate;
+
+  /// No description provided for @auditActKpiEntryDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bản ghi KPI'**
+  String get auditActKpiEntryDelete;
+
+  /// No description provided for @auditActKpiFileView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tệp KPI'**
+  String get auditActKpiFileView;
+
   /// No description provided for @wfTitle.
   ///
   /// In vi, this message translates to:
@@ -12808,6 +13427,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang dùng'**
   String get wfTplActive;
+
+  /// No description provided for @wfTplSubmitRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được gửi (trống = tất cả)'**
+  String get wfTplSubmitRoles;
+
+  /// No description provided for @wfTplViewRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được xem (trống = tất cả)'**
+  String get wfTplViewRoles;
 
   /// No description provided for @wfTplInactive.
   ///
@@ -13252,6 +13883,894 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thực thi lại hành động đơn quy trình'**
   String get auditActWorkflowActionRetry;
+
+  /// No description provided for @featureTimeclock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chấm công'**
+  String get featureTimeclock;
+
+  /// No description provided for @permModuleTimeclock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chấm công'**
+  String get permModuleTimeclock;
+
+  /// No description provided for @permUiTimeclockView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem máy chấm công và lượt quẹt'**
+  String get permUiTimeclockView;
+
+  /// No description provided for @permDescTimeclockView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem danh sách máy chấm công và lượt quẹt của nhân viên trong phạm vi phòng ban được chọn'**
+  String get permDescTimeclockView;
+
+  /// No description provided for @permUiTimeclockManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý máy chấm công'**
+  String get permUiTimeclockManage;
+
+  /// No description provided for @permDescTimeclockManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)'**
+  String get permDescTimeclockManage;
+
+  /// No description provided for @auditActTimeclockDeviceCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm máy chấm công'**
+  String get auditActTimeclockDeviceCreate;
+
+  /// No description provided for @auditActTimeclockDeviceUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa máy chấm công'**
+  String get auditActTimeclockDeviceUpdate;
+
+  /// No description provided for @auditActTimeclockDeviceDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá máy chấm công'**
+  String get auditActTimeclockDeviceDelete;
+
+  /// No description provided for @auditActTimeclockAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán mã máy chấm công cho nhân viên'**
+  String get auditActTimeclockAssign;
+
+  /// No description provided for @auditActTimeclockReprocess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý lại lượt quẹt máy chấm công'**
+  String get auditActTimeclockReprocess;
+
+  /// No description provided for @timeclockTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chấm công'**
+  String get timeclockTitle;
+
+  /// No description provided for @timeclockTabPunches.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượt quẹt'**
+  String get timeclockTabPunches;
+
+  /// No description provided for @timeclockTabDevices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy'**
+  String get timeclockTabDevices;
+
+  /// No description provided for @timeclockTabUnmapped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chưa gán'**
+  String get timeclockTabUnmapped;
+
+  /// No description provided for @timeclockStatusApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi vào công'**
+  String get timeclockStatusApplied;
+
+  /// No description provided for @timeclockStatusDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quẹt lặp'**
+  String get timeclockStatusDuplicate;
+
+  /// No description provided for @timeclockStatusUnmapped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gán mã'**
+  String get timeclockStatusUnmapped;
+
+  /// No description provided for @timeclockStatusRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị từ chối'**
+  String get timeclockStatusRejected;
+
+  /// No description provided for @timeclockDevice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy'**
+  String get timeclockDevice;
+
+  /// No description provided for @timeclockReprocess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý lại'**
+  String get timeclockReprocess;
+
+  /// No description provided for @timeclockPunchesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lượt quẹt nào trong khoảng này'**
+  String get timeclockPunchesEmpty;
+
+  /// No description provided for @timeclockDeviceAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm máy'**
+  String get timeclockDeviceAdd;
+
+  /// No description provided for @timeclockDeviceEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa máy'**
+  String get timeclockDeviceEdit;
+
+  /// No description provided for @timeclockSerial.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số serial'**
+  String get timeclockSerial;
+
+  /// No description provided for @timeclockSerialInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số serial gồm chữ, số, dấu _ . - (4–40 ký tự)'**
+  String get timeclockSerialInvalid;
+
+  /// No description provided for @timeclockDeviceName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên máy'**
+  String get timeclockDeviceName;
+
+  /// No description provided for @timeclockAcceptFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận lượt quẹt từ ngày'**
+  String get timeclockAcceptFrom;
+
+  /// No description provided for @timeclockDeviceActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get timeclockDeviceActive;
+
+  /// No description provided for @timeclockDeviceInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt'**
+  String get timeclockDeviceInactive;
+
+  /// No description provided for @timeclockDevicesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có máy chấm công nào'**
+  String get timeclockDevicesEmpty;
+
+  /// No description provided for @timeclockUnmappedEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có mã nào chưa gán'**
+  String get timeclockUnmappedEmpty;
+
+  /// No description provided for @timeclockAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán nhân viên'**
+  String get timeclockAssign;
+
+  /// No description provided for @empTimeclockCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chấm công'**
+  String get empTimeclockCode;
+
+  /// No description provided for @timeclockReprocessResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {applied} lượt, {rejected} lượt còn bị từ chối'**
+  String timeclockReprocessResult(int applied, int rejected);
+
+  /// No description provided for @timeclockDeviceDeletePrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá máy \"{name}\"?'**
+  String timeclockDeviceDeletePrompt(String name);
+
+  /// No description provided for @timeclockLastSeen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối lần cuối: {time}'**
+  String timeclockLastSeen(String time);
+
+  /// No description provided for @timeclockAcceptFromValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận lượt quẹt từ {date}'**
+  String timeclockAcceptFromValue(String date);
+
+  /// No description provided for @timeclockAssignTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán mã {code} cho nhân viên'**
+  String timeclockAssignTitle(String code);
+
+  /// No description provided for @timeclockUnmappedInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lượt · gần nhất {time}'**
+  String timeclockUnmappedInfo(int count, String time);
+
+  /// No description provided for @timeclockModePush.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy đẩy lên server'**
+  String get timeclockModePush;
+
+  /// No description provided for @timeclockModePull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Server gọi vào máy'**
+  String get timeclockModePull;
+
+  /// No description provided for @timeclockTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu'**
+  String get timeclockTemplate;
+
+  /// No description provided for @timeclockTemplateCustom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chỉnh'**
+  String get timeclockTemplateCustom;
+
+  /// No description provided for @timeclockTplZktecoAdms.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKTeco (ADMS)'**
+  String get timeclockTplZktecoAdms;
+
+  /// No description provided for @timeclockTplJsonFlat.
+  ///
+  /// In vi, this message translates to:
+  /// **'JSON'**
+  String get timeclockTplJsonFlat;
+
+  /// No description provided for @timeclockTplCsvHeader.
+  ///
+  /// In vi, this message translates to:
+  /// **'CSV'**
+  String get timeclockTplCsvHeader;
+
+  /// No description provided for @timeclockTplQueryParams.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham số URL'**
+  String get timeclockTplQueryParams;
+
+  /// No description provided for @timeclockTplHikvision.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hikvision (ISAPI)'**
+  String get timeclockTplHikvision;
+
+  /// No description provided for @timeclockTplZkbio.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKBio Time'**
+  String get timeclockTplZkbio;
+
+  /// No description provided for @timeclockTplBiostar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Suprema BioStar 2'**
+  String get timeclockTplBiostar;
+
+  /// No description provided for @timeclockFieldScheme.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao thức'**
+  String get timeclockFieldScheme;
+
+  /// No description provided for @timeclockTplZktecoTcp.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKTeco (TCP 4370)'**
+  String get timeclockTplZktecoTcp;
+
+  /// No description provided for @timeclockTplWebSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'WebSocket (nhận tin liên tục)'**
+  String get timeclockTplWebSocket;
+
+  /// No description provided for @timeclockTplMqtt.
+  ///
+  /// In vi, this message translates to:
+  /// **'MQTT (đăng ký chủ đề trên broker)'**
+  String get timeclockTplMqtt;
+
+  /// No description provided for @timeclockFieldPort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cổng'**
+  String get timeclockFieldPort;
+
+  /// No description provided for @timeclockFieldCommKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu kết nối của máy (nếu có)'**
+  String get timeclockFieldCommKey;
+
+  /// No description provided for @timeclockFieldUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ (ws:// hoặc wss://)'**
+  String get timeclockFieldUrl;
+
+  /// No description provided for @timeclockFieldToken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Token (nếu có)'**
+  String get timeclockFieldToken;
+
+  /// No description provided for @timeclockFieldBrokerUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ broker (tcp:// hoặc ssl://)'**
+  String get timeclockFieldBrokerUrl;
+
+  /// No description provided for @timeclockFieldTopic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ đề'**
+  String get timeclockFieldTopic;
+
+  /// No description provided for @timeclockTestConnection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử kết nối'**
+  String get timeclockTestConnection;
+
+  /// No description provided for @timeclockTestOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được'**
+  String get timeclockTestOk;
+
+  /// No description provided for @timeclockTestOkRows.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được, máy có {count} bản ghi'**
+  String timeclockTestOkRows(int count);
+
+  /// No description provided for @timeclockTestOkNoMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được, chưa nhận được tin nào'**
+  String get timeclockTestOkNoMessages;
+
+  /// No description provided for @timeclockTestOkBroker.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối được broker (chưa chứng minh máy chấm công đang gửi)'**
+  String get timeclockTestOkBroker;
+
+  /// No description provided for @timeclockTestFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được: {detail}'**
+  String timeclockTestFailed(String detail);
+
+  /// No description provided for @timeclockLastSyncOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ thành công lần cuối: {time}'**
+  String timeclockLastSyncOk(String time);
+
+  /// No description provided for @timeclockFieldHostName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ máy (IP hoặc tên)'**
+  String get timeclockFieldHostName;
+
+  /// No description provided for @timeclockFieldHost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ máy (IP:cổng)'**
+  String get timeclockFieldHost;
+
+  /// No description provided for @timeclockFieldUsername.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên đăng nhập'**
+  String get timeclockFieldUsername;
+
+  /// No description provided for @timeclockFieldPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu'**
+  String get timeclockFieldPassword;
+
+  /// No description provided for @timeclockAdvanced.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt nâng cao'**
+  String get timeclockAdvanced;
+
+  /// No description provided for @timeclockMappingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách đọc dữ liệu'**
+  String get timeclockMappingTitle;
+
+  /// No description provided for @timeclockMapFormat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định dạng dữ liệu'**
+  String get timeclockMapFormat;
+
+  /// No description provided for @timeclockMapFormatQuery.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham số URL / form'**
+  String get timeclockMapFormatQuery;
+
+  /// No description provided for @timeclockMapRecordsPath.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường dẫn danh sách bản ghi'**
+  String get timeclockMapRecordsPath;
+
+  /// No description provided for @timeclockMapCodeField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường mã nhân viên'**
+  String get timeclockMapCodeField;
+
+  /// No description provided for @timeclockMapTimeField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường giờ'**
+  String get timeclockMapTimeField;
+
+  /// No description provided for @timeclockMapDateField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường ngày (nếu tách riêng)'**
+  String get timeclockMapDateField;
+
+  /// No description provided for @timeclockMapDelimiter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dấu ngăn cách'**
+  String get timeclockMapDelimiter;
+
+  /// No description provided for @timeclockMapHasHeader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có dòng tiêu đề'**
+  String get timeclockMapHasHeader;
+
+  /// No description provided for @timeclockMapTimeFormat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định dạng giờ'**
+  String get timeclockMapTimeFormat;
+
+  /// No description provided for @timeclockMapTimeFormatEpochS.
+  ///
+  /// In vi, this message translates to:
+  /// **'Epoch (giây)'**
+  String get timeclockMapTimeFormatEpochS;
+
+  /// No description provided for @timeclockMapTimeFormatEpochMs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Epoch (mili giây)'**
+  String get timeclockMapTimeFormatEpochMs;
+
+  /// No description provided for @timeclockMapTimeFormatPattern.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu tuỳ chỉnh'**
+  String get timeclockMapTimeFormatPattern;
+
+  /// No description provided for @timeclockMapTimePattern.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu giờ'**
+  String get timeclockMapTimePattern;
+
+  /// No description provided for @timeclockMapTimeZone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Múi giờ của dữ liệu'**
+  String get timeclockMapTimeZone;
+
+  /// No description provided for @timeclockPullTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách gọi vào máy'**
+  String get timeclockPullTitle;
+
+  /// No description provided for @timeclockPullUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ gọi (http hoặc https)'**
+  String get timeclockPullUrl;
+
+  /// No description provided for @timeclockPullMethod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phương thức'**
+  String get timeclockPullMethod;
+
+  /// No description provided for @timeclockPullHeaders.
+  ///
+  /// In vi, this message translates to:
+  /// **'Header (mỗi dòng: Tên: giá trị)'**
+  String get timeclockPullHeaders;
+
+  /// No description provided for @timeclockPullBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thân yêu cầu'**
+  String get timeclockPullBody;
+
+  /// No description provided for @timeclockPullAuth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực'**
+  String get timeclockPullAuth;
+
+  /// No description provided for @timeclockPullAuthNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get timeclockPullAuthNone;
+
+  /// No description provided for @timeclockPullPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu / token'**
+  String get timeclockPullPassword;
+
+  /// No description provided for @timeclockPullInterval.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chu kỳ gọi (giây)'**
+  String get timeclockPullInterval;
+
+  /// No description provided for @timeclockPullWindow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cửa sổ lấy (phút)'**
+  String get timeclockPullWindow;
+
+  /// No description provided for @timeclockPullLoginUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ đăng nhập lấy token'**
+  String get timeclockPullLoginUrl;
+
+  /// No description provided for @timeclockPullLoginBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thân yêu cầu đăng nhập'**
+  String get timeclockPullLoginBody;
+
+  /// No description provided for @timeclockPullTokenPath.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường dẫn token trong phản hồi'**
+  String get timeclockPullTokenPath;
+
+  /// No description provided for @timeclockPullTokenHeader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoặc tên header chứa token'**
+  String get timeclockPullTokenHeader;
+
+  /// No description provided for @timeclockPullPageSize.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số bản ghi mỗi trang'**
+  String get timeclockPullPageSize;
+
+  /// No description provided for @timeclockPullMaxPages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số trang tối đa'**
+  String get timeclockPullMaxPages;
+
+  /// No description provided for @timeclockTestTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử cấu hình'**
+  String get timeclockTestTitle;
+
+  /// No description provided for @timeclockTestSample.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu mẫu từ máy'**
+  String get timeclockTestSample;
+
+  /// No description provided for @timeclockTestRun.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử'**
+  String get timeclockTestRun;
+
+  /// No description provided for @timeclockTestResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc được {valid}/{total} dòng'**
+  String timeclockTestResult(int valid, int total);
+
+  /// No description provided for @timeclockDevStatusDisabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt'**
+  String get timeclockDevStatusDisabled;
+
+  /// No description provided for @timeclockDevStatusNever.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa kết nối'**
+  String get timeclockDevStatusNever;
+
+  /// No description provided for @timeclockDevStatusOnline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang hoạt động'**
+  String get timeclockDevStatusOnline;
+
+  /// No description provided for @timeclockDevStatusOffline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất kết nối'**
+  String get timeclockDevStatusOffline;
+
+  /// No description provided for @timeclockDevStatusError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get timeclockDevStatusError;
+
+  /// No description provided for @timeclockVendorZk.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKTeco'**
+  String get timeclockVendorZk;
+
+  /// No description provided for @timeclockVendorGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'HTTP'**
+  String get timeclockVendorGeneric;
+
+  /// No description provided for @timeclockVendorPull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gọi vào'**
+  String get timeclockVendorPull;
+
+  /// No description provided for @timeclockPollNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gọi ngay'**
+  String get timeclockPollNow;
+
+  /// No description provided for @timeclockPollResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận {received} lượt, ghi vào công {applied}'**
+  String timeclockPollResult(int received, int applied);
+
+  /// No description provided for @timeclockLastPoll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gọi lần cuối: {time}'**
+  String timeclockLastPoll(String time);
+
+  /// No description provided for @timeclockRegenToken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo lại mã'**
+  String get timeclockRegenToken;
+
+  /// No description provided for @timeclockRegenPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã cũ sẽ ngừng dùng được. Tạo lại mã mới?'**
+  String get timeclockRegenPrompt;
+
+  /// No description provided for @timeclockTokenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ nhận dữ liệu'**
+  String get timeclockTokenTitle;
+
+  /// No description provided for @timeclockCopy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get timeclockCopy;
+
+  /// No description provided for @timeclockCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép'**
+  String get timeclockCopied;
+
+  /// No description provided for @timeclockPullErrHttp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy trả lỗi {code}'**
+  String timeclockPullErrHttp(String code);
+
+  /// No description provided for @timeclockPullErrTimeout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết thời gian chờ'**
+  String get timeclockPullErrTimeout;
+
+  /// No description provided for @timeclockPullErrConnect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được tới máy'**
+  String get timeclockPullErrConnect;
+
+  /// No description provided for @timeclockPullErrBlocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ bị chặn'**
+  String get timeclockPullErrBlocked;
+
+  /// No description provided for @timeclockPullErrDns.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy tên máy'**
+  String get timeclockPullErrDns;
+
+  /// No description provided for @timeclockPullErrBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu trả về không đọc được'**
+  String get timeclockPullErrBody;
+
+  /// No description provided for @timeclockPullErrLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập lỗi: {detail}'**
+  String timeclockPullErrLogin(String detail);
+
+  /// No description provided for @timeclockPullErrTruncated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lấy chưa hết (chạm giới hạn số trang)'**
+  String get timeclockPullErrTruncated;
+
+  /// No description provided for @timeclockPullErrSecret.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần nhập lại mật khẩu'**
+  String get timeclockPullErrSecret;
+
+  /// No description provided for @timeclockPullErrOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi: {code}'**
+  String timeclockPullErrOther(String code);
+
+  /// No description provided for @timeclockPullErrAuth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai mật khẩu hoặc chưa được cấp quyền'**
+  String get timeclockPullErrAuth;
+
+  /// No description provided for @timeclockPullErrClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối bị đóng'**
+  String get timeclockPullErrClosed;
+
+  /// No description provided for @timeclockPullErrProtocol.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy trả dữ liệu không đúng giao thức'**
+  String get timeclockPullErrProtocol;
+
+  /// No description provided for @timeclockPullErrDevice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy báo lỗi'**
+  String get timeclockPullErrDevice;
+
+  /// No description provided for @timeclockPullErrTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu quá lớn'**
+  String get timeclockPullErrTooLarge;
+
+  /// No description provided for @timeclockPullErrIngest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lượt quẹt không thành công'**
+  String get timeclockPullErrIngest;
+
+  /// No description provided for @timeclockPullErrConfig.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấu hình chưa hợp lệ'**
+  String get timeclockPullErrConfig;
+
+  /// No description provided for @timeclockPullErrTls.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi chứng chỉ bảo mật (TLS)'**
+  String get timeclockPullErrTls;
+
+  /// No description provided for @timeclockVendorZkTcp.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKTeco (TCP 4370)'**
+  String get timeclockVendorZkTcp;
+
+  /// No description provided for @timeclockVendorWebSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'WebSocket'**
+  String get timeclockVendorWebSocket;
+
+  /// No description provided for @timeclockVendorMqtt.
+  ///
+  /// In vi, this message translates to:
+  /// **'MQTT'**
+  String get timeclockVendorMqtt;
+
+  /// No description provided for @auditActTimeclockDeviceTest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử kết nối máy chấm công'**
+  String get auditActTimeclockDeviceTest;
+
+  /// No description provided for @timeclockPullLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập lấy token'**
+  String get timeclockPullLogin;
+
+  /// No description provided for @timeclockPullPaging.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân trang'**
+  String get timeclockPullPaging;
 }
 
 class _AppLocalizationsDelegate

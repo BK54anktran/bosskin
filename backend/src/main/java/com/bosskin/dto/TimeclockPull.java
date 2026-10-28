@@ -1,0 +1,61 @@
+package com.bosskin.dto;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.Map;
+
+/**
+ * Cấu hình để server gọi vào máy / phần mềm hãng lấy lượt quẹt (V61). Phản hồi được đọc bằng {@link TimeclockMapping} của máy.
+ *
+ * <p>Trong địa chỉ, giá trị header và thân có thể dùng: {@code {from}}, {@code {to}} (giờ địa phương công ty, định dạng
+ * {@code placeholderFormat}, mặc định {@code yyyy-MM-dd'T'HH:mm:ss}; dùng {@code xxx} trong mẫu để kèm múi giờ),
+ * {@code {fromEpoch}}, {@code {toEpoch}} (giây), {@code {username}}, {@code {password}} (tên đăng nhập / mật khẩu đã lưu — để đặt khoá API vào
+ * header hoặc tham số), {@code {token}} (sau bước đăng nhập), {@code {page}}, {@code {offset}}, {@code {pageSize}} (phân trang). Khoảng thời gian = từ (bây giờ − {@code windowMinutes}) tới bây giờ; lượt đã có thì bỏ qua nên cửa sổ gối nhau là an toàn.
+ * Không hỗ trợ kết nối WebSocket (máy chỉ đẩy qua WebSocket thì chưa dùng được).
+ */
+@Getter @Setter @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class TimeclockPull {
+    public static final String NONE = "NONE";
+    public static final String BASIC = "BASIC";
+    public static final String DIGEST = "DIGEST";
+    public static final String BEARER = "BEARER";
+
+    private String url;
+    /** GET (mặc định) hoặc POST. */
+    private String method;
+    private Map<String, String> headers;
+    /** Thân yêu cầu (POST), có thể chứa {from} / {to}. */
+    private String body;
+    private String authType;
+    private String username;
+    /** Mật khẩu (BASIC / DIGEST) hoặc token (BEARER): chỉ nhận vào, không bao giờ trả ra. */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
+    /** Chu kỳ gọi, giây (30–86400, mặc định 300). */
+    private Integer intervalSeconds;
+    /** Lấy dữ liệu của bao nhiêu phút gần nhất (10–44640, mặc định 1440). */
+    private Integer windowMinutes;
+    private String placeholderFormat;
+    /** Múi giờ của {from}/{to}: COMPANY (mặc định), UTC, tên IANA hoặc độ lệch. */
+    private String placeholderZone;
+
+    // ── Đăng nhập lấy token trước khi gọi (tuỳ chọn) ──
+    /** Có địa chỉ này thì mỗi lần gọi server đăng nhập trước, lấy token (đường dẫn trong JSON phản hồi, hoặc header phản hồi) rồi dùng {@code {token}}. */
+    private String loginUrl;
+    private String loginMethod;
+    private String loginBody;
+    /** Đường dẫn chấm tới token trong JSON phản hồi đăng nhập. */
+    private String tokenPath;
+    /** Hoặc tên header phản hồi chứa token / mã phiên. */
+    private String tokenHeader;
+
+    // ── Phân trang (tuỳ chọn) ──
+    /** Số bản ghi mỗi trang; có giá trị thì gọi lặp ({@code {page}} từ 1, {@code {offset}} từ 0, {@code {pageSize}}) tới khi trang thiếu / rỗng hoặc đủ {@code maxPages}. */
+    private Integer pageSize;
+    private Integer maxPages;
+}

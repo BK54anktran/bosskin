@@ -61,6 +61,8 @@ const _deptScopeablePerms = {
   'ROLE_VIEW',
   'USER_MANAGE',
   'WORKFLOW_VIEW',
+  'TIMECLOCK_VIEW',
+  'KPI_VIEW',
 };
 
 const _selfScopePerms = {

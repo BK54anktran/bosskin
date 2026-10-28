@@ -6818,6 +6818,336 @@ class AppLocalizationsEn extends AppLocalizations {
       'Custom workflows (request templates + approval chain)';
 
   @override
+  String get featureKpi =>
+      'Custom KPI (indicators, targets, entries, variables for payroll formulas)';
+
+  @override
+  String get kpiTitle => 'KPI';
+
+  @override
+  String get kpiTabEntries => 'Entries & results';
+
+  @override
+  String get kpiTabSets => 'KPI sets';
+
+  @override
+  String get kpiTabAssign => 'Assignment & targets';
+
+  @override
+  String get kpiSettingEnabled => 'Enable KPI for the company';
+
+  @override
+  String get kpiSelectSet => 'KPI set';
+
+  @override
+  String get kpiPeriod => 'Period';
+
+  @override
+  String kpiPeriodItem(int month, int year) {
+    return 'Month $month / $year';
+  }
+
+  @override
+  String get kpiAllEmployees => 'All employees';
+
+  @override
+  String get kpiAddEntry => 'Add entry';
+
+  @override
+  String get kpiEditEntry => 'Edit entry';
+
+  @override
+  String get kpiDeleteEntryConfirm => 'Delete this KPI entry?';
+
+  @override
+  String get kpiNoSets => 'No KPI sets yet';
+
+  @override
+  String get kpiNoEntries => 'No entries yet';
+
+  @override
+  String get kpiNoResults => 'No employee is assigned KPI in this period';
+
+  @override
+  String get kpiDate => 'Date';
+
+  @override
+  String get kpiEmployee => 'Employee';
+
+  @override
+  String get kpiFiles => 'Files';
+
+  @override
+  String get kpiAddFile => 'Add file';
+
+  @override
+  String kpiGradeFactor(String grade, String factor) {
+    return 'Grade $grade · factor $factor';
+  }
+
+  @override
+  String kpiBelowScale(String factor) {
+    return 'Below scale · factor $factor';
+  }
+
+  @override
+  String kpiIndicatorProgress(
+      String label, String actual, String target, String percent) {
+    return '$label $actual / $target ($percent%)';
+  }
+
+  @override
+  String kpiIndicatorNoTarget(String label) {
+    return '$label: no target set';
+  }
+
+  @override
+  String get kpiAddSet => 'Add KPI set';
+
+  @override
+  String kpiDeleteSetConfirm(String name) {
+    return 'Delete KPI set \"$name\"?';
+  }
+
+  @override
+  String get kpiSetCode => 'KPI set code';
+
+  @override
+  String get kpiSetName => 'KPI set name';
+
+  @override
+  String get kpiPeriodType => 'Period type';
+
+  @override
+  String get kpiPeriodMonthly => 'Monthly';
+
+  @override
+  String get kpiPeriodQuarterly => 'Quarterly';
+
+  @override
+  String get kpiPeriodYearly => 'Yearly';
+
+  @override
+  String get kpiCalcMonths => 'Result months';
+
+  @override
+  String get kpiActive => 'In use';
+
+  @override
+  String get kpiInactive => 'Inactive';
+
+  @override
+  String get kpiSelfEntry => 'Let employees record for themselves';
+
+  @override
+  String get kpiSectionFields => 'Content (entry fields)';
+
+  @override
+  String get kpiAddField => 'Add field';
+
+  @override
+  String get kpiFieldLabel => 'Field name';
+
+  @override
+  String get kpiFieldCode => 'Variable code';
+
+  @override
+  String get kpiFieldType => 'Type';
+
+  @override
+  String get kpiFieldAgg => 'Aggregation';
+
+  @override
+  String get kpiRequired => 'Required';
+
+  @override
+  String get kpiOptionsLabel => 'Options (one per line: name=numeric value)';
+
+  @override
+  String get kpiTypeNumber => 'Number';
+
+  @override
+  String get kpiTypeMoney => 'Money';
+
+  @override
+  String get kpiTypePercent => 'Percent';
+
+  @override
+  String get kpiTypeText => 'Short text';
+
+  @override
+  String get kpiTypeTextarea => 'Long text';
+
+  @override
+  String get kpiTypeDate => 'Date';
+
+  @override
+  String get kpiTypeBool => 'Yes / no';
+
+  @override
+  String get kpiTypeSelect => 'Select one';
+
+  @override
+  String get kpiTypeFile => 'Image / file';
+
+  @override
+  String get kpiAggSum => 'Sum';
+
+  @override
+  String get kpiAggAvg => 'Average';
+
+  @override
+  String get kpiAggCount => 'Count';
+
+  @override
+  String get kpiAggMin => 'Minimum';
+
+  @override
+  String get kpiAggMax => 'Maximum';
+
+  @override
+  String get kpiAggLast => 'Latest';
+
+  @override
+  String get kpiSectionIndicators => 'Targets (indicators, weights total 100%)';
+
+  @override
+  String get kpiAddIndicator => 'Add indicator';
+
+  @override
+  String get kpiIndicatorLabel => 'Indicator name';
+
+  @override
+  String get kpiIndicatorCode => 'Indicator code';
+
+  @override
+  String get kpiIndicatorField => 'Source field';
+
+  @override
+  String get kpiWeight => 'Weight (%)';
+
+  @override
+  String get kpiDirection => 'Direction';
+
+  @override
+  String get kpiHigherBetter => 'Higher is better';
+
+  @override
+  String get kpiLowerBetter => 'Lower is better';
+
+  @override
+  String get kpiCapPercent => 'Completion cap (%)';
+
+  @override
+  String get kpiSectionScale => 'Reward scale';
+
+  @override
+  String get kpiAddScaleStep => 'Add step';
+
+  @override
+  String get kpiScaleFrom => 'From score ≥ (%)';
+
+  @override
+  String get kpiScaleFactor => 'Factor';
+
+  @override
+  String get kpiScaleLabel => 'Grade';
+
+  @override
+  String get kpiViewRoles => 'Roles that can view (empty = KPI managers only)';
+
+  @override
+  String get kpiWriteRoles =>
+      'Roles that can record (empty = KPI managers only)';
+
+  @override
+  String get kpiAssignEmployee => 'Assign employee';
+
+  @override
+  String get kpiFromDate => 'From date';
+
+  @override
+  String get kpiToDate => 'To date';
+
+  @override
+  String get kpiColRange => 'Applies from – to';
+
+  @override
+  String get kpiUntilNow => 'now';
+
+  @override
+  String get kpiTargetNotSet => 'not set';
+
+  @override
+  String get kpiSetTargets => 'Set targets';
+
+  @override
+  String kpiTargetsOf(String name) {
+    return 'Targets: $name';
+  }
+
+  @override
+  String kpiUnassignConfirm(String name) {
+    return 'Remove KPI assignment of $name?';
+  }
+
+  @override
+  String get kpiNoAssignments => 'No employees assigned';
+
+  @override
+  String get permModuleKpi => 'KPI';
+
+  @override
+  String get permUiKpiSelf => 'My KPI menu';
+
+  @override
+  String get permDescKpiSelf => 'View your own KPI';
+
+  @override
+  String get permUiKpiView => 'View employee KPI';
+
+  @override
+  String get permDescKpiView =>
+      'View employees\' KPI within the department scope (and each set\'s viewer roles)';
+
+  @override
+  String get permUiKpiManage => 'Manage KPI';
+
+  @override
+  String get permDescKpiManage =>
+      'Build KPI sets, assign KPI to employees, set targets, turn KPI on / off';
+
+  @override
+  String get auditActKpiSetCreate => 'Create KPI set';
+
+  @override
+  String get auditActKpiSetUpdate => 'Update KPI set';
+
+  @override
+  String get auditActKpiSetDelete => 'Delete KPI set';
+
+  @override
+  String get auditActKpiAssign => 'Assign KPI to employee';
+
+  @override
+  String get auditActKpiUnassign => 'Unassign KPI';
+
+  @override
+  String get auditActKpiTargetSet => 'Set KPI target';
+
+  @override
+  String get auditActKpiEntryCreate => 'Add KPI entry';
+
+  @override
+  String get auditActKpiEntryUpdate => 'Edit KPI entry';
+
+  @override
+  String get auditActKpiEntryDelete => 'Delete KPI entry';
+
+  @override
+  String get auditActKpiFileView => 'View KPI file';
+
+  @override
   String get wfTitle => 'Workflows';
 
   @override
@@ -6969,6 +7299,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wfTplActive => 'In use';
+
+  @override
+  String get wfTplSubmitRoles => 'Roles who can submit (empty = everyone)';
+
+  @override
+  String get wfTplViewRoles => 'Roles who can view (empty = everyone)';
 
   @override
   String get wfTplInactive => 'Paused';
@@ -7199,4 +7535,485 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActWorkflowActionRetry => 'Workflow action retried';
+
+  @override
+  String get featureTimeclock => 'Time clock devices';
+
+  @override
+  String get permModuleTimeclock => 'Time clocks';
+
+  @override
+  String get permUiTimeclockView => 'View time clocks and punches';
+
+  @override
+  String get permDescTimeclockView =>
+      'See the time clock devices and employees\' punches within the selected department scope';
+
+  @override
+  String get permUiTimeclockManage => 'Manage time clocks';
+
+  @override
+  String get permDescTimeclockManage =>
+      'Add / edit / disable time clocks, assign unmapped codes to employees, reprocess punches (needs company-wide view)';
+
+  @override
+  String get auditActTimeclockDeviceCreate => 'Add time clock';
+
+  @override
+  String get auditActTimeclockDeviceUpdate => 'Edit time clock';
+
+  @override
+  String get auditActTimeclockDeviceDelete => 'Delete time clock';
+
+  @override
+  String get auditActTimeclockAssign => 'Assign time clock code to employee';
+
+  @override
+  String get auditActTimeclockReprocess => 'Reprocess time clock punches';
+
+  @override
+  String get timeclockTitle => 'Time clocks';
+
+  @override
+  String get timeclockTabPunches => 'Punches';
+
+  @override
+  String get timeclockTabDevices => 'Devices';
+
+  @override
+  String get timeclockTabUnmapped => 'Unmapped codes';
+
+  @override
+  String get timeclockStatusApplied => 'Recorded';
+
+  @override
+  String get timeclockStatusDuplicate => 'Duplicate';
+
+  @override
+  String get timeclockStatusUnmapped => 'Unmapped';
+
+  @override
+  String get timeclockStatusRejected => 'Rejected';
+
+  @override
+  String get timeclockDevice => 'Device';
+
+  @override
+  String get timeclockReprocess => 'Reprocess';
+
+  @override
+  String get timeclockPunchesEmpty => 'No punches in this range';
+
+  @override
+  String get timeclockDeviceAdd => 'Add device';
+
+  @override
+  String get timeclockDeviceEdit => 'Edit device';
+
+  @override
+  String get timeclockSerial => 'Serial number';
+
+  @override
+  String get timeclockSerialInvalid =>
+      'Serial number: letters, digits and _ . - (4–40 characters)';
+
+  @override
+  String get timeclockDeviceName => 'Device name';
+
+  @override
+  String get timeclockAcceptFrom => 'Accept punches from';
+
+  @override
+  String get timeclockDeviceActive => 'In use';
+
+  @override
+  String get timeclockDeviceInactive => 'Disabled';
+
+  @override
+  String get timeclockDevicesEmpty => 'No time clocks yet';
+
+  @override
+  String get timeclockUnmappedEmpty => 'No unmapped codes';
+
+  @override
+  String get timeclockAssign => 'Assign employee';
+
+  @override
+  String get empTimeclockCode => 'Time clock code';
+
+  @override
+  String timeclockReprocessResult(int applied, int rejected) {
+    return '$applied recorded, $rejected still rejected';
+  }
+
+  @override
+  String timeclockDeviceDeletePrompt(String name) {
+    return 'Delete device \"$name\"?';
+  }
+
+  @override
+  String timeclockLastSeen(String time) {
+    return 'Last connected: $time';
+  }
+
+  @override
+  String timeclockAcceptFromValue(String date) {
+    return 'Accepting punches from $date';
+  }
+
+  @override
+  String timeclockAssignTitle(String code) {
+    return 'Assign code $code to an employee';
+  }
+
+  @override
+  String timeclockUnmappedInfo(int count, String time) {
+    return '$count punches · latest $time';
+  }
+
+  @override
+  String get timeclockModePush => 'Device pushes to server';
+
+  @override
+  String get timeclockModePull => 'Server calls the device';
+
+  @override
+  String get timeclockTemplate => 'Template';
+
+  @override
+  String get timeclockTemplateCustom => 'Custom';
+
+  @override
+  String get timeclockTplZktecoAdms => 'ZKTeco (ADMS)';
+
+  @override
+  String get timeclockTplJsonFlat => 'JSON';
+
+  @override
+  String get timeclockTplCsvHeader => 'CSV';
+
+  @override
+  String get timeclockTplQueryParams => 'URL parameters';
+
+  @override
+  String get timeclockTplHikvision => 'Hikvision (ISAPI)';
+
+  @override
+  String get timeclockTplZkbio => 'ZKBio Time';
+
+  @override
+  String get timeclockTplBiostar => 'Suprema BioStar 2';
+
+  @override
+  String get timeclockFieldScheme => 'Protocol';
+
+  @override
+  String get timeclockTplZktecoTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockTplWebSocket => 'WebSocket (continuous messages)';
+
+  @override
+  String get timeclockTplMqtt => 'MQTT (subscribe to a topic on a broker)';
+
+  @override
+  String get timeclockFieldPort => 'Port';
+
+  @override
+  String get timeclockFieldCommKey => 'Device connection password (if any)';
+
+  @override
+  String get timeclockFieldUrl => 'Address (ws:// or wss://)';
+
+  @override
+  String get timeclockFieldToken => 'Token (if any)';
+
+  @override
+  String get timeclockFieldBrokerUrl => 'Broker address (tcp:// or ssl://)';
+
+  @override
+  String get timeclockFieldTopic => 'Topic';
+
+  @override
+  String get timeclockTestConnection => 'Test connection';
+
+  @override
+  String get timeclockTestOk => 'Connected';
+
+  @override
+  String timeclockTestOkRows(int count) {
+    return 'Connected, the device holds $count records';
+  }
+
+  @override
+  String get timeclockTestOkNoMessages => 'Connected, no messages received yet';
+
+  @override
+  String get timeclockTestOkBroker =>
+      'Connected to the broker (does not prove the timeclock is sending)';
+
+  @override
+  String timeclockTestFailed(String detail) {
+    return 'Could not connect: $detail';
+  }
+
+  @override
+  String timeclockLastSyncOk(String time) {
+    return 'Last successful sync: $time';
+  }
+
+  @override
+  String get timeclockFieldHostName => 'Device address (IP or name)';
+
+  @override
+  String get timeclockFieldHost => 'Device address (IP:port)';
+
+  @override
+  String get timeclockFieldUsername => 'Username';
+
+  @override
+  String get timeclockFieldPassword => 'Password';
+
+  @override
+  String get timeclockAdvanced => 'Advanced settings';
+
+  @override
+  String get timeclockMappingTitle => 'How to read the data';
+
+  @override
+  String get timeclockMapFormat => 'Data format';
+
+  @override
+  String get timeclockMapFormatQuery => 'URL / form parameters';
+
+  @override
+  String get timeclockMapRecordsPath => 'Records list path';
+
+  @override
+  String get timeclockMapCodeField => 'Employee code field';
+
+  @override
+  String get timeclockMapTimeField => 'Time field';
+
+  @override
+  String get timeclockMapDateField => 'Date field (if separate)';
+
+  @override
+  String get timeclockMapDelimiter => 'Delimiter';
+
+  @override
+  String get timeclockMapHasHeader => 'Has header row';
+
+  @override
+  String get timeclockMapTimeFormat => 'Time format';
+
+  @override
+  String get timeclockMapTimeFormatEpochS => 'Epoch (seconds)';
+
+  @override
+  String get timeclockMapTimeFormatEpochMs => 'Epoch (milliseconds)';
+
+  @override
+  String get timeclockMapTimeFormatPattern => 'Custom pattern';
+
+  @override
+  String get timeclockMapTimePattern => 'Time pattern';
+
+  @override
+  String get timeclockMapTimeZone => 'Data time zone';
+
+  @override
+  String get timeclockPullTitle => 'How to call the device';
+
+  @override
+  String get timeclockPullUrl => 'Request URL (http or https)';
+
+  @override
+  String get timeclockPullMethod => 'Method';
+
+  @override
+  String get timeclockPullHeaders => 'Headers (one per line: Name: value)';
+
+  @override
+  String get timeclockPullBody => 'Request body';
+
+  @override
+  String get timeclockPullAuth => 'Authentication';
+
+  @override
+  String get timeclockPullAuthNone => 'None';
+
+  @override
+  String get timeclockPullPassword => 'Password / token';
+
+  @override
+  String get timeclockPullInterval => 'Call interval (seconds)';
+
+  @override
+  String get timeclockPullWindow => 'Fetch window (min)';
+
+  @override
+  String get timeclockPullLoginUrl => 'Login URL for a token';
+
+  @override
+  String get timeclockPullLoginBody => 'Login request body';
+
+  @override
+  String get timeclockPullTokenPath => 'Token path in the response';
+
+  @override
+  String get timeclockPullTokenHeader => 'Or response header holding the token';
+
+  @override
+  String get timeclockPullPageSize => 'Records per page';
+
+  @override
+  String get timeclockPullMaxPages => 'Max pages';
+
+  @override
+  String get timeclockTestTitle => 'Test the configuration';
+
+  @override
+  String get timeclockTestSample => 'Sample data from the device';
+
+  @override
+  String get timeclockTestRun => 'Test';
+
+  @override
+  String timeclockTestResult(int valid, int total) {
+    return 'Read $valid/$total rows';
+  }
+
+  @override
+  String get timeclockDevStatusDisabled => 'Disabled';
+
+  @override
+  String get timeclockDevStatusNever => 'Never connected';
+
+  @override
+  String get timeclockDevStatusOnline => 'Online';
+
+  @override
+  String get timeclockDevStatusOffline => 'Offline';
+
+  @override
+  String get timeclockDevStatusError => 'Error';
+
+  @override
+  String get timeclockVendorZk => 'ZKTeco';
+
+  @override
+  String get timeclockVendorGeneric => 'HTTP';
+
+  @override
+  String get timeclockVendorPull => 'Pull';
+
+  @override
+  String get timeclockPollNow => 'Call now';
+
+  @override
+  String timeclockPollResult(int received, int applied) {
+    return 'Received $received punches, applied $applied';
+  }
+
+  @override
+  String timeclockLastPoll(String time) {
+    return 'Last call: $time';
+  }
+
+  @override
+  String get timeclockRegenToken => 'Regenerate token';
+
+  @override
+  String get timeclockRegenPrompt =>
+      'The old token will stop working. Generate a new one?';
+
+  @override
+  String get timeclockTokenTitle => 'Data receiving URL';
+
+  @override
+  String get timeclockCopy => 'Copy';
+
+  @override
+  String get timeclockCopied => 'Copied';
+
+  @override
+  String timeclockPullErrHttp(String code) {
+    return 'Device returned $code';
+  }
+
+  @override
+  String get timeclockPullErrTimeout => 'Timed out';
+
+  @override
+  String get timeclockPullErrConnect => 'Cannot connect to the device';
+
+  @override
+  String get timeclockPullErrBlocked => 'Address is blocked';
+
+  @override
+  String get timeclockPullErrDns => 'Host not found';
+
+  @override
+  String get timeclockPullErrBody => 'Response could not be read';
+
+  @override
+  String timeclockPullErrLogin(String detail) {
+    return 'Login failed: $detail';
+  }
+
+  @override
+  String get timeclockPullErrTruncated =>
+      'Not fully fetched (page limit reached)';
+
+  @override
+  String get timeclockPullErrSecret => 'Password must be re-entered';
+
+  @override
+  String timeclockPullErrOther(String code) {
+    return 'Error: $code';
+  }
+
+  @override
+  String get timeclockPullErrAuth => 'Wrong password or not authorised';
+
+  @override
+  String get timeclockPullErrClosed => 'Connection closed';
+
+  @override
+  String get timeclockPullErrProtocol =>
+      'The device sent data that does not follow the protocol';
+
+  @override
+  String get timeclockPullErrDevice => 'The device reported an error';
+
+  @override
+  String get timeclockPullErrTooLarge => 'Data too large';
+
+  @override
+  String get timeclockPullErrIngest => 'Saving the punch failed';
+
+  @override
+  String get timeclockPullErrConfig => 'The configuration is not valid';
+
+  @override
+  String get timeclockPullErrTls => 'Security certificate (TLS) error';
+
+  @override
+  String get timeclockVendorZkTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockVendorWebSocket => 'WebSocket';
+
+  @override
+  String get timeclockVendorMqtt => 'MQTT';
+
+  @override
+  String get auditActTimeclockDeviceTest => 'Test timeclock connection';
+
+  @override
+  String get timeclockPullLogin => 'Log in to get a token';
+
+  @override
+  String get timeclockPullPaging => 'Paging';
 }

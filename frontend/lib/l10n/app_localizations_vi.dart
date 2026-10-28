@@ -6800,6 +6800,335 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureWorkflow => 'Quy trình tự tạo (mẫu đơn + chuỗi duyệt)';
 
   @override
+  String get featureKpi =>
+      'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)';
+
+  @override
+  String get kpiTitle => 'KPI';
+
+  @override
+  String get kpiTabEntries => 'Bản ghi & kết quả';
+
+  @override
+  String get kpiTabSets => 'Bộ KPI';
+
+  @override
+  String get kpiTabAssign => 'Áp dụng & mục tiêu';
+
+  @override
+  String get kpiSettingEnabled => 'Bật KPI cho công ty';
+
+  @override
+  String get kpiSelectSet => 'Bộ KPI';
+
+  @override
+  String get kpiPeriod => 'Kỳ';
+
+  @override
+  String kpiPeriodItem(int month, int year) {
+    return 'Tháng $month / $year';
+  }
+
+  @override
+  String get kpiAllEmployees => 'Tất cả nhân viên';
+
+  @override
+  String get kpiAddEntry => 'Thêm bản ghi';
+
+  @override
+  String get kpiEditEntry => 'Sửa bản ghi';
+
+  @override
+  String get kpiDeleteEntryConfirm => 'Xoá bản ghi KPI này?';
+
+  @override
+  String get kpiNoSets => 'Chưa có bộ KPI nào';
+
+  @override
+  String get kpiNoEntries => 'Chưa có bản ghi nào';
+
+  @override
+  String get kpiNoResults => 'Kỳ này chưa có nhân viên nào được gán KPI';
+
+  @override
+  String get kpiDate => 'Ngày';
+
+  @override
+  String get kpiEmployee => 'Nhân viên';
+
+  @override
+  String get kpiFiles => 'Tệp';
+
+  @override
+  String get kpiAddFile => 'Thêm tệp';
+
+  @override
+  String kpiGradeFactor(String grade, String factor) {
+    return 'Loại $grade · hệ số $factor';
+  }
+
+  @override
+  String kpiBelowScale(String factor) {
+    return 'Chưa đạt · hệ số $factor';
+  }
+
+  @override
+  String kpiIndicatorProgress(
+      String label, String actual, String target, String percent) {
+    return '$label $actual / $target ($percent%)';
+  }
+
+  @override
+  String kpiIndicatorNoTarget(String label) {
+    return '$label: chưa đặt mục tiêu';
+  }
+
+  @override
+  String get kpiAddSet => 'Thêm bộ KPI';
+
+  @override
+  String kpiDeleteSetConfirm(String name) {
+    return 'Xoá bộ KPI \"$name\"?';
+  }
+
+  @override
+  String get kpiSetCode => 'Mã bộ KPI';
+
+  @override
+  String get kpiSetName => 'Tên bộ KPI';
+
+  @override
+  String get kpiPeriodType => 'Kỳ tính';
+
+  @override
+  String get kpiPeriodMonthly => 'Theo tháng';
+
+  @override
+  String get kpiPeriodQuarterly => 'Theo quý';
+
+  @override
+  String get kpiPeriodYearly => 'Theo năm';
+
+  @override
+  String get kpiCalcMonths => 'Tháng tính';
+
+  @override
+  String get kpiActive => 'Đang dùng';
+
+  @override
+  String get kpiInactive => 'Tạm ngưng';
+
+  @override
+  String get kpiSelfEntry => 'Cho nhân viên tự ghi cho mình';
+
+  @override
+  String get kpiSectionFields => 'Nội dung (các trường nhập)';
+
+  @override
+  String get kpiAddField => 'Thêm trường';
+
+  @override
+  String get kpiFieldLabel => 'Tên trường';
+
+  @override
+  String get kpiFieldCode => 'Mã biến';
+
+  @override
+  String get kpiFieldType => 'Loại';
+
+  @override
+  String get kpiFieldAgg => 'Cách gộp';
+
+  @override
+  String get kpiRequired => 'Bắt buộc';
+
+  @override
+  String get kpiOptionsLabel => 'Lựa chọn (mỗi dòng: tên=giá trị số)';
+
+  @override
+  String get kpiTypeNumber => 'Số';
+
+  @override
+  String get kpiTypeMoney => 'Tiền';
+
+  @override
+  String get kpiTypePercent => 'Phần trăm';
+
+  @override
+  String get kpiTypeText => 'Văn bản ngắn';
+
+  @override
+  String get kpiTypeTextarea => 'Văn bản dài';
+
+  @override
+  String get kpiTypeDate => 'Ngày';
+
+  @override
+  String get kpiTypeBool => 'Có / không';
+
+  @override
+  String get kpiTypeSelect => 'Chọn một';
+
+  @override
+  String get kpiTypeFile => 'Ảnh / tệp';
+
+  @override
+  String get kpiAggSum => 'Tổng';
+
+  @override
+  String get kpiAggAvg => 'Trung bình';
+
+  @override
+  String get kpiAggCount => 'Đếm';
+
+  @override
+  String get kpiAggMin => 'Nhỏ nhất';
+
+  @override
+  String get kpiAggMax => 'Lớn nhất';
+
+  @override
+  String get kpiAggLast => 'Mới nhất';
+
+  @override
+  String get kpiSectionIndicators => 'Mục tiêu (chỉ tiêu, trọng số tổng 100%)';
+
+  @override
+  String get kpiAddIndicator => 'Thêm chỉ tiêu';
+
+  @override
+  String get kpiIndicatorLabel => 'Tên chỉ tiêu';
+
+  @override
+  String get kpiIndicatorCode => 'Mã chỉ tiêu';
+
+  @override
+  String get kpiIndicatorField => 'Trường nguồn';
+
+  @override
+  String get kpiWeight => 'Trọng số (%)';
+
+  @override
+  String get kpiDirection => 'Chiều';
+
+  @override
+  String get kpiHigherBetter => 'Cao tốt';
+
+  @override
+  String get kpiLowerBetter => 'Thấp tốt';
+
+  @override
+  String get kpiCapPercent => 'Trần hoàn thành (%)';
+
+  @override
+  String get kpiSectionScale => 'Thang mức thưởng';
+
+  @override
+  String get kpiAddScaleStep => 'Thêm bậc';
+
+  @override
+  String get kpiScaleFrom => 'Từ điểm ≥ (%)';
+
+  @override
+  String get kpiScaleFactor => 'Hệ số';
+
+  @override
+  String get kpiScaleLabel => 'Xếp loại';
+
+  @override
+  String get kpiViewRoles => 'Vai trò được xem (trống = chỉ quản lý KPI)';
+
+  @override
+  String get kpiWriteRoles => 'Vai trò được ghi (trống = chỉ quản lý KPI)';
+
+  @override
+  String get kpiAssignEmployee => 'Gán nhân viên';
+
+  @override
+  String get kpiFromDate => 'Từ ngày';
+
+  @override
+  String get kpiToDate => 'Đến ngày';
+
+  @override
+  String get kpiColRange => 'Áp dụng từ – đến';
+
+  @override
+  String get kpiUntilNow => 'nay';
+
+  @override
+  String get kpiTargetNotSet => 'chưa đặt';
+
+  @override
+  String get kpiSetTargets => 'Đặt mục tiêu';
+
+  @override
+  String kpiTargetsOf(String name) {
+    return 'Mục tiêu: $name';
+  }
+
+  @override
+  String kpiUnassignConfirm(String name) {
+    return 'Bỏ gán KPI của $name?';
+  }
+
+  @override
+  String get kpiNoAssignments => 'Chưa gán nhân viên nào';
+
+  @override
+  String get permModuleKpi => 'KPI';
+
+  @override
+  String get permUiKpiSelf => 'Menu KPI của tôi';
+
+  @override
+  String get permDescKpiSelf => 'Xem KPI của chính mình';
+
+  @override
+  String get permUiKpiView => 'Xem KPI nhân viên';
+
+  @override
+  String get permDescKpiView =>
+      'Xem KPI của nhân viên theo phạm vi phòng ban (và vai trò được xem của từng bộ)';
+
+  @override
+  String get permUiKpiManage => 'Quản lý KPI';
+
+  @override
+  String get permDescKpiManage =>
+      'Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI';
+
+  @override
+  String get auditActKpiSetCreate => 'Tạo bộ KPI';
+
+  @override
+  String get auditActKpiSetUpdate => 'Sửa bộ KPI';
+
+  @override
+  String get auditActKpiSetDelete => 'Xoá bộ KPI';
+
+  @override
+  String get auditActKpiAssign => 'Gán KPI cho nhân viên';
+
+  @override
+  String get auditActKpiUnassign => 'Bỏ gán KPI';
+
+  @override
+  String get auditActKpiTargetSet => 'Đặt mục tiêu KPI';
+
+  @override
+  String get auditActKpiEntryCreate => 'Ghi bản ghi KPI';
+
+  @override
+  String get auditActKpiEntryUpdate => 'Sửa bản ghi KPI';
+
+  @override
+  String get auditActKpiEntryDelete => 'Xoá bản ghi KPI';
+
+  @override
+  String get auditActKpiFileView => 'Xem tệp KPI';
+
+  @override
   String get wfTitle => 'Quy trình';
 
   @override
@@ -6951,6 +7280,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wfTplActive => 'Đang dùng';
+
+  @override
+  String get wfTplSubmitRoles => 'Vai trò được gửi (trống = tất cả)';
+
+  @override
+  String get wfTplViewRoles => 'Vai trò được xem (trống = tất cả)';
 
   @override
   String get wfTplInactive => 'Tạm ngưng';
@@ -7181,4 +7516,485 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get auditActWorkflowActionRetry =>
       'Thực thi lại hành động đơn quy trình';
+
+  @override
+  String get featureTimeclock => 'Máy chấm công';
+
+  @override
+  String get permModuleTimeclock => 'Máy chấm công';
+
+  @override
+  String get permUiTimeclockView => 'Xem máy chấm công và lượt quẹt';
+
+  @override
+  String get permDescTimeclockView =>
+      'Xem danh sách máy chấm công và lượt quẹt của nhân viên trong phạm vi phòng ban được chọn';
+
+  @override
+  String get permUiTimeclockManage => 'Quản lý máy chấm công';
+
+  @override
+  String get permDescTimeclockManage =>
+      'Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)';
+
+  @override
+  String get auditActTimeclockDeviceCreate => 'Thêm máy chấm công';
+
+  @override
+  String get auditActTimeclockDeviceUpdate => 'Sửa máy chấm công';
+
+  @override
+  String get auditActTimeclockDeviceDelete => 'Xoá máy chấm công';
+
+  @override
+  String get auditActTimeclockAssign => 'Gán mã máy chấm công cho nhân viên';
+
+  @override
+  String get auditActTimeclockReprocess => 'Xử lý lại lượt quẹt máy chấm công';
+
+  @override
+  String get timeclockTitle => 'Máy chấm công';
+
+  @override
+  String get timeclockTabPunches => 'Lượt quẹt';
+
+  @override
+  String get timeclockTabDevices => 'Máy';
+
+  @override
+  String get timeclockTabUnmapped => 'Mã chưa gán';
+
+  @override
+  String get timeclockStatusApplied => 'Đã ghi vào công';
+
+  @override
+  String get timeclockStatusDuplicate => 'Quẹt lặp';
+
+  @override
+  String get timeclockStatusUnmapped => 'Chưa gán mã';
+
+  @override
+  String get timeclockStatusRejected => 'Bị từ chối';
+
+  @override
+  String get timeclockDevice => 'Máy';
+
+  @override
+  String get timeclockReprocess => 'Xử lý lại';
+
+  @override
+  String get timeclockPunchesEmpty => 'Không có lượt quẹt nào trong khoảng này';
+
+  @override
+  String get timeclockDeviceAdd => 'Thêm máy';
+
+  @override
+  String get timeclockDeviceEdit => 'Sửa máy';
+
+  @override
+  String get timeclockSerial => 'Số serial';
+
+  @override
+  String get timeclockSerialInvalid =>
+      'Số serial gồm chữ, số, dấu _ . - (4–40 ký tự)';
+
+  @override
+  String get timeclockDeviceName => 'Tên máy';
+
+  @override
+  String get timeclockAcceptFrom => 'Nhận lượt quẹt từ ngày';
+
+  @override
+  String get timeclockDeviceActive => 'Đang dùng';
+
+  @override
+  String get timeclockDeviceInactive => 'Đã tắt';
+
+  @override
+  String get timeclockDevicesEmpty => 'Chưa có máy chấm công nào';
+
+  @override
+  String get timeclockUnmappedEmpty => 'Không có mã nào chưa gán';
+
+  @override
+  String get timeclockAssign => 'Gán nhân viên';
+
+  @override
+  String get empTimeclockCode => 'Mã chấm công';
+
+  @override
+  String timeclockReprocessResult(int applied, int rejected) {
+    return 'Đã ghi $applied lượt, $rejected lượt còn bị từ chối';
+  }
+
+  @override
+  String timeclockDeviceDeletePrompt(String name) {
+    return 'Xoá máy \"$name\"?';
+  }
+
+  @override
+  String timeclockLastSeen(String time) {
+    return 'Kết nối lần cuối: $time';
+  }
+
+  @override
+  String timeclockAcceptFromValue(String date) {
+    return 'Nhận lượt quẹt từ $date';
+  }
+
+  @override
+  String timeclockAssignTitle(String code) {
+    return 'Gán mã $code cho nhân viên';
+  }
+
+  @override
+  String timeclockUnmappedInfo(int count, String time) {
+    return '$count lượt · gần nhất $time';
+  }
+
+  @override
+  String get timeclockModePush => 'Máy đẩy lên server';
+
+  @override
+  String get timeclockModePull => 'Server gọi vào máy';
+
+  @override
+  String get timeclockTemplate => 'Mẫu';
+
+  @override
+  String get timeclockTemplateCustom => 'Tuỳ chỉnh';
+
+  @override
+  String get timeclockTplZktecoAdms => 'ZKTeco (ADMS)';
+
+  @override
+  String get timeclockTplJsonFlat => 'JSON';
+
+  @override
+  String get timeclockTplCsvHeader => 'CSV';
+
+  @override
+  String get timeclockTplQueryParams => 'Tham số URL';
+
+  @override
+  String get timeclockTplHikvision => 'Hikvision (ISAPI)';
+
+  @override
+  String get timeclockTplZkbio => 'ZKBio Time';
+
+  @override
+  String get timeclockTplBiostar => 'Suprema BioStar 2';
+
+  @override
+  String get timeclockFieldScheme => 'Giao thức';
+
+  @override
+  String get timeclockTplZktecoTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockTplWebSocket => 'WebSocket (nhận tin liên tục)';
+
+  @override
+  String get timeclockTplMqtt => 'MQTT (đăng ký chủ đề trên broker)';
+
+  @override
+  String get timeclockFieldPort => 'Cổng';
+
+  @override
+  String get timeclockFieldCommKey => 'Mật khẩu kết nối của máy (nếu có)';
+
+  @override
+  String get timeclockFieldUrl => 'Địa chỉ (ws:// hoặc wss://)';
+
+  @override
+  String get timeclockFieldToken => 'Token (nếu có)';
+
+  @override
+  String get timeclockFieldBrokerUrl => 'Địa chỉ broker (tcp:// hoặc ssl://)';
+
+  @override
+  String get timeclockFieldTopic => 'Chủ đề';
+
+  @override
+  String get timeclockTestConnection => 'Thử kết nối';
+
+  @override
+  String get timeclockTestOk => 'Kết nối được';
+
+  @override
+  String timeclockTestOkRows(int count) {
+    return 'Kết nối được, máy có $count bản ghi';
+  }
+
+  @override
+  String get timeclockTestOkNoMessages =>
+      'Kết nối được, chưa nhận được tin nào';
+
+  @override
+  String get timeclockTestOkBroker =>
+      'Kết nối được broker (chưa chứng minh máy chấm công đang gửi)';
+
+  @override
+  String timeclockTestFailed(String detail) {
+    return 'Không kết nối được: $detail';
+  }
+
+  @override
+  String timeclockLastSyncOk(String time) {
+    return 'Đồng bộ thành công lần cuối: $time';
+  }
+
+  @override
+  String get timeclockFieldHostName => 'Địa chỉ máy (IP hoặc tên)';
+
+  @override
+  String get timeclockFieldHost => 'Địa chỉ máy (IP:cổng)';
+
+  @override
+  String get timeclockFieldUsername => 'Tên đăng nhập';
+
+  @override
+  String get timeclockFieldPassword => 'Mật khẩu';
+
+  @override
+  String get timeclockAdvanced => 'Cài đặt nâng cao';
+
+  @override
+  String get timeclockMappingTitle => 'Cách đọc dữ liệu';
+
+  @override
+  String get timeclockMapFormat => 'Định dạng dữ liệu';
+
+  @override
+  String get timeclockMapFormatQuery => 'Tham số URL / form';
+
+  @override
+  String get timeclockMapRecordsPath => 'Đường dẫn danh sách bản ghi';
+
+  @override
+  String get timeclockMapCodeField => 'Trường mã nhân viên';
+
+  @override
+  String get timeclockMapTimeField => 'Trường giờ';
+
+  @override
+  String get timeclockMapDateField => 'Trường ngày (nếu tách riêng)';
+
+  @override
+  String get timeclockMapDelimiter => 'Dấu ngăn cách';
+
+  @override
+  String get timeclockMapHasHeader => 'Có dòng tiêu đề';
+
+  @override
+  String get timeclockMapTimeFormat => 'Định dạng giờ';
+
+  @override
+  String get timeclockMapTimeFormatEpochS => 'Epoch (giây)';
+
+  @override
+  String get timeclockMapTimeFormatEpochMs => 'Epoch (mili giây)';
+
+  @override
+  String get timeclockMapTimeFormatPattern => 'Mẫu tuỳ chỉnh';
+
+  @override
+  String get timeclockMapTimePattern => 'Mẫu giờ';
+
+  @override
+  String get timeclockMapTimeZone => 'Múi giờ của dữ liệu';
+
+  @override
+  String get timeclockPullTitle => 'Cách gọi vào máy';
+
+  @override
+  String get timeclockPullUrl => 'Địa chỉ gọi (http hoặc https)';
+
+  @override
+  String get timeclockPullMethod => 'Phương thức';
+
+  @override
+  String get timeclockPullHeaders => 'Header (mỗi dòng: Tên: giá trị)';
+
+  @override
+  String get timeclockPullBody => 'Thân yêu cầu';
+
+  @override
+  String get timeclockPullAuth => 'Xác thực';
+
+  @override
+  String get timeclockPullAuthNone => 'Không';
+
+  @override
+  String get timeclockPullPassword => 'Mật khẩu / token';
+
+  @override
+  String get timeclockPullInterval => 'Chu kỳ gọi (giây)';
+
+  @override
+  String get timeclockPullWindow => 'Cửa sổ lấy (phút)';
+
+  @override
+  String get timeclockPullLoginUrl => 'Địa chỉ đăng nhập lấy token';
+
+  @override
+  String get timeclockPullLoginBody => 'Thân yêu cầu đăng nhập';
+
+  @override
+  String get timeclockPullTokenPath => 'Đường dẫn token trong phản hồi';
+
+  @override
+  String get timeclockPullTokenHeader => 'Hoặc tên header chứa token';
+
+  @override
+  String get timeclockPullPageSize => 'Số bản ghi mỗi trang';
+
+  @override
+  String get timeclockPullMaxPages => 'Số trang tối đa';
+
+  @override
+  String get timeclockTestTitle => 'Thử cấu hình';
+
+  @override
+  String get timeclockTestSample => 'Dữ liệu mẫu từ máy';
+
+  @override
+  String get timeclockTestRun => 'Thử';
+
+  @override
+  String timeclockTestResult(int valid, int total) {
+    return 'Đọc được $valid/$total dòng';
+  }
+
+  @override
+  String get timeclockDevStatusDisabled => 'Đã tắt';
+
+  @override
+  String get timeclockDevStatusNever => 'Chưa kết nối';
+
+  @override
+  String get timeclockDevStatusOnline => 'Đang hoạt động';
+
+  @override
+  String get timeclockDevStatusOffline => 'Mất kết nối';
+
+  @override
+  String get timeclockDevStatusError => 'Lỗi';
+
+  @override
+  String get timeclockVendorZk => 'ZKTeco';
+
+  @override
+  String get timeclockVendorGeneric => 'HTTP';
+
+  @override
+  String get timeclockVendorPull => 'Gọi vào';
+
+  @override
+  String get timeclockPollNow => 'Gọi ngay';
+
+  @override
+  String timeclockPollResult(int received, int applied) {
+    return 'Nhận $received lượt, ghi vào công $applied';
+  }
+
+  @override
+  String timeclockLastPoll(String time) {
+    return 'Gọi lần cuối: $time';
+  }
+
+  @override
+  String get timeclockRegenToken => 'Tạo lại mã';
+
+  @override
+  String get timeclockRegenPrompt =>
+      'Mã cũ sẽ ngừng dùng được. Tạo lại mã mới?';
+
+  @override
+  String get timeclockTokenTitle => 'Địa chỉ nhận dữ liệu';
+
+  @override
+  String get timeclockCopy => 'Sao chép';
+
+  @override
+  String get timeclockCopied => 'Đã sao chép';
+
+  @override
+  String timeclockPullErrHttp(String code) {
+    return 'Máy trả lỗi $code';
+  }
+
+  @override
+  String get timeclockPullErrTimeout => 'Hết thời gian chờ';
+
+  @override
+  String get timeclockPullErrConnect => 'Không kết nối được tới máy';
+
+  @override
+  String get timeclockPullErrBlocked => 'Địa chỉ bị chặn';
+
+  @override
+  String get timeclockPullErrDns => 'Không tìm thấy tên máy';
+
+  @override
+  String get timeclockPullErrBody => 'Dữ liệu trả về không đọc được';
+
+  @override
+  String timeclockPullErrLogin(String detail) {
+    return 'Đăng nhập lỗi: $detail';
+  }
+
+  @override
+  String get timeclockPullErrTruncated =>
+      'Lấy chưa hết (chạm giới hạn số trang)';
+
+  @override
+  String get timeclockPullErrSecret => 'Cần nhập lại mật khẩu';
+
+  @override
+  String timeclockPullErrOther(String code) {
+    return 'Lỗi: $code';
+  }
+
+  @override
+  String get timeclockPullErrAuth => 'Sai mật khẩu hoặc chưa được cấp quyền';
+
+  @override
+  String get timeclockPullErrClosed => 'Kết nối bị đóng';
+
+  @override
+  String get timeclockPullErrProtocol => 'Máy trả dữ liệu không đúng giao thức';
+
+  @override
+  String get timeclockPullErrDevice => 'Máy báo lỗi';
+
+  @override
+  String get timeclockPullErrTooLarge => 'Dữ liệu quá lớn';
+
+  @override
+  String get timeclockPullErrIngest => 'Ghi lượt quẹt không thành công';
+
+  @override
+  String get timeclockPullErrConfig => 'Cấu hình chưa hợp lệ';
+
+  @override
+  String get timeclockPullErrTls => 'Lỗi chứng chỉ bảo mật (TLS)';
+
+  @override
+  String get timeclockVendorZkTcp => 'ZKTeco (TCP 4370)';
+
+  @override
+  String get timeclockVendorWebSocket => 'WebSocket';
+
+  @override
+  String get timeclockVendorMqtt => 'MQTT';
+
+  @override
+  String get auditActTimeclockDeviceTest => 'Thử kết nối máy chấm công';
+
+  @override
+  String get timeclockPullLogin => 'Đăng nhập lấy token';
+
+  @override
+  String get timeclockPullPaging => 'Phân trang';
 }
