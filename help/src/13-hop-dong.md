@@ -17,6 +17,8 @@ Hợp đồng sắp hết hạn cũng hiện ở **Tổng quan → Cảnh báo &
 
 ## Tạo hợp đồng
 
+![Video: tạo hợp đồng lao động](video:v-hop-dong-tao)
+
 1. Bấm **Thêm hợp đồng**.
 2. Chọn **Nhân viên**, nhập **Số hợp đồng** (không trùng trong công ty).
 3. Chọn **Loại hợp đồng**: thử việc, xác định thời hạn (tối đa 36 tháng), không xác định thời hạn, thời vụ / cộng tác.

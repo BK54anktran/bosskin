@@ -7,6 +7,8 @@ summary: Danh sách nhân viên, thêm / sửa hồ sơ, quản lý trực tiế
 
 ## Danh sách nhân viên
 
+![Video: thêm nhân viên mới và tìm lại hồ sơ](video:v-nhan-vien-them)
+
 Mở **Nhân viên**. Tìm theo tên, email, mã NV; lọc theo phòng ban và trạng thái (đang làm, nghỉ việc…). Mỗi dòng có các nút:
 
 | Nút | Chức năng |

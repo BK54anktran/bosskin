@@ -12,6 +12,8 @@ nhất một người, menu có thêm **Duyệt cho nhóm** kèm số đơn đan
 
 ## Duyệt / từ chối
 
+![Video: quản lý trực tiếp duyệt cho nhóm](video:v-duyet-nhom)
+
 1. Mở **Duyệt cho nhóm**. Đơn chia theo loại: Nghỉ phép, Yêu cầu chấm công, Đổi ca.
 2. Đọc ngày, số ngày / giờ và lý do.
 3. Bấm **Duyệt** (đơn chuyển sang nhân sự duyệt bước cuối) hoặc **Từ chối** (nhập lý do; đơn kết thúc, phép được hoàn).
