@@ -52,6 +52,11 @@ DELETE FROM leave_accrual_rules WHERE company_id = @cid;
 -- 2b. Quy trình tự tạo (V52+)
 DELETE x FROM workflow_actions x JOIN workflow_requests r ON r.id = x.request_id WHERE r.company_id = @cid;
 DELETE x FROM workflow_approvers x JOIN workflow_requests r ON r.id = x.request_id WHERE r.company_id = @cid;
+DELETE FROM kpi_entries WHERE company_id = @cid;
+DELETE FROM kpi_targets WHERE company_id = @cid;
+DELETE FROM kpi_assignments WHERE company_id = @cid;
+DELETE x FROM kpi_set_versions x JOIN kpi_sets k ON k.id = x.set_id WHERE k.company_id = @cid;
+DELETE FROM kpi_sets WHERE company_id = @cid;
 DELETE FROM workflow_files WHERE company_id = @cid;
 DELETE FROM workflow_requests WHERE company_id = @cid;
 DELETE FROM workflow_templates WHERE company_id = @cid;

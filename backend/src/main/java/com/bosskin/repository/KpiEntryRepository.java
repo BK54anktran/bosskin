@@ -28,5 +28,7 @@ public interface KpiEntryRepository extends JpaRepository<KpiEntry, Long> {
                           @Param("unrestricted") boolean unrestricted, @Param("employees") Collection<Long> employees,
                           Pageable pageable);
 
+    List<KpiEntry> findByCompanyIdAndEmployeeIdAndEntryDateBetween(Long companyId, Long employeeId, LocalDate from, LocalDate to);
+
     boolean existsBySetId(Long setId);
 }

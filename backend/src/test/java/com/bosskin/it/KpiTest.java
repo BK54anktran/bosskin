@@ -252,4 +252,68 @@ class KpiTest extends IntegrationTest {
         assertThat(api.post(c.tokenOf(staff), "/api/v1/kpi/sets/" + sid + "/entries", entryBody(staff, "2026-01-12", 1, 1)).status()).isEqualTo(201);
         assertThat(api.post(c.tokenOf(staff), "/api/v1/kpi/sets/" + sid + "/entries", entryBody(self, "2026-01-12", 1, 1)).status()).isEqualTo(403);
     }
+
+    private long formula(Fixture.TestCompany c, String name, String effective, String gross) {
+        return api.post(c.adminToken, "/api/v1/salary-formulas", Map.of("salaryGradeId", c.salaryGrades.get("NGAY300"),
+            "name", name, "effectiveDate", effective, "expressionGross", gross, "expressionNet", "GROSS")).expectOk().id();
+    }
+
+    private double gross(Fixture.TestCompany c, Fixture.Emp e, long formula, int month) {
+        var r = api.post(c.tokenOf(c.emp(2)), "/api/v1/payrolls/generate",
+            Map.of("employeeId", e.id(), "year", 2026, "month", month, "formulaId", formula)).expectOk();
+        return r.body().path("grossSalary").asDouble();
+    }
+
+    @Test
+    @DisplayName("Biến KPI vào công thức lương: tháng 3 ra hệ số 0,8 (ví dụ A), tháng 1–2 bằng 0, người khác / chưa gán không lẫn, snapshot lưu")
+    void payrollVariables() {
+        var c = fixture.standardCompany();
+        enable(c);
+        String t = c.adminToken;
+        long id = api.post(t, "/api/v1/kpi/sets", setBody("KD", List.of(), List.of())).expectOk().id();
+        var a = c.emp(6); var b = c.emp(7); var none = c.emp(8);
+        api.post(t, "/api/v1/kpi/sets/" + id + "/assignments", assignBody(a, "2026-01-01")).expectOk();
+        api.post(t, "/api/v1/kpi/sets/" + id + "/assignments", assignBody(b, "2026-01-01")).expectOk();
+        for (var e : List.of(a, b)) {
+            Map<String, Object> tg = new LinkedHashMap<>();
+            tg.put("employeeId", e.id()); tg.put("year", 2026); tg.put("month", 3);
+            tg.put("targets", Map.of("DS", 300000000, "HD", 10));
+            api.put(t, "/api/v1/kpi/sets/" + id + "/targets", tg).expectOk();
+        }
+        // A: doanh số 270 triệu (3 lần), 12 hợp đồng; B: chỉ 100 triệu, 5 hợp đồng
+        for (String[] x : new String[][]{{"2026-01-15", "100000000"}, {"2026-02-20", "90000000"}, {"2026-03-10", "80000000"}}) {
+            api.post(t, "/api/v1/kpi/sets/" + id + "/entries", entryBody(a, x[0], x[1], 1)).expectOk();
+        }
+        for (int i = 1; i <= 9; i++) api.post(t, "/api/v1/kpi/sets/" + id + "/entries", entryBody(a, "2026-03-0" + i, null, 1)).expectOk();
+        api.post(t, "/api/v1/kpi/sets/" + id + "/entries", entryBody(b, "2026-02-01", "100000000", 1)).expectOk();
+        for (int i = 1; i <= 4; i++) api.post(t, "/api/v1/kpi/sets/" + id + "/entries", entryBody(b, "2026-03-0" + i, null, 1)).expectOk();
+        // bản ghi ngoài khoảng của quý 1 (tháng 4) không được tính vào phiếu tháng 3
+        api.post(t, "/api/v1/kpi/sets/" + id + "/entries", entryBody(a, "2026-04-05", "999000000", 1)).expectOk();
+
+        long heso = formula(c, "Thưởng KPI", "2026-01-01", "5000000 * KPI_KD_HESO");
+        long diem = formula(c, "Điểm KPI", "2026-01-02", "KPI_KD_DIEM + KPI_KD_THUCTE_HD * 1000");
+        assertThat(gross(c, a, heso, 3)).as("A: điểm 99 → hệ số 0,8 → 5 triệu × 0,8").isEqualTo(4_000_000d);
+        assertThat(gross(c, a, heso, 1)).as("tháng 1 không phải tháng tính").isZero();
+        assertThat(gross(c, a, heso, 2)).isZero();
+        // B: DS 100/300 = 33,33% × 70% = 23,33; HD 5/10 = 50% × 30% = 15 → 38,33 < 70 → hệ số 0
+        assertThat(gross(c, b, heso, 3)).as("B dưới mọi bậc thang").isZero();
+        long bPayroll = jdbc.queryForObject("SELECT id FROM payrolls WHERE employee_id = ? AND month = 3", Long.class, b.id());
+        var re = api.post(c.tokenOf(c.emp(2)), "/api/v1/payrolls/" + bPayroll + "/recalculate", Map.of("formulaId", diem)).expectOk();
+        assertThat(re.body().path("grossSalary").asDouble()).as("điểm 38,3333 + 5 hợp đồng × 1000")
+            .isEqualTo(5038.3333d, org.assertj.core.data.Offset.offset(0.01));
+        // người chưa được gán: mọi biến 0 nhưng công thức vẫn tính được
+        assertThat(gross(c, none, heso, 3)).isZero();
+
+        String snap = jdbc.queryForObject("SELECT kpi_snapshot FROM payrolls WHERE employee_id = ? AND month = 3", String.class, a.id());
+        assertThat(snap).contains("\"KD\"").contains("\"version\":1").contains("2026-01-01").contains("2026-03-31").contains("KPI_KD_HESO");
+        assertThat(jdbc.queryForObject("SELECT kpi_snapshot FROM payrolls WHERE employee_id = ? AND month = 1", String.class, a.id())).isNull();
+
+        // công thức dùng biến KPI lạ bị từ chối; biến Global trùng tên biến KPI bị từ chối
+        var bad = api.post(t, "/api/v1/salary-formulas", Map.of("salaryGradeId", c.salaryGrades.get("NGAY300"), "name", "Sai",
+            "effectiveDate", "2026-01-03", "expressionGross", "KPI_KD_KHONGCO", "expressionNet", "GROSS"));
+        assertThat(bad.status()).isEqualTo(400);
+        // tắt KPI → mọi API KPI trả 403
+        jdbc.update("UPDATE companies SET kpi_enabled = 0 WHERE id = ?", c.id);
+        assertThat(api.get(c.tokenOf(c.emp(2)), "/api/v1/kpi/sets").status()).isEqualTo(403);
+    }
 }

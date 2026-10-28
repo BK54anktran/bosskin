@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V64 – workflow template roles**, 68 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V65 – kpi**, 73 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -16,7 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
 
@@ -82,6 +82,7 @@ Duy nhất: (code) · (domain) · (signup_email)
 | `plan` | varchar(10) |  | ACTIVE |  |
 | `trial_expires_at` | date | có | ∅ |  |
 | `signup_email` | varchar(150) | có | ∅ |  |
+| `kpi_enabled` | tinyint(1) |  | 0 |  |
 
 ### fcm_notification_logs
 
@@ -1060,6 +1061,7 @@ Duy nhất: (employee_id, monthly_key) · (employee_id, period_from, period_to)
 | `period_type` | enum('MONTHLY','CUSTOM') |  | MONTHLY |  |
 | `monthly_key` | varchar(7) | có | ∅ |  |
 | `display_entries` | json | có | ∅ |  |
+| `kpi_snapshot` | mediumtext | có | ∅ |  |
 
 ### salary_formulas
 
@@ -1185,6 +1187,88 @@ Duy nhất: (effective_from)
 | `error_count` | int | có | ∅ |  |
 | `skip_count` | int | có | ∅ |  |
 | `created_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
+
+### kpi_assignments
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `set_id` | bigint |  | ∅ | ↗ [kpi_sets](#kpi_sets).id (cascade) |
+| `employee_id` | bigint |  | ∅ | ↗ [employees](#employees).id (cascade) |
+| `from_date` | date |  | ∅ |  |
+| `to_date` | date | có | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
+### kpi_entries
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `set_id` | bigint |  | ∅ | ↗ [kpi_sets](#kpi_sets).id (cascade) |
+| `set_version` | int |  | ∅ |  |
+| `employee_id` | bigint |  | ∅ | ↗ [employees](#employees).id (cascade) |
+| `entry_date` | date |  | ∅ |  |
+| `values_json` | mediumtext |  | ∅ |  |
+| `created_by` | bigint | có | ∅ |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
+### kpi_set_versions
+
+Duy nhất: (set_id, version)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `set_id` | bigint |  | ∅ | ↗ [kpi_sets](#kpi_sets).id (cascade) |
+| `version` | int |  | ∅ |  |
+| `spec_json` | mediumtext |  | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+
+### kpi_sets
+
+Duy nhất: (company_id, code_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `code` | varchar(20) |  | ∅ |  |
+| `name` | varchar(120) |  | ∅ |  |
+| `description` | varchar(500) | có | ∅ |  |
+| `period_type` | varchar(10) |  | ∅ |  |
+| `calc_months` | varchar(40) |  | ∅ |  |
+| `view_role_ids` | varchar(500) | có | ∅ |  |
+| `write_role_ids` | varchar(500) | có | ∅ |  |
+| `self_entry` | tinyint(1) |  | 0 |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `version` | int |  | 1 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `code_key` | varchar(20) | có | ∅ |  |
+| `created_by` | bigint | có | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
+### kpi_targets
+
+Duy nhất: (set_id, employee_id, period_year, period_month, indicator_code)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `set_id` | bigint |  | ∅ | ↗ [kpi_sets](#kpi_sets).id (cascade) |
+| `employee_id` | bigint |  | ∅ | ↗ [employees](#employees).id (cascade) |
+| `period_year` | int |  | ∅ |  |
+| `period_month` | int |  | ∅ |  |
+| `indicator_code` | varchar(20) |  | ∅ |  |
+| `target` | decimal(20,4) |  | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
 
 ### time_bands
 

@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-59 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+62 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -82,6 +82,14 @@
 |---|---|---|---|---|
 | `EXCEL_EXPORT` | Xuất Excel tổng hợp (theo quyền từng module) |  | 5 | nav_access, permission_labels |
 | `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 11 | excel_import_export_screen, nav_access, permission_labels |
+
+## KPI
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `KPI_SELF` | Xem KPI của chính mình |  |  | permission_labels |
+| `KPI_VIEW` | Xem KPI của nhân viên (theo phạm vi phòng ban) |  |  | permission_labels, roles_screen |
+| `KPI_MANAGE` | Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI | `KPI_VIEW` | 1 | permission_labels |
 
 ## LEAVE
 

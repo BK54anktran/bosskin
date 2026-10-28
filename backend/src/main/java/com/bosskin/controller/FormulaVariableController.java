@@ -31,6 +31,7 @@ public class FormulaVariableController {
     private final com.bosskin.service.FormulaValidationService formulaValidation;
     private final com.bosskin.i18n.AppText appText;
     private final com.bosskin.service.TimeBandService timeBandService;
+    private final com.bosskin.service.KpiService kpiService;
 
     @GetMapping("/categories")
     public ResponseEntity<List<String>> listCategories(@AuthenticationPrincipal User user) {
@@ -75,6 +76,12 @@ public class FormulaVariableController {
         timeBandService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
                 result.add(AllVariableDTO.system(name, d[0], appText.t(FormulaEngine.categoryKey("Chấm công — giờ")),
                         appText.t("var.scope.system"))));
+
+        // 1c. Biến KPI (V65) — chỉ hiện khi công ty bật KPI và đã dựng bộ
+        if (user.getCompany().kpiActive()) {
+            kpiService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
+                    result.add(AllVariableDTO.system(name, d[0], appText.t("var.cat.kpi"), appText.t("var.scope.system"))));
+        }
 
         // 2. Global variables
         repo.findByCompanyIdOrderByName(user.getCompany().getId())
@@ -238,7 +245,8 @@ public class FormulaVariableController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_reserved|" + name);
         }
-        if (FormulaEngine.isSystemName(name) || timeBandService.isBandVariable(companyId, name)) {
+        if (FormulaEngine.isSystemName(name) || timeBandService.isBandVariable(companyId, name)
+            || kpiService.variableNames(companyId).contains(name)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_system|" + name);
         }

@@ -1,4 +1,6 @@
-# KPI tuỳ biến theo công ty (thiết kế — 28/10/2026, chưa làm)
+# KPI tuỳ biến theo công ty (thiết kế — 28/10/2026)
+
+**Tiến độ (28/10/2026, nhánh `dev`):** đợt A (vai trò xem / gửi mẫu đơn Quy trình, V64) và backend đợt 1 (V65: bộ KPI + phiên bản, phân công, mục tiêu, bản ghi, quyền theo vai trò từng bộ, biến vào công thức lương, snapshot trên phiếu) **đã xong + có test**. Chưa làm: màn hình, trường FILE (ảnh / tệp) và FORMULA (trường tính), chốt kỳ, duyệt bản ghi, Excel, báo cáo. Khác thiết kế: biến KPI nạp theo từng nhân viên (truy vấn có chỉ mục), không gộp một lượt cho cả công ty.
 
 Tính năng **tuỳ chọn**: system admin bật tính năng `KPI` cho công ty, công ty có công tắc riêng ở Cài đặt công ty (mặc định tắt), tắt thì ẩn menu + chặn API, dữ liệu giữ nguyên (cùng kiểu công tắc Quy trình `workflow_enabled`).
 

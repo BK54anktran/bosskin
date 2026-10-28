@@ -303,6 +303,29 @@ public class KpiService {
         return names;
     }
 
+    /** Tên biến KPI → ghi chú ngắn (tab Biến số). */
+    @Transactional(readOnly = true)
+    public Map<String, String[]> variableInfo(Long companyId, java.util.function.BiFunction<String, Object[], String> text) {
+        Map<String, String[]> out = new LinkedHashMap<>();
+        for (KpiSet s : sets.findByCompanyIdOrderByNameAsc(companyId)) {
+            KpiDTO.Spec spec = latestSpec(s);
+            String p = "KPI_" + s.getCode() + "_";
+            for (KpiDTO.FieldDef f : spec.getFields()) {
+                if (KpiDTO.NUMERIC_TYPES.contains(f.getType()) || "BOOL".equals(f.getType()) || "SELECT".equals(f.getType())) {
+                    out.put(p + f.getCode(), new String[]{text.apply("var.desc.kpi.field", new Object[]{s.getName(), f.getLabel(), f.getAgg()})});
+                }
+            }
+            for (KpiDTO.IndicatorDef i : spec.getIndicators()) {
+                out.put(p + "THUCTE_" + i.getCode(), new String[]{text.apply("var.desc.kpi.actual", new Object[]{s.getName(), i.getLabel()})});
+                out.put(p + "MUCTIEU_" + i.getCode(), new String[]{text.apply("var.desc.kpi.target", new Object[]{s.getName(), i.getLabel()})});
+                out.put(p + "HOANTHANH_" + i.getCode(), new String[]{text.apply("var.desc.kpi.completion", new Object[]{s.getName(), i.getLabel()})});
+            }
+            out.put(p + "DIEM", new String[]{text.apply("var.desc.kpi.score", new Object[]{s.getName()})});
+            out.put(p + "HESO", new String[]{text.apply("var.desc.kpi.factor", new Object[]{s.getName()})});
+        }
+        return out;
+    }
+
     // ── Phân công ────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)

@@ -141,6 +141,10 @@ public class Payroll extends BaseEntity {
     @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
+    /** V65: giá trị KPI đã dùng (JSON: mã bộ → khoảng ngày, phiên bản, điểm, hệ số, từng biến) để đối chiếu. */
+    @Column(name = "kpi_snapshot", columnDefinition = "mediumtext")
+    private String kpiSnapshot;
+
     /** Giảm trừ gia cảnh đã dùng khi tính thuế (bản thân + người phụ thuộc), V13. */
     @Column(name = "family_deduction", precision = 15, scale = 2)
     private BigDecimal familyDeduction;

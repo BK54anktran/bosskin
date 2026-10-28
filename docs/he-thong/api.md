@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-52 controller, 399 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+53 controller, 414 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -27,6 +27,7 @@
 | [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
 | [IclockController](#iclockcontroller) | `/iclock` | 6 |
 | [JobHistoryController](#jobhistorycontroller) | `/` | 4 |
+| [KpiController](#kpicontroller) | `/api/v1/kpi` | 15 |
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
@@ -181,7 +182,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/company-settings` | PAYROLL_VIEW, COMPANY_SETTING_MANAGE | `get` |
-| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, TIME_BAND_MANAGE | `update` |
+| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, TIME_BAND_MANAGE | `update` |
 
 ## ContractController
 
@@ -359,6 +360,28 @@
 | POST | `/api/v1/employees/{id}/job-histories` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `create` |
 | DELETE | `/api/v1/employees/job-histories/{historyId}` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `delete` |
 | GET | `/api/v1/org-chart` | EMPLOYEE_VIEW | `orgChart` |
+
+## KpiController
+
+`backend/src/main/java/com/bosskin/controller/KpiController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/kpi/sets` | — | `sets` |
+| GET | `/api/v1/kpi/sets/{id}` | — | `set` |
+| POST | `/api/v1/kpi/sets` | — | `create` |
+| PUT | `/api/v1/kpi/sets/{id}` | — | `update` |
+| DELETE | `/api/v1/kpi/sets/{id}` | — | `delete` |
+| GET | `/api/v1/kpi/role-options` | — | `roleOptions` |
+| GET | `/api/v1/kpi/sets/{id}/assignments` | — | `assignments` |
+| POST | `/api/v1/kpi/sets/{id}/assignments` | — | `assign` |
+| DELETE | `/api/v1/kpi/assignments/{id}` | — | `unassign` |
+| GET | `/api/v1/kpi/sets/{id}/targets` | — | `targets` |
+| PUT | `/api/v1/kpi/sets/{id}/targets` | — | `setTargets` |
+| GET | `/api/v1/kpi/sets/{id}/entries` | — | `entries` |
+| POST | `/api/v1/kpi/sets/{id}/entries` | — | `createEntry` |
+| PUT | `/api/v1/kpi/entries/{id}` | — | `updateEntry` |
+| DELETE | `/api/v1/kpi/entries/{id}` | — | `deleteEntry` |
 
 ## LeaveController
 
