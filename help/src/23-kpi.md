@@ -12,6 +12,8 @@ Tính năng do quản trị hệ thống bật cho công ty (*KPI tuỳ biến*)
 
 ## Dựng bộ KPI (quyền Quản lý KPI)
 
+![Video: xem và sửa bộ KPI](video:v-kpi-dung-bo)
+
 Menu **KPI** → tab **Bộ KPI** → **Thêm bộ KPI**:
 
 1. **Mã bộ KPI** (không đổi được sau khi lưu), **Tên**, **Kỳ tính** và **Tháng tính**: theo tháng (mọi tháng), theo quý (tick các tháng 3, 6, 9, 12) hoặc theo năm (tháng 12). Kết quả KPI chỉ có ở *tháng tính*.
@@ -24,9 +26,13 @@ Sửa bộ KPI tạo phiên bản mới; bộ đã có bản ghi không xoá đ�
 
 ## Áp dụng & mục tiêu
 
+![Video: gán nhân viên (chọn nhiều người) và đặt mục tiêu](video:v-kpi-ap-dung)
+
 Tab **Áp dụng & mục tiêu**: **Gán nhân viên**: lọc theo phòng ban hoặc tìm tên / mã, tích chọn nhiều người (hoặc **Chọn tất cả** những người đang hiển thị), chọn từ ngày – đến ngày rồi Lưu; người trùng ngày với đợt gán cũ được bỏ qua và báo lại. Sau đó bấm vào từng người để **đặt mục tiêu** cho từng chỉ tiêu ở một tháng tính. Chỉ ghi được bản ghi cho người đã được gán vào ngày đó.
 
 ## Ghi bản ghi và xem kết quả
+
+![Video: xem kết quả, thêm bản ghi](video:v-kpi-ghi-ban-ghi)
 
 Tab **Bản ghi & kết quả**: chọn bộ KPI và kỳ, lọc theo **phòng ban** hoặc tìm theo tên / mã nhân viên. Nút **Kết quả** hiện mỗi người một dòng gồm vòng tròn **điểm tổng** (xanh từ 100%, vàng 60–99%, đỏ dưới 60%, xám khi chưa có mục tiêu), xếp loại và hệ số, có phân trang và dòng đếm số người theo từng mức; bấm vào dòng để xem tiến độ từng chỉ tiêu và **Xem bản ghi** của người đó. Nút **Bản ghi** liệt kê các bản ghi trong khoảng ngày của kỳ.
 **Thêm bản ghi**: chọn nhân viên, ngày và điền các trường (ảnh / tệp tối đa 10 tệp mỗi trường). Người ghi và người quản lý sửa / xoá được bản ghi; nhân viên luôn xem được bản ghi của chính mình.

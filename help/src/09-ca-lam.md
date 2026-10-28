@@ -7,6 +7,8 @@ summary: Tạo ca (cố định, linh hoạt, qua đêm), phân ca cho nhân vi�
 
 ## Danh sách ca
 
+![Video: tạo ca làm mới](video:v-ca-lam-tao-ca)
+
 Mở **Ca làm** → tab **Danh sách ca**. Mỗi ca có mã, giờ bắt đầu – kết thúc, giờ nghỉ giữa ca và số giờ làm.
 
 ![Danh sách ca](img:shift-list)
@@ -22,6 +24,8 @@ Mở **Ca làm** → tab **Danh sách ca**. Mỗi ca có mã, giờ bắt đầu
 ![Hộp tạo ca](img:shift-new)
 
 ## Phân công ca
+
+![Video: điền nhanh ca trên lưới phân công](video:v-ca-lam-phan-cong)
 
 Tab **Phân công ca** là lưới: dòng là nhân viên, cột là ngày trong kỳ (theo ngày chốt lương của công ty).
 

@@ -62,6 +62,12 @@ def render_body(md):
         src = f'img-en/{sid}.webp' if LANG == 'en' and os.path.exists(os.path.join(ROOT, 'img-en', sid + '.webp')) else f'img/{sid}.webp'
         return (f'\n<figure><a href="{src}" class="zoom"><img src="{src}" alt="{html.escape(cap)}" loading="lazy" '
                 f'width="1440" height="900"></a><figcaption>{cap}</figcaption></figure>\n')
+    def vid(m):
+        cap, sid = m.group(1), m.group(2)
+        if LANG == 'en': return ''   # video có phụ đề tiếng Việt, bản tiếng Anh chưa dùng
+        return (f'\n<figure class="vid"><video controls preload="none" playsinline poster="video/{sid}.jpg" width="1280" height="800">'
+                f'<source src="video/{sid}.mp4" type="video/mp4"></video><figcaption>{cap}</figcaption></figure>\n')
+    md = re.sub(r'!\[([^\]]*)\]\(video:([\w-]+)\)', vid, md)
     md = re.sub(r'!\[([^\]]*)\]\(img:([\w-]+)\)', fig, md)
     # Ảnh đầu trang thường là phần tử lớn nhất màn đầu (LCP): tải ngay, ưu tiên cao
     md = md.replace('loading="lazy"', 'fetchpriority="high"', 1)
