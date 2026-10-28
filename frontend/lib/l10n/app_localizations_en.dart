@@ -6822,6 +6822,279 @@ class AppLocalizationsEn extends AppLocalizations {
       'Custom KPI (indicators, targets, entries, variables for payroll formulas)';
 
   @override
+  String get kpiTitle => 'KPI';
+
+  @override
+  String get kpiTabEntries => 'Entries & results';
+
+  @override
+  String get kpiTabSets => 'KPI sets';
+
+  @override
+  String get kpiTabAssign => 'Assignment & targets';
+
+  @override
+  String get kpiSettingEnabled => 'Enable KPI for the company';
+
+  @override
+  String get kpiSelectSet => 'KPI set';
+
+  @override
+  String get kpiPeriod => 'Period';
+
+  @override
+  String kpiPeriodItem(int month, int year) {
+    return 'Month $month / $year';
+  }
+
+  @override
+  String get kpiAllEmployees => 'All employees';
+
+  @override
+  String get kpiAddEntry => 'Add entry';
+
+  @override
+  String get kpiEditEntry => 'Edit entry';
+
+  @override
+  String get kpiDeleteEntryConfirm => 'Delete this KPI entry?';
+
+  @override
+  String get kpiNoSets => 'No KPI sets yet';
+
+  @override
+  String get kpiNoEntries => 'No entries yet';
+
+  @override
+  String get kpiNoResults => 'No employee is assigned KPI in this period';
+
+  @override
+  String get kpiDate => 'Date';
+
+  @override
+  String get kpiEmployee => 'Employee';
+
+  @override
+  String get kpiFiles => 'Files';
+
+  @override
+  String get kpiAddFile => 'Add file';
+
+  @override
+  String kpiGradeFactor(String grade, String factor) {
+    return 'Grade $grade · factor $factor';
+  }
+
+  @override
+  String kpiBelowScale(String factor) {
+    return 'Below scale · factor $factor';
+  }
+
+  @override
+  String kpiIndicatorProgress(
+      String label, String actual, String target, String percent) {
+    return '$label $actual / $target ($percent%)';
+  }
+
+  @override
+  String kpiIndicatorNoTarget(String label) {
+    return '$label: no target set';
+  }
+
+  @override
+  String get kpiAddSet => 'Add KPI set';
+
+  @override
+  String kpiDeleteSetConfirm(String name) {
+    return 'Delete KPI set \"$name\"?';
+  }
+
+  @override
+  String get kpiSetCode => 'KPI set code';
+
+  @override
+  String get kpiSetName => 'KPI set name';
+
+  @override
+  String get kpiPeriodType => 'Period type';
+
+  @override
+  String get kpiPeriodMonthly => 'Monthly';
+
+  @override
+  String get kpiPeriodQuarterly => 'Quarterly';
+
+  @override
+  String get kpiPeriodYearly => 'Yearly';
+
+  @override
+  String get kpiCalcMonths => 'Result months';
+
+  @override
+  String get kpiActive => 'In use';
+
+  @override
+  String get kpiInactive => 'Inactive';
+
+  @override
+  String get kpiSelfEntry => 'Let employees record for themselves';
+
+  @override
+  String get kpiSectionFields => 'Content (entry fields)';
+
+  @override
+  String get kpiAddField => 'Add field';
+
+  @override
+  String get kpiFieldLabel => 'Field name';
+
+  @override
+  String get kpiFieldCode => 'Variable code';
+
+  @override
+  String get kpiFieldType => 'Type';
+
+  @override
+  String get kpiFieldAgg => 'Aggregation';
+
+  @override
+  String get kpiRequired => 'Required';
+
+  @override
+  String get kpiOptionsLabel => 'Options (one per line: name=numeric value)';
+
+  @override
+  String get kpiTypeNumber => 'Number';
+
+  @override
+  String get kpiTypeMoney => 'Money';
+
+  @override
+  String get kpiTypePercent => 'Percent';
+
+  @override
+  String get kpiTypeText => 'Short text';
+
+  @override
+  String get kpiTypeTextarea => 'Long text';
+
+  @override
+  String get kpiTypeDate => 'Date';
+
+  @override
+  String get kpiTypeBool => 'Yes / no';
+
+  @override
+  String get kpiTypeSelect => 'Select one';
+
+  @override
+  String get kpiTypeFile => 'Image / file';
+
+  @override
+  String get kpiAggSum => 'Sum';
+
+  @override
+  String get kpiAggAvg => 'Average';
+
+  @override
+  String get kpiAggCount => 'Count';
+
+  @override
+  String get kpiAggMin => 'Minimum';
+
+  @override
+  String get kpiAggMax => 'Maximum';
+
+  @override
+  String get kpiAggLast => 'Latest';
+
+  @override
+  String get kpiSectionIndicators => 'Targets (indicators, weights total 100%)';
+
+  @override
+  String get kpiAddIndicator => 'Add indicator';
+
+  @override
+  String get kpiIndicatorLabel => 'Indicator name';
+
+  @override
+  String get kpiIndicatorCode => 'Indicator code';
+
+  @override
+  String get kpiIndicatorField => 'Source field';
+
+  @override
+  String get kpiWeight => 'Weight (%)';
+
+  @override
+  String get kpiDirection => 'Direction';
+
+  @override
+  String get kpiHigherBetter => 'Higher is better';
+
+  @override
+  String get kpiLowerBetter => 'Lower is better';
+
+  @override
+  String get kpiCapPercent => 'Completion cap (%)';
+
+  @override
+  String get kpiSectionScale => 'Reward scale';
+
+  @override
+  String get kpiAddScaleStep => 'Add step';
+
+  @override
+  String get kpiScaleFrom => 'From score ≥ (%)';
+
+  @override
+  String get kpiScaleFactor => 'Factor';
+
+  @override
+  String get kpiScaleLabel => 'Grade';
+
+  @override
+  String get kpiViewRoles => 'Roles that can view (empty = KPI managers only)';
+
+  @override
+  String get kpiWriteRoles =>
+      'Roles that can record (empty = KPI managers only)';
+
+  @override
+  String get kpiAssignEmployee => 'Assign employee';
+
+  @override
+  String get kpiFromDate => 'From date';
+
+  @override
+  String get kpiToDate => 'To date';
+
+  @override
+  String get kpiColRange => 'Applies from – to';
+
+  @override
+  String get kpiUntilNow => 'now';
+
+  @override
+  String get kpiTargetNotSet => 'not set';
+
+  @override
+  String get kpiSetTargets => 'Set targets';
+
+  @override
+  String kpiTargetsOf(String name) {
+    return 'Targets: $name';
+  }
+
+  @override
+  String kpiUnassignConfirm(String name) {
+    return 'Remove KPI assignment of $name?';
+  }
+
+  @override
+  String get kpiNoAssignments => 'No employees assigned';
+
+  @override
   String get permModuleKpi => 'KPI';
 
   @override

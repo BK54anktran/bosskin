@@ -6804,6 +6804,278 @@ class AppLocalizationsVi extends AppLocalizations {
       'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)';
 
   @override
+  String get kpiTitle => 'KPI';
+
+  @override
+  String get kpiTabEntries => 'Bản ghi & kết quả';
+
+  @override
+  String get kpiTabSets => 'Bộ KPI';
+
+  @override
+  String get kpiTabAssign => 'Áp dụng & mục tiêu';
+
+  @override
+  String get kpiSettingEnabled => 'Bật KPI cho công ty';
+
+  @override
+  String get kpiSelectSet => 'Bộ KPI';
+
+  @override
+  String get kpiPeriod => 'Kỳ';
+
+  @override
+  String kpiPeriodItem(int month, int year) {
+    return 'Tháng $month / $year';
+  }
+
+  @override
+  String get kpiAllEmployees => 'Tất cả nhân viên';
+
+  @override
+  String get kpiAddEntry => 'Thêm bản ghi';
+
+  @override
+  String get kpiEditEntry => 'Sửa bản ghi';
+
+  @override
+  String get kpiDeleteEntryConfirm => 'Xoá bản ghi KPI này?';
+
+  @override
+  String get kpiNoSets => 'Chưa có bộ KPI nào';
+
+  @override
+  String get kpiNoEntries => 'Chưa có bản ghi nào';
+
+  @override
+  String get kpiNoResults => 'Kỳ này chưa có nhân viên nào được gán KPI';
+
+  @override
+  String get kpiDate => 'Ngày';
+
+  @override
+  String get kpiEmployee => 'Nhân viên';
+
+  @override
+  String get kpiFiles => 'Tệp';
+
+  @override
+  String get kpiAddFile => 'Thêm tệp';
+
+  @override
+  String kpiGradeFactor(String grade, String factor) {
+    return 'Loại $grade · hệ số $factor';
+  }
+
+  @override
+  String kpiBelowScale(String factor) {
+    return 'Chưa đạt · hệ số $factor';
+  }
+
+  @override
+  String kpiIndicatorProgress(
+      String label, String actual, String target, String percent) {
+    return '$label $actual / $target ($percent%)';
+  }
+
+  @override
+  String kpiIndicatorNoTarget(String label) {
+    return '$label: chưa đặt mục tiêu';
+  }
+
+  @override
+  String get kpiAddSet => 'Thêm bộ KPI';
+
+  @override
+  String kpiDeleteSetConfirm(String name) {
+    return 'Xoá bộ KPI \"$name\"?';
+  }
+
+  @override
+  String get kpiSetCode => 'Mã bộ KPI';
+
+  @override
+  String get kpiSetName => 'Tên bộ KPI';
+
+  @override
+  String get kpiPeriodType => 'Kỳ tính';
+
+  @override
+  String get kpiPeriodMonthly => 'Theo tháng';
+
+  @override
+  String get kpiPeriodQuarterly => 'Theo quý';
+
+  @override
+  String get kpiPeriodYearly => 'Theo năm';
+
+  @override
+  String get kpiCalcMonths => 'Tháng tính';
+
+  @override
+  String get kpiActive => 'Đang dùng';
+
+  @override
+  String get kpiInactive => 'Tạm ngưng';
+
+  @override
+  String get kpiSelfEntry => 'Cho nhân viên tự ghi cho mình';
+
+  @override
+  String get kpiSectionFields => 'Nội dung (các trường nhập)';
+
+  @override
+  String get kpiAddField => 'Thêm trường';
+
+  @override
+  String get kpiFieldLabel => 'Tên trường';
+
+  @override
+  String get kpiFieldCode => 'Mã biến';
+
+  @override
+  String get kpiFieldType => 'Loại';
+
+  @override
+  String get kpiFieldAgg => 'Cách gộp';
+
+  @override
+  String get kpiRequired => 'Bắt buộc';
+
+  @override
+  String get kpiOptionsLabel => 'Lựa chọn (mỗi dòng: tên=giá trị số)';
+
+  @override
+  String get kpiTypeNumber => 'Số';
+
+  @override
+  String get kpiTypeMoney => 'Tiền';
+
+  @override
+  String get kpiTypePercent => 'Phần trăm';
+
+  @override
+  String get kpiTypeText => 'Văn bản ngắn';
+
+  @override
+  String get kpiTypeTextarea => 'Văn bản dài';
+
+  @override
+  String get kpiTypeDate => 'Ngày';
+
+  @override
+  String get kpiTypeBool => 'Có / không';
+
+  @override
+  String get kpiTypeSelect => 'Chọn một';
+
+  @override
+  String get kpiTypeFile => 'Ảnh / tệp';
+
+  @override
+  String get kpiAggSum => 'Tổng';
+
+  @override
+  String get kpiAggAvg => 'Trung bình';
+
+  @override
+  String get kpiAggCount => 'Đếm';
+
+  @override
+  String get kpiAggMin => 'Nhỏ nhất';
+
+  @override
+  String get kpiAggMax => 'Lớn nhất';
+
+  @override
+  String get kpiAggLast => 'Mới nhất';
+
+  @override
+  String get kpiSectionIndicators => 'Mục tiêu (chỉ tiêu, trọng số tổng 100%)';
+
+  @override
+  String get kpiAddIndicator => 'Thêm chỉ tiêu';
+
+  @override
+  String get kpiIndicatorLabel => 'Tên chỉ tiêu';
+
+  @override
+  String get kpiIndicatorCode => 'Mã chỉ tiêu';
+
+  @override
+  String get kpiIndicatorField => 'Trường nguồn';
+
+  @override
+  String get kpiWeight => 'Trọng số (%)';
+
+  @override
+  String get kpiDirection => 'Chiều';
+
+  @override
+  String get kpiHigherBetter => 'Cao tốt';
+
+  @override
+  String get kpiLowerBetter => 'Thấp tốt';
+
+  @override
+  String get kpiCapPercent => 'Trần hoàn thành (%)';
+
+  @override
+  String get kpiSectionScale => 'Thang mức thưởng';
+
+  @override
+  String get kpiAddScaleStep => 'Thêm bậc';
+
+  @override
+  String get kpiScaleFrom => 'Từ điểm ≥ (%)';
+
+  @override
+  String get kpiScaleFactor => 'Hệ số';
+
+  @override
+  String get kpiScaleLabel => 'Xếp loại';
+
+  @override
+  String get kpiViewRoles => 'Vai trò được xem (trống = chỉ quản lý KPI)';
+
+  @override
+  String get kpiWriteRoles => 'Vai trò được ghi (trống = chỉ quản lý KPI)';
+
+  @override
+  String get kpiAssignEmployee => 'Gán nhân viên';
+
+  @override
+  String get kpiFromDate => 'Từ ngày';
+
+  @override
+  String get kpiToDate => 'Đến ngày';
+
+  @override
+  String get kpiColRange => 'Áp dụng từ – đến';
+
+  @override
+  String get kpiUntilNow => 'nay';
+
+  @override
+  String get kpiTargetNotSet => 'chưa đặt';
+
+  @override
+  String get kpiSetTargets => 'Đặt mục tiêu';
+
+  @override
+  String kpiTargetsOf(String name) {
+    return 'Mục tiêu: $name';
+  }
+
+  @override
+  String kpiUnassignConfirm(String name) {
+    return 'Bỏ gán KPI của $name?';
+  }
+
+  @override
+  String get kpiNoAssignments => 'Chưa gán nhân viên nào';
+
+  @override
   String get permModuleKpi => 'KPI';
 
   @override

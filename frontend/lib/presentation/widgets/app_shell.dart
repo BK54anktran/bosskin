@@ -267,6 +267,7 @@ class _AppShellState extends State<AppShell>
       AppRoutes.teamApprovals => s.teamApprovalsTitle,
       AppRoutes.workflows => s.wfTitle,
       AppRoutes.workflowTemplates => s.wfTemplatesTitle,
+      AppRoutes.kpi => s.kpiTitle,
       _ => s.appName,
     };
   }

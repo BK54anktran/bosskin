@@ -12521,6 +12521,517 @@ abstract class AppLocalizations {
   /// **'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)'**
   String get featureKpi;
 
+  /// No description provided for @kpiTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI'**
+  String get kpiTitle;
+
+  /// No description provided for @kpiTabEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản ghi & kết quả'**
+  String get kpiTabEntries;
+
+  /// No description provided for @kpiTabSets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ KPI'**
+  String get kpiTabSets;
+
+  /// No description provided for @kpiTabAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng & mục tiêu'**
+  String get kpiTabAssign;
+
+  /// No description provided for @kpiSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật KPI cho công ty'**
+  String get kpiSettingEnabled;
+
+  /// No description provided for @kpiSelectSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ KPI'**
+  String get kpiSelectSet;
+
+  /// No description provided for @kpiPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ'**
+  String get kpiPeriod;
+
+  /// No description provided for @kpiPeriodItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month} / {year}'**
+  String kpiPeriodItem(int month, int year);
+
+  /// No description provided for @kpiAllEmployees.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả nhân viên'**
+  String get kpiAllEmployees;
+
+  /// No description provided for @kpiAddEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bản ghi'**
+  String get kpiAddEntry;
+
+  /// No description provided for @kpiEditEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bản ghi'**
+  String get kpiEditEntry;
+
+  /// No description provided for @kpiDeleteEntryConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bản ghi KPI này?'**
+  String get kpiDeleteEntryConfirm;
+
+  /// No description provided for @kpiNoSets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bộ KPI nào'**
+  String get kpiNoSets;
+
+  /// No description provided for @kpiNoEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bản ghi nào'**
+  String get kpiNoEntries;
+
+  /// No description provided for @kpiNoResults.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ này chưa có nhân viên nào được gán KPI'**
+  String get kpiNoResults;
+
+  /// No description provided for @kpiDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get kpiDate;
+
+  /// No description provided for @kpiEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên'**
+  String get kpiEmployee;
+
+  /// No description provided for @kpiFiles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp'**
+  String get kpiFiles;
+
+  /// No description provided for @kpiAddFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tệp'**
+  String get kpiAddFile;
+
+  /// No description provided for @kpiGradeFactor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại {grade} · hệ số {factor}'**
+  String kpiGradeFactor(String grade, String factor);
+
+  /// No description provided for @kpiBelowScale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đạt · hệ số {factor}'**
+  String kpiBelowScale(String factor);
+
+  /// No description provided for @kpiIndicatorProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'{label} {actual} / {target} ({percent}%)'**
+  String kpiIndicatorProgress(
+      String label, String actual, String target, String percent);
+
+  /// No description provided for @kpiIndicatorNoTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'{label}: chưa đặt mục tiêu'**
+  String kpiIndicatorNoTarget(String label);
+
+  /// No description provided for @kpiAddSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bộ KPI'**
+  String get kpiAddSet;
+
+  /// No description provided for @kpiDeleteSetConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ KPI \"{name}\"?'**
+  String kpiDeleteSetConfirm(String name);
+
+  /// No description provided for @kpiSetCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bộ KPI'**
+  String get kpiSetCode;
+
+  /// No description provided for @kpiSetName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bộ KPI'**
+  String get kpiSetName;
+
+  /// No description provided for @kpiPeriodType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ tính'**
+  String get kpiPeriodType;
+
+  /// No description provided for @kpiPeriodMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo tháng'**
+  String get kpiPeriodMonthly;
+
+  /// No description provided for @kpiPeriodQuarterly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo quý'**
+  String get kpiPeriodQuarterly;
+
+  /// No description provided for @kpiPeriodYearly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo năm'**
+  String get kpiPeriodYearly;
+
+  /// No description provided for @kpiCalcMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng tính'**
+  String get kpiCalcMonths;
+
+  /// No description provided for @kpiActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get kpiActive;
+
+  /// No description provided for @kpiInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm ngưng'**
+  String get kpiInactive;
+
+  /// No description provided for @kpiSelfEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho nhân viên tự ghi cho mình'**
+  String get kpiSelfEntry;
+
+  /// No description provided for @kpiSectionFields.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung (các trường nhập)'**
+  String get kpiSectionFields;
+
+  /// No description provided for @kpiAddField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm trường'**
+  String get kpiAddField;
+
+  /// No description provided for @kpiFieldLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên trường'**
+  String get kpiFieldLabel;
+
+  /// No description provided for @kpiFieldCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã biến'**
+  String get kpiFieldCode;
+
+  /// No description provided for @kpiFieldType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại'**
+  String get kpiFieldType;
+
+  /// No description provided for @kpiFieldAgg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách gộp'**
+  String get kpiFieldAgg;
+
+  /// No description provided for @kpiRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc'**
+  String get kpiRequired;
+
+  /// No description provided for @kpiOptionsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lựa chọn (mỗi dòng: tên=giá trị số)'**
+  String get kpiOptionsLabel;
+
+  /// No description provided for @kpiTypeNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số'**
+  String get kpiTypeNumber;
+
+  /// No description provided for @kpiTypeMoney.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền'**
+  String get kpiTypeMoney;
+
+  /// No description provided for @kpiTypePercent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần trăm'**
+  String get kpiTypePercent;
+
+  /// No description provided for @kpiTypeText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản ngắn'**
+  String get kpiTypeText;
+
+  /// No description provided for @kpiTypeTextarea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản dài'**
+  String get kpiTypeTextarea;
+
+  /// No description provided for @kpiTypeDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get kpiTypeDate;
+
+  /// No description provided for @kpiTypeBool.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có / không'**
+  String get kpiTypeBool;
+
+  /// No description provided for @kpiTypeSelect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một'**
+  String get kpiTypeSelect;
+
+  /// No description provided for @kpiTypeFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh / tệp'**
+  String get kpiTypeFile;
+
+  /// No description provided for @kpiAggSum.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng'**
+  String get kpiAggSum;
+
+  /// No description provided for @kpiAggAvg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình'**
+  String get kpiAggAvg;
+
+  /// No description provided for @kpiAggCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đếm'**
+  String get kpiAggCount;
+
+  /// No description provided for @kpiAggMin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhỏ nhất'**
+  String get kpiAggMin;
+
+  /// No description provided for @kpiAggMax.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn nhất'**
+  String get kpiAggMax;
+
+  /// No description provided for @kpiAggLast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất'**
+  String get kpiAggLast;
+
+  /// No description provided for @kpiSectionIndicators.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu (chỉ tiêu, trọng số tổng 100%)'**
+  String get kpiSectionIndicators;
+
+  /// No description provided for @kpiAddIndicator.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chỉ tiêu'**
+  String get kpiAddIndicator;
+
+  /// No description provided for @kpiIndicatorLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên chỉ tiêu'**
+  String get kpiIndicatorLabel;
+
+  /// No description provided for @kpiIndicatorCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chỉ tiêu'**
+  String get kpiIndicatorCode;
+
+  /// No description provided for @kpiIndicatorField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường nguồn'**
+  String get kpiIndicatorField;
+
+  /// No description provided for @kpiWeight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trọng số (%)'**
+  String get kpiWeight;
+
+  /// No description provided for @kpiDirection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều'**
+  String get kpiDirection;
+
+  /// No description provided for @kpiHigherBetter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cao tốt'**
+  String get kpiHigherBetter;
+
+  /// No description provided for @kpiLowerBetter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thấp tốt'**
+  String get kpiLowerBetter;
+
+  /// No description provided for @kpiCapPercent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trần hoàn thành (%)'**
+  String get kpiCapPercent;
+
+  /// No description provided for @kpiSectionScale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thang mức thưởng'**
+  String get kpiSectionScale;
+
+  /// No description provided for @kpiAddScaleStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bậc'**
+  String get kpiAddScaleStep;
+
+  /// No description provided for @kpiScaleFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ điểm ≥ (%)'**
+  String get kpiScaleFrom;
+
+  /// No description provided for @kpiScaleFactor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ số'**
+  String get kpiScaleFactor;
+
+  /// No description provided for @kpiScaleLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xếp loại'**
+  String get kpiScaleLabel;
+
+  /// No description provided for @kpiViewRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được xem (trống = chỉ quản lý KPI)'**
+  String get kpiViewRoles;
+
+  /// No description provided for @kpiWriteRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được ghi (trống = chỉ quản lý KPI)'**
+  String get kpiWriteRoles;
+
+  /// No description provided for @kpiAssignEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán nhân viên'**
+  String get kpiAssignEmployee;
+
+  /// No description provided for @kpiFromDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày'**
+  String get kpiFromDate;
+
+  /// No description provided for @kpiToDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến ngày'**
+  String get kpiToDate;
+
+  /// No description provided for @kpiColRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng từ – đến'**
+  String get kpiColRange;
+
+  /// No description provided for @kpiUntilNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'nay'**
+  String get kpiUntilNow;
+
+  /// No description provided for @kpiTargetNotSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa đặt'**
+  String get kpiTargetNotSet;
+
+  /// No description provided for @kpiSetTargets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mục tiêu'**
+  String get kpiSetTargets;
+
+  /// No description provided for @kpiTargetsOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu: {name}'**
+  String kpiTargetsOf(String name);
+
+  /// No description provided for @kpiUnassignConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ gán KPI của {name}?'**
+  String kpiUnassignConfirm(String name);
+
+  /// No description provided for @kpiNoAssignments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gán nhân viên nào'**
+  String get kpiNoAssignments;
+
   /// No description provided for @permModuleKpi.
   ///
   /// In vi, this message translates to:

@@ -53,6 +53,7 @@ List<NavGroup> navGroups(AppLocalizations s) => [
         NavEntry(s.orgChartTitle, Icons.lan_outlined, AppRoutes.orgChart),
         NavEntry(s.departments, Icons.account_tree_outlined, AppRoutes.departments),
         NavEntry(s.contractsTitle, Icons.description_outlined, AppRoutes.contracts),
+        NavEntry(s.kpiTitle, Icons.track_changes_outlined, AppRoutes.kpi),
         NavEntry(s.docScreenTitle, Icons.folder_shared_outlined, AppRoutes.documents),
       ]),
       NavGroup('time', s.navGroupTime, [
