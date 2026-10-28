@@ -110,6 +110,29 @@ public class KpiDTO {
         private LocalDate toDate;
     }
 
+    /** Gán nhiều người cùng khoảng ngày; người lỗi (trùng ngày, ngoài phạm vi…) được bỏ qua và báo lại. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class AssignmentBulk {
+        @NotNull @jakarta.validation.constraints.Size(min = 1, max = 2000) private List<Long> employeeIds;
+        @NotNull private LocalDate fromDate;
+        private LocalDate toDate;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class AssignmentBulkResult {
+        private int created;
+        private List<Skipped> skipped;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class Skipped {
+        private Long employeeId;
+        private String employeeCode;
+        private String employeeName;
+        /** Mã lỗi {@code error.*}. */
+        private String error;
+    }
+
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class AssignmentResponse {
         private Long id;

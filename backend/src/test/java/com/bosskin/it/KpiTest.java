@@ -156,6 +156,27 @@ class KpiTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Gán nhiều người một lượt: người trùng ngày bị bỏ qua và báo lại")
+    void assignBulk() {
+        var c = fixture.standardCompany();
+        enable(c);
+        String t = c.adminToken;
+        long id = api.post(t, "/api/v1/kpi/sets", setBody("KD", List.of(), List.of())).expectOk().id();
+        var a = c.emp(6); var b = c.emp(7); var d = c.emp(8);
+        api.post(t, "/api/v1/kpi/sets/" + id + "/assignments", assignBody(a, "2026-01-01")).expectOk();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("employeeIds", List.of(a.id(), b.id(), d.id(), b.id(), 999999999L)); body.put("fromDate", "2026-02-01");
+        var r = api.post(t, "/api/v1/kpi/sets/" + id + "/assignments/bulk", body).expectOk().body();
+        assertThat(r.path("created").asInt()).isEqualTo(2);
+        assertThat(r.path("skipped")).hasSize(2);
+        assertThat(r.path("skipped").toString()).contains("error.kpi.assignment_overlap").contains("error.employee.not_found");
+        assertThat(api.get(t, "/api/v1/kpi/sets/" + id + "/assignments").expectOk().body().size()).isEqualTo(3);
+        body.put("fromDate", "2026-05-01"); body.put("toDate", "2026-04-01");
+        assertThat(api.post(t, "/api/v1/kpi/sets/" + id + "/assignments/bulk", body).raw()).contains("error.kpi.assignment_range_invalid");
+        assertThat(api.post(c.tokenOf(c.emp(2)), "/api/v1/kpi/sets/" + id + "/assignments/bulk", Map.of("employeeIds", List.of(b.id()), "fromDate", "2026-09-01")).status()).isEqualTo(403);
+    }
+
+    @Test
     @DisplayName("Phân công không chồng ngày; mục tiêu chỉ ở tháng tính; ghi bản ghi cần được gán, đúng kiểu giá trị")
     void assignmentsTargetsEntries() {
         var c = fixture.standardCompany();
