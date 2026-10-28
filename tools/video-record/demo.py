@@ -7,7 +7,7 @@ async def main():
         r = Rec('demo'); await r.start(p, '/dashboard')
         marks = []
         def mk(n): marks.append((n, time.time()))
-        await r.card('BossKin', 'Quản lý nhân sự · chấm công · tính lương\\nDemo các chức năng chính', 4); await r.uncard()
+        await r.card('BossKin', 'Quản lý nhân sự · chấm công · tính lương\nDemo các chức năng chính', 4); await r.uncard()
         # 1 Tổng quan
         mk('tongquan')
         await r.show('Tổng quan: số nhân viên, có mặt, nghỉ phép, vắng mặt trong ngày', rect={'x': 241, 'y': 295, 'w': 1019, 'h': 88}, arrow='down', secs=4)
