@@ -104,8 +104,12 @@ public class KpiController {
     /** Điểm / hệ số của từng nhân viên được gán ở một tháng tính (xem trước, không ghi). */
     @GetMapping("/sets/{id}/results")
     public KpiDTO.ResultPage results(@PathVariable Long id, @RequestParam int year, @RequestParam int month,
+                                          @RequestParam(required = false) Long departmentId,
+                                          @RequestParam(required = false) String keyword,
+                                          @RequestParam(defaultValue = "0") int page,
+                                          @RequestParam(defaultValue = "25") int size,
                                           @AuthenticationPrincipal User user) {
-        return kpiPayroll.results(user, id, year, month);
+        return kpiPayroll.results(user, id, year, month, departmentId, keyword, page, size);
     }
 
     @GetMapping("/sets/{id}/entries")
@@ -113,10 +117,12 @@ public class KpiController {
                                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                                            @RequestParam(required = false) Long employeeId,
+                                                           @RequestParam(required = false) Long departmentId,
+                                                           @RequestParam(required = false) String keyword,
                                                            @RequestParam(defaultValue = "0") int page,
                                                            @RequestParam(defaultValue = "50") int size,
                                                            @AuthenticationPrincipal User user) {
-        return kpi.listEntries(user, id, from, to, employeeId, page, size);
+        return kpi.listEntries(user, id, from, to, employeeId, departmentId, keyword, page, size);
     }
 
     @PostMapping("/sets/{id}/entries")

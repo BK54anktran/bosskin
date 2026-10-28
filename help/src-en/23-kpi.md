@@ -28,7 +28,7 @@ Editing a KPI set creates a new version; a set that already has entries cannot b
 
 ## Recording entries and viewing results
 
-**Entries & results** tab: pick the KPI set and period; each person shows a card with the **total score**, grade, factor and progress per indicator; below are the entries inside the period's date range.
+**Entries & results** tab: pick the KPI set and period, filter by **department** or search by employee name / code. **Results** shows one row per person with a ring for the **total score** (green from 100%, amber 60–99%, red below 60%, grey when no target is set), grade and factor, paged, with counts per level; click a row to see progress per indicator and **View entries** for that person. **Entries** lists the entries inside the period's date range.
 **Add entry**: choose the employee, the date and fill in the fields (up to 10 files per field). The recorder and KPI managers can edit / delete entries; employees can always see their own entries.
 
 ## KPI in payroll formulas

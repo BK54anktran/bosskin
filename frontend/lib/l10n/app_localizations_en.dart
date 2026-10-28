@@ -8016,4 +8016,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeclockPullPaging => 'Paging';
+
+  @override
+  String get kpiViewResults => 'Results';
+
+  @override
+  String get kpiViewEntries => 'Entries';
+
+  @override
+  String get kpiSearchEmployee => 'Employee name / code';
+
+  @override
+  String kpiSummaryHigh(String n) {
+    return '≥100%: $n';
+  }
+
+  @override
+  String kpiSummaryMid(String n) {
+    return '60–99%: $n';
+  }
+
+  @override
+  String kpiSummaryLow(String n) {
+    return '<60%: $n';
+  }
+
+  @override
+  String kpiSummaryNoTarget(String n) {
+    return 'No target: $n';
+  }
+
+  @override
+  String get kpiOpenEntries => 'View entries';
+
+  @override
+  String get kpiRowNoTarget => 'no target set';
+
+  @override
+  String kpiFilterEmployee(String name) {
+    return 'Employee: $name';
+  }
 }

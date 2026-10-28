@@ -278,6 +278,9 @@ class KpiResultRow {
   final String? grade;
   final List<KpiIndicatorResult> indicators;
 
+  /// Mọi chỉ tiêu đều chưa có mục tiêu → chưa chấm được điểm.
+  bool get missingTarget => indicators.isNotEmpty && indicators.every((i) => i.missingTarget);
+
   const KpiResultRow({
     required this.employeeId,
     required this.employeeCode,
@@ -328,11 +331,17 @@ class KpiResultPage {
   final DateTime? from;
   final DateTime? to;
   final List<KpiResultRow> rows;
-  const KpiResultPage({this.from, this.to, this.rows = const []});
+  final int total, high, mid, low, noTarget;
+  const KpiResultPage({this.from, this.to, this.rows = const [], this.total = 0, this.high = 0, this.mid = 0, this.low = 0, this.noTarget = 0});
 
   factory KpiResultPage.fromJson(Map<String, dynamic> j) => KpiResultPage(
         from: j['from'] == null ? null : DateTime.parse(j['from'] as String),
         to: j['to'] == null ? null : DateTime.parse(j['to'] as String),
         rows: ((j['rows'] as List?) ?? const []).map((e) => KpiResultRow.fromJson(e as Map<String, dynamic>)).toList(),
+        total: (j['total'] as num?)?.toInt() ?? 0,
+        high: (j['high'] as num?)?.toInt() ?? 0,
+        mid: (j['mid'] as num?)?.toInt() ?? 0,
+        low: (j['low'] as num?)?.toInt() ?? 0,
+        noTarget: (j['noTarget'] as num?)?.toInt() ?? 0,
       );
 }

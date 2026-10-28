@@ -44,13 +44,20 @@ class KpiRepository {
   Future<void> setTargets(int setId, int employeeId, int year, int month, Map<String, num?> targets) =>
       _api.put('/kpi/sets/$setId/targets', (_) {}, {'employeeId': employeeId, 'year': year, 'month': month, 'targets': targets});
 
-  Future<KpiResultPage> getResults(int setId, int year, int month) => _api.get(
+  Future<KpiResultPage> getResults(int setId, int year, int month, {int? departmentId, String? keyword, int page = 0, int size = 25}) => _api.get(
         '/kpi/sets/$setId/results',
         (d) => KpiResultPage.fromJson(d as Map<String, dynamic>),
-        queryParams: {'year': year, 'month': month},
+        queryParams: {
+          'year': year,
+          'month': month,
+          'page': page,
+          'size': size,
+          if (departmentId != null) 'departmentId': departmentId,
+          if (keyword != null && keyword.trim().isNotEmpty) 'keyword': keyword.trim(),
+        },
       );
 
-  Future<({List<KpiEntry> items, int total})> getEntries(int setId, {String? from, String? to, int? employeeId, int page = 0, int size = 50}) => _api.get(
+  Future<({List<KpiEntry> items, int total})> getEntries(int setId, {String? from, String? to, int? employeeId, int? departmentId, String? keyword, int page = 0, int size = 50}) => _api.get(
         '/kpi/sets/$setId/entries',
         (d) {
           final m = d as Map<String, dynamic>;
@@ -59,7 +66,15 @@ class KpiRepository {
             total: (m['total'] as num?)?.toInt() ?? 0,
           );
         },
-        queryParams: {'from': from, 'to': to, 'employeeId': employeeId, 'page': page, 'size': size}..removeWhere((_, v) => v == null),
+        queryParams: {
+          'from': from,
+          'to': to,
+          'employeeId': employeeId,
+          'departmentId': departmentId,
+          'keyword': (keyword == null || keyword.trim().isEmpty) ? null : keyword.trim(),
+          'page': page,
+          'size': size,
+        }..removeWhere((_, v) => v == null),
       );
 
   Future<KpiEntry> createEntry(int setId, int employeeId, String date, Map<String, dynamic> values) => _api.post(
