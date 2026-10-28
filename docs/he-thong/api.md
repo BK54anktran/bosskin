@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-53 controller, 417 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+53 controller, 418 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -27,7 +27,7 @@
 | [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
 | [IclockController](#iclockcontroller) | `/iclock` | 6 |
 | [JobHistoryController](#jobhistorycontroller) | `/` | 4 |
-| [KpiController](#kpicontroller) | `/api/v1/kpi` | 18 |
+| [KpiController](#kpicontroller) | `/api/v1/kpi` | 19 |
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
@@ -375,6 +375,7 @@
 | GET | `/api/v1/kpi/role-options` | — | `roleOptions` |
 | GET | `/api/v1/kpi/sets/{id}/assignments` | — | `assignments` |
 | POST | `/api/v1/kpi/sets/{id}/assignments` | — | `assign` |
+| POST | `/api/v1/kpi/sets/{id}/assignments/bulk` | — | `assignBulk` |
 | DELETE | `/api/v1/kpi/assignments/{id}` | — | `unassign` |
 | GET | `/api/v1/kpi/sets/{id}/targets` | — | `targets` |
 | PUT | `/api/v1/kpi/sets/{id}/targets` | — | `setTargets` |

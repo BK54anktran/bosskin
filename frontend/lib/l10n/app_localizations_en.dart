@@ -8056,4 +8056,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String kpiFilterEmployee(String name) {
     return 'Employee: $name';
   }
+
+  @override
+  String kpiSelectAllShown(String n) {
+    return 'Select all ($n people)';
+  }
+
+  @override
+  String kpiSelectedCount(String n) {
+    return '$n selected';
+  }
+
+  @override
+  String kpiAssignSkippedTitle(String created, String skipped) {
+    return 'Assigned $created, skipped $skipped';
+  }
 }

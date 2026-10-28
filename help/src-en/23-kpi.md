@@ -24,7 +24,7 @@ Editing a KPI set creates a new version; a set that already has entries cannot b
 
 ## Assignment & targets
 
-**Assignment & targets** tab: **Assign employee** (from date – to date), then click a person to **set targets** per indicator for a result month. Entries can only be recorded for a person assigned on that date.
+**Assignment & targets** tab: **Assign employee**: filter by department or search by name / code, tick several people (or **Select all** of those shown), pick from date – to date and Save; people who overlap an existing assignment are skipped and reported. Then click a person to **set targets** per indicator for a result month. Entries can only be recorded for a person assigned on that date.
 
 ## Recording entries and viewing results
 

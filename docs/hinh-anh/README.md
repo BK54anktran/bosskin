@@ -96,3 +96,6 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-28 | kpi-danh-sach-gon | KPI - Kết quả | phone 390×844 | Danh sách kết quả dạng vòng % có lọc phòng ban / tìm kiếm / phân trang | [m_open.webp](2026-10-28-kpi-danh-sach-gon/m_open.webp) |
 | 2026-10-28 | kpi-danh-sach-gon | KPI - Kết quả | phone 390×844 | Danh sách kết quả dạng vòng % có lọc phòng ban / tìm kiếm / phân trang | [m_entries.webp](2026-10-28-kpi-danh-sach-gon/m_entries.webp) |
 | 2026-10-28 | kpi-danh-sach-gon | KPI - Kết quả | desktop 1280×800 | Danh sách kết quả dạng vòng % có lọc phòng ban / tìm kiếm / phân trang | [d_open.webp](2026-10-28-kpi-danh-sach-gon/d_open.webp) |
+| 2026-10-28 | kpi-gan-nhieu-nhan-vien | KPI - Gán nhân viên | phone 390×844 | Hộp gán nhân viên chọn nhiều người | [m_assign.webp](2026-10-28-kpi-gan-nhieu-nhan-vien/m_assign.webp) |
+| 2026-10-28 | kpi-gan-nhieu-nhan-vien | KPI - Gán nhân viên | phone 390×844 | Hộp gán nhân viên chọn nhiều người | [m_assign2.webp](2026-10-28-kpi-gan-nhieu-nhan-vien/m_assign2.webp) |
+| 2026-10-28 | kpi-gan-nhieu-nhan-vien | KPI - Gán nhân viên | desktop 1280×800 | Hộp gán nhân viên chọn nhiều người | [d_assign.webp](2026-10-28-kpi-gan-nhieu-nhan-vien/d_assign.webp) |
