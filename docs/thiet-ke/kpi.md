@@ -9,6 +9,28 @@ Tính năng **tuỳ chọn**: system admin bật tính năng `KPI` cho công ty,
 4. **Công thức lương** viết được bằng các giá trị KPI để tính thưởng.
 5. **Bổ sung cùng cơ chế chọn vai trò (xem / gửi) cho mẫu đơn của Quy trình.**
 
+## Quyết định bổ sung của chủ dự án (28/10/2026, lần 2) — thay thế mọi ý cũ mâu thuẫn bên dưới
+1. **Kỳ KPI chọn ngay khi tạo bộ KPI** bằng "các tháng tính kết quả": theo tháng (mọi tháng, từ ngày bắt đầu đến ngày kết thúc kỳ lương), theo quý (tick các tháng 3, 6, 9, 12), theo năm (tháng 12). Không thêm gì vào hộp tạo phiếu lương (**bỏ** công tắc "Tính KPI + khoảng ngày" đã bàn trước đó).
+2. **Hai phần trong mỗi bộ KPI**: **Mục tiêu** (các chỉ tiêu + trọng số + mục tiêu từng người + thang mức thưởng — dùng để tính) và **Nội dung** (các trường của màn bản ghi như đã nêu).
+3. **Màn quản lý KPI – người dùng**: KPI nào áp dụng cho người nào (kèm khoảng ngày áp dụng và mục tiêu từng người trong kỳ).
+4. **Tự động sinh biến cho công thức lương** từ kết quả KPI.
+
+### Quy tắc chọn khoảng ngày khi tính lương
+Gọi S = tập "các tháng tính" của bộ KPI. Khi tính phiếu lương tháng M:
+- Nếu M ∈ S: khoảng KPI = từ **đầu kỳ lương của tháng sau tháng tính liền trước** đến **cuối kỳ lương tháng M** (theo `PayrollPeriod.of(năm, tháng, ngày chốt)`). Tháng: S = mọi tháng → khoảng = chính kỳ lương. Quý (3, 6, 9, 12): tháng 3 lấy từ đầu kỳ lương tháng 1. Năm (12): lấy từ đầu kỳ lương tháng 1.
+- Nếu M ∉ S: mọi biến KPI của bộ đó = 0 (công thức thưởng quý chỉ ra tiền ở tháng tính).
+- Phiếu lương theo khoảng ngày tuỳ chọn: coi khoảng đó là một kỳ tháng (lấy bản ghi nằm trong chính khoảng ngày), **chờ chủ dự án xác nhận**.
+- Phiếu lương lưu **khoảng ngày KPI đã dùng** của từng bộ.
+
+### Mục tiêu + thang mức thưởng
+- **Chỉ tiêu** = một trường số / tiền / % của phần Nội dung + cách gộp theo kỳ (`SUM`, `COUNT`, `AVG`, `MAX`, `MIN`, `LAST`) + **trọng số** (tổng 100%) + **mục tiêu** (theo từng người, từng kỳ).
+- **Tỷ lệ hoàn thành** của chỉ tiêu = thực tế ÷ mục tiêu (trần cấu hình, mặc định 150%; chiều "càng thấp càng tốt" đảo lại). **Điểm tổng** = tổng trọng số × tỷ lệ hoàn thành.
+- **Thang mức thưởng** do công ty tự đặt: các bậc "từ điểm tổng ≥ x% → mức" (hệ số hoặc số tiền), tên xếp loại tuỳ ý (A/B/C…). Quản lý điều chỉnh tay được trước khi chốt.
+- **Biến sinh cho công thức lương** (mỗi bộ): `KPI_<BỘ>_THUCTE_<CHỈ TIÊU>`, `KPI_<BỘ>_MUCTIEU_<CHỈ TIÊU>`, `KPI_<BỘ>_HOANTHANH_<CHỈ TIÊU>`, `KPI_<BỘ>_DIEM` (điểm tổng), `KPI_<BỘ>_HESO` (hệ số / số tiền từ thang), cộng các biến gộp theo từng trường nội dung `KPI_<BỘ>_<TRƯỜNG>`. Chống trùng tên như mục bên dưới.
+
+### Dữ liệu thêm
+`kpi_assignments` (bộ, nhân viên, từ ngày, đến ngày), `kpi_targets` (bộ, nhân viên, kỳ, chỉ tiêu, mục tiêu), thang mức thưởng và chỉ tiêu lưu JSON trong `kpi_set_versions`.
+
 ## Khái niệm
 - **Bộ KPI** (`kpi_sets`): mẫu do công ty dựng — mã, tên, danh sách trường, áp dụng cho ai, vai trò xem / ghi, tuỳ chọn. Sửa bộ KPI tăng `version`.
 - **Trường** (lưu JSON trong bộ, như `fields_json` của mẫu đơn): `code` (dùng làm tên biến, không đổi), nhãn, loại, bắt buộc, đơn vị, và với trường số: **cách gộp theo kỳ**.
