@@ -55,7 +55,16 @@ def parse(path):
     return meta
 
 
+VIDS = []   # video nhúng trong trang đang dựng (render_body điền, build() lấy)
+
+
+def video_meta():
+    path = os.path.join(ROOT, 'video', 'meta.json')
+    return json.load(open(path)) if os.path.exists(path) else {}
+
+
 def render_body(md):
+    VIDS.clear()
     def fig(m):
         cap, sid = m.group(1), m.group(2)
         # bản tiếng Anh dùng ảnh chụp giao diện tiếng Anh (help/img-en/) nếu có, không thì ảnh chung
@@ -65,6 +74,7 @@ def render_body(md):
     def vid(m):
         cap, sid = m.group(1), m.group(2)
         if LANG == 'en': return ''   # video có phụ đề tiếng Việt, bản tiếng Anh chưa dùng
+        VIDS.append({'id': sid, 'cap': cap})
         return (f'\n<figure class="vid"><video controls preload="none" playsinline poster="video/{sid}.jpg" width="1280" height="800">'
                 f'<source src="video/{sid}.mp4" type="video/mp4"></video><figcaption>{cap}</figcaption></figure>\n')
     md = re.sub(r'!\[([^\]]*)\]\(video:([\w-]+)\)', vid, md)
@@ -104,6 +114,32 @@ def nav(pages, current):
             parts.append(f'<a href="{p["slug"]}.html"{cls}>{html.escape(p["title"])}</a>')
         parts.append('</div>')
     return '\n'.join(parts)
+
+
+def video_info(page_title, v):
+    """Tiêu đề + mô tả + URL tuyệt đối của một clip nhúng (dùng chung cho JSON-LD và sitemap video)."""
+    cap = re.sub(r'^Video:\s*', '', v['cap']).strip()
+    cap = cap[:1].upper() + cap[1:]
+    m = video_meta().get(v['id'], {})
+    return {'id': v['id'], 'title': f'{cap} — hướng dẫn BossKin'[:100],
+            'desc': (f'{cap}. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, '
+                     f'thuộc trang trợ giúp «{page_title}».')[:2000],
+            'content': f'{SITE}/help/video/{v["id"]}.mp4', 'thumb': f'{SITE}/help/video/{v["id"]}.jpg',
+            'duration': m.get('duration'), 'date': m.get('uploadDate', '2026-10-28')}
+
+
+def video_jsonld(page_title, slug, videos):
+    if not videos or LANG == 'en': return ''
+    items = []
+    for v in videos:
+        i = video_info(page_title, v)
+        o = {'@context': 'https://schema.org', '@type': 'VideoObject', 'name': i['title'], 'description': i['desc'],
+             'thumbnailUrl': [i['thumb']], 'uploadDate': i['date'], 'contentUrl': i['content'], 'inLanguage': 'vi',
+             'isFamilyFriendly': True, 'url': f'{canonical(slug)}#{v["id"]}',
+             'publisher': {'@type': 'Organization', 'name': 'BossKin', 'url': SITE + '/'}}
+        if i['duration']: o['duration'] = f'PT{i["duration"] // 60}M{i["duration"] % 60}S'
+        items.append(o)
+    return '<script type="application/ld+json">' + json.dumps(items, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n'
 
 
 def canonical(slug, lang=None):
@@ -168,8 +204,9 @@ def alt_links(slug):
     return links, sw
 
 
-def page(title, body, pages, current, desc, aside=''):
+def page(title, body, pages, current, desc, aside='', videos=()):
     alt, sw = alt_links(current)
+    ld = video_jsonld(title, current, videos)
     return localize(f'''<!doctype html>
 <html lang="vi">
 <head>
@@ -179,7 +216,7 @@ def page(title, body, pages, current, desc, aside=''):
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{canonical(current)}">
 {alt}
-<link rel="icon" href="img/logo-192.png">
+{ld}<link rel="icon" href="img/logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -266,6 +303,7 @@ def build(out_dir):
     pages = [parse(os.path.join(SRC, f)) for f in files]
     for p in pages:
         p['html'] = render_body(p['body'])
+        p['videos'] = list(VIDS)
         for h in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>(.*?)(?=<h2 |\Z)', p['html'], re.S):
             SEARCH.append({'t': plain(h.group(2)), 'p': p['title'], 'u': f'{p["slug"]}.html#{h.group(1)}',
                            'x': plain(h.group(3))[:400]})
@@ -285,7 +323,7 @@ def build(out_dir):
                 f'<h1>{html.escape(p["title"])}</h1><p class="lead">{p.get("summary", "")}</p>'
                 f'<p class="who"><b>Dành cho:</b> {p.get("who", "")}</p>{toc_html}{p["html"]}{pager}')
         aside = ('<aside class="toc-side"><b>Trong trang này</b>' + ''.join(f'<a href="#{i}">{plain(t)}</a>' for i, t in toc) + '</aside>') if len(toc) > 1 else ''
-        open(os.path.join(out_dir, p['slug'] + '.html'), 'w', encoding='utf-8').write(page(p['title'], body, pages, p['slug'], p.get('summary', ''), aside))
+        open(os.path.join(out_dir, p['slug'] + '.html'), 'w', encoding='utf-8').write(page(p['title'], body, pages, p['slug'], p.get('summary', ''), aside, p['videos']))
     # Trang chủ
     cards = []
     for g in GROUPS:
@@ -338,9 +376,28 @@ def write_sitemap(pages_by_lang):
         src = lambda p: os.path.join(ROOT, d, p['order'])
         entries.append((canonical('index', lang), lastmod(*[src(p) for p in pages], *TEMPLATE_FILES)))
         entries += [(canonical(p['slug'], lang), lastmod(src(p), *TEMPLATE_FILES)) for p in pages]
-    body = ''.join(f'  <url>\n    <loc>{escape(u)}</loc>\n    <lastmod>{d}</lastmod>\n  </url>\n' for u, d in entries)
+    vid_by_url = {}
+    for p in pages_by_lang.get('vi', []):
+        if p.get('videos'): vid_by_url[canonical(p['slug'], 'vi')] = [video_info(p['title'], v) for v in p['videos']]
+
+    def vxml(u):
+        out = ''
+        for i in vid_by_url.get(u, []):
+            out += ('    <video:video>\n'
+                    f'      <video:thumbnail_loc>{escape(i["thumb"])}</video:thumbnail_loc>\n'
+                    f'      <video:title>{escape(i["title"])}</video:title>\n'
+                    f'      <video:description>{escape(i["desc"])}</video:description>\n'
+                    f'      <video:content_loc>{escape(i["content"])}</video:content_loc>\n'
+                    + (f'      <video:duration>{i["duration"]}</video:duration>\n' if i['duration'] else '') +
+                    f'      <video:publication_date>{i["date"]}</video:publication_date>\n'
+                    '      <video:family_friendly>yes</video:family_friendly>\n'
+                    '      <video:requires_subscription>no</video:requires_subscription>\n'
+                    '    </video:video>\n')
+        return out
+    body = ''.join(f'  <url>\n    <loc>{escape(u)}</loc>\n    <lastmod>{d}</lastmod>\n{vxml(u)}  </url>\n' for u, d in entries)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + '</urlset>\n')
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'
+           + body + '</urlset>\n')
     open(os.path.join(LANDING, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(xml)
     return len(entries)
 
