@@ -1,0 +1,92 @@
+{
+ "v-bang-luong-tao-phieu": {
+  "bytes": 1693082,
+  "duration": 121,
+  "uploadDate": "2026-10-28"
+ },
+ "v-ca-lam-phan-cong": {
+  "bytes": 457512,
+  "duration": 40,
+  "uploadDate": "2026-10-28"
+ },
+ "v-ca-lam-tao-ca": {
+  "bytes": 565868,
+  "duration": 54,
+  "uploadDate": "2026-10-28"
+ },
+ "v-cham-cong-bang-cong": {
+  "bytes": 876216,
+  "duration": 74,
+  "uploadDate": "2026-10-28"
+ },
+ "v-checkin": {
+  "bytes": 169127,
+  "duration": 18,
+  "uploadDate": "2026-10-28"
+ },
+ "v-duyet-nghi-phep": {
+  "bytes": 306694,
+  "duration": 23,
+  "uploadDate": "2026-10-28"
+ },
+ "v-duyet-nhom": {
+  "bytes": 519615,
+  "duration": 44,
+  "uploadDate": "2026-10-28"
+ },
+ "v-duyet-yeu-cau-cham-cong": {
+  "bytes": 304938,
+  "duration": 27,
+  "uploadDate": "2026-10-28"
+ },
+ "v-hop-dong-tao": {
+  "bytes": 916841,
+  "duration": 72,
+  "uploadDate": "2026-10-28"
+ },
+ "v-kpi-ap-dung": {
+  "bytes": 714726,
+  "duration": 54,
+  "uploadDate": "2026-10-28"
+ },
+ "v-kpi-dung-bo": {
+  "bytes": 557041,
+  "duration": 53,
+  "uploadDate": "2026-10-28"
+ },
+ "v-kpi-ghi-ban-ghi": {
+  "bytes": 969390,
+  "duration": 79,
+  "uploadDate": "2026-10-28"
+ },
+ "v-nghi-phep-tao-don": {
+  "bytes": 574643,
+  "duration": 59,
+  "uploadDate": "2026-10-28"
+ },
+ "v-nhan-vien-them": {
+  "bytes": 900179,
+  "duration": 89,
+  "uploadDate": "2026-10-28"
+ },
+ "v-phan-quyen-vai-tro": {
+  "bytes": 786216,
+  "duration": 70,
+  "uploadDate": "2026-10-28"
+ },
+ "v-quy-trinh-duyet-don": {
+  "bytes": 484220,
+  "duration": 43,
+  "uploadDate": "2026-10-28"
+ },
+ "v-quy-trinh-gui-don": {
+  "bytes": 349818,
+  "duration": 43,
+  "uploadDate": "2026-10-28"
+ },
+ "v-yeu-cau-cham-cong": {
+  "bytes": 360048,
+  "duration": 38,
+  "uploadDate": "2026-10-28"
+ }
+}

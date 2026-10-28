@@ -19,6 +19,7 @@ import build_topics
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://bosskin.io.vn'
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+VNS = '{http://www.google.com/schemas/sitemap-video/1.1}'
 errors = []
 
 
@@ -77,6 +78,22 @@ def main():
             errors.append(f'{url}: canonical của {f} là {canon.group(1) if canon else "(không có)"}')
         if re.search(r'<meta[^>]+name="robots"[^>]+noindex', html, re.I):
             errors.append(f'{url}: {f} có noindex')
+        # sitemap video (Google): mỗi <video:video> đủ thumbnail / tiêu đề / mô tả / content_loc, file thật, có trong trang (JSON-LD + thẻ <video>)
+        for v in u.findall(VNS + 'video'):
+            g = lambda t: (v.findtext(VNS + t) or '').strip()
+            for t in ('thumbnail_loc', 'title', 'description', 'content_loc'):
+                if not g(t): errors.append(f'{url}: <video:{t}> trống')
+            if len(g('title')) > 100: errors.append(f'{url}: video title > 100 ký tự')
+            if len(g('description')) > 2048: errors.append(f'{url}: video description > 2048 ký tự')
+            if g('duration') and not (1 <= int(g('duration')) <= 28800): errors.append(f'{url}: video duration ngoài 1–28800')
+            for t in ('thumbnail_loc', 'content_loc'):
+                loc_v = g(t)
+                if not loc_v.startswith(SITE + '/help/video/') or not os.path.isfile(os.path.join(ROOT, 'help', 'video', loc_v.rsplit('/', 1)[1])):
+                    errors.append(f'{url}: {loc_v} không có file trong help/video/')
+            if g('content_loc') and g('content_loc') not in html:
+                errors.append(f'{url}: video {g("content_loc")} có trong sitemap nhưng không có trong trang (JSON-LD)')
+            if g('content_loc') and 'src="video/' + g('content_loc').rsplit('/', 1)[1] + '"' not in html:
+                errors.append(f'{url}: video {g("content_loc")} không được nhúng bằng thẻ <video> trong trang')
     if len(urls) != len(set(urls)):
         errors.append('sitemap có URL trùng')
     if len(urls) > 50000:
