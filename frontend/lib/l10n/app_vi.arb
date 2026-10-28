@@ -2721,5 +2721,20 @@
   "timeclockVendorMqtt": "MQTT",
   "auditActTimeclockDeviceTest": "Thử kết nối máy chấm công",
   "timeclockPullLogin": "Đăng nhập lấy token",
-  "timeclockPullPaging": "Phân trang"
+  "timeclockPullPaging": "Phân trang",
+  "kpiViewResults": "Kết quả",
+  "kpiViewEntries": "Bản ghi",
+  "kpiSearchEmployee": "Tên / mã nhân viên",
+  "kpiSummaryHigh": "≥100%: {n}",
+  "@kpiSummaryHigh": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSummaryMid": "60–99%: {n}",
+  "@kpiSummaryMid": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSummaryLow": "<60%: {n}",
+  "@kpiSummaryLow": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSummaryNoTarget": "Chưa có mục tiêu: {n}",
+  "@kpiSummaryNoTarget": {"placeholders": {"n": {"type": "String"}}},
+  "kpiOpenEntries": "Xem bản ghi",
+  "kpiRowNoTarget": "chưa có mục tiêu",
+  "kpiFilterEmployee": "Nhân viên: {name}",
+  "@kpiFilterEmployee": {"placeholders": {"name": {"type": "String"}}}
 }

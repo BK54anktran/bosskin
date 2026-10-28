@@ -28,7 +28,7 @@ Tab **Áp dụng & mục tiêu**: **Gán nhân viên** (từ ngày – đến ng
 
 ## Ghi bản ghi và xem kết quả
 
-Tab **Bản ghi & kết quả**: chọn bộ KPI và kỳ; mỗi người hiện một thẻ gồm **điểm tổng**, xếp loại, hệ số và tiến độ từng chỉ tiêu; bên dưới là các bản ghi trong khoảng ngày của kỳ.
+Tab **Bản ghi & kết quả**: chọn bộ KPI và kỳ, lọc theo **phòng ban** hoặc tìm theo tên / mã nhân viên. Nút **Kết quả** hiện mỗi người một dòng gồm vòng tròn **điểm tổng** (xanh từ 100%, vàng 60–99%, đỏ dưới 60%, xám khi chưa có mục tiêu), xếp loại và hệ số, có phân trang và dòng đếm số người theo từng mức; bấm vào dòng để xem tiến độ từng chỉ tiêu và **Xem bản ghi** của người đó. Nút **Bản ghi** liệt kê các bản ghi trong khoảng ngày của kỳ.
 **Thêm bản ghi**: chọn nhân viên, ngày và điền các trường (ảnh / tệp tối đa 10 tệp mỗi trường). Người ghi và người quản lý sửa / xoá được bản ghi; nhân viên luôn xem được bản ghi của chính mình.
 
 ## Đưa KPI vào công thức lương
