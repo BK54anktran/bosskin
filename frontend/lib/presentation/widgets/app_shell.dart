@@ -249,6 +249,7 @@ class _AppShellState extends State<AppShell>
       AppRoutes.shifts => s.shifts,
       AppRoutes.roles => s.roles,
       AppRoutes.attendance => s.attendance,
+      AppRoutes.timeclock => s.timeclockTitle,
       AppRoutes.leaves => s.leaves,
       AppRoutes.companySettings => s.companySettings,
       AppRoutes.checkInOut => s.checkInOut,
@@ -266,6 +267,7 @@ class _AppShellState extends State<AppShell>
       AppRoutes.teamApprovals => s.teamApprovalsTitle,
       AppRoutes.workflows => s.wfTitle,
       AppRoutes.workflowTemplates => s.wfTemplatesTitle,
+      AppRoutes.kpi => s.kpiTitle,
       _ => s.appName,
     };
   }

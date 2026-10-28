@@ -15,6 +15,7 @@ class CompanyFeatureService extends ChangeNotifier {
   bool _timeBand = false;
   bool _punchNote = true;
   bool _workflow = true;
+  bool _kpi = false;
 
   bool get shiftRegistration => _shiftRegistration;
 
@@ -30,6 +31,9 @@ class CompanyFeatureService extends ChangeNotifier {
   /// V55: công ty bật quy trình tự tạo (mặc định bật; tính năng WORKFLOW còn bật).
   bool get workflow => _workflow;
 
+  /// V65: công ty bật KPI (công tắc + tính năng KPI; mặc định tắt).
+  bool get kpi => _kpi;
+
   Future<void> refresh() async {
     final user = AuthService.instance.currentUser;
     bool enabled = false;
@@ -37,6 +41,7 @@ class CompanyFeatureService extends ChangeNotifier {
     bool bandEnabled = false;
     bool noteEnabled = _punchNote;
     bool workflowEnabled = _workflow;
+    bool kpiEnabled = false;
     if (user != null && !user.isSystemAdmin) {
       try {
         final data = await _repo.get();
@@ -46,15 +51,17 @@ class CompanyFeatureService extends ChangeNotifier {
         bandEnabled = (data['timeBand'] as Map?)?['enabled'] == true && user.hasFeature('TIME_BAND');
         noteEnabled = (data['attendance'] as Map?)?['punchNoteEnabled'] != false;
         workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false && user.hasFeature('WORKFLOW');
+        kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true && user.hasFeature('KPI');
       } catch (_) {}
     }
     if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || bandEnabled != _timeBand || noteEnabled != _punchNote
-        || workflowEnabled != _workflow) {
+        || workflowEnabled != _workflow || kpiEnabled != _kpi) {
       _shiftRegistration = enabled;
       _shiftLocation = locationEnabled;
       _timeBand = bandEnabled;
       _punchNote = noteEnabled;
       _workflow = workflowEnabled;
+      _kpi = kpiEnabled;
       notifyListeners();
     }
   }

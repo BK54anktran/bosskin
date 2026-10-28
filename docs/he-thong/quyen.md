@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-57 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+62 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -83,6 +83,14 @@
 | `EXCEL_EXPORT` | Xuất Excel tổng hợp (theo quyền từng module) |  | 5 | nav_access, permission_labels |
 | `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 11 | excel_import_export_screen, nav_access, permission_labels |
 
+## KPI
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `KPI_SELF` | Xem KPI của chính mình |  |  | nav_access, permission_labels |
+| `KPI_VIEW` | Xem KPI của nhân viên (theo phạm vi phòng ban) |  |  | nav_access, permission_labels, roles_screen |
+| `KPI_MANAGE` | Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI | `KPI_VIEW` | 1 | company_settings_screen, kpi_entries_tab, kpi_screen, nav_access, permission_lab |
+
 ## LEAVE
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
@@ -132,6 +140,13 @@
 | `WORK_LOCATION_VIEW` | Xem danh mục địa điểm làm việc | `SHIFT_VIEW` | 9 | permission_labels, report_screen, shift_screen |
 | `WORK_LOCATION_MANAGE` | Tạo / sửa / xoá địa điểm làm việc | `WORK_LOCATION_VIEW` | 3 | permission_labels, work_location_form_dialog, work_location_tab |
 | `WORK_LOCATION_ASSIGN` | Gán địa điểm làm việc khi xếp ca | `WORK_LOCATION_VIEW` | 4 | permission_labels, shift_screen |
+
+## TIMECLOCK
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `TIMECLOCK_VIEW` | Xem máy chấm công và lượt quẹt (theo phạm vi phòng ban) |  | 17 | nav_access, permission_labels, roles_screen |
+| `TIMECLOCK_MANAGE` | Thêm / sửa máy chấm công, gán mã chưa ánh xạ, xử lý lại lượt quẹt | `TIMECLOCK_VIEW` | 15 | permission_labels, timeclock_devices_tab, timeclock_punches_tab, timeclock_scree |
 
 ## USER
 

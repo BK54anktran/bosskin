@@ -39,6 +39,7 @@ public class CompanySettingController {
         @Valid @RequestBody CompanySettingDTO.Upsert body
     ) {
         requirePermission(user, "COMPANY_SETTING_MANAGE");
+        if (body.getKpi() != null) requirePermission(user, "KPI_MANAGE"); // V65: bật / tắt KPI
         if (body.getTimeBand() != null) requirePermission(user, "TIME_BAND_MANAGE"); // V38: chỉ Admin bật / tắt khung giờ
         return ResponseEntity.ok(companySettingService.update(user.getCompany().getId(), body));
     }

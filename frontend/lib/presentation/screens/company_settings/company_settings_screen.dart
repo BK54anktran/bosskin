@@ -81,6 +81,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool get _canManageTimeBand =>
       _has('TIME_BAND') && (AuthService.instance.currentUser?.can('TIME_BAND_MANAGE') ?? false);
 
+  bool get _canManageKpi => _has('KPI') && (AuthService.instance.currentUser?.can('KPI_MANAGE') ?? false);
+
   bool _has(String feature) => AuthService.instance.currentUser?.hasFeature(feature) ?? true;
 
   final _contractWarningCtrl = TextEditingController(text: '30');
@@ -96,6 +98,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   String _approvalMode = 'PERMISSION';
   bool _shiftRegistrationEnabled = false;
   bool _workflowEnabled = true;
+  bool _kpiEnabled = false;
   bool _shiftLocationEnabled = false;
   /// V38: khung giờ tính công — bật (đang chỉnh) / đã lưu trên máy chủ (mới quản lý được khung).
   bool _timeBandEnabled = false;
@@ -190,6 +193,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _approvalMode = ((data['approval'] as Map?)?['mode'] as String?) ?? 'PERMISSION';
         _shiftRegistrationEnabled = (data['shiftRegistration'] as Map?)?['enabled'] == true;
         _workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false;
+        _kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true;
         _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
         _timeBandEnabled = (data['timeBand'] as Map?)?['enabled'] == true;
         _timeBandSaved = _timeBandEnabled;
@@ -353,6 +357,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         if (_has('WORKFLOW')) 'workflow': {'enabled': _workflowEnabled},
         'shiftLocation': {'enabled': _shiftLocationEnabled},
         if (_canManageTimeBand) 'timeBand': {'enabled': _timeBandEnabled},
+        if (_canManageKpi) 'kpi': {'enabled': _kpiEnabled},
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -694,6 +699,18 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                         value: _workflowEnabled,
                         onChanged: (v) => setState(() => _workflowEnabled = v),
                         title: Text(s.wfSettingEnabled),
+                      ),
+                    ],
+                  ),
+                  if (_canManageKpi)
+                  CollapsibleCard(
+                    title: s.kpiTitle,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _kpiEnabled,
+                        onChanged: (v) => setState(() => _kpiEnabled = v),
+                        title: Text(s.kpiSettingEnabled),
                       ),
                     ],
                   ),

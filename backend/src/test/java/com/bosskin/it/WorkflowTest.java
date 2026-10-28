@@ -419,4 +419,110 @@ class WorkflowTest extends IntegrationTest {
         jdbc.update("UPDATE companies SET workflow_enabled = 1 WHERE id = ?", c.id);
         assertThat(api.get(c.adminToken, "/api/v1/workflows/templates").status()).isEqualTo(200);
     }
+
+    private long roleWith(Fixture.TestCompany c, String name, List<String> perms) {
+        return api.post(c.adminToken, "/api/v1/roles", Map.of("name", name, "description", "t",
+            "permissions", perms, "roleViewAllCompany", true)).expectOk().id();
+    }
+
+    private void giveRole(Fixture.TestCompany c, Fixture.Emp e, long roleId) {
+        api.put(c.adminToken, "/api/v1/users/" + e.userId() + "/roles", Map.of("roleIds", List.of(roleId))).expectOk();
+    }
+
+    private Map<String, Object> templateBody(Long approverUserId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "Mẫu vai trò");
+        body.put("fields", List.of(field("reason", "Lý do", "TEXT", true)));
+        body.put("steps", List.of(step("Duyệt", "USER", Map.of("userId", approverUserId))));
+        return body;
+    }
+
+    @Test
+    @DisplayName("Mẫu giới hạn vai trò được gửi: người ngoài vai trò không thấy mẫu ở hộp chọn và gửi bị 403; vai trò lạ công ty bị từ chối")
+    void submitRoles_restrictSubmitters() {
+        var c = fixture.standardCompany();
+        var approver = c.emp(1); var inRole = c.emp(7); var outRole = c.emp(8);
+        long rIn = roleWith(c, "Được gửi", List.of("WORKFLOW_SUBMIT"));
+        long rOut = roleWith(c, "Không được gửi", List.of("WORKFLOW_SUBMIT"));
+        giveRole(c, inRole, rIn); giveRole(c, outRole, rOut); giveRole(c, approver, rOut);
+
+        var body = templateBody(approver.userId());
+        body.put("submitRoleIds", List.of(rIn));
+        long tpl = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+        Map<String, Object> req = Map.of("templateId", tpl, "values", Map.of("reason", "x"));
+
+        assertThat(api.get(c.tokenOf(inRole), "/api/v1/workflows/templates?forSubmit=true").expectOk().raw()).contains("Mẫu vai trò");
+        assertThat(api.get(c.tokenOf(outRole), "/api/v1/workflows/templates?forSubmit=true").expectOk().raw()).doesNotContain("Mẫu vai trò");
+        var denied = api.post(c.tokenOf(outRole), "/api/v1/workflows/requests", req);
+        assertThat(denied.status()).isEqualTo(403);
+        assertThat(denied.raw()).contains("error.workflow.submit_role_denied");
+        assertThat(api.post(c.tokenOf(inRole), "/api/v1/workflows/requests", req).status()).isEqualTo(201);
+
+        // không giới hạn (danh sách rỗng) = như cũ
+        body.put("submitRoleIds", List.of());
+        long open = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+        assertThat(api.post(c.tokenOf(outRole), "/api/v1/workflows/requests",
+            Map.of("templateId", open, "values", Map.of("reason", "x"))).status()).isEqualTo(201);
+
+        body.put("submitRoleIds", List.of(999999999L));
+        assertThat(api.post(c.adminToken, "/api/v1/workflows/templates", body).raw()).contains("error.workflow.role_invalid");
+    }
+
+    @Test
+    @DisplayName("Mẫu giới hạn vai trò được xem: người có WORKFLOW_VIEW nhưng ngoài vai trò không thấy đơn; người gửi, người duyệt, WORKFLOW_MANAGE vẫn thấy")
+    void viewRoles_restrictViewers() {
+        var c = fixture.standardCompany();
+        var approver = c.emp(1); var sender = c.emp(7); var viewerIn = c.emp(8); var viewerOut = c.emp(9);
+        long rSend = roleWith(c, "Gửi", List.of("WORKFLOW_SUBMIT"));
+        long rIn = roleWith(c, "Xem trong", List.of("WORKFLOW_SUBMIT", "WORKFLOW_VIEW"));
+        long rOut = roleWith(c, "Xem ngoài", List.of("WORKFLOW_SUBMIT", "WORKFLOW_VIEW"));
+        giveRole(c, sender, rSend); giveRole(c, viewerIn, rIn); giveRole(c, viewerOut, rOut); giveRole(c, approver, rSend);
+
+        var body = templateBody(approver.userId());
+        body.put("viewRoleIds", List.of(rIn));
+        long tpl = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+        long id = api.post(c.tokenOf(sender), "/api/v1/workflows/requests",
+            Map.of("templateId", tpl, "values", Map.of("reason", "x"))).expectOk().id();
+
+        assertThat(api.get(c.tokenOf(viewerIn), "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isEqualTo(1);
+        assertThat(api.get(c.tokenOf(viewerIn), "/api/v1/workflows/requests/" + id).status()).isEqualTo(200);
+        assertThat(api.get(c.tokenOf(viewerOut), "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isZero();
+        assertThat(api.get(c.tokenOf(viewerOut), "/api/v1/workflows/requests/" + id).status()).isEqualTo(403);
+        // người gửi, người duyệt, quản lý quy trình luôn thấy
+        assertThat(api.get(c.tokenOf(sender), "/api/v1/workflows/requests/" + id).status()).isEqualTo(200);
+        assertThat(api.get(c.tokenOf(approver), "/api/v1/workflows/requests/" + id).status()).isEqualTo(200);
+        assertThat(api.get(c.adminToken, "/api/v1/workflows/requests/" + id).status()).isEqualTo(200);
+        assertThat(api.get(c.adminToken, "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Xoá mẫu có giới hạn xem vẫn che đơn cũ; xoá vai trò đã chọn thì sửa lại mẫu vẫn lưu được")
+    void deletedTemplateKeepsViewRestriction_deletedRoleDoesNotLockTemplate() {
+        var c = fixture.standardCompany();
+        var approver = c.emp(1); var sender = c.emp(7); var viewerOut = c.emp(9);
+        long rSend = roleWith(c, "Gửi", List.of("WORKFLOW_SUBMIT"));
+        long rIn = roleWith(c, "Xem trong", List.of("WORKFLOW_SUBMIT", "WORKFLOW_VIEW"));
+        long rOut = roleWith(c, "Xem ngoài", List.of("WORKFLOW_SUBMIT", "WORKFLOW_VIEW"));
+        giveRole(c, sender, rSend); giveRole(c, viewerOut, rOut); giveRole(c, approver, rSend);
+
+        var body = templateBody(approver.userId());
+        body.put("viewRoleIds", List.of(rIn));
+        long tpl = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+        long id = api.post(c.tokenOf(sender), "/api/v1/workflows/requests",
+            Map.of("templateId", tpl, "values", Map.of("reason", "x"))).expectOk().id();
+        assertThat(api.delete(c.adminToken, "/api/v1/workflows/templates/" + tpl).status()).isBetween(200, 204);
+        assertThat(api.get(c.tokenOf(viewerOut), "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isZero();
+        assertThat(api.get(c.tokenOf(viewerOut), "/api/v1/workflows/requests/" + id).status()).isEqualTo(403);
+
+        // xoá vai trò đang được chọn → mẫu vẫn đọc và lưu lại được
+        var b2 = templateBody(approver.userId());
+        b2.put("name", "Mẫu 2"); b2.put("submitRoleIds", List.of(rSend, rIn));
+        long t2 = api.post(c.adminToken, "/api/v1/workflows/templates", b2).expectOk().id();
+        assertThat(api.delete(c.adminToken, "/api/v1/roles/" + rIn).status()).isBetween(200, 204);
+        var got = api.get(c.adminToken, "/api/v1/workflows/templates/" + t2).expectOk();
+        assertThat(got.body().get("submitRoleIds").toString()).isEqualTo("[" + rSend + "]");
+        var put = templateBody(approver.userId());
+        put.put("name", "Mẫu 2"); put.put("submitRoleIds", List.of(rSend));
+        assertThat(api.put(c.adminToken, "/api/v1/workflows/templates/" + t2, put).status()).isEqualTo(200);
+    }
 }

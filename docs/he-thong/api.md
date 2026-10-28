@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-49 controller, 375 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+53 controller, 417 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -25,7 +25,9 @@
 | [FormulaVariableController](#formulavariablecontroller) | `/api/v1/formula-variables` | 9 |
 | [GeoController](#geocontroller) | `/api/v1/geo` | 1 |
 | [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
+| [IclockController](#iclockcontroller) | `/iclock` | 6 |
 | [JobHistoryController](#jobhistorycontroller) | `/` | 4 |
+| [KpiController](#kpicontroller) | `/api/v1/kpi` | 18 |
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
@@ -45,6 +47,8 @@
 | [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
+| [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 17 |
+| [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
@@ -178,7 +182,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/company-settings` | PAYROLL_VIEW, COMPANY_SETTING_MANAGE | `get` |
-| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, TIME_BAND_MANAGE | `update` |
+| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, TIME_BAND_MANAGE | `update` |
 
 ## ContractController
 
@@ -333,6 +337,19 @@
 | PUT | `/admin/holidays/{id}` | SYSTEM_ADMIN | `update` |
 | DELETE | `/admin/holidays/{id}` | SYSTEM_ADMIN | `delete` |
 
+## IclockController
+
+`backend/src/main/java/com/bosskin/controller/IclockController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/iclock/cdata` | — | `handshake` |
+| POST | `/iclock/cdata` | — | `upload` |
+| GET | `/iclock/getrequest` | — | `getRequest` |
+| POST | `/iclock/devicecmd` | — | `deviceCmd` |
+| GET | `/iclock/ping` | — | `ping` |
+| POST | `/iclock/fdata` | — | `fdata` |
+
 ## JobHistoryController
 
 `backend/src/main/java/com/bosskin/controller/JobHistoryController.java`
@@ -343,6 +360,31 @@
 | POST | `/api/v1/employees/{id}/job-histories` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `create` |
 | DELETE | `/api/v1/employees/job-histories/{historyId}` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `delete` |
 | GET | `/api/v1/org-chart` | EMPLOYEE_VIEW | `orgChart` |
+
+## KpiController
+
+`backend/src/main/java/com/bosskin/controller/KpiController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/kpi/sets` | — | `sets` |
+| GET | `/api/v1/kpi/sets/{id}` | — | `set` |
+| POST | `/api/v1/kpi/sets` | — | `create` |
+| PUT | `/api/v1/kpi/sets/{id}` | — | `update` |
+| DELETE | `/api/v1/kpi/sets/{id}` | — | `delete` |
+| GET | `/api/v1/kpi/role-options` | — | `roleOptions` |
+| GET | `/api/v1/kpi/sets/{id}/assignments` | — | `assignments` |
+| POST | `/api/v1/kpi/sets/{id}/assignments` | — | `assign` |
+| DELETE | `/api/v1/kpi/assignments/{id}` | — | `unassign` |
+| GET | `/api/v1/kpi/sets/{id}/targets` | — | `targets` |
+| PUT | `/api/v1/kpi/sets/{id}/targets` | — | `setTargets` |
+| GET | `/api/v1/kpi/sets/{id}/results` | — | `results` |
+| GET | `/api/v1/kpi/sets/{id}/entries` | — | `entries` |
+| POST | `/api/v1/kpi/sets/{id}/entries` | — | `createEntry` |
+| POST | `/api/v1/kpi/sets/{id}/files` | — | `upload` |
+| GET | `/api/v1/kpi/files/{id}/link` | — | `fileLink` |
+| PUT | `/api/v1/kpi/entries/{id}` | — | `updateEntry` |
+| DELETE | `/api/v1/kpi/entries/{id}` | — | `deleteEntry` |
 
 ## LeaveController
 
@@ -608,6 +650,38 @@
 | PUT | `/api/v1/time-bands/{id}` | TIME_BAND_MANAGE | `update` |
 | GET | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW | `gradeRates` |
 | PUT | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW, PAYROLL_CREATE | `saveGradeRates` |
+
+## TimeclockController
+
+`backend/src/main/java/com/bosskin/controller/TimeclockController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/timeclock/devices` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `devices` |
+| POST | `/api/v1/timeclock/devices` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `createDevice` |
+| PUT | `/api/v1/timeclock/devices/{id}` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `updateDevice` |
+| DELETE | `/api/v1/timeclock/devices/{id}` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `deleteDevice` |
+| POST | `/api/v1/timeclock/devices/{id}/regenerate-token` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `regenerateToken` |
+| POST | `/api/v1/timeclock/devices/{id}/poll` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `poll` |
+| GET | `/api/v1/timeclock/devices/{id}/logs` | TIMECLOCK_VIEW | `logs` |
+| POST | `/api/v1/timeclock/devices/test-connection` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `testConnection` |
+| GET | `/api/v1/timeclock/templates` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `templates` |
+| GET | `/api/v1/timeclock/mapping/presets` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `presets` |
+| POST | `/api/v1/timeclock/mapping/test` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `testMapping` |
+| POST | `/api/v1/timeclock/devices/{id}/preview-import` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `previewImport` |
+| POST | `/api/v1/timeclock/devices/{id}/import` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `importFile` |
+| GET | `/api/v1/timeclock/punches` | TIMECLOCK_VIEW | `punches` |
+| GET | `/api/v1/timeclock/unmapped` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `unmapped` |
+| POST | `/api/v1/timeclock/unmapped/{code}/assign` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `assign` |
+| POST | `/api/v1/timeclock/punches/reprocess` | TIMECLOCK_VIEW, TIMECLOCK_MANAGE | `reprocess` |
+
+## TimeclockPushController
+
+`backend/src/main/java/com/bosskin/controller/TimeclockPushController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| POST | `/api/v1/public/timeclock/push` | — | `push` |
 
 ## TrialRequestController
 

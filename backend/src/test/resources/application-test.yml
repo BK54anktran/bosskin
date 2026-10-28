@@ -6,6 +6,11 @@ spring:
     show-sql: false
 
 app:
+  timeclock:
+    pull:
+      # Test không để việc nền tự gọi máy; máy giả nằm ở loopback nên cho phép địa chỉ nội bộ
+      enabled: false
+      allow-private: true
   security:
     # Test nghiệp vụ đăng nhập system admin không cần 2FA; luồng 2FA có test riêng (TwoFactorTest)
     require-sysadmin-2fa: false

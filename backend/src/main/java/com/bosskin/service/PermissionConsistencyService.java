@@ -22,7 +22,7 @@ public class PermissionConsistencyService {
     private final PermissionRepository permissionRepository;
 
     /** Quyền dùng cho chính mình, không cần (và không kéo theo) quyền xem của nhóm — vd. gửi đơn quy trình không có nghĩa là xem mọi đơn. */
-    private static final Set<String> NO_VIEW_REQUIRED = Set.of("WORKFLOW_SUBMIT");
+    private static final Set<String> NO_VIEW_REQUIRED = Set.of("WORKFLOW_SUBMIT", "KPI_SELF");
 
     public Set<String> normalizePermissionCodes(Collection<String> requestedCodes) {
         if (requestedCodes == null || requestedCodes.isEmpty()) {

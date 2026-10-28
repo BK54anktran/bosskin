@@ -155,6 +155,9 @@ public class CompanySettingService {
         if (req.getWorkflow() != null) {
             c.setWorkflowEnabled(req.getWorkflow().isEnabled());
         }
+        if (req.getKpi() != null) {
+            c.setKpiEnabled(req.getKpi().isEnabled());
+        }
         if (req.getShiftRegistration() != null) {
             c.setShiftRegistrationEnabled(req.getShiftRegistration().isEnabled());
         }
@@ -253,6 +256,9 @@ public class CompanySettingService {
                 .build())
             .workflow(CompanySettingDTO.WorkflowSetting.builder()
                 .enabled(c.isWorkflowEnabled())
+                .build())
+            .kpi(CompanySettingDTO.KpiSetting.builder()
+                .enabled(c.isKpiEnabled())
                 .build())
             .build();
     }

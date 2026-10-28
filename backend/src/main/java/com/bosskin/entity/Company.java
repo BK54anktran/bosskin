@@ -224,6 +224,11 @@ public class Company extends BaseEntity {
         return workflowEnabled && hasFeature(com.bosskin.core.CompanyFeatures.WORKFLOW);
     }
 
+    /** V65: công tắc công ty + tính năng KPI (system admin) đều bật. */
+    public boolean kpiActive() {
+        return kpiEnabled && hasFeature(com.bosskin.core.CompanyFeatures.KPI);
+    }
+
     public boolean shiftLocationActive() {
         return shiftLocationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_LOCATION);
     }
@@ -246,6 +251,11 @@ public class Company extends BaseEntity {
     @Column(name = "workflow_enabled", nullable = false)
     @Builder.Default
     private boolean workflowEnabled = true;
+
+    /** V65: bật KPI tuỳ biến (mặc định tắt; tắt thì ẩn menu và chặn API, dữ liệu giữ nguyên). */
+    @Column(name = "kpi_enabled", nullable = false)
+    @Builder.Default
+    private boolean kpiEnabled = false;
 
     /** V35: gắn địa điểm làm việc vào phân ca (ẩn menu / tab và chặn API khi tắt). */
     @Column(name = "shift_location_enabled", nullable = false)

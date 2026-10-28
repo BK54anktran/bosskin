@@ -42,9 +42,11 @@ import 'presentation/screens/shift/my_shift_registration_screen.dart';
 import 'presentation/screens/employee/org_chart_screen.dart';
 import 'presentation/screens/contracts/contracts_screen.dart';
 import 'presentation/screens/documents/documents_screen.dart';
+import 'presentation/screens/timeclock/timeclock_screen.dart';
 import 'presentation/screens/team_approvals/team_approvals_screen.dart';
 import 'presentation/screens/workflows/workflow_requests_screen.dart';
 import 'presentation/screens/workflows/workflow_templates_screen.dart';
+import 'presentation/screens/kpi/kpi_screen.dart';
 import 'presentation/widgets/app_shell.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 
@@ -177,6 +179,10 @@ final _router = GoRouter(
           pageBuilder: (_, __) => const NoTransitionPage(child: ContractsScreen()),
         ),
         GoRoute(
+          path: AppRoutes.timeclock,
+          pageBuilder: (_, __) => const NoTransitionPage(child: TimeclockScreen()),
+        ),
+        GoRoute(
           path: AppRoutes.documents,
           pageBuilder: (_, __) => const NoTransitionPage(child: DocumentsScreen()),
         ),
@@ -191,6 +197,10 @@ final _router = GoRouter(
         GoRoute(
           path: AppRoutes.workflows,
           pageBuilder: (_, __) => const NoTransitionPage(child: WorkflowRequestsScreen()),
+        ),
+        GoRoute(
+          path: AppRoutes.kpi,
+          pageBuilder: (_, __) => const NoTransitionPage(child: KpiScreen()),
         ),
         GoRoute(
           path: AppRoutes.workflowTemplates,

@@ -41,7 +41,48 @@ public class WorkflowTemplateService {
         boolean all = !forSubmit && user.hasPermission("WORKFLOW_MANAGE");
         return (all ? repository.findByCompanyIdOrderByNameAsc(companyId)
             : repository.findByCompanyIdAndActiveTrueOrderByNameAsc(companyId))
-            .stream().map(t -> toResponse(t, companyId)).toList();
+            .stream().filter(t -> !forSubmit || canSubmit(user, t))
+            .map(t -> toResponse(t, companyId)).toList();
+    }
+
+    /** Id vai trò lưu ở mẫu (JSON); rỗng = không giới hạn. */
+    List<Long> roleIds(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            return mapper.readValue(json, new TypeReference<List<Long>>() {});
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    /** Id vai trò của mẫu còn tồn tại trong công ty (vai trò đã xoá bị bỏ để màn sửa mẫu không gửi lại id không hợp lệ). */
+    private List<Long> liveRoles(String json, Long companyId) {
+        List<Long> ids = roleIds(json);
+        if (ids.isEmpty()) return ids;
+        Set<Long> live = new HashSet<>();
+        roleRepository.findByCompanyId(companyId).forEach(r -> live.add(r.getId()));
+        return ids.stream().filter(live::contains).toList();
+    }
+
+    static boolean holdsAny(User user, Collection<Long> roleIds) {
+        return user.getRoles().stream().anyMatch(r -> roleIds.contains(r.getId()));
+    }
+
+    /** Gửi được mẫu: đã có WORKFLOW_SUBMIT, và nếu mẫu giới hạn vai trò thì giữ ít nhất một vai trò đó. */
+    public boolean canSubmit(User user, WorkflowTemplate t) {
+        List<Long> ids = roleIds(t.getSubmitRoleIds());
+        return ids.isEmpty() || holdsAny(user, ids);
+    }
+
+    /** Id các mẫu mà người này bị giới hạn không được xem đơn (mẫu giới hạn vai trò xem, người này không giữ vai trò nào, không có WORKFLOW_MANAGE). */
+    public Set<Long> hiddenTemplateIds(User user) {
+        if (user.hasPermission("WORKFLOW_MANAGE")) return Set.of();
+        Set<Long> hidden = new HashSet<>();
+        for (Object[] row : repository.findViewRestrictions(user.getCompanyId())) {
+            List<Long> ids = roleIds((String) row[1]);
+            if (!ids.isEmpty() && !holdsAny(user, ids)) hidden.add(((Number) row[0]).longValue());
+        }
+        return hidden;
     }
 
     /** Vai trò + người dùng đang hoạt động của công ty, để chọn người duyệt (không cần quyền xem vai trò / người dùng). */
@@ -50,7 +91,7 @@ public class WorkflowTemplateService {
         List<Map<String, Object>> roles = roleRepository.findByCompanyId(companyId).stream()
             .filter(r -> r.getPermissionCodes().contains("WORKFLOW_SUBMIT"))   // người duyệt phải vào được màn Quy trình
             .sorted(Comparator.comparing(com.bosskin.entity.Role::getName))
-            .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName())).toList();
+            .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName(), "description", r.getDescription() == null ? "" : r.getDescription())).toList();
         List<Map<String, Object>> users = userRepository.findByCompanyId(companyId).stream().filter(User::isEnabled)
             .filter(u -> u.hasPermission("WORKFLOW_SUBMIT"))
             .map(u -> Map.<String, Object>of("id", u.getId(), "name", pickerLabel(u)))
@@ -101,16 +142,28 @@ public class WorkflowTemplateService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.template_not_found"));
     }
 
+    private String roleIdsJson(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) return null;
+        return json(ids.stream().distinct().toList());
+    }
+
     private void apply(WorkflowTemplate t, WorkflowDTO.TemplateUpsert req) {
         t.setName(req.getName().trim());
         t.setDescription(req.getDescription() == null || req.getDescription().isBlank() ? null : req.getDescription().trim());
         t.setActive(req.isActive());
+        t.setSubmitRoleIds(roleIdsJson(req.getSubmitRoleIds()));
+        t.setViewRoleIds(roleIdsJson(req.getViewRoleIds()));
         t.setFieldsJson(json(req.getFields()));
         t.setStepsJson(json(req.getSteps().stream().peek(s -> s.setTargetName(null)).toList()));
     }
 
     private void validate(User user, WorkflowDTO.TemplateUpsert req) {
         Long companyId = user.getCompanyId();
+        Set<Long> companyRoles = new HashSet<>();
+        roleRepository.findByCompanyId(companyId).forEach(r -> companyRoles.add(r.getId()));
+        for (List<Long> ids : java.util.Arrays.asList(req.getSubmitRoleIds(), req.getViewRoleIds())) {
+            if (ids != null && !companyRoles.containsAll(ids)) throw bad("error.workflow.role_invalid");
+        }
         Set<String> keys = new HashSet<>();
         for (WorkflowDTO.FieldDef f : req.getFields()) {
             String label = f.getLabel() == null ? "" : f.getLabel().trim();
@@ -206,7 +259,8 @@ public class WorkflowTemplateService {
     WorkflowDTO.TemplateResponse toResponse(WorkflowTemplate t, Long companyId) {
         return WorkflowDTO.TemplateResponse.builder().id(t.getId()).name(t.getName()).description(t.getDescription())
             .active(t.isActive()).version(t.getVersion()).fields(fields(t.getFieldsJson()))
-            .steps(namedSteps(steps(t.getStepsJson()), companyId)).createdAt(t.getCreatedAt()).build();
+            .steps(namedSteps(steps(t.getStepsJson()), companyId))
+            .submitRoleIds(liveRoles(t.getSubmitRoleIds(), companyId)).viewRoleIds(liveRoles(t.getViewRoleIds(), companyId)).createdAt(t.getCreatedAt()).build();
     }
 
     /** Điền tên vai trò / người cho các bước chỉ định cụ thể. */

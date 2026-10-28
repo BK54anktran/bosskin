@@ -106,6 +106,11 @@ public class CompanySettingDTO {
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class KpiSetting {
+        private boolean enabled;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class Response {
         private AttendanceSetting attendance;
         private LeaveSetting leaves;
@@ -117,6 +122,7 @@ public class CompanySettingDTO {
         private ShiftLocationSetting shiftLocation;
         private TimeBandSetting timeBand;
         private WorkflowSetting workflow;
+        private KpiSetting kpi;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -198,6 +204,7 @@ public class CompanySettingDTO {
         private TimeBandSetting timeBand;
         /** V55. Không gửi = giữ nguyên. */
         private WorkflowSetting workflow;
+        private KpiSetting kpi;
         /** V32. Không gửi = giữ nguyên. */
         private RegionalSetting regional;
     }

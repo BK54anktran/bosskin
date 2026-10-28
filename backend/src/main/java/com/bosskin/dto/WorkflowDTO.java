@@ -58,6 +58,9 @@ public class WorkflowDTO {
         private boolean active = true;
         @NotNull @Size(min = 1, max = 30) private List<FieldDef> fields;
         @NotNull @Size(min = 1, max = 10) private List<StepDef> steps;
+        /** Vai trò được gửi / được xem đơn của mẫu; trống = không giới hạn thêm. */
+        @Size(max = 30) private List<Long> submitRoleIds;
+        @Size(max = 30) private List<Long> viewRoleIds;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
@@ -69,6 +72,8 @@ public class WorkflowDTO {
         private int version;
         private List<FieldDef> fields;
         private List<StepDef> steps;
+        private List<Long> submitRoleIds;
+        private List<Long> viewRoleIds;
         private LocalDateTime createdAt;
     }
 

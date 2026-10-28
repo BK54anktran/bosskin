@@ -184,6 +184,7 @@ public class EmployeeService {
             .taxCode(blankToNull(req.getTaxCode())).socialInsuranceNo(blankToNull(req.getSocialInsuranceNo()))
             .healthInsurancePlace(blankToNull(req.getHealthInsurancePlace()))
             .insuranceJoinDate(req.getInsuranceJoinDate())
+            .timeclockCode(normalizeTimeclockCode(companyId, req.getTimeclockCode(), null))
             .build();
         employee = employeeRepository.save(employee);
         if (req.getManagerId() != null) {
@@ -233,6 +234,7 @@ public class EmployeeService {
             e.setSocialInsuranceNo(blankToNull(SensitiveData.incoming(e.getSocialInsuranceNo(), req.getSocialInsuranceNo())));
         if (req.getHealthInsurancePlace() != null) e.setHealthInsurancePlace(blankToNull(req.getHealthInsurancePlace()));
         if (req.getInsuranceJoinDate()    != null) e.setInsuranceJoinDate(req.getInsuranceJoinDate());
+        if (req.getTimeclockCode()        != null) e.setTimeclockCode(normalizeTimeclockCode(companyId, req.getTimeclockCode(), e.getId()));
         if (req.getDepartmentId() != null) {
             // Chuyển phòng ban: phòng đích cũng phải nằm trong phạm vi (không đẩy nhân viên ra ngoài tầm quản lý của mình)
             requireViewScope(userId, req.getDepartmentId());
@@ -506,11 +508,26 @@ public class EmployeeService {
             .taxCode(SensitiveData.forViewer(e.getTaxCode()))
             .socialInsuranceNo(SensitiveData.forViewer(e.getSocialInsuranceNo()))
             .healthInsurancePlace(e.getHealthInsurancePlace()).insuranceJoinDate(e.getInsuranceJoinDate())
+            .timeclockCode(e.getTimeclockCode())
             .contractSalary(e.getContractSalary()).createdAt(e.getCreatedAt())
             .build();
     }
 
     private static String blankToNull(String v) {
         return v == null || v.isBlank() ? null : v.trim();
+    }
+
+    /** Mã trên máy chấm công (V59): rỗng → null; chỉ chữ, số, . _ -; không trùng nhân viên khác trong công ty. */
+    String normalizeTimeclockCode(Long companyId, String raw, Long selfId) {
+        String code = blankToNull(raw == null ? null : raw.trim());
+        if (code == null) return null;
+        if (!code.matches("^[A-Za-z0-9._-]{1,32}$")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.code_invalid");
+        }
+        boolean taken = selfId == null
+            ? employeeRepository.existsByCompanyIdAndTimeclockCode(companyId, code)
+            : employeeRepository.existsByCompanyIdAndTimeclockCodeAndIdNot(companyId, code, selfId);
+        if (taken) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.code_duplicate|" + code);
+        return code;
     }
 }

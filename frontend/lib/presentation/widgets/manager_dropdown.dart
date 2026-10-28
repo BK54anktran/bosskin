@@ -3,6 +3,7 @@ import 'package:bosskin/l10n/app_localizations.dart';
 
 import '../../data/models/employee.dart';
 import '../../data/repositories/employee_repository.dart';
+import 'searchable_select_field.dart';
 
 /// Bước K — chọn quản lý trực tiếp (nhân viên đang làm, trừ chính người đang sửa).
 /// Backend kiểm vòng lặp quản lý; ở đây chỉ loại chính mình.
@@ -57,18 +58,12 @@ class _ManagerDropdownState extends State<ManagerDropdown> {
     final options = items.where((e) => e.id != widget.excludeEmployeeId).toList()
       ..sort((a, b) => a.fullName.compareTo(b.fullName));
     final value = options.any((e) => e.id == widget.value) ? widget.value : null;
-    return DropdownButtonFormField<int?>(
-      initialValue: value,
-      isExpanded: true,
-      borderRadius: BorderRadius.circular(12),
-      decoration: InputDecoration(labelText: label, isDense: true),
-      items: [
-        if (widget.allowNone) DropdownMenuItem<int?>(value: null, child: Text(s.directManagerNone)),
-        ...options.map((e) => DropdownMenuItem<int?>(
-              value: e.id,
-              child: Text('${e.fullName} · ${e.employeeCode} · ${e.departmentName}', overflow: TextOverflow.ellipsis),
-            )),
-      ],
+    // Bấm mở hộp có ô tìm kiếm (không dấu); tìm được theo tên, mã nhân viên và phòng ban vì cả ba nằm trong nhãn
+    return SearchableSelectField<int>(
+      label: label,
+      value: value,
+      clearable: widget.allowNone,
+      options: [for (final e in options) (id: e.id, label: '${e.fullName} · ${e.employeeCode} · ${e.departmentName}')],
       onChanged: widget.onChanged,
     );
   }

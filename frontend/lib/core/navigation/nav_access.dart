@@ -20,6 +20,7 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.shiftSwaps: ['ATTENDANCE_SELF', 'SHIFT_SWAP_APPROVE'],
   AppRoutes.shiftRegistration: ['SHIFT_REGISTRATION_SELF'],
   AppRoutes.attendance: ['ATTENDANCE_VIEW'],
+  AppRoutes.timeclock: ['TIMECLOCK_VIEW'],
   AppRoutes.checkInOut: ['ATTENDANCE_SELF'],
   AppRoutes.attendanceRequests: [
     'ATTENDANCE_SELF',
@@ -41,12 +42,14 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.editRequests: ['EMPLOYEE_UPDATE'],
   AppRoutes.workflows: ['WORKFLOW_SUBMIT', 'WORKFLOW_VIEW', 'WORKFLOW_MANAGE'],
   AppRoutes.workflowTemplates: ['WORKFLOW_MANAGE'],
+  AppRoutes.kpi: ['KPI_SELF', 'KPI_VIEW', 'KPI_MANAGE'],
 };
 
 /// V26: màn thuộc tính năng của công ty (khớp backend core/FeatureRoutes) → ẩn khi công ty tắt tính năng đó.
 /// Cần cả khi quyền đã bị gỡ theo tính năng: nhiều màn dùng quyền chung / quyền lõi (vd. ATTENDANCE_SELF, EMPLOYEE_VIEW).
 const Map<String, String> routeFeature = {
   AppRoutes.attendance: 'ATT_SHEET',
+  AppRoutes.timeclock: 'TIMECLOCK',
   AppRoutes.checkInOut: 'ATT_SELF',
   AppRoutes.attendanceRequests: 'ATT_REQUEST',
   AppRoutes.shifts: 'SHIFT_BASIC',
@@ -61,6 +64,7 @@ const Map<String, String> routeFeature = {
   AppRoutes.teamApprovals: 'HR_MANAGER_APPROVAL',
   AppRoutes.workflows: 'WORKFLOW',
   AppRoutes.workflowTemplates: 'WORKFLOW',
+  AppRoutes.kpi: 'KPI',
   AppRoutes.reports: 'RPT_OVERVIEW',
   AppRoutes.excelImportExport: 'DATA_EXCEL',
   AppRoutes.quickSetup: 'DATA_EXCEL',
@@ -91,6 +95,8 @@ bool showInMenu(AuthUser? user, String route) {
   if (route == AppRoutes.shiftRegistration && !CompanyFeatureService.instance.shiftRegistration) return false;
   // V55: công ty tắt quy trình tự tạo → ẩn cả hai menu
   if ((route == AppRoutes.workflows || route == AppRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
+  // V65: công ty tắt KPI → ẩn menu
+  if (route == AppRoutes.kpi && !CompanyFeatureService.instance.kpi) return false;
   // Bước K: quyền đến từ quan hệ quản lý trực tiếp (backend kiểm), menu chỉ hiện khi có cấp dưới + chế độ bật
   if (route == AppRoutes.teamApprovals) {
     return user != null && !user.isSystemAdmin && TeamApprovalService.instance.visible;

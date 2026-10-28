@@ -54,6 +54,14 @@ app:
   trial-request:
     max-per-ip-hour: ${TRIAL_MAX_PER_IP_HOUR:5}   # form dùng thử ở trang giới thiệu (V12)
   # V57: đăng ký dùng thử tự động (email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày). Cần SMTP (xem SmtpMailService).
+  timeclock:
+    pull:
+      # Việc nền gọi vào máy chấm công loại HTTP_PULL (V61)
+      enabled: ${TIMECLOCK_PULL_ENABLED:true}
+      # Cho phép gọi vào địa chỉ nội bộ (loopback / mạng riêng): chỉ bật khi server nằm cùng mạng với máy. Mặc định chặn để tránh SSRF.
+      allow-private: ${TIMECLOCK_PULL_ALLOW_PRIVATE:false}
+    # V63: nhật ký đồng bộ (timeclock_sync_logs) giữ bao nhiêu ngày; <= 0 = giữ mãi
+    log-retention-days: ${TIMECLOCK_LOG_RETENTION_DAYS:90}
   trial:
     auto-signup: ${TRIAL_AUTO_SIGNUP:false}
     activate-url: ${TRIAL_ACTIVATE_URL:https://bosskin.io.vn/kich-hoat.html}
