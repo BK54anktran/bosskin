@@ -494,4 +494,35 @@ class WorkflowTest extends IntegrationTest {
         assertThat(api.get(c.adminToken, "/api/v1/workflows/requests/" + id).status()).isEqualTo(200);
         assertThat(api.get(c.adminToken, "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("Xoá mẫu có giới hạn xem vẫn che đơn cũ; xoá vai trò đã chọn thì sửa lại mẫu vẫn lưu được")
+    void deletedTemplateKeepsViewRestriction_deletedRoleDoesNotLockTemplate() {
+        var c = fixture.standardCompany();
+        var approver = c.emp(1); var sender = c.emp(7); var viewerOut = c.emp(9);
+        long rSend = roleWith(c, "Gửi", List.of("WORKFLOW_SUBMIT"));
+        long rIn = roleWith(c, "Xem trong", List.of("WORKFLOW_SUBMIT", "WORKFLOW_VIEW"));
+        long rOut = roleWith(c, "Xem ngoài", List.of("WORKFLOW_SUBMIT", "WORKFLOW_VIEW"));
+        giveRole(c, sender, rSend); giveRole(c, viewerOut, rOut); giveRole(c, approver, rSend);
+
+        var body = templateBody(approver.userId());
+        body.put("viewRoleIds", List.of(rIn));
+        long tpl = api.post(c.adminToken, "/api/v1/workflows/templates", body).expectOk().id();
+        long id = api.post(c.tokenOf(sender), "/api/v1/workflows/requests",
+            Map.of("templateId", tpl, "values", Map.of("reason", "x"))).expectOk().id();
+        assertThat(api.delete(c.adminToken, "/api/v1/workflows/templates/" + tpl).status()).isBetween(200, 204);
+        assertThat(api.get(c.tokenOf(viewerOut), "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isZero();
+        assertThat(api.get(c.tokenOf(viewerOut), "/api/v1/workflows/requests/" + id).status()).isEqualTo(403);
+
+        // xoá vai trò đang được chọn → mẫu vẫn đọc và lưu lại được
+        var b2 = templateBody(approver.userId());
+        b2.put("name", "Mẫu 2"); b2.put("submitRoleIds", List.of(rSend, rIn));
+        long t2 = api.post(c.adminToken, "/api/v1/workflows/templates", b2).expectOk().id();
+        assertThat(api.delete(c.adminToken, "/api/v1/roles/" + rIn).status()).isBetween(200, 204);
+        var got = api.get(c.adminToken, "/api/v1/workflows/templates/" + t2).expectOk();
+        assertThat(got.body().get("submitRoleIds").toString()).isEqualTo("[" + rSend + "]");
+        var put = templateBody(approver.userId());
+        put.put("name", "Mẫu 2"); put.put("submitRoleIds", List.of(rSend));
+        assertThat(api.put(c.adminToken, "/api/v1/workflows/templates/" + t2, put).status()).isEqualTo(200);
+    }
 }

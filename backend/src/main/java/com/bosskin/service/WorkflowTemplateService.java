@@ -55,6 +55,15 @@ public class WorkflowTemplateService {
         }
     }
 
+    /** Id vai trò của mẫu còn tồn tại trong công ty (vai trò đã xoá bị bỏ để màn sửa mẫu không gửi lại id không hợp lệ). */
+    private List<Long> liveRoles(String json, Long companyId) {
+        List<Long> ids = roleIds(json);
+        if (ids.isEmpty()) return ids;
+        Set<Long> live = new HashSet<>();
+        roleRepository.findByCompanyId(companyId).forEach(r -> live.add(r.getId()));
+        return ids.stream().filter(live::contains).toList();
+    }
+
     static boolean holdsAny(User user, Collection<Long> roleIds) {
         return user.getRoles().stream().anyMatch(r -> roleIds.contains(r.getId()));
     }
@@ -69,9 +78,9 @@ public class WorkflowTemplateService {
     public Set<Long> hiddenTemplateIds(User user) {
         if (user.hasPermission("WORKFLOW_MANAGE")) return Set.of();
         Set<Long> hidden = new HashSet<>();
-        for (WorkflowTemplate t : repository.findByCompanyIdOrderByNameAsc(user.getCompanyId())) {
-            List<Long> ids = roleIds(t.getViewRoleIds());
-            if (!ids.isEmpty() && !holdsAny(user, ids)) hidden.add(t.getId());
+        for (Object[] row : repository.findViewRestrictions(user.getCompanyId())) {
+            List<Long> ids = roleIds((String) row[1]);
+            if (!ids.isEmpty() && !holdsAny(user, ids)) hidden.add(((Number) row[0]).longValue());
         }
         return hidden;
     }
@@ -251,7 +260,7 @@ public class WorkflowTemplateService {
         return WorkflowDTO.TemplateResponse.builder().id(t.getId()).name(t.getName()).description(t.getDescription())
             .active(t.isActive()).version(t.getVersion()).fields(fields(t.getFieldsJson()))
             .steps(namedSteps(steps(t.getStepsJson()), companyId))
-            .submitRoleIds(roleIds(t.getSubmitRoleIds())).viewRoleIds(roleIds(t.getViewRoleIds())).createdAt(t.getCreatedAt()).build();
+            .submitRoleIds(liveRoles(t.getSubmitRoleIds(), companyId)).viewRoleIds(liveRoles(t.getViewRoleIds(), companyId)).createdAt(t.getCreatedAt()).build();
     }
 
     /** Điền tên vai trò / người cho các bước chỉ định cụ thể. */
