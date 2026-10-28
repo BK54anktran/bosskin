@@ -12515,6 +12515,108 @@ abstract class AppLocalizations {
   /// **'Quy trình tự tạo (mẫu đơn + chuỗi duyệt)'**
   String get featureWorkflow;
 
+  /// No description provided for @featureKpi.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)'**
+  String get featureKpi;
+
+  /// No description provided for @permModuleKpi.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI'**
+  String get permModuleKpi;
+
+  /// No description provided for @permUiKpiSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Menu KPI của tôi'**
+  String get permUiKpiSelf;
+
+  /// No description provided for @permDescKpiSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem KPI của chính mình'**
+  String get permDescKpiSelf;
+
+  /// No description provided for @permUiKpiView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem KPI nhân viên'**
+  String get permUiKpiView;
+
+  /// No description provided for @permDescKpiView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem KPI của nhân viên theo phạm vi phòng ban (và vai trò được xem của từng bộ)'**
+  String get permDescKpiView;
+
+  /// No description provided for @permUiKpiManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý KPI'**
+  String get permUiKpiManage;
+
+  /// No description provided for @permDescKpiManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI'**
+  String get permDescKpiManage;
+
+  /// No description provided for @auditActKpiSetCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bộ KPI'**
+  String get auditActKpiSetCreate;
+
+  /// No description provided for @auditActKpiSetUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bộ KPI'**
+  String get auditActKpiSetUpdate;
+
+  /// No description provided for @auditActKpiSetDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ KPI'**
+  String get auditActKpiSetDelete;
+
+  /// No description provided for @auditActKpiAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán KPI cho nhân viên'**
+  String get auditActKpiAssign;
+
+  /// No description provided for @auditActKpiUnassign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ gán KPI'**
+  String get auditActKpiUnassign;
+
+  /// No description provided for @auditActKpiTargetSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mục tiêu KPI'**
+  String get auditActKpiTargetSet;
+
+  /// No description provided for @auditActKpiEntryCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi bản ghi KPI'**
+  String get auditActKpiEntryCreate;
+
+  /// No description provided for @auditActKpiEntryUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bản ghi KPI'**
+  String get auditActKpiEntryUpdate;
+
+  /// No description provided for @auditActKpiEntryDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bản ghi KPI'**
+  String get auditActKpiEntryDelete;
+
   /// No description provided for @wfTitle.
   ///
   /// In vi, this message translates to:

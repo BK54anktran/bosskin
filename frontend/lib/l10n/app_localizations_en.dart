@@ -6818,6 +6818,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Custom workflows (request templates + approval chain)';
 
   @override
+  String get featureKpi =>
+      'Custom KPI (indicators, targets, entries, variables for payroll formulas)';
+
+  @override
+  String get permModuleKpi => 'KPI';
+
+  @override
+  String get permUiKpiSelf => 'My KPI menu';
+
+  @override
+  String get permDescKpiSelf => 'View your own KPI';
+
+  @override
+  String get permUiKpiView => 'View employee KPI';
+
+  @override
+  String get permDescKpiView =>
+      'View employees\' KPI within the department scope (and each set\'s viewer roles)';
+
+  @override
+  String get permUiKpiManage => 'Manage KPI';
+
+  @override
+  String get permDescKpiManage =>
+      'Build KPI sets, assign KPI to employees, set targets, turn KPI on / off';
+
+  @override
+  String get auditActKpiSetCreate => 'Create KPI set';
+
+  @override
+  String get auditActKpiSetUpdate => 'Update KPI set';
+
+  @override
+  String get auditActKpiSetDelete => 'Delete KPI set';
+
+  @override
+  String get auditActKpiAssign => 'Assign KPI to employee';
+
+  @override
+  String get auditActKpiUnassign => 'Unassign KPI';
+
+  @override
+  String get auditActKpiTargetSet => 'Set KPI target';
+
+  @override
+  String get auditActKpiEntryCreate => 'Add KPI entry';
+
+  @override
+  String get auditActKpiEntryUpdate => 'Edit KPI entry';
+
+  @override
+  String get auditActKpiEntryDelete => 'Delete KPI entry';
+
+  @override
   String get wfTitle => 'Workflows';
 
   @override

@@ -22,6 +22,7 @@ String permissionModuleLabel(AppLocalizations s, String module) => switch (modul
       'REPORT' => s.reportScreenTitle,
       'WORKFLOW' => s.wfTitle,
       'TIMECLOCK' => s.permModuleTimeclock,
+      'KPI' => s.permModuleKpi,
       _ => module,
     };
 
@@ -51,6 +52,9 @@ String? permissionUiHint(AppLocalizations s, String code) => switch (code) {
       'SHIFT_SWAP_APPROVE' => s.permUiShiftSwapApprove,
       'SHIFT_REGISTRATION_SELF' => s.permUiShiftRegistrationSelf,
       'SHIFT_REGISTRATION_MANAGE' => s.permUiShiftRegistrationManage,
+      'KPI_SELF' => s.permUiKpiSelf,
+      'KPI_VIEW' => s.permUiKpiView,
+      'KPI_MANAGE' => s.permUiKpiManage,
       'WORKFLOW_SUBMIT' => s.permUiWorkflowSubmit,
       'WORKFLOW_VIEW' => s.permUiWorkflowView,
       'WORKFLOW_MANAGE' => s.permUiWorkflowManage,
@@ -114,6 +118,9 @@ String permissionDescription(AppLocalizations s, String code, String fallback) =
       'SHIFT_SWAP_APPROVE' => s.permDescShiftSwapApprove,
       'SHIFT_REGISTRATION_SELF' => s.permDescShiftRegistrationSelf,
       'SHIFT_REGISTRATION_MANAGE' => s.permDescShiftRegistrationManage,
+      'KPI_SELF' => s.permDescKpiSelf,
+      'KPI_VIEW' => s.permDescKpiView,
+      'KPI_MANAGE' => s.permDescKpiManage,
       'WORKFLOW_SUBMIT' => s.permDescWorkflowSubmit,
       'WORKFLOW_VIEW' => s.permDescWorkflowView,
       'WORKFLOW_MANAGE' => s.permDescWorkflowManage,

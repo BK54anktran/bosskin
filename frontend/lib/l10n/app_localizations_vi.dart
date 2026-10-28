@@ -6800,6 +6800,60 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureWorkflow => 'Quy trình tự tạo (mẫu đơn + chuỗi duyệt)';
 
   @override
+  String get featureKpi =>
+      'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)';
+
+  @override
+  String get permModuleKpi => 'KPI';
+
+  @override
+  String get permUiKpiSelf => 'Menu KPI của tôi';
+
+  @override
+  String get permDescKpiSelf => 'Xem KPI của chính mình';
+
+  @override
+  String get permUiKpiView => 'Xem KPI nhân viên';
+
+  @override
+  String get permDescKpiView =>
+      'Xem KPI của nhân viên theo phạm vi phòng ban (và vai trò được xem của từng bộ)';
+
+  @override
+  String get permUiKpiManage => 'Quản lý KPI';
+
+  @override
+  String get permDescKpiManage =>
+      'Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI';
+
+  @override
+  String get auditActKpiSetCreate => 'Tạo bộ KPI';
+
+  @override
+  String get auditActKpiSetUpdate => 'Sửa bộ KPI';
+
+  @override
+  String get auditActKpiSetDelete => 'Xoá bộ KPI';
+
+  @override
+  String get auditActKpiAssign => 'Gán KPI cho nhân viên';
+
+  @override
+  String get auditActKpiUnassign => 'Bỏ gán KPI';
+
+  @override
+  String get auditActKpiTargetSet => 'Đặt mục tiêu KPI';
+
+  @override
+  String get auditActKpiEntryCreate => 'Ghi bản ghi KPI';
+
+  @override
+  String get auditActKpiEntryUpdate => 'Sửa bản ghi KPI';
+
+  @override
+  String get auditActKpiEntryDelete => 'Xoá bản ghi KPI';
+
+  @override
   String get wfTitle => 'Quy trình';
 
   @override

@@ -1,0 +1,611 @@
+package com.bosskin.service;
+
+import com.bosskin.audit.AuditService;
+import com.bosskin.core.CompanyZone;
+import com.bosskin.core.KpiCalc;
+import com.bosskin.dto.KpiDTO;
+import com.bosskin.entity.*;
+import com.bosskin.repository.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * KPI tuỳ biến theo công ty (V65, docs/thiet-ke/kpi.md): bộ KPI + phiên bản, áp dụng cho nhân viên, mục tiêu, bản ghi.
+ * Quyền: KPI_MANAGE dựng / gán / đặt mục tiêu; xem + ghi bản ghi theo vai trò của từng bộ + phạm vi phòng ban của KPI_VIEW;
+ * nhân viên luôn xem được bản ghi của mình. Danh sách vai trò rỗng = chỉ người có KPI_MANAGE.
+ */
+@Service
+@RequiredArgsConstructor
+public class KpiService {
+
+    static final Pattern CODE = Pattern.compile("[A-Z][A-Z0-9_]{0,19}");
+    private static final Set<String> PERIODS = Set.of(KpiSet.MONTHLY, KpiSet.QUARTERLY, KpiSet.YEARLY);
+    private static final int MAX_TEXT = 1000;
+
+    private final KpiSetRepository sets;
+    private final KpiSetVersionRepository versions;
+    private final KpiAssignmentRepository assignments;
+    private final KpiTargetRepository targets;
+    private final KpiEntryRepository entries;
+    private final EmployeeRepository employees;
+    private final RoleRepository roles;
+    private final CompanyRepository companies;
+    private final FormulaVariableRepository formulaVariables;
+    private final TimeBandService timeBandService;
+    private final DeptScopeService deptScopeService;
+    private final AuditService audit;
+    private final ObjectMapper mapper;
+
+    // ── Bật / tắt + quyền ───────────────────────────────────────────────────
+
+    /** Công ty đang bật KPI (công tắc + tính năng); trả mã công ty. */
+    public Long requireEnabled(User user) {
+        if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        Long companyId = user.getCompany().getId();
+        if (!companies.findById(companyId).map(Company::kpiActive).orElse(false)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.kpi.disabled");
+        }
+        return companyId;
+    }
+
+    public static boolean canManage(User user) {
+        return user.hasPermission("KPI_MANAGE");
+    }
+
+    private static void requireManage(User user) {
+        if (!canManage(user)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+    }
+
+    private static boolean holdsAny(User user, Collection<Long> roleIds) {
+        return !roleIds.isEmpty() && user.getRoles().stream().anyMatch(r -> roleIds.contains(r.getId()));
+    }
+
+    private boolean inScope(User user, Employee e) {
+        Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "KPI_VIEW");
+        return WorkShiftService.inShiftScope(e, scope, user.getEmployeeId());
+    }
+
+    /** Xem được bộ KPI này (danh sách + cấu hình): quản lý, người có KPI_VIEW và giữ vai trò xem, hoặc có phân công của chính mình. */
+    boolean canSeeSet(User user, KpiSet s) {
+        if (canManage(user)) return true;
+        if (user.hasPermission("KPI_VIEW") && holdsAny(user, roleIds(s.getViewRoleIds()))) return true;
+        return user.getEmployeeId() != null && user.hasPermission("KPI_SELF")
+            && !assignments.findBySetIdAndEmployeeId(s.getId(), user.getEmployeeId()).isEmpty();
+    }
+
+    boolean canWriteSet(User user, KpiSet s) {
+        if (canManage(user)) return true;
+        List<Long> w = roleIds(s.getWriteRoleIds());
+        if (!holdsAny(user, w)) return false;
+        return user.hasPermission("KPI_VIEW") || (s.isSelfEntry() && user.getEmployeeId() != null);
+    }
+
+    /** Xem được bản ghi của nhân viên này (trong bộ này). */
+    boolean canViewEmployee(User user, KpiSet s, Employee e) {
+        if (user.getEmployeeId() != null && user.getEmployeeId().equals(e.getId())) return true;
+        if (canManage(user)) return inScope(user, e);
+        return user.hasPermission("KPI_VIEW") && holdsAny(user, roleIds(s.getViewRoleIds())) && inScope(user, e);
+    }
+
+    boolean canWriteEmployee(User user, KpiSet s, Employee e) {
+        boolean self = user.getEmployeeId() != null && user.getEmployeeId().equals(e.getId());
+        if (canManage(user)) return self || inScope(user, e);
+        if (!holdsAny(user, roleIds(s.getWriteRoleIds()))) return false;
+        if (user.hasPermission("KPI_VIEW") && inScope(user, e)) return true;
+        return s.isSelfEntry() && self;
+    }
+
+    // ── Bộ KPI ──────────────────────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<KpiDTO.SetResponse> listSets(User user) {
+        Long companyId = requireEnabled(user);
+        return sets.findByCompanyIdOrderByNameAsc(companyId).stream()
+            .filter(s -> canSeeSet(user, s)).map(s -> toResponse(user, s)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public KpiDTO.SetResponse getSet(User user, Long id) {
+        Long companyId = requireEnabled(user);
+        KpiSet s = getOrThrow(id, companyId);
+        if (!canSeeSet(user, s)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        return toResponse(user, s);
+    }
+
+    @Transactional
+    public KpiDTO.SetResponse createSet(User user, KpiDTO.SetUpsert req) {
+        Long companyId = requireEnabled(user);
+        requireManage(user);
+        String code = req.getCode() == null ? "" : req.getCode().trim().toUpperCase();
+        if (!CODE.matcher(code).matches()) throw bad("error.kpi.code_invalid");
+        if (sets.existsByCompanyIdAndCode(companyId, code)) throw bad("error.kpi.code_duplicate|" + code);
+        validate(companyId, null, code, req);
+        KpiSet s = KpiSet.builder().companyId(companyId).code(code).createdBy(user.getId()).build();
+        apply(s, req);
+        s = sets.save(s);
+        saveVersion(s, req.getSpec());
+        audit.log("KPI_SET_CREATE").entity("KPI_SET", s.getId()).summary(s.getName()).save();
+        return toResponse(user, s);
+    }
+
+    @Transactional
+    public KpiDTO.SetResponse updateSet(User user, Long id, KpiDTO.SetUpsert req) {
+        Long companyId = requireEnabled(user);
+        requireManage(user);
+        KpiSet s = sets.findForUpdate(id, companyId).orElseThrow(() -> notFound("error.kpi.set_not_found"));
+        String code = s.getCode();
+        if (req.getCode() != null && !req.getCode().trim().equalsIgnoreCase(code)) throw bad("error.kpi.code_immutable");
+        validate(companyId, s, code, req);
+        // trường / chỉ tiêu đã có bản ghi không được đổi mã hay xoá (biến công thức và dữ liệu cũ tham chiếu mã đó)
+        if (entries.existsBySetId(s.getId())) requireCodesKept(s, req.getSpec());
+        apply(s, req);
+        s.setVersion(s.getVersion() + 1);
+        s = sets.save(s);
+        saveVersion(s, req.getSpec());
+        audit.log("KPI_SET_UPDATE").entity("KPI_SET", s.getId()).summary(s.getName())
+            .detail(AuditService.map("version", s.getVersion())).save();
+        return toResponse(user, s);
+    }
+
+    /** Xoá mềm; bộ đã có bản ghi chỉ ngừng dùng (active = false), không xoá — biến công thức và dữ liệu cũ còn dùng mã này. */
+    @Transactional
+    public void deleteSet(User user, Long id) {
+        Long companyId = requireEnabled(user);
+        requireManage(user);
+        KpiSet s = sets.findForUpdate(id, companyId).orElseThrow(() -> notFound("error.kpi.set_not_found"));
+        if (entries.existsBySetId(s.getId())) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.kpi.set_in_use");
+        sets.delete(s);
+        audit.log("KPI_SET_DELETE").entity("KPI_SET", s.getId()).summary(s.getName()).save();
+    }
+
+    private void requireCodesKept(KpiSet s, KpiDTO.Spec incoming) {
+        KpiDTO.Spec old = latestSpec(s);
+        Set<String> fieldCodes = incoming.getFields().stream().map(KpiDTO.FieldDef::getCode).collect(Collectors.toSet());
+        for (KpiDTO.FieldDef f : old.getFields()) {
+            if (!fieldCodes.contains(f.getCode())) throw bad("error.kpi.field_removed|" + f.getCode());
+        }
+        Set<String> indCodes = incoming.getIndicators().stream().map(KpiDTO.IndicatorDef::getCode).collect(Collectors.toSet());
+        for (KpiDTO.IndicatorDef i : old.getIndicators()) {
+            if (!indCodes.contains(i.getCode())) throw bad("error.kpi.indicator_removed|" + i.getCode());
+        }
+    }
+
+    private void apply(KpiSet s, KpiDTO.SetUpsert req) {
+        s.setName(req.getName().trim());
+        s.setDescription(req.getDescription() == null || req.getDescription().isBlank() ? null : req.getDescription().trim());
+        s.setPeriodType(req.getPeriodType());
+        s.setCalcMonths(req.getCalcMonths().stream().distinct().sorted().map(String::valueOf).collect(Collectors.joining(",")));
+        s.setActive(req.isActive());
+        s.setSelfEntry(req.isSelfEntry());
+        s.setViewRoleIds(roleIdsJson(req.getViewRoleIds()));
+        s.setWriteRoleIds(roleIdsJson(req.getWriteRoleIds()));
+    }
+
+    private void saveVersion(KpiSet s, KpiDTO.Spec spec) {
+        spec.setCapPercent(spec.getCapPercent() == null ? KpiCalc.DEFAULT_CAP : spec.getCapPercent());
+        versions.save(KpiSetVersion.builder().setId(s.getId()).version(s.getVersion()).specJson(json(spec))
+            .createdAt(java.time.LocalDateTime.now()).build());
+    }
+
+    private void validate(Long companyId, KpiSet existing, String code, KpiDTO.SetUpsert req) {
+        if (!PERIODS.contains(req.getPeriodType())) throw bad("error.kpi.period_invalid");
+        Set<Integer> months = new TreeSet<>(req.getCalcMonths());
+        if (months.stream().anyMatch(m -> m == null || m < 1 || m > 12)) throw bad("error.kpi.period_invalid");
+        switch (req.getPeriodType()) {
+            case KpiSet.MONTHLY -> { if (months.size() != 12) throw bad("error.kpi.period_invalid"); }
+            case KpiSet.QUARTERLY -> { if (!Set.of(3, 6, 9, 12).containsAll(months)) throw bad("error.kpi.period_invalid"); }
+            default -> { if (!months.equals(Set.of(12))) throw bad("error.kpi.period_invalid"); }
+        }
+        Set<Long> companyRoles = roles.findByCompanyId(companyId).stream().map(Role::getId).collect(Collectors.toSet());
+        for (List<Long> ids : Arrays.asList(req.getViewRoleIds(), req.getWriteRoleIds())) {
+            if (ids != null && !companyRoles.containsAll(ids)) throw bad("error.kpi.role_invalid");
+        }
+        KpiDTO.Spec spec = req.getSpec();
+        if (spec.getFields() == null || spec.getFields().isEmpty() || spec.getFields().size() > 40) throw bad("error.kpi.field_invalid|?");
+        if (spec.getIndicators() == null) spec.setIndicators(new ArrayList<>());
+        if (spec.getScale() == null) spec.setScale(new ArrayList<>());
+        Map<String, KpiDTO.FieldDef> byCode = new LinkedHashMap<>();
+        for (KpiDTO.FieldDef f : spec.getFields()) {
+            String c = f.getCode() == null ? "" : f.getCode().trim().toUpperCase();
+            String label = f.getLabel() == null ? "" : f.getLabel().trim();
+            if (!CODE.matcher(c).matches() || label.isEmpty() || label.length() > 100 || f.getType() == null
+                || !KpiDTO.FIELD_TYPES.contains(f.getType())) throw bad("error.kpi.field_invalid|" + (label.isEmpty() ? c : label));
+            if (byCode.put(c, f) != null) throw bad("error.kpi.field_duplicate|" + c);
+            f.setCode(c);
+            f.setLabel(label);
+            if (f.getAgg() == null || f.getAgg().isBlank()) f.setAgg("SUM");
+            if (!KpiDTO.AGGS.contains(f.getAgg())) throw bad("error.kpi.field_invalid|" + label);
+            if ("SELECT".equals(f.getType())) {
+                if (f.getOptions() == null || f.getOptions().isEmpty() || f.getOptions().size() > 50) throw bad("error.kpi.field_invalid|" + label);
+                Set<String> seen = new HashSet<>();
+                for (KpiDTO.Option o : f.getOptions()) {
+                    if (o.getLabel() == null || o.getLabel().isBlank() || !seen.add(o.getLabel().trim())) throw bad("error.kpi.field_invalid|" + label);
+                    o.setLabel(o.getLabel().trim());
+                    if (o.getValue() == null) o.setValue(BigDecimal.ZERO);
+                }
+            } else {
+                f.setOptions(null);
+            }
+        }
+        Set<String> indCodes = new HashSet<>();
+        BigDecimal total = BigDecimal.ZERO;
+        for (KpiDTO.IndicatorDef i : spec.getIndicators()) {
+            String c = i.getCode() == null ? "" : i.getCode().trim().toUpperCase();
+            KpiDTO.FieldDef f = byCode.get(i.getField() == null ? "" : i.getField().trim().toUpperCase());
+            if (!CODE.matcher(c).matches() || i.getLabel() == null || i.getLabel().isBlank() || f == null
+                || !(KpiDTO.NUMERIC_TYPES.contains(f.getType()) || "BOOL".equals(f.getType()) || "SELECT".equals(f.getType()))
+                || i.getWeight() == null || i.getWeight().signum() <= 0) throw bad("error.kpi.indicator_invalid|" + c);
+            if (!indCodes.add(c)) throw bad("error.kpi.indicator_duplicate|" + c);
+            i.setCode(c);
+            i.setLabel(i.getLabel().trim());
+            i.setField(f.getCode());
+            if (i.getAgg() == null || !KpiDTO.AGGS.contains(i.getAgg())) i.setAgg(f.getAgg());
+            if (!"LOWER".equals(i.getDirection())) i.setDirection("HIGHER");
+            total = total.add(i.getWeight());
+        }
+        if (!spec.getIndicators().isEmpty() && total.compareTo(KpiCalc.HUNDRED) != 0) throw bad("error.kpi.weight_total");
+        if (spec.getCapPercent() != null && (spec.getCapPercent().compareTo(KpiCalc.HUNDRED) < 0
+            || spec.getCapPercent().compareTo(BigDecimal.valueOf(1000)) > 0)) throw bad("error.kpi.cap_invalid");
+        Set<BigDecimal> froms = new HashSet<>();
+        for (KpiDTO.ScaleStep st : spec.getScale()) {
+            if (st.getFrom() == null || st.getFactor() == null || st.getFrom().signum() < 0 || st.getFactor().signum() < 0
+                || !froms.add(st.getFrom().stripTrailingZeros())) throw bad("error.kpi.scale_invalid");
+        }
+        checkVariableNames(companyId, existing, code, spec);
+    }
+
+    /** Tên biến sinh ra không được trùng nhau, biến KPI của bộ khác, biến hệ thống, biến Global, mã khung giờ. */
+    private void checkVariableNames(Long companyId, KpiSet existing, String code, KpiDTO.Spec spec) {
+        List<String> mine = new ArrayList<>();
+        String p = "KPI_" + code + "_";
+        for (KpiDTO.FieldDef f : spec.getFields()) {
+            if (KpiDTO.NUMERIC_TYPES.contains(f.getType()) || "BOOL".equals(f.getType()) || "SELECT".equals(f.getType())) mine.add(p + f.getCode());
+        }
+        for (KpiDTO.IndicatorDef i : spec.getIndicators()) {
+            mine.add(p + "THUCTE_" + i.getCode());
+            mine.add(p + "MUCTIEU_" + i.getCode());
+            mine.add(p + "HOANTHANH_" + i.getCode());
+        }
+        mine.add(p + "DIEM");
+        mine.add(p + "HESO");
+        Set<String> seen = new HashSet<>();
+        for (String n : mine) if (!seen.add(n)) throw bad("error.kpi.variable_conflict|" + n);
+        Set<String> taken = new HashSet<>();
+        for (KpiSet o : sets.findByCompanyIdOrderByNameAsc(companyId)) {
+            if (existing != null && o.getId().equals(existing.getId())) continue;
+            taken.addAll(KpiCalc.variableNames(o.getCode(), latestSpec(o)));
+        }
+        formulaVariables.findByCompanyIdOrderByName(companyId).forEach(v -> taken.add(v.getName()));
+        taken.addAll(timeBandService.variableNames(companyId));
+        for (String n : mine) {
+            if (taken.contains(n) || FormulaEngine.isSystemName(n) || n.startsWith("ALLOWANCE_")) throw bad("error.kpi.variable_conflict|" + n);
+        }
+    }
+
+    /** Tên biến KPI của công ty (mọi bộ chưa xoá, kể cả ngừng dùng) — công thức lương dùng. */
+    @Transactional(readOnly = true)
+    public Set<String> variableNames(Long companyId) {
+        Set<String> names = new LinkedHashSet<>();
+        for (KpiSet s : sets.findByCompanyIdOrderByNameAsc(companyId)) names.addAll(KpiCalc.variableNames(s.getCode(), latestSpec(s)));
+        return names;
+    }
+
+    // ── Phân công ────────────────────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<KpiDTO.AssignmentResponse> listAssignments(User user, Long setId) {
+        Long companyId = requireEnabled(user);
+        KpiSet s = getOrThrow(setId, companyId);
+        if (!canSeeSet(user, s)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        Map<Long, Employee> emps = employees.findByCompanyId(companyId).stream().collect(Collectors.toMap(Employee::getId, e -> e));
+        return assignments.findBySetIdOrderByEmployeeIdAscFromDateAsc(setId).stream()
+            .filter(a -> emps.containsKey(a.getEmployeeId()) && (canManage(user) || canViewEmployee(user, s, emps.get(a.getEmployeeId()))))
+            .map(a -> toAssignment(a, emps.get(a.getEmployeeId()))).toList();
+    }
+
+    @Transactional
+    public KpiDTO.AssignmentResponse assign(User user, Long setId, KpiDTO.AssignmentUpsert req) {
+        Long companyId = requireEnabled(user);
+        requireManage(user);
+        KpiSet s = sets.findForUpdate(setId, companyId).orElseThrow(() -> notFound("error.kpi.set_not_found"));
+        Employee e = employees.findByIdAndCompanyId(req.getEmployeeId(), companyId).orElseThrow(() -> notFound("error.employee.not_found"));
+        if (!inScope(user, e)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        if (req.getToDate() != null && req.getToDate().isBefore(req.getFromDate())) throw bad("error.kpi.assignment_range_invalid");
+        LocalDate to = req.getToDate() == null ? LocalDate.of(9999, 12, 31) : req.getToDate();
+        for (KpiAssignment a : assignments.findBySetIdAndEmployeeId(setId, e.getId())) {
+            LocalDate aTo = a.getToDate() == null ? LocalDate.of(9999, 12, 31) : a.getToDate();
+            if (!a.getFromDate().isAfter(to) && !aTo.isBefore(req.getFromDate())) throw bad("error.kpi.assignment_overlap");
+        }
+        KpiAssignment a = assignments.save(KpiAssignment.builder().companyId(companyId).setId(s.getId()).employeeId(e.getId())
+            .fromDate(req.getFromDate()).toDate(req.getToDate()).build());
+        audit.log("KPI_ASSIGN").entity("KPI_SET", s.getId()).summary(s.getName() + " → " + e.getEmployeeCode()).save();
+        return toAssignment(a, e);
+    }
+
+    @Transactional
+    public void unassign(User user, Long assignmentId) {
+        Long companyId = requireEnabled(user);
+        requireManage(user);
+        KpiAssignment a = assignments.findByIdAndCompanyId(assignmentId, companyId).orElseThrow(() -> notFound("error.kpi.assignment_not_found"));
+        Employee e = employees.findByIdAndCompanyId(a.getEmployeeId(), companyId).orElse(null);
+        if (e != null && !inScope(user, e)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        assignments.delete(a);
+        audit.log("KPI_UNASSIGN").entity("KPI_SET", a.getSetId()).summary(String.valueOf(a.getEmployeeId())).save();
+    }
+
+    // ── Mục tiêu ─────────────────────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public List<KpiDTO.TargetResponse> listTargets(User user, Long setId, int year, int month) {
+        Long companyId = requireEnabled(user);
+        KpiSet s = getOrThrow(setId, companyId);
+        if (!canSeeSet(user, s)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        Map<Long, Employee> emps = employees.findByCompanyId(companyId).stream().collect(Collectors.toMap(Employee::getId, e -> e));
+        Map<Long, Map<String, BigDecimal>> byEmp = new LinkedHashMap<>();
+        for (KpiTarget t : targets.findBySetIdAndPeriodYearAndPeriodMonth(setId, year, month)) {
+            Employee e = emps.get(t.getEmployeeId());
+            if (e == null || !(canManage(user) || canViewEmployee(user, s, e))) continue;
+            byEmp.computeIfAbsent(t.getEmployeeId(), k -> new LinkedHashMap<>()).put(t.getIndicatorCode(), t.getTarget());
+        }
+        return byEmp.entrySet().stream().map(en -> KpiDTO.TargetResponse.builder().employeeId(en.getKey()).year(year).month(month)
+            .targets(en.getValue()).build()).toList();
+    }
+
+    @Transactional
+    public KpiDTO.TargetResponse setTargets(User user, Long setId, KpiDTO.TargetUpsert req) {
+        Long companyId = requireEnabled(user);
+        requireManage(user);
+        KpiSet s = sets.findForUpdate(setId, companyId).orElseThrow(() -> notFound("error.kpi.set_not_found"));
+        Employee e = employees.findByIdAndCompanyId(req.getEmployeeId(), companyId).orElseThrow(() -> notFound("error.employee.not_found"));
+        if (!inScope(user, e)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        if (req.getMonth() < 1 || req.getMonth() > 12 || req.getYear() < 2000 || req.getYear() > 2100) throw bad("error.kpi.period_invalid");
+        if (!parseMonths(s).contains(req.getMonth())) throw bad("error.kpi.month_not_calc");
+        Set<String> indicators = latestSpec(s).getIndicators().stream().map(KpiDTO.IndicatorDef::getCode).collect(Collectors.toSet());
+        Map<String, KpiTarget> existing = targets.findBySetIdAndEmployeeIdAndPeriodYearAndPeriodMonth(setId, e.getId(), req.getYear(), req.getMonth())
+            .stream().collect(Collectors.toMap(KpiTarget::getIndicatorCode, t -> t));
+        for (Map.Entry<String, BigDecimal> en : req.getTargets().entrySet()) {
+            if (!indicators.contains(en.getKey())) throw bad("error.kpi.indicator_invalid|" + en.getKey());
+            KpiTarget t = existing.get(en.getKey());
+            if (en.getValue() == null) {
+                if (t != null) targets.delete(t);
+                continue;
+            }
+            if (en.getValue().signum() < 0) throw bad("error.kpi.target_invalid");
+            if (t == null) {
+                t = KpiTarget.builder().companyId(companyId).setId(setId).employeeId(e.getId()).periodYear(req.getYear())
+                    .periodMonth(req.getMonth()).indicatorCode(en.getKey()).build();
+            }
+            t.setTarget(en.getValue());
+            targets.save(t);
+        }
+        audit.log("KPI_TARGET_SET").entity("KPI_SET", s.getId()).summary(s.getName() + " → " + e.getEmployeeCode()
+            + " " + req.getMonth() + "/" + req.getYear()).save();
+        return KpiDTO.TargetResponse.builder().employeeId(e.getId()).year(req.getYear()).month(req.getMonth())
+            .targets(targets.findBySetIdAndEmployeeIdAndPeriodYearAndPeriodMonth(setId, e.getId(), req.getYear(), req.getMonth()).stream()
+                .collect(Collectors.toMap(KpiTarget::getIndicatorCode, KpiTarget::getTarget, (a, b) -> a, LinkedHashMap::new))).build();
+    }
+
+    // ── Bản ghi ──────────────────────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public KpiDTO.PageResult<KpiDTO.EntryResponse> listEntries(User user, Long setId, LocalDate from, LocalDate to,
+                                                               Long employeeId, int page, int size) {
+        Long companyId = requireEnabled(user);
+        KpiSet s = getOrThrow(setId, companyId);
+        if (!canSeeSet(user, s)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        Map<Long, Employee> emps = employees.findByCompanyId(companyId).stream().collect(Collectors.toMap(Employee::getId, e -> e));
+        List<Long> visible = emps.values().stream().filter(e -> canViewEmployee(user, s, e)).map(Employee::getId).toList();
+        if (visible.isEmpty()) return KpiDTO.PageResult.<KpiDTO.EntryResponse>builder().content(List.of()).total(0).build();
+        var p = entries.search(companyId, setId, from == null ? LocalDate.of(2000, 1, 1) : from, to == null ? LocalDate.of(2100, 1, 1) : to,
+            employeeId, false, visible, PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 200)));
+        return KpiDTO.PageResult.<KpiDTO.EntryResponse>builder()
+            .content(p.getContent().stream().map(en -> toEntry(en, emps.get(en.getEmployeeId()))).toList()).total(p.getTotalElements()).build();
+    }
+
+    @Transactional
+    public KpiDTO.EntryResponse createEntry(User user, Long setId, KpiDTO.EntryUpsert req) {
+        Long companyId = requireEnabled(user);
+        KpiSet s = getOrThrow(setId, companyId);
+        if (!s.isActive()) throw bad("error.kpi.set_inactive");
+        Employee e = employees.findByIdAndCompanyId(req.getEmployeeId(), companyId).orElseThrow(() -> notFound("error.employee.not_found"));
+        if (!canWriteSet(user, s) || !canWriteEmployee(user, s, e)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        employees.lockById(e.getId());
+        requireAssigned(setId, e.getId(), req.getEntryDate());
+        if (req.getEntryDate().isAfter(CompanyZone.today())) throw bad("error.kpi.date_future");
+        Map<String, Object> values = cleanValues(latestSpec(s), req.getValues());
+        KpiEntry en = entries.save(KpiEntry.builder().companyId(companyId).setId(s.getId()).setVersion(s.getVersion())
+            .employeeId(e.getId()).entryDate(req.getEntryDate()).valuesJson(json(values)).createdBy(user.getId()).build());
+        audit.log("KPI_ENTRY_CREATE").entity("KPI_ENTRY", en.getId()).summary(s.getName() + " → " + e.getEmployeeCode()
+            + " " + en.getEntryDate()).save();
+        return toEntry(en, e);
+    }
+
+    @Transactional
+    public KpiDTO.EntryResponse updateEntry(User user, Long id, KpiDTO.EntryUpsert req) {
+        Long companyId = requireEnabled(user);
+        KpiEntry en = entries.findByIdAndCompanyId(id, companyId).orElseThrow(() -> notFound("error.kpi.entry_not_found"));
+        KpiSet s = getOrThrow(en.getSetId(), companyId);
+        Employee e = employees.findByIdAndCompanyId(en.getEmployeeId(), companyId).orElseThrow(() -> notFound("error.employee.not_found"));
+        requireEditable(user, s, e, en);
+        if (!req.getEmployeeId().equals(en.getEmployeeId())) throw bad("error.kpi.entry_employee_immutable");
+        requireAssigned(s.getId(), e.getId(), req.getEntryDate());
+        if (req.getEntryDate().isAfter(CompanyZone.today())) throw bad("error.kpi.date_future");
+        en.setEntryDate(req.getEntryDate());
+        en.setValuesJson(json(cleanValues(latestSpec(s), req.getValues())));
+        en.setSetVersion(s.getVersion());
+        en = entries.save(en);
+        audit.log("KPI_ENTRY_UPDATE").entity("KPI_ENTRY", en.getId()).summary(s.getName() + " → " + e.getEmployeeCode()).save();
+        return toEntry(en, e);
+    }
+
+    @Transactional
+    public void deleteEntry(User user, Long id) {
+        Long companyId = requireEnabled(user);
+        KpiEntry en = entries.findByIdAndCompanyId(id, companyId).orElseThrow(() -> notFound("error.kpi.entry_not_found"));
+        KpiSet s = getOrThrow(en.getSetId(), companyId);
+        Employee e = employees.findByIdAndCompanyId(en.getEmployeeId(), companyId).orElseThrow(() -> notFound("error.employee.not_found"));
+        requireEditable(user, s, e, en);
+        entries.delete(en);
+        audit.log("KPI_ENTRY_DELETE").entity("KPI_ENTRY", id).summary(s.getName() + " → " + e.getEmployeeCode() + " " + en.getEntryDate()).save();
+    }
+
+    /** Sửa / xoá: người quản lý KPI hoặc chính người đã ghi (và vẫn còn quyền ghi cho nhân viên đó). */
+    private void requireEditable(User user, KpiSet s, Employee e, KpiEntry en) {
+        boolean author = user.getId().equals(en.getCreatedBy());
+        if (!(canManage(user) ? canWriteEmployee(user, s, e) : author && canWriteSet(user, s) && canWriteEmployee(user, s, e))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+    }
+
+    private void requireAssigned(Long setId, Long employeeId, LocalDate date) {
+        boolean ok = assignments.findBySetIdAndEmployeeId(setId, employeeId).stream()
+            .anyMatch(a -> !a.getFromDate().isAfter(date) && (a.getToDate() == null || !a.getToDate().isBefore(date)));
+        if (!ok) throw bad("error.kpi.not_assigned");
+    }
+
+    /** Kiểm và chuẩn hoá giá trị theo phiên bản bộ KPI hiện hành. */
+    Map<String, Object> cleanValues(KpiDTO.Spec spec, Map<String, Object> raw) {
+        Map<String, KpiDTO.FieldDef> byCode = spec.getFields().stream().collect(Collectors.toMap(KpiDTO.FieldDef::getCode, f -> f));
+        for (String k : raw.keySet()) if (!byCode.containsKey(k)) throw bad("error.kpi.field_unknown|" + k);
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (KpiDTO.FieldDef f : spec.getFields()) {
+            Object v = raw.get(f.getCode());
+            boolean empty = v == null || (v instanceof String str && str.isBlank());
+            if (empty) {
+                if (f.isRequired()) throw bad("error.kpi.value_required|" + f.getLabel());
+                continue;
+            }
+            switch (f.getType()) {
+                case "NUMBER", "MONEY", "PERCENT" -> {
+                    BigDecimal n;
+                    try {
+                        n = new BigDecimal(v.toString().trim());
+                    } catch (NumberFormatException ex) {
+                        throw bad("error.kpi.value_invalid|" + f.getLabel());
+                    }
+                    if (n.abs().compareTo(new BigDecimal("1000000000000000")) > 0) throw bad("error.kpi.value_invalid|" + f.getLabel());
+                    out.put(f.getCode(), n.stripTrailingZeros().toPlainString());
+                }
+                case "BOOL" -> {
+                    String t = v.toString().trim().toLowerCase();
+                    if (!t.equals("true") && !t.equals("false")) throw bad("error.kpi.value_invalid|" + f.getLabel());
+                    out.put(f.getCode(), Boolean.parseBoolean(t));
+                }
+                case "DATE" -> {
+                    try {
+                        out.put(f.getCode(), LocalDate.parse(v.toString().trim()).toString());
+                    } catch (Exception ex) {
+                        throw bad("error.kpi.value_invalid|" + f.getLabel());
+                    }
+                }
+                case "SELECT" -> {
+                    String t = v.toString();
+                    if (f.getOptions().stream().noneMatch(o -> o.getLabel().equals(t))) throw bad("error.kpi.value_invalid|" + f.getLabel());
+                    out.put(f.getCode(), t);
+                }
+                default -> {
+                    String t = v.toString();
+                    if (t.length() > MAX_TEXT) throw bad("error.kpi.value_invalid|" + f.getLabel());
+                    out.put(f.getCode(), t);
+                }
+            }
+        }
+        return out;
+    }
+
+    // ── Dùng chung cho tính lương / xem kết quả ─────────────────────────────
+
+    public KpiSet getOrThrow(Long id, Long companyId) {
+        return sets.findByIdAndCompanyId(id, companyId).orElseThrow(() -> notFound("error.kpi.set_not_found"));
+    }
+
+    public KpiDTO.Spec latestSpec(KpiSet s) {
+        KpiSetVersion v = versions.findBySetIdAndVersion(s.getId(), s.getVersion())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.kpi.set_not_found"));
+        return spec(v.getSpecJson());
+    }
+
+    KpiDTO.Spec spec(String json) {
+        try {
+            return mapper.readValue(json, KpiDTO.Spec.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Bộ KPI hỏng JSON", e);
+        }
+    }
+
+    public Set<Integer> parseMonths(KpiSet s) {
+        Set<Integer> r = new TreeSet<>();
+        for (String x : s.getCalcMonths().split(",")) r.add(Integer.parseInt(x.trim()));
+        return r;
+    }
+
+    Map<String, Object> readValues(String json) {
+        try {
+            return mapper.readValue(json, new TypeReference<LinkedHashMap<String, Object>>() {});
+        } catch (JsonProcessingException e) {
+            return new LinkedHashMap<>();
+        }
+    }
+
+    List<Long> roleIds(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            return mapper.readValue(json, new TypeReference<List<Long>>() {});
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    private String roleIdsJson(List<Long> ids) {
+        return ids == null || ids.isEmpty() ? null : json(ids.stream().distinct().toList());
+    }
+
+    String json(Object o) {
+        try {
+            return mapper.writeValueAsString(o);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private KpiDTO.SetResponse toResponse(User user, KpiSet s) {
+        Set<Long> live = roles.findByCompanyId(s.getCompanyId()).stream().map(Role::getId).collect(Collectors.toSet());
+        return KpiDTO.SetResponse.builder().id(s.getId()).code(s.getCode()).name(s.getName()).description(s.getDescription())
+            .periodType(s.getPeriodType()).calcMonths(new ArrayList<>(parseMonths(s))).active(s.isActive()).selfEntry(s.isSelfEntry())
+            .version(s.getVersion()).viewRoleIds(roleIds(s.getViewRoleIds()).stream().filter(live::contains).toList())
+            .writeRoleIds(roleIds(s.getWriteRoleIds()).stream().filter(live::contains).toList()).spec(latestSpec(s))
+            .canWrite(canWriteSet(user, s)).createdAt(s.getCreatedAt()).build();
+    }
+
+    private KpiDTO.AssignmentResponse toAssignment(KpiAssignment a, Employee e) {
+        return KpiDTO.AssignmentResponse.builder().id(a.getId()).setId(a.getSetId()).employeeId(a.getEmployeeId())
+            .employeeCode(e.getEmployeeCode()).employeeName(e.getFullName()).fromDate(a.getFromDate()).toDate(a.getToDate()).build();
+    }
+
+    private KpiDTO.EntryResponse toEntry(KpiEntry en, Employee e) {
+        return KpiDTO.EntryResponse.builder().id(en.getId()).setId(en.getSetId()).setVersion(en.getSetVersion()).employeeId(en.getEmployeeId())
+            .employeeCode(e == null ? null : e.getEmployeeCode()).employeeName(e == null ? null : e.getFullName())
+            .entryDate(en.getEntryDate()).values(readValues(en.getValuesJson())).createdBy(en.getCreatedBy()).createdAt(en.getCreatedAt()).build();
+    }
+
+    private static ResponseStatusException bad(String key) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, key);
+    }
+
+    private static ResponseStatusException notFound(String key) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, key);
+    }
+}
