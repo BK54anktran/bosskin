@@ -38,7 +38,7 @@ def enc(d):
 class H(socketserver.BaseRequestHandler):
     def data(self):
         o = self.server.opts
-        now = datetime.datetime.now().replace(microsecond=0)
+        now = o.base  # cố định từ lúc khởi động: gọi nhiều lần vẫn ra đúng các lượt cũ (kiểm tra chống trùng)
         recs = b""
         for i, pin in enumerate(o.pins.split(",")):
             t = enc(now - datetime.timedelta(minutes=10 * (i + 1)))
@@ -111,6 +111,7 @@ if __name__ == "__main__":
     a.add_argument("--plain", action="store_true", help="từ chối đọc có bộ đệm (máy đời cũ)")
     a.add_argument("--fault", default="", choices=["", "hang", "badmagic", "attlog_error", "drop"])
     o = a.parse_args()
+    o.base = datetime.datetime.now().replace(microsecond=0)
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     s = socketserver.ThreadingTCPServer((o.bind, o.port), H); s.opts = o
     print(f"ZK giả tại {o.bind}:{o.port} pins={o.pins} mật khẩu={'có' if o.password else 'không'}"); s.serve_forever()

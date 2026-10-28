@@ -29,4 +29,4 @@ của ca và sau ngày "Nhận lượt quẹt từ" của máy, nếu không lư
 ```bash
 python3 tools/timeclock-mock/zk_tcp_mock.py --port 4370 --pins 1001,1002 [--password 123456] [--plain] [--fault hang|badmagic|attlog_error|drop]
 ```
-Mỗi lần kết nối trả các lượt quẹt giả của vài phút trước. Chỉ lắng nghe 127.0.0.1; backend cần `TIMECLOCK_PULL_ALLOW_PRIVATE=true`. Mô phỏng theo mô tả giao thức (kiểm thử tự động nằm ở `ZkTcpDriverTest` với máy giả Java) — **chưa đối chiếu với máy thật hay thư viện pyzk**.
+Giờ quẹt giả cố định từ lúc bật máy giả (cách lúc bật 10, 20… phút): gọi nhiều lần vẫn trả đúng các lượt đó nên thử được chống trùng; muốn lượt mới thì tắt bật lại máy giả. Chỉ lắng nghe 127.0.0.1; backend cần `TIMECLOCK_PULL_ALLOW_PRIVATE=true`. Mô phỏng theo mô tả giao thức (kiểm thử tự động nằm ở `ZkTcpDriverTest` với máy giả Java) — **chưa đối chiếu với máy thật hay thư viện pyzk**.
