@@ -433,17 +433,27 @@ public class KpiService {
 
     @Transactional(readOnly = true)
     public KpiDTO.PageResult<KpiDTO.EntryResponse> listEntries(User user, Long setId, LocalDate from, LocalDate to,
-                                                               Long employeeId, int page, int size) {
+                                                               Long employeeId, Long departmentId, String keyword, int page, int size) {
         Long companyId = requireEnabled(user);
         KpiSet s = getOrThrow(setId, companyId);
         if (!canSeeSet(user, s)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         Map<Long, Employee> emps = employees.findByCompanyId(companyId).stream().collect(Collectors.toMap(Employee::getId, e -> e));
-        List<Long> visible = emps.values().stream().filter(e -> canViewEmployee(user, s, e)).map(Employee::getId).toList();
+        Set<Long> deptIds = departmentId == null ? null : deptScopeService.expandDepartmentsWithDescendants(Set.of(departmentId));
+        String kw = keyword == null ? "" : fold(keyword.trim());
+        List<Long> visible = emps.values().stream().filter(e -> canViewEmployee(user, s, e))
+            .filter(e -> deptIds == null || (e.getDepartment() != null && deptIds.contains(e.getDepartment().getId())))
+            .filter(e -> kw.isEmpty() || fold(e.getFullName() + " " + e.getEmployeeCode()).contains(kw))
+            .map(Employee::getId).toList();
         if (visible.isEmpty()) return KpiDTO.PageResult.<KpiDTO.EntryResponse>builder().content(List.of()).total(0).build();
         var p = entries.search(companyId, setId, from == null ? LocalDate.of(2000, 1, 1) : from, to == null ? LocalDate.of(2100, 1, 1) : to,
             employeeId, false, visible, PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 200)));
         return KpiDTO.PageResult.<KpiDTO.EntryResponse>builder()
             .content(p.getContent().stream().map(en -> toEntry(user, s, en, emps.get(en.getEmployeeId()))).toList()).total(p.getTotalElements()).build();
+    }
+
+    private static String fold(String s) {
+        return java.text.Normalizer.normalize(s == null ? "" : s, java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(java.util.Locale.ROOT);
     }
 
     @Transactional

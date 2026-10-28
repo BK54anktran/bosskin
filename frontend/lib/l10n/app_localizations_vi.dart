@@ -7997,4 +7997,44 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timeclockPullPaging => 'Phân trang';
+
+  @override
+  String get kpiViewResults => 'Kết quả';
+
+  @override
+  String get kpiViewEntries => 'Bản ghi';
+
+  @override
+  String get kpiSearchEmployee => 'Tên / mã nhân viên';
+
+  @override
+  String kpiSummaryHigh(String n) {
+    return '≥100%: $n';
+  }
+
+  @override
+  String kpiSummaryMid(String n) {
+    return '60–99%: $n';
+  }
+
+  @override
+  String kpiSummaryLow(String n) {
+    return '<60%: $n';
+  }
+
+  @override
+  String kpiSummaryNoTarget(String n) {
+    return 'Chưa có mục tiêu: $n';
+  }
+
+  @override
+  String get kpiOpenEntries => 'Xem bản ghi';
+
+  @override
+  String get kpiRowNoTarget => 'chưa có mục tiêu';
+
+  @override
+  String kpiFilterEmployee(String name) {
+    return 'Nhân viên: $name';
+  }
 }

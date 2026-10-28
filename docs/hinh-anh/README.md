@@ -92,3 +92,7 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-28 | kpi | KPI | desktop 1280×800 | Bản ghi & kết quả, hộp dựng bộ KPI, thêm bản ghi, áp dụng & mục tiêu (desktop + điện thoại) | [desktop-them-ban-ghi.webp](2026-10-28-kpi/desktop-them-ban-ghi.webp) |
 | 2026-10-28 | kpi | KPI | phone 390×844 | Bản ghi & kết quả, hộp dựng bộ KPI, thêm bản ghi, áp dụng & mục tiêu (desktop + điện thoại) | [dienthoai-ban-ghi-ket-qua.webp](2026-10-28-kpi/dienthoai-ban-ghi-ket-qua.webp) |
 | 2026-10-28 | kpi | KPI | phone 390×844 | Bản ghi & kết quả, hộp dựng bộ KPI, thêm bản ghi, áp dụng & mục tiêu (desktop + điện thoại) | [dienthoai-bo-kpi.webp](2026-10-28-kpi/dienthoai-bo-kpi.webp) |
+| 2026-10-28 | kpi-danh-sach-gon | KPI - Kết quả | phone 390×844 | Danh sách kết quả dạng vòng % có lọc phòng ban / tìm kiếm / phân trang | [m_list.webp](2026-10-28-kpi-danh-sach-gon/m_list.webp) |
+| 2026-10-28 | kpi-danh-sach-gon | KPI - Kết quả | phone 390×844 | Danh sách kết quả dạng vòng % có lọc phòng ban / tìm kiếm / phân trang | [m_open.webp](2026-10-28-kpi-danh-sach-gon/m_open.webp) |
+| 2026-10-28 | kpi-danh-sach-gon | KPI - Kết quả | phone 390×844 | Danh sách kết quả dạng vòng % có lọc phòng ban / tìm kiếm / phân trang | [m_entries.webp](2026-10-28-kpi-danh-sach-gon/m_entries.webp) |
+| 2026-10-28 | kpi-danh-sach-gon | KPI - Kết quả | desktop 1280×800 | Danh sách kết quả dạng vòng % có lọc phòng ban / tìm kiếm / phân trang | [d_open.webp](2026-10-28-kpi-danh-sach-gon/d_open.webp) |

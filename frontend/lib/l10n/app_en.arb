@@ -2714,5 +2714,20 @@
   "timeclockVendorMqtt": "MQTT",
   "auditActTimeclockDeviceTest": "Test timeclock connection",
   "timeclockPullLogin": "Log in to get a token",
-  "timeclockPullPaging": "Paging"
+  "timeclockPullPaging": "Paging",
+  "kpiViewResults": "Results",
+  "kpiViewEntries": "Entries",
+  "kpiSearchEmployee": "Employee name / code",
+  "kpiSummaryHigh": "≥100%: {n}",
+  "@kpiSummaryHigh": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSummaryMid": "60–99%: {n}",
+  "@kpiSummaryMid": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSummaryLow": "<60%: {n}",
+  "@kpiSummaryLow": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSummaryNoTarget": "No target: {n}",
+  "@kpiSummaryNoTarget": {"placeholders": {"n": {"type": "String"}}},
+  "kpiOpenEntries": "View entries",
+  "kpiRowNoTarget": "no target set",
+  "kpiFilterEmployee": "Employee: {name}",
+  "@kpiFilterEmployee": {"placeholders": {"name": {"type": "String"}}}
 }

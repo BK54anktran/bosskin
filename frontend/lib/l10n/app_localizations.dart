@@ -14771,6 +14771,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phân trang'**
   String get timeclockPullPaging;
+
+  /// No description provided for @kpiViewResults.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả'**
+  String get kpiViewResults;
+
+  /// No description provided for @kpiViewEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản ghi'**
+  String get kpiViewEntries;
+
+  /// No description provided for @kpiSearchEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên / mã nhân viên'**
+  String get kpiSearchEmployee;
+
+  /// No description provided for @kpiSummaryHigh.
+  ///
+  /// In vi, this message translates to:
+  /// **'≥100%: {n}'**
+  String kpiSummaryHigh(String n);
+
+  /// No description provided for @kpiSummaryMid.
+  ///
+  /// In vi, this message translates to:
+  /// **'60–99%: {n}'**
+  String kpiSummaryMid(String n);
+
+  /// No description provided for @kpiSummaryLow.
+  ///
+  /// In vi, this message translates to:
+  /// **'<60%: {n}'**
+  String kpiSummaryLow(String n);
+
+  /// No description provided for @kpiSummaryNoTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục tiêu: {n}'**
+  String kpiSummaryNoTarget(String n);
+
+  /// No description provided for @kpiOpenEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bản ghi'**
+  String get kpiOpenEntries;
+
+  /// No description provided for @kpiRowNoTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa có mục tiêu'**
+  String get kpiRowNoTarget;
+
+  /// No description provided for @kpiFilterEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên: {name}'**
+  String kpiFilterEmployee(String name);
 }
 
 class _AppLocalizationsDelegate
