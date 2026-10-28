@@ -34,7 +34,7 @@ nhãn tiếng Việt trong `capture.py` tự đổi sang tiếng Anh qua `app_vi
    ```
 
    Số `NN` quyết định thứ tự; tên trang (`slug`) là phần sau, dùng để liên kết (`[xem](nghi-phep-ca-nhan.html#muc)`).
-   Ảnh: `![Chú thích](img:<id>)`. Hộp lưu ý: `> **Lưu ý:** …` (hoặc `Mẹo:`, `Quan trọng:`).
+   Ảnh: `![Chú thích](img:<id>)`. Video: `![Video: chú thích](video:<id>)` (file `help/video/<id>.mp4` + `<id>.jpg` ảnh bìa; chỉ bản tiếng Việt). Thêm / thay clip → `python3 help/tools/video_meta.py` (ghi `meta.json`: thời lượng, ngày đăng) rồi dựng lại. SEO video: `build_help.py` tự gắn JSON-LD `VideoObject` vào `<head>` trang và `<video:video>` vào `landing/sitemap.xml` (CI `check_sitemap.py` kiểm file, tiêu đề, mô tả, nhúng đủ). Hộp lưu ý: `> **Lưu ý:** …` (hoặc `Mẹo:`, `Quan trọng:`).
 2. `python3 help/tools/build_help.py` (cần `pip install markdown`) — sinh lại toàn bộ HTML + chỉ mục tìm kiếm, gắn `<link rel="canonical">`
    (`https://bosskin.io.vn/help/<slug>.html`, trang chủ trợ giúp `/help/`) và sinh lại `landing/sitemap.xml` (`<lastmod>` = commit gần nhất
    của file nguồn, file đang sửa = hôm nay). Commit cả `landing/sitemap.xml`; CI `site-check.yml` chạy `tools/ci/check_sitemap.py`.
