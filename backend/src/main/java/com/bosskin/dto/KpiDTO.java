@@ -199,6 +199,12 @@ public class KpiDTO {
         private LocalDate from;
         private LocalDate to;
         private List<ResultRow> rows;
+        /** Tổng số người sau lọc (trước phân trang) + đếm theo mức điểm: ≥ 100%, 60–99%, dưới 60%, chưa có mục tiêu. */
+        private int total;
+        private int high;
+        private int mid;
+        private int low;
+        private int noTarget;
     }
 
     /** Kết quả KPI của một nhân viên ở một tháng tính (màn "Bản ghi & kết quả"). */

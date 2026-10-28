@@ -35,6 +35,7 @@ public class KpiPayrollService {
     private final ObjectMapper mapper;
     private final EmployeeRepository employees;
     private final CompanyRepository companies;
+    private final DeptScopeService deptScope;
 
     /**
      * @param period kỳ lương đang tính (tháng hoặc khoảng ngày tuỳ chọn); {@code year}/{@code month} = tháng của phiếu
@@ -86,7 +87,7 @@ public class KpiPayrollService {
 
     /** Kết quả KPI ở một tháng tính của mọi nhân viên được gán (và người gọi xem được). Tháng không phải tháng tính → danh sách rỗng. */
     @Transactional(readOnly = true)
-    public KpiDTO.ResultPage results(User user, Long setId, int year, int month) {
+    public KpiDTO.ResultPage results(User user, Long setId, int year, int month, Long departmentId, String keyword, int page, int size) {
         Long companyId = kpiService.requireEnabled(user);
         KpiSet set = kpiService.getOrThrow(setId, companyId);
         if (!kpiService.canSeeSet(user, set)) throw new org.springframework.web.server.ResponseStatusException(
@@ -97,7 +98,13 @@ public class KpiPayrollService {
         if (window.isEmpty()) return KpiDTO.ResultPage.builder().rows(List.of()).build();
         LocalDate from = window.get().from(), to = window.get().to();
         KpiDTO.Spec spec = kpiService.latestSpec(set);
-        Map<Long, Employee> emps = employees.findByCompanyId(companyId).stream().collect(Collectors.toMap(Employee::getId, e -> e));
+        Set<Long> deptIds = departmentId == null ? null : deptScope.expandDepartmentsWithDescendants(Set.of(departmentId));
+        String kw = keyword == null ? "" : java.text.Normalizer.normalize(keyword.trim(), java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(java.util.Locale.ROOT);
+        Map<Long, Employee> emps = employees.findByCompanyId(companyId).stream()
+            .filter(e -> deptIds == null || (e.getDepartment() != null && deptIds.contains(e.getDepartment().getId())))
+            .filter(e -> kw.isEmpty() || foldText(e.getFullName() + " " + e.getEmployeeCode()).contains(kw))
+            .collect(Collectors.toMap(Employee::getId, e -> e));
         Map<Long, List<KpiAssignment>> byEmp = assignments.findBySetIdOrderByEmployeeIdAscFromDateAsc(setId).stream()
             .filter(a -> !a.getFromDate().isAfter(to) && (a.getToDate() == null || !a.getToDate().isBefore(from)))
             .collect(Collectors.groupingBy(KpiAssignment::getEmployeeId, LinkedHashMap::new, Collectors.toList()));
@@ -121,7 +128,24 @@ public class KpiPayrollService {
                 .departmentName(e.getDepartment() == null ? null : e.getDepartment().getName()).result(r).build());
         }
         out.sort(Comparator.comparing(KpiDTO.ResultRow::getEmployeeName, Comparator.nullsLast(String::compareToIgnoreCase)));
-        return KpiDTO.ResultPage.builder().from(from).to(to).rows(out).build();
+        int high = 0, mid = 0, low = 0, none = 0;
+        for (KpiDTO.ResultRow r : out) {
+            KpiDTO.Result x = r.getResult();
+            boolean missing = x.getIndicators() != null && !x.getIndicators().isEmpty() && x.getIndicators().stream().allMatch(KpiDTO.IndicatorResult::isMissingTarget);
+            if (missing) none++;
+            else if (x.getScore().compareTo(BigDecimal.valueOf(100)) >= 0) high++;
+            else if (x.getScore().compareTo(BigDecimal.valueOf(60)) >= 0) mid++;
+            else low++;
+        }
+        int sz = Math.min(Math.max(size, 1), 200), pg = Math.max(page, 0);
+        List<KpiDTO.ResultRow> slice = out.subList(Math.min(pg * sz, out.size()), Math.min(pg * sz + sz, out.size()));
+        return KpiDTO.ResultPage.builder().from(from).to(to).rows(new ArrayList<>(slice)).total(out.size())
+            .high(high).mid(mid).low(low).noTarget(none).build();
+    }
+
+    private static String foldText(String s) {
+        return java.text.Normalizer.normalize(s == null ? "" : s, java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(java.util.Locale.ROOT);
     }
 
     private String toJson(Object o) {

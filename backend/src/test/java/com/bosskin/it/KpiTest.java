@@ -315,6 +315,27 @@ class KpiTest extends IntegrationTest {
             else assertThat(score).isEqualTo(38.3333, org.assertj.core.data.Offset.offset(0.01));
         }
         assertThat(api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=2").expectOk().body().path("rows")).isEmpty();
+        // tổng hợp theo mức điểm + phân trang + lọc tên / mã / phòng ban
+        assertThat(results.path("total").asInt()).isEqualTo(2);
+        assertThat(results.path("high").asInt()).isZero();
+        assertThat(results.path("mid").asInt()).as("A 99%").isEqualTo(1);
+        assertThat(results.path("low").asInt()).as("B 38%").isEqualTo(1);
+        var page1 = api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3&size=1&page=1").expectOk().body();
+        assertThat(page1.path("rows")).hasSize(1);
+        assertThat(page1.path("total").asInt()).isEqualTo(2);
+        String codeA = jdbc.queryForObject("SELECT employee_code FROM employees WHERE id = ?", String.class, a.id());
+        var byCode = api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3&keyword=" + codeA.toLowerCase()).expectOk().body();
+        assertThat(byCode.path("rows")).hasSize(1);
+        assertThat(byCode.path("rows").get(0).path("employeeId").asLong()).isEqualTo(a.id());
+        long deptA = jdbc.queryForObject("SELECT department_id FROM employees WHERE id = ?", Long.class, a.id());
+        long deptOther = jdbc.queryForObject("SELECT id FROM departments WHERE company_id = ? AND id <> ? ORDER BY id LIMIT 1", Long.class,
+            jdbc.queryForObject("SELECT company_id FROM employees WHERE id = ?", Long.class, a.id()), deptA);
+        long inDept = api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3&departmentId=" + deptA).expectOk().body().path("rows").findValuesAsText("employeeId").size();
+        assertThat(inDept).isGreaterThanOrEqualTo(1);
+        for (var row : api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3&departmentId=" + deptOther).expectOk().body().path("rows"))
+            assertThat(row.path("employeeId").asLong()).isNotEqualTo(a.id());
+        var entriesByCode = api.get(t, "/api/v1/kpi/sets/" + id + "/entries?from=2026-01-01&to=2026-03-31&keyword=" + codeA).expectOk().body();
+        assertThat(entriesByCode.path("total").asInt()).isEqualTo(12);
         // người chưa được gán: mọi biến 0 nhưng công thức vẫn tính được
         assertThat(gross(c, none, heso, 3)).isZero();
 
