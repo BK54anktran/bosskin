@@ -43,12 +43,14 @@ public class KpiPayrollService {
     public Result variables(Employee employee, PayrollPeriod period, int year, int month, Payroll.PeriodType periodType) {
         Company company = employee.getCompany();
         Map<String, BigDecimal> vars = new LinkedHashMap<>();
-        if (!company.kpiActive()) return new Result(vars, null);
         Long companyId = company.getId();
+        boolean active = company.kpiActive();
         Map<String, Object> snapshot = new LinkedHashMap<>();
         for (KpiSet set : sets.findByCompanyIdOrderByNameAsc(companyId)) {
             KpiDTO.Spec spec = kpiService.latestSpec(set);
+            // mọi biến luôn có (= 0): công thức đã lưu dùng KPI vẫn tính được khi công ty tắt KPI
             for (String n : KpiCalc.variableNames(set.getCode(), spec)) vars.put(n, BigDecimal.ZERO);
+            if (!active) continue;
             Set<Integer> calcMonths = kpiService.parseMonths(set);
             Optional<PayrollPeriod> window = periodType == Payroll.PeriodType.CUSTOM
                 ? (calcMonths.contains(month) ? Optional.of(period) : Optional.empty())

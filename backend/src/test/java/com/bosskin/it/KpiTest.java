@@ -222,6 +222,9 @@ class KpiTest extends IntegrationTest {
         long e1 = api.post(c.tokenOf(writer), "/api/v1/kpi/sets/" + id + "/entries", entryBody(staff, "2026-01-10", 5, 1)).expectOk().id();
         assertThat(api.post(c.tokenOf(writer), "/api/v1/kpi/sets", setBody("X", List.of(), List.of())).status()).isEqualTo(403);
         assertThat(api.post(c.tokenOf(writer), "/api/v1/kpi/sets/" + id + "/assignments", assignBody(c.emp(9), "2026-01-01")).status()).isEqualTo(403);
+        // người chỉ có vai trò GHI vẫn thấy bộ và bản ghi của nhân viên trong phạm vi (để sửa bản ghi của mình)
+        assertThat(api.get(c.tokenOf(writer), "/api/v1/kpi/sets").expectOk().body().size()).isEqualTo(1);
+        assertThat(api.get(c.tokenOf(writer), "/api/v1/kpi/sets/" + id + "/entries").expectOk().body().get("total").asInt()).isGreaterThanOrEqualTo(1);
         // người xem: xem được nhưng không ghi
         assertThat(api.get(c.tokenOf(viewer), "/api/v1/kpi/sets/" + id + "/entries").expectOk().body().get("total").asInt()).isEqualTo(1);
         assertThat(api.post(c.tokenOf(viewer), "/api/v1/kpi/sets/" + id + "/entries", entryBody(staff, "2026-01-11", 1, 1)).status()).isEqualTo(403);
@@ -326,6 +329,11 @@ class KpiTest extends IntegrationTest {
         // tắt KPI → mọi API KPI trả 403
         jdbc.update("UPDATE companies SET kpi_enabled = 0 WHERE id = ?", c.id);
         assertThat(api.get(c.tokenOf(c.emp(2)), "/api/v1/kpi/sets").status()).isEqualTo(403);
+        // tắt KPI: công thức đã lưu dùng biến KPI vẫn tính được (biến = 0), không lỗi
+        var off = api.post(c.tokenOf(c.emp(2)), "/api/v1/payrolls/generate",
+            Map.of("employeeId", a.id(), "year", 2026, "month", 6, "formulaId", heso));
+        assertThat(off.status()).isEqualTo(201);
+        assertThat(off.body().path("grossSalary").asDouble()).isZero();
     }
 
     @Test

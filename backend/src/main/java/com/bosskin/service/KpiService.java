@@ -87,6 +87,7 @@ public class KpiService {
     boolean canSeeSet(User user, KpiSet s) {
         if (canManage(user)) return true;
         if (user.hasPermission("KPI_VIEW") && holdsAny(user, roleIds(s.getViewRoleIds()))) return true;
+        if (canWriteSet(user, s)) return true;   // người được ghi phải thấy bộ để ghi / sửa bản ghi của mình
         return user.getEmployeeId() != null && user.hasPermission("KPI_SELF")
             && !assignments.findBySetIdAndEmployeeId(s.getId(), user.getEmployeeId()).isEmpty();
     }
@@ -102,7 +103,8 @@ public class KpiService {
     boolean canViewEmployee(User user, KpiSet s, Employee e) {
         if (user.getEmployeeId() != null && user.getEmployeeId().equals(e.getId())) return true;
         if (canManage(user)) return inScope(user, e);
-        return user.hasPermission("KPI_VIEW") && holdsAny(user, roleIds(s.getViewRoleIds())) && inScope(user, e);
+        boolean viewer = holdsAny(user, roleIds(s.getViewRoleIds())) || holdsAny(user, roleIds(s.getWriteRoleIds()));
+        return user.hasPermission("KPI_VIEW") && viewer && inScope(user, e);
     }
 
     boolean canWriteEmployee(User user, KpiSet s, Employee e) {
