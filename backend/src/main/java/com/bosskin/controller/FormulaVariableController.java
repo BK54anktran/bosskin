@@ -78,10 +78,8 @@ public class FormulaVariableController {
                         appText.t("var.scope.system"))));
 
         // 1c. Biến KPI (V65) — chỉ hiện khi công ty bật KPI và đã dựng bộ
-        if (user.getCompany().kpiActive()) {
-            kpiService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
-                    result.add(AllVariableDTO.system(name, d[0], appText.t("var.cat.kpi"), appText.t("var.scope.system"))));
-        }
+        kpiService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
+                result.add(AllVariableDTO.system(name, d[0], appText.t("var.cat.kpi"), appText.t("var.scope.system"))));
 
         // 2. Global variables
         repo.findByCompanyIdOrderByName(user.getCompany().getId())
