@@ -85,6 +85,11 @@ public class KpiController {
         return kpi.assign(user, id, body);
     }
 
+    @PostMapping("/sets/{id}/assignments/bulk")
+    public KpiDTO.AssignmentBulkResult assignBulk(@PathVariable Long id, @Valid @RequestBody KpiDTO.AssignmentBulk body, @AuthenticationPrincipal User user) {
+        return kpi.assignBulk(user, id, body);
+    }
+
     @DeleteMapping("/assignments/{id}")
     public void unassign(@PathVariable Long id, @AuthenticationPrincipal User user) {
         kpi.unassign(user, id);

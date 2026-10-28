@@ -33,6 +33,28 @@ class KpiRepository {
   Future<void> assign(int setId, int employeeId, String fromDate, String? toDate) => _api.post(
       '/kpi/sets/$setId/assignments', (_) {}, {'employeeId': employeeId, 'fromDate': fromDate, 'toDate': toDate});
 
+  /// Gán nhiều người cùng khoảng ngày; trả số người đã gán + danh sách người bị bỏ qua (kèm mã lỗi).
+  Future<({int created, List<({String name, String code, String error})> skipped})> assignBulk(
+          int setId, List<int> employeeIds, String fromDate, String? toDate) =>
+      _api.post(
+        '/kpi/sets/$setId/assignments/bulk',
+        (d) {
+          final m = d as Map<String, dynamic>;
+          return (
+            created: (m['created'] as num?)?.toInt() ?? 0,
+            skipped: [
+              for (final e in (m['skipped'] as List? ?? const []))
+                (
+                  name: (e as Map)['employeeName'] as String? ?? '',
+                  code: e['employeeCode'] as String? ?? '',
+                  error: e['error'] as String? ?? '',
+                ),
+            ],
+          );
+        },
+        {'employeeIds': employeeIds, 'fromDate': fromDate, 'toDate': toDate},
+      );
+
   Future<void> unassign(int assignmentId) => _api.delete('/kpi/assignments/$assignmentId');
 
   Future<List<KpiTargetRow>> getTargets(int setId, int year, int month) => _api.get(

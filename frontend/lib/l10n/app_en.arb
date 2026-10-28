@@ -2729,5 +2729,11 @@
   "kpiOpenEntries": "View entries",
   "kpiRowNoTarget": "no target set",
   "kpiFilterEmployee": "Employee: {name}",
-  "@kpiFilterEmployee": {"placeholders": {"name": {"type": "String"}}}
+  "@kpiFilterEmployee": {"placeholders": {"name": {"type": "String"}}},
+  "kpiSelectAllShown": "Select all ({n} people)",
+  "@kpiSelectAllShown": {"placeholders": {"n": {"type": "String"}}},
+  "kpiSelectedCount": "{n} selected",
+  "@kpiSelectedCount": {"placeholders": {"n": {"type": "String"}}},
+  "kpiAssignSkippedTitle": "Assigned {created}, skipped {skipped}",
+  "@kpiAssignSkippedTitle": {"placeholders": {"created": {"type": "String"}, "skipped": {"type": "String"}}}
 }

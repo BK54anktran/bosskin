@@ -24,7 +24,7 @@ Sửa bộ KPI tạo phiên bản mới; bộ đã có bản ghi không xoá đ�
 
 ## Áp dụng & mục tiêu
 
-Tab **Áp dụng & mục tiêu**: **Gán nhân viên** (từ ngày – đến ngày) rồi bấm vào từng người để **đặt mục tiêu** cho từng chỉ tiêu ở một tháng tính. Chỉ ghi được bản ghi cho người đã được gán vào ngày đó.
+Tab **Áp dụng & mục tiêu**: **Gán nhân viên**: lọc theo phòng ban hoặc tìm tên / mã, tích chọn nhiều người (hoặc **Chọn tất cả** những người đang hiển thị), chọn từ ngày – đến ngày rồi Lưu; người trùng ngày với đợt gán cũ được bỏ qua và báo lại. Sau đó bấm vào từng người để **đặt mục tiêu** cho từng chỉ tiêu ở một tháng tính. Chỉ ghi được bản ghi cho người đã được gán vào ngày đó.
 
 ## Ghi bản ghi và xem kết quả
 

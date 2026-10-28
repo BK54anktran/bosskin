@@ -8037,4 +8037,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String kpiFilterEmployee(String name) {
     return 'Nhân viên: $name';
   }
+
+  @override
+  String kpiSelectAllShown(String n) {
+    return 'Chọn tất cả ($n người)';
+  }
+
+  @override
+  String kpiSelectedCount(String n) {
+    return 'Đã chọn $n';
+  }
+
+  @override
+  String kpiAssignSkippedTitle(String created, String skipped) {
+    return 'Đã gán $created người, bỏ qua $skipped';
+  }
 }
