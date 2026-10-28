@@ -21,7 +21,7 @@ OVERLAY_JS = r"""
   .ov-cur.click{animation:ovc .35s}
   @keyframes ovc{50%{transform:scale(1.8);background:rgba(239,68,68,.8)}}
   .ov-card{position:absolute;inset:0;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
-  .ov-card h1{font-size:52px;margin:0 0 16px}.ov-card p{font-size:28px;margin:0;opacity:.9}
+  .ov-card h1{font-size:52px;margin:0 0 16px}.ov-card p{font-size:28px;margin:0;opacity:.9;white-space:pre-line;line-height:1.5}
   `; document.head.appendChild(css);
   const root = document.createElement('div'); root.id = 'ov-root'; document.body.appendChild(root);
   const cur = document.createElement('div'); cur.className = 'ov-cur'; root.appendChild(cur);
