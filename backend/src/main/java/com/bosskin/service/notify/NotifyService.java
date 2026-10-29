@@ -92,7 +92,7 @@ public class NotifyService {
         String route = env.getProperty(key);
         if (route == null || route.isBlank()) route = env.getProperty("app.notify.default-channels", "email,discord");
         List<String> ids = Arrays.stream(route.split("[,;]")).map(s -> s.trim().toLowerCase(Locale.ROOT)).filter(s -> !s.isEmpty()).toList();
-        return channels.stream().filter(c -> ids.contains(c.id()) && c.available()).toList();
+        return channels.stream().filter(c -> ids.contains(c.id()) && c.available(topic)).toList();
     }
 
     @PreDestroy
