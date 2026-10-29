@@ -20,6 +20,12 @@ import org.springframework.web.ErrorResponse;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    private final com.bosskin.service.notify.AlertService alerts;
+
+    public ApiExceptionHandler(com.bosskin.service.notify.AlertService alerts) {
+        this.alerts = alerts;
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handle(ResponseStatusException ex, HttpServletRequest request) {
         final String reason = ex.getReason() != null ? ex.getReason() : ex.getMessage();
@@ -60,6 +66,7 @@ public class ApiExceptionHandler {
             return build(status, key, request);
         }
         log.error("Lỗi không xử lý tại {} {}", request.getMethod(), request.getRequestURI(), ex);
+        alerts.unhandledError(request.getMethod(), request.getRequestURI(), com.bosskin.config.RequestIdFilter.current(), ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR,
             "error.internal", request);
     }

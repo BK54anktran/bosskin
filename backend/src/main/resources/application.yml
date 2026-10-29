@@ -85,8 +85,21 @@ app:
       webhook-url: ${NOTIFY_DISCORD_WEBHOOK_URL:}                   # BÍ MẬT — chỉ để ở biến môi trường, không commit
       webhooks:                                                     # webhook RIÊNG theo chủ đề (kênh Discord khác); trống = dùng webhook mặc định ở trên
         trial-expiring: ${NOTIFY_DISCORD_WEBHOOK_TRIAL_EXPIRING:}   # nhắc lịch dùng thử cho đội
+        # Hai kênh cảnh báo vận hành (cùng một biến cho nhiều chủ đề): "Lỗi hệ thống" và "Lỗi vận hành"
+        system-error: ${NOTIFY_DISCORD_WEBHOOK_SYSTEM:}
+        job-failed: ${NOTIFY_DISCORD_WEBHOOK_SYSTEM:}
+        ops-health: ${NOTIFY_DISCORD_WEBHOOK_OPS:}
+        timeclock-offline: ${NOTIFY_DISCORD_WEBHOOK_OPS:}
     routes:
       trial-expiring: ${NOTIFY_ROUTES_TRIAL_EXPIRING:discord}       # chỉ Discord (không gửi email cho đội)
+      system-error: ${NOTIFY_ROUTES_SYSTEM_ERROR:discord}
+      job-failed: ${NOTIFY_ROUTES_JOB_FAILED:discord}
+      ops-health: ${NOTIFY_ROUTES_OPS_HEALTH:discord}
+      timeclock-offline: ${NOTIFY_ROUTES_TIMECLOCK_OFFLINE:discord}
+  alerts:
+    enabled: ${ALERTS_ENABLED:true}                                  # tắt hết cảnh báo vận hành (lỗi 500, việc nền, sức khoẻ, máy chấm công)
+    env-label: ${ALERT_ENV_LABEL:dev}                                # nhãn đầu tiêu đề tin: prod / dev
+    watchdog-enabled: ${ALERT_WATCHDOG_ENABLED:true}                 # việc nền 60 giây kiểm sức khoẻ DB / ổ đĩa + máy chấm công
   # Đặt cả hai → yêu cầu dùng thử đọc/ghi bảng trial_requests trên Supabase (trang giới thiệu ghi thẳng vào đó).
   # Khoá bí mật (sb_secret_… hoặc service_role) chỉ để ở biến môi trường, không commit.
   supabase:

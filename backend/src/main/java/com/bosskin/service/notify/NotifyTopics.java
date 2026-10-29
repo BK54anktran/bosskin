@@ -12,4 +12,16 @@ public final class NotifyTopics {
 
     /** Công ty dùng thử chạm mốc nhắc 20 / 10 / 3 / 1 ngày (báo cho đội để theo dõi, chốt bán). */
     public static final String TRIAL_EXPIRING = "trial-expiring";
+
+    /** Lỗi 500 chưa xử lý ở API (kênh "Lỗi hệ thống"). */
+    public static final String SYSTEM_ERROR = "system-error";
+
+    /** Việc nền (@Scheduled) ném lỗi ra ngoài (kênh "Lỗi hệ thống"). */
+    public static final String JOB_FAILED = "job-failed";
+
+    /** Sức khoẻ hệ thống (DB, ổ đĩa…) đổi trạng thái (kênh "Lỗi vận hành"). */
+    public static final String OPS_HEALTH = "ops-health";
+
+    /** Máy chấm công mất kết nối / kết nối lại (kênh "Lỗi vận hành"). */
+    public static final String TIMECLOCK_OFFLINE = "timeclock-offline";
 }

@@ -19,6 +19,10 @@ public interface TimeclockDeviceRepository extends JpaRepository<TimeclockDevice
 
     boolean existsBySerialNo(String serialNo);
 
+    /** Máy đang bật của công ty đang bật — dùng cho việc nền cảnh báo máy mất kết nối. */
+    @org.springframework.data.jpa.repository.Query("SELECT d FROM TimeclockDevice d JOIN FETCH d.company c WHERE d.active = true AND c.active = true")
+    List<TimeclockDevice> findAllActiveWithCompany();
+
     /** Số lượt quẹt đã nhận của máy — máy đã có lượt quẹt không xoá được. */
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(p) FROM TimeclockPunch p WHERE p.device.id = :deviceId")
     long countPunches(@org.springframework.data.repository.query.Param("deviceId") Long deviceId);
