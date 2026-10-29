@@ -17,6 +17,7 @@ Bản tiếng Anh: help/src-en/ (cùng tên file, group = Getting started | Empl
 """
 import datetime
 import html
+import glob
 import json
 import os
 import re
@@ -204,15 +205,40 @@ def alt_links(slug):
     return links, sw
 
 
+INDEX_TITLE = {'vi': 'Hướng dẫn sử dụng từng bước', 'en': 'Step-by-step user guide'}
+
+
+def social_head(title, current, desc):
+    """og + twitter + JSON-LD (TechArticle / BreadcrumbList) cho trang trợ giúp."""
+    title = title or INDEX_TITLE[LANG]
+    full = html.escape(title) + ' · Trợ giúp BossKin'
+    url, img = canonical(current), SITE + '/assets/logo-192.png'
+    q = lambda x: html.escape(x, quote=True)
+    srcs = glob.glob(os.path.join(ROOT, 'src-en' if LANG == 'en' else 'src', '*-' + current + '.md')) if current != 'index' else []
+    mod = lastmod(*srcs, *TEMPLATE_FILES)
+    crumbs = [('BossKin', SITE + '/'), ('Trợ giúp' if LANG == 'vi' else 'Help', HELP_URL if LANG == 'vi' else HELP_URL + 'en/')]
+    if current != 'index': crumbs.append((title, url))
+    data = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'TechArticle', 'headline': full[:110], 'description': desc, 'inLanguage': LANG, 'mainEntityOfPage': url,
+         'dateModified': mod, 'image': img, 'author': {'@type': 'Organization', 'name': 'BossKin', 'url': SITE + '/'},
+         'publisher': {'@type': 'Organization', 'name': 'BossKin', 'logo': {'@type': 'ImageObject', 'url': img}}},
+        {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(crumbs)]}]}
+    return (f'<meta property="og:title" content="{q(full)}">\n<meta property="og:description" content="{q(desc)}">\n'
+            f'<meta property="og:image" content="{img}">\n<meta property="og:url" content="{url}">\n<meta property="og:type" content="article">\n'
+            f'<meta property="og:locale" content="{"en_US" if LANG == "en" else "vi_VN"}">\n<meta name="twitter:card" content="summary">\n'
+            f'<meta name="twitter:title" content="{q(full)}">\n<meta name="twitter:description" content="{q(desc)}">\n<meta name="twitter:image" content="{img}">\n'
+            '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n')
+
+
 def page(title, body, pages, current, desc, aside='', videos=()):
     alt, sw = alt_links(current)
-    ld = video_jsonld(title, current, videos)
+    ld = social_head(title, current, desc) + video_jsonld(title, current, videos)
     return localize(f'''<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title) + ' · ' if title else ''}Trợ giúp BossKin</title>
+<title>{html.escape(title or INDEX_TITLE[LANG])} · Trợ giúp BossKin</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{canonical(current)}">
 {alt}
@@ -347,10 +373,8 @@ Giao diện có thể khác đôi chút tuỳ quyền của tài khoản: bạn 
     return pages
 
 
-HOME_DESC_EN = ('Step-by-step BossKin guides with screenshots: time and attendance, shifts, leave, employee records, contracts, payroll and administration '
-                '— by role: employee, manager, HR, accountant.')
-HOME_DESC = ('Hướng dẫn sử dụng BossKin từng bước kèm ảnh chụp màn hình: chấm công, ca làm, nghỉ phép, '
-             'hồ sơ nhân sự, hợp đồng, bảng lương và quản trị — theo vai trò nhân viên, quản lý, nhân sự, kế toán.')
+HOME_DESC_EN = ('Step-by-step BossKin guides with screenshots: attendance, shifts, leave, records, contracts, payroll and admin — by role.')
+HOME_DESC = ('Hướng dẫn BossKin từng bước kèm ảnh: chấm công, ca làm, nghỉ phép, hồ sơ, hợp đồng, bảng lương, quản trị — theo từng vai trò.')
 # Phần dựng chung của mọi trang trợ giúp: đổi một file này là HTML mọi trang đổi theo
 TEMPLATE_FILES = [os.path.join(HERE, f) for f in ('build_help.py', 'help.css', 'help.js')]
 

@@ -2,7 +2,7 @@
 title: Đổi ca, nhường ca
 group: Nhân viên
 who: Nhân viên làm theo ca
-summary: Xin đổi ca với đồng nghiệp hoặc nhường ca, theo dõi trạng thái duyệt.
+summary: Xin đổi ca với đồng nghiệp hoặc nhường ca cho người khác, rồi theo dõi trạng thái duyệt đơn.
 ---
 
 ## Xin đổi / nhường ca

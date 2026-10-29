@@ -107,7 +107,7 @@ EN = {
     'chuyen-du-lieu-cham-cong-tu-excel': {
         'slug': 'import-employee-data-from-excel',
         'title': 'Import employee data from Excel | BossKin',
-        'description': 'Import employees, departments, shifts and leave balances from Excel into BossKin: paste into a table or use the template, always with a preview, plus common errors.',
+        'description': 'Import employees, departments, shifts and leave balances from Excel into BossKin: paste a table or use the template, always with a preview.',
         'h1': 'Moving employee data from Excel into BossKin: steps and common errors',
     },
     'tinh-luong-bhxh-thue-tncn': {
@@ -245,6 +245,10 @@ def build(t, lang='vi'):
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="{s['locale']}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{q(meta['title'])}">
+<meta name="twitter:description" content="{q(meta['description'])}">
+<meta name="twitter:image" content="{img(t)}">
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="vi" href="{page_url(t, 'vi')}">
 <link rel="alternate" hreflang="en" href="{page_url(t, 'en')}">

@@ -1,5 +1,5 @@
 ---
-title: Payroll
+title: Payroll: grades, formulas and payslips
 group: Accounting
 who: Accounting, administrators
 summary: Salary grades, variables, formulas; generate payslips by period, adjust manually, approve, mark as paid, export payslips.
