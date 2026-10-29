@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.List;
 
-/** Kênh email: dùng {@link MailService} (SMTP) gửi thư văn bản tới danh sách {@code NOTIFY_EMAIL_TO} (cách nhau bằng dấu phẩy). */
+/** Kênh email: dùng {@link MailService} (SMTP) gửi thư văn bản tới một hoặc nhiều địa chỉ trong {@code NOTIFY_EMAIL_TO} (cách nhau bằng dấu phẩy, chấm phẩy hoặc khoảng trắng; địa chỉ sai định dạng bị bỏ). */
 @Component
 public class EmailNotifyChannel implements NotifyChannel {
 
@@ -16,7 +16,7 @@ public class EmailNotifyChannel implements NotifyChannel {
 
     public EmailNotifyChannel(MailService mail, @Value("${app.notify.email.to:}") String to) {
         this.mail = mail;
-        this.to = Arrays.stream(to == null ? new String[0] : to.split("[,;]")).map(String::trim)
+        this.to = Arrays.stream(to == null ? new String[0] : to.split("[,;\\s]+")).map(String::trim)
             .filter(s -> s.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")).toList();
     }
 

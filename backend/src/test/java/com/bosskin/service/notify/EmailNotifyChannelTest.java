@@ -30,6 +30,17 @@ class EmailNotifyChannelTest {
     }
 
     @Test
+    void acceptsOneOrManyRecipientsWithAnySeparator() {
+        for (String cfg : new String[]{"a@x.com", "a@x.com,b@y.vn", "a@x.com; b@y.vn", "a@x.com b@y.vn", "a@x.com,\n b@y.vn ,, bad"}) {
+            FakeMail mail = new FakeMail();
+            EmailNotifyChannel c = new EmailNotifyChannel(mail, cfg);
+            assertTrue(c.available(), cfg);
+            c.send(NotifyMessage.of("t", "x").build());
+            assertEquals(cfg.contains("b@y.vn") ? 2 : 1, mail.sent.size(), cfg);
+        }
+    }
+
+    @Test
     void sendsToAllEvenIfOneFails() {
         FakeMail mail = new FakeMail();
         mail.failFor = "a@x.com";
