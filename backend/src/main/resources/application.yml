@@ -68,6 +68,10 @@ app:
     app-url: ${TRIAL_APP_URL:https://app.bosskin.io.vn/login}
     max-per-day: ${TRIAL_MAX_PER_DAY:100}                            # trần số đăng ký tự động mỗi 24 giờ; quá thì chỉ lưu yêu cầu để xử lý tay
     contact-phone: ${TRIAL_CONTACT_PHONE:0865 854 002}
+    contact-email: ${TRIAL_CONTACT_EMAIL:bosskinhrm@gmail.com}      # email liên hệ trong thông báo nhắc lịch dùng thử
+    # Nhắc lịch dùng thử (mốc 20 / 10 / 3 / 1 ngày): chạy 10:00 giờ VN; reminder-cron để đổi giờ khi thử, reminder-catchup=false tắt chạy bù lúc khởi động
+    reminder-cron: ${TRIAL_REMINDER_CRON:0 0 10 * * *}
+    reminder-catchup: ${TRIAL_REMINDER_CATCHUP:true}
   mail:
     from: ${SMTP_FROM:}
   # Kênh thông báo cho quản trị viên (khung dùng chung: email, Discord, sau này kênh khác). Xem NotifyService.

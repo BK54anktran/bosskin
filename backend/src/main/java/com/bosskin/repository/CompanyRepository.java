@@ -19,6 +19,12 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     boolean existsUsable(@org.springframework.data.repository.query.Param("id") Long id,
                          @org.springframework.data.repository.query.Param("today") java.time.LocalDate today);
 
+    /** Nhắc lịch dùng thử: công ty đang bật, đang ở gói dùng thử và hết hạn đúng một trong các ngày này. */
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT c FROM Company c WHERE c.active = true AND c.plan = com.bosskin.entity.Company.Plan.TRIAL
+          AND c.trialExpiresAt IN :dates""")
+    java.util.List<Company> findTrialExpiringOn(@org.springframework.data.repository.query.Param("dates") java.util.Collection<java.time.LocalDate> dates);
+
     boolean existsBySignupEmailIgnoreCase(String signupEmail);
     java.util.Optional<Company> findBySignupEmailIgnoreCase(String signupEmail);
 

@@ -110,6 +110,7 @@ DELETE FROM holidays WHERE company_id = @cid;
 DELETE FROM employee_code_counters WHERE company_id = @cid;
 DELETE FROM departments WHERE company_id = @cid;
 DELETE FROM work_calendars WHERE company_id = @cid;
+DELETE FROM trial_reminders WHERE company_id = @cid;
 DELETE FROM trial_signups WHERE company_id = @cid;
 DELETE FROM companies WHERE id = @cid;
 
