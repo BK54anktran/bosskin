@@ -245,6 +245,10 @@ def build(t, lang='vi'):
 <meta property="og:url" content="{url}">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="{s['locale']}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{q(meta['title'])}">
+<meta name="twitter:description" content="{q(meta['description'])}">
+<meta name="twitter:image" content="{img(t)}">
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="vi" href="{page_url(t, 'vi')}">
 <link rel="alternate" hreflang="en" href="{page_url(t, 'en')}">
