@@ -83,6 +83,10 @@ app:
       to: ${NOTIFY_EMAIL_TO:}                                       # danh sách email nhận, cách nhau bằng dấu phẩy; cần SMTP
     discord:
       webhook-url: ${NOTIFY_DISCORD_WEBHOOK_URL:}                   # BÍ MẬT — chỉ để ở biến môi trường, không commit
+      webhooks:                                                     # webhook RIÊNG theo chủ đề (kênh Discord khác); trống = dùng webhook mặc định ở trên
+        trial-expiring: ${NOTIFY_DISCORD_WEBHOOK_TRIAL_EXPIRING:}   # nhắc lịch dùng thử cho đội
+    routes:
+      trial-expiring: ${NOTIFY_ROUTES_TRIAL_EXPIRING:discord}       # chỉ Discord (không gửi email cho đội)
   # Đặt cả hai → yêu cầu dùng thử đọc/ghi bảng trial_requests trên Supabase (trang giới thiệu ghi thẳng vào đó).
   # Khoá bí mật (sb_secret_… hoặc service_role) chỉ để ở biến môi trường, không commit.
   supabase:

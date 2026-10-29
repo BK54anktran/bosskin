@@ -6,6 +6,9 @@ import com.bosskin.entity.User;
 import com.bosskin.i18n.AppText;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
+import com.bosskin.service.notify.NotifyMessage;
+import com.bosskin.service.notify.NotifyService;
+import com.bosskin.service.notify.NotifyTopics;
 import com.bosskin.service.mail.MailService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -32,7 +35,8 @@ import java.util.Map;
  * mốc 3 và 1 ngày kèm cảnh báo "liên hệ quản trị BossKin, nếu không công ty sẽ bị khoá". Người nhận:
  * <ul>
  *   <li>email tới địa chỉ đã đăng ký dùng thử ({@code companies.signup_email}), nếu có SMTP;</li>
- *   <li>thông báo trong app (hộp thư + đẩy) tới tài khoản quản trị công ty (quyền {@code COMPANY_SETTING_MANAGE}).</li>
+ *   <li>thông báo trong app (hộp thư + đẩy) tới tài khoản quản trị công ty (quyền {@code COMPANY_SETTING_MANAGE});</li>
+ *   <li>báo cho đội BossKin qua kênh thông báo quản trị (chủ đề {@link NotifyTopics#TRIAL_EXPIRING}: Discord, webhook riêng) để theo dõi / chốt bán.</li>
  * </ul>
  * Mỗi (công ty, mốc, ngày hết hạn) nhắc đúng một lần: chiếm chỗ ở {@code trial_reminders} (INSERT IGNORE, V67) rồi mới gửi — an toàn khi
  * chạy nhiều instance; khởi động lại sau 10:00 thì chạy bù một lượt (không nhắc trùng). Gửi lỗi sau khi chiếm thì không gửi bù, chỉ ghi log.
@@ -56,6 +60,7 @@ public class TrialReminderService {
     private final PushService push;
     private final JdbcTemplate jdbc;
     private final PlatformTransactionManager txManager;
+    private final NotifyService notify;
 
     @Value("${app.trial.contact-phone:0865 854 002}")
     private String contactPhone;
@@ -63,6 +68,8 @@ public class TrialReminderService {
     private String contactEmail;
     @Value("${app.trial.app-url:https://app.bosskin.io.vn/login}")
     private String appUrl;
+    @Value("${app.notify.admin-url:https://app.bosskin.io.vn/admin}")
+    private String adminUrl;
     @Value("${app.trial.reminder-catchup:true}")
     private boolean catchUp;
 
@@ -136,6 +143,25 @@ public class TrialReminderService {
             } catch (RuntimeException e) {
                 log.warn("Nhắc dùng thử: gửi email công ty {} lỗi: {}", c.getId(), e.getClass().getSimpleName());
             }
+        }
+
+        // báo cho đội BossKin (Discord) để theo dõi khách sắp hết dùng thử; lỗi không ảnh hưởng việc nhắc khách
+        try {
+            Locale vi = AppText.localeOf("vi");
+            NotifyMessage.Builder m = NotifyMessage.of(NotifyTopics.TRIAL_EXPIRING,
+                    AppText.msgIn(vi, "notify.trial_expiring.title", String.valueOf(days), c.getName()))
+                .severity(warn ? NotifyMessage.Severity.WARN : NotifyMessage.Severity.INFO)
+                .field(AppText.msgIn(vi, "notify.field.company"), c.getName())
+                .field(AppText.msgIn(vi, "notify.field.code"), c.getCode())
+                .field(AppText.msgIn(vi, "notify.field.days_left"), AppText.msgIn(vi, "notify.trial_expiring.days", String.valueOf(days)))
+                .field(AppText.msgIn(vi, "notify.field.expires"), when)
+                .field(AppText.msgIn(vi, "notify.field.email"), c.getSignupEmail())
+                .field(AppText.msgIn(vi, "notify.field.phone"), c.getPhone())
+                .url(adminUrl);
+            if (warn) m.text(AppText.msgIn(vi, "notify.trial_expiring.warn"));
+            notify.publish(m.build());
+        } catch (RuntimeException e) {
+            log.warn("Nhắc dùng thử: không báo được đội BossKin: {}", e.getClass().getSimpleName());
         }
     }
 }
