@@ -52,4 +52,14 @@ class NotifyWiringTest {
             assertEquals(List.of("discord"), c.getBean(NotifyService.class).activeChannels("trial-request"));
         }
     }
+
+    @Test
+    void trialExpiringTopicUsesItsOwnDiscordWebhookEvenWithoutDefault() {
+        try (var c = ctx(Map.of("app.notify.discord.webhooks.trial-expiring", "https://discord.com/api/webhooks/2/xyz",
+            "app.notify.routes.trial-expiring", "discord"))) {
+            NotifyService s = c.getBean(NotifyService.class);
+            assertEquals(List.of("discord"), s.activeChannels("trial-expiring"));
+            assertEquals(List.of(), s.activeChannels("trial-request"), "không có webhook mặc định");
+        }
+    }
 }

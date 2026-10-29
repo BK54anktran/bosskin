@@ -3,7 +3,9 @@ package com.bosskin.service.notify;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -12,6 +14,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -31,11 +34,32 @@ public class DiscordNotifyChannel implements NotifyChannel {
 
     private final URI webhook;
     private final HttpClient http;
+    private final Environment env;
+    private final boolean allowAnyHost;
 
+    /** Webhook mặc định ({@code NOTIFY_DISCORD_WEBHOOK_URL}); chủ đề có webhook riêng ({@code app.notify.discord.webhooks.<chủ-đề>}) thì dùng cái riêng. */
+    @Autowired
     public DiscordNotifyChannel(@Value("${app.notify.discord.webhook-url:}") String url,
-                                @Value("${app.notify.discord.allow-any-host:false}") boolean allowAnyHost) {
+                                @Value("${app.notify.discord.allow-any-host:false}") boolean allowAnyHost,
+                                Environment env) {
         this.webhook = parse(url, allowAnyHost);
+        this.allowAnyHost = allowAnyHost;
+        this.env = env;
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();
+    }
+
+    /** Chỉ webhook mặc định (dùng khi thử). */
+    public DiscordNotifyChannel(String url, boolean allowAnyHost) {
+        this(url, allowAnyHost, null);
+    }
+
+    /** Địa chỉ gửi cho chủ đề: webhook riêng nếu có và hợp lệ, không thì webhook mặc định. */
+    private URI uriFor(String topic) {
+        if (env != null && topic != null && !topic.isBlank()) {
+            URI own = parse(env.getProperty("app.notify.discord.webhooks." + topic.toLowerCase(Locale.ROOT)), allowAnyHost);
+            if (own != null) return own;
+        }
+        return webhook;
     }
 
     private static URI parse(String url, boolean allowAnyHost) {
@@ -56,20 +80,23 @@ public class DiscordNotifyChannel implements NotifyChannel {
 
     @Override public boolean available() { return webhook != null; }
 
+    @Override public boolean available(String topic) { return uriFor(topic) != null; }
+
     @Override
     public void send(NotifyMessage m) throws IOException, InterruptedException {
-        if (webhook == null) throw new IllegalStateException("Discord chưa cấu hình");
+        URI target = uriFor(m.topic());
+        if (target == null) throw new IllegalStateException("Discord chưa cấu hình");
         byte[] body = JSON.writeValueAsBytes(payload(m));
-        int status = post(body);
+        int status = post(target, body);
         if (status == 429) {
             Thread.sleep(2000);
-            status = post(body);
+            status = post(target, body);
         }
         if (status < 200 || status >= 300) throw new IOException("Discord trả mã " + status);   // không kèm địa chỉ webhook
     }
 
-    private int post(byte[] body) throws IOException, InterruptedException {
-        HttpRequest req = HttpRequest.newBuilder(webhook).timeout(Duration.ofSeconds(10))
+    private int post(URI target, byte[] body) throws IOException, InterruptedException {
+        HttpRequest req = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(10))
             .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofByteArray(body)).build();
         return http.send(req, HttpResponse.BodyHandlers.discarding()).statusCode();
     }

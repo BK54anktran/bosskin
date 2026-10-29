@@ -9,4 +9,7 @@ public final class NotifyTopics {
 
     /** Có người điền form dùng thử ở trang giới thiệu. */
     public static final String TRIAL_REQUEST = "trial-request";
+
+    /** Công ty dùng thử chạm mốc nhắc 20 / 10 / 3 / 1 ngày (báo cho đội để theo dõi, chốt bán). */
+    public static final String TRIAL_EXPIRING = "trial-expiring";
 }

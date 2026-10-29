@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.List;
+import org.springframework.mock.env.MockEnvironment;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -77,5 +78,21 @@ class DiscordNotifyChannelTest {
         assertFalse(new DiscordNotifyChannel("https://discord.com/other", false).available());
         assertFalse(new DiscordNotifyChannel("", false).available());
         assertFalse(new DiscordNotifyChannel("not a url", false).available());
+    }
+
+    @Test
+    void topicCanHaveItsOwnWebhookWithFallbackToDefault() throws Exception {
+        String own = start();                                         // máy chủ giả nhận webhook riêng
+        MockEnvironment env = new MockEnvironment().withProperty("app.notify.discord.webhooks.trial-expiring", own);
+        DiscordNotifyChannel c = new DiscordNotifyChannel("", true, env);
+        assertFalse(c.available(), "chưa có webhook mặc định");
+        assertTrue(c.available("trial-expiring"), "chủ đề có webhook riêng");
+        assertFalse(c.available("trial-request"), "chủ đề khác không có gì để dùng");
+        c.send(NotifyMessage.of("trial-expiring", "Dùng thử còn 3 ngày").build());
+        assertEquals(1, calls.get());
+        // webhook riêng sai (không phải Discord khi allowAnyHost=false) → bỏ qua, quay về mặc định
+        DiscordNotifyChannel strict = new DiscordNotifyChannel("https://discord.com/api/webhooks/1/abc", false,
+            new MockEnvironment().withProperty("app.notify.discord.webhooks.trial-expiring", "https://evil.example/api/webhooks/1/x"));
+        assertTrue(strict.available("trial-expiring"), "dùng lại webhook mặc định");
     }
 }

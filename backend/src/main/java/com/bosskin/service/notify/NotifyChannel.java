@@ -11,6 +11,9 @@ public interface NotifyChannel {
     /** Kênh đã được cấu hình đủ để gửi chưa (chưa cấu hình thì bị bỏ qua, không phải lỗi). */
     boolean available();
 
+    /** Kênh đã sẵn sàng cho CHỦ ĐỀ này chưa (vd Discord có thể dùng webhook riêng theo chủ đề). Mặc định như {@link #available()}. */
+    default boolean available(String topic) { return available(); }
+
     /** Gửi một thông báo. Ném lỗi nếu thất bại; {@link NotifyService} bắt, ghi log và không để ảnh hưởng nơi gọi hay kênh khác. */
     void send(NotifyMessage message) throws Exception;
 }

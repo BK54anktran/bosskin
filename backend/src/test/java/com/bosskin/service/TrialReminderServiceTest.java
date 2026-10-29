@@ -4,6 +4,8 @@ import com.bosskin.entity.Company;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
+import com.bosskin.service.notify.NotifyMessage;
+import com.bosskin.service.notify.NotifyService;
 import com.bosskin.service.mail.MailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,16 +39,18 @@ class TrialReminderServiceTest {
     UserRepository users = mock(UserRepository.class);
     PushService push = mock(PushService.class);
     JdbcTemplate jdbc = mock(JdbcTemplate.class);
+    NotifyService notify = mock(NotifyService.class);
     FakeMail mail = new FakeMail();
     TrialReminderService svc;
     User admin = mock(User.class), staff = mock(User.class);
 
     @BeforeEach
     void setUp() {
-        svc = new TrialReminderService(companies, users, mail, push, jdbc, mock(PlatformTransactionManager.class));
+        svc = new TrialReminderService(companies, users, mail, push, jdbc, mock(PlatformTransactionManager.class), notify);
         ReflectionTestUtils.setField(svc, "contactPhone", "0865 854 002");
         ReflectionTestUtils.setField(svc, "contactEmail", "lienhe@bosskin.io.vn");
         ReflectionTestUtils.setField(svc, "appUrl", "https://app.example/login");
+        ReflectionTestUtils.setField(svc, "adminUrl", "https://app.example/admin");
         when(admin.isEnabled()).thenReturn(true); when(admin.hasPermission("COMPANY_SETTING_MANAGE")).thenReturn(true); when(admin.getLanguage()).thenReturn("vi");
         when(staff.isEnabled()).thenReturn(true); when(staff.hasPermission("COMPANY_SETTING_MANAGE")).thenReturn(false);
         when(users.findByCompanyId(any())).thenReturn(List.of(admin, staff));
@@ -135,5 +139,32 @@ class TrialReminderServiceTest {
         @SuppressWarnings("unchecked") ArgumentCaptor<Map<String, String>> data = ArgumentCaptor.forClass(Map.class);
         verify(push).notifyUser(eq(admin), eq("TRIAL_REMINDER"), eq("Only 1 day(s) left in your BossKin trial"), anyString(), data.capture());
         assertEquals("1", data.getValue().get("daysLeft"));
+    }
+
+    @Test
+    void teamIsToldOnDiscordTopicWithWarningOnlyFrom3Days() {
+        Company c3 = company(11, 3), c10 = company(12, 10);
+        found(c3, c10);
+        svc.run(TODAY);
+        ArgumentCaptor<NotifyMessage> m = ArgumentCaptor.forClass(NotifyMessage.class);
+        verify(notify, times(2)).publish(m.capture());
+        NotifyMessage warn = m.getAllValues().get(0), info = m.getAllValues().get(1);
+        assertEquals("trial-expiring", warn.topic());
+        assertEquals("Dùng thử còn 3 ngày: Cty 11", warn.title());
+        assertEquals(NotifyMessage.Severity.WARN, warn.severity());
+        assertNotNull(warn.text());
+        assertEquals("3 ngày", warn.fields().get("Còn lại"));
+        assertEquals("02/11/2026", warn.fields().get("Hết hạn"));
+        assertEquals("khach11@x.vn", warn.fields().get("Email"));
+        assertEquals(NotifyMessage.Severity.INFO, info.severity());
+        assertNull(info.text());
+    }
+
+    @Test
+    void teamNoticeFailureDoesNotBreakCustomerReminder() {
+        found(company(13, 1));
+        doThrow(new RuntimeException("lỗi")).when(notify).publish(any());
+        assertEquals(1, svc.run(TODAY));
+        assertEquals(1, mail.sent.size());
     }
 }
