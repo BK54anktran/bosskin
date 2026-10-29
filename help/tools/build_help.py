@@ -17,6 +17,7 @@ Bản tiếng Anh: help/src-en/ (cùng tên file, group = Getting started | Empl
 """
 import datetime
 import html
+import glob
 import json
 import os
 import re
@@ -204,9 +205,30 @@ def alt_links(slug):
     return links, sw
 
 
+def social_head(title, current, desc):
+    """og + twitter + JSON-LD (TechArticle / BreadcrumbList) cho trang trợ giúp."""
+    full = (html.escape(title) + ' · ' if title else '') + 'Trợ giúp BossKin'
+    url, img = canonical(current), SITE + '/assets/logo-192.png'
+    q = lambda x: html.escape(x, quote=True)
+    srcs = glob.glob(os.path.join(ROOT, 'src-en' if LANG == 'en' else 'src', '*-' + current + '.md')) if current != 'index' else []
+    mod = lastmod(*srcs, *TEMPLATE_FILES)
+    crumbs = [('BossKin', SITE + '/'), ('Trợ giúp' if LANG == 'vi' else 'Help', HELP_URL if LANG == 'vi' else HELP_URL + 'en/')]
+    if current != 'index': crumbs.append((title, url))
+    data = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'TechArticle', 'headline': full[:110], 'description': desc, 'inLanguage': LANG, 'mainEntityOfPage': url,
+         'dateModified': mod, 'image': img, 'author': {'@type': 'Organization', 'name': 'BossKin', 'url': SITE + '/'},
+         'publisher': {'@type': 'Organization', 'name': 'BossKin', 'logo': {'@type': 'ImageObject', 'url': img}}},
+        {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(crumbs)]}]}
+    return (f'<meta property="og:title" content="{q(full)}">\n<meta property="og:description" content="{q(desc)}">\n'
+            f'<meta property="og:image" content="{img}">\n<meta property="og:url" content="{url}">\n<meta property="og:type" content="article">\n'
+            f'<meta property="og:locale" content="{"en_US" if LANG == "en" else "vi_VN"}">\n<meta name="twitter:card" content="summary">\n'
+            f'<meta name="twitter:title" content="{q(full)}">\n<meta name="twitter:description" content="{q(desc)}">\n<meta name="twitter:image" content="{img}">\n'
+            '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n')
+
+
 def page(title, body, pages, current, desc, aside='', videos=()):
     alt, sw = alt_links(current)
-    ld = video_jsonld(title, current, videos)
+    ld = social_head(title, current, desc) + video_jsonld(title, current, videos)
     return localize(f'''<!doctype html>
 <html lang="vi">
 <head>
