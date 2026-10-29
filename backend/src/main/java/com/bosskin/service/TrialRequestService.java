@@ -3,6 +3,10 @@ package com.bosskin.service;
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.TrialRequestDTO;
 import com.bosskin.entity.TrialRequest;
+import com.bosskin.i18n.AppText;
+import com.bosskin.service.notify.NotifyMessage;
+import com.bosskin.service.notify.NotifyService;
+import com.bosskin.service.notify.NotifyTopics;
 import com.bosskin.service.trial.TrialRequestStore;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,12 +36,16 @@ public class TrialRequestService {
     private final TrialRequestStore store;
     private final TrialSignupService signupService;
     private final AuditService audit;
+    private final NotifyService notify;
     private final Clock clock;
     /** IP → mốc gửi trong 1 giờ gần nhất (bộ nhớ của một instance, như LoginAttemptService). */
     private final Map<String, Deque<Instant>> byIp = new ConcurrentHashMap<>();
 
     @Value("${app.trial-request.max-per-ip-hour:5}")
     private int maxPerIpHour;
+    /** Liên kết trong thông báo tới màn xử lý yêu cầu (tab "Yêu cầu dùng thử" ở /admin). */
+    @Value("${app.notify.admin-url:https://app.bosskin.io.vn/admin}")
+    private String adminUrl;
 
     /** @return true nếu đã lưu; false nếu bỏ qua im lặng (bot / gửi trùng) — client vẫn nhận "đã gửi". */
     @Transactional
@@ -56,10 +64,26 @@ public class TrialRequestService {
         rateLimit(ip);
         String normPhone = phone.replaceAll("[^+0-9]", "");
         if (store.phoneSubmittedAfter(normPhone, LocalDateTime.now(clock).minusMinutes(10))) return false;
-        store.insert(TrialRequest.builder().fullName(name).companyName(company).phone(normPhone).email(email)
+        TrialRequest saved = TrialRequest.builder().fullName(name).companyName(company).phone(normPhone).email(email)
             .companySize(trim(r.getCompanySize(), 30)).need(trim(r.getNeed(), 1000)).source(trim(r.getSource(), 200))
-            .ip(ip).build());
+            .ip(ip).build();
+        store.insert(saved);
+        notify.publishAfterCommit(notification(saved));
         return true;
+    }
+
+    /** Thông báo cho quản trị viên (mọi kênh đã cấu hình: email, Discord…): có người vừa xin dùng thử. Chữ cố định tiếng Việt vì người nhận là đội BossKin. */
+    private NotifyMessage notification(TrialRequest t) {
+        java.util.Locale vi = AppText.localeOf("vi");
+        return NotifyMessage.of(NotifyTopics.TRIAL_REQUEST, AppText.msgIn(vi, "notify.trial_request.title", t.getCompanyName()))
+            .field(AppText.msgIn(vi, "notify.field.contact"), t.getFullName())
+            .field(AppText.msgIn(vi, "notify.field.company"), t.getCompanyName())
+            .field(AppText.msgIn(vi, "notify.field.phone"), t.getPhone())
+            .field(AppText.msgIn(vi, "notify.field.email"), t.getEmail())
+            .field(AppText.msgIn(vi, "notify.field.size"), t.getCompanySize())
+            .field(AppText.msgIn(vi, "notify.field.need"), t.getNeed())
+            .field(AppText.msgIn(vi, "notify.field.source"), t.getSource())
+            .url(adminUrl).build();
     }
 
     private void rateLimit(String ip) {
