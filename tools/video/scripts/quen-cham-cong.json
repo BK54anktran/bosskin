@@ -1,0 +1,90 @@
+{
+  "slug": "quen-cham-cong",
+  "name": "Quên chấm công, về nhà mới nhớ",
+  "voice": "Leda",
+  "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+  "disclaimer": "",
+  "scenes": [
+    {
+      "title": "Về đến nhà mới nhớ ra",
+      "clip": "hands-texting-on-a-mobile-phone-at-night-14669",
+      "say": ["Về đến nhà mới nhớ ra, hôm nay quên chấm công ra."],
+      "caption": ["Về đến nhà mới nhớ ra: hôm nay quên chấm công ra."]
+    },
+    {
+      "title": "Nhắn xin sửa giờ, tin nhắn trôi mất",
+      "clip": "person-using-a-mobile-phone-close-up-35427",
+      "say": [
+        "Thế là nhắn cho quản lý xin sửa giờ.",
+        "Tin nhắn trôi mất giữa mấy chục tin khác.",
+        "Cuối tháng, ai cũng nhớ không rõ."
+      ],
+      "caption": [
+        "Thế là nhắn cho quản lý xin sửa giờ.",
+        "Tin nhắn trôi mất giữa mấy chục tin khác.",
+        "Cuối tháng, ai cũng nhớ không rõ."
+      ]
+    },
+    {
+      "title": "Gửi yêu cầu ngay trên ứng dụng",
+      "sub": "Chọn ngày, nhập giờ, ghi lý do",
+      "clip": "typing-on-a-laptop-242",
+      "card": {"type": "image", "src": "help/img/att-request-new.webp", "crop": [0.22, 0.16, 0.78, 0.84]},
+      "say": [
+        "Với BossKin, nhân viên gửi yêu cầu chấm công ngay trên ứng dụng.",
+        "Chọn ngày, nhập giờ vào giờ ra, ghi lý do rồi gửi."
+      ],
+      "caption": [
+        "Nhân viên gửi yêu cầu chấm công ngay trên ứng dụng.",
+        "Chọn ngày, nhập giờ vào giờ ra, ghi lý do rồi gửi."
+      ]
+    },
+    {
+      "title": "Quản lý thấy rõ, duyệt một chạm",
+      "sub": "Giờ đang có và giờ xin sửa",
+      "clip": "programmer-using-his-cell-phone-while-working-at-his-desk-41638",
+      "card": {"type": "image", "src": "help/img/att-requests-approve.webp", "crop": [0.15, 0.40, 0.99, 0.66]},
+      "say": [
+        "Quản lý thấy rõ giờ đang có và giờ xin sửa.",
+        "Bấm duyệt hoặc từ chối, bảng công cập nhật theo."
+      ],
+      "caption": [
+        "Quản lý thấy rõ giờ đang có và giờ xin sửa.",
+        "Bấm duyệt hoặc từ chối, bảng công cập nhật theo."
+      ]
+    },
+    {
+      "title": "Mọi thao tác đều có ghi nhận",
+      "sub": "Nhật ký: ai làm gì, lúc nào",
+      "clip": "black-phone-on-laptop-247",
+      "card": {"type": "image", "src": "landing/assets/man-nhat-ky.webp"},
+      "say": [
+        "Mọi thao tác đều lưu nhật ký, ai làm gì, vào lúc nào.",
+        "Quên một lần, cũng không rối cả tháng."
+      ],
+      "caption": [
+        "Mọi thao tác đều lưu nhật ký: ai làm gì, lúc nào.",
+        "Quên một lần, cũng không rối cả tháng."
+      ]
+    },
+    {
+      "title": "Thử với dữ liệu thật",
+      "clip": "a-waiter-serves-coffee-to-a-customer-205",
+      "card": {"type": "cta", "title": "Dùng thử miễn phí 1 tháng", "sub": "với dữ liệu thật của bạn", "button": "bosskin.io.vn"},
+      "say": [
+        "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+        "Đăng ký ngay, link ở phần mô tả."
+      ],
+      "caption": [
+        "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+        "Đăng ký ngay — link ở phần mô tả."
+      ]
+    }
+  ],
+  "post": {
+    "facebook": "Quên chấm công ra, về đến nhà mới nhớ.",
+    "tiktok": "Quên chấm công ra, về đến nhà mới nhớ.",
+    "youtube_title": "Quên chấm công, về nhà mới nhớ? Gửi yêu cầu ngay trên BossKin",
+    "youtube_desc": "Gửi yêu cầu sửa giờ chấm công trên ứng dụng, quản lý duyệt một chạm. Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+  }
+}

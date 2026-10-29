@@ -13,11 +13,11 @@ Nhóm **đời thường** (ghi "**Đời thường.**"): mở bằng một tìn
 |---|---|---|---|
 | 1 | Thuế TNCN 2026: lương nhân viên bị trừ thuế khác đi | `scripts/thue-tncn-2026.json` (đối chiếu Điều 9 Luật 109/2025/QH15 trước khi đăng) | đã dựng 2026-10-18 |
 | 14 | Đi trễ 5 phút có bị tính là đi trễ không? | **Đời thường.** Tranh cãi vài phút giữa nhân viên và quản lý; BossKin: dung sai đi trễ / về sớm cài theo công ty hoặc phòng ban, số liệu rõ ràng ai cũng xem được | đã dựng 2026-10-19 |
-| 8 | Chủ quán còn chấm công bằng sổ? | Chấm công trên điện thoại, xếp ca, bảng công; BossKin: chấm công GPS, ca đêm / ca gãy / ca linh hoạt (không nêu quy định luật) | chờ |
+| 8 | Chủ quán còn chấm công bằng sổ? | Chấm công trên điện thoại, xếp ca, bảng công; BossKin: chấm công GPS, ca đêm / ca gãy / ca linh hoạt (không nêu quy định luật) | đã dựng 2026-10-26 |
 | 2 | Chấm công ca đêm đúng luật | Ca đêm qua ngày, tính giờ làm đêm và phụ cấp; chỉ nêu mức luật khi đã tra nguồn (Bộ luật Lao động 2019, Nghị định 145/2020); BossKin: ca đêm, chấm công qua đêm | tạm bỏ (về luật) |
-| 15 | Quản lý ngại nhắc nhân viên đi trễ? | **Đời thường.** Quản lý ngại nhắc, nhân viên không biết mình bị tính; BossKin: báo đi trễ / về sớm cho quản lý trực tiếp, để hệ thống nhắc thay | chờ |
-| 3 | Cuối tháng chốt công mất bao lâu? | Chốt công thủ công vs duyệt hàng loạt; BossKin: duyệt công hàng loạt, bảng công, sửa giờ; không bịa số phút tiết kiệm | chờ |
-| 16 | Quên chấm công, về nhà mới nhớ | **Đời thường.** Quên chấm ra, nhắn xin sửa giờ qua tin nhắn bị trôi; BossKin: đơn sửa giờ trên app, quản lý duyệt có ghi nhận | chờ |
+| 15 | Quản lý ngại nhắc nhân viên đi trễ? | **Đời thường.** Quản lý ngại nhắc, nhân viên không biết mình bị tính; BossKin: báo đi trễ / về sớm cho quản lý trực tiếp, để hệ thống nhắc thay | đã dựng 2026-10-27 |
+| 3 | Cuối tháng chốt công mất bao lâu? | Chốt công thủ công vs duyệt hàng loạt; BossKin: duyệt công hàng loạt, bảng công, sửa giờ; không bịa số phút tiết kiệm | đã dựng 2026-10-29 |
+| 16 | Quên chấm công, về nhà mới nhớ | **Đời thường.** Quên chấm ra, nhắn xin sửa giờ qua tin nhắn bị trôi; BossKin: đơn sửa giờ trên app, quản lý duyệt có ghi nhận | đã dựng 2026-10-30 |
 | 6 | Chấm công GPS: chống chấm hộ | Chấm theo vị trí, gắn một thiết bị / nhân viên; BossKin: GPS + gắn thiết bị | chờ |
 | 17 | Xin nghỉ qua Zalo, tin nhắn bị trôi mất | **Đời thường.** Xin nghỉ nhắn trong nhóm chat, quản lý quên, cuối tháng cãi nhau; BossKin: đơn nghỉ trên app, duyệt một chạm, sổ phép | chờ |
 | 9 | Xếp ca cho cả xưởng trong vài phút | Lưới ca, mẫu xoay ca, đổi ca giữa nhân viên; BossKin: xếp ca, xoay ca, đổi / nhường ca | chờ |
