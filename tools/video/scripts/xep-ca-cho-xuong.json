@@ -1,0 +1,105 @@
+{
+ "slug": "xep-ca-cho-xuong",
+ "name": "Xếp ca cho cả xưởng",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Xếp ca cho cả xưởng mất bao lâu?",
+   "clip": "engineering-staff-working-in-a-factory-22032",
+   "say": [
+    "Xếp ca cho cả xưởng, anh chị mất bao lâu mỗi tuần?"
+   ],
+   "caption": [
+    "Xếp ca cho cả xưởng, anh chị mất bao lâu mỗi tuần?"
+   ]
+  },
+  {
+   "title": "Lịch ca viết tay, sửa chồng sửa",
+   "clip": "electronics-assembly-line-14785",
+   "say": [
+    "Lịch ca viết trên giấy, mỗi tuần lại chép một lần.",
+    "Có người nghỉ, có người đổi, sửa chồng lên sửa.",
+    "Đến lúc dán lên bảng thì ai cũng khó đọc."
+   ],
+   "caption": [
+    "Lịch ca viết trên giấy, mỗi tuần lại chép một lần.",
+    "Có người nghỉ, có người đổi, sửa chồng lên sửa.",
+    "Đến lúc dán lên bảng thì ai cũng khó đọc."
+   ]
+  },
+  {
+   "title": "Cả tuần trên một bảng",
+   "clip": "mechanical-machinery-working-close-up-17675",
+   "say": [
+    "Với BossKin, lịch ca cả tuần nằm trên một bảng, người theo hàng, ngày theo cột.",
+    "Ca cố định, ca đêm, ca linh hoạt xếp chung một nơi."
+   ],
+   "caption": [
+    "Với BossKin, lịch ca cả tuần nằm trên một bảng, người theo hàng, ngày theo cột.",
+    "Ca cố định, ca đêm, ca linh hoạt xếp chung một nơi."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/shift-assign.webp"
+   }
+  },
+  {
+   "title": "Điền nhanh nhiều người một lúc",
+   "clip": "inspector-checking-production-in-the-industry-33006",
+   "say": [
+    "Chọn một ca rồi bấm vào các ô cần xếp.",
+    "Nhiều người, nhiều ngày điền được trong một lần."
+   ],
+   "caption": [
+    "Chọn một ca rồi bấm vào các ô cần xếp.",
+    "Nhiều người, nhiều ngày điền được trong một lần."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/shift-quickfill.webp"
+   }
+  },
+  {
+   "title": "Mẫu xoay ca tự sinh lịch",
+   "clip": "industrial-manufacturing-factory-from-above-14631",
+   "say": [
+    "Đặt mẫu xoay ca một lần, hệ thống sinh lịch cho cả kỳ.",
+    "Ngày lễ có thể được bỏ qua, nhân viên xem ca trên điện thoại."
+   ],
+   "caption": [
+    "Đặt mẫu xoay ca một lần, hệ thống sinh lịch cho cả kỳ.",
+    "Ngày lễ có thể được bỏ qua, nhân viên xem ca trên điện thoại."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/shift-rotation.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "courier-worker-preparing-boxes-on-a-loading-truck-31346",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Xếp ca cho cả xưởng, mỗi tuần anh chị mất bao lâu? Lịch viết giấy, có người nghỉ, người đổi, sửa chồng lên sửa 🗓️\n📋 Với BossKin, lịch ca cả tuần nằm trên một bảng: ca cố định, ca đêm, ca linh hoạt\n⚡ Điền nhanh nhiều người, nhiều ngày trong một lần\n🔁 Mẫu xoay ca tự sinh lịch cả kỳ, nhân viên xem ca trên điện thoại",
+  "tiktok": "Xếp ca cho cả xưởng, mỗi tuần anh chị mất bao lâu? Lịch viết giấy, có người nghỉ, người đổi, sửa chồng lên sửa 🗓️\n📋 Với BossKin, lịch ca cả tuần nằm trên một bảng: ca cố định, ca đêm, ca linh hoạt\n⚡ Đ",
+  "youtube_title": "Xếp ca cho cả xưởng trên một bảng với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

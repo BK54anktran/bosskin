@@ -1,0 +1,111 @@
+{
+ "slug": "doi-chieu-cuoi-thang",
+ "name": "Cuối tháng đối chiếu bảng công đến khuya",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Đối chiếu bảng công đến khuya",
+   "clip": "man-working-on-computer-in-an-office-at-night-39839",
+   "say": [
+    "Cuối tháng, ngồi đối chiếu bảng công đến khuya."
+   ],
+   "caption": [
+    "Cuối tháng, ngồi đối chiếu bảng công đến khuya."
+   ]
+  },
+  {
+   "title": "Sổ giấy một bên, Excel một bên",
+   "clip": "exhausted-man-working-in-an-office-overtime-39854",
+   "say": [
+    "Một bên là sổ giấy, một bên là file Excel.",
+    "Dò từng dòng, sửa từng ô.",
+    "Xong thì mắt đã mờ mà vẫn sợ sót."
+   ],
+   "caption": [
+    "Một bên là sổ giấy, một bên là file Excel.",
+    "Dò từng dòng, sửa từng ô.",
+    "Xong thì mắt đã mờ mà vẫn sợ sót."
+   ]
+  },
+  {
+   "title": "Bảng công tháng đủ ngày đủ giờ",
+   "clip": "open-office-space-914",
+   "say": [
+    "Với BossKin, bảng công tháng hiện đủ ngày, giờ vào, giờ ra và trạng thái.",
+    "Cần xem theo ngày hay theo tuần cũng có sẵn."
+   ],
+   "caption": [
+    "Với BossKin, bảng công tháng hiện đủ ngày, giờ vào, giờ ra và trạng thái.",
+    "Cần xem theo ngày hay theo tuần cũng có sẵn."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/att-month.webp"
+   }
+  },
+  {
+   "title": "Chốt xong thì khoá kỳ công",
+   "clip": "busy-office-space-918",
+   "say": [
+    "Chốt công xong thì khoá kỳ.",
+    "Lương được tính trên số liệu đã chốt, không ai sửa nhầm."
+   ],
+   "caption": [
+    "Chốt công xong thì khoá kỳ.",
+    "Lương được tính trên số liệu đã chốt, không ai sửa nhầm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/att-lock.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Xuất Excel khi cần",
+   "clip": "hands-of-a-girl-working-on-a-computer-4938",
+   "say": [
+    "Cần gửi kế toán thì xuất Excel ngay.",
+    "File xuất ra sửa xong có thể nhập lại, có bước xem trước."
+   ],
+   "caption": [
+    "Cần gửi kế toán thì xuất Excel ngay.",
+    "File xuất ra sửa xong có thể nhập lại, có bước xem trước."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/excel.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Trước: cuối tháng ngồi đối chiếu bảng công đến khuya, một bên sổ giấy, một bên file Excel. Sau: số liệu nằm cùng một nơi, chốt xong là khoá kỳ 🌙\n📊 Bảng công tháng hiện đủ ngày, giờ vào, giờ ra, trạng thái từng người\n🔒 Chốt xong thì khoá kỳ công, lương tính trên số liệu đã chốt\n📤 Cần gửi kế toán thì xuất Excel, nhập lại có bước xem trước",
+  "tiktok": "Trước: cuối tháng ngồi đối chiếu bảng công đến khuya, một bên sổ giấy, một bên file Excel. Sau: số liệu nằm cùng một nơi, chốt xong là khoá kỳ 🌙\n📊 Bảng công tháng hiện đủ ngày, giờ vào, giờ ra, trạng ",
+  "youtube_title": "Đối chiếu bảng công đến khuya? Chốt và khoá kỳ với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

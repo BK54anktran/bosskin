@@ -1,0 +1,117 @@
+{
+ "slug": "lich-lam-viec-ngay-le",
+ "name": "Lịch làm việc và ngày lễ",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Xưởng làm sáng thứ Bảy, văn phòng nghỉ",
+   "clip": "aerial-view-of-a-factory-1947",
+   "say": [
+    "Xưởng làm sáng thứ Bảy, văn phòng thì nghỉ, lịch tính sao?"
+   ],
+   "caption": [
+    "Xưởng làm sáng thứ Bảy, văn phòng thì nghỉ, lịch tính sao?"
+   ]
+  },
+  {
+   "title": "Mỗi bộ phận một lịch",
+   "clip": "industrial-warehouse-facility-21946",
+   "say": [
+    "Mỗi bộ phận một lịch làm việc.",
+    "Ngày lễ lại thêm ngày nghỉ, ngày làm bù.",
+    "Dùng một lịch chung thì chỗ nào cũng lệch."
+   ],
+   "caption": [
+    "Mỗi bộ phận một lịch làm việc.",
+    "Ngày lễ lại thêm ngày nghỉ, ngày làm bù.",
+    "Dùng một lịch chung thì chỗ nào cũng lệch."
+   ]
+  },
+  {
+   "title": "Đặt lịch làm việc theo tuần",
+   "clip": "open-office-space-and-staircase-917",
+   "say": [
+    "Với BossKin, công ty đặt lịch làm việc tuần: cả ngày, nửa ngày hoặc nghỉ.",
+    "Có thể tạo nhiều lịch cho nhiều bộ phận."
+   ],
+   "caption": [
+    "Với BossKin, công ty đặt lịch làm việc tuần: cả ngày, nửa ngày hoặc nghỉ.",
+    "Có thể tạo nhiều lịch cho nhiều bộ phận."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-calendar.webp"
+   }
+  },
+  {
+   "title": "Khai báo ngày lễ, ngày làm bù",
+   "clip": "large-factory-building-15596",
+   "say": [
+    "Công ty thêm ngày lễ, ngày nghỉ bù hoặc ngày làm hoán đổi.",
+    "Có mẫu ngày lễ để bắt đầu nhanh."
+   ],
+   "caption": [
+    "Công ty thêm ngày lễ, ngày nghỉ bù hoặc ngày làm hoán đổi.",
+    "Có mẫu ngày lễ để bắt đầu nhanh."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/calendar-new.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Mỗi phòng ban một lịch riêng",
+   "clip": "cargo-trucks-in-the-warehouse-parking-lot-31664",
+   "say": [
+    "Mỗi phòng ban gán một lịch riêng.",
+    "Công chuẩn của kỳ lương tính theo đúng lịch đó."
+   ],
+   "caption": [
+    "Mỗi phòng ban gán một lịch riêng.",
+    "Công chuẩn của kỳ lương tính theo đúng lịch đó."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-calendar.webp",
+    "crop": [
+     0.0,
+     0.25,
+     1.0,
+     0.85
+    ]
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Trước: một lịch chung cho cả công ty, xưởng làm sáng thứ Bảy còn văn phòng nghỉ thì chỗ nào cũng lệch. Sau: mỗi bộ phận một lịch riêng 🗓️\n⚙️ Với BossKin, công ty đặt lịch làm việc tuần: cả ngày, nửa ngày hoặc nghỉ\n🎌 Thêm ngày lễ, ngày nghỉ bù, ngày làm hoán đổi; có mẫu ngày lễ để bắt đầu nhanh\n🏭 Mỗi phòng ban gán một lịch, công chuẩn của kỳ lương tính theo đúng lịch đó",
+  "tiktok": "Trước: một lịch chung cho cả công ty, xưởng làm sáng thứ Bảy còn văn phòng nghỉ thì chỗ nào cũng lệch. Sau: mỗi bộ phận một lịch riêng 🗓️\n⚙️ Với BossKin, công ty đặt lịch làm việc tuần: cả ngày, nửa n",
+  "youtube_title": "Lịch làm việc riêng cho từng bộ phận với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

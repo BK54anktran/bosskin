@@ -1,0 +1,105 @@
+{
+ "slug": "nhan-vien-tu-xem-du-lieu",
+ "name": "Nhân viên tự xem dữ liệu của mình",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Em chấm những ngày nào vậy ạ?",
+   "clip": "person-using-a-mobile-phone-close-up-35427",
+   "say": [
+    "Em chấm công những ngày nào vậy, em không nhớ rõ."
+   ],
+   "caption": [
+    "Em chấm công những ngày nào vậy, em không nhớ rõ."
+   ]
+  },
+  {
+   "title": "Hỏi qua nhiều người mới biết",
+   "clip": "office-workers-hands-typing-on-their-devices-4835",
+   "say": [
+    "Hỏi quản lý thì phải đợi.",
+    "Quản lý hỏi nhân sự cũng phải đợi.",
+    "Trong lúc chờ, ai cũng thấy bất tiện."
+   ],
+   "caption": [
+    "Hỏi quản lý thì phải đợi.",
+    "Quản lý hỏi nhân sự cũng phải đợi.",
+    "Trong lúc chờ, ai cũng thấy bất tiện."
+   ]
+  },
+  {
+   "title": "Tự xem lịch sử chấm công",
+   "clip": "hands-of-a-person-typing-on-a-cell-phone-4915",
+   "say": [
+    "Với BossKin, nhân viên tự xem lịch sử chấm công của mình.",
+    "Ngày nào, mấy giờ, ở đâu đều có."
+   ],
+   "caption": [
+    "Với BossKin, nhân viên tự xem lịch sử chấm công của mình.",
+    "Ngày nào, mấy giờ, ở đâu đều có."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/checkin.webp"
+   }
+  },
+  {
+   "title": "Mọi việc của mình trong ứng dụng",
+   "clip": "happy-man-texting-on-his-smartphone-41174",
+   "say": [
+    "Phép còn lại, ca làm, đơn đã gửi đều nằm trong ứng dụng.",
+    "Đơn chờ duyệt hay đã duyệt cũng xem được."
+   ],
+   "caption": [
+    "Phép còn lại, ca làm, đơn đã gửi đều nằm trong ứng dụng.",
+    "Đơn chờ duyệt hay đã duyệt cũng xem được."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/home-employee.webp"
+   }
+  },
+  {
+   "title": "Có kết quả là có thông báo",
+   "clip": "girl-in-glasses-writing-with-pencil-on-a-notepad-4953",
+   "say": [
+    "Đơn được duyệt hay từ chối đều có thông báo.",
+    "Nhân viên không phải đi hỏi lại."
+   ],
+   "caption": [
+    "Đơn được duyệt hay từ chối đều có thông báo.",
+    "Nhân viên không phải đi hỏi lại."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/notifications-page.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "cashier-hands-customer-bag-in-clothing-store-15901",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Một nhầm lẫn khá phổ biến: nghĩ rằng nhân viên không cần xem dữ liệu của chính mình. Thực tế, khi không thấy được ngày đã chấm, họ phải hỏi qua nhiều người và ai cũng thấy bất tiện 🙋\n📅 Với BossKin, nhân viên tự xem lịch sử chấm công: ngày nào, mấy giờ\n📲 Phép còn lại, ca làm, đơn đã gửi nằm ngay trong ứng dụng\n🔔 Đơn được duyệt hay từ chối đều có thông báo",
+  "tiktok": "Một nhầm lẫn khá phổ biến: nghĩ rằng nhân viên không cần xem dữ liệu của chính mình. Thực tế, khi không thấy được ngày đã chấm, họ phải hỏi qua nhiều người và ai cũng thấy bất tiện 🙋\n📅 Với BossKin, nh",
+  "youtube_title": "Nhân viên tự xem công, phép, đơn của mình với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "slug": "mau-don-tu-tao",
+ "name": "Tự tạo mẫu đơn và chuỗi duyệt",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Cần một mẫu đơn riêng thì sao?",
+   "clip": "hand-of-a-person-taking-a-blank-sheet-of-paper-39849",
+   "say": [
+    "Công ty cần một mẫu đơn riêng, thì làm thế nào?"
+   ],
+   "caption": [
+    "Công ty cần một mẫu đơn riêng, thì làm thế nào?"
+   ]
+  },
+  {
+   "title": "Đơn viết tay chuyền qua nhiều bàn",
+   "clip": "business-people-at-work-meeting-4809",
+   "say": [
+    "Đơn đề xuất viết tay, chuyền từ bàn này sang bàn khác.",
+    "Không ai biết đơn đang nằm ở ai.",
+    "Duyệt xong rồi cũng khó tìm lại."
+   ],
+   "caption": [
+    "Đơn đề xuất viết tay, chuyền từ bàn này sang bàn khác.",
+    "Không ai biết đơn đang nằm ở ai.",
+    "Duyệt xong rồi cũng khó tìm lại."
+   ]
+  },
+  {
+   "title": "Tự dựng mẫu đơn",
+   "clip": "typing-on-a-laptop-242",
+   "say": [
+    "Với BossKin, công ty tự dựng mẫu đơn từ các ô cần nhập.",
+    "Có ô chọn danh sách, ô ngày, ô tiền và cả tệp đính kèm."
+   ],
+   "caption": [
+    "Với BossKin, công ty tự dựng mẫu đơn từ các ô cần nhập.",
+    "Có ô chọn danh sách, ô ngày, ô tiền và cả tệp đính kèm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/workflow-builder.webp"
+   }
+  },
+  {
+   "title": "Đặt chuỗi người duyệt",
+   "clip": "brainstorming-in-the-boardroom-with-the-boss-46679",
+   "say": [
+    "Chuỗi duyệt đặt theo thứ tự: quản lý trực tiếp, một vai trò hoặc một người cụ thể.",
+    "Người duyệt có thể yêu cầu bổ sung thông tin."
+   ],
+   "caption": [
+    "Chuỗi duyệt đặt theo thứ tự: quản lý trực tiếp, một vai trò hoặc một người cụ thể.",
+    "Người duyệt có thể yêu cầu bổ sung thông tin."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/workflow-approve.webp"
+   }
+  },
+  {
+   "title": "Theo dõi đơn đang ở bước nào",
+   "clip": "discussing-the-project-in-front-of-the-computers-23043",
+   "say": [
+    "Nhân viên gửi đơn và theo dõi đơn đang ở bước nào.",
+    "Mọi bước đều có lịch sử."
+   ],
+   "caption": [
+    "Nhân viên gửi đơn và theo dõi đơn đang ở bước nào.",
+    "Mọi bước đều có lịch sử."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/workflow-requests.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "courier-worker-preparing-boxes-on-a-loading-truck-31346",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Công ty cần một mẫu đơn riêng thì làm thế nào? Đơn viết tay chuyền qua nhiều bàn, không ai biết đơn đang nằm ở đâu, duyệt xong cũng khó tìm lại 📝\n🧩 Với BossKin, công ty tự dựng mẫu đơn từ các ô cần nhập, có cả tệp đính kèm\n🔗 Chuỗi người duyệt đặt theo thứ tự: quản lý trực tiếp, vai trò hoặc người cụ thể\n👀 Nhân viên theo dõi đơn đang ở bước nào, mọi bước đều có lịch sử",
+  "tiktok": "Công ty cần một mẫu đơn riêng thì làm thế nào? Đơn viết tay chuyền qua nhiều bàn, không ai biết đơn đang nằm ở đâu, duyệt xong cũng khó tìm lại 📝\n🧩 Với BossKin, công ty tự dựng mẫu đơn từ các ô cần nh",
+  "youtube_title": "Tự tạo mẫu đơn và chuỗi duyệt riêng với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "slug": "ca-dem-qua-ngay",
+ "name": "Ca đêm vào tối ra sáng chấm thế nào",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Vào ca tối nay, ra sáng mai",
+   "clip": "exhausted-worker-having-a-break-late-at-night-24063",
+   "say": [
+    "Vào ca lúc tối, ra ca lúc sáng, công tính vào ngày nào?"
+   ],
+   "caption": [
+    "Vào ca lúc tối, ra ca lúc sáng, công tính vào ngày nào?"
+   ]
+  },
+  {
+   "title": "Một ca mà dính hai ngày",
+   "clip": "night-movement-of-a-main-avenue-of-a-big-city-41161",
+   "say": [
+    "Ca đêm qua nửa đêm, một ca mà dính hai ngày.",
+    "Sổ giấy thì ghi sang ngày mới hay giữ ngày cũ?",
+    "Mỗi người hiểu một kiểu."
+   ],
+   "caption": [
+    "Ca đêm qua nửa đêm, một ca mà dính hai ngày.",
+    "Sổ giấy thì ghi sang ngày mới hay giữ ngày cũ?",
+    "Mỗi người hiểu một kiểu."
+   ]
+  },
+  {
+   "title": "Tạo ca đêm qua nửa đêm",
+   "clip": "movement-in-a-city-at-night-in-an-aerial-shot-42343",
+   "say": [
+    "Với BossKin, ca đêm đặt giờ vào, giờ ra qua nửa đêm.",
+    "Còn có ca gãy và ca linh hoạt nếu công ty cần."
+   ],
+   "caption": [
+    "Với BossKin, ca đêm đặt giờ vào, giờ ra qua nửa đêm.",
+    "Còn có ca gãy và ca linh hoạt nếu công ty cần."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/shift-new.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Chấm vào, chấm ra như thường",
+   "clip": "hands-texting-on-a-mobile-phone-at-night-14669",
+   "say": [
+    "Nhân viên chấm vào, chấm ra như bình thường, kể cả qua đêm.",
+    "Giờ ghi đúng lúc bấm."
+   ],
+   "caption": [
+    "Nhân viên chấm vào, chấm ra như bình thường, kể cả qua đêm.",
+    "Giờ ghi đúng lúc bấm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "landing/assets/dt-cham-cong.webp",
+    "max_h": 740
+   }
+  },
+  {
+   "title": "Công về đúng ngày làm",
+   "clip": "aerial-view-of-a-factory-at-night-time-1673",
+   "say": [
+    "Công của ca được tính về đúng ngày làm.",
+    "Bảng công nhìn là hiểu."
+   ],
+   "caption": [
+    "Công của ca được tính về đúng ngày làm.",
+    "Bảng công nhìn là hiểu."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/att-day.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "a-woman-choosing-a-dress-in-a-clothing-store-23889",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Vào ca lúc tối, ra ca lúc sáng, công tính vào ngày nào? Một ca đêm mà dính hai ngày, sổ giấy mỗi người hiểu một kiểu 🌙\n⏱️ Với BossKin, ca đêm đặt giờ vào, giờ ra qua nửa đêm; còn có ca gãy, ca linh hoạt\n📱 Nhân viên chấm vào, chấm ra như bình thường, kể cả qua đêm\n📅 Công của ca được tính về đúng ngày làm",
+  "tiktok": "Vào ca lúc tối, ra ca lúc sáng, công tính vào ngày nào? Một ca đêm mà dính hai ngày, sổ giấy mỗi người hiểu một kiểu 🌙\n⏱️ Với BossKin, ca đêm đặt giờ vào, giờ ra qua nửa đêm; còn có ca gãy, ca linh ho",
+  "youtube_title": "Ca đêm qua nửa đêm, công tính ngày nào? Xem BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

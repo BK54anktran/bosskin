@@ -1,0 +1,105 @@
+{
+ "slug": "chu-di-vang",
+ "name": "Chủ đi vắng vẫn biết hôm nay ai đi làm",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Đi công tác xa, vẫn muốn biết ai đi làm",
+   "clip": "night-walk-through-the-streets-of-a-big-city-40746",
+   "say": [
+    "Đi công tác xa, nhưng vẫn muốn biết hôm nay ai đi làm."
+   ],
+   "caption": [
+    "Đi công tác xa, nhưng vẫn muốn biết hôm nay ai đi làm."
+   ]
+  },
+  {
+   "title": "Hỏi từng người thì ngại",
+   "clip": "man-in-a-suit-giving-a-firm-handshake-30016",
+   "say": [
+    "Gọi hỏi từng người thì ngại.",
+    "Hỏi quản lý thì phải chờ.",
+    "Mà quyết định thì cần ngay."
+   ],
+   "caption": [
+    "Gọi hỏi từng người thì ngại.",
+    "Hỏi quản lý thì phải chờ.",
+    "Mà quyết định thì cần ngay."
+   ]
+  },
+  {
+   "title": "Màn Tổng quan: hôm nay thế nào",
+   "clip": "business-man-exposing-graphs-42648",
+   "say": [
+    "Với BossKin, mở màn Tổng quan là thấy hôm nay bao nhiêu người đi làm.",
+    "Ai đang nghỉ phép, ai chưa chấm công cũng hiện ra."
+   ],
+   "caption": [
+    "Với BossKin, mở màn Tổng quan là thấy hôm nay bao nhiêu người đi làm.",
+    "Ai đang nghỉ phép, ai chưa chấm công cũng hiện ra."
+   ],
+   "card": {
+    "type": "image",
+    "src": "landing/assets/man-tong-quan.webp"
+   }
+  },
+  {
+   "title": "Xem chi tiết từng người",
+   "clip": "investor-checking-stock-charts-on-a-tablet-at-the-office-45706",
+   "say": [
+    "Cần xem kỹ thì mở chi tiết theo phòng ban.",
+    "Có cảnh báo hợp đồng, giấy tờ sắp hết hạn ngay trên đó."
+   ],
+   "caption": [
+    "Cần xem kỹ thì mở chi tiết theo phòng ban.",
+    "Có cảnh báo hợp đồng, giấy tờ sắp hết hạn ngay trên đó."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/dashboard-attendance.webp"
+   }
+  },
+  {
+   "title": "Báo cáo xuất Excel",
+   "clip": "a-man-is-presenting-a-business-report-22961",
+   "say": [
+    "Cần báo cáo nhân sự thì xuất ra file Excel.",
+    "Gửi kế toán hay lưu trữ đều gọn."
+   ],
+   "caption": [
+    "Cần báo cáo nhân sự thì xuất ra file Excel.",
+    "Gửi kế toán hay lưu trữ đều gọn."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/reports.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Đi công tác xa mà vẫn muốn biết hôm nay ai đi làm. Gọi từng người thì ngại, hỏi quản lý thì phải chờ, mà quyết định thì cần ngay ✈️\n🖥️ Với BossKin, màn Tổng quan cho thấy hôm nay bao nhiêu người đi làm, ai nghỉ phép, ai chưa chấm công\n🔎 Xem chi tiết theo phòng ban, kèm cảnh báo hợp đồng, giấy tờ sắp hết hạn\n📤 Báo cáo nhân sự xuất ra file Excel",
+  "tiktok": "Đi công tác xa mà vẫn muốn biết hôm nay ai đi làm. Gọi từng người thì ngại, hỏi quản lý thì phải chờ, mà quyết định thì cần ngay ✈️\n🖥️ Với BossKin, màn Tổng quan cho thấy hôm nay bao nhiêu người đi là",
+  "youtube_title": "Đi vắng vẫn nắm hôm nay ai đi làm với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

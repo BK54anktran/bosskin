@@ -1,0 +1,105 @@
+{
+ "slug": "quy-phep-nam",
+ "name": "Quỹ phép của nhân viên",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Còn bao nhiêu ngày phép?",
+   "clip": "hands-of-a-wrist-watch-3653",
+   "say": [
+    "Anh chị có nhớ mỗi nhân viên còn bao nhiêu ngày phép không?"
+   ],
+   "caption": [
+    "Anh chị có nhớ mỗi nhân viên còn bao nhiêu ngày phép không?"
+   ]
+  },
+  {
+   "title": "Sổ phép ghi tay dễ sót",
+   "clip": "hand-of-a-man-in-an-office-taking-a-sheet-39856",
+   "say": [
+    "Sổ phép ghi tay thì dễ sót.",
+    "Người nghỉ nửa ngày, người nghỉ theo giờ.",
+    "Cần đối chiếu mà chẳng ai chắc con số."
+   ],
+   "caption": [
+    "Sổ phép ghi tay thì dễ sót.",
+    "Người nghỉ nửa ngày, người nghỉ theo giờ.",
+    "Cần đối chiếu mà chẳng ai chắc con số."
+   ]
+  },
+  {
+   "title": "Tự đặt các loại phép",
+   "clip": "close-up-of-a-tall-stack-of-papers-on-a-45923",
+   "say": [
+    "Với BossKin, công ty tự đặt các loại nghỉ phép riêng.",
+    "Mỗi loại có quỹ phép của nó."
+   ],
+   "caption": [
+    "Với BossKin, công ty tự đặt các loại nghỉ phép riêng.",
+    "Mỗi loại có quỹ phép của nó."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/leave-types.webp"
+   }
+  },
+  {
+   "title": "Phép cộng tự động",
+   "clip": "calculating-expenses-and-profit-47007",
+   "say": [
+    "Phép có thể cộng tự động theo quy tắc công ty đặt.",
+    "Cần cấp thêm thì cấp thủ công."
+   ],
+   "caption": [
+    "Phép có thể cộng tự động theo quy tắc công ty đặt.",
+    "Cần cấp thêm thì cấp thủ công."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/leave-accrual.webp"
+   }
+  },
+  {
+   "title": "Số dư, sổ trừ hoàn rõ ràng",
+   "clip": "people-having-a-work-meeting-around-a-table-4547",
+   "say": [
+    "Nhân sự xem số dư của cả công ty, mỗi người xem phép của mình.",
+    "Sổ trừ hoàn ghi lại từng lần."
+   ],
+   "caption": [
+    "Nhân sự xem số dư của cả công ty, mỗi người xem phép của mình.",
+    "Sổ trừ hoàn ghi lại từng lần."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/leave-balances-hr.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "retail-worker-smiling-at-the-camera-at-a-clothes-shop-48714",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Anh chị có nhớ mỗi nhân viên còn bao nhiêu ngày phép không? Sổ ghi tay dễ sót, người nghỉ nửa ngày, người nghỉ theo giờ 🗒️\n🏷️ Với BossKin, công ty tự đặt các loại nghỉ phép, mỗi loại có quỹ riêng\n➕ Phép có thể cộng tự động theo quy tắc công ty đặt, cần thì cấp thủ công\n📒 Sổ trừ hoàn ghi lại từng lần, nhân sự xem số dư cả công ty",
+  "tiktok": "Anh chị có nhớ mỗi nhân viên còn bao nhiêu ngày phép không? Sổ ghi tay dễ sót, người nghỉ nửa ngày, người nghỉ theo giờ 🗒️\n🏷️ Với BossKin, công ty tự đặt các loại nghỉ phép, mỗi loại có quỹ riêng\n➕ Ph",
+  "youtube_title": "Nhân viên còn bao nhiêu ngày phép? Xem ngay với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

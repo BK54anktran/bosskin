@@ -1,0 +1,105 @@
+{
+ "slug": "hop-dong-het-han",
+ "name": "Hợp đồng sắp hết hạn",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Hợp đồng hết hạn từ tuần trước",
+   "clip": "contract-that-is-being-signed-46503",
+   "say": [
+    "Hợp đồng hết hạn từ tuần trước, đến hôm nay mới biết."
+   ],
+   "caption": [
+    "Hợp đồng hết hạn từ tuần trước, đến hôm nay mới biết."
+   ]
+  },
+  {
+   "title": "Ngày hết hạn ghi trong đầu",
+   "clip": "inside-an-old-library-24632",
+   "say": [
+    "Hợp đồng cất trong tủ, giấy tờ nằm trong thư mục.",
+    "Ngày hết hạn thì ghi trong đầu mỗi người.",
+    "Mà ngày ấy không chờ ai."
+   ],
+   "caption": [
+    "Hợp đồng cất trong tủ, giấy tờ nằm trong thư mục.",
+    "Ngày hết hạn thì ghi trong đầu mỗi người.",
+    "Mà ngày ấy không chờ ai."
+   ]
+  },
+  {
+   "title": "Danh sách hợp đồng sắp hết hạn",
+   "clip": "shaking-hands-and-signing-contract-24047",
+   "say": [
+    "Với BossKin, hợp đồng sắp hết hạn được liệt kê theo số ngày công ty đặt.",
+    "Còn có thông báo nhắc trước hạn."
+   ],
+   "caption": [
+    "Với BossKin, hợp đồng sắp hết hạn được liệt kê theo số ngày công ty đặt.",
+    "Còn có thông báo nhắc trước hạn."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/contracts.webp"
+   }
+  },
+  {
+   "title": "Giấy tờ sắp hết hạn",
+   "clip": "comparing-documents-in-an-interview-22856",
+   "say": [
+    "Giấy tờ của nhân viên sắp hết hạn cũng có danh sách riêng.",
+    "Xem một nơi là nắm hết."
+   ],
+   "caption": [
+    "Giấy tờ của nhân viên sắp hết hạn cũng có danh sách riêng.",
+    "Xem một nơi là nắm hết."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/docs-expiring.webp"
+   }
+  },
+  {
+   "title": "Thiếu giấy tờ thì hiện rõ",
+   "clip": "co-workers-reviewing-a-document-33116",
+   "say": [
+    "Nhân viên còn thiếu giấy tờ bắt buộc hiện rõ để nhắc bổ sung.",
+    "Không còn cảnh sát hạn mới tìm."
+   ],
+   "caption": [
+    "Nhân viên còn thiếu giấy tờ bắt buộc hiện rõ để nhắc bổ sung.",
+    "Không còn cảnh sát hạn mới tìm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/docs-missing.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "retail-worker-smiling-at-the-camera-at-a-clothes-shop-48714",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Hợp đồng hết hạn từ tuần trước, đến hôm nay mới biết. Hợp đồng cất trong tủ, ngày hết hạn ghi trong đầu mỗi người, mà ngày ấy thì không chờ ai ⏰\n📋 Với BossKin, hợp đồng sắp hết hạn được liệt kê theo số ngày công ty đặt, có thông báo nhắc trước hạn\n📄 Giấy tờ sắp hết hạn của nhân viên có danh sách riêng\n⚠️ Ai còn thiếu giấy tờ bắt buộc hiện rõ để nhắc bổ sung",
+  "tiktok": "Hợp đồng hết hạn từ tuần trước, đến hôm nay mới biết. Hợp đồng cất trong tủ, ngày hết hạn ghi trong đầu mỗi người, mà ngày ấy thì không chờ ai ⏰\n📋 Với BossKin, hợp đồng sắp hết hạn được liệt kê theo s",
+  "youtube_title": "Hợp đồng, giấy tờ sắp hết hạn? BossKin nhắc trước #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

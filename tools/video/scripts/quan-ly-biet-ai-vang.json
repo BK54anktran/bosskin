@@ -1,0 +1,105 @@
+{
+ "slug": "quan-ly-biet-ai-vang",
+ "name": "Quản lý biết ai vắng ngay lúc đó",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Quản lý có phải canh ai chưa vào ca?",
+   "clip": "a-worker-driving-through-the-warehouse-24127",
+   "say": [
+    "Quản lý có cần ngồi canh xem ai chưa vào ca không?"
+   ],
+   "caption": [
+    "Quản lý có cần ngồi canh xem ai chưa vào ca không?"
+   ]
+  },
+  {
+   "title": "Đầu ca, việc dồn đến",
+   "clip": "business-people-walking-in-the-warehouse-23237",
+   "say": [
+    "Đầu ca, mắt phải nhìn khắp nơi.",
+    "Ai chưa tới thì gọi từng người.",
+    "Việc của mình thì vẫn dồn đó."
+   ],
+   "caption": [
+    "Đầu ca, mắt phải nhìn khắp nơi.",
+    "Ai chưa tới thì gọi từng người.",
+    "Việc của mình thì vẫn dồn đó."
+   ]
+  },
+  {
+   "title": "Báo đi trễ, về sớm, vắng mặt",
+   "clip": "person-working-while-scrolling-on-social-networks-4908",
+   "say": [
+    "Với BossKin, quản lý trực tiếp bật thông báo khi nhân viên đi trễ, về sớm hoặc vắng mặt.",
+    "Nhân viên quên check-out cũng có thông báo."
+   ],
+   "caption": [
+    "Với BossKin, quản lý trực tiếp bật thông báo khi nhân viên đi trễ, về sớm hoặc vắng mặt.",
+    "Nhân viên quên check-out cũng có thông báo."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/notification-settings.webp"
+   }
+  },
+  {
+   "title": "Hộp thư xem lại lúc nào cũng được",
+   "clip": "man-in-a-suit-works-from-the-kitchen-4830",
+   "say": [
+    "Thông báo nằm trong hộp thư của ứng dụng.",
+    "Chưa kịp xem thì mở lại sau cũng còn."
+   ],
+   "caption": [
+    "Thông báo nằm trong hộp thư của ứng dụng.",
+    "Chưa kịp xem thì mở lại sau cũng còn."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/notifications-page.webp"
+   }
+  },
+  {
+   "title": "Tổng quan hôm nay ai đã vào ca",
+   "clip": "ceo-giving-feed-back-to-his-team-46750",
+   "say": [
+    "Màn Tổng quan hiện hôm nay ai đã vào ca, ai chưa.",
+    "Nhìn một lần là nắm tình hình."
+   ],
+   "caption": [
+    "Màn Tổng quan hiện hôm nay ai đã vào ca, ai chưa.",
+    "Nhìn một lần là nắm tình hình."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/dashboard-attendance.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "cashier-hands-customer-bag-in-clothing-store-15901",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Quản lý có cần ngồi canh xem ai chưa vào ca không? Đầu ca mắt phải nhìn khắp nơi, ai chưa tới thì gọi từng người, việc của mình lại dồn đó 👀\n🔔 Với BossKin, quản lý trực tiếp bật thông báo khi nhân viên đi trễ, về sớm, vắng mặt hoặc quên check-out\n📥 Thông báo nằm trong hộp thư của ứng dụng, xem lại lúc nào cũng được\n📊 Màn Tổng quan cho biết hôm nay ai đã vào ca, ai chưa",
+  "tiktok": "Quản lý có cần ngồi canh xem ai chưa vào ca không? Đầu ca mắt phải nhìn khắp nơi, ai chưa tới thì gọi từng người, việc của mình lại dồn đó 👀\n🔔 Với BossKin, quản lý trực tiếp bật thông báo khi nhân viê",
+  "youtube_title": "Biết ngay ai đi trễ, vắng mặt trong ca với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

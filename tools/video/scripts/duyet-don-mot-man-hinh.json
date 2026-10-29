@@ -1,0 +1,105 @@
+{
+ "slug": "duyet-don-mot-man-hinh",
+ "name": "Duyệt mọi đơn ở một màn hình",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Đơn nghỉ, sửa giờ, đổi ca, duyệt ở đâu?",
+   "clip": "close-up-of-a-tall-stack-of-papers-on-a-45923",
+   "say": [
+    "Đơn nghỉ, đơn sửa giờ, đơn đổi ca, anh chị đang duyệt ở đâu?"
+   ],
+   "caption": [
+    "Đơn nghỉ, đơn sửa giờ, đơn đổi ca, anh chị đang duyệt ở đâu?"
+   ]
+  },
+  {
+   "title": "Mỗi đơn nằm một nơi",
+   "clip": "hand-of-a-man-in-an-office-taking-a-sheet-39856",
+   "say": [
+    "Đơn nằm rải rác, mỗi loại một nơi.",
+    "Có đơn trong tin nhắn, có đơn trên giấy.",
+    "Duyệt xong còn phải báo lại cho từng người."
+   ],
+   "caption": [
+    "Đơn nằm rải rác, mỗi loại một nơi.",
+    "Có đơn trong tin nhắn, có đơn trên giấy.",
+    "Duyệt xong còn phải báo lại cho từng người."
+   ]
+  },
+  {
+   "title": "Một màn hình cho quản lý trực tiếp",
+   "clip": "ceo-giving-feed-back-to-his-team-46750",
+   "say": [
+    "Với BossKin, quản lý trực tiếp xem đơn của nhóm mình ở một màn hình.",
+    "Đơn nghỉ, sửa giờ, đổi ca nằm cạnh nhau."
+   ],
+   "caption": [
+    "Với BossKin, quản lý trực tiếp xem đơn của nhóm mình ở một màn hình.",
+    "Đơn nghỉ, sửa giờ, đổi ca nằm cạnh nhau."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/team-approvals.webp"
+   }
+  },
+  {
+   "title": "Duyệt hoặc từ chối một chạm",
+   "clip": "brainstorming-over-the-meeting-table-46680",
+   "say": [
+    "Mỗi đơn hiện rõ nội dung và giờ xin sửa.",
+    "Duyệt hay từ chối chỉ với một chạm."
+   ],
+   "caption": [
+    "Mỗi đơn hiện rõ nội dung và giờ xin sửa.",
+    "Duyệt hay từ chối chỉ với một chạm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/att-requests-approve.webp"
+   }
+  },
+  {
+   "title": "Duyệt xong là có thông báo",
+   "clip": "a-man-is-presenting-a-business-report-22961",
+   "say": [
+    "Có đơn mới là có thông báo cho người duyệt.",
+    "Xử lý xong, nhân viên nhận kết quả ngay trên ứng dụng."
+   ],
+   "caption": [
+    "Có đơn mới là có thông báo cho người duyệt.",
+    "Xử lý xong, nhân viên nhận kết quả ngay trên ứng dụng."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/notifications-page.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Đơn nghỉ, đơn sửa giờ, đơn đổi ca, anh chị đang duyệt ở mấy nơi? Có đơn trong tin nhắn, có đơn trên giấy, duyệt xong còn phải báo lại từng người 📑\n🖥️ Với BossKin, quản lý trực tiếp xem đơn của nhóm mình ở một màn hình\n👆 Duyệt hoặc từ chối chỉ một chạm\n🔔 Có đơn mới là có thông báo, xử lý xong nhân viên nhận kết quả",
+  "tiktok": "Đơn nghỉ, đơn sửa giờ, đơn đổi ca, anh chị đang duyệt ở mấy nơi? Có đơn trong tin nhắn, có đơn trên giấy, duyệt xong còn phải báo lại từng người 📑\n🖥️ Với BossKin, quản lý trực tiếp xem đơn của nhóm mì",
+  "youtube_title": "Duyệt đơn nghỉ, sửa giờ, đổi ca ở một nơi với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

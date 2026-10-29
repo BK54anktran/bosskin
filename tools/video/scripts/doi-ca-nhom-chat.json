@@ -1,0 +1,111 @@
+{
+ "slug": "doi-ca-nhom-chat",
+ "name": "Đổi ca nhắn nhóm chat rối tung",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Ai đổi với ai, ai trực hôm nào?",
+   "clip": "man-answering-a-whatsapp-41165",
+   "say": [
+    "Ai đổi với ai, ai trực hôm nào? Nhóm chat lại rối lên."
+   ],
+   "caption": [
+    "Ai đổi với ai, ai trực hôm nào? Nhóm chat lại rối lên."
+   ]
+  },
+  {
+   "title": "Đổi ca tự thoả thuận, quản lý không biết",
+   "clip": "happy-man-texting-on-his-smartphone-41174",
+   "say": [
+    "Hai người tự đổi ca với nhau cho tiện.",
+    "Quản lý không hay, bảng ca vẫn ghi như cũ.",
+    "Đến lúc tính công thì ai cũng thấy mình có lý."
+   ],
+   "caption": [
+    "Hai người tự đổi ca với nhau cho tiện.",
+    "Quản lý không hay, bảng ca vẫn ghi như cũ.",
+    "Đến lúc tính công thì ai cũng thấy mình có lý."
+   ]
+  },
+  {
+   "title": "Gửi yêu cầu đổi hoặc nhường ca",
+   "clip": "a-guy-texting-on-his-smartphone-269",
+   "say": [
+    "Với BossKin, nhân viên gửi yêu cầu đổi hoặc nhường ca ngay trên ứng dụng.",
+    "Chọn ca của mình và người nhận ca."
+   ],
+   "caption": [
+    "Với BossKin, nhân viên gửi yêu cầu đổi hoặc nhường ca ngay trên ứng dụng.",
+    "Chọn ca của mình và người nhận ca."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/swap-new.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Quản lý duyệt, lịch cập nhật",
+   "clip": "office-workers-hands-typing-on-their-devices-4835",
+   "say": [
+    "Quản lý xem yêu cầu rồi duyệt hoặc từ chối.",
+    "Duyệt xong, lịch ca của cả hai người được cập nhật."
+   ],
+   "caption": [
+    "Quản lý xem yêu cầu rồi duyệt hoặc từ chối.",
+    "Duyệt xong, lịch ca của cả hai người được cập nhật."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/swap-approve.webp"
+   }
+  },
+  {
+   "title": "Có lịch sử để xem lại",
+   "clip": "man-working-on-his-laptop-308",
+   "say": [
+    "Mọi yêu cầu đổi ca đều có lịch sử để xem lại.",
+    "Bảng công khớp với người thực sự làm ca đó."
+   ],
+   "caption": [
+    "Mọi yêu cầu đổi ca đều có lịch sử để xem lại.",
+    "Bảng công khớp với người thực sự làm ca đó."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/swaps.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "cashier-hands-customer-bag-in-clothing-store-15901",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Một nhầm lẫn khá phổ biến: nghĩ rằng hai người tự đổi ca với nhau là xong chuyện. Nhóm chat thì rối, còn bảng ca vẫn ghi như cũ 🔄\n📲 Với BossKin, nhân viên gửi yêu cầu đổi hoặc nhường ca ngay trên ứng dụng\n✅ Quản lý duyệt, lịch ca của cả hai người cập nhật theo\n🕘 Mọi yêu cầu có lịch sử để xem lại",
+  "tiktok": "Một nhầm lẫn khá phổ biến: nghĩ rằng hai người tự đổi ca với nhau là xong chuyện. Nhóm chat thì rối, còn bảng ca vẫn ghi như cũ 🔄\n📲 Với BossKin, nhân viên gửi yêu cầu đổi hoặc nhường ca ngay trên ứng ",
+  "youtube_title": "Đổi ca qua nhóm chat dễ rối? Có BossKin gửi yêu cầu #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

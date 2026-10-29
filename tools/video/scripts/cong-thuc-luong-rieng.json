@@ -1,0 +1,105 @@
+{
+ "slug": "cong-thuc-luong-rieng",
+ "name": "Công thức lương riêng của công ty",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Thưởng, phụ cấp, tăng ca mỗi nơi một kiểu",
+   "clip": "falling-coins-over-a-calculator-47014",
+   "say": [
+    "Thưởng, phụ cấp, tăng ca, mỗi công ty tính một kiểu."
+   ],
+   "caption": [
+    "Thưởng, phụ cấp, tăng ca, mỗi công ty tính một kiểu."
+   ]
+  },
+  {
+   "title": "Công thức nằm trong đầu một người",
+   "clip": "documents-with-magnifying-glass-on-a-table-47732",
+   "say": [
+    "Công thức nằm trong đầu một người kế toán.",
+    "Đổi người thì phải học lại từ đầu.",
+    "Mỗi lần sửa là mỗi lần phải dò."
+   ],
+   "caption": [
+    "Công thức nằm trong đầu một người kế toán.",
+    "Đổi người thì phải học lại từ đầu.",
+    "Mỗi lần sửa là mỗi lần phải dò."
+   ]
+  },
+  {
+   "title": "Tự viết công thức lương",
+   "clip": "architect-using-a-phone-calculator-22836",
+   "say": [
+    "Với BossKin, công ty tự viết công thức lương của mình.",
+    "Có nút kiểm tra công thức trước khi lưu."
+   ],
+   "caption": [
+    "Với BossKin, công ty tự viết công thức lương của mình.",
+    "Có nút kiểm tra công thức trước khi lưu."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/salary-formulas.webp"
+   }
+  },
+  {
+   "title": "Có sẵn nhiều biến số",
+   "clip": "accounters-analyzing-business-documents-48976",
+   "say": [
+    "Có sẵn biến như ngày công, giờ làm, tăng ca, phụ cấp.",
+    "Công ty cũng tự thêm biến của riêng mình."
+   ],
+   "caption": [
+    "Có sẵn biến như ngày công, giờ làm, tăng ca, phụ cấp.",
+    "Công ty cũng tự thêm biến của riêng mình."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/salary-variables.webp"
+   }
+  },
+  {
+   "title": "Bậc lương theo ngày, giờ, tháng",
+   "clip": "man-with-calculator-and-legal-documents-14126",
+   "say": [
+    "Bậc lương đặt theo ngày, theo giờ hoặc theo tháng.",
+    "Mỗi nhân viên gắn đúng một bậc."
+   ],
+   "caption": [
+    "Bậc lương đặt theo ngày, theo giờ hoặc theo tháng.",
+    "Mỗi nhân viên gắn đúng một bậc."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/salary-grades.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Thưởng, phụ cấp, tăng ca, công ty anh chị đang tính theo công thức nằm ở đâu? Nếu chỉ nằm trong đầu một người kế toán thì đổi người là phải học lại từ đầu 🧮\n✍️ Với BossKin, công ty tự viết công thức lương của mình và kiểm tra trước khi lưu\n🔤 Có sẵn biến như ngày công, giờ làm, tăng ca, phụ cấp, thêm được biến riêng\n📑 Bậc lương đặt theo ngày, theo giờ hoặc theo tháng",
+  "tiktok": "Thưởng, phụ cấp, tăng ca, công ty anh chị đang tính theo công thức nằm ở đâu? Nếu chỉ nằm trong đầu một người kế toán thì đổi người là phải học lại từ đầu 🧮\n✍️ Với BossKin, công ty tự viết công thức l",
+  "youtube_title": "Tự viết công thức lương riêng cho công ty với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

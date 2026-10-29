@@ -1,0 +1,111 @@
+{
+ "slug": "phieu-luong-rieng-tu",
+ "name": "Phiếu lương gửi thẳng điện thoại",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Phiếu lương đang gửi bằng cách nào?",
+   "clip": "person-takes-his-glasses-and-write-on-a-sheet-34153",
+   "say": [
+    "Phiếu lương của nhân viên đang được gửi bằng cách nào?"
+   ],
+   "caption": [
+    "Phiếu lương của nhân viên đang được gửi bằng cách nào?"
+   ]
+  },
+  {
+   "title": "Giấy, tin nhắn, mỗi cách một phiền",
+   "clip": "paperwork-with-a-calculator-22827",
+   "say": [
+    "In giấy thì dễ thất lạc.",
+    "Gửi tin nhắn từng người thì mất cả buổi.",
+    "Gửi nhầm người thì ai cũng ngại."
+   ],
+   "caption": [
+    "In giấy thì dễ thất lạc.",
+    "Gửi tin nhắn từng người thì mất cả buổi.",
+    "Gửi nhầm người thì ai cũng ngại."
+   ]
+  },
+  {
+   "title": "Kế toán tạo phiếu cho cả công ty",
+   "clip": "documents-with-magnifying-glass-on-a-desk-46977",
+   "say": [
+    "Với BossKin, kế toán chọn kỳ lương rồi tạo phiếu cho cả công ty.",
+    "Kỳ có thể theo tháng hoặc theo khoảng ngày."
+   ],
+   "caption": [
+    "Với BossKin, kế toán chọn kỳ lương rồi tạo phiếu cho cả công ty.",
+    "Kỳ có thể theo tháng hoặc theo khoảng ngày."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/payroll-generate.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Chỉnh, duyệt, đánh dấu đã trả",
+   "clip": "hands-counting-euro-bills-47015",
+   "say": [
+    "Phiếu nháp xem lại và chỉnh được.",
+    "Duyệt xong thì đánh dấu đã trả."
+   ],
+   "caption": [
+    "Phiếu nháp xem lại và chỉnh được.",
+    "Duyệt xong thì đánh dấu đã trả."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/payroll-list.webp"
+   }
+  },
+  {
+   "title": "Mỗi người chỉ thấy phiếu của mình",
+   "clip": "close-up-of-a-woman-making-an-online-payment-on-47412",
+   "say": [
+    "Mỗi nhân viên chỉ thấy phiếu lương của chính mình.",
+    "Không còn cảnh gửi nhầm."
+   ],
+   "caption": [
+    "Mỗi nhân viên chỉ thấy phiếu lương của chính mình.",
+    "Không còn cảnh gửi nhầm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/self-payroll.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "retail-worker-smiling-at-the-camera-at-a-clothes-shop-48714",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Mẹo nhỏ để phiếu lương không bị gửi nhầm: đừng gửi từng người qua tin nhắn nữa 🔒 In giấy thì dễ thất lạc, gửi riêng từng người thì mất cả buổi.\n🧾 Với BossKin, kế toán chọn kỳ lương rồi tạo phiếu cho cả công ty, xem lại và duyệt\n✅ Duyệt xong thì đánh dấu đã trả\n👤 Mỗi nhân viên chỉ thấy phiếu lương của chính mình",
+  "tiktok": "Mẹo nhỏ để phiếu lương không bị gửi nhầm: đừng gửi từng người qua tin nhắn nữa 🔒 In giấy thì dễ thất lạc, gửi riêng từng người thì mất cả buổi.\n🧾 Với BossKin, kế toán chọn kỳ lương rồi tạo phiếu cho c",
+  "youtube_title": "Gửi phiếu lương không lo nhầm người với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

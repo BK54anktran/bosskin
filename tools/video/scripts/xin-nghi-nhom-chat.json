@@ -1,0 +1,112 @@
+{
+ "slug": "xin-nghi-nhom-chat",
+ "name": "Xin nghỉ trong nhóm chat bị trôi",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Nhắn vào nhóm chat: em xin nghỉ",
+   "clip": "girl-lying-on-her-bed-chatting-on-cell-phone-39773",
+   "say": [
+    "Sáng thứ Hai, nhắn vào nhóm chat: ngày mai em xin nghỉ nhé."
+   ],
+   "caption": [
+    "Sáng thứ Hai, nhắn vào nhóm chat: ngày mai em xin nghỉ nhé."
+   ]
+  },
+  {
+   "title": "Tin nhắn trôi, cuối tháng cãi nhau",
+   "clip": "business-people-at-work-meeting-4809",
+   "say": [
+    "Quản lý đang họp nên chưa đọc.",
+    "Mấy tin khác nhảy lên che mất.",
+    "Cuối tháng, người bảo đã xin, người bảo chưa thấy."
+   ],
+   "caption": [
+    "Quản lý đang họp nên chưa đọc.",
+    "Mấy tin khác nhảy lên che mất.",
+    "Cuối tháng, người bảo đã xin, người bảo chưa thấy."
+   ]
+  },
+  {
+   "title": "Gửi đơn nghỉ ngay trên ứng dụng",
+   "clip": "hands-shown-texting-on-a-smartphone-144",
+   "say": [
+    "Với BossKin, nhân viên gửi đơn nghỉ ngay trên ứng dụng.",
+    "Chọn loại phép, ngày nghỉ, ghi lý do và xem được số phép còn lại."
+   ],
+   "caption": [
+    "Với BossKin, nhân viên gửi đơn nghỉ ngay trên ứng dụng.",
+    "Chọn loại phép, ngày nghỉ, ghi lý do và xem được số phép còn lại."
+   ],
+   "sub": "Đơn nghỉ theo ngày hoặc theo giờ",
+   "card": {
+    "type": "image",
+    "src": "help/img/leave-new.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Quản lý duyệt một chạm",
+   "clip": "person-working-while-scrolling-on-social-networks-4908",
+   "say": [
+    "Quản lý nhận thông báo có đơn mới.",
+    "Duyệt hoặc từ chối chỉ với một chạm."
+   ],
+   "caption": [
+    "Quản lý nhận thông báo có đơn mới.",
+    "Duyệt hoặc từ chối chỉ với một chạm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/leave-approve.webp"
+   }
+  },
+  {
+   "title": "Sổ phép tự trừ, tự hoàn",
+   "clip": "hands-of-a-girl-working-on-a-computer-4938",
+   "say": [
+    "Sổ phép tự trừ khi duyệt, tự hoàn khi từ chối.",
+    "Ai cần đối chiếu thì mở ra xem."
+   ],
+   "caption": [
+    "Sổ phép tự trừ khi duyệt, tự hoàn khi từ chối.",
+    "Ai cần đối chiếu thì mở ra xem."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/leave-balance.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "hand-selecting-through-clothes-23327",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Sáng thứ Hai nhắn vào nhóm chat xin nghỉ, quản lý đang họp chưa đọc, vài tin khác nhảy lên che mất. Cuối tháng người bảo đã xin, người bảo chưa thấy 📩\n📲 Với BossKin, nhân viên gửi đơn nghỉ ngay trên ứng dụng, thấy số phép còn lại\n👆 Quản lý nhận thông báo, duyệt hoặc từ chối chỉ một chạm\n📒 Sổ phép tự trừ, tự hoàn theo từng đơn",
+  "tiktok": "Sáng thứ Hai nhắn vào nhóm chat xin nghỉ, quản lý đang họp chưa đọc, vài tin khác nhảy lên che mất. Cuối tháng người bảo đã xin, người bảo chưa thấy 📩\n📲 Với BossKin, nhân viên gửi đơn nghỉ ngay trên ứ",
+  "youtube_title": "Xin nghỉ trong nhóm chat dễ trôi tin? Gửi đơn với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

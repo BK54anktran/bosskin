@@ -1,0 +1,105 @@
+{
+ "slug": "kpi-tuy-bien",
+ "name": "KPI tuỳ biến theo công ty",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Đánh giá hiệu quả cần con số",
+   "clip": "business-man-exposing-graphs-42648",
+   "say": [
+    "Đánh giá hiệu quả, công ty nào cũng muốn có con số rõ ràng."
+   ],
+   "caption": [
+    "Đánh giá hiệu quả, công ty nào cũng muốn có con số rõ ràng."
+   ]
+  },
+  {
+   "title": "Chỉ tiêu mỗi phòng một kiểu",
+   "clip": "man-explains-growth-to-team-with-whiteboard-8932",
+   "say": [
+    "Chỉ tiêu mỗi phòng một kiểu.",
+    "Số liệu nằm rải rác trong nhiều file.",
+    "Đến lúc tính thưởng phải ghép lại từ đầu."
+   ],
+   "caption": [
+    "Chỉ tiêu mỗi phòng một kiểu.",
+    "Số liệu nằm rải rác trong nhiều file.",
+    "Đến lúc tính thưởng phải ghép lại từ đầu."
+   ]
+  },
+  {
+   "title": "Tự dựng bộ KPI",
+   "clip": "business-people-analyzing-marketing-data-46685",
+   "say": [
+    "Với BossKin, công ty tự dựng bộ KPI từ các trường nhập riêng.",
+    "Chỉ tiêu có trọng số và thang mức thưởng."
+   ],
+   "caption": [
+    "Với BossKin, công ty tự dựng bộ KPI từ các trường nhập riêng.",
+    "Chỉ tiêu có trọng số và thang mức thưởng."
+   ],
+   "card": {
+    "type": "image",
+    "src": "docs/hinh-anh/2026-10-28-kpi/desktop-bo-kpi-1.webp"
+   }
+  },
+  {
+   "title": "Ghi số liệu và xem kết quả",
+   "clip": "hud-style-animated-data-graph-growth-trend-visualization-5396",
+   "say": [
+    "Người được phân công ghi số liệu theo ngày.",
+    "Kết quả hiện thành điểm cho từng nhân viên."
+   ],
+   "caption": [
+    "Người được phân công ghi số liệu theo ngày.",
+    "Kết quả hiện thành điểm cho từng nhân viên."
+   ],
+   "card": {
+    "type": "image",
+    "src": "docs/hinh-anh/2026-10-28-kpi/desktop-ban-ghi-ket-qua.webp"
+   }
+  },
+  {
+   "title": "Đưa điểm vào công thức lương",
+   "clip": "investor-checking-stock-charts-on-a-tablet-at-the-office-45706",
+   "say": [
+    "Điểm KPI có thể dùng ngay trong công thức lương.",
+    "Tiền thưởng do công ty tự quy định."
+   ],
+   "caption": [
+    "Điểm KPI có thể dùng ngay trong công thức lương.",
+    "Tiền thưởng do công ty tự quy định."
+   ],
+   "card": {
+    "type": "image",
+    "src": "docs/hinh-anh/2026-10-28-kpi/desktop-ap-dung.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Trước: chỉ tiêu mỗi phòng một kiểu, số liệu rải rác trong nhiều file, đến lúc tính thưởng phải ghép lại từ đầu. Sau: bộ KPI do công ty tự dựng, số liệu nằm cùng một nơi 🎯\n🧱 Công ty tự dựng bộ KPI từ các trường nhập riêng, chỉ tiêu có trọng số và thang mức thưởng\n✍️ Người được phân công ghi số liệu theo ngày, kết quả hiện thành điểm từng người\n💼 Điểm KPI dùng được trong công thức lương, mức thưởng do công ty tự quy định",
+  "tiktok": "Trước: chỉ tiêu mỗi phòng một kiểu, số liệu rải rác trong nhiều file, đến lúc tính thưởng phải ghép lại từ đầu. Sau: bộ KPI do công ty tự dựng, số liệu nằm cùng một nơi 🎯\n🧱 Công ty tự dựng bộ KPI từ c",
+  "youtube_title": "Tự dựng bộ KPI riêng cho công ty với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "slug": "cham-cong-ho",
+ "name": "Nhờ đồng nghiệp chấm công hộ",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Nhờ bạn chấm công hộ, quen không?",
+   "clip": "crowds-of-people-cross-a-street-junction-4401",
+   "say": [
+    "Nhờ bạn chấm công hộ, nghe có quen không?"
+   ],
+   "caption": [
+    "Nhờ bạn chấm công hộ, nghe có quen không?"
+   ]
+  },
+  {
+   "title": "Chấm hộ cho nhanh, công lại lệch",
+   "clip": "colleagues-greet-each-other-in-the-office-lobby-48501",
+   "say": [
+    "Sáng nay kẹt xe, nhờ đồng nghiệp chấm hộ cho kịp.",
+    "Ai cũng nghĩ chỉ là chuyện nhỏ.",
+    "Đến cuối tháng, giờ trên bảng công không còn khớp với người có mặt."
+   ],
+   "caption": [
+    "Sáng nay kẹt xe, nhờ đồng nghiệp chấm hộ cho kịp.",
+    "Ai cũng nghĩ chỉ là chuyện nhỏ.",
+    "Đến cuối tháng, giờ trên bảng công không còn khớp với người có mặt."
+   ]
+  },
+  {
+   "title": "Chấm công ngay trên điện thoại",
+   "clip": "hands-of-a-young-woman-typing-on-her-smartphone-39774",
+   "say": [
+    "Với BossKin, nhân viên chấm công ngay trên điện thoại, kèm vị trí lúc chấm.",
+    "Giờ vào giờ ra ghi đúng lúc bấm."
+   ],
+   "caption": [
+    "Với BossKin, nhân viên chấm công ngay trên điện thoại, kèm vị trí lúc chấm.",
+    "Giờ vào giờ ra ghi đúng lúc bấm."
+   ],
+   "card": {
+    "type": "image",
+    "src": "landing/assets/dt-cham-cong.webp",
+    "max_h": 740
+   }
+  },
+  {
+   "title": "Gắn thiết bị, đặt vùng chấm công",
+   "clip": "man-walking-through-the-warehouse-23551",
+   "say": [
+    "Tài khoản có thể gắn với một thiết bị, nên khó chấm hộ hơn.",
+    "Công ty tự đặt vùng cho phép chấm công trên bản đồ."
+   ],
+   "caption": [
+    "Tài khoản có thể gắn với một thiết bị, nên khó chấm hộ hơn.",
+    "Công ty tự đặt vùng cho phép chấm công trên bản đồ."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-general-3.webp"
+   }
+  },
+  {
+   "title": "Quản lý xem lại vị trí lúc chấm",
+   "clip": "professional-woman-working-in-an-office-42664",
+   "say": [
+    "Quản lý bấm vào giờ chấm là xem được vị trí trên bản đồ nhỏ.",
+    "Có số liệu rõ ràng thì không ai phải nghi ngờ ai."
+   ],
+   "caption": [
+    "Quản lý bấm vào giờ chấm là xem được vị trí trên bản đồ nhỏ.",
+    "Có số liệu rõ ràng thì không ai phải nghi ngờ ai."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/att-day.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Sáng nay kẹt xe, nhờ đồng nghiệp chấm công hộ cho kịp. Chuyện nhỏ thôi, nhưng cuối tháng giờ trên bảng công có còn khớp với người thực sự có mặt không? 🤔\n📱 Với BossKin, nhân viên chấm công ngay trên điện thoại, kèm vị trí lúc chấm\n📍 Tài khoản gắn với một thiết bị, công ty tự đặt vùng cho phép chấm công\n🗺️ Quản lý xem lại vị trí lúc chấm trên bản đồ nhỏ khi cần đối chiếu",
+  "tiktok": "Sáng nay kẹt xe, nhờ đồng nghiệp chấm công hộ cho kịp. Chuyện nhỏ thôi, nhưng cuối tháng giờ trên bảng công có còn khớp với người thực sự có mặt không? 🤔\n📱 Với BossKin, nhân viên chấm công ngay trên đ",
+  "youtube_title": "Nhờ chấm công hộ làm lệch công? Gắn thiết bị với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

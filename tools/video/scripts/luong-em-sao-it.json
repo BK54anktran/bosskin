@@ -1,0 +1,106 @@
+{
+ "slug": "luong-em-sao-it",
+ "name": "Lương em sao ít vậy",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Chị ơi, sao lương em ít vậy?",
+   "clip": "woman-and-man-working-in-an-office-312",
+   "say": [
+    "Chị ơi, sao lương em tháng này ít vậy?"
+   ],
+   "caption": [
+    "Chị ơi, sao lương em tháng này ít vậy?"
+   ]
+  },
+  {
+   "title": "Giải thích từng khoản mất cả buổi",
+   "clip": "accountant-working-at-her-desk-with-a-calculator-47415",
+   "say": [
+    "Kế toán lại mở bảng tính, dò từng khoản.",
+    "Nào là công, nào là phụ cấp, nào là khoản trừ.",
+    "Giải thích xong thì cả hai cùng mệt."
+   ],
+   "caption": [
+    "Kế toán lại mở bảng tính, dò từng khoản.",
+    "Nào là công, nào là phụ cấp, nào là khoản trừ.",
+    "Giải thích xong thì cả hai cùng mệt."
+   ]
+  },
+  {
+   "title": "Phiếu lương trên điện thoại",
+   "clip": "man-counting-money-on-a-old-calculator-48537",
+   "say": [
+    "Với BossKin, nhân viên tự mở phiếu lương trên điện thoại.",
+    "Công, khoản cộng và khoản trừ đều ghi từng dòng."
+   ],
+   "caption": [
+    "Với BossKin, nhân viên tự mở phiếu lương trên điện thoại.",
+    "Công, khoản cộng và khoản trừ đều ghi từng dòng."
+   ],
+   "card": {
+    "type": "image",
+    "src": "landing/assets/dt-phieu-luong.webp",
+    "max_h": 740
+   }
+  },
+  {
+   "title": "Xem lại phiếu từng tháng",
+   "clip": "calculating-expenses-of-the-month-46994",
+   "say": [
+    "Phiếu của các kỳ trước vẫn nằm đó để xem lại.",
+    "Thắc mắc thì có số liệu để đối chiếu."
+   ],
+   "caption": [
+    "Phiếu của các kỳ trước vẫn nằm đó để xem lại.",
+    "Thắc mắc thì có số liệu để đối chiếu."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/self-payroll.webp"
+   }
+  },
+  {
+   "title": "Duyệt xong là có thông báo",
+   "clip": "businessman-tallying-on-a-calculator-34124",
+   "say": [
+    "Kế toán tạo phiếu theo kỳ rồi duyệt.",
+    "Phiếu được duyệt, nhân viên nhận thông báo."
+   ],
+   "caption": [
+    "Kế toán tạo phiếu theo kỳ rồi duyệt.",
+    "Phiếu được duyệt, nhân viên nhận thông báo."
+   ],
+   "card": {
+    "type": "image",
+    "src": "landing/assets/man-bang-luong.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "a-woman-choosing-a-dress-in-a-clothing-store-23889",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "“Chị ơi, sao lương em tháng này ít vậy?” Câu hỏi quen thuộc cuối tháng, và kế toán lại mở bảng tính dò từng khoản để giải thích 💬\n📱 Với BossKin, nhân viên tự mở phiếu lương trên điện thoại, công, khoản cộng, khoản trừ ghi từng dòng\n🗂️ Phiếu các kỳ trước vẫn xem lại được để đối chiếu\n🔔 Phiếu được duyệt là nhân viên nhận thông báo",
+  "tiktok": "“Chị ơi, sao lương em tháng này ít vậy?” Câu hỏi quen thuộc cuối tháng, và kế toán lại mở bảng tính dò từng khoản để giải thích 💬\n📱 Với BossKin, nhân viên tự mở phiếu lương trên điện thoại, công, khoả",
+  "youtube_title": "Nhân viên thắc mắc lương? Phiếu lương rõ từng dòng với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "slug": "phan-quyen-vua-du",
+ "name": "Phân quyền vừa đủ",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Ai cũng thấy lương của ai?",
+   "clip": "man-in-a-suit-giving-a-firm-handshake-30016",
+   "say": [
+    "Ai cũng thấy lương của ai, anh chị có yên tâm không?"
+   ],
+   "caption": [
+    "Ai cũng thấy lương của ai, anh chị có yên tâm không?"
+   ]
+  },
+  {
+   "title": "Cần chia quyền vừa đủ",
+   "clip": "close-up-handshake-between-formal-dressed-men-30013",
+   "say": [
+    "Cho người quản lý xem hết thì ngại.",
+    "Hạn chế quá thì họ không làm việc được.",
+    "Cần một cách chia quyền vừa đủ."
+   ],
+   "caption": [
+    "Cho người quản lý xem hết thì ngại.",
+    "Hạn chế quá thì họ không làm việc được.",
+    "Cần một cách chia quyền vừa đủ."
+   ]
+  },
+  {
+   "title": "Vai trò là tập hợp quyền",
+   "clip": "ceo-giving-feed-back-to-his-team-46750",
+   "say": [
+    "Với BossKin, công ty tạo vai trò là tập hợp các quyền cần thiết.",
+    "Gán vai trò cho từng người dùng."
+   ],
+   "caption": [
+    "Với BossKin, công ty tạo vai trò là tập hợp các quyền cần thiết.",
+    "Gán vai trò cho từng người dùng."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/roles.webp"
+   }
+  },
+  {
+   "title": "Phạm vi theo phòng ban",
+   "clip": "meeting-and-brainstorming-in-the-office-46682",
+   "say": [
+    "Quyền xem có phạm vi: cả công ty, phòng ban của mình hoặc chỉ bản thân.",
+    "Số căn cước, số tài khoản được che với người không có quyền."
+   ],
+   "caption": [
+    "Quyền xem có phạm vi: cả công ty, phòng ban của mình hoặc chỉ bản thân.",
+    "Số căn cước, số tài khoản được che với người không có quyền."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/role-new.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Thao tác nhạy cảm có nhật ký",
+   "clip": "coworkers-working-in-a-project-in-a-meeting-33407",
+   "say": [
+    "Sửa công, duyệt lương, đổi quyền đều ghi vào nhật ký.",
+    "Ai làm gì, lúc nào, xem lại được."
+   ],
+   "caption": [
+    "Sửa công, duyệt lương, đổi quyền đều ghi vào nhật ký.",
+    "Ai làm gì, lúc nào, xem lại được."
+   ],
+   "card": {
+    "type": "image",
+    "src": "landing/assets/man-nhat-ky.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "cashier-hands-customer-bag-in-clothing-store-15901",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Ai cũng thấy lương của ai, anh chị có yên tâm không? Cho quản lý xem hết thì ngại, hạn chế quá thì họ lại không làm việc được 🔐\n🎭 Với BossKin, công ty tạo vai trò là tập hợp các quyền cần thiết\n🏢 Quyền xem có phạm vi: cả công ty, phòng ban của mình hoặc chỉ bản thân; số căn cước, số tài khoản được che với người không có quyền\n📜 Sửa công, duyệt lương, đổi quyền đều ghi vào nhật ký",
+  "tiktok": "Ai cũng thấy lương của ai, anh chị có yên tâm không? Cho quản lý xem hết thì ngại, hạn chế quá thì họ lại không làm việc được 🔐\n🎭 Với BossKin, công ty tạo vai trò là tập hợp các quyền cần thiết\n🏢 Quyề",
+  "youtube_title": "Phân quyền vừa đủ, thao tác nhạy cảm có nhật ký với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

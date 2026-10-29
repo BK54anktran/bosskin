@@ -1,0 +1,111 @@
+{
+ "slug": "nhan-vien-moi-tuan-dau",
+ "name": "Nhân viên mới tuần đầu",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Nhân viên mới, hồ sơ nằm ba nơi",
+   "clip": "close-up-of-a-handshake-between-two-colleagues-46755",
+   "say": [
+    "Nhân viên mới vào làm, hồ sơ nằm ở ba chỗ khác nhau."
+   ],
+   "caption": [
+    "Nhân viên mới vào làm, hồ sơ nằm ở ba chỗ khác nhau."
+   ]
+  },
+  {
+   "title": "Hồ sơ rải rác, người mới chờ",
+   "clip": "hand-of-a-person-taking-a-blank-sheet-of-paper-39849",
+   "say": [
+    "Bản sao giấy tờ một nơi, hợp đồng một nơi.",
+    "Mỗi lần cần lại phải lục tìm.",
+    "Sáng thứ Hai, người mới đứng chờ."
+   ],
+   "caption": [
+    "Bản sao giấy tờ một nơi, hợp đồng một nơi.",
+    "Mỗi lần cần lại phải lục tìm.",
+    "Sáng thứ Hai, người mới đứng chờ."
+   ]
+  },
+  {
+   "title": "Một hồ sơ cho mỗi nhân viên",
+   "clip": "office-meeting-261",
+   "say": [
+    "Với BossKin, thông tin, phòng ban, chức vụ, bậc lương nằm trong một hồ sơ.",
+    "Có thể nhập cả danh sách từ file Excel."
+   ],
+   "caption": [
+    "Với BossKin, thông tin, phòng ban, chức vụ, bậc lương nằm trong một hồ sơ.",
+    "Có thể nhập cả danh sách từ file Excel."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/employee-new.webp"
+   }
+  },
+  {
+   "title": "Hợp đồng, phụ lục đúng người",
+   "clip": "signing-on-a-contract-on-a-wooden-table-23222",
+   "say": [
+    "Hợp đồng và phụ lục gắn đúng người, đúng ngày hiệu lực.",
+    "Phụ cấp khai báo ngay trong hợp đồng."
+   ],
+   "caption": [
+    "Hợp đồng và phụ lục gắn đúng người, đúng ngày hiệu lực.",
+    "Phụ cấp khai báo ngay trong hợp đồng."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/contracts.webp"
+   }
+  },
+  {
+   "title": "Giấy tờ lưu riêng tư",
+   "clip": "man-signing-off-a-contract-and-handshake-23115",
+   "say": [
+    "Giấy tờ tải lên được lưu riêng tư cho từng nhân viên.",
+    "Quá trình công tác cũng ghi lại theo ngày."
+   ],
+   "caption": [
+    "Giấy tờ tải lên được lưu riêng tư cho từng nhân viên.",
+    "Quá trình công tác cũng ghi lại theo ngày."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/employee-documents.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "Nhân viên mới vào làm: bản sao giấy tờ một nơi, hợp đồng một nơi, mỗi lần cần lại phải lục tìm. Sáng thứ Hai người mới còn đứng chờ 📂\n🧑‍💼 Với BossKin, thông tin, phòng ban, chức vụ, bậc lương nằm trong một hồ sơ\n📝 Hợp đồng, phụ lục, phụ cấp gắn đúng người, đúng ngày hiệu lực\n🔐 Giấy tờ tải lên được lưu riêng tư theo từng nhân viên",
+  "tiktok": "Nhân viên mới vào làm: bản sao giấy tờ một nơi, hợp đồng một nơi, mỗi lần cần lại phải lục tìm. Sáng thứ Hai người mới còn đứng chờ 📂\n🧑‍💼 Với BossKin, thông tin, phòng ban, chức vụ, bậc lương nằm tron",
+  "youtube_title": "Hồ sơ nhân viên mới gọn một nơi với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}
