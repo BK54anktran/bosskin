@@ -110,6 +110,23 @@ public class TrialSignupService {
         }
     }
 
+    /**
+     * Thư cảm ơn gửi khách ngay khi nhận yêu cầu dùng thử ("đã nhận, sẽ liên hệ qua số điện thoại"). Thay thư trước đây do edge function Supabase gửi.
+     * Chỉ gửi khi khách có điền email và đăng ký tự động đang TẮT: khi bật, khách đã nhận thư xác nhận kích hoạt ({@link #start}) nên không gửi thêm.
+     * Không bao giờ ném lỗi (form vẫn báo đã nhận).
+     */
+    public void thank(TrialRequestDTO.SubmitRequest r) {
+        try {
+            if (enabled() || !mail.available() || r.getEmail() == null || r.getEmail().isBlank()) return;
+            var locale = AppText.localeOf(r.getLanguage());
+            mail.send(r.getEmail().trim(), AppText.msgIn(locale, "mail.trial.thanks.subject"),
+                AppText.msgIn(locale, "mail.trial.thanks.body", trim(r.getFullName(), 100, "-"), trim(r.getCompanyName(), 150, "-"),
+                    trim(r.getPhone(), 30, "-"), contactPhone));
+        } catch (RuntimeException e) {
+            log.warn("Thư cảm ơn dùng thử lỗi: {}", e.getClass().getSimpleName());
+        }
+    }
+
     public Preview preview(String token) {
         TrialSignup s = find(token);
         if (s.getStatus() == TrialSignup.Status.COMPLETED) return completedPreview(s);
