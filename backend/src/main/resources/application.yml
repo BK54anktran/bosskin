@@ -68,8 +68,21 @@ app:
     app-url: ${TRIAL_APP_URL:https://app.bosskin.io.vn/login}
     max-per-day: ${TRIAL_MAX_PER_DAY:100}                            # trần số đăng ký tự động mỗi 24 giờ; quá thì chỉ lưu yêu cầu để xử lý tay
     contact-phone: ${TRIAL_CONTACT_PHONE:0865 854 002}
+    contact-email: ${TRIAL_CONTACT_EMAIL:bosskinhrm@gmail.com}      # email liên hệ trong thông báo nhắc lịch dùng thử
+    # Nhắc lịch dùng thử (mốc 20 / 10 / 3 / 1 ngày): chạy 10:00 giờ VN; reminder-cron để đổi giờ khi thử, reminder-catchup=false tắt chạy bù lúc khởi động
+    reminder-cron: ${TRIAL_REMINDER_CRON:0 0 10 * * *}
+    reminder-catchup: ${TRIAL_REMINDER_CATCHUP:true}
   mail:
     from: ${SMTP_FROM:}
+  # Kênh thông báo cho quản trị viên (khung dùng chung: email, Discord, sau này kênh khác). Xem NotifyService.
+  notify:
+    default-channels: ${NOTIFY_DEFAULT_CHANNELS:email,discord}    # kênh mặc định cho mọi chủ đề; kênh chưa cấu hình tự bị bỏ qua
+    # Ghi đè theo chủ đề: NOTIFY_ROUTES_TRIAL_REQUEST=discord  (hoặc email,discord)
+    admin-url: ${NOTIFY_ADMIN_URL:https://app.bosskin.io.vn/admin}
+    email:
+      to: ${NOTIFY_EMAIL_TO:}                                       # danh sách email nhận, cách nhau bằng dấu phẩy; cần SMTP
+    discord:
+      webhook-url: ${NOTIFY_DISCORD_WEBHOOK_URL:}                   # BÍ MẬT — chỉ để ở biến môi trường, không commit
   # Đặt cả hai → yêu cầu dùng thử đọc/ghi bảng trial_requests trên Supabase (trang giới thiệu ghi thẳng vào đó).
   # Khoá bí mật (sb_secret_… hoặc service_role) chỉ để ở biến môi trường, không commit.
   supabase:
