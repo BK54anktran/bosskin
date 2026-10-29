@@ -142,11 +142,9 @@
 }
 </script><!--/ld-faq-->
 <link rel="icon" href="../assets/logo-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-vietnamese.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
   :root {
     --ink: #0f172a; --ink-2: #334155; --muted: #56657a; --line: #e2e8f0; --accent: #1d4ed8; --accent-bg: rgba(37,99,235,.1);
@@ -461,7 +459,7 @@
       <p class="lead">Time &amp; attendance, shifts, leave and payroll — see how BossKin brings everything into one place.</p>
     </div>
     <div class="video-box">
-      <video controls preload="metadata" poster="../assets/reel-poster.webp" playsinline>
+      <video controls preload="none" poster="../assets/reel-poster.webp" playsinline>
         <source src="../assets/bosskin-reel.mp4" type="video/mp4">
         <track kind="captions" src="../assets/bosskin-reel.vi.vtt" srclang="vi" label="Tiếng Việt">
       </video>
