@@ -243,10 +243,9 @@ def page(title, body, pages, current, desc, aside='', videos=()):
 <link rel="canonical" href="{canonical(current)}">
 {alt}
 {ld}<link rel="icon" href="img/logo-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-vietnamese.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>{CSS}</style>
 </head>
 <body{' class="home"' if current == 'index' else ''}>
@@ -262,7 +261,7 @@ def page(title, body, pages, current, desc, aside='', videos=()):
 {aside}
 </div>
 {FOOTER}
-<div id="lightbox" hidden><img alt=""></div>
+<div id="lightbox" hidden><img alt="" width="1440" height="900"></div>
 <script src="../site-config.js"></script>
 <script>window.HELP_INDEX = {json.dumps(SEARCH, ensure_ascii=False)};</script>
 <script>{JS}</script>
