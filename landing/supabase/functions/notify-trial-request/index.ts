@@ -1,14 +1,14 @@
-// Edge Function: gửi email khi có yêu cầu dùng thử mới (gọi bởi trigger trial_requests_notify, xem 004_trial_requests_notify.sql).
-// Biến bí mật (Supabase → Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD (mật khẩu ứng dụng 16 ký tự), NOTIFY_TO (nơi nhận báo,
-// nhiều địa chỉ cách nhau bằng dấu phẩy; trống = GMAIL_USER), CONTACT_PHONE (tuỳ chọn, hiện trong email cho khách).
+// Edge Function: gửi email CẢM ƠN cho khách khi có yêu cầu dùng thử mới (gọi bởi trigger trial_requests_notify, xem 004_trial_requests_notify.sql).
+// Thư báo cho đội BossKin (email + Discord) do backend gửi qua kênh thông báo (NOTIFY_EMAIL_TO / NOTIFY_DISCORD_WEBHOOK_URL), không gửi ở đây nữa.
+// Biến bí mật (Supabase → Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD (mật khẩu ứng dụng 16 ký tự), NOTIFY_TO (chỉ còn làm địa chỉ trả lời
+// của thư cảm ơn; trống = GMAIL_USER), CONTACT_PHONE (tuỳ chọn, hiện trong email cho khách).
 // verify_jwt = false: hàm chỉ nhận { id } và tự đọc dòng bằng service role; mỗi dòng chỉ gửi một lần (notified_at).
 import nodemailer from "npm:nodemailer@6.9.16";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const row = (k: string, v: unknown) =>
-  `<tr><td style="padding:4px 12px 4px 0;color:#64748b">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v || "—")}</b></td></tr>`;
+
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
@@ -31,13 +31,6 @@ Deno.serve(async (req) => {
   const phone = Deno.env.get("CONTACT_PHONE") || "";
   const from = `"BossKin" <${user}>`;
   try {
-    await transporter.sendMail({
-      from, to, replyTo: r.email || undefined,
-      subject: `[BossKin] Yêu cầu dùng thử mới: ${r.company_name} — ${r.full_name}`,
-      html: `<p>Có yêu cầu dùng thử mới trên trang giới thiệu:</p>
-<table style="font-family:sans-serif;font-size:14px">${row("Họ tên", r.full_name)}${row("Công ty", r.company_name)}${row("Điện thoại", r.phone)}${row("Email", r.email)}${row("Quy mô", r.company_size)}${row("Nhu cầu", r.need)}${row("Thời gian", r.created_at)}</table>
-<p><a href="https://app.bosskin.io.vn/admin">Mở trang quản trị để xử lý</a></p>`,
-    });
     if (r.email) {
       await transporter.sendMail({
         from, to: r.email, replyTo: to[0],

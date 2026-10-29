@@ -25,8 +25,8 @@ Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 
   hoặc Supabase Dashboard → **Table Editor → trial_requests**.
 - `apiUrl` để trống: mọi nơi (kể cả `localhost:8099`) đều ghi vào Supabase — một nguồn duy nhất.
 - **Email báo khi có yêu cầu mới** (`supabase/004_trial_requests_notify.sql` + Edge Function `supabase/functions/notify-trial-request`): trigger sau INSERT gọi function
-  (pg_net, bất đồng bộ); function gửi qua SMTP Gmail 2 email — báo cho chủ dự án (`NOTIFY_TO`) và xác nhận cho khách (nếu có email); mỗi dòng chỉ gửi một lần (`notified_at`).
-  Secrets đặt ở Supabase → Edge Functions → Secrets (không commit): `GMAIL_USER`, `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng), `NOTIFY_TO`, `CONTACT_PHONE` (tuỳ chọn).
+  (pg_net, bất đồng bộ); function gửi qua SMTP Gmail **một** email cảm ơn cho khách (nếu có email); mỗi dòng chỉ gửi một lần (`notified_at`). Thư báo cho đội (email + Discord) do backend gửi qua kênh thông báo (`NOTIFY_EMAIL_TO`, `NOTIFY_DISCORD_WEBHOOK_URL` ở API), không gửi ở function nữa.
+  Secrets đặt ở Supabase → Edge Functions → Secrets (không commit): `GMAIL_USER`, `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng), `NOTIFY_TO` (địa chỉ trả lời của thư cảm ơn), `CONTACT_PHONE` (tuỳ chọn).
   Deploy lại function: dán `index.ts` vào Supabase (verify_jwt tắt). Gmail giới hạn ~500 thư/ngày.
 
 **Đăng ký dùng thử tự động (V57):** form gửi `language` + bắt buộc email; backend gửi email có liên kết tới `kich-hoat.html` (trang kích hoạt: đọc `?t=<token>&lang=`, gọi
