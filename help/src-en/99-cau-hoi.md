@@ -2,7 +2,7 @@
 title: Frequently asked questions
 group: Support
 who: Everyone
-summary: Common situations and quick fixes.
+summary: Quick answers to common situations when using BossKin: attendance, leave, shifts, payroll and sign-in.
 ---
 
 ## I can't see an item in the menu

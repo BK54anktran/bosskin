@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BossKin — GPS time &amp; attendance, shift scheduling and payroll software</title>
+<title>BossKin — GPS time &amp; attendance, shifts and payroll software</title>
 <meta name="description" content="BossKin: GPS clock-in on the phone, shift scheduling, leave approval and payroll by Vietnamese regulations for small and mid-sized businesses.">
 <meta property="og:title" content="BossKin — GPS clock-in, fast payroll">
 <meta property="og:description" content="GPS clock-in on the phone, shift scheduling, leave, period close and payroll by Vietnamese regulations — in one app.">
@@ -29,6 +29,17 @@
    "name": "BossKin",
    "url": "https://bosskin.io.vn/en/",
    "logo": "https://bosskin.io.vn/assets/logo-192.png",
+   "email": "bosskinhrm@gmail.com",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "telephone": "+84865854002",
+    "email": "bosskinhrm@gmail.com",
+    "availableLanguage": [
+     "vi",
+     "en"
+    ]
+   },
    "sameAs": [
     "https://www.facebook.com/1353132977886335",
     "https://www.tiktok.com/@bosskin_hrm",
@@ -149,10 +160,11 @@
     :root { --ink: #e8eefb; --ink-2: #c5d0e6; --muted: #a3b0c8; --line: #24324f; --accent: #8ab4ff; --accent-bg: rgba(138,180,255,.14); --bg: #0a1224; --bg-soft: #0f1a33;
             --card: #121f3d; --shadow: 0 18px 50px -20px rgba(0, 0, 0, .6); color-scheme: dark; }
   }
+  @font-face{font-family:'Be Vietnam Pro Fallback';src:local('Arial'),local('Helvetica Neue'),local('Liberation Sans');size-adjust:107%;ascent-override:93%;descent-override:25%;line-gap-override:0%}
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  body { margin: 0; font-family: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
          color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 17px; -webkit-font-smoothing: antialiased; }
   img { max-width: 100%; height: auto; display: block; }
   a { color: inherit; }

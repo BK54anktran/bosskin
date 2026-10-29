@@ -205,9 +205,13 @@ def alt_links(slug):
     return links, sw
 
 
+INDEX_TITLE = {'vi': 'Hướng dẫn sử dụng từng bước', 'en': 'Step-by-step user guide'}
+
+
 def social_head(title, current, desc):
     """og + twitter + JSON-LD (TechArticle / BreadcrumbList) cho trang trợ giúp."""
-    full = (html.escape(title) + ' · ' if title else '') + 'Trợ giúp BossKin'
+    title = title or INDEX_TITLE[LANG]
+    full = html.escape(title) + ' · Trợ giúp BossKin'
     url, img = canonical(current), SITE + '/assets/logo-192.png'
     q = lambda x: html.escape(x, quote=True)
     srcs = glob.glob(os.path.join(ROOT, 'src-en' if LANG == 'en' else 'src', '*-' + current + '.md')) if current != 'index' else []
@@ -234,7 +238,7 @@ def page(title, body, pages, current, desc, aside='', videos=()):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title) + ' · ' if title else ''}Trợ giúp BossKin</title>
+<title>{html.escape(title or INDEX_TITLE[LANG])} · Trợ giúp BossKin</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{canonical(current)}">
 {alt}
@@ -369,10 +373,8 @@ Giao diện có thể khác đôi chút tuỳ quyền của tài khoản: bạn 
     return pages
 
 
-HOME_DESC_EN = ('Step-by-step BossKin guides with screenshots: time and attendance, shifts, leave, employee records, contracts, payroll and administration '
-                '— by role: employee, manager, HR, accountant.')
-HOME_DESC = ('Hướng dẫn sử dụng BossKin từng bước kèm ảnh chụp màn hình: chấm công, ca làm, nghỉ phép, '
-             'hồ sơ nhân sự, hợp đồng, bảng lương và quản trị — theo vai trò nhân viên, quản lý, nhân sự, kế toán.')
+HOME_DESC_EN = ('Step-by-step BossKin guides with screenshots: attendance, shifts, leave, records, contracts, payroll and admin — by role.')
+HOME_DESC = ('Hướng dẫn BossKin từng bước kèm ảnh: chấm công, ca làm, nghỉ phép, hồ sơ, hợp đồng, bảng lương, quản trị — theo từng vai trò.')
 # Phần dựng chung của mọi trang trợ giúp: đổi một file này là HTML mọi trang đổi theo
 TEMPLATE_FILES = [os.path.join(HERE, f) for f in ('build_help.py', 'help.css', 'help.js')]
 

@@ -21,7 +21,7 @@
 <link rel="alternate" hreflang="x-default" href="https://bosskin.io.vn/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://bosskin.io.vn/#org","name":"BossKin","url":"https://bosskin.io.vn/","logo":"https://bosskin.io.vn/assets/logo-192.png","sameAs":["https://www.facebook.com/1353132977886335","https://www.tiktok.com/@bosskin_hrm","https://www.youtube.com/channel/UClzGlcmyIlkL85HvTe-bQVg"]},
+{"@type":"Organization","@id":"https://bosskin.io.vn/#org","name":"BossKin","url":"https://bosskin.io.vn/","logo":"https://bosskin.io.vn/assets/logo-192.png","email":"bosskinhrm@gmail.com","contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+84865854002","email":"bosskinhrm@gmail.com","availableLanguage":["vi","en"]},"sameAs":["https://www.facebook.com/1353132977886335","https://www.tiktok.com/@bosskin_hrm","https://www.youtube.com/channel/UClzGlcmyIlkL85HvTe-bQVg"]},
 {"@type":"SoftwareApplication","name":"BossKin","dateModified":"2026-10-29","url":"https://bosskin.io.vn/","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web","inLanguage":"vi","description":"Ứng dụng chấm công bằng GPS, xếp ca, nghỉ phép và tính lương theo quy định Việt Nam cho doanh nghiệp vừa và nhỏ.","publisher":{"@id":"https://bosskin.io.vn/#org"},"offers":{"@type":"Offer","price":"5000","priceCurrency":"VND","description":"Từ 5.000đ mỗi nhân viên mỗi tháng"}}
 ]}
 </script>
@@ -117,10 +117,11 @@
     :root { --ink: #e8eefb; --ink-2: #c5d0e6; --muted: #a3b0c8; --line: #24324f; --accent: #8ab4ff; --accent-bg: rgba(138,180,255,.14); --bg: #0a1224; --bg-soft: #0f1a33;
             --card: #121f3d; --shadow: 0 18px 50px -20px rgba(0, 0, 0, .6); color-scheme: dark; }
   }
+  @font-face{font-family:'Be Vietnam Pro Fallback';src:local('Arial'),local('Helvetica Neue'),local('Liberation Sans');size-adjust:107%;ascent-override:93%;descent-override:25%;line-gap-override:0%}
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  body { margin: 0; font-family: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
          color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 17px; -webkit-font-smoothing: antialiased; }
   img { max-width: 100%; height: auto; display: block; }
   a { color: inherit; }

@@ -1,5 +1,5 @@
 ---
-title: Custom workflows (request templates and approval chains)
+title: Custom workflows and approval chains
 group: Administration
 who: Whoever builds workflows (permission "Build request templates and workflows"); every employee submits requests
 summary: The company builds its own request templates (fields, file / photo attachments) and approval chains; employees submit, approvers process them in the app.

@@ -2,7 +2,7 @@
 title: Custom KPI
 group: Administration
 who: KPI managers (Manage KPI permission); people allowed to record / view per set; employees viewing their own KPI
-summary: A company builds its own KPI sets (entry fields, weighted indicators, reward scale), assigns them to employees, records dated entries and feeds the score / factor into payroll formulas.
+summary: A company builds its own KPI sets (entry fields, weighted indicators, reward scale), assigns them and feeds scores into payroll.
 ---
 
 ## What custom KPI is

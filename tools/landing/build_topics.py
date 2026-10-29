@@ -107,7 +107,7 @@ EN = {
     'chuyen-du-lieu-cham-cong-tu-excel': {
         'slug': 'import-employee-data-from-excel',
         'title': 'Import employee data from Excel | BossKin',
-        'description': 'Import employees, departments, shifts and leave balances from Excel into BossKin: paste into a table or use the template, always with a preview, plus common errors.',
+        'description': 'Import employees, departments, shifts and leave balances from Excel into BossKin: paste a table or use the template, always with a preview.',
         'h1': 'Moving employee data from Excel into BossKin: steps and common errors',
     },
     'tinh-luong-bhxh-thue-tncn': {

@@ -2,7 +2,7 @@
 title: KPI tuỳ biến
 group: Quản trị
 who: Người quản lý KPI (quyền Quản lý KPI); người được ghi / được xem theo vai trò của từng bộ; nhân viên xem KPI của mình
-summary: Công ty tự dựng bộ KPI (các trường nhập, chỉ tiêu có trọng số, thang mức thưởng), gán cho nhân viên, ghi bản ghi theo ngày và đưa điểm / hệ số vào công thức lương.
+summary: Công ty tự dựng bộ KPI (trường nhập, chỉ tiêu có trọng số, thang thưởng), gán cho nhân viên và đưa điểm vào công thức lương.
 ---
 
 ## KPI tuỳ biến là gì
