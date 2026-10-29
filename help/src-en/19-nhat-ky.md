@@ -1,5 +1,5 @@
 ---
-title: Audit log
+title: Audit log: who changed what, and when
 group: Administration
 who: Administrators, people with permission to view the log
 summary: Look up who edited attendance, approved payroll, changed permissions, viewed documents, etc., when, and the before and after of each change.

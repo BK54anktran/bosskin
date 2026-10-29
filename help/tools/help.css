@@ -1,9 +1,10 @@
+@font-face{font-family:'Be Vietnam Pro Fallback';src:local('Arial'),local('Helvetica Neue'),local('Liberation Sans');size-adjust:107%;ascent-override:93%;descent-override:25%;line-gap-override:0%}
 :root{color-scheme:light;--ink:#0f172a;--ink-2:#334155;--muted:#56657a;--line:#e2e8f0;--accent:#1d4ed8;--accent-bg:rgba(37,99,235,.08);--bg:#fff;--bg-soft:#f4f7fc;--card:#fff;--warn:#b45309;--warn-bg:#fff7ed;--blue:#2563eb}
 [hidden]{display:none!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8eefb;--ink-2:#c5d0e6;--muted:#a3b0c8;--line:#24324f;--accent:#8ab4ff;--accent-bg:rgba(138,180,255,.12);--bg:#0a1224;--bg-soft:#0f1a33;--card:#121f3d;--warn:#fbbf24;--warn-bg:rgba(251,191,36,.08);color-scheme:dark}}
 :root[data-theme="dark"]{--ink:#e8eefb;--ink-2:#c5d0e6;--muted:#a3b0c8;--line:#24324f;--accent:#8ab4ff;--accent-bg:rgba(138,180,255,.12);--bg:#0a1224;--bg-soft:#0f1a33;--card:#121f3d;--warn:#fbbf24;--warn-bg:rgba(251,191,36,.08);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:'Be Vietnam Pro','Be Vietnam Pro Fallback',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 /* Đầu trang giống trang giới thiệu (landing): nền xanh đậm mờ, chữ trắng, cả hai giao diện */
 .top{position:sticky;top:0;z-index:20;background:rgba(11,22,48,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}

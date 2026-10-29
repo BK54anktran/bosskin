@@ -2,7 +2,7 @@
 title: Câu hỏi thường gặp
 group: Hỗ trợ
 who: Mọi người
-summary: Các tình huống hay gặp và cách xử lý nhanh.
+summary: Giải đáp nhanh các tình huống hay gặp khi dùng BossKin: chấm công, nghỉ phép, ca làm, bảng lương và đăng nhập.
 ---
 
 ## Tôi không thấy một mục trên menu
