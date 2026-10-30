@@ -37,14 +37,14 @@ class FormulaCatalogSection implements AiPackSection {
     }
 
     @Override
-    public String title(Locale locale) { return AppText.msgIn(locale, "aipack.catalog.title"); }
+    public String title(Locale locale) { return AppText.msgIn(locale, "aipack.catalog.short"); }
 
     @Override
     public void write(Ctx ctx) {
         StringBuilder md = ctx.md();
         Locale loc = ctx.locale();
         Long companyId = ctx.user().getCompanyId();
-        md.append("### ").append(title(loc)).append("\n\n").append(AppText.msgIn(loc, "aipack.catalog.intro")).append("\n\n");
+        md.append("### ").append(AppText.msgIn(loc, "aipack.catalog.title")).append("\n\n").append(AppText.msgIn(loc, "aipack.catalog.intro")).append("\n\n");
 
         Map<String, Map<String, String>> byCat = new LinkedHashMap<>();
         FormulaEngine.SYSTEM_VARS.forEach((name, sv) ->
