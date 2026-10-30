@@ -2323,6 +2323,7 @@
   "pieceDeleteEntryConfirm": "Delete this output record?",
   "pieceNoEntries": "No output recorded yet",
   "pieceSearchEmployee": "Search employee",
+  "pieceNoEmployees": "No employee is on a Piece salary grade yet",
   "pieceProduct": "Product",
   "pieceQuantity": "Quantity",
   "pieceAmount": "Amount",
