@@ -116,3 +116,7 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-30 | san-luong | Sản lượng của nhân viên | phone 390×844 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [m_self_dlg.webp](2026-10-30-san-luong/m_self_dlg.webp) |
 | 2026-10-30 | nhat-ky-may-chu | Quản trị hệ thống > Nhật ký máy chủ | desktop 1280×800 | Tab tải file log và tìm theo mã request (desktop) | [c-1280x800.webp](2026-10-30-nhat-ky-may-chu/c-1280x800.webp) |
 | 2026-10-30 | nhat-ky-may-chu | Quản trị hệ thống > Nhật ký máy chủ | phone 390×844 | Tab tải file log và tìm theo mã request (điện thoại 390x844) | [e-390.webp](2026-10-30-nhat-ky-may-chu/e-390.webp) |
+| 2026-10-30 | thiet-lap-nhanh | Thiết lập nhanh > Nhân viên | desktop 1280×800 | Cột Phòng ban là ô chọn (desktop) | [e1.webp](2026-10-30-thiet-lap-nhanh/e1.webp) |
+| 2026-10-30 | thiet-lap-nhanh | Thiết lập nhanh > Bậc lương và ca làm | desktop 1280×800 | Cột Loại tính lương là ô chọn (desktop) | [f4.webp](2026-10-30-thiet-lap-nhanh/f4.webp) |
+| 2026-10-30 | thiet-lap-nhanh | Thiết lập nhanh > Bậc lương và ca làm | phone 390×844 | Bản điện thoại 390x844 | [m4.webp](2026-10-30-thiet-lap-nhanh/m4.webp) |
+| 2026-10-30 | thiet-lap-nhanh | Thiết lập nhanh > Nhân viên | phone 390×844 | Bản điện thoại 390x844 | [m5.webp](2026-10-30-thiet-lap-nhanh/m5.webp) |

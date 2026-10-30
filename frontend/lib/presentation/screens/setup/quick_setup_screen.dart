@@ -6,7 +6,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dialog_utils.dart';
 import '../../../core/utils/error_utils.dart';
 import '../../../core/utils/file_picker_excel_utils.dart';
+import '../../../data/services/company_feature_service.dart';
+import '../../../data/models/department_model.dart';
+import '../../../data/models/salary_grade.dart';
 import '../../../data/models/setup_progress.dart';
+import '../../../data/repositories/salary_grade_repository.dart';
+import '../../../data/services/department_service.dart';
+import '../../../data/services/position_service.dart';
 import '../../../data/repositories/setup_repository.dart';
 import '../../../data/repositories/universal_excel_repository.dart';
 import '../../../l10n/app_localizations.dart';
@@ -92,6 +98,13 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   final _setupRepo = SetupRepository();
   final _excelRepo = UniversalExcelRepository();
 
+  final _deptService = DepartmentService.instance;
+  final _positionService = PositionService.instance;
+  final _gradeRepo = SalaryGradeRepository();
+  List<DepartmentFlat> _depts = const [];
+  List<PositionModel> _positions = const [];
+  List<SalaryGrade> _grades = const [];
+
   SetupProgress? _progress;
   Map<String, List<ExcelColumnMeta>> _meta = const {};
   bool _loading = true;
@@ -113,6 +126,7 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
           await Future.wait([_setupRepo.getProgress(), _setupRepo.getColumns()]);
       if (!mounted) return;
       final progress = results[0] as SetupProgress;
+      _loadOptions();
       setState(() {
         _progress = progress;
         _meta = results[1] as Map<String, List<ExcelColumnMeta>>;
@@ -141,6 +155,30 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
       final p = await _setupRepo.getProgress();
       if (mounted) setState(() => _progress = p);
     } catch (_) {}
+    await _loadOptions();
+  }
+
+  /// Danh sách phòng ban / chức vụ / bậc lương đã có, để các cột tham chiếu trong bảng là ô chọn. Thiếu quyền xem thì để trống (vẫn dán / gõ được).
+  Future<void> _loadOptions() async {
+    Future<T> safe<T>(Future<T> f, T fallback) async {
+      try {
+        return await f;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    final r = await Future.wait([
+      safe<List<DepartmentFlat>>(_deptService.getFlat(), const []),
+      safe<List<PositionModel>>(_positionService.getAll(), const []),
+      safe<List<SalaryGrade>>(_gradeRepo.getAll(), const []),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _depts = r[0] as List<DepartmentFlat>;
+      _positions = r[1] as List<PositionModel>;
+      _grades = r[2] as List<SalaryGrade>;
+    });
   }
 
   void _showError(String msg) {
@@ -167,11 +205,40 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
         _ => '',
       };
 
+  List<GridOption> _deptOptions() => [for (final d in _depts) GridOption(d.code, '${d.code} — ${d.name}')];
+
+  List<GridOption> _payTypeOptions(AppLocalizations s) => [
+        GridOption('DAILY', s.payTypeDaily),
+        GridOption('HOURLY', s.payTypeHourly),
+        GridOption('MONTHLY', s.payTypeMonthly),
+        if (CompanyFeatureService.instance.piece) GridOption('PIECE', s.payTypePiece),
+      ];
+
   List<GridColumn> _columnsOf(_TableDef t) {
+    final s = AppLocalizations.of(context);
     final cols = _meta[t.type] ?? const <ExcelColumnMeta>[];
     return t.columns.map((k) {
       final found = cols.where((c) => c.key == k);
-      return GridColumn(key: k, label: found.isEmpty ? k : found.first.label);
+      final label = found.isEmpty ? k : found.first.label;
+      switch (k) {
+        case 'department.parentCode':
+          return GridColumn(key: k, label: label, options: _deptOptions(), alsoFromColumn: 'department.code');
+        case 'position.departmentCode':
+        case 'employee.departmentCode':
+          return GridColumn(key: k, label: label, options: _deptOptions());
+        case 'employee.positionCode':
+          return GridColumn(key: k, label: label, options: [
+            for (final p in _positions)
+              GridOption(p.code, p.common ? '${p.code} — ${p.name}' : '${p.code} — ${p.name} (${p.departmentName})'),
+          ]);
+        case 'employee.salaryGradeCode':
+          return GridColumn(key: k, label: label, options: [for (final g in _grades) GridOption(g.code, '${g.code} — ${g.name}')]);
+        case 'grade.payType':
+          return GridColumn(key: k, label: label, width: 170, options: _payTypeOptions(s));
+        case 'employee.joinDate':
+          return GridColumn(key: k, label: label, width: 170, isDate: true);
+      }
+      return GridColumn(key: k, label: label);
     }).toList();
   }
 
@@ -298,13 +365,46 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
     );
   }
 
+  int get _doneCount => _steps.where((st) => _progress?.isDone(st.key) ?? false).length;
+
+  Widget _progressBar({double height = 6}) => ClipRRect(
+        borderRadius: BorderRadius.circular(height),
+        child: LinearProgressIndicator(
+          value: _doneCount / _steps.length,
+          minHeight: height,
+          backgroundColor: AppTheme.surfaceAlt,
+          color: AppTheme.success,
+        ),
+      );
+
   Widget _stepList(AppLocalizations s) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(s.quickSetupIntro,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppTheme.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppTheme.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(Icons.rocket_launch_outlined, size: 18, color: AppTheme.primary),
+                const SizedBox(width: 8),
+                Text('$_doneCount/${_steps.length}',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              ]),
+              const SizedBox(height: 10),
+              _progressBar(),
+              const SizedBox(height: 10),
+              Text(s.quickSetupIntro, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
         for (var i = 0; i < _steps.length; i++)
           ListTile(
             selected: i == _stepIndex,
@@ -327,6 +427,13 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   }
 
   Widget _stepChips(AppLocalizations s) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      _chipRow(s),
+      _progressBar(height: 3),
+    ]);
+  }
+
+  Widget _chipRow(AppLocalizations s) {
     return SizedBox(
       height: 56,
       child: ListView.separated(
@@ -375,24 +482,24 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
             Expanded(child: _modeBody(s, step)),
           ],
           const SizedBox(height: 12),
+          Divider(height: 1, color: AppTheme.border),
+          const SizedBox(height: 12),
           Row(
             children: [
-              OutlinedButton(
-                onPressed:
-                    _stepIndex == 0 ? null : () => _goStep(_stepIndex - 1),
-                child: Text(s.quickSetupBack),
+              OutlinedButton.icon(
+                onPressed: _stepIndex == 0 ? null : () => _goStep(_stepIndex - 1),
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: Text(s.quickSetupBack),
               ),
               const Spacer(),
               if (!last && step.tables.isNotEmpty)
-                TextButton(
-                    onPressed: () => _goStep(_stepIndex + 1),
-                    child: Text(s.quickSetupSkip)),
+                TextButton(onPressed: () => _goStep(_stepIndex + 1), child: Text(s.quickSetupSkip)),
               const SizedBox(width: 8),
-              FilledButton(
-                onPressed: () => last
-                    ? context.go(AppRoutes.dashboard)
-                    : _goStep(_stepIndex + 1),
-                child: Text(last ? s.quickSetupFinish : s.quickSetupNext),
+              FilledButton.icon(
+                onPressed: () => last ? context.go(AppRoutes.dashboard) : _goStep(_stepIndex + 1),
+                icon: Icon(last ? Icons.check : Icons.arrow_forward, size: 18),
+                iconAlignment: IconAlignment.end,
+                label: Text(last ? s.quickSetupFinish : s.quickSetupNext),
               ),
             ],
           ),
@@ -402,17 +509,36 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   }
 
   Widget _companyStep(AppLocalizations s) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(s.quickSetupFormHint,
-            style: TextStyle(color: AppTheme.textSecondary)),
-        const SizedBox(height: 12),
-        OutlinedButton(
-          onPressed: () => context.go(AppRoutes.companySettings),
-          child: Text(s.companySettings),
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 560),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppTheme.background,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.border),
         ),
-      ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: AppTheme.tint(AppTheme.primary),
+              child: Icon(Icons.business_outlined, color: AppTheme.primary),
+            ),
+            const SizedBox(height: 14),
+            Text(s.quickSetupFormHint, style: TextStyle(color: AppTheme.textSecondary)),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => context.go(AppRoutes.companySettings),
+              icon: const Icon(Icons.settings_outlined, size: 18),
+              label: Text(s.companySettings),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -473,10 +599,22 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (existing > 0 && _mode == _Mode.grid)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(s.quickSetupExisting(existing),
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppTheme.tint(AppTheme.primary),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.info_outline, size: 16, color: AppTheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(s.quickSetupExisting(existing),
+                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 13)),
+              ),
+            ]),
           ),
         Expanded(
           child: Stack(fit: StackFit.expand, children: [

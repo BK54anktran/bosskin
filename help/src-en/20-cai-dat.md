@@ -13,7 +13,7 @@ Open **Company settings** (bottom of the menu). Two tabs: **General** and **Work
 
 Each step offers three ways to enter data:
 
-- **Table**: type straight into the table, or click **Paste from Excel** to paste a whole table copied from Excel / Google Sheets (columns separated by tabs). Click **Preview** to check, then **Confirm** to save.
+- **Table**: type straight into the table, or click **Paste from Excel** to paste a whole table copied from Excel / Google Sheets (columns separated by tabs). Click **Preview** to check, then **Confirm** to save. Reference columns (**Department**, **Parent department code**, **Position**, **Salary grade**, **Pay type**) are drop-downs filled from what already exists, and date columns have a calendar button, so you do not have to type codes.
 - **One by one**: open the matching management screen to add items with a form.
 - **Excel file**: download the template, fill it in and pick the file; there is still a preview step.
 

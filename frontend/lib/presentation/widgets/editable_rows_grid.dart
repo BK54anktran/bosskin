@@ -4,13 +4,32 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 
+/// Một lựa chọn của cột dạng danh sách: [value] là giá trị gửi lên máy chủ, [label] là chữ hiện trong ô chọn.
+class GridOption {
+  final String value;
+  final String label;
+  const GridOption(this.value, this.label);
+}
+
 /// Một cột của bảng nhập: [key] là khoá gửi lên máy chủ, [label] là đầu cột hiện cho người dùng.
+/// [options] != null → ô là ô chọn (combobox) thay vì gõ tay; [alsoFromColumn] thêm vào danh sách chọn các giá trị đang gõ ở cột khác
+/// của cùng bảng (vd. phòng ban cha có thể là phòng ban đang nhập trong cùng lượt). [isDate] → ô có nút chọn ngày (dd/MM/yyyy).
 class GridColumn {
   final String key;
   final String label;
   final double width;
+  final List<GridOption>? options;
+  final String? alsoFromColumn;
+  final bool isDate;
 
-  const GridColumn({required this.key, required this.label, this.width = 190});
+  const GridColumn({
+    required this.key,
+    required this.label,
+    this.width = 190,
+    this.options,
+    this.alsoFromColumn,
+    this.isDate = false,
+  });
 }
 
 /// Bảng nhập tại chỗ kiểu Excel: gõ từng ô hoặc dán cả bảng từ Excel / Google Sheets (nút "Dán từ Excel").
@@ -135,15 +154,133 @@ class EditableRowsGridState extends State<EditableRowsGrid> {
     }
   }
 
+  /// Đầu cột bỏ dấu (*) (đã có sao đỏ riêng) và, với ô chọn, bỏ phần ghi chú trong ngoặc (vd. "(DAILY/HOURLY/…)").
+  String _headerLabel(GridColumn c) {
+    var t = c.label.replaceAll(' (*)', '').replaceAll(' *', '');
+    if (c.options != null) t = t.replaceAll(RegExp(r'\s*\(.*?\)'), '');
+    return t;
+  }
+
+  static const _cellPad = EdgeInsets.symmetric(horizontal: 10, vertical: 9);
+
+  /// Các lựa chọn của ô: danh sách cố định của cột + giá trị đang gõ ở cột khác của bảng (nếu cột khai báo [GridColumn.alsoFromColumn]).
+  List<GridOption> _optionsFor(GridColumn col, int row) {
+    final base = List<GridOption>.of(col.options ?? const []);
+    final from = col.alsoFromColumn;
+    if (from == null) return base;
+    final j = widget.columns.indexWhere((c) => c.key == from);
+    if (j < 0) return base;
+    final seen = base.map((o) => o.value).toSet();
+    for (var r = 0; r < _rows.length; r++) {
+      if (r == row) continue;
+      final v = _rows[r][j].text.trim();
+      if (v.isNotEmpty && seen.add(v)) base.add(GridOption(v, v));
+    }
+    return base;
+  }
+
+  Widget _optionCell(int r, int i, GridColumn col) {
+    final ctrl = _rows[r][i];
+    final cur = ctrl.text.trim();
+    final items = <DropdownMenuItem<String>>[
+      DropdownMenuItem(value: '', child: Text('—', style: TextStyle(color: AppTheme.textMuted))),
+      for (final o in _optionsFor(col, r))
+        DropdownMenuItem(value: o.value, child: Text(o.label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+    ];
+    // Giá trị dán từ Excel không có trong danh sách vẫn hiện để người dùng thấy và đổi
+    if (cur.isNotEmpty && !items.any((e) => e.value == cur)) {
+      items.add(DropdownMenuItem(value: cur, child: Text(cur, maxLines: 1, overflow: TextOverflow.ellipsis)));
+    }
+    return DropdownButtonFormField<String>(
+      key: ValueKey('opt-$r-$i-$cur-${items.length}'),
+      initialValue: cur,
+      isExpanded: true,
+      isDense: true,
+      borderRadius: BorderRadius.circular(12),
+      decoration: const InputDecoration(isDense: true, contentPadding: _cellPad),
+      items: items,
+      onChanged: (v) {
+        ctrl.text = v ?? '';
+        setState(() {});
+      },
+    );
+  }
+
+  Future<void> _pickDate(TextEditingController ctrl) async {
+    final m = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$').firstMatch(ctrl.text.trim());
+    DateTime initial = DateTime.now();
+    if (m != null) {
+      initial = DateTime(int.parse(m.group(3)!), int.parse(m.group(2)!), int.parse(m.group(1)!));
+    }
+    final d = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1950),
+      lastDate: DateTime(2100),
+    );
+    if (d == null || !mounted) return;
+    ctrl.text = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    setState(() {});
+  }
+
+  Widget _cell(int r, int i) {
+    final col = widget.columns[i];
+    if (col.options != null) return _optionCell(r, i, col);
+    return TextField(
+      controller: _rows[r][i],
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding: _cellPad,
+        suffixIcon: col.isDate
+            ? IconButton(
+                icon: Icon(Icons.calendar_today_outlined, size: 16, color: AppTheme.textSecondary),
+                onPressed: () => _pickDate(_rows[r][i]),
+              )
+            : null,
+        suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 32),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     final filled = _rows.where((r) => !_isBlank(r)).length;
     final tableWidth = 44.0 + widget.columns.fold<double>(0, (sum, c) => sum + c.width);
+    final submit = FilledButton.icon(
+      onPressed: filled == 0 || _busy ? null : _submit,
+      icon: _busy
+          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(Icons.fact_check_outlined, size: 18),
+      label: Text(widget.submitLabel),
+    );
+    final count = Text(s.quickSetupRowCount(filled),
+        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13, fontWeight: FontWeight.w600));
+    final tools = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        OutlinedButton.icon(
+            onPressed: () => setState(() => _addRows(5)),
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(s.quickSetupAddRows)),
+        OutlinedButton.icon(
+            onPressed: _paste,
+            icon: const Icon(Icons.content_paste_outlined, size: 18),
+            label: Text(s.quickSetupPaste)),
+        TextButton(onPressed: filled == 0 ? null : clear, child: Text(s.quickSetupClearRows)),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(s.quickSetupGridHint, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+        Row(children: [
+          Icon(Icons.edit_note_outlined, size: 18, color: AppTheme.textSecondary),
+          const SizedBox(width: 6),
+          Expanded(child: Text(s.quickSetupGridHint, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13))),
+        ]),
         const SizedBox(height: 10),
         Expanded(
           child: Container(
@@ -170,11 +307,17 @@ class EditableRowsGridState extends State<EditableRowsGrid> {
                               width: c.width,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                                child: Text(c.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
+                                child: Row(children: [
+                                  Flexible(
+                                    child: Text(_headerLabel(c),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textSecondary)),
+                                  ),
+                                  if (c.label.contains('*'))
+                                    const Text(' *', style: TextStyle(color: AppTheme.error, fontWeight: FontWeight.w700)),
+                                ]),
                               ),
                             ),
                         ],
@@ -184,9 +327,11 @@ class EditableRowsGridState extends State<EditableRowsGrid> {
                     Expanded(
                       child: ListView.builder(
                         itemCount: _rows.length,
-                        itemBuilder: (_, r) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 3),
+                        itemBuilder: (_, r) => Container(
+                          color: r.isOdd ? AppTheme.surface : AppTheme.background,
+                          padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               SizedBox(
                                 width: 44,
@@ -199,11 +344,7 @@ class EditableRowsGridState extends State<EditableRowsGrid> {
                                   width: widget.columns[i].width,
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                                    child: TextField(
-                                      controller: _rows[r][i],
-                                      onChanged: (_) => setState(() {}),
-                                      decoration: const InputDecoration(isDense: true),
-                                    ),
+                                    child: _cell(r, i),
                                   ),
                                 ),
                             ],
@@ -217,24 +358,17 @@ class EditableRowsGridState extends State<EditableRowsGrid> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton(onPressed: () => setState(() => _addRows(5)), child: Text(s.quickSetupAddRows)),
-            OutlinedButton(onPressed: _paste, child: Text(s.quickSetupPaste)),
-            TextButton(onPressed: filled == 0 ? null : clear, child: Text(s.quickSetupClearRows)),
-            Text(s.quickSetupRowCount(filled), style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-            FilledButton(
-              onPressed: filled == 0 || _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(widget.submitLabel),
-            ),
-          ],
-        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(builder: (context, c) {
+          if (c.maxWidth >= 620) {
+            return Row(children: [Expanded(child: tools), count, const SizedBox(width: 12), submit]);
+          }
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            tools,
+            const SizedBox(height: 10),
+            Row(children: [count, const Spacer(), submit]),
+          ]);
+        }),
       ],
     );
   }
