@@ -2806,4 +2806,10 @@
   "@kpiSelectedCount": {"placeholders": {"n": {"type": "String"}}},
   "kpiAssignSkippedTitle": "Đã gán {created} người, bỏ qua {skipped}",
   "@kpiAssignSkippedTitle": {"placeholders": {"created": {"type": "String"}, "skipped": {"type": "String"}}}
+  ,"adminTabLogs": "Nhật ký máy chủ"
+  ,"adminLogsNone": "Máy chủ chưa ghi log ra file"
+  ,"adminLogsDownload": "Tải về"
+  ,"adminLogsSearch": "Tìm"
+  ,"adminLogsSearchHint": "Mã request hoặc chữ cần tìm"
+  ,"adminLogsEmpty": "Không có bản ghi khớp"
 }

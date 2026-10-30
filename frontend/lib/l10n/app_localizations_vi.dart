@@ -8245,4 +8245,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String kpiAssignSkippedTitle(String created, String skipped) {
     return 'Đã gán $created người, bỏ qua $skipped';
   }
+
+  @override
+  String get adminTabLogs => 'Nhật ký máy chủ';
+
+  @override
+  String get adminLogsNone => 'Máy chủ chưa ghi log ra file';
+
+  @override
+  String get adminLogsDownload => 'Tải về';
+
+  @override
+  String get adminLogsSearch => 'Tìm';
+
+  @override
+  String get adminLogsSearchHint => 'Mã request hoặc chữ cần tìm';
+
+  @override
+  String get adminLogsEmpty => 'Không có bản ghi khớp';
 }
