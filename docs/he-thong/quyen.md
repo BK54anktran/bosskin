@@ -119,10 +119,10 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `PIECE_SELF` | Ghi và xem sản lượng của chính mình |  |  |  |
-| `PIECE_VIEW` | Xem sản lượng của nhân viên (theo phạm vi phòng ban) |  |  |  |
-| `PIECE_EDIT` | Ghi hộ, sửa và duyệt sản lượng | `PIECE_VIEW` |  |  |
-| `PIECE_MANAGE` | Quản lý sản phẩm, đơn giá và bật / tắt lương theo sản phẩm | `PIECE_VIEW` | 1 |  |
+| `PIECE_SELF` | Ghi và xem sản lượng của chính mình |  |  | nav_access, permission_labels, piece_entries_tab |
+| `PIECE_VIEW` | Xem sản lượng của nhân viên (theo phạm vi phòng ban) |  |  | nav_access, permission_labels, piece_entries_tab, roles_screen |
+| `PIECE_EDIT` | Ghi hộ, sửa và duyệt sản lượng | `PIECE_VIEW` |  | permission_labels, piece_entries_tab |
+| `PIECE_MANAGE` | Quản lý sản phẩm, đơn giá và bật / tắt lương theo sản phẩm | `PIECE_VIEW` | 1 | company_settings_screen, nav_access, permission_labels, piece_screen |
 
 ## REPORT
 
