@@ -872,6 +872,162 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Người phụ thuộc: xuất chung → nhập lại không đổi; sửa trạng thái, thêm người mới, DELETE xoá mềm")
+    void dependents() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(2);
+        api.post(c.adminToken, "/api/v1/dependents", Map.of("employeeId", e.id(), "fullName", "Con Một", "relationship", "CHILD",
+            "deductionFrom", "2026-01-15", "registrationStatus", "PENDING")).expectOk();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("dependent")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Dependents");
+            assertThat(sh).as("sheet người phụ thuộc").isNotNull();
+            int nameCol = col(sh, 0, "Dependent Full Name (*)");
+            Row row = rowWhere(sh, nameCol, "Con Một");
+            set(row, col(sh, 0, "Registration (NOT_REGISTERED/PENDING/REGISTERED)"), "REGISTERED");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Employee Code (*)"), e.code());
+            set(n, nameCol, "Con Hai");
+            set(n, col(sh, 0, "Relationship (CHILD/SPOUSE/PARENT/OTHER)"), "CHILD");
+            set(n, col(sh, 0, "Deduction From Month (*)"), "01/03/2026");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(2);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT registration_status FROM employee_dependents WHERE company_id = ? AND full_name = 'Con Một' AND deleted = 0", c.id))
+            .isEqualTo("REGISTERED");
+        assertThat(one("SELECT CONCAT(deduction_from, '|', registration_status) FROM employee_dependents WHERE company_id = ? AND full_name = 'Con Hai' AND deleted = 0", c.id))
+            .isEqualTo("2026-03-01|PENDING");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Dependents");
+            set(rowWhere(sh, col(sh, 0, "Dependent Full Name (*)"), "Con Hai"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM employee_dependents WHERE company_id = ? AND full_name = 'Con Hai' AND deleted = 0", c.id)).isEqualTo("0");
+    }
+
+    @Test
+    @DisplayName("Quá trình công tác: xuất chung → nhập lại không đổi; thêm mốc tương lai, sửa mốc có sẵn bị từ chối, DELETE mốc chưa tới ngày")
+    void jobHistories() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(2);
+        String deptCode = one("SELECT d.code FROM employees e JOIN departments d ON d.id = e.department_id WHERE e.id = ?", e.id());
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("job_history")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        String future = java.time.LocalDate.now().plusMonths(2).withDayOfMonth(1).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        byte[] added = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Job History");
+            assertThat(sh).as("sheet quá trình công tác").isNotNull();
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Employee Code (*)"), e.code());
+            set(n, col(sh, 0, "Effective From (*)"), future);
+            set(n, col(sh, 0, "Change Type (HIRE/TRANSFER/PROMOTION/SALARY_CHANGE/MANAGER_CHANGE/OTHER)"), "TRANSFER");
+            set(n, col(sh, 0, "Department Code (*)"), deptCode);
+            set(n, col(sh, 0, "Note"), "Điều chuyển thử");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", added);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(1);
+        doImport(c, "/api/v1/excel/import", added);
+        assertThat(one("SELECT COUNT(*) FROM employee_job_histories WHERE employee_id = ? AND change_type = 'TRANSFER' AND deleted = 0", e.id())).isEqualTo("1");
+
+        // Sửa mốc đã có (đổi ghi chú) → bị từ chối
+        byte[] edited = edit(added, wb -> {
+            Sheet sh = wb.getSheet("Job History");
+            Row row = rowWhere(sh, col(sh, 0, "Effective From (*)"), future);
+            set(row, col(sh, 0, "Note"), "Đổi ghi chú");
+        });
+        JsonNode bad = preview(c, "/api/v1/excel/preview-import", edited);
+        assertThat(bad.toString()).contains("error.job_history.exists");
+
+        byte[] del = edit(added, wb -> {
+            Sheet sh = wb.getSheet("Job History");
+            set(rowWhere(sh, col(sh, 0, "Effective From (*)"), future), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM employee_job_histories WHERE employee_id = ? AND change_type = 'TRANSFER' AND deleted = 0", e.id())).isEqualTo("0");
+    }
+
+    @Test
+    @DisplayName("Hợp đồng + phụ cấp: xuất chung → nhập lại không đổi; sửa chức danh, thêm hợp đồng, thay bộ phụ cấp; DELETE bị từ chối")
+    void contracts() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(2);
+        var e2 = c.emp(3);
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("employeeId", e.id()); body.put("contractNo", "HD-X1"); body.put("contractType", "INDEFINITE"); body.put("status", "ACTIVE");
+        body.put("signDate", "2026-01-01"); body.put("startDate", "2026-01-01"); body.put("baseSalary", 10_000_000);
+        body.put("allowances", List.of(Map.of("code", "LUNCH", "name", "Ăn trưa", "amount", 730_000, "insurable", false, "taxable", false)));
+        api.post(c.adminToken, "/api/v1/contracts", body).expectOk();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("labor_contract", "contract_allowance")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Contracts");
+            assertThat(sh).as("sheet hợp đồng").isNotNull();
+            int noCol = col(sh, 0, "Contract No (*)");
+            set(rowWhere(sh, noCol, "HD-X1"), col(sh, 0, "Job Title"), "Trưởng nhóm");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, noCol, "HD-X2");
+            set(n, col(sh, 0, "Employee Code (*)"), e2.code());
+            set(n, col(sh, 0, "Type (PROBATION/FIXED_TERM/INDEFINITE/SEASONAL/SERVICE) (*)"), "INDEFINITE");
+            set(n, col(sh, 0, "Status (DRAFT/ACTIVE/TERMINATED)"), "DRAFT");
+            set(n, col(sh, 0, "Start Date (yyyy-mm-dd) (*)"), "2026-02-01");
+            set(n, col(sh, 0, "Base Salary (*)"), "8000000");
+            Sheet al = wb.getSheet("Allowances");
+            assertThat(al).as("sheet phụ cấp").isNotNull();
+            Row a = al.createRow(al.getLastRowNum() + 1);
+            set(a, col(al, 0, "Command"), "MERGE");
+            set(a, col(al, 0, "Contract No (*)"), "HD-X1");
+            set(a, col(al, 0, "Allowance Code (*)"), "XANG");
+            set(a, col(al, 0, "Allowance Name (*)"), "Xăng xe");
+            set(a, col(al, 0, "Amount (*)"), "300000");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT position_title FROM labor_contracts WHERE company_id = ? AND contract_no = 'HD-X1' AND deleted = 0", c.id)).isEqualTo("Trưởng nhóm");
+        assertThat(one("SELECT COUNT(*) FROM labor_contracts WHERE company_id = ? AND contract_no = 'HD-X2' AND deleted = 0", c.id)).isEqualTo("1");
+        assertThat(one("SELECT COUNT(*) FROM contract_allowances a JOIN labor_contracts k ON k.id = a.contract_id WHERE k.contract_no = 'HD-X1' AND k.company_id = ? AND a.appendix_id IS NULL", c.id))
+            .isEqualTo("2");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Contracts");
+            set(rowWhere(sh, col(sh, 0, "Contract No (*)"), "HD-X2"), col(sh, 0, "Command"), "DELETE");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", del).toString()).contains("error.contract.import_delete_unsupported");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();

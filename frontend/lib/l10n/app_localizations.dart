@@ -15408,6 +15408,30 @@ abstract class AppLocalizations {
   /// **'Loại tài liệu'**
   String get excelModuleDocumentType;
 
+  /// No description provided for @excelModuleDependent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người phụ thuộc'**
+  String get excelModuleDependent;
+
+  /// No description provided for @excelModuleJobHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá trình công tác'**
+  String get excelModuleJobHistory;
+
+  /// No description provided for @excelModuleContract.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hợp đồng lao động'**
+  String get excelModuleContract;
+
+  /// No description provided for @excelModuleContractAllowance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ cấp hợp đồng'**
+  String get excelModuleContractAllowance;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

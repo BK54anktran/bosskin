@@ -509,6 +509,59 @@ public class ContractService {
         return result;
     }
 
+    /** Kết quả một dòng nhập qua Excel chung: {@code error} (mã lỗi) hoặc {@code diff} (null = tạo mới, "" = không đổi, còn lại = mô tả thay đổi). */
+    public record RowOutcome(String error, String diff) {
+        public static RowOutcome error(String e) { return new RowOutcome(e, null); }
+        public static RowOutcome ok(String diff) { return new RowOutcome(null, diff); }
+    }
+
+    /**
+     * Xử lý MỘT dòng hợp đồng cho Excel chung, báo lỗi theo dòng. Gọi các hàm cùng lớp (không qua proxy) nên lỗi được bắt ở đây
+     * không đánh dấu giao dịch của lượt nhập là rollback-only. {@code dryRun} chỉ kiểm tra + tính khác biệt.
+     */
+    public RowOutcome processRow(Long companyId, User user, ContractDTO.ImportRow row, boolean dryRun) {
+        try {
+            List<ContractDTO.ImportDiff> diffs = previewImport(companyId, user.getId(), List.of(row), null);
+            if (diffs.isEmpty()) return RowOutcome.error("error.contract.import_employee_required|");
+            ContractDTO.ImportDiff d = diffs.get(0);
+            if (!dryRun && !"NO_CHANGE".equals(d.getAction())) importFromExcel(companyId, user, List.of(row), null);
+            if ("CREATE".equals(d.getAction())) return RowOutcome.ok(null);
+            if ("NO_CHANGE".equals(d.getAction())) return RowOutcome.ok("");
+            return RowOutcome.ok(d.getChanges().stream().map(c -> "excel.col.contract." + changeKey(c.getField()) + ":" + nz(c.getOldValue()) + "→" + nz(c.getNewValue()))
+                .collect(java.util.stream.Collectors.joining(",")));
+        } catch (ResponseStatusException e) {
+            return RowOutcome.error(e.getReason());
+        }
+    }
+
+    private static String changeKey(String field) {
+        return switch (field) {
+            case "contractType" -> "type";
+            case "allowances" -> "no";
+            default -> field;
+        };
+    }
+
+    /** Thay trọn bộ phụ cấp gốc của một hợp đồng (Excel chung: các dòng cùng số hợp đồng = bộ phụ cấp mới). */
+    public RowOutcome processAllowances(Long companyId, User user, String contractNo, List<ContractDTO.Allowance> list, boolean dryRun) {
+        try {
+            LaborContract c = repository.findByCompanyIdAndContractNoAndDeletedFalse(companyId, contractNo)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.contract.import_allowance_unknown|" + contractNo));
+            requireScope(user.getId(), c.getEmployee());
+            validateAllowances(list);
+            String before = allowanceText(toAllowanceDtos(contractLevel(c.getId())));
+            if (before.equals(allowanceText(list))) return RowOutcome.ok("");
+            if (!dryRun) {
+                replaceContractAllowances(c, list);
+                syncEmployeeSalary(c.getEmployee());
+                audit.log("CONTRACT_ALLOWANCE_IMPORT").entity("CONTRACT", c.getId()).summary(contractNo).save();
+            }
+            return RowOutcome.ok("excel.col.allowance.code");
+        } catch (ResponseStatusException e) {
+            return RowOutcome.error(e.getReason());
+        }
+    }
+
     private record ParsedRow(String contractNo, Employee employee, LaborContract.Type type, LaborContract.Status status,
                              LocalDate signDate, LocalDate startDate, LocalDate endDate, BigDecimal baseSalary,
                              BigDecimal insuranceSalary, String positionTitle, String note) {}

@@ -8352,6 +8352,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModuleDocumentType => 'Loại tài liệu';
 
   @override
+  String get excelModuleDependent => 'Người phụ thuộc';
+
+  @override
+  String get excelModuleJobHistory => 'Quá trình công tác';
+
+  @override
+  String get excelModuleContract => 'Hợp đồng lao động';
+
+  @override
+  String get excelModuleContractAllowance => 'Phụ cấp hợp đồng';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override
