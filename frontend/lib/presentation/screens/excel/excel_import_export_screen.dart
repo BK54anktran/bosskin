@@ -235,10 +235,6 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
                   onClearResult: () => setState(() => _lastResult = null),
                   s: s,
                 ),
-                if (AuthService.instance.currentUser?.hasFeature('AI_PACK') ?? false) ...[
-                  const SizedBox(height: 20),
-                  const PermissionGuard(permission: 'EXCEL_IMPORT', child: _AiPackCard()),
-                ],
                 const SizedBox(height: 20),
                 _HistoryCard(
                   key: _historyKey,
@@ -254,48 +250,9 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
   }
 }
 
-// ── AI pack card ──────────────────────────────────────────────────────────────
-
-class _AiPackCard extends StatelessWidget {
-  const _AiPackCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppTheme.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.auto_awesome_outlined, color: AppTheme.secondary),
-            const SizedBox(width: 10),
-            Text(s.aiPackTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ]),
-          const SizedBox(height: 14),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            FilledButton.icon(
-              onPressed: () => showAiPackDialog(context),
-              icon: const Icon(Icons.upload_file_outlined, size: 18),
-              label: Text(s.aiPackBuild),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => showAiJsonImportDialog(context),
-              icon: const Icon(Icons.download_outlined, size: 18),
-              label: Text(s.aiPackImportTitle),
-            ),
-          ]),
-        ]),
-      ),
-    );
-  }
-}
-
 // ── Export card ───────────────────────────────────────────────────────────────
+
+bool get _aiPackEnabled => AuthService.instance.currentUser?.hasFeature('AI_PACK') ?? false;
 
 class _ExportCard extends StatelessWidget {
   final List<_TypeEntry> allTypes;
@@ -333,7 +290,22 @@ class _ExportCard extends StatelessWidget {
             Text(s.excelExportTitle,
                 style: const TextStyle(
                     fontSize: 16, fontWeight: FontWeight.bold)),
-            const Spacer(),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (_aiPackEnabled)
+                    PermissionGuard(
+                      permission: 'EXCEL_IMPORT',
+                      child: OutlinedButton.icon(
+                        onPressed: () => showAiPackDialog(context),
+                        icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                        label: Text(s.aiPackTitle),
+                      ),
+                    ),
             MouseRegion(
               cursor: SystemMouseCursors.click,
               child: FilledButton.icon(
@@ -347,6 +319,9 @@ class _ExportCard extends StatelessWidget {
                 label: Text(selectedTypes.isEmpty
                     ? s.excelExportButton
                     : s.excelExportButtonN(selectedTypes.length)),
+              ),
+            ),
+                ],
               ),
             ),
           ]),
@@ -463,6 +438,12 @@ class _ImportCard extends StatelessWidget {
             permission: 'EXCEL_IMPORT',
             child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               const ExcelTemplateButton(path: '/excel/template'),
+              if (_aiPackEnabled)
+                OutlinedButton.icon(
+                  onPressed: () => showAiJsonImportDialog(context),
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                  label: Text(s.aiPackImportTitle),
+                ),
               Text(s.excelTemplateIntro, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             ]),
           ),
