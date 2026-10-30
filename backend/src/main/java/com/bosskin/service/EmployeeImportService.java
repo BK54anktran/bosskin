@@ -270,6 +270,7 @@ public class EmployeeImportService {
         List<Employee> toUpdate = new ArrayList<>();
         List<com.bosskin.entity.User> toCreateUsers = new ArrayList<>();
         Map<Employee, JobHistoryService.Snapshot> beforeMap = new LinkedHashMap<>();
+        List<EmployeeDTO.ImportRow> managerRows = new ArrayList<>(); // dòng đã được xử lý và có mã quản lý
 
         for (EmployeeDTO.ImportRow row : rows) {
             if (isBlank(row.getFullName()) && isBlank(row.getEmployeeCode())) continue;
@@ -279,6 +280,7 @@ public class EmployeeImportService {
                 Department dept = deptMap.get(row.getDepartmentCode().trim().toUpperCase());
                 if (dept == null || !scopeIds.contains(dept.getId())) continue;
             }
+            if (!isBlank(row.getEmployeeCode()) && !isBlank(row.getManagerCode())) managerRows.add(row);
 
             String code = row.getEmployeeCode() == null ? null : row.getEmployeeCode().trim();
             Employee emp = code == null ? null : existing.get(code);
@@ -373,8 +375,12 @@ public class EmployeeImportService {
         userRepo.saveAll(toCreateUsers);
         beforeMap.forEach((e, before) -> jobHistoryService.recordIfChanged(e, before, userId));
         // Quản lý trực tiếp: gán SAU khi mọi nhân viên của file đã có trong CSDL (quản lý có thể ở dòng sau). Ô trống = giữ nguyên.
-        for (EmployeeDTO.ImportRow row : rows) {
-            if (isBlank(row.getEmployeeCode()) || isBlank(row.getManagerCode())) continue;
+        // Chỉ dòng đã được xử lý (trong phạm vi phòng ban). Dòng không hợp lệ (mã lạ / tự quản lý / vòng) bị bỏ qua — xem trước đã cảnh báo —
+        // vì ném lỗi ở đây sẽ rollback cả file.
+        Set<String> codesInFile = new HashSet<>();
+        for (EmployeeDTO.ImportRow r : managerRows) codesInFile.add(r.getEmployeeCode().trim().toUpperCase());
+        for (EmployeeDTO.ImportRow row : managerRows) {
+            if (managerProblem(companyId, row.getEmployeeCode().trim(), row, codesInFile) != null) continue;
             applyManager(companyId, userId, row.getEmployeeCode(), row.getManagerCode());
         }
     }
