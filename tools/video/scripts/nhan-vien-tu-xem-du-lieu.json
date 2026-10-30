@@ -49,16 +49,16 @@
    "title": "Mọi việc của mình trong ứng dụng",
    "clip": "happy-man-texting-on-his-smartphone-41174",
    "say": [
-    "Phép còn lại, ca làm, đơn đã gửi đều nằm trong ứng dụng.",
+    "Phép còn lại, đơn đã gửi, phiếu lương đều nằm trong ứng dụng.",
     "Đơn chờ duyệt hay đã duyệt cũng xem được."
    ],
    "caption": [
-    "Phép còn lại, ca làm, đơn đã gửi đều nằm trong ứng dụng.",
+    "Phép còn lại, đơn đã gửi, phiếu lương đều nằm trong ứng dụng.",
     "Đơn chờ duyệt hay đã duyệt cũng xem được."
    ],
    "card": {
     "type": "image",
-    "src": "help/img/home-employee.webp"
+    "src": "help/img/leave-balance.webp"
    }
   },
   {

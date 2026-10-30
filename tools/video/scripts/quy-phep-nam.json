@@ -46,7 +46,7 @@
    }
   },
   {
-   "title": "Phép cộng tự động",
+   "title": "Cộng tự động, cấp thủ công",
    "clip": "calculating-expenses-and-profit-47007",
    "say": [
     "Phép có thể cộng tự động theo quy tắc công ty đặt.",
@@ -58,7 +58,13 @@
    ],
    "card": {
     "type": "image",
-    "src": "help/img/leave-accrual.webp"
+    "src": "help/img/leave-grant.webp",
+    "crop": [
+     0.22,
+     0.16,
+     0.78,
+     0.84
+    ]
    }
   },
   {

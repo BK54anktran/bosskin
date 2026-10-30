@@ -64,23 +64,23 @@
    ],
    "card": {
     "type": "image",
-    "src": "help/img/swap-approve.webp"
+    "src": "help/img/shift-assign.webp"
    }
   },
   {
-   "title": "Có lịch sử để xem lại",
+   "title": "Duyệt cùng các đơn khác",
    "clip": "man-working-on-his-laptop-308",
    "say": [
-    "Mọi yêu cầu đổi ca đều có lịch sử để xem lại.",
+    "Quản lý trực tiếp xem đơn đổi ca cùng các đơn khác của nhóm.",
     "Bảng công khớp với người thực sự làm ca đó."
    ],
    "caption": [
-    "Mọi yêu cầu đổi ca đều có lịch sử để xem lại.",
+    "Quản lý trực tiếp xem đơn đổi ca cùng các đơn khác của nhóm.",
     "Bảng công khớp với người thực sự làm ca đó."
    ],
    "card": {
     "type": "image",
-    "src": "help/img/swaps.webp"
+    "src": "help/img/team-approvals.webp"
    }
   },
   {
