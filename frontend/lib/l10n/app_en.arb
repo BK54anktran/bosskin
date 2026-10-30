@@ -2806,7 +2806,6 @@
   ,"adminLogsSearch": "Search"
   ,"adminLogsSearchHint": "Request ID or text to find"
   ,"adminLogsEmpty": "No matching entries"
-  ,"quickSetupModeAi": "AI"
   ,"aiPackTitle": "Create a pack for AI"
   ,"aiPackMode": "Purpose"
   ,"aiPackModeSetup": "New setup"
@@ -2831,7 +2830,5 @@
   ,"aiPackReviewConsent": "I have reviewed the result and take responsibility for importing it"
   ,"aiPackImported": "{n} rows imported"
   ,"@aiPackImported": {"placeholders": {"n": {"type": "String"}}}
-  ,"aiPackStep1": "1. Create the pack and give it to the AI"
-  ,"aiPackStep2": "2. Paste the result the AI returns"
   ,"aiPackAttachNote": "Have an old Excel file? Attach it with the pack when you send it to the AI so it can convert it."
 }

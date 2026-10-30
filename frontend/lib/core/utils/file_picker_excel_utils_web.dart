@@ -6,7 +6,7 @@ Future<({Uint8List bytes, String filename})?> pickExcelFile() async {
   final completer = Completer<({Uint8List bytes, String filename})?>();
 
   final input = html.FileUploadInputElement()
-    ..accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    ..accept = '.xlsx,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
   input.onChange.listen((event) async {
     final file = input.files?.first;

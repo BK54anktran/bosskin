@@ -8288,9 +8288,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminLogsEmpty => 'No matching entries';
 
   @override
-  String get quickSetupModeAi => 'AI';
-
-  @override
   String get aiPackTitle => 'Create a pack for AI';
 
   @override
@@ -8361,12 +8358,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiPackImported(String n) {
     return '$n rows imported';
   }
-
-  @override
-  String get aiPackStep1 => '1. Create the pack and give it to the AI';
-
-  @override
-  String get aiPackStep2 => '2. Paste the result the AI returns';
 
   @override
   String get aiPackAttachNote =>

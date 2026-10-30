@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dialog_utils.dart';
 import '../../../core/utils/error_utils.dart';
 import '../../../core/utils/file_picker_excel_utils.dart';
+import '../../../data/services/auth_service.dart';
 import '../../../data/services/company_feature_service.dart';
 import '../../../data/models/department_model.dart';
 import '../../../data/models/salary_grade.dart';
@@ -16,6 +17,8 @@ import '../../../data/services/position_service.dart';
 import '../../../data/repositories/setup_repository.dart';
 import '../../../data/repositories/universal_excel_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../widgets/ai_json_import_dialog.dart';
+import '../../widgets/ai_pack_dialog.dart';
 import '../../widgets/editable_rows_grid.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/excel_template_button.dart';
@@ -150,6 +153,8 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
     }
   }
 
+  bool get _aiEnabled => AuthService.instance.currentUser?.hasFeature('AI_PACK') ?? false;
+
   Future<void> _refreshProgress() async {
     try {
       final p = await _setupRepo.getProgress();
@@ -281,6 +286,10 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
     final file = await pickExcelFile();
     if (file == null || !mounted) return;
     try {
+      if (looksLikeAiJson(file.bytes)) {
+        if (await showAiJsonFilePreview(context, file.bytes)) await _refreshProgress();
+        return;
+      }
       final diffs = await _excelRepo.previewImport(file.bytes, file.filename);
       if (!mounted) return;
       await showInstantDialog<bool>(
@@ -644,6 +653,13 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
                 ExcelTemplateButton(
                     path: '/excel/template',
                     query: {'types': step.tables.map((t) => t.type).toList()}),
+                if (_aiEnabled)
+                  OutlinedButton.icon(
+                    onPressed: () => showAiPackDialog(context,
+                        scope: step.tables.map((t) => t.type).toList(), mode: 'SETUP'),
+                    icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                    label: Text(s.aiPackTitle),
+                  ),
                 FilledButton(
                     onPressed: _pickAndPreviewFile,
                     child: Text(s.quickSetupModeExcel)),

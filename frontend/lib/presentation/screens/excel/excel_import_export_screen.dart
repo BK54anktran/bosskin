@@ -8,6 +8,9 @@ import '../../../core/utils/file_picker_excel_utils.dart';
 import '../../../core/utils/file_saver_utils.dart';
 import '../../../data/repositories/universal_excel_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../data/services/auth_service.dart';
+import '../../widgets/ai_json_import_dialog.dart';
+import '../../widgets/ai_pack_dialog.dart';
 import '../../widgets/export_options_dialog.dart';
 import '../../widgets/excel_template_button.dart';
 import '../../widgets/permission_guard.dart';
@@ -123,6 +126,14 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     if (file == null) return;
     setState(() => _previewing = true);
     try {
+      if (looksLikeAiJson(file.bytes)) {
+        final done = await showAiJsonFilePreview(context, file.bytes);
+        if (done && mounted) {
+          setState(() => _pickedFile = null);
+          _historyKey.currentState?.reload();
+        }
+        return;
+      }
       final diffs = await _repo.previewImport(file.bytes, file.filename);
       if (!mounted) return;
       await showInstantDialog<bool>(
@@ -224,6 +235,10 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
                   onClearResult: () => setState(() => _lastResult = null),
                   s: s,
                 ),
+                if (AuthService.instance.currentUser?.hasFeature('AI_PACK') ?? false) ...[
+                  const SizedBox(height: 20),
+                  const PermissionGuard(permission: 'EXCEL_IMPORT', child: _AiPackCard()),
+                ],
                 const SizedBox(height: 20),
                 _HistoryCard(
                   key: _historyKey,
@@ -234,6 +249,47 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ── AI pack card ──────────────────────────────────────────────────────────────
+
+class _AiPackCard extends StatelessWidget {
+  const _AiPackCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppTheme.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.auto_awesome_outlined, color: AppTheme.secondary),
+            const SizedBox(width: 10),
+            Text(s.aiPackTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ]),
+          const SizedBox(height: 14),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton.icon(
+              onPressed: () => showAiPackDialog(context),
+              icon: const Icon(Icons.upload_file_outlined, size: 18),
+              label: Text(s.aiPackBuild),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => showAiJsonImportDialog(context),
+              icon: const Icon(Icons.download_outlined, size: 18),
+              label: Text(s.aiPackImportTitle),
+            ),
+          ]),
+        ]),
       ),
     );
   }
