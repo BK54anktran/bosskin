@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Dựng trang giới thiệu công ty (corporate) BossKin: landing/corporate/index.html (vi) + landing/corporate/en/index.html (en)
-từ MỘT bảng nội dung ở file này. CSS / JS nằm cạnh (landing/corporate/corporate.css, corporate.js).
+"""Dựng trang giới thiệu công ty (corporate) BossKin: landing/company/index.html (vi) + landing/company/en/index.html (en)
+từ MỘT bảng nội dung ở file này. CSS / JS nằm cạnh (landing/company/corporate.css, corporate.js).
 
     python3 tools/landing/build_corporate.py          # dựng lại
     python3 tools/landing/build_corporate.py --check  # CI: báo nếu file dựng lệch nguồn
@@ -15,11 +15,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_topics
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-OUT = {'vi': os.path.join(ROOT, 'landing', 'corporate', 'index.html'),
-       'en': os.path.join(ROOT, 'landing', 'corporate', 'en', 'index.html')}
+OUT = {'vi': os.path.join(ROOT, 'landing', 'company', 'index.html'),
+       'en': os.path.join(ROOT, 'landing', 'company', 'en', 'index.html')}
 SITE = 'https://bosskin.io.vn'
 APP = 'https://app.bosskin.io.vn/login'
-URL = {'vi': f'{SITE}/corporate/', 'en': f'{SITE}/corporate/en/'}
+URL = {'vi': f'{SITE}/company/', 'en': f'{SITE}/company/en/'}
 E = html.escape
 
 # ---- biểu tượng đường nét (viewBox 48×48), mỗi sản phẩm một nhận diện riêng
@@ -49,14 +49,14 @@ ABOUT_GLYPH = ['<circle cx="48" cy="48" r="34"/><circle cx="48" cy="48" r="18"/>
 
 RES = {  # sản phẩm → ảnh minh hoạ (ảnh app thật, hiển thị đơn sắc bằng CSS)
     'hrm': ('/assets/man-tong-quan-w800.webp', 800, 450),
-    'workflow': ('/corporate/img/workflow.webp', 1280, 800),
+    'workflow': ('/company/img/workflow.webp', 1280, 800),
     'app': ('/assets/dt-cham-cong-w360.webp', 360, 779),
 }
 
 # ======================================================================= NỘI DUNG
 C = {}
 C['vi'] = dict(
-    lang='vi', locale='vi_VN', home='/', hrm_url='/', help_url='/help/', other='en', other_url='/corporate/en/', other_label='EN',
+    lang='vi', locale='vi_VN', home='/', hrm_url='/', help_url='/help/', other='en', other_url='/company/en/', other_label='EN',
     title='BossKin — Công nghệ kiến tạo doanh nghiệp tốt hơn',
     desc='BossKin là công ty công nghệ xây dựng hệ sinh thái phần mềm quản trị doanh nghiệp kết nối con người, quy trình, vận hành và dữ liệu.',
     skip='Bỏ qua tới nội dung', open_menu='Mở menu', close_menu='Đóng menu',
@@ -160,7 +160,7 @@ C['vi'] = dict(
     copyright='BossKin. Technology for Better Business.', back='Lên đầu trang ↑',
 )
 C['en'] = dict(
-    lang='en', locale='en_US', home='/en/', hrm_url='/en/', help_url='/help/en/', other='vi', other_url='/corporate/', other_label='VI',
+    lang='en', locale='en_US', home='/en/', hrm_url='/en/', help_url='/help/en/', other='vi', other_url='/company/', other_label='VI',
     title='BossKin — Technology for Better Business',
     desc='BossKin is a technology company building an ecosystem of enterprise software that connects people, business processes, operations and data.',
     skip='Skip to content', open_menu='Open menu', close_menu='Close menu',
@@ -415,7 +415,7 @@ def page(c):
 <link rel="icon" href="/assets/logo-80.png">
 <link rel="preload" href="/assets/fonts/be-vietnam-pro-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/corporate/corporate.css">
+<link rel="stylesheet" href="/company/corporate.css">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -537,7 +537,7 @@ def page(c):
   </div>
 </footer>
 <script src="/site-config.js"></script>
-<script src="/corporate/corporate.js" defer></script>
+<script src="/company/corporate.js" defer></script>
 </body>
 </html>
 '''
