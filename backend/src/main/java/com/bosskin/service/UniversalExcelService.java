@@ -267,6 +267,31 @@ public class UniversalExcelService {
      * Chỉ nhận cột nhập được của module; dòng trống hoàn toàn bị bỏ qua.
      */
     public byte[] workbookFromRows(String type, List<Map<String, String>> rows, java.util.Locale locale, Set<String> allowedTypes) {
+        Map<String, List<Map<String, String>>> one = new LinkedHashMap<>();
+        one.put(type, rows);
+        return workbookFromMultiRows(one, locale, allowedTypes);
+    }
+
+    /**
+     * Như {@link #workbookFromRows} nhưng nhiều loại trong cùng một file (mỗi loại một sheet) — gói AI trả về nhiều loại một lúc;
+     * xem trước / nhập sau đó đi qua đúng đường nhập file (thứ tự theo {@code @Order} của descriptor, mã do sheet trước tạo coi là có).
+     */
+    public byte[] workbookFromMultiRows(Map<String, List<Map<String, String>>> rowsByType, java.util.Locale locale, Set<String> allowedTypes) {
+        if (rowsByType == null || rowsByType.isEmpty()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "error.excel.file_empty");
+        }
+        try (XSSFWorkbook wb = new XSSFWorkbook()) {
+            for (Map.Entry<String, List<Map<String, String>>> e : rowsByType.entrySet()) {
+                addRowsSheet(wb, e.getKey(), e.getValue(), locale, allowedTypes);
+            }
+            return toBytes(wb);
+        } catch (IOException e) {
+            throw new RuntimeException("error.excel.import_failed", e);
+        }
+    }
+
+    private void addRowsSheet(XSSFWorkbook wb, String type, List<Map<String, String>> rows, java.util.Locale locale, Set<String> allowedTypes) {
         if (type == null || !allowedTypes.contains(type)) {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
@@ -293,31 +318,26 @@ public class UniversalExcelService {
         }
         List<com.bosskin.util.ExcelColumn<Object>> cols = columnsOf(desc).stream()
             .filter(c -> c.isImportable() && !c.isHidden() && usedKeys.contains(c.getColumnKey())).toList();
-        try (XSSFWorkbook wb = new XSSFWorkbook()) {
-            Sheet sheet = wb.createSheet(sanitize(excelI18n.resolve(desc.sheetKey(), locale)));
-            Row header = sheet.createRow(0);
-            header.createCell(0).setCellValue(excelI18n.resolve("excel.col.command", locale));
+        Sheet sheet = wb.createSheet(sanitize(excelI18n.resolve(desc.sheetKey(), locale)));
+        Row header = sheet.createRow(0);
+        header.createCell(0).setCellValue(excelI18n.resolve("excel.col.command", locale));
+        for (int i = 0; i < cols.size(); i++) {
+            com.bosskin.util.ExcelColumn<Object> c = cols.get(i);
+            header.createCell(i + 1).setCellValue(c.isI18n() ? excelI18n.resolve(c.getHeaderKey(), locale) : c.getHeader());
+        }
+        int r = 1;
+        for (Map<String, String> row : rows) {
+            if (row == null || row.values().stream().allMatch(v -> v == null || v.isBlank())) continue;
+            Row out = sheet.createRow(r++);
+            out.createCell(0).setCellValue("MERGE");
             for (int i = 0; i < cols.size(); i++) {
-                com.bosskin.util.ExcelColumn<Object> c = cols.get(i);
-                header.createCell(i + 1).setCellValue(c.isI18n() ? excelI18n.resolve(c.getHeaderKey(), locale) : c.getHeader());
+                String v = row.get(cols.get(i).getColumnKey());
+                if (v != null && !v.isBlank()) out.createCell(i + 1).setCellValue(v.trim());
             }
-            int r = 1;
-            for (Map<String, String> row : rows) {
-                if (row == null || row.values().stream().allMatch(v -> v == null || v.isBlank())) continue;
-                Row out = sheet.createRow(r++);
-                out.createCell(0).setCellValue("MERGE");
-                for (int i = 0; i < cols.size(); i++) {
-                    String v = row.get(cols.get(i).getColumnKey());
-                    if (v != null && !v.isBlank()) out.createCell(i + 1).setCellValue(v.trim());
-                }
-            }
-            if (r == 1) {
-                throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.BAD_REQUEST, "error.excel.file_empty");
-            }
-            return toBytes(wb);
-        } catch (IOException e) {
-            throw new RuntimeException("error.excel.import_failed", e);
+        }
+        if (r == 1) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "error.excel.file_empty");
         }
     }
 

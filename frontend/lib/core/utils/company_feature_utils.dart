@@ -48,6 +48,7 @@ const List<CompanyFeatureDef> companyFeatureCatalog = [
   CompanyFeatureDef('RPT_PAYROLL', 'REPORT', ['PAY_BASIC']),
   CompanyFeatureDef('RPT_INSURANCE', 'REPORT', ['PAY_DEPENDENT']),
   CompanyFeatureDef('DATA_EXCEL', 'REPORT'),
+  CompanyFeatureDef('AI_PACK', 'REPORT', ['DATA_EXCEL']),
 ];
 
 /// Nhóm hiển thị, theo thứ tự.
@@ -111,6 +112,7 @@ String companyFeatureLabel(AppLocalizations s, String code) => switch (code) {
       'RPT_PAYROLL' => s.featureRptPayroll,
       'RPT_INSURANCE' => s.featureRptInsurance,
       'DATA_EXCEL' => s.featureDataExcel,
+      'AI_PACK' => s.featureAiPack,
       _ => code,
     };
 

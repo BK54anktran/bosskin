@@ -74,7 +74,8 @@ public final class FeatureRoutes {
         any("/api/v1/reports/insured-employees", CompanyFeatures.RPT_INSURANCE),
         any("/api/v1/reports/dependents", CompanyFeatures.RPT_INSURANCE),
         any("/api/v1/reports/**", CompanyFeatures.RPT_OVERVIEW),
-        any("/api/v1/excel/**", CompanyFeatures.DATA_EXCEL));
+        any("/api/v1/excel/**", CompanyFeatures.DATA_EXCEL),
+        any("/api/v1/ai-pack/**", CompanyFeatures.AI_PACK));
 
     private FeatureRoutes() {}
 
