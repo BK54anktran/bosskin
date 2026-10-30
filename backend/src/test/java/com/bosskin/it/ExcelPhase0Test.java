@@ -101,6 +101,23 @@ class ExcelPhase0Test extends IntegrationTest {
         api.post(c.adminToken, "/api/v1/excel/rows/import", req("employee", cycleRows));
         assertThat(jdbc.queryForObject("SELECT manager_id FROM employees WHERE id = ?", Long.class, boss.id())).isNull();
 
+        // 3b. Dòng tạo mới KHÔNG có mã NV nhưng có mã quản lý: nhân viên vẫn được tạo, không lỗi hệ thống (trước đây NPE ở lượt 2)
+        var noCode = List.of(Map.of(full, "Không Mã", email, c.email("khongma"), mgr, boss.code()));
+        assertThat(api.post(c.adminToken, "/api/v1/excel/rows/import", req("employee", noCode)).status()).isBetween(200, 299);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM employees WHERE company_id = ? AND full_name = 'Không Mã' AND deleted = 0",
+            Long.class, c.id)).isEqualTo(1L);
+
+        // 3c. Hai người quản lý chéo nhau trong cùng file: một chiều được gán, chiều còn lại bị chặn (không vòng), cả hai nhân viên vẫn được lưu
+        String xCode = c.code + "9101", yCode = c.code + "9102";
+        var cross = new ArrayList<Map<String, String>>();
+        cross.add(Map.of(code, xCode, full, "Chéo X", email, c.email("cx"), mgr, yCode));
+        cross.add(Map.of(code, yCode, full, "Chéo Y", email, c.email("cy"), mgr, xCode));
+        assertThat(api.post(c.adminToken, "/api/v1/excel/rows/import", req("employee", cross)).status()).isBetween(200, 299);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM employees WHERE company_id = ? AND employee_code IN (?, ?) AND deleted = 0",
+            Long.class, c.id, xCode, yCode)).isEqualTo(2L);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM employees WHERE company_id = ? AND employee_code IN (?, ?) AND manager_id IS NOT NULL",
+            Long.class, c.id, xCode, yCode)).as("chỉ một chiều được gán").isEqualTo(1L);
+
         // 4. File xuất có cột mã quản lý và giá trị
         byte[] xlsx = api.download(c.adminToken, "/api/v1/employees/export", "vi");
         var fmt = new DataFormatter();

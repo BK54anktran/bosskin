@@ -178,7 +178,12 @@ public class EmployeeDescriptor implements ExcelEntityDescriptor<EmployeeDTO.Imp
                         : SheetImportResult.RowResult.warn(rw.rowNum(), "warning.employee.already_exists"));
                     if (done && rw.command() != com.bosskin.util.ImportCommand.DELETE
                             && rw.presentColumns() != null && rw.presentColumns().contains("employee.managerCode")) {
-                        managerWork.add(new Object[]{results.size() - 1, rw.rowNum(), rw.data().getEmployeeCode(), rw.data().getManagerCode()});
+                        if (rw.data().getEmployeeCode() != null && !rw.data().getEmployeeCode().isBlank()) {
+                            managerWork.add(new Object[]{results.size() - 1, rw.rowNum(), rw.data().getEmployeeCode(), rw.data().getManagerCode()});
+                        } else if (rw.data().getManagerCode() != null && !rw.data().getManagerCode().isBlank()) {
+                            // Mã NV tự sinh khi tạo: không biết dòng nào để gán — báo rõ thay vì bỏ qua lặng lẽ
+                            results.set(results.size() - 1, SheetImportResult.RowResult.warn(rw.rowNum(), "error.import.manager_needs_code"));
+                        }
                     }
                 } catch (Exception e) {
                     results.add(SheetImportResult.RowResult.error(rw.rowNum(), e.getMessage()));
@@ -191,7 +196,8 @@ public class EmployeeDescriptor implements ExcelEntityDescriptor<EmployeeDTO.Imp
             try {
                 employeeImportService.applyManager(companyId, userId, (String) w[2], (String) w[3]);
             } catch (Exception e) {
-                results.set((Integer) w[0], SheetImportResult.RowResult.error((Integer) w[1], e.getMessage()));
+                // Dòng đã được lưu ở lượt 1 (giao dịch riêng): báo CẢNH BÁO "chưa gán quản lý" chứ không báo lỗi cả dòng
+                results.set((Integer) w[0], SheetImportResult.RowResult.warn((Integer) w[1], e.getMessage()));
             }
         }
 
