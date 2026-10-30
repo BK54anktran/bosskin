@@ -106,7 +106,7 @@ public class WorkflowTemplateDescriptor implements ExcelEntityDescriptor<Workflo
             if (d.getName() == null || d.getName().isBlank()) { results.add(SheetImportResult.RowResult.error(n, "error.workflow.name_required")); continue; }
             if (!enabled) { results.add(SheetImportResult.RowResult.error(n, "error.company.feature_disabled")); continue; }
             if (user == null) { results.add(SheetImportResult.RowResult.error(n, "error.permission.denied")); continue; }
-            WorkflowTemplateService.RowOutcome o = service.importTemplate(user, d.getName(), d.getDescription(), bool(d.getActive()),
+            WorkflowTemplateService.RowOutcome o = service.importTemplate(user, d.getName(), d.getDescription(), blank(d.getActive()) ? null : bool(d.getActive()),
                 d.getFields(), d.getSteps(), blankToNull(d.getSubmitRoles()), blankToNull(d.getViewRoles()), rw.command() == ImportCommand.DELETE, dryRun);
             if (o.error() != null) results.add(SheetImportResult.RowResult.error(n, o.error()));
             else if (o.skipped()) results.add(SheetImportResult.RowResult.skip(n));
@@ -120,6 +120,8 @@ public class WorkflowTemplateDescriptor implements ExcelEntityDescriptor<Workflo
     private boolean enabled(Long companyId) {
         return companyRepo.findById(companyId).map(c -> c.workflowActive()).orElse(false);
     }
+
+    private static boolean blank(String v) { return v == null || v.isBlank(); }
 
     private static boolean bool(String v) {
         if (v == null || v.isBlank()) return true;

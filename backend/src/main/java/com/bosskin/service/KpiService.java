@@ -190,7 +190,7 @@ public class KpiService {
 
     /** Một dòng bộ KPI; vai trò xem / ghi KHÔNG đổi qua Excel (bộ mới: chỉ KPI_MANAGE; bộ có sẵn: giữ nguyên). */
     public RowOutcome importSet(User user, String rawCode, String name, String description, String periodType, String calcMonths,
-                                boolean active, boolean selfEntry, String specJson, boolean delete, boolean dryRun) {
+                                Boolean active, Boolean selfEntry, String specJson, boolean delete, boolean dryRun) {
         try {
             Long companyId = requireEnabled(user);
             requireManage(user);
@@ -210,8 +210,8 @@ public class KpiService {
             req.setPeriodType(periodType == null || periodType.isBlank() ? (cur == null ? null : cur.getPeriodType()) : periodType.trim().toUpperCase());
             req.setCalcMonths(calcMonths == null || calcMonths.isBlank() ? (cur == null ? null : new ArrayList<>(parseMonths(cur)))
                 : java.util.Arrays.stream(calcMonths.split("[,;\\s]+")).filter(x -> !x.isBlank()).map(x -> Integer.parseInt(x.trim())).toList());
-            req.setActive(cur == null ? active : active);
-            req.setSelfEntry(selfEntry);
+            req.setActive(active != null ? active : cur == null || cur.isActive());
+            req.setSelfEntry(selfEntry != null ? selfEntry : cur != null && cur.isSelfEntry());
             if (cur != null) {
                 req.setViewRoleIds(readRoleIds(cur.getViewRoleIds()));
                 req.setWriteRoleIds(readRoleIds(cur.getWriteRoleIds()));

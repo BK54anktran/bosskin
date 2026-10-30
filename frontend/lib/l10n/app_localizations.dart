@@ -15498,6 +15498,12 @@ abstract class AppLocalizations {
   /// **'Bản ghi KPI'**
   String get excelModuleKpiEntry;
 
+  /// No description provided for @excelModuleShiftRound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đợt đăng ký lịch'**
+  String get excelModuleShiftRound;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

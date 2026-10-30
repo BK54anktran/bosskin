@@ -454,7 +454,7 @@ public class PieceService {
      * Lỗi được bắt TRONG lớp này (gọi hàm cùng lớp) nên không làm lượt nhập rollback-only.
      */
     public EntryOutcome importEntry(User user, String employeeCode, LocalDate date, String productCode, int quantity, String note,
-                                    boolean delete, boolean dryRun) {
+                                    boolean delete, boolean forceCreate, boolean dryRun) {
         try {
             Long companyId = requireEnabled(user);
             Employee e = employees.findByCompanyId(companyId).stream()
@@ -464,8 +464,12 @@ public class PieceService {
             PieceProduct pr = products.findByCompanyIdOrderByNameAsc(companyId).stream()
                 .filter(x -> x.getCode().equalsIgnoreCase(productCode.trim())).findFirst()
                 .orElseThrow(() -> bad("error.piece.product_missing|" + productCode.trim()));
-            PieceEntry cur = entries.findByCompanyIdAndWorkDateBetween(companyId, date, date).stream()
-                .filter(x -> x.getEmployeeId().equals(e.getId()) && x.getProductId().equals(pr.getId())).findFirst().orElse(null);
+            List<PieceEntry> matches = entries.findByCompanyIdAndWorkDateBetween(companyId, date, date).stream()
+                .filter(x -> x.getEmployeeId().equals(e.getId()) && x.getProductId().equals(pr.getId())).toList();
+            // Một người có thể có nhiều bản ghi cùng ngày cùng sản phẩm (nhiều lô): khớp không duy nhất thì không đoán — sửa / xoá ở màn hình,
+            // còn lệnh CREATE luôn thêm một bản ghi mới.
+            if (matches.size() > 1 && !forceCreate) throw bad("error.piece.import_ambiguous|" + e.getEmployeeCode() + "|" + date + "|" + pr.getCode());
+            PieceEntry cur = forceCreate || matches.isEmpty() ? null : matches.get(0);
             if (delete) {
                 if (cur == null) return new EntryOutcome(null, null, true);
                 requireModifiable(user, cur, e);

@@ -97,7 +97,9 @@ final class DescriptorSection implements AiPackSection {
         md.append("\n\n");
         if (table.rows().isEmpty()) return;
         md.append("```json\n");
-        md.append(String.join(",\n", table.rows().stream().map(Json::write).toList())).append("\n```\n\n");
+        // CCCD / MST / số tài khoản / sổ BHXH không đi ra khỏi hệ thống kể cả khi người xuất có quyền xem dữ liệu nhạy cảm (người phụ thuộc là bên thứ ba);
+        // giữ 4 số cuối: gửi lại bản che thì nhập giữ nguyên giá trị cũ (SensitiveData.incoming).
+        md.append(String.join(",\n", table.rows().stream().map(r -> Json.write(maskSensitive(r))).toList())).append("\n```\n\n");
     }
 
     /** Một dòng ví dụ (khoá cột → ví dụ) cho phần "Định dạng trả về". */
@@ -107,6 +109,18 @@ final class DescriptorSection implements AiPackSection {
             if (c.importable() && !c.example().isEmpty()) o.put(c.key(), c.example());
         }
         return o;
+    }
+
+    private static final Set<String> SENSITIVE_KEYS = Set.of("dependent.taxCode", "dependent.identityNo", "employee.identityCard",
+        "employee.bankAccount", "employee.taxCode", "employee.socialInsuranceNo");
+
+    private static Map<String, String> maskSensitive(Map<String, String> row) {
+        Map<String, String> out = new LinkedHashMap<>(row);
+        for (String k : SENSITIVE_KEYS) {
+            String v = out.get(k);
+            if (v != null && !v.isEmpty()) out.put(k, com.bosskin.core.SensitiveData.mask(v));
+        }
+        return out;
     }
 
     static String featureOfType(String type) {
@@ -127,6 +141,7 @@ final class DescriptorSection implements AiPackSection {
             case "kpi_target" -> CompanyFeatures.KPI;
             case "workflow_template" -> CompanyFeatures.WORKFLOW;
             case "kpi_entry" -> CompanyFeatures.KPI;
+            case "shift_registration_round" -> CompanyFeatures.SHIFT_REGISTRATION;
             case "document_type" -> CompanyFeatures.HR_DOCUMENT;
             case "time_band" -> CompanyFeatures.TIME_BAND;
             case "salary_grade_band_rate" -> CompanyFeatures.TIME_BAND;

@@ -1025,6 +1025,18 @@ class ExcelRoundTripTest extends IntegrationTest {
             set(rowWhere(sh, col(sh, 0, "Contract No (*)"), "HD-X2"), col(sh, 0, "Command"), "DELETE");
         });
         assertThat(preview(c, "/api/v1/excel/preview-import", del).toString()).contains("error.contract.import_delete_unsupported");
+
+        // Sửa hợp đồng nháp thành ACTIVE chồng ngày với HD-X1: báo lỗi VÀ không ghi gì xuống DB
+        byte[] overlap = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Contracts");
+            Row row = rowWhere(sh, col(sh, 0, "Contract No (*)"), "HD-X2");
+            set(row, col(sh, 0, "Employee Code (*)"), e.code());
+            set(row, col(sh, 0, "Status (DRAFT/ACTIVE/TERMINATED)"), "ACTIVE");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", overlap).toString()).contains("error.contract.overlap");
+        api.upload(c.adminToken, "/api/v1/excel/import", "f.xlsx", overlap);
+        assertThat(one("SELECT status FROM labor_contracts WHERE company_id = ? AND contract_no = 'HD-X2' AND deleted = 0", c.id)).isEqualTo("DRAFT");
+        assertThat(one("SELECT COUNT(*) FROM labor_contracts WHERE company_id = ? AND employee_id = ? AND status = 'ACTIVE' AND deleted = 0", c.id, e.id())).isEqualTo("1");
     }
 
     @Test
@@ -1400,6 +1412,56 @@ class ExcelRoundTripTest extends IntegrationTest {
         assertThat(res.raw()).contains("error.permission.grant_exceeds_own").contains("error.permission.cannot_change_own");
         api.upload(hrTok, "/api/v1/excel/import", "f.xlsx", evil);
         assertThat(one("SELECT COUNT(*) FROM roles WHERE company_id = ? AND name = 'Leo thang'", c.id)).isEqualTo("0");
+    }
+
+    @Test
+    @DisplayName("Đợt đăng ký lịch: tạo nháp, nhập lại không đổi, sửa ghi chú, mở đợt, DELETE")
+    void shiftRegistrationRounds() throws Exception {
+        var c = fixture.standardCompany();
+        jdbc.update("UPDATE companies SET shift_registration_enabled = 1 WHERE id = ?", c.id);
+        String dept = one("SELECT d.code FROM employees e JOIN departments d ON d.id = e.department_id WHERE e.id = ?", c.emp(2).id());
+        var fmt = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String from = java.time.LocalDate.now().plusDays(20).format(fmt), to = java.time.LocalDate.now().plusDays(26).format(fmt);
+        var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("shift_registration_round")))))
+            .andReturn().getResponse();
+        assertThat(r0.getStatus()).isEqualTo(200);
+        byte[] file = edit(r0.getContentAsByteArray(), wb -> {
+            Sheet sh = wb.getSheet("Shift Registration Rounds");
+            assertThat(sh).as("sheet đợt đăng ký").isNotNull();
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Round Name (*)"), "Lịch thử");
+            set(n, col(sh, 0, "From Date (*)"), from);
+            set(n, col(sh, 0, "To Date (*)"), to);
+            set(n, col(sh, 0, "Department Codes (separated by ;) (*)"), dept);
+        });
+        noProblems(preview(c, "/api/v1/excel/preview-import", file));
+        doImport(c, "/api/v1/excel/import", file);
+        assertThat(one("SELECT status FROM shift_registration_rounds WHERE company_id = ? AND name = 'Lịch thử' AND deleted = 0", c.id)).isEqualTo("DRAFT");
+
+        byte[] all = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("shift_registration_round")))))
+            .andReturn().getResponse().getContentAsByteArray();
+        assertThat(diffs(preview(c, "/api/v1/excel/preview-import", all))).as("nhập lại nguyên file").isEmpty();
+
+        byte[] opened = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Shift Registration Rounds");
+            Row row = rowWhere(sh, col(sh, 0, "Round Name (*)"), "Lịch thử");
+            set(row, col(sh, 0, "Note"), "Ghi chú mới");
+            set(row, col(sh, 0, "Status (DRAFT/OPEN/CLOSED)"), "OPEN");
+        });
+        doImport(c, "/api/v1/excel/import", opened);
+        assertThat(one("SELECT CONCAT(status, '|', note) FROM shift_registration_rounds WHERE company_id = ? AND name = 'Lịch thử' AND deleted = 0", c.id)).isEqualTo("OPEN|Ghi chú mới");
+
+        byte[] del = edit(opened, wb -> {
+            Sheet sh = wb.getSheet("Shift Registration Rounds");
+            set(rowWhere(sh, col(sh, 0, "Round Name (*)"), "Lịch thử"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM shift_registration_rounds WHERE company_id = ? AND name = 'Lịch thử' AND deleted = 0", c.id)).isEqualTo("0");
     }
 
     @Test

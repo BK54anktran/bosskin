@@ -533,6 +533,77 @@ public class ShiftRegistrationService {
         r.setNote(req.getNote() != null && !req.getNote().isBlank() ? req.getNote().trim() : null);
     }
 
+    // ── Excel chung (loại shift_registration_round) ──────────────────────────
+
+    public record RowOutcome(String error, String diff, boolean skipped) {}
+
+    /** Một đợt đăng ký lịch cho Excel chung (khoá = tên + từ ngày). Phòng ban theo MÃ; trạng thái DRAFT / OPEN / CLOSED. Lỗi bắt TRONG lớp (không làm lượt nhập rollback-only). */
+    public RowOutcome importRound(User user, String name, LocalDate from, LocalDate to, List<String> deptCodes, LocalDateTime closesAt,
+                                  LocalTime earliest, LocalTime latest, BigDecimal minHours, BigDecimal maxHours, Integer minDays,
+                                  Integer neededPerDay, String note, String status, boolean delete, boolean dryRun) {
+        try {
+            Long companyId = requireEnabled(user);
+            Set<Long> scope = managerScope(user);
+            String nm = name == null ? "" : name.trim();
+            ShiftRegistrationRound cur = roundRepo.findByCompanyIdOrderByFromDateDescIdDesc(companyId).stream()
+                .filter(r -> r.getName().equalsIgnoreCase(nm) && r.getFromDate().equals(from) && visible(r, scope)).findFirst().orElse(null);
+            if (delete) {
+                if (cur == null) return new RowOutcome(null, null, true);
+                if (!dryRun) deleteRound(user, cur.getId());
+                else if (regRepo.findByRoundFetch(cur.getId()).stream().anyMatch(x -> x.getStatus() == ShiftRegistration.Status.APPROVED))
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "error.shift_registration.has_approved");
+                return new RowOutcome(null, null, false);
+            }
+            Set<Long> ids = new LinkedHashSet<>();
+            Map<String, Department> byCode = new HashMap<>();
+            departmentRepo.findByCompanyIdOrderByLevelAscNameAsc(companyId).forEach(d -> { if (d.getCode() != null) byCode.put(d.getCode().toUpperCase(), d); });
+            for (String c : deptCodes) {
+                Department d = byCode.get(c.trim().toUpperCase());
+                if (d == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.import.department_missing|" + c.trim() + "|" + nm);
+                ids.add(d.getId());
+            }
+            if (ids.isEmpty() && cur != null) ids.addAll(cur.getDepartmentIds());
+            ShiftRegistrationDTO.RoundUpsert req = new ShiftRegistrationDTO.RoundUpsert();
+            req.setName(nm); req.setFromDate(from); req.setToDate(to); req.setDepartmentIds(new ArrayList<>(ids)); req.setClosesAt(closesAt);
+            req.setEarliestTime(earliest); req.setLatestTime(latest); req.setMinHours(minHours); req.setMaxHours(maxHours);
+            req.setMinDays(minDays); req.setNeededPerDay(neededPerDay); req.setNote(note);
+            String st = status == null || status.isBlank() ? (cur == null ? "DRAFT" : cur.getStatus().name()) : status.trim().toUpperCase();
+            if (!st.equals("DRAFT") && !st.equals("OPEN") && !st.equals("CLOSED")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.shift_registration.status_invalid");
+            if (cur == null) {
+                if (st.equals("CLOSED")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.shift_registration.status_invalid");
+                req.setOpen(st.equals("OPEN"));
+                if (!dryRun) createRound(user, req);
+                else apply(ShiftRegistrationRound.builder().companyId(companyId).build(), req, companyId, scope);
+                return new RowOutcome(null, null, false);
+            }
+            boolean same = cur.getToDate().equals(to) && new HashSet<>(cur.getDepartmentIds()).equals(ids)
+                && java.util.Objects.equals(cur.getClosesAt(), closesAt) && java.util.Objects.equals(cur.getEarliestTime(), earliest)
+                && java.util.Objects.equals(cur.getLatestTime(), latest) && cmp(cur.getMinHours(), minHours) && cmp(cur.getMaxHours(), maxHours)
+                && java.util.Objects.equals(cur.getMinDays(), minDays) && java.util.Objects.equals(cur.getNeededPerDay(), neededPerDay)
+                && java.util.Objects.equals(cur.getNote() == null ? "" : cur.getNote(), note == null ? "" : note.trim())
+                && cur.getStatus().name().equals(st);
+            if (same) return new RowOutcome(null, "", false);
+            if (st.equals("DRAFT") && cur.getStatus() != ShiftRegistrationRound.Status.DRAFT)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.shift_registration.status_invalid");
+            if (!dryRun) {
+                updateRound(user, cur.getId(), req);
+                if (st.equals("OPEN") && cur.getStatus() != ShiftRegistrationRound.Status.OPEN) open(user, cur.getId());
+                else if (st.equals("CLOSED") && cur.getStatus() != ShiftRegistrationRound.Status.CLOSED) close(user, cur.getId());
+            } else {
+                ShiftRegistrationRound probe = ShiftRegistrationRound.builder().companyId(companyId).build();
+                probe.setId(cur.getId());
+                apply(probe, req, companyId, scope);
+            }
+            return new RowOutcome(null, "excel.col.shiftRound.toDate", false);
+        } catch (ResponseStatusException e) {
+            return new RowOutcome(e.getReason(), null, false);
+        }
+    }
+
+    private static boolean cmp(BigDecimal a, BigDecimal b) {
+        return a == null ? b == null : b != null && a.compareTo(b) == 0;
+    }
+
     /** Số giờ một khung phải trong (0, 24]. */
     private static boolean invalidHours(BigDecimal v) {
         return v != null && (v.signum() <= 0 || v.compareTo(BigDecimal.valueOf(24)) > 0);

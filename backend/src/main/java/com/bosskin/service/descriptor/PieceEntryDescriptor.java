@@ -126,10 +126,13 @@ public class PieceEntryDescriptor implements ExcelEntityDescriptor<PieceEntryDes
             boolean delete = rw.command() == ImportCommand.DELETE;
             int qty = 0;
             if (!delete) {
-                try { qty = (int) Math.round(Double.parseDouble(nvl(d.getQuantity()).trim())); }
-                catch (NumberFormatException e) { results.add(SheetImportResult.RowResult.error(n, "error.piece.quantity_invalid")); continue; }
+                try {
+                    double q = Double.parseDouble(nvl(d.getQuantity()).trim().replace(',', '.'));
+                    if (q != Math.rint(q)) throw new NumberFormatException("not integer");
+                    qty = (int) q;
+                } catch (NumberFormatException e) { results.add(SheetImportResult.RowResult.error(n, "error.piece.quantity_invalid")); continue; }
             }
-            PieceService.EntryOutcome o = service.importEntry(user, d.getEmpCode(), date, d.getProductCode(), qty, d.getNote(), delete, dryRun);
+            PieceService.EntryOutcome o = service.importEntry(user, d.getEmpCode(), date, d.getProductCode(), qty, d.getNote(), delete, rw.command() == ImportCommand.CREATE, dryRun);
             if (o.error() != null) results.add(SheetImportResult.RowResult.error(n, o.error()));
             else if (o.skipped()) results.add(SheetImportResult.RowResult.skip(n));
             else if (o.diff() == null) results.add(SheetImportResult.RowResult.ok(n));

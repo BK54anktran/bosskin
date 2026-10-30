@@ -421,6 +421,7 @@ public class ContractService {
         List<ContractDTO.ImportDiff> out = new ArrayList<>();
         for (ParsedRow p : parsed.rows()) {
             Optional<LaborContract> existing = repository.findByCompanyIdAndContractNoAndDeletedFalse(companyId, p.contractNo());
+            validateParsed(p, existing.orElse(null));
             List<ContractDTO.Allowance> newAllowances = parsed.allowances().get(p.contractNo());
             String name = p.employee().getEmployeeCode() + " — " + p.employee().getFullName();
             if (existing.isEmpty()) {
@@ -463,6 +464,7 @@ public class ContractService {
         int created = 0, updated = 0;
         for (ParsedRow p : parsed.rows()) {
             Optional<LaborContract> existing = repository.findByCompanyIdAndContractNoAndDeletedFalse(companyId, p.contractNo());
+            validateParsed(p, existing.orElse(null));
             List<ContractDTO.Allowance> newAllowances = parsed.allowances().get(p.contractNo());
             LaborContract c;
             boolean changed;
@@ -542,23 +544,58 @@ public class ContractService {
         };
     }
 
-    /** Thay trọn bộ phụ cấp gốc của một hợp đồng (Excel chung: các dòng cùng số hợp đồng = bộ phụ cấp mới). */
-    public RowOutcome processAllowances(Long companyId, User user, String contractNo, List<ContractDTO.Allowance> list, boolean dryRun) {
+    /**
+     * Phụ cấp gốc của một hợp đồng cho Excel chung, theo kiểu GỘP: mỗi dòng thêm / sửa đúng phụ cấp có mã đó (ô trống = giữ giá trị cũ của phụ cấp đó),
+     * {@code removes} bỏ các mã đó; phụ cấp không nhắc tới giữ nguyên. Nhập lại nguyên file xuất vẫn "không đổi". Mô tả khác biệt kèm số tiền cũ → mới.
+     */
+    public RowOutcome processAllowances(Long companyId, User user, String contractNo, List<ContractDTO.AllowanceImportRow> upserts,
+                                        java.util.Set<String> removes, boolean dryRun) {
         try {
             LaborContract c = repository.findByCompanyIdAndContractNoAndDeletedFalse(companyId, contractNo)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.contract.import_allowance_unknown|" + contractNo));
             requireScope(user.getId(), c.getEmployee());
-            validateAllowances(list);
-            String before = allowanceText(toAllowanceDtos(contractLevel(c.getId())));
-            if (before.equals(allowanceText(list))) return RowOutcome.ok("");
-            if (!dryRun) {
-                replaceContractAllowances(c, list);
-                syncEmployeeSalary(c.getEmployee());
-                audit.log("CONTRACT_ALLOWANCE_IMPORT").entity("CONTRACT", c.getId()).summary(contractNo).save();
+            List<ContractDTO.Allowance> currentList = toAllowanceDtos(contractLevel(c.getId()));
+            Map<String, ContractDTO.Allowance> merged = new LinkedHashMap<>();
+            for (ContractDTO.Allowance a : currentList) merged.put(a.getCode().toUpperCase(Locale.ROOT), a);
+            for (ContractDTO.AllowanceImportRow r : upserts) {
+                String code = nz(r.getCode()).trim().toUpperCase(Locale.ROOT);
+                ContractDTO.Allowance old = merged.get(code);
+                BigDecimal amount = parseMoney(r.getAmount(), contractNo);
+                if (amount == null && old == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.contract.import_money|" + contractNo + "|");
+                merged.put(code, ContractDTO.Allowance.builder().code(code)
+                    .name(trimToNull(r.getName()) != null ? r.getName().trim() : old != null ? old.getName() : "")
+                    .amount(amount != null ? amount : old.getAmount())
+                    .insurable(trimToNull(r.getInsurable()) != null ? parseBool(r.getInsurable(), false) : old != null && old.isInsurable())
+                    .taxable(trimToNull(r.getTaxable()) != null ? parseBool(r.getTaxable(), true) : old == null || old.isTaxable()).build());
             }
-            return RowOutcome.ok("excel.col.allowance.code");
+            for (String code : removes) merged.remove(code.toUpperCase(Locale.ROOT));
+            List<ContractDTO.Allowance> result = new ArrayList<>(merged.values());
+            validateAllowances(result);
+            String before = allowanceText(currentList);
+            String after = allowanceText(result);
+            if (before.equals(after)) return RowOutcome.ok("");
+            if (!dryRun) {
+                replaceContractAllowances(c, result);
+                syncEmployeeSalary(c.getEmployee());
+                audit.log("CONTRACT_ALLOWANCE_IMPORT").entity("CONTRACT", c.getId()).summary(contractNo)
+                    .detail(AuditService.map("before", before, "after", after)).save();
+            }
+            return RowOutcome.ok("excel.col.allowance.amount");
         } catch (ResponseStatusException e) {
             return RowOutcome.error(e.getReason());
+        }
+    }
+
+    /** Kiểm hợp đồng sắp nhập TRƯỚC khi gán lên entity đang được quản lý (nếu không, lỗi chồng ngày / thời hạn vẫn bị flush xuống DB khi dòng báo lỗi nhưng lượt nhập vẫn commit). */
+    private void validateParsed(ParsedRow p, LaborContract existing) {
+        LaborContract probe = LaborContract.builder().id(existing == null ? null : existing.getId()).employee(p.employee())
+            .contractType(p.type()).status(p.status()).signDate(p.signDate()).startDate(p.startDate()).endDate(p.endDate())
+            .baseSalary(p.baseSalary()).insuranceSalary(p.insuranceSalary())
+            .terminationDate(existing == null ? null : existing.getTerminationDate()).build();
+        try {
+            validate(probe);
+        } catch (ResponseStatusException ex) {
+            throw new ResponseStatusException(ex.getStatusCode(), "error.contract.import_row|" + p.contractNo() + "|" + ex.getReason());
         }
     }
 

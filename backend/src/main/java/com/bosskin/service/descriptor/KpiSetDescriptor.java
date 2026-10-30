@@ -115,7 +115,7 @@ public class KpiSetDescriptor implements ExcelEntityDescriptor<KpiSetDescriptor.
             if (!enabled) { results.add(SheetImportResult.RowResult.error(n, "error.company.feature_disabled")); continue; }
             if (user == null) { results.add(SheetImportResult.RowResult.error(n, "error.permission.denied")); continue; }
             results.add(result(n, service.importSet(user, d.getCode(), d.getName(), d.getDescription(), d.getPeriodType(), d.getCalcMonths(),
-                bool(d.getActive(), true), bool(d.getSelfEntry(), false), d.getSpec(), rw.command() == ImportCommand.DELETE, dryRun)));
+                blank(d.getActive()) ? null : bool(d.getActive(), true), blank(d.getSelfEntry()) ? null : bool(d.getSelfEntry(), false), d.getSpec(), rw.command() == ImportCommand.DELETE, dryRun)));
         }
         return results;
     }

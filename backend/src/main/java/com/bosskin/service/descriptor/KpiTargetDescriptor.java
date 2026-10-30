@@ -128,7 +128,11 @@ public class KpiTargetDescriptor implements ExcelEntityDescriptor<KpiTargetDescr
             try {
                 year = (int) Math.round(Double.parseDouble(nvl(d.getYear()).trim()));
                 month = (int) Math.round(Double.parseDouble(nvl(d.getMonth()).trim()));
-                if (rw.command() != ImportCommand.DELETE && !blank(d.getTarget())) target = new BigDecimal(d.getTarget().trim());
+                if (rw.command() != ImportCommand.DELETE) {
+                    // Ô mục tiêu trống = giữ nguyên (xoá mục tiêu: dùng lệnh DELETE hoặc nhập "-"), để dòng thiếu cột (AI) không xoá nhầm
+                    if (blank(d.getTarget())) { results.add(SheetImportResult.RowResult.skip(n)); continue; }
+                    if (!d.getTarget().trim().equals("-")) target = new BigDecimal(d.getTarget().trim());
+                }
             } catch (NumberFormatException e) { results.add(SheetImportResult.RowResult.error(n, "error.kpi.period_invalid")); continue; }
             results.add(result(n, service.importTarget(user, d.getSetCode(), d.getEmpCode(), year, month, d.getIndicator(), target, dryRun)));
         }

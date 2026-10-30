@@ -8397,6 +8397,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModuleKpiEntry => 'Bản ghi KPI';
 
   @override
+  String get excelModuleShiftRound => 'Đợt đăng ký lịch';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override
