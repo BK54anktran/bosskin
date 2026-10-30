@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-55 controller, 435 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+56 controller, 439 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -10,6 +10,7 @@
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
+| [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
 | [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 27 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
@@ -97,6 +98,17 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/admin/stats` | SYSTEM_ADMIN | `getStats` |
+
+## AiPackController
+
+`backend/src/main/java/com/bosskin/controller/AiPackController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/ai-pack/sections` | EXCEL_IMPORT | `sections` |
+| POST | `/api/v1/ai-pack/build` | EXCEL_IMPORT | `build` |
+| POST | `/api/v1/ai-pack/preview` | EXCEL_IMPORT | `preview` |
+| POST | `/api/v1/ai-pack/apply` | EXCEL_IMPORT | `apply` |
 
 ## AttendanceController
 

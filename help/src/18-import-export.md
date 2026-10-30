@@ -52,5 +52,19 @@ chấm công → lương.
 
 Phần **Lịch sử** cuối trang ghi các lần xuất / nhập, lọc theo loại, module, ngày.
 
+## Dùng AI để cài đặt hoặc chuyển dữ liệu
+
+Khi công ty có tính năng **Gói cho AI**, màn này có thêm hai nút: **Tạo gói cho AI** (cạnh **Chọn & Xuất**) và **Nhập kết quả từ AI** (cạnh **Tải file mẫu**).
+
+1. Ở khung **Xuất dữ liệu**, chọn các mục muốn đưa cho AI (không chọn = tất cả), rồi bấm **Tạo gói cho AI**.
+2. Chọn **Dựng mới** hoặc **Điều chỉnh**, gõ **nhu cầu của bạn**, đọc cảnh báo rủi ro và tích **Tôi đã hiểu và đồng ý**, bấm **Tạo gói**. Tải tệp `.md` (hoặc **Sao chép**).
+   Chọn nhân viên, phân ca, chấm công, bảng lương hoặc số dư phép thì gói kèm dữ liệu thật của **tháng hiện tại** (bỏ tích **Kèm dữ liệu cá nhân** nếu không muốn đưa ra ngoài).
+3. Đưa tệp cho trợ lý AI (kèm file Excel cũ nếu muốn AI chuyển đổi). AI sẽ hỏi lại điều còn thiếu rồi trả một khối JSON — hoặc tệp `bosskin-ai-ketqua.json`.
+4. Bấm **Nhập kết quả từ AI** và dán JSON, hoặc chọn tệp `.json` ở khung **Nhập dữ liệu**. BossKin hiện **xem trước** như nhập Excel, kèm
+   **ngày hiệu lực** của công thức lương: kiểm tra kỹ, tích đồng ý rồi **Xác nhận nhập**.
+
+> **Lưu ý:** AI có thể bịa biến hoặc hiểu sai nghiệp vụ; công thức đúng cú pháp vẫn có thể tính sai lương. Luôn xem trước, đối chiếu bằng số thật và nhờ kế toán / nhân sự xem lại.
+> Gói chứa cấu hình và số tiền của công ty — chỉ đưa cho dịch vụ AI bạn tin tưởng. Kết quả của AI không tự áp dụng, chỉ có hiệu lực khi bạn xác nhận. AI chỉ **thêm hoặc sửa** theo mã, không xoá dữ liệu.
+
 Các màn khác (Nhân viên, Hợp đồng, Ca làm, Chấm công, Ngày lễ…) cũng có nút **Xuất Excel / Nhập Excel** riêng, cùng cách làm: luôn
 xem trước trước khi nhập.
