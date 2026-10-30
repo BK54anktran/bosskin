@@ -8,7 +8,7 @@ summary: Công ty khai báo sản phẩm và đơn giá theo ngày hiệu lực,
 ## Lương theo sản phẩm là gì
 
 Với công nhân trả lương theo số lượng làm ra, tiền một bản ghi = **số lượng × đơn giá của sản phẩm tại ngày làm × hệ số của bậc lương**. BossKin cộng các bản ghi **đã duyệt** trong kỳ thành các biến cho công thức lương; công ty tự quyết định cộng vào lương thế nào (hệ thống không tự cộng).
-Tính năng do quản trị hệ thống bật cho công ty (*Lương theo sản phẩm*), sau đó công ty bật công tắc **Bật lương theo sản phẩm cho công ty** ở *Cài đặt công ty → Sản lượng* (mặc định **tắt**). Menu **Sản lượng** nằm ở nhóm *Nhân sự*.
+Tính năng do quản trị hệ thống bật cho công ty (*Lương theo sản phẩm*), sau đó công ty bật công tắc **Bật lương theo sản phẩm cho công ty** ở *Cài đặt công ty → Sản lượng* (mặc định **tắt**). Menu **Sản lượng** nằm ở nhóm *Ca & chấm công*, ngay sau Chấm công.
 
 ![Thẻ bật / tắt ở Cài đặt công ty](img:san-luong-caidat)
 

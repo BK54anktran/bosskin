@@ -54,12 +54,12 @@ List<NavGroup> navGroups(AppLocalizations s) => [
         NavEntry(s.departments, Icons.account_tree_outlined, AppRoutes.departments),
         NavEntry(s.contractsTitle, Icons.description_outlined, AppRoutes.contracts),
         NavEntry(s.kpiTitle, Icons.track_changes_outlined, AppRoutes.kpi),
-        NavEntry(s.pieceTitle, Icons.precision_manufacturing_outlined, AppRoutes.piece),
         NavEntry(s.docScreenTitle, Icons.folder_shared_outlined, AppRoutes.documents),
       ]),
       NavGroup('time', s.navGroupTime, [
         NavEntry(s.shifts, Icons.calendar_month_outlined, AppRoutes.shifts),
         NavEntry(s.attendance, Icons.access_time_outlined, AppRoutes.attendance),
+        NavEntry(s.pieceTitle, Icons.precision_manufacturing_outlined, AppRoutes.piece),
         NavEntry(s.timeclockTitle, Icons.fingerprint, AppRoutes.timeclock),
       ]),
       NavGroup('pay', s.navGroupPayReports, [
