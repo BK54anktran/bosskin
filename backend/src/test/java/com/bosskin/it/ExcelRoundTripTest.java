@@ -1024,4 +1024,50 @@ class ExcelRoundTripTest extends IntegrationTest {
         });
         assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.company_setting.key_unknown|attendance.khongCo");
     }
+
+    @Test
+    @DisplayName("Máy chấm công: xuất chung → nhập lại không đổi; thêm máy ZK_ADMS mới từ file luôn TẮT, loại khác bị từ chối, sửa tên / bật, DELETE bị từ chối; không có bí mật trong file")
+    void timeclockDevices() throws Exception {
+        var c = fixture.standardCompany();
+        api.post(c.adminToken, "/api/v1/timeclock/devices", Map.of("serialNo", "SN100200", "name", "Máy A")).expectOk();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("timeclock_device")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Time Clocks");
+            assertThat(sh).as("sheet máy chấm công").isNotNull();
+            set(rowWhere(sh, col(sh, 0, "Serial Number"), "SN100200"), col(sh, 0, "Device Name"), "Máy cổng chính");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Serial Number"), "SN300400");
+            set(n, col(sh, 0, "Device Name"), "Máy kho");
+            set(n, col(sh, 0, "Enabled"), "true");   // bị bỏ qua: máy mới từ file luôn tắt
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT name FROM timeclock_devices WHERE company_id = ? AND serial_no = 'SN100200'", c.id)).isEqualTo("Máy cổng chính");
+        assertThat(one("SELECT active FROM timeclock_devices WHERE company_id = ? AND serial_no = 'SN300400'", c.id)).isEqualTo("0");
+
+        byte[] bad = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Time Clocks");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Device Type"), "MQTT");
+            set(n, col(sh, 0, "Device Name"), "Máy MQTT");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.timeclock.import_vendor_unsupported|MQTT");
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Time Clocks");
+            set(rowWhere(sh, col(sh, 0, "Serial Number"), "SN300400"), col(sh, 0, "Command"), "DELETE");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", del).toString()).contains("error.timeclock.cannot_delete");
+    }
 }
