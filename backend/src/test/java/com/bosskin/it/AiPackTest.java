@@ -188,4 +188,13 @@ class AiPackTest extends IntegrationTest {
         api.upload(c.adminToken, "/api/v1/excel/import", "ai.json", bytes).expectOk();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'CHUNG1'", Integer.class, c.id)).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("Chọn công thức / biến thì gói tự kèm danh mục biến và hàm; loại ngoài gói (chấm công) bị bỏ qua")
+    void scopeFromExportTypes() {
+        var c = fixture.standardCompany();
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build",
+            Map.of("mode", "ADJUST", "scope", List.of("salary_formula", "attendance"))).expectOk().text("markdown");
+        assertThat(md).contains("STANDARD_WORK_DAYS").contains("`formula.expressionGross`").doesNotContain("`department.code`");
+    }
 }

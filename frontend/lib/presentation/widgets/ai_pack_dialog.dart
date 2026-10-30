@@ -61,7 +61,6 @@ class _AiPackDialog extends StatefulWidget {
 class _AiPackDialogState extends State<_AiPackDialog> {
   final _repo = AiPackRepository();
   final _needCtrl = TextEditingController();
-  List<AiPackSectionInfo> _sections = [];
   final Set<String> _selected = {};
   late String _mode = widget.mode;
   bool _includeMoney = true;
@@ -88,8 +87,7 @@ class _AiPackDialogState extends State<_AiPackDialog> {
       final list = await _repo.sections();
       if (!mounted) return;
       setState(() {
-        _sections = list;
-        _selected.addAll(widget.scope ?? list.map((e) => e.key));
+        _selected.addAll(widget.scope != null && widget.scope!.isNotEmpty ? widget.scope! : list.map((e) => e.key));
         _loading = false;
       });
     } catch (e) {
@@ -151,7 +149,7 @@ class _AiPackDialogState extends State<_AiPackDialog> {
   }
 
   List<Widget> _form(AppLocalizations s) => [
-        if (widget.scope == null) ...[
+        ...[
           Text(s.aiPackMode, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           SegmentedButton<String>(
@@ -163,16 +161,6 @@ class _AiPackDialogState extends State<_AiPackDialog> {
             selected: {_mode},
             onSelectionChanged: (v) => setState(() => _mode = v.first),
           ),
-          const SizedBox(height: 14),
-          Text(s.aiPackSections, style: const TextStyle(fontWeight: FontWeight.w600)),
-          Wrap(spacing: 8, runSpacing: 0, children: [
-            for (final sec in _sections)
-              FilterChip(
-                label: Text(sec.title),
-                selected: _selected.contains(sec.key),
-                onSelected: (v) => setState(() => v ? _selected.add(sec.key) : _selected.remove(sec.key)),
-              ),
-          ]),
           const SizedBox(height: 14),
         ],
         TextField(
