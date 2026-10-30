@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-54 controller, 431 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+54 controller, 432 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -32,7 +32,7 @@
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 10 |
-| [PieceController](#piececontroller) | `/api/v1/piece` | 13 |
+| [PieceController](#piececontroller) | `/api/v1/piece` | 14 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 12 |
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
@@ -466,6 +466,7 @@
 | DELETE | `/api/v1/piece/products/{id}` | — | `deleteProduct` |
 | POST | `/api/v1/piece/products/{id}/prices` | — | `addPrice` |
 | DELETE | `/api/v1/piece/products/{id}/prices/{priceId}` | — | `deletePrice` |
+| GET | `/api/v1/piece/employees` | — | `employees` |
 | GET | `/api/v1/piece/entries` | — | `entries` |
 | POST | `/api/v1/piece/entries` | — | `createEntry` |
 | PUT | `/api/v1/piece/entries/{id}` | — | `updateEntry` |
