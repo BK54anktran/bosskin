@@ -72,7 +72,7 @@ public class ApiExceptionHandler {
         for (StackTraceElement e : ex.getStackTrace()) {
             if (e.getClassName().startsWith("com.bosskin") && n++ < 6) top.append(" <- ").append(e.getClassName()).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
         }
-        log.error("LOI500 rid={} {} {}{}", com.bosskin.config.RequestIdFilter.current(), ex.getClass().getName(), ex.getMessage(), top);
+        log.error("LOI500 rid={} {} {}{}", com.bosskin.config.RequestIdFilter.current(), ex.getClass().getName(), String.valueOf(ex.getMessage()).replaceAll("[\\r\\n]+", " "), top);
         alerts.unhandledError(request.getMethod(), request.getRequestURI(), com.bosskin.config.RequestIdFilter.current(), ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR,
             "error.internal", request);
