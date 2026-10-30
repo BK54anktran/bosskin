@@ -12527,6 +12527,354 @@ abstract class AppLocalizations {
   /// **'Lương theo sản phẩm (sản phẩm, đơn giá, sản lượng, biến cho công thức lương)'**
   String get featurePiece;
 
+  /// No description provided for @pieceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản lượng'**
+  String get pieceTitle;
+
+  /// No description provided for @pieceSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật lương theo sản phẩm cho công ty'**
+  String get pieceSettingEnabled;
+
+  /// No description provided for @pieceTabEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản lượng'**
+  String get pieceTabEntries;
+
+  /// No description provided for @pieceTabProducts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm & đơn giá'**
+  String get pieceTabProducts;
+
+  /// No description provided for @pieceAddEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi sản lượng'**
+  String get pieceAddEntry;
+
+  /// No description provided for @pieceEditEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa sản lượng'**
+  String get pieceEditEntry;
+
+  /// No description provided for @pieceDeleteEntryConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bản ghi sản lượng này?'**
+  String get pieceDeleteEntryConfirm;
+
+  /// No description provided for @pieceNoEntries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sản lượng nào'**
+  String get pieceNoEntries;
+
+  /// No description provided for @pieceSearchEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm nhân viên'**
+  String get pieceSearchEmployee;
+
+  /// No description provided for @pieceProduct.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm'**
+  String get pieceProduct;
+
+  /// No description provided for @pieceQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số lượng'**
+  String get pieceQuantity;
+
+  /// No description provided for @pieceAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành tiền'**
+  String get pieceAmount;
+
+  /// No description provided for @pieceFillAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập đủ thông tin bắt buộc'**
+  String get pieceFillAll;
+
+  /// No description provided for @pieceRejectTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối sản lượng'**
+  String get pieceRejectTitle;
+
+  /// No description provided for @pieceRejectReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do từ chối'**
+  String get pieceRejectReason;
+
+  /// No description provided for @pieceApproveAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt tất cả chờ duyệt'**
+  String get pieceApproveAll;
+
+  /// No description provided for @pieceApproveAllConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt mọi sản lượng đang chờ duyệt trong khoảng ngày đã chọn?'**
+  String get pieceApproveAllConfirm;
+
+  /// No description provided for @pieceApproveAllDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt {approved} bản ghi, bỏ qua {skipped}'**
+  String pieceApproveAllDone(int approved, int skipped);
+
+  /// No description provided for @pieceAddProduct.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm sản phẩm'**
+  String get pieceAddProduct;
+
+  /// No description provided for @pieceEditProduct.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa sản phẩm'**
+  String get pieceEditProduct;
+
+  /// No description provided for @pieceNoProducts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sản phẩm nào'**
+  String get pieceNoProducts;
+
+  /// No description provided for @pieceDeleteProductConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá sản phẩm này?'**
+  String get pieceDeleteProductConfirm;
+
+  /// No description provided for @pieceProductCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã sản phẩm'**
+  String get pieceProductCode;
+
+  /// No description provided for @pieceProductName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên sản phẩm'**
+  String get pieceProductName;
+
+  /// No description provided for @pieceProductUnit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị tính'**
+  String get pieceProductUnit;
+
+  /// No description provided for @pieceProductActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang sử dụng'**
+  String get pieceProductActive;
+
+  /// No description provided for @pieceInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng dùng'**
+  String get pieceInactive;
+
+  /// No description provided for @piecePrices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá'**
+  String get piecePrices;
+
+  /// No description provided for @piecePrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá'**
+  String get piecePrice;
+
+  /// No description provided for @pieceNoPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đơn giá'**
+  String get pieceNoPrice;
+
+  /// No description provided for @pieceEffectiveFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng từ'**
+  String get pieceEffectiveFrom;
+
+  /// No description provided for @pieceAddPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mốc đơn giá'**
+  String get pieceAddPrice;
+
+  /// No description provided for @payTypePiece.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm'**
+  String get payTypePiece;
+
+  /// No description provided for @payPieceShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm'**
+  String get payPieceShort;
+
+  /// No description provided for @pieceCoefficient.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ số đơn giá sản phẩm'**
+  String get pieceCoefficient;
+
+  /// No description provided for @pieceCoefficientInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ số phải lớn hơn 0 và không quá 10'**
+  String get pieceCoefficientInvalid;
+
+  /// No description provided for @pieceGradeCoefficient.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ số {coef}'**
+  String pieceGradeCoefficient(String coef);
+
+  /// No description provided for @permModulePiece.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản lượng'**
+  String get permModulePiece;
+
+  /// No description provided for @permUiPieceSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Menu Sản lượng của tôi'**
+  String get permUiPieceSelf;
+
+  /// No description provided for @permDescPieceSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi và xem sản lượng của chính mình'**
+  String get permDescPieceSelf;
+
+  /// No description provided for @permUiPieceView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem sản lượng nhân viên'**
+  String get permUiPieceView;
+
+  /// No description provided for @permDescPieceView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem sản lượng của nhân viên theo phạm vi phòng ban'**
+  String get permDescPieceView;
+
+  /// No description provided for @permUiPieceEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi hộ và duyệt sản lượng'**
+  String get permUiPieceEdit;
+
+  /// No description provided for @permDescPieceEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi hộ, sửa, duyệt và từ chối sản lượng của nhân viên trong phạm vi phòng ban'**
+  String get permDescPieceEdit;
+
+  /// No description provided for @permUiPieceManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý sản phẩm và đơn giá'**
+  String get permUiPieceManage;
+
+  /// No description provided for @permDescPieceManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý sản phẩm, đơn giá và bật / tắt lương theo sản phẩm'**
+  String get permDescPieceManage;
+
+  /// No description provided for @notifCatPieceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản lượng'**
+  String get notifCatPieceTitle;
+
+  /// No description provided for @notifCatPieceDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi sản lượng của bạn được duyệt hoặc bị từ chối'**
+  String get notifCatPieceDesc;
+
+  /// No description provided for @auditActPieceProductCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm sản phẩm'**
+  String get auditActPieceProductCreate;
+
+  /// No description provided for @auditActPieceProductUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa sản phẩm'**
+  String get auditActPieceProductUpdate;
+
+  /// No description provided for @auditActPieceProductDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá sản phẩm'**
+  String get auditActPieceProductDelete;
+
+  /// No description provided for @auditActPiecePriceCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mốc đơn giá sản phẩm'**
+  String get auditActPiecePriceCreate;
+
+  /// No description provided for @auditActPiecePriceDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá mốc đơn giá sản phẩm'**
+  String get auditActPiecePriceDelete;
+
+  /// No description provided for @auditActPieceEntryCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi sản lượng'**
+  String get auditActPieceEntryCreate;
+
+  /// No description provided for @auditActPieceEntryUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa sản lượng'**
+  String get auditActPieceEntryUpdate;
+
+  /// No description provided for @auditActPieceEntryDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá sản lượng'**
+  String get auditActPieceEntryDelete;
+
+  /// No description provided for @auditActPieceEntryApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt sản lượng'**
+  String get auditActPieceEntryApprove;
+
+  /// No description provided for @auditActPieceEntryReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối sản lượng'**
+  String get auditActPieceEntryReject;
+
   /// No description provided for @kpiTitle.
   ///
   /// In vi, this message translates to:

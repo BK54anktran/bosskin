@@ -188,6 +188,13 @@ class _SalaryGradeTabState extends State<SalaryGradeTab> {
   }
 }
 
+Color _typeColor(PayType t) => switch (t) {
+      PayType.hourly => AppTheme.warning,
+      PayType.monthly => AppTheme.secondary,
+      PayType.piece => AppTheme.error,
+      PayType.daily => AppTheme.primary,
+    };
+
 class _GradeCard extends StatelessWidget {
   final SalaryGrade grade;
   final bool canEdit;
@@ -224,8 +231,7 @@ class _GradeCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: (g.payType == PayType.hourly ? AppTheme.warning : g.payType == PayType.monthly ? AppTheme.secondary : AppTheme.primary)
-                              .withValues(alpha: 0.12),
+                          color: _typeColor(g.payType).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -233,11 +239,12 @@ class _GradeCard extends StatelessWidget {
                             PayType.hourly => s.payHourShort,
                             PayType.monthly => s.payMonthShort,
                             PayType.daily => s.payDayShort,
+                            PayType.piece => s.payPieceShort,
                           },
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: g.payType == PayType.hourly ? AppTheme.warning : g.payType == PayType.monthly ? AppTheme.secondary : AppTheme.primary,
+                            color: _typeColor(g.payType),
                           ),
                         ),
                       ),
@@ -251,7 +258,9 @@ class _GradeCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${_currFmt.format(g.baseRate)}${currencySuffix()} / ${switch (g.payType) { PayType.hourly => s.unitHour, PayType.monthly => s.unitMonth, PayType.daily => s.unitDay }}',
+                    g.payType == PayType.piece
+                        ? s.pieceGradeCoefficient(g.pieceCoefficient.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), ''))
+                        : '${_currFmt.format(g.baseRate)}${currencySuffix()} / ${switch (g.payType) { PayType.hourly => s.unitHour, PayType.monthly => s.unitMonth, PayType.daily => s.unitDay, PayType.piece => '' }}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppTheme.secondary,
@@ -297,6 +306,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
   final _codeCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
   final _rateCtrl = TextEditingController();
+  final _coefCtrl = TextEditingController(text: '1');
   String _payType = 'DAILY';
   bool _saving = false;
   String? _error;
@@ -323,7 +333,9 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
         PayType.hourly => 'HOURLY',
         PayType.monthly => 'MONTHLY',
         PayType.daily => 'DAILY',
+        PayType.piece => 'PIECE',
       };
+      _coefCtrl.text = e.pieceCoefficient.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
       _deptId = e.departmentId;
     }
   }
@@ -359,6 +371,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
     _codeCtrl.dispose();
     _nameCtrl.dispose();
     _rateCtrl.dispose();
+    _coefCtrl.dispose();
     for (final c in _bandRateCtrls.values) {
       c.dispose();
     }
@@ -371,9 +384,15 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
       setState(() => _error = s.payFillAllInfo);
       return;
     }
-    final rate = double.tryParse(_rateCtrl.text.replaceAll(',', ''));
-    if (rate == null || rate <= 0) {
+    final isPiece = _payType == 'PIECE';
+    final rate = isPiece ? 0.0 : double.tryParse(_rateCtrl.text.replaceAll(',', ''));
+    if (rate == null || (!isPiece && rate <= 0)) {
       setState(() => _error = s.payInvalidRate);
+      return;
+    }
+    final coef = isPiece ? double.tryParse(_coefCtrl.text.replaceAll(',', '.').trim()) : null;
+    if (isPiece && (coef == null || coef <= 0 || coef > 10)) {
+      setState(() => _error = s.pieceCoefficientInvalid);
       return;
     }
     setState(() { _saving = true; _error = null; });
@@ -386,6 +405,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
           name: _nameCtrl.text.trim(),
           payType: _payType,
           baseRate: rate,
+          pieceCoefficient: coef,
         );
       } else {
         result = await widget.repo.update(
@@ -393,6 +413,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
           name: _nameCtrl.text.trim(),
           payType: _payType,
           baseRate: rate,
+          pieceCoefficient: coef,
         );
       }
       if (_bandRates.isNotEmpty) {
@@ -456,21 +477,29 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
                   ButtonSegment(value: 'DAILY', label: Text(s.payTypeDaily)),
                   ButtonSegment(value: 'HOURLY', label: Text(s.payTypeHourly)),
                   ButtonSegment(value: 'MONTHLY', label: Text(s.payTypeMonthly)),
+                  if (CompanyFeatureService.instance.piece || _payType == 'PIECE') ButtonSegment(value: 'PIECE', label: Text(s.payTypePiece)),
                 ],
                 selected: {_payType},
                 onSelectionChanged: (v) => setState(() => _payType = v.first),
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _rateCtrl,
-              decoration: InputDecoration(
-                labelText: s.baseRate,
-                suffixText: currencySuffix(),
+            if (_payType == 'PIECE')
+              TextFormField(
+                controller: _coefCtrl,
+                decoration: InputDecoration(labelText: s.pieceCoefficient),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              )
+            else
+              TextFormField(
+                controller: _rateCtrl,
+                decoration: InputDecoration(
+                  labelText: s.baseRate,
+                  suffixText: currencySuffix(),
+                ),
+                keyboardType: TextInputType.number,
               ),
-              keyboardType: TextInputType.number,
-            ),
-            if (_bandRates.isNotEmpty) ...[
+            if (_bandRates.isNotEmpty && _payType != 'PIECE') ...[
               const SizedBox(height: 16),
               Text(s.timeBandRatesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),

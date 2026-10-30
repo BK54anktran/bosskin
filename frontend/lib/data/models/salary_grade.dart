@@ -1,4 +1,4 @@
-enum PayType { daily, hourly, monthly }
+enum PayType { daily, hourly, monthly, piece }
 
 class SalaryGrade {
   final int id;
@@ -8,6 +8,8 @@ class SalaryGrade {
   final String name;
   final PayType payType;
   final double baseRate;
+  /// V68: hệ số nhân đơn giá sản phẩm (bậc loại piece).
+  final double pieceCoefficient;
   final DateTime? createdAt;
 
   const SalaryGrade({
@@ -18,6 +20,7 @@ class SalaryGrade {
     required this.name,
     required this.payType,
     required this.baseRate,
+    this.pieceCoefficient = 1,
     this.createdAt,
   });
 
@@ -30,9 +33,11 @@ class SalaryGrade {
         payType: switch (j['payType'] as String) {
           'HOURLY' => PayType.hourly,
           'MONTHLY' => PayType.monthly,
+          'PIECE' => PayType.piece,
           _ => PayType.daily,
         },
         baseRate: (j['baseRate'] as num).toDouble(),
+        pieceCoefficient: (j['pieceCoefficient'] as num?)?.toDouble() ?? 1,
         createdAt: j['createdAt'] != null ? DateTime.tryParse(j['createdAt'] as String) : null,
       );
 }

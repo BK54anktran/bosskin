@@ -43,6 +43,7 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.workflows: ['WORKFLOW_SUBMIT', 'WORKFLOW_VIEW', 'WORKFLOW_MANAGE'],
   AppRoutes.workflowTemplates: ['WORKFLOW_MANAGE'],
   AppRoutes.kpi: ['KPI_SELF', 'KPI_VIEW', 'KPI_MANAGE'],
+  AppRoutes.piece: ['PIECE_SELF', 'PIECE_VIEW', 'PIECE_MANAGE'],
 };
 
 /// V26: màn thuộc tính năng của công ty (khớp backend core/FeatureRoutes) → ẩn khi công ty tắt tính năng đó.
@@ -65,6 +66,7 @@ const Map<String, String> routeFeature = {
   AppRoutes.workflows: 'WORKFLOW',
   AppRoutes.workflowTemplates: 'WORKFLOW',
   AppRoutes.kpi: 'KPI',
+  AppRoutes.piece: 'PIECE',
   AppRoutes.reports: 'RPT_OVERVIEW',
   AppRoutes.excelImportExport: 'DATA_EXCEL',
   AppRoutes.quickSetup: 'DATA_EXCEL',
@@ -97,6 +99,8 @@ bool showInMenu(AuthUser? user, String route) {
   if ((route == AppRoutes.workflows || route == AppRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
   // V65: công ty tắt KPI → ẩn menu
   if (route == AppRoutes.kpi && !CompanyFeatureService.instance.kpi) return false;
+  // V68: công ty tắt lương theo sản phẩm → ẩn menu
+  if (route == AppRoutes.piece && !CompanyFeatureService.instance.piece) return false;
   // Bước K: quyền đến từ quan hệ quản lý trực tiếp (backend kiểm), menu chỉ hiện khi có cấp dưới + chế độ bật
   if (route == AppRoutes.teamApprovals) {
     return user != null && !user.isSystemAdmin && TeamApprovalService.instance.visible;

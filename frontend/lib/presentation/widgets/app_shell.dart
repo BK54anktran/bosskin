@@ -268,6 +268,7 @@ class _AppShellState extends State<AppShell>
       AppRoutes.workflows => s.wfTitle,
       AppRoutes.workflowTemplates => s.wfTemplatesTitle,
       AppRoutes.kpi => s.kpiTitle,
+      AppRoutes.piece => s.pieceTitle,
       _ => s.appName,
     };
   }

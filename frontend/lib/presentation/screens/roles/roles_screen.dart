@@ -63,6 +63,7 @@ const _deptScopeablePerms = {
   'WORKFLOW_VIEW',
   'TIMECLOCK_VIEW',
   'KPI_VIEW',
+  'PIECE_VIEW',
 };
 
 const _selfScopePerms = {
