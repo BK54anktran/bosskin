@@ -505,14 +505,22 @@ public class UniversalExcelService {
         }
         String moduleFilter = (module != null && !module.isBlank()) ? module : null;
         if (canSeeOthers != null) {
-            // Của mình + file xuất của người khác mà người này đủ quyền tải; phân trang trong bộ nhớ trên 500 dòng gần nhất
-            List<Object[]> rows = historyRepo.findOwnOrExports(companyId, userId, historyType, moduleFilter, dateFrom, dateTo, PageRequest.of(0, 500));
-            List<HistoryWithPerformer> all = rows.stream()
-                .filter(r -> userId != null && userId.equals(((ExcelHistory) r[0]).getUserId()) || canSeeOthers.test((ExcelHistory) r[0]))
-                .map(r -> new HistoryWithPerformer((ExcelHistory) r[0], (String) r[1]))
-                .toList();
+            // Của mình + file xuất của người khác mà người này đủ quyền tải. Quét từng lô 200 dòng (mới → cũ) tới hết trong khoảng ngày lọc
+            // (tối đa 5000 dòng) nên không bỏ sót file cũ; tổng số là số file thật sự hiện cho người này.
+            List<HistoryWithPerformer> all = new java.util.ArrayList<>();
+            final int batch = 200, maxRows = 5000;
+            for (int pg = 0; pg * batch < maxRows; pg++) {
+                List<Object[]> rows = historyRepo.findOwnOrExports(companyId, userId, historyType, moduleFilter, dateFrom, dateTo, PageRequest.of(pg, batch));
+                for (Object[] r : rows) {
+                    ExcelHistory h = (ExcelHistory) r[0];
+                    if ((userId != null && userId.equals(h.getUserId())) || canSeeOthers.test(h)) {
+                        all.add(new HistoryWithPerformer(h, (String) r[1]));
+                    }
+                }
+                if (rows.size() < batch) break;
+            }
             int from = Math.min(all.size(), page * size);
-            return new HistoryPage(all.subList(from, Math.min(all.size(), from + size)), all.size());
+            return new HistoryPage(new java.util.ArrayList<>(all.subList(from, Math.min(all.size(), from + size))), all.size());
         }
         Page<Object[]> pageResult = historyRepo.findWithFilters(
             companyId, userId, historyType, moduleFilter, dateFrom, dateTo,
