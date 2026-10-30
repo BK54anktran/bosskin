@@ -111,6 +111,11 @@ public class CompanySettingDTO {
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class PieceSetting {
+        private boolean enabled;
+    }
+
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class Response {
         private AttendanceSetting attendance;
         private LeaveSetting leaves;
@@ -123,6 +128,8 @@ public class CompanySettingDTO {
         private TimeBandSetting timeBand;
         private WorkflowSetting workflow;
         private KpiSetting kpi;
+        /** V68. Không gửi = giữ nguyên; gửi = cần quyền PIECE_MANAGE. */
+        private PieceSetting piece;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -205,6 +212,8 @@ public class CompanySettingDTO {
         /** V55. Không gửi = giữ nguyên. */
         private WorkflowSetting workflow;
         private KpiSetting kpi;
+        /** V68. Không gửi = giữ nguyên; gửi = cần quyền PIECE_MANAGE. */
+        private PieceSetting piece;
         /** V32. Không gửi = giữ nguyên. */
         private RegionalSetting regional;
     }

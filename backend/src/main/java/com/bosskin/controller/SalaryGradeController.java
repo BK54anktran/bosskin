@@ -72,13 +72,15 @@ public class SalaryGradeController {
                 : gradeRepo.findByCompanyIdAndDepartmentIsNullAndCode(companyId, body.getCode()).isPresent();
         if (duplicate) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.salary_grade.duplicate_code");
 
+        if (payType == SalaryGrade.PayType.PIECE) requirePieceActive(company);
         SalaryGrade grade = SalaryGrade.builder()
                 .company(company)
                 .department(department)
                 .code(body.getCode())
                 .name(body.getName())
                 .payType(payType)
-                .baseRate(body.getBaseRate())
+                .baseRate(payType == SalaryGrade.PayType.PIECE && body.getBaseRate() == null ? BigDecimal.ZERO : body.getBaseRate())
+                .pieceCoefficient(pieceCoefficientOf(body.getPieceCoefficient(), BigDecimal.ONE))
                 .build();
         return ResponseEntity.status(HttpStatus.CREATED).body(SalaryGradeDTO.from(gradeRepo.save(grade)));
     }
@@ -96,12 +98,16 @@ public class SalaryGradeController {
         if (body.getName() != null) grade.setName(body.getName());
         if (body.getBaseRate() != null) grade.setBaseRate(body.getBaseRate());
         if (body.getPayType() != null) {
+            SalaryGrade.PayType newType;
             try {
-                grade.setPayType(SalaryGrade.PayType.valueOf(body.getPayType()));
+                newType = SalaryGrade.PayType.valueOf(body.getPayType());
             } catch (Exception e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.salary_grade.invalid_pay_type");
             }
+            if (newType == SalaryGrade.PayType.PIECE && grade.getPayType() != SalaryGrade.PayType.PIECE) requirePieceActive(user.getCompany());
+            grade.setPayType(newType);
         }
+        if (body.getPieceCoefficient() != null) grade.setPieceCoefficient(pieceCoefficientOf(body.getPieceCoefficient(), grade.getPieceCoefficient()));
         return ResponseEntity.ok(SalaryGradeDTO.from(gradeRepo.save(grade)));
     }
 
@@ -135,6 +141,22 @@ public class SalaryGradeController {
         return result;
     }
 
+    /** Loại "theo sản phẩm" chỉ chọn được khi công ty bật lương theo sản phẩm (V68). */
+    private static void requirePieceActive(Company company) {
+        if (company == null || !company.pieceActive()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.piece.disabled");
+        }
+    }
+
+    /** Hệ số nhân đơn giá sản phẩm: > 0 và ≤ 10; null = giữ {@code fallback}. */
+    private static BigDecimal pieceCoefficientOf(BigDecimal v, BigDecimal fallback) {
+        if (v == null) return fallback;
+        if (v.signum() <= 0 || v.compareTo(BigDecimal.TEN) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.grade.piece_coefficient_invalid");
+        }
+        return v;
+    }
+
     private void requirePermission(User user, String perm) {
         if (user == null || !user.hasPermission(perm)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
@@ -156,6 +178,8 @@ public class SalaryGradeController {
         private String name;
         private String payType;
         private BigDecimal baseRate;
+        /** V68: hệ số nhân đơn giá sản phẩm (bậc loại PIECE); không gửi = giữ / 1. */
+        private BigDecimal pieceCoefficient;
     }
 
     @Getter @Builder
@@ -168,6 +192,7 @@ public class SalaryGradeController {
         private String name;
         private String payType;
         private BigDecimal baseRate;
+        private BigDecimal pieceCoefficient;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
         private LocalDateTime createdAt;
 
@@ -181,6 +206,7 @@ public class SalaryGradeController {
                     .name(g.getName())
                     .payType(g.getPayType().name())
                     .baseRate(g.getBaseRate())
+                    .pieceCoefficient(g.getPieceCoefficient())
                     .createdAt(g.getCreatedAt())
                     .build();
         }

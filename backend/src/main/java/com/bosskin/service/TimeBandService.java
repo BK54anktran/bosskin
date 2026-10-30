@@ -211,7 +211,7 @@ public class TimeBandService {
         formulaVariableRepo.findByCompanyIdOrderByName(companyId).forEach(v -> taken.add(v.getName()));
         taken.addAll(variableNames(companyId));
         for (String n : derivedNames(code)) {
-            if (taken.contains(n) || n.startsWith("ALLOWANCE_")) {
+            if (taken.contains(n) || n.startsWith("ALLOWANCE_") || n.startsWith("PIECE_")) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.code_reserved|" + n);
             }
         }

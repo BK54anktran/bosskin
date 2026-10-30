@@ -57,6 +57,7 @@ public class PayrollService {
     private final DependentService           dependentService;
     private final TimeBandService            timeBandService;
     private final KpiPayrollService          kpiPayrollService;
+    private final PiecePayrollService        piecePayrollService;
 
     @Transactional
     public Payroll generatePayroll(Long employeeId, int year, int month) {
@@ -223,6 +224,8 @@ public class PayrollService {
         putBandVars(vars, attendances, employee, grade);
         KpiPayrollService.Result kpi = kpiPayrollService.variables(employee, period, year, month, periodType);
         vars.putAll(kpi.vars());
+        PiecePayrollService.Result piece = piecePayrollService.variables(employee, grade, period, calendar, effectiveDeptId);
+        vars.putAll(piece.vars());
         putContractVars(vars, contractService.payTerms(employee, period, calendar, effectiveDeptId), baseSalary);
         // Bước M: số người phụ thuộc được giảm trừ trong tháng của kỳ
         // V26: tính năng người phụ thuộc tắt → coi như không có người phụ thuộc
@@ -339,6 +342,7 @@ public class PayrollService {
             .allowanceEntries(allowanceEntries)
             .displayEntries(displayEntries)
             .kpiSnapshot(kpi.snapshot())
+            .pieceSnapshot(piece.snapshot())
             .netSalary(netSalary)
             .payType(grade != null ? grade.getPayType().name() : null)
             .salaryGradeId(grade != null ? grade.getId() : null)
@@ -424,6 +428,7 @@ public class PayrollService {
         dst.setAllowanceEntries(src.getAllowanceEntries());
         dst.setDisplayEntries(src.getDisplayEntries());
         dst.setKpiSnapshot(src.getKpiSnapshot());
+        dst.setPieceSnapshot(src.getPieceSnapshot());
         dst.setNetSalary(src.getNetSalary());
         dst.setPayType(src.getPayType());
         dst.setSalaryGradeId(src.getSalaryGradeId());

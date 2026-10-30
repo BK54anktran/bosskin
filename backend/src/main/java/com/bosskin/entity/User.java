@@ -86,7 +86,7 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
     /** Mã loại thông báo cho phép bật / tắt (khớp {@code type} của {@code PushService.notifyUser}). */
     public static final java.util.List<String> NOTIF_CATEGORIES = java.util.List.of(
         "REQUEST_RESULT", "PAYROLL", "SHIFT_CHANGED", "SHIFT_REGISTRATION",
-        "TEAM_APPROVAL", "CONTRACT_EXPIRING", "DOCUMENT_EXPIRING", "PROFILE_EDIT", "WORKFLOW");
+        "TEAM_APPROVAL", "CONTRACT_EXPIRING", "DOCUMENT_EXPIRING", "PROFILE_EDIT", "WORKFLOW", "PIECE");
 
     /** Loại ngoài {@link #NOTIF_CATEGORIES} luôn được gửi (tự có công tắc riêng hoặc không tắt được). */
     public boolean wantsNotification(String type) {

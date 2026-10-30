@@ -158,6 +158,9 @@ public class CompanySettingService {
         if (req.getKpi() != null) {
             c.setKpiEnabled(req.getKpi().isEnabled());
         }
+        if (req.getPiece() != null) {
+            c.setPieceEnabled(req.getPiece().isEnabled());
+        }
         if (req.getShiftRegistration() != null) {
             c.setShiftRegistrationEnabled(req.getShiftRegistration().isEnabled());
         }
@@ -259,6 +262,9 @@ public class CompanySettingService {
                 .build())
             .kpi(CompanySettingDTO.KpiSetting.builder()
                 .enabled(c.isKpiEnabled())
+                .build())
+            .piece(CompanySettingDTO.PieceSetting.builder()
+                .enabled(c.isPieceEnabled())
                 .build())
             .build();
     }
