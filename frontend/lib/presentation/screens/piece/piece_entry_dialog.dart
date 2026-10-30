@@ -114,6 +114,11 @@ class _PieceEntryDialogState extends State<PieceEntryDialog> {
               clearable: false,
               onChanged: widget.entry == null ? (v) => setState(() => _employeeId = v) : (_) {},
             ),
+            if (_employees != null && _employees!.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(s.pieceNoEmployees, style: const TextStyle(color: AppTheme.warning, fontSize: 12)),
+              ),
             const SizedBox(height: 12),
             DateField(label: '${s.date} *', value: _date, lastDate: companyToday(), onChanged: (d) => setState(() => _date = d ?? _date)),
             const SizedBox(height: 12),

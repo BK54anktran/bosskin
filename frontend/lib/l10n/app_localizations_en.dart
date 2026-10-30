@@ -6853,6 +6853,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pieceSearchEmployee => 'Search employee';
 
   @override
+  String get pieceNoEmployees => 'No employee is on a Piece salary grade yet';
+
+  @override
   String get pieceProduct => 'Product';
 
   @override

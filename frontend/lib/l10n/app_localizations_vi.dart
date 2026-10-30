@@ -6835,6 +6835,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pieceSearchEmployee => 'Tìm nhân viên';
 
   @override
+  String get pieceNoEmployees => 'Chưa có nhân viên nào ở bậc lương Sản phẩm';
+
+  @override
   String get pieceProduct => 'Sản phẩm';
 
   @override

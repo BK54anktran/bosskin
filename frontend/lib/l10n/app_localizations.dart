@@ -12581,6 +12581,12 @@ abstract class AppLocalizations {
   /// **'Tìm nhân viên'**
   String get pieceSearchEmployee;
 
+  /// No description provided for @pieceNoEmployees.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có nhân viên nào ở bậc lương Sản phẩm'**
+  String get pieceNoEmployees;
+
   /// No description provided for @pieceProduct.
   ///
   /// In vi, this message translates to:
