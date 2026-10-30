@@ -2313,6 +2313,7 @@
   "@notifGroupCount": { "placeholders": { "on": { "type": "int" }, "total": { "type": "int" } } },
   "featureWorkflow": "Custom workflows (request templates + approval chain)",
   "featureKpi": "Custom KPI (indicators, targets, entries, variables for payroll formulas)",
+  "featurePiece": "Piece-rate pay (products, unit prices, output, variables for payroll formulas)",
   "kpiTitle": "KPI",
   "kpiTabEntries": "Entries & results",
   "kpiTabSets": "KPI sets",

@@ -12521,6 +12521,12 @@ abstract class AppLocalizations {
   /// **'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)'**
   String get featureKpi;
 
+  /// No description provided for @featurePiece.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương theo sản phẩm (sản phẩm, đơn giá, sản lượng, biến cho công thức lương)'**
+  String get featurePiece;
+
   /// No description provided for @kpiTitle.
   ///
   /// In vi, this message translates to:

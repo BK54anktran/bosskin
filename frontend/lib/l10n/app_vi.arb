@@ -2320,6 +2320,7 @@
   "@notifGroupCount": { "placeholders": { "on": { "type": "int" }, "total": { "type": "int" } } },
   "featureWorkflow": "Quy trình tự tạo (mẫu đơn + chuỗi duyệt)",
   "featureKpi": "KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)",
+  "featurePiece": "Lương theo sản phẩm (sản phẩm, đơn giá, sản lượng, biến cho công thức lương)",
   "kpiTitle": "KPI",
   "kpiTabEntries": "Bản ghi & kết quả",
   "kpiTabSets": "Bộ KPI",
