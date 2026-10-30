@@ -178,6 +178,153 @@ public class KpiService {
         audit.log("KPI_SET_DELETE").entity("KPI_SET", s.getId()).summary(s.getName()).save();
     }
 
+    // ── Excel chung (loại kpi_set / kpi_assignment / kpi_target) ─────────────
+    // Lỗi được bắt TRONG lớp này (gọi hàm cùng lớp) nên không làm lượt nhập rollback-only; dryRun chỉ kiểm tra + tính khác biệt.
+
+    /** Kết quả một dòng: {@code error} (mã lỗi) hoặc {@code diff} (null = tạo mới, "" = không đổi, còn lại = mô tả); skipped = không có gì để xoá. */
+    public record RowOutcome(String error, String diff, boolean skipped) {
+        static RowOutcome error(String e) { return new RowOutcome(e, null, false); }
+        static RowOutcome created() { return new RowOutcome(null, null, false); }
+        static RowOutcome same() { return new RowOutcome(null, "", false); }
+    }
+
+    /** Một dòng bộ KPI; vai trò xem / ghi KHÔNG đổi qua Excel (bộ mới: chỉ KPI_MANAGE; bộ có sẵn: giữ nguyên). */
+    public RowOutcome importSet(User user, String rawCode, String name, String description, String periodType, String calcMonths,
+                                boolean active, boolean selfEntry, String specJson, boolean delete, boolean dryRun) {
+        try {
+            Long companyId = requireEnabled(user);
+            requireManage(user);
+            String code = rawCode == null ? "" : rawCode.trim().toUpperCase();
+            KpiSet cur = sets.findByCompanyIdOrderByNameAsc(companyId).stream().filter(x -> x.getCode().equalsIgnoreCase(code)).findFirst().orElse(null);
+            if (delete) {
+                if (cur == null) return new RowOutcome(null, null, true);
+                if (entries.existsBySetId(cur.getId())) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.kpi.set_in_use");
+                if (!dryRun) deleteSet(user, cur.getId());
+                return RowOutcome.created();
+            }
+            if (!CODE.matcher(code).matches()) throw bad("error.kpi.code_invalid");
+            KpiDTO.SetUpsert req = new KpiDTO.SetUpsert();
+            req.setCode(code);
+            req.setName(name == null || name.isBlank() ? (cur == null ? null : cur.getName()) : name.trim());
+            req.setDescription(description == null || description.isBlank() ? (cur == null ? null : cur.getDescription()) : description.trim());
+            req.setPeriodType(periodType == null || periodType.isBlank() ? (cur == null ? null : cur.getPeriodType()) : periodType.trim().toUpperCase());
+            req.setCalcMonths(calcMonths == null || calcMonths.isBlank() ? (cur == null ? null : new ArrayList<>(parseMonths(cur)))
+                : java.util.Arrays.stream(calcMonths.split("[,;\\s]+")).filter(x -> !x.isBlank()).map(x -> Integer.parseInt(x.trim())).toList());
+            req.setActive(cur == null ? active : active);
+            req.setSelfEntry(selfEntry);
+            if (cur != null) {
+                req.setViewRoleIds(readRoleIds(cur.getViewRoleIds()));
+                req.setWriteRoleIds(readRoleIds(cur.getWriteRoleIds()));
+            }
+            req.setSpec(specJson == null || specJson.isBlank() ? (cur == null ? null : latestSpec(cur)) : mapper.readValue(specJson, KpiDTO.Spec.class));
+            if (req.getName() == null || req.getName().isBlank() || req.getPeriodType() == null || req.getCalcMonths() == null
+                || req.getCalcMonths().isEmpty() || req.getSpec() == null) throw bad("error.kpi.set_incomplete");
+            if (cur == null) {
+                validate(companyId, null, code, req);
+                if (!dryRun) createSet(user, req);
+                return RowOutcome.created();
+            }
+            validate(companyId, cur, code, req);
+            if (entries.existsBySetId(cur.getId())) requireCodesKept(cur, req.getSpec());
+            boolean same = cur.getName().equals(req.getName()) && java.util.Objects.equals(cur.getDescription(), req.getDescription())
+                && cur.getPeriodType().equals(req.getPeriodType()) && new java.util.TreeSet<>(parseMonths(cur)).equals(new java.util.TreeSet<>(req.getCalcMonths()))
+                && cur.isActive() == req.isActive() && cur.isSelfEntry() == req.isSelfEntry()
+                && canon(mapper.valueToTree(latestSpec(cur))).equals(canon(mapper.valueToTree(req.getSpec())));
+            if (same) return RowOutcome.same();
+            if (!dryRun) updateSet(user, cur.getId(), req);
+            return new RowOutcome(null, "excel.col.kpiSet.spec", false);
+        } catch (ResponseStatusException e) {
+            return RowOutcome.error(e.getReason());
+        } catch (com.fasterxml.jackson.core.JsonProcessingException | NumberFormatException e) {
+            return RowOutcome.error("error.kpi.spec_invalid");
+        }
+    }
+
+    private List<Long> readRoleIds(String json) {
+        if (json == null || json.isBlank()) return null;
+        try { return mapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Long>>() {}); }
+        catch (Exception e) { return null; }
+    }
+
+    /** Dạng chuẩn hoá của cây JSON để so sánh (số bỏ số 0 thừa, khoá giữ nguyên thứ tự khai báo). */
+    private static String canon(com.fasterxml.jackson.databind.JsonNode n) {
+        if (n == null || n.isNull()) return "null";
+        if (n.isNumber()) return new BigDecimal(n.asText()).stripTrailingZeros().toPlainString();
+        if (n.isValueNode()) return n.toString();
+        StringBuilder sb = new StringBuilder(n.isArray() ? "[" : "{");
+        if (n.isArray()) { for (var c : n) sb.append(canon(c)).append(','); }
+        else n.fields().forEachRemaining(f -> sb.append(f.getKey()).append(':').append(canon(f.getValue())).append(','));
+        return sb.append(n.isArray() ? "]" : "}").toString();
+    }
+
+    public RowOutcome importAssignment(User user, String setCode, String empCode, LocalDate from, LocalDate to, boolean delete, boolean dryRun) {
+        try {
+            Long companyId = requireEnabled(user);
+            requireManage(user);
+            KpiSet set = sets.findByCompanyIdOrderByNameAsc(companyId).stream().filter(x -> x.getCode().equalsIgnoreCase(setCode.trim())).findFirst()
+                .orElseThrow(() -> bad("error.kpi.set_missing|" + setCode.trim()));
+            Employee e = employees.findByCompanyId(companyId).stream().filter(x -> x.getEmployeeCode() != null && x.getEmployeeCode().equalsIgnoreCase(empCode.trim()))
+                .findFirst().orElseThrow(() -> bad("error.employee.not_found|" + empCode.trim()));
+            if (!inScope(user, e)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+            KpiAssignment cur = assignments.findBySetIdAndEmployeeId(set.getId(), e.getId()).stream().filter(a -> a.getFromDate().equals(from)).findFirst().orElse(null);
+            if (delete) {
+                if (cur == null) return new RowOutcome(null, null, true);
+                if (!dryRun) unassign(user, cur.getId());
+                return RowOutcome.created();
+            }
+            if (cur != null) {
+                return java.util.Objects.equals(cur.getToDate(), to) ? RowOutcome.same() : RowOutcome.error("error.kpi.assignment_exists|" + empCode.trim() + "|" + from);
+            }
+            KpiDTO.AssignmentUpsert u = new KpiDTO.AssignmentUpsert(e.getId(), from, to);
+            if (dryRun) {
+                if (to != null && to.isBefore(from)) throw bad("error.kpi.assignment_range_invalid");
+                LocalDate end = to == null ? LocalDate.of(9999, 12, 31) : to;
+                for (KpiAssignment a : assignments.findBySetIdAndEmployeeId(set.getId(), e.getId())) {
+                    LocalDate aTo = a.getToDate() == null ? LocalDate.of(9999, 12, 31) : a.getToDate();
+                    if (!a.getFromDate().isAfter(end) && !aTo.isBefore(from)) throw bad("error.kpi.assignment_overlap");
+                }
+            } else {
+                assign(user, set.getId(), u);
+            }
+            return RowOutcome.created();
+        } catch (ResponseStatusException ex) {
+            return RowOutcome.error(ex.getReason());
+        }
+    }
+
+    /** Một mục tiêu (người × tháng tính × chỉ tiêu); {@code target} null = xoá mục tiêu đó. */
+    public RowOutcome importTarget(User user, String setCode, String empCode, int year, int month, String indicator, BigDecimal target, boolean dryRun) {
+        try {
+            Long companyId = requireEnabled(user);
+            requireManage(user);
+            KpiSet set = sets.findByCompanyIdOrderByNameAsc(companyId).stream().filter(x -> x.getCode().equalsIgnoreCase(setCode.trim())).findFirst()
+                .orElseThrow(() -> bad("error.kpi.set_missing|" + setCode.trim()));
+            Employee e = employees.findByCompanyId(companyId).stream().filter(x -> x.getEmployeeCode() != null && x.getEmployeeCode().equalsIgnoreCase(empCode.trim()))
+                .findFirst().orElseThrow(() -> bad("error.employee.not_found|" + empCode.trim()));
+            String ind = indicator.trim();
+            KpiTarget cur = targets.findBySetIdAndEmployeeIdAndPeriodYearAndPeriodMonth(set.getId(), e.getId(), year, month).stream()
+                .filter(t -> t.getIndicatorCode().equals(ind)).findFirst().orElse(null);
+            if (cur != null && target != null && cur.getTarget().compareTo(target) == 0) return RowOutcome.same();
+            if (cur == null && target == null) return new RowOutcome(null, null, true);
+            if (dryRun) {
+                if (!inScope(user, e)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+                if (month < 1 || month > 12 || year < 2000 || year > 2100) throw bad("error.kpi.period_invalid");
+                if (!parseMonths(set).contains(month)) throw bad("error.kpi.month_not_calc");
+                if (latestSpec(set).getIndicators().stream().noneMatch(i -> i.getCode().equals(ind))) throw bad("error.kpi.indicator_invalid|" + ind);
+                if (target != null && target.signum() < 0) throw bad("error.kpi.target_invalid");
+            } else {
+                Map<String, BigDecimal> m = new LinkedHashMap<>();
+                m.put(ind, target);
+                setTargets(user, set.getId(), new KpiDTO.TargetUpsert(e.getId(), year, month, m));
+            }
+            return cur == null ? RowOutcome.created()
+                : new RowOutcome(null, "excel.col.kpiTarget.target:" + cur.getTarget().stripTrailingZeros().toPlainString() + "→"
+                    + (target == null ? "" : target.stripTrailingZeros().toPlainString()), false);
+        } catch (ResponseStatusException ex) {
+            return RowOutcome.error(ex.getReason());
+        }
+    }
+
     private void requireCodesKept(KpiSet s, KpiDTO.Spec incoming) {
         KpiDTO.Spec old = latestSpec(s);
         Set<String> fieldCodes = incoming.getFields().stream().map(KpiDTO.FieldDef::getCode).collect(Collectors.toSet());

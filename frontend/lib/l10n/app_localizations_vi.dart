@@ -8376,6 +8376,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModulePieceEntry => 'Sản lượng';
 
   @override
+  String get excelModuleKpiSet => 'Bộ KPI';
+
+  @override
+  String get excelModuleKpiAssignment => 'Phân công KPI';
+
+  @override
+  String get excelModuleKpiTarget => 'Mục tiêu KPI';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override
