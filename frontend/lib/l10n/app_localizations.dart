@@ -15432,6 +15432,12 @@ abstract class AppLocalizations {
   /// **'Phụ cấp hợp đồng'**
   String get excelModuleContractAllowance;
 
+  /// No description provided for @excelModuleHoliday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày lễ'**
+  String get excelModuleHoliday;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

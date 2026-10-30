@@ -8364,6 +8364,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModuleContractAllowance => 'Phụ cấp hợp đồng';
 
   @override
+  String get excelModuleHoliday => 'Ngày lễ';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override
