@@ -56,6 +56,7 @@ public class ApiExceptionHandler {
         if (ex instanceof org.springframework.beans.TypeMismatchException
                 || ex instanceof org.springframework.http.converter.HttpMessageNotReadableException
                 || ex instanceof jakarta.validation.ConstraintViolationException
+                || ex instanceof org.springframework.web.multipart.MultipartException
                 || ex instanceof IllegalArgumentException) {
             return build(HttpStatus.BAD_REQUEST,
                 "error.bad_request", request);

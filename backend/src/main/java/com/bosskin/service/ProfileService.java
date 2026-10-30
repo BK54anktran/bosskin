@@ -299,7 +299,8 @@ public class ProfileService {
 
     /** Mục thông báo nào hiện ở cài đặt: phải đủ quyền VÀ tính năng / cài đặt công ty đang bật, không hiện thừa. */
     private java.util.Map<String, Boolean> availableNotifications(User detached) {
-        User u = userRepository.findById(detached.getId()).orElse(detached); // bản đang quản lý: công ty / quyền là LAZY
+        User u = detached.getId() == null ? detached // system admin đăng nhập thay: không có bản ghi người dùng
+                : userRepository.findById(detached.getId()).orElse(detached); // bản đang quản lý: công ty / quyền là LAZY
         var co = u.getCompany();
         boolean emp = u.getEmployeeId() != null;
         boolean mgr = emp && employeeRepository.existsByManagerIdAndStatusNot(
