@@ -8371,6 +8371,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleDocumentType => 'Document types';
 
   @override
+  String get excelModuleDependent => 'Dependents';
+
+  @override
+  String get excelModuleJobHistory => 'Job history';
+
+  @override
+  String get excelModuleContract => 'Labor contracts';
+
+  @override
+  String get excelModuleContractAllowance => 'Contract allowances';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override
