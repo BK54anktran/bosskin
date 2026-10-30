@@ -549,7 +549,7 @@ public class KpiService {
     }
 
     private boolean canEditEntry(User user, KpiSet s, Employee e, KpiEntry en) {
-        boolean author = user.getId().equals(en.getCreatedBy());
+        boolean author = user.getId() != null && user.getId().equals(en.getCreatedBy()); // system admin đăng nhập thay không có id
         return canManage(user) ? canWriteEmployee(user, s, e) : author && canWriteSet(user, s) && canWriteEmployee(user, s, e);
     }
 

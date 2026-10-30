@@ -152,7 +152,7 @@ public class UniversalExcelController {
         ExcelHistory entry = historyRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.excel.history_not_found"));
         // Tệp xuất có thể chứa dữ liệu (lương, ngân hàng...) mà người khác không đủ quyền module / phạm vi để xem: chỉ người tạo tải lại được
-        if (!user.getCompanyId().equals(entry.getCompanyId()) || !user.getId().equals(entry.getUserId())) {
+        if (!user.getCompanyId().equals(entry.getCompanyId()) || user.getId() == null || !user.getId().equals(entry.getUserId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
         if (entry.getFileUrl() == null) {
