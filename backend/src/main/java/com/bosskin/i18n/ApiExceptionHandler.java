@@ -66,6 +66,13 @@ public class ApiExceptionHandler {
             return build(status, key, request);
         }
         log.error("Lỗi không xử lý tại {} {}", request.getMethod(), request.getRequestURI(), ex);
+        // Log của máy chủ chỉ giữ đuôi dài của stack trace nên thêm một dòng gọn: loại lỗi + 6 khung đầu của mã bosskin
+        StringBuilder top = new StringBuilder();
+        int n = 0;
+        for (StackTraceElement e : ex.getStackTrace()) {
+            if (e.getClassName().startsWith("com.bosskin") && n++ < 6) top.append(" <- ").append(e.getClassName()).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
+        }
+        log.error("LOI500 rid={} {} {}{}", com.bosskin.config.RequestIdFilter.current(), ex.getClass().getName(), ex.getMessage(), top);
         alerts.unhandledError(request.getMethod(), request.getRequestURI(), com.bosskin.config.RequestIdFilter.current(), ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR,
             "error.internal", request);

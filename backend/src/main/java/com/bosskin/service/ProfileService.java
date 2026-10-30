@@ -39,6 +39,13 @@ public class ProfileService {
     private final com.bosskin.repository.FcmTokenRepository fcmTokenRepository;
 
     public ProfileDTO.ProfileResponse getMyProfile(User user) {
+        if (user == null || user.getId() == null) {
+            // tài khoản không gắn bản ghi người dùng (vd. system admin đăng nhập thay): chỉ trả phần tài khoản
+            return ProfileDTO.ProfileResponse.builder()
+                    .workEmail(user != null ? user.getEmail() : null)
+                    .canEdit(false)
+                    .build();
+        }
         return employeeRepository.findByUserIdFetch(user.getId())
                 .map(emp -> toProfileResponse(emp, user.hasPermission("EMPLOYEE_UPDATE")))
                 .orElse(ProfileDTO.ProfileResponse.builder()
