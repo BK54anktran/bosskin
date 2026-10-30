@@ -18,14 +18,15 @@ spring:
 
 logging:
   # Ghi log ra file ở /data (thư mục giữ lại qua mỗi lần triển khai) vì Vibe Host chỉ cho đọc ~111 dòng cuối;
-  # xoay vòng 10 MB / tệp, giữ 7 ngày, tổng ≤ 300 MB. Không ghi được (thiếu quyền thư mục) thì log vẫn ra console.
+  # xoay vòng 10 MB / tệp (theo ngày), KHÔNG tự xoá tệp cũ (max-history 0, không giới hạn tổng); tệp đã xoay vòng
+  # được LogArchiveService đưa lên S3. Không ghi được (thiếu quyền thư mục) thì log vẫn ra console.
   file:
     name: ${LOG_FILE:/data/logs/bosskin.log}
   logback:
     rollingpolicy:
       max-file-size: 10MB
-      max-history: 7
-      total-size-cap: 300MB
+      max-history: 0
+      total-size-cap: 0
   level:
     com.bosskin: ${LOG_LEVEL_APP:INFO}
     org.springframework.security: WARN
