@@ -8291,7 +8291,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiPackRiskBody =>
-      'AI có thể bịa biến, mã hoặc số liệu và hiểu sai nghiệp vụ; công thức đúng cú pháp vẫn có thể tính sai lương.\nLuôn xem trước, kiểm tra bằng số thật, chọn đúng ngày hiệu lực và nhờ kế toán / nhân sự xem lại.\nGói chứa cấu hình và số tiền của công ty: khi đưa vào dịch vụ AI bên ngoài, dữ liệu đó rời khỏi BossKin — chỉ dùng dịch vụ bạn tin tưởng.\nKết quả của AI không tự áp dụng, chỉ có hiệu lực khi bạn xác nhận.';
+      'AI có thể bịa biến, mã hoặc số liệu và hiểu sai nghiệp vụ; công thức đúng cú pháp vẫn có thể tính sai lương.\nLuôn xem trước, kiểm tra bằng số thật, chọn đúng ngày hiệu lực và nhờ kế toán / nhân sự xem lại.\nGói chứa cấu hình và số tiền của công ty: khi đưa vào dịch vụ AI bên ngoài, dữ liệu đó rời khỏi BossKin — chỉ dùng dịch vụ bạn tin tưởng.\nNếu kèm dữ liệu cá nhân, thông tin thật của nhân viên cũng rời khỏi BossKin — chỉ tích khi thật sự cần.\nKết quả của AI không tự áp dụng, chỉ có hiệu lực khi bạn xác nhận.';
 
   @override
   String get aiPackConsent => 'Tôi đã hiểu và đồng ý';
@@ -8340,4 +8340,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get aiPackAttachNote =>
       'Có file Excel cũ? Đính kèm cùng gói khi gửi cho AI để AI tự chuyển đổi.';
+
+  @override
+  String get aiPackIncludePersonal =>
+      'Kèm dữ liệu cá nhân (nhân viên, phân ca, chấm công, lương, số dư phép)';
 }

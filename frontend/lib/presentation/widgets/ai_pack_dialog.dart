@@ -64,6 +64,7 @@ class _AiPackDialogState extends State<_AiPackDialog> {
   final Set<String> _selected = {};
   late String _mode = widget.mode;
   bool _includeMoney = true;
+  bool _includePersonal = false;
   bool _consent = false;
   bool _loading = true;
   bool _building = false;
@@ -103,6 +104,7 @@ class _AiPackDialogState extends State<_AiPackDialog> {
         scope: _selected.toList(),
         need: _needCtrl.text,
         includeMoney: _includeMoney,
+        includePersonal: _includePersonal,
       );
       if (mounted) setState(() { _built = b; _building = false; });
     } catch (e) {
@@ -177,6 +179,14 @@ class _AiPackDialogState extends State<_AiPackDialog> {
           value: _includeMoney,
           onChanged: (v) => setState(() => _includeMoney = v ?? true),
           title: Text(s.aiPackIncludeMoney),
+        ),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          dense: true,
+          value: _includePersonal,
+          onChanged: (v) => setState(() => _includePersonal = v ?? false),
+          title: Text(s.aiPackIncludePersonal),
         ),
         const SizedBox(height: 6),
         const AiRiskNotice(),

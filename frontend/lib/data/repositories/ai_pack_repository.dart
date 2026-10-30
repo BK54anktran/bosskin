@@ -50,12 +50,14 @@ class AiPackRepository {
     required List<String> scope,
     required String need,
     required bool includeMoney,
+    required bool includePersonal,
   }) async {
     final res = await _api.dio.post<Map<String, dynamic>>('/ai-pack/build', data: {
       'mode': mode,
       'scope': scope,
       'need': need,
       'includeMoney': includeMoney,
+      'includePersonal': includePersonal,
     });
     final d = res.data!;
     return AiPackBuild(

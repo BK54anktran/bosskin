@@ -197,4 +197,18 @@ class AiPackTest extends IntegrationTest {
             Map.of("mode", "ADJUST", "scope", List.of("salary_formula", "attendance"))).expectOk().text("markdown");
         assertThat(md).contains("STANDARD_WORK_DAYS").contains("`formula.expressionGross`").doesNotContain("`department.code`");
     }
+
+    @Test
+    @DisplayName("Kèm dữ liệu cá nhân: có nhân viên / phân ca / chấm công / bảng lương như Excel; mặc định tắt thì chỉ có cấu trúc cột")
+    void includePersonal() {
+        var c = fixture.standardCompany();
+        String off = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST")).expectOk().text("markdown");
+        assertThat(off).contains("`attendance`").contains("`payroll`").contains("`shift_assignment`").contains("`leave_grant`")
+            .doesNotContain(c.emp(1).email());
+        String on = api.post(c.adminToken, "/api/v1/ai-pack/build",
+            Map.of("mode", "ADJUST", "scope", List.of("employee", "payroll"), "includePersonal", true)).expectOk().text("markdown");
+        assertThat(on).contains(c.emp(1).email()).contains("`payroll`");
+        // payroll chỉ để tham khảo: không nằm trong loại nhập lại
+        assertThat(on).contains("không nhập lại được");
+    }
 }

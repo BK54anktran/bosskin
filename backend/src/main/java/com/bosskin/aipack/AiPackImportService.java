@@ -140,6 +140,7 @@ public class AiPackImportService {
                 pl.add(UniversalImportDiff.error(0, type, "error.aipack.rows_invalid|" + type));
             } else {
                 Set<String> keys = importableKeys(desc);
+                Set<String> readOnly = readOnlyKeys(desc);
                 List<Map<String, String>> list = new ArrayList<>();
                 Set<String> unknownSeen = new java.util.LinkedHashSet<>();
                 int idx = 0;
@@ -154,6 +155,7 @@ public class AiPackImportService {
                     while (fi.hasNext()) {
                         var f = fi.next();
                         if (!keys.contains(f.getKey())) {
+                            if (readOnly.contains(f.getKey())) continue; // cột chỉ để xem (tên phòng ban, số nhân viên…): bỏ qua, không báo
                             if (unknownSeen.add(f.getKey())) {
                                 pl.add(new UniversalImportDiff(idx, "WARN", type, null, "error.aipack.column_unknown|" + type + "|" + f.getKey()));
                             }
@@ -195,6 +197,12 @@ public class AiPackImportService {
     private static Set<String> importableKeys(ExcelEntityDescriptor<?> desc) {
         return ((List<ExcelColumn<Object>>) (List) desc.columns()).stream()
             .filter(c -> c.isImportable() && !c.isHidden()).map(ExcelColumn::getColumnKey).collect(Collectors.toSet());
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Set<String> readOnlyKeys(ExcelEntityDescriptor<?> desc) {
+        return ((List<ExcelColumn<Object>>) (List) desc.columns()).stream()
+            .filter(c -> !c.isImportable()).map(ExcelColumn::getColumnKey).collect(Collectors.toSet());
     }
 
     private static int count(String summary, String key) {
