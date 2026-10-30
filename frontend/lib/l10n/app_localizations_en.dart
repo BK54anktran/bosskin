@@ -8372,4 +8372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get excelModuleTimeBand => 'Pay time bands';
+
+  @override
+  String get excelModuleLeaveAccrual => 'Leave accrual rules';
 }

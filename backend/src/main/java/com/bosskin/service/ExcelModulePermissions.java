@@ -24,6 +24,7 @@ public final class ExcelModulePermissions {
         Map.entry("shift_assignment", new Rule("SHIFT_VIEW",      "SHIFT_MANAGE")),
         Map.entry("shift_rotation",   new Rule("SHIFT_VIEW",      "SHIFT_MANAGE")),
         Map.entry("document_type",    new Rule("EMPLOYEE_DOCUMENT_VIEW", "EMPLOYEE_DOCUMENT_EDIT")),
+        Map.entry("leave_accrual_rule", new Rule("LEAVE_ACCRUAL_VIEW", "LEAVE_ACCRUAL_MANAGE")),
         Map.entry("time_band",        new Rule("TIME_BAND_MANAGE", "TIME_BAND_MANAGE")),
         Map.entry("work_location",    new Rule("WORK_LOCATION_VIEW", "WORK_LOCATION_MANAGE")),
         Map.entry("attendance",       new Rule("ATTENDANCE_VIEW", "ATTENDANCE_MANAGE")),
