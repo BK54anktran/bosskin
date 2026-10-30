@@ -2845,6 +2845,8 @@
   ,"excelModuleContract": "Hợp đồng lao động"
   ,"excelModuleContractAllowance": "Phụ cấp hợp đồng"
   ,"excelModuleHoliday": "Ngày lễ"
+  ,"excelModulePieceProduct": "Sản phẩm (lương SP)"
+  ,"excelModulePiecePrice": "Đơn giá sản phẩm"
   ,"excelModuleTimeBand": "Khung giờ tính công"
   ,"excelModuleLeaveAccrual": "Quy tắc cộng phép"
   ,"excelModuleCompanySetting": "Cài đặt công ty"

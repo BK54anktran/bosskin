@@ -1072,6 +1072,56 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Lương sản phẩm: sản phẩm + đơn giá — nhập lại không đổi; thêm sản phẩm kèm giá cùng file, đổi giá, DELETE giá")
+    void pieceProductsAndPrices() throws Exception {
+        var c = fixture.standardCompany();
+        jdbc.update("UPDATE companies SET piece_enabled = 1 WHERE id = ?", c.id);
+        long pid = api.post(c.adminToken, "/api/v1/piece/products", Map.of("code", "GHE", "name", "Ghế", "unit", "cái")).expectOk().id();
+        api.post(c.adminToken, "/api/v1/piece/products/" + pid + "/prices", Map.of("effectiveFrom", "2026-01-01", "price", 40000)).expectOk();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("piece_product", "piece_price")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet pr = wb.getSheet("Products (piece-rate)");
+            assertThat(pr).as("sheet sản phẩm").isNotNull();
+            Row n = pr.createRow(pr.getLastRowNum() + 1);
+            set(n, col(pr, 0, "Command"), "MERGE");
+            set(n, col(pr, 0, "Product Code (*)"), "BAN");
+            set(n, col(pr, 0, "Product Name (*)"), "Bàn");
+            set(n, col(pr, 0, "Unit (*)"), "cái");
+            Sheet pp = wb.getSheet("Product Prices");
+            assertThat(pp).as("sheet đơn giá").isNotNull();
+            set(rowWhere(pp, col(pp, 0, "Product Code (*)"), "GHE"), col(pp, 0, "Unit Price (*)"), "42000");
+            Row p2 = pp.createRow(pp.getLastRowNum() + 1);
+            set(p2, col(pp, 0, "Command"), "MERGE");
+            set(p2, col(pp, 0, "Product Code (*)"), "BAN");
+            set(p2, col(pp, 0, "Effective From (*)"), "01/02/2026");
+            set(p2, col(pp, 0, "Unit Price (*)"), "90000");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(3);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT COUNT(*) FROM piece_products WHERE company_id = ? AND code = 'BAN'", c.id)).isEqualTo("1");
+        assertThat(one("SELECT price FROM piece_prices WHERE product_id = ?", pid)).isEqualTo("42000.00");
+        assertThat(one("SELECT COUNT(*) FROM piece_prices x JOIN piece_products p ON p.id = x.product_id WHERE p.code = 'BAN' AND p.company_id = ?", c.id)).isEqualTo("1");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet pp = wb.getSheet("Product Prices");
+            set(rowWhere(pp, col(pp, 0, "Product Code (*)"), "BAN"), col(pp, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM piece_prices x JOIN piece_products p ON p.id = x.product_id WHERE p.code = 'BAN' AND p.company_id = ?", c.id)).isEqualTo("0");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();

@@ -8386,6 +8386,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleHoliday => 'Holidays';
 
   @override
+  String get excelModulePieceProduct => 'Piece-rate products';
+
+  @override
+  String get excelModulePiecePrice => 'Piece-rate prices';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override
