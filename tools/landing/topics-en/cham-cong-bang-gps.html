@@ -1,10 +1,11 @@
 <p class="lead">GPS time and attendance records an employee's clock-in and clock-out on their phone and checks that they are actually at the workplace. This article explains how BossKin does that, how to set it up for a small company, and the limits you should know before relying on it.</p>
 
 <h2 id="what-is-it">What is GPS time and attendance?</h2>
-<p>Instead of swiping a card or pressing a finger on a fixed device, employees open the app on their phone and tap <strong>Check-in</strong> when they arrive and <strong>Check-out</strong> when they leave. The app sends the time and the phone's GPS coordinates to the system. The company defines workplaces in advance, each with an allowed radius; if an employee is outside that radius, the clock-in is rejected.</p>
+<p>GPS time and attendance means employees tap <strong>Check-in</strong> on arrival and <strong>Check-out</strong> on leaving on their phones, and the app sends the time with the phone's GPS coordinates. The company defines the work location and an allowed radius in advance, and a clock-in outside the radius is rejected. No attendance device needs to be bought or installed.</p>
 <p>It suits small companies because there is no time clock to buy and install, and it suits staff who work in several places (a warehouse, a shop, a site) because each place can have its own clock-in zone.</p>
 
 <h2 id="checks">What does BossKin check when someone clocks in?</h2>
+<p>When someone taps Check-in, BossKin checks that the position is inside the allowed radius, rejects mock locations and GPS readings that are off by more than 150 m, and checks the time against the shift window. The location check and binding one account to one phone are optional company settings.</p>
 <ul>
   <li><strong>The position is inside the allowed radius.</strong> When the company turns on location checking, employees must be within the radius around the company location, their department's own location, or the work location attached to their shift. Outside it, the app reports that they are out of range and names the location.</li>
   <li><strong>Spoofed locations are rejected.</strong> If the phone runs a fake-location app, the clock-in is refused. This relies on the “mock location” flag that the phone's operating system reports.</li>
@@ -16,6 +17,7 @@
 {{img:/assets/dt-cham-cong.webp|Phone screen showing a successful clock-in|An employee clocks in successfully on the phone (sample data).}}
 
 <h2 id="setup">Set up GPS clock-in in 4 steps</h2>
+<p>To set up GPS clock-in, set the company location and radius in Company settings, add a department location or work locations if you have several sites, restrict clock-in to the bound device, and have a few employees test at the workplace before rolling it out to everyone.</p>
 <ol>
   <li><strong>Set the company location.</strong> Open <em>Company settings</em>, turn on location checking at clock-in, then choose the location on the map, tap <em>Use current location</em>, paste a Google Maps link (short links work too), or type latitude and longitude. Set a suitable radius.</li>
   <li><strong>Give a department its own location (if needed).</strong> A department that works elsewhere can have its own clock-in location in place of the company one.</li>
@@ -25,6 +27,7 @@
 <p>Step-by-step guides with screenshots are on the <a href="/help/en/cai-dat.html">Company settings</a> and <a href="/help/en/cham-cong-ca-nhan.html">My attendance</a> help pages.</p>
 
 <h2 id="managers">How managers follow attendance</h2>
+<p>Managers follow GPS attendance in the timesheet and the daily view, which show each person's in, out and on-time, late or early status; tapping a time opens the note and a small map. Direct managers can also turn on alerts for late, early, absent or missed check-out.</p>
 <ul>
   <li><strong>The timesheet and the daily view</strong> show in, out and the on-time / late / early status of each person. Tapping a time opens the details of that clock-in, including the note and a small map with a button to open Google Maps.</li>
   <li><strong>A privacy switch.</strong> The company can turn off “Show clock-in location to managers”. When it is off, the server does not return coordinates to managers; employees still see their own location.</li>
@@ -34,7 +37,7 @@
 {{img:/assets/man-duyet-cong.webp|The Approve period dialog on the timesheet|A manager approves a whole period for one or all departments (sample data).}}
 
 <h2 id="limits">The limits of GPS attendance</h2>
-<p>GPS is not perfect, so set your policy accordingly:</p>
+<p>GPS attendance has four main limits: the signal can drift indoors or in basements, mock-location detection depends on the phone, GPS confirms where a phone is but not who is holding it, and employees should be told about privacy. Set your policy to match each limit.</p>
 <ul>
   <li><strong>Indoors, basements and areas with many tall buildings</strong> the signal can be off or weak. Make the radius wide enough for that error, and give employees a way to send an attendance request when clocking in fails.</li>
   <li><strong>Detecting fake locations depends on the phone.</strong> The system trusts the flag the operating system reports; combine it with “Only clock in on the registered device” and review unusual clock-ins.</li>

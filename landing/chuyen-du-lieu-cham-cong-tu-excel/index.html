@@ -30,7 +30,7 @@
    "inLanguage": "vi",
    "mainEntityOfPage": "https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/",
    "datePublished": "2026-10-25",
-   "dateModified": "2026-10-25",
+   "dateModified": "2026-10-30",
    "author": {
     "@type": "Organization",
     "name": "BossKin",
@@ -195,17 +195,37 @@
   .price-hero .num { font-size: clamp(40px, 6vw, 60px); font-weight: 800; color: var(--accent); letter-spacing: -.02em; line-height: 1; }
   .price-hero .unit { color: var(--ink-2); font-weight: 600; font-size: 18px; }
   .price-formula { display: inline-block; margin: 14px 0 0; padding: 10px 16px; border-radius: 12px; background: var(--accent-bg); color: var(--accent); font-weight: 700; font-size: 15.5px; }
-  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
-  .plan { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
-  .plan.hot { border: 2px solid var(--blue); box-shadow: var(--shadow); }
-  .plan h3 { font-size: 20px; margin-bottom: 4px; }
-  .plan .p { font-size: 26px; font-weight: 800; color: var(--accent); margin: 8px 0 2px; }
-  .plan .p small { font-size: 14px; font-weight: 600; color: var(--muted); }
-  .plan .d { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
-  .plan ul { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15.5px; }
-  .plan li { padding-left: 24px; position: relative; }
-  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
-  .plan .btn { margin-top: auto; justify-content: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .price-table-wrap { margin-top: 34px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .price-table { width: 100%; border-collapse: collapse; }
+  .price-table th, .price-table td { padding: 20px 22px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+  .price-table thead th { border-top: 0; background: var(--bg-soft); color: var(--muted); font-size: 14px; font-weight: 700; }
+  .price-table tbody th { font-size: 19px; color: var(--ink); min-width: 170px; }
+  .price-table tr.hot th { box-shadow: inset 4px 0 0 var(--blue); }
+  .price-table .p { font-size: 22px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .price-table .p small { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .price-table td { color: var(--ink-2); font-size: 15.5px; }
+  .price-table tbody th { width: 17%; }
+  .price-table td:nth-child(2) { width: 16%; }
+  .price-table td:nth-child(3) { width: 20%; }
+  .price-table td:nth-child(4) { width: 33%; }
+  .price-table td:nth-child(5) { width: 14%; }
+  .price-table ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .price-table li { padding-left: 24px; position: relative; }
+  .price-table li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+  .price-table .btn { justify-content: center; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .price-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .price-table, .price-table tbody, .price-table tr, .price-table th, .price-table td { display: block; }
+    .price-table tr { padding: 6px 0; border-top: 1px solid var(--line); }
+    .price-table tr:first-child { border-top: 0; }
+    .price-table th, .price-table td { border: 0; padding: 6px 20px; }
+    .price-table tbody th { min-width: 0; }
+    .price-table tbody th, .price-table td { width: auto; }
+    .price-table .p { white-space: normal; }
+    .price-table tr.hot th { box-shadow: none; }
+    .price-table tr.hot { box-shadow: inset 4px 0 0 var(--blue); }
+  }
   .price-note { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
   @media (max-width: 900px) { .plans { grid-template-columns: 1fr; } }
   .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -320,6 +340,22 @@
   .article summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--ink); }
   .article .crumbs { font-size: 14px; color: var(--muted); }
   .article .crumbs a { color: var(--muted); }
+  .article table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .article .table-wrap { margin: 18px 0 8px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .article caption { text-align: left; padding: 12px 14px 4px; font-weight: 700; color: var(--ink); caption-side: top; }
+  .article th, .article td { padding: 10px 14px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); color: var(--ink-2); line-height: 1.5; }
+  .article thead th { background: var(--bg-soft); color: var(--ink); font-weight: 700; border-top: 0; white-space: nowrap; }
+  .article tbody th { color: var(--ink); font-weight: 600; }
+  @media (max-width: 640px) {
+    .article .table-wrap { overflow: visible; border: 0; background: none; }
+    .article table, .article tbody, .article tr, .article th, .article td { display: block; }
+    .article thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .article caption { display: block; padding: 0 0 6px; }
+    .article tr { margin: 10px 0; padding: 4px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .article th, .article td { border: 0; padding: 6px 14px; }
+    .article td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  }
+  .article .updated { font-size: 14px; color: var(--muted); margin: -6px 0 18px; }
   .cta-box { margin-top: 48px; padding: 28px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--line); }
 </style>
 </head>
@@ -335,12 +371,14 @@
 <article class="article">
   <p class="crumbs"><a href="/">BossKin</a> › Chuyển dữ liệu nhân sự từ Excel sang BossKin</p>
   <h1>Chuyển dữ liệu nhân sự từ Excel sang BossKin: các bước và lỗi hay gặp</h1>
+  <p class="updated">Cập nhật lần cuối: <time datetime="2026-10-30">30/10/2026</time></p>
 <p class="lead">Chuyển từ Excel sang phần mềm thường bị chậm ở khâu nhập dữ liệu ban đầu. BossKin cho nhập theo hai cách: dán thẳng từ Excel vào bảng, hoặc tải file mẫu, điền rồi nhập, và lúc nào cũng có bước xem trước trước khi lưu. Bài này hướng dẫn các bước và những lỗi hay gặp.</p>
 
 <h2 id="nhap-gi">Nên nhập gì, theo thứ tự nào</h2>
-<p>Dữ liệu sau dùng mã của dữ liệu trước nên nhập theo thứ tự: <strong>phòng ban → chức vụ → bậc lương → ca → loại nghỉ phép → nhân viên → số dư phép → phân ca</strong>. BossKin tự sắp thứ tự nhập theo phụ thuộc khi bạn nhập chung một file; bạn cũng có thể điền phòng ban và nhân viên thuộc phòng ban đó trong cùng một file, bản xem trước hiểu phòng ban sẽ được tạo trước.</p>
+<p>Nên nhập theo thứ tự phòng ban, chức vụ, bậc lương, ca, loại nghỉ phép, nhân viên, số dư phép rồi phân ca, vì dữ liệu sau dùng mã của dữ liệu trước. Khi nhập chung một file, BossKin tự sắp thứ tự theo phụ thuộc nên có thể điền phòng ban và nhân viên của phòng đó cùng lúc.</p>
 
 <h2 id="cach-1">Cách 1: Thiết lập nhanh — dán từ Excel vào bảng</h2>
+<p>Thiết lập nhanh cho phép dán thẳng từ Excel hoặc Google Sheets vào bảng nhập, xem trước dòng nào tạo mới, cập nhật hay lỗi, rồi mới xác nhận lưu. Màn này đi qua 5 bước cho công ty mới, và nhập trùng mã đã có thì dòng đó được cập nhật, không tạo bản sao.</p>
 <p>Với công ty mới, màn <strong>Thiết lập nhanh</strong> đi qua 5 bước: thông tin công ty, phòng ban, chức vụ, bậc lương và ca, nhân viên. Mỗi bước có bảng nhập:</p>
 <ol>
   <li>Bấm vào ô đầu tiên của bảng rồi dán cả khối đã copy từ Excel hoặc Google Sheets (các cột cách nhau bằng tab), hoặc gõ trực tiếp.</li>
@@ -350,6 +388,7 @@
 <p>Nhập trùng mã đã có thì dòng đó được cập nhật, không tạo bản sao.</p>
 
 <h2 id="cach-2">Cách 2: Tải file mẫu, điền rồi nhập</h2>
+<p>Muốn nhập bằng file, bấm Tải file mẫu ở màn Import / Export, điền từ dòng 2 với cột Lệnh là MERGE, CREATE, UPDATE hoặc DELETE, chọn file .xlsx, xem trước từng dòng rồi xác nhận. Có lỗi thì tải file kết quả để sửa và nhập lại, nhập lại cùng file không tạo trùng.</p>
 <ol>
   <li>Ở màn <em>Import / Export</em> bấm <em>Tải file mẫu</em>. Mỗi loại dữ liệu một sheet với đúng các cột nhập được; sheet cuối <em>Hướng dẫn</em> ghi cột nào bắt buộc, ví dụ và ghi chú định dạng.</li>
   <li>Điền từ dòng 2. Cột <em>Lệnh</em> ghi <code>MERGE</code> (thêm mới hoặc cập nhật theo mã), <code>CREATE</code>, <code>UPDATE</code> hoặc <code>DELETE</code>; dòng để trống cột Lệnh bị bỏ qua.</li>
@@ -359,6 +398,7 @@
 <figure><img loading="lazy" src="/help/img/excel-template.webp" width="2160" height="1350" alt="Màn Import / Export với nút Tải file mẫu và khung Nhập dữ liệu"><figcaption>Nút Tải file mẫu (khoanh đỏ) ở khung Nhập dữ liệu của màn Import / Export (dữ liệu minh hoạ).</figcaption></figure>
 
 <h2 id="loi-hay-gap">Lỗi hay gặp và cách tránh</h2>
+<p>Lỗi hay gặp nhất là sai mã hoặc đuôi email nhân viên, mất số 0 đầu của số điện thoại và CCCD, sai định dạng ngày giờ, tham chiếu tới phòng ban hay chức vụ chưa có, và thiếu quyền. Bản xem trước báo từng lỗi theo dòng trước khi lưu nên có thể sửa ngay.</p>
 <ul>
   <li><strong>Mã nhân viên và email.</strong> Nhân viên mới để trống mã, hệ thống tự cấp theo mã công ty. Nếu tự điền, mã phải bắt đầu bằng mã công ty và email phải có đúng đuôi email của công ty, sai thì bản xem trước báo lỗi ở dòng đó.</li>
   <li><strong>Mất số 0 đầu.</strong> Số điện thoại và CCCD là cột chữ; file xuất đã định dạng Text nên giữ nguyên số 0. Nếu dán từ file khác bị Excel đổi thành số, số điện thoại 9 chữ số và CCCD 10–11 chữ số được tự bù số 0 khi nhập. Số tài khoản ngân hàng không đoán được, hãy để dạng Text.</li>
@@ -368,9 +408,11 @@
 </ul>
 
 <h2 id="tai-khoan">Sau khi nhập nhân viên: tài khoản và mật khẩu</h2>
-<p>Mỗi nhân viên có email được tạo tài khoản với mật khẩu ngẫu nhiên. Vào <em>Phân quyền → Người dùng → Xuất mật khẩu tạm</em> để lấy file mật khẩu phát cho từng người; mỗi người phải đổi mật khẩu ở lần đăng nhập đầu. Xuất lần nữa thì mật khẩu tạm cũ hết hiệu lực. File này nhạy cảm, nên phát xong thì xoá và không gửi vào nhóm chat chung.</p>
+<p>Sau khi nhập, mỗi nhân viên có email được tạo tài khoản với mật khẩu ngẫu nhiên. Vào <em>Phân quyền → Người dùng → Xuất mật khẩu tạm</em> để lấy file phát cho từng người; mỗi người phải đổi mật khẩu ở lần đăng nhập đầu, và xuất lần nữa thì mật khẩu tạm cũ hết hiệu lực.</p>
+<p>File này nhạy cảm, nên phát xong thì xoá và không gửi vào nhóm chat chung.</p>
 
 <h2 id="chuyen-he-thong">Chuyển hệ thống mà không gián đoạn</h2>
+<p>Để chuyển hệ thống không gián đoạn, hãy nhập số ngày phép còn lại, giữ chấm công và lương cũ ở hệ thống cũ rồi chạy song song 1–2 kỳ lương để so từng người, và nhớ rằng bạn có thể xuất, sửa hàng loạt rồi nhập lại bất kỳ lúc nào.</p>
 <ul>
   <li><strong>Số dư phép:</strong> nhập số ngày còn được nghỉ lúc chuyển hệ thống (không phải số được cấp cả năm); sửa sau bằng cách sửa file rồi nhập lại.</li>
   <li><strong>Chấm công và lương cũ:</strong> thường không cần nhập; giữ ở hệ thống cũ và <strong>chạy song song 1–2 kỳ lương</strong>, cuối kỳ so công và lương từng người giữa hai hệ thống để phát hiện cấu hình lệch (ca đêm, ngày lễ, công thức).</li>
