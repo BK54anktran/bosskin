@@ -253,7 +253,7 @@ def page(title, body, pages, current, desc, aside='', videos=()):
   <button class="menu-btn" aria-label="Mở menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
   <a class="brand" href="../" title="Về trang chủ BossKin"><img class="logo" src="img/logo-80.png" width="38" height="38" alt="">BossKin</a>
   <nav class="links">{chrome.help_nav("vi")}</nav>
-  <div class="actions">@@SW@@<a class="btn-login js-app" href="/login" hidden>Đăng nhập</a></div>
+  <div class="actions">@@SW@@<a class="btn-login js-app" href="https://app.bosskin.io.vn/login" hidden>Đăng nhập</a></div>
 </div></header>
 <div class="wrap">
 <nav class="side"><div class="side-site">{chrome.help_side("vi")}</div>{'' if current == 'index' else SEARCH_BOX}{nav(pages, current)}</nav>
@@ -295,7 +295,7 @@ FOOTER = """<footer class="site">
       <li class="js-zalo" hidden><span class="ic">💬</span><a href="../#lien-he" target="_blank" rel="noopener"></a></li>
       <li class="js-mail" hidden><span class="ic">✉</span><a href="../#lien-he"></a></li>
       <li class="js-nocontact"><span class="ic">✎</span><span>Để lại thông tin ở mục <a href="../#lien-he" style="text-decoration:underline">Dùng thử</a> để được liên hệ hướng dẫn.</span></li>
-      <li class="js-app-row" hidden><span class="ic">➜</span><a class="js-app" href="/login">Đăng nhập BossKin</a></li></ul></div>
+      <li class="js-app-row" hidden><span class="ic">➜</span><a class="js-app" href="https://app.bosskin.io.vn/login">Đăng nhập BossKin</a></li></ul></div>
   </div>
   <div class="foot-bottom"><div class="foot-bottom-in"><span>© <span class="js-yr"></span> BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.</span><a href="#">Lên đầu trang ↑</a></div></div>
 </footer>"""
