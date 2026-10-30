@@ -45,6 +45,9 @@ class AiRiskNotice extends StatelessWidget {
 }
 
 /// Hộp "Tạo gói cho AI". [scope] cố định (vd. Thiết lập nhanh) thì không hiện danh sách chọn phần dữ liệu.
+/// Loại dữ liệu theo người: chọn chúng ở phần Xuất thì gói mặc định kèm dữ liệu thật (vẫn bỏ tích được).
+const _personalTypes = {'employee', 'leave_grant', 'shift_assignment', 'attendance', 'payroll'};
+
 Future<void> showAiPackDialog(BuildContext context, {List<String>? scope, String mode = 'ADJUST'}) {
   return showInstantDialog<void>(context, (ctx) => _AiPackDialog(scope: scope, mode: mode));
 }
@@ -64,7 +67,7 @@ class _AiPackDialogState extends State<_AiPackDialog> {
   final Set<String> _selected = {};
   late String _mode = widget.mode;
   bool _includeMoney = true;
-  bool _includePersonal = false;
+  late bool _includePersonal = widget.scope?.any(_personalTypes.contains) ?? false;
   bool _consent = false;
   bool _loading = true;
   bool _building = false;
