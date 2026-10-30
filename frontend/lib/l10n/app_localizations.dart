@@ -15413,6 +15413,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khung giờ tính công'**
   String get excelModuleTimeBand;
+
+  /// No description provided for @excelModuleLeaveAccrual.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy tắc cộng phép'**
+  String get excelModuleLeaveAccrual;
 }
 
 class _AppLocalizationsDelegate

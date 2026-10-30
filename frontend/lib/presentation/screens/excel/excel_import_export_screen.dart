@@ -65,6 +65,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     _TypeEntry('salary_formula',    s.excelModuleSalaryFormula,     Icons.functions_outlined),
     _TypeEntry('formula_variable',  s.excelModuleFormulaVariable,   Icons.data_object_outlined),
     _TypeEntry('payroll',           s.excelModulePayroll,           Icons.payments_outlined),
+    _TypeEntry('leave_accrual_rule', s.excelModuleLeaveAccrual,    Icons.update_outlined),
     _TypeEntry('leave_type',        s.excelModuleLeaveType,         Icons.event_available_outlined),
     _TypeEntry('leave_grant',       s.excelModuleLeaveGrant,        Icons.beach_access_outlined),
   ];

@@ -922,4 +922,54 @@ class ExcelRoundTripTest extends IntegrationTest {
         });
         assertThat(preview(c, "/api/v1/excel/preview-import", del).toString()).contains("error.time_band.cannot_delete");
     }
+
+    @Test
+    @DisplayName("Quy tắc cộng phép: xuất chung → nhập lại không đổi; sửa số ngày, thêm quy tắc YEARLY, chu kỳ sai báo lỗi, DELETE xoá mềm")
+    void leaveAccrualRules() throws Exception {
+        var c = fixture.standardCompany();
+        api.post(c.adminToken, "/api/v1/leaves/accrual-rules", Map.of("name", "Phép tháng", "grantDays", 1, "frequency", "MONTHLY",
+            "dayOfMonth", 1, "minTenureYears", 0, "active", true)).expectOk();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("leave_accrual_rule")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Leave Accrual Rules");
+            assertThat(sh).as("sheet quy tắc cộng phép").isNotNull();
+            set(rowWhere(sh, col(sh, 0, "Rule Name"), "Phép tháng"), col(sh, 0, "Days Granted"), "1.5");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Rule Name"), "Phép năm");
+            set(n, col(sh, 0, "Days Granted"), "12");
+            set(n, col(sh, 0, "Frequency"), "YEARLY");
+            set(n, col(sh, 0, "Day of Month"), "1");
+            set(n, col(sh, 0, "Month (YEARLY)"), "1");
+            set(n, col(sh, 0, "Active"), "true");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(2);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT grant_days FROM leave_accrual_rules WHERE company_id = ? AND name = 'Phép tháng' AND deleted = 0", c.id)).isEqualTo("1.50");
+        assertThat(one("SELECT frequency FROM leave_accrual_rules WHERE company_id = ? AND name = 'Phép năm' AND deleted = 0", c.id)).isEqualTo("YEARLY");
+
+        byte[] bad = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Leave Accrual Rules");
+            set(rowWhere(sh, col(sh, 0, "Rule Name"), "Phép năm"), col(sh, 0, "Frequency"), "WEEKLY");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.leave_rule.frequency_invalid");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Leave Accrual Rules");
+            set(rowWhere(sh, col(sh, 0, "Rule Name"), "Phép năm"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM leave_accrual_rules WHERE company_id = ? AND name = 'Phép năm' AND deleted = 0", c.id)).isEqualTo("0");
+    }
 }

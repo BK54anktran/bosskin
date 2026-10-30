@@ -8353,4 +8353,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
+
+  @override
+  String get excelModuleLeaveAccrual => 'Quy tắc cộng phép';
 }
