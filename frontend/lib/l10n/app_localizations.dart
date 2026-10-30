@@ -11129,6 +11129,12 @@ abstract class AppLocalizations {
   /// **'Báo cáo bảo hiểm & người phụ thuộc'**
   String get featureRptInsurance;
 
+  /// No description provided for @featureAiPack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói cho AI (xuất gói ngữ cảnh, nhập lại kết quả AI trả về)'**
+  String get featureAiPack;
+
   /// No description provided for @featureDataExcel.
   ///
   /// In vi, this message translates to:
@@ -15251,6 +15257,162 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không có bản ghi khớp'**
   String get adminLogsEmpty;
+
+  /// No description provided for @quickSetupModeAi.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI'**
+  String get quickSetupModeAi;
+
+  /// No description provided for @aiPackTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo gói cho AI'**
+  String get aiPackTitle;
+
+  /// No description provided for @aiPackMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục đích'**
+  String get aiPackMode;
+
+  /// No description provided for @aiPackModeSetup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dựng mới'**
+  String get aiPackModeSetup;
+
+  /// No description provided for @aiPackModeAdjust.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chỉnh'**
+  String get aiPackModeAdjust;
+
+  /// No description provided for @aiPackSections.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu đưa vào gói'**
+  String get aiPackSections;
+
+  /// No description provided for @aiPackNeed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhu cầu của bạn'**
+  String get aiPackNeed;
+
+  /// No description provided for @aiPackIncludeMoney.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kèm mức lương và số tiền hiện có'**
+  String get aiPackIncludeMoney;
+
+  /// No description provided for @aiPackRiskTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý về rủi ro khi dùng AI'**
+  String get aiPackRiskTitle;
+
+  /// No description provided for @aiPackRiskBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI có thể bịa biến, mã hoặc số liệu và hiểu sai nghiệp vụ; công thức đúng cú pháp vẫn có thể tính sai lương.\nLuôn xem trước, kiểm tra bằng số thật, chọn đúng ngày hiệu lực và nhờ kế toán / nhân sự xem lại.\nGói chứa cấu hình và số tiền của công ty: khi đưa vào dịch vụ AI bên ngoài, dữ liệu đó rời khỏi BossKin — chỉ dùng dịch vụ bạn tin tưởng.\nKết quả của AI không tự áp dụng, chỉ có hiệu lực khi bạn xác nhận.'**
+  String get aiPackRiskBody;
+
+  /// No description provided for @aiPackConsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đã hiểu và đồng ý'**
+  String get aiPackConsent;
+
+  /// No description provided for @aiPackBuild.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo gói'**
+  String get aiPackBuild;
+
+  /// No description provided for @aiPackReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo gói ({n} ký tự)'**
+  String aiPackReady(String n);
+
+  /// No description provided for @aiPackDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải gói (.md)'**
+  String get aiPackDownload;
+
+  /// No description provided for @aiPackCopy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get aiPackCopy;
+
+  /// No description provided for @aiPackCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép gói'**
+  String get aiPackCopied;
+
+  /// No description provided for @aiPackImportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập kết quả từ AI'**
+  String get aiPackImportTitle;
+
+  /// No description provided for @aiPackPaste.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán JSON AI trả về'**
+  String get aiPackPaste;
+
+  /// No description provided for @aiPackPreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get aiPackPreview;
+
+  /// No description provided for @aiPackEffectiveDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày hiệu lực công thức'**
+  String get aiPackEffectiveDate;
+
+  /// No description provided for @aiPackAssumptions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giả định của AI'**
+  String get aiPackAssumptions;
+
+  /// No description provided for @aiPackReviewConsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đã xem lại kết quả và chịu trách nhiệm khi nhập'**
+  String get aiPackReviewConsent;
+
+  /// No description provided for @aiPackImported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhập {n} dòng'**
+  String aiPackImported(String n);
+
+  /// No description provided for @aiPackStep1.
+  ///
+  /// In vi, this message translates to:
+  /// **'1. Tạo gói và đưa cho AI'**
+  String get aiPackStep1;
+
+  /// No description provided for @aiPackStep2.
+  ///
+  /// In vi, this message translates to:
+  /// **'2. Dán kết quả AI trả về'**
+  String get aiPackStep2;
+
+  /// No description provided for @aiPackAttachNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có file Excel cũ? Đính kèm cùng gói khi gửi cho AI để AI tự chuyển đổi.'**
+  String get aiPackAttachNote;
 }
 
 class _AppLocalizationsDelegate

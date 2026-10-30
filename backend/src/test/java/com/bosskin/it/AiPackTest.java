@@ -1,0 +1,175 @@
+package com.bosskin.it;
+
+import com.bosskin.core.CompanyFeatures;
+import com.bosskin.support.IntegrationTest;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Gói cho AI (giai đoạn 1): tạo gói, xem trước qua đường nhập Excel, nhập thật, tính năng tắt, ngày hiệu lực công thức. */
+class AiPackTest extends IntegrationTest {
+
+    @Autowired JdbcTemplate jdbc;
+
+    private String sys() {
+        return api.post(null, "/admin/auth/login", Map.of("email", "sysadmin@test.local", "password", "Test-SysAdmin-123"))
+            .expectOk().text("accessToken");
+    }
+
+    private Map<String, Object> pack(String fingerprint, Map<String, Object> data) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("bosskinPack", "1");
+        m.put("packFingerprint", fingerprint);
+        m.put("data", data);
+        m.put("assumptions", List.of("giả định thử"));
+        return m;
+    }
+
+    private Map<String, Object> importReq(Map<String, Object> json, String effective) throws Exception {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("json", new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(json));
+        if (effective != null) m.put("formulaEffectiveDate", effective);
+        return m;
+    }
+
+    @Test
+    @DisplayName("Tạo gói: có đủ khung, cột, dữ liệu hiện có, danh mục biến; không có dữ liệu cá nhân của nhân viên")
+    void buildPack() {
+        var c = fixture.standardCompany();
+        var sections = api.get(c.adminToken, "/api/v1/ai-pack/sections").expectOk().body();
+        assertThat(sections.toString()).contains("department", "salary_formula", "formula_catalog", "employee");
+
+        var res = api.post(c.adminToken, "/api/v1/ai-pack/build",
+            Map.of("mode", "SETUP", "need", "Tạo công thức lương cho thợ may", "includeMoney", true)).expectOk();
+        String md = res.text("markdown");
+        assertThat(res.text("fingerprint")).hasSize(12);
+        assertThat(md).contains("packFingerprint").contains(res.text("fingerprint"))
+            .contains("Tạo công thức lương cho thợ may")
+            .contains("`department.code`").contains("STANDARD_WORK_DAYS").contains("IF")
+            .contains("NGAY300")                       // bậc lương hiện có
+            .contains("assumptions");
+        // nhân viên: chỉ cấu trúc cột, không email / tên thật
+        assertThat(md).doesNotContain(c.emp(1).email());
+        assertThat(md).contains("`employee`");
+    }
+
+    @Test
+    @DisplayName("Tắt tiền: gói không chứa mức lương; giới hạn phạm vi theo phần")
+    void moneyAndScope() {
+        var c = fixture.standardCompany();
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build",
+            Map.of("mode", "ADJUST", "scope", List.of("salary_grade"), "includeMoney", false)).expectOk().text("markdown");
+        assertThat(md).contains("NGAY300").doesNotContain("`department.code`").doesNotContain("formula_catalog");
+        assertThat(md).doesNotContain("\"grade.baseRate\":\"300000");
+        String withMoney = api.post(c.adminToken, "/api/v1/ai-pack/build",
+            Map.of("mode", "ADJUST", "scope", List.of("salary_grade"), "includeMoney", true)).expectOk().text("markdown");
+        assertThat(withMoney).contains("\"grade.baseRate\":\"300000");
+    }
+
+    @Test
+    @DisplayName("Xem trước → nhập: tạo phòng ban + chức vụ; nhập lại cùng JSON = không đổi")
+    void previewApply() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("department", List.of(Map.of("department.code", "MKT9", "department.name", "Marketing 9")));
+        data.put("position", List.of(Map.of("position.code", "TP9", "position.name", "Trưởng phòng 9", "position.departmentCode", "MKT9")));
+        var req = importReq(pack("abc", data), null);
+
+        var pv = api.post(c.adminToken, "/api/v1/ai-pack/preview", req).expectOk().body();
+        assertThat(pv.path("diffs").path("department").toString()).contains("MKT9").doesNotContain("\"error\":\"");
+        assertThat(pv.path("assumptions").toString()).contains("giả định thử");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'MKT9'", Integer.class, c.id))
+            .as("xem trước không ghi gì").isZero();
+
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", req).expectOk();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'MKT9'", Integer.class, c.id)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM positions WHERE company_id = ? AND code = 'TP9'", Integer.class, c.id)).isEqualTo(1);
+
+        var again = api.post(c.adminToken, "/api/v1/ai-pack/preview", req).expectOk().body();
+        assertThat(again.path("diffs").toString()).doesNotContain("MKT9");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE company_id = ? AND action = 'AI_PACK_IMPORT'", Integer.class, c.id)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Lỗi xem trước chặn nhập: biến lạ trong công thức, khoá lạ, loại lạ, JSON hỏng; nhập thật bị từ chối và không ghi gì")
+    void errorsBlockApply() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("department", List.of(Map.of("department.code", "LOI1", "department.name", "Phòng lỗi", "department.khongCo", "x")));
+        data.put("salary_formula", List.of(Map.of("formula.gradeCode", "NGAY300", "formula.formulaName", "AI thử",
+            "formula.expressionGross", "BASE_RATE * BIEN_AI_BIA", "formula.expressionNet", "BASE_RATE")));
+        data.put("khong_co_loai", List.of(Map.of("a", "b")));
+        var req = importReq(pack("abc", data), "2099-01-01");
+
+        var pv = api.post(c.adminToken, "/api/v1/ai-pack/preview", req).expectOk().body();
+        assertThat(pv.path("diffs").path("salary_formula").toString()).contains("error.formula.invalid");
+        assertThat(pv.path("diffs").path("department").toString()).contains("error.aipack.column_unknown|department|department.khongCo");
+        assertThat(pv.path("diffs").path("khong_co_loai").toString()).contains("error.aipack.type_unknown|khong_co_loai");
+
+        var apply = api.post(c.adminToken, "/api/v1/ai-pack/apply", req);
+        assertThat(apply.status()).isEqualTo(400);
+        assertThat(apply.raw()).contains("error.aipack.has_errors");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'LOI1'", Integer.class, c.id)).isZero();
+
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "không phải json")).raw()).contains("error.aipack.json_invalid");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "{\"bosskinPack\":\"2\",\"data\":{}}")).raw())
+            .contains("error.aipack.version_unsupported");
+        // bỏ rào ```json
+        Map<String, Object> ok = new LinkedHashMap<>();
+        ok.put("department", List.of(Map.of("department.code", "RAO1", "department.name", "Có rào")));
+        String fenced = "Đây là kết quả:\n```json\n" + new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(pack("x", ok)) + "\n```\nHết.";
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", fenced)).expectOk().body().path("diffs").toString())
+            .contains("RAO1");
+    }
+
+    @Test
+    @DisplayName("Công thức: ngày hiệu lực do người dùng chọn ghi đè giá trị AI; biến Global tạo cùng JSON dùng được")
+    void formulaWithEffectiveDate() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("formula_variable", List.of(Map.of("variable.name", "THUONG_AI", "variable.label", "Thưởng AI", "variable.expression", "1000")));
+        data.put("salary_formula", List.of(Map.of("formula.gradeCode", "NGAY300", "formula.formulaName", "Công thức AI",
+            "formula.effectiveDate", "1999-01-01", "formula.expressionGross", "BASE_RATE * PRESENT_DAYS + THUONG_AI",
+            "formula.expressionNet", "BASE_RATE * PRESENT_DAYS + THUONG_AI")));
+        var req = importReq(pack("abc", data), "2099-03-01");
+        var pv = api.post(c.adminToken, "/api/v1/ai-pack/preview", req).expectOk().body();
+        assertThat(pv.path("hasFormula").asBoolean()).isTrue();
+        assertThat(pv.path("diffs").toString()).doesNotContain("\"error\":\"");
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", req).expectOk();
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM salary_formulas f JOIN salary_grades g ON g.id = f.salary_grade_id WHERE g.company_id = ? AND f.effective_date = '2099-03-01'", Integer.class, c.id)).isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+            "SELECT COUNT(*) FROM salary_formulas f JOIN salary_grades g ON g.id = f.salary_grade_id WHERE g.company_id = ? AND f.effective_date = '1999-01-01'", Integer.class, c.id)).isZero();
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", importReq(pack("abc", data), "31/12/2099")).raw())
+            .contains("error.aipack.effective_date_invalid");
+    }
+
+    @Test
+    @DisplayName("Tính năng AI_PACK tắt → 403; thiếu quyền nhập → 403; tắt tính năng lương → phần lương vắng mặt")
+    void featuresAndPermissions() {
+        var c = fixture.standardCompany();
+        String sys = sys();
+        String plain = c.tokenOf(c.emp(1));
+        assertThat(api.get(plain, "/api/v1/ai-pack/sections").status()).isEqualTo(403);
+
+        List<String> noPay = CompanyFeatures.ALL.stream().filter(f -> !List.of("PAY_FORMULA", "TIME_BAND", "PIECE").contains(f)).toList();
+        api.put(sys, "/admin/companies/" + c.id, Map.of("features", noPay)).expectOk();
+        JsonNode s = api.get(c.adminToken, "/api/v1/ai-pack/sections").expectOk().body();
+        assertThat(s.toString()).contains("department").doesNotContain("salary_formula").doesNotContain("salary_grade")
+            .doesNotContain("formula_catalog");
+
+        List<String> noAi = CompanyFeatures.ALL.stream().filter(f -> !f.equals("AI_PACK")).toList();
+        api.put(sys, "/admin/companies/" + c.id, Map.of("features", noAi)).expectOk();
+        var off = api.get(c.adminToken, "/api/v1/ai-pack/sections");
+        assertThat(off.status()).isEqualTo(403);
+        assertThat(off.raw()).contains("error.company.feature_disabled");
+    }
+}

@@ -6020,6 +6020,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureRptInsurance => 'Báo cáo bảo hiểm & người phụ thuộc';
 
   @override
+  String get featureAiPack =>
+      'Gói cho AI (xuất gói ngữ cảnh, nhập lại kết quả AI trả về)';
+
+  @override
   String get featureDataExcel => 'Nhập / xuất Excel';
 
   @override
@@ -8263,4 +8267,89 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get adminLogsEmpty => 'Không có bản ghi khớp';
+
+  @override
+  String get quickSetupModeAi => 'AI';
+
+  @override
+  String get aiPackTitle => 'Tạo gói cho AI';
+
+  @override
+  String get aiPackMode => 'Mục đích';
+
+  @override
+  String get aiPackModeSetup => 'Dựng mới';
+
+  @override
+  String get aiPackModeAdjust => 'Điều chỉnh';
+
+  @override
+  String get aiPackSections => 'Dữ liệu đưa vào gói';
+
+  @override
+  String get aiPackNeed => 'Nhu cầu của bạn';
+
+  @override
+  String get aiPackIncludeMoney => 'Kèm mức lương và số tiền hiện có';
+
+  @override
+  String get aiPackRiskTitle => 'Lưu ý về rủi ro khi dùng AI';
+
+  @override
+  String get aiPackRiskBody =>
+      'AI có thể bịa biến, mã hoặc số liệu và hiểu sai nghiệp vụ; công thức đúng cú pháp vẫn có thể tính sai lương.\nLuôn xem trước, kiểm tra bằng số thật, chọn đúng ngày hiệu lực và nhờ kế toán / nhân sự xem lại.\nGói chứa cấu hình và số tiền của công ty: khi đưa vào dịch vụ AI bên ngoài, dữ liệu đó rời khỏi BossKin — chỉ dùng dịch vụ bạn tin tưởng.\nKết quả của AI không tự áp dụng, chỉ có hiệu lực khi bạn xác nhận.';
+
+  @override
+  String get aiPackConsent => 'Tôi đã hiểu và đồng ý';
+
+  @override
+  String get aiPackBuild => 'Tạo gói';
+
+  @override
+  String aiPackReady(String n) {
+    return 'Đã tạo gói ($n ký tự)';
+  }
+
+  @override
+  String get aiPackDownload => 'Tải gói (.md)';
+
+  @override
+  String get aiPackCopy => 'Sao chép';
+
+  @override
+  String get aiPackCopied => 'Đã sao chép gói';
+
+  @override
+  String get aiPackImportTitle => 'Nhập kết quả từ AI';
+
+  @override
+  String get aiPackPaste => 'Dán JSON AI trả về';
+
+  @override
+  String get aiPackPreview => 'Xem trước';
+
+  @override
+  String get aiPackEffectiveDate => 'Ngày hiệu lực công thức';
+
+  @override
+  String get aiPackAssumptions => 'Giả định của AI';
+
+  @override
+  String get aiPackReviewConsent =>
+      'Tôi đã xem lại kết quả và chịu trách nhiệm khi nhập';
+
+  @override
+  String aiPackImported(String n) {
+    return 'Đã nhập $n dòng';
+  }
+
+  @override
+  String get aiPackStep1 => '1. Tạo gói và đưa cho AI';
+
+  @override
+  String get aiPackStep2 => '2. Dán kết quả AI trả về';
+
+  @override
+  String get aiPackAttachNote =>
+      'Có file Excel cũ? Đính kèm cùng gói khi gửi cho AI để AI tự chuyển đổi.';
 }

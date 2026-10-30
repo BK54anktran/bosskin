@@ -33,7 +33,7 @@ class CompanyFeaturesTest extends IntegrationTest {
         assertThat(company.path("features").size()).isEqualTo(CompanyFeatures.ALL.size());
 
         api.put(sys, "/admin/companies/" + c.id,
-            Map.of("features", allExcept("SHIFT_ROTATION", "LEAVE_ACCRUAL", "PAY_FORMULA", "TIME_BAND", "PIECE", "HR_ORGCHART", "HR_MANAGER_APPROVAL", "RPT_PAYROLL", "DATA_EXCEL")))
+            Map.of("features", allExcept("SHIFT_ROTATION", "LEAVE_ACCRUAL", "PAY_FORMULA", "TIME_BAND", "PIECE", "HR_ORGCHART", "HR_MANAGER_APPROVAL", "RPT_PAYROLL", "DATA_EXCEL", "AI_PACK")))
             .expectOk();
 
         var rotation = api.get(c.adminToken, "/api/v1/shift-rotations");

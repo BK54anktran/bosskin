@@ -6037,6 +6037,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureRptInsurance => 'Insurance & dependents reports';
 
   @override
+  String get featureAiPack =>
+      'AI pack (export a context pack, import the AI\'s result)';
+
+  @override
   String get featureDataExcel => 'Excel import / export';
 
   @override
@@ -8282,4 +8286,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminLogsEmpty => 'No matching entries';
+
+  @override
+  String get quickSetupModeAi => 'AI';
+
+  @override
+  String get aiPackTitle => 'Create a pack for AI';
+
+  @override
+  String get aiPackMode => 'Purpose';
+
+  @override
+  String get aiPackModeSetup => 'New setup';
+
+  @override
+  String get aiPackModeAdjust => 'Adjust';
+
+  @override
+  String get aiPackSections => 'Data included in the pack';
+
+  @override
+  String get aiPackNeed => 'Your request';
+
+  @override
+  String get aiPackIncludeMoney => 'Include existing pay rates and amounts';
+
+  @override
+  String get aiPackRiskTitle => 'Risks of using AI';
+
+  @override
+  String get aiPackRiskBody =>
+      'AI may invent variables, codes or figures and misread the business rules; a syntactically valid formula can still calculate pay wrongly.\nAlways preview, check against real numbers, choose the right effective date and have accounting / HR review it.\nThe pack contains company configuration and amounts: giving it to an external AI service sends that data outside BossKin — use only services you trust.\nAI results are never applied automatically; they take effect only when you confirm.';
+
+  @override
+  String get aiPackConsent => 'I understand and agree';
+
+  @override
+  String get aiPackBuild => 'Create pack';
+
+  @override
+  String aiPackReady(String n) {
+    return 'Pack created ($n characters)';
+  }
+
+  @override
+  String get aiPackDownload => 'Download pack (.md)';
+
+  @override
+  String get aiPackCopy => 'Copy';
+
+  @override
+  String get aiPackCopied => 'Pack copied';
+
+  @override
+  String get aiPackImportTitle => 'Import the AI\'s result';
+
+  @override
+  String get aiPackPaste => 'Paste the JSON returned by the AI';
+
+  @override
+  String get aiPackPreview => 'Preview';
+
+  @override
+  String get aiPackEffectiveDate => 'Formula effective date';
+
+  @override
+  String get aiPackAssumptions => 'AI assumptions';
+
+  @override
+  String get aiPackReviewConsent =>
+      'I have reviewed the result and take responsibility for importing it';
+
+  @override
+  String aiPackImported(String n) {
+    return '$n rows imported';
+  }
+
+  @override
+  String get aiPackStep1 => '1. Create the pack and give it to the AI';
+
+  @override
+  String get aiPackStep2 => '2. Paste the result the AI returns';
+
+  @override
+  String get aiPackAttachNote =>
+      'Have an old Excel file? Attach it with the pack when you send it to the AI so it can convert it.';
 }
