@@ -286,6 +286,7 @@ def build(t, lang='vi'):
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>{landing_style()}{EXTRA_CSS}</style>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="QNEP5chvTHqfkFsUTFD1Fg" async></script>
 </head>
 <body>
 <header class="top">
