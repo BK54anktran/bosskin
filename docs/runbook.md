@@ -25,6 +25,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `TRIAL_AUTO_SIGNUP` | Không | `true` → bật đăng ký dùng thử tự động (V57): form trang giới thiệu → email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày. Cần SMTP bên dưới + `apiUrl` ở `landing/site-config.js` + `CORS_ALLOWED_ORIGINS` có tên miền trang giới thiệu. Mặc định `false` (chỉ lưu yêu cầu) |
 | `TIMECLOCK_LOG_RETENTION_DAYS` | Không | Số ngày giữ nhật ký đồng bộ máy chấm công (`timeclock_sync_logs`, V63); mặc định 90, ≤ 0 = giữ mãi |
 | `TIMECLOCK_PULL_ENABLED`, `TIMECLOCK_PULL_ALLOW_PRIVATE` | Không | Việc nền của máy chấm công do server chủ động kết nối (V61, V62: HTTP, ZK TCP, WebSocket, MQTT): `ENABLED` (mặc định `true`) bật việc gọi máy mỗi 30 giây và quản lý kết nối giữ liên tục mỗi 15 giây; `ALLOW_PRIVATE` (mặc định `false`) cho phép gọi vào địa chỉ nội bộ (loopback / mạng riêng) — chỉ bật khi server cùng mạng với máy, vì đây là rủi ro SSRF. Mật khẩu gọi vào máy mã hoá bằng khoá từ `JWT_SECRET` |
+| `LOG_FILE` | Không | Đường dẫn file log của máy chủ (profile prod). Mặc định `/data/logs/bosskin.log`; thư mục phải ghi được bởi user `app` (Dockerfile đã tạo `/data/logs`). Không ghi được thì log vẫn ra console. Xem mục 6 |
 | `APP_SECURITY_LOGIN_MAX_FAILURES`, `APP_SECURITY_LOGIN_WINDOW_MINUTES`, `APP_SECURITY_LOGIN_LOCK_MINUTES` | Không (mặc định 5 / 15 / 15) | Chống dò mật khẩu: sai bấy nhiêu lần trong cửa sổ bấy nhiêu phút thì khoá bấy nhiêu phút. Prod (Vibe Host) đặt `MAX_FAILURES=10` (25/10/2026). Cần khởi động lại API để có hiệu lực |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true`, `SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true`, `SMTP_FROM` | Khi bật dùng thử tự động | SMTP gửi email xác nhận / chào mừng (vd Gmail: `smtp.gmail.com`, 587, mật khẩu ứng dụng; hoặc SES / Brevo). Không đặt host + `SMTP_FROM` thì tính năng tự tắt |
 | `NOTIFY_DISCORD_WEBHOOK_URL` | Không | Địa chỉ webhook của một kênh Discord để nhận thông báo cho quản trị (hiện: có yêu cầu dùng thử mới). **Bí mật** (ai có địa chỉ là gửi được): chỉ để ở biến môi trường, không commit / không gửi vào chat. Lấy ở Discord: Cài đặt kênh → Tích hợp → Webhook → Sao chép URL. Chỉ nhận địa chỉ `https://discord.com/api/webhooks/…`. Bỏ trống = tắt kênh Discord |
@@ -104,6 +105,17 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
   `GET /admin/audit-logs` (system admin). Ghi: duyệt/sửa/xoá công, nhập công từ Excel, duyệt đơn sửa giờ,
   khoá/mở kỳ, tạo/sửa/duyệt/trả/xoá lương, đổi vai trò và quyền, khoá tài khoản, gỡ thiết bị, impersonate,
   tạo/sửa công ty. Chỉ ghi thêm, không có API sửa/xoá.
+- **Log máy chủ (30/10/2026):** Vibe Host chỉ cho đọc ~111 dòng cuối của log nên app tự ghi log ra file
+  `/data/logs/bosskin.log` (biến `LOG_FILE`, đổi được; thư mục `/data` được giữ lại qua mỗi lần triển khai). Xoay vòng
+  10 MB / tệp và theo ngày, **không tự xoá tệp cũ**. Tệp đã xoay vòng được `LogArchiveService` đưa lên S3 (khoá
+  `system-logs/<ALERT_ENV_LABEL>/<tên tệp>`, cần `AWS_S3_BUCKET` + khoá truy cập; thư mục này nằm ngoài chỗ bucket mở công khai) mỗi 30 phút;
+  gửi lỗi thì lần sau thử lại, bản trên máy giữ nguyên. Xem / tải: app → trang quản trị `/admin` → tab **Nhật ký máy chủ**
+  (tìm theo mã request, tải từng tệp) hoặc `GET /admin/logs?q=&entries=` / `GET /admin/logs/files` / `GET /admin/logs/download?name=` (chỉ system admin).
+  Lỗi 500 có thêm một dòng gọn `LOI500 rid=… <loại lỗi> <thông điệp> <- 6 khung mã bosskin đầu` để tra nhanh.
+- **Số liệu truy cập web (30/10/2026):** trang công khai của `bosskin.io.vn` (giới thiệu, chuyên đề, trợ giúp; không gồm
+  app, trang kích hoạt dùng thử và 404) nhúng Ahrefs Web Analytics (`data-key` công khai, không cookie), gắn ở chỗ sinh trang
+  (`landing/index.html`, `tools/landing/build_topics.py`, `help/tools/build_help.py`). CSP ở `landing/nginx.conf` cho phép
+  `analytics.ahrefs.com` ở `script-src` và `connect-src`; đổi nhà cung cấp thì sửa cả hai chỗ.
 
 ## 7. Sự cố thường gặp
 
