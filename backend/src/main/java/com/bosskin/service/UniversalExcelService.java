@@ -497,12 +497,23 @@ public class UniversalExcelService {
     /** Chỉ lịch sử do chính {@code userId} xuất / nhập: tệp xuất có thể chứa dữ liệu mà người khác không có quyền xem (lương...). */
     public HistoryPage getHistoryPaged(Long companyId, Long userId, String type, String module,
                                        java.time.LocalDate dateFrom, java.time.LocalDate dateTo,
-                                       int page, int size) {
+                                       int page, int size,
+                                       java.util.function.Predicate<ExcelHistory> canSeeOthers) {
         HistoryType historyType = null;
         if (type != null && !type.isBlank()) {
             try { historyType = HistoryType.valueOf(type.toUpperCase()); } catch (Exception ignored) {}
         }
         String moduleFilter = (module != null && !module.isBlank()) ? module : null;
+        if (canSeeOthers != null) {
+            // Của mình + file xuất của người khác mà người này đủ quyền tải; phân trang trong bộ nhớ trên 500 dòng gần nhất
+            List<Object[]> rows = historyRepo.findOwnOrExports(companyId, userId, historyType, moduleFilter, dateFrom, dateTo, PageRequest.of(0, 500));
+            List<HistoryWithPerformer> all = rows.stream()
+                .filter(r -> userId != null && userId.equals(((ExcelHistory) r[0]).getUserId()) || canSeeOthers.test((ExcelHistory) r[0]))
+                .map(r -> new HistoryWithPerformer((ExcelHistory) r[0], (String) r[1]))
+                .toList();
+            int from = Math.min(all.size(), page * size);
+            return new HistoryPage(all.subList(from, Math.min(all.size(), from + size)), all.size());
+        }
         Page<Object[]> pageResult = historyRepo.findWithFilters(
             companyId, userId, historyType, moduleFilter, dateFrom, dateTo,
             PageRequest.of(page, size));
