@@ -6907,6 +6907,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pieceAddPrice => 'Thêm mốc đơn giá';
 
   @override
+  String get salaryGradePayType => 'Loại tính lương';
+
+  @override
   String get payTypePiece => 'Sản phẩm';
 
   @override

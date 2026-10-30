@@ -2354,6 +2354,7 @@
   "pieceNoPrice": "Chưa có đơn giá",
   "pieceEffectiveFrom": "Áp dụng từ",
   "pieceAddPrice": "Thêm mốc đơn giá",
+  "salaryGradePayType": "Loại tính lương",
   "payTypePiece": "Sản phẩm",
   "payPieceShort": "Sản phẩm",
   "pieceCoefficient": "Hệ số đơn giá sản phẩm",

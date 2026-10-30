@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/app_dropdown.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -469,19 +470,16 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
               decoration: InputDecoration(labelText: s.salaryGradeName),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: 'DAILY', label: Text(s.payTypeDaily)),
-                  ButtonSegment(value: 'HOURLY', label: Text(s.payTypeHourly)),
-                  ButtonSegment(value: 'MONTHLY', label: Text(s.payTypeMonthly)),
-                  if (CompanyFeatureService.instance.piece || _payType == 'PIECE') ButtonSegment(value: 'PIECE', label: Text(s.payTypePiece)),
-                ],
-                selected: {_payType},
-                onSelectionChanged: (v) => setState(() => _payType = v.first),
-              ),
+            AppDropdown<String>(
+              value: _payType,
+              label: s.salaryGradePayType,
+              items: [
+                DropdownMenuItem(value: 'DAILY', child: Text(s.payTypeDaily)),
+                DropdownMenuItem(value: 'HOURLY', child: Text(s.payTypeHourly)),
+                DropdownMenuItem(value: 'MONTHLY', child: Text(s.payTypeMonthly)),
+                if (CompanyFeatureService.instance.piece || _payType == 'PIECE') DropdownMenuItem(value: 'PIECE', child: Text(s.payTypePiece)),
+              ],
+              onChanged: (v) => setState(() => _payType = v ?? _payType),
             ),
             const SizedBox(height: 12),
             if (_payType == 'PIECE')

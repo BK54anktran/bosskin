@@ -2347,6 +2347,7 @@
   "pieceNoPrice": "No unit price yet",
   "pieceEffectiveFrom": "Effective from",
   "pieceAddPrice": "Add unit price",
+  "salaryGradePayType": "Pay type",
   "payTypePiece": "Piece",
   "payPieceShort": "Piece",
   "pieceCoefficient": "Piece-rate coefficient",
