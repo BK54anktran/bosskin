@@ -130,3 +130,14 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
   (canonical riêng, `hreflang` vi / en / x-default hai chiều, menu đổi ngôn ngữ, JSON-LD `inLanguage: en`). Sửa bài Việt thì sửa luôn bản Anh. Trang chủ có mục "Bài viết" (`#bai-viet`, 5 thẻ) và mục menu
   "Bài viết / Articles" (`chrome.NAV`); `build_i18n.py` đổi liên kết bài ở trang `/en/` sang bản tiếng Anh. Sitemap có cả hai ngôn ngữ (`build_help.py`).
 
+
+## Trang corporate (công ty) — 30/10/2026, nhánh `dev`
+- Trang giới thiệu CÔNG TY (không chỉ HRM): `landing/corporate/index.html` (vi, `/corporate/`) + `landing/corporate/en/index.html` (`/corporate/en/`), kiểu đơn sắc lấy nhịp bố cục từ linear.app
+  (chữ lớn, đường kẻ mảnh, nhãn `FIG`, mega menu, tab hệ sinh thái). Màu chỉ trắng / đen / xám (biến `:root` ở `corporate.css`), không xanh / tím / gradient màu.
+- **Sinh tự động, không sửa tay file HTML**: nội dung vi + en nằm ở `tools/landing/build_corporate.py` (bảng `C['vi']` / `C['en']`), kiểu ở `landing/corporate/corporate.css`, hành vi ở `corporate.js`.
+  `python3 tools/landing/build_corporate.py` dựng lại; CI `site-check.yml` chạy `--check`.
+- Trung thực nội dung: chỉ HRM, Workflow (module trong HRM) và App được ghi là đã có; ERP, POS, Finance, BI ghi **Lộ trình · chưa phát hành**, không có trang chi tiết. Thêm năng lực mới → sửa bảng nội dung cùng lúc.
+  Ảnh sản phẩm là ảnh app thật hiển thị đơn sắc bằng CSS; hình ngành là line-art (chưa có ảnh chụp thực tế được phép công bố). Mục Đội ngũ / Tuyển dụng chưa có tên người, chưa có vị trí tuyển.
+- Đang `noindex` và KHÔNG có trong sitemap: trang chủ `/` vẫn là trang bán HRM. Khi chủ dự án duyệt thay trang chủ: chuyển trang HRM sang đường dẫn riêng (cập nhật `build_i18n.py`, `chrome.py`, `build_topics.py`, `build_help.py`, `check_sitemap.py`, canonical / hreflang),
+  đặt corporate làm `/`, bỏ `noindex`, thêm vào `write_sitemap` + `check_sitemap.py`. Liên kết "BossKin HRM" ở trang corporate trỏ `/` (`hrm_url` trong bảng nội dung) — đổi theo.
+- Xem thử: `python3 -m http.server -d landing 8123` → http://localhost:8123/corporate/.
