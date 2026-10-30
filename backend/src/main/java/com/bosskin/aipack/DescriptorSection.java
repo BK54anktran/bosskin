@@ -113,6 +113,9 @@ final class DescriptorSection implements AiPackSection {
         return switch (type) {
             case "work_location" -> CompanyFeatures.SHIFT_LOCATION;
             case "shift" -> CompanyFeatures.SHIFT_BASIC;
+            case "shift_rotation" -> CompanyFeatures.SHIFT_ROTATION;
+            case "document_type" -> CompanyFeatures.HR_DOCUMENT;
+            case "time_band" -> CompanyFeatures.TIME_BAND;
             case "leave_type" -> CompanyFeatures.LEAVE_BASIC;
             case "salary_grade", "formula_variable", "salary_formula" -> CompanyFeatures.PAY_FORMULA;
             case "shift_assignment" -> CompanyFeatures.SHIFT_BASIC;

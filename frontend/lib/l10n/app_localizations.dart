@@ -15395,6 +15395,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Kèm dữ liệu cá nhân (nhân viên, phân ca, chấm công, lương, số dư phép)'**
   String get aiPackIncludePersonal;
+
+  /// No description provided for @excelModuleShiftRotation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu xoay ca'**
+  String get excelModuleShiftRotation;
+
+  /// No description provided for @excelModuleDocumentType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại tài liệu'**
+  String get excelModuleDocumentType;
+
+  /// No description provided for @excelModuleTimeBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ tính công'**
+  String get excelModuleTimeBand;
 }
 
 class _AppLocalizationsDelegate

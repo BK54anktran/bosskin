@@ -2838,4 +2838,7 @@
   ,"@aiPackImported": {"placeholders": {"n": {"type": "String"}}}
   ,"aiPackAttachNote": "Có file Excel cũ? Đính kèm cùng gói khi gửi cho AI để AI tự chuyển đổi."
   ,"aiPackIncludePersonal": "Kèm dữ liệu cá nhân (nhân viên, phân ca, chấm công, lương, số dư phép)"
+  ,"excelModuleShiftRotation": "Mẫu xoay ca"
+  ,"excelModuleDocumentType": "Loại tài liệu"
+  ,"excelModuleTimeBand": "Khung giờ tính công"
 }

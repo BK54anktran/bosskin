@@ -8363,4 +8363,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiPackIncludePersonal =>
       'Include personal data (employees, shifts, attendance, payroll, leave balances)';
+
+  @override
+  String get excelModuleShiftRotation => 'Shift rotations';
+
+  @override
+  String get excelModuleDocumentType => 'Document types';
+
+  @override
+  String get excelModuleTimeBand => 'Pay time bands';
 }

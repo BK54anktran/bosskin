@@ -183,6 +183,9 @@ class _SheetSection extends StatelessWidget {
     'formula_variable' => s.excelModuleFormulaVariable,
     'leave_type'       => s.excelModuleLeaveType,
     'work_location'    => s.excelModuleWorkLocation,
+    'shift_rotation'   => s.excelModuleShiftRotation,
+    'time_band'        => s.excelModuleTimeBand,
+    'document_type'    => s.excelModuleDocumentType,
     _            => type,
   };
 
