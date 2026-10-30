@@ -62,8 +62,10 @@ class FormulaCatalogSection implements AiPackSection {
         pieceVariableService.info(companyId, (k, a) -> AppText.msgIn(loc, k, a)).forEach((n, d) -> extra.put(n, d[0]));
         if (!extra.isEmpty()) {
             md.append("**").append(AppText.msgIn(loc, "aipack.catalog.company")).append("**\n\n");
-            extra.forEach((n, d) -> md.append("- `").append(n).append("` — ").append(d).append('\n'));
-            md.append('\n');
+            // Tên bộ KPI / sản phẩm / khung giờ do công ty đặt: để trong khối mã (là dữ liệu, không phải chỉ dẫn cho AI)
+            md.append("```text\n");
+            extra.forEach((n, d) -> md.append(n).append(" — ").append(d.replace('\n', ' ').replace("```", "'''")).append('\n'));
+            md.append("```\n\n");
         }
 
         md.append("**").append(AppText.msgIn(loc, "aipack.catalog.functions")).append("**\n\n");

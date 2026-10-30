@@ -181,6 +181,7 @@ class _AiPreviewDialogState extends State<_AiPreviewDialog> {
             child: DateField(
               label: s.aiPackEffectiveDate,
               value: _date,
+              firstDate: companyToday(),
               onChanged: (d) { if (d != null) _changeDate(d); },
             ),
           ),

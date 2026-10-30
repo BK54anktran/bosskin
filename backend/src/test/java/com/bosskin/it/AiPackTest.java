@@ -211,4 +211,27 @@ class AiPackTest extends IntegrationTest {
         // payroll chỉ để tham khảo: không nằm trong loại nhập lại
         assertThat(on).contains("không nhập lại được");
     }
+
+    @Test
+    @DisplayName("Ngày hiệu lực công thức trong quá khứ bị từ chối; nhập nhiều loại một JSON (phòng ban mới + nhân viên thuộc phòng đó) thành công")
+    void pastDateAndMultiType() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> f = new LinkedHashMap<>();
+        f.put("salary_formula", List.of(Map.of("formula.gradeCode", "NGAY300", "formula.formulaName", "Cũ",
+            "formula.expressionGross", "BASE_RATE", "formula.expressionNet", "BASE_RATE")));
+        var past = api.post(c.adminToken, "/api/v1/ai-pack/preview", importReq(pack("x", f), "2000-01-01")).expectOk().body();
+        assertThat(past.path("diffs").toString()).contains("error.aipack.effective_date_past");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/apply", importReq(pack("x", f), "2000-01-01")).status()).isEqualTo(400);
+
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("department", List.of(Map.of("department.code", "DA1", "department.name", "Phòng nhiều loại")));
+        data.put("employee", List.of(Map.of("employee.fullName", "Nguyễn Nhiều Loại", "employee.email", c.email("nhieuloai"),
+            "employee.departmentCode", "DA1")));
+        var req = importReq(pack("x", data), null);
+        var pv = api.post(c.adminToken, "/api/v1/ai-pack/preview", req).expectOk().body();
+        assertThat(pv.path("diffs").toString()).doesNotContain("\"error\":\"");
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", req).expectOk();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM employees e JOIN departments d ON d.id = e.department_id WHERE e.company_id = ? AND d.code = 'DA1'",
+            Integer.class, c.id)).isEqualTo(1);
+    }
 }

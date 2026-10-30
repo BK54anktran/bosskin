@@ -90,8 +90,8 @@ Ngân hàng câu hỏi theo loại việc do từng section đóng góp (ví d�
 ## 6. Nhập lại và an toàn
 
 1. **Xem trước** luôn có; không có đường nhập thẳng.
-2. `apply` chạy cả gói trong **một giao dịch**, gọi thẳng `descriptor.importRows(..., false)`; lỗi giữa chừng thì không để dữ liệu nửa vời.
-3. **Công thức do AI tạo**: người dùng **chọn ngày hiệu lực** ngay ở bảng xem trước (mặc định kỳ lương kế tiếp), kèm cảnh báo; biểu thức kiểm qua `FormulaValidationService` (đã gắn ở giai đoạn 0). Giai đoạn 3: tính thử trên nhân viên mẫu (rollback).
+2. `apply` đi qua đúng `importAll` của nhập Excel (từng sheet tự commit, có sheet dùng giao dịch riêng nên không bọc giao dịch ngoài); an toàn nhờ **kiểm trước**: còn lỗi ở xem trước thì từ chối, không ghi gì.
+3. **Công thức do AI tạo**: người dùng **chọn ngày hiệu lực (không được trước hôm nay)** ngay ở bảng xem trước (mặc định kỳ lương kế tiếp), kèm cảnh báo; biểu thức kiểm qua `FormulaValidationService` (đã gắn ở giai đoạn 0). Giai đoạn 3: tính thử trên nhân viên mẫu (rollback).
 4. Biến / mã tham chiếu AI bịa → báo lỗi đúng dòng, các dòng đúng vẫn xem trước được.
 5. Nhật ký `AI_PACK_IMPORT`; quyền nhập = quyền của từng loại dữ liệu (`ExcelModulePermissions`), thêm tính năng `AI_PACK` bật.
 

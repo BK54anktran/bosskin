@@ -56,7 +56,7 @@ public class AiPackService {
         if (need.length() > MAX_NEED) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.need_too_long|" + MAX_NEED);
         }
-        boolean money = req.includeMoney() == null || req.includeMoney();
+        boolean money = Boolean.TRUE.equals(req.includeMoney());
         boolean personal = Boolean.TRUE.equals(req.includePersonal());
 
         AiPackSection.Ctx ctx = new AiPackSection.Ctx(user, locale, new StringBuilder(), money, personal);

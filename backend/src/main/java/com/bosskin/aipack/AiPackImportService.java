@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
@@ -49,7 +48,6 @@ public class AiPackImportService {
 
     public record ApplyResult(int ok, int error, int skip, String fingerprint) {}
 
-    @Transactional(readOnly = true)
     public Preview preview(User user, String json, String formulaEffectiveDate, Locale locale) {
         Set<String> types = registry.importTypes(user);
         Parsed p = parse(json, types, formulaEffectiveDate);
@@ -62,7 +60,6 @@ public class AiPackImportService {
         return new Preview(out, p.fingerprint(), p.assumptions(), p.rows().containsKey(FORMULA));
     }
 
-    @Transactional
     public ApplyResult apply(User user, String json, String formulaEffectiveDate, Locale locale) {
         ResponseEntity<byte[]> res = applyAsFile(user, json, formulaEffectiveDate, locale);
         String summary = res.getHeaders().getFirst("X-Import-Summary");
@@ -70,7 +67,8 @@ public class AiPackImportService {
     }
 
     /** Như {@link #apply} nhưng trả đúng phản hồi của nhập Excel (file kết quả + X-Import-Summary) cho đường nhập chung. */
-    @Transactional
+    // Không bọc giao dịch ngoài: nhập Excel từng sheet tự commit (có sheet dùng REQUIRES_NEW), bọc ngoài sẽ làm sheet sau không thấy dữ liệu sheet trước.
+    // An toàn nhờ bước kiểm trước: còn lỗi xem trước thì không ghi gì.
     public ResponseEntity<byte[]> applyAsFile(User user, String json, String formulaEffectiveDate, Locale locale) {
         Set<String> types = registry.importTypes(user);
         Parsed p = parse(json, types, formulaEffectiveDate);
@@ -169,7 +167,15 @@ public class AiPackImportService {
                         }
                         m.put(f.getKey(), v.isNumber() ? v.decimalValue().stripTrailingZeros().toPlainString() : v.asText());
                     }
-                    if (FORMULA.equals(type) && effective != null) m.put(EFFECTIVE_KEY, effective);
+                    if (FORMULA.equals(type)) {
+                        if (effective != null) m.put(EFFECTIVE_KEY, effective);
+                        String d = m.get(EFFECTIVE_KEY);
+                        try {
+                            if (d != null && LocalDate.parse(d.trim()).isBefore(com.bosskin.core.CompanyZone.today())) {
+                                pl.add(UniversalImportDiff.error(idx, type, "error.aipack.effective_date_past"));
+                            }
+                        } catch (DateTimeParseException ignored) { /* ngày sai định dạng do bộ nhập công thức báo */ }
+                    }
                     list.add(m);
                 }
                 if (!list.isEmpty()) rows.put(type, list);
