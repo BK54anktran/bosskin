@@ -186,7 +186,24 @@ class _PieceEntriesTabState extends State<PieceEntriesTab> {
     final approveAll = _canEdit
         ? OutlinedButton.icon(onPressed: _approveAll, icon: const Icon(Icons.done_all, size: 18), label: Text(s.pieceApproveAll))
         : null;
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    final footer = (!_loading && _error == null && _items.isNotEmpty)
+        ? Column(mainAxisSize: MainAxisSize.min, children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: Text('${s.pieceAmount}: ${formatMoney(_pageAmount)}${currencySuffix()}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
+            PaginationBar(
+              total: _total, page: _page, pageSize: _size,
+              onPageSizeChanged: (v) { _size = v; _page = 0; _load(); },
+              onPrev: _page > 0 ? () { _page--; _load(); } : null,
+              onNext: (_page + 1) * _size < _total ? () { _page++; _load(); } : null,
+            ),
+          ])
+        : const SizedBox.shrink();
+    final list = ListView(padding: const EdgeInsets.all(16), children: [
       LayoutBuilder(builder: (context, c) {
         final narrow = c.maxWidth < 600;
         if (narrow) {
@@ -224,19 +241,10 @@ class _PieceEntriesTabState extends State<PieceEntriesTab> {
       else ...[
         for (final e in _items) _EntryCard(entry: e, df: df, showEmployee: _viewAll || e.employeeName.isNotEmpty && _canEdit,
             onEdit: () => _edit(e), onDelete: () => _delete(e), onApprove: () => _approve(e), onReject: () => _reject(e)),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text('${s.pieceAmount}: ${formatMoney(_pageAmount)}${currencySuffix()}', style: const TextStyle(fontWeight: FontWeight.w700)),
-        ),
-        PaginationBar(
-          total: _total, page: _page, pageSize: _size,
-          onPageSizeChanged: (v) { _size = v; _page = 0; _load(); },
-          onPrev: _page > 0 ? () { _page--; _load(); } : null,
-          onNext: (_page + 1) * _size < _total ? () { _page++; _load(); } : null,
-        ),
       ],
     ]);
+    // thanh phân trang luôn nằm sát đáy màn hình, danh sách cuộn phía trên
+    return Column(children: [Expanded(child: list), footer]);
   }
 }
 
