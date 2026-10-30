@@ -78,4 +78,24 @@ public class LogTailService {
         while (from > 0 && chars + out.get(from - 1).length() <= MAX_CHARS) chars += out.get(--from).length();
         return new ArrayList<>(out.subList(from, out.size()));
     }
+
+    /** Tên các file log (hiện hành + đã xoay vòng) cùng thư mục, mới nhất trước. */
+    public List<String> files() throws IOException {
+        if (logFile == null || logFile.isBlank()) return List.of();
+        Path file = Path.of(logFile);
+        Path dir = file.toAbsolutePath().getParent();
+        if (dir == null || !Files.isDirectory(dir)) return List.of();
+        String base = file.getFileName().toString();
+        try (var st = Files.list(dir)) {
+            return st.filter(Files::isRegularFile).map(x -> x.getFileName().toString())
+                    .filter(n -> n.equals(base) || n.startsWith(base + "."))
+                    .sorted(java.util.Comparator.reverseOrder()).toList();
+        }
+    }
+
+    /** Đường dẫn file log theo tên; chỉ nhận tên có trong {@link #files()} nên không đi ra ngoài thư mục log. */
+    public Path resolve(String name) throws IOException {
+        if (name == null || !files().contains(name)) return null;
+        return Path.of(logFile).toAbsolutePath().getParent().resolve(name);
+    }
 }
