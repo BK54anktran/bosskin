@@ -403,6 +403,8 @@ public class UniversalExcelService {
             // Công thức trong file có thể dùng biến Global mà sheet Biến số của CÙNG file sẽ tạo
             com.bosskin.util.ImportContext.setPendingVariables(
                 pending.getOrDefault("excel.sheet.formula_variable.list", Set.of()));
+            com.bosskin.util.ImportContext.setPendingShiftCodes(
+                pending.getOrDefault("excel.sheet.shift.list", Set.of()));
 
             for (ExcelEntityDescriptor<?> desc : descriptors) {
                 if (!desc.importable()) continue;

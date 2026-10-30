@@ -774,4 +774,152 @@ class ExcelRoundTripTest extends IntegrationTest {
             assertThat(wb.getSheetName(1)).isEqualTo("Guide");
         }
     }
+
+    @Test
+    @DisplayName("Mẫu xoay ca: xuất chung → nhập lại không đổi; sửa chu kỳ, thêm mẫu mới bằng mã ca, mã ca lạ báo lỗi, DELETE ngừng dùng")
+    void shiftRotations() throws Exception {
+        var c = fixture.standardCompany();
+        long hc = c.shifts.get("HC"), dem = c.shifts.get("DEM");
+        api.post(c.adminToken, "/api/v1/shift-rotations", Map.of("name", "Xoay A", "days", List.of(List.of(hc), List.of(hc), List.of(dem), List.of()))).expectOk();
+
+        JsonNode meta = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body();
+        assertThat(meta.has("shift_rotation")).as("meta có mẫu xoay ca").isTrue();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("shift_rotation")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Shift Rotations");
+            assertThat(sh).as("sheet mẫu xoay ca").isNotNull();
+            int nameCol = col(sh, 0, "Rotation Name"), patCol = col(sh, 0, "Cycle (shift code per day)");
+            set(rowWhere(sh, nameCol, "Xoay A"), patCol, "HC,DEM,0");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, nameCol, "Xoay B");
+            set(n, patCol, "HC+DEM,,0,HC");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(2);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT pattern FROM shift_rotations WHERE company_id = ? AND name = 'Xoay A' AND active = 1", c.id))
+            .isEqualTo(hc + "," + dem + ",0");
+        assertThat(one("SELECT pattern FROM shift_rotations WHERE company_id = ? AND name = 'Xoay B' AND active = 1", c.id))
+            .isEqualTo(hc + "+" + dem + ",0,0," + hc);
+
+        byte[] bad = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Shift Rotations");
+            set(rowWhere(sh, col(sh, 0, "Rotation Name"), "Xoay B"), col(sh, 0, "Cycle (shift code per day)"), "HC,KHONGCO");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.rotation.shift_code_not_found|KHONGCO");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Shift Rotations");
+            set(rowWhere(sh, col(sh, 0, "Rotation Name"), "Xoay B"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM shift_rotations WHERE company_id = ? AND name = 'Xoay B' AND active = 1", c.id)).isEqualTo("0");
+    }
+
+    @Test
+    @DisplayName("Loại tài liệu: xuất chung → nhập lại không đổi; thêm loại mới, sửa tên / bắt buộc, DELETE xoá mềm")
+    void documentTypes() throws Exception {
+        var c = fixture.standardCompany();
+        api.post(c.adminToken, "/api/v1/document-types", Map.of("code", "GPLX", "name", "Bằng lái", "required", false, "hasExpiry", true)).expectOk();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("document_type")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Document Types");
+            assertThat(sh).as("sheet loại tài liệu").isNotNull();
+            int codeCol = col(sh, 0, "Type Code");
+            Row row = rowWhere(sh, codeCol, "GPLX");
+            set(row, col(sh, 0, "Type Name"), "Bằng lái xe");
+            set(row, col(sh, 0, "Required"), "true");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, codeCol, "HDLD");
+            set(n, col(sh, 0, "Type Name"), "Hợp đồng ký tay");
+            set(n, col(sh, 0, "Has Expiry"), "false");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(2);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT CONCAT(name, '|', required) FROM document_types WHERE company_id = ? AND code = 'GPLX' AND deleted = 0", c.id))
+            .isEqualTo("Bằng lái xe|1");
+        assertThat(one("SELECT COUNT(*) FROM document_types WHERE company_id = ? AND code = 'HDLD' AND deleted = 0", c.id)).isEqualTo("1");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Document Types");
+            set(rowWhere(sh, col(sh, 0, "Type Code"), "HDLD"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM document_types WHERE company_id = ? AND code = 'HDLD' AND deleted = 0", c.id)).isEqualTo("0");
+    }
+
+    @Test
+    @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
+    void timeBands() throws Exception {
+        var c = fixture.standardCompany();
+        jdbc.update("UPDATE companies SET time_band_enabled = 0 WHERE id = ?", c.id);
+        var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band")))))
+            .andReturn().getResponse();
+        assertThat(r0.getStatus()).isEqualTo(200);
+        byte[] off = edit(r0.getContentAsByteArray(), wb -> {
+            Sheet sh = wb.getSheet("Pay Time Bands");
+            Row n = sh.createRow(1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Variable Name"), "DEM");
+            set(n, col(sh, 0, "Band Name"), "Đêm");
+            set(n, col(sh, 0, "Start Time"), "22:00");
+            set(n, col(sh, 0, "End Time"), "06:00");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", off).toString()).contains("error.company.feature_disabled");
+
+        jdbc.update("UPDATE companies SET time_band_enabled = 1 WHERE id = ?", c.id);
+        doImport(c, "/api/v1/excel/import", off);
+        assertThat(one("SELECT CONCAT(TIME_FORMAT(start_time, '%H:%i'), '-', TIME_FORMAT(end_time, '%H:%i')) FROM time_bands WHERE company_id = ? AND code = 'DEM'", c.id))
+            .isEqualTo("22:00-06:00");
+
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band")))))
+            .andReturn().getResponse();
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Pay Time Bands");
+            Row row = rowWhere(sh, col(sh, 0, "Variable Name"), "DEM");
+            set(row, col(sh, 0, "Start Time"), "21:30");
+            set(row, col(sh, 0, "Active"), "false");
+        });
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT CONCAT(TIME_FORMAT(start_time, '%H:%i'), '|', active) FROM time_bands WHERE company_id = ? AND code = 'DEM'", c.id))
+            .isEqualTo("21:30|0");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Pay Time Bands");
+            set(rowWhere(sh, col(sh, 0, "Variable Name"), "DEM"), col(sh, 0, "Command"), "DELETE");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", del).toString()).contains("error.time_band.cannot_delete");
+    }
 }

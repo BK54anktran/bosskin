@@ -10,7 +10,17 @@ import java.util.Set;
 public final class ImportContext {
     private static final ThreadLocal<Set<String>> PENDING_VARIABLES = new ThreadLocal<>();
 
+    private static final ThreadLocal<Set<String>> PENDING_SHIFTS = new ThreadLocal<>();
+
     private ImportContext() {}
+
+    /** Mã ca (viết hoa) mà sheet Ca trong cùng file sẽ tạo — để mẫu xoay ca trong file đó tham chiếu được khi xem trước. */
+    public static void setPendingShiftCodes(Set<String> codes) { PENDING_SHIFTS.set(codes); }
+
+    public static Set<String> pendingShiftCodes() {
+        Set<String> s = PENDING_SHIFTS.get();
+        return s == null ? Set.of() : s;
+    }
 
     public static void setPendingVariables(Set<String> names) { PENDING_VARIABLES.set(names); }
 
@@ -19,5 +29,5 @@ public final class ImportContext {
         return s == null ? Set.of() : s;
     }
 
-    public static void clear() { PENDING_VARIABLES.remove(); }
+    public static void clear() { PENDING_VARIABLES.remove(); PENDING_SHIFTS.remove(); }
 }

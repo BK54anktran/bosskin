@@ -8344,4 +8344,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get aiPackIncludePersonal =>
       'Kèm dữ liệu cá nhân (nhân viên, phân ca, chấm công, lương, số dư phép)';
+
+  @override
+  String get excelModuleShiftRotation => 'Mẫu xoay ca';
+
+  @override
+  String get excelModuleDocumentType => 'Loại tài liệu';
+
+  @override
+  String get excelModuleTimeBand => 'Khung giờ tính công';
 }
