@@ -154,7 +154,7 @@ class _KpiEntriesTabState extends State<KpiEntriesTab> {
     final user = AuthService.instance.currentUser;
     final canManage = user?.can('KPI_MANAGE') ?? false;
     final periods = _periods();
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    final list = ListView(padding: const EdgeInsets.all(16), children: [
       LayoutBuilder(builder: (context, c) {
         final narrow = c.maxWidth < 600;
         final setField = AppDropdown<int>(
@@ -239,6 +239,20 @@ class _KpiEntriesTabState extends State<KpiEntriesTab> {
           _resultList(s),
       ],
     ]);
+    // thanh phân trang luôn nằm sát đáy màn hình, danh sách cuộn phía trên
+    final showBar = set != null && _results != null && (_showEntries ? _entries.isNotEmpty : _results!.total > 0);
+    return Column(children: [
+      Expanded(child: list),
+      if (showBar)
+        PaginationBar(
+          total: _total,
+          page: _page,
+          pageSize: _size,
+          onPageSizeChanged: (v) { _size = v; _page = 0; _load(); },
+          onPrev: _page > 0 ? () { _page--; _openRow = null; _load(); } : null,
+          onNext: (_page + 1) * _size < _total ? () { _page++; _openRow = null; _load(); } : null,
+        ),
+    ]);
   }
 
   Color _scoreColor(KpiResultRow r) {
@@ -265,14 +279,6 @@ class _KpiEntriesTabState extends State<KpiEntriesTab> {
       ]),
       const SizedBox(height: 4),
       for (final r in r0.rows) _resultRow(s, r),
-      PaginationBar(
-        total: _total,
-        page: _page,
-        pageSize: _size,
-        onPageSizeChanged: (v) { _size = v; _page = 0; _load(); },
-        onPrev: _page > 0 ? () { _page--; _openRow = null; _load(); } : null,
-        onNext: (_page + 1) * _size < _total ? () { _page++; _openRow = null; _load(); } : null,
-      ),
     ]);
   }
 
@@ -398,14 +404,6 @@ class _KpiEntriesTabState extends State<KpiEntriesTab> {
             ]),
           ),
         ),
-      PaginationBar(
-        total: _total,
-        page: _page,
-        pageSize: _size,
-        onPageSizeChanged: (v) { _size = v; _page = 0; _load(); },
-        onPrev: _page > 0 ? () { _page--; _load(); } : null,
-        onNext: (_page + 1) * _size < _total ? () { _page++; _load(); } : null,
-      ),
     ]);
   }
 }
