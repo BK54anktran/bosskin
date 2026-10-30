@@ -6925,6 +6925,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pieceAddPrice => 'Add unit price';
 
   @override
+  String get salaryGradePayType => 'Pay type';
+
+  @override
   String get payTypePiece => 'Piece';
 
   @override

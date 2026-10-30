@@ -12719,6 +12719,12 @@ abstract class AppLocalizations {
   /// **'Thêm mốc đơn giá'**
   String get pieceAddPrice;
 
+  /// No description provided for @salaryGradePayType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại tính lương'**
+  String get salaryGradePayType;
+
   /// No description provided for @payTypePiece.
   ///
   /// In vi, this message translates to:
