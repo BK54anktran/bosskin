@@ -1,6 +1,6 @@
 # Lương theo sản phẩm — thiết kế đợt 1 (dự thảo 30/10/2026, nhánh `dev`)
 
-Trạng thái: **dự thảo chờ chủ dự án duyệt**, chưa có code. Số migration dự kiến **V68**.
+Trạng thái: **backend đã làm xong (30/10/2026, nhánh `dev`, V68)**; màn hình Flutter chờ chủ dự án duyệt ảnh minh hoạ.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -31,7 +31,7 @@ Không ghi `piece_entries` cho ngày tương lai; không ghi cho nhân viên đ�
 - Tiền một bản ghi = `số lượng × đơn giá hiệu lực của sản phẩm tại work_date × piece_coefficient` của bậc lương hiệu lực của nhân viên ở **ngày cuối kỳ** (`effectiveOn(emp, period.to())`, như phần còn lại của lương). Đơn giá sản phẩm là một giá chung; thợ bậc cao / thấp khác nhau bằng hệ số.
 - Chỉ nhân viên đang ở bậc PIECE mới được ghi / duyệt sản lượng (`error.piece.employee_not_piece`); bậc khác không có biến sản phẩm (= 0).
 - Biến thêm: `PIECE_COEF` (hệ số của nhân viên trong kỳ). `piece_snapshot` lưu hệ số + giá đã dùng.
-- Phải xử lý mọi chỗ đang switch theo `pay_type`: import Excel bậc lương (`error.grade.pay_type_invalid` chấp nhận `PIECE`, xuất / nhập hệ số), Tổng quan ước tính chi phí (bậc PIECE = tổng sản lượng đã duyệt × giá × hệ số trong tháng), `WorkCalendarService` / công chuẩn, hộp Bậc lương FE, l10n nhãn loại, `docs/he-thong/csdl.md`. Test: `SalaryGradeMonthlyTest` mẫu → thêm `SalaryGradePieceTest`.
+- Phải xử lý mọi chỗ đang switch theo `pay_type`: import Excel bậc lương (`error.grade.pay_type_invalid` chấp nhận `PIECE`, xuất / nhập hệ số), Tổng quan ước tính chi phí (đợt 1: bỏ qua bậc PIECE vì không có lương cơ bản — `baseRate` = 0 nên `DashboardService` đã loại; ước tính theo sản lượng làm sau), `WorkCalendarService` / công chuẩn, hộp Bậc lương FE, l10n nhãn loại, `docs/he-thong/csdl.md`. Test: `SalaryGradeMonthlyTest` mẫu → thêm `SalaryGradePieceTest`.
 
 ## 3. Quyền và phạm vi (module `PIECE`)
 

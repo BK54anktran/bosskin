@@ -25,6 +25,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
 
     private final SalaryGradeRepository gradeRepo;
     private final DepartmentRepository  deptRepo;
+    private final com.bosskin.repository.CompanyRepository companyRepo;
     private final com.bosskin.repository.EmployeeRepository employeeRepo;
     private final com.bosskin.repository.EmployeeJobHistoryRepository jobHistoryRepo;
 
@@ -34,6 +35,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
         private String name;
         private String payType;
         private String baseRate;
+        private String pieceCoefficient;
         private String departmentCode;
         private String departmentName;
         private String delete;
@@ -56,6 +58,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
             ExcelColumn.ofI18n("excel.col.grade.payType",        r -> r.getPayType(),        (r, v) -> r.setPayType(v)),
             ExcelColumn.ofI18n("excel.col.grade.baseRate", ColType.MONEY,
                                                                   r -> r.getBaseRate(),       (r, v) -> r.setBaseRate(v)),
+            ExcelColumn.ofI18n("excel.col.grade.pieceCoefficient", r -> r.getPieceCoefficient(), (r, v) -> r.setPieceCoefficient(v)),
             ExcelColumn.ofI18n("excel.col.grade.departmentCode", r -> r.getDepartmentCode(), (r, v) -> r.setDepartmentCode(v)),
             ExcelColumn.readOnlyI18n("excel.col.grade.departmentName",                        r -> r.getDepartmentName())
         );
@@ -90,7 +93,8 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
             FilterDefinition.select("payType", "filter.grade.payType", List.of(
                 FilterDefinition.opt("DAILY",  "filter.grade.payType.daily"),
                 FilterDefinition.opt("HOURLY", "filter.grade.payType.hourly"),
-                FilterDefinition.opt("MONTHLY", "filter.grade.payType.monthly")
+                FilterDefinition.opt("MONTHLY", "filter.grade.payType.monthly"),
+                FilterDefinition.opt("PIECE", "filter.grade.payType.piece")
             ))
         );
     }
@@ -133,6 +137,8 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                 r.setName(g.getName());
                 r.setPayType(g.getPayType().name());
                 r.setBaseRate(g.getBaseRate() != null ? g.getBaseRate().toPlainString() : "");
+                r.setPieceCoefficient(g.getPayType() == SalaryGrade.PayType.PIECE && g.getPieceCoefficient() != null
+                    ? g.getPieceCoefficient().stripTrailingZeros().toPlainString() : "");
                 if (g.getDepartment() != null) {
                     r.setDepartmentCode(deptCodeMap.getOrDefault(g.getDepartment().getId(), ""));
                     r.setDepartmentName(deptNameMap.getOrDefault(g.getDepartment().getId(), ""));
@@ -205,14 +211,6 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     }
                 }
 
-                BigDecimal baseRate;
-                try {
-                    baseRate = new BigDecimal(data.getBaseRate().replaceAll("[^\\d.]", ""));
-                } catch (Exception e) {
-                    results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.base_rate_invalid"));
-                    continue;
-                }
-
                 SalaryGrade.PayType payType;
                 try {
                     payType = SalaryGrade.PayType.valueOf(
@@ -223,6 +221,36 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     continue;
                 }
 
+                BigDecimal baseRate;
+                if (payType == SalaryGrade.PayType.PIECE && (data.getBaseRate() == null || data.getBaseRate().isBlank())) {
+                    baseRate = BigDecimal.ZERO;   // bậc theo sản phẩm không có lương cơ bản
+                } else {
+                    try {
+                        baseRate = new BigDecimal(data.getBaseRate().replaceAll("[^\\d.]", ""));
+                    } catch (Exception e) {
+                        results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.base_rate_invalid"));
+                        continue;
+                    }
+                }
+
+                BigDecimal pieceCoef = null;   // trống = giữ hệ số hiện có (bậc mới: 1)
+                if (payType == SalaryGrade.PayType.PIECE && data.getPieceCoefficient() != null && !data.getPieceCoefficient().isBlank()) {
+                    try {
+                        pieceCoef = new BigDecimal(data.getPieceCoefficient().trim().replace(',', '.'));
+                    } catch (Exception e) {
+                        pieceCoef = BigDecimal.ZERO;
+                    }
+                    if (pieceCoef.signum() <= 0 || pieceCoef.compareTo(BigDecimal.TEN) > 0) {
+                        results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.piece_coefficient_invalid"));
+                        continue;
+                    }
+                }
+                if (payType == SalaryGrade.PayType.PIECE && (grade == null || grade.getPayType() != SalaryGrade.PayType.PIECE)
+                    && !companyRepo.findById(companyId).map(com.bosskin.entity.Company::pieceActive).orElse(false)) {
+                    results.add(SheetImportResult.RowResult.error(rowNum, "error.piece.disabled"));
+                    continue;
+                }
+
                 // NO_CHANGE / diff summary for existing grade
                 String diffSummary = null;
                 if (grade != null) {
@@ -230,10 +258,11 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     boolean sameName  = newName.equals(grade.getName() != null ? grade.getName() : "");
                     boolean sameType  = payType == grade.getPayType();
                     boolean sameRate  = baseRate.compareTo(grade.getBaseRate()) == 0;
+                    boolean sameCoef  = pieceCoef == null || pieceCoef.compareTo(grade.getPieceCoefficient()) == 0;
                     Long newDeptId    = dept != null ? dept.getId() : null;
                     Long oldDeptId    = grade.getDepartment() != null ? grade.getDepartment().getId() : null;
                     boolean sameDept  = Objects.equals(newDeptId, oldDeptId);
-                    if (sameName && sameType && sameRate && sameDept) {
+                    if (sameName && sameType && sameRate && sameCoef && sameDept) {
                         results.add(SheetImportResult.RowResult.of(rowNum, "OK", "preview.noChange"));
                         continue;
                     }
@@ -241,6 +270,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     if (!sameName) parts.add("name: " + grade.getName() + " → " + newName);
                     if (!sameType) parts.add("payType: " + grade.getPayType() + " → " + payType);
                     if (!sameRate) parts.add("baseRate: " + grade.getBaseRate() + " → " + baseRate);
+                    if (!sameCoef) parts.add("pieceCoefficient: " + grade.getPieceCoefficient() + " → " + pieceCoef);
                     if (!sameDept) parts.add("department: " + oldDeptId + " → " + newDeptId);
                     diffSummary = String.join(" | ", parts);
                     if (dryRun) {
@@ -259,12 +289,14 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                             .name(data.getName() != null ? data.getName().trim() : "")
                             .payType(payType)
                             .baseRate(baseRate)
+                            .pieceCoefficient(pieceCoef != null ? pieceCoef : BigDecimal.ONE)
                             .department(dept)
                             .build();
                     } else {
                         grade.setName(data.getName() != null ? data.getName().trim() : grade.getName());
                         grade.setPayType(payType);
                         grade.setBaseRate(baseRate);
+                        if (pieceCoef != null) grade.setPieceCoefficient(pieceCoef);
                         grade.setDepartment(dept);
                     }
                     gradeRepo.save(grade);

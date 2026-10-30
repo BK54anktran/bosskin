@@ -25,6 +25,7 @@ public class FormulaValidationService {
     private final FormulaEngine formulaEngine;
     private final TimeBandService timeBandService;
     private final KpiService kpiService;
+    private final PieceVariableService pieceVariableService;
     private final FormulaVariableRepository variableRepo;
 
     /** Kết quả kiểm tra một công thức lương, chia theo nhóm để màn soạn công thức chỉ ra đúng chỗ. */
@@ -53,6 +54,7 @@ public class FormulaValidationService {
         baseForPrivate.addAll(globalVars(companyId).keySet());
         baseForPrivate.addAll(timeBandService.variableNames(companyId));
         baseForPrivate.addAll(kpiService.variableNames(companyId));
+        baseForPrivate.addAll(pieceVariableService.names(companyId));
 
         Set<String> allowed = new HashSet<>(baseForPrivate);
         allowed.addAll(privateVars.keySet());
@@ -79,6 +81,7 @@ public class FormulaValidationService {
         Set<String> allowed = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
         allowed.addAll(timeBandService.variableNames(companyId));
         allowed.addAll(kpiService.variableNames(companyId));
+        allowed.addAll(pieceVariableService.names(companyId));
         allowed.addAll(allVars.keySet());
         return formulaEngine.validateCustomVars(allVars, allowed);
     }
