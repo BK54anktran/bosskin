@@ -34,7 +34,7 @@ public class AiPackService {
 
     public record SectionInfo(String key, String title, List<String> importTypes) {}
 
-    public record BuildRequest(String mode, List<String> scope, String need, Boolean includeMoney) {}
+    public record BuildRequest(String mode, List<String> scope, String need, Boolean includeMoney, Boolean includePersonal) {}
 
     public record BuildResult(String markdown, String fileName, String fingerprint, List<String> sections) {}
 
@@ -57,8 +57,9 @@ public class AiPackService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.need_too_long|" + MAX_NEED);
         }
         boolean money = req.includeMoney() == null || req.includeMoney();
+        boolean personal = Boolean.TRUE.equals(req.includePersonal());
 
-        AiPackSection.Ctx ctx = new AiPackSection.Ctx(user, locale, new StringBuilder(), money);
+        AiPackSection.Ctx ctx = new AiPackSection.Ctx(user, locale, new StringBuilder(), money, personal);
         for (AiPackSection s : sections) s.write(ctx);
         String context = ctx.md().toString();
         if (context.length() > MAX_CHARS) {
@@ -71,7 +72,7 @@ public class AiPackService {
         for (AiPackSection s : sections) {
             types.addAll(s.importTypes());
             DescriptorSection d = registry.descriptorSection(s.key());
-            if (d != null && !"employee".equals(s.key())) example.put(s.key(), List.of(d.exampleRow(locale)));
+            if (d != null && !AiPackRegistry.PERSONAL_TYPES.contains(s.key()) && !s.importTypes().isEmpty()) example.put(s.key(), List.of(d.exampleRow(locale)));
         }
         Map<String, Object> exampleJson = new LinkedHashMap<>();
         exampleJson.put("bosskinPack", "1");
@@ -93,7 +94,7 @@ public class AiPackService {
         audit.log("AI_PACK_EXPORT").entity("AI_PACK", fingerprint)
             .summary(String.join(",", sections.stream().map(AiPackSection::key).toList()))
             .detail(AuditService.map("sections", sections.stream().map(AiPackSection::key).toList(), "mode", mode,
-                "includeMoney", money, "chars", body.length(), "hasNeed", !need.isEmpty()))
+                "includeMoney", money, "includePersonal", personal, "chars", body.length(), "hasNeed", !need.isEmpty()))
             .save();
         return new BuildResult(body, name, fingerprint, sections.stream().map(AiPackSection::key).toList());
     }

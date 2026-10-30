@@ -116,29 +116,7 @@ public class UniversalExcelService {
         CellStyle decimalStyle = buildDecimalStyle(wb);
         CellStyle integerStyle = buildIntegerStyle(wb);
 
-        // Lọc cột theo selectedColumnKeys; null = tất cả defaultVisible
-        // Hidden columns luôn được export (không phụ thuộc selection)
-        List<ExcelColumn<T>> allCols = desc.columns();
-        List<ExcelColumn<T>> hiddenCols = allCols.stream()
-            .filter(ExcelColumn::isHidden)
-            .collect(Collectors.toList());
-        List<ExcelColumn<T>> visibleCols;
-        if (selectedColumnKeys != null && !selectedColumnKeys.isEmpty()) {
-            Set<String> selected = new HashSet<>(selectedColumnKeys);
-            visibleCols = allCols.stream()
-                .filter(c -> !c.isHidden() && selected.contains(c.getColumnKey()))
-                .collect(Collectors.toList());
-            if (visibleCols.isEmpty()) visibleCols = allCols.stream()
-                .filter(c -> !c.isHidden() && c.isDefaultVisible())
-                .collect(Collectors.toList());
-        } else {
-            visibleCols = allCols.stream()
-                .filter(c -> !c.isHidden() && c.isDefaultVisible())
-                .collect(Collectors.toList());
-        }
-        // Hidden đứng đầu, sau đó mới đến visible
-        List<ExcelColumn<T>> cols = new ArrayList<>(hiddenCols);
-        cols.addAll(visibleCols);
+        List<ExcelColumn<T>> cols = selectColumns(desc, selectedColumnKeys, true);
 
         String cmdHeader = excelI18n.resolve("excel.col.command", locale);
 
@@ -205,6 +183,79 @@ public class UniversalExcelService {
 
         sheet.createFreezePane(1, 1);
         addCommandDropdown(wb, sheet, rows.size());
+    }
+
+    /**
+     * Cột xuất của một loại: theo {@code selectedColumnKeys} (null / rỗng = cột hiện mặc định); cột ẩn (mã nội bộ để nhập lại) đứng
+     * đầu khi {@code withHidden}. Dùng chung cho file Excel xuất và gói cho AI để hai nơi luôn cùng bộ cột.
+     */
+    private <T> List<ExcelColumn<T>> selectColumns(ExcelEntityDescriptor<T> desc, List<String> selectedColumnKeys, boolean withHidden) {
+        List<ExcelColumn<T>> allCols = desc.columns();
+        List<ExcelColumn<T>> visibleCols;
+        if (selectedColumnKeys != null && !selectedColumnKeys.isEmpty()) {
+            Set<String> selected = new HashSet<>(selectedColumnKeys);
+            visibleCols = allCols.stream()
+                .filter(c -> !c.isHidden() && selected.contains(c.getColumnKey()))
+                .collect(Collectors.toList());
+            if (visibleCols.isEmpty()) visibleCols = allCols.stream()
+                .filter(c -> !c.isHidden() && c.isDefaultVisible())
+                .collect(Collectors.toList());
+        } else {
+            visibleCols = allCols.stream()
+                .filter(c -> !c.isHidden() && c.isDefaultVisible())
+                .collect(Collectors.toList());
+        }
+        List<ExcelColumn<T>> cols = new ArrayList<>();
+        if (withHidden) cols.addAll(allCols.stream().filter(ExcelColumn::isHidden).toList());
+        cols.addAll(visibleCols);
+        return cols;
+    }
+
+    /** Một cột của bảng xuất (cho gói AI). */
+    public record TableColumn(String key, String label, boolean importable, boolean money, String example, String note) {}
+
+    /** Bảng xuất của một loại: cột + dòng (khoá cột → chữ; ô trống bỏ qua). */
+    public record ExportTable(List<TableColumn> columns, List<Map<String, String>> rows, int total) {}
+
+    /**
+     * Xuất một loại dưới dạng bảng chữ đúng như file Excel (cùng cột mặc định, cùng bộ lọc và phạm vi quyền của descriptor, cùng cách
+     * chuyển giá trị thành chữ) — gói cho AI dùng hàm này nên không có đường dữ liệu riêng. Cột ẩn (mã nội bộ) không đưa vào.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public ExportTable exportTable(String type, Long companyId, Long userId, Map<String, String> filters,
+                                   java.util.Locale locale, boolean withRows, boolean includeMoney, int maxRows) {
+        ExcelEntityDescriptor<Object> desc = (ExcelEntityDescriptor<Object>) descriptors.stream()
+            .filter(d -> d.type().equals(type)).findFirst().orElseThrow();
+        List<ExcelColumn<Object>> cols = selectColumns(desc, null, false);
+        List<TableColumn> meta = new ArrayList<>();
+        for (ExcelColumn<Object> c : cols) {
+            String label = c.isI18n() ? excelI18n.resolve(c.getHeaderKey(), locale) : (c.getHeader() == null ? "" : c.getHeader());
+            String ex = "", note = "";
+            if (c.isI18n() && c.getHeaderKey().startsWith("excel.col.")) {
+                String tail = c.getHeaderKey().substring("excel.col.".length());
+                String k1 = "excel.example." + tail, k2 = "excel.note." + tail;
+                String v1 = excelI18n.resolve(k1, locale), v2 = excelI18n.resolve(k2, locale);
+                ex = v1.equals(k1) ? "" : v1;
+                note = v2.equals(k2) ? "" : v2;
+            }
+            meta.add(new TableColumn(c.getColumnKey(), label, c.isImportable(), c.getColType() == ExcelColumn.ColType.MONEY, ex, note));
+        }
+        List<Map<String, String>> out = new ArrayList<>();
+        int total = 0;
+        if (withRows) {
+            List<Object> rows = (List<Object>) desc.loadForExport(companyId, userId, filters == null ? Map.of() : filters);
+            total = rows.size();
+            for (Object row : rows.subList(0, Math.min(rows.size(), maxRows))) {
+                Map<String, String> m = new LinkedHashMap<>();
+                for (ExcelColumn<Object> c : cols) {
+                    if (!includeMoney && c.getColType() == ExcelColumn.ColType.MONEY) continue;
+                    Object v = c.getValue(row);
+                    if (v != null && !v.toString().isBlank()) m.put(c.getColumnKey(), v.toString());
+                }
+                out.add(m);
+            }
+        }
+        return new ExportTable(meta, out, total);
     }
 
     // ─── SEARCH FOR PICK ─────────────────────────────────────────────────────

@@ -20,22 +20,28 @@ import java.util.stream.Collectors;
 public class AiPackRegistry {
 
     /** Loại Excel đưa vào gói → thứ tự (theo thứ tự nhập Excel: phòng ban → chức vụ → bậc lương → ca → … → nhân viên). */
-    static final Map<String, Integer> PACK_TYPES = Map.of(
-        "department", 10, "position", 20, "salary_grade", 30, "work_location", 35, "shift", 40,
-        "leave_type", 50, "formula_variable", 60, "salary_formula", 70, "employee", 80);
+    static final Map<String, Integer> PACK_TYPES = Map.ofEntries(
+        Map.entry("department", 10), Map.entry("position", 20), Map.entry("salary_grade", 30), Map.entry("work_location", 35),
+        Map.entry("shift", 40), Map.entry("leave_type", 50), Map.entry("formula_variable", 60), Map.entry("salary_formula", 70),
+        Map.entry("employee", 80), Map.entry("leave_grant", 90), Map.entry("shift_assignment", 100),
+        Map.entry("attendance", 110), Map.entry("payroll", 120));
+
+    /** Loại có dữ liệu cá nhân / theo người: chỉ đưa dữ liệu thật vào gói khi người dùng tích "kèm dữ liệu cá nhân". */
+    static final Set<String> PERSONAL_TYPES = Set.of("employee", "leave_grant", "shift_assignment", "attendance", "payroll");
 
     private final List<AiPackSection> all;
     private final Map<String, DescriptorSection> descriptorSections;
     private final Map<String, ExcelEntityDescriptor<?>> descriptors;
 
-    public AiPackRegistry(List<ExcelEntityDescriptor<?>> descriptors, List<AiPackSection> custom, ExcelI18n i18n) {
+    public AiPackRegistry(List<ExcelEntityDescriptor<?>> descriptors, List<AiPackSection> custom, ExcelI18n i18n,
+                          com.bosskin.service.UniversalExcelService excel) {
         this.descriptors = descriptors.stream().collect(Collectors.toMap(ExcelEntityDescriptor::type, d -> d, (a, b) -> a));
         List<AiPackSection> list = new ArrayList<>(custom);
         Map<String, DescriptorSection> byType = new java.util.LinkedHashMap<>();
         for (ExcelEntityDescriptor<?> d : descriptors) {
             Integer order = PACK_TYPES.get(d.type());
-            if (order == null || !d.importable()) continue;
-            DescriptorSection s = new DescriptorSection(d, i18n, order, DescriptorSection.featureOfType(d.type()));
+            if (order == null) continue;
+            DescriptorSection s = new DescriptorSection(d, excel, i18n, order, DescriptorSection.featureOfType(d.type()));
             byType.put(d.type(), s);
             list.add(s);
         }

@@ -30,6 +30,6 @@ public interface AiPackSection {
     /** Ghi nội dung Markdown của phần vào {@code ctx.md()}. */
     void write(Ctx ctx);
 
-    /** includeMoney = false → bỏ cột tiền; includeSamples chưa dùng ở giai đoạn 1. */
-    record Ctx(User user, Locale locale, StringBuilder md, boolean includeMoney) {}
+    /** includeMoney = false → bỏ cột tiền; includePersonal = true → kèm dữ liệu thật của nhân viên / chấm công / lương / phân ca / số dư phép. */
+    record Ctx(User user, Locale locale, StringBuilder md, boolean includeMoney, boolean includePersonal) {}
 }

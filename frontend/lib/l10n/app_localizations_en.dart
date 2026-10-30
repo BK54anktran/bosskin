@@ -8310,7 +8310,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiPackRiskBody =>
-      'AI may invent variables, codes or figures and misread the business rules; a syntactically valid formula can still calculate pay wrongly.\nAlways preview, check against real numbers, choose the right effective date and have accounting / HR review it.\nThe pack contains company configuration and amounts: giving it to an external AI service sends that data outside BossKin — use only services you trust.\nAI results are never applied automatically; they take effect only when you confirm.';
+      'AI may invent variables, codes or figures and misread the business rules; a syntactically valid formula can still calculate pay wrongly.\nAlways preview, check against real numbers, choose the right effective date and have accounting / HR review it.\nThe pack contains company configuration and amounts: giving it to an external AI service sends that data outside BossKin — use only services you trust.\nIf you include personal data, real employee information also leaves BossKin — tick it only when really needed.\nAI results are never applied automatically; they take effect only when you confirm.';
 
   @override
   String get aiPackConsent => 'I understand and agree';
@@ -8359,4 +8359,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiPackAttachNote =>
       'Have an old Excel file? Attach it with the pack when you send it to the AI so it can convert it.';
+
+  @override
+  String get aiPackIncludePersonal =>
+      'Include personal data (employees, shifts, attendance, payroll, leave balances)';
 }

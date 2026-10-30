@@ -20,6 +20,7 @@ Using **only** this pack (the company's current configuration + column lists + t
 - A **salary grade** (`salary_grade`): pay type `DAILY`, `HOURLY`, `MONTHLY`, and `PIECE` (piece rate, only when the company enabled it) with a base rate.
 - **Formula variable** (`formula_variable`): a company-wide (Global) variable, UPPERCASE name, usable in payroll formulas. **Salary formula** (`salary_formula`): attached to a salary grade by `gradeCode` and an **effective date**; has GROSS and NET expressions.
 - **Shift** (`shift`), **leave type** (`leave_type`), **work location** (`work_location`) and **employee** (`employee`) reference each other by **code** (immutable once created).
+- **Leave balances** (`leave_grant`), **shift assignments** (`shift_assignment`), **attendance** (`attendance`) and **employees** (`employee`) are per-person data; if present in the pack they cover only the current month / current records. **Payroll** (`payroll`) is reference only and not part of the returned JSON.
 - A variable must be **defined before it is used**: Global variables go in `formula_variable`, then are used in `salary_formula`.
 
 ## 3. The company's current configuration

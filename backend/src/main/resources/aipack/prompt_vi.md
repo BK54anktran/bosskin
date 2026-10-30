@@ -20,6 +20,7 @@ Nhiệm vụ: dựa **chỉ** vào gói này (cấu hình hiện có của công
 - **Bậc lương** (`salary_grade`): loại lương `DAILY` (theo ngày), `HOURLY` (theo giờ), `MONTHLY` (theo tháng) và `PIECE` (theo sản phẩm, chỉ khi công ty bật) kèm mức lương cơ bản.
 - **Biến công thức** (`formula_variable`): biến dùng chung của công ty (Global), tên viết HOA, được dùng trong công thức lương. **Công thức lương** (`salary_formula`): gắn với một bậc lương theo `gradeCode` và một **ngày hiệu lực**; có biểu thức GROSS và NET.
 - **Ca làm** (`shift`), **loại nghỉ phép** (`leave_type`), **địa điểm làm việc** (`work_location`) và **nhân viên** (`employee`) tham chiếu nhau bằng **mã** (không đổi sau khi tạo).
+- **Số dư phép** (`leave_grant`), **phân ca** (`shift_assignment`), **chấm công** (`attendance`) và **nhân viên** (`employee`) là dữ liệu theo người; nếu có trong gói thì chỉ là dữ liệu tháng hiện tại / hiện có. **Bảng lương** (`payroll`) chỉ để tham khảo, không có trong JSON trả về.
 - Biến phải được **định nghĩa trước khi dùng**: biến Global khai ở `formula_variable`, rồi mới dùng trong `salary_formula`.
 
 ## 3. Cấu hình hiện có của công ty
