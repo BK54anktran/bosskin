@@ -50,7 +50,7 @@
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-10-30</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/bat-dau.html</loc>
@@ -325,12 +325,16 @@
     </video:video>
   </url>
   <url>
+    <loc>https://bosskin.io.vn/help/san-luong.html</loc>
+    <lastmod>2026-10-30</lastmod>
+  </url>
+  <url>
     <loc>https://bosskin.io.vn/help/cau-hoi.html</loc>
     <lastmod>2026-10-29</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-10-30</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/bat-dau.html</loc>
@@ -423,6 +427,10 @@
   <url>
     <loc>https://bosskin.io.vn/help/en/kpi.html</loc>
     <lastmod>2026-10-29</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/help/en/san-luong.html</loc>
+    <lastmod>2026-10-30</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/cau-hoi.html</loc>
