@@ -121,6 +121,7 @@ final class DescriptorSection implements AiPackSection {
             case "holiday" -> CompanyFeatures.CAL_HOLIDAY;
             case "piece_product" -> CompanyFeatures.PIECE;
             case "piece_price" -> CompanyFeatures.PIECE;
+            case "piece_entry" -> CompanyFeatures.PIECE;
             case "document_type" -> CompanyFeatures.HR_DOCUMENT;
             case "time_band" -> CompanyFeatures.TIME_BAND;
             case "salary_grade_band_rate" -> CompanyFeatures.TIME_BAND;

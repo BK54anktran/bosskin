@@ -23,11 +23,11 @@ public class AiPackRegistry {
     static final Map<String, Integer> PACK_TYPES = Map.ofEntries(
         Map.entry("department", 10), Map.entry("position", 20), Map.entry("salary_grade", 30), Map.entry("work_location", 35),
         Map.entry("shift", 40), Map.entry("shift_rotation", 45), Map.entry("document_type", 25), Map.entry("time_band", 48), Map.entry("salary_grade_band_rate", 49), Map.entry("work_calendar", 38), Map.entry("timeclock_device", 95), Map.entry("company_setting", 5), Map.entry("leave_accrual_rule", 52), Map.entry("leave_type", 50), Map.entry("formula_variable", 60), Map.entry("salary_formula", 70),
-        Map.entry("employee", 80), Map.entry("piece_price", 131), Map.entry("piece_product", 130), Map.entry("holiday", 37), Map.entry("contract_allowance", 88), Map.entry("labor_contract", 87), Map.entry("job_history", 86), Map.entry("dependent", 85), Map.entry("leave_grant", 90), Map.entry("shift_assignment", 100),
+        Map.entry("employee", 80), Map.entry("piece_entry", 132), Map.entry("piece_price", 131), Map.entry("piece_product", 130), Map.entry("holiday", 37), Map.entry("contract_allowance", 88), Map.entry("labor_contract", 87), Map.entry("job_history", 86), Map.entry("dependent", 85), Map.entry("leave_grant", 90), Map.entry("shift_assignment", 100),
         Map.entry("attendance", 110), Map.entry("payroll", 120));
 
     /** Loại có dữ liệu cá nhân / theo người: chỉ đưa dữ liệu thật vào gói khi người dùng tích "kèm dữ liệu cá nhân". */
-    static final Set<String> PERSONAL_TYPES = Set.of("employee", "contract_allowance", "labor_contract", "job_history", "dependent", "leave_grant", "shift_assignment", "attendance", "payroll");
+    static final Set<String> PERSONAL_TYPES = Set.of("employee", "piece_entry", "contract_allowance", "labor_contract", "job_history", "dependent", "leave_grant", "shift_assignment", "attendance", "payroll");
 
     private final List<AiPackSection> all;
     private final Map<String, DescriptorSection> descriptorSections;

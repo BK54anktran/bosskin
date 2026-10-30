@@ -8373,6 +8373,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModulePiecePrice => 'Đơn giá sản phẩm';
 
   @override
+  String get excelModulePieceEntry => 'Sản lượng';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override

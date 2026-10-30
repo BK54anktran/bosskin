@@ -443,6 +443,62 @@ public class PieceService {
 
     // ── Kiểm tra dùng chung ────────────────────────────────────────────────
 
+    /** Kết quả một dòng sản lượng nhập qua Excel chung: {@code error} (mã lỗi) hoặc {@code diff} (null = tạo mới, "" = không đổi, còn lại = mô tả); skipped = không có gì để xoá. */
+    public record EntryOutcome(String error, String diff, boolean skipped) {
+        static EntryOutcome error(String e) { return new EntryOutcome(e, null, false); }
+    }
+
+    /**
+     * Một dòng sản lượng cho Excel chung. Chỉ tạo / sửa số lượng + ghi chú / xoá (bản ghi mới luôn CHỜ DUYỆT — duyệt vẫn làm ở màn hình,
+     * không duyệt qua file). Dùng đúng các kiểm tra của thao tác tay (quyền ghi hộ + phạm vi, bậc PIECE, kỳ khoá, ngày tương lai).
+     * Lỗi được bắt TRONG lớp này (gọi hàm cùng lớp) nên không làm lượt nhập rollback-only.
+     */
+    public EntryOutcome importEntry(User user, String employeeCode, LocalDate date, String productCode, int quantity, String note,
+                                    boolean delete, boolean dryRun) {
+        try {
+            Long companyId = requireEnabled(user);
+            Employee e = employees.findByCompanyId(companyId).stream()
+                .filter(x -> x.getEmployeeCode() != null && x.getEmployeeCode().equalsIgnoreCase(employeeCode.trim())).findFirst()
+                .orElseThrow(() -> bad("error.employee.not_found|" + employeeCode.trim()));
+            resolveTarget(user, companyId, e.getId());
+            PieceProduct pr = products.findByCompanyIdOrderByNameAsc(companyId).stream()
+                .filter(x -> x.getCode().equalsIgnoreCase(productCode.trim())).findFirst()
+                .orElseThrow(() -> bad("error.piece.product_missing|" + productCode.trim()));
+            PieceEntry cur = entries.findByCompanyIdAndWorkDateBetween(companyId, date, date).stream()
+                .filter(x -> x.getEmployeeId().equals(e.getId()) && x.getProductId().equals(pr.getId())).findFirst().orElse(null);
+            if (delete) {
+                if (cur == null) return new EntryOutcome(null, null, true);
+                requireModifiable(user, cur, e);
+                requireWritable(companyId, e.getId(), cur.getWorkDate());
+                if (!dryRun) deleteEntry(user, cur.getId());
+                return new EntryOutcome(null, null, false);
+            }
+            checkEntry(companyId, e, date, quantity);
+            String n = trimNote(note);
+            if (cur == null) {
+                if (!pr.isActive()) throw bad("error.piece.product_inactive");
+                if (!dryRun) {
+                    PieceDTO.EntryUpsert u = new PieceDTO.EntryUpsert();
+                    u.setEmployeeId(e.getId()); u.setWorkDate(date); u.setProductId(pr.getId()); u.setQuantity(quantity); u.setNote(n);
+                    createEntry(user, u);
+                }
+                return new EntryOutcome(null, null, false);
+            }
+            boolean same = cur.getQuantity() == quantity && java.util.Objects.equals(cur.getNote() == null ? "" : cur.getNote(), n == null ? "" : n);
+            if (same) return new EntryOutcome(null, "", false);
+            requireModifiable(user, cur, e);
+            String diff = (cur.getQuantity() != quantity ? "excel.col.pieceEntry.quantity:" + cur.getQuantity() + "→" + quantity : "excel.col.pieceEntry.note");
+            if (!dryRun) {
+                PieceDTO.EntryUpsert u = new PieceDTO.EntryUpsert();
+                u.setWorkDate(date); u.setProductId(pr.getId()); u.setQuantity(quantity); u.setNote(n);
+                updateEntry(user, cur.getId(), u);
+            }
+            return new EntryOutcome(null, diff, false);
+        } catch (ResponseStatusException ex) {
+            return EntryOutcome.error(ex.getReason());
+        }
+    }
+
     private Employee resolveTarget(User user, Long companyId, Long employeeId) {
         Long id = employeeId != null ? employeeId : user.getEmployeeId();
         if (id == null) throw bad("error.piece.employee_required");
