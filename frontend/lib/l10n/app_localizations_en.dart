@@ -8416,6 +8416,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleKpiEntry => 'KPI entries';
 
   @override
+  String get excelModuleShiftRound => 'Shift registration rounds';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override

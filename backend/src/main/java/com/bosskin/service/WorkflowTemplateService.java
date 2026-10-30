@@ -171,7 +171,7 @@ public class WorkflowTemplateService {
         return ids == null ? "" : ids.stream().map(i -> roleNames.getOrDefault(i, "")).filter(x -> !x.isEmpty()).collect(java.util.stream.Collectors.joining(";"));
     }
 
-    public RowOutcome importTemplate(User user, String name, String description, boolean active, String fieldsJson, String stepsJson,
+    public RowOutcome importTemplate(User user, String name, String description, Boolean active, String fieldsJson, String stepsJson,
                                      String submitRoles, String viewRoles, boolean delete, boolean dryRun) {
         try {
             if (!user.hasPermission("WORKFLOW_MANAGE")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
@@ -187,8 +187,8 @@ public class WorkflowTemplateService {
             }
             WorkflowDTO.TemplateUpsert req = new WorkflowDTO.TemplateUpsert();
             req.setName(nm);
-            req.setDescription(description);
-            req.setActive(active);
+            req.setDescription(description == null || description.isBlank() ? (cur == null ? null : cur.getDescription()) : description);
+            req.setActive(active != null ? active : cur == null || cur.isActive());
             com.fasterxml.jackson.databind.ObjectMapper lenient = mapper.copy()
                 .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             boolean hasFields = fieldsJson != null && !fieldsJson.isBlank(), hasSteps = stepsJson != null && !stepsJson.isBlank();

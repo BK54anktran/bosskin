@@ -25,8 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Excel phụ cấp gốc của hợp đồng: các dòng cùng số hợp đồng là BỘ phụ cấp mới của hợp đồng đó (thay trọn bộ cũ); hợp đồng không xuất hiện
- * trong file giữ nguyên. Dòng DELETE = bỏ phụ cấp đó khỏi bộ. Hợp đồng phải đã có (nhập hợp đồng trước — {@code labor_contract} có thứ tự nhập sớm hơn).
+ * Excel phụ cấp gốc của hợp đồng, kiểu GỘP: mỗi dòng thêm / sửa đúng phụ cấp có mã đó (ô trống = giữ giá trị cũ), dòng DELETE = bỏ phụ cấp đó; phụ cấp không nhắc tới giữ nguyên. Hợp đồng phải đã có (nhập hợp đồng trước — {@code labor_contract} có thứ tự nhập sớm hơn).
  */
 @Component
 @Order(88)
@@ -109,20 +108,19 @@ public class ContractAllowanceDescriptor implements ExcelEntityDescriptor<Contra
             groups.computeIfAbsent(d.getContractNo().trim(), k -> new ArrayList<>()).add(i);
         }
         for (Map.Entry<String, List<Integer>> g : groups.entrySet()) {
-            List<ContractDTO.Allowance> list = new ArrayList<>();
-            String bad = null;
+            List<ContractDTO.AllowanceImportRow> upserts = new ArrayList<>();
+            java.util.Set<String> removes = new java.util.HashSet<>();
             for (int i : g.getValue()) {
                 RowWithCommand<Row> rw = rows.get(i);
-                if (rw.command() == ImportCommand.DELETE) continue;
                 Row d = rw.data();
-                try {
-                    BigDecimal amount = d.getAmount() == null || d.getAmount().isBlank() ? BigDecimal.ZERO : new BigDecimal(d.getAmount().trim());
-                    list.add(ContractDTO.Allowance.builder().code(nvl(d.getCode()).trim().toUpperCase(Locale.ROOT)).name(nvl(d.getName()).trim())
-                        .amount(amount).insurable(bool(d.getInsurable(), false)).taxable(bool(d.getTaxable(), true)).build());
-                } catch (NumberFormatException e) { bad = "error.contract.import_money|" + g.getKey() + "|" + d.getAmount(); }
+                if (d.getCode() == null || d.getCode().isBlank()) continue;
+                if (rw.command() == ImportCommand.DELETE) { removes.add(d.getCode().trim().toUpperCase(Locale.ROOT)); continue; }
+                ContractDTO.AllowanceImportRow ir = new ContractDTO.AllowanceImportRow();
+                ir.setContractNo(g.getKey()); ir.setCode(d.getCode()); ir.setName(d.getName()); ir.setAmount(d.getAmount());
+                ir.setInsurable(d.getInsurable()); ir.setTaxable(d.getTaxable());
+                upserts.add(ir);
             }
-            ContractService.RowOutcome o = bad != null ? ContractService.RowOutcome.error(bad)
-                : service.processAllowances(companyId, user, g.getKey(), list, dryRun);
+            ContractService.RowOutcome o = service.processAllowances(companyId, user, g.getKey(), upserts, removes, dryRun);
             for (int i : g.getValue()) {
                 int n = rows.get(i).rowNum();
                 results[i] = o.error() != null ? SheetImportResult.RowResult.error(n, o.error())

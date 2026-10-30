@@ -2848,6 +2848,7 @@
   ,"excelModuleRole": "Roles"
   ,"excelModuleUserRole": "Account roles"
   ,"excelModuleKpiEntry": "KPI entries"
+  ,"excelModuleShiftRound": "Shift registration rounds"
   ,"excelModuleTimeBand": "Pay time bands"
   ,"excelModuleLeaveAccrual": "Leave accrual rules"
   ,"excelModuleCompanySetting": "Company settings"

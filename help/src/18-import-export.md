@@ -61,7 +61,7 @@ Ngoài nhân viên, phòng ban, chức vụ, ca, phân công ca, địa điểm,
 Đợt bổ sung: **Ngày lễ**, **Người phụ thuộc** (MST / CCCD bị che nếu bạn không có quyền xem dữ liệu nhạy cảm), **Quá trình công tác** (chỉ thêm mốc mới hoặc xoá mốc chưa tới ngày; mốc đã có không sửa được),
 **Hợp đồng lao động** và **Phụ cấp hợp đồng** (các dòng cùng số hợp đồng là bộ phụ cấp mới; phụ lục, chấm dứt và xoá hợp đồng làm ở màn Hợp đồng),
 **Sản phẩm**, **Đơn giá sản phẩm** và **Sản lượng** của lương theo sản phẩm (sản lượng mới luôn ở trạng thái chờ duyệt — duyệt làm ở màn Sản lượng), **Bộ KPI** (cấu hình nằm trong một ô JSON), **Phân công KPI**, **Mục tiêu KPI**
-và **Mẫu đơn quy trình** (ô biểu mẫu và chuỗi duyệt là JSON; người duyệt ghi bằng tên vai trò hoặc email).
+và **Mẫu đơn quy trình** (ô biểu mẫu và chuỗi duyệt là JSON; người duyệt ghi bằng tên vai trò hoặc email), **Bản ghi KPI** (cột Mã bản ghi: có mã = sửa / xoá, trống = thêm mới) và **Đợt đăng ký lịch** (phòng ban theo mã; đăng ký của nhân viên và việc duyệt làm ở màn Đăng ký lịch). Phụ cấp hợp đồng nhập theo kiểu gộp: mỗi dòng thêm / sửa đúng phụ cấp có mã đó, ô trống giữ giá trị cũ, dòng DELETE bỏ phụ cấp đó. Gói AI luôn che CCCD / MST / số tài khoản.
 Hai loại **Vai trò** và **Vai trò của tài khoản** chỉ có ở Excel (không có trong gói AI) và theo đúng quy tắc phân quyền: cần quyền quản lý vai trò / người dùng, chỉ cấp được quyền bạn đang có,
 không sửa vai trò của chính mình hay vai trò hệ thống, không gán vai trò cho chính mình, không xoá vai trò qua file. Gói AI nhận tối đa 500 dòng mỗi loại một lần.
 Mỗi loại chỉ hiện khi công ty có tính năng đó và bạn có quyền. Một số cài đặt nhạy cảm (lương, bảo hiểm, múi giờ…) chỉ sửa được bằng Excel, không cho AI ghi.
