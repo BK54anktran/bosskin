@@ -68,7 +68,7 @@ C['vi'] = dict(
     h1_en='Technology for a better way to build businesses.',
     lead='BossKin phát triển hệ sinh thái công nghệ giúp doanh nghiệp kết nối con người, quy trình và dữ liệu trên một nền tảng quản trị hiện đại.',
     cta1='Khám phá BossKin', cta2='Kết nối với chúng tôi',
-    fig1='FIG 0.1 — Nền tảng kết nối', fig2='Sơ đồ định hướng',
+    fig1='FIG 0.1 — Nền tảng kết nối', fig2='Sơ đồ định hướng', win='FIG 0.2 — BossKin HRM đang vận hành', win_alt='Màn hình tổng quan của BossKin HRM',
     hero_nodes=['Con người', 'Quy trình', 'Vận hành', 'Dữ liệu doanh nghiệp', 'Trí tuệ kinh doanh'],
     hero_core='Nền tảng BossKin',
     about_eyebrow='01 — Về BossKin',
@@ -172,7 +172,7 @@ C['en'] = dict(
     h1_en='Công nghệ kiến tạo doanh nghiệp tốt hơn.',
     lead='BossKin builds a technology ecosystem that helps businesses connect people, processes and data on one modern management platform.',
     cta1='Explore BossKin', cta2='Get in touch',
-    fig1='FIG 0.1 — Connected platform', fig2='Direction diagram',
+    fig1='FIG 0.1 — Connected platform', fig2='Direction diagram', win='FIG 0.2 — BossKin HRM in production', win_alt='BossKin HRM overview screen',
     hero_nodes=['People', 'Processes', 'Operations', 'Enterprise data', 'Business intelligence'],
     hero_core='BossKin platform',
     about_eyebrow='01 — About BossKin',
@@ -313,7 +313,7 @@ def products_block(c):
                    f'{svg_icon(pid)}<span><b>{E(name)}</b><small>{E(short)}</small></span><span class="num mono">0{i + 1}</span></button>')
         if pid in RES:
             src, w, h = RES[pid]
-            vis = f'<div class="eco-vis"><img src="{src}" width="{w}" height="{h}" loading="lazy" alt="{E(name)}" style="{"object-fit:contain;padding:14px" if pid == "app" else ""}"></div>'
+            vis = f'<div class="eco-vis"><img src="{src}" width="{w}" height="{h}" loading="{"eager" if pid == "hrm" else "lazy"}" alt="{E(name)}" style="{"object-fit:contain;padding:14px" if pid == "app" else ""}"></div>'
         else:
             vis = f'<div class="eco-vis"><svg class="big" viewBox="0 0 48 48" aria-hidden="true">{GLYPH[pid]}</svg></div>'
         if pid == 'hrm':
@@ -411,7 +411,7 @@ def page(c):
 <meta property="og:type" content="website"><meta property="og:site_name" content="BossKin"><meta property="og:locale" content="{c["locale"]}">
 <meta property="og:title" content="{E(c["title"])}"><meta property="og:description" content="{E(c["desc"])}"><meta property="og:url" content="{URL[L]}">
 <meta property="og:image" content="{SITE}/assets/logo-192.png">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#171717">
 <link rel="icon" href="/assets/logo-80.png">
 <link rel="preload" href="/assets/fonts/be-vietnam-pro-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
@@ -457,6 +457,7 @@ def page(c):
       </div>
     </div>
     <div class="figure rv" style="--d:.25s"><span class="cap mono">{E(c["fig1"])}</span>{hero_svg(c)}</div>
+    <div class="win rv" style="--d:.3s"><div class="win-bar"><i></i><i></i><i></i><span class="mono">{E(c["win"])}</span></div><img src="/assets/man-tong-quan.webp" width="1600" height="900" alt="{E(c["win_alt"])}" fetchpriority="low"></div>
   </div>
 </section>
 
