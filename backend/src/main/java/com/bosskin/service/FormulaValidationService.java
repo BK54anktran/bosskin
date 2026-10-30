@@ -50,7 +50,19 @@ public class FormulaValidationService {
                                   Map<String, SalaryFormula.DeductionVar> incomeVars,
                                   Map<String, SalaryFormula.DeductionVar> allowanceVars,
                                   Map<String, SalaryFormula.DeductionVar> displayVars) {
+        return validateFormula(companyId, gross, net, privateVars, deductionVars, incomeVars, allowanceVars, displayVars, Set.of());
+    }
+
+    /** Như trên, cho phép thêm các tên biến sẽ được tạo cùng lượt (xem trước nhập Excel). */
+    @Transactional(readOnly = true)
+    public Result validateFormula(Long companyId, String gross, String net, Map<String, String> privateVars,
+                                  Map<String, SalaryFormula.DeductionVar> deductionVars,
+                                  Map<String, SalaryFormula.DeductionVar> incomeVars,
+                                  Map<String, SalaryFormula.DeductionVar> allowanceVars,
+                                  Map<String, SalaryFormula.DeductionVar> displayVars,
+                                  Set<String> extraNames) {
         Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
+        baseForPrivate.addAll(extraNames);
         baseForPrivate.addAll(globalVars(companyId).keySet());
         baseForPrivate.addAll(timeBandService.variableNames(companyId));
         baseForPrivate.addAll(kpiService.variableNames(companyId));

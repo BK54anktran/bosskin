@@ -26,6 +26,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
 
     private final SalaryFormulaRepository formulaRepo;
     private final SalaryGradeRepository   gradeRepo;
+    private final com.bosskin.service.FormulaValidationService formulaValidation;
 
     @Data
     public static class Row {
@@ -166,7 +167,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                 }
                 SalaryGrade grade = gradeByCode.get(data.getGradeCode().trim().toUpperCase());
                 if (grade == null) {
-                    results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.not_found"));
+                    results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.not_found|" + data.getGradeCode().trim()));
                     continue;
                 }
 
@@ -193,6 +194,22 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                 Map<String, SalaryFormula.DeductionVar> allowanceVars = parseDeductionVars(data.getAllowanceVars());
                 Map<String, SalaryFormula.DeductionVar> deductionVars = parseDeductionVars(data.getDeductionVars());
                 Map<String, SalaryFormula.DeductionVar> displayVars   = parseDeductionVars(data.getDisplayVars());
+
+                // Kiểm tra biểu thức đúng như màn công thức (biến lạ, hàm sai, vòng lặp): cả xem trước lẫn nhập thật.
+                // Dòng bỏ trống biểu thức = giữ biểu thức đang có nên kiểm bản sẽ được lưu.
+                {
+                    String effGross = data.getExpressionGross() != null && !data.getExpressionGross().isBlank()
+                        ? data.getExpressionGross().trim() : (formula != null ? formula.getExpressionGross() : "");
+                    String effNet = data.getExpressionNet() != null && !data.getExpressionNet().isBlank()
+                        ? data.getExpressionNet().trim() : (formula != null ? formula.getExpressionNet() : "");
+                    List<String> problems = formulaValidation.validateFormula(companyId, effGross, effNet, customVars,
+                        deductionVars, incomeVars, allowanceVars, displayVars, com.bosskin.util.ImportContext.pendingVariables()).all();
+                    if (!problems.isEmpty()) {
+                        results.add(SheetImportResult.RowResult.error(rowNum,
+                            "error.formula.invalid|" + String.join("; ", problems).replace('|', '/')));
+                        continue;
+                    }
+                }
 
                 // NO_CHANGE / diff summary for existing formula
                 String diffSummary = null;

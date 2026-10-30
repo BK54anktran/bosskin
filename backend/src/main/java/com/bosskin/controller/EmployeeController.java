@@ -48,6 +48,8 @@ public class EmployeeController {
         ExcelColumn.readOnlyI18n("excel.col.employee.departmentName", r -> null),
         ExcelColumn.ofI18n("excel.col.employee.positionCode",   r -> r.getPositionCode(),   (r, v) -> r.setPositionCode(v)),
         ExcelColumn.readOnlyI18n("excel.col.employee.positionName", r -> null),
+        ExcelColumn.ofI18n("excel.col.employee.managerCode",    r -> r.getManagerCode(),    (r, v) -> r.setManagerCode(v)),
+        ExcelColumn.readOnlyI18n("excel.col.employee.managerName", r -> null),
         ExcelColumn.ofI18n("excel.col.employee.salaryGradeCode",r -> r.getSalaryGradeCode(),(r, v) -> r.setSalaryGradeCode(v)),
         ExcelColumn.ofI18n("excel.col.employee.status",         r -> r.getStatus(),         (r, v) -> r.setStatus(v))
     );

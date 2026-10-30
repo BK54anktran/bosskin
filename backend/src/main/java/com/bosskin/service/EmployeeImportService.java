@@ -146,6 +146,8 @@ public class EmployeeImportService {
             r.setPositionCode(safeCode(e.getPosition()));
             r.setPositionName(safeName(e.getPosition()));
             r.setSalaryGradeCode(e.getSalaryGrade() != null ? e.getSalaryGrade().getCode() : "");
+            r.setManagerCode(e.getManager() != null ? e.getManager().getEmployeeCode() : "");
+            r.setManagerName(e.getManager() != null ? e.getManager().getFullName() : "");
             r.setStatus(e.getStatus() != null ? e.getStatus().name() : "");
             r.setIdentityCard(SensitiveData.forViewer(e.getIdentityCard()));
             r.setAddress(e.getAddress());
@@ -176,6 +178,8 @@ public class EmployeeImportService {
             .stream().collect(Collectors.toMap(Employee::getEmployeeCode, e -> e));
 
         List<EmployeeDTO.ImportDiff> result = new ArrayList<>();
+        Set<String> batchCodes = new HashSet<>();
+        for (EmployeeDTO.ImportRow r : rows) if (!isBlank(r.getEmployeeCode())) batchCodes.add(r.getEmployeeCode().trim().toUpperCase());
 
         for (EmployeeDTO.ImportRow row : rows) {
             if (isBlank(row.getFullName()) && isBlank(row.getEmployeeCode())) continue;
@@ -203,6 +207,8 @@ public class EmployeeImportService {
                     warnings.add("error.import.join_date_missing");
                 String identity = identityProblem(company, code, row.getEmail());
                 if (identity != null) warnings.add(identity);
+                String mgrProblem = managerProblem(companyId, code, row, batchCodes);
+                if (mgrProblem != null) warnings.add(mgrProblem);
                 result.add(EmployeeDTO.ImportDiff.builder()
                     .action("CREATE").employeeCode(code).fullName(name)
                     .email(row.getEmail()).departmentCode(deptCode)
@@ -226,12 +232,16 @@ public class EmployeeImportService {
                 addChangeMoney(changes, "Lương HĐ",
                     emp.getContractSalary() == null ? null : emp.getContractSalary().stripTrailingZeros().toPlainString(),
                     row.getContractSalary());
+                if (!isBlank(row.getManagerCode()))
+                    addChange(changes, com.bosskin.i18n.AppText.msg("import.field.manager"),
+                        emp.getManager() != null ? emp.getManager().getEmployeeCode() : "", row.getManagerCode().trim());
+                String mgrWarn = managerProblem(companyId, code, row, batchCodes);
 
                 result.add(EmployeeDTO.ImportDiff.builder()
                     .action(changes.isEmpty() ? "NO_CHANGE" : "UPDATE")
                     .employeeCode(code).fullName(name)
                     .email(emp.getEmail()).departmentCode(deptCode)
-                    .changes(changes).warnings(List.of()).build());
+                    .changes(changes).warnings(mgrWarn == null ? List.of() : List.of(mgrWarn)).build());
             }
         }
         return result;
@@ -362,6 +372,11 @@ public class EmployeeImportService {
         employeeRepo.saveAll(toUpdate);
         userRepo.saveAll(toCreateUsers);
         beforeMap.forEach((e, before) -> jobHistoryService.recordIfChanged(e, before, userId));
+        // Quản lý trực tiếp: gán SAU khi mọi nhân viên của file đã có trong CSDL (quản lý có thể ở dòng sau). Ô trống = giữ nguyên.
+        for (EmployeeDTO.ImportRow row : rows) {
+            if (isBlank(row.getEmployeeCode()) || isBlank(row.getManagerCode())) continue;
+            applyManager(companyId, userId, row.getEmployeeCode(), row.getManagerCode());
+        }
     }
 
     // ─── PER-ROW IMPORT / PREVIEW ────────────────────────────────────────────
@@ -372,6 +387,16 @@ public class EmployeeImportService {
             Long companyId, Long userId,
             EmployeeDTO.ImportRow row,
             com.bosskin.util.ImportCommand command) {
+        return previewRow(companyId, userId, row, command, Set.of());
+    }
+
+    /** [batchCodes] = mã NV (viết hoa) mà cùng file sẽ tạo / cập nhật — quản lý trực tiếp có thể là một trong số đó. */
+    @Transactional(readOnly = true)
+    public com.bosskin.util.SheetImportResult.RowResult previewRow(
+            Long companyId, Long userId,
+            EmployeeDTO.ImportRow row,
+            com.bosskin.util.ImportCommand command,
+            Set<String> batchCodes) {
 
         String code = row.getEmployeeCode() == null ? null : row.getEmployeeCode().trim();
         Employee emp = code == null ? null
@@ -393,6 +418,11 @@ public class EmployeeImportService {
         if (!exists && (command == com.bosskin.util.ImportCommand.CREATE || command == com.bosskin.util.ImportCommand.MERGE)) {
             String problem = createProblem(companyId, code, row);
             if (problem != null) return com.bosskin.util.SheetImportResult.RowResult.error(0, problem);
+        }
+
+        if (command != com.bosskin.util.ImportCommand.DELETE) {
+            String mp = managerProblem(companyId, code, row, batchCodes);
+            if (mp != null) return com.bosskin.util.SheetImportResult.RowResult.error(0, mp);
         }
 
         return switch (command) {
@@ -418,6 +448,48 @@ public class EmployeeImportService {
         if (!isBlank(email) && !com.bosskin.core.CompanyIdentity.emailMatches(company.getDomain(), email.trim()))
             return "error.email.domain_mismatch|" + company.getDomain();
         return null;
+    }
+
+    /** Quản lý trực tiếp trong dòng nhập phải là mã NV có thật (hoặc do cùng file tạo) và không phải chính mình. null = hợp lệ. */
+    private String managerProblem(Long companyId, String code, EmployeeDTO.ImportRow row, Set<String> batchCodes) {
+        if (isBlank(row.getManagerCode())) return null;
+        String mc = row.getManagerCode().trim();
+        if (!isBlank(code) && mc.equalsIgnoreCase(code.trim())) return "error.employee.manager_self";
+        Employee mgr = employeeRepo.findByEmployeeCodeAndCompanyId(mc, companyId).orElse(null);
+        if (mgr == null) {
+            boolean inBatch = batchCodes != null && batchCodes.contains(mc.toUpperCase());
+            return inBatch ? null : "error.import.manager_not_found|" + mc;
+        }
+        // Nhân viên đã có: người được chọn làm quản lý không được đang là cấp dưới (trực tiếp / gián tiếp) của chính họ
+        Employee self = isBlank(code) ? null : employeeRepo.findByEmployeeCodeAndCompanyId(code.trim(), companyId).orElse(null);
+        if (self != null) {
+            Set<Long> seen = new HashSet<>();
+            for (Employee m = mgr; m != null && seen.add(m.getId()); m = m.getManager()) {
+                if (m.getId().equals(self.getId())) return "error.employee.manager_cycle";
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Gán (hoặc bỏ, khi [managerCode] trống) quản lý trực tiếp của một nhân viên đã có trong CSDL. Chạy sau khi mọi dòng của file đã nhập
+     * nên quản lý có thể nằm ở dòng sau; kiểm cùng công ty / không tự quản lý / không vòng như màn nhân viên và ghi quá trình công tác.
+     */
+    @Transactional
+    public void applyManager(Long companyId, Long userId, String employeeCode, String managerCode) {
+        Employee emp = employeeRepo.findByEmployeeCodeAndCompanyId(employeeCode.trim(), companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        JobHistoryService.Snapshot before = JobHistoryService.Snapshot.of(emp);
+        Employee manager = null;
+        if (!isBlank(managerCode)) {
+            String mc = managerCode.trim();
+            Employee m = employeeRepo.findByEmployeeCodeAndCompanyId(mc, companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.import.manager_not_found|" + mc));
+            manager = jobHistoryService.resolveManager(emp, m.getId(), companyId);
+        }
+        emp.setManager(manager);
+        employeeRepo.save(emp);
+        jobHistoryService.recordIfChanged(emp, before, userId);
     }
 
     private String createProblem(Long companyId, String code, EmployeeDTO.ImportRow row) {
@@ -463,6 +535,11 @@ public class EmployeeImportService {
             String empCode = safeCode(emp.getPosition());
             if (!row.getPositionCode().trim().equalsIgnoreCase(empCode))
                 changes.add("excel.col.employee.positionCode:" + empCode + "→" + row.getPositionCode().trim());
+        }
+        if (!isBlank(row.getManagerCode())) {
+            String cur = emp.getManager() != null ? emp.getManager().getEmployeeCode() : "";
+            if (!row.getManagerCode().trim().equalsIgnoreCase(cur))
+                changes.add("excel.col.employee.managerCode:" + cur + "→" + row.getManagerCode().trim());
         }
         if (!isBlank(row.getSalaryGradeCode())) {
             String empCode = emp.getSalaryGrade() != null ? emp.getSalaryGrade().getCode() : "";

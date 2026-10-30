@@ -47,6 +47,8 @@ public class EmployeeExcelService {
         ExcelColumn.readOnlyI18n("excel.col.employee.positionCode",   e -> safePosition(e, false)),
         ExcelColumn.readOnlyI18n("excel.col.employee.positionName",   e -> safePosition(e, true)),
         ExcelColumn.readOnlyI18n("excel.col.employee.salaryGradeCode",e -> e.getSalaryGrade() == null ? "" : e.getSalaryGrade().getCode()),
+        ExcelColumn.readOnlyI18n("excel.col.employee.managerCode",    e -> e.getManager() == null ? "" : e.getManager().getEmployeeCode()),
+        ExcelColumn.readOnlyI18n("excel.col.employee.managerName",    e -> e.getManager() == null ? "" : e.getManager().getFullName()),
         ExcelColumn.readOnlyI18n("excel.col.employee.status",         e -> e.getStatus() == null ? "" : switch (e.getStatus()) {
             case ACTIVE   -> com.bosskin.i18n.AppText.msg("employee.status.ACTIVE");
             case INACTIVE -> com.bosskin.i18n.AppText.msg("employee.status.INACTIVE");

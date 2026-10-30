@@ -18,6 +18,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,6 +61,8 @@ public class EmployeeDescriptor implements ExcelEntityDescriptor<EmployeeDTO.Imp
             ExcelColumn.ofI18n("excel.col.employee.positionCode",   G_CONTRACT, true,  false, r -> r.getPositionCode(),   (r, v) -> r.setPositionCode(v)),
             ExcelColumn.readOnlyI18n("excel.col.employee.positionName", G_CONTRACT, r -> r.getPositionName()),
             ExcelColumn.ofI18n("excel.col.employee.salaryGradeCode",G_CONTRACT, true,  true,  r -> r.getSalaryGradeCode(),(r, v) -> r.setSalaryGradeCode(v)),
+            ExcelColumn.ofI18n("excel.col.employee.managerCode",    G_CONTRACT, true,  false, r -> r.getManagerCode(),    (r, v) -> r.setManagerCode(v)),
+            ExcelColumn.readOnlyI18n("excel.col.employee.managerName", G_CONTRACT, r -> r.getManagerName()),
             ExcelColumn.ofI18n("excel.col.employee.contractSalary", G_CONTRACT, false, false, r -> r.getContractSalary(), (r, v) -> r.setContractSalary(v)),
             // ── Personal ────────────────────────────────────────────────────────
             ExcelColumn.ofI18n("excel.col.employee.identityCard",   G_PERSONAL, false, false, r -> r.getIdentityCard(),   (r, v) -> r.setIdentityCard(v)),
@@ -142,6 +145,17 @@ public class EmployeeDescriptor implements ExcelEntityDescriptor<EmployeeDTO.Imp
 
         List<SheetImportResult.RowResult> results = new ArrayList<>();
 
+        // Mã NV mà file này sẽ tạo / cập nhật: quản lý trực tiếp có thể là người ở dòng SAU trong cùng file
+        Set<String> batchCodes = new HashSet<>();
+        for (RowWithCommand<EmployeeDTO.ImportRow> rw : rows) {
+            if (rw.command() == null || rw.command() == com.bosskin.util.ImportCommand.DELETE) continue;
+            String c = rw.data().getEmployeeCode();
+            if (c != null && !c.isBlank()) batchCodes.add(c.trim().toUpperCase());
+        }
+
+        // Dòng cần gán quản lý ở lượt 2: (vị trí trong results, mã NV, mã quản lý)
+        List<Object[]> managerWork = new ArrayList<>();
+
         for (RowWithCommand<EmployeeDTO.ImportRow> rw : rows) {
             if (rw.command() == null) {
                 results.add(SheetImportResult.RowResult.skip(rw.rowNum()));
@@ -151,7 +165,7 @@ public class EmployeeDescriptor implements ExcelEntityDescriptor<EmployeeDTO.Imp
             if (dryRun) {
                 try {
                     SheetImportResult.RowResult r = employeeImportService
-                        .previewRow(companyId, userId, rw.data(), rw.command());
+                        .previewRow(companyId, userId, rw.data(), rw.command(), batchCodes);
                     results.add(SheetImportResult.RowResult.of(rw.rowNum(), r.status(), r.message()));
                 } catch (Exception e) {
                     results.add(SheetImportResult.RowResult.error(rw.rowNum(), e.getMessage()));
@@ -162,9 +176,22 @@ public class EmployeeDescriptor implements ExcelEntityDescriptor<EmployeeDTO.Imp
                     results.add(done
                         ? SheetImportResult.RowResult.ok(rw.rowNum())
                         : SheetImportResult.RowResult.warn(rw.rowNum(), "warning.employee.already_exists"));
+                    if (done && rw.command() != com.bosskin.util.ImportCommand.DELETE
+                            && rw.presentColumns() != null && rw.presentColumns().contains("employee.managerCode")) {
+                        managerWork.add(new Object[]{results.size() - 1, rw.rowNum(), rw.data().getEmployeeCode(), rw.data().getManagerCode()});
+                    }
                 } catch (Exception e) {
                     results.add(SheetImportResult.RowResult.error(rw.rowNum(), e.getMessage()));
                 }
+            }
+        }
+
+        // Lượt 2: gán quản lý trực tiếp SAU khi mọi dòng đã có trong CSDL (thứ tự dòng không còn quan trọng)
+        for (Object[] w : managerWork) {
+            try {
+                employeeImportService.applyManager(companyId, userId, (String) w[2], (String) w[3]);
+            } catch (Exception e) {
+                results.set((Integer) w[0], SheetImportResult.RowResult.error((Integer) w[1], e.getMessage()));
             }
         }
 

@@ -878,6 +878,9 @@ V68 lương theo sản phẩm (`companies.piece_enabled`, `payrolls.piece_snapsh
   `excel.note.X` theo `excel.col.X` trong excel_*.properties. FE `widgets/excel_template_button.dart`. Excel chung: dòng để trống cột Lệnh bị
   bỏ qua; xem trước coi mã do sheet trước cùng file tạo (CREATE/MERGE) là có (`UniversalExcelService.PENDING_REFS`).
 
+- Quản lý trực tiếp trong Excel nhân viên (30/10/2026): cột **Mã quản lý trực tiếp** (`employee.managerCode`, kèm cột tên chỉ xuất) ở cả hai đường — `EmployeeExcelService` / `EmployeeController` (màn danh sách NV, ô trống = giữ nguyên) và `EmployeeDescriptor` (Excel chung, cột có mặt + ô trống = bỏ quản lý). Gán ở **lượt 2** sau khi mọi dòng đã nhập (`EmployeeImportService.applyManager`: cùng công ty, không tự quản lý, không vòng, ghi quá trình công tác) nên quản lý có thể nằm ở dòng sau trong cùng file; xem trước báo `error.import.manager_not_found|mã`, `manager_self`, `manager_cycle`. Test: `ExcelPhase0Test`.
+- Nhập công thức / biến Global qua Excel kiểm biểu thức đúng như màn công thức (`FormulaValidationService`, cả xem trước lẫn nhập thật; biến tạo cùng file được tính hợp lệ nhờ `util/ImportContext` + `PENDING_REFS`). Bảng nhập tại chỗ (`workbookFromRows`) chỉ ghi tiêu đề cho cột có dữ liệu để gõ trùng mã không xoá cột chưa gõ.
+
 ### Soft Delete
 - Tất cả entity quan trọng (Attendance, Employee, ...) dùng **soft delete** (`deleted = true`) — không `DELETE` cứng.
 - Repository query phải thêm `AND a.deleted = false` vào mọi query.
