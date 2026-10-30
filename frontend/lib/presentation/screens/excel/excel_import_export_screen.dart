@@ -61,6 +61,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     _TypeEntry('document_type',     s.excelModuleDocumentType,      Icons.folder_outlined),
     _TypeEntry('shift_assignment',  s.excelModuleShiftAssignment,   Icons.calendar_month_outlined),
     _TypeEntry('work_location',     s.excelModuleWorkLocation,      Icons.place_outlined),
+    _TypeEntry('timeclock_device',  s.excelModuleTimeclock,         Icons.router_outlined),
     _TypeEntry('attendance',        s.excelModuleAttendance,        Icons.fingerprint_outlined),
     _TypeEntry('salary_grade',      s.excelModuleSalaryGrade,       Icons.bar_chart_outlined),
     _TypeEntry('salary_formula',    s.excelModuleSalaryFormula,     Icons.functions_outlined),

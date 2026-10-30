@@ -15425,6 +15425,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cài đặt công ty'**
   String get excelModuleCompanySetting;
+
+  /// No description provided for @excelModuleTimeclock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chấm công'**
+  String get excelModuleTimeclock;
 }
 
 class _AppLocalizationsDelegate

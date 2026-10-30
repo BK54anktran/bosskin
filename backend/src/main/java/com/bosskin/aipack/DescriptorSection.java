@@ -116,6 +116,7 @@ final class DescriptorSection implements AiPackSection {
             case "shift_rotation" -> CompanyFeatures.SHIFT_ROTATION;
             case "document_type" -> CompanyFeatures.HR_DOCUMENT;
             case "time_band" -> CompanyFeatures.TIME_BAND;
+            case "timeclock_device" -> CompanyFeatures.TIMECLOCK;
             case "leave_accrual_rule" -> CompanyFeatures.LEAVE_ACCRUAL;
             case "leave_type" -> CompanyFeatures.LEAVE_BASIC;
             case "salary_grade", "formula_variable", "salary_formula" -> CompanyFeatures.PAY_FORMULA;

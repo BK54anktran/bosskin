@@ -8359,4 +8359,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleCompanySetting => 'Cài đặt công ty';
+
+  @override
+  String get excelModuleTimeclock => 'Máy chấm công';
 }

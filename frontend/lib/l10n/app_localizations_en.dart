@@ -8378,4 +8378,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get excelModuleCompanySetting => 'Company settings';
+
+  @override
+  String get excelModuleTimeclock => 'Time clocks';
 }
