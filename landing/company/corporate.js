@@ -90,12 +90,16 @@
 
   /* Hiện dần khi cuộn (IntersectionObserver); thiếu hỗ trợ → hiện hết */
   var rv = [].slice.call(d.querySelectorAll('.rv'));
-  if (!('IntersectionObserver' in window) || reduce) { rv.forEach(function (e) { e.classList.add('in'); }); }
+  function showAll() { rv.forEach(function (e) { e.classList.add('in'); }); }
+  if (!('IntersectionObserver' in window) || reduce) { showAll(); }
   else {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    }, { rootMargin: '0px 0px 60% 0px', threshold: 0 });
     rv.forEach(function (e) { io.observe(e); });
+    /* chụp cả trang / in / người không cuộn: sau vài giây hiện hết để không còn khối trống */
+    window.addEventListener('load', function () { setTimeout(showAll, 2500); });
+    window.addEventListener('beforeprint', showAll);
   }
 
   /* Liên hệ từ site-config.js (dùng chung toàn site) */
