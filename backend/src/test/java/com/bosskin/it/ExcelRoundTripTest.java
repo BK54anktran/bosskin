@@ -1174,6 +1174,80 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("KPI: tạo bộ + phân công + mục tiêu trong cùng file; nhập lại không đổi (không tăng phiên bản); sửa cấu hình = phiên bản mới; DELETE phân công")
+    void kpiSetsAssignmentsTargets() throws Exception {
+        var c = fixture.standardCompany();
+        jdbc.update("UPDATE companies SET kpi_enabled = 1 WHERE id = ?", c.id);
+        var e = c.emp(2);
+        String spec = "{\"fields\":[{\"code\":\"DOANHSO\",\"label\":\"Doanh số\",\"type\":\"MONEY\",\"agg\":\"SUM\"}],"
+            + "\"indicators\":[{\"code\":\"DS\",\"label\":\"DS\",\"field\":\"DOANHSO\",\"agg\":\"SUM\",\"weight\":100}],"
+            + "\"scale\":[{\"from\":100,\"factor\":1,\"label\":\"A\"}]}";
+        // Dựng file từ file xuất rỗng của 3 loại
+        var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("kpi_set", "kpi_assignment", "kpi_target")))))
+            .andReturn().getResponse();
+        assertThat(r0.getStatus()).isEqualTo(200);
+        byte[] file = edit(r0.getContentAsByteArray(), wb -> {
+            Sheet ks = wb.getSheet("KPI Sets");
+            assertThat(ks).as("sheet bộ KPI").isNotNull();
+            Row n = ks.createRow(ks.getLastRowNum() + 1);
+            set(n, col(ks, 0, "Command"), "MERGE");
+            set(n, col(ks, 0, "Set Code (*)"), "BH");
+            set(n, col(ks, 0, "Set Name (*)"), "KPI bán hàng");
+            set(n, col(ks, 0, "Period (MONTHLY/QUARTERLY/YEARLY) (*)"), "QUARTERLY");
+            set(n, col(ks, 0, "Calculation Months (e.g. 3,6,9,12) (*)"), "3,6,9,12");
+            set(n, col(ks, 0, "Spec JSON (fields, indicators, scale) (*)"), spec);
+            Sheet as = wb.getSheet("KPI Assignments");
+            Row a = as.createRow(as.getLastRowNum() + 1);
+            set(a, col(as, 0, "Command"), "MERGE");
+            set(a, col(as, 0, "KPI Set Code (*)"), "BH");
+            set(a, col(as, 0, "Employee Code (*)"), e.code());
+            set(a, col(as, 0, "From Date (*)"), "01/01/2026");
+            Sheet ts = wb.getSheet("KPI Targets");
+            Row t = ts.createRow(ts.getLastRowNum() + 1);
+            set(t, col(ts, 0, "Command"), "MERGE");
+            set(t, col(ts, 0, "KPI Set Code (*)"), "BH");
+            set(t, col(ts, 0, "Employee Code (*)"), e.code());
+            set(t, col(ts, 0, "Year (*)"), "2026");
+            set(t, col(ts, 0, "Calculation Month (*)"), "3");
+            set(t, col(ts, 0, "Indicator Code (*)"), "DS");
+            set(t, col(ts, 0, "Target"), "300");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", file);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(3);
+        doImport(c, "/api/v1/excel/import", file);
+        assertThat(one("SELECT version FROM kpi_sets WHERE company_id = ? AND code = 'BH'", c.id)).isEqualTo("1");
+        assertThat(one("SELECT COUNT(*) FROM kpi_assignments WHERE company_id = ? AND employee_id = ?", c.id, e.id())).isEqualTo("1");
+        assertThat(one("SELECT target FROM kpi_targets WHERE company_id = ? AND employee_id = ? AND period_month = 3", c.id, e.id())).startsWith("300");
+
+        // Nhập lại nguyên file (đã gồm cả dòng vừa tạo) = không đổi, phiên bản không tăng
+        var r1 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("kpi_set", "kpi_assignment", "kpi_target"),
+                    "filters", Map.of("kpi_target", Map.of("year", "2026"))))))
+            .andReturn().getResponse();
+        byte[] all = r1.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+        doImport(c, "/api/v1/excel/import", all);
+        assertThat(one("SELECT version FROM kpi_sets WHERE company_id = ? AND code = 'BH'", c.id)).isEqualTo("1");
+
+        byte[] changed = edit(all, wb -> {
+            Sheet ks = wb.getSheet("KPI Sets");
+            set(rowWhere(ks, col(ks, 0, "Set Code (*)"), "BH"), col(ks, 0, "Spec JSON (fields, indicators, scale) (*)"),
+                spec.replace("\"label\":\"A\"", "\"label\":\"Đạt\""));
+            Sheet as = wb.getSheet("KPI Assignments");
+            set(rowWhere(as, col(as, 0, "KPI Set Code (*)"), "BH"), col(as, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT version FROM kpi_sets WHERE company_id = ? AND code = 'BH'", c.id)).isEqualTo("2");
+        assertThat(one("SELECT COUNT(*) FROM kpi_assignments WHERE company_id = ? AND employee_id = ?", c.id, e.id())).isEqualTo("0");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();

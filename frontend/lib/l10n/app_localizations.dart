@@ -15456,6 +15456,24 @@ abstract class AppLocalizations {
   /// **'Sản lượng'**
   String get excelModulePieceEntry;
 
+  /// No description provided for @excelModuleKpiSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ KPI'**
+  String get excelModuleKpiSet;
+
+  /// No description provided for @excelModuleKpiAssignment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân công KPI'**
+  String get excelModuleKpiAssignment;
+
+  /// No description provided for @excelModuleKpiTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu KPI'**
+  String get excelModuleKpiTarget;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

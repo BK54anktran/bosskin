@@ -8395,6 +8395,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModulePieceEntry => 'Piece output';
 
   @override
+  String get excelModuleKpiSet => 'KPI sets';
+
+  @override
+  String get excelModuleKpiAssignment => 'KPI assignments';
+
+  @override
+  String get excelModuleKpiTarget => 'KPI targets';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override
