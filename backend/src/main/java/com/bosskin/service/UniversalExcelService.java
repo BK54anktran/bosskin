@@ -556,7 +556,8 @@ public class UniversalExcelService {
 
         String ts = com.bosskin.core.CompanyZone.now()
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmm"));
-        String moduleSlug = allResults.keySet().stream()
+        // Nhiều loại cùng lúc: tên file chỉ ghi tối đa 3 loại (cột filename dài hữu hạn), đầy đủ vẫn nằm ở cột module của lịch sử
+        String moduleSlug = allResults.size() > 3 ? "nhieu-loai" : allResults.keySet().stream()
                 .collect(java.util.stream.Collectors.joining("-"));
         String filenameKey = excelI18n.resolve("excel.file.universal.result", locale)
                 + "-" + moduleSlug + "-" + ts;

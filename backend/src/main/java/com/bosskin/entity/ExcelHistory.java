@@ -29,7 +29,7 @@ public class ExcelHistory {
     private HistoryType type;
 
     /** comma-separated module types, e.g. "employee,department" | "attendance" | "payroll" */
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false, length = 1000)
     private String module;
 
     @Column(nullable = false)

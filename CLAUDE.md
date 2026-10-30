@@ -416,7 +416,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V67** (`V67__trial_reminders.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V69** (`V67__trial_reminders.sql`) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -461,7 +461,8 @@ V65 KPI tuỳ biến theo công ty (xem mục "KPI tuỳ biến"; `kpi_sets`, `k
 V66 tệp / ảnh đính kèm bản ghi KPI (`kpi_files`, trường loại `FILE`: tải lên `POST /kpi/sets/{id}/files` (cần quyền ghi bộ), gắn khi lưu bản ghi, link ký `GET /kpi/files/{id}/link` cho người xem được bản ghi; nhật ký `KPI_FILE_VIEW`)
 V67 nhắc lịch dùng thử (`trial_reminders`: mỗi (công ty, mốc, ngày hết hạn) nhắc một lần; xem mục "Dùng thử tự động")
 V68 lương theo sản phẩm (`companies.piece_enabled`, `payrolls.piece_snapshot`, `salary_grades.pay_type` thêm `PIECE` + `piece_coefficient`, bảng `piece_products` / `piece_prices` / `piece_entries`, quyền `PIECE_SELF` / `PIECE_VIEW` / `PIECE_EDIT` / `PIECE_MANAGE`; xem mục "Lương theo sản phẩm")
-→ Migration tiếp theo phải là **V69** (`main` mới tới V58; gộp `dev` → `main` thì kiểm số V59–V68 không trùng)
+V69 mở rộng `excel_history.module` lên 1000 ký tự (nhập / xuất nhiều loại Excel cùng lúc không còn lỗi 409; tên file nhập chỉ ghi tối đa 3 loại, nhiều hơn ghi `nhieu-loai`)
+→ Migration tiếp theo phải là **V70** (`main` mới tới V58; gộp `dev` → `main` thì kiểm số V59–V68 không trùng)
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ
