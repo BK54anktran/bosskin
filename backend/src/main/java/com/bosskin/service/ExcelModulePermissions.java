@@ -37,6 +37,7 @@ public final class ExcelModulePermissions {
         Map.entry("workflow_template", new Rule("WORKFLOW_MANAGE", "WORKFLOW_MANAGE")),
         Map.entry("role", new Rule("ROLE_MANAGE", "ROLE_MANAGE")),
         Map.entry("user_role", new Rule("USER_MANAGE", "USER_MANAGE")),
+        Map.entry("kpi_entry", new Rule("KPI_VIEW", "KPI_VIEW")),
         Map.entry("document_type",    new Rule("EMPLOYEE_DOCUMENT_VIEW", "EMPLOYEE_DOCUMENT_EDIT")),
         Map.entry("leave_accrual_rule", new Rule("LEAVE_ACCRUAL_VIEW", "LEAVE_ACCRUAL_MANAGE")),
         Map.entry("company_setting",  new Rule("COMPANY_SETTING_MANAGE", "COMPANY_SETTING_MANAGE")),

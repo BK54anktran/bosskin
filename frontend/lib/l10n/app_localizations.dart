@@ -15492,6 +15492,12 @@ abstract class AppLocalizations {
   /// **'Vai trò của tài khoản'**
   String get excelModuleUserRole;
 
+  /// No description provided for @excelModuleKpiEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản ghi KPI'**
+  String get excelModuleKpiEntry;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

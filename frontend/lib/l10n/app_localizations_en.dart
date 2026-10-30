@@ -8413,6 +8413,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleUserRole => 'Account roles';
 
   @override
+  String get excelModuleKpiEntry => 'KPI entries';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override

@@ -1222,6 +1222,45 @@ class ExcelRoundTripTest extends IntegrationTest {
         assertThat(one("SELECT COUNT(*) FROM kpi_assignments WHERE company_id = ? AND employee_id = ?", c.id, e.id())).isEqualTo("1");
         assertThat(one("SELECT target FROM kpi_targets WHERE company_id = ? AND employee_id = ? AND period_month = 3", c.id, e.id())).startsWith("300");
 
+        // Bản ghi KPI: tạo (không có mã) → xuất lại → nhập lại không đổi → sửa giá trị theo mã → xoá
+        String entryDay = java.time.LocalDate.now().minusDays(1).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        var re = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("kpi_entry")))))
+            .andReturn().getResponse();
+        byte[] eFile = edit(re.getContentAsByteArray(), wb -> {
+            Sheet sh = wb.getSheet("KPI Entries");
+            assertThat(sh).as("sheet bản ghi KPI").isNotNull();
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "KPI Set Code (*)"), "BH");
+            set(n, col(sh, 0, "Employee Code (*)"), e.code());
+            set(n, col(sh, 0, "Entry Date (*)"), entryDay);
+            set(n, col(sh, 0, "Field Values (JSON) (*)"), "{\"DOANHSO\": 1000000}");
+        });
+        noProblems(preview(c, "/api/v1/excel/preview-import", eFile));
+        doImport(c, "/api/v1/excel/import", eFile);
+        assertThat(one("SELECT COUNT(*) FROM kpi_entries WHERE company_id = ? AND employee_id = ?", c.id, e.id())).isEqualTo("1");
+        String ym = java.time.YearMonth.from(java.time.LocalDate.now().minusDays(1)).toString();
+        byte[] eAll = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("kpi_entry"),
+                    "filters", Map.of("kpi_entry", Map.of("month", ym))))))
+            .andReturn().getResponse().getContentAsByteArray();
+        assertThat(diffs(preview(c, "/api/v1/excel/preview-import", eAll))).as("nhập lại bản ghi KPI").isEmpty();
+        byte[] eEdit = edit(eAll, wb -> {
+            Sheet sh = wb.getSheet("KPI Entries");
+            set(sh.getRow(1), col(sh, 0, "Field Values (JSON) (*)"), "{\"DOANHSO\": 2000000}");
+        });
+        doImport(c, "/api/v1/excel/import", eEdit);
+        assertThat(one("SELECT COUNT(*) FROM kpi_entries WHERE company_id = ? AND employee_id = ? AND values_json LIKE '%2000000%'", c.id, e.id())).isEqualTo("1");
+        byte[] eDel = edit(eAll, wb -> {
+            Sheet sh = wb.getSheet("KPI Entries");
+            set(sh.getRow(1), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", eDel);
+        assertThat(one("SELECT COUNT(*) FROM kpi_entries WHERE company_id = ? AND employee_id = ? AND deleted = 0", c.id, e.id())).isEqualTo("0");
+
         // Nhập lại nguyên file (đã gồm cả dòng vừa tạo) = không đổi, phiên bản không tăng
         var r1 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
