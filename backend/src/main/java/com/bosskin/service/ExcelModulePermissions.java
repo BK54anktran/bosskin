@@ -34,6 +34,12 @@ public final class ExcelModulePermissions {
 
     private ExcelModulePermissions() {}
 
+    /** Mã quyền xem của loại dữ liệu khi xuất (null nếu loại không xuất được). */
+    public static String exportPermission(String type) {
+        Rule r = RULES.get(type);
+        return r == null ? null : r.exportPerm();
+    }
+
     public static boolean canExport(User user, String type) {
         Rule r = RULES.get(type);
         return r != null && r.exportPerm() != null && user.hasPermission(r.exportPerm());
