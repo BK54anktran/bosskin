@@ -80,6 +80,33 @@ public class S3Service {
         return s3Client.getObject(req, ResponseTransformer.toBytes()).asByteArray();
     }
 
+    /** Đưa nguyên một file cục bộ lên S3 theo key (dùng lưu trữ log; không trả URL công khai). */
+    public void putFile(String key, java.nio.file.Path file, String contentType) {
+        s3Client.putObject(PutObjectRequest.builder()
+                .bucket(props.getBucket())
+                .key(key)
+                .contentType(contentType)
+                .build(), RequestBody.fromFile(file));
+    }
+
+    /** Object đã có trên S3 chưa. */
+    public boolean exists(String key) {
+        try {
+            s3Client.headObject(software.amazon.awssdk.services.s3.model.HeadObjectRequest.builder()
+                    .bucket(props.getBucket()).key(key).build());
+            return true;
+        } catch (software.amazon.awssdk.services.s3.model.NoSuchKeyException e) {
+            return false;
+        } catch (software.amazon.awssdk.services.s3.model.S3Exception e) {
+            if (e.statusCode() == 404) return false;
+            throw e;
+        }
+    }
+
+    public boolean configured() {
+        return props.getBucket() != null && !props.getBucket().isBlank();
+    }
+
     /**
      * Trích key từ public URL.
      * AWS:   https://bucket.s3.region.amazonaws.com/key  → key
