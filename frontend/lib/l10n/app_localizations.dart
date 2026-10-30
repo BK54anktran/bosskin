@@ -15480,6 +15480,18 @@ abstract class AppLocalizations {
   /// **'Mẫu đơn quy trình'**
   String get excelModuleWorkflowTemplate;
 
+  /// No description provided for @excelModuleRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò'**
+  String get excelModuleRole;
+
+  /// No description provided for @excelModuleUserRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò của tài khoản'**
+  String get excelModuleUserRole;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

@@ -229,7 +229,13 @@ chấm công → lương.</p>
 <h3 id="loai-du-lieu-xuat-nhap">Loại dữ liệu xuất / nhập</h3>
 <p>Ngoài nhân viên, phòng ban, chức vụ, ca, phân công ca, địa điểm, chấm công, bậc lương, công thức, biến, loại nghỉ phép, số dư phép (và bảng lương — chỉ xuất), màn này còn xuất / nhập:
 <strong>Cài đặt công ty</strong> (mỗi dòng một cài đặt: cột Mã cài đặt + Giá trị; để trống = giữ nguyên, <code>-</code> = bỏ giá trị), <strong>Lịch làm việc</strong>, <strong>Mẫu xoay ca</strong>, <strong>Quy tắc cộng phép</strong>, <strong>Loại tài liệu</strong>,
-<strong>Khung giờ tính công</strong> và <strong>Đơn giá theo khung giờ</strong> (khi bật tính năng khung giờ), <strong>Máy chấm công</strong> (chỉ tên, số serial, bật / tắt; địa chỉ và mật khẩu máy làm ở màn Máy chấm công, máy tạo từ file luôn ở trạng thái tắt).
+<strong>Khung giờ tính công</strong> và <strong>Đơn giá theo khung giờ</strong> (khi bật tính năng khung giờ), <strong>Máy chấm công</strong> (chỉ tên, số serial, bật / tắt; địa chỉ và mật khẩu máy làm ở màn Máy chấm công, máy tạo từ file luôn ở trạng thái tắt).</p>
+<p>Đợt bổ sung: <strong>Ngày lễ</strong>, <strong>Người phụ thuộc</strong> (MST / CCCD bị che nếu bạn không có quyền xem dữ liệu nhạy cảm), <strong>Quá trình công tác</strong> (chỉ thêm mốc mới hoặc xoá mốc chưa tới ngày; mốc đã có không sửa được),
+<strong>Hợp đồng lao động</strong> và <strong>Phụ cấp hợp đồng</strong> (các dòng cùng số hợp đồng là bộ phụ cấp mới; phụ lục, chấm dứt và xoá hợp đồng làm ở màn Hợp đồng),
+<strong>Sản phẩm</strong>, <strong>Đơn giá sản phẩm</strong> và <strong>Sản lượng</strong> của lương theo sản phẩm (sản lượng mới luôn ở trạng thái chờ duyệt — duyệt làm ở màn Sản lượng), <strong>Bộ KPI</strong> (cấu hình nằm trong một ô JSON), <strong>Phân công KPI</strong>, <strong>Mục tiêu KPI</strong>
+và <strong>Mẫu đơn quy trình</strong> (ô biểu mẫu và chuỗi duyệt là JSON; người duyệt ghi bằng tên vai trò hoặc email).
+Hai loại <strong>Vai trò</strong> và <strong>Vai trò của tài khoản</strong> chỉ có ở Excel (không có trong gói AI) và theo đúng quy tắc phân quyền: cần quyền quản lý vai trò / người dùng, chỉ cấp được quyền bạn đang có,
+không sửa vai trò của chính mình hay vai trò hệ thống, không gán vai trò cho chính mình, không xoá vai trò qua file. Gói AI nhận tối đa 500 dòng mỗi loại một lần.
 Mỗi loại chỉ hiện khi công ty có tính năng đó và bạn có quyền. Một số cài đặt nhạy cảm (lương, bảo hiểm, múi giờ…) chỉ sửa được bằng Excel, không cho AI ghi.</p>
 <h2 id="dung-ai-de-cai-dat-hoac-chuyen-du-lieu">Dùng AI để cài đặt hoặc chuyển dữ liệu</h2>
 <p>Khi công ty có tính năng <strong>Gói cho AI</strong>, màn này có thêm hai nút: <strong>Tạo gói cho AI</strong> (cạnh <strong>Chọn &amp; Xuất</strong>) và <strong>Nhập kết quả từ AI</strong> (cạnh <strong>Tải file mẫu</strong>).</p>

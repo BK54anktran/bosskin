@@ -8388,6 +8388,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModuleWorkflowTemplate => 'Mẫu đơn quy trình';
 
   @override
+  String get excelModuleRole => 'Vai trò';
+
+  @override
+  String get excelModuleUserRole => 'Vai trò của tài khoản';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override

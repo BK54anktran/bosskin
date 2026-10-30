@@ -275,4 +275,8 @@ public interface PayrollRepository extends JpaRepository<Payroll, Long> {
         @Param("year") int year,
         @Param("deptId") Long deptId
     );
+
+    /** Số phiếu lương còn NHÁP của công ty (đổi ngày chốt kỳ lương khi còn phiếu nháp làm kỳ lệch). */
+    @Query("SELECT COUNT(p) FROM Payroll p WHERE p.employee.company.id = :companyId AND p.status = com.bosskin.entity.Payroll.Status.DRAFT")
+    long countDraftByCompany(@Param("companyId") Long companyId);
 }

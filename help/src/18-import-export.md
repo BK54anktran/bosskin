@@ -57,6 +57,13 @@ Phần **Lịch sử** cuối trang ghi các lần xuất / nhập, lọc theo l
 Ngoài nhân viên, phòng ban, chức vụ, ca, phân công ca, địa điểm, chấm công, bậc lương, công thức, biến, loại nghỉ phép, số dư phép (và bảng lương — chỉ xuất), màn này còn xuất / nhập:
 **Cài đặt công ty** (mỗi dòng một cài đặt: cột Mã cài đặt + Giá trị; để trống = giữ nguyên, `-` = bỏ giá trị), **Lịch làm việc**, **Mẫu xoay ca**, **Quy tắc cộng phép**, **Loại tài liệu**,
 **Khung giờ tính công** và **Đơn giá theo khung giờ** (khi bật tính năng khung giờ), **Máy chấm công** (chỉ tên, số serial, bật / tắt; địa chỉ và mật khẩu máy làm ở màn Máy chấm công, máy tạo từ file luôn ở trạng thái tắt).
+
+Đợt bổ sung: **Ngày lễ**, **Người phụ thuộc** (MST / CCCD bị che nếu bạn không có quyền xem dữ liệu nhạy cảm), **Quá trình công tác** (chỉ thêm mốc mới hoặc xoá mốc chưa tới ngày; mốc đã có không sửa được),
+**Hợp đồng lao động** và **Phụ cấp hợp đồng** (các dòng cùng số hợp đồng là bộ phụ cấp mới; phụ lục, chấm dứt và xoá hợp đồng làm ở màn Hợp đồng),
+**Sản phẩm**, **Đơn giá sản phẩm** và **Sản lượng** của lương theo sản phẩm (sản lượng mới luôn ở trạng thái chờ duyệt — duyệt làm ở màn Sản lượng), **Bộ KPI** (cấu hình nằm trong một ô JSON), **Phân công KPI**, **Mục tiêu KPI**
+và **Mẫu đơn quy trình** (ô biểu mẫu và chuỗi duyệt là JSON; người duyệt ghi bằng tên vai trò hoặc email).
+Hai loại **Vai trò** và **Vai trò của tài khoản** chỉ có ở Excel (không có trong gói AI) và theo đúng quy tắc phân quyền: cần quyền quản lý vai trò / người dùng, chỉ cấp được quyền bạn đang có,
+không sửa vai trò của chính mình hay vai trò hệ thống, không gán vai trò cho chính mình, không xoá vai trò qua file. Gói AI nhận tối đa 500 dòng mỗi loại một lần.
 Mỗi loại chỉ hiện khi công ty có tính năng đó và bạn có quyền. Một số cài đặt nhạy cảm (lương, bảo hiểm, múi giờ…) chỉ sửa được bằng Excel, không cho AI ghi.
 
 ## Dùng AI để cài đặt hoặc chuyển dữ liệu

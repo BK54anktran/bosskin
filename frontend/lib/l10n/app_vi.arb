@@ -2852,6 +2852,8 @@
   ,"excelModuleKpiAssignment": "Phân công KPI"
   ,"excelModuleKpiTarget": "Mục tiêu KPI"
   ,"excelModuleWorkflowTemplate": "Mẫu đơn quy trình"
+  ,"excelModuleRole": "Vai trò"
+  ,"excelModuleUserRole": "Vai trò của tài khoản"
   ,"excelModuleTimeBand": "Khung giờ tính công"
   ,"excelModuleLeaveAccrual": "Quy tắc cộng phép"
   ,"excelModuleCompanySetting": "Cài đặt công ty"
