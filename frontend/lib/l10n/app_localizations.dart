@@ -15419,6 +15419,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quy tắc cộng phép'**
   String get excelModuleLeaveAccrual;
+
+  /// No description provided for @excelModuleCompanySetting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt công ty'**
+  String get excelModuleCompanySetting;
 }
 
 class _AppLocalizationsDelegate

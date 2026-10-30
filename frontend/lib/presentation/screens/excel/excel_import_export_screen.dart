@@ -52,6 +52,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
 
   List<_TypeEntry> _buildTypes(AppLocalizations s) => [
     _TypeEntry('employee',          s.excelModuleEmployee,          Icons.people_outline),
+    _TypeEntry('company_setting',   s.excelModuleCompanySetting,    Icons.settings_outlined),
     _TypeEntry('department',        s.excelModuleDepartment,        Icons.account_tree_outlined),
     _TypeEntry('position',          s.excelModulePosition,          Icons.work_outline),
     _TypeEntry('shift',             s.excelModuleShift,             Icons.schedule_outlined),

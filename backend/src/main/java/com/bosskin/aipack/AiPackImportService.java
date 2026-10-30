@@ -167,6 +167,13 @@ public class AiPackImportService {
                         }
                         m.put(f.getKey(), v.isNumber() ? v.decimalValue().stripTrailingZeros().toPlainString() : v.asText());
                     }
+                    if ("company_setting".equals(type)) {
+                        String sk = m.get("setting.key");
+                        if (sk != null && !com.bosskin.service.descriptor.CompanySettingKeys.aiWritable(sk)) {
+                            pl.add(UniversalImportDiff.error(idx, sk, "error.aipack.setting_not_ai_writable|" + sk.trim()));
+                            continue;
+                        }
+                    }
                     if (FORMULA.equals(type)) {
                         if (effective != null) m.put(EFFECTIVE_KEY, effective);
                         String d = m.get(EFFECTIVE_KEY);

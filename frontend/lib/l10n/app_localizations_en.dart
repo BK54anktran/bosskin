@@ -8375,4 +8375,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get excelModuleLeaveAccrual => 'Leave accrual rules';
+
+  @override
+  String get excelModuleCompanySetting => 'Company settings';
 }

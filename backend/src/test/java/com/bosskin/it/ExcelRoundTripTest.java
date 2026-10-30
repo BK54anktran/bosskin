@@ -972,4 +972,56 @@ class ExcelRoundTripTest extends IntegrationTest {
         doImport(c, "/api/v1/excel/import", del);
         assertThat(one("SELECT COUNT(*) FROM leave_accrual_rules WHERE company_id = ? AND name = 'Phép năm' AND deleted = 0", c.id)).isEqualTo("0");
     }
+
+    @Test
+    @DisplayName("Cài đặt công ty: xuất chung → nhập lại không đổi; chỉ chồng khoá được gửi (công tắc khác giữ nguyên), '-' bỏ giá trị, khoá lạ báo lỗi")
+    void companySettings() throws Exception {
+        var c = fixture.standardCompany();
+        JsonNode before = api.get(c.adminToken, "/api/v1/company-settings").expectOk().body();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("company_setting")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        // Chỉ gửi 3 khoá: dung sai đi trễ, bỏ làm tròn giờ làm, đổi ngày chốt lương
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Company Settings");
+            assertThat(sh).as("sheet cài đặt").isNotNull();
+            int keyCol = col(sh, 0, "Setting Key"), valCol = col(sh, 0, "Value");
+            for (Row row : sh) {
+                if (row.getRowNum() == 0) continue;
+                String k = FMT.formatCellValue(row.getCell(keyCol));
+                if (k.equals("attendance.checkInToleranceMinutes")) set(row, valCol, "12");
+                else if (k.equals("attendance.roundingWorkMinutes")) set(row, valCol, "-");
+                else if (k.equals("payroll.payrollCutoffDay")) set(row, valCol, "20");
+                else set(row, valCol, "");   // ô trống = giữ nguyên
+            }
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        doImport(c, "/api/v1/excel/import", changed);
+        JsonNode after = api.get(c.adminToken, "/api/v1/company-settings").expectOk().body();
+        assertThat(after.path("attendance").path("checkInToleranceMinutes").asInt()).isEqualTo(12);
+        assertThat(after.path("attendance").path("roundingWorkMinutes").isNull()).isTrue();
+        assertThat(after.path("payroll").path("payrollCutoffDay").asInt()).isEqualTo(20);
+        // khoá không gửi giữ nguyên
+        assertThat(after.path("attendance").path("dayNightMode")).isEqualTo(before.path("attendance").path("dayNightMode"));
+        assertThat(after.path("attendance").path("punchNoteEnabled")).isEqualTo(before.path("attendance").path("punchNoteEnabled"));
+        assertThat(after.path("leaves")).isEqualTo(before.path("leaves"));
+        assertThat(after.path("kpi")).isEqualTo(before.path("kpi"));
+
+        byte[] bad = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Company Settings");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Setting Key"), "attendance.khongCo");
+            set(n, col(sh, 0, "Value"), "1");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.company_setting.key_unknown|attendance.khongCo");
+    }
 }

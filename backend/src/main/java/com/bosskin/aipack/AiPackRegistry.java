@@ -22,7 +22,7 @@ public class AiPackRegistry {
     /** Loại Excel đưa vào gói → thứ tự (theo thứ tự nhập Excel: phòng ban → chức vụ → bậc lương → ca → … → nhân viên). */
     static final Map<String, Integer> PACK_TYPES = Map.ofEntries(
         Map.entry("department", 10), Map.entry("position", 20), Map.entry("salary_grade", 30), Map.entry("work_location", 35),
-        Map.entry("shift", 40), Map.entry("shift_rotation", 45), Map.entry("document_type", 25), Map.entry("time_band", 48), Map.entry("leave_accrual_rule", 52), Map.entry("leave_type", 50), Map.entry("formula_variable", 60), Map.entry("salary_formula", 70),
+        Map.entry("shift", 40), Map.entry("shift_rotation", 45), Map.entry("document_type", 25), Map.entry("time_band", 48), Map.entry("company_setting", 5), Map.entry("leave_accrual_rule", 52), Map.entry("leave_type", 50), Map.entry("formula_variable", 60), Map.entry("salary_formula", 70),
         Map.entry("employee", 80), Map.entry("leave_grant", 90), Map.entry("shift_assignment", 100),
         Map.entry("attendance", 110), Map.entry("payroll", 120));
 

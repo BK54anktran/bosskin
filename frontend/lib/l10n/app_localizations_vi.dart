@@ -8356,4 +8356,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleLeaveAccrual => 'Quy tắc cộng phép';
+
+  @override
+  String get excelModuleCompanySetting => 'Cài đặt công ty';
 }

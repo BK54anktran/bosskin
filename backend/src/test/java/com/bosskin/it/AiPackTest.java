@@ -234,4 +234,25 @@ class AiPackTest extends IntegrationTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM employees e JOIN departments d ON d.id = e.department_id WHERE e.company_id = ? AND d.code = 'DA1'",
             Integer.class, c.id)).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("Cài đặt công ty qua AI: gói liệt kê khoá + mô tả; khoá nhạy cảm (ngày chốt lương) bị từ chối, khoá thường (dung sai) xem trước được")
+    void companySettingsViaAi() throws Exception {
+        var c = fixture.standardCompany();
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("company_setting"))).expectOk().text("markdown");
+        assertThat(md).contains("attendance.checkInToleranceMinutes").contains("payroll.payrollCutoffDay");
+
+        Map<String, Object> bad = new LinkedHashMap<>();
+        bad.put("company_setting", List.of(Map.of("setting.key", "payroll.payrollCutoffDay", "setting.value", "20")));
+        var pv = api.post(c.adminToken, "/api/v1/ai-pack/preview", importReq(pack("x", bad), null)).expectOk().body();
+        assertThat(pv.path("diffs").toString()).contains("error.aipack.setting_not_ai_writable|payroll.payrollCutoffDay");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/apply", importReq(pack("x", bad), null)).status()).isEqualTo(400);
+
+        Map<String, Object> ok = new LinkedHashMap<>();
+        ok.put("company_setting", List.of(Map.of("setting.key", "attendance.checkInToleranceMinutes", "setting.value", "7")));
+        var req = importReq(pack("x", ok), null);
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", req).expectOk().body().path("diffs").toString()).doesNotContain("\"error\":\"");
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", req).expectOk();
+        assertThat(api.get(c.adminToken, "/api/v1/company-settings").expectOk().body().path("attendance").path("checkInToleranceMinutes").asInt()).isEqualTo(7);
+    }
 }
