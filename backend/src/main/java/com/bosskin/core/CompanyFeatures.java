@@ -77,7 +77,7 @@ public final class CompanyFeatures {
         f(HR_MANAGER_APPROVAL, "HR", null, HR_ORGCHART),
         f(WORKFLOW, "HR", null),
         f(KPI, "HR", null),
-        f(PIECE, "HR", null, PAY_FORMULA),
+        f(PIECE, "ATTENDANCE", null, PAY_FORMULA),
         f(RPT_OVERVIEW, "REPORT", CompanyModules.REPORT),
         f(RPT_PAYROLL, "REPORT", CompanyModules.REPORT, PAY_BASIC),
         f(RPT_INSURANCE, "REPORT", CompanyModules.REPORT, PAY_DEPENDENT),

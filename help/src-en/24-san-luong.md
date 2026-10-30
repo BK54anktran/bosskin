@@ -8,7 +8,7 @@ summary: The company defines products and unit prices by effective date, employe
 ## What is piece-rate pay
 
 For workers paid by quantity, the amount of one record = **quantity × the product's unit price on the work date × the salary grade's coefficient**. BossKin adds up the **approved** records of the period into variables for the payroll formula; the company decides how to add them to pay (the system never adds them by itself).
-The feature is turned on for the company by the system administrator (*Piece-rate pay*), then the company turns on **Enable piece-rate pay for the company** in *Company settings → Output* (**off** by default). The **Output** menu is in the *HR* group.
+The feature is turned on for the company by the system administrator (*Piece-rate pay*), then the company turns on **Enable piece-rate pay for the company** in *Company settings → Output* (**off** by default). The **Output** menu is in the *Shifts & attendance* group, right after Attendance.
 
 ![The on / off card in Company settings](img:san-luong-caidat)
 
