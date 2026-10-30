@@ -61,6 +61,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     _TypeEntry('job_history', s.excelModuleJobHistory, Icons.timeline_outlined),
     _TypeEntry('labor_contract', s.excelModuleContract, Icons.description_outlined),
     _TypeEntry('contract_allowance', s.excelModuleContractAllowance, Icons.card_giftcard_outlined),
+    _TypeEntry('holiday', s.excelModuleHoliday, Icons.celebration_outlined),
     _TypeEntry('time_band',         s.excelModuleTimeBand,          Icons.timelapse_outlined),
     _TypeEntry('salary_grade_band_rate', s.excelModuleBandRate,    Icons.payments_outlined),
     _TypeEntry('document_type',     s.excelModuleDocumentType,      Icons.folder_outlined),

@@ -188,6 +188,7 @@ class _SheetSection extends StatelessWidget {
     'job_history' => s.excelModuleJobHistory,
     'labor_contract' => s.excelModuleContract,
     'contract_allowance' => s.excelModuleContractAllowance,
+    'holiday' => s.excelModuleHoliday,
     'time_band'        => s.excelModuleTimeBand,
     'salary_grade_band_rate' => s.excelModuleBandRate,
     'work_calendar'    => s.excelModuleWorkCalendar,

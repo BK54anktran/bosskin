@@ -1028,6 +1028,50 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Ngày lễ: xuất chung → nhập lại không đổi; thêm ngày lễ, sửa tên, DELETE")
+    void holidaysCommon() throws Exception {
+        var c = fixture.standardCompany();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("holiday")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] added = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Holidays");
+            assertThat(sh).as("sheet ngày lễ").isNotNull();
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Date (yyyy-mm-dd) (*)"), "2090-05-05");
+            set(n, col(sh, 0, "Holiday Name (*)"), "Ngày thử");
+            set(n, col(sh, 0, "Type (HOLIDAY/COMPENSATORY/SWAP_WORKDAY)"), "HOLIDAY");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", added);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(1);
+        doImport(c, "/api/v1/excel/import", added);
+        assertThat(one("SELECT name FROM holidays WHERE company_id = ? AND holiday_date = '2090-05-05' AND deleted = 0", c.id)).isEqualTo("Ngày thử");
+
+        byte[] renamed = edit(added, wb -> {
+            Sheet sh = wb.getSheet("Holidays");
+            set(rowWhere(sh, col(sh, 0, "Date (yyyy-mm-dd) (*)"), "2090-05-05"), col(sh, 0, "Holiday Name (*)"), "Ngày thử 2");
+        });
+        doImport(c, "/api/v1/excel/import", renamed);
+        assertThat(one("SELECT name FROM holidays WHERE company_id = ? AND holiday_date = '2090-05-05' AND deleted = 0", c.id)).isEqualTo("Ngày thử 2");
+
+        byte[] del = edit(renamed, wb -> {
+            Sheet sh = wb.getSheet("Holidays");
+            set(rowWhere(sh, col(sh, 0, "Date (yyyy-mm-dd) (*)"), "2090-05-05"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM holidays WHERE company_id = ? AND holiday_date = '2090-05-05' AND deleted = 0", c.id)).isEqualTo("0");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();

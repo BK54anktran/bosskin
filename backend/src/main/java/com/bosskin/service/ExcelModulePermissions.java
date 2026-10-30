@@ -27,6 +27,7 @@ public final class ExcelModulePermissions {
         Map.entry("job_history", new Rule("EMPLOYEE_VIEW", "EMPLOYEE_UPDATE")),
         Map.entry("labor_contract", new Rule("CONTRACT_VIEW", "CONTRACT_EDIT")),
         Map.entry("contract_allowance", new Rule("CONTRACT_VIEW", "CONTRACT_EDIT")),
+        Map.entry("holiday", new Rule("CALENDAR_VIEW", "CALENDAR_MANAGE")),
         Map.entry("document_type",    new Rule("EMPLOYEE_DOCUMENT_VIEW", "EMPLOYEE_DOCUMENT_EDIT")),
         Map.entry("leave_accrual_rule", new Rule("LEAVE_ACCRUAL_VIEW", "LEAVE_ACCRUAL_MANAGE")),
         Map.entry("company_setting",  new Rule("COMPANY_SETTING_MANAGE", "COMPANY_SETTING_MANAGE")),

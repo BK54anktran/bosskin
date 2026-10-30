@@ -250,6 +250,31 @@ public class HolidayService {
         return result;
     }
 
+    /** Kết quả một dòng nhập qua Excel chung: {@code error} (mã lỗi) hoặc {@code diff} (null = tạo mới, "" = không đổi, còn lại = mô tả). */
+    public record RowOutcome(String error, String diff, boolean skipped) {}
+
+    /**
+     * Xử lý MỘT dòng cho Excel chung, báo lỗi theo dòng. Gọi hàm cùng lớp (không qua proxy) nên lỗi bắt ở đây không đánh dấu giao dịch
+     * lượt nhập là rollback-only.
+     */
+    public RowOutcome processRow(Long companyId, HolidayDTO.ImportRow row, boolean dryRun) {
+        try {
+            List<HolidayDTO.ImportDiff> diffs = previewImport(companyId, List.of(row));
+            if (diffs.isEmpty()) return new RowOutcome(null, null, true);
+            HolidayDTO.ImportDiff d = diffs.get(0);
+            if (!dryRun && !"NO_CHANGE".equals(d.getAction())) importFromExcel(companyId, List.of(row));
+            return switch (d.getAction()) {
+                case "CREATE", "DELETE" -> new RowOutcome(null, null, false);
+                case "NO_CHANGE" -> new RowOutcome(null, "", false);
+                default -> new RowOutcome(null, d.getChanges().stream()
+                    .map(c -> "excel.col.holiday." + c.getField() + ":" + c.getOldValue() + "→" + c.getNewValue())
+                    .collect(java.util.stream.Collectors.joining(",")), false);
+            };
+        } catch (ResponseStatusException e) {
+            return new RowOutcome(e.getReason(), null, false);
+        }
+    }
+
     /** Ngày lễ hiệu lực hiện tại theo các năm có trong file. */
     private Map<LocalDate, Holiday> currentFor(Long companyId, List<HolidayDTO.ImportRow> rows) {
         Map<LocalDate, Holiday> m = new HashMap<>();
