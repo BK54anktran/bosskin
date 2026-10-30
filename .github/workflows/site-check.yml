@@ -31,6 +31,8 @@ jobs:
         run: python3 tools/landing/build_i18n.py --check
       - name: Trang chuyên đề SEO khớp nguồn
         run: python3 tools/landing/build_topics.py --check
+      - name: Trang corporate khớp nguồn
+        run: python3 tools/landing/build_corporate.py --check
 
   # Gói trang trợ giúp sang repo công khai bosskin-releases (release help-latest): landing/Dockerfile tải về thay vì git clone repo mã nguồn.
   publish-help:
