@@ -1070,4 +1070,59 @@ class ExcelRoundTripTest extends IntegrationTest {
         });
         assertThat(preview(c, "/api/v1/excel/preview-import", del).toString()).contains("error.timeclock.cannot_delete");
     }
+
+    @Test
+    @DisplayName("Lịch làm việc: xuất chung → nhập lại không đổi; sửa lịch mặc định, thêm lịch gán phòng ban bằng mã, để trống phòng = giữ nguyên, DELETE xoá mềm, xoá lịch mặc định bị từ chối")
+    void workCalendars() throws Exception {
+        var c = fixture.standardCompany();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("work_calendar")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+        String dept = one("SELECT code FROM departments WHERE company_id = ? AND code IS NOT NULL ORDER BY id LIMIT 1", c.id);
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Work Calendars");
+            assertThat(sh).as("sheet lịch làm việc").isNotNull();
+            int nameCol = col(sh, 0, "Calendar Name"), patCol = col(sh, 0, "Week Pattern");
+            set(rowWhere(sh, nameCol, "(default)"), patCol, "FFFFFHO");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, nameCol, "Lịch xưởng");
+            set(n, patCol, "FFFFHHO");
+            set(n, col(sh, 0, "Department Codes"), dept);
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT week_pattern FROM work_calendars WHERE company_id = ? AND is_default = 1 AND deleted = 0", c.id)).isEqualTo("FFFFFHO");
+        assertThat(one("SELECT COUNT(*) FROM departments d JOIN work_calendars w ON w.id = d.work_calendar_id WHERE w.company_id = ? AND w.name = 'Lịch xưởng' AND d.code = ?", c.id, dept)).isEqualTo("1");
+
+        // Để trống cột phòng ban = giữ nguyên danh sách phòng đang dùng lịch
+        byte[] keep = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Work Calendars");
+            Row row = rowWhere(sh, col(sh, 0, "Calendar Name"), "Lịch xưởng");
+            set(row, col(sh, 0, "Week Pattern"), "FFFFFOO");
+            set(row, col(sh, 0, "Department Codes"), "");
+        });
+        doImport(c, "/api/v1/excel/import", keep);
+        assertThat(one("SELECT COUNT(*) FROM departments d JOIN work_calendars w ON w.id = d.work_calendar_id WHERE w.company_id = ? AND w.name = 'Lịch xưởng'", c.id)).isEqualTo("1");
+
+        byte[] delDefault = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Work Calendars");
+            set(rowWhere(sh, col(sh, 0, "Calendar Name"), "(default)"), col(sh, 0, "Command"), "DELETE");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", delDefault).toString()).contains("error.work_calendar.default_readonly");
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Work Calendars");
+            set(rowWhere(sh, col(sh, 0, "Calendar Name"), "Lịch xưởng"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM work_calendars WHERE company_id = ? AND name = 'Lịch xưởng' AND deleted = 0", c.id)).isEqualTo("0");
+    }
 }
