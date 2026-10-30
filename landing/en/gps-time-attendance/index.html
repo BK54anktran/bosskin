@@ -30,7 +30,7 @@
    "inLanguage": "en",
    "mainEntityOfPage": "https://bosskin.io.vn/en/gps-time-attendance/",
    "datePublished": "2026-10-25",
-   "dateModified": "2026-10-25",
+   "dateModified": "2026-10-30",
    "author": {
     "@type": "Organization",
     "name": "BossKin",
@@ -195,17 +195,37 @@
   .price-hero .num { font-size: clamp(40px, 6vw, 60px); font-weight: 800; color: var(--accent); letter-spacing: -.02em; line-height: 1; }
   .price-hero .unit { color: var(--ink-2); font-weight: 600; font-size: 18px; }
   .price-formula { display: inline-block; margin: 14px 0 0; padding: 10px 16px; border-radius: 12px; background: var(--accent-bg); color: var(--accent); font-weight: 700; font-size: 15.5px; }
-  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
-  .plan { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
-  .plan.hot { border: 2px solid var(--blue); box-shadow: var(--shadow); }
-  .plan h3 { font-size: 20px; margin-bottom: 4px; }
-  .plan .p { font-size: 26px; font-weight: 800; color: var(--accent); margin: 8px 0 2px; }
-  .plan .p small { font-size: 14px; font-weight: 600; color: var(--muted); }
-  .plan .d { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
-  .plan ul { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15.5px; }
-  .plan li { padding-left: 24px; position: relative; }
-  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
-  .plan .btn { margin-top: auto; justify-content: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .price-table-wrap { margin-top: 34px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .price-table { width: 100%; border-collapse: collapse; }
+  .price-table th, .price-table td { padding: 20px 22px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+  .price-table thead th { border-top: 0; background: var(--bg-soft); color: var(--muted); font-size: 14px; font-weight: 700; }
+  .price-table tbody th { font-size: 19px; color: var(--ink); min-width: 170px; }
+  .price-table tr.hot th { box-shadow: inset 4px 0 0 var(--blue); }
+  .price-table .p { font-size: 22px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .price-table .p small { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .price-table td { color: var(--ink-2); font-size: 15.5px; }
+  .price-table tbody th { width: 17%; }
+  .price-table td:nth-child(2) { width: 16%; }
+  .price-table td:nth-child(3) { width: 20%; }
+  .price-table td:nth-child(4) { width: 33%; }
+  .price-table td:nth-child(5) { width: 14%; }
+  .price-table ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .price-table li { padding-left: 24px; position: relative; }
+  .price-table li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+  .price-table .btn { justify-content: center; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .price-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .price-table, .price-table tbody, .price-table tr, .price-table th, .price-table td { display: block; }
+    .price-table tr { padding: 6px 0; border-top: 1px solid var(--line); }
+    .price-table tr:first-child { border-top: 0; }
+    .price-table th, .price-table td { border: 0; padding: 6px 20px; }
+    .price-table tbody th { min-width: 0; }
+    .price-table tbody th, .price-table td { width: auto; }
+    .price-table .p { white-space: normal; }
+    .price-table tr.hot th { box-shadow: none; }
+    .price-table tr.hot { box-shadow: inset 4px 0 0 var(--blue); }
+  }
   .price-note { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
   @media (max-width: 900px) { .plans { grid-template-columns: 1fr; } }
   .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -320,6 +340,22 @@
   .article summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--ink); }
   .article .crumbs { font-size: 14px; color: var(--muted); }
   .article .crumbs a { color: var(--muted); }
+  .article table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .article .table-wrap { margin: 18px 0 8px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .article caption { text-align: left; padding: 12px 14px 4px; font-weight: 700; color: var(--ink); caption-side: top; }
+  .article th, .article td { padding: 10px 14px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); color: var(--ink-2); line-height: 1.5; }
+  .article thead th { background: var(--bg-soft); color: var(--ink); font-weight: 700; border-top: 0; white-space: nowrap; }
+  .article tbody th { color: var(--ink); font-weight: 600; }
+  @media (max-width: 640px) {
+    .article .table-wrap { overflow: visible; border: 0; background: none; }
+    .article table, .article tbody, .article tr, .article th, .article td { display: block; }
+    .article thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .article caption { display: block; padding: 0 0 6px; }
+    .article tr { margin: 10px 0; padding: 4px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .article th, .article td { border: 0; padding: 6px 14px; }
+    .article td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  }
+  .article .updated { font-size: 14px; color: var(--muted); margin: -6px 0 18px; }
   .cta-box { margin-top: 48px; padding: 28px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--line); }
 </style>
 </head>
@@ -335,13 +371,15 @@
 <article class="article">
   <p class="crumbs"><a href="/en/">BossKin</a> › GPS time and attendance</p>
   <h1>GPS time and attendance: how it works, how to set it up, and its limits</h1>
+  <p class="updated">Last updated: <time datetime="2026-10-30">30 October 2026</time></p>
 <p class="lead">GPS time and attendance records an employee's clock-in and clock-out on their phone and checks that they are actually at the workplace. This article explains how BossKin does that, how to set it up for a small company, and the limits you should know before relying on it.</p>
 
 <h2 id="what-is-it">What is GPS time and attendance?</h2>
-<p>Instead of swiping a card or pressing a finger on a fixed device, employees open the app on their phone and tap <strong>Check-in</strong> when they arrive and <strong>Check-out</strong> when they leave. The app sends the time and the phone's GPS coordinates to the system. The company defines workplaces in advance, each with an allowed radius; if an employee is outside that radius, the clock-in is rejected.</p>
+<p>GPS time and attendance means employees tap <strong>Check-in</strong> on arrival and <strong>Check-out</strong> on leaving on their phones, and the app sends the time with the phone's GPS coordinates. The company defines the work location and an allowed radius in advance, and a clock-in outside the radius is rejected. No attendance device needs to be bought or installed.</p>
 <p>It suits small companies because there is no time clock to buy and install, and it suits staff who work in several places (a warehouse, a shop, a site) because each place can have its own clock-in zone.</p>
 
 <h2 id="checks">What does BossKin check when someone clocks in?</h2>
+<p>When someone taps Check-in, BossKin checks that the position is inside the allowed radius, rejects mock locations and GPS readings that are off by more than 150 m, and checks the time against the shift window. The location check and binding one account to one phone are optional company settings.</p>
 <ul>
   <li><strong>The position is inside the allowed radius.</strong> When the company turns on location checking, employees must be within the radius around the company location, their department's own location, or the work location attached to their shift. Outside it, the app reports that they are out of range and names the location.</li>
   <li><strong>Spoofed locations are rejected.</strong> If the phone runs a fake-location app, the clock-in is refused. This relies on the “mock location” flag that the phone's operating system reports.</li>
@@ -353,6 +391,7 @@
 <figure><img loading="lazy" src="/assets/dt-cham-cong.webp" width="600" height="1298" alt="Phone screen showing a successful clock-in"><figcaption>An employee clocks in successfully on the phone (sample data).</figcaption></figure>
 
 <h2 id="setup">Set up GPS clock-in in 4 steps</h2>
+<p>To set up GPS clock-in, set the company location and radius in Company settings, add a department location or work locations if you have several sites, restrict clock-in to the bound device, and have a few employees test at the workplace before rolling it out to everyone.</p>
 <ol>
   <li><strong>Set the company location.</strong> Open <em>Company settings</em>, turn on location checking at clock-in, then choose the location on the map, tap <em>Use current location</em>, paste a Google Maps link (short links work too), or type latitude and longitude. Set a suitable radius.</li>
   <li><strong>Give a department its own location (if needed).</strong> A department that works elsewhere can have its own clock-in location in place of the company one.</li>
@@ -362,6 +401,7 @@
 <p>Step-by-step guides with screenshots are on the <a href="/help/en/cai-dat.html">Company settings</a> and <a href="/help/en/cham-cong-ca-nhan.html">My attendance</a> help pages.</p>
 
 <h2 id="managers">How managers follow attendance</h2>
+<p>Managers follow GPS attendance in the timesheet and the daily view, which show each person's in, out and on-time, late or early status; tapping a time opens the note and a small map. Direct managers can also turn on alerts for late, early, absent or missed check-out.</p>
 <ul>
   <li><strong>The timesheet and the daily view</strong> show in, out and the on-time / late / early status of each person. Tapping a time opens the details of that clock-in, including the note and a small map with a button to open Google Maps.</li>
   <li><strong>A privacy switch.</strong> The company can turn off “Show clock-in location to managers”. When it is off, the server does not return coordinates to managers; employees still see their own location.</li>
@@ -371,7 +411,7 @@
 <figure><img loading="lazy" src="/assets/man-duyet-cong.webp" width="1400" height="787" alt="The Approve period dialog on the timesheet"><figcaption>A manager approves a whole period for one or all departments (sample data).</figcaption></figure>
 
 <h2 id="limits">The limits of GPS attendance</h2>
-<p>GPS is not perfect, so set your policy accordingly:</p>
+<p>GPS attendance has four main limits: the signal can drift indoors or in basements, mock-location detection depends on the phone, GPS confirms where a phone is but not who is holding it, and employees should be told about privacy. Set your policy to match each limit.</p>
 <ul>
   <li><strong>Indoors, basements and areas with many tall buildings</strong> the signal can be off or weak. Make the radius wide enough for that error, and give employees a way to send an attendance request when clocking in fails.</li>
   <li><strong>Detecting fake locations depends on the phone.</strong> The system trusts the flag the operating system reports; combine it with “Only clock in on the registered device” and review unusual clock-ins.</li>

@@ -30,7 +30,7 @@
    "inLanguage": "vi",
    "mainEntityOfPage": "https://bosskin.io.vn/cham-cong-ca-dem-ca-gay-ca-linh-hoat/",
    "datePublished": "2026-10-25",
-   "dateModified": "2026-10-25",
+   "dateModified": "2026-10-30",
    "author": {
     "@type": "Organization",
     "name": "BossKin",
@@ -195,17 +195,37 @@
   .price-hero .num { font-size: clamp(40px, 6vw, 60px); font-weight: 800; color: var(--accent); letter-spacing: -.02em; line-height: 1; }
   .price-hero .unit { color: var(--ink-2); font-weight: 600; font-size: 18px; }
   .price-formula { display: inline-block; margin: 14px 0 0; padding: 10px 16px; border-radius: 12px; background: var(--accent-bg); color: var(--accent); font-weight: 700; font-size: 15.5px; }
-  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
-  .plan { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
-  .plan.hot { border: 2px solid var(--blue); box-shadow: var(--shadow); }
-  .plan h3 { font-size: 20px; margin-bottom: 4px; }
-  .plan .p { font-size: 26px; font-weight: 800; color: var(--accent); margin: 8px 0 2px; }
-  .plan .p small { font-size: 14px; font-weight: 600; color: var(--muted); }
-  .plan .d { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
-  .plan ul { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15.5px; }
-  .plan li { padding-left: 24px; position: relative; }
-  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
-  .plan .btn { margin-top: auto; justify-content: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .price-table-wrap { margin-top: 34px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .price-table { width: 100%; border-collapse: collapse; }
+  .price-table th, .price-table td { padding: 20px 22px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+  .price-table thead th { border-top: 0; background: var(--bg-soft); color: var(--muted); font-size: 14px; font-weight: 700; }
+  .price-table tbody th { font-size: 19px; color: var(--ink); min-width: 170px; }
+  .price-table tr.hot th { box-shadow: inset 4px 0 0 var(--blue); }
+  .price-table .p { font-size: 22px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .price-table .p small { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .price-table td { color: var(--ink-2); font-size: 15.5px; }
+  .price-table tbody th { width: 17%; }
+  .price-table td:nth-child(2) { width: 16%; }
+  .price-table td:nth-child(3) { width: 20%; }
+  .price-table td:nth-child(4) { width: 33%; }
+  .price-table td:nth-child(5) { width: 14%; }
+  .price-table ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .price-table li { padding-left: 24px; position: relative; }
+  .price-table li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+  .price-table .btn { justify-content: center; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .price-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .price-table, .price-table tbody, .price-table tr, .price-table th, .price-table td { display: block; }
+    .price-table tr { padding: 6px 0; border-top: 1px solid var(--line); }
+    .price-table tr:first-child { border-top: 0; }
+    .price-table th, .price-table td { border: 0; padding: 6px 20px; }
+    .price-table tbody th { min-width: 0; }
+    .price-table tbody th, .price-table td { width: auto; }
+    .price-table .p { white-space: normal; }
+    .price-table tr.hot th { box-shadow: none; }
+    .price-table tr.hot { box-shadow: inset 4px 0 0 var(--blue); }
+  }
   .price-note { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
   @media (max-width: 900px) { .plans { grid-template-columns: 1fr; } }
   .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -320,6 +340,22 @@
   .article summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--ink); }
   .article .crumbs { font-size: 14px; color: var(--muted); }
   .article .crumbs a { color: var(--muted); }
+  .article table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .article .table-wrap { margin: 18px 0 8px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .article caption { text-align: left; padding: 12px 14px 4px; font-weight: 700; color: var(--ink); caption-side: top; }
+  .article th, .article td { padding: 10px 14px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); color: var(--ink-2); line-height: 1.5; }
+  .article thead th { background: var(--bg-soft); color: var(--ink); font-weight: 700; border-top: 0; white-space: nowrap; }
+  .article tbody th { color: var(--ink); font-weight: 600; }
+  @media (max-width: 640px) {
+    .article .table-wrap { overflow: visible; border: 0; background: none; }
+    .article table, .article tbody, .article tr, .article th, .article td { display: block; }
+    .article thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .article caption { display: block; padding: 0 0 6px; }
+    .article tr { margin: 10px 0; padding: 4px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .article th, .article td { border: 0; padding: 6px 14px; }
+    .article td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  }
+  .article .updated { font-size: 14px; color: var(--muted); margin: -6px 0 18px; }
   .cta-box { margin-top: 48px; padding: 28px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--line); }
 </style>
 </head>
@@ -335,7 +371,12 @@
 <article class="article">
   <p class="crumbs"><a href="/">BossKin</a> › Chấm công ca đêm, ca gãy và ca linh hoạt</p>
   <h1>Chấm công ca đêm, ca gãy và ca linh hoạt: cách xếp ca và tính công đúng</h1>
+  <p class="updated">Cập nhật lần cuối: <time datetime="2026-10-30">30/10/2026</time></p>
 <p class="lead">Công ty có ca đêm, ca gãy hoặc giờ làm linh hoạt thường phải chấm công bằng tay hoặc Excel vì các phần mềm đơn giản chỉ hiểu một ca cố định mỗi ngày. Bài này giải thích BossKin xử lý từng loại ca ra sao, cách xếp ca và những điểm cần lưu ý khi chốt công.</p>
+
+<h2 id="so-sanh">So sánh nhanh bốn loại ca</h2>
+<p>BossKin có bốn kiểu ca: ca cố định có giờ vào, ra cố định; ca đêm kết thúc sau 0 giờ; ca gãy chia một ngày thành nhiều ca riêng; ca linh hoạt chỉ cần đủ số giờ trong một khung. Bảng dưới so sánh cách xác định, lúc nào bị tính đi muộn và ví dụ của từng loại.</p>
+<div class="table-wrap"><table><caption>So sánh ca cố định, ca đêm, ca gãy và ca linh hoạt</caption><thead><tr><th scope="col">Loại ca</th><th scope="col">Cách xác định</th><th scope="col">Khi nào tính đi muộn</th><th scope="col">Ví dụ</th></tr></thead><tbody><tr><th scope="row">Ca cố định</th><td data-label="Cách xác định">Giờ bắt đầu và giờ kết thúc cố định trong ngày</td><td data-label="Khi nào tính đi muộn">Chấm vào quá dung sai so với giờ bắt đầu ca</td><td data-label="Ví dụ">Ca có giờ vào, giờ ra cố định</td></tr><tr><th scope="row">Ca đêm (qua đêm)</th><td data-label="Cách xác định">Kết thúc sau 0 giờ, thuộc ngày bắt đầu ca; giờ ra sang hôm sau hiện “+1”</td><td data-label="Khi nào tính đi muộn">Như ca cố định</td><td data-label="Ví dụ">22:00 – 06:00</td></tr><tr><th scope="row">Ca gãy</th><td data-label="Cách xác định">Một ngày nhiều ca riêng, tối đa 4 ca, không chồng giờ; chấm vào / ra từng ca</td><td data-label="Khi nào tính đi muộn">Theo từng ca</td><td data-label="Ví dụ">08:00 – 12:00 và 17:00 – 21:00</td></tr><tr><th scope="row">Ca linh hoạt</th><td data-label="Cách xác định">Làm đủ số giờ yêu cầu trong một khung giờ; không có giờ vào cố định</td><td data-label="Khi nào tính đi muộn">Khi tổng giờ làm trong khung chưa đủ số giờ yêu cầu</td><td data-label="Ví dụ">Khung 07:00 – 19:00, yêu cầu 8 giờ</td></tr></tbody></table></div>
 
 <h2 id="ca-dem">Ca đêm (ca qua đêm)</h2>
 <p>Khi tạo ca, bạn nhập giờ bắt đầu và giờ kết thúc. Ca kết thúc sau 0 giờ được hiểu là <strong>ca qua đêm</strong>: ví dụ ca 22:00 – 06:00 thuộc ngày bắt đầu ca, và giờ chấm ra rơi sang ngày hôm sau vẫn được ghép đúng vào ca đó, không bị tách thành hai ngày.</p>
@@ -346,13 +387,15 @@
 </ul>
 
 <h2 id="ca-gay">Ca gãy (nhiều ca trong một ngày)</h2>
-<p>Ca gãy là ngày làm việc bị chia làm hai hoặc nhiều đoạn, ví dụ sáng và tối ở nhà hàng, quán cà phê. Trong BossKin, mỗi đoạn là một ca riêng và một ngày được xếp <strong>tối đa 4 ca, các ca không được chồng giờ</strong>. Nhân viên chấm vào / ra cho từng ca; bảng công hiện từng ca một nên quản lý dễ kiểm tra.</p>
+<p>Ca gãy là ngày làm việc chia thành hai hoặc nhiều đoạn, ví dụ sáng và tối ở nhà hàng. Trong BossKin mỗi đoạn là một ca riêng, một ngày xếp tối đa 4 ca và các ca không được chồng giờ; nhân viên chấm vào, ra cho từng ca và bảng công hiện từng ca một.</p>
 <p>Ví dụ minh hoạ: ca A 08:00 – 12:00 và ca B 17:00 – 21:00 trong cùng một ngày. Tạo hai ca này một lần, sau đó gán cả hai cho nhân viên ở những ngày cần làm ca gãy.</p>
 
 <h2 id="ca-linh-hoat">Ca linh hoạt</h2>
-<p>Ca linh hoạt chỉ yêu cầu nhân viên <strong>làm đủ số giờ trong một khung giờ cho phép</strong>, không bắt đến đúng giờ cố định. Ví dụ khung 07:00 – 19:00, yêu cầu 8 giờ: nhân viên đến lúc nào cũng được miễn là tổng giờ làm đủ. Nếu làm thiếu giờ so với yêu cầu thì tính là đi muộn. Vì không có giờ vào – ra cố định, ca linh hoạt cũng được bỏ qua trong các thông báo “vắng mặt” và “quên check-out” gửi cho quản lý.</p>
+<p>Ca linh hoạt chỉ yêu cầu nhân viên <strong>làm đủ số giờ trong một khung giờ cho phép</strong>, không bắt đến đúng giờ cố định. Ví dụ khung 07:00 – 19:00 yêu cầu 8 giờ: đến lúc nào cũng được miễn tổng giờ làm đủ; làm thiếu giờ thì tính là đi muộn.</p>
+<p>Vì không có giờ vào – ra cố định, ca linh hoạt cũng được bỏ qua trong các thông báo “vắng mặt” và “quên check-out” gửi cho quản lý.</p>
 
 <h2 id="xep-ca">Xếp ca nhanh cho nhiều người</h2>
+<p>Xếp ca nhanh cho nhiều người bằng lưới phân công (dòng là nhân viên, cột là ngày), mẫu xoay ca cho tổ làm xoay vòng, đợt đăng ký lịch để nhân viên chọn ca, đổi hoặc nhường ca giữa nhân viên, hoặc xuất lưới ra Excel, sửa rồi nhập lại.</p>
 <figure><img loading="lazy" src="/assets/man-xep-ca.webp" width="1400" height="787" alt="Lưới phân công ca theo nhân viên và theo ngày trong kỳ"><figcaption>Lưới phân công ca: dòng là nhân viên, cột là ngày trong kỳ (dữ liệu minh hoạ).</figcaption></figure>
 <ul>
   <li><strong>Lưới phân công:</strong> dòng là nhân viên, cột là ngày trong kỳ; bấm ô để chọn ca, hoặc dùng “Điền nhanh ca” để bấm nhiều ô liên tiếp.</li>
@@ -363,9 +406,10 @@
 </ul>
 
 <h2 id="khong-ca">Khi nhân viên không được xếp ca</h2>
-<p>Công ty có thể bật “Cho chấm vào / ra khi không được xếp ca”. Lúc đó ngày không có ca nhân viên vẫn chấm được nhiều lượt trong ngày, mỗi lượt là một dòng công; công không gắn ca, không xét đi muộn, giờ làm theo giờ thực tế và vẫn cần duyệt. Bạn có thể đặt giờ tối đa của một lượt và số giờ tối đa được tính công để tránh quên chấm ra làm sai số liệu.</p>
+<p>Khi công ty bật “Cho chấm vào / ra khi không được xếp ca”, nhân viên vẫn chấm được nhiều lượt trong ngày không có ca; mỗi lượt là một dòng công, tính theo giờ thực tế, không xét đi muộn và vẫn cần duyệt. Có thể đặt giờ tối đa của một lượt để tránh quên chấm ra.</p>
 
 <h2 id="luu-y">Những điểm cần lưu ý</h2>
+<p>Cần nhớ bốn điều: ngày đã có dữ liệu chấm công thì không xoá được ca, công chuẩn có thể tính theo lịch làm việc và ngày lễ, ca đêm vẫn dùng được kiểm tra vị trí, và quên check-out là lỗi hay gặp ở ca đêm nên quản lý nên bật thông báo.</p>
 <ul>
   <li>Ngày đã có dữ liệu chấm công (đã check-in / check-out, đã duyệt công, hoặc có đơn sửa giờ đã duyệt) thì không xoá ca được; đơn sửa giờ đang chờ duyệt phải xử lý trước.</li>
   <li>Công chuẩn trong kỳ có thể tính theo lịch làm việc và ngày lễ của công ty (khi bật “Công chuẩn theo lịch làm việc”) thay vì một số ngày cố định; xem thêm <a href="/tinh-luong-bhxh-thue-tncn/">tính lương</a>.</li>

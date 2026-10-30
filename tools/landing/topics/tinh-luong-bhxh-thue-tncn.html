@@ -1,9 +1,11 @@
 <p class="lead">Tính lương hằng tháng gồm ba việc dễ sai: tổng hợp công đúng, tính bảo hiểm và thuế thu nhập cá nhân (TNCN) đúng thông số, và ra phiếu lương cho từng người. Bài này giải thích BossKin làm những việc đó thế nào, những gì công ty tự cấu hình được, và những gì vẫn cần kế toán kiểm tra.</p>
 
 <h2 id="cach-tra-luong">Bậc lương: trả theo ngày, giờ hoặc tháng</h2>
+<p>BossKin trả lương theo ngày, theo giờ hoặc theo tháng, tuỳ bậc lương của nhân viên, mỗi bậc kèm một đơn giá. Với bậc theo tháng, đơn giá ngày bằng lương tháng chia cho số ngày công chuẩn, và nghỉ không lương hay vào làm giữa tháng được trừ theo công chuẩn trong công thức.</p>
 <p>Mỗi nhân viên thuộc một bậc lương, và mỗi bậc là một cách trả: <strong>theo ngày</strong>, <strong>theo giờ</strong> hoặc <strong>theo tháng</strong>, kèm đơn giá. Với bậc theo tháng, đơn giá ngày bằng lương tháng chia cho số ngày công chuẩn; nghỉ không lương hay vào làm giữa tháng được trừ theo công chuẩn trong công thức. Nếu công ty trả theo nhiều khung giờ trong ngày, bật “Khung giờ tính công” và nhập đơn giá cho từng khung (ví dụ giờ ban đêm cao hơn).</p>
 
 <h2 id="cong-thuc">Công thức lương do công ty tự đặt</h2>
+<p>Mỗi bậc lương có hai công thức do công ty tự đặt: GROSS là tổng lương và NET là thực nhận, mỗi công thức hiệu lực từ một ngày. Công thức viết bằng biến hệ thống, phép tính, <code>IF</code>, <code>ROUND</code> và hàm thuế <code>PIT_VN</code>; công thức lỗi thì hệ thống báo rõ tên người và biến gây lỗi.</p>
 <p>Mỗi bậc lương có hai công thức: <strong>GROSS</strong> (tổng lương) và <strong>NET</strong> (thực nhận), hiệu lực từ một ngày. Công thức viết bằng biến, phép tính, <code>IF</code>, <code>ROUND</code> và hàm thuế <code>PIT_VN</code>. Ví dụ:</p>
 <pre>GROSS:  CONTRACT_SALARY * PRESENT_DAYS / STANDARD_WORK_DAYS + CONTRACT_ALLOWANCE + BONUS
 NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
@@ -12,13 +14,24 @@ NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
 {{img:/help/img/salary-formulas.webp|Danh sách công thức lương Gross và Net của hai bậc lương|Công thức Gross và Net của hai bậc lương trong tab Công thức lương (dữ liệu minh hoạ).}}
 
 <h2 id="bhxh">Bảo hiểm xã hội, y tế, thất nghiệp</h2>
-<p>Phần người lao động đóng được tính theo tỷ lệ: bảo hiểm xã hội 8%, bảo hiểm y tế 1,5%, bảo hiểm thất nghiệp 1%, trên lương đóng bảo hiểm (có áp sàn và trần theo thông số hiệu lực). Lương đóng bảo hiểm lấy theo hợp đồng: mức riêng nếu hợp đồng ghi, hoặc lương cộng các phụ cấp được đóng bảo hiểm. Phần doanh nghiệp đóng cũng được tính để phiếu có thêm “BH công ty đóng” và “Tổng chi phí”; tỷ lệ này công ty đặt ở Cài đặt công ty và không trừ vào lương nhân viên.</p>
+<p>Phần người lao động đóng mặc định là bảo hiểm xã hội 8%, bảo hiểm y tế 1,5% và bảo hiểm thất nghiệp 1% trên lương đóng bảo hiểm, có áp sàn và trần theo thông số hiệu lực. Phần doanh nghiệp đóng mặc định 17,5%, 3% và 1%, công ty chỉnh được và không trừ vào lương nhân viên.</p>
+<p>Lương đóng bảo hiểm lấy theo hợp đồng: mức riêng nếu hợp đồng ghi, hoặc lương cộng các phụ cấp được đóng bảo hiểm. Phần doanh nghiệp đóng cũng được tính để phiếu có thêm “BH công ty đóng” và “Tổng chi phí”; tỷ lệ này công ty đặt ở Cài đặt công ty và không trừ vào lương nhân viên.</p>
+
+<div class="table-wrap"><table><caption>Tỷ lệ đóng bảo hiểm mặc định trong BossKin</caption><thead><tr><th scope="col">Khoản</th><th scope="col">Người lao động</th><th scope="col">Doanh nghiệp (mặc định)</th></tr></thead><tbody><tr><th scope="row">Bảo hiểm xã hội</th><td data-label="Người lao động">8%</td><td data-label="Doanh nghiệp (mặc định)">17,5%</td></tr><tr><th scope="row">Bảo hiểm y tế</th><td data-label="Người lao động">1,5%</td><td data-label="Doanh nghiệp (mặc định)">3%</td></tr><tr><th scope="row">Bảo hiểm thất nghiệp</th><td data-label="Người lao động">1%</td><td data-label="Doanh nghiệp (mặc định)">1%</td></tr><tr><th scope="row">Tổng</th><td data-label="Người lao động">10,5%</td><td data-label="Doanh nghiệp (mặc định)">21,5%</td></tr></tbody></table></div>
+<p>Phần doanh nghiệp đóng là mặc định của BossKin, công ty chỉnh ở Cài đặt công ty (0–50%) và phần này không trừ vào lương nhân viên. Mức lương đóng bảo hiểm có sàn và trần theo thông số hiệu lực; kế toán đối chiếu với quy định hiện hành trước khi áp dụng.</p>
 
 <h2 id="thue">Thuế thu nhập cá nhân luỹ tiến</h2>
-<p>Thuế TNCN được tính theo biểu luỹ tiến sau khi trừ bảo hiểm và các khoản giảm trừ: <strong>giảm trừ bản thân</strong> và <strong>giảm trừ người phụ thuộc</strong>. Người phụ thuộc được khai ở hồ sơ nhân viên (quan hệ, mã số thuế, thời gian được giảm trừ theo tháng); BossKin đếm số người được giảm trừ đúng tháng của phiếu lương.</p>
+<p>Thuế TNCN được tính theo biểu luỹ tiến trên thu nhập sau khi trừ bảo hiểm, giảm trừ bản thân và giảm trừ người phụ thuộc. Thông số đang dùng từ 01/01/2026 là giảm trừ bản thân 15.500.000 đồng, người phụ thuộc 6.200.000 đồng mỗi tháng, và biểu 5 bậc từ 5% đến 35%.</p>
+<p>Người phụ thuộc được khai ở hồ sơ nhân viên (quan hệ, mã số thuế, thời gian được giảm trừ theo tháng); BossKin đếm số người được giảm trừ đúng tháng của phiếu lương.</p>
 <p>Điểm quan trọng: <strong>mức giảm trừ, biểu thuế và trần bảo hiểm không viết cứng trong công thức</strong>. Chúng nằm ở bảng thông số theo ngày hiệu lực do quản trị hệ thống cập nhật theo quy định, và mỗi kỳ lương dùng thông số hiệu lực ở ngày cuối kỳ. Khi quy định đổi, bạn không phải sửa lại công thức của từng bậc lương.</p>
 
+<h3>Biểu thuế và giảm trừ đang dùng (hiệu lực từ 01/01/2026)</h3>
+<div class="table-wrap"><table><caption>Biểu thuế TNCN luỹ tiến 5 bậc theo tháng</caption><thead><tr><th scope="col">Phần thu nhập tính thuế mỗi tháng</th><th scope="col">Thuế suất</th></tr></thead><tbody><tr><th scope="row">Đến 10 triệu đồng</th><td data-label="Thuế suất">5%</td></tr><tr><th scope="row">Trên 10 đến 30 triệu đồng</th><td data-label="Thuế suất">10%</td></tr><tr><th scope="row">Trên 30 đến 60 triệu đồng</th><td data-label="Thuế suất">20%</td></tr><tr><th scope="row">Trên 60 đến 100 triệu đồng</th><td data-label="Thuế suất">30%</td></tr><tr><th scope="row">Trên 100 triệu đồng</th><td data-label="Thuế suất">35%</td></tr></tbody></table></div>
+<div class="table-wrap"><table><caption>Mức giảm trừ gia cảnh mỗi tháng</caption><thead><tr><th scope="col">Khoản giảm trừ</th><th scope="col">Mức mỗi tháng</th></tr></thead><tbody><tr><th scope="row">Bản thân</th><td data-label="Mức mỗi tháng">15.500.000 đồng</td></tr><tr><th scope="row">Mỗi người phụ thuộc</th><td data-label="Mức mỗi tháng">6.200.000 đồng</td></tr></tbody></table></div>
+<p><strong>Căn cứ và hiệu lực:</strong> thông số trong bảng của BossKin có hiệu lực từ 01/01/2026, ghi nhận theo Nghị quyết 110/2025/UBTVQH15 (mức giảm trừ) và Luật Thuế thu nhập cá nhân 109/2025/QH15 (biểu 5 bậc). Quản trị hệ thống cập nhật bảng này khi quy định đổi; kế toán nên đối chiếu văn bản gốc.</p>
+
 <h2 id="quy-trinh">Quy trình mỗi tháng</h2>
+<p>Mỗi tháng làm lương gồm năm bước: duyệt công và khoá kỳ công, tạo phiếu lương theo tháng hoặc khoảng ngày, kiểm tra và chỉnh tay phiếu nháp, duyệt rồi đánh dấu đã trả, và phát phiếu cho nhân viên xem trên điện thoại. Không ai tự duyệt, sửa hay trả phiếu lương của chính mình.</p>
 <ol>
   <li><strong>Duyệt công và khoá kỳ công.</strong> Phiếu lương chỉ tính công đã duyệt.</li>
   <li><strong>Tạo phiếu lương</strong> theo tháng hoặc theo khoảng ngày bất kỳ (tối đa 93 ngày, không được chồng ngày với phiếu khác của cùng nhân viên); chọn nhân viên rồi tạo.</li>
@@ -30,9 +43,11 @@ NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
 {{img:/assets/dt-phieu-luong.webp|Phiếu lương của nhân viên trên điện thoại|Phiếu lương nhân viên xem trên điện thoại (dữ liệu minh hoạ).}}
 
 <h2 id="cong-chuan">Công chuẩn và ngày lễ</h2>
+<p>Khi bật “Công chuẩn theo lịch làm việc”, số công chuẩn của kỳ lấy theo lịch công ty gồm ngày làm cả ngày, nửa ngày, ngày nghỉ, ngày lễ có lương và ngày làm bù hoán đổi; mỗi phòng ban có thể dùng lịch riêng. Khi tắt, công chuẩn là số cố định do công ty đặt.</p>
 <p>Khi bật “Công chuẩn theo lịch làm việc”, số công chuẩn của kỳ tính theo lịch của công ty: ngày làm cả ngày, nửa ngày, ngày nghỉ, ngày lễ có lương, ngày làm bù hoán đổi. Mỗi phòng ban có thể dùng một lịch riêng (ví dụ xưởng làm sáng thứ Bảy). Nếu tắt, công chuẩn là số cố định công ty đặt. Ngày lễ mẫu do quản trị hệ thống chuẩn bị, công ty có thể tự chỉnh theo thông báo hằng năm.</p>
 
 <h2 id="luu-y">Lưu ý khi dùng</h2>
+<p>Khi dùng cần nhớ BossKin là công cụ hỗ trợ, không thay tư vấn kế toán hay thuế nên công ty vẫn phải kiểm tra kết quả trước khi chi trả hoặc kê khai, nên chạy song song một đến hai kỳ khi chuyển hệ thống, và dữ liệu chấm công phải đúng thì lương mới đúng.</p>
 <ul>
   <li><strong>Đây là công cụ hỗ trợ, không thay tư vấn kế toán hay thuế.</strong> Công ty vẫn cần kiểm tra kết quả trước khi chi trả hoặc kê khai.</li>
   <li><strong>Chạy song song 1–2 kỳ</strong> khi chuyển từ hệ thống cũ để so từng người, xem <a href="/chuyen-du-lieu-cham-cong-tu-excel/">chuyển dữ liệu từ Excel</a>.</li>

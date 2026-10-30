@@ -1,10 +1,11 @@
 <p class="lead">Chấm công bằng GPS là cách ghi nhận giờ vào – giờ ra của nhân viên ngay trên điện thoại, kèm kiểm tra nhân viên có đang đứng ở nơi làm việc hay không. Bài này giải thích BossKin làm việc đó thế nào, cách thiết lập cho công ty nhỏ, và những giới hạn bạn nên biết trước khi áp dụng.</p>
 
 <h2 id="la-gi">Chấm công bằng GPS là gì?</h2>
-<p>Thay vì quẹt thẻ hay đặt vân tay ở một máy cố định, nhân viên mở ứng dụng trên điện thoại và bấm <strong>Check-in</strong> khi đến, <strong>Check-out</strong> khi về. Ứng dụng gửi giờ cùng toạ độ GPS của điện thoại lên hệ thống. Công ty khai báo trước nơi làm việc và một bán kính cho phép; nếu nhân viên đứng ngoài bán kính đó thì lượt chấm bị từ chối.</p>
+<p>Chấm công bằng GPS là cách nhân viên bấm <strong>Check-in</strong> khi đến và <strong>Check-out</strong> khi về trên điện thoại; ứng dụng gửi giờ và toạ độ GPS. Công ty khai báo trước nơi làm việc và bán kính cho phép, đứng ngoài bán kính thì lượt chấm bị từ chối. Không cần mua hay lắp máy chấm công.</p>
 <p>Cách này hợp với công ty nhỏ vì không phải mua và lắp máy chấm công, và hợp với nhân viên làm ở nhiều chỗ (kho, cửa hàng, công trình) vì mỗi chỗ có thể có vùng chấm công riêng.</p>
 
 <h2 id="kiem-tra">BossKin kiểm tra gì khi nhân viên bấm Check-in?</h2>
+<p>Khi nhân viên bấm Check-in, BossKin kiểm tra vị trí có trong bán kính cho phép không, từ chối vị trí giả lập, tín hiệu GPS sai lệch hơn 150 m, và kiểm tra giờ chấm có đúng khung giờ ca. Kiểm tra vị trí và gắn tài khoản với điện thoại là tuỳ chọn ở cài đặt công ty.</p>
 <ul>
   <li><strong>Vị trí nằm trong bán kính cho phép.</strong> Khi công ty bật “kiểm tra vị trí check-in”, nhân viên phải đứng trong bán kính quanh vị trí công ty, vị trí riêng của phòng ban, hoặc vị trí của địa điểm làm việc gắn với ca của họ. Ngoài bán kính, ứng dụng báo “Ngoài phạm vi” và nêu tên địa điểm.</li>
   <li><strong>Từ chối vị trí giả lập.</strong> Nếu điện thoại bật ứng dụng giả vị trí, lượt chấm bị từ chối. Việc phát hiện này dựa vào cờ “vị trí giả” mà hệ điều hành điện thoại báo về.</li>
@@ -16,6 +17,7 @@
 {{img:/assets/dt-cham-cong.webp|Màn hình điện thoại báo chấm công thành công|Nhân viên chấm công thành công trên điện thoại (dữ liệu minh hoạ).}}
 
 <h2 id="thiet-lap">Thiết lập chấm công bằng GPS trong 4 bước</h2>
+<p>Để thiết lập, đặt vị trí công ty và bán kính ở Cài đặt công ty, thêm vị trí riêng cho phòng ban hoặc địa điểm làm việc nếu có nhiều chỗ, bật “chỉ chấm công trên thiết bị đã gắn”, rồi cho vài nhân viên chấm thử tại nơi làm việc trước khi áp dụng cho cả công ty.</p>
 <ol>
   <li><strong>Đặt vị trí công ty.</strong> Vào <em>Cài đặt công ty</em>, bật <em>Bật kiểm tra vị trí check-in</em>, rồi chọn vị trí trên bản đồ, bấm <em>Lấy vị trí hiện tại</em>, dán link Google Maps (kể cả link rút gọn), hoặc nhập vĩ độ / kinh độ. Đặt bán kính phù hợp.</li>
   <li><strong>Đặt vị trí riêng cho phòng ban (nếu cần).</strong> Phòng ban làm ở chỗ khác có thể có vị trí check-in riêng, thay cho vị trí chung của công ty.</li>
@@ -25,6 +27,7 @@
 <p>Hướng dẫn từng bước kèm ảnh chụp màn hình có ở trang <a href="/help/cai-dat.html">Cài đặt công ty</a> và <a href="/help/cham-cong-ca-nhan.html">Chấm công của tôi</a>.</p>
 
 <h2 id="quan-ly">Quản lý theo dõi thế nào?</h2>
+<p>Quản lý theo dõi ở bảng công và chấm công theo ngày: thấy giờ vào, giờ ra, trạng thái đúng giờ, đi muộn, về sớm của từng người, bấm vào ô giờ để xem ghi chú và bản đồ. Quản lý trực tiếp còn có thể bật thông báo khi nhân viên đi trễ, về sớm, vắng hoặc quên check-out.</p>
 <ul>
   <li><strong>Bảng công và chấm công theo ngày</strong> hiện giờ vào, giờ ra, trạng thái đúng giờ / đi muộn / về sớm của từng người. Bấm vào ô giờ để xem chi tiết lượt chấm, gồm ghi chú và bản đồ nhỏ có nút mở Google Maps.</li>
   <li><strong>Công tắc quyền riêng tư.</strong> Công ty có thể tắt “Hiện vị trí lúc chấm cho quản lý”. Khi tắt, máy chủ không trả toạ độ cho quản lý; nhân viên vẫn xem được vị trí của chính mình.</li>
@@ -34,7 +37,7 @@
 {{img:/assets/man-duyet-cong.webp|Hộp Duyệt công cả kỳ trên bảng công|Quản lý duyệt công cả kỳ cho một hoặc nhiều phòng ban (dữ liệu minh hoạ).}}
 
 <h2 id="gioi-han">Giới hạn của chấm công bằng GPS</h2>
-<p>GPS không hoàn hảo, và bạn nên đặt chính sách cho phù hợp:</p>
+<p>Chấm công GPS có bốn giới hạn: tín hiệu lệch trong nhà hoặc tầng hầm, phát hiện vị trí giả phụ thuộc vào điện thoại, GPS xác nhận điện thoại ở đâu chứ không xác nhận ai đang cầm, và nhân viên cần được thông báo về quyền riêng tư. Hãy đặt chính sách phù hợp.</p>
 <ul>
   <li><strong>Trong nhà, tầng hầm, khu nhiều nhà cao tầng</strong> tín hiệu có thể lệch hoặc yếu. Đặt bán kính đủ rộng cho độ sai lệch này, và để nhân viên có đường gửi yêu cầu chấm công khi không chấm được.</li>
   <li><strong>Phát hiện vị trí giả phụ thuộc vào điện thoại.</strong> Hệ thống tin vào cờ mà hệ điều hành báo; vì vậy kết hợp thêm “chỉ chấm công trên thiết bị đã gắn” và xem lại lượt chấm bất thường.</li>

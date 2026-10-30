@@ -4,7 +4,10 @@
 <p>The company creates leave types: annual leave, sick leave, personal leave, unpaid leave and so on. Each type has a unit (<strong>days or hours</strong>), whether it is paid, and <strong>whether it deducts from a leave pool</strong> (turned off for types such as unpaid leave).</p>
 <p>Days of leave are stored in <strong>pools</strong>. A pool can be a general pool used by every type that deducts, or a dedicated pool for one leave type. When a request is created, BossKin deducts from the dedicated pool of that type first, then from the general pool. A pool can have an effective period, and once it expires it can no longer be used.</p>
 
+<div class="table-wrap"><table><caption>Properties of a leave type and their effect</caption><thead><tr><th scope="col">Property</th><th scope="col">Options</th><th scope="col">Effect</th></tr></thead><tbody><tr><th scope="row">Unit</th><td data-label="Options">Days or hours</td><td data-label="Effect">Decides whether requests are counted by day or by hour; hourly leave does not count the break inside a shift</td></tr><tr><th scope="row">Paid</th><td data-label="Options">Paid or unpaid</td><td data-label="Effect">Paid and unpaid leave days flow into payroll through system variables</td></tr><tr><th scope="row">Deducts from pool</th><td data-label="Options">Yes or no</td><td data-label="Effect">A type that deducts needs enough balance to create a request; turned off for types such as unpaid leave</td></tr><tr><th scope="row">Pool used</th><td data-label="Options">The type's own pool or the shared pool</td><td data-label="Effect">The own pool is deducted first, then the shared pool; each pool can have an effective period</td></tr></tbody></table></div>
+
 <h2 id="accrual">Automatic accrual and manual grants</h2>
+<p>Leave is added automatically by monthly or yearly rules based on length of service, with the system running every night, or granted manually for opening balances, bonus leave or make-up leave. When switching systems, import the days still available, not the full-year entitlement, using Excel.</p>
 <ul>
   <li><strong>Automatic accrual:</strong> set rules to add leave monthly or yearly by length of service; the system runs every night.</li>
   <li><strong>Manual grants:</strong> use them for opening balances, bonus leave or make-up leave; choose the employee, the pool, the amount, the effective period and a note.</li>
@@ -12,6 +15,7 @@
 </ul>
 
 <h2 id="requests">Employees create requests</h2>
+<p>Employees create leave requests on their phones by choosing the leave type, the request kind (by day, several days or by hour), the period and a reason. BossKin then counts only days with a shift, skips public holidays and days off, and requires enough balance for types that deduct from a leave pool.</p>
 <p>Employees choose the leave type, the request kind (by day, one or several days, or by hour), the period and a reason, right on their phone. BossKin calculates the amount by the company's rules:</p>
 <ul>
   <li>Only <strong>days on which the employee has a shift</strong> are counted; public holidays and days off by the work calendar are skipped.</li>
@@ -22,7 +26,7 @@
 <p>The employee sees the remaining balance, which is the total of the pools still in effect.</p>
 
 <h2 id="approval">Approval: one step or two</h2>
-<p>There are two approval modes, chosen in Company settings:</p>
+<p>Leave requests have two approval modes, chosen in Company settings: by permission and department scope, where someone with permission approves directly, or in two steps, where the direct manager approves first and HR approves last. Approval keeps the leave already deducted; rejecting or cancelling returns it.</p>
 <ul>
   <li><strong>By permission and scope:</strong> someone with leave approval permission in their department scope approves directly.</li>
   <li><strong>Direct manager first, then HR:</strong> the request shows “Waiting for manager” until the employee's direct manager approves step 1; HR approves at the end. Managers get a push notification when a request arrives and have a dedicated screen for their team's requests.</li>
@@ -31,9 +35,11 @@
 {{img:/assets/man-nghi-phep.webp|The list of leave requests with Approve, Reject and Cancel request buttons|The leave request list: a pending request has Approve, Reject and Cancel request buttons (sample data).}}
 
 <h2 id="ledger">The deduction / refund ledger: trace every day of leave</h2>
+<p>The deduction / refund ledger records every deduction against each pool and the original request, so each day of leave can be traced. When a request is rejected or cancelled, including an approved one, the leave returns to exactly the pools it came from, last deducted first, shown in the ledger tab of the employee's leave history.</p>
 <p>Each time leave is deducted, BossKin records how much came from each pool, against the original request. When a request is <strong>rejected</strong> or <strong>cancelled</strong> (including one that was already approved), the leave is <strong>returned to exactly the pools it was taken from</strong> (the pool deducted last is refunded first). An employee's leave history has a “Deduction/refund ledger” tab showing, for each request, how much was deducted or refunded and from which pool, so any question about a balance can be traced straight to its cause.</p>
 
 <h2 id="related">How it connects to attendance and payroll</h2>
+<p>Leave connects directly to attendance and payroll: approved leave days are not treated as absences in manager alerts, paid and unpaid leave days flow into payroll as system variables, and holidays together with the work calendar decide which days count as days off.</p>
 <ul>
   <li>Approved leave days are not treated as absences in the alerts sent to managers.</li>
   <li>Paid and unpaid leave days flow into payroll as system variables; see <a href="/en/payroll-insurance-personal-income-tax/">payroll</a>.</li>

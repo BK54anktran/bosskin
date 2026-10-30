@@ -31,7 +31,7 @@ TOPICS = [
         'description': 'Chấm công bằng GPS hoạt động thế nào, BossKin kiểm tra gì khi check-in, cách đặt bán kính, địa điểm làm việc và những giới hạn cần biết.',
         'h1': 'Chấm công bằng GPS: cách hoạt động, cách thiết lập và giới hạn cần biết',
         'published': '2026-10-25',
-        'modified': '2026-10-25',
+        'modified': '2026-10-30',
     },
     {
         'slug': 'cham-cong-ca-dem-ca-gay-ca-linh-hoat',
@@ -39,7 +39,7 @@ TOPICS = [
         'description': 'Cách xếp ca và tính công cho ca đêm, ca gãy, ca linh hoạt, xoay ca và đổi ca trong BossKin, kèm những điểm cần lưu ý khi chốt công.',
         'h1': 'Chấm công ca đêm, ca gãy và ca linh hoạt: cách xếp ca và tính công đúng',
         'published': '2026-10-25',
-        'modified': '2026-10-25',
+        'modified': '2026-10-30',
     },
     {
         'slug': 'chuyen-du-lieu-cham-cong-tu-excel',
@@ -47,7 +47,7 @@ TOPICS = [
         'description': 'Nhập nhân viên, phòng ban, ca và số dư phép từ Excel vào BossKin: dán vào bảng hoặc dùng file mẫu, luôn có bước xem trước, và các lỗi hay gặp.',
         'h1': 'Chuyển dữ liệu nhân sự từ Excel sang BossKin: các bước và lỗi hay gặp',
         'published': '2026-10-25',
-        'modified': '2026-10-25',
+        'modified': '2026-10-30',
     },
     {
         'slug': 'tinh-luong-bhxh-thue-tncn',
@@ -55,7 +55,7 @@ TOPICS = [
         'description': 'BossKin tính lương theo ngày, giờ, tháng, bảo hiểm và thuế TNCN luỹ tiến thế nào, công thức tự đặt, quy trình duyệt và trả lương hằng tháng.',
         'h1': 'Tính lương, bảo hiểm và thuế TNCN trong BossKin: cách hoạt động',
         'published': '2026-10-25',
-        'modified': '2026-10-25',
+        'modified': '2026-10-30',
     },
     {
         'slug': 'quan-ly-nghi-phep-va-duyet-don',
@@ -63,7 +63,7 @@ TOPICS = [
         'description': 'Quỹ phép, cộng phép tự động, duyệt đơn một hoặc hai bước và sổ trừ hoàn phép trong BossKin: lần ra từng ngày phép đã trừ hay hoàn.',
         'h1': 'Quản lý nghỉ phép: quỹ phép, duyệt đơn và sổ trừ hoàn',
         'published': '2026-10-25',
-        'modified': '2026-10-25',
+        'modified': '2026-10-30',
     },
 ]
 
@@ -86,6 +86,22 @@ EXTRA_CSS = '''
   .article summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--ink); }
   .article .crumbs { font-size: 14px; color: var(--muted); }
   .article .crumbs a { color: var(--muted); }
+  .article table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .article .table-wrap { margin: 18px 0 8px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .article caption { text-align: left; padding: 12px 14px 4px; font-weight: 700; color: var(--ink); caption-side: top; }
+  .article th, .article td { padding: 10px 14px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); color: var(--ink-2); line-height: 1.5; }
+  .article thead th { background: var(--bg-soft); color: var(--ink); font-weight: 700; border-top: 0; white-space: nowrap; }
+  .article tbody th { color: var(--ink); font-weight: 600; }
+  @media (max-width: 640px) {
+    .article .table-wrap { overflow: visible; border: 0; background: none; }
+    .article table, .article tbody, .article tr, .article th, .article td { display: block; }
+    .article thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .article caption { display: block; padding: 0 0 6px; }
+    .article tr { margin: 10px 0; padding: 4px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .article th, .article td { border: 0; padding: 6px 14px; }
+    .article td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  }
+  .article .updated { font-size: 14px; color: var(--muted); margin: -6px 0 18px; }
   .cta-box { margin-top: 48px; padding: 28px; border-radius: var(--radius); background: var(--bg-soft); border: 1px solid var(--line); }
 '''
 
@@ -127,10 +143,19 @@ EN = {
 # Chuỗi giao diện của trang bài theo ngôn ngữ
 STR = {
     'vi': {'lang': 'vi', 'locale': 'vi_VN', 'nav_i': 1, 'nav_prefix': '/#', 'help': '/help/', 'help_label': chrome.HELP[0], 'try': 'Dùng thử',
-           'home': '/', 'home_label': 'Về trang chủ', 'foot': '© BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.', 'name': 'Tiếng Việt'},
+           'home': '/', 'home_label': 'Về trang chủ', 'updated': 'Cập nhật lần cuối', 'foot': '© BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.', 'name': 'Tiếng Việt'},
     'en': {'lang': 'en', 'locale': 'en_US', 'nav_i': 2, 'nav_prefix': '/en/#', 'help': '/help/en/', 'help_label': chrome.HELP[1], 'try': 'Free trial',
-           'home': '/en/', 'home_label': 'Back to home', 'foot': '© BossKin. Accurate attendance · Fast payroll · Easy management.', 'name': 'English'},
+           'home': '/en/', 'home_label': 'Back to home', 'updated': 'Last updated', 'foot': '© BossKin. Accurate attendance · Fast payroll · Easy management.', 'name': 'English'},
 }
+
+
+MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+
+def fmt_date(iso, lang):
+    """YYYY-MM-DD → 30/10/2026 (vi) | 30 October 2026 (en), lấy từ dateModified của bài."""
+    y, m, d = (int(x) for x in iso.split('-'))
+    return f'{d:02d}/{m:02d}/{y}' if lang == 'vi' else f'{d} {MONTHS_EN[m - 1]} {y}'
 
 
 def page_url(t, lang):
@@ -274,6 +299,7 @@ def build(t, lang='vi'):
 <article class="article">
   <p class="crumbs"><a href="{s['home']}">BossKin</a> › {html.escape(meta['h1'].split(':')[0])}</p>
   <h1>{html.escape(meta['h1'])}</h1>
+  <p class="updated">{s['updated']}: <time datetime="{t['modified']}">{fmt_date(t['modified'], lang)}</time></p>
 {body}
 </article>
 </main>

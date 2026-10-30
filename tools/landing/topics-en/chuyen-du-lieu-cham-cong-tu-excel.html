@@ -1,9 +1,10 @@
 <p class="lead">Moving from Excel to software usually stalls at the initial data entry. BossKin offers two ways: paste straight from Excel into a table, or download a template, fill it in and import it, and there is always a preview step before anything is saved. This article walks through the steps and the errors people hit most.</p>
 
 <h2 id="what">What to import, and in what order</h2>
-<p>Later data uses the codes of earlier data, so import in this order: <strong>departments → positions → pay grades → shifts → leave types → employees → leave balances → shift assignments</strong>. When you import one file, BossKin orders the sheets by dependency itself; you can also put departments and the employees in them into the same file, and the preview understands the departments will be created first.</p>
+<p>Import in this order: departments, positions, pay grades, shifts, leave types, employees, leave balances, then shift assignments, because later data uses the codes of earlier data. When you import one file, BossKin orders the sheets by dependency itself, so you can fill departments and their employees together.</p>
 
 <h2 id="way-1">Way 1: Quick setup — paste from Excel into a table</h2>
+<p>Quick setup lets you paste straight from Excel or Google Sheets into an input table, preview which rows will be created, updated or fail, and only then confirm the save. It walks a new company through 5 steps, and importing an existing code updates that row instead of creating a copy.</p>
 <p>For a new company, the <strong>Quick setup</strong> screen walks through 5 steps: company info, departments, positions, salary grades and shifts, and employees. Each step has an input table:</p>
 <ol>
   <li>Click the first cell and paste a block copied from Excel or Google Sheets (columns separated by tabs), or type directly.</li>
@@ -13,6 +14,7 @@
 <p>Entering a code that already exists updates that row; it does not create a copy.</p>
 
 <h2 id="way-2">Way 2: Download the template, fill it in, import it</h2>
+<p>To import from a file, click Download template on the Import / Export screen, fill from row 2 with the Command column set to MERGE, CREATE, UPDATE or DELETE, choose the .xlsx file, preview each row and confirm. For errors, download the result file, fix it and import again; the same file never creates duplicates.</p>
 <ol>
   <li>On the <em>Import / Export</em> screen click <em>Download template</em>. Each kind of data has its own sheet with exactly the importable columns; the last sheet, <em>Guide</em>, says which columns are required and gives examples and format notes.</li>
   <li>Fill from row 2. In the <em>Command</em> column write <code>MERGE</code> (add or update by code), <code>CREATE</code>, <code>UPDATE</code> or <code>DELETE</code>; rows with an empty Command are skipped.</li>
@@ -22,6 +24,7 @@
 {{img:/help/img/excel-template.webp|The Import / Export screen with the Download template button and the Import data box|The Download template button (circled in red) in the Import data box of the Import / Export screen (sample data).}}
 
 <h2 id="errors">Common errors and how to avoid them</h2>
+<p>The most common errors are a wrong employee code or email domain, lost leading zeros in phone and ID numbers, wrong date or time formats, references to departments or positions that do not exist yet, and missing permissions. The preview reports each error by row before anything is saved, so you can fix it right away.</p>
 <ul>
   <li><strong>Employee code and email.</strong> Leave the code empty for new employees and the system issues one from the company code. If you type your own, it must start with the company code and the email must use the company's email domain, otherwise the preview flags that row.</li>
   <li><strong>Lost leading zeros.</strong> Phone and ID columns are text; exported files already use the Text format, so zeros are kept. If you paste from another file and Excel turned them into numbers, 9-digit phone numbers and 10–11-digit ID numbers get the zero restored on import. Bank account numbers cannot be guessed, so keep them as Text.</li>
@@ -31,9 +34,11 @@
 </ul>
 
 <h2 id="accounts">After importing employees: accounts and passwords</h2>
-<p>Each employee with an email gets an account with a random password. Go to <em>Roles → Users → Export temporary passwords</em> to get a file to hand to each person; everyone must change the password at first login. Exporting again invalidates the earlier temporary passwords. The file is sensitive, so delete it after handing it out and do not post it in a shared chat.</p>
+<p>After import, each employee with an email gets an account with a random password. Go to <em>Roles → Users → Export temporary passwords</em> to get a file to hand out; everyone must change the password at first login, and exporting again invalidates the earlier temporary passwords.</p>
+<p>The file is sensitive, so delete it after handing it out and do not post it in a shared chat.</p>
 
 <h2 id="migration">Switching systems without a gap</h2>
+<p>To switch systems without a gap, enter the leave days still available, keep old attendance and payroll in the old system and run both in parallel for 1–2 pay periods to compare person by person, and remember you can export, edit in bulk and import again at any time.</p>
 <ul>
   <li><strong>Leave balances:</strong> enter the days still available at the time of switching (not the full-year entitlement); to correct them later, edit the file and import again.</li>
   <li><strong>Old attendance and payroll:</strong> normally you do not import them. Keep them in the old system and <strong>run both in parallel for 1–2 pay periods</strong>, comparing each person's hours and pay at the end of the period to catch configuration differences (night shifts, holidays, formulas).</li>

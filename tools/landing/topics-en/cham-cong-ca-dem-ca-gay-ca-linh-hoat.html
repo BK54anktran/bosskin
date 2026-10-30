@@ -1,7 +1,11 @@
 <p class="lead">Companies with night shifts, split shifts or flexible hours often track attendance by hand or in Excel, because simple software only understands one fixed shift a day. This article explains how BossKin handles each kind of shift, how to schedule them, and what to watch at period close.</p>
 
+<h2 id="compare">Four shift types compared</h2>
+<p>BossKin has four kinds of shift: a fixed shift with set in and out times, a night shift that ends after midnight, a split shift that divides a day into separate shifts, and a flexible shift that only needs enough hours inside a window. The table compares how each is defined and when it counts as late.</p>
+<div class="table-wrap"><table><caption>Fixed, night, split and flexible shifts compared</caption><thead><tr><th scope="col">Shift type</th><th scope="col">How it is defined</th><th scope="col">When it counts as late</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row">Fixed shift</th><td data-label="How it is defined">Fixed start and end times within the day</td><td data-label="When it counts as late">Clock-in after the tolerance past the shift start</td><td data-label="Example">A shift with set in and out times</td></tr><tr><th scope="row">Night shift (overnight)</th><td data-label="How it is defined">Ends after midnight and belongs to the day it starts; a clock-out on the next day shows “+1”</td><td data-label="When it counts as late">Same as a fixed shift</td><td data-label="Example">22:00 – 06:00</td></tr><tr><th scope="row">Split shift</th><td data-label="How it is defined">Several separate shifts in one day, at most 4, not overlapping; clock in and out for each</td><td data-label="When it counts as late">Per shift</td><td data-label="Example">08:00 – 12:00 and 17:00 – 21:00</td></tr><tr><th scope="row">Flexible shift</th><td data-label="How it is defined">Work the required hours inside a window; no fixed start time</td><td data-label="When it counts as late">When total hours in the window are below the requirement</td><td data-label="Example">Window 07:00 – 19:00, 8 required hours</td></tr></tbody></table></div>
+
 <h2 id="night">Night shifts (overnight)</h2>
-<p>When you create a shift you enter a start and an end time. A shift that ends after midnight is treated as an <strong>overnight shift</strong>: for example, a 22:00 – 06:00 shift belongs to the day it starts, and the clock-out that falls on the next day is still matched to that shift rather than split into two days.</p>
+<p>A shift that ends after midnight is treated as an <strong>overnight shift</strong>: for example, a 22:00 – 06:00 shift belongs to the day it starts, and a clock-out on the next day is still matched to that shift instead of being split into two days. You enter a start and an end time when you create it.</p>
 <ul>
   <li><strong>Times are stored with the full date.</strong> Clock-in, clock-out and manual corrections all keep their date, so the timesheet shows a small “+1” when the clock-out is on the next day instead of guessing.</li>
   <li><strong>Day / night split.</strong> When the company turns on “Day / night mode”, working hours are divided into day-shift and night-shift hours; payroll has the variables <code>DAY_HOURS</code>, <code>NIGHT_HOURS</code>, <code>DAY_OT</code> and <code>NIGHT_OT</code> so you can set your own rates or multipliers.</li>
@@ -9,13 +13,15 @@
 </ul>
 
 <h2 id="split">Split shifts (several shifts in one day)</h2>
-<p>A split shift divides the working day into two or more parts, for example morning and evening in a restaurant or café. In BossKin each part is its own shift, and a day can have <strong>at most 4 shifts, which must not overlap</strong>. Employees clock in and out for each shift, and the timesheet shows them one by one so managers can check easily.</p>
+<p>A split shift divides the working day into two or more parts, such as morning and evening in a restaurant. In BossKin each part is its own shift, a day can have at most 4 shifts that must not overlap, and employees clock in and out for each shift, which the timesheet shows one by one.</p>
 <p>Illustration: shift A 08:00 – 12:00 and shift B 17:00 – 21:00 on the same day. Create the two shifts once, then assign both to an employee on the days that need a split shift.</p>
 
 <h2 id="flexible">Flexible shifts</h2>
-<p>A flexible shift only requires the employee to <strong>work the required number of hours within an allowed window</strong>, not to arrive at a fixed time. For example, with a 07:00 – 19:00 window and 8 required hours, arriving at any time is fine as long as the total reaches 8 hours. Working fewer hours than required counts as late. Because there are no fixed in and out times, flexible shifts are also skipped in the “absent” and “forgot to check out” alerts sent to managers.</p>
+<p>A flexible shift only requires employees to <strong>work the required number of hours within an allowed window</strong>, not to arrive at a fixed time. For example, with a 07:00 – 19:00 window and 8 required hours, any arrival time works as long as the total reaches 8 hours; working fewer hours counts as late.</p>
+<p>Because there are no fixed in and out times, flexible shifts are also skipped in the “absent” and “forgot to check out” alerts sent to managers.</p>
 
 <h2 id="scheduling">Scheduling many people quickly</h2>
+<p>Schedule many people quickly with the assignment grid (rows are employees, columns are days), rotation templates for crews that rotate, registration rounds where employees pick shifts, shift swaps between employees, or by exporting the grid to Excel, editing it and importing it back.</p>
 {{img:/assets/man-xep-ca.webp|The shift assignment grid by employee and day|The assignment grid: rows are employees, columns are the days of the period (sample data).}}
 <ul>
   <li><strong>The assignment grid:</strong> rows are employees and columns are the days of the period; click a cell to choose a shift, or use “Quick fill” to click many cells in a row.</li>
@@ -26,9 +32,10 @@
 </ul>
 
 <h2 id="no-shift">When an employee has no shift</h2>
-<p>The company can turn on “Allow clock-in and clock-out when no shift is assigned”. Then on days without a shift an employee can still clock in several times a day, each session being one attendance row; the hours are not tied to a shift, lateness is not assessed, hours follow the actual time, and they still need approval. You can set a maximum length for one session and a maximum number of hours counted, so a forgotten clock-out does not distort the figures.</p>
+<p>When the company turns on “Allow clock-in and clock-out when no shift is assigned”, employees can still clock in several times on days without a shift. Each session is one attendance row, counted by actual time, with no lateness assessed, and it still needs approval. You can set a maximum session length to avoid a forgotten clock-out.</p>
 
 <h2 id="notes">Things to keep in mind</h2>
+<p>Remember four things: a day that already has attendance data cannot have its shift removed, standard working days can follow the work calendar and holidays, night shifts can still use location checking, and a forgotten check-out is common on night shifts, so managers should turn on those alerts.</p>
 <ul>
   <li>A day that already has attendance data (clock-in or clock-out, approved attendance, or an approved time-correction in effect) cannot have its shift removed; time corrections that are still pending must be handled first.</li>
   <li>The standard working days of a period can follow the company's work calendar and holidays (when “Standard days from the work calendar” is on) instead of a fixed number; see <a href="/en/payroll-insurance-personal-income-tax/">payroll</a>.</li>
