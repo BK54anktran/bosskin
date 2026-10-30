@@ -10,7 +10,7 @@ Nhiệm vụ: dựa **chỉ** vào gói này (cấu hình hiện có của công
 ## 1. Quy trình bắt buộc
 
 1. Đọc toàn bộ gói. Nếu nhu cầu còn **thiếu hoặc mơ hồ** (ví dụ chưa rõ tỷ lệ phụ cấp, cách tính tăng ca, ca làm, loại lương của từng nhóm…), **hãy hỏi lại người dùng trước** — liệt kê câu hỏi ngắn, đánh số, và **chưa trả JSON** cho đến khi có câu trả lời. Không tự đoán số tiền, tỷ lệ, ngày hiệu lực.
-2. Khi đủ thông tin, trả lời theo thứ tự: (a) tóm tắt ngắn bạn sẽ tạo / sửa gì và các giả định; (b) **một** khối mã ` ```json ` duy nhất theo mục 5; (c) danh sách những điều người dùng cần kiểm tra lại.
+2. Khi đủ thông tin, trả lời theo thứ tự: (a) tóm tắt ngắn bạn sẽ tạo / sửa gì và các giả định; (b) **một** khối mã ` ```json ` duy nhất theo mục 5 — **nếu công cụ của bạn tạo được tệp tải về, hãy xuất luôn nội dung đó thành tệp `bosskin-ai-ketqua.json` (UTF-8, chỉ chứa JSON, không kèm chữ khác) và nói rõ để người dùng tải**; nếu không tạo được tệp thì chỉ trả khối mã; (c) danh sách những điều người dùng cần kiểm tra lại.
 3. Nếu người dùng đính kèm tệp cũ (mục 8): đọc, ánh xạ cột, nói rõ cột nào không ánh xạ được, rồi mới trả JSON.
 4. Nếu yêu cầu không thể thực hiện bằng các loại dữ liệu ở mục 5 (ví dụ chỉnh cài đặt công ty, KPI — chưa hỗ trợ trong gói này), hãy nói rõ thay vì bịa trường.
 
@@ -50,6 +50,7 @@ Các loại được phép trong `data`: {{TYPES}}.
 - `bosskinPack` luôn là `"1"`; `packFingerprint` chép **nguyên văn** mã nhận dạng ở đầu gói.
 - `assumptions`: danh sách chuỗi — các giả định bạn đã dùng.
 - Không thêm chú thích, dấu phẩy thừa hay bình luận bên trong JSON.
+- Nếu xuất thành tệp: tên `bosskin-ai-ketqua.json`, mã hoá UTF-8, nội dung chỉ là JSON ở trên (người dùng sẽ chọn đúng tệp này khi nhập vào BossKin).
 
 ## 6. Danh sách tự kiểm tra trước khi trả
 
