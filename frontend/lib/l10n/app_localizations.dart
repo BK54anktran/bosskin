@@ -15438,6 +15438,18 @@ abstract class AppLocalizations {
   /// **'Ngày lễ'**
   String get excelModuleHoliday;
 
+  /// No description provided for @excelModulePieceProduct.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm (lương SP)'**
+  String get excelModulePieceProduct;
+
+  /// No description provided for @excelModulePiecePrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá sản phẩm'**
+  String get excelModulePiecePrice;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

@@ -191,7 +191,8 @@ public class JobHistoryDescriptor implements ExcelEntityDescriptor<JobHistoryDes
                 // Giải quyết mã → thực thể (kiểm trước, để service không ném lỗi qua ranh giới giao dịch)
                 Department dept = blank(d.getDeptCode()) ? (cur != null ? cur.getDepartment() : null) : depts.get(d.getDeptCode().trim().toUpperCase(Locale.ROOT));
                 if (dept == null) {
-                    results.add(SheetImportResult.RowResult.error(n, blank(d.getDeptCode()) ? "error.job_history.dept_required" : "error.department.not_found")); continue;
+                    results.add(SheetImportResult.RowResult.error(n, blank(d.getDeptCode()) ? "error.job_history.dept_required"
+                        : "error.import.department_missing|" + d.getDeptCode().trim() + "|" + d.getEmpCode().trim())); continue;
                 }
                 if (!scope.isEmpty() && !scope.contains(dept.getId())) { results.add(SheetImportResult.RowResult.error(n, "error.permission.department_scope")); continue; }
                 Position pos = null;
@@ -200,7 +201,7 @@ public class JobHistoryDescriptor implements ExcelEntityDescriptor<JobHistoryDes
                     pos = positions.stream().filter(p -> p.getCode().equalsIgnoreCase(pc) && p.usableIn(dept.getId())).findFirst().orElse(null);
                     if (pos == null) {
                         boolean exists = positions.stream().anyMatch(p -> p.getCode().equalsIgnoreCase(pc));
-                        results.add(SheetImportResult.RowResult.error(n, exists ? "error.position.not_in_department" : "error.position.not_found")); continue;
+                        results.add(SheetImportResult.RowResult.error(n, exists ? "error.position.not_in_department" : "error.import.position_missing|" + pc + "|" + d.getEmpCode().trim())); continue;
                     }
                 }
                 SalaryGrade grade = null;
@@ -209,12 +210,12 @@ public class JobHistoryDescriptor implements ExcelEntityDescriptor<JobHistoryDes
                     final Department fd = dept;
                     grade = grades.stream().filter(g -> g.getCode().equalsIgnoreCase(gc) && g.getDepartment() != null && g.getDepartment().getId().equals(fd.getId())).findFirst()
                         .orElseGet(() -> grades.stream().filter(g -> g.getCode().equalsIgnoreCase(gc) && g.getDepartment() == null).findFirst().orElse(null));
-                    if (grade == null) { results.add(SheetImportResult.RowResult.error(n, "error.salary_grade.not_found")); continue; }
+                    if (grade == null) { results.add(SheetImportResult.RowResult.error(n, "error.grade.not_found|" + gc)); continue; }
                 }
                 Employee manager = null;
                 if (!blank(d.getManagerCode())) {
                     manager = emps.get(d.getManagerCode().trim());
-                    if (manager == null) { results.add(SheetImportResult.RowResult.error(n, "error.employee.manager_not_found")); continue; }
+                    if (manager == null) { results.add(SheetImportResult.RowResult.error(n, "error.import.manager_not_found|" + d.getManagerCode().trim())); continue; }
                     String bad = managerProblem(emp, manager);
                     if (bad != null) { results.add(SheetImportResult.RowResult.error(n, bad)); continue; }
                 }

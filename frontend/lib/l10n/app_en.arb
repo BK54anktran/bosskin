@@ -2838,6 +2838,8 @@
   ,"excelModuleContract": "Labor contracts"
   ,"excelModuleContractAllowance": "Contract allowances"
   ,"excelModuleHoliday": "Holidays"
+  ,"excelModulePieceProduct": "Piece-rate products"
+  ,"excelModulePiecePrice": "Piece-rate prices"
   ,"excelModuleTimeBand": "Pay time bands"
   ,"excelModuleLeaveAccrual": "Leave accrual rules"
   ,"excelModuleCompanySetting": "Company settings"

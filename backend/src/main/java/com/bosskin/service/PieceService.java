@@ -175,6 +175,30 @@ public class PieceService {
         return toProduct(p, prices.findByProductIdOrderByEffectiveFromDesc(productId), CompanyZone.today());
     }
 
+    // Các hàm kiểm trước cho Excel chung. Không @Transactional: ném lỗi qua ranh giới giao dịch tham gia sẽ đánh dấu cả lượt nhập là chỉ-rollback.
+
+    /** Kiểm mã sản phẩm MỚI như lúc tạo (định dạng, trùng, trùng tên biến). */
+    public void validateNewProduct(Long companyId, String rawCode) {
+        String code = rawCode == null ? "" : rawCode.trim().toUpperCase(Locale.ROOT);
+        if (!PieceCalc.CODE.matcher(code).matches()) throw bad("error.piece.code_invalid");
+        if (products.existsByCompanyIdAndCodeIgnoreCase(companyId, code)) throw bad("error.piece.code_duplicate|" + code);
+        checkVariableNames(companyId, code);
+    }
+
+    public void validateProductFields(String name, String unit) {
+        requireName(name);
+        requireUnit(unit);
+    }
+
+    public void validatePrice(BigDecimal price) {
+        if (price == null || price.signum() < 0 || price.compareTo(new BigDecimal("999999999999")) > 0) throw bad("error.piece.price_invalid");
+    }
+
+    /** Sản phẩm đã có bản ghi sản lượng thì không xoá. */
+    public void checkProductDeletable(Long productId) {
+        if (entries.existsByProductId(productId)) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.piece.product_in_use");
+    }
+
     private static ResponseStatusException notFound() { return new ResponseStatusException(HttpStatus.NOT_FOUND, "error.piece.not_found"); }
 
     private static String requireName(String name) {

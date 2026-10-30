@@ -39,10 +39,24 @@ public abstract class CatalogDescriptor<R, E> implements ExcelEntityDescriptor<R
     /** Kiểm tra được phép xoá — chạy cả khi xem trước (lớp con ném lỗi để chặn). */
     protected void checkRemove(Long companyId, E existing) {}
 
+    private static final ThreadLocal<Long> CURRENT_USER = new ThreadLocal<>();
+
+    /** Người đang nhập (cho lớp con cần gọi service theo quyền của người dùng); chỉ có trong lúc {@link #importRows} chạy. */
+    protected static Long currentUserId() { return CURRENT_USER.get(); }
+
     @Override
     @Transactional
     public List<SheetImportResult.RowResult> importRows(Long companyId, Long userId,
                                                         List<RowWithCommand<R>> rows, boolean dryRun) {
+        CURRENT_USER.set(userId);
+        try {
+            return importRowsInternal(companyId, rows, dryRun);
+        } finally {
+            CURRENT_USER.remove();
+        }
+    }
+
+    private List<SheetImportResult.RowResult> importRowsInternal(Long companyId, List<RowWithCommand<R>> rows, boolean dryRun) {
         boolean enabled = enabled(companyId);
         Map<String, E> existing = existing(companyId);
         List<SheetImportResult.RowResult> results = new ArrayList<>();

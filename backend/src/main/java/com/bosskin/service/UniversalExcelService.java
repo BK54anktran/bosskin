@@ -464,6 +464,9 @@ public class UniversalExcelService {
         Map.entry("error.work_location.not_found|", new String[]{"excel.sheet.work_location.list", "excel.col.workLocation.code"}),
         Map.entry("error.grade.not_found|", new String[]{"excel.sheet.salary_grade.list", "excel.col.grade.code"}),
         Map.entry("error.import.manager_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+        Map.entry("error.piece.product_missing|", new String[]{"excel.sheet.piece_product.list", "excel.col.pieceProduct.code"}),
+        Map.entry("error.contract.import_employee_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+        Map.entry("error.contract.import_allowance_unknown|", new String[]{"excel.sheet.contract", "excel.col.contract.no"}),
         Map.entry("error.time_band.code_not_found|", new String[]{"excel.sheet.time_band.list", "excel.col.timeBand.code"}),
         Map.entry("~formula_variable_names", new String[]{"excel.sheet.formula_variable.list", "excel.col.variable.name"}));
 
