@@ -24,6 +24,15 @@ Chưa làm (đợt 2, khi có khách cần): khoán tổ nhóm chia tỷ lệ, �
 
 Không ghi `piece_entries` cho ngày tương lai; không ghi cho nhân viên đã nghỉ việc sau ngày nghỉ. **Khoá kỳ dùng lại cơ chế có sẵn:** `PeriodLockService.requireOpen` (mã `error.period.locked`) + `PayrollRepository.findOverlapping` (phiếu khác DRAFT chứa ngày đó), áp ở **mọi** thao tác đổi dữ liệu: tạo, sửa, xoá, duyệt, từ chối, duyệt hàng loạt. Không có `reopen` riêng: người có `PIECE_EDIT` sửa trực tiếp bản ghi (kể cả đã duyệt, đưa về PENDING nếu đổi số lượng) khi kỳ còn mở.
 
+### 2b. Bậc lương loại PIECE (chủ dự án chốt 30/10/2026)
+
+- `salary_grades.pay_type` thêm giá trị `PIECE` (V68 đổi ENUM); `salary_grades.piece_coefficient decimal(8,4) NOT NULL DEFAULT 1` (hệ số nhân đơn giá, chỉ dùng cho bậc PIECE).
+- Chọn loại "Theo sản phẩm" ở hộp Bậc lương **chỉ hiện khi công ty bật công tắc `piece_enabled`** (công ty tắt → API `POST/PUT /salary-grades` từ chối `PIECE` bbằng 403 `error.piece.disabled`; bậc đã là PIECE giữ nguyên khi tắt). Bậc PIECE chỉ cần nhập **hệ số** (mặc định 1) — không có lương cơ bản; `BASE_RATE` = 0.
+- Tiền một bản ghi = `số lượng × đơn giá hiệu lực của sản phẩm tại work_date × piece_coefficient` của bậc lương hiệu lực của nhân viên ở **ngày cuối kỳ** (`effectiveOn(emp, period.to())`, như phần còn lại của lương). Đơn giá sản phẩm là một giá chung; thợ bậc cao / thấp khác nhau bằng hệ số.
+- Chỉ nhân viên đang ở bậc PIECE mới được ghi / duyệt sản lượng (`error.piece.employee_not_piece`); bậc khác không có biến sản phẩm (= 0).
+- Biến thêm: `PIECE_COEF` (hệ số của nhân viên trong kỳ). `piece_snapshot` lưu hệ số + giá đã dùng.
+- Phải xử lý mọi chỗ đang switch theo `pay_type`: import Excel bậc lương (`error.grade.pay_type_invalid` chấp nhận `PIECE`, xuất / nhập hệ số), Tổng quan ước tính chi phí (bậc PIECE = tổng sản lượng đã duyệt × giá × hệ số trong tháng), `WorkCalendarService` / công chuẩn, hộp Bậc lương FE, l10n nhãn loại, `docs/he-thong/csdl.md`. Test: `SalaryGradeMonthlyTest` mẫu → thêm `SalaryGradePieceTest`.
+
 ## 3. Quyền và phạm vi (module `PIECE`)
 
 | Quyền | Việc | Ghi chú |
