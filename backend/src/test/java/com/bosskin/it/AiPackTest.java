@@ -172,4 +172,20 @@ class AiPackTest extends IntegrationTest {
         assertThat(off.status()).isEqualTo(403);
         assertThat(off.raw()).contains("error.company.feature_disabled");
     }
+
+    @Test
+    @DisplayName("Đường nhập chung: tải file .json của AI lên /excel/preview-import và /excel/import thì đi qua gói AI")
+    void jsonThroughCommonImport() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("department", List.of(Map.of("department.code", "CHUNG1", "department.name", "Nhập chung")));
+        byte[] bytes = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", data));
+
+        var pv = api.upload(c.adminToken, "/api/v1/excel/preview-import", "ai.json", bytes).expectOk().body();
+        assertThat(pv.path("department").toString()).contains("CHUNG1");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'CHUNG1'", Integer.class, c.id)).isZero();
+
+        api.upload(c.adminToken, "/api/v1/excel/import", "ai.json", bytes).expectOk();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'CHUNG1'", Integer.class, c.id)).isEqualTo(1);
+    }
 }

@@ -64,6 +64,14 @@ public class AiPackImportService {
 
     @Transactional
     public ApplyResult apply(User user, String json, String formulaEffectiveDate, Locale locale) {
+        ResponseEntity<byte[]> res = applyAsFile(user, json, formulaEffectiveDate, locale);
+        String summary = res.getHeaders().getFirst("X-Import-Summary");
+        return new ApplyResult(count(summary, "ok"), count(summary, "error"), count(summary, "skip"), "");
+    }
+
+    /** Như {@link #apply} nhưng trả đúng phản hồi của nhập Excel (file kết quả + X-Import-Summary) cho đường nhập chung. */
+    @Transactional
+    public ResponseEntity<byte[]> applyAsFile(User user, String json, String formulaEffectiveDate, Locale locale) {
         Set<String> types = registry.importTypes(user);
         Parsed p = parse(json, types, formulaEffectiveDate);
         boolean parseErrors = p.problems().values().stream().flatMap(List::stream).anyMatch(UniversalImportDiff::hasError);
@@ -83,7 +91,16 @@ public class AiPackImportService {
             .detail(AuditService.map("types", p.rows().keySet(), "ok", ok, "error", err, "skip", skip,
                 "rows", p.rows().values().stream().mapToInt(List::size).sum()))
             .save();
-        return new ApplyResult(ok, err, skip, p.fingerprint());
+        return res;
+    }
+
+    /** File tải lên là JSON của gói AI (bắt đầu bằng "{") chứ không phải .xlsx. */
+    public static boolean looksLikeJson(byte[] bytes) {
+        for (byte b : bytes) {
+            if (b == ' ' || b == '\n' || b == '\r' || b == '\t') continue;
+            return b == '{' || b == (byte) 0xEF;
+        }
+        return false;
     }
 
     // ─── Đọc JSON ────────────────────────────────────────────────────────────
