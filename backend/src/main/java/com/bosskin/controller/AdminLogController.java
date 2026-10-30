@@ -32,4 +32,24 @@ public class AdminLogController {
         int n = Math.max(1, Math.min(entries, 500));
         return ResponseEntity.ok(String.join("\n", logTailService.tail(q, n)));
     }
+
+    /** Danh sách file log (hiện hành + đã xoay vòng). */
+    @GetMapping("/files")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<java.util.List<String>> files() throws IOException {
+        return ResponseEntity.ok(logTailService.files());
+    }
+
+    /** Tải nguyên một file log theo tên lấy từ {@code /files}. */
+    @GetMapping("/download")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<org.springframework.core.io.Resource> download(
+            @RequestParam(defaultValue = "bosskin.log") String name) throws IOException {
+        java.nio.file.Path p = logTailService.resolve(name);
+        if (p == null) throw new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "error.log.not_available");
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"" + name + "\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new org.springframework.core.io.FileSystemResource(p));
+    }
 }
