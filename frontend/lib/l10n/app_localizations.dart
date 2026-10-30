@@ -15258,12 +15258,6 @@ abstract class AppLocalizations {
   /// **'Không có bản ghi khớp'**
   String get adminLogsEmpty;
 
-  /// No description provided for @quickSetupModeAi.
-  ///
-  /// In vi, this message translates to:
-  /// **'AI'**
-  String get quickSetupModeAi;
-
   /// No description provided for @aiPackTitle.
   ///
   /// In vi, this message translates to:
@@ -15395,18 +15389,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã nhập {n} dòng'**
   String aiPackImported(String n);
-
-  /// No description provided for @aiPackStep1.
-  ///
-  /// In vi, this message translates to:
-  /// **'1. Tạo gói và đưa cho AI'**
-  String get aiPackStep1;
-
-  /// No description provided for @aiPackStep2.
-  ///
-  /// In vi, this message translates to:
-  /// **'2. Dán kết quả AI trả về'**
-  String get aiPackStep2;
 
   /// No description provided for @aiPackAttachNote.
   ///

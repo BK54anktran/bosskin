@@ -21,10 +21,16 @@ class UniversalImportPreviewDialog extends StatefulWidget {
   final Map<String, List<UniversalImportDiff>> diffs;
   final Future<void> Function() onConfirm;
 
+  /// Khối đặt phía trên danh sách thay đổi (gói AI: ngày hiệu lực công thức + cảnh báo) và điều kiện cho nút xác nhận.
+  final Widget? header;
+  final bool confirmEnabled;
+
   const UniversalImportPreviewDialog({
     super.key,
     required this.diffs,
     required this.onConfirm,
+    this.header,
+    this.confirmEnabled = true,
   });
 
   @override
@@ -115,11 +121,11 @@ class _UniversalImportPreviewDialogState
                 ]),
               )
             : ListView(
-                children: widget.diffs.entries.map((entry) {
-                  final type = entry.key;
-                  final rows = entry.value;
-                  return _SheetSection(type: type, rows: rows, s: s);
-                }).toList(),
+                children: [
+                  if (widget.header != null) widget.header!,
+                  ...widget.diffs.entries.map((entry) =>
+                      _SheetSection(type: entry.key, rows: entry.value, s: s)),
+                ],
               ),
       ),
       actions: [
@@ -141,7 +147,7 @@ class _UniversalImportPreviewDialogState
             style: _hasErrors
                 ? FilledButton.styleFrom(backgroundColor: Colors.orange)
                 : null,
-            onPressed: (_saving || !_hasChanges) ? null : _confirm,
+            onPressed: (_saving || !_hasChanges || !widget.confirmEnabled) ? null : _confirm,
             icon: _saving
                 ? const SizedBox(
                     width: 16,
@@ -172,6 +178,11 @@ class _SheetSection extends StatelessWidget {
     'department' => s.excelModuleDepartment,
     'position'   => s.excelModulePosition,
     'shift'      => s.excelModuleShift,
+    'salary_grade'     => s.excelModuleSalaryGrade,
+    'salary_formula'   => s.excelModuleSalaryFormula,
+    'formula_variable' => s.excelModuleFormulaVariable,
+    'leave_type'       => s.excelModuleLeaveType,
+    'work_location'    => s.excelModuleWorkLocation,
     _            => type,
   };
 

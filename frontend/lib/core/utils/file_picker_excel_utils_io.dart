@@ -5,7 +5,7 @@ import 'package:file_picker/file_picker.dart';
 Future<({Uint8List bytes, String filename})?> pickExcelFile() async {
   final res = await FilePicker.platform.pickFiles(
     type: FileType.custom,
-    allowedExtensions: const ['xlsx'],
+    allowedExtensions: const ['xlsx', 'json'],
     withData: true,
   );
   final f = res?.files.single;

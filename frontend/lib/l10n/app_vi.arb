@@ -2813,7 +2813,6 @@
   ,"adminLogsSearch": "Tìm"
   ,"adminLogsSearchHint": "Mã request hoặc chữ cần tìm"
   ,"adminLogsEmpty": "Không có bản ghi khớp"
-  ,"quickSetupModeAi": "AI"
   ,"aiPackTitle": "Tạo gói cho AI"
   ,"aiPackMode": "Mục đích"
   ,"aiPackModeSetup": "Dựng mới"
@@ -2838,7 +2837,5 @@
   ,"aiPackReviewConsent": "Tôi đã xem lại kết quả và chịu trách nhiệm khi nhập"
   ,"aiPackImported": "Đã nhập {n} dòng"
   ,"@aiPackImported": {"placeholders": {"n": {"type": "String"}}}
-  ,"aiPackStep1": "1. Tạo gói và đưa cho AI"
-  ,"aiPackStep2": "2. Dán kết quả AI trả về"
   ,"aiPackAttachNote": "Có file Excel cũ? Đính kèm cùng gói khi gửi cho AI để AI tự chuyển đổi."
 }

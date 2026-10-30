@@ -8269,9 +8269,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminLogsEmpty => 'Không có bản ghi khớp';
 
   @override
-  String get quickSetupModeAi => 'AI';
-
-  @override
   String get aiPackTitle => 'Tạo gói cho AI';
 
   @override
@@ -8342,12 +8339,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String aiPackImported(String n) {
     return 'Đã nhập $n dòng';
   }
-
-  @override
-  String get aiPackStep1 => '1. Tạo gói và đưa cho AI';
-
-  @override
-  String get aiPackStep2 => '2. Dán kết quả AI trả về';
 
   @override
   String get aiPackAttachNote =>
