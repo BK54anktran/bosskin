@@ -10,7 +10,7 @@ Using **only** this pack (the company's current configuration + column lists + t
 ## 1. Mandatory workflow
 
 1. Read the whole pack. If the request is **missing or ambiguous** (allowance rates, overtime rules, shifts, pay type per group…), **ask the user first** — a short numbered list of questions — and **do not return JSON** until answered. Never guess amounts, rates or effective dates.
-2. When you have enough information, answer in this order: (a) a short summary of what you will create / change and your assumptions; (b) **one** ` ```json ` block following section 5; (c) a list of things the user should double-check.
+2. When you have enough information, answer in this order: (a) a short summary of what you will create / change and your assumptions; (b) **one** ` ```json ` block following section 5 — **if your tool can create a downloadable file, also output that same content as a file `bosskin-ai-result.json` (UTF-8, JSON only, no other text) and tell the user to download it**; if it cannot create files, just return the code block; (c) a list of things the user should double-check.
 3. If the user attached an older file (section 8): read it, map the columns, say which columns cannot be mapped, then return the JSON.
 4. If a request cannot be done with the data types in section 5 (for example company settings, KPI — not supported in this pack), say so instead of inventing fields.
 
@@ -50,6 +50,7 @@ Types allowed in `data`: {{TYPES}}.
 - `bosskinPack` is always `"1"`; copy `packFingerprint` **verbatim** from the top of this pack.
 - `assumptions`: list of strings — the assumptions you used.
 - No comments, trailing commas or annotations inside the JSON.
+- If you output a file: name it `bosskin-ai-result.json`, UTF-8, containing only the JSON above (the user will pick exactly this file when importing into BossKin).
 
 ## 6. Self-check before answering
 
