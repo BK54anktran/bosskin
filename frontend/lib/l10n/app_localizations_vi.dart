@@ -8394,6 +8394,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModuleUserRole => 'Vai trò của tài khoản';
 
   @override
+  String get excelModuleKpiEntry => 'Bản ghi KPI';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override

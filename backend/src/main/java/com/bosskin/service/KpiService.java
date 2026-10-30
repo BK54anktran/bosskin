@@ -325,6 +325,64 @@ public class KpiService {
         }
     }
 
+    /**
+     * Một bản ghi KPI cho Excel chung. {@code id} có = sửa / xoá bản ghi đó; trống = tạo mới (một người có thể có nhiều bản ghi một ngày nên không có khoá tự nhiên).
+     * Dùng đúng kiểm tra của màn hình (quyền ghi theo bộ + phạm vi, phân công, ngày tương lai, kiểu giá trị). Trường FILE không nhập qua file.
+     */
+    public RowOutcome importEntry(User user, Long id, String setCode, String empCode, LocalDate date, String valuesJson, boolean delete, boolean dryRun) {
+        try {
+            Long companyId = requireEnabled(user);
+            KpiEntry cur = id == null ? null : entries.findByIdAndCompanyId(id, companyId).orElseThrow(() -> notFound("error.kpi.entry_not_found"));
+            KpiSet set = cur != null ? getOrThrow(cur.getSetId(), companyId)
+                : sets.findByCompanyIdOrderByNameAsc(companyId).stream().filter(x -> x.getCode().equalsIgnoreCase(setCode.trim())).findFirst()
+                    .orElseThrow(() -> bad("error.kpi.set_missing|" + setCode.trim()));
+            if (cur != null && setCode != null && !setCode.isBlank() && !set.getCode().equalsIgnoreCase(setCode.trim())) throw bad("error.kpi.entry_set_immutable");
+            Employee e = cur != null ? employees.findByIdAndCompanyId(cur.getEmployeeId(), companyId).orElseThrow(() -> notFound("error.employee.not_found"))
+                : employees.findByCompanyId(companyId).stream().filter(x -> x.getEmployeeCode() != null && x.getEmployeeCode().equalsIgnoreCase(empCode.trim()))
+                    .findFirst().orElseThrow(() -> bad("error.employee.not_found|" + empCode.trim()));
+            if (cur != null && empCode != null && !empCode.isBlank() && !e.getEmployeeCode().equalsIgnoreCase(empCode.trim())) throw bad("error.kpi.entry_employee_immutable");
+            if (delete) {
+                if (cur == null) return new RowOutcome(null, null, true);
+                requireEditable(user, set, e, cur);
+                if (!dryRun) deleteEntry(user, cur.getId());
+                return RowOutcome.created();
+            }
+            Map<String, Object> values = valuesJson == null || valuesJson.isBlank() ? null
+                : mapper.readValue(valuesJson, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+            if (values == null) {
+                if (cur == null) throw bad("error.kpi.spec_invalid");
+                values = mapper.readValue(cur.getValuesJson(), new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+            }
+            if (cur != null && date.equals(cur.getEntryDate()) && canon(mapper.valueToTree(values)).equals(canonJson(cur.getValuesJson()))) return RowOutcome.same();
+            KpiDTO.EntryUpsert req = new KpiDTO.EntryUpsert(e.getId(), date, values);
+            if (cur == null) {
+                if (!dryRun) { createEntry(user, set.getId(), req); return RowOutcome.created(); }
+                if (!set.isActive()) throw bad("error.kpi.set_inactive");
+                if (!canWriteSet(user, set) || !canWriteEmployee(user, set, e)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+                requireAssigned(set.getId(), e.getId(), date);
+                if (date.isAfter(CompanyZone.today())) throw bad("error.kpi.date_future");
+                cleanValues(latestSpec(set), values, user, set.getId(), null);
+                return RowOutcome.created();
+            }
+            if (!dryRun) { updateEntry(user, cur.getId(), req); }
+            else {
+                requireEditable(user, set, e, cur);
+                requireAssigned(set.getId(), e.getId(), date);
+                if (date.isAfter(CompanyZone.today())) throw bad("error.kpi.date_future");
+                cleanValues(latestSpec(set), values, user, set.getId(), cur.getId());
+            }
+            return new RowOutcome(null, "excel.col.kpiEntry.values", false);
+        } catch (ResponseStatusException ex) {
+            return RowOutcome.error(ex.getReason());
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            return RowOutcome.error("error.kpi.spec_invalid");
+        }
+    }
+
+    private String canonJson(String j) {
+        try { return canon(mapper.readTree(j)); } catch (Exception e) { return String.valueOf(j); }
+    }
+
     private void requireCodesKept(KpiSet s, KpiDTO.Spec incoming) {
         KpiDTO.Spec old = latestSpec(s);
         Set<String> fieldCodes = incoming.getFields().stream().map(KpiDTO.FieldDef::getCode).collect(Collectors.toSet());

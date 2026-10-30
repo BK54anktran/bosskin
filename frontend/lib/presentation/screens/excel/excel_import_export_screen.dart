@@ -71,6 +71,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     _TypeEntry('workflow_template', s.excelModuleWorkflowTemplate, Icons.account_tree_outlined),
     _TypeEntry('role', s.excelModuleRole, Icons.admin_panel_settings_outlined),
     _TypeEntry('user_role', s.excelModuleUserRole, Icons.manage_accounts_outlined),
+    _TypeEntry('kpi_entry', s.excelModuleKpiEntry, Icons.edit_note_outlined),
     _TypeEntry('time_band',         s.excelModuleTimeBand,          Icons.timelapse_outlined),
     _TypeEntry('salary_grade_band_rate', s.excelModuleBandRate,    Icons.payments_outlined),
     _TypeEntry('document_type',     s.excelModuleDocumentType,      Icons.folder_outlined),
