@@ -8362,4 +8362,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleTimeclock => 'Máy chấm công';
+
+  @override
+  String get excelModuleWorkCalendar => 'Lịch làm việc';
 }
