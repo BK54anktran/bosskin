@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-53 controller, 418 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+54 controller, 431 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -32,6 +32,7 @@
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 10 |
+| [PieceController](#piececontroller) | `/api/v1/piece` | 13 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 12 |
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
@@ -182,7 +183,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/company-settings` | PAYROLL_VIEW, COMPANY_SETTING_MANAGE | `get` |
-| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, TIME_BAND_MANAGE | `update` |
+| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, PIECE_MANAGE, TIME_BAND_MANAGE | `update` |
 
 ## ContractController
 
@@ -452,6 +453,26 @@
 | POST | `/api/v1/payrolls/{id}/recalculate` | PAYROLL_CREATE, PAYROLL_VIEW | `recalculate` |
 | GET | `/api/v1/payrolls/by-employee/{employeeId}` | PAYROLL_VIEW | `getByEmployee` |
 | GET | `/api/v1/payrolls/self` | ATTENDANCE_SELF | `getSelf` |
+
+## PieceController
+
+`backend/src/main/java/com/bosskin/controller/PieceController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/piece/products` | — | `products` |
+| POST | `/api/v1/piece/products` | — | `createProduct` |
+| PUT | `/api/v1/piece/products/{id}` | — | `updateProduct` |
+| DELETE | `/api/v1/piece/products/{id}` | — | `deleteProduct` |
+| POST | `/api/v1/piece/products/{id}/prices` | — | `addPrice` |
+| DELETE | `/api/v1/piece/products/{id}/prices/{priceId}` | — | `deletePrice` |
+| GET | `/api/v1/piece/entries` | — | `entries` |
+| POST | `/api/v1/piece/entries` | — | `createEntry` |
+| PUT | `/api/v1/piece/entries/{id}` | — | `updateEntry` |
+| DELETE | `/api/v1/piece/entries/{id}` | — | `deleteEntry` |
+| POST | `/api/v1/piece/entries/{id}/approve` | — | `approve` |
+| POST | `/api/v1/piece/entries/{id}/reject` | — | `reject` |
+| POST | `/api/v1/piece/entries/approve-bulk` | — | `approveBulk` |
 
 ## PositionController
 

@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-62 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+66 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -114,6 +114,15 @@
 | `PAYROLL_APPROVE` | Phê duyệt bảng lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `PAYROLL_PAY` | Đánh dấu đã thanh toán lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `TIME_BAND_MANAGE` | Bật / cấu hình khung giờ tính công (đơn giá theo khung ở bậc lương) | `PAYROLL_VIEW` | 5 | company_settings_screen, permission_labels |
+
+## PIECE
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `PIECE_SELF` | Ghi và xem sản lượng của chính mình |  |  |  |
+| `PIECE_VIEW` | Xem sản lượng của nhân viên (theo phạm vi phòng ban) |  |  |  |
+| `PIECE_EDIT` | Ghi hộ, sửa và duyệt sản lượng | `PIECE_VIEW` |  |  |
+| `PIECE_MANAGE` | Quản lý sản phẩm, đơn giá và bật / tắt lương theo sản phẩm | `PIECE_VIEW` | 1 |  |
 
 ## REPORT
 
