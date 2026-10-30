@@ -99,6 +99,7 @@ public class TimeBandDescriptor extends CatalogDescriptor<TimeBandDescriptor.Row
         if (d.getName() == null || d.getName().isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.name_required");
         if (d.getStartTime() == null || d.getStartTime().isBlank() || d.getEndTime() == null || d.getEndTime().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.time_invalid");
+        if (e == null) service.validateNewCode(companyId, d.getCode());
         TimeBandDTO.Upsert u = new TimeBandDTO.Upsert();
         u.setCode(d.getCode().trim());
         u.setName(d.getName().trim());

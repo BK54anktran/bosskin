@@ -58,6 +58,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     _TypeEntry('shift',             s.excelModuleShift,             Icons.schedule_outlined),
     _TypeEntry('shift_rotation',    s.excelModuleShiftRotation,     Icons.autorenew_outlined),
     _TypeEntry('time_band',         s.excelModuleTimeBand,          Icons.timelapse_outlined),
+    _TypeEntry('salary_grade_band_rate', s.excelModuleBandRate,    Icons.payments_outlined),
     _TypeEntry('document_type',     s.excelModuleDocumentType,      Icons.folder_outlined),
     _TypeEntry('work_calendar',     s.excelModuleWorkCalendar,      Icons.event_note_outlined),
     _TypeEntry('shift_assignment',  s.excelModuleShiftAssignment,   Icons.calendar_month_outlined),

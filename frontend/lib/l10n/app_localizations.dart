@@ -15437,6 +15437,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lịch làm việc'**
   String get excelModuleWorkCalendar;
+
+  /// No description provided for @excelModuleBandRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá theo khung giờ'**
+  String get excelModuleBandRate;
 }
 
 class _AppLocalizationsDelegate

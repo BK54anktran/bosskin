@@ -405,6 +405,8 @@ public class UniversalExcelService {
                 pending.getOrDefault("excel.sheet.formula_variable.list", Set.of()));
             com.bosskin.util.ImportContext.setPendingShiftCodes(
                 pending.getOrDefault("excel.sheet.shift.list", Set.of()));
+            com.bosskin.util.ImportContext.setPendingBandCodes(
+                pending.getOrDefault("excel.sheet.time_band.list", Set.of()));
 
             for (ExcelEntityDescriptor<?> desc : descriptors) {
                 if (!desc.importable()) continue;
@@ -462,6 +464,7 @@ public class UniversalExcelService {
         Map.entry("error.work_location.not_found|", new String[]{"excel.sheet.work_location.list", "excel.col.workLocation.code"}),
         Map.entry("error.grade.not_found|", new String[]{"excel.sheet.salary_grade.list", "excel.col.grade.code"}),
         Map.entry("error.import.manager_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+        Map.entry("error.time_band.code_not_found|", new String[]{"excel.sheet.time_band.list", "excel.col.timeBand.code"}),
         Map.entry("~formula_variable_names", new String[]{"excel.sheet.formula_variable.list", "excel.col.variable.name"}));
 
     /** Sheet key → mã (viết hoa) mà file sẽ tạo / cập nhật bằng CREATE hoặc MERGE. */

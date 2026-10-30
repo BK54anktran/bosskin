@@ -195,6 +195,16 @@ public class TimeBandService {
         return List.of(code, code + "_OT", code + "_RATE");
     }
 
+    /** Kiểm mã khung MỚI như lúc tạo (định dạng, trùng khung khác, trùng tên biến / từ khoá) — để xem trước nhập Excel bắt lỗi như nhập thật. */
+    // Không @Transactional: ném lỗi qua ranh giới giao dịch tham gia sẽ đánh dấu cả lượt nhập là chỉ-rollback
+    public void validateNewCode(Long companyId, String rawCode) {
+        String code = normalizeCode(rawCode);
+        if (repo.existsByCompanyIdAndCodeIgnoreCase(companyId, code)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.time_band.code_duplicate|" + code);
+        }
+        checkNameFree(companyId, code);
+    }
+
     private static String normalizeCode(String raw) {
         String code = raw == null ? "" : raw.trim().toUpperCase(Locale.ROOT);
         if (!CODE.matcher(code).matches()) {
