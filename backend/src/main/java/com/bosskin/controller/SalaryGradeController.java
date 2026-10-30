@@ -31,6 +31,7 @@ public class SalaryGradeController {
     private final DepartmentRepository departmentRepo;
     private final EmployeeRepository employeeRepo;
     private final EmployeeJobHistoryRepository jobHistoryRepo;
+    private final com.bosskin.repository.CompanyRepository companyRepo;
 
     @GetMapping
     public ResponseEntity<List<SalaryGradeDTO>> list(
@@ -72,7 +73,7 @@ public class SalaryGradeController {
                 : gradeRepo.findByCompanyIdAndDepartmentIsNullAndCode(companyId, body.getCode()).isPresent();
         if (duplicate) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.salary_grade.duplicate_code");
 
-        if (payType == SalaryGrade.PayType.PIECE) requirePieceActive(company);
+        if (payType == SalaryGrade.PayType.PIECE) requirePieceActive(companyId);
         SalaryGrade grade = SalaryGrade.builder()
                 .company(company)
                 .department(department)
@@ -104,7 +105,7 @@ public class SalaryGradeController {
             } catch (Exception e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.salary_grade.invalid_pay_type");
             }
-            if (newType == SalaryGrade.PayType.PIECE && grade.getPayType() != SalaryGrade.PayType.PIECE) requirePieceActive(user.getCompany());
+            if (newType == SalaryGrade.PayType.PIECE && grade.getPayType() != SalaryGrade.PayType.PIECE) requirePieceActive(user.getCompany().getId());
             grade.setPayType(newType);
         }
         if (body.getPieceCoefficient() != null) grade.setPieceCoefficient(pieceCoefficientOf(body.getPieceCoefficient(), grade.getPieceCoefficient()));
@@ -142,8 +143,9 @@ public class SalaryGradeController {
     }
 
     /** Loại "theo sản phẩm" chỉ chọn được khi công ty bật lương theo sản phẩm (V68). */
-    private static void requirePieceActive(Company company) {
-        if (company == null || !company.pieceActive()) {
+    private void requirePieceActive(Long companyId) {
+        // công ty của người dùng là LAZY — nạp lại bằng repository
+        if (!companyRepo.findById(companyId).map(Company::pieceActive).orElse(false)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.piece.disabled");
         }
     }
