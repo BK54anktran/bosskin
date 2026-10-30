@@ -1,9 +1,11 @@
 <p class="lead">Monthly payroll has three error-prone parts: totalling attendance correctly, calculating social insurance and personal income tax (PIT) with the right parameters, and issuing a payslip to everyone. This article explains how BossKin does these, what the company can configure, and what an accountant should still check.</p>
 
 <h2 id="pay-types">Pay grades: pay by day, hour or month</h2>
+<p>BossKin pays by day, by hour or by month depending on the employee's pay grade, and each grade carries a rate. For a monthly grade the daily rate equals the monthly salary divided by the standard working days, and unpaid leave or joining mid-month is deducted using the standard days in the formula.</p>
 <p>Every employee belongs to a pay grade, and each grade is a way of paying: <strong>per day</strong>, <strong>per hour</strong> or <strong>per month</strong>, with a rate. For a monthly grade the daily rate equals the monthly salary divided by the standard working days; unpaid leave or joining mid-month is deducted against the standard days in the formula. If the company pays different rates at different times of the day, turn on “Time bands” and enter a rate for each band (for example, a higher rate at night).</p>
 
 <h2 id="formulas">Formulas the company sets itself</h2>
+<p>Each pay grade has two company-defined formulas: GROSS for total pay and NET for take-home pay, each effective from a date. They are written with system variables, arithmetic, <code>IF</code>, <code>ROUND</code> and the tax function <code>PIT_VN</code>; if a formula fails, the system names the person and the variable that caused it.</p>
 <p>Each pay grade has two formulas, <strong>GROSS</strong> (total pay) and <strong>NET</strong> (take-home), effective from a date. They are written with variables, arithmetic, <code>IF</code>, <code>ROUND</code> and the tax function <code>PIT_VN</code>. For example:</p>
 <pre>GROSS:  CONTRACT_SALARY * PRESENT_DAYS / STANDARD_WORK_DAYS + CONTRACT_ALLOWANCE + BONUS
 NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
@@ -12,13 +14,24 @@ NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
 {{img:/help/img/salary-formulas.webp|The list of Gross and Net pay formulas for two pay grades|Gross and Net formulas for two pay grades in the Pay formulas tab (sample data).}}
 
 <h2 id="insurance">Social, health and unemployment insurance</h2>
-<p>The employee's share is calculated at these rates: social insurance 8%, health insurance 1.5%, unemployment insurance 1%, on the insurance salary (with a floor and ceiling from the parameters in force). The insurance salary follows the contract: a specific amount if the contract states one, otherwise salary plus the allowances that are subject to insurance. The employer's share is also calculated so the payslip export has “Employer insurance” and “Total cost” columns; those rates are set in Company settings and are not deducted from the employee's pay.</p>
+<p>The employee's default contributions are social insurance 8%, health insurance 1.5% and unemployment insurance 1% of the insurance salary, with a floor and ceiling from the parameters in force. The employer's defaults are 17.5%, 3% and 1%; the company can change them, and they are not deducted from the employee's pay.</p>
+<p>The insurance salary follows the contract: a specific amount if the contract states one, otherwise salary plus the allowances that are subject to insurance. The employer's share is also calculated so the payslip export has “Employer insurance” and “Total cost” columns; those rates are set in Company settings and are not deducted from the employee's pay.</p>
+
+<div class="table-wrap"><table><caption>Default insurance contribution rates in BossKin</caption><thead><tr><th scope="col">Item</th><th scope="col">Employee</th><th scope="col">Employer (default)</th></tr></thead><tbody><tr><th scope="row">Social insurance</th><td data-label="Employee">8%</td><td data-label="Employer (default)">17.5%</td></tr><tr><th scope="row">Health insurance</th><td data-label="Employee">1.5%</td><td data-label="Employer (default)">3%</td></tr><tr><th scope="row">Unemployment insurance</th><td data-label="Employee">1%</td><td data-label="Employer (default)">1%</td></tr><tr><th scope="row">Total</th><td data-label="Employee">10.5%</td><td data-label="Employer (default)">21.5%</td></tr></tbody></table></div>
+<p>The employer's share is a BossKin default; the company changes it in Company settings (0–50%) and it is not deducted from the employee's pay. The insurance salary has a floor and ceiling from the parameters in force; accountants should check them against current regulations before applying.</p>
 
 <h2 id="tax">Progressive personal income tax</h2>
-<p>PIT is calculated on the progressive scale after deducting insurance and the family deductions: the <strong>personal deduction</strong> and the <strong>dependent deduction</strong>. Dependents are recorded on the employee's profile (relationship, tax code, months in which the deduction applies), and BossKin counts the dependents who are deductible for the payslip's month.</p>
+<p>Personal income tax is calculated on a progressive scale after deducting insurance, the personal deduction and the dependent deduction. The parameters in use from 1 January 2026 are a personal deduction of 15,500,000 VND and a dependent deduction of 6,200,000 VND per month, with a 5-bracket scale from 5% to 35%.</p>
+<p>Dependents are recorded on the employee's profile (relationship, tax code, months in which the deduction applies), and BossKin counts the dependents who are deductible for the payslip's month.</p>
 <p>An important point: <strong>deduction amounts, tax brackets and insurance ceilings are not hard-coded in formulas</strong>. They live in a table of parameters by effective date, maintained by the system administrator according to the regulations, and each pay period uses the parameters in force on its last day. When regulations change you do not have to edit the formula of every pay grade.</p>
 
+<h3>Tax scale and deductions in use (effective 1 January 2026)</h3>
+<div class="table-wrap"><table><caption>Five-bracket monthly progressive PIT scale</caption><thead><tr><th scope="col">Monthly taxable income</th><th scope="col">Tax rate</th></tr></thead><tbody><tr><th scope="row">Up to 10 million VND</th><td data-label="Tax rate">5%</td></tr><tr><th scope="row">Over 10 to 30 million VND</th><td data-label="Tax rate">10%</td></tr><tr><th scope="row">Over 30 to 60 million VND</th><td data-label="Tax rate">20%</td></tr><tr><th scope="row">Over 60 to 100 million VND</th><td data-label="Tax rate">30%</td></tr><tr><th scope="row">Over 100 million VND</th><td data-label="Tax rate">35%</td></tr></tbody></table></div>
+<div class="table-wrap"><table><caption>Family deductions per month</caption><thead><tr><th scope="col">Deduction</th><th scope="col">Amount per month</th></tr></thead><tbody><tr><th scope="row">Personal</th><td data-label="Amount per month">15,500,000 VND</td></tr><tr><th scope="row">Each dependent</th><td data-label="Amount per month">6,200,000 VND</td></tr></tbody></table></div>
+<p><strong>Legal basis and effective date:</strong> the parameters in BossKin's table take effect from 1 January 2026 and are recorded under Resolution 110/2025/UBTVQH15 (deduction amounts) and the Personal Income Tax Law 109/2025/QH15 (five-bracket scale). The system administrator updates this table when regulations change; accountants should check the original texts.</p>
+
 <h2 id="workflow">The monthly workflow</h2>
+<p>Monthly payroll has five steps: approve attendance and lock the period, create payslips by month or date range, check and adjust the draft by hand, approve and mark as paid, then let employees view payslips on their phones. Nobody can approve, edit or pay their own payslip.</p>
 <ol>
   <li><strong>Approve attendance and lock the period.</strong> Payslips only count approved attendance.</li>
   <li><strong>Create payslips</strong> by month or by any date range (up to 93 days, not overlapping another payslip of the same employee); choose employees and create them.</li>
@@ -30,9 +43,11 @@ NET:    GROSS - TOTAL_INSURANCE - PIT</pre>
 {{img:/assets/dt-phieu-luong.webp|An employee's payslip on the phone|The payslip an employee sees on the phone (sample data).}}
 
 <h2 id="calendar">Standard days and public holidays</h2>
+<p>When “Standard days from the work calendar” is on, the period's standard days follow the company calendar: full days, half days, days off, paid public holidays and swapped workdays, and each department can use its own calendar. When it is off, standard days are a fixed number set by the company.</p>
 <p>When “Standard days from the work calendar” is on, the period's standard days follow the company calendar: full days, half days, days off, paid public holidays and swapped workdays. Each department can use its own calendar (for example, a workshop working Saturday mornings). When it is off, the standard days are a fixed number the company sets. Sample public holidays are prepared by the system administrator, and the company can adjust them to the annual announcement.</p>
 
 <h2 id="notes">Things to keep in mind</h2>
+<p>Keep in mind that BossKin is a support tool, not accounting or tax advice, so the company must still check results before paying or filing; run in parallel for one or two periods when switching systems, and remember that correct attendance data is what makes payroll correct.</p>
 <ul>
   <li><strong>This is a support tool, not accounting or tax advice.</strong> The company still has to check results before paying or filing.</li>
   <li><strong>Run in parallel for 1–2 periods</strong> when moving from another system and compare person by person; see <a href="/en/import-employee-data-from-excel/">moving data from Excel</a>.</li>

@@ -4,7 +4,10 @@
 <p>Công ty tạo các loại nghỉ: phép năm, nghỉ ốm, việc riêng, nghỉ không lương… Mỗi loại có đơn vị (<strong>ngày hoặc giờ</strong>), có lương hay không, và <strong>có trừ quỹ phép hay không</strong> (tắt với loại như nghỉ không lương).</p>
 <p>Số ngày phép được lưu theo <strong>quỹ phép</strong>. Một quỹ có thể là quỹ chung dùng cho mọi loại có trừ quỹ, hoặc quỹ riêng cho một loại nghỉ. Ngay khi nhân viên tạo đơn, BossKin trừ phép vào quỹ riêng của loại đó trước, rồi mới trừ quỹ chung; nhờ vậy số dư luôn phản ánh cả những đơn đang chờ duyệt. Mỗi quỹ có thể có thời gian hiệu lực, hết hạn thì không dùng được nữa.</p>
 
+<div class="table-wrap"><table><caption>Thuộc tính của một loại nghỉ phép và ảnh hưởng</caption><thead><tr><th scope="col">Thuộc tính</th><th scope="col">Lựa chọn</th><th scope="col">Ảnh hưởng</th></tr></thead><tbody><tr><th scope="row">Đơn vị</th><td data-label="Lựa chọn">Ngày hoặc giờ</td><td data-label="Ảnh hưởng">Quyết định đơn nghỉ tính theo ngày hay theo giờ; nghỉ theo giờ không tính giờ nghỉ giữa ca</td></tr><tr><th scope="row">Có lương</th><td data-label="Lựa chọn">Có lương hoặc không lương</td><td data-label="Ảnh hưởng">Số ngày nghỉ có lương / không lương đi vào bảng lương qua biến hệ thống</td></tr><tr><th scope="row">Trừ quỹ phép</th><td data-label="Lựa chọn">Có hoặc không</td><td data-label="Ảnh hưởng">Loại có trừ quỹ phải còn đủ số dư mới tạo được đơn; tắt với loại như nghỉ không lương</td></tr><tr><th scope="row">Quỹ phép dùng</th><td data-label="Lựa chọn">Quỹ riêng của loại hoặc quỹ chung</td><td data-label="Ảnh hưởng">Trừ quỹ riêng trước, rồi mới trừ quỹ chung; mỗi quỹ có thể có thời gian hiệu lực</td></tr></tbody></table></div>
+
 <h2 id="cong-phep">Cộng phép tự động và cấp thủ công</h2>
+<p>Phép được cộng tự động theo quy tắc hằng tháng hoặc hằng năm theo thâm niên, hệ thống chạy mỗi đêm, hoặc cấp thủ công khi nhập số dư đầu kỳ, thưởng phép hay bù phép. Khi chuyển hệ thống, hãy nhập số ngày còn được nghỉ chứ không phải số được cấp cả năm, bằng Excel.</p>
 <ul>
   <li><strong>Cộng tự động:</strong> đặt quy tắc cộng phép hằng tháng hoặc hằng năm theo thâm niên; hệ thống chạy mỗi đêm.</li>
   <li><strong>Cấp thủ công:</strong> dùng khi nhập số dư đầu kỳ, thưởng phép hoặc bù phép; chọn nhân viên, quỹ, số lượng, thời gian hiệu lực và ghi chú.</li>
@@ -21,7 +24,7 @@
 </ul>
 
 <h2 id="duyet-don">Duyệt đơn: một bước hoặc hai bước</h2>
-<p>Có hai chế độ duyệt, chọn ở Cài đặt công ty:</p>
+<p>Đơn nghỉ phép có hai chế độ duyệt chọn ở Cài đặt công ty: theo quyền và phạm vi phòng ban, người có quyền duyệt thẳng; hoặc hai bước, quản lý trực tiếp duyệt trước rồi nhân sự duyệt cuối. Duyệt giữ nguyên số phép đã trừ, từ chối hoặc huỷ thì phép được hoàn lại.</p>
 <ul>
   <li><strong>Theo quyền và phạm vi:</strong> người có quyền duyệt nghỉ phép trong phạm vi phòng ban của mình duyệt thẳng.</li>
   <li><strong>Quản lý trực tiếp duyệt trước, rồi nhân sự:</strong> đơn mang nhãn “Chờ quản lý” cho tới khi quản lý trực tiếp của nhân viên duyệt bước 1; nhân sự duyệt cuối. Quản lý nhận thông báo đẩy khi có đơn mới, và có màn riêng để duyệt đơn của nhóm mình.</li>
@@ -30,9 +33,11 @@
 {{img:/assets/man-nghi-phep.webp|Danh sách yêu cầu nghỉ phép với các nút Duyệt, Từ chối và Hủy yêu cầu|Danh sách yêu cầu phép: đơn chờ duyệt có nút Duyệt, Từ chối, Hủy yêu cầu (dữ liệu minh hoạ).}}
 
 <h2 id="so-tru-hoan">Sổ trừ / hoàn: đối soát được từng ngày phép</h2>
+<p>Sổ trừ / hoàn ghi lại mỗi lần trừ phép trên từng quỹ theo đơn gốc nên đối soát được từng ngày phép. Khi đơn bị từ chối hoặc huỷ, kể cả đơn đã duyệt, phép được hoàn đúng các quỹ đã trừ, quỹ trừ sau hoàn trước, xem ở tab “Sổ trừ / hoàn” của nhân viên.</p>
 <p>Mỗi lần trừ phép, BossKin ghi lại phần trừ trên từng quỹ theo đơn gốc. Khi đơn bị <strong>từ chối</strong> hoặc <strong>huỷ</strong> (kể cả đơn đã duyệt), phép được <strong>hoàn đúng các quỹ đã trừ</strong> (quỹ trừ sau được hoàn trước). Ở lịch sử phép của từng nhân viên có tab “Sổ trừ / hoàn” cho thấy mỗi đơn đã trừ hay hoàn bao nhiêu, ở quỹ nào, nên khi có thắc mắc về số dư bạn lần ra ngay nguyên nhân.</p>
 
 <h2 id="lien-ket">Liên quan đến chấm công và lương</h2>
+<p>Nghỉ phép liên quan trực tiếp đến chấm công và lương: ngày nghỉ đã duyệt không bị tính là vắng mặt trong thông báo cho quản lý, số ngày nghỉ có lương hoặc không lương đi vào bảng lương qua biến hệ thống, và ngày lễ cùng lịch làm việc quyết định ngày nào được tính là ngày nghỉ.</p>
 <ul>
   <li>Ngày nghỉ đã duyệt không bị tính là vắng mặt trong thông báo cho quản lý.</li>
   <li>Số ngày nghỉ có lương / không lương đi vào bảng lương qua biến hệ thống, xem <a href="/tinh-luong-bhxh-thue-tncn/">tính lương</a>.</li>
