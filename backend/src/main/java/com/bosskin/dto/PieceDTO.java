@@ -104,6 +104,15 @@ public final class PieceDTO {
         private boolean canReview;
     }
 
+    /** Nhân viên ở bậc theo sản phẩm mà người gọi ghi được sản lượng (chính mình hoặc trong phạm vi PIECE_EDIT). */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class EmployeeOption {
+        private Long id;
+        private String code;
+        private String name;
+        private String departmentName;
+    }
+
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class EntryPage {
         private List<EntryResponse> content;

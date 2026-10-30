@@ -66,6 +66,11 @@ public class PieceController {
         return piece.deletePrice(user, id, priceId);
     }
 
+    @GetMapping("/employees")
+    public List<PieceDTO.EmployeeOption> employees(@AuthenticationPrincipal User user) {
+        return piece.employeeOptions(user);
+    }
+
     @GetMapping("/entries")
     public PieceDTO.EntryPage entries(@AuthenticationPrincipal User user,
                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

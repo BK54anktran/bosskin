@@ -214,6 +214,20 @@ public class PieceService {
 
     // ── Sản lượng ───────────────────────────────────────────────────────────
 
+    /** Nhân viên đang làm, ở bậc theo sản phẩm, mà người gọi ghi được sản lượng (hộp chọn ở hộp "Ghi sản lượng"). */
+    @Transactional(readOnly = true)
+    public List<PieceDTO.EmployeeOption> employeeOptions(User user) {
+        Long companyId = requireEnabled(user);
+        return employees.findByCompanyId(companyId).stream()
+            .filter(e -> e.getStatus() != Employee.Status.INACTIVE)
+            .filter(e -> e.getSalaryGrade() != null && e.getSalaryGrade().getPayType() == SalaryGrade.PayType.PIECE)
+            .filter(e -> canWrite(user, e))
+            .sorted(Comparator.comparing(e -> fold(e.getFullName())))
+            .map(e -> PieceDTO.EmployeeOption.builder().id(e.getId()).code(e.getEmployeeCode()).name(e.getFullName())
+                .departmentName(e.getDepartment() == null ? null : e.getDepartment().getName()).build())
+            .toList();
+    }
+
     @Transactional(readOnly = true)
     public PieceDTO.EntryPage listEntries(User user, LocalDate from, LocalDate to, Long employeeId, Long departmentId,
                                           Long productId, String status, String keyword, int page, int size) {
