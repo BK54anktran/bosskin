@@ -20,6 +20,7 @@ import 'trial_requests_tab.dart';
 import 'system_admins_tab.dart';
 import 'tax_policies_tab.dart';
 import 'holiday_templates_tab.dart';
+import 'server_logs_tab.dart';
 import '../../../core/utils/company_currency_utils.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -55,7 +56,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final now = companyNow();
     _selectedYear  = now.year;
     _selectedMonth = now.month;
-    _tabCtrl = TabController(length: 6, vsync: this);
+    _tabCtrl = TabController(length: 7, vsync: this);
     _dio = Dio(BaseOptions(
       baseUrl: ServerConfig.adminUrl,
       connectTimeout: const Duration(seconds: 30),
@@ -593,6 +594,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             Tab(icon: const Icon(Icons.admin_panel_settings_outlined, size: 18), text: s.adminTabSystemAdmins),
             Tab(icon: const Icon(Icons.receipt_long_outlined, size: 18), text: s.adminTabTaxPolicies),
             Tab(icon: const Icon(Icons.event_outlined, size: 18), text: s.adminTabHolidays),
+            Tab(icon: const Icon(Icons.description_outlined, size: 18), text: s.adminTabLogs),
           ],
         ),
         actions: [
@@ -619,6 +621,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           SystemAdminsTab(dio: _dio),
           TaxPoliciesTab(dio: _dio),
           HolidayTemplatesTab(dio: _dio),
+          ServerLogsTab(dio: _dio),
         ],
       ),
     );

@@ -15215,6 +15215,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã gán {created} người, bỏ qua {skipped}'**
   String kpiAssignSkippedTitle(String created, String skipped);
+
+  /// No description provided for @adminTabLogs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký máy chủ'**
+  String get adminTabLogs;
+
+  /// No description provided for @adminLogsNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chủ chưa ghi log ra file'**
+  String get adminLogsNone;
+
+  /// No description provided for @adminLogsDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải về'**
+  String get adminLogsDownload;
+
+  /// No description provided for @adminLogsSearch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm'**
+  String get adminLogsSearch;
+
+  /// No description provided for @adminLogsSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã request hoặc chữ cần tìm'**
+  String get adminLogsSearchHint;
+
+  /// No description provided for @adminLogsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bản ghi khớp'**
+  String get adminLogsEmpty;
 }
 
 class _AppLocalizationsDelegate

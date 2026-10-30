@@ -8264,4 +8264,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String kpiAssignSkippedTitle(String created, String skipped) {
     return 'Assigned $created, skipped $skipped';
   }
+
+  @override
+  String get adminTabLogs => 'Server logs';
+
+  @override
+  String get adminLogsNone => 'The server is not writing logs to a file';
+
+  @override
+  String get adminLogsDownload => 'Download';
+
+  @override
+  String get adminLogsSearch => 'Search';
+
+  @override
+  String get adminLogsSearchHint => 'Request ID or text to find';
+
+  @override
+  String get adminLogsEmpty => 'No matching entries';
 }

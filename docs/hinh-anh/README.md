@@ -114,3 +114,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-30 | san-luong | Sản lượng của nhân viên | phone 390×844 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [m_self.webp](2026-10-30-san-luong/m_self.webp) |
 | 2026-10-30 | san-luong | Sản lượng của nhân viên | desktop 1280×800 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [d_self_dlg.webp](2026-10-30-san-luong/d_self_dlg.webp) |
 | 2026-10-30 | san-luong | Sản lượng của nhân viên | phone 390×844 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [m_self_dlg.webp](2026-10-30-san-luong/m_self_dlg.webp) |
+| 2026-10-30 | nhat-ky-may-chu | Quản trị hệ thống > Nhật ký máy chủ | desktop 1280×800 | Tab tải file log và tìm theo mã request (desktop) | [c-1280x800.webp](2026-10-30-nhat-ky-may-chu/c-1280x800.webp) |
+| 2026-10-30 | nhat-ky-may-chu | Quản trị hệ thống > Nhật ký máy chủ | phone 390×844 | Tab tải file log và tìm theo mã request (điện thoại 390x844) | [e-390.webp](2026-10-30-nhat-ky-may-chu/e-390.webp) |
