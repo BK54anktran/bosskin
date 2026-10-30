@@ -48,6 +48,7 @@ class AppRoutes {
   static const String quickSetup = '/quick-setup';
   static const String timeclock = '/timeclock';
   static const String kpi = '/kpi';
+  static const String piece = '/piece';
 
   // Admin routes
   static const String adminLogin = '/admin/login';

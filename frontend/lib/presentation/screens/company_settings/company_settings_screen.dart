@@ -83,6 +83,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
 
   bool get _canManageKpi => _has('KPI') && (AuthService.instance.currentUser?.can('KPI_MANAGE') ?? false);
 
+  bool get _canManagePiece => _has('PIECE') && (AuthService.instance.currentUser?.can('PIECE_MANAGE') ?? false);
+
   bool _has(String feature) => AuthService.instance.currentUser?.hasFeature(feature) ?? true;
 
   final _contractWarningCtrl = TextEditingController(text: '30');
@@ -99,6 +101,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _shiftRegistrationEnabled = false;
   bool _workflowEnabled = true;
   bool _kpiEnabled = false;
+  bool _pieceEnabled = false;
   bool _shiftLocationEnabled = false;
   /// V38: khung giờ tính công — bật (đang chỉnh) / đã lưu trên máy chủ (mới quản lý được khung).
   bool _timeBandEnabled = false;
@@ -194,6 +197,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _shiftRegistrationEnabled = (data['shiftRegistration'] as Map?)?['enabled'] == true;
         _workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false;
         _kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true;
+        _pieceEnabled = (data['piece'] as Map?)?['enabled'] == true;
         _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
         _timeBandEnabled = (data['timeBand'] as Map?)?['enabled'] == true;
         _timeBandSaved = _timeBandEnabled;
@@ -358,6 +362,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         'shiftLocation': {'enabled': _shiftLocationEnabled},
         if (_canManageTimeBand) 'timeBand': {'enabled': _timeBandEnabled},
         if (_canManageKpi) 'kpi': {'enabled': _kpiEnabled},
+        if (_canManagePiece) 'piece': {'enabled': _pieceEnabled},
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -711,6 +716,18 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                         value: _kpiEnabled,
                         onChanged: (v) => setState(() => _kpiEnabled = v),
                         title: Text(s.kpiSettingEnabled),
+                      ),
+                    ],
+                  ),
+                  if (_canManagePiece)
+                  CollapsibleCard(
+                    title: s.pieceTitle,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _pieceEnabled,
+                        onChanged: (v) => setState(() => _pieceEnabled = v),
+                        title: Text(s.pieceSettingEnabled),
                       ),
                     ],
                   ),

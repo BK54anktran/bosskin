@@ -6826,6 +6826,189 @@ class AppLocalizationsEn extends AppLocalizations {
       'Piece-rate pay (products, unit prices, output, variables for payroll formulas)';
 
   @override
+  String get pieceTitle => 'Output';
+
+  @override
+  String get pieceSettingEnabled => 'Enable piece-rate pay for the company';
+
+  @override
+  String get pieceTabEntries => 'Output';
+
+  @override
+  String get pieceTabProducts => 'Products & unit prices';
+
+  @override
+  String get pieceAddEntry => 'Record output';
+
+  @override
+  String get pieceEditEntry => 'Edit output';
+
+  @override
+  String get pieceDeleteEntryConfirm => 'Delete this output record?';
+
+  @override
+  String get pieceNoEntries => 'No output recorded yet';
+
+  @override
+  String get pieceSearchEmployee => 'Search employee';
+
+  @override
+  String get pieceProduct => 'Product';
+
+  @override
+  String get pieceQuantity => 'Quantity';
+
+  @override
+  String get pieceAmount => 'Amount';
+
+  @override
+  String get pieceFillAll => 'Please fill in all required fields';
+
+  @override
+  String get pieceRejectTitle => 'Reject output';
+
+  @override
+  String get pieceRejectReason => 'Rejection reason';
+
+  @override
+  String get pieceApproveAll => 'Approve all pending';
+
+  @override
+  String get pieceApproveAllConfirm =>
+      'Approve all pending output in the selected date range?';
+
+  @override
+  String pieceApproveAllDone(int approved, int skipped) {
+    return 'Approved $approved records, skipped $skipped';
+  }
+
+  @override
+  String get pieceAddProduct => 'Add product';
+
+  @override
+  String get pieceEditProduct => 'Edit product';
+
+  @override
+  String get pieceNoProducts => 'No products yet';
+
+  @override
+  String get pieceDeleteProductConfirm => 'Delete this product?';
+
+  @override
+  String get pieceProductCode => 'Product code';
+
+  @override
+  String get pieceProductName => 'Product name';
+
+  @override
+  String get pieceProductUnit => 'Unit';
+
+  @override
+  String get pieceProductActive => 'Active';
+
+  @override
+  String get pieceInactive => 'Inactive';
+
+  @override
+  String get piecePrices => 'Unit prices';
+
+  @override
+  String get piecePrice => 'Unit price';
+
+  @override
+  String get pieceNoPrice => 'No unit price yet';
+
+  @override
+  String get pieceEffectiveFrom => 'Effective from';
+
+  @override
+  String get pieceAddPrice => 'Add unit price';
+
+  @override
+  String get payTypePiece => 'Piece';
+
+  @override
+  String get payPieceShort => 'Piece';
+
+  @override
+  String get pieceCoefficient => 'Piece-rate coefficient';
+
+  @override
+  String get pieceCoefficientInvalid =>
+      'The coefficient must be greater than 0 and at most 10';
+
+  @override
+  String pieceGradeCoefficient(String coef) {
+    return 'Coefficient $coef';
+  }
+
+  @override
+  String get permModulePiece => 'Output';
+
+  @override
+  String get permUiPieceSelf => 'My output menu';
+
+  @override
+  String get permDescPieceSelf => 'Record and view your own output';
+
+  @override
+  String get permUiPieceView => 'View employee output';
+
+  @override
+  String get permDescPieceView =>
+      'View employees\' output within the department scope';
+
+  @override
+  String get permUiPieceEdit => 'Record for others and approve output';
+
+  @override
+  String get permDescPieceEdit =>
+      'Record on behalf of, edit, approve and reject output of employees in the department scope';
+
+  @override
+  String get permUiPieceManage => 'Manage products and unit prices';
+
+  @override
+  String get permDescPieceManage =>
+      'Manage products, unit prices and turn piece-rate pay on / off';
+
+  @override
+  String get notifCatPieceTitle => 'Output';
+
+  @override
+  String get notifCatPieceDesc => 'When your output is approved or rejected';
+
+  @override
+  String get auditActPieceProductCreate => 'Add product';
+
+  @override
+  String get auditActPieceProductUpdate => 'Edit product';
+
+  @override
+  String get auditActPieceProductDelete => 'Delete product';
+
+  @override
+  String get auditActPiecePriceCreate => 'Add product unit price';
+
+  @override
+  String get auditActPiecePriceDelete => 'Delete product unit price';
+
+  @override
+  String get auditActPieceEntryCreate => 'Record output';
+
+  @override
+  String get auditActPieceEntryUpdate => 'Edit output';
+
+  @override
+  String get auditActPieceEntryDelete => 'Delete output';
+
+  @override
+  String get auditActPieceEntryApprove => 'Approve output';
+
+  @override
+  String get auditActPieceEntryReject => 'Reject output';
+
+  @override
   String get kpiTitle => 'KPI';
 
   @override

@@ -16,6 +16,7 @@ class CompanyFeatureService extends ChangeNotifier {
   bool _punchNote = true;
   bool _workflow = true;
   bool _kpi = false;
+  bool _piece = false;
 
   bool get shiftRegistration => _shiftRegistration;
 
@@ -34,6 +35,9 @@ class CompanyFeatureService extends ChangeNotifier {
   /// V65: công ty bật KPI (công tắc + tính năng KPI; mặc định tắt).
   bool get kpi => _kpi;
 
+  /// V68: công ty bật lương theo sản phẩm (công tắc + tính năng PIECE; mặc định tắt) — Bậc lương có loại "theo sản phẩm".
+  bool get piece => _piece;
+
   Future<void> refresh() async {
     final user = AuthService.instance.currentUser;
     bool enabled = false;
@@ -42,6 +46,7 @@ class CompanyFeatureService extends ChangeNotifier {
     bool noteEnabled = _punchNote;
     bool workflowEnabled = _workflow;
     bool kpiEnabled = false;
+    bool pieceEnabled = false;
     if (user != null && !user.isSystemAdmin) {
       try {
         final data = await _repo.get();
@@ -52,16 +57,18 @@ class CompanyFeatureService extends ChangeNotifier {
         noteEnabled = (data['attendance'] as Map?)?['punchNoteEnabled'] != false;
         workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false && user.hasFeature('WORKFLOW');
         kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true && user.hasFeature('KPI');
+        pieceEnabled = (data['piece'] as Map?)?['enabled'] == true && user.hasFeature('PIECE');
       } catch (_) {}
     }
     if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || bandEnabled != _timeBand || noteEnabled != _punchNote
-        || workflowEnabled != _workflow || kpiEnabled != _kpi) {
+        || workflowEnabled != _workflow || kpiEnabled != _kpi || pieceEnabled != _piece) {
       _shiftRegistration = enabled;
       _shiftLocation = locationEnabled;
       _timeBand = bandEnabled;
       _punchNote = noteEnabled;
       _workflow = workflowEnabled;
       _kpi = kpiEnabled;
+      _piece = pieceEnabled;
       notifyListeners();
     }
   }

@@ -99,3 +99,14 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-28 | kpi-gan-nhieu-nhan-vien | KPI - Gán nhân viên | phone 390×844 | Hộp gán nhân viên chọn nhiều người | [m_assign.webp](2026-10-28-kpi-gan-nhieu-nhan-vien/m_assign.webp) |
 | 2026-10-28 | kpi-gan-nhieu-nhan-vien | KPI - Gán nhân viên | phone 390×844 | Hộp gán nhân viên chọn nhiều người | [m_assign2.webp](2026-10-28-kpi-gan-nhieu-nhan-vien/m_assign2.webp) |
 | 2026-10-28 | kpi-gan-nhieu-nhan-vien | KPI - Gán nhân viên | desktop 1280×800 | Hộp gán nhân viên chọn nhiều người | [d_assign.webp](2026-10-28-kpi-gan-nhieu-nhan-vien/d_assign.webp) |
+| 2026-10-30 | san-luong | Sản lượng | desktop 1280×800 | Danh sách sản lượng: lọc theo ngày / trạng thái, duyệt, từ chối | [d_entries.webp](2026-10-30-san-luong/d_entries.webp) |
+| 2026-10-30 | san-luong | Sản lượng | phone 390×844 | Danh sách sản lượng: lọc theo ngày / trạng thái, duyệt, từ chối | [m_entries.webp](2026-10-30-san-luong/m_entries.webp) |
+| 2026-10-30 | san-luong | Ghi sản lượng | desktop 1280×800 | Hộp ghi sản lượng | [d_entry_dialog.webp](2026-10-30-san-luong/d_entry_dialog.webp) |
+| 2026-10-30 | san-luong | Ghi sản lượng | phone 390×844 | Hộp ghi sản lượng | [m_entry_dialog.webp](2026-10-30-san-luong/m_entry_dialog.webp) |
+| 2026-10-30 | san-luong | Sản phẩm & đơn giá | desktop 1280×800 | Danh mục sản phẩm và hộp sửa sản phẩm kèm mốc đơn giá | [d_products.webp](2026-10-30-san-luong/d_products.webp) |
+| 2026-10-30 | san-luong | Sản phẩm & đơn giá | phone 390×844 | Danh mục sản phẩm và hộp sửa sản phẩm kèm mốc đơn giá | [m_products.webp](2026-10-30-san-luong/m_products.webp) |
+| 2026-10-30 | san-luong | Sản phẩm & đơn giá | desktop 1280×800 | Danh mục sản phẩm và hộp sửa sản phẩm kèm mốc đơn giá | [d_product_edit.webp](2026-10-30-san-luong/d_product_edit.webp) |
+| 2026-10-30 | san-luong | Sản phẩm & đơn giá | phone 390×844 | Danh mục sản phẩm và hộp sửa sản phẩm kèm mốc đơn giá | [m_product_dialog.webp](2026-10-30-san-luong/m_product_dialog.webp) |
+| 2026-10-30 | san-luong | Bậc lương | desktop 1280×800 | Bậc lương loại Sản phẩm với hệ số đơn giá | [d_grade_dialog.webp](2026-10-30-san-luong/d_grade_dialog.webp) |
+| 2026-10-30 | san-luong | Bậc lương | phone 390×844 | Bậc lương loại Sản phẩm với hệ số đơn giá | [m_grade_dialog.webp](2026-10-30-san-luong/m_grade_dialog.webp) |
+| 2026-10-30 | san-luong | Cài đặt công ty | desktop 1280×800 | Thẻ bật / tắt lương theo sản phẩm | [d_settings.webp](2026-10-30-san-luong/d_settings.webp) |

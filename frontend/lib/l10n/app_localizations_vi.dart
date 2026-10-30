@@ -6808,6 +6808,189 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lương theo sản phẩm (sản phẩm, đơn giá, sản lượng, biến cho công thức lương)';
 
   @override
+  String get pieceTitle => 'Sản lượng';
+
+  @override
+  String get pieceSettingEnabled => 'Bật lương theo sản phẩm cho công ty';
+
+  @override
+  String get pieceTabEntries => 'Sản lượng';
+
+  @override
+  String get pieceTabProducts => 'Sản phẩm & đơn giá';
+
+  @override
+  String get pieceAddEntry => 'Ghi sản lượng';
+
+  @override
+  String get pieceEditEntry => 'Sửa sản lượng';
+
+  @override
+  String get pieceDeleteEntryConfirm => 'Xoá bản ghi sản lượng này?';
+
+  @override
+  String get pieceNoEntries => 'Chưa có sản lượng nào';
+
+  @override
+  String get pieceSearchEmployee => 'Tìm nhân viên';
+
+  @override
+  String get pieceProduct => 'Sản phẩm';
+
+  @override
+  String get pieceQuantity => 'Số lượng';
+
+  @override
+  String get pieceAmount => 'Thành tiền';
+
+  @override
+  String get pieceFillAll => 'Vui lòng nhập đủ thông tin bắt buộc';
+
+  @override
+  String get pieceRejectTitle => 'Từ chối sản lượng';
+
+  @override
+  String get pieceRejectReason => 'Lý do từ chối';
+
+  @override
+  String get pieceApproveAll => 'Duyệt tất cả chờ duyệt';
+
+  @override
+  String get pieceApproveAllConfirm =>
+      'Duyệt mọi sản lượng đang chờ duyệt trong khoảng ngày đã chọn?';
+
+  @override
+  String pieceApproveAllDone(int approved, int skipped) {
+    return 'Đã duyệt $approved bản ghi, bỏ qua $skipped';
+  }
+
+  @override
+  String get pieceAddProduct => 'Thêm sản phẩm';
+
+  @override
+  String get pieceEditProduct => 'Sửa sản phẩm';
+
+  @override
+  String get pieceNoProducts => 'Chưa có sản phẩm nào';
+
+  @override
+  String get pieceDeleteProductConfirm => 'Xoá sản phẩm này?';
+
+  @override
+  String get pieceProductCode => 'Mã sản phẩm';
+
+  @override
+  String get pieceProductName => 'Tên sản phẩm';
+
+  @override
+  String get pieceProductUnit => 'Đơn vị tính';
+
+  @override
+  String get pieceProductActive => 'Đang sử dụng';
+
+  @override
+  String get pieceInactive => 'Ngừng dùng';
+
+  @override
+  String get piecePrices => 'Đơn giá';
+
+  @override
+  String get piecePrice => 'Đơn giá';
+
+  @override
+  String get pieceNoPrice => 'Chưa có đơn giá';
+
+  @override
+  String get pieceEffectiveFrom => 'Áp dụng từ';
+
+  @override
+  String get pieceAddPrice => 'Thêm mốc đơn giá';
+
+  @override
+  String get payTypePiece => 'Sản phẩm';
+
+  @override
+  String get payPieceShort => 'Sản phẩm';
+
+  @override
+  String get pieceCoefficient => 'Hệ số đơn giá sản phẩm';
+
+  @override
+  String get pieceCoefficientInvalid => 'Hệ số phải lớn hơn 0 và không quá 10';
+
+  @override
+  String pieceGradeCoefficient(String coef) {
+    return 'Hệ số $coef';
+  }
+
+  @override
+  String get permModulePiece => 'Sản lượng';
+
+  @override
+  String get permUiPieceSelf => 'Menu Sản lượng của tôi';
+
+  @override
+  String get permDescPieceSelf => 'Ghi và xem sản lượng của chính mình';
+
+  @override
+  String get permUiPieceView => 'Xem sản lượng nhân viên';
+
+  @override
+  String get permDescPieceView =>
+      'Xem sản lượng của nhân viên theo phạm vi phòng ban';
+
+  @override
+  String get permUiPieceEdit => 'Ghi hộ và duyệt sản lượng';
+
+  @override
+  String get permDescPieceEdit =>
+      'Ghi hộ, sửa, duyệt và từ chối sản lượng của nhân viên trong phạm vi phòng ban';
+
+  @override
+  String get permUiPieceManage => 'Quản lý sản phẩm và đơn giá';
+
+  @override
+  String get permDescPieceManage =>
+      'Quản lý sản phẩm, đơn giá và bật / tắt lương theo sản phẩm';
+
+  @override
+  String get notifCatPieceTitle => 'Sản lượng';
+
+  @override
+  String get notifCatPieceDesc =>
+      'Khi sản lượng của bạn được duyệt hoặc bị từ chối';
+
+  @override
+  String get auditActPieceProductCreate => 'Thêm sản phẩm';
+
+  @override
+  String get auditActPieceProductUpdate => 'Sửa sản phẩm';
+
+  @override
+  String get auditActPieceProductDelete => 'Xoá sản phẩm';
+
+  @override
+  String get auditActPiecePriceCreate => 'Thêm mốc đơn giá sản phẩm';
+
+  @override
+  String get auditActPiecePriceDelete => 'Xoá mốc đơn giá sản phẩm';
+
+  @override
+  String get auditActPieceEntryCreate => 'Ghi sản lượng';
+
+  @override
+  String get auditActPieceEntryUpdate => 'Sửa sản lượng';
+
+  @override
+  String get auditActPieceEntryDelete => 'Xoá sản lượng';
+
+  @override
+  String get auditActPieceEntryApprove => 'Duyệt sản lượng';
+
+  @override
+  String get auditActPieceEntryReject => 'Từ chối sản lượng';
+
+  @override
   String get kpiTitle => 'KPI';
 
   @override
