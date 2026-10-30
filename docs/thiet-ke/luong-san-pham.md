@@ -27,7 +27,7 @@ Không ghi `piece_entries` cho ngày tương lai; không ghi cho nhân viên đ�
 ### 2b. Bậc lương loại PIECE (chủ dự án chốt 30/10/2026)
 
 - `salary_grades.pay_type` thêm giá trị `PIECE` (V68 đổi ENUM); `salary_grades.piece_coefficient decimal(8,4) NOT NULL DEFAULT 1` (hệ số nhân đơn giá, chỉ dùng cho bậc PIECE).
-- Chọn loại "Theo sản phẩm" ở hộp Bậc lương **chỉ hiện khi công ty bật công tắc `piece_enabled`** (công ty tắt → API `POST/PUT /salary-grades` từ chối `PIECE` bbằng 403 `error.piece.disabled`; bậc đã là PIECE giữ nguyên khi tắt). Bậc PIECE chỉ cần nhập **hệ số** (mặc định 1) — không có lương cơ bản; `BASE_RATE` = 0.
+- Chọn loại "Theo sản phẩm" ở hộp Bậc lương **chỉ hiện khi công ty bật công tắc `piece_enabled`** (công ty tắt → API `POST/PUT /salary-grades` từ chối `PIECE` bằng 403 `error.piece.disabled`; bậc đã là PIECE giữ nguyên khi tắt). Bậc PIECE chỉ cần nhập **hệ số** (mặc định 1) — không có lương cơ bản; `BASE_RATE` = 0.
 - Tiền một bản ghi = `số lượng × đơn giá hiệu lực của sản phẩm tại work_date × piece_coefficient` của bậc lương hiệu lực của nhân viên ở **ngày cuối kỳ** (`effectiveOn(emp, period.to())`, như phần còn lại của lương). Đơn giá sản phẩm là một giá chung; thợ bậc cao / thấp khác nhau bằng hệ số.
 - Chỉ nhân viên đang ở bậc PIECE mới được ghi / duyệt sản lượng (`error.piece.employee_not_piece`); bậc khác không có biến sản phẩm (= 0).
 - Biến thêm: `PIECE_COEF` (hệ số của nhân viên trong kỳ). `piece_snapshot` lưu hệ số + giá đã dùng.
