@@ -766,8 +766,8 @@
 | POST | `/api/v1/excel/import` | EXCEL_IMPORT | `importAll` |
 | POST | `/api/v1/excel/rows/preview` | EXCEL_IMPORT | `previewRows` |
 | POST | `/api/v1/excel/rows/import` | EXCEL_IMPORT | `importRows` |
-| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT | `downloadHistory` |
-| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT | `history` |
+| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `downloadHistory` |
+| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `history` |
 
 ## UploadController
 
