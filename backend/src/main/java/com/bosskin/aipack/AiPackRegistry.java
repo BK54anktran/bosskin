@@ -46,8 +46,11 @@ public class AiPackRegistry {
 
     /** Phần có mặt cho người này, theo thứ tự; {@code scope} rỗng = tất cả. */
     public List<AiPackSection> sections(User user, Set<String> scope) {
+        // Chọn công thức / biến thì danh mục biến và hàm đi kèm (AI không dùng được công thức nếu thiếu danh mục)
+        boolean withCatalog = scope != null && (scope.contains("salary_formula") || scope.contains("formula_variable"));
         return all.stream().filter(s -> s.available(user))
-            .filter(s -> scope == null || scope.isEmpty() || scope.contains(s.key())).toList();
+            .filter(s -> scope == null || scope.isEmpty() || scope.contains(s.key())
+                || (withCatalog && "formula_catalog".equals(s.key()))).toList();
     }
 
     /** Loại Excel người này được nhập qua gói (đã tính tính năng + quyền). */

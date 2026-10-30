@@ -301,7 +301,7 @@ class _ExportCard extends StatelessWidget {
                     PermissionGuard(
                       permission: 'EXCEL_IMPORT',
                       child: OutlinedButton.icon(
-                        onPressed: () => showAiPackDialog(context),
+                        onPressed: () => showAiPackDialog(context, scope: selectedTypes.toList()),
                         icon: const Icon(Icons.auto_awesome_outlined, size: 16),
                         label: Text(s.aiPackTitle),
                       ),

@@ -15282,12 +15282,6 @@ abstract class AppLocalizations {
   /// **'Điều chỉnh'**
   String get aiPackModeAdjust;
 
-  /// No description provided for @aiPackSections.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu đưa vào gói'**
-  String get aiPackSections;
-
   /// No description provided for @aiPackNeed.
   ///
   /// In vi, this message translates to:

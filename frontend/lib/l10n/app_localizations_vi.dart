@@ -8281,9 +8281,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get aiPackModeAdjust => 'Điều chỉnh';
 
   @override
-  String get aiPackSections => 'Dữ liệu đưa vào gói';
-
-  @override
   String get aiPackNeed => 'Nhu cầu của bạn';
 
   @override

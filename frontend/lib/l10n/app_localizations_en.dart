@@ -8300,9 +8300,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiPackModeAdjust => 'Adjust';
 
   @override
-  String get aiPackSections => 'Data included in the pack';
-
-  @override
   String get aiPackNeed => 'Your request';
 
   @override
