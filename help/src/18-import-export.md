@@ -52,6 +52,13 @@ chấm công → lương.
 
 Phần **Lịch sử** cuối trang ghi các lần xuất / nhập, lọc theo loại, module, ngày.
 
+### Loại dữ liệu xuất / nhập
+
+Ngoài nhân viên, phòng ban, chức vụ, ca, phân công ca, địa điểm, chấm công, bậc lương, công thức, biến, loại nghỉ phép, số dư phép (và bảng lương — chỉ xuất), màn này còn xuất / nhập:
+**Cài đặt công ty** (mỗi dòng một cài đặt: cột Mã cài đặt + Giá trị; để trống = giữ nguyên, `-` = bỏ giá trị), **Lịch làm việc**, **Mẫu xoay ca**, **Quy tắc cộng phép**, **Loại tài liệu**,
+**Khung giờ tính công** và **Đơn giá theo khung giờ** (khi bật tính năng khung giờ), **Máy chấm công** (chỉ tên, số serial, bật / tắt; địa chỉ và mật khẩu máy làm ở màn Máy chấm công, máy tạo từ file luôn ở trạng thái tắt).
+Mỗi loại chỉ hiện khi công ty có tính năng đó và bạn có quyền. Một số cài đặt nhạy cảm (lương, bảo hiểm, múi giờ…) chỉ sửa được bằng Excel, không cho AI ghi.
+
 ## Dùng AI để cài đặt hoặc chuyển dữ liệu
 
 Khi công ty có tính năng **Gói cho AI**, màn này có thêm hai nút: **Tạo gói cho AI** (cạnh **Chọn & Xuất**) và **Nhập kết quả từ AI** (cạnh **Tải file mẫu**).

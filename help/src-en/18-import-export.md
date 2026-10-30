@@ -52,6 +52,13 @@ attendance → payroll.
 
 The **History** section at the bottom of the page records exports / imports, filterable by type, module and date.
 
+### What can be exported / imported
+
+Besides employees, departments, positions, shifts, shift assignments, locations, attendance, salary grades, formulas, variables, leave types, leave balances (and payroll — export only), this screen also exports / imports:
+**Company settings** (one setting per row: the Setting Key and Value columns; blank = keep, `-` = clear the value), **Work calendars**, **Shift rotations**, **Leave accrual rules**, **Document types**,
+**Pay time bands** and **Time band rates** (when the time-band feature is on) and **Time clocks** (name, serial number and enabled flag only; addresses and passwords are set on the Time Clocks screen, and devices created from a file are always disabled).
+Each type shows only when your company has the feature and you have the permission. A few sensitive settings (payroll, insurance, time zone…) can only be changed with Excel, never by AI.
+
 ## Using AI to set up or convert data
 
 When your company has the **AI pack** feature, this screen has two extra buttons: **Create pack for AI** (next to **Select & Export**) and **Import the AI's result** (next to **Download template**).
