@@ -1248,6 +1248,59 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Mẫu đơn quy trình: tạo qua file (người duyệt bằng tên vai trò), nhập lại không đổi và không tăng phiên bản, sửa ô = phiên bản mới, DELETE")
+    void workflowTemplates() throws Exception {
+        var c = fixture.standardCompany();
+        String role = one("SELECT name FROM roles WHERE company_id = ? AND is_default = 1 ORDER BY id LIMIT 1", c.id);
+        String fields = "[{\"key\":\"reason\",\"label\":\"Lý do\",\"type\":\"TEXTAREA\",\"required\":true}]";
+        String steps = "[{\"name\":\"Quản lý\",\"kind\":\"DIRECT_MANAGER\"},{\"name\":\"Duyệt cuối\",\"kind\":\"ROLE\",\"roleName\":\"" + role + "\"}]";
+        var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("workflow_template")))))
+            .andReturn().getResponse();
+        assertThat(r0.getStatus()).isEqualTo(200);
+        byte[] file = edit(r0.getContentAsByteArray(), wb -> {
+            Sheet sh = wb.getSheet("Workflow Templates");
+            assertThat(sh).as("sheet mẫu đơn").isNotNull();
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Template Name (*)"), "Đề nghị tăng ca");
+            set(n, col(sh, 0, "Form Fields (JSON) (*)"), fields);
+            set(n, col(sh, 0, "Approval Steps (JSON) (*)"), steps);
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", file);
+        noProblems(prev);
+        doImport(c, "/api/v1/excel/import", file);
+        assertThat(one("SELECT version FROM workflow_templates WHERE company_id = ? AND name = 'Đề nghị tăng ca' AND deleted = 0", c.id)).isEqualTo("1");
+
+        var r1 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("workflow_template")))))
+            .andReturn().getResponse();
+        byte[] all = r1.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+        doImport(c, "/api/v1/excel/import", all);
+        assertThat(one("SELECT version FROM workflow_templates WHERE company_id = ? AND name = 'Đề nghị tăng ca' AND deleted = 0", c.id)).isEqualTo("1");
+
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Workflow Templates");
+            set(rowWhere(sh, col(sh, 0, "Template Name (*)"), "Đề nghị tăng ca"), col(sh, 0, "Form Fields (JSON) (*)"),
+                fields.replace("Lý do", "Lý do tăng ca"));
+        });
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT version FROM workflow_templates WHERE company_id = ? AND name = 'Đề nghị tăng ca' AND deleted = 0", c.id)).isEqualTo("2");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Workflow Templates");
+            set(rowWhere(sh, col(sh, 0, "Template Name (*)"), "Đề nghị tăng ca"), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM workflow_templates WHERE company_id = ? AND name = 'Đề nghị tăng ca' AND deleted = 0", c.id)).isEqualTo("0");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();

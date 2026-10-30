@@ -125,6 +125,7 @@ final class DescriptorSection implements AiPackSection {
             case "kpi_set" -> CompanyFeatures.KPI;
             case "kpi_assignment" -> CompanyFeatures.KPI;
             case "kpi_target" -> CompanyFeatures.KPI;
+            case "workflow_template" -> CompanyFeatures.WORKFLOW;
             case "document_type" -> CompanyFeatures.HR_DOCUMENT;
             case "time_band" -> CompanyFeatures.TIME_BAND;
             case "salary_grade_band_rate" -> CompanyFeatures.TIME_BAND;

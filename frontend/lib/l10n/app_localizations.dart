@@ -15474,6 +15474,12 @@ abstract class AppLocalizations {
   /// **'Mục tiêu KPI'**
   String get excelModuleKpiTarget;
 
+  /// No description provided for @excelModuleWorkflowTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu đơn quy trình'**
+  String get excelModuleWorkflowTemplate;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:
