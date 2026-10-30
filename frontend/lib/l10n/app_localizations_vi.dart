@@ -6804,6 +6804,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)';
 
   @override
+  String get featurePiece =>
+      'Lương theo sản phẩm (sản phẩm, đơn giá, sản lượng, biến cho công thức lương)';
+
+  @override
   String get kpiTitle => 'KPI';
 
   @override

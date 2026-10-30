@@ -6822,6 +6822,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Custom KPI (indicators, targets, entries, variables for payroll formulas)';
 
   @override
+  String get featurePiece =>
+      'Piece-rate pay (products, unit prices, output, variables for payroll formulas)';
+
+  @override
   String get kpiTitle => 'KPI';
 
   @override

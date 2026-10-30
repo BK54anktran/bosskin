@@ -145,6 +145,10 @@ public class Payroll extends BaseEntity {
     @Column(name = "kpi_snapshot", columnDefinition = "mediumtext")
     private String kpiSnapshot;
 
+    /** V68: sản lượng / đơn giá / hệ số bậc lương đã dùng (JSON) để đối chiếu; phiếu đã duyệt không đổi theo. */
+    @Column(name = "piece_snapshot", columnDefinition = "mediumtext")
+    private String pieceSnapshot;
+
     /** Giảm trừ gia cảnh đã dùng khi tính thuế (bản thân + người phụ thuộc), V13. */
     @Column(name = "family_deduction", precision = 15, scale = 2)
     private BigDecimal familyDeduction;

@@ -229,6 +229,11 @@ public class Company extends BaseEntity {
         return kpiEnabled && hasFeature(com.bosskin.core.CompanyFeatures.KPI);
     }
 
+    /** V68: công tắc công ty + tính năng PIECE (system admin) đều bật. */
+    public boolean pieceActive() {
+        return pieceEnabled && hasFeature(com.bosskin.core.CompanyFeatures.PIECE);
+    }
+
     public boolean shiftLocationActive() {
         return shiftLocationEnabled && hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_LOCATION);
     }
@@ -256,6 +261,11 @@ public class Company extends BaseEntity {
     @Column(name = "kpi_enabled", nullable = false)
     @Builder.Default
     private boolean kpiEnabled = false;
+
+    /** V68: bật lương theo sản phẩm (mặc định tắt; tắt thì ẩn menu và chặn API, dữ liệu giữ nguyên). */
+    @Column(name = "piece_enabled", nullable = false)
+    @Builder.Default
+    private boolean pieceEnabled = false;
 
     /** V35: gắn địa điểm làm việc vào phân ca (ẩn menu / tab và chặn API khi tắt). */
     @Column(name = "shift_location_enabled", nullable = false)

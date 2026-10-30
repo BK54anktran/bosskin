@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 @Builder
 public class SalaryGrade extends BaseEntity {
 
-    public enum PayType { DAILY, HOURLY, MONTHLY }
+    public enum PayType { DAILY, HOURLY, MONTHLY, PIECE }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,6 +45,11 @@ public class SalaryGrade extends BaseEntity {
 
     @Column(name = "base_rate", nullable = false, precision = 15, scale = 2)
     private BigDecimal baseRate;
+
+    /** V68: hệ số nhân đơn giá sản phẩm (chỉ dùng cho bậc loại PIECE). */
+    @Column(name = "piece_coefficient", nullable = false, precision = 8, scale = 4)
+    @Builder.Default
+    private BigDecimal pieceCoefficient = BigDecimal.ONE;
 
     @Column(name = "deleted", nullable = false)
     @Builder.Default
