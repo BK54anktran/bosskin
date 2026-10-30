@@ -8365,4 +8365,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleWorkCalendar => 'Lịch làm việc';
+
+  @override
+  String get excelModuleBandRate => 'Đơn giá theo khung giờ';
 }

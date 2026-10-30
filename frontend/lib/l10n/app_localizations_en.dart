@@ -8384,4 +8384,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get excelModuleWorkCalendar => 'Work calendars';
+
+  @override
+  String get excelModuleBandRate => 'Time band rates';
 }

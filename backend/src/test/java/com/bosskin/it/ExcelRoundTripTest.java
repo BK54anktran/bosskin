@@ -1125,4 +1125,75 @@ class ExcelRoundTripTest extends IntegrationTest {
         doImport(c, "/api/v1/excel/import", del);
         assertThat(one("SELECT COUNT(*) FROM work_calendars WHERE company_id = ? AND name = 'Lịch xưởng' AND deleted = 0", c.id)).isEqualTo("0");
     }
+
+    @Test
+    @DisplayName("Đơn giá theo khung giờ: khung và đơn giá trong CÙNG file xem trước được; nhập lại không đổi; sửa giá, DELETE bỏ giá; mã lạ báo lỗi")
+    void bandRates() throws Exception {
+        var c = fixture.standardCompany();
+        jdbc.update("UPDATE companies SET time_band_enabled = 1 WHERE id = ?", c.id);
+        var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band", "salary_grade_band_rate")))))
+            .andReturn().getResponse();
+        assertThat(r0.getStatus()).isEqualTo(200);
+        byte[] empty = r0.getContentAsByteArray();
+        byte[] filled = edit(empty, wb -> {
+            Sheet tb = wb.getSheet("Pay Time Bands");
+            Row n = tb.createRow(1);
+            set(n, col(tb, 0, "Command"), "MERGE");
+            set(n, col(tb, 0, "Variable Name"), "NIGHT");   // NIGHT_RATE trùng biến hệ thống → xem trước phải báo lỗi
+            set(n, col(tb, 0, "Band Name"), "Đêm");
+            set(n, col(tb, 0, "Start Time"), "22:00");
+            set(n, col(tb, 0, "End Time"), "06:00");
+            Sheet br = wb.getSheet("Time Band Rates");
+            assertThat(br).as("sheet đơn giá").isNotNull();
+            Row m = br.createRow(1);
+            set(m, col(br, 0, "Command"), "MERGE");
+            set(m, col(br, 0, "Salary Grade Code"), "NGAY300");
+            set(m, col(br, 0, "Time Band Code"), "NGHT");
+            set(m, col(br, 0, "Rate"), "45000");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", filled).toString()).contains("error.time_band.code_reserved|NIGHT");
+        filled = edit(filled, wb -> {
+            Sheet tb = wb.getSheet("Pay Time Bands");
+            set(tb.getRow(1), col(tb, 0, "Variable Name"), "NGHT");
+            Sheet br = wb.getSheet("Time Band Rates");
+            set(br.getRow(1), col(br, 0, "Time Band Code"), "NGHT");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", filled);
+        noProblems(prev);
+        doImport(c, "/api/v1/excel/import", filled);
+        assertThat(one("SELECT rate FROM salary_grade_band_rates r JOIN salary_grades g ON g.id = r.salary_grade_id WHERE g.company_id = ? AND g.code = 'NGAY300'", c.id))
+            .isEqualTo("45000.00");
+
+        var r1 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band", "salary_grade_band_rate")))))
+            .andReturn().getResponse();
+        byte[] all = r1.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        byte[] changed = edit(all, wb -> {
+            Sheet br = wb.getSheet("Time Band Rates");
+            set(rowWhere(br, col(br, 0, "Time Band Code"), "NGHT"), col(br, 0, "Rate"), "50000");
+        });
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT rate FROM salary_grade_band_rates r JOIN salary_grades g ON g.id = r.salary_grade_id WHERE g.company_id = ? AND g.code = 'NGAY300'", c.id))
+            .isEqualTo("50000.00");
+
+        byte[] bad = edit(all, wb -> {
+            Sheet br = wb.getSheet("Time Band Rates");
+            set(rowWhere(br, col(br, 0, "Time Band Code"), "NGHT"), col(br, 0, "Time Band Code"), "KHONGCO");
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.time_band.code_not_found|KHONGCO");
+
+        byte[] del = edit(all, wb -> {
+            Sheet br = wb.getSheet("Time Band Rates");
+            set(rowWhere(br, col(br, 0, "Time Band Code"), "NGHT"), col(br, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM salary_grade_band_rates r JOIN salary_grades g ON g.id = r.salary_grade_id WHERE g.company_id = ?", c.id)).isEqualTo("0");
+    }
 }

@@ -28,6 +28,7 @@ public final class ExcelModulePermissions {
         Map.entry("company_setting",  new Rule("COMPANY_SETTING_MANAGE", "COMPANY_SETTING_MANAGE")),
         Map.entry("timeclock_device", new Rule("TIMECLOCK_VIEW", "TIMECLOCK_MANAGE")),
         Map.entry("work_calendar",    new Rule("CALENDAR_VIEW", "CALENDAR_MANAGE")),
+        Map.entry("salary_grade_band_rate", new Rule("TIME_BAND_MANAGE", "TIME_BAND_MANAGE")),
         Map.entry("time_band",        new Rule("TIME_BAND_MANAGE", "TIME_BAND_MANAGE")),
         Map.entry("work_location",    new Rule("WORK_LOCATION_VIEW", "WORK_LOCATION_MANAGE")),
         Map.entry("attendance",       new Rule("ATTENDANCE_VIEW", "ATTENDANCE_MANAGE")),

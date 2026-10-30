@@ -185,6 +185,7 @@ class _SheetSection extends StatelessWidget {
     'work_location'    => s.excelModuleWorkLocation,
     'shift_rotation'   => s.excelModuleShiftRotation,
     'time_band'        => s.excelModuleTimeBand,
+    'salary_grade_band_rate' => s.excelModuleBandRate,
     'work_calendar'    => s.excelModuleWorkCalendar,
     'timeclock_device' => s.excelModuleTimeclock,
     'company_setting'  => s.excelModuleCompanySetting,

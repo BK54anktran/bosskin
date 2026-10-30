@@ -12,7 +12,17 @@ public final class ImportContext {
 
     private static final ThreadLocal<Set<String>> PENDING_SHIFTS = new ThreadLocal<>();
 
+    private static final ThreadLocal<Set<String>> PENDING_BANDS = new ThreadLocal<>();
+
     private ImportContext() {}
+
+    /** Mã khung giờ (viết hoa) mà sheet Khung giờ trong cùng file sẽ tạo — để đơn giá theo khung trong file đó tham chiếu được khi xem trước. */
+    public static void setPendingBandCodes(Set<String> codes) { PENDING_BANDS.set(codes); }
+
+    public static Set<String> pendingBandCodes() {
+        Set<String> s = PENDING_BANDS.get();
+        return s == null ? Set.of() : s;
+    }
 
     /** Mã ca (viết hoa) mà sheet Ca trong cùng file sẽ tạo — để mẫu xoay ca trong file đó tham chiếu được khi xem trước. */
     public static void setPendingShiftCodes(Set<String> codes) { PENDING_SHIFTS.set(codes); }
@@ -29,5 +39,5 @@ public final class ImportContext {
         return s == null ? Set.of() : s;
     }
 
-    public static void clear() { PENDING_VARIABLES.remove(); PENDING_SHIFTS.remove(); }
+    public static void clear() { PENDING_VARIABLES.remove(); PENDING_SHIFTS.remove(); PENDING_BANDS.remove(); }
 }
