@@ -13,7 +13,7 @@ Mục **Thiết lập nhanh** ở nhóm *Hệ thống* giúp nhập dữ liệu 
 
 Mỗi bước có ba cách nhập:
 
-- **Nhập bảng**: gõ trực tiếp vào bảng, hoặc bấm **Dán từ Excel** để dán cả bảng đã copy từ Excel / Google Sheets (cột cách nhau bằng tab). Bấm **Xem trước** để kiểm tra rồi **Xác nhận** mới lưu.
+- **Nhập bảng**: gõ trực tiếp vào bảng, hoặc bấm **Dán từ Excel** để dán cả bảng đã copy từ Excel / Google Sheets (cột cách nhau bằng tab). Bấm **Xem trước** để kiểm tra rồi **Xác nhận** mới lưu. Các cột tham chiếu (**Phòng ban**, **Mã PB cha**, **Chức vụ**, **Bậc lương**, **Loại tính lương**) là ô chọn từ danh sách đã có, cột ngày có nút lịch; không cần gõ mã.
 - **Từng dòng**: mở màn quản lý tương ứng để thêm bằng biểu mẫu.
 - **File Excel**: tải file mẫu, điền xong chọn file lên; vẫn có bước xem trước.
 
