@@ -110,3 +110,7 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-30 | san-luong | Bậc lương | desktop 1280×800 | Bậc lương loại Sản phẩm với hệ số đơn giá | [d_grade_dialog.webp](2026-10-30-san-luong/d_grade_dialog.webp) |
 | 2026-10-30 | san-luong | Bậc lương | phone 390×844 | Bậc lương loại Sản phẩm với hệ số đơn giá | [m_grade_dialog.webp](2026-10-30-san-luong/m_grade_dialog.webp) |
 | 2026-10-30 | san-luong | Cài đặt công ty | desktop 1280×800 | Thẻ bật / tắt lương theo sản phẩm | [d_settings.webp](2026-10-30-san-luong/d_settings.webp) |
+| 2026-10-30 | san-luong | Sản lượng của nhân viên | desktop 1280×800 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [d_self.webp](2026-10-30-san-luong/d_self.webp) |
+| 2026-10-30 | san-luong | Sản lượng của nhân viên | phone 390×844 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [m_self.webp](2026-10-30-san-luong/m_self.webp) |
+| 2026-10-30 | san-luong | Sản lượng của nhân viên | desktop 1280×800 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [d_self_dlg.webp](2026-10-30-san-luong/d_self_dlg.webp) |
+| 2026-10-30 | san-luong | Sản lượng của nhân viên | phone 390×844 | Nhân viên bậc Sản phẩm tự ghi: chỉ thấy sản lượng của mình, sửa / xoá bản chờ duyệt | [m_self_dlg.webp](2026-10-30-san-luong/m_self_dlg.webp) |
