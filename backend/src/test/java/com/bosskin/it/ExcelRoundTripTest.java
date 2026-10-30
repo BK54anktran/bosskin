@@ -1122,6 +1122,58 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Sản lượng: xuất chung → nhập lại không đổi; thêm bản ghi chờ duyệt, sửa số lượng, DELETE; không duyệt qua file")
+    void pieceEntries() throws Exception {
+        var c = fixture.standardCompany();
+        jdbc.update("UPDATE companies SET piece_enabled = 1 WHERE id = ?", c.id);
+        var e = c.emp(6);
+        long g = c.createSalaryGrade("SP", "PIECE", 0);
+        api.put(c.adminToken, "/api/v1/salary-grades/" + g, Map.of("pieceCoefficient", 1.0)).expectOk();
+        c.setSalaryGrade(e, "SP");
+        long pid = api.post(c.adminToken, "/api/v1/piece/products", Map.of("code", "GHE", "name", "Ghế", "unit", "cái")).expectOk().id();
+        api.post(c.adminToken, "/api/v1/piece/products/" + pid + "/prices", Map.of("effectiveFrom", "2020-01-01", "price", 40000)).expectOk();
+        String day = java.time.LocalDate.now().minusDays(1).toString();
+        api.post(c.adminToken, "/api/v1/piece/entries", Map.of("employeeId", e.id(), "workDate", day, "productId", pid, "quantity", 5)).expectOk();
+        String month = java.time.YearMonth.from(java.time.LocalDate.now().minusDays(1)).toString();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("piece_entry"),
+                    "filters", Map.of("piece_entry", Map.of("month", month))))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+
+        String d2 = java.time.LocalDate.now().minusDays(2).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        byte[] changed = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Piece Output");
+            assertThat(sh).as("sheet sản lượng").isNotNull();
+            set(sh.getRow(1), col(sh, 0, "Quantity (*)"), "9");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Employee Code (*)"), e.code());
+            set(n, col(sh, 0, "Work Date (*)"), d2);
+            set(n, col(sh, 0, "Product Code (*)"), "GHE");
+            set(n, col(sh, 0, "Quantity (*)"), "3");
+        });
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
+        noProblems(prev);
+        assertThat(diffs(prev)).hasSize(2);
+        doImport(c, "/api/v1/excel/import", changed);
+        assertThat(one("SELECT quantity FROM piece_entries WHERE company_id = ? AND employee_id = ? AND work_date = ?", c.id, e.id(), day)).isEqualTo("9");
+        assertThat(one("SELECT status FROM piece_entries WHERE company_id = ? AND employee_id = ? AND quantity = 3", c.id, e.id())).isEqualTo("PENDING");
+
+        byte[] del = edit(changed, wb -> {
+            Sheet sh = wb.getSheet("Piece Output");
+            set(rowWhere(sh, col(sh, 0, "Work Date (*)"), d2), col(sh, 0, "Command"), "DELETE");
+        });
+        doImport(c, "/api/v1/excel/import", del);
+        assertThat(one("SELECT COUNT(*) FROM piece_entries WHERE company_id = ? AND quantity = 3 AND deleted = 0", c.id)).isEqualTo("0");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();

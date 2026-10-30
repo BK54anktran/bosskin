@@ -15450,6 +15450,12 @@ abstract class AppLocalizations {
   /// **'Đơn giá sản phẩm'**
   String get excelModulePiecePrice;
 
+  /// No description provided for @excelModulePieceEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản lượng'**
+  String get excelModulePieceEntry;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:
