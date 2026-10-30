@@ -52,5 +52,18 @@ attendance → payroll.
 
 The **History** section at the bottom of the page records exports / imports, filterable by type, module and date.
 
+## Using AI to set up or convert data
+
+When your company has the **AI pack** feature, this screen has two extra buttons: **Create pack for AI** (next to **Select & Export**) and **Import the AI's result** (next to **Download template**).
+
+1. In **Export data**, select the items to give the AI (none = all), then click **Create pack for AI**.
+2. Choose **New setup** or **Adjust**, type **your request**, read the risk warning and tick **I understand and agree**, then click **Create pack**. Download the `.md` file (or **Copy**).
+   If you select employees, shift assignments, attendance, payroll or leave balances, the pack includes real data for the **current month** (untick **Include personal data** to keep it out).
+3. Give the file to your AI assistant (attach an old Excel file if you want it converted). The AI asks about anything missing, then returns one JSON block — or a `bosskin-ai-result.json` file.
+4. Click **Import the AI's result** and paste the JSON, or choose the `.json` file in **Import data**. BossKin shows a **preview** like an Excel import, with the payroll formula **effective date**: check carefully, tick the confirmation and click **Confirm import**.
+
+> **Note:** AI can invent variables or misread the business rules; a syntactically valid formula can still calculate pay wrongly. Always preview, check against real numbers and have accounting / HR review it.
+> The pack contains company configuration and amounts — give it only to AI services you trust. AI results are never applied automatically, only when you confirm. The AI can only **add or edit** by code, never delete data.
+
 Other screens (Employees, Contracts, Shifts, Attendance, Holidays, etc.) also have their own **Export Excel / Import Excel** buttons that work the same way: you always
 get a preview before importing.
