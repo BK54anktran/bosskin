@@ -2844,6 +2844,7 @@
   ,"excelModuleKpiSet": "KPI sets"
   ,"excelModuleKpiAssignment": "KPI assignments"
   ,"excelModuleKpiTarget": "KPI targets"
+  ,"excelModuleWorkflowTemplate": "Workflow templates"
   ,"excelModuleTimeBand": "Pay time bands"
   ,"excelModuleLeaveAccrual": "Leave accrual rules"
   ,"excelModuleCompanySetting": "Company settings"

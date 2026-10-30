@@ -195,6 +195,7 @@ class _SheetSection extends StatelessWidget {
     'kpi_set' => s.excelModuleKpiSet,
     'kpi_assignment' => s.excelModuleKpiAssignment,
     'kpi_target' => s.excelModuleKpiTarget,
+    'workflow_template' => s.excelModuleWorkflowTemplate,
     'time_band'        => s.excelModuleTimeBand,
     'salary_grade_band_rate' => s.excelModuleBandRate,
     'work_calendar'    => s.excelModuleWorkCalendar,

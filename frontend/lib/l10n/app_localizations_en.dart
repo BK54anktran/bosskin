@@ -8404,6 +8404,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleKpiTarget => 'KPI targets';
 
   @override
+  String get excelModuleWorkflowTemplate => 'Workflow templates';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override

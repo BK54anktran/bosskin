@@ -2,6 +2,7 @@ package com.bosskin.service;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.WorkflowDTO;
+import com.bosskin.entity.Role;
 import com.bosskin.entity.User;
 import com.bosskin.entity.WorkflowTemplate;
 import com.bosskin.repository.RoleRepository;
@@ -135,6 +136,134 @@ public class WorkflowTemplateService {
         WorkflowTemplate t = getOrThrow(id, user.getCompanyId());
         repository.delete(t);
         audit.log("WORKFLOW_TEMPLATE_DELETE").entity("WORKFLOW_TEMPLATE", t.getId()).summary(t.getName()).save();
+    }
+
+    // ── Excel chung (loại workflow_template) ─────────────────────────────────
+    // Vai trò / người duyệt đi trong file bằng TÊN vai trò (roleName) / EMAIL (userEmail) thay vì id. Lỗi bắt TRONG lớp này (gọi hàm cùng lớp)
+    // nên không làm lượt nhập rollback-only.
+
+    public record RowOutcome(String error, String diff, boolean skipped) {}
+
+    /** Mẫu → (JSON ô, JSON bước, tên vai trò được gửi, tên vai trò được xem) với id thay bằng tên / email. */
+    public String[] exportColumns(User user, WorkflowDTO.TemplateResponse t) {
+        Map<Long, String> roleNames = new java.util.HashMap<>();
+        roleRepository.findByCompanyId(user.getCompanyId()).forEach(r -> roleNames.put(r.getId(), r.getName()));
+        try {
+            com.fasterxml.jackson.databind.node.ArrayNode steps = mapper.createArrayNode();
+            for (WorkflowDTO.StepDef sd : t.getSteps()) {
+                com.fasterxml.jackson.databind.node.ObjectNode n = mapper.valueToTree(sd);
+                n.remove("targetName");
+                if (sd.getRoleId() != null) { n.remove("roleId"); n.put("roleName", roleNames.getOrDefault(sd.getRoleId(), "")); }
+                if (sd.getUserId() != null) {
+                    n.remove("userId");
+                    n.put("userEmail", userRepository.findById(sd.getUserId()).map(User::getEmail).orElse(""));
+                }
+                steps.add(n);
+            }
+            return new String[] {mapper.writeValueAsString(t.getFields()), mapper.writeValueAsString(steps),
+                names(t.getSubmitRoleIds(), roleNames), names(t.getViewRoleIds(), roleNames)};
+        } catch (JsonProcessingException e) {
+            return new String[] {"", "", "", ""};
+        }
+    }
+
+    private static String names(List<Long> ids, Map<Long, String> roleNames) {
+        return ids == null ? "" : ids.stream().map(i -> roleNames.getOrDefault(i, "")).filter(x -> !x.isEmpty()).collect(java.util.stream.Collectors.joining(";"));
+    }
+
+    public RowOutcome importTemplate(User user, String name, String description, boolean active, String fieldsJson, String stepsJson,
+                                     String submitRoles, String viewRoles, boolean delete, boolean dryRun) {
+        try {
+            if (!user.hasPermission("WORKFLOW_MANAGE")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+            Long companyId = user.getCompanyId();
+            String nm = name == null ? "" : name.trim();
+            List<WorkflowTemplate> same = repository.findByCompanyIdOrderByNameAsc(companyId).stream().filter(x -> x.getName().equalsIgnoreCase(nm)).toList();
+            if (same.size() > 1) throw bad("error.workflow.import_ambiguous|" + nm);
+            WorkflowTemplate cur = same.isEmpty() ? null : same.get(0);
+            if (delete) {
+                if (cur == null) return new RowOutcome(null, null, true);
+                if (!dryRun) delete(user, cur.getId());
+                return new RowOutcome(null, null, false);
+            }
+            WorkflowDTO.TemplateUpsert req = new WorkflowDTO.TemplateUpsert();
+            req.setName(nm);
+            req.setDescription(description);
+            req.setActive(active);
+            com.fasterxml.jackson.databind.ObjectMapper lenient = mapper.copy()
+                .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            boolean hasFields = fieldsJson != null && !fieldsJson.isBlank(), hasSteps = stepsJson != null && !stepsJson.isBlank();
+            if ((!hasFields || !hasSteps) && cur == null) throw bad("error.workflow.import_incomplete");
+            req.setFields(hasFields ? lenient.readValue(fieldsJson, new TypeReference<List<WorkflowDTO.FieldDef>>() {})
+                : lenient.readValue(cur.getFieldsJson(), new TypeReference<List<WorkflowDTO.FieldDef>>() {}));
+            if (hasSteps) {
+                com.fasterxml.jackson.databind.JsonNode arr = lenient.readTree(stepsJson);
+                for (com.fasterxml.jackson.databind.JsonNode n : arr) {
+                    if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
+                        if (o.hasNonNull("roleName")) {
+                            Long rid = roleRepository.findByCompanyIdAndName(companyId, o.get("roleName").asText()).map(Role::getId)
+                                .orElseThrow(() -> bad("error.workflow.role_invalid"));
+                            o.put("roleId", rid);
+                        }
+                        if (o.hasNonNull("userEmail")) {
+                            Long uid = userRepository.findByEmailAndCompanyId(o.get("userEmail").asText(), companyId).map(User::getId)
+                                .orElseThrow(() -> bad("error.workflow.step_invalid"));
+                            o.put("userId", uid);
+                        }
+                        o.remove("roleName"); o.remove("userEmail");
+                    }
+                }
+                req.setSteps(lenient.convertValue(arr, new TypeReference<List<WorkflowDTO.StepDef>>() {}));
+            } else {
+                req.setSteps(lenient.readValue(cur.getStepsJson(), new TypeReference<List<WorkflowDTO.StepDef>>() {}));
+            }
+            req.setSubmitRoleIds(submitRoles == null ? (cur == null ? null : roleIds(cur.getSubmitRoleIds())) : roleIdsByNames(companyId, submitRoles));
+            req.setViewRoleIds(viewRoles == null ? (cur == null ? null : roleIds(cur.getViewRoleIds())) : roleIdsByNames(companyId, viewRoles));
+            validate(user, req);
+            if (cur == null) {
+                if (!dryRun) create(user, req);
+                return new RowOutcome(null, null, false);
+            }
+            boolean unchanged = cur.isActive() == req.isActive()
+                && java.util.Objects.equals(cur.getDescription() == null ? "" : cur.getDescription(), req.getDescription() == null || req.getDescription().isBlank() ? "" : req.getDescription().trim())
+                && canonJson(cur.getFieldsJson()).equals(canonJson(json(req.getFields())))
+                && canonJson(cur.getStepsJson()).equals(canonJson(json(req.getSteps().stream().peek(x -> x.setTargetName(null)).toList())))
+                && new java.util.TreeSet<>(roleIds(cur.getSubmitRoleIds())).equals(new java.util.TreeSet<>(req.getSubmitRoleIds() == null ? List.<Long>of() : req.getSubmitRoleIds()))
+                && new java.util.TreeSet<>(roleIds(cur.getViewRoleIds())).equals(new java.util.TreeSet<>(req.getViewRoleIds() == null ? List.<Long>of() : req.getViewRoleIds()));
+            if (unchanged) return new RowOutcome(null, "", false);
+            if (!dryRun) update(user, cur.getId(), req);
+            return new RowOutcome(null, "excel.col.workflowTemplate.fields", false);
+        } catch (ResponseStatusException e) {
+            return new RowOutcome(e.getReason(), null, false);
+        } catch (JsonProcessingException | IllegalArgumentException e) {
+            return new RowOutcome("error.workflow.import_json_invalid", null, false);
+        }
+    }
+
+    private List<Long> roleIdsByNames(Long companyId, String csv) {
+        List<Long> out = new java.util.ArrayList<>();
+        for (String n : csv.split("[;,]")) {
+            if (n.isBlank()) continue;
+            out.add(roleRepository.findByCompanyIdAndName(companyId, n.trim()).map(Role::getId).orElseThrow(() -> bad("error.workflow.role_invalid")));
+        }
+        return out;
+    }
+
+    private String canonJson(String j) {
+        try { return canon(mapper.readTree(j)); } catch (Exception e) { return j; }
+    }
+
+    private static String canon(com.fasterxml.jackson.databind.JsonNode n) {
+        if (n == null || n.isNull()) return "null";
+        if (n.isNumber()) return new java.math.BigDecimal(n.asText()).stripTrailingZeros().toPlainString();
+        if (n.isValueNode()) return n.toString();
+        StringBuilder sb = new StringBuilder(n.isArray() ? "[" : "{");
+        if (n.isArray()) { for (var c : n) sb.append(canon(c)).append(','); }
+        else {
+            java.util.TreeMap<String, com.fasterxml.jackson.databind.JsonNode> sorted = new java.util.TreeMap<>();
+            n.fields().forEachRemaining(f -> { if (!f.getValue().isNull()) sorted.put(f.getKey(), f.getValue()); });
+            sorted.forEach((k, v) -> sb.append(k).append(':').append(canon(v)).append(','));
+        }
+        return sb.append(n.isArray() ? "]" : "}").toString();
     }
 
     private WorkflowTemplate getOrThrow(Long id, Long companyId) {
