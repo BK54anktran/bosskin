@@ -190,6 +190,27 @@ class AiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("JSON từ AI quá 500 dòng một loại bị từ chối ở bước xem trước; vai trò / người dùng không nhận từ AI")
+    void rowCapAndNoAccessTypes() throws Exception {
+        var c = fixture.standardCompany();
+        List<Map<String, String>> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 501; i++) many.add(Map.of("department.code", "D" + i, "department.name", "P" + i));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("department", many);
+        byte[] bytes = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", data));
+        var pv = api.upload(c.adminToken, "/api/v1/excel/preview-import", "ai.json", bytes);
+        assertThat(pv.raw()).contains("error.aipack.too_many_rows");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'D0'", Integer.class, c.id)).isZero();
+
+        Map<String, Object> access = new LinkedHashMap<>();
+        access.put("role", List.of(Map.of("role.name", "Leo", "role.permissions", "PAYROLL_VIEW")));
+        byte[] b2 = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", access));
+        var p2 = api.upload(c.adminToken, "/api/v1/excel/preview-import", "ai.json", b2);
+        assertThat(p2.raw()).contains("error.aipack.type_not_allowed");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM roles WHERE company_id = ? AND name = 'Leo'", Integer.class, c.id)).isZero();
+    }
+
+    @Test
     @DisplayName("Chọn công thức / biến thì gói tự kèm danh mục biến và hàm; loại ngoài gói (chấm công) bị bỏ qua")
     void scopeFromExportTypes() {
         var c = fixture.standardCompany();

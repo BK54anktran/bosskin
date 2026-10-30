@@ -120,3 +120,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-30 | thiet-lap-nhanh | Thiết lập nhanh > Bậc lương và ca làm | desktop 1280×800 | Cột Loại tính lương là ô chọn (desktop) | [f4.webp](2026-10-30-thiet-lap-nhanh/f4.webp) |
 | 2026-10-30 | thiet-lap-nhanh | Thiết lập nhanh > Bậc lương và ca làm | phone 390×844 | Bản điện thoại 390x844 | [m4.webp](2026-10-30-thiet-lap-nhanh/m4.webp) |
 | 2026-10-30 | thiet-lap-nhanh | Thiết lập nhanh > Nhân viên | phone 390×844 | Bản điện thoại 390x844 | [m5.webp](2026-10-30-thiet-lap-nhanh/m5.webp) |
+| 2026-10-30 | excel-dot3 | Import / Export | desktop 1280×800 | Các chip loại dữ liệu mới (người phụ thuộc, hợp đồng, KPI, vai trò…) | [ie_1280x800.webp](2026-10-30-excel-dot3/ie_1280x800.webp) |
+| 2026-10-30 | excel-dot3 | Import / Export | phone 390×844 | Các chip loại dữ liệu mới (người phụ thuộc, hợp đồng, KPI, vai trò…) | [ie_390x844.webp](2026-10-30-excel-dot3/ie_390x844.webp) |

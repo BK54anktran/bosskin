@@ -38,6 +38,7 @@ public class CompanySettingDescriptor implements ExcelEntityDescriptor<CompanySe
 
     private final CompanySettingService service;
     private final UserRepository userRepo;
+    private final com.bosskin.repository.PayrollRepository payrollRepo;
     private final AuditService audit;
 
     @Data
@@ -118,6 +119,10 @@ public class CompanySettingDescriptor implements ExcelEntityDescriptor<CompanySe
                 k.set().accept(probe, d.getValue());
                 String now = canonical(k.kind(), d.getValue().trim().equals("-") ? null : parsed(k, d.getValue()));
                 if (old.equals(now)) { results.add(SheetImportResult.RowResult.of(n, "OK", "preview.noChange")); continue; }
+                // Đổi ngày chốt kỳ lương khi còn phiếu nháp làm kỳ lệch (phiếu nháp đã tính theo ngày chốt cũ): phải xử lý phiếu nháp trước
+                if ("payroll.payrollCutoffDay".equals(k.key()) && payrollRepo.countDraftByCompany(companyId) > 0) {
+                    results.add(SheetImportResult.RowResult.error(n, "error.company_setting.cutoff_has_drafts")); continue;
+                }
                 k.set().accept(upsert, d.getValue());
                 changes.put(k.key(), old + " → " + now);
                 results.add(SheetImportResult.RowResult.of(n, "OK", k.key() + ": " + (old.isEmpty() ? "∅" : old) + " → " + (now.isEmpty() ? "∅" : now)));

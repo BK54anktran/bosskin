@@ -8407,6 +8407,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleWorkflowTemplate => 'Workflow templates';
 
   @override
+  String get excelModuleRole => 'Roles';
+
+  @override
+  String get excelModuleUserRole => 'Account roles';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override

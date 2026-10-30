@@ -32,6 +32,8 @@ import java.util.stream.Collectors;
 public class AiPackImportService {
 
     static final int MAX_JSON_CHARS = 1_000_000;
+    /** Số dòng tối đa mỗi loại trong một lần nhập từ AI (chặn AI tạo hàng loạt dữ liệu rác). */
+    static final int MAX_ROWS_PER_TYPE = 500;
     private static final String FORMULA = "salary_formula";
     private static final String EFFECTIVE_KEY = "formula.effectiveDate";
 
@@ -136,6 +138,8 @@ public class AiPackImportService {
                 pl.add(UniversalImportDiff.error(0, type, "error.aipack.type_not_allowed|" + type));
             } else if (!e.getValue().isArray() || e.getValue().isEmpty()) {
                 pl.add(UniversalImportDiff.error(0, type, "error.aipack.rows_invalid|" + type));
+            } else if (e.getValue().size() > MAX_ROWS_PER_TYPE) {
+                pl.add(UniversalImportDiff.error(0, type, "error.aipack.too_many_rows|" + type + "|" + MAX_ROWS_PER_TYPE));
             } else {
                 Set<String> keys = importableKeys(desc);
                 Set<String> readOnly = readOnlyKeys(desc);

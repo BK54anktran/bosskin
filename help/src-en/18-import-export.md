@@ -57,6 +57,13 @@ The **History** section at the bottom of the page records exports / imports, fil
 Besides employees, departments, positions, shifts, shift assignments, locations, attendance, salary grades, formulas, variables, leave types, leave balances (and payroll — export only), this screen also exports / imports:
 **Company settings** (one setting per row: the Setting Key and Value columns; blank = keep, `-` = clear the value), **Work calendars**, **Shift rotations**, **Leave accrual rules**, **Document types**,
 **Pay time bands** and **Time band rates** (when the time-band feature is on) and **Time clocks** (name, serial number and enabled flag only; addresses and passwords are set on the Time Clocks screen, and devices created from a file are always disabled).
+
+Additional types: **Holidays**, **Dependents** (tax code / ID are masked unless you may view sensitive data), **Job history** (only new entries can be added, or entries that have not started yet removed; existing entries cannot be edited),
+**Labor contracts** and **Contract allowances** (rows with the same contract number form the new allowance set; appendices, termination and deleting contracts are done on the Contracts screen),
+**Products**, **Product prices** and **Output** for piece-rate pay (new output is always pending — approval is done on the Output screen), **KPI sets** (the spec is one JSON cell), **KPI assignments**, **KPI targets**
+and **Workflow templates** (form fields and approval steps are JSON; approvers are written as a role name or email).
+**Roles** and **Account roles** exist in Excel only (not in the AI pack) and follow the permission rules: you need the role / user management permission, can only grant permissions you hold,
+cannot edit your own role or system roles, cannot assign roles to yourself, and cannot delete roles via file. The AI pack accepts at most 500 rows per type per import.
 Each type shows only when your company has the feature and you have the permission. A few sensitive settings (payroll, insurance, time zone…) can only be changed with Excel, never by AI.
 
 ## Using AI to set up or convert data

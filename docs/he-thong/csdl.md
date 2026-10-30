@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V68 – piece rate**, 78 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V69 – excel history module wider**, 78 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -1195,7 +1195,7 @@ Duy nhất: (effective_from)
 | `company_id` | bigint |  | ∅ |  |
 | `user_id` | bigint | có | ∅ |  |
 | `type` | enum('EXPORT','IMPORT','REPORT') |  | ∅ |  |
-| `module` | varchar(255) |  | ∅ |  |
+| `module` | varchar(1000) |  | ∅ |  |
 | `filename` | varchar(255) |  | ∅ |  |
 | `file_url` | varchar(1024) | có | ∅ |  |
 | `ok_count` | int | có | ∅ |  |

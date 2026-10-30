@@ -1301,6 +1301,69 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Vai trò + vai trò tài khoản qua Excel: nhập lại không đổi; tạo vai trò; người có ROLE_MANAGE nhưng thiếu quyền KHÔNG cấp được quyền vượt mức, không gán cho chính mình")
+    void rolesAndUserRoles() throws Exception {
+        var c = fixture.standardCompany();
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("role", "user_role")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        byte[] all = r.getContentAsByteArray();
+        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
+        noProblems(same);
+        assertThat(diffs(same)).as("nhập lại nguyên file (kể cả vai trò hệ thống)").isEmpty();
+
+        byte[] added = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Roles");
+            assertThat(sh).as("sheet vai trò").isNotNull();
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Role Name (*)"), "Kho thử");
+            set(n, col(sh, 0, "Permission Codes (separated by ;)"), "ATTENDANCE_VIEW");
+        });
+        noProblems(preview(c, "/api/v1/excel/preview-import", added));
+        doImport(c, "/api/v1/excel/import", added);
+        assertThat(one("SELECT COUNT(*) FROM roles WHERE company_id = ? AND name = 'Kho thử'", c.id)).isEqualTo("1");
+
+        // Gán vai trò mới cho nhân viên bằng file
+        var staff = c.emp(4);
+        byte[] assign = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Account Roles");
+            assertThat(sh).as("sheet vai trò tài khoản").isNotNull();
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Account Email (*)"), staff.email());
+            set(n, col(sh, 0, "Roles (separated by ;)"), "Kho thử");
+        });
+        doImport(c, "/api/v1/excel/import", assign);
+        assertThat(one("SELECT COUNT(*) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ? AND r.name = 'Kho thử'", staff.userId())).isEqualTo("1");
+
+        // Người quản lý vai trò nhưng chỉ có vài quyền: không được cấp quyền mình không có, không gán vai trò cho chính mình
+        long limited = api.post(c.adminToken, "/api/v1/roles", Map.of("name", "Quản lý vai trò", "description", "t",
+            "permissions", List.of("ROLE_MANAGE", "USER_MANAGE", "EXCEL_IMPORT", "ATTENDANCE_VIEW"), "roleViewAllCompany", true)).expectOk().id();
+        var hr = c.emp(5);
+        api.put(c.adminToken, "/api/v1/users/" + hr.userId() + "/roles", Map.of("roleIds", List.of(limited))).expectOk();
+        String hrTok = c.tokenOf(hr);
+        byte[] evil = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Roles");
+            Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
+            set(n, col(sh, 0, "Role Name (*)"), "Leo thang");
+            set(n, col(sh, 0, "Permission Codes (separated by ;)"), "PAYROLL_VIEW;ATTENDANCE_VIEW");
+            Sheet ar = wb.getSheet("Account Roles");
+            Row m = ar.createRow(ar.getLastRowNum() + 1);
+            set(m, col(ar, 0, "Command"), "MERGE");
+            set(m, col(ar, 0, "Account Email (*)"), hr.email());
+            set(m, col(ar, 0, "Roles (separated by ;)"), "Kho thử;Quản lý vai trò");
+        });
+        var res = api.upload(hrTok, "/api/v1/excel/preview-import", "f.xlsx", evil);
+        assertThat(res.raw()).contains("error.permission.grant_exceeds_own").contains("error.permission.cannot_change_own");
+        api.upload(hrTok, "/api/v1/excel/import", "f.xlsx", evil);
+        assertThat(one("SELECT COUNT(*) FROM roles WHERE company_id = ? AND name = 'Leo thang'", c.id)).isEqualTo("0");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();
