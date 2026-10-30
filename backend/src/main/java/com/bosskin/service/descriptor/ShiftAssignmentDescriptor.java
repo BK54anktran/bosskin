@@ -130,9 +130,13 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                 .collect(Collectors.toSet());
 
         boolean showLocation = hasPermission(userId, "WORK_LOCATION_VIEW");
+        // Phạm vi phòng ban của SHIFT_VIEW (rỗng = cả công ty), giống đường nhập — xuất không được rộng hơn quyền xem
+        Set<Long> viewScope = deptScopeService.resolvedScopes(userId, "SHIFT_VIEW");
         List<Row> result = new ArrayList<>();
         for (ShiftAssignment a : assignments) {
             if (a.getEmployee() == null) continue;
+            if (!viewScope.isEmpty() && (a.getEmployee().getDepartment() == null
+                    || !viewScope.contains(a.getEmployee().getDepartment().getId()))) continue;
             Department dept = a.getEmployee().getDepartment();
             if (!deptFilter.isEmpty()) {
                 String code = dept != null ? dept.getCode() : "";

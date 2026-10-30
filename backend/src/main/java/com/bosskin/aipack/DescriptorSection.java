@@ -61,7 +61,7 @@ final class DescriptorSection implements AiPackSection {
         Locale loc = ctx.locale();
         String type = desc.type();
         boolean personalType = AiPackRegistry.PERSONAL_TYPES.contains(type);
-        boolean canView = ExcelModulePermissions.canExport(ctx.user(), type);
+        boolean canView = ExcelModulePermissions.canExport(ctx.user(), type) && ctx.user().can("excel.export");
         boolean withRows = canView && (!personalType || ctx.includePersonal());
 
         Map<String, String> filters = new LinkedHashMap<>();
