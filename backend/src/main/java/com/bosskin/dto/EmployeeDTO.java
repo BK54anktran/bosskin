@@ -30,6 +30,8 @@ public class EmployeeDTO {
         private String positionCode;
         private String positionName;
         private String salaryGradeCode;
+        private String managerCode;   // mã NV của quản lý trực tiếp (trống = không có)
+        private String managerName;   // chỉ xuất, để tham khảo
         private String status;        // "Đang làm" | "Nghỉ việc" | ...
         /** Mật khẩu mặc định khi tạo mới — để trống thì BE dùng password mặc định. */
         private String defaultPassword;

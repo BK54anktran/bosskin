@@ -24,6 +24,7 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
 
     private final FormulaVariableRepository variableRepo;
     private final com.bosskin.i18n.AppText appText;
+    private final com.bosskin.service.FormulaValidationService formulaValidation;
 
     @Data
     public static class Row {
@@ -128,6 +129,33 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
         return result;
     }
 
+    private static final java.util.regex.Pattern IDENT = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+
+    /** Tên biến nằm trong một vòng tham chiếu (biến A dùng B, B dùng A…) — để báo lỗi vòng đúng dòng, không dồn cho cả file. */
+    static Set<String> membersOfCycles(Map<String, String> vars) {
+        Map<String, Set<String>> deps = new HashMap<>();
+        vars.forEach((name, expr) -> {
+            Set<String> d = new HashSet<>();
+            var m = IDENT.matcher(expr == null ? "" : expr);
+            while (m.find()) {
+                String t = m.group().toUpperCase();
+                if (vars.containsKey(t)) d.add(t);
+            }
+            deps.put(name, d);
+        });
+        Set<String> out = new HashSet<>();
+        for (String start : vars.keySet()) {
+            Deque<String> stack = new ArrayDeque<>(deps.getOrDefault(start, Set.of()));
+            Set<String> seen = new HashSet<>();
+            while (!stack.isEmpty()) {
+                String n = stack.pop();
+                if (n.equals(start)) { out.add(start); break; }
+                if (seen.add(n)) stack.addAll(deps.getOrDefault(n, Set.of()));
+            }
+        }
+        return out;
+    }
+
     private static String shorten(String s) {
         if (s == null) return "";
         return s.length() > 30 ? s.substring(0, 30) + "…" : s;
@@ -150,6 +178,27 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
                 v -> v.getName().toUpperCase(), v -> v, (a, b) -> a));
 
         List<SheetImportResult.RowResult> results = new ArrayList<>();
+
+        // Kiểm tra biểu thức đúng như màn Biến số: dựng bộ biến SAU khi áp file (hiện có + dòng của file), kiểm cả bộ
+        // (biến lạ, hàm sai, vòng tham chiếu) rồi gán lỗi về đúng dòng. Cả xem trước lẫn nhập thật.
+        Map<String, String> proposed = new java.util.LinkedHashMap<>();
+        existing.values().forEach(v -> proposed.put(v.getName().toUpperCase(), v.getExpression() != null ? v.getExpression() : ""));
+        for (RowWithCommand<Row> rw : rows) {
+            if (rw.command() == null || rw.data().getName() == null || rw.data().getName().isBlank()) continue;
+            String nk = rw.data().getName().trim().toUpperCase();
+            if (FormulaEngine.isSystemName(nk)) continue;
+            if (rw.command() == ImportCommand.DELETE) proposed.remove(nk);
+            else if (rw.data().getExpression() != null && !rw.data().getExpression().isBlank())
+                proposed.put(nk, rw.data().getExpression().trim());
+        }
+        Set<String> cycleMembers = membersOfCycles(proposed);
+        Map<String, List<String>> rowProblems = new HashMap<>();
+        List<String> generalProblems = new ArrayList<>();
+        for (String err : formulaValidation.validateGlobalVariables(companyId, proposed)) {
+            int close = err.startsWith("[") ? err.indexOf(']') : -1;
+            if (close > 0) rowProblems.computeIfAbsent(err.substring(1, close).toUpperCase(), k -> new ArrayList<>()).add(err);
+            else generalProblems.add(err);
+        }
 
         for (RowWithCommand<Row> rw : rows) {
             int rowNum = rw.rowNum();
@@ -174,6 +223,14 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
                 if (rw.command() == ImportCommand.DELETE) {
                     if (!dryRun && variable != null) variableRepo.delete(variable);
                     results.add(SheetImportResult.RowResult.ok(rowNum));
+                    continue;
+                }
+
+                List<String> problems = new ArrayList<>(rowProblems.getOrDefault(nameKey, List.of()));
+                if (!generalProblems.isEmpty() && cycleMembers.contains(nameKey)) problems.addAll(generalProblems);
+                if (!problems.isEmpty()) {
+                    results.add(SheetImportResult.RowResult.error(rowNum,
+                        "error.formula.invalid|" + String.join("; ", problems).replace('|', '/')));
                     continue;
                 }
 

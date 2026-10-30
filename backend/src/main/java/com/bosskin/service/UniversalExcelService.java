@@ -283,8 +283,16 @@ public class UniversalExcelService {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.BAD_REQUEST, "error.excel.too_many_rows|" + MAX_QUICK_ROWS);
         }
+        // Chỉ ghi tiêu đề cho cột CÓ dữ liệu ở ít nhất một dòng: nhập có cột "có mặt" mà ô trống = xoá giá trị đang lưu
+        // (đúng cho vòng xuất → sửa → nhập), nên bảng nhập tại chỗ không được đưa cả cột chưa gõ vào — nếu không, gõ trùng mã
+        // một nhân viên đã có chỉ kèm tên sẽ xoá điện thoại, ngày sinh, địa chỉ… của người đó.
+        Set<String> usedKeys = new HashSet<>();
+        for (Map<String, String> row : rows) {
+            if (row == null) continue;
+            row.forEach((k, v) -> { if (v != null && !v.isBlank()) usedKeys.add(k); });
+        }
         List<com.bosskin.util.ExcelColumn<Object>> cols = columnsOf(desc).stream()
-            .filter(c -> c.isImportable() && !c.isHidden()).toList();
+            .filter(c -> c.isImportable() && !c.isHidden() && usedKeys.contains(c.getColumnKey())).toList();
         try (XSSFWorkbook wb = new XSSFWorkbook()) {
             Sheet sheet = wb.createSheet(sanitize(excelI18n.resolve(desc.sheetKey(), locale)));
             Row header = sheet.createRow(0);
@@ -321,6 +329,9 @@ public class UniversalExcelService {
         try (InputStream is = new ByteArrayInputStream(fileBytes);
              XSSFWorkbook wb = new XSSFWorkbook(is)) {
             Map<String, Set<String>> pending = pendingCodes(wb);
+            // Công thức trong file có thể dùng biến Global mà sheet Biến số của CÙNG file sẽ tạo
+            com.bosskin.util.ImportContext.setPendingVariables(
+                pending.getOrDefault("excel.sheet.formula_variable.list", Set.of()));
 
             for (ExcelEntityDescriptor<?> desc : descriptors) {
                 if (!desc.importable()) continue;
@@ -333,6 +344,8 @@ public class UniversalExcelService {
             }
         } catch (IOException e) {
             throw new RuntimeException("error.excel.import_failed", e);
+        } finally {
+            com.bosskin.util.ImportContext.clear();
         }
         return result;
     }
@@ -365,15 +378,18 @@ public class UniversalExcelService {
     // Xem trước chạy từng sheet trên dữ liệu hiện có, còn nhập thật đi theo @Order (phòng ban → … → nhân viên → phân ca):
     // dòng tham chiếu mã mà sheet trước CÙNG FILE sẽ tạo (CREATE / MERGE) thì không phải lỗi — vd. file mẫu điền cả phòng ban
     // lẫn nhân viên. Bảng: tiền tố mã lỗi → (sheet tạo mã, cột mã).
-    private static final Map<String, String[]> PENDING_REFS = Map.of(
-        "error.import.department_missing|",          new String[]{"excel.sheet.department.list", "excel.col.department.code"},
-        "error.import.parent_department_missing|",   new String[]{"excel.sheet.department.list", "excel.col.department.code"},
-        "error.import.position_department_missing|", new String[]{"excel.sheet.department.list", "excel.col.department.code"},
-        "error.import.position_missing|",            new String[]{"excel.sheet.position.list", "excel.col.position.code"},
-        "error.employee.not_found|",                 new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"},
-        "error.leaveGrant.leaveType_not_found|",     new String[]{"excel.sheet.leave_type.list", "excel.col.leaveType.code"},
-        "error.assignment.invalid_shift|",           new String[]{"excel.sheet.shift.list", "excel.col.shift.code"},
-        "error.work_location.not_found|",            new String[]{"excel.sheet.work_location.list", "excel.col.workLocation.code"});
+    private static final Map<String, String[]> PENDING_REFS = Map.ofEntries(
+        Map.entry("error.import.department_missing|", new String[]{"excel.sheet.department.list", "excel.col.department.code"}),
+        Map.entry("error.import.parent_department_missing|", new String[]{"excel.sheet.department.list", "excel.col.department.code"}),
+        Map.entry("error.import.position_department_missing|", new String[]{"excel.sheet.department.list", "excel.col.department.code"}),
+        Map.entry("error.import.position_missing|", new String[]{"excel.sheet.position.list", "excel.col.position.code"}),
+        Map.entry("error.employee.not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+        Map.entry("error.leaveGrant.leaveType_not_found|", new String[]{"excel.sheet.leave_type.list", "excel.col.leaveType.code"}),
+        Map.entry("error.assignment.invalid_shift|", new String[]{"excel.sheet.shift.list", "excel.col.shift.code"}),
+        Map.entry("error.work_location.not_found|", new String[]{"excel.sheet.work_location.list", "excel.col.workLocation.code"}),
+        Map.entry("error.grade.not_found|", new String[]{"excel.sheet.salary_grade.list", "excel.col.grade.code"}),
+        Map.entry("error.import.manager_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+        Map.entry("~formula_variable_names", new String[]{"excel.sheet.formula_variable.list", "excel.col.variable.name"}));
 
     /** Sheet key → mã (viết hoa) mà file sẽ tạo / cập nhật bằng CREATE hoặc MERGE. */
     private Map<String, Set<String>> pendingCodes(XSSFWorkbook wb) {
