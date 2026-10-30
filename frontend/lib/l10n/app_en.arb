@@ -2799,4 +2799,10 @@
   "@kpiSelectedCount": {"placeholders": {"n": {"type": "String"}}},
   "kpiAssignSkippedTitle": "Assigned {created}, skipped {skipped}",
   "@kpiAssignSkippedTitle": {"placeholders": {"created": {"type": "String"}, "skipped": {"type": "String"}}}
+  ,"adminTabLogs": "Server logs"
+  ,"adminLogsNone": "The server is not writing logs to a file"
+  ,"adminLogsDownload": "Download"
+  ,"adminLogsSearch": "Search"
+  ,"adminLogsSearchHint": "Request ID or text to find"
+  ,"adminLogsEmpty": "No matching entries"
 }
