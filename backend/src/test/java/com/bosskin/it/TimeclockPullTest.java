@@ -496,7 +496,7 @@ class TimeclockPullTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Bị cắt do hết số trang mà trang cuối còn đầy: báo 'truncated', mốc dừng ở lượt quẹt mới nhất đã đọc (lần sau lấy tiếp, không bỏ sót)")
+    @DisplayName("Bị cắt do hết số trang mà trang cuối còn đầy: báo 'truncated', lần sau đọc tiếp từ đúng giờ của lượt quẹt mới nhất đã đọc (không bỏ sót)")
     void truncatedKeepsCursorAtLatestRow() throws Exception {
         String base = start();
         var s = setup(Map.of("url", base + "/paged?page={page}", "pageSize", 2, "maxPages", 1));
@@ -504,7 +504,8 @@ class TimeclockPullTest extends IntegrationTest {
         var d = deviceRepo.findById(s.deviceId()).orElseThrow();
         assertThat(d.getPullLastError()).isEqualTo("truncated");
         assertThat(device(s).path("status").asText()).isEqualTo("ERROR");
-        assertThat(d.getPullCursor()).isEqualTo(LocalDateTime.of(2026, 11, 2, 8, 0));   // trang 1 có 07:58:03 và 08:00:00
+        // trang 1 có 07:58:03 và 08:00:00: mốc lưu = giờ cuối + 30 phút gối, nên lần sau (trừ 30 phút) đọc tiếp từ ĐÚNG 08:00 — không lùi về vùng đã đọc, không bỏ sót
+        assertThat(d.getPullCursor()).isEqualTo(LocalDateTime.of(2026, 11, 2, 8, 30));
         // đủ trang để hết dữ liệu thì không còn bị cắt
         api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo",
             "pull", Map.of("url", base + "/paged?page={page}", "pageSize", 2, "maxPages", 5))).expectOk();
