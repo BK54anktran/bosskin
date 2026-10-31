@@ -140,7 +140,7 @@ class TimeclockAiPackTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Xuất: người chỉ có quyền XEM (không quản lý máy) không thấy cấu hình, cũng không có phần schema")
+    @DisplayName("Quyền: người chỉ XEM máy (TIMECLOCK_VIEW) xuất Excel được nhưng ô cấu hình trống, không lộ địa chỉ / header; không thấy phần máy chấm công ở gói AI và không tạo được gói")
     void viewOnlyGetsNoConfig() throws Exception {
         var s = seed();
         String roleName = "Xem máy " + System.nanoTime();
@@ -148,14 +148,112 @@ class TimeclockAiPackTest extends IntegrationTest {
         var viewer = s.c().emp(3);
         s.c().setRole(viewer, roleName);
         String token = s.c().tokenOf(viewer);
-        var res = api.post(token, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("timeclock_device"), "need", "",
-            "includeMoney", false, "includePersonal", false));
-        if (res.status() == 200) {
-            String md = res.body().path("markdown").asText();
-            assertThat(md).doesNotContain("clock.example.test").doesNotContain("X-Api-Key").doesNotContain("JSON Schema");
+
+        var r = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + token).header("Accept-Language", "en")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content(OM.writeValueAsString(Map.of("types", List.of("timeclock_device")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).as("người xem xuất được phần mô tả").isEqualTo(200);
+        try (var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(r.getContentAsByteArray()))) {
+            var sh = wb.getSheet("Time Clocks");
+            assertThat(sh).isNotNull();
+            var head = sh.getRow(0);
+            java.util.Set<Integer> configCols = new java.util.HashSet<>();
+            StringBuilder all = new StringBuilder();
+            for (var cell : head) {
+                String h = cell.getStringCellValue();
+                all.append(h).append('\n');
+                if (h.startsWith("Reading Rules") || h.startsWith("Call Settings") || h.startsWith("Driver Config")) configCols.add(cell.getColumnIndex());
+            }
+            assertThat(configCols).as("có đủ ba cột cấu hình trong file").hasSize(3);
+            for (int rowNum = 1; rowNum <= sh.getLastRowNum(); rowNum++) {
+                var row = sh.getRow(rowNum);
+                if (row == null) continue;
+                for (var cell : row) {
+                    all.append(cell.toString()).append('\n');
+                    if (configCols.contains(cell.getColumnIndex())) assertThat(cell.toString()).as("ô cấu hình của người chỉ xem").isEmpty();
+                }
+            }
+            assertThat(all.toString()).contains("Máy gọi vào").doesNotContain("clock.example.test").doesNotContain("X-Api-Key").doesNotContain("recordsPath");
         }
-        var excel = api.post(token, "/api/v1/excel/export", Map.of("types", List.of("timeclock_device")));
-        assertThat(excel.status()).isIn(200, 403);
+        JsonNode sections = api.get(token, "/api/v1/ai-pack/sections").expectOk().body();
+        assertThat(sections.toString()).doesNotContain("timeclock_device").doesNotContain("timeclock_schema");
+        var build = api.post(token, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("timeclock_device"), "need", "",
+            "includeMoney", false, "includePersonal", false));
+        assertThat(build.status()).isEqualTo(403);
+        // và người có quyền quản lý thì có cả hai phần
+        assertThat(api.get(s.c().adminToken, "/api/v1/ai-pack/sections").expectOk().body().toString()).contains("timeclock_device").contains("timeclock_schema");
+    }
+
+    // ─── Khác công ty ─────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("Mã máy của công ty KHÁC không dùng được: nhập với tcDevice.id của máy công ty A bằng tài khoản công ty B → không tìm thấy, máy của A không đổi")
+    void otherCompanyIdIsRejected() throws Exception {
+        var a = seed();
+        var b = fixture.standardCompany();
+        String before = one("SELECT CONCAT(name, '|', pull_json, '|', config_version) FROM timeclock_devices WHERE id = ?", a.pullId());
+        Map<String, Object> pk = pack(Map.of("tcDevice.id", String.valueOf(a.pullId()), "tcDevice.name", "Chiếm máy", "tcDevice.pull", Map.of("intervalSeconds", 30)));
+        assertThat(preview(b.adminToken, pk).path("diffs").toString()).contains("error.timeclock.device_not_found");
+        assertThat(apply(b.adminToken, pk).status()).isEqualTo(400);
+        assertThat(one("SELECT CONCAT(name, '|', pull_json, '|', config_version) FROM timeclock_devices WHERE id = ?", a.pullId())).isEqualTo(before);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_devices WHERE company_id = ?", Integer.class, b.id)).isZero();
+    }
+
+    // ─── Máy driver có sẵn (WebSocket): chỉ sửa cấu hình ──────────────
+
+    @Test
+    @DisplayName("driverConfig của máy WebSocket có sẵn: xuất không có token; nhập lại nguyên bản xuất = không đổi (phiên bản + bí mật còn nguyên); sửa một khoá đúng diff và giữ token; đổi địa chỉ mà cần token thì bị chặn")
+    void driverConfigUpdate() throws Exception {
+        var c = fixture.standardCompany();
+        long id = api.post(c.adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "WEBSOCKET", "name", "Máy WS", "active", false, "mapping", MAPPING,
+            "driverConfig", Map.of("url", "wss://ws.example.test/events", "authType", "BEARER", "pingSeconds", 30),
+            "secrets", Map.of("token", "WS-TOKEN-SECRET"))).expectOk().id();
+        String secretsBefore = one("SELECT secrets_json FROM timeclock_devices WHERE id = ?", id);
+        int versionBefore = jdbc.queryForObject("SELECT config_version FROM timeclock_devices WHERE id = ?", Integer.class, id);
+
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("timeclock_device"), "need", "",
+            "includeMoney", false, "includePersonal", false)).expectOk().body().path("markdown").asText();
+        assertThat(md).doesNotContain("WS-TOKEN-SECRET");
+        Matcher m = Pattern.compile("(?s)```json\\n(.*?)\\n```").matcher(md);
+        JsonNode exported = null;
+        while (m.find()) {
+            String block = m.group(1);
+            if (block.startsWith("{") && block.contains("\"tcDevice.id\"") && block.contains("Máy WS")) exported = OM.readTree("[" + block + "]").get(0);
+        }
+        assertThat(exported).isNotNull();
+        assertThat(exported.path("tcDevice.vendor").asText()).isEqualTo("WEBSOCKET");
+        assertThat(exported.path("tcDevice.mode").asText()).isEqualTo("STREAM");
+        assertThat(exported.path("tcDevice.driverConfig").path("url").asText()).isEqualTo("wss://ws.example.test/events");
+        assertThat(exported.path("tcDevice.driverConfig").path("pingSeconds").asInt()).isEqualTo(30);
+        assertThat(exported.path("tcDevice.secretStatus").asText()).isEqualTo("OK");
+
+        Map<String, Object> same = pack(exported);
+        assertThat(preview(c.adminToken, same).path("diffs").path("timeclock_device").toString()).isEqualTo("[]");
+        apply(c.adminToken, same).expectOk();
+        assertThat(jdbc.queryForObject("SELECT config_version FROM timeclock_devices WHERE id = ?", Integer.class, id)).isEqualTo(versionBefore);
+        assertThat(one("SELECT secrets_json FROM timeclock_devices WHERE id = ?", id)).isEqualTo(secretsBefore);
+
+        Map<String, Object> change = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("pingSeconds", 45)));
+        JsonNode diffs = preview(c.adminToken, change).path("diffs").path("timeclock_device");
+        assertThat(diffs).hasSize(1);
+        assertThat(diffs.get(0).path("summary").asText()).isEqualTo("driverConfig.pingSeconds:30→45");
+        apply(c.adminToken, change).expectOk();
+        JsonNode d = device(c, id);
+        assertThat(d.path("driverConfig").path("pingSeconds").asInt()).isEqualTo(45);
+        assertThat(d.path("driverConfig").path("url").asText()).isEqualTo("wss://ws.example.test/events");
+        assertThat(d.path("secretsSet").toString()).contains("token");
+        assertThat(one("SELECT secrets_json FROM timeclock_devices WHERE id = ?", id)).as("token đã lưu giữ nguyên").isEqualTo(secretsBefore);
+        assertThat(jdbc.queryForObject("SELECT config_version FROM timeclock_devices WHERE id = ?", Integer.class, id)).isEqualTo(versionBefore + 1);
+
+        // đổi địa chỉ: token cũ không đi theo → cần token mới nên bị chặn
+        Map<String, Object> move = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("url", "wss://other.example.test/x")));
+        assertThat(preview(c.adminToken, move).path("diffs").toString()).contains("error.timeclock.config_invalid|token");
+        assertThat(apply(c.adminToken, move).status()).isEqualTo(400);
+        assertThat(device(c, id).path("driverConfig").path("url").asText()).isEqualTo("wss://ws.example.test/events");
+        // khoá bí mật trong driverConfig bị từ chối
+        Map<String, Object> leak = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("token", "x")));
+        assertThat(preview(c.adminToken, leak).path("diffs").toString()).contains("import_secret_not_allowed|driverConfig.token");
     }
 
     // ─── Nhập lại / sửa từng phần ──────────────────────────────────────
