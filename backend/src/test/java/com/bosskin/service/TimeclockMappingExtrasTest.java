@@ -139,4 +139,49 @@ class TimeclockMappingExtrasTest {
         assertThat(back.getCodeStripLeadingZeros()).isTrue();
         assertThat(back.getCodePrefix()).isEqualTo("NV");
     }
+
+    // ─── Trường đọc từ header của yêu cầu (máy đẩy lên) ───────────────
+
+    private static List<Row> parseH(TimeclockMapping m, String body, Map<String, String> params, Map<String, String> headers) {
+        return TimeclockMappingParser.parse(m, body, params, headers, VN, 100);
+    }
+
+    @Test
+    @DisplayName("header:Tên — mã / giờ / bộ lọc lấy từ header của yêu cầu (tên header không phân biệt hoa thường); không có header thì trường đó trống")
+    void headerFields() {
+        TimeclockMapping mp = json(x -> {
+            x.setRecordsPath("data");
+            x.setCodeField("header:X-Badge");
+            x.setTimeField("t");
+            x.setFilters(List.of(filter("header:X-Event", "EQ", "punch")));
+        });
+        String body = "{\"data\":[{\"t\":\"2026-11-02T07:58:03+07:00\"},{\"t\":\"2026-11-02T12:00:00+07:00\"}]}";
+        List<Row> rows = parseH(mp, body, null, Map.of("x-badge", "1001", "X-EVENT", "Punch"));
+        assertThat(rows).extracting(Row::code).containsExactly("1001", "1001");
+        assertThat(parseH(mp, body, null, Map.of("x-badge", "1001", "x-event", "door"))).as("bộ lọc theo header").isEmpty();
+        assertThat(parse(mp, body)).as("không có header (file, gọi vào máy): bộ lọc EQ không thoả").isEmpty();
+        TimeclockMapping noFilter = json(x -> { x.setRecordsPath("data"); x.setCodeField("header:X-Badge"); x.setTimeField("t"); });
+        List<Row> none = parseH(noFilter, body, null, Map.of());
+        assertThat(none).hasSize(2);
+        assertThat(none.get(0).valid()).as("thiếu mã vì không có header").isFalse();
+    }
+
+    @Test
+    @DisplayName("header:Tên với CSV (có / không tiêu đề) và QUERY; kiểm tra tên header")
+    void headerFieldsCsvQuery() {
+        TimeclockMapping csv = new TimeclockMapping();
+        csv.setFormat("CSV"); csv.setHasHeader(false); csv.setDelimiter(","); csv.setCodeField("header:X-Badge"); csv.setTimeField("1"); csv.setTimeFormat("ISO");
+        List<Row> rows = parseH(TimeclockMappingParser.normalize(csv), "2026-11-02 07:00:00\n2026-11-02 08:00:00\n", null, Map.of("X-Badge", "77"));
+        assertThat(rows).extracting(Row::code).containsExactly("77", "77");
+        TimeclockMapping csvHead = new TimeclockMapping();
+        csvHead.setFormat("CSV"); csvHead.setDelimiter(","); csvHead.setCodeField("header:X-Badge"); csvHead.setTimeField("time"); csvHead.setTimeFormat("ISO");
+        assertThat(parseH(TimeclockMappingParser.normalize(csvHead), "time\n2026-11-02 07:00:00\n", null, Map.of("X-Badge", "5"))).hasSize(1);
+
+        TimeclockMapping q = new TimeclockMapping();
+        q.setFormat("QUERY"); q.setCodeField("header:X-Badge"); q.setTimeField("ts"); q.setTimeFormat("ISO");
+        assertThat(parseH(TimeclockMappingParser.normalize(q), null, Map.of("ts", "2026-11-02T07:00:00"), Map.of("X-Badge", "9"))).extracting(Row::code).containsExactly("9");
+
+        assertThatThrownBy(() -> json(x -> x.setCodeField("header:bad name!"))).hasMessageContaining("codeField");
+        assertThatThrownBy(() -> json(x -> x.setCodeField("header:"))).hasMessageContaining("codeField");
+    }
 }

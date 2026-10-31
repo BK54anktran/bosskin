@@ -151,8 +151,10 @@ Mọi cách kết nối do **server chủ động mở** (HTTP, WebSocket, MQTT,
 
 **Sửa = gộp từng phần**: khoá không gửi giữ nguyên (cả bí mật đã lưu), `null` bỏ khoá, header gộp theo tên, mảng thay cả. Nhập lại nguyên bản xuất = "không đổi" (so cây JSON đã chuẩn hoá, không tăng `config_version`).
 
-**Tương thích**: gói cũ chỉ có hãng / serial / tên / ngày vẫn tạo máy `ZK_ADMS` luôn tắt như trước; cột mới để trống = giữ nguyên. `ZK_TCP`, `WEBSOCKET`, `MQTT` chưa tạo được bằng file / AI (chỉ sửa `driverConfig` của máy có sẵn).
+**Tương thích**: gói cũ chỉ có hãng / serial / tên / ngày vẫn tạo máy `ZK_ADMS` luôn tắt như trước; cột mới để trống = giữ nguyên. `ZK_TCP`, `WEBSOCKET`, `MQTT` tạo được bằng JSON / Excel kèm `driverConfig` (WebSocket / MQTT cần `mapping`): máy luôn tắt, không lưu bí mật nào; WebSocket `BEARER` chưa có token là "chờ bí mật" và không bật được tới khi nhập tay. Khoá `driverConfig` bị giới hạn theo từng driver; máy TẮT được giữ cấu hình chưa đủ bí mật, kiểm nghiêm khi bật.
 
 **Cách đọc dữ liệu mở rộng** (mọi nguồn: đẩy, gọi vào, WebSocket, MQTT, file, ô thử): `filters` (≤ 5, `EQ | NE | IN | NOT_IN | EXISTS | NOT_EXISTS`, bản ghi không thoả bị bỏ qua và không tính lỗi), `codeFallbackFields` (≤ 3), `codeStripLeadingZeros`, `codePrefix` / `codeSuffix`. Không dùng biểu thức chính quy.
 
-**Chưa làm**: nhãn "Chưa nhập mật khẩu" + nút nhập mật khẩu ở thẻ máy (cần duyệt ảnh; API đã trả `pendingSecret`); tạo ZK_TCP / WebSocket / MQTT bằng file; trường tuỳ chỉnh lưu kèm lượt quẹt (hiện chỉ dùng để lọc / chọn mã); kiểm chứng trên máy thật.
+**Máy đẩy lên đọc header (31/10/2026)**: trường cách đọc dạng `header:<Tên>` lấy giá trị từ header của yêu cầu đẩy (mã nhân viên, giờ, bộ lọc…); mã nhận dữ liệu gửi bằng `X-Timeclock-Token` / `Authorization: Bearer` hoặc trong địa chỉ.
+
+**Chưa làm**: nhãn "Chưa nhập mật khẩu" + nút nhập mật khẩu ở thẻ máy (cần duyệt ảnh; API đã trả `pendingSecret`); trường tuỳ chỉnh lưu kèm lượt quẹt (hiện chỉ dùng để lọc / chọn mã); kiểm chứng trên máy thật.

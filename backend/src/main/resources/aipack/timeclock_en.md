@@ -8,8 +8,8 @@
 3. Existing data in the pack has each secret-looking value **masked** as `********` but the **structure is kept** (header names, parameter names and keys inside the request body are still there). To keep a value, **omit the key** or send `********` back unchanged; to build a NEW device from a copy, replace `********` with the `{password}` / `{token}` variable, never with a guess.
    Headers and URL parameters (`queryParams`) are added / changed / removed one by one: a new key adds, a new value changes, `null` removes.
 4. **Update = partial merge**: send only `tcDevice.id` plus the keys to change (e.g. `{"intervalSeconds": 60}`); keys you do not send are kept, including stored passwords / tokens. `null` removes a key. Headers merge by name.
-5. **New devices are always created disabled.** Push devices: the user clicks "Regenerate code" to get the receiving address. Polled devices with `authType` other than `NONE`: the user enters the password / token before it can be enabled. Changing the URL / login URL / username drops the stored password.
-6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), or write `GENERIC` / `HTTP_PULL` / `ZK_ADMS` directly. `ZK_ADMS` needs only a serial, no mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` cannot be created from JSON (only `tcDevice.driverConfig` of existing ones can be updated).
+5. **New devices are always created disabled.** Push devices: the user clicks "Regenerate code" to get the ingest code; the device sends it in the `X-Timeclock-Token` header (or `Authorization: Bearer <code>`) or inside the URL. A push device's mapping can read values from the **request headers** with `header:<Name>` (e.g. the employee code in header `X-Badge`). Polled devices with `authType` other than `NONE`: the user enters the password / token before it can be enabled. Changing the URL / login URL / username drops the stored password.
+6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), or write `GENERIC` / `HTTP_PULL` / `ZK_ADMS` directly. `ZK_ADMS` needs only a serial, no mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` can be created with `tcDevice.driverConfig` (WebSocket / MQTT also need `tcDevice.mapping`; ZK_TCP is LAN / VPN only, never expose port 4370 to the Internet); tokens / passwords / comm keys are typed by the user on the Time Clocks screen and a device with missing secrets cannot be enabled yet.
 7. Ask the user how the device returns data (a real sample record, the employee-code and time field names, the time format and time zone) before writing `mapping`. Do not guess.
 
 **JSON Schema**
@@ -29,15 +29,20 @@
         "ZK_ADMS",
         "GENERIC",
         "HTTP_PULL",
+        "ZK_TCP",
+        "WEBSOCKET",
+        "MQTT",
         "CUSTOM"
       ],
-      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL -> HTTP_PULL. ZK_TCP / WEBSOCKET / MQTT cannot be created here (config of existing ones can be updated)."
+      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL -> HTTP_PULL. ZK_TCP (LAN/VPN only), WEBSOCKET and MQTT need tcDevice.driverConfig (WEBSOCKET / MQTT also need tcDevice.mapping)."
     },
     "tcDevice.mode": {
       "enum": [
         "PUSH",
-        "PULL"
-      ]
+        "PULL",
+        "STREAM"
+      ],
+      "description": "STREAM is only informational (WEBSOCKET / MQTT)."
     },
     "tcDevice.serialNo": {
       "type": "string",
@@ -62,11 +67,126 @@
       "$ref": "#/$defs/pull"
     },
     "tcDevice.driverConfig": {
-      "type": "object",
-      "description": "ONLY to update ZK_TCP / WEBSOCKET / MQTT devices; no secrets."
+      "oneOf": [
+        {
+          "$ref": "#/$defs/zkTcp"
+        },
+        {
+          "$ref": "#/$defs/websocket"
+        },
+        {
+          "$ref": "#/$defs/mqtt"
+        }
+      ],
+      "description": "ZK_TCP / WEBSOCKET / MQTT only; never secrets (the token / password / comm key is typed by the user in the app)."
     }
   },
   "$defs": {
+    "zkTcp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ],
+      "description": "ZKTeco binary protocol, TCP 4370: LAN / VPN only, never exposed to the Internet.",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "default": 4370
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 86400,
+          "default": 300
+        },
+        "windowMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 44640,
+          "default": 1440
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 60,
+          "default": 10
+        }
+      }
+    },
+    "websocket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "ws:// or wss:// URL"
+        },
+        "authType": {
+          "enum": [
+            "NONE",
+            "BEARER"
+          ],
+          "description": "BEARER needs a token typed by the user in the app (device stays pending until then)."
+        },
+        "pingSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 30
+        },
+        "subscribeMessage": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "headers": {
+          "type": "object",
+          "maxProperties": 10
+        }
+      }
+    },
+    "mqtt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brokerUrl",
+        "topic"
+      ],
+      "properties": {
+        "brokerUrl": {
+          "type": "string",
+          "description": "tcp://host[:1883] or ssl://host[:8883], no path"
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "qos": {
+          "enum": [
+            0,
+            1
+          ],
+          "default": 1
+        },
+        "keepAliveSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 30
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The password is typed by the user in the app."
+        }
+      }
+    },
     "mapping": {
       "type": "object",
       "additionalProperties": false,
@@ -90,10 +210,11 @@
         },
         "codeField": {
           "type": "string",
-          "description": "Employee code on the device: JSON dotted path / CSV column name or 1-based index / QUERY parameter name."
+          "description": "Employee code on the device: JSON dotted path / CSV column name or 1-based index / QUERY parameter name. PUSH devices can also use header:<Name> to read the value of an HTTP request header (e.g. header:X-Badge); the same applies to timeField, dateField, codeFallbackFields and filters.field."
         },
         "timeField": {
-          "type": "string"
+          "type": "string",
+          "description": "Same notation as codeField."
         },
         "dateField": {
           "type": "string",
@@ -348,6 +469,26 @@
     },
     "intervalSeconds": 120,
     "windowMinutes": 1440
+  }
+}
+```
+
+**Example — WebSocket device (token typed in the app)**
+
+```json
+{
+  "tcDevice.vendor": "WEBSOCKET",
+  "tcDevice.name": "Máy WebSocket",
+  "tcDevice.mapping": {
+    "format": "JSON",
+    "codeField": "userId",
+    "timeField": "time",
+    "timeFormat": "ISO"
+  },
+  "tcDevice.driverConfig": {
+    "url": "wss://clock.example.com/events",
+    "authType": "BEARER",
+    "pingSeconds": 30
   }
 }
 ```

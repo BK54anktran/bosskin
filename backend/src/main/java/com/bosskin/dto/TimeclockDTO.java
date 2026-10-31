@@ -141,6 +141,9 @@ public class TimeclockDTO {
         private TimeclockMapping mapping;
         @NotNull @Size(max = 65536)
         private String sample;
+        /** Header giả định của yêu cầu máy đẩy lên (cho trường dạng {@code header:Tên}); tối đa 30 header. */
+        @Size(max = 30)
+        private java.util.Map<String, String> headers;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor

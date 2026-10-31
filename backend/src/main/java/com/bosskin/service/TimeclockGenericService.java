@@ -110,10 +110,15 @@ public class TimeclockGenericService {
 
     /** Nhận một lô từ máy. Dữ liệu hỏng → 400; dòng sai bị bỏ (đếm ở {@code invalid}); lỗi hệ thống ném ra để máy gửi lại. */
     public TimeclockDTO.IngestResult push(DeviceRef ref, String body, Map<String, String> params) {
+        return push(ref, body, params, null);
+    }
+
+    /** Như trên, kèm header của yêu cầu (trường cách đọc dạng {@code header:Tên}). */
+    public TimeclockDTO.IngestResult push(DeviceRef ref, String body, Map<String, String> params, Map<String, String> headers) {
         TimeclockDevice d = deviceRepo.findById(ref.id()).orElseThrow();
         TimeclockMapping m = readMapping(d.getMappingJson());
         if (m == null) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.mapping_missing");
-        List<Row> rows = TimeclockMappingParser.parse(m, body, params, ref.zone(), TimeclockMappingParser.MAX_ROWS_PUSH);
+        List<Row> rows = TimeclockMappingParser.parse(m, body, params, headers, ref.zone(), TimeclockMappingParser.MAX_ROWS_PUSH);
         return store(ref.id(), ref.zone(), rows);
     }
 
@@ -155,7 +160,7 @@ public class TimeclockGenericService {
     public TimeclockDTO.MappingTestResponse test(User user, TimeclockDTO.MappingTestRequest req) {
         TimeclockMapping m = TimeclockMappingParser.normalize(req.getMapping());
         Map<String, String> params = TimeclockMapping.QUERY.equals(m.getFormat()) ? parseQuery(req.getSample()) : null;
-        List<Row> rows = TimeclockMappingParser.parse(m, req.getSample(), params, zoneOf(user), 200);
+        List<Row> rows = TimeclockMappingParser.parse(m, req.getSample(), params, req.getHeaders(), zoneOf(user), 200);
         return TimeclockDTO.MappingTestResponse.builder().total(rows.size()).valid((int) rows.stream().filter(Row::valid).count())
             .invalid((int) rows.stream().filter(r -> !r.valid()).count()).rows(rows.stream().map(r -> toRow(r, null)).toList()).build();
     }

@@ -1619,7 +1619,7 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Máy chấm công: xuất chung → nhập lại không đổi; thêm máy ZK_ADMS mới từ file luôn TẮT, loại khác bị từ chối, sửa tên / bật, DELETE bị từ chối; không có bí mật trong file")
+    @DisplayName("Máy chấm công: xuất chung → nhập lại không đổi; thêm máy ZK_ADMS mới từ file luôn TẮT, loại lạ bị từ chối, sửa tên / bật, DELETE bị từ chối; không có bí mật trong file")
     void timeclockDevices() throws Exception {
         var c = fixture.standardCompany();
         api.post(c.adminToken, "/api/v1/timeclock/devices", Map.of("serialNo", "SN100200", "name", "Máy A")).expectOk();
@@ -1653,10 +1653,10 @@ class ExcelRoundTripTest extends IntegrationTest {
             Sheet sh = wb.getSheet("Time Clocks");
             Row n = sh.createRow(sh.getLastRowNum() + 1);
             set(n, col(sh, 0, "Command"), "MERGE");
-            set(n, col(sh, 0, "Device Type"), "MQTT");
-            set(n, col(sh, 0, "Device Name"), "Máy MQTT");
+            set(n, col(sh, 0, "Device Type"), "FOOBAR");
+            set(n, col(sh, 0, "Device Name"), "Máy lạ");
         });
-        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.timeclock.import_vendor_unsupported|MQTT");
+        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.timeclock.import_vendor_unsupported|FOOBAR");
         byte[] del = edit(changed, wb -> {
             Sheet sh = wb.getSheet("Time Clocks");
             set(rowWhere(sh, col(sh, 0, "Serial Number"), "SN300400"), col(sh, 0, "Command"), "DELETE");

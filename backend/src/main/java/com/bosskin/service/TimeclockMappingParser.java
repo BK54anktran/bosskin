@@ -69,7 +69,7 @@ public final class TimeclockMappingParser {
                 if (m.getCodeFallbackFields() != null) fields.addAll(m.getCodeFallbackFields());
                 if (m.getFilters() != null) m.getFilters().forEach(f -> fields.add(f.getField()));
                 for (String f : fields) {
-                    if (f != null && !DIGITS.matcher(f).matches()) throw bad("column_index");
+                    if (f != null && !isHeaderField(f) && !DIGITS.matcher(f).matches()) throw bad("column_index");
                 }
             }
         }
@@ -201,6 +201,7 @@ public final class TimeclockMappingParser {
             return null;
         }
         if (t.length() > MAX_PATH_LEN) throw bad(name);
+        if (isHeaderField(t) && !HEADER_FIELD.matcher(t).matches()) throw bad(name);
         return t;
     }
 
@@ -217,49 +218,74 @@ public final class TimeclockMappingParser {
      * {@code m} phải đã qua {@link #normalize}. Dữ liệu hỏng toàn bộ (JSON sai cú pháp) → 400 {@code error.timeclock.body_invalid}.
      */
     public static List<Row> parse(TimeclockMapping m, String body, Map<String, String> params, ZoneId company, int maxRows) {
+        return parse(m, body, params, null, company, maxRows);
+    }
+
+    /**
+     * Như trên, kèm {@code headers} của yêu cầu HTTP (máy đẩy lên): trường dạng {@code header:Tên} (mã, giờ, ngày, bộ lọc…) đọc giá trị từ header đó
+     * (tên không phân biệt hoa thường). Không có header (file, gọi vào máy, WebSocket, MQTT) thì trường như vậy coi là không có giá trị.
+     */
+    public static List<Row> parse(TimeclockMapping m, String body, Map<String, String> params, Map<String, String> headers, ZoneId company, int maxRows) {
         return switch (m.getFormat()) {
-            case TimeclockMapping.JSON -> parseJson(m, body, company, maxRows);
+            case TimeclockMapping.JSON -> parseJson(m, body, headers, company, maxRows);
             case TimeclockMapping.QUERY -> {
-                Row r = record(m, 1, params == null ? Map.of() : params, company);
+                Row r = record(m, 1, params == null ? Map.of() : params, headers, company);
                 yield r == null ? List.<Row>of() : List.of(r);
             }
-            default -> parseRows(m, splitLines(body, m), company, maxRows);
+            default -> parseRows(m, splitLines(body, m), headers, company, maxRows);
         };
+    }
+
+    static final String HEADER_PREFIX = "header:";
+    private static final Pattern HEADER_FIELD = Pattern.compile("^header:[A-Za-z0-9-]{1,40}$");
+
+    private static boolean isHeaderField(String f) { return f != null && f.regionMatches(true, 0, HEADER_PREFIX, 0, HEADER_PREFIX.length()); }
+
+    /** Giá trị header (tên không phân biệt hoa thường); null nếu không có. */
+    private static String headerValue(Map<String, String> headers, String field) {
+        if (headers == null) return null;
+        String name = field.substring(HEADER_PREFIX.length());
+        for (var e : headers.entrySet()) if (e.getKey() != null && e.getKey().equalsIgnoreCase(name)) return e.getValue();
+        return null;
     }
 
     /** Dòng đã tách ô (file Excel, hoặc văn bản đã tách). Dòng đầu là tiêu đề khi {@code hasHeader}. */
     public static List<Row> parseRows(TimeclockMapping m, List<List<String>> table, ZoneId company, int maxRows) {
+        return parseRows(m, table, null, company, maxRows);
+    }
+
+    static List<Row> parseRows(TimeclockMapping m, List<List<String>> table, Map<String, String> headers, ZoneId company, int maxRows) {
         List<Row> out = new ArrayList<>();
         if (table.isEmpty()) return out;
         boolean header = Boolean.TRUE.equals(m.getHasHeader());
         List<String> head = header ? table.get(0) : null;
-        int[] idx = null;
         if (header) {
-            idx = new int[]{col(head, m.getCodeField()), col(head, m.getTimeField()), m.getDateField() == null ? -2 : col(head, m.getDateField())};
-            if (idx[0] < 0 || idx[1] < 0 || idx[2] == -1) {
+            // Cột phải có ở dòng tiêu đề (trường dạng header:Tên lấy từ header của yêu cầu nên không cần cột)
+            if (missingCol(head, m.getCodeField()) || missingCol(head, m.getTimeField()) || (m.getDateField() != null && missingCol(head, m.getDateField()))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.column_not_found");
             }
-        } else {
-            idx = new int[]{Integer.parseInt(m.getCodeField()) - 1, Integer.parseInt(m.getTimeField()) - 1,
-                m.getDateField() == null ? -2 : Integer.parseInt(m.getDateField()) - 1};
         }
-        final List<String> headRow = head;
         for (int i = header ? 1 : 0; i < table.size() && out.size() < maxRows; i++) {
             List<String> cells = table.get(i);
             String raw = String.join(m.getDelimiter() == null || m.getDelimiter().equals("WS") ? " " : m.getDelimiter(), cells);
             if (cells.stream().allMatch(c -> c == null || c.isBlank())) continue;
             java.util.function.Function<String, String> get = f -> {
                 if (f == null) return null;
-                int ci = header ? col(headRow, f) : (DIGITS.matcher(f.trim()).matches() ? Integer.parseInt(f.trim()) - 1 : -1);
+                if (isHeaderField(f)) return headerValue(headers, f);
+                int ci = header ? col(head, f) : (DIGITS.matcher(f.trim()).matches() ? Integer.parseInt(f.trim()) - 1 : -1);
                 return cell(cells, ci);
             };
             if (!passes(m, get)) continue;
-            out.add(build(i + 1, codeOf(m, get), cell(cells, idx[1]), idx[2] == -2 ? null : cell(cells, idx[2]), raw, m, company));
+            out.add(build(i + 1, codeOf(m, get), get.apply(m.getTimeField()), m.getDateField() == null ? null : get.apply(m.getDateField()), raw, m, company));
         }
         return out;
     }
 
-    private static List<Row> parseJson(TimeclockMapping m, String body, ZoneId company, int maxRows) {
+    private static boolean missingCol(List<String> head, String spec) {
+        return spec != null && !isHeaderField(spec) && col(head, spec) < 0;
+    }
+
+    private static List<Row> parseJson(TimeclockMapping m, String body, Map<String, String> headers, ZoneId company, int maxRows) {
         JsonNode root;
         try {
             root = JSON.readTree(body == null ? "" : body);
@@ -277,32 +303,31 @@ public final class TimeclockMappingParser {
             int i = 0;
             for (JsonNode n : records) {
                 if (out.size() >= maxRows) break;
-                Row r = jsonRecord(m, ++i, n, company);
+                Row r = jsonRecord(m, ++i, n, headers, company);
                 if (r != null) out.add(r); // null = bị bộ lọc loại, không tính là lỗi
             }
         } else {
-            Row r = jsonRecord(m, 1, records, company);
+            Row r = jsonRecord(m, 1, records, headers, company);
             if (r != null) out.add(r);
         }
         return out;
     }
 
-    private static Row jsonRecord(TimeclockMapping m, int line, JsonNode n, ZoneId company) {
+    private static Row jsonRecord(TimeclockMapping m, int line, JsonNode n, Map<String, String> headers, ZoneId company) {
         String raw = n.toString();
         raw = raw.substring(0, Math.min(raw.length(), 255));
         if (!n.isObject()) return new Row(line, null, null, raw, "error.timeclock.row_missing_field");
-        java.util.function.Function<String, String> get = f -> f == null ? null : text(walk(n, f));
+        java.util.function.Function<String, String> get = f -> f == null ? null : isHeaderField(f) ? headerValue(headers, f) : text(walk(n, f));
         if (!passes(m, get)) return null;
-        return build(line, codeOf(m, get), text(walk(n, m.getTimeField())),
-            m.getDateField() == null ? null : text(walk(n, m.getDateField())), raw, m, company);
+        return build(line, codeOf(m, get), get.apply(m.getTimeField()), m.getDateField() == null ? null : get.apply(m.getDateField()), raw, m, company);
     }
 
-    private static Row record(TimeclockMapping m, int line, Map<String, String> params, ZoneId company) {
+    private static Row record(TimeclockMapping m, int line, Map<String, String> params, Map<String, String> headers, ZoneId company) {
         String r = params.toString();
-        java.util.function.Function<String, String> g = f -> f == null ? null : get(params, f);
+        java.util.function.Function<String, String> g = f -> f == null ? null : isHeaderField(f) ? headerValue(headers, f) : get(params, f);
         if (!passes(m, g)) return null;
-        return build(line, codeOf(m, g), get(params, m.getTimeField()),
-            m.getDateField() == null ? null : get(params, m.getDateField()), r.substring(0, Math.min(r.length(), 255)), m, company);
+        return build(line, codeOf(m, g), g.apply(m.getTimeField()), m.getDateField() == null ? null : g.apply(m.getDateField()),
+            r.substring(0, Math.min(r.length(), 255)), m, company);
     }
 
     private static String get(Map<String, String> params, String key) {
