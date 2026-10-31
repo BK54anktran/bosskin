@@ -4,6 +4,7 @@ import '../../../data/models/timeclock.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/collapsible_card.dart';
+import '../../widgets/key_value_rows_field.dart';
 
 /// Cách server gọi vào máy (V61). Sửa thẳng vào [pull]. [hasSecret]: máy đã lưu mật khẩu (để trống = giữ).
 class TimeclockPullEditor extends StatefulWidget {
@@ -17,7 +18,6 @@ class TimeclockPullEditor extends StatefulWidget {
 
 class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
   late final TextEditingController _url;
-  late final TextEditingController _headers;
   late final TextEditingController _body;
   late final TextEditingController _user;
   late final TextEditingController _password;
@@ -32,24 +32,10 @@ class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
 
   TimeclockPull get _p => widget.pull;
 
-  static String _headersText(Map<String, String> h) => h.entries.map((e) => '${e.key}: ${e.value}').join('\n');
-
-  static Map<String, String> _parseHeaders(String text) {
-    final out = <String, String>{};
-    for (final line in text.split('\n')) {
-      final i = line.indexOf(':');
-      if (i <= 0) continue;
-      final k = line.substring(0, i).trim();
-      if (k.isNotEmpty) out[k] = line.substring(i + 1).trim();
-    }
-    return out;
-  }
-
   @override
   void initState() {
     super.initState();
     _url = TextEditingController(text: _p.url);
-    _headers = TextEditingController(text: _headersText(_p.headers));
     _body = TextEditingController(text: _p.body ?? '');
     _user = TextEditingController(text: _p.username ?? '');
     _password = TextEditingController();
@@ -65,7 +51,7 @@ class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
 
   @override
   void dispose() {
-    for (final c in [_url, _headers, _body, _user, _password, _interval, _window, _loginUrl, _loginBody, _tokenPath, _tokenHeader, _pageSize, _maxPages]) {
+    for (final c in [_url, _body, _user, _password, _interval, _window, _loginUrl, _loginBody, _tokenPath, _tokenHeader, _pageSize, _maxPages]) {
       c.dispose();
     }
     super.dispose();
@@ -90,12 +76,16 @@ class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
         onChanged: (v) => setState(() => _p.method = v ?? 'GET'),
       ),
       const SizedBox(height: 12),
-      TextField(
-        controller: _headers,
-        minLines: 2,
-        maxLines: 5,
-        decoration: InputDecoration(labelText: s.timeclockPullHeaders),
-        onChanged: (v) => _p.headers = _parseHeaders(v),
+      KeyValueRowsField(
+        label: s.timeclockPullQueryParams,
+        initial: _p.queryParams,
+        onChanged: (v) => _p.queryParams = v,
+      ),
+      const SizedBox(height: 12),
+      KeyValueRowsField(
+        label: s.timeclockPullHeaders,
+        initial: _p.headers,
+        onChanged: (v) => _p.headers = v,
       ),
       if (_p.method == 'POST') ...[
         const SizedBox(height: 12),

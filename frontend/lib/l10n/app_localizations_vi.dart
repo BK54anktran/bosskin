@@ -8015,7 +8015,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timeclockPullMethod => 'Phương thức';
 
   @override
-  String get timeclockPullHeaders => 'Header (mỗi dòng: Tên: giá trị)';
+  String get timeclockPullHeaders => 'Header';
+
+  @override
+  String get timeclockPullQueryParams => 'Tham số URL';
+
+  @override
+  String get keyValueName => 'Tên';
+
+  @override
+  String get keyValueValue => 'Giá trị';
 
   @override
   String get timeclockPullBody => 'Thân yêu cầu';
