@@ -1679,7 +1679,7 @@ public class AttendanceController {
             ? List.of(AttendanceDTO.AllowedLocation.builder()
                 .latitude(fence.getLatitude()).longitude(fence.getLongitude())
                 .radiusMeters(fence.getRadiusMeters()).source("workLocation").name(fence.getName()).build())
-            : resolveAllowedLocations(employee);
+            : (isLocationFree(employee, currentSa) ? null : resolveAllowedLocations(employee));
         Map<Long, WorkLocation> locationByAssignment = new java.util.HashMap<>();
         if (company.shiftLocationActive()) {
             for (ShiftAssignment a : assignments) {
@@ -1851,7 +1851,8 @@ public class AttendanceController {
         }
         Double accuracy = numberOrNull(body, "accuracy");
         if (accuracy != null && accuracy > MAX_GPS_ACCURACY_METERS
-            && (employee.getCompany().locationCheckActive() || geofenceOf(employee, sa) != null)) {
+            && (geofenceOf(employee, sa) != null
+                || (employee.getCompany().locationCheckActive() && !isLocationFree(employee, sa)))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.gps_inaccurate");
         }
     }
@@ -1963,6 +1964,13 @@ public class AttendanceController {
         return l.getLatitude() != null && l.getLongitude() != null ? l : null;
     }
 
+    /** Ca gắn địa điểm nhưng địa điểm không có toạ độ = làm ở đâu cũng được: không kiểm vị trí, không rơi về phòng ban / công ty. */
+    private boolean isLocationFree(Employee employee, ShiftAssignment sa) {
+        if (sa == null || sa.getWorkLocation() == null || !employee.getCompany().shiftLocationActive()) return false;
+        WorkLocation l = sa.getWorkLocation();
+        return l.getLatitude() == null || l.getLongitude() == null;
+    }
+
     private void validateCheckInLocation(Employee employee, ShiftAssignment sa, Double lat, Double lng) {
         WorkLocation fence = geofenceOf(employee, sa);
         if (fence != null) {
@@ -1974,6 +1982,7 @@ public class AttendanceController {
             }
             return;
         }
+        if (isLocationFree(employee, sa)) return;
         if (!employee.getCompany().locationCheckActive()) return; // cài đặt tắt hoặc tính năng GPS của công ty tắt → không cần GPS
         if (lat == null || lng == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.location_required");
