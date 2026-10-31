@@ -164,6 +164,11 @@ public final class TimeclockTemplates {
         // Giao thức khác HTTP: danh sách trường để dựng form; cấu hình kết nối (driverConfig) do app dựng và gửi kèm khi tạo máy.
         d.add(new Def("ZKTECO_TCP", "PULL", TimeclockDevice.VENDOR_ZK_TCP,
             List.of(text("host", true), TemplateField.builder().key("port").type("TEXT").required(true).defaultValue("4370").build(), secret("commKey", false)), null, null));
+        d.add(new Def("SOCKET_TEXT", "PULL", TimeclockDevice.VENDOR_SOCKET,
+            List.of(text("host", true), TemplateField.builder().key("port").type("TEXT").required(true).build(),
+                TemplateField.builder().key("protocol").type("SELECT").required(true).defaultValue("TCP").options(List.of("TCP", "UDP")).build(),
+                TemplateField.builder().key("request").type("TEXT").required(true).build(), text("readUntil", false), text("username", false), secret("password", false)),
+            json(null, "code", "time", "ISO"), null));
         d.add(new Def("WEBSOCKET_JSON", "PULL", TimeclockDevice.VENDOR_WEBSOCKET, List.of(text("url", true), secret("token", false)),
             json(null, "employeeNo", "time", "ISO"), null));
         d.add(new Def("MQTT_JSON", "PULL", TimeclockDevice.VENDOR_MQTT,
