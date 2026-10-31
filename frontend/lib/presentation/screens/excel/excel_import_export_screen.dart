@@ -220,7 +220,8 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
-    final allTypes = _buildTypes(s);
+    // Chỉ hiện loại dữ liệu mà máy chủ cho dùng (đủ quyền và tính năng / công tắc của công ty đang bật)
+    final allTypes = _buildTypes(s).where((t) => _meta.containsKey(t.key)).toList();
     return Scaffold(
       appBar: AppBar(
         title: Text(s.excelScreenTitle),
