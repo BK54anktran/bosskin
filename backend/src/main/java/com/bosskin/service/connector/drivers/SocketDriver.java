@@ -119,15 +119,16 @@ public class SocketDriver implements TimeclockDriver {
     @Override
     public SyncResult poll(SyncContext ctx) {
         if (ctx.mapping() == null) throw new ConnectorException("config");
-        List<TimeclockMappingParser.Row> rows = fetch(ctx.config(), ctx.secrets().get("password"), ctx.mapping(), ctx.zone(), ctx.from(), ctx.now(), ctx.deadlineNanos(), ctx.maxRecords());
+        TimeclockMappingParser.Stats stats = new TimeclockMappingParser.Stats();
+        List<TimeclockMappingParser.Row> rows = fetch(ctx.config(), ctx.secrets().get("password"), ctx.mapping(), ctx.zone(), ctx.from(), ctx.now(), ctx.deadlineNanos(), ctx.maxRecords(), stats);
         List<Incoming> out = new java.util.ArrayList<>();
         int invalid = 0;
         for (var r : rows) {
             if (r.valid()) out.add(new Incoming(r.code(), r.at(), r.raw()));
             else invalid++;
         }
-        LocalDateTime lastAt = rows.stream().map(TimeclockMappingParser.Row::at).filter(java.util.Objects::nonNull).max(java.util.Comparator.naturalOrder()).orElse(null);
-        return new SyncResult(out, rows.size() >= ctx.maxRecords(), invalid, lastAt);
+        // đếm và lấy giờ cuối theo MỌI bản ghi đọc được (trước bộ lọc), như phân trang của máy HTTP
+        return new SyncResult(out, stats.read >= ctx.maxRecords(), invalid, stats.lastAt);
     }
 
     @Override
@@ -135,7 +136,7 @@ public class SocketDriver implements TimeclockDriver {
         if (ctx.mapping() == null) return TestResult.failed("config");
         try {
             LocalDateTime now = LocalDateTime.now(ctx.zone());
-            var rows = fetch(ctx.config(), ctx.secrets().get("password"), ctx.mapping(), ctx.zone(), now.minusMinutes(windowMinutes(ctx.config())), now, ctx.deadlineNanos(), 1000);
+            var rows = fetch(ctx.config(), ctx.secrets().get("password"), ctx.mapping(), ctx.zone(), now.minusMinutes(windowMinutes(ctx.config())), now, ctx.deadlineNanos(), 1000, null);
             List<PreviewRow> preview = rows.stream().filter(TimeclockMappingParser.Row::valid).limit(ctx.maxPreview()).map(r -> new PreviewRow(r.code(), r.at(), null)).toList();
             return new TestResult(true, null, preview, rows.size(), null);
         } catch (ConnectorException e) {
@@ -146,11 +147,11 @@ public class SocketDriver implements TimeclockDriver {
     // ── Hỏi – đáp ──────────────────────────────────────────────────────
 
     private List<TimeclockMappingParser.Row> fetch(JsonNode cfg, String password, com.bosskin.dto.TimeclockMapping mapping, ZoneId zone,
-                                                   LocalDateTime from, LocalDateTime now, long deadlineNanos, int maxRows) {
+                                                   LocalDateTime from, LocalDateTime now, long deadlineNanos, int maxRows, TimeclockMappingParser.Stats stats) {
         byte[] request = requestBytes(cfg, password, zone, from, now);
         byte[] response = "UDP".equals(cfg.path("protocol").asText("TCP")) ? exchangeUdp(cfg, request, deadlineNanos) : exchangeTcp(cfg, request, deadlineNanos);
         try {
-            return TimeclockMappingParser.parse(mapping, new String(response, StandardCharsets.UTF_8), null, zone, maxRows);
+            return TimeclockMappingParser.parse(mapping, new String(response, StandardCharsets.UTF_8), null, null, zone, maxRows, stats);
         } catch (ResponseStatusException e) {
             throw new ConnectorException("body_invalid");
         }

@@ -201,6 +201,21 @@ class TimeclockMappingParserTest {
         assertThat(rows.get(0).raw()).isNotNull();
     }
 
+    @Test
+    @DisplayName("Giờ ISO đúng như ví dụ trong tài liệu Suprema (hai chữ số lẻ giây, hậu tố Z = UTC) đổi đúng về giờ công ty; `server_datetime` không dùng")
+    void supremaDatetimeFormat() {
+        TimeclockMapping x = new TimeclockMapping();
+        x.setFormat("JSON"); x.setRecordsPath("EventCollection.rows"); x.setCodeField("user_id.user_id"); x.setTimeField("datetime"); x.setTimeFormat("ISO");
+        List<Row> rows = parse(TimeclockMappingParser.normalize(x), "{\"EventCollection\":{\"rows\":[{\"id\":\"133\",\"server_datetime\":\"2021-08-02T13:08:27.00Z\","
+            + "\"datetime\":\"2021-08-02T04:08:30.00Z\",\"user_id\":{\"user_id\":\"1001\",\"name\":\"A\"}},"
+            + "{\"id\":\"134\",\"datetime\":\"2021-08-02T04:09:00.000Z\",\"user_id\":{\"photo_exists\":\"false\"}}]}}");
+        assertThat(rows).hasSize(2);
+        assertThat(rows.get(0).valid()).isTrue();
+        assertThat(rows.get(0).at()).as("04:08:30 UTC = 11:08:30 giờ Việt Nam").isEqualTo(LocalDateTime.of(2021, 8, 2, 11, 8, 30));
+        assertThat(rows.get(1).valid()).as("sự kiện không gắn người dùng").isFalse();
+        assertThat(rows.get(1).at()).as("vẫn mang giờ để mốc đồng bộ nhích theo").isEqualTo(LocalDateTime.of(2021, 8, 2, 11, 9, 0));
+    }
+
     private static TimeclockMapping xmlMapping() {
         TimeclockMapping x = new TimeclockMapping();
         x.setFormat("XML"); x.setRecordsPath("Events.Event"); x.setCodeField("@pin"); x.setTimeField("Time"); x.setTimeFormat("yyyy-MM-dd HH:mm:ss");
