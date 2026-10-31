@@ -33,7 +33,7 @@ public class AiPackRegistry {
      * Cột chứa cấu hình JSON lồng nhau (khoá cột). Trong gói AI hiện là đối tượng JSON (dễ đọc / dễ viết), trong Excel là chuỗi JSON:
      * AI gửi đối tượng hay chuỗi đều được nhận ({@link AiPackImportService}).
      */
-    static final Set<String> JSON_COLUMNS = Set.of("tcDevice.mapping", "tcDevice.pull", "tcDevice.driverConfig", "kpiSet.spec");
+    static final Set<String> JSON_COLUMNS = Set.of("tcDevice.mapping", "tcDevice.pull", "tcDevice.driverConfig");
 
     private final List<AiPackSection> all;
     private final Map<String, DescriptorSection> descriptorSections;
