@@ -1468,7 +1468,7 @@ class ExcelRoundTripTest extends IntegrationTest {
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();
-        jdbc.update("UPDATE companies SET time_band_enabled = 0 WHERE id = ?", c.id);
+        jdbc.update("UPDATE companies SET time_band_enabled = 1 WHERE id = ?", c.id);   // công tắc tắt thì không xuất được: lấy file lúc bật
         var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band")))))
@@ -1483,7 +1483,10 @@ class ExcelRoundTripTest extends IntegrationTest {
             set(n, col(sh, 0, "Start Time"), "22:00");
             set(n, col(sh, 0, "End Time"), "06:00");
         });
-        assertThat(preview(c, "/api/v1/excel/preview-import", off).toString()).contains("error.company.feature_disabled");
+        jdbc.update("UPDATE companies SET time_band_enabled = 0 WHERE id = ?", c.id);
+        var rejected = api.upload(c.adminToken, "/api/v1/excel/preview-import", "f.xlsx", off);   // công tắc tắt: loại dữ liệu không được nhập
+        assertThat(rejected.status()).isEqualTo(403);
+        assertThat(rejected.raw()).contains("error.excel.module_not_permitted");
 
         jdbc.update("UPDATE companies SET time_band_enabled = 1 WHERE id = ?", c.id);
         doImport(c, "/api/v1/excel/import", off);
