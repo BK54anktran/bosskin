@@ -30,9 +30,11 @@ public class TimeclockDevice extends BaseEntity {
     public static final String VENDOR_WEBSOCKET = "WEBSOCKET";
     /** V62: nghe sự kiện JSON qua MQTT. */
     public static final String VENDOR_MQTT = "MQTT";
+    /** Gọi ra qua TCP / UDP thô (gửi một lệnh văn bản / hex, đọc phản hồi, đọc bằng cách đọc dữ liệu của máy). */
+    public static final String VENDOR_SOCKET = "SOCKET";
 
     /** Loại máy kiểu thăm dò: server gọi theo chu kỳ (lịch ở {@code pull_next_at}). */
-    public static final java.util.Set<String> POLLING_VENDORS = java.util.Set.of(VENDOR_HTTP_PULL, VENDOR_ZK_TCP);
+    public static final java.util.Set<String> POLLING_VENDORS = java.util.Set.of(VENDOR_HTTP_PULL, VENDOR_ZK_TCP, VENDOR_SOCKET);
     /** Loại máy kiểu streaming: server giữ kết nối / đăng ký và nhận sự kiện liên tục. */
     public static final java.util.Set<String> STREAMING_VENDORS = java.util.Set.of(VENDOR_WEBSOCKET, VENDOR_MQTT);
 

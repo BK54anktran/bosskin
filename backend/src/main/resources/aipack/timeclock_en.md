@@ -10,7 +10,7 @@
    A header / URL parameter with a **protected value** (listed in `lockedHeaders` / `lockedParams`) is masked as `********`; names are protected by default unless they are common harmless ones (Accept, Content-Type, from, to, page, limit...). Import never changes an existing protected row (its value and lock are kept); a NEW header / parameter is entered normally.
 4. **Update = partial merge**: send only `tcDevice.id` plus the keys to change (e.g. `{"intervalSeconds": 60}`); keys you do not send are kept, including stored passwords / tokens. `null` removes a key. Headers merge by name.
 5. **New devices are always created disabled.** Push devices: the user clicks "Regenerate code" to get the ingest code; the device sends it in the `X-Timeclock-Token` header (or `Authorization: Bearer <code>`) or inside the URL. A push device's mapping can read values from the **request headers** with `header:<Name>` (e.g. the employee code in header `X-Badge`). Polled devices with `authType` other than `NONE`: the user enters the password / token before it can be enabled. Changing the URL / login URL / username drops the stored password.
-6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL` | `HYBRID`), or write `GENERIC` / `HTTP_PULL` / `ZK_ADMS` directly. `ZK_ADMS` needs only a serial, no mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` can be created with `tcDevice.driverConfig` (WebSocket / MQTT also need `tcDevice.mapping`; ZK_TCP is LAN / VPN only, never expose port 4370 to the Internet); tokens / passwords / comm keys are typed by the user on the Time Clocks screen and a device with missing secrets cannot be enabled yet.
+6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL` | `HYBRID`), or write `GENERIC` / `HTTP_PULL` / `ZK_ADMS` directly. `ZK_ADMS` needs only a serial, no mapping / pull. `ZK_TCP`, `SOCKET` (TCP / UDP request-response, also needs `tcDevice.mapping`), `WEBSOCKET`, `MQTT` can be created with `tcDevice.driverConfig` (WebSocket / MQTT also need `tcDevice.mapping`; ZK_TCP is LAN / VPN only, never expose port 4370 to the Internet); tokens / passwords / comm keys are typed by the user on the Time Clocks screen and a device with missing secrets cannot be enabled yet.
 7. Ask the user how the device returns data (a real sample record, the employee-code and time field names, the time format and time zone) before writing `mapping`. Do not guess.
 
 **JSON Schema**
@@ -31,11 +31,12 @@
         "GENERIC",
         "HTTP_PULL",
         "ZK_TCP",
+        "SOCKET",
         "WEBSOCKET",
         "MQTT",
         "CUSTOM"
       ],
-      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL -> HTTP_PULL. ZK_TCP (LAN/VPN only), WEBSOCKET and MQTT need tcDevice.driverConfig (WEBSOCKET / MQTT also need tcDevice.mapping)."
+      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL / HYBRID -> HTTP_PULL. ZK_TCP (LAN/VPN only), SOCKET, WEBSOCKET and MQTT need tcDevice.driverConfig (SOCKET / WEBSOCKET / MQTT also need tcDevice.mapping)."
     },
     "tcDevice.mode": {
       "enum": [
@@ -74,16 +75,44 @@
           "$ref": "#/$defs/zkTcp"
         },
         {
+          "$ref": "#/$defs/socket"
+        },
+        {
           "$ref": "#/$defs/websocket"
         },
         {
           "$ref": "#/$defs/mqtt"
         }
       ],
-      "description": "ZK_TCP / WEBSOCKET / MQTT only; never secrets (the token / password / comm key is typed by the user in the app)."
+      "description": "ZK_TCP / SOCKET / WEBSOCKET / MQTT only; never secrets (the token / password / comm key is typed by the user in the app)."
     }
   },
   "$defs": {
+    "socket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "port",
+        "request"
+      ],
+      "description": "Raw TCP / UDP request-response, the SERVER connects OUT (no inbound listener): sends ONE request, reads the reply until readUntil / connection close / timeout, then reads it with tcDevice.mapping (JSON, CSV, XML, TEXT). Requires tcDevice.mapping. Secret (typed by the user, never in this JSON): password, usable as {password} in request. Mail ports (25, 110, 143, 465, 587, 993, 995) are rejected. Do not invent a vendor protocol: ask the user for the exact request the device expects.",
+      "properties": {
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "protocol": { "enum": ["TCP", "UDP"], "default": "TCP" },
+        "request": { "type": "string", "maxLength": 2000, "description": "TEXT: escapes \\r \\n \\t \\\\ \\xHH and variables {from} {to} {fromEpoch} {toEpoch} {username} {password}. HEX: hexadecimal bytes (spaces allowed), no variables." },
+        "requestFormat": { "enum": ["TEXT", "HEX"], "default": "TEXT" },
+        "readUntil": { "type": "string", "maxLength": 32, "description": "End-of-reply marker (same escapes), e.g. \\r\\n. Empty = until the peer closes / timeout (UDP: one datagram)." },
+        "maxBytes": { "type": "integer", "minimum": 64, "maximum": 1048576, "default": 262144 },
+        "timeoutSeconds": { "type": "integer", "minimum": 3, "maximum": 60, "default": 10 },
+        "intervalSeconds": { "type": "integer", "minimum": 30, "maximum": 86400, "default": 300 },
+        "windowMinutes": { "type": "integer", "minimum": 5, "maximum": 44640, "default": 1440 },
+        "placeholderFormat": { "type": "string", "default": "yyyy-MM-dd'T'HH:mm:ss" },
+        "placeholderZone": { "type": "string", "default": "COMPANY" },
+        "username": { "type": "string", "maxLength": 100 }
+      }
+    },
     "zkTcp": {
       "type": "object",
       "additionalProperties": false,
