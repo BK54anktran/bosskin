@@ -311,6 +311,22 @@ class TimeclockAiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("HYBRID qua gói AI: máy gọi vào đã có mã đẩy xuất mode HYBRID; nhập lại nguyên dòng đó không đổi; mode HYBRID hợp lệ để tạo máy gọi vào")
+    void hybridMode() throws Exception {
+        var s = seed();
+        api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.pullId() + "/regenerate-token", Map.of()).expectOk();
+        assertThat(build(s.c(), s.c().adminToken).path("markdown").asText()).contains("\"tcDevice.mode\":\"HYBRID\"");
+        Map<String, Object> same = pack(Map.of("tcDevice.id", String.valueOf(s.pullId()), "tcDevice.mode", "HYBRID"));
+        assertThat(preview(s.c().adminToken, same).path("diffs").path("timeclock_device").toString()).isEqualTo("[]");
+        Map<String, Object> create = pack(Map.of("tcDevice.vendor", "CUSTOM", "tcDevice.mode", "HYBRID", "tcDevice.name", "Hybrid " + System.nanoTime(),
+            "tcDevice.mapping", Map.of("format", "JSON", "recordsPath", "events", "codeField", "who", "timeField", "at"),
+            "tcDevice.pull", Map.of("url", "https://clock.example.test/events")));
+        JsonNode diffs = preview(s.c().adminToken, create).path("diffs").path("timeclock_device");
+        assertThat(diffs.get(0).path("error").isNull()).as(diffs.toString()).isTrue();
+        assertThat(diffs.get(0).path("summary").asText()).contains("HTTP_PULL");
+    }
+
+    @Test
     @DisplayName("Khoá header: nhập không ghi đè / không mở khoá dòng đã có; dòng mới nhập bình thường rồi bị che ở lần xuất sau; bản xuất ghi rõ danh sách khoá")
     void protectedRowsKeptAndNewRowsAllowed() throws Exception {
         var s = seed();

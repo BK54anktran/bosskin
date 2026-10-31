@@ -123,7 +123,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             Row r = new Row();
             r.setId(String.valueOf(e.getId()));
             r.setVendor(d.getVendor());
-            r.setMode(modeOf(d.getVendor()));
+            r.setMode(TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor()) && d.isHasToken() ? "HYBRID" : modeOf(d.getVendor()));
             r.setSerialNo(d.getSerialNo() == null ? "" : d.getSerialNo());
             r.setName(d.getName());
             r.setActive(String.valueOf(d.isActive()));
@@ -283,16 +283,17 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
     private String resolveVendor(Row d, boolean hasMapping, boolean hasPull) {
         String vendorIn = d.getVendor() == null ? "" : d.getVendor().trim().toUpperCase(Locale.ROOT);
         String mode = d.getMode() == null ? "" : d.getMode().trim().toUpperCase(Locale.ROOT);
-        if (!mode.isEmpty() && !mode.equals("PUSH") && !mode.equals("PULL") && !mode.equals("STREAM")) {
+        if (!mode.isEmpty() && !mode.equals("PUSH") && !mode.equals("PULL") && !mode.equals("STREAM") && !mode.equals("HYBRID")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_mode_invalid|" + mode);
         }
         String vendor;
         if (vendorIn.isEmpty()) vendor = hasPull ? TimeclockDevice.VENDOR_HTTP_PULL : hasMapping ? TimeclockDevice.VENDOR_GENERIC : TimeclockDevice.VENDOR_ZK_ADMS;
         else if (vendorIn.equals("CUSTOM")) {
-            vendor = mode.equals("PULL") ? TimeclockDevice.VENDOR_HTTP_PULL : mode.equals("PUSH") ? TimeclockDevice.VENDOR_GENERIC
+            vendor = mode.equals("PULL") || mode.equals("HYBRID") ? TimeclockDevice.VENDOR_HTTP_PULL : mode.equals("PUSH") ? TimeclockDevice.VENDOR_GENERIC
                 : hasPull ? TimeclockDevice.VENDOR_HTTP_PULL : TimeclockDevice.VENDOR_GENERIC;
         } else vendor = vendorIn;
-        if (!mode.isEmpty() && !modeOf(vendor).equals(mode) && !vendorIn.isEmpty() && !vendorIn.equals("CUSTOM")) {
+        boolean hybridOk = mode.equals("HYBRID") && TimeclockDevice.VENDOR_HTTP_PULL.equals(vendor); // HYBRID = máy gọi vào + mã đẩy (mã do người quản lý tạo ở màn hình)
+        if (!mode.isEmpty() && !hybridOk && !modeOf(vendor).equals(mode) && !vendorIn.isEmpty() && !vendorIn.equals("CUSTOM")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_mode_invalid|" + mode);
         }
         return vendor;

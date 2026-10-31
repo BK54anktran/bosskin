@@ -498,6 +498,40 @@ class TimeclockPullTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("HYBRID: máy gọi vào có thêm mã đẩy — nhận đẩy qua cổng chung VÀ gọi vào được; lượt đẩy rồi gọi vào cùng giờ không tạo hai lần; mã sai bị từ chối")
+    void hybridPushAndPull() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events", "intervalSeconds", 3600));
+        assertThat(device(s).path("hasToken").asBoolean()).isFalse();
+        String token = api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/regenerate-token", Map.of()).expectOk().body().path("ingestToken").asText();
+        assertThat(token).isNotBlank();
+        assertThat(device(s).path("hasToken").asBoolean()).isTrue();
+
+        String push = "/api/v1/public/timeclock/push";
+        var first = api.call(org.springframework.http.HttpMethod.POST, null, push,
+            Map.of("events", List.of(Map.of("who", "1001", "at", "2026-11-02T07:58:03+07:00"))), Map.of("X-Timeclock-Token", token));
+        assertThat(first.status()).as(first.raw()).isEqualTo(200);
+        assertThat(first.body().path("applied").asInt()).isEqualTo(1);
+
+        // gọi vào: máy trả cả hai lượt, lượt 07:58:03 đã nhận qua đẩy → không áp lại
+        JsonNode r = poll(s);
+        assertThat(r.path("applied").asInt()).as(r.toString()).isEqualTo(1);
+        assertThat(r.path("existing").asInt()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId())).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM attendances WHERE employee_id = ? AND date = '2026-11-02' AND deleted = 0", Integer.class, s.emp().id()))
+            .as("một dòng công, không nhân đôi").isEqualTo(1);
+
+        var bad = api.call(org.springframework.http.HttpMethod.POST, null, push, Map.of("events", List.of()), Map.of("X-Timeclock-Token", token + "x"));
+        assertThat(bad.status()).isEqualTo(401);
+        // máy ngừng hoạt động thì không nhận đẩy
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "active", false)).expectOk();
+        assertThat(api.call(org.springframework.http.HttpMethod.POST, null, push, Map.of("events", List.of()), Map.of("X-Timeclock-Token", token)).status()).isEqualTo(401);
+        // loại không đẩy được (ZK_ADMS) không tạo được mã
+        var adms = api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "ZK_ADMS", "name", "ZK", "serialNo", "HY" + System.nanoTime(), "acceptFrom", "2026-01-01")).expectOk();
+        assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + adms.id() + "/regenerate-token", Map.of()).raw()).contains("not_generic");
+    }
+
+    @Test
     @DisplayName("Thử lại: lỗi tạm thời (503) được thử lại tức thì theo maxRetries; hết lượt thì lỗi, đếm lỗi liên tiếp và hẹn gọi lại sớm (30 s) thay vì chờ cả chu kỳ; thành công thì đếm về 0")
     void retriesAndBackoff() throws Exception {
         String base = start();
