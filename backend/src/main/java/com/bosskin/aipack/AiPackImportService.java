@@ -109,12 +109,18 @@ public class AiPackImportService {
         if (raw == null || raw.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.json_empty");
         if (raw.length() > MAX_JSON_CHARS) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.json_too_large");
         JsonNode root = readTolerant(raw);
-        if (root == null || !root.isObject() || !root.has("data") || !root.get("data").isObject()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.json_invalid");
+        if (root == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.json_invalid");
+        if (!root.isObject() || !root.has("data") || !root.get("data").isObject()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.json_no_data");
         }
+        if (!root.hasNonNull("bosskinPack")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.version_missing");
         if (!"1".equals(root.path("bosskinPack").asText(""))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.version_unsupported");
         }
+        if (root.path("packFingerprint").asText("").isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.fingerprint_missing");
+        }
+        if (root.get("data").isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.data_empty");
         String effective = null;
         if (formulaEffectiveDate != null && !formulaEffectiveDate.isBlank()) {
             try {
@@ -153,14 +159,13 @@ public class AiPackImportService {
                         continue;
                     }
                     Map<String, String> m = new LinkedHashMap<>();
+                    List<String> rowUnknown = new ArrayList<>();
                     var fi = row.fields();
                     while (fi.hasNext()) {
                         var f = fi.next();
                         if (!keys.contains(f.getKey())) {
                             if (readOnly.contains(f.getKey())) continue; // cột chỉ để xem (tên phòng ban, số nhân viên…): bỏ qua, không báo
-                            if (unknownSeen.add(f.getKey())) {
-                                pl.add(new UniversalImportDiff(idx, "WARN", type, null, "error.aipack.column_unknown|" + type + "|" + f.getKey()));
-                            }
+                            rowUnknown.add(f.getKey());
                             continue;
                         }
                         JsonNode v = f.getValue();
@@ -186,6 +191,19 @@ public class AiPackImportService {
                                 pl.add(UniversalImportDiff.error(idx, type, "error.aipack.effective_date_past"));
                             }
                         } catch (DateTimeParseException ignored) { /* ngày sai định dạng do bộ nhập công thức báo */ }
+                    }
+                    if (m.isEmpty()) {
+                        // Mọi khoá của dòng đều lạ / chỉ để xem: một lỗi duy nhất kèm các khoá lạ, không đưa dòng rỗng sang bước dựng file
+                        // (sẽ ra "File trống" khó hiểu) và không xả một cảnh báo cho từng khoá.
+                        String shown = rowUnknown.stream().limit(6).collect(Collectors.joining(", "))
+                            + (rowUnknown.size() > 6 ? ", …" : "");
+                        pl.add(UniversalImportDiff.error(idx, type, "error.aipack.row_empty|" + type + "|" + idx + "|" + shown));
+                        continue;
+                    }
+                    for (String k : rowUnknown) {
+                        if (unknownSeen.add(k)) {
+                            pl.add(new UniversalImportDiff(idx, "WARN", type, null, "error.aipack.column_unknown|" + type + "|" + k));
+                        }
                     }
                     list.add(m);
                 }
