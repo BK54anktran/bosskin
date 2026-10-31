@@ -44,7 +44,7 @@
    "name": "Có cần mua máy chấm công không?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Không. Nhân viên chấm công bằng điện thoại của mình; BossKin kiểm tra vị trí GPS và chỉ chấp nhận chiếc máy đã đăng ký với tài khoản."
+    "text": "Không bắt buộc. Nhân viên chấm công bằng điện thoại của mình; BossKin kiểm tra vị trí GPS và chỉ chấp nhận chiếc máy đã đăng ký với tài khoản. Nếu doanh nghiệp đã có máy chấm công vân tay hoặc khuôn mặt, BossKin có thể nhận lượt quẹt từ máy và ghép vào cùng bảng công."
    }
   },
   {
@@ -125,6 +125,7 @@
   a { color: inherit; }
   .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
   h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+  p, li, summary { text-wrap: pretty; }
   h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.01em; }
   .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .lead { color: var(--muted); font-size: 18px; max-width: 62ch; }
@@ -540,6 +541,62 @@
         </div>
         <figure><img loading="lazy" src="assets/man-nhat-ky.webp" srcset="assets/man-nhat-ky-w800.webp 800w, assets/man-nhat-ky.webp 1400w" sizes="(max-width: 700px) 92vw, 560px" width="1400" height="787" alt="Nhật ký thao tác"></figure>
       </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">KPI</span>
+          <h3>KPI tự đặt theo công ty, điểm đưa thẳng vào lương</h3>
+          <p>Mỗi bộ phận một bộ chỉ tiêu riêng, nhân viên và quản lý cùng thấy kết quả theo kỳ.</p>
+          <ul>
+            <li>Bộ KPI theo tháng, quý hoặc năm: chỉ tiêu, trọng số, thang mức thưởng và xếp loại</li>
+            <li>Ghi kết quả hằng ngày: số, tiền, phần trăm, ngày, lựa chọn, kèm tệp hoặc ảnh</li>
+            <li>Phân công theo người và đặt mục tiêu từng tháng; xem điểm hoàn thành từng chỉ tiêu</li>
+            <li>Điểm và hệ số trở thành biến trong công thức lương; phiếu lương lưu lại số liệu đã dùng</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="assets/man-kpi.webp" srcset="assets/man-kpi-w800.webp 800w, assets/man-kpi.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Kết quả KPI của từng nhân viên theo tháng"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Lương sản phẩm</span>
+          <h3>Tính lương theo sản lượng từng ngày</h3>
+          <p>Dành cho xưởng và bộ phận trả lương theo sản phẩm làm ra.</p>
+          <ul>
+            <li>Ghi sản lượng theo ngày và sản phẩm; nhân viên tự ghi, quản lý ghi hộ</li>
+            <li>Đơn giá theo mốc ngày hiệu lực, đổi giá không ảnh hưởng ngày cũ</li>
+            <li>Duyệt từng dòng hoặc hàng loạt; không tự duyệt sản lượng của chính mình</li>
+            <li>Tiền sản phẩm được tách theo ngày thường, ngày nghỉ và ngày lễ, để công thức lương của công ty tính hệ số riêng cho từng loại</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="assets/man-san-luong.webp" srcset="assets/man-san-luong-w800.webp 800w, assets/man-san-luong.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Danh sách sản lượng chờ duyệt kèm thành tiền"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Quy trình</span>
+          <h3>Tự dựng mẫu đơn và chuỗi duyệt</h3>
+          <p>Mọi loại đơn ngoài nghỉ phép và sửa công, doanh nghiệp tự thiết kế không cần lập trình.</p>
+          <ul>
+            <li>Nhiều loại ô nhập: chữ, số, tiền, ngày, tệp đính kèm, hoặc chọn từ danh sách có sẵn như phòng ban, chức vụ, bậc lương</li>
+            <li>Chuỗi duyệt nhiều bước: quản lý trực tiếp, cấp trên, một vai trò hoặc một người cụ thể</li>
+            <li>Người duyệt có thể yêu cầu bổ sung; người gửi sửa rồi gửi lại đúng bước đó</li>
+            <li>Duyệt xong có thể tự đổi phòng ban, chức vụ hoặc bậc lương theo ngày hiệu lực</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="assets/man-quy-trinh.webp" srcset="assets/man-quy-trinh-w800.webp 800w, assets/man-quy-trinh.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Hộp thiết kế mẫu đơn và quy trình duyệt"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Máy chấm công</span>
+          <h3>Nhận lượt quẹt từ máy chấm công sẵn có</h3>
+          <p>Doanh nghiệp đã có máy vân tay hoặc khuôn mặt không cần thay máy: lượt quẹt vào chung bảng công với chấm công bằng điện thoại.</p>
+          <ul>
+            <li>Máy tự đẩy dữ liệu lên, hoặc BossKin gọi vào máy theo chu kỳ (HTTP, TCP / UDP, WebSocket, MQTT)</li>
+            <li>Tự khai báo cách đọc dữ liệu cho máy bất kỳ, có ô thử kết nối và xem trước trước khi lưu</li>
+            <li>Lịch sử đồng bộ từng máy, tự thử lại khi lỗi mạng, không ghi trùng một lượt quẹt</li>
+            <li>Mật khẩu và mã kết nối được mã hoá, không hiện lại trên màn hình</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="assets/man-may-cham-cong.webp" srcset="assets/man-may-cham-cong-w800.webp 800w, assets/man-may-cham-cong.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Danh sách máy chấm công và trạng thái kết nối"></figure>
+      </article>
     </div>
     <div class="section-head" style="margin-top:48px">
       <span class="eyebrow">Hồ sơ nhân sự</span>
@@ -550,6 +607,16 @@
       <div class="role"><h3>Quá trình công tác</h3><p>Chuyển phòng, thăng chức, đổi bậc lương có ngày hiệu lực; sơ đồ tổ chức theo người quản lý trực tiếp.</p></div>
       <div class="role"><h3>Thuế &amp; bảo hiểm</h3><p>Mã số thuế, sổ BHXH, người phụ thuộc giảm trừ theo tháng; số nhạy cảm được che với người không có quyền.</p></div>
       <div class="role"><h3>Giấy tờ nhân sự</h3><p>CCCD, bằng cấp, hợp đồng đã ký lưu riêng tư, chỉ mở qua link tạm; báo giấy tờ sắp hết hạn hoặc còn thiếu.</p></div>
+    </div>
+    <div class="section-head" style="margin-top:48px">
+      <span class="eyebrow">Mở rộng theo nhu cầu</span>
+      <h2>Bật thêm chức năng khi doanh nghiệp cần</h2>
+    </div>
+    <div class="roles">
+      <div class="role"><h3>Khung giờ tính công</h3><p>Chia giờ làm và tăng ca theo khung ngày, đêm hoặc khung riêng, mỗi khung một đơn giá, tính đúng từng phút.</p></div>
+      <div class="role"><h3>Cấu hình bằng trợ lý AI</h3><p>Xuất gói mô tả cấu hình công ty, để trợ lý AI đề xuất thay đổi rồi nhập lại. Luôn xem trước, không tự xoá dữ liệu, không lộ mật khẩu.</p></div>
+      <div class="role"><h3>Đăng ký lịch làm việc</h3><p>Mở đợt đăng ký ca cho từng phòng ban, nhân viên chọn nguyện vọng, quản lý duyệt theo ngày rồi xếp thành ca.</p></div>
+      <div class="role"><h3>Múi giờ &amp; tiền tệ</h3><p>Mỗi công ty đặt múi giờ và đồng tiền riêng; giao diện tiếng Việt và tiếng Anh.</p></div>
     </div>
   </div>
 </section>
@@ -719,7 +786,7 @@
       <details><summary>Giá BossKin tính thế nào?</summary>
         <p>Tính theo số nhân viên và chức năng bạn bật, chỉ từ 5.000đ mỗi nhân viên mỗi tháng. Bạn dùng thử miễn phí 1 tháng với dữ liệu thật, được hỗ trợ cài đặt và xử lý sự cố 24/24, rồi nhận báo giá theo đúng quy mô và chức năng cần dùng.</p></details>
       <details><summary>Có cần mua máy chấm công không?</summary>
-        <p>Không. Nhân viên chấm công bằng điện thoại của mình; BossKin kiểm tra vị trí GPS và chỉ chấp nhận chiếc máy đã đăng ký với tài khoản.</p></details>
+        <p>Không bắt buộc. Nhân viên chấm công bằng điện thoại của mình; BossKin kiểm tra vị trí GPS và chỉ chấp nhận chiếc máy đã đăng ký với tài khoản. Nếu doanh nghiệp đã có máy chấm công vân tay hoặc khuôn mặt, BossKin có thể nhận lượt quẹt từ máy và ghép vào cùng bảng công.</p></details>
       <details><summary>Chấm công bằng GPS có chính xác không, có chấm công hộ được không?</summary>
         <p>BossKin chỉ ghi nhận khi nhân viên đang trong bán kính chấm công bạn đặt cho công ty, phòng ban hoặc địa điểm làm việc. Vị trí giả lập và tín hiệu GPS quá kém bị từ chối; khi bật “chỉ chấm công trên thiết bị đã gắn”, mỗi tài khoản chỉ chấm được trên một điện thoại nên khó chấm hộ.</p></details>
       <details><summary>Nhân viên đổi điện thoại thì sao?</summary>
