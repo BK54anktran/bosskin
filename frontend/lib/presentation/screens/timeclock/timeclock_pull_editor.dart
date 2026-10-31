@@ -29,6 +29,8 @@ class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
   late final TextEditingController _tokenHeader;
   late final TextEditingController _pageSize;
   late final TextEditingController _maxPages;
+  late final TextEditingController _timeout;
+  late final TextEditingController _retries;
 
   TimeclockPull get _p => widget.pull;
 
@@ -47,11 +49,13 @@ class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
     _tokenHeader = TextEditingController(text: _p.tokenHeader ?? '');
     _pageSize = TextEditingController(text: _p.pageSize?.toString() ?? '');
     _maxPages = TextEditingController(text: _p.maxPages?.toString() ?? '');
+    _timeout = TextEditingController(text: _p.timeoutSeconds?.toString() ?? '');
+    _retries = TextEditingController(text: _p.maxRetries?.toString() ?? '');
   }
 
   @override
   void dispose() {
-    for (final c in [_url, _body, _user, _password, _interval, _window, _loginUrl, _loginBody, _tokenPath, _tokenHeader, _pageSize, _maxPages]) {
+    for (final c in [_url, _body, _user, _password, _interval, _window, _loginUrl, _loginBody, _tokenPath, _tokenHeader, _pageSize, _maxPages, _timeout, _retries]) {
       c.dispose();
     }
     super.dispose();
@@ -146,6 +150,26 @@ class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: s.timeclockPullWindow),
             onChanged: (v) => _p.windowMinutes = int.tryParse(v) ?? _p.windowMinutes,
+          ),
+        ),
+      ]),
+      const SizedBox(height: 12),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: TextField(
+            controller: _timeout,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: s.timeclockPullTimeout),
+            onChanged: (v) => _p.timeoutSeconds = int.tryParse(v),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TextField(
+            controller: _retries,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: s.timeclockPullRetries),
+            onChanged: (v) => _p.maxRetries = int.tryParse(v),
           ),
         ),
       ]),

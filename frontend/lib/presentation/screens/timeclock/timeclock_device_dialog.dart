@@ -100,6 +100,10 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
     _tplId = tp.first.id;
     final cfg = d.driverConfig ?? const {};
     for (final f in tp.first.fields) {
+      if (f.type == 'SELECT') {
+        _fieldSel[f.key] = cfg[f.key]?.toString() ?? f.defaultValue ?? f.options.first;
+        continue;
+      }
       final saved = f.type == 'PASSWORD' ? '' : (cfg[f.key]?.toString() ?? '');
       _fieldCtrls[f.key] = TextEditingController(text: saved);
     }
@@ -117,6 +121,23 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
         cfg['port'] = int.tryParse(t('port')) ?? 4370;
         if (!_isEdit) cfg['intervalSeconds'] = _pull.intervalSeconds;
         if (t('commKey').isNotEmpty) secrets['commKey'] = t('commKey');
+      case 'SOCKET':
+        cfg['host'] = t('host');
+        cfg['port'] = int.tryParse(t('port')) ?? 0;
+        cfg['protocol'] = v['protocol'] ?? 'TCP';
+        cfg['request'] = t('request');
+        if (t('readUntil').isNotEmpty) {
+          cfg['readUntil'] = t('readUntil');
+        } else {
+          cfg.remove('readUntil');
+        }
+        if (t('username').isNotEmpty) {
+          cfg['username'] = t('username');
+        } else {
+          cfg.remove('username');
+        }
+        if (!_isEdit) cfg['intervalSeconds'] = _pull.intervalSeconds;
+        if (t('password').isNotEmpty) secrets['password'] = t('password');
       case 'WEBSOCKET':
         cfg['url'] = t('url');
         final hasToken = t('token').isNotEmpty || (widget.device?.secretsSet.contains('token') ?? false);
@@ -135,6 +156,14 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
   String get _driverVendor => _isEdit ? widget.device!.vendor : (_tpl?.vendor ?? '');
   bool get _isDriver => TimeclockDevice.driverVendors.contains(_driverVendor);
 
+  /// Thử gọi vào máy HTTP với cấu hình đang soạn (chưa lưu): không ghi lượt quẹt nào.
+  bool get _canTestPull {
+    final d = widget.device;
+    if (_isEdit) return d!.isPull;
+    final t = _tpl;
+    return _mode == 'PULL' && (t == null || t.vendor == 'HTTP_PULL');
+  }
+
   Future<void> _testConnection() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
@@ -143,10 +172,16 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
       _error = null;
     });
     try {
-      final (cfg, secrets) = _driverPayload(_driverVendor, _values());
-      final body = <String, dynamic>{'vendor': _driverVendor, 'driverConfig': cfg, 'secrets': secrets};
+      final Map<String, dynamic> body;
+      if (_isDriver) {
+        final (cfg, secrets) = _driverPayload(_driverVendor, _values());
+        body = {'vendor': _driverVendor, 'driverConfig': cfg, 'secrets': secrets};
+        if (_driverVendor != 'ZK_TCP') body['mapping'] = _mapping.toJson();
+      } else {
+        final pull = _tpl == null ? _pull : _filledPull(_values());
+        body = {'vendor': 'HTTP_PULL', 'driverConfig': pull.toJson(), 'mapping': _mapping.toJson()};
+      }
       if (_isEdit) body['deviceId'] = widget.device!.id;
-      if (_driverVendor != 'ZK_TCP') body['mapping'] = _mapping.toJson();
       final r = await _repo.testConnection(body);
       if (mounted) setState(() => _testResult = r);
     } catch (e) {
@@ -160,7 +195,7 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
     if (!r.ok) return s.timeclockTestFailed(timeclockPullErrorLabel(s, r.error ?? ''));
     if (r.note == 'no_messages') return s.timeclockTestOkNoMessages;
     if (r.note == 'broker_only') return s.timeclockTestOkBroker;
-    return _driverVendor == 'ZK_TCP' ? s.timeclockTestOkRows(r.total) : s.timeclockTestOk;
+    return _driverVendor == 'ZK_TCP' || !_isDriver ? s.timeclockTestOkRows(r.total) : s.timeclockTestOk;
   }
 
   List<TimeclockTemplate> get _modeTemplates => _templates.where((t) => t.mode == _mode).toList();
@@ -206,6 +241,9 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
         'token' => s.timeclockFieldToken,
         'brokerUrl' => s.timeclockFieldBrokerUrl,
         'topic' => s.timeclockFieldTopic,
+        'request' => s.timeclockFieldRequest,
+        'readUntil' => s.timeclockFieldReadUntil,
+        'protocol' => s.timeclockFieldProtocol,
         _ => key,
       };
 
@@ -368,7 +406,7 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
                         controller: _fieldCtrls[f.key],
                         obscureText: f.type == 'PASSWORD',
                         decoration: InputDecoration(
-                          labelText: f.key == 'host' && _driverVendor == 'ZK_TCP' ? s.timeclockFieldHostName : _fieldLabel(s, f.key),
+                          labelText: f.key == 'host' && (_driverVendor == 'ZK_TCP' || _driverVendor == 'SOCKET') ? s.timeclockFieldHostName : _fieldLabel(s, f.key),
                           hintText: f.type == 'PASSWORD' && (d?.secretsSet.contains(f.key) ?? false) ? '••••••••' : null,
                         ),
                         validator: (v) => f.required && (v ?? '').trim().isEmpty ? s.requiredField : null,
@@ -421,7 +459,7 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
                     ],
                   ),
                 ],
-                if (_isDriver && _tpl != null) ...[
+                if ((_isDriver && _tpl != null) || _canTestPull) ...[
                   const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerLeft,

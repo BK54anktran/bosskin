@@ -14586,6 +14586,156 @@ abstract class AppLocalizations {
   /// **'WebSocket (nhận tin liên tục)'**
   String get timeclockTplWebSocket;
 
+  /// No description provided for @timeclockTplSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'TCP / UDP (gửi lệnh, đọc phản hồi)'**
+  String get timeclockTplSocket;
+
+  /// No description provided for @timeclockVendorSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'TCP / UDP'**
+  String get timeclockVendorSocket;
+
+  /// No description provided for @timeclockPullErrEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy không trả dữ liệu'**
+  String get timeclockPullErrEmpty;
+
+  /// No description provided for @timeclockMapTextLayout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu văn bản'**
+  String get timeclockMapTextLayout;
+
+  /// No description provided for @timeclockMapTextKeyValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cặp khoá=giá trị'**
+  String get timeclockMapTextKeyValue;
+
+  /// No description provided for @timeclockMapTextFixed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cột cố định (a-b)'**
+  String get timeclockMapTextFixed;
+
+  /// No description provided for @timeclockPullTimeout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn yêu cầu (giây)'**
+  String get timeclockPullTimeout;
+
+  /// No description provided for @timeclockPullRetries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại (lần)'**
+  String get timeclockPullRetries;
+
+  /// No description provided for @timeclockFieldRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lệnh gửi'**
+  String get timeclockFieldRequest;
+
+  /// No description provided for @timeclockFieldReadUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ký tự kết thúc'**
+  String get timeclockFieldReadUntil;
+
+  /// No description provided for @timeclockFieldProtocol.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao thức'**
+  String get timeclockFieldProtocol;
+
+  /// No description provided for @timeclockSyncHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử đồng bộ'**
+  String get timeclockSyncHistory;
+
+  /// No description provided for @timeclockSyncEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lần đồng bộ nào'**
+  String get timeclockSyncEmpty;
+
+  /// No description provided for @timeclockSyncOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành công'**
+  String get timeclockSyncOk;
+
+  /// No description provided for @timeclockSyncFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get timeclockSyncFailed;
+
+  /// No description provided for @timeclockSyncManual.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thủ công'**
+  String get timeclockSyncManual;
+
+  /// No description provided for @timeclockSyncAuto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự động'**
+  String get timeclockSyncAuto;
+
+  /// No description provided for @timeclockSyncReceived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận {n}'**
+  String timeclockSyncReceived(int n);
+
+  /// No description provided for @timeclockSyncApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng {n}'**
+  String timeclockSyncApplied(int n);
+
+  /// No description provided for @timeclockSyncExisting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có {n}'**
+  String timeclockSyncExisting(int n);
+
+  /// No description provided for @timeclockSyncDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng {n}'**
+  String timeclockSyncDuplicate(int n);
+
+  /// No description provided for @timeclockSyncUnmapped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gán {n}'**
+  String timeclockSyncUnmapped(int n);
+
+  /// No description provided for @timeclockSyncRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối {n}'**
+  String timeclockSyncRejected(int n);
+
+  /// No description provided for @timeclockSyncInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được {n}'**
+  String timeclockSyncInvalid(int n);
+
+  /// No description provided for @timeclockTplZkbioJwt.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKBio Time (đăng nhập JWT)'**
+  String get timeclockTplZkbioJwt;
+
   /// No description provided for @timeclockTplMqtt.
   ///
   /// In vi, this message translates to:
