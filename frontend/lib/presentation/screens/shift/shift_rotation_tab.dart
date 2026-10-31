@@ -6,10 +6,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dialog_utils.dart';
 import '../../../core/utils/error_utils.dart';
 import '../../../core/utils/text_utils.dart';
+import '../../../data/models/department_model.dart';
 import '../../../data/models/employee.dart';
 import '../../../data/models/work_shift.dart';
 import '../../../data/repositories/employee_repository.dart';
 import '../../../data/repositories/shift_plan_repository.dart';
+import '../../../data/services/department_service.dart';
+import '../../widgets/department_picker_field.dart';
 import '../../widgets/empty_state.dart';
 import '../../../core/utils/company_currency_utils.dart';
 
@@ -327,6 +330,8 @@ class _GenerateDialogState extends State<_GenerateDialog> {
   final _repo = ShiftPlanRepository();
   final _searchCtrl = TextEditingController();
   List<Employee> _employees = const [];
+  List<DepartmentFlat> _depts = const [];
+  int? _deptId;
   final List<int> _selected = [];
   late DateTime _from;
   late DateTime _to;
@@ -346,6 +351,9 @@ class _GenerateDialogState extends State<_GenerateDialog> {
     final now = companyNow();
     _from = DateTime(now.year, now.month, now.day + 1);
     _to = DateTime(_from.year, _from.month + 1, _from.day - 1);
+    DepartmentService.instance.getFlat(permission: 'SHIFT_VIEW').then((d) {
+      if (mounted) setState(() => _depts = d);
+    }).catchError((_) {});
     EmployeeRepository().getAllForPicker(status: EmployeeStatus.active).then((list) {
       if (mounted) setState(() { _employees = list; _isLoading = false; });
     }).catchError((_) {
@@ -395,8 +403,10 @@ class _GenerateDialogState extends State<_GenerateDialog> {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     final q = foldSearchText(_searchCtrl.text);
+    final deptIds = _deptId == null ? null : departmentWithChildren(_depts, _deptId!);
     final visible = _employees
-        .where((e) => q.isEmpty || foldSearchText('${e.fullName} ${e.employeeCode}').contains(q))
+        .where((e) => (deptIds == null || deptIds.contains(e.departmentId)) &&
+            (q.isEmpty || foldSearchText('${e.fullName} ${e.employeeCode}').contains(q)))
         .toList();
     final n = widget.rotation.days.length;
     return AlertDialog(
@@ -462,6 +472,11 @@ class _GenerateDialogState extends State<_GenerateDialog> {
             onChanged: (v) => setState(() => _skipRestDays = v ?? false),
             title: Text(s.rotationSkipRestDays),
           ),
+          DepartmentPickerField(
+            departments: _depts, value: _deptId, label: s.departmentShort, allowAll: true,
+            onChanged: (v) => setState(() => _deptId = v),
+          ),
+          const SizedBox(height: 8),
           TextField(
             controller: _searchCtrl,
             onChanged: (_) => setState(() {}),

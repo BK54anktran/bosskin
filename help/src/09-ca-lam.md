@@ -45,7 +45,7 @@ trước khi nhập.
 Cho tổ làm ca xoay vòng (vd. 6 ngày ca 1 – 6 ngày ca 2 – 2 ngày nghỉ).
 
 1. Tab **Xoay ca** → **Thêm mẫu xoay**: đặt tên, độ dài chu kỳ, chọn ca cho từng ngày (để trống = nghỉ).
-2. Bấm **Áp dụng cho nhân viên** trên mẫu: chọn nhân viên, ngày bắt đầu, độ lệch ngày của từng người và khoảng thời gian cần sinh.
+2. Bấm **Áp dụng cho nhân viên** trên mẫu: chọn nhân viên (lọc theo phòng ban hoặc tìm theo tên / mã), ngày bắt đầu, độ lệch ngày của từng người và khoảng thời gian cần sinh.
 3. Tuỳ chọn **Bỏ qua ngày lễ**. Ngày đã có chấm công được giữ nguyên.
 4. Tuỳ chọn **Bỏ qua ngày nghỉ theo lịch làm việc (không tính vào chuỗi ca)**: ngày nghỉ theo lịch làm việc của phòng ban (ví dụ T7, CN) và ngày lễ nghỉ được để trống, chuỗi ca dừng lại rồi tiếp tục ở ngày làm kế tiếp. Nhờ vậy mẫu chỉ cần nhập các ca liên tiếp (ví dụ 2 sáng, 2 chiều, 2 đêm) mà không phải tự thêm ngày nghỉ vào mẫu. Mặc định tắt; chỉ tích khi áp dụng cho nhóm có lịch làm việc cố định.
 

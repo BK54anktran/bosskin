@@ -125,3 +125,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-10-31 | xoay-ca-bo-qua-ngay-nghi | Ca làm - Xoay ca | desktop 1280×800 | Hộp áp dụng mẫu có ô bỏ qua ngày nghỉ theo lịch làm việc, và kết quả trên lưới | [d_apply.webp](2026-10-31-xoay-ca-bo-qua-ngay-nghi/d_apply.webp) |
 | 2026-10-31 | xoay-ca-bo-qua-ngay-nghi | Ca làm - Xoay ca | phone 390×844 | Hộp áp dụng mẫu có ô bỏ qua ngày nghỉ theo lịch làm việc, và kết quả trên lưới | [m_apply.webp](2026-10-31-xoay-ca-bo-qua-ngay-nghi/m_apply.webp) |
 | 2026-10-31 | xoay-ca-bo-qua-ngay-nghi | Ca làm - Xoay ca | desktop 1060×840 | Hộp áp dụng mẫu có ô bỏ qua ngày nghỉ theo lịch làm việc, và kết quả trên lưới | [d_grid_both.webp](2026-10-31-xoay-ca-bo-qua-ngay-nghi/d_grid_both.webp) |
+| 2026-10-31 | xoay-ca-loc-phong-ban | Ca làm → Xoay ca → Áp dụng mẫu | desktop 1280×800 | Ô lọc phòng ban (desktop, đã lọc Xưởng sản xuất) | [d_dept3.webp](2026-10-31-xoay-ca-loc-phong-ban/d_dept3.webp) |
+| 2026-10-31 | xoay-ca-loc-phong-ban | Ca làm → Xoay ca → Áp dụng mẫu | phone 390×844 | Ô lọc phòng ban (điện thoại) | [m_dept1.webp](2026-10-31-xoay-ca-loc-phong-ban/m_dept1.webp) |
