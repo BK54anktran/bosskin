@@ -306,6 +306,7 @@ public class TimeclockService {
             case TimeclockDevice.VENDOR_ZK_TCP -> c.path("host").asText("") + "|" + c.path("port").asText("");
             case TimeclockDevice.VENDOR_WEBSOCKET -> c.path("url").asText("");
             case TimeclockDevice.VENDOR_MQTT -> c.path("brokerUrl").asText("") + "|" + c.path("username").asText("");
+            case TimeclockDevice.VENDOR_SOCKET -> c.path("host").asText("") + "|" + c.path("port").asText("") + "|" + c.path("protocol").asText("TCP") + "|" + c.path("username").asText("");
             default -> c.toString();
         };
         return t.trim().toLowerCase(java.util.Locale.ROOT);

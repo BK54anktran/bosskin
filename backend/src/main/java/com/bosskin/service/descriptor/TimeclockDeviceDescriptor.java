@@ -63,14 +63,17 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
 
     /** Loại máy tạo được bằng file / gói AI (còn lại chỉ sửa cấu hình). */
     private static final java.util.Set<String> CREATABLE = java.util.Set.of(TimeclockDevice.VENDOR_ZK_ADMS, TimeclockDevice.VENDOR_GENERIC, TimeclockDevice.VENDOR_HTTP_PULL,
-        TimeclockDevice.VENDOR_ZK_TCP, TimeclockDevice.VENDOR_WEBSOCKET, TimeclockDevice.VENDOR_MQTT);
+        TimeclockDevice.VENDOR_ZK_TCP, TimeclockDevice.VENDOR_WEBSOCKET, TimeclockDevice.VENDOR_MQTT, TimeclockDevice.VENDOR_SOCKET);
 
     /** Khoá cấu hình cho phép của từng driver (khoá lạ báo lỗi thay vì bị driver bỏ lặng lẽ; khớp những gì driver.normalize đọc / ghi — test đối chiếu). */
     static final Map<String, java.util.Set<String>> DRIVER_KEYS = Map.of(
         TimeclockDevice.VENDOR_ZK_TCP, java.util.Set.of("host", "port", "intervalSeconds", "windowMinutes", "timeoutSeconds"),
         TimeclockDevice.VENDOR_WEBSOCKET, java.util.Set.of("url", "authType", "pingSeconds", "subscribeMessage", "headers"),
-        TimeclockDevice.VENDOR_MQTT, java.util.Set.of("brokerUrl", "topic", "qos", "keepAliveSeconds", "username"));
-    private static final java.util.Set<String> DRIVER_TYPES = java.util.Set.of(TimeclockDevice.VENDOR_ZK_TCP, TimeclockDevice.VENDOR_WEBSOCKET, TimeclockDevice.VENDOR_MQTT);
+        TimeclockDevice.VENDOR_MQTT, java.util.Set.of("brokerUrl", "topic", "qos", "keepAliveSeconds", "username"),
+        TimeclockDevice.VENDOR_SOCKET, java.util.Set.of("host", "port", "protocol", "request", "requestFormat", "readUntil", "maxBytes", "timeoutSeconds",
+            "intervalSeconds", "windowMinutes", "placeholderFormat", "placeholderZone", "username"));
+    private static final java.util.Set<String> DRIVER_TYPES = java.util.Set.of(TimeclockDevice.VENDOR_ZK_TCP, TimeclockDevice.VENDOR_WEBSOCKET, TimeclockDevice.VENDOR_MQTT,
+        TimeclockDevice.VENDOR_SOCKET);
 
     @Data
     public static class Row {
@@ -149,7 +152,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
 
     private static String modeOf(String vendor) {
         if (TimeclockDevice.VENDOR_GENERIC.equals(vendor) || TimeclockDevice.VENDOR_ZK_ADMS.equals(vendor)) return "PUSH";
-        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(vendor) || TimeclockDevice.VENDOR_ZK_TCP.equals(vendor)) return "PULL";
+        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(vendor) || TimeclockDevice.VENDOR_ZK_TCP.equals(vendor) || TimeclockDevice.VENDOR_SOCKET.equals(vendor)) return "PULL";
         return "STREAM";
     }
 
@@ -310,7 +313,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         boolean pullType = TimeclockDevice.VENDOR_HTTP_PULL.equals(vendor);
         boolean generic = TimeclockDevice.VENDOR_GENERIC.equals(vendor);
         boolean driver = DRIVER_TYPES.contains(vendor);
-        boolean mapOk = generic || pullType || TimeclockDevice.VENDOR_WEBSOCKET.equals(vendor) || TimeclockDevice.VENDOR_MQTT.equals(vendor);
+        boolean mapOk = generic || pullType || TimeclockDevice.VENDOR_WEBSOCKET.equals(vendor) || TimeclockDevice.VENDOR_MQTT.equals(vendor) || TimeclockDevice.VENDOR_SOCKET.equals(vendor);
         if (mapPatch != null && !mapOk) throw notFor("mapping", vendor);
         if (pullPatch != null && !pullType) throw notFor("pull", vendor);
         if (drvPatch != null && !driver) throw notFor("driverConfig", vendor);

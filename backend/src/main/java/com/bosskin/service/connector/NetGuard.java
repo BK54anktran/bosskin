@@ -65,6 +65,19 @@ public class NetGuard {
         resolve(uri.getHost());
     }
 
+    /** Socket UDP đã "kết nối" tới địa chỉ đã kiểm (chỉ nhận gói từ đúng máy đó, không nhận gói của nơi khác gửi tới). */
+    public java.net.DatagramSocket udp(String host, int port, int timeoutMs) {
+        java.net.InetAddress target = resolve(host).get(0);
+        try {
+            java.net.DatagramSocket s = new java.net.DatagramSocket();
+            s.setSoTimeout(timeoutMs);
+            s.connect(target, port);
+            return s;
+        } catch (java.net.SocketException e) {
+            throw new ConnectorException("connect", e);
+        }
+    }
+
     /** Socket TCP thô, địa chỉ đã kiểm được ghim vào kết nối. */
     public Socket connect(String host, int port, int timeoutMs) {
         ConnectorException last = new ConnectorException("connect");

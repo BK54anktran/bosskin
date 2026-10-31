@@ -311,6 +311,38 @@ class TimeclockAiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("SOCKET qua gói AI: tạo máy TCP / UDP hỏi – đáp bằng JSON (luôn tắt), khoá lạ / bí mật / cổng thư bị từ chối, xuất rồi nhập lại không đổi")
+    void socketDevice() throws Exception {
+        var s = seed();
+        String name = "Socket " + System.nanoTime();
+        Map<String, Object> cfg = new LinkedHashMap<>();
+        cfg.put("host", "clock.example.test");
+        cfg.put("port", 7000);
+        cfg.put("protocol", "UDP");
+        cfg.put("request", "EVENTS {from} {to}\\n");
+        cfg.put("readUntil", "\\n");
+        Map<String, Object> mapping = Map.of("format", "TEXT", "textLayout", "KEYVALUE", "delimiter", ";", "codeField", "pin", "timeField", "time", "timeFormat", "ISO");
+        Map<String, Object> pk = pack(Map.of("tcDevice.vendor", "SOCKET", "tcDevice.name", name, "tcDevice.driverConfig", cfg, "tcDevice.mapping", mapping));
+        JsonNode d = preview(s.c().adminToken, pk).path("diffs").path("timeclock_device");
+        assertThat(d.get(0).path("error").isNull()).as(d.toString()).isTrue();
+        apply(s.c().adminToken, pk).expectOk();
+        Long id = jdbc.queryForObject("SELECT id FROM timeclock_devices WHERE name = ?", Long.class, name);
+        assertThat(one("SELECT vendor FROM timeclock_devices WHERE id = ?", id)).isEqualTo("SOCKET");
+        assertThat(jdbc.queryForObject("SELECT active FROM timeclock_devices WHERE id = ?", Integer.class, id)).as("luôn tắt").isZero();
+        assertThat(one("SELECT mapping_json FROM timeclock_devices WHERE id = ?", id)).contains("\"TEXT\"");
+
+        // nhập lại nguyên cấu hình đã lưu = không đổi
+        Map<String, Object> same = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", cfg, "tcDevice.mapping", mapping));
+        assertThat(preview(s.c().adminToken, same).path("diffs").path("timeclock_device").toString()).isEqualTo("[]");
+
+        for (var bad : List.<Map<String, Object>>of(Map.of("host", "h.example.test", "port", 25, "request", "X"), Map.of("host", "h.example.test", "port", 7000, "request", "X", "colour", "red"),
+            Map.of("host", "h.example.test", "port", 7000, "request", "X", "password", "leak"))) {
+            Map<String, Object> badPack = pack(Map.of("tcDevice.vendor", "SOCKET", "tcDevice.name", "Sai " + System.nanoTime(), "tcDevice.driverConfig", bad, "tcDevice.mapping", mapping));
+            assertThat(apply(s.c().adminToken, badPack).status()).as(bad.toString()).isEqualTo(400);
+        }
+    }
+
+    @Test
     @DisplayName("HYBRID qua gói AI: máy gọi vào đã có mã đẩy xuất mode HYBRID; nhập lại nguyên dòng đó không đổi; mode HYBRID hợp lệ để tạo máy gọi vào")
     void hybridMode() throws Exception {
         var s = seed();

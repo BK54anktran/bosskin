@@ -10,7 +10,7 @@
    Header / tham số URL có **giá trị được bảo vệ** (nằm trong `lockedHeaders` / `lockedParams`) bị che bằng `********`; mặc định tên nào cũng được bảo vệ trừ các tên phổ biến không nhạy cảm (Accept, Content-Type, from, to, page, limit…). Nhập không đổi dòng đã có đang được bảo vệ (giữ nguyên giá trị và khoá); dòng MỚI thì nhập bình thường.
 4. **Sửa = gộp từng phần**: chỉ gửi `tcDevice.id` + khoá cần đổi (vd. `{"intervalSeconds": 60}`); khoá không gửi được giữ nguyên, cả mật khẩu / token đã lưu. `null` = bỏ khoá. Header gộp theo tên.
 5. Máy **mới luôn ở trạng thái tắt**. Máy tự đẩy lên: người dùng bấm "Tạo lại mã" để lấy mã nhận dữ liệu; máy gửi mã bằng header `X-Timeclock-Token` (hoặc `Authorization: Bearer <mã>`) hoặc đặt trong địa chỉ. Cách đọc của máy đẩy lên có thể lấy giá trị từ **header của yêu cầu** bằng `header:<Tên>` (vd. mã nhân viên ở header `X-Badge`). Máy gọi vào máy có `authType` khác `NONE`: người dùng nhập mật khẩu / token rồi mới bật được. Đổi địa chỉ / địa chỉ đăng nhập / tên đăng nhập thì mật khẩu cũ **không** đi theo.
-6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL` | `HYBRID`), hoặc ghi thẳng `GENERIC` / `HTTP_PULL` / `ZK_ADMS`. `ZK_ADMS` chỉ cần serial, không có mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` tạo được bằng `tcDevice.driverConfig` (WebSocket / MQTT cần thêm `tcDevice.mapping`; ZK_TCP chỉ dùng trong LAN / VPN, không mở cổng 4370 ra Internet); token / mật khẩu / khoá kết nối người dùng tự nhập ở màn Máy chấm công, máy chưa đủ bí mật chưa bật được.
+6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL` | `HYBRID`), hoặc ghi thẳng `GENERIC` / `HTTP_PULL` / `ZK_ADMS`. `ZK_ADMS` chỉ cần serial, không có mapping / pull. `ZK_TCP`, `SOCKET` (TCP / UDP hỏi – đáp, cần thêm `tcDevice.mapping`), `WEBSOCKET`, `MQTT` tạo được bằng `tcDevice.driverConfig` (WebSocket / MQTT cần thêm `tcDevice.mapping`; ZK_TCP chỉ dùng trong LAN / VPN, không mở cổng 4370 ra Internet); token / mật khẩu / khoá kết nối người dùng tự nhập ở màn Máy chấm công, máy chưa đủ bí mật chưa bật được.
 7. Hãy hỏi người dùng cách máy trả dữ liệu (một mẫu bản ghi thật, tên trường mã nhân viên và giờ, định dạng giờ, múi giờ) trước khi viết `mapping`. Đừng đoán.
 
 **JSON Schema**
@@ -31,11 +31,12 @@
         "GENERIC",
         "HTTP_PULL",
         "ZK_TCP",
+        "SOCKET",
         "WEBSOCKET",
         "MQTT",
         "CUSTOM"
       ],
-      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL -> HTTP_PULL. ZK_TCP (LAN/VPN only), WEBSOCKET and MQTT need tcDevice.driverConfig (WEBSOCKET / MQTT also need tcDevice.mapping)."
+      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL / HYBRID -> HTTP_PULL. ZK_TCP (LAN/VPN only), SOCKET, WEBSOCKET and MQTT need tcDevice.driverConfig (SOCKET / WEBSOCKET / MQTT also need tcDevice.mapping)."
     },
     "tcDevice.mode": {
       "enum": [
@@ -74,16 +75,44 @@
           "$ref": "#/$defs/zkTcp"
         },
         {
+          "$ref": "#/$defs/socket"
+        },
+        {
           "$ref": "#/$defs/websocket"
         },
         {
           "$ref": "#/$defs/mqtt"
         }
       ],
-      "description": "ZK_TCP / WEBSOCKET / MQTT only; never secrets (the token / password / comm key is typed by the user in the app)."
+      "description": "ZK_TCP / SOCKET / WEBSOCKET / MQTT only; never secrets (the token / password / comm key is typed by the user in the app)."
     }
   },
   "$defs": {
+    "socket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "port",
+        "request"
+      ],
+      "description": "Raw TCP / UDP request-response, the SERVER connects OUT (no inbound listener): sends ONE request, reads the reply until readUntil / connection close / timeout, then reads it with tcDevice.mapping (JSON, CSV, XML, TEXT). Requires tcDevice.mapping. Secret (typed by the user, never in this JSON): password, usable as {password} in request. Mail ports (25, 110, 143, 465, 587, 993, 995) are rejected. Do not invent a vendor protocol: ask the user for the exact request the device expects.",
+      "properties": {
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "protocol": { "enum": ["TCP", "UDP"], "default": "TCP" },
+        "request": { "type": "string", "maxLength": 2000, "description": "TEXT: escapes \\r \\n \\t \\\\ \\xHH and variables {from} {to} {fromEpoch} {toEpoch} {username} {password}. HEX: hexadecimal bytes (spaces allowed), no variables." },
+        "requestFormat": { "enum": ["TEXT", "HEX"], "default": "TEXT" },
+        "readUntil": { "type": "string", "maxLength": 32, "description": "End-of-reply marker (same escapes), e.g. \\r\\n. Empty = until the peer closes / timeout (UDP: one datagram)." },
+        "maxBytes": { "type": "integer", "minimum": 64, "maximum": 1048576, "default": 262144 },
+        "timeoutSeconds": { "type": "integer", "minimum": 3, "maximum": 60, "default": 10 },
+        "intervalSeconds": { "type": "integer", "minimum": 30, "maximum": 86400, "default": 300 },
+        "windowMinutes": { "type": "integer", "minimum": 5, "maximum": 44640, "default": 1440 },
+        "placeholderFormat": { "type": "string", "default": "yyyy-MM-dd'T'HH:mm:ss" },
+        "placeholderZone": { "type": "string", "default": "COMPANY" },
+        "username": { "type": "string", "maxLength": 100 }
+      }
+    },
     "zkTcp": {
       "type": "object",
       "additionalProperties": false,
