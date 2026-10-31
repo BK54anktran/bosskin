@@ -5,7 +5,8 @@
 **Rules**
 1. `tcDevice.mapping` / `tcDevice.pull` / `tcDevice.driverConfig` are **JSON objects** (not strings) following the JSON Schema below. Keys that are not in the schema are **rejected**.
 2. **Never put passwords, tokens, ingest codes or API keys in the JSON as literals** — they are rejected. The user types passwords / tokens on the **Time Clocks** screen. A header that needs an API key uses a variable: `"X-Api-Key": "{password}"` or `"Authorization": "Bearer {token}"` (when `authType` is `NONE`).
-3. Existing data in the pack has secret-looking values **masked** as `********`. To keep a value, **omit the key** or leave `********` as is; never replace it with a guess.
+3. Existing data in the pack has each secret-looking value **masked** as `********` but the **structure is kept** (header names, parameter names and keys inside the request body are still there). To keep a value, **omit the key** or send `********` back unchanged; to build a NEW device from a copy, replace `********` with the `{password}` / `{token}` variable, never with a guess.
+   Headers and URL parameters (`queryParams`) are added / changed / removed one by one: a new key adds, a new value changes, `null` removes.
 4. **Update = partial merge**: send only `tcDevice.id` plus the keys to change (e.g. `{"intervalSeconds": 60}`); keys you do not send are kept, including stored passwords / tokens. `null` removes a key. Headers merge by name.
 5. **New devices are always created disabled.** Push devices: the user clicks "Regenerate code" to get the receiving address. Polled devices with `authType` other than `NONE`: the user enters the password / token before it can be enabled. Changing the URL / login URL / username drops the stored password.
 6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), or write `GENERIC` / `HTTP_PULL` / `ZK_ADMS` directly. `ZK_ADMS` needs only a serial, no mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` cannot be created from JSON (only `tcDevice.driverConfig` of existing ones can be updated).
@@ -192,6 +193,17 @@
             "POST"
           ]
         },
+        "queryParams": {
+          "type": "object",
+          "maxProperties": 10,
+          "description": "Custom URL query parameters appended after url at call time (add / change / remove one by one, like headers; null removes). Name [A-Za-z0-9_.-]{1,40}, value <= 300 chars, may use placeholders. Values for secret-looking names must use {password} / {token}.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "headers": {
           "type": "object",
           "maxProperties": 10,
@@ -330,6 +342,10 @@
       "Accept": "application/json",
       "X-Api-Key": "{password}"
     },
+    "queryParams": {
+      "limit": "500",
+      "deviceId": "A1"
+    },
     "intervalSeconds": 120,
     "windowMinutes": 1440
   }
@@ -342,7 +358,15 @@
 {
   "tcDevice.id": "17",
   "tcDevice.pull": {
-    "intervalSeconds": 60
+    "intervalSeconds": 60,
+    "headers": {
+      "X-Tenant": "acme",
+      "Accept": null
+    },
+    "queryParams": {
+      "limit": "1000",
+      "deviceId": null
+    }
   }
 }
 ```

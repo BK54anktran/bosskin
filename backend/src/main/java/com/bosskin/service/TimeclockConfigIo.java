@@ -45,7 +45,7 @@ public final class TimeclockConfigIo {
 
     /** Khoá được phép ở cấu hình gọi vào máy — KHÔNG có {@code password} (phải khớp {@link TimeclockPull} trừ mật khẩu; có test đối chiếu). */
     public static final Set<String> PULL_KEYS = Set.of("url", "method", "headers", "body", "authType", "username", "intervalSeconds",
-        "windowMinutes", "placeholderFormat", "placeholderZone", "loginUrl", "loginMethod", "loginBody", "tokenPath", "tokenHeader",
+        "windowMinutes", "queryParams", "placeholderFormat", "placeholderZone", "loginUrl", "loginMethod", "loginBody", "tokenPath", "tokenHeader",
         "pageSize", "maxPages");
 
     /** Tên khoá JSON (so không phân biệt hoa thường) mang giá trị bí mật: không được đưa vào JSON nhập. */
@@ -54,8 +54,9 @@ public final class TimeclockConfigIo {
 
     private static final Pattern SENSITIVE_NAME = Pattern.compile("(?i)(authorization|auth|token|secret|passw|pwd|key|cookie|session|credential|bearer|signature)");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(from|to|fromEpoch|toEpoch|username|password|token|page|offset|pageSize)}");
+    /** Cặp "khoá bí mật" + giá trị viết thẳng trong thân yêu cầu (JSON hoặc form): nhóm 1 = phần khoá và dấu ngăn, nhóm 2 = giá trị. */
     private static final Pattern BODY_SECRET = Pattern.compile(
-        "(?i)[\"']?(passw\\w*|pwd|secret\\w*|token|api[_-]?key|authorization|credential\\w*)[\"']?\\s*[:=]\\s*[\"']?[^\"'\\s,&}{][^\"',&}\\s]*");
+        "((?i)[\"']?(?:passw\\w*|pwd|secret\\w*|token|api[_-]?key|authorization|credential\\w*)[\"']?\\s*[:=]\\s*[\"']?)([^\"'\\s,&}{][^\"',&}\\s]*)");
 
     private TimeclockConfigIo() {}
 
@@ -76,9 +77,47 @@ public final class TimeclockConfigIo {
 
     static boolean sensitiveName(String name) { return name != null && SENSITIVE_NAME.matcher(name).find(); }
 
-    /** Thân yêu cầu có chứa khoá / giá trị bí mật viết thẳng (kiểu {@code "password":"abc"} hay {@code token=abc}); biến {@code {password}} thì không. */
+    /** Thân yêu cầu có chứa giá trị bí mật viết thẳng (kiểu {@code "password":"abc"} hay {@code token=abc}); biến {@code {password}} và dấu che thì không. */
     static boolean bodyHasSecret(String body) {
-        return body != null && BODY_SECRET.matcher(body).find();
+        if (body == null) return false;
+        Matcher m = BODY_SECRET.matcher(body);
+        while (m.find()) if (!MARK.equals(m.group(2))) return true;
+        return false;
+    }
+
+    /** Che từng giá trị bí mật trong thân yêu cầu, GIỮ NGUYÊN cấu trúc (khoá, dấu ngoặc, các trường khác) để AI đọc và dựng lại được. */
+    static String maskBody(String body) {
+        Matcher m = BODY_SECRET.matcher(body);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) m.appendReplacement(sb, Matcher.quoteReplacement(m.group(1) + (MARK.equals(m.group(2)) ? m.group(2) : MARK)));
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    /** Tên khoá (không dấu nháy / dấu ngăn) của một cặp trong {@link #BODY_SECRET}. */
+    private static String bodyKey(String keyPart) {
+        return keyPart.replaceAll("[\"'\\s:=]", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** Thay mỗi {@link #MARK} trong thân bằng giá trị cùng khoá ở thân đang lưu; không có thì 400. */
+    static String restoreBody(String body, String oldBody, String field) {
+        Map<String, String> olds = new java.util.HashMap<>();
+        if (oldBody != null) {
+            Matcher o = BODY_SECRET.matcher(oldBody);
+            while (o.find()) if (!MARK.equals(o.group(2))) olds.putIfAbsent(bodyKey(o.group(1)), o.group(2));
+        }
+        Matcher m = BODY_SECRET.matcher(body);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            String v = m.group(2);
+            if (MARK.equals(v)) {
+                v = olds.get(bodyKey(m.group(1)));
+                if (v == null) throw marker(field + "." + bodyKey(m.group(1)));
+            }
+            m.appendReplacement(sb, Matcher.quoteReplacement(m.group(1) + v));
+        }
+        m.appendTail(sb);
+        return sb.toString();
     }
 
     /** Địa chỉ có tham số bí mật viết thẳng (vd. {@code ?apikey=abc}); trả tên tham số đầu tiên, hoặc null. */
@@ -135,11 +174,18 @@ public final class TimeclockConfigIo {
                 if (sensitiveName(k) && secretLiteral(v)) h.put(k, MARK);
             }
         }
+        JsonNode qp = n.get("queryParams");
+        if (qp != null && qp.isObject()) {
+            ObjectNode q = (ObjectNode) qp;
+            List<String> names = new ArrayList<>();
+            q.fieldNames().forEachRemaining(names::add);
+            for (String k : names) if (sensitiveName(k) && secretLiteral(q.get(k).asText(""))) q.put(k, MARK);
+        }
         for (String f : new String[]{"url", "loginUrl"}) {
             if (n.hasNonNull(f)) n.put(f, redactUrl(n.get(f).asText()));
         }
         for (String f : new String[]{"body", "loginBody"}) {
-            if (n.hasNonNull(f) && bodyHasSecret(n.get(f).asText())) n.put(f, MARK);
+            if (n.hasNonNull(f) && bodyHasSecret(n.get(f).asText())) n.put(f, maskBody(n.get(f).asText()));
         }
     }
 
@@ -222,12 +268,23 @@ public final class TimeclockConfigIo {
                 }
             }
         }
+        JsonNode qp = patch.get("queryParams");
+        if (qp != null && qp.isObject()) {
+            Iterator<Map.Entry<String, JsonNode>> it = qp.fields();
+            while (it.hasNext()) {
+                var e = it.next();
+                String v = e.getValue().isNull() ? "" : e.getValue().asText("");
+                if (!MARK.equals(v) && sensitiveName(e.getKey()) && secretLiteral(v)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull.queryParams." + e.getKey());
+                }
+            }
+        }
         for (String f : new String[]{"url", "loginUrl"}) {
             String p = patch.hasNonNull(f) ? urlSecretParam(patch.get(f).asText()) : null;
             if (p != null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f + "?" + p);
         }
         for (String f : new String[]{"body", "loginBody"}) {
-            if (patch.hasNonNull(f) && !MARK.equals(patch.get(f).asText()) && bodyHasSecret(patch.get(f).asText())) {
+            if (patch.hasNonNull(f) && bodyHasSecret(patch.get(f).asText())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f);
             }
         }
@@ -265,11 +322,26 @@ public final class TimeclockConfigIo {
                 h.set(k, old);
             }
         }
+        JsonNode qp = merged.get("queryParams");
+        if (qp != null && qp.isObject()) {
+            ObjectNode q = (ObjectNode) qp;
+            List<String> names = new ArrayList<>();
+            q.fieldNames().forEachRemaining(names::add);
+            for (String k : names) {
+                if (!MARK.equals(q.get(k).asText())) continue;
+                JsonNode old = current == null ? null : current.path("queryParams").get(k);
+                if (old == null || old.isNull()) throw marker("pull.queryParams." + k);
+                q.set(k, old);
+            }
+        }
         for (String f : new String[]{"body", "loginBody"}) {
-            if (merged.hasNonNull(f) && MARK.equals(merged.get(f).asText())) {
-                JsonNode old = current == null ? null : current.get(f);
-                if (old == null || old.isNull()) throw marker("pull." + f);
-                merged.set(f, old);
+            if (!merged.hasNonNull(f) || !merged.get(f).asText().contains(MARK)) continue;
+            String oldBody = current != null && current.hasNonNull(f) ? current.get(f).asText() : null;
+            if (MARK.equals(merged.get(f).asText())) { // dấu che cả thân (dạng cũ): giữ nguyên thân đang lưu
+                if (oldBody == null) throw marker("pull." + f);
+                merged.put(f, oldBody);
+            } else {
+                merged.put(f, restoreBody(merged.get(f).asText(), oldBody, "pull." + f));
             }
         }
         for (String f : new String[]{"url", "loginUrl"}) {

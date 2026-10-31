@@ -5,7 +5,8 @@
 **Quy tắc**
 1. Ô `tcDevice.mapping` / `tcDevice.pull` / `tcDevice.driverConfig` là **đối tượng JSON** (không phải chuỗi) theo JSON Schema bên dưới. Khoá không có trong schema bị **báo lỗi**.
 2. **Không bao giờ đưa mật khẩu, token, mã nhận dữ liệu hay khoá API viết thẳng vào JSON** — bị từ chối. Mật khẩu / token người dùng tự nhập ở màn **Máy chấm công**. Header cần khoá API thì dùng biến: `"X-Api-Key": "{password}"` hoặc `"Authorization": "Bearer {token}"` (khi `authType` = `NONE`).
-3. Dữ liệu hiện có trong gói đã **che** giá trị bí mật bằng `********`. Muốn giữ nguyên thì **bỏ khoá đó** hoặc để nguyên `********`; đừng thay bằng giá trị đoán.
+3. Dữ liệu hiện có trong gói đã **che** từng giá trị bí mật bằng `********` nhưng **giữ nguyên cấu trúc** (tên header, tên tham số, khoá trong thân yêu cầu vẫn còn). Muốn giữ nguyên giá trị đó thì **bỏ khoá** hoặc để nguyên `********` khi gửi lại; muốn dựng máy MỚI từ bản sao thì thay `********` bằng biến `{password}` / `{token}`, đừng thay bằng giá trị đoán.
+   Header và tham số URL (`queryParams`) thêm / sửa / xoá từng cái: khoá mới = thêm, giá trị mới = sửa, `null` = xoá.
 4. **Sửa = gộp từng phần**: chỉ gửi `tcDevice.id` + khoá cần đổi (vd. `{"intervalSeconds": 60}`); khoá không gửi được giữ nguyên, cả mật khẩu / token đã lưu. `null` = bỏ khoá. Header gộp theo tên.
 5. Máy **mới luôn ở trạng thái tắt**. Máy tự đẩy lên: người dùng bấm "Tạo lại mã" để lấy địa chỉ nhận dữ liệu. Máy gọi vào máy có `authType` khác `NONE`: người dùng nhập mật khẩu / token rồi mới bật được. Đổi địa chỉ / địa chỉ đăng nhập / tên đăng nhập thì mật khẩu cũ **không** đi theo.
 6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), hoặc ghi thẳng `GENERIC` / `HTTP_PULL` / `ZK_ADMS`. `ZK_ADMS` chỉ cần serial, không có mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` chưa tạo được bằng JSON (chỉ sửa `tcDevice.driverConfig` của máy đã có).
@@ -192,6 +193,17 @@
             "POST"
           ]
         },
+        "queryParams": {
+          "type": "object",
+          "maxProperties": 10,
+          "description": "Custom URL query parameters appended after url at call time (add / change / remove one by one, like headers; null removes). Name [A-Za-z0-9_.-]{1,40}, value <= 300 chars, may use placeholders. Values for secret-looking names must use {password} / {token}.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "headers": {
           "type": "object",
           "maxProperties": 10,
@@ -330,6 +342,10 @@
       "Accept": "application/json",
       "X-Api-Key": "{password}"
     },
+    "queryParams": {
+      "limit": "500",
+      "deviceId": "A1"
+    },
     "intervalSeconds": 120,
     "windowMinutes": 1440
   }
@@ -342,7 +358,15 @@
 {
   "tcDevice.id": "17",
   "tcDevice.pull": {
-    "intervalSeconds": 60
+    "intervalSeconds": 60,
+    "headers": {
+      "X-Tenant": "acme",
+      "Accept": null
+    },
+    "queryParams": {
+      "limit": "1000",
+      "deviceId": null
+    }
   }
 }
 ```

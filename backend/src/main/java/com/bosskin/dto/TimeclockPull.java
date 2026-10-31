@@ -29,6 +29,11 @@ public class TimeclockPull {
     /** GET (mặc định) hoặc POST. */
     private String method;
     private Map<String, String> headers;
+    /**
+     * Tham số URL tuỳ chỉnh (thêm / sửa / xoá từng tham số, như {@code headers}): nối vào cuối {@code url} lúc gọi, giá trị có thể dùng biến {@code {…}}.
+     * Không gửi (null) khi sửa từ màn hình cũ = giữ nguyên; rỗng = xoá hết.
+     */
+    private Map<String, String> queryParams;
     /** Thân yêu cầu (POST), có thể chứa {from} / {to}. */
     private String body;
     private String authType;

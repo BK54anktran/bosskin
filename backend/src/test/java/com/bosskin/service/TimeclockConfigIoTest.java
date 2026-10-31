@@ -50,6 +50,7 @@ class TimeclockConfigIoTest {
         p.setUsername("admin");
         p.setPassword("s3cret-pass");
         p.setHeaders(Map.of("X-Api-Key", "literal-key-123", "X-Token-2", "Token {token}", "Accept", "application/json", "X-Tenant", "acme"));
+        p.setQueryParams(Map.of("limit", "500", "api_key", "QP-SECRET-1", "sess", "{token}"));
         p.setBody("{\"user\":\"admin\",\"password\":\"hunter2\"}");
         p.setLoginUrl("https://10.0.0.5/login");
         p.setLoginBody("{\"user\":\"{username}\",\"password\":\"{password}\"}");
@@ -63,8 +64,13 @@ class TimeclockConfigIoTest {
         assertThat(out.path("headers").path("Accept").asText()).isEqualTo("application/json");
         assertThat(out.path("headers").path("X-Tenant").asText()).isEqualTo("acme");
         assertThat(out.path("url").asText()).contains("apikey=" + TimeclockConfigIo.MARK).contains("from={from}").contains("page={page}");
-        assertThat(out.path("body").asText()).isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(out.path("body").asText()).as("che từng giá trị, giữ cấu trúc thân yêu cầu")
+            .isEqualTo("{\"user\":\"admin\",\"password\":\"" + TimeclockConfigIo.MARK + "\"}");
         assertThat(out.path("loginBody").asText()).as("chỉ dùng biến thì không phải bí mật").contains("{password}");
+        assertThat(out.path("queryParams").path("limit").asText()).isEqualTo("500");
+        assertThat(out.path("queryParams").path("api_key").asText()).isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(out.path("queryParams").path("sess").asText()).isEqualTo("{token}");
+        assertThat(text).doesNotContain("QP-SECRET-1");
         assertThat(out.path("username").asText()).isEqualTo("admin");
         assertThat(out.path("intervalSeconds").asInt()).isEqualTo(120);
     }
@@ -124,6 +130,22 @@ class TimeclockConfigIoTest {
         assertThat(merged.path("url").asText()).isEqualTo("https://a.b/x?apikey=OLD&from={from}");
         assertThat(merged.path("headers").path("X-Api-Key").asText()).isEqualTo("OLDKEY");
         assertThat(merged.path("body").asText()).contains("OLD");
+        // thân có cấu trúc: mỗi dấu che được thay bằng giá trị cùng khoá ở thân đang lưu, các trường khác lấy từ JSON mới
+        ObjectNode curBody = obj("{\"body\":\"{\\\"user\\\":\\\"old\\\",\\\"password\\\":\\\"OLDPW\\\"}\"}");
+        ObjectNode newBody = obj("{\"body\":\"{\\\"user\\\":\\\"new\\\",\\\"password\\\":\\\"" + TimeclockConfigIo.MARK + "\\\"}\"}");
+        TimeclockConfigIo.resolveMarks(newBody, curBody);
+        assertThat(newBody.path("body").asText()).isEqualTo("{\"user\":\"new\",\"password\":\"OLDPW\"}");
+        assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(obj("{\"body\":\"a=1&token=" + TimeclockConfigIo.MARK + "\"}"), obj("{\"body\":\"a=1\"}")))
+            .hasMessageContaining("import_secret_marker|pull.body.token");
+        TimeclockConfigIo.checkPullLiterals(obj("{\"body\":\"{\\\"password\\\":\\\"" + TimeclockConfigIo.MARK + "\\\",\\\"x\\\":1}\"}"));
+        // tham số URL tuỳ chỉnh: dấu che được khôi phục, giá trị bí mật viết thẳng bị từ chối
+        ObjectNode curQ = obj("{\"queryParams\":{\"api_key\":\"OLDK\",\"limit\":\"5\"}}");
+        ObjectNode mergedQ = obj("{\"queryParams\":{\"api_key\":\"" + TimeclockConfigIo.MARK + "\",\"limit\":\"9\"}}");
+        TimeclockConfigIo.resolveMarks(mergedQ, curQ);
+        assertThat(mergedQ.path("queryParams").path("api_key").asText()).isEqualTo("OLDK");
+        assertThat(mergedQ.path("queryParams").path("limit").asText()).isEqualTo("9");
+        assertThatThrownBy(() -> TimeclockConfigIo.checkPullLiterals(obj("{\"queryParams\":{\"token\":\"abc\"}}")))
+            .hasMessageContaining("import_secret_not_allowed|pull.queryParams.token");
         ObjectNode fresh = obj("{\"headers\":{\"X-New\":\"" + TimeclockConfigIo.MARK + "\"}}");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(fresh, current)).hasMessageContaining("import_secret_marker|pull.headers.X-New");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(obj("{\"url\":\"https://a.b?k=" + TimeclockConfigIo.MARK + "\"}"), null))
@@ -156,5 +178,41 @@ class TimeclockConfigIoTest {
         ObjectNode d = TimeclockConfigIo.exportDriver(obj("{\"host\":\"10.0.0.9\",\"port\":4370,\"token\":\"leak\"}"));
         assertThat(d.path("host").asText()).isEqualTo("10.0.0.9");
         assertThat(d.path("token").asText()).isEqualTo(TimeclockConfigIo.MARK);
+    }
+
+    @Test
+    @DisplayName("Tham số URL tuỳ chỉnh: thêm / sửa / xoá từng tham số bằng gộp (null = xoá); kiểm tra tên, số lượng, độ dài")
+    void queryParamsMergeAndValidation() throws Exception {
+        ObjectNode base = obj("{\"url\":\"https://a.b/x\",\"queryParams\":{\"limit\":\"5\",\"src\":\"hr\"}}");
+        ObjectNode out = TimeclockConfigIo.merge(base, obj("{\"queryParams\":{\"limit\":\"9\",\"page\":\"{page}\",\"src\":null}}"));
+        assertThat(out.path("queryParams").toString()).isEqualTo("{\"limit\":\"9\",\"page\":\"{page}\"}");
+        assertThat(TimeclockConfigIo.diff("pull", TimeclockConfigIo.exportPull(TimeclockPullService.normalize(OM.treeToValue(base, TimeclockPull.class))),
+            TimeclockConfigIo.exportPull(TimeclockPullService.normalize(OM.treeToValue(out, TimeclockPull.class)))))
+            .containsExactly("pull.queryParams.limit:5→9", "pull.queryParams.page:→{page}", "pull.queryParams.src:hr→");
+
+        TimeclockPull p = new TimeclockPull();
+        p.setUrl("https://a.b/x");
+        p.setQueryParams(Map.of("bad name!", "v"));
+        assertThatThrownBy(() -> TimeclockPullService.normalize(p)).hasMessageContaining("pull_invalid|queryParams");
+        p.setQueryParams(Map.of("ok", "x\ny"));
+        assertThatThrownBy(() -> TimeclockPullService.normalize(p)).hasMessageContaining("pull_invalid|queryParams");
+        Map<String, String> many = new java.util.HashMap<>();
+        for (int i = 0; i < 11; i++) many.put("p" + i, "v");
+        p.setQueryParams(many);
+        assertThatThrownBy(() -> TimeclockPullService.normalize(p)).hasMessageContaining("pull_invalid|queryParams");
+        p.setQueryParams(Map.of("limit", "500"));
+        assertThat(TimeclockPullService.normalize(p).getQueryParams()).containsEntry("limit", "500");
+    }
+
+    @Test
+    @DisplayName("Dựng địa chỉ gọi: tham số tuỳ chỉnh nối sau địa chỉ (có hoặc chưa có dấu ?), mã hoá URL, thay biến, giữ phần #")
+    void uriWithQueryParams() {
+        Map<String, String> vars = Map.of("from", "2026-11-01T00:00:00", "page", "2");
+        assertThat(TimeclockPullService.toUri("https://a.b/x", vars, new java.util.TreeMap<>(Map.of("limit", "500", "d id", "A&1", "p", "{page}"))).toString())
+            .isEqualTo("https://a.b/x?d+id=A%261&limit=500&p=2");
+        assertThat(TimeclockPullService.toUri("https://a.b/x?from={from}", vars, Map.of("limit", "5")).toString())
+            .isEqualTo("https://a.b/x?from=2026-11-01T00%3A00%3A00&limit=5");
+        assertThat(TimeclockPullService.toUri("https://a.b/x#top", vars, Map.of("k", "v")).toString()).isEqualTo("https://a.b/x?k=v#top");
+        assertThat(TimeclockPullService.toUri("https://a.b/x?a=1", vars, null).toString()).isEqualTo("https://a.b/x?a=1");
     }
 }
