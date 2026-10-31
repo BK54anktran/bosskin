@@ -96,6 +96,10 @@ public class TimeclockDevice extends BaseEntity {
     @Column(name = "pull_last_error", length = 100)
     private String pullLastError;
 
+    /** Số lần đồng bộ lỗi liên tiếp (V70); 0 = lần gần nhất thành công. */
+    @Column(name = "pull_fail_count", nullable = false)
+    private int pullFailCount;
+
     // ── V62: nền tảng kết nối đa giao thức ──
 
     /** Cấu hình riêng của driver mới (WEBSOCKET / MQTT / ZK_TCP) dạng JSON, không chứa bí mật. */

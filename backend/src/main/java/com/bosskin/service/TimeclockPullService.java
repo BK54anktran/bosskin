@@ -71,6 +71,10 @@ public class TimeclockPullService {
     private static final ZoneId SYSTEM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     public static final int DEFAULT_INTERVAL = 300;
     public static final int DEFAULT_WINDOW = 1440;
+    /** Hạn một yêu cầu HTTP (giây): 5–120, mặc định 20. */
+    public static final int DEFAULT_TIMEOUT = 20;
+    /** Số lần thử lại tức thì tối đa trong một lượt gọi. */
+    public static final int MAX_RETRIES = 3;
 
     private final TimeclockDeviceRepository deviceRepo;
     private final NetGuard net;
@@ -172,6 +176,12 @@ public class TimeclockPullService {
             p.setPageSize(in.getPageSize());
             p.setMaxPages(mp);
         }
+        int to = in.getTimeoutSeconds() == null ? DEFAULT_TIMEOUT : in.getTimeoutSeconds();
+        if (to < 5 || to > 120) throw bad("timeoutSeconds");
+        p.setTimeoutSeconds(to);
+        int rt = in.getMaxRetries() == null ? 0 : in.getMaxRetries();
+        if (rt < 0 || rt > MAX_RETRIES) throw bad("maxRetries");
+        p.setMaxRetries(rt);
         String pf = in.getPlaceholderFormat() == null || in.getPlaceholderFormat().isBlank() ? "yyyy-MM-dd'T'HH:mm:ss" : in.getPlaceholderFormat().trim();
         if (pf.length() > 60) throw bad("placeholderFormat");
         try { DateTimeFormatter.ofPattern(pf, Locale.ROOT); } catch (IllegalArgumentException e) { throw bad("placeholderFormat"); }
@@ -280,6 +290,9 @@ public class TimeclockPullService {
             p.setQueryParams(old.getQueryParams());
             p.setLockedParams(old.getLockedParams());
         }
+        // Màn hình cũ không gửi hạn yêu cầu / số lần thử lại: giữ giá trị đã lưu
+        if (old != null && in.getTimeoutSeconds() == null && old.getTimeoutSeconds() != null) p.setTimeoutSeconds(old.getTimeoutSeconds());
+        if (old != null && in.getMaxRetries() == null && old.getMaxRetries() != null) p.setMaxRetries(old.getMaxRetries());
         boolean noPassword = p.getPassword() == null || p.getPassword().isEmpty();
         if (old != null && noPassword && targetChanged(old, p)) {
             d.setPullSecret(null);
@@ -321,7 +334,7 @@ public class TimeclockPullService {
         if (password != null) vars.put("password", password);
 
         if (cfg.getLoginUrl() != null) {
-            vars.put("token", login(cfg, vars, password));
+            vars.put("token", login(cfg, vars, password, deadlineNanos));
         }
         int pageSize = cfg.getPageSize() == null ? 0 : cfg.getPageSize();
         int maxPages = pageSize == 0 ? 1 : (cfg.getMaxPages() == null ? 10 : cfg.getMaxPages());
@@ -335,7 +348,7 @@ public class TimeclockPullService {
             net.check(uri);
             String method = cfg.getMethod() == null ? "GET" : cfg.getMethod();
             String body = cfg.getBody() == null ? null : substituteBody(cfg.getBody(), vars);
-            String text = send(uri, method, cfg, body, vars, password, null).body();
+            String text = sendWithRetry(uri, method, cfg, body, vars, password, deadlineNanos).body();
             List<TimeclockMappingParser.Row> got;
             try {
                 got = TimeclockMappingParser.parse(mapping, text, null, zone, MAX_ROWS_TOTAL);
@@ -404,16 +417,18 @@ public class TimeclockPullService {
     }
 
     /** Bước đăng nhập: lấy token từ JSON phản hồi hoặc header phản hồi. */
-    private String login(TimeclockPull cfg, Map<String, String> vars, String password) {
+    private String login(TimeclockPull cfg, Map<String, String> vars, String password, long deadlineNanos) {
         URI uri = toUri(cfg.getLoginUrl(), vars);
         net.check(uri);
         String method = cfg.getLoginMethod() == null ? "POST" : cfg.getLoginMethod();
         String body = cfg.getLoginBody() == null ? null : substituteBody(cfg.getLoginBody(), vars);
         TimeclockPull loginCfg = new TimeclockPull();
         loginCfg.setAuthType(TimeclockPull.NONE);
+        loginCfg.setTimeoutSeconds(cfg.getTimeoutSeconds());
+        loginCfg.setMaxRetries(cfg.getMaxRetries());
         Http r;
         try {
-            r = send(uri, method, loginCfg, body, vars, password, null);
+            r = sendWithRetry(uri, method, loginCfg, body, vars, password, deadlineNanos);
         } catch (ConnectorException f) {
             throw new ConnectorException("login_" + f.code());
         }
@@ -426,8 +441,34 @@ public class TimeclockPullService {
 
     private record Http(String body, java.net.http.HttpHeaders headers) {}
 
+    /** Lỗi tạm thời đáng thử lại: không kết nối được, quá hạn, 429 và 5xx. Lỗi xác thực / cấu hình (401, 403, 404, dữ liệu sai) thì không. */
+    static boolean transientCode(String code) {
+        if ("connect".equals(code) || "timeout".equals(code) || "http_429".equals(code)) return true;
+        return code != null && code.startsWith("http_5");
+    }
+
+    /** Gọi một lần; lỗi tạm thời thì thử lại tối đa {@code maxRetries} lần, cách nhau 1 s, 2 s, 4 s… và không vượt hạn của cả lượt gọi. */
+    private Http sendWithRetry(URI uri, String method, TimeclockPull cfg, String body, Map<String, String> vars, String password, long deadlineNanos) {
+        int retries = cfg.getMaxRetries() == null ? 0 : Math.max(0, Math.min(MAX_RETRIES, cfg.getMaxRetries()));
+        for (int attempt = 0; ; attempt++) {
+            try {
+                return send(uri, method, cfg, body, vars, password, null);
+            } catch (ConnectorException f) {
+                long delayMs = 1000L << attempt;
+                if (attempt >= retries || !transientCode(f.code()) || System.nanoTime() + delayMs * 1_000_000L >= deadlineNanos) throw f;
+                try {
+                    Thread.sleep(delayMs);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new ConnectorException("interrupted");
+                }
+            }
+        }
+    }
+
     private Http send(URI uri, String method, TimeclockPull cfg, String body, Map<String, String> vars, String password, String digestChallenge) {
-        HttpRequest.Builder b = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(20));
+        int timeout = cfg.getTimeoutSeconds() == null ? DEFAULT_TIMEOUT : cfg.getTimeoutSeconds();
+        HttpRequest.Builder b = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(timeout));
         if (cfg.getHeaders() != null) cfg.getHeaders().forEach((k, v) -> b.header(k, substitute(v, vars, false)));
         String auth = cfg.getAuthType();
         if (TimeclockPull.BASIC.equals(auth)) {

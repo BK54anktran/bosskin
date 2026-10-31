@@ -201,9 +201,11 @@
           "enum": [
             "JSON",
             "CSV",
-            "QUERY"
+            "QUERY",
+            "XML",
+            "TEXT"
           ],
-          "description": "QUERY (URL/form parameters) only for push devices."
+          "description": "QUERY (URL/form parameters) only for push devices. XML: recordsPath = dotted path to the repeating element INCLUDING the root element name (e.g. Events.Event); fields = dotted path to a child element, @attribute (e.g. @pin, User.@id) or #text. DOCTYPE / entities are rejected. TEXT: free text, see textLayout."
         },
         "recordsPath": {
           "type": "string",
@@ -228,6 +230,13 @@
         "hasHeader": {
           "type": "boolean",
           "description": "CSV: false -> fields are 1-based column indexes."
+        },
+        "textLayout": {
+          "enum": [
+            "KEYVALUE",
+            "FIXED"
+          ],
+          "description": "TEXT only. KEYVALUE (default): each line holds key=value pairs separated by delimiter (WS = whitespace/tab, default), fields are the keys. FIXED: fields are 1-based character ranges 'a-b' (e.g. code '1-6', time '8-26')."
         },
         "timeFormat": {
           "type": "string",
@@ -336,6 +345,18 @@
               "null"
             ]
           }
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 120,
+          "description": "Timeout of one HTTP request in seconds (default 20). Omit to keep the stored value."
+        },
+        "maxRetries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Immediate retries inside one call for transient errors only (cannot connect, timeout, HTTP 429, HTTP 5xx), waiting 1 s, 2 s, 4 s. Default 0. After a failed call the next call comes sooner than the interval (30 s, 60 s, 120 s... capped at the interval) until one succeeds."
         },
         "lockedHeaders": {
           "type": "array",

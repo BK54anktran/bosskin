@@ -33,6 +33,12 @@ public class TimeclockMapping {
     public static final String JSON = "JSON";
     public static final String CSV = "CSV";
     public static final String QUERY = "QUERY";
+    /** XML: {@code recordsPath} = đường dẫn chấm tới phần tử lặp (gồm tên phần tử gốc), trường = đường dẫn chấm tới phần tử con hoặc {@code @thuộc_tính}. */
+    public static final String XML = "XML";
+    /** Văn bản tự do: {@code textLayout} FIXED (trường là khoảng ký tự {@code a-b}, từ 1) hoặc KEYVALUE (mỗi dòng gồm các cặp {@code khoá=giá trị} ngăn bởi {@code delimiter}). */
+    public static final String TEXT = "TEXT";
+    public static final String FIXED = "FIXED";
+    public static final String KEYVALUE = "KEYVALUE";
 
     private String format;
     private String recordsPath;
@@ -41,6 +47,8 @@ public class TimeclockMapping {
     private String dateField;
     private String delimiter;
     private Boolean hasHeader;
+    /** Chỉ dùng với {@code TEXT}: {@code FIXED} | {@code KEYVALUE} (mặc định). */
+    private String textLayout;
     private String timeFormat;
     private String timeZone;
     private List<Filter> filters;

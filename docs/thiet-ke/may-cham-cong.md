@@ -159,3 +159,29 @@ Mọi cách kết nối do **server chủ động mở** (HTTP, WebSocket, MQTT,
 **Máy đẩy lên đọc header (31/10/2026)**: trường cách đọc dạng `header:<Tên>` lấy giá trị từ header của yêu cầu đẩy (mã nhân viên, giờ, bộ lọc…); mã nhận dữ liệu gửi bằng `X-Timeclock-Token` / `Authorization: Bearer` hoặc trong địa chỉ.
 
 **Chưa làm**: nhãn "Chưa nhập mật khẩu" + nút nhập mật khẩu ở thẻ máy (cần duyệt ảnh; API đã trả `pendingSecret`); trường tuỳ chỉnh lưu kèm lượt quẹt (hiện chỉ dùng để lọc / chọn mã); kiểm chứng trên máy thật.
+
+
+## Đối chiếu tài liệu hãng (31/10/2026)
+
+Chỉ đánh dấu một mẫu là "đã đối chiếu tài liệu" khi đã đọc tài liệu thật của hãng; `verified` (đối chiếu với **máy thật**) vẫn là `false` cho mọi mẫu.
+
+| Mẫu | Nguồn đã đọc | Khớp tài liệu | Khác / chưa có tài liệu |
+|---|---|---|---|
+| `SUPREMA_BIOSTAR2` | Suprema Support: "BioStar 2 API How To Login" (24000072553) và "New Local API Quick Start Guide 5 – Retrieve log data" (24000072557) | `POST /api/login` thân `{"User":{"login_id","password"}}`; mã phiên ở header phản hồi `bs-session-id`, gửi lại bằng header cùng tên; `POST /api/events/search` thân `{"Query":{"limit","conditions":[{"column":"datetime","operator":3,"values":[từ,đến]}],"orders"}}`; giờ dạng UTC ISO-8601 `…SSS'Z'`; kết quả `EventCollection.rows[]` có `datetime` | Tài liệu **không có tham số phân trang** → đã bỏ `offset`, gọi một lần với `limit` 2000 (khuyến nghị tối đa của Suprema), sắp tăng dần theo giờ. Trường mã người dùng `user_id.user_id` có trong danh sách cột điều kiện nhưng ví dụ phản hồi không cho thấy giá trị → chưa xác minh |
+| `ZKTECO_ADMS` | Bản PDF chính thức đọc được (cdn.tvc.mx) chỉ là 2 trang giới thiệu tính năng, KHÔNG có chi tiết giao thức | — | Khoá bắt tay (`Stamp`, `ATTLOGStamp`, `TransFlag`, `Realtime`…), thứ tự cột ATTLOG, phản hồi `getrequest` / `devicecmd`: **chưa có tài liệu đã đọc**. Bản đặc tả "HTTP PUSH SDK 2.0.1" nằm ở `f02.s.alicdn.com` (môi trường chưa cho truy cập). Cài đặt hiện theo các bản mã nguồn mở |
+| ZKTeco PUSH 3.x | Mã nguồn ví dụ cộng đồng (không chính thức) dùng `/iclock/registry` → `/iclock/push` thay cho `/iclock/cdata` | — | **Chưa hỗ trợ** `registry` / `push` / `querydata`: chưa có tài liệu chính thức để dựng, không làm theo một mã nguồn cộng đồng duy nhất |
+| `ZKBIO_TIME` | Không tìm được tài liệu API công khai | — | Chưa xác minh gì |
+| `HIKVISION_ISAPI` | Tài liệu chính thức cần đăng ký đối tác + NDA; `hikvision.com` trả 403. Chỉ có thư viện cộng đồng (MIT) | `POST /ISAPI/AccessControl/AcsEvent`, Digest, `startTime` / `endTime`, trả `serialNo` `time` `major` `minor` `employeeNoString`, `responseStatusStrg` = `MORE` còn dữ liệu (theo thư viện cộng đồng, không phải tài liệu hãng) | Cộng đồng báo máy DS-K1T343MX trả `badJsonContent` khi gửi `beginSerialNo`; `searchID` / `searchResultPosition` / `maxResults` chưa kiểm chứng |
+
+## Thử lại và hạn yêu cầu (V70, 31/10/2026)
+
+- `pull.timeoutSeconds` (5–120, mặc định 20) và `pull.maxRetries` (0–3, mặc định 0): thử lại **tức thì** trong một lượt gọi, chỉ với lỗi tạm thời (`connect`, `timeout`, `http_429`, `http_5xx`), chờ 1 s, 2 s, 4 s và không vượt hạn 60 giây của cả lượt. Lỗi xác thực / cấu hình (401, 403, 404, dữ liệu sai) không thử lại. Màn hình cũ không gửi hai trường này thì giữ giá trị đã lưu.
+- `timeclock_devices.pull_fail_count` đếm lỗi liên tiếp; sau một lần lỗi, lần gọi kế tiếp là `min(chu kỳ, 30 giây × 2^(số lần lỗi − 1))` thay vì chờ trọn một chu kỳ (`ConnectorRuntime.retryDelaySeconds`), thành công thì về 0. `claimPull` vẫn chiếm lượt nên nhiều instance không gọi trùng.
+- Thử kết nối / xem trước cho máy HTTP gọi vào: `POST /timeclock/devices/test-connection` với `vendor = HTTP_PULL` (không ghi lượt quẹt; dấu che header khoá được thay bằng giá trị đã lưu, mật khẩu lấy từ máy đã lưu khi nơi gọi không đổi).
+
+## Định dạng dữ liệu XML và TEXT (31/10/2026)
+
+Cùng một cấu hình `mapping` (đẩy lên, gọi vào, WebSocket, MQTT, ô thử) nay đọc thêm hai định dạng, dùng chung bộ lọc, mã dự phòng, tiền / hậu tố mã, múi giờ và mẫu giờ như JSON / CSV:
+
+- **XML** (`format = XML`): `recordsPath` là đường dẫn chấm tới phần tử lặp, **gồm cả tên phần tử gốc** (vd. `Events.Event`); trường là đường dẫn chấm tới phần tử con, `@thuộc_tính` (vd. `@pin`, `User.@id`) hoặc `#text` (chữ của phần tử vừa có thuộc tính vừa có chữ). Đọc bằng StAX với DOCTYPE, thực thể (XXE, billion laughs) và tài nguyên ngoài **bị tắt**; giới hạn độ sâu 32, 200.000 phần tử và 1 MB thân. Sai cú pháp / có DOCTYPE → 400 `error.timeclock.body_invalid`.
+- **TEXT** (`format = TEXT`): `textLayout` = `KEYVALUE` (mặc định; mỗi dòng gồm các cặp `khoá=giá trị` ngăn bởi `delimiter`, `WS` = khoảng trắng / tab; khoá không phân biệt hoa thường) hoặc `FIXED` (trường là khoảng ký tự `a-b` tính từ 1, vd. mã `1-6`, giờ `8-26`; khoảng sai → `mapping_invalid|char_range`). Không dùng biểu thức chính quy do người dùng nhập (cổng nhận dữ liệu công khai).

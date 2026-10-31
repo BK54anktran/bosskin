@@ -33,6 +33,8 @@ public class TimeclockDTO {
         private LocalDateTime pullLastAt;
         /** Mã lỗi lần gọi gần nhất ({@code http_401}, {@code timeout}, {@code connect}…); null = thành công. */
         private String pullLastError;
+        /** Số lần đồng bộ lỗi liên tiếp (0 = lần gần nhất thành công). */
+        private int consecutiveFailures;
         /** Máy loại chung: đã có mã bí mật nhận dữ liệu. */
         private boolean hasToken;
         /** Còn thiếu bí mật để bật máy (suy ra từ dữ liệu): HTTP_PULL có kiểu xác thực mà chưa có mật khẩu / token, hoặc máy loại chung chưa có mã nhận dữ liệu. Máy tạo từ gói AI / Excel thường ở trạng thái này. */

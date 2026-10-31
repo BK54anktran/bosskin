@@ -47,6 +47,8 @@ class TimeclockPullTest extends IntegrationTest {
     @Autowired ConnectorRuntime runtime;
     @Autowired NetGuard netGuard;
 
+    private final java.util.concurrent.atomic.AtomicInteger flakyCalls = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger flakyFails = new java.util.concurrent.atomic.AtomicInteger();
     private HttpServer server;
     private final List<String> seen = new CopyOnWriteArrayList<>();
 
@@ -64,6 +66,11 @@ class TimeclockPullTest extends IntegrationTest {
         server.createContext("/events", ex -> {
             seen.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " " + bodyOf(ex) + " | " + ex.getRequestHeaders().getFirst("X-Api-Key"));
             reply(ex, 200, EVENTS);
+        });
+        server.createContext("/flaky", ex -> reply(ex, flakyCalls.incrementAndGet() <= flakyFails.get() ? 503 : 200, EVENTS));
+        server.createContext("/slow", ex -> {
+            try { Thread.sleep(7000); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            try { reply(ex, 200, EVENTS); } catch (IOException ignored) { /* client đã bỏ chờ */ }
         });
         server.createContext("/basic", ex -> {
             String h = ex.getRequestHeaders().getFirst("Authorization");
@@ -488,6 +495,60 @@ class TimeclockPullTest extends IntegrationTest {
         var s = setup(Map.of("url", base + "/data-token", "headers", Map.of("Authorization", "Token {token}"), "username", "admin", "password", "p\"w\\x",
             "loginUrl", base + "/login-esc", "loginBody", "{\"username\":\"{username}\",\"password\":\"{password}\"}", "tokenPath", "token"));
         assertThat(poll(s).path("applied").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Thử lại: lỗi tạm thời (503) được thử lại tức thì theo maxRetries; hết lượt thì lỗi, đếm lỗi liên tiếp và hẹn gọi lại sớm (30 s) thay vì chờ cả chu kỳ; thành công thì đếm về 0")
+    void retriesAndBackoff() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/flaky", "maxRetries", 2, "intervalSeconds", 3600));
+        String poll = "/api/v1/timeclock/devices/" + s.deviceId() + "/poll";
+
+        flakyFails.set(2);
+        assertThat(api.post(s.c().adminToken, poll, Map.of()).expectOk().body().path("applied").asInt()).as("hai lần 503 rồi 200 trong cùng một lượt gọi").isEqualTo(2);
+        assertThat(flakyCalls.get()).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT pull_fail_count FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isZero();
+
+        // hết số lần thử lại: lỗi, đếm 1, hẹn gọi lại sau 30 giây (không phải 3600)
+        flakyCalls.set(0);
+        flakyFails.set(99);
+        var bad = api.post(s.c().adminToken, poll, Map.of());
+        assertThat(bad.status()).isEqualTo(502);
+        assertThat(bad.raw()).contains("pull_failed|http_503");
+        assertThat(flakyCalls.get()).as("1 lần gọi + 2 lần thử lại").isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT pull_fail_count FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT TIMESTAMPDIFF(SECOND, pull_last_at, pull_next_at) FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isEqualTo(30);
+        assertThat(device(s).path("consecutiveFailures").asInt()).isEqualTo(1);
+        api.post(s.c().adminToken, poll, Map.of());
+        assertThat(jdbc.queryForObject("SELECT TIMESTAMPDIFF(SECOND, pull_last_at, pull_next_at) FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).as("lỗi thứ hai: 60 s").isEqualTo(60);
+
+        // lỗi không tạm thời (404) không thử lại
+        flakyCalls.set(0);
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull", Map.of("url", base + "/nope", "maxRetries", 2))).expectOk();
+        assertThat(api.post(s.c().adminToken, poll, Map.of()).raw()).contains("http_404");
+        assertThat(flakyCalls.get()).isZero();
+
+        // thành công thì về 0
+        flakyFails.set(0);
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull", Map.of("url", base + "/flaky"))).expectOk();
+        api.post(s.c().adminToken, poll, Map.of()).expectOk();
+        assertThat(jdbc.queryForObject("SELECT pull_fail_count FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isZero();
+        assertThat(device(s).path("pull").path("maxRetries").asInt()).as("màn hình cũ không gửi maxRetries: giữ giá trị đã lưu").isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Hạn yêu cầu: timeoutSeconds ngắn hơn thời gian máy trả lời → lỗi timeout; giá trị ngoài 5–120 và maxRetries ngoài 0–3 bị từ chối")
+    void requestTimeout() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/slow", "timeoutSeconds", 5, "intervalSeconds", 3600));
+        String poll = "/api/v1/timeclock/devices/" + s.deviceId() + "/poll";
+        long t0 = System.nanoTime();
+        assertThat(api.post(s.c().adminToken, poll, Map.of()).raw()).contains("pull_failed|timeout");
+        assertThat((System.nanoTime() - t0) / 1_000_000_000.0).as("bỏ chờ sau ~5 giây, không đợi 7 giây của máy").isLessThan(6.8);
+        String put = "/api/v1/timeclock/devices/" + s.deviceId();
+        assertThat(api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", base + "/events", "timeoutSeconds", 2))).raw()).contains("pull_invalid|timeoutSeconds");
+        assertThat(api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", base + "/events", "timeoutSeconds", 121))).raw()).contains("pull_invalid|timeoutSeconds");
+        assertThat(api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", base + "/events", "maxRetries", 4))).raw()).contains("pull_invalid|maxRetries");
     }
 
     @Test

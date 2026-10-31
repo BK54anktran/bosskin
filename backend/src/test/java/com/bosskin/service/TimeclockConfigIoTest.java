@@ -301,6 +301,18 @@ class TimeclockConfigIoTest {
     }
 
     @Test
+    @DisplayName("Lùi dần: chờ 30 s, 60 s, 120 s… nhưng không quá một chu kỳ gọi; chỉ lỗi tạm thời (kết nối, quá hạn, 429, 5xx) mới đáng thử lại")
+    void retryPolicy() {
+        int[] want = {30, 60, 120, 240, 480};
+        for (int i = 0; i < want.length; i++) assertThat(com.bosskin.service.connector.ConnectorRuntime.retryDelaySeconds(i + 1, 3600)).isEqualTo(want[i]);
+        assertThat(com.bosskin.service.connector.ConnectorRuntime.retryDelaySeconds(10, 300)).as("không quá chu kỳ").isEqualTo(300);
+        assertThat(com.bosskin.service.connector.ConnectorRuntime.retryDelaySeconds(1, 10)).as("chu kỳ ngắn hơn 30 s vẫn chờ tối thiểu 30 s").isEqualTo(30);
+        assertThat(com.bosskin.service.connector.ConnectorRuntime.retryDelaySeconds(1000, 86400)).as("không tràn số").isPositive();
+        for (String c : new String[]{"connect", "timeout", "http_429", "http_500", "http_503"}) assertThat(TimeclockPullService.transientCode(c)).as(c).isTrue();
+        for (String c : new String[]{"http_401", "http_403", "http_404", "body_invalid", "login_http_401", "too_large", null}) assertThat(TimeclockPullService.transientCode(c)).as(String.valueOf(c)).isFalse();
+    }
+
+    @Test
     @DisplayName("Dựng địa chỉ gọi: tham số tuỳ chỉnh nối sau địa chỉ (có hoặc chưa có dấu ?), mã hoá URL, thay biến, giữ phần #")
     void uriWithQueryParams() {
         Map<String, String> vars = Map.of("from", "2026-11-01T00:00:00", "page", "2");

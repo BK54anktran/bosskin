@@ -50,6 +50,10 @@ public class TimeclockPull {
     private String password;
     /** Chu kỳ gọi, giây (30–86400, mặc định 300). */
     private Integer intervalSeconds;
+    /** Hạn một yêu cầu HTTP, giây (5–120, mặc định 20). Không gửi (null) từ màn hình cũ = giữ giá trị đã lưu. */
+    private Integer timeoutSeconds;
+    /** Số lần thử lại tức thì khi lỗi tạm thời (kết nối, quá hạn, 429, 5xx), 0–3, mặc định 0. Không gửi (null) từ màn hình cũ = giữ giá trị đã lưu. */
+    private Integer maxRetries;
     /** Lấy dữ liệu của bao nhiêu phút gần nhất (10–44640, mặc định 1440). */
     private Integer windowMinutes;
     private String placeholderFormat;
