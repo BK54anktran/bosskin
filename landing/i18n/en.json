@@ -95,7 +95,6 @@
  "Quản lý phòng ban": "Department managers",
  "Xếp ca, duyệt đơn nghỉ và sửa giờ cho người mình quản lý trực tiếp ngay trên điện thoại.": "Schedule shifts, approve leave and time corrections for your direct reports right on your phone.",
  "Nhân viên": "Employees",
- "Chấm công, xin nghỉ, đổi ca, xem số dư phép, phiếu lương, hợp đồng và giấy tờ của mình — chỉ với chiếc điện thoại.": "Clock in, request leave, swap shifts, check leave balance, payslips, contracts and documents — with just a phone.",
  "Bắt đầu": "Get started",
  "Dùng được ngay trong ngày đầu tiên": "Up and running on day one",
  "Nhập nhân viên từ Excel": "Import employees from Excel",
@@ -325,5 +324,6 @@
  "Đọc thêm: lương theo sản phẩm →": "Read more: piece-rate pay →",
  "Đọc thêm: quy trình tự tạo →": "Read more: custom workflows →",
  "Đọc thêm: kết nối máy chấm công →": "Read more: connecting time clocks →",
- "Nhận lượt quẹt từ máy sẵn có, cách khai báo đọc dữ liệu và lịch sử đồng bộ.": "Receive punches from existing devices, how to declare the data format, and sync history."
+ "Nhận lượt quẹt từ máy sẵn có, cách khai báo đọc dữ liệu và lịch sử đồng bộ.": "Receive punches from existing devices, how to declare the data format, and sync history.",
+ "Chấm công, xin nghỉ, đổi ca, xem phiếu lương và giấy tờ của mình ngay trên điện thoại.": "Clock in, request leave, swap shifts, view payslips and documents, right on the phone."
 }
