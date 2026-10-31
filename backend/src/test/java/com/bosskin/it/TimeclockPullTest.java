@@ -49,6 +49,14 @@ class TimeclockPullTest extends IntegrationTest {
 
     private final java.util.concurrent.atomic.AtomicInteger flakyCalls = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.concurrent.atomic.AtomicInteger flakyFails = new java.util.concurrent.atomic.AtomicInteger();
+    /** Giờ UTC dạng "…SSS'Z'" của 8 sự kiện, mỗi phút một cái, bắt đầu từ 60 phút trước (tính theo giờ thật nên không phụ thuộc ngày chạy test). */
+    private static final List<String> BIO = new java.util.ArrayList<>();
+    static {
+        java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+        java.time.LocalDateTime t0 = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC).minusMinutes(60).withSecond(0).withNano(0);
+        for (int i = 0; i < 8; i++) BIO.add(f.format(t0.plusMinutes(i)));
+    }
+
     private HttpServer server;
     private final List<String> seen = new CopyOnWriteArrayList<>();
 
@@ -66,6 +74,22 @@ class TimeclockPullTest extends IntegrationTest {
         server.createContext("/events", ex -> {
             seen.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " " + bodyOf(ex) + " | " + ex.getRequestHeaders().getFirst("X-Api-Key"));
             reply(ex, 200, EVENTS);
+        });
+        server.createContext("/bio", ex -> {
+            // Máy chủ giả kiểu BioStar 2: POST Query{limit, conditions[datetime BETWEEN từ..đến], orders} → EventCollection.rows sắp tăng dần; chỉ 4 dòng đầu KHÔNG có user_id.user_id
+            JsonNode q = new com.fasterxml.jackson.databind.ObjectMapper().readTree(bodyOf(ex)).path("Query");
+            int limit = q.path("limit").asInt(0);
+            String from = q.path("conditions").path(0).path("values").path(0).asText("");
+            StringBuilder rows = new StringBuilder();
+            int n = 0;
+            for (int i = 0; i < BIO.size() && n < limit; i++) {
+                if (BIO.get(i).compareTo(from) < 0) continue;
+                if (n++ > 0) rows.append(',');
+                rows.append("{\"id\":\"").append(i).append("\",\"datetime\":\"").append(BIO.get(i)).append("\",\"event_type_id\":{\"code\":\"4102\"},")
+                    .append(i < 4 ? "\"user_id\":{\"photo_exists\":\"false\"}" : "\"user_id\":{\"user_id\":\"1001\",\"name\":\"A\"}").append("}");
+            }
+            seen.add("BIO limit=" + limit + " from=" + from);
+            reply(ex, 200, "{\"EventCollection\":{\"rows\":[" + rows + "]}}");
         });
         server.createContext("/flaky", ex -> reply(ex, flakyCalls.incrementAndGet() <= flakyFails.get() ? 503 : 200, EVENTS));
         server.createContext("/slow", ex -> {
@@ -529,6 +553,26 @@ class TimeclockPullTest extends IntegrationTest {
         // loại không đẩy được (ZK_ADMS) không tạo được mã
         var adms = api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "ZK_ADMS", "name", "ZK", "serialNo", "HY" + System.nanoTime(), "acceptFrom", "2026-01-01")).expectOk();
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + adms.id() + "/regenerate-token", Map.of()).raw()).contains("not_generic");
+    }
+
+    @Test
+    @DisplayName("Phân trang theo thời gian (kiểu BioStar 2, không có offset): trang đầy toàn sự kiện không có người dùng vẫn làm mốc nhích; các lượt chấm công phía sau không bị mất")
+    void timePagingWithNonUserEvents() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/bio", "method", "POST", "intervalSeconds", 3600, "pageSize", 3, "maxPages", 1,
+            "placeholderFormat", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "placeholderZone", "UTC",
+            "body", "{\"Query\":{\"limit\":{pageSize},\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}],\"orders\":[{\"column\":\"datetime\",\"descending\":false}]}}"));
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "mapping",
+            Map.of("format", "JSON", "recordsPath", "EventCollection.rows", "codeField", "user_id.user_id", "timeField", "datetime", "timeFormat", "ISO"))).expectOk();
+        int[] counts = new int[6];
+        for (int i = 0; i < 6; i++) {
+            counts[i] = poll(s) == null ? -1 : jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId());
+            if (counts[i] >= 4) break;
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()))
+            .as("4 lượt chấm công phía sau 4 sự kiện không có người dùng: " + java.util.Arrays.toString(counts) + " " + seen).isEqualTo(4);
+        assertThat(seen.get(0)).as("lần đầu đọc từ đầu cửa sổ").startsWith("BIO limit=3 from=");
+        assertThat(seen.stream().map(x -> x.substring(x.indexOf("from="))).distinct().count()).as("mỗi lần gọi đọc từ một mốc mới, không đứng yên").isGreaterThan(2);
     }
 
     @Test

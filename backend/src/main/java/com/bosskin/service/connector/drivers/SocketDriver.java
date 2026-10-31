@@ -42,8 +42,7 @@ import java.util.concurrent.TimeUnit;
  * đóng kết nối / hết thời gian; UDP trống = một gói), {@code maxBytes}, {@code timeoutSeconds}, {@code intervalSeconds}, {@code windowMinutes},
  * {@code placeholderFormat}, {@code placeholderZone}, {@code username}. Bí mật: {@code password}.
  *
- * <p>Mọi kết nối qua {@link NetGuard} (địa chỉ nội bộ chỉ khi {@code TIMECLOCK_PULL_ALLOW_PRIVATE}); chặn cổng thư (25, 110, 143, 465, 587, 993, 995) để không bị
- * dùng làm máy gửi thư rác. Chỉ đọc: không có lệnh xoá nào ngoài những gì người quản lý tự viết vào {@code request}.
+ * <p>Mọi kết nối qua {@link NetGuard} (địa chỉ nội bộ chỉ khi {@code TIMECLOCK_PULL_ALLOW_PRIVATE}); chặn cổng thư và cổng dịch vụ hạ tầng (cơ sở dữ liệu, bộ nhớ đệm, hàng đợi — xem {@link #BLOCKED_PORTS}). Chỉ đọc: không có lệnh xoá nào ngoài những gì người quản lý tự viết vào {@code request}.
  */
 @Component
 @RequiredArgsConstructor
@@ -52,8 +51,12 @@ public class SocketDriver implements TimeclockDriver {
     private static final ObjectMapper OM = new ObjectMapper();
     static final int DEFAULT_MAX_BYTES = 262_144;
     static final int HARD_MAX_BYTES = 1_048_576;
-    /** Cổng thư điện tử: chặn. */
-    static final Set<Integer> BLOCKED_PORTS = Set.of(25, 110, 143, 465, 587, 993, 995);
+    /**
+     * Cổng bị chặn: thư điện tử (không dùng làm máy gửi thư rác) và dịch vụ hạ tầng thường nằm trong mạng nội bộ (cơ sở dữ liệu, bộ nhớ đệm, hàng đợi, Docker…):
+     * TCP thô gửi được byte tuỳ ý nên không được chạm tới chúng kể cả khi cho phép địa chỉ nội bộ. ZKTeco 4370 đã có driver riêng {@code ZK_TCP}.
+     */
+    static final Set<Integer> BLOCKED_PORTS = Set.of(25, 110, 143, 465, 587, 993, 995,
+        3306, 5432, 1433, 1521, 6379, 11211, 27017, 9200, 9300, 5672, 9092, 2181, 2375, 2376, 8500, 4370);
 
     private final NetGuard guard;
 
@@ -123,7 +126,8 @@ public class SocketDriver implements TimeclockDriver {
             if (r.valid()) out.add(new Incoming(r.code(), r.at(), r.raw()));
             else invalid++;
         }
-        return new SyncResult(out, rows.size() >= ctx.maxRecords(), invalid);
+        LocalDateTime lastAt = rows.stream().map(TimeclockMappingParser.Row::at).filter(java.util.Objects::nonNull).max(java.util.Comparator.naturalOrder()).orElse(null);
+        return new SyncResult(out, rows.size() >= ctx.maxRecords(), invalid, lastAt);
     }
 
     @Override

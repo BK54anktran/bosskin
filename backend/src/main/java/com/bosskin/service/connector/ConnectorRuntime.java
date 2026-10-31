@@ -196,7 +196,11 @@ public class ConnectorRuntime {
             // Bị cắt: mốc chỉ tới lượt mới nhất đã đọc (lần sau lấy tiếp); không thì tới bây giờ
             LocalDateTime cursor = nowLocal;
             if (r.truncated()) {
-                cursor = r.punches().stream().map(Incoming::at).max(Comparator.naturalOrder()).orElse(from);
+                // Lần sau đọc tiếp từ ĐÚNG giờ cuối đã đọc (cộng phần gối để trừ lại, không lùi về trong vùng gối); giờ cuối lấy theo mọi dòng đọc được,
+                // kể cả dòng không dùng được, để trang toàn dòng không phải chấm công không làm mốc đứng yên.
+                LocalDateTime last = r.lastAt() != null ? r.lastAt()
+                    : r.punches().stream().map(Incoming::at).max(Comparator.naturalOrder()).orElse(from);
+                cursor = last.plusMinutes(OVERLAP_MINUTES);
             }
             deviceRepo.recordSync(d.getId(), attempt, r.truncated() ? "truncated" : null, true, attempt.plusSeconds(interval), cursor, nowLocal);
             if (r.truncated()) lastTruncated.put(d.getId(), Boolean.TRUE);

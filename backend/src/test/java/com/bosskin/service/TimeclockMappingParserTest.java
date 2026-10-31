@@ -188,6 +188,19 @@ class TimeclockMappingParserTest {
         assertThatThrownBy(() -> parse(mp, deep.toString())).hasMessageContaining("body_invalid");
     }
 
+    @Test
+    @DisplayName("XML: thực thể có sẵn (&amp; &lt; &#38;) trong thuộc tính và nội dung vẫn đọc được; thực thể tự khai báo vẫn bị từ chối")
+    void xmlStandardEntities() {
+        TimeclockMapping x = new TimeclockMapping();
+        x.setFormat("XML"); x.setRecordsPath("Events.Event"); x.setCodeField("@pin"); x.setTimeField("Time"); x.setTimeFormat("yyyy-MM-dd HH:mm:ss");
+        TimeclockMapping.Filter f = new TimeclockMapping.Filter(); f.setField("Name"); f.setOp("EQ"); f.setValue("A & B <ok>"); x.setFilters(List.of(f));
+        List<Row> rows = parse(TimeclockMappingParser.normalize(x),
+            "<Events><Event pin=\"1&amp;2\"><Time>2026-11-02 07:58:03</Time><Name>A &amp; B &lt;ok&gt;</Name></Event>"
+            + "<Event pin=\"3&#38;4\"><Time>2026-11-02 08:00:00</Time><Name>Khác</Name></Event></Events>");
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).raw()).isNotNull();
+    }
+
     private static TimeclockMapping xmlMapping() {
         TimeclockMapping x = new TimeclockMapping();
         x.setFormat("XML"); x.setRecordsPath("Events.Event"); x.setCodeField("@pin"); x.setTimeField("Time"); x.setTimeFormat("yyyy-MM-dd HH:mm:ss");

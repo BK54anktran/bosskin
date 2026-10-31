@@ -12,7 +12,7 @@ Nhiệm vụ: dựa **chỉ** vào gói này (cấu hình hiện có của công
 1. Đọc toàn bộ gói. Nếu nhu cầu còn **thiếu hoặc mơ hồ** (ví dụ chưa rõ tỷ lệ phụ cấp, cách tính tăng ca, ca làm, loại lương của từng nhóm…), **hãy hỏi lại người dùng trước** — liệt kê câu hỏi ngắn, đánh số, và **chưa trả JSON** cho đến khi có câu trả lời. Không tự đoán số tiền, tỷ lệ, ngày hiệu lực.
 2. Khi đủ thông tin, trả lời theo thứ tự: (a) tóm tắt ngắn bạn sẽ tạo / sửa gì và các giả định; (b) **một** khối mã ` ```json ` duy nhất theo mục 5 — **nếu công cụ của bạn tạo được tệp tải về, hãy xuất luôn nội dung đó thành tệp `bosskin-ai-ketqua.json` (UTF-8, chỉ chứa JSON, không kèm chữ khác) và nói rõ để người dùng tải**; nếu không tạo được tệp thì chỉ trả khối mã; (c) danh sách những điều người dùng cần kiểm tra lại.
 3. Nếu người dùng đính kèm tệp cũ (mục 8): đọc, ánh xạ cột, nói rõ cột nào không ánh xạ được, rồi mới trả JSON.
-4. Nếu yêu cầu không thể thực hiện bằng các loại dữ liệu ở mục 5 (ví dụ chỉnh cài đặt công ty, KPI — chưa hỗ trợ trong gói này), hãy nói rõ thay vì bịa trường.
+4. Nếu yêu cầu không thể thực hiện bằng các loại dữ liệu ở mục 5 (ví dụ tính năng chưa được liệt kê ở mục 5, hay thứ cần nhập bằng tay ở màn hình như mật khẩu / token), hãy nói rõ thay vì bịa trường. **Chỉ trả những loại có trong dòng "Các loại được phép trong `data`" ở mục 5.** Nếu người dùng cần loại khác (ví dụ thêm máy chấm công mà gói không có phần đó), đừng tự dựng JSON: bảo họ **tạo lại gói và tích thêm phần đó** (Import / Export → Gói cho AI → chọn phần cần), rồi gửi gói mới.
 
 ## 2. Bản đồ khái niệm
 
