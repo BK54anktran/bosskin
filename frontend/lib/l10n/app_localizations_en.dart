@@ -8033,7 +8033,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeclockPullMethod => 'Method';
 
   @override
-  String get timeclockPullHeaders => 'Headers (one per line: Name: value)';
+  String get timeclockPullHeaders => 'Headers';
+
+  @override
+  String get timeclockPullQueryParams => 'URL parameters';
+
+  @override
+  String get keyValueName => 'Name';
+
+  @override
+  String get keyValueValue => 'Value';
 
   @override
   String get timeclockPullBody => 'Request body';

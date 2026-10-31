@@ -54,6 +54,8 @@ class TimeclockPull {
   String url;
   String method;
   Map<String, String> headers;
+  /// Tham số URL tuỳ chỉnh (nối sau địa chỉ lúc gọi).
+  Map<String, String> queryParams;
   String? body;
   String authType;
   String? username;
@@ -74,6 +76,7 @@ class TimeclockPull {
     this.url = '',
     this.method = 'GET',
     Map<String, String>? headers,
+    Map<String, String>? queryParams,
     this.body,
     this.authType = 'NONE',
     this.username,
@@ -89,12 +92,14 @@ class TimeclockPull {
     this.maxPages,
     this.placeholderFormat,
     this.placeholderZone,
-  }) : headers = headers ?? {};
+  })  : headers = headers ?? {},
+        queryParams = queryParams ?? {};
 
   factory TimeclockPull.fromJson(Map<String, dynamic> m) => TimeclockPull(
         url: m['url'] as String? ?? '',
         method: m['method'] as String? ?? 'GET',
         headers: ((m['headers'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as String)),
+        queryParams: ((m['queryParams'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as String)),
         body: m['body'] as String?,
         authType: m['authType'] as String? ?? 'NONE',
         username: m['username'] as String?,
@@ -117,6 +122,7 @@ class TimeclockPull {
         'url': url.trim(),
         'method': method,
         'headers': headers,
+        'queryParams': queryParams,
         'body': _blank(body),
         'authType': authType,
         'username': _blank(username),

@@ -14811,8 +14811,26 @@ abstract class AppLocalizations {
   /// No description provided for @timeclockPullHeaders.
   ///
   /// In vi, this message translates to:
-  /// **'Header (mỗi dòng: Tên: giá trị)'**
+  /// **'Header'**
   String get timeclockPullHeaders;
+
+  /// No description provided for @timeclockPullQueryParams.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham số URL'**
+  String get timeclockPullQueryParams;
+
+  /// No description provided for @keyValueName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên'**
+  String get keyValueName;
+
+  /// No description provided for @keyValueValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị'**
+  String get keyValueValue;
 
   /// No description provided for @timeclockPullBody.
   ///
