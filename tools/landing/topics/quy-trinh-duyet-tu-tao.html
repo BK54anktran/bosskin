@@ -1,0 +1,46 @@
+<p class="lead">Đơn nghỉ phép và sửa công đã có sẵn, nhưng công ty còn rất nhiều loại đơn khác: đề xuất nâng bậc lương, xin tạm ứng, đề nghị mua sắm, xin điều chuyển. Bài này mô tả cách BossKin cho công ty tự dựng mẫu đơn và chuỗi duyệt, không cần lập trình.</p>
+
+<h2 id="mau-don">Dựng mẫu đơn</h2>
+<p>Mỗi mẫu có tên, mô tả và danh sách <strong>ô nhập</strong> bạn tự sắp xếp. Các loại ô gồm chữ ngắn, chữ dài, số, tiền, ngày, có / không, tệp đính kèm, chọn nhân viên và chọn một giá trị. Ô chọn lấy giá trị từ danh sách bạn tự gõ, hoặc từ dữ liệu sẵn có của công ty: phòng ban, chức vụ, bậc lương, loại nghỉ, ca làm, địa điểm làm việc.</p>
+{{img:/assets/man-quy-trinh.webp|Hộp thiết kế mẫu đơn Đề xuất nâng bậc lương với các ô nhập|Thiết kế mẫu đơn: tên ô, loại ô, bắt buộc và các lựa chọn (dữ liệu minh hoạ).}}
+
+<h2 id="chuoi-duyet">Chuỗi duyệt nhiều bước</h2>
+<p>Đơn đi qua các bước duyệt lần lượt. Mỗi bước chọn một trong các kiểu người duyệt:</p>
+<ul>
+  <li><strong>Quản lý trực tiếp</strong> của người gửi.</li>
+  <li><strong>Quản lý cấp 2 đến cấp 5</strong> theo chuỗi quản lý.</li>
+  <li><strong>Một vai trò</strong>, ví dụ nhân sự hoặc kế toán.</li>
+  <li><strong>Một người cụ thể</strong>.</li>
+</ul>
+<p>Người duyệt phải có quyền gửi quy trình để thấy menu. Người gửi không tự duyệt đơn của mình. Nếu bước nào không tìm được người duyệt, chẳng hạn người gửi chưa có quản lý trực tiếp, hệ thống báo ngay lúc gửi đơn.</p>
+
+<h2 id="xu-ly-don">Xử lý đơn</h2>
+<p>Người duyệt có thể <strong>duyệt</strong>, <strong>từ chối</strong> hoặc <strong>yêu cầu bổ sung</strong>. Khi yêu cầu bổ sung, người gửi sửa đơn rồi gửi lại, đơn quay về đúng bước đã yêu cầu. Người gửi có thể huỷ đơn khi chưa xong. Mỗi đơn chụp lại bản mẫu tại thời điểm gửi, nên sửa hay xoá mẫu sau này không ảnh hưởng đơn cũ. Người liên quan nhận thông báo, và các thao tác nhạy cảm được ghi vào nhật ký.</p>
+
+<h2 id="hanh-dong">Bước hành động tự áp dụng thay đổi</h2>
+<p>Sau ít nhất một bước duyệt, chuỗi có thể có <strong>bước hành động</strong>: khi duyệt xong, hệ thống tự đổi <strong>bậc lương</strong>, <strong>chức vụ</strong> hoặc <strong>phòng ban</strong> của nhân viên trong đơn, ghi vào quá trình công tác theo ngày hiệu lực lấy từ chính đơn. Nhờ đó đơn "Đề xuất nâng bậc lương" duyệt xong là bậc lương đổi, không phải nhập lại. Nếu hành động lỗi, đơn chuyển sang trạng thái riêng để người quản lý quy trình thử lại, và việc này được ghi nhật ký. Người dựng mẫu có hành động cần có quyền sửa hồ sơ nhân viên.</p>
+
+<h2 id="phan-quyen">Ai được gửi, ai được xem</h2>
+<p>Mỗi mẫu có thể giới hạn <strong>vai trò được gửi</strong> và <strong>vai trò được xem</strong>. Người có quyền xem mọi đơn bị giới hạn theo phạm vi phòng ban của người gửi; người gửi, người duyệt và người quản lý quy trình luôn thấy đơn liên quan. Công ty có thể tắt cả tính năng bằng một công tắc ở Cài đặt công ty.</p>
+
+<h2 id="gioi-han">Giới hạn hiện tại</h2>
+<p>Hiện chưa có rẽ nhánh theo giá trị ô, hạn xử lý kèm nhắc quá hạn, người duyệt thay khi vắng, duyệt song song và xuất giấy xác nhận mẫu.</p>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Có cần lập trình để tạo mẫu đơn không?</summary>
+  <p>Không. Mẫu đơn và chuỗi duyệt dựng bằng giao diện kéo chọn ô và bước.</p></details>
+<details><summary>Sửa mẫu có ảnh hưởng đơn đang chờ duyệt không?</summary>
+  <p>Không. Mỗi đơn dùng bản mẫu đã chụp lúc gửi.</p></details>
+
+<h2 id="doc-tiep">Đọc tiếp</h2>
+<ul>
+  <li><a href="/quan-ly-nghi-phep-va-duyet-don/">Quản lý nghỉ phép: quỹ phép, duyệt đơn và sổ trừ hoàn</a></li>
+  <li><a href="/tinh-luong-bhxh-thue-tncn/">Tính lương, bảo hiểm và thuế TNCN</a></li>
+  <li><a href="/kpi-tuy-bien-tinh-luong/">KPI tuỳ biến: dựng bộ chỉ tiêu, tính điểm và đưa vào công thức lương</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Thử dựng quy trình đầu tiên</h2>
+  <p>Đăng ký dùng thử để tạo một mẫu đơn và gửi thử qua chuỗi duyệt hai bước.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>

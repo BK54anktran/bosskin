@@ -316,5 +316,14 @@
  "Người duyệt có thể yêu cầu bổ sung; người gửi sửa rồi gửi lại đúng bước đó": "Approvers can ask for more information; the sender fixes it and resubmits to that same step",
  "Duyệt xong có thể tự đổi phòng ban, chức vụ hoặc bậc lương theo ngày hiệu lực": "Once approved, it can change the department, position or pay grade from a set effective date",
  "Doanh nghiệp đã có máy vân tay hoặc khuôn mặt không cần thay máy: lượt quẹt vào chung bảng công với chấm công bằng điện thoại.": "Companies with fingerprint or face clocks don't need to replace them: punches go into the same timesheet as phone clock-ins.",
- "Điểm và hệ số trở thành biến trong công thức lương; phiếu lương lưu lại số liệu đã dùng": "Scores and factors become variables in the payroll formula; the payslip keeps the figures it used"
+ "Điểm và hệ số trở thành biến trong công thức lương; phiếu lương lưu lại số liệu đã dùng": "Scores and factors become variables in the payroll formula; the payslip keeps the figures it used",
+ "Dựng bộ chỉ tiêu, tính điểm theo trọng số và đưa vào công thức lương.": "Build targets, score them by weight and feed the payroll formula.",
+ "Ghi và duyệt sản lượng, đơn giá theo mốc ngày, tiền sản phẩm vào phiếu lương.": "Record and approve output, unit prices by date, piece pay on the payslip.",
+ "Mẫu đơn, chuỗi duyệt nhiều bước và bước tự đổi bậc lương, chức vụ.": "Request forms, multi-step approvals and steps that change pay grade or position.",
+ "Kết nối máy chấm công": "Connecting time clocks",
+ "Nhận lượt quẹt từ máy sẵn có, cách đọc dữ liệu và những giới hạn cần biết.": "Receive punches from existing devices, how data is read and the limits to know.",
+ "Đọc thêm: KPI và công thức lương →": "Read more: KPIs and the payroll formula →",
+ "Đọc thêm: lương theo sản phẩm →": "Read more: piece-rate pay →",
+ "Đọc thêm: quy trình tự tạo →": "Read more: custom workflows →",
+ "Đọc thêm: kết nối máy chấm công →": "Read more: connecting time clocks →"
 }

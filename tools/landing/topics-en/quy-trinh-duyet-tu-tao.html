@@ -1,0 +1,46 @@
+<p class="lead">Leave and timesheet-correction requests already exist, but a company has many other kinds of requests: proposing a pay-grade raise, asking for an advance, requesting a purchase, asking for a transfer. This article describes how BossKin lets a company design its own request forms and approval chains, with no coding.</p>
+
+<h2 id="forms">Designing the form</h2>
+<p>Each template has a name, a description and a list of <strong>fields</strong> that you arrange yourself. Field types include short text, long text, number, money, date, yes/no, file attachment, employee picker and a single choice. A choice field takes its values from a list you type or from the company's existing data: departments, positions, pay grades, leave types, shifts and work locations.</p>
+{{img:/assets/man-quy-trinh.webp|Template designer for a pay-grade proposal form with its fields|Designing a form template: field name, type, required and the options (sample data).}}
+
+<h2 id="chain">A multi-step approval chain</h2>
+<p>A request goes through approval steps one after another. Each step picks one kind of approver:</p>
+<ul>
+  <li>The sender's <strong>direct manager</strong>.</li>
+  <li><strong>Manager level 2 to 5</strong> up the management chain.</li>
+  <li><strong>A role</strong>, for example HR or accounting.</li>
+  <li><strong>A specific person</strong>.</li>
+</ul>
+<p>Approvers need the permission to submit workflows in order to see the menu. A sender never approves their own request. If a step cannot find an approver, for example the sender has no direct manager, the system says so when the request is submitted.</p>
+
+<h2 id="handling">Handling requests</h2>
+<p>An approver can <strong>approve</strong>, <strong>reject</strong> or <strong>ask for more information</strong>. When more information is requested, the sender edits the request and resubmits, and it returns to the step that asked. The sender can cancel it before it finishes. Every request keeps a snapshot of the template as it was when submitted, so editing or deleting a template later does not affect existing requests. People involved get notifications, and sensitive actions are written to the audit log.</p>
+
+<h2 id="actions">Action steps that apply a change</h2>
+<p>After at least one approval step, the chain can include an <strong>action step</strong>: once approved, the system changes the employee's <strong>pay grade</strong>, <strong>position</strong> or <strong>department</strong> named in the request and records it in their employment history with the effective date taken from the request. So a "pay-grade raise" request changes the grade as soon as it is approved, with no retyping. If the action fails, the request moves to its own status so a workflow manager can retry it, and this is logged. Whoever builds a template with an action needs permission to edit employee records.</p>
+
+<h2 id="access">Who can submit, who can view</h2>
+<p>Each template can restrict the <strong>roles allowed to submit</strong> and the <strong>roles allowed to view</strong>. People who can view all requests are limited to the department scope of the sender; the sender, the approvers and workflow managers always see the requests that concern them. The company can turn the whole feature off with one switch in Company settings.</p>
+
+<h2 id="limits">Current limits</h2>
+<p>There is currently no branching on field values, no deadlines with overdue reminders, no substitute approver while someone is away, no parallel approval and no export of confirmation letters.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>Do I need to code to create a form?</summary>
+  <p>No. Templates and approval chains are built in the interface by choosing fields and steps.</p></details>
+<details><summary>Does editing a template affect pending requests?</summary>
+  <p>No. Each request uses the template snapshot taken when it was submitted.</p></details>
+
+<h2 id="doc-tiep">Read next</h2>
+<ul>
+  <li><a href="/en/leave-management-and-approvals/">Leave management: pools, approvals and the deduction ledger</a></li>
+  <li><a href="/en/payroll-insurance-personal-income-tax/">Payroll, insurance and personal income tax in BossKin</a></li>
+  <li><a href="/en/custom-kpi-payroll/">Custom KPIs: build targets, score them and feed payroll</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Try building your first workflow</h2>
+  <p>Start a free trial to create a form and send a test request through a two-step chain.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start a free trial</a>
+</div>

@@ -1,0 +1,44 @@
+<p class="lead">Xưởng may, xưởng gỗ hay đóng gói thường trả lương theo số sản phẩm làm ra chứ không theo giờ. Bài này mô tả cách BossKin ghi sản lượng từng ngày, duyệt, áp đơn giá theo mốc hiệu lực và đưa tiền sản phẩm vào phiếu lương.</p>
+
+<h2 id="san-pham-don-gia">Sản phẩm và đơn giá theo mốc ngày</h2>
+<p>Công ty khai báo danh mục <strong>sản phẩm</strong> với mã không đổi (ví dụ <code>GHE_A</code>). Sản phẩm đã có sản lượng thì không xoá mà chỉ ngừng dùng. Mỗi sản phẩm có các <strong>mốc đơn giá theo ngày hiệu lực</strong>: đơn giá của một ngày là mốc gần nhất không muộn hơn ngày đó, nên đổi giá không ảnh hưởng ngày cũ.</p>
+
+<h2 id="bac-luong">Bậc lương loại sản phẩm</h2>
+<p>Nhân viên trả lương theo sản phẩm được xếp vào bậc lương loại <strong>theo sản phẩm</strong>. Bậc này không có mức lương cơ bản mà có <strong>hệ số nhân đơn giá</strong> (lớn hơn 0 và tối đa 10), dùng khi cùng một sản phẩm trả khác nhau theo tay nghề. Chỉ nhân viên đang ở bậc này mới ghi được sản lượng.</p>
+
+<h2 id="ghi-duyet">Ghi và duyệt sản lượng</h2>
+<p>Sản lượng ghi theo người, ngày và sản phẩm, là số nguyên. Nhân viên tự ghi phần của mình và sửa hoặc xoá khi chưa duyệt; người có quyền ghi hộ. Bản ghi có ba trạng thái: chờ duyệt, đã duyệt, từ chối kèm lý do.</p>
+<ul>
+  <li><strong>Duyệt từng dòng hoặc hàng loạt</strong> theo khoảng ngày; chỉ bản ghi đã duyệt mới vào lương.</li>
+  <li><strong>Không tự duyệt</strong> sản lượng của chính mình.</li>
+  <li>Sửa số liệu của bản đã duyệt hoặc đã từ chối thì bản ghi quay về chờ duyệt.</li>
+  <li>Ngày thuộc kỳ lương đã chốt không ghi, sửa được nữa.</li>
+</ul>
+{{img:/assets/man-san-luong.webp|Danh sách sản lượng với trạng thái chờ duyệt, đã duyệt, từ chối và thành tiền|Danh sách sản lượng: duyệt, từ chối, sửa từng dòng và tổng thành tiền (dữ liệu minh hoạ).}}
+
+<h2 id="vao-luong">Đưa tiền sản phẩm vào phiếu lương</h2>
+<p>Khi tính lương, BossKin lấy sản lượng đã duyệt trong kỳ, nhân đơn giá theo đúng ngày làm và hệ số bậc lương, rồi cung cấp các biến cho công thức lương:</p>
+<div class="table-wrap"><table><caption>Biến lương sản phẩm</caption><thead><tr><th scope="col">Biến</th><th scope="col">Ý nghĩa</th></tr></thead><tbody><tr><th scope="row"><code>PIECE_PAY</code></th><td data-label="Ý nghĩa">Tiền sản phẩm cả kỳ</td></tr><tr><th scope="row"><code>PIECE_PAY_OFFDAY</code></th><td data-label="Ý nghĩa">Phần làm vào ngày nghỉ hằng tuần</td></tr><tr><th scope="row"><code>PIECE_PAY_HOLIDAY</code></th><td data-label="Ý nghĩa">Phần làm vào ngày lễ</td></tr><tr><th scope="row"><code>PIECE_COEF</code></th><td data-label="Ý nghĩa">Hệ số bậc lương</td></tr><tr><th scope="row"><code>PIECE_&lt;MÃ&gt;_QTY</code>, <code>PIECE_&lt;MÃ&gt;_PAY</code></th><td data-label="Ý nghĩa">Số lượng và tiền của từng sản phẩm</td></tr></tbody></table></div>
+<p>BossKin <strong>không tự cộng</strong> tiền sản phẩm vào lương: công ty đặt công thức, ví dụ cộng <code>PIECE_PAY</code>, thêm phần trăm cho ngày nghỉ và ngày lễ nếu quy chế có. Thiếu đơn giá ở ngày làm thì việc tạo phiếu lương báo lỗi nêu rõ nhân viên, sản phẩm và ngày. Phiếu lưu bản chụp số liệu sản phẩm đã dùng. Xem thêm <a href="/tinh-luong-bhxh-thue-tncn/">cách tính lương, bảo hiểm và thuế</a>.</p>
+
+<h2 id="gioi-han">Giới hạn hiện tại</h2>
+<p>Hiện chưa có khoán theo tổ nhóm, đơn giá bậc thang, trừ phế phẩm, số lượng thập phân và nhập sản lượng bằng Excel.</p>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Đổi đơn giá giữa tháng thì sao?</summary>
+  <p>Thêm mốc đơn giá với ngày hiệu lực mới. Các ngày trước đó vẫn tính theo giá cũ.</p></details>
+<details><summary>Nhân viên có thể vừa hưởng lương theo giờ vừa theo sản phẩm không?</summary>
+  <p>Mỗi nhân viên ở một bậc lương tại một thời điểm; với bậc theo sản phẩm, phần còn lại của lương do công thức công ty đặt.</p></details>
+
+<h2 id="doc-tiep">Đọc tiếp</h2>
+<ul>
+  <li><a href="/tinh-luong-bhxh-thue-tncn/">Tính lương, bảo hiểm và thuế TNCN</a></li>
+  <li><a href="/kpi-tuy-bien-tinh-luong/">KPI tuỳ biến: dựng bộ chỉ tiêu, tính điểm và đưa vào công thức lương</a></li>
+  <li><a href="/cham-cong-bang-gps/">Chấm công bằng GPS: cách hoạt động, cách thiết lập và giới hạn cần biết</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Thử tính lương sản phẩm với dữ liệu của bạn</h2>
+  <p>Đăng ký dùng thử để khai báo sản phẩm, ghi sản lượng và xem phiếu lương.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>

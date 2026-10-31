@@ -1,0 +1,52 @@
+<p class="lead">Many businesses already own fingerprint or face time clocks and do not want to throw them away. This article describes how BossKin receives punches from a device, merges them into the timesheet alongside phone clock-ins, and is upfront about the limits to know before you roll it out.</p>
+
+<h2 id="ways">Three ways to connect</h2>
+<ul>
+  <li><strong>The device pushes data:</strong> the device or the vendor's software sends punches to a BossKin receiving address. For a ZKTeco device with a Cloud Server or ADMS menu, you only declare its serial number. Other devices that send over HTTP use a receiving code of their own.</li>
+  <li><strong>BossKin calls into the device:</strong> BossKin asks the device on a schedule over HTTP / HTTPS, request-response TCP or UDP, or ZKTeco's binary protocol (only inside the local network or a VPN).</li>
+  <li><strong>A persistent connection:</strong> over WebSocket or MQTT, with devices or software that support it.</li>
+</ul>
+<p>One device can be both called into and pushed to; the two paths never record the same punch twice.</p>
+{{img:/assets/man-may-cham-cong.webp|List of time clocks with their status and a button to view sync history|Time clock list: status, last call, sync history and regenerate code (sample data).}}
+
+<h2 id="reading">Declaring how to read the data</h2>
+<p>Each vendor returns data its own way, so BossKin lets you declare how to read it instead of forcing one format: JSON, CSV, XML, plain text or URL parameters. You say which field holds the employee code and the punch time, the time format, the time zone, a record filter (for example only in / out events) and how to normalise the code (strip leading zeros, add a prefix). A test box on sample data and a connection-test button let you preview the result without writing anything to the system.</p>
+
+<h2 id="codes">Time clock codes and merging into the timesheet</h2>
+<p>Each employee has a <strong>time clock code</strong> on the device. Punches with a code that has not been assigned are kept in an "Unassigned codes" list; once you assign the code, BossKin reprocesses them in time order. Punches go through the same attendance rules as the phone: shift selection by time window, overnight shifts, flexible shifts and clocking without a roster. In or out is not taken from the device: if an open attendance row exists it is a clock-out, otherwise a clock-in. Raw punches are kept as they are, and resending does not create duplicates; punches very close together count as one.</p>
+
+<h2 id="operations">Monitoring and reliability</h2>
+<ul>
+  <li><strong>Sync history</strong> per device: every call into the device is logged as a success or with its error.</li>
+  <li><strong>Timeout and retries:</strong> transient network errors are retried; after repeated failures the next call backs off gradually.</li>
+  <li><strong>Secrets:</strong> passwords, tokens and connection keys are encrypted at rest and never shown again on screen; the receiving code is stored only as a hash. Values placed in headers or parameters can be marked as protected so they are not exposed when exporting the configuration.</li>
+  <li>A device only accepts punches from the date you set, so it does not create attendance for old months when it pushes its history.</li>
+</ul>
+
+<h2 id="limits">Limits to know</h2>
+<ul>
+  <li>BossKin has <strong>not yet been tested on real devices from each vendor</strong>. The built-in templates are a starting point, not a compatibility guarantee; try one device before rolling out to many.</li>
+  <li>BossKin's server only accepts inbound HTTP / HTTPS; TCP / UDP only works with BossKin calling out to the device. ZKTeco's binary port (4370) should never be opened to the Internet.</li>
+  <li>The newer ZKTeco PUSH protocol (<code>/iclock/registry</code>) is not supported yet.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>Do I have to use time clocks?</summary>
+  <p>No. Employees can clock in only with their phones; time clocks are an extra option.</p></details>
+<details><summary>Can a device punch and a phone clock-in overlap?</summary>
+  <p>Both go through the same attendance rules, so they land in the same timesheet, and punches close together count as one.</p></details>
+<details><summary>Can I view a device password again if I forget it?</summary>
+  <p>No. Passwords and tokens are never shown again; you enter a new one when you need to change it.</p></details>
+
+<h2 id="doc-tiep">Read next</h2>
+<ul>
+  <li><a href="/en/gps-time-attendance/">GPS time and attendance: how it works and its limits</a></li>
+  <li><a href="/en/night-split-flexible-shift-scheduling/">Night, split and flexible shifts</a></li>
+  <li><a href="/en/import-employee-data-from-excel/">Moving employee data from Excel into BossKin</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Test your own time clock</h2>
+  <p>Start a free trial to declare a device and watch its first punch reach the timesheet.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start a free trial</a>
+</div>
