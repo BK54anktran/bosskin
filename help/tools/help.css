@@ -110,3 +110,9 @@ footer.site a{color:rgba(255,255,255,.72);text-decoration:none}footer.site a:hov
 @media print{footer.site{display:none}}
 .socials{display:flex;gap:10px;margin:0 0 18px}.socials a{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff!important}.socials a:hover{background:rgba(255,255,255,.18)}
 .zalo-txt{font-size:10.5px;font-weight:800;letter-spacing:-.01em}
+.theme-btn{width:42px;height:42px;margin-right:8px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;cursor:pointer;display:inline-grid;place-items:center;padding:0}
+.theme-btn:hover{background:rgba(255,255,255,.1)}
+.theme-btn .i-sun{display:none}
+:root[data-theme="dark"] .theme-btn .i-sun{display:block}:root[data-theme="dark"] .theme-btn .i-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .theme-btn .i-sun{display:block}:root:not([data-theme]) .theme-btn .i-moon{display:none}}
+@media (max-width:440px){.theme-btn{width:38px;height:38px;margin-right:4px}}

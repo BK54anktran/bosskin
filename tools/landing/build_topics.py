@@ -337,6 +337,7 @@ def build(t, lang='vi'):
 <html lang="{s['lang']}">
 <head>
 <meta charset="utf-8">
+{chrome.THEME_SCRIPT}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(meta['title'])}</title>
 <meta name="description" content="{q(meta['description'])}">
@@ -369,7 +370,7 @@ def build(t, lang='vi'):
   <div class="wrap">
     <a class="brand" href="{s['home']}"><img src="/assets/logo-80.png" width="38" height="38" alt="BossKin">BossKin</a>
     <nav class="links">{nav(lang)}</nav>
-    <div class="actions">{lang_menu(t, lang)}<a class="btn btn-primary" href="{s['nav_prefix']}lien-he">{s['try']}</a></div>
+    <div class="actions">{chrome.theme_button(lang)}{lang_menu(t, lang)}<a class="btn btn-primary" href="{s['nav_prefix']}lien-he">{s['try']}</a></div>
   </div>
 </header>
 <main>

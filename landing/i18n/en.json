@@ -325,5 +325,6 @@
  "Đọc thêm: quy trình tự tạo →": "Read more: custom workflows →",
  "Đọc thêm: kết nối máy chấm công →": "Read more: connecting time clocks →",
  "Nhận lượt quẹt từ máy sẵn có, cách khai báo đọc dữ liệu và lịch sử đồng bộ.": "Receive punches from existing devices, how to declare the data format, and sync history.",
- "Chấm công, xin nghỉ, đổi ca, xem phiếu lương và giấy tờ của mình ngay trên điện thoại.": "Clock in, request leave, swap shifts, view payslips and documents, right on the phone."
+ "Chấm công, xin nghỉ, đổi ca, xem phiếu lương và giấy tờ của mình ngay trên điện thoại.": "Clock in, request leave, swap shifts, view payslips and documents, right on the phone.",
+ "Đổi giao diện sáng / tối": "Switch light / dark theme"
 }
