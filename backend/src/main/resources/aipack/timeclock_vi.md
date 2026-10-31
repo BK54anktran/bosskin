@@ -8,8 +8,8 @@
 3. Dữ liệu hiện có trong gói đã **che** từng giá trị bí mật bằng `********` nhưng **giữ nguyên cấu trúc** (tên header, tên tham số, khoá trong thân yêu cầu vẫn còn). Muốn giữ nguyên giá trị đó thì **bỏ khoá** hoặc để nguyên `********` khi gửi lại; muốn dựng máy MỚI từ bản sao thì thay `********` bằng biến `{password}` / `{token}`, đừng thay bằng giá trị đoán.
    Header và tham số URL (`queryParams`) thêm / sửa / xoá từng cái: khoá mới = thêm, giá trị mới = sửa, `null` = xoá.
 4. **Sửa = gộp từng phần**: chỉ gửi `tcDevice.id` + khoá cần đổi (vd. `{"intervalSeconds": 60}`); khoá không gửi được giữ nguyên, cả mật khẩu / token đã lưu. `null` = bỏ khoá. Header gộp theo tên.
-5. Máy **mới luôn ở trạng thái tắt**. Máy tự đẩy lên: người dùng bấm "Tạo lại mã" để lấy địa chỉ nhận dữ liệu. Máy gọi vào máy có `authType` khác `NONE`: người dùng nhập mật khẩu / token rồi mới bật được. Đổi địa chỉ / địa chỉ đăng nhập / tên đăng nhập thì mật khẩu cũ **không** đi theo.
-6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), hoặc ghi thẳng `GENERIC` / `HTTP_PULL` / `ZK_ADMS`. `ZK_ADMS` chỉ cần serial, không có mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` chưa tạo được bằng JSON (chỉ sửa `tcDevice.driverConfig` của máy đã có).
+5. Máy **mới luôn ở trạng thái tắt**. Máy tự đẩy lên: người dùng bấm "Tạo lại mã" để lấy mã nhận dữ liệu; máy gửi mã bằng header `X-Timeclock-Token` (hoặc `Authorization: Bearer <mã>`) hoặc đặt trong địa chỉ. Cách đọc của máy đẩy lên có thể lấy giá trị từ **header của yêu cầu** bằng `header:<Tên>` (vd. mã nhân viên ở header `X-Badge`). Máy gọi vào máy có `authType` khác `NONE`: người dùng nhập mật khẩu / token rồi mới bật được. Đổi địa chỉ / địa chỉ đăng nhập / tên đăng nhập thì mật khẩu cũ **không** đi theo.
+6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), hoặc ghi thẳng `GENERIC` / `HTTP_PULL` / `ZK_ADMS`. `ZK_ADMS` chỉ cần serial, không có mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` tạo được bằng `tcDevice.driverConfig` (WebSocket / MQTT cần thêm `tcDevice.mapping`; ZK_TCP chỉ dùng trong LAN / VPN, không mở cổng 4370 ra Internet); token / mật khẩu / khoá kết nối người dùng tự nhập ở màn Máy chấm công, máy chưa đủ bí mật chưa bật được.
 7. Hãy hỏi người dùng cách máy trả dữ liệu (một mẫu bản ghi thật, tên trường mã nhân viên và giờ, định dạng giờ, múi giờ) trước khi viết `mapping`. Đừng đoán.
 
 **JSON Schema**
@@ -29,15 +29,20 @@
         "ZK_ADMS",
         "GENERIC",
         "HTTP_PULL",
+        "ZK_TCP",
+        "WEBSOCKET",
+        "MQTT",
         "CUSTOM"
       ],
-      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL -> HTTP_PULL. ZK_TCP / WEBSOCKET / MQTT cannot be created here (config of existing ones can be updated)."
+      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL -> HTTP_PULL. ZK_TCP (LAN/VPN only), WEBSOCKET and MQTT need tcDevice.driverConfig (WEBSOCKET / MQTT also need tcDevice.mapping)."
     },
     "tcDevice.mode": {
       "enum": [
         "PUSH",
-        "PULL"
-      ]
+        "PULL",
+        "STREAM"
+      ],
+      "description": "STREAM is only informational (WEBSOCKET / MQTT)."
     },
     "tcDevice.serialNo": {
       "type": "string",
@@ -62,11 +67,126 @@
       "$ref": "#/$defs/pull"
     },
     "tcDevice.driverConfig": {
-      "type": "object",
-      "description": "ONLY to update ZK_TCP / WEBSOCKET / MQTT devices; no secrets."
+      "oneOf": [
+        {
+          "$ref": "#/$defs/zkTcp"
+        },
+        {
+          "$ref": "#/$defs/websocket"
+        },
+        {
+          "$ref": "#/$defs/mqtt"
+        }
+      ],
+      "description": "ZK_TCP / WEBSOCKET / MQTT only; never secrets (the token / password / comm key is typed by the user in the app)."
     }
   },
   "$defs": {
+    "zkTcp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ],
+      "description": "ZKTeco binary protocol, TCP 4370: LAN / VPN only, never exposed to the Internet.",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "default": 4370
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 86400,
+          "default": 300
+        },
+        "windowMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 44640,
+          "default": 1440
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 60,
+          "default": 10
+        }
+      }
+    },
+    "websocket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "ws:// or wss:// URL"
+        },
+        "authType": {
+          "enum": [
+            "NONE",
+            "BEARER"
+          ],
+          "description": "BEARER needs a token typed by the user in the app (device stays pending until then)."
+        },
+        "pingSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 30
+        },
+        "subscribeMessage": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "headers": {
+          "type": "object",
+          "maxProperties": 10
+        }
+      }
+    },
+    "mqtt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brokerUrl",
+        "topic"
+      ],
+      "properties": {
+        "brokerUrl": {
+          "type": "string",
+          "description": "tcp://host[:1883] or ssl://host[:8883], no path"
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "qos": {
+          "enum": [
+            0,
+            1
+          ],
+          "default": 1
+        },
+        "keepAliveSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 300,
+          "default": 30
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "The password is typed by the user in the app."
+        }
+      }
+    },
     "mapping": {
       "type": "object",
       "additionalProperties": false,
@@ -90,10 +210,11 @@
         },
         "codeField": {
           "type": "string",
-          "description": "Employee code on the device: JSON dotted path / CSV column name or 1-based index / QUERY parameter name."
+          "description": "Employee code on the device: JSON dotted path / CSV column name or 1-based index / QUERY parameter name. PUSH devices can also use header:<Name> to read the value of an HTTP request header (e.g. header:X-Badge); the same applies to timeField, dateField, codeFallbackFields and filters.field."
         },
         "timeField": {
-          "type": "string"
+          "type": "string",
+          "description": "Same notation as codeField."
         },
         "dateField": {
           "type": "string",
@@ -348,6 +469,26 @@
     },
     "intervalSeconds": 120,
     "windowMinutes": 1440
+  }
+}
+```
+
+**Ví dụ — máy WebSocket (token nhập tay trong app)**
+
+```json
+{
+  "tcDevice.vendor": "WEBSOCKET",
+  "tcDevice.name": "Máy WebSocket",
+  "tcDevice.mapping": {
+    "format": "JSON",
+    "codeField": "userId",
+    "timeField": "time",
+    "timeFormat": "ISO"
+  },
+  "tcDevice.driverConfig": {
+    "url": "wss://clock.example.com/events",
+    "authType": "BEARER",
+    "pingSeconds": 30
   }
 }
 ```

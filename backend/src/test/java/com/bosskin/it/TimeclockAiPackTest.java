@@ -246,11 +246,16 @@ class TimeclockAiPackTest extends IntegrationTest {
         assertThat(one("SELECT secrets_json FROM timeclock_devices WHERE id = ?", id)).as("token đã lưu giữ nguyên").isEqualTo(secretsBefore);
         assertThat(jdbc.queryForObject("SELECT config_version FROM timeclock_devices WHERE id = ?", Integer.class, id)).isEqualTo(versionBefore + 1);
 
-        // đổi địa chỉ: token cũ không đi theo → cần token mới nên bị chặn
+        // đổi địa chỉ khi máy đang TẮT: được, nhưng token cũ không đi theo → máy lại "chờ bí mật"
         Map<String, Object> move = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("url", "wss://other.example.test/x")));
-        assertThat(preview(c.adminToken, move).path("diffs").toString()).contains("error.timeclock.config_invalid|token");
-        assertThat(apply(c.adminToken, move).status()).isEqualTo(400);
-        assertThat(device(c, id).path("driverConfig").path("url").asText()).isEqualTo("wss://ws.example.test/events");
+        assertThat(preview(c.adminToken, move).path("diffs").toString()).doesNotContain("\"error\":\"");
+        apply(c.adminToken, move).expectOk();
+        assertThat(device(c, id).path("driverConfig").path("url").asText()).isEqualTo("wss://other.example.test/x");
+        assertThat(device(c, id).path("pendingSecret").asBoolean()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT secrets_json IS NULL FROM timeclock_devices WHERE id = ?", Integer.class, id)).as("token cũ không đi theo địa chỉ mới").isEqualTo(1);
+        // và muốn bật cùng lúc thì bị chặn
+        Map<String, Object> moveBack = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.active", "true", "tcDevice.driverConfig", Map.of("url", "wss://ws.example.test/events")));
+        assertThat(preview(c.adminToken, moveBack).path("diffs").toString()).contains("error.timeclock.config_invalid|token");
         // khoá bí mật trong driverConfig bị từ chối
         Map<String, Object> leak = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("token", "x")));
         assertThat(preview(c.adminToken, leak).path("diffs").toString()).contains("import_secret_not_allowed|driverConfig.token");
@@ -461,6 +466,137 @@ class TimeclockAiPackTest extends IntegrationTest {
         }
     }
 
+    // ─── Máy đẩy lên đọc header; máy driver tạo bằng JSON ─────────────
+
+    @Test
+    @DisplayName("Máy đẩy lên (CUSTOM PUSH): cách đọc lấy mã nhân viên và bộ lọc từ HEADER của yêu cầu, mã nhận dữ liệu gửi bằng header X-Timeclock-Token (không nằm trong địa chỉ)")
+    void pushDeviceReadsRequestHeaders() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("tcDevice.vendor", "CUSTOM");
+        row.put("tcDevice.mode", "PUSH");
+        row.put("tcDevice.name", "Máy đẩy header");
+        row.put("tcDevice.mapping", Map.of("format", "JSON", "recordsPath", "events", "codeField", "header:X-Badge", "timeField", "at", "timeFormat", "ISO",
+            "filters", List.of(Map.of("field", "header:X-Event", "op", "EQ", "value", "punch"))));
+        Map<String, Object> pk = pack(row);
+        assertThat(preview(c.adminToken, pk).path("diffs").path("timeclock_device").toString()).doesNotContain("\"error\":\"");
+        apply(c.adminToken, pk).expectOk();
+        long id = jdbc.queryForObject("SELECT id FROM timeclock_devices WHERE company_id = ? AND name = 'Máy đẩy header'", Long.class, c.id);
+        String token = api.post(c.adminToken, "/api/v1/timeclock/devices/" + id + "/regenerate-token", Map.of()).expectOk().text("ingestToken");
+        api.put(c.adminToken, "/api/v1/timeclock/devices/" + id, Map.of("name", "Máy đẩy header", "active", true)).expectOk();
+
+        String body = "{\"events\":[{\"at\":\"2026-11-02T07:58:03+07:00\"}]}";
+        var ok = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/public/timeclock/push")
+                .header("X-Timeclock-Token", token).header("X-Badge", "7777").header("X-Event", "punch")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
+        assertThat(ok.getStatus()).isEqualTo(200);
+        JsonNode res = OM.readTree(ok.getContentAsString());
+        assertThat(res.path("received").asInt()).isEqualTo(1);
+        assertThat(res.path("unmapped").asInt()).as("mã 7777 lấy từ header, chưa gán cho nhân viên nào").isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ? AND code = '7777'", Integer.class, id)).isEqualTo(1);
+
+        var filtered = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/public/timeclock/push")
+                .header("X-Timeclock-Token", token).header("X-Badge", "8888").header("X-Event", "door")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
+        assertThat(filtered.getStatus()).isEqualTo(200);
+        assertThat(OM.readTree(filtered.getContentAsString()).path("received").asInt()).as("bị bộ lọc header loại, không tính lỗi").isZero();
+        var bad = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/public/timeclock/push")
+                .header("X-Badge", "7777").header("X-Event", "punch").contentType(org.springframework.http.MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
+        assertThat(bad.getStatus()).as("thiếu mã nhận dữ liệu").isEqualTo(401);
+
+        // Ô thử cấu hình nhận header giả định
+        Map<String, Object> test = new LinkedHashMap<>();
+        test.put("mapping", Map.of("format", "JSON", "recordsPath", "events", "codeField", "header:X-Badge", "timeField", "at", "timeFormat", "ISO"));
+        test.put("sample", body);
+        test.put("headers", Map.of("X-Badge", "123"));
+        assertThat(api.post(c.adminToken, "/api/v1/timeclock/mapping/test", test).expectOk().body().path("rows").get(0).path("code").asText()).isEqualTo("123");
+    }
+
+    @Test
+    @DisplayName("Tạo máy ZK_TCP / WebSocket / MQTT bằng JSON: luôn tắt, không lưu bí mật, WebSocket cần token thì 'chờ bí mật' và bật bị chặn tới khi nhập tay; ZK_TCP không cần bí mật; khoá lạ / bí mật bị từ chối")
+    void createDriverDevices() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> ws = new LinkedHashMap<>();
+        ws.put("tcDevice.vendor", "WEBSOCKET");
+        ws.put("tcDevice.name", "WS (AI)");
+        ws.put("tcDevice.mapping", MAPPING);
+        ws.put("tcDevice.driverConfig", Map.of("url", "wss://ws.example.test/events", "authType", "BEARER", "pingSeconds", 30));
+        Map<String, Object> mqtt = new LinkedHashMap<>();
+        mqtt.put("tcDevice.vendor", "MQTT");
+        mqtt.put("tcDevice.name", "MQTT (AI)");
+        mqtt.put("tcDevice.mapping", MAPPING);
+        mqtt.put("tcDevice.driverConfig", Map.of("brokerUrl", "ssl://mqtt.example.test", "topic", "clock/events", "username", "bosskin", "qos", 1));
+        Map<String, Object> zk = new LinkedHashMap<>();
+        zk.put("tcDevice.vendor", "ZK_TCP");
+        zk.put("tcDevice.name", "ZK (AI)");
+        zk.put("tcDevice.driverConfig", Map.of("host", "192.168.1.60", "port", 4370, "intervalSeconds", 300));
+        Map<String, Object> pk = pack(ws, mqtt, zk);
+
+        JsonNode diffs = preview(c.adminToken, pk).path("diffs").path("timeclock_device");
+        assertThat(diffs).hasSize(3);
+        assertThat(diffs.toString()).doesNotContain("\"error\":\"");
+        assertThat(diffs.get(0).path("summary").asText()).startsWith("preview.create:WEBSOCKET|WS (AI)").contains("wss://ws.example.test/events");
+        assertThat(diffs.get(2).path("summary").asText()).contains("192.168.1.60");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_devices WHERE company_id = ?", Integer.class, c.id)).as("xem trước không ghi").isZero();
+
+        apply(c.adminToken, pk).expectOk();
+        long wsId = jdbc.queryForObject("SELECT id FROM timeclock_devices WHERE company_id = ? AND name = 'WS (AI)'", Long.class, c.id);
+        long mqttId = jdbc.queryForObject("SELECT id FROM timeclock_devices WHERE company_id = ? AND name = 'MQTT (AI)'", Long.class, c.id);
+        long zkId = jdbc.queryForObject("SELECT id FROM timeclock_devices WHERE company_id = ? AND name = 'ZK (AI)'", Long.class, c.id);
+        for (long id : new long[]{wsId, mqttId, zkId}) {
+            assertThat(device(c, id).path("active").asBoolean()).isFalse();
+            assertThat(jdbc.queryForObject("SELECT secrets_json IS NULL FROM timeclock_devices WHERE id = ?", Integer.class, id)).as("không có bí mật nào được lưu").isEqualTo(1);
+        }
+        JsonNode dWs = device(c, wsId);
+        assertThat(dWs.path("driverConfig").path("url").asText()).isEqualTo("wss://ws.example.test/events");
+        assertThat(dWs.path("mapping").path("codeField").asText()).isEqualTo("who");
+        assertThat(dWs.path("pendingSecret").asBoolean()).as("BEARER mà chưa có token").isTrue();
+        assertThat(device(c, mqttId).path("pendingSecret").asBoolean()).as("MQTT có username nhưng mật khẩu tuỳ chọn").isFalse();
+        assertThat(device(c, zkId).path("pendingSecret").asBoolean()).isFalse();
+
+        // xuất lại → nhập lại nguyên bản = không đổi; trạng thái bí mật hiện ra
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("timeclock_device"), "need", "",
+            "includeMoney", false, "includePersonal", false)).expectOk().body().path("markdown").asText();
+        List<JsonNode> exported = new ArrayList<>();
+        Matcher m = Pattern.compile("(?s)```json\\n(.*?)\\n```").matcher(md);
+        while (m.find()) {
+            String block = m.group(1);
+            if (block.startsWith("{") && block.contains("\"tcDevice.id\"") && block.contains("WS (AI)")) for (JsonNode n : OM.readTree("[" + block + "]")) exported.add(n);
+        }
+        assertThat(exported).hasSize(3);
+        JsonNode wsRow = exported.stream().filter(r -> "WS (AI)".equals(r.path("tcDevice.name").asText())).findFirst().orElseThrow();
+        assertThat(wsRow.path("tcDevice.secretStatus").asText()).isEqualTo("PENDING_SECRET");
+        assertThat(preview(c.adminToken, pack(exported.toArray())).path("diffs").path("timeclock_device").toString()).isEqualTo("[]");
+
+        // bật WebSocket khi chưa có token: bị chặn (app và gói AI); nhập token tay rồi bật được
+        var block = api.put(c.adminToken, "/api/v1/timeclock/devices/" + wsId, Map.of("name", "WS (AI)", "active", true));
+        assertThat(block.status()).isEqualTo(409);
+        assertThat(block.raw()).contains("error.timeclock.secret_missing");
+        Map<String, Object> enableViaAi = pack(Map.of("tcDevice.id", String.valueOf(wsId), "tcDevice.active", "true"));
+        assertThat(preview(c.adminToken, enableViaAi).path("diffs").toString()).contains("error.timeclock.secret_missing");
+        api.put(c.adminToken, "/api/v1/timeclock/devices/" + wsId, Map.of("name", "WS (AI)", "active", false, "driverConfig",
+            Map.of("url", "wss://ws.example.test/events", "authType", "BEARER", "pingSeconds", 30), "secrets", Map.of("token", "WS-TOKEN-1"))).expectOk();
+        assertThat(device(c, wsId).path("pendingSecret").asBoolean()).isFalse();
+
+        // sai: khoá lạ, bí mật, thiếu cấu hình, thiếu mapping, ZK_TCP kèm mapping, host lạ
+        record Case(Map<String, Object> row, String expect) {}
+        for (Case k : List.of(
+            new Case(Map.of("tcDevice.vendor", "WEBSOCKET", "tcDevice.name", "X", "tcDevice.mapping", MAPPING, "tcDevice.driverConfig", Map.of("url", "wss://a.example.test/x", "pingSecs", 5)),
+                "import_unknown_key|driverConfig|pingSecs"),
+            new Case(Map.of("tcDevice.vendor", "MQTT", "tcDevice.name", "X", "tcDevice.mapping", MAPPING, "tcDevice.driverConfig", Map.of("brokerUrl", "ssl://a.example.test", "topic", "t", "password", "p")),
+                "import_secret_not_allowed|driverConfig.password"),
+            new Case(Map.of("tcDevice.vendor", "WEBSOCKET", "tcDevice.name", "X", "tcDevice.mapping", MAPPING), "error.timeclock.config_invalid|missing"),
+            new Case(Map.of("tcDevice.vendor", "WEBSOCKET", "tcDevice.name", "X", "tcDevice.driverConfig", Map.of("url", "wss://a.example.test/x")), "error.timeclock.mapping_invalid|missing"),
+            new Case(Map.of("tcDevice.vendor", "ZK_TCP", "tcDevice.name", "X", "tcDevice.mapping", MAPPING, "tcDevice.driverConfig", Map.of("host", "10.0.0.1")),
+                "import_config_not_for_vendor|mapping|ZK_TCP"),
+            new Case(Map.of("tcDevice.vendor", "ZK_TCP", "tcDevice.name", "X", "tcDevice.driverConfig", Map.of("host", "evil host/x")), "error.timeclock.config_invalid|host"),
+            new Case(Map.of("tcDevice.vendor", "MQTT", "tcDevice.name", "X", "tcDevice.mapping", MAPPING, "tcDevice.driverConfig", Map.of("brokerUrl", "http://a.example.test", "topic", "t")),
+                "error.timeclock.config_invalid|brokerUrl"))) {
+            assertThat(preview(c.adminToken, pack(k.row())).path("diffs").toString()).as(k.row().toString()).contains(k.expect());
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_devices WHERE company_id = ?", Integer.class, c.id)).isEqualTo(3);
+    }
+
     // ─── Tạo mới ───────────────────────────────────────────────────────
 
     @Test
@@ -550,7 +686,8 @@ class TimeclockAiPackTest extends IntegrationTest {
                 "tcDevice.pull", Map.of("url", "https://a.example.test/x")), "error.timeclock.mapping_invalid|pull_format"),
             new Case(Map.of("tcDevice.vendor", "CUSTOM", "tcDevice.mode", "SIDEWAYS", "tcDevice.name", "X", "tcDevice.mapping", okMap), "error.timeclock.import_mode_invalid|SIDEWAYS"),
             new Case(Map.of("tcDevice.vendor", "GENERIC", "tcDevice.mode", "PULL", "tcDevice.name", "X", "tcDevice.mapping", okMap), "error.timeclock.import_mode_invalid|PULL"),
-            new Case(Map.of("tcDevice.vendor", "MQTT", "tcDevice.name", "X"), "error.timeclock.import_vendor_unsupported|MQTT"),
+            new Case(Map.of("tcDevice.vendor", "FOOBAR", "tcDevice.name", "X"), "error.timeclock.import_vendor_unsupported|FOOBAR"),
+            new Case(Map.of("tcDevice.vendor", "MQTT", "tcDevice.name", "X"), "error.timeclock.config_invalid|missing"),
             new Case(Map.of("tcDevice.vendor", "ZK_ADMS", "tcDevice.serialNo", sn("SNZ"), "tcDevice.name", "X", "tcDevice.mapping", okMap), "error.timeclock.import_config_not_for_vendor|mapping|ZK_ADMS"),
             new Case(Map.of("tcDevice.vendor", "GENERIC", "tcDevice.name", "X", "tcDevice.mapping", okMap, "tcDevice.pull", Map.of("url", "https://a.example.test/x")), "error.timeclock.import_config_not_for_vendor|pull|GENERIC"),
             new Case(Map.of("tcDevice.serialNo", taken, "tcDevice.vendor", "ZK_ADMS", "tcDevice.name", "Khác tên", "tcDevice.acceptFrom", "2026-11-01"), ""),

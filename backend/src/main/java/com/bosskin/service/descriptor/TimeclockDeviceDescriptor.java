@@ -62,7 +62,14 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
     private final ObjectMapper mapper;
 
     /** Loại máy tạo được bằng file / gói AI (còn lại chỉ sửa cấu hình). */
-    private static final java.util.Set<String> CREATABLE = java.util.Set.of(TimeclockDevice.VENDOR_ZK_ADMS, TimeclockDevice.VENDOR_GENERIC, TimeclockDevice.VENDOR_HTTP_PULL);
+    private static final java.util.Set<String> CREATABLE = java.util.Set.of(TimeclockDevice.VENDOR_ZK_ADMS, TimeclockDevice.VENDOR_GENERIC, TimeclockDevice.VENDOR_HTTP_PULL,
+        TimeclockDevice.VENDOR_ZK_TCP, TimeclockDevice.VENDOR_WEBSOCKET, TimeclockDevice.VENDOR_MQTT);
+
+    /** Khoá cấu hình cho phép của từng driver (khoá lạ báo lỗi thay vì bị driver bỏ lặng lẽ; khớp những gì driver.normalize đọc / ghi — test đối chiếu). */
+    static final Map<String, java.util.Set<String>> DRIVER_KEYS = Map.of(
+        TimeclockDevice.VENDOR_ZK_TCP, java.util.Set.of("host", "port", "intervalSeconds", "windowMinutes", "timeoutSeconds"),
+        TimeclockDevice.VENDOR_WEBSOCKET, java.util.Set.of("url", "authType", "pingSeconds", "subscribeMessage", "headers"),
+        TimeclockDevice.VENDOR_MQTT, java.util.Set.of("brokerUrl", "topic", "qos", "keepAliveSeconds", "username"));
     private static final java.util.Set<String> DRIVER_TYPES = java.util.Set.of(TimeclockDevice.VENDOR_ZK_TCP, TimeclockDevice.VENDOR_WEBSOCKET, TimeclockDevice.VENDOR_MQTT);
 
     @Data
@@ -198,7 +205,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         ObjectNode drvPatch = TimeclockConfigIo.parseCell(d.getDriverConfig(), "driverConfig");
         if (mapPatch != null) TimeclockConfigIo.checkKeys(mapPatch, "mapping", TimeclockConfigIo.MAPPING_KEYS);
         if (pullPatch != null) { TimeclockConfigIo.checkKeys(pullPatch, "pull", TimeclockConfigIo.PULL_KEYS); TimeclockConfigIo.checkPullLiterals(pullPatch); }
-        if (drvPatch != null) TimeclockConfigIo.checkKeys(drvPatch, "driverConfig", null);
+        if (drvPatch != null) TimeclockConfigIo.checkKeys(drvPatch, "driverConfig", null); // khoá bí mật bị từ chối ngay; khoá lạ kiểm sau khi biết loại máy
 
         if (e == null) {
             if (!blank(d.getId())) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.timeclock.device_not_found");
@@ -214,10 +221,14 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         if (!CREATABLE.contains(vendor)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_vendor_unsupported|" + vendor);
         boolean adms = TimeclockDevice.VENDOR_ZK_ADMS.equals(vendor);
         boolean pullType = TimeclockDevice.VENDOR_HTTP_PULL.equals(vendor);
-        if ((adms && (mapPatch != null || pullPatch != null)) || (!pullType && pullPatch != null) || drvPatch != null) {
-            String what = drvPatch != null ? "driverConfig" : pullPatch != null && !pullType ? "pull" : "mapping";
+        boolean driverType = DRIVER_TYPES.contains(vendor);
+        boolean needsMap = driverType && service.driverNeedsMapping(vendor);
+        if ((adms && (mapPatch != null || pullPatch != null)) || (!pullType && pullPatch != null) || (!driverType && drvPatch != null)
+            || (driverType && !needsMap && mapPatch != null)) {
+            String what = !driverType && drvPatch != null ? "driverConfig" : pullPatch != null && !pullType ? "pull" : "mapping";
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_config_not_for_vendor|" + what + "|" + vendor);
         }
+        if (driverType && drvPatch != null) TimeclockConfigIo.checkKeys(drvPatch, "driverConfig", DRIVER_KEYS.get(vendor));
         if (d.getName() == null || d.getName().isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_identity_required");
         String serial = serial(d);
         if (adms) {
@@ -226,7 +237,12 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         }
         TimeclockMapping mapping = null;
         TimeclockPull pull = null;
-        if (!adms) {
+        com.fasterxml.jackson.databind.node.ObjectNode driverCfg = null;
+        if (driverType) {
+            if (drvPatch == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
+            driverCfg = service.checkNewDriverConfig(vendor, drvPatch); // kiểm cấu hình (không ghi); bí mật nhập tay sau
+        }
+        if (!adms && (!driverType || needsMap)) {
             if (mapPatch == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|missing");
             mapping = TimeclockMappingParser.normalize(read(mapPatch, TimeclockMapping.class, "mapping"));
             if (pullType && TimeclockMapping.QUERY.equals(mapping.getFormat())) {
@@ -246,6 +262,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             u.setAcceptFrom(accept);
             u.setMapping(mapping);
             u.setPull(pull);
+            u.setDriverConfig(driverCfg);
             service.createImportedDevice(companyId, u, currentUserId());
         }
         List<String> info = new ArrayList<>();
@@ -253,6 +270,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         info.add(d.getName().trim().replace('|', '/').replace(',', ';'));
         if (pull != null) info.add(pull.getMethod() + " " + TimeclockConfigIo.exportPull(pull).path("url").asText("").replace('|', '/').replace(',', ';'));
         if (mapping != null) info.add(mapping.getFormat() + " " + mapping.getCodeField() + "/" + mapping.getTimeField());
+        if (driverCfg != null) info.add(driverCfg.path("url").asText(driverCfg.path("brokerUrl").asText(driverCfg.path("host").asText(""))).replace('|', '/').replace(',', ';'));
         return "preview.create:" + String.join("|", info);
     }
 
@@ -289,6 +307,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         if (mapPatch != null && !mapOk) throw notFor("mapping", vendor);
         if (pullPatch != null && !pullType) throw notFor("pull", vendor);
         if (drvPatch != null && !driver) throw notFor("driverConfig", vendor);
+        if (drvPatch != null) TimeclockConfigIo.checkKeys(drvPatch, "driverConfig", DRIVER_KEYS.get(vendor));
 
         String name = d.getName() == null || d.getName().isBlank() ? e.getName() : d.getName().trim();
         Boolean active = d.getActive() == null || d.getActive().isBlank() ? null : bool(d.getActive());
@@ -328,6 +347,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             }
         }
         boolean secretLost = false;
+        boolean driverChanged = false;
         if (pullPatch != null) {
             TimeclockPull curP = TimeclockPullService.readPull(e.getPullJson());
             ObjectNode curRaw = curP == null ? null : prunedRaw(curP);
@@ -346,14 +366,16 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         if (drvPatch != null) {
             ObjectNode cur = TimeclockConfigIo.exportDriver(service.driverConfigOf(e));
             ObjectNode merged = TimeclockConfigIo.merge(cur, drvPatch);
-            ObjectNode now = service.checkDriverConfig(e, merged);
+            // Kiểm dạng cấu hình bằng bí mật giả: máy đang TẮT được giữ cấu hình chưa đủ bí mật (chờ nhập tay); kiểm nghiêm khi bật (bên dưới)
+            ObjectNode now = service.checkNewDriverConfig(vendor, merged);
             List<String> diff = TimeclockConfigIo.diff("driverConfig", cur, TimeclockConfigIo.exportDriver(now));
-            if (!diff.isEmpty()) { parts.addAll(diff); u.setDriverConfig(now); }
+            if (!diff.isEmpty()) { parts.addAll(diff); u.setDriverConfig(now); driverChanged = true; }
         }
         if (parts.isEmpty()) return "";
 
         // Bật máy còn thiếu bí mật thì chặn ngay ở bước xem trước (cùng quy tắc với TimeclockService)
         boolean activeAfter = active != null ? active : e.isActive();
+        if (activeAfter && driverChanged) service.checkDriverConfig(e, u.getDriverConfig()); // máy bật: cấu hình mới phải đủ bí mật đã lưu (đổi nơi kết nối thì bí mật cũ không đi theo)
         if (activeAfter && pendingAfter(e, u, secretLost)) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.secret_missing");
         if (!dryRun) service.updateImportedDevice(e.getId(), companyId, u, currentUserId());
         return String.join(",", parts);
@@ -367,7 +389,8 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         }
     }
 
-    private static boolean pendingAfter(TimeclockDevice e, TimeclockDTO.DeviceUpsert u, boolean secretLost) {
+    private boolean pendingAfter(TimeclockDevice e, TimeclockDTO.DeviceUpsert u, boolean secretLost) {
+        if (DRIVER_TYPES.contains(e.getVendor())) return service.isPendingSecret(e); // cấu hình mới (nếu có) đã được kiểm với bí mật đã lưu ở bước trên
         if (TimeclockDevice.VENDOR_GENERIC.equals(e.getVendor())) return e.getIngestTokenHash() == null;
         if (TimeclockDevice.VENDOR_HTTP_PULL.equals(e.getVendor())) {
             TimeclockPull p = u.getPull() != null ? u.getPull() : TimeclockPullService.readPull(e.getPullJson());
