@@ -358,6 +358,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             TimeclockPull curP = TimeclockPullService.readPull(e.getPullJson());
             ObjectNode curRaw = curP == null ? null : prunedRaw(curP);
             ObjectNode merged = TimeclockConfigIo.merge(curRaw, pullPatch);
+            TimeclockConfigIo.keepProtected(merged, curRaw);
             TimeclockConfigIo.settleLocks(merged, pullPatch, curRaw);
             TimeclockConfigIo.resolveMarks(merged, curRaw);
             clearRemoved(curRaw, merged, "queryParams");

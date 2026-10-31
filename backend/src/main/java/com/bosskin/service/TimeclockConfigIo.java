@@ -350,20 +350,6 @@ public final class TimeclockConfigIo {
      * tay ở màn hình; header cần khoá API thì dùng {@code {password}} / {@code {token}}. {@link #MARK} thì hợp lệ (giữ giá trị cũ).
      */
     public static void checkPullLiterals(ObjectNode patch, ObjectNode cur) {
-        for (boolean header : new boolean[]{true, false}) {
-            String mapKey = header ? "headers" : "queryParams";
-            Set<String> locked = importLocked(patch, cur, header); // ném lỗi nếu gói mở khoá dòng đang được bảo vệ
-            JsonNode m = patch.get(mapKey);
-            if (m == null || !m.isObject()) continue;
-            Iterator<Map.Entry<String, JsonNode>> it = m.fields();
-            while (it.hasNext()) {
-                var e = it.next();
-                String v = e.getValue().isNull() ? "" : e.getValue().asText("");
-                if (!MARK.equals(v) && containsCI(locked, e.getKey()) && secretLiteral(v)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + mapKey + "." + e.getKey());
-                }
-            }
-        }
         for (String f : new String[]{"url", "loginUrl"}) {
             String p = patch.hasNonNull(f) ? urlSecretParam(patch.get(f).asText()) : null;
             if (p != null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f + "?" + p);
@@ -390,7 +376,7 @@ public final class TimeclockConfigIo {
 
     /**
      * Tên đang khoá sau khi gộp {@code patch} (gói AI / Excel) vào {@code cur} (bản đang lưu, null nếu máy mới). Quy tắc:
-     * dòng đã có và đang khoá thì gói chỉ được giữ khoá, không được mở ({@code import_unlock_not_allowed}); dòng mới thêm: nếu gói có
+     * dòng đã có giữ nguyên cả giá trị lẫn trạng thái khoá (nhập không đổi được); dòng mới thêm: nếu gói có
      * danh sách khoá thì theo danh sách đó (cách để tự mở một header công khai), không có thì theo mặc định (tên lạ = khoá).
      */
     static Set<String> importLocked(ObjectNode patch, ObjectNode cur, boolean header) {
@@ -414,17 +400,30 @@ public final class TimeclockConfigIo {
             boolean existing = containsCI(curNames, n);
             boolean locked;
             if (existing) {
-                boolean was = containsCI(curLocked, n);
-                if (patchList != null && was && !containsCI(patchList, n)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_unlock_not_allowed|pull." + mapKey + "." + n);
-                }
-                locked = was || (patchList != null && containsCI(patchList, n));
+                locked = containsCI(curLocked, n); // dòng đã có: nhập không đổi được trạng thái khoá
             } else {
                 locked = patchList != null ? containsCI(patchList, n) : defaultLocked(n, header);
             }
             if (locked) out.add(n);
         }
         return out;
+    }
+
+    /** Dòng đã có và đang khoá: nhập không ghi đè giá trị (giữ bản đang lưu). Dòng mới thêm vào nhập bình thường. Gọi sau {@link #merge}. */
+    public static void keepProtected(ObjectNode merged, ObjectNode cur) {
+        if (cur == null) return;
+        for (boolean header : new boolean[]{true, false}) {
+            String mapKey = header ? "headers" : "queryParams";
+            String listKey = header ? "lockedHeaders" : "lockedParams";
+            List<String> curNames = names(cur, mapKey);
+            Set<String> locked = lockedSet(curNames, strings(cur.get(listKey)), header);
+            if (!merged.path(mapKey).isObject()) continue;
+            ObjectNode m = (ObjectNode) merged.get(mapKey);
+            for (String n : locked) {
+                JsonNode old = cur.path(mapKey).get(n);
+                if (old != null && m.has(n)) m.set(n, old);
+            }
+        }
     }
 
     /** Ghi danh sách khoá hiệu lực vào bản đã gộp (header + tham số), để lưu đúng thứ người nhập chọn. Gọi sau {@link #merge}. */
