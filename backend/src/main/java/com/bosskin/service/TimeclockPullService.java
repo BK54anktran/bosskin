@@ -206,22 +206,35 @@ public class TimeclockPullService {
         }
     }
 
+    /** Nơi gọi / tên đăng nhập có đổi không: đổi thì mật khẩu đã lưu không đi theo ({@link #apply}). */
+    public static boolean targetChanged(TimeclockPull old, TimeclockPull now) {
+        return !java.util.Objects.equals(
+            java.util.List.of(String.valueOf(old.getUrl()), String.valueOf(old.getLoginUrl()), String.valueOf(old.getUsername())),
+            java.util.List.of(String.valueOf(now.getUrl()), String.valueOf(now.getLoginUrl()), String.valueOf(now.getUsername())));
+    }
+
     /** Gắn cấu hình đã kiểm tra + mật khẩu đã mã hoá vào máy. Mật khẩu trống khi sửa = giữ mật khẩu cũ. */
     public void apply(TimeclockDevice d, TimeclockPull in) {
+        apply(d, in, false);
+    }
+
+    /**
+     * Như {@link #apply(TimeclockDevice, TimeclockPull)}; {@code allowMissingSecret} = true cho máy tạo / sửa từ gói AI hoặc Excel: kiểu xác thực
+     * cần mật khẩu mà chưa có thì vẫn lưu cấu hình (máy tắt, chờ người quản lý nhập mật khẩu ở màn hình; {@link TimeclockService} chặn bật khi còn thiếu).
+     */
+    public void apply(TimeclockDevice d, TimeclockPull in, boolean allowMissingSecret) {
         TimeclockPull p = normalize(in);
         // Đổi nơi gọi (địa chỉ, địa chỉ đăng nhập, tên đăng nhập) mà không gửi mật khẩu mới thì bỏ mật khẩu cũ: không để mật khẩu đã lưu đi theo địa chỉ mới
         TimeclockPull old = readPull(d.getPullJson());
         boolean noPassword = p.getPassword() == null || p.getPassword().isEmpty();
-        if (old != null && noPassword && !java.util.Objects.equals(
-            java.util.List.of(String.valueOf(old.getUrl()), String.valueOf(old.getLoginUrl()), String.valueOf(old.getUsername())),
-            java.util.List.of(String.valueOf(p.getUrl()), String.valueOf(p.getLoginUrl()), String.valueOf(p.getUsername())))) {
+        if (old != null && noPassword && targetChanged(old, p)) {
             d.setPullSecret(null);
         }
         if (p.getPassword() != null && !p.getPassword().isEmpty()) {
             if (p.getPassword().length() > 300) throw bad("password");
             d.setPullSecret(SecretBox.encrypt(p.getPassword(), secret, SECRET_PURPOSE));
         }
-        if (!TimeclockPull.NONE.equals(p.getAuthType()) && d.getPullSecret() == null) throw bad("password");
+        if (!allowMissingSecret && !TimeclockPull.NONE.equals(p.getAuthType()) && d.getPullSecret() == null) throw bad("password");
         p.setPassword(null);
         d.setPullJson(writePull(p));
         d.setPullNextAt(sysNow().plusSeconds(p.getIntervalSeconds()));

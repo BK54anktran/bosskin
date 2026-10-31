@@ -171,6 +171,11 @@ public class AiPackImportService {
                         JsonNode v = f.getValue();
                         if (v.isNull()) continue;
                         if (v.isContainerNode()) {
+                            // Ô cấu hình JSON: AI gửi đối tượng lồng nhau thì đổi thành chuỗi JSON (đúng dạng ô của Excel); cột khác phải là chữ / số
+                            if (AiPackRegistry.JSON_COLUMNS.contains(f.getKey()) && v.isObject()) {
+                                m.put(f.getKey(), v.toString());
+                                continue;
+                            }
                             pl.add(UniversalImportDiff.error(idx, type, "error.aipack.value_invalid|" + type + "|" + idx + "|" + f.getKey()));
                             continue;
                         }

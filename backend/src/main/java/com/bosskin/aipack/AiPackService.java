@@ -68,7 +68,7 @@ public class AiPackService {
         String fingerprint = fingerprint(context);
 
         Set<String> types = new java.util.LinkedHashSet<>();
-        Map<String, List<Map<String, String>>> example = new LinkedHashMap<>();
+        Map<String, List<Map<String, Object>>> example = new LinkedHashMap<>();
         for (AiPackSection s : sections) {
             types.addAll(s.importTypes());
             DescriptorSection d = registry.descriptorSection(s.key());

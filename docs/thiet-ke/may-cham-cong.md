@@ -129,3 +129,30 @@ Mọi cách kết nối do **server chủ động mở** (HTTP, WebSocket, MQTT,
 - API: `GET /api/v1/timeclock/devices/{id}/logs?page&size` (cần `TIMECLOCK_VIEW`, máy phải thuộc công ty; mới nhất trước, ≤ 100 dòng / trang). Chưa có màn hình xem (chờ duyệt ảnh bố cục — ý định: một mục "Nhật ký đồng bộ" trong thẻ máy). Xem tạm bằng API hoặc SQL: `SELECT * FROM timeclock_sync_logs WHERE device_id = ? ORDER BY at DESC`.
 - Test: `TimeclockZkConnectorTest.syncLog` (thành công + lỗi + người bấm + không lộ bí mật + chặn công ty khác / thiếu quyền + dọn), `TimeclockWsConnectorTest.streamLog` (mở / nối / lỗi không lặp / đóng).
 
+
+## Cấu hình máy CUSTOM qua gói AI / Excel (31/10/2026)
+
+**"CUSTOM" nghĩa là gì.** Không có loại máy `CUSTOM` trong CSDL. Máy tuỳ chỉnh = loại chung `GENERIC` (máy tự đẩy lên, `mode = PUSH`) hoặc `HTTP_PULL` (server gọi vào máy, `mode = PULL`), với cách đọc dữ liệu (`mapping_json`) và cách gọi (`pull_json`) do công ty khai báo. JSON gửi `vendor = CUSTOM` + `mode` thì được đổi thành một trong hai loại trên.
+
+**Luồng đầy đủ**: Xuất gói (có cấu hình đã che bí mật + schema) → AI trả JSON → xem trước (CREATE hoặc `đường.dẫn:cũ→mới`) → lưu → đọc lại ở màn Máy chấm công. Không có migration (trạng thái "chờ bí mật" suy ra từ dữ liệu).
+
+| Thành phần | Nơi | Ghi chú |
+|---|---|---|
+| Cột | `TimeclockDeviceDescriptor` | `id`, `vendor`, `mode`, `serialNo`, `name`, `active`, `acceptFrom`, `mapping`, `pull`, `driverConfig` (JSON), `secretStatus`, `status` (chỉ xem) |
+| Xuất / che / gộp / so sánh | `TimeclockConfigIo` (hàm thuần) | khoá cho phép phải khớp DTO (`TimeclockConfigIoTest.keySetsMatchDtos`) |
+| Mô tả cho AI | `TimeclockSchemaSection` + `resources/aipack/timeclock_vi|en.md` | JSON Schema, quy tắc, ví dụ PUSH / PULL / sửa từng phần |
+| Tạo / sửa không bí mật | `TimeclockService.createImportedDevice` / `updateImportedDevice` | luôn tắt; không phát mã nhận dữ liệu |
+
+**Quy tắc bảo mật**
+- Xuất: không bao giờ có mật khẩu, token, mã nhận dữ liệu (`ingest_token_hash`), `pull_secret`, `secrets_json`. Header có tên nhạy cảm (`authorization`, `token`, `key`, `secret`, `passw`…), tham số URL cùng loại và thân yêu cầu / thân đăng nhập có bí mật viết thẳng bị thay bằng `********`; biến `{password}` / `{token}` giữ nguyên. Cấu hình chỉ cho người có `TIMECLOCK_MANAGE`.
+- Nhập: từ chối khoá bí mật (`password`, `token`, `secret(s)`, `ingestToken`, `commKey`…) và bí mật viết thẳng (`error.timeclock.import_secret_not_allowed`); khoá lạ báo lỗi (`import_unknown_key`) thay vì bị bỏ lặng lẽ; `********` = giữ giá trị đang lưu (không có giá trị cũ → `import_secret_marker`).
+- Máy tạo từ JSON luôn tắt; bật khi còn thiếu bí mật → 409 `error.timeclock.secret_missing`. Đổi địa chỉ / địa chỉ đăng nhập / tên đăng nhập thì mật khẩu đã lưu không đi theo.
+- Mã nhận dữ liệu của máy đẩy lên KHÔNG đi qua AI: người quản lý bấm "Tạo lại mã".
+
+**Sửa = gộp từng phần**: khoá không gửi giữ nguyên (cả bí mật đã lưu), `null` bỏ khoá, header gộp theo tên, mảng thay cả. Nhập lại nguyên bản xuất = "không đổi" (so cây JSON đã chuẩn hoá, không tăng `config_version`).
+
+**Tương thích**: gói cũ chỉ có hãng / serial / tên / ngày vẫn tạo máy `ZK_ADMS` luôn tắt như trước; cột mới để trống = giữ nguyên. `ZK_TCP`, `WEBSOCKET`, `MQTT` chưa tạo được bằng file / AI (chỉ sửa `driverConfig` của máy có sẵn).
+
+**Cách đọc dữ liệu mở rộng** (mọi nguồn: đẩy, gọi vào, WebSocket, MQTT, file, ô thử): `filters` (≤ 5, `EQ | NE | IN | NOT_IN | EXISTS | NOT_EXISTS`, bản ghi không thoả bị bỏ qua và không tính lỗi), `codeFallbackFields` (≤ 3), `codeStripLeadingZeros`, `codePrefix` / `codeSuffix`. Không dùng biểu thức chính quy.
+
+**Chưa làm**: nhãn "Chưa nhập mật khẩu" + nút nhập mật khẩu ở thẻ máy (cần duyệt ảnh; API đã trả `pendingSecret`); tạo ZK_TCP / WebSocket / MQTT bằng file; trường tuỳ chỉnh lưu kèm lượt quẹt (hiện chỉ dùng để lọc / chọn mã); kiểm chứng trên máy thật.

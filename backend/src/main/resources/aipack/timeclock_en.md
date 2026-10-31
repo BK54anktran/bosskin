@@ -1,0 +1,348 @@
+### Custom time clocks (`timeclock_device`) — JSON configuration
+
+"Custom" (CUSTOM) = any device that **pushes data** to BossKin (`tcDevice.mode` = `PUSH`, type `GENERIC`) or that BossKin **polls** on a schedule (`PULL`, type `HTTP_PULL`), with the reading rules (`tcDevice.mapping`) and call settings (`tcDevice.pull`) you declare. The same configuration fits any brand: just declare the right field names, time format, headers and filters.
+
+**Rules**
+1. `tcDevice.mapping` / `tcDevice.pull` / `tcDevice.driverConfig` are **JSON objects** (not strings) following the JSON Schema below. Keys that are not in the schema are **rejected**.
+2. **Never put passwords, tokens, ingest codes or API keys in the JSON as literals** — they are rejected. The user types passwords / tokens on the **Time Clocks** screen. A header that needs an API key uses a variable: `"X-Api-Key": "{password}"` or `"Authorization": "Bearer {token}"` (when `authType` is `NONE`).
+3. Existing data in the pack has secret-looking values **masked** as `********`. To keep a value, **omit the key** or leave `********` as is; never replace it with a guess.
+4. **Update = partial merge**: send only `tcDevice.id` plus the keys to change (e.g. `{"intervalSeconds": 60}`); keys you do not send are kept, including stored passwords / tokens. `null` removes a key. Headers merge by name.
+5. **New devices are always created disabled.** Push devices: the user clicks "Regenerate code" to get the receiving address. Polled devices with `authType` other than `NONE`: the user enters the password / token before it can be enabled. Changing the URL / login URL / username drops the stored password.
+6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), or write `GENERIC` / `HTTP_PULL` / `ZK_ADMS` directly. `ZK_ADMS` needs only a serial, no mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` cannot be created from JSON (only `tcDevice.driverConfig` of existing ones can be updated).
+7. Ask the user how the device returns data (a real sample record, the employee-code and time field names, the time format and time zone) before writing `mapping`. Do not guess.
+
+**JSON Schema**
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BossKin timeclock_device row",
+  "type": "object",
+  "properties": {
+    "tcDevice.id": {
+      "type": "string",
+      "description": "Id of an EXISTING device (from the current data). Present = update that device (rename-safe); absent = match by serial/name, else create."
+    },
+    "tcDevice.vendor": {
+      "enum": [
+        "ZK_ADMS",
+        "GENERIC",
+        "HTTP_PULL",
+        "CUSTOM"
+      ],
+      "description": "CUSTOM + tcDevice.mode: PUSH -> GENERIC, PULL -> HTTP_PULL. ZK_TCP / WEBSOCKET / MQTT cannot be created here (config of existing ones can be updated)."
+    },
+    "tcDevice.mode": {
+      "enum": [
+        "PUSH",
+        "PULL"
+      ]
+    },
+    "tcDevice.serialNo": {
+      "type": "string",
+      "description": "Required only for ZK_ADMS; cannot change after creation."
+    },
+    "tcDevice.name": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "tcDevice.active": {
+      "type": "string",
+      "description": "Ignored for new devices (always created disabled)."
+    },
+    "tcDevice.acceptFrom": {
+      "type": "string",
+      "format": "date"
+    },
+    "tcDevice.mapping": {
+      "$ref": "#/$defs/mapping"
+    },
+    "tcDevice.pull": {
+      "$ref": "#/$defs/pull"
+    },
+    "tcDevice.driverConfig": {
+      "type": "object",
+      "description": "ONLY to update ZK_TCP / WEBSOCKET / MQTT devices; no secrets."
+    }
+  },
+  "$defs": {
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "codeField",
+        "timeField"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "JSON",
+            "CSV",
+            "QUERY"
+          ],
+          "description": "QUERY (URL/form parameters) only for push devices."
+        },
+        "recordsPath": {
+          "type": "string",
+          "description": "JSON: dotted path to the array of records (empty = root)."
+        },
+        "codeField": {
+          "type": "string",
+          "description": "Employee code on the device: JSON dotted path / CSV column name or 1-based index / QUERY parameter name."
+        },
+        "timeField": {
+          "type": "string"
+        },
+        "dateField": {
+          "type": "string",
+          "description": "If date and time are separate fields."
+        },
+        "delimiter": {
+          "type": "string",
+          "description": "CSV: single character, \\t or WS (whitespace)."
+        },
+        "hasHeader": {
+          "type": "boolean",
+          "description": "CSV: false -> fields are 1-based column indexes."
+        },
+        "timeFormat": {
+          "type": "string",
+          "description": "ISO (default) | EPOCH_S | EPOCH_MS | a pattern such as dd/MM/yyyy HH:mm:ss"
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "COMPANY (default) | UTC | IANA name | +07:00"
+        },
+        "filters": {
+          "type": "array",
+          "maxItems": 5,
+          "description": "Keep only records matching ALL conditions (others are skipped silently).",
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "op"
+            ],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "op": {
+                "enum": [
+                  "EQ",
+                  "NE",
+                  "IN",
+                  "NOT_IN",
+                  "EXISTS",
+                  "NOT_EXISTS"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "EQ / NE"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "description": "IN / NOT_IN"
+              }
+            }
+          }
+        },
+        "codeFallbackFields": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string"
+          },
+          "description": "Used when codeField is empty in a record."
+        },
+        "codeStripLeadingZeros": {
+          "type": "boolean",
+          "description": "\"00012\" -> \"12\" to match the employee's timeclock code."
+        },
+        "codePrefix": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{0,8}$"
+        },
+        "codeSuffix": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{0,8}$"
+        }
+      }
+    },
+    "pull": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "http(s) URL; {placeholders} only in path / query, NEVER in the host or port. Do not put API keys in the URL."
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST"
+          ]
+        },
+        "headers": {
+          "type": "object",
+          "maxProperties": 10,
+          "description": "Custom headers; name [A-Za-z0-9-]{1,40}, value <= 300 chars. Header values that hold secrets must use {password} or {token}, e.g. \"X-Api-Key\": \"{password}\" (the real value is typed by the user in the app). Forbidden: Host, Content-Length, Connection, Transfer-Encoding, Cookie, Proxy-Authorization, Upgrade; Authorization only when authType is NONE.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "POST body, may use placeholders."
+        },
+        "authType": {
+          "enum": [
+            "NONE",
+            "BASIC",
+            "DIGEST",
+            "BEARER"
+          ],
+          "description": "The password / token itself is NEVER sent here: the user types it in the app."
+        },
+        "username": {
+          "type": "string",
+          "description": "BASIC / DIGEST only; no colon."
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 86400,
+          "description": "Sync interval (default 300)."
+        },
+        "windowMinutes": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 44640,
+          "description": "How far back each call asks for data (default 1440)."
+        },
+        "placeholderFormat": {
+          "type": "string",
+          "description": "Format of {from}/{to}; default yyyy-MM-dd'T'HH:mm:ss"
+        },
+        "placeholderZone": {
+          "type": "string"
+        },
+        "loginUrl": {
+          "type": "string",
+          "description": "Optional login call that returns a token used as {token}."
+        },
+        "loginMethod": {
+          "enum": [
+            "GET",
+            "POST"
+          ]
+        },
+        "loginBody": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Use {username} / {password}, never literal credentials."
+        },
+        "tokenPath": {
+          "type": "string",
+          "description": "Dotted path of the token in the login JSON response. Exactly one of tokenPath / tokenHeader."
+        },
+        "tokenHeader": {
+          "type": "string"
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "maxPages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    }
+  }
+}
+```
+
+**Example — push device (PUSH)**
+
+```json
+{
+  "tcDevice.vendor": "CUSTOM",
+  "tcDevice.mode": "PUSH",
+  "tcDevice.name": "Máy kho (đẩy qua HTTP)",
+  "tcDevice.acceptFrom": "2026-11-01",
+  "tcDevice.mapping": {
+    "format": "JSON",
+    "recordsPath": "data.records",
+    "codeField": "userId",
+    "timeField": "checkTime",
+    "timeFormat": "yyyy-MM-dd HH:mm:ss",
+    "filters": [
+      {
+        "field": "eventType",
+        "op": "IN",
+        "values": [
+          "IN",
+          "OUT"
+        ]
+      }
+    ],
+    "codeStripLeadingZeros": true
+  }
+}
+```
+
+**Example — polled device (PULL)**
+
+```json
+{
+  "tcDevice.vendor": "CUSTOM",
+  "tcDevice.mode": "PULL",
+  "tcDevice.name": "Máy văn phòng (gọi vào máy)",
+  "tcDevice.acceptFrom": "2026-11-01",
+  "tcDevice.mapping": {
+    "format": "JSON",
+    "recordsPath": "records",
+    "codeField": "employeeNo",
+    "timeField": "time",
+    "timeFormat": "ISO"
+  },
+  "tcDevice.pull": {
+    "url": "https://192.168.1.50/api/events?from={from}&to={to}",
+    "method": "GET",
+    "authType": "BEARER",
+    "headers": {
+      "Accept": "application/json",
+      "X-Api-Key": "{password}"
+    },
+    "intervalSeconds": 120,
+    "windowMinutes": 1440
+  }
+}
+```
+
+**Example — partial update of an existing device (everything else is kept, including the password)**
+
+```json
+{
+  "tcDevice.id": "17",
+  "tcDevice.pull": {
+    "intervalSeconds": 60
+  }
+}
+```

@@ -103,24 +103,38 @@ final class DescriptorSection implements AiPackSection {
     }
 
     /** Một dòng ví dụ (khoá cột → ví dụ) cho phần "Định dạng trả về". */
-    Map<String, String> exampleRow(Locale loc) {
-        Map<String, String> o = new LinkedHashMap<>();
+    Map<String, Object> exampleRow(Locale loc) {
+        Map<String, Object> o = new LinkedHashMap<>();
         for (UniversalExcelService.TableColumn c : excel.exportTable(desc.type(), 0L, 0L, Map.of(), loc, false, true, 0).columns()) {
             if (c.importable() && !c.example().isEmpty()) o.put(c.key(), c.example());
         }
+        unpackJsonCells(o);
         return o;
     }
 
     private static final Set<String> SENSITIVE_KEYS = Set.of("dependent.taxCode", "dependent.identityNo", "employee.identityCard",
         "employee.bankAccount", "employee.taxCode", "employee.socialInsuranceNo");
 
-    private static Map<String, String> maskSensitive(Map<String, String> row) {
-        Map<String, String> out = new LinkedHashMap<>(row);
+    private static Map<String, Object> maskSensitive(Map<String, String> row) {
+        Map<String, Object> out = new LinkedHashMap<>(row);
         for (String k : SENSITIVE_KEYS) {
-            String v = out.get(k);
-            if (v != null && !v.isEmpty()) out.put(k, com.bosskin.core.SensitiveData.mask(v));
+            Object v = out.get(k);
+            if (v instanceof String sv && !sv.isEmpty()) out.put(k, com.bosskin.core.SensitiveData.mask(sv));
         }
+        unpackJsonCells(out);
         return out;
+    }
+
+    /** Ô cấu hình JSON (chuỗi) → đối tượng JSON lồng nhau, để AI đọc / viết trực tiếp; chuỗi không phải JSON giữ nguyên. */
+    static void unpackJsonCells(Map<String, Object> row) {
+        for (String k : AiPackRegistry.JSON_COLUMNS) {
+            Object v = row.get(k);
+            if (!(v instanceof String sv) || sv.isBlank()) continue;
+            try {
+                com.fasterxml.jackson.databind.JsonNode n = Json.MAPPER.readTree(sv);
+                if (n != null && n.isObject()) row.put(k, n);
+            } catch (Exception ignore) { /* giữ chuỗi */ }
+        }
     }
 
     static String featureOfType(String type) {
