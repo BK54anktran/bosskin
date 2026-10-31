@@ -92,8 +92,8 @@ TOPICS = [
     {
         'slug': 'ket-noi-may-cham-cong',
         'title': 'Kết nối máy chấm công vân tay, khuôn mặt | BossKin',
-        'description': 'BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và những giới hạn cần biết.',
-        'h1': 'Kết nối máy chấm công vào BossKin: cách nhận lượt quẹt và giới hạn cần biết',
+        'description': 'BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và xem lịch sử đồng bộ.',
+        'h1': 'Kết nối máy chấm công vào BossKin: cách nhận lượt quẹt vào bảng công',
         'published': '2026-10-31',
         'modified': '2026-10-31',
     },
@@ -191,8 +191,8 @@ EN = {
     'ket-noi-may-cham-cong': {
         'slug': 'connect-time-clock-devices',
         'title': 'Connect fingerprint and face time clocks | BossKin',
-        'description': 'BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing, and the limits.',
-        'h1': 'Connecting time clocks to BossKin: how punches arrive and the limits to know',
+        'description': 'BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing and sync history.',
+        'h1': 'Connecting time clocks to BossKin: how punches reach the timesheet',
     },
 }
 

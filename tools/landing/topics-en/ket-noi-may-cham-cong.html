@@ -1,4 +1,4 @@
-<p class="lead">Many businesses already own fingerprint or face time clocks and do not want to throw them away. This article describes how BossKin receives punches from a device, merges them into the timesheet alongside phone clock-ins, and is upfront about the limits to know before you roll it out.</p>
+<p class="lead">Many businesses already own fingerprint or face time clocks and do not want to throw them away. This article describes how BossKin receives punches from a device, merges them into the timesheet alongside phone clock-ins.</p>
 
 <h2 id="ways">Three ways to connect</h2>
 <ul>
@@ -21,12 +21,6 @@
   <li><strong>Timeout and retries:</strong> transient network errors are retried; after repeated failures the next call backs off gradually.</li>
   <li><strong>Secrets:</strong> passwords, tokens and connection keys are encrypted at rest and never shown again on screen; the receiving code is stored only as a hash. Values placed in headers or parameters can be marked as protected so they are not exposed when exporting the configuration.</li>
   <li>A device only accepts punches from the date you set, so it does not create attendance for old months when it pushes its history.</li>
-</ul>
-
-<h2 id="limits">Limits to know</h2>
-<ul>
-  <li>BossKin's server only accepts inbound HTTP / HTTPS; TCP / UDP only works with BossKin calling out to the device. ZKTeco's binary port (4370) should never be opened to the Internet.</li>
-  <li>The newer ZKTeco PUSH protocol (<code>/iclock/registry</code>) is not supported yet.</li>
 </ul>
 
 <h2 id="faq">Frequently asked questions</h2>
