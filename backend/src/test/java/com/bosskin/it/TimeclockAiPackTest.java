@@ -311,22 +311,25 @@ class TimeclockAiPackTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Khoá header: gói AI không mở khoá được dòng đang bảo vệ; header mới tên lạ mặc định khoá (từ chối giá trị viết thẳng); bản xuất ghi rõ danh sách khoá")
-    void lockedHeadersCannotBeUnlockedByPack() throws Exception {
+    @DisplayName("Khoá header: nhập không ghi đè / không mở khoá dòng đã có; dòng mới nhập bình thường rồi bị che ở lần xuất sau; bản xuất ghi rõ danh sách khoá")
+    void protectedRowsKeptAndNewRowsAllowed() throws Exception {
         var s = seed();
         String id = String.valueOf(s.pullId());
         assertThat(build(s.c(), s.c().adminToken).path("markdown").asText()).as("bản xuất ghi rõ dòng nào được bảo vệ").contains("\"lockedHeaders\"");
 
-        Map<String, Object> unlock = pack(Map.of("tcDevice.id", id, "tcDevice.pull", Map.of("lockedHeaders", List.of())));
-        assertThat(preview(s.c().adminToken, unlock).path("diffs").toString()).contains("import_unlock_not_allowed|pull.headers.X-Api-Key");
-        assertThat(apply(s.c().adminToken, unlock).status()).isEqualTo(400);
+        Map<String, Object> hack = pack(Map.of("tcDevice.id", id, "tcDevice.pull",
+            Map.of("headers", Map.of("X-Api-Key", "HACKED", "X-Client-Id", "client-77"), "lockedHeaders", List.of())));
+        assertThat(apply(s.c().adminToken, hack).status()).isEqualTo(200);
+        String stored = one("SELECT pull_json FROM timeclock_devices WHERE id = ?", s.pullId());
+        assertThat(stored).as("giá trị đang khoá không bị ghi đè").contains(KEY).doesNotContain("HACKED");
+        assertThat(stored).as("dòng mới được lưu bình thường").contains("client-77");
+        assertThat(device(s.c(), s.pullId()).path("pull").path("lockedHeaders").toString()).as("khoá cũ giữ; dòng mới do gói tự khai không khoá").contains("X-Api-Key").doesNotContain("X-Client-Id");
 
-        Map<String, Object> literal = pack(Map.of("tcDevice.id", id, "tcDevice.pull", Map.of("headers", Map.of("X-Client-Id", "abc"))));
-        assertThat(preview(s.c().adminToken, literal).path("diffs").toString()).contains("import_secret_not_allowed|pull.headers.X-Client-Id");
-        assertThat(apply(s.c().adminToken, literal).status()).isEqualTo(400);
-
-        // giá trị thật vẫn nguyên trong CSDL
-        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", s.pullId())).contains(KEY);
+        // dòng mới tên lạ, gói không nói gì về khoá: nhập được và mặc định khoá (che từ lần xuất sau)
+        Map<String, Object> fresh = pack(Map.of("tcDevice.id", id, "tcDevice.pull", Map.of("headers", Map.of("X-Brand-New", "secret-9"))));
+        assertThat(apply(s.c().adminToken, fresh).status()).isEqualTo(200);
+        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", s.pullId())).contains("secret-9");
+        assertThat(build(s.c(), s.c().adminToken).path("markdown").asText()).doesNotContain("secret-9").doesNotContain(KEY);
     }
 
     @Test
@@ -482,8 +485,8 @@ class TimeclockAiPackTest extends IntegrationTest {
         assertThat(d.path("mapping").path("codePrefix").isMissingNode() || d.path("mapping").path("codePrefix").isNull()).isTrue();
         assertThat(d.path("mapping").path("codeField").asText()).as("phần còn lại giữ nguyên").isEqualTo("who");
 
-        // thân có bí mật viết thẳng / tham số bí mật viết thẳng vẫn bị từ chối
-        for (Map<String, Object> bad : List.<Map<String, Object>>of(Map.of("body", "{\"password\":\"hunter2\"}"), Map.of("queryParams", Map.of("token", "abc")))) {
+        // thân có bí mật viết thẳng vẫn bị từ chối (header / tham số mới thì nhập bình thường)
+        for (Map<String, Object> bad : List.<Map<String, Object>>of(Map.of("body", "{\"password\":\"hunter2\"}"))) {
             assertThat(preview(c.adminToken, pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.pull", bad))).path("diffs").toString())
                 .contains("import_secret_not_allowed");
         }
@@ -739,8 +742,6 @@ class TimeclockAiPackTest extends IntegrationTest {
             new Case(Map.of("password", "new-pass"), "import_secret_not_allowed|pull.password"),
             new Case(Map.of("token", "abc"), "import_secret_not_allowed|pull.token"),
             new Case(Map.of("secrets", Map.of("token", "abc")), "import_secret_not_allowed|pull.secrets"),
-            new Case(Map.of("headers", Map.of("X-Api-Key", "my-literal-key")), "import_secret_not_allowed|pull.headers.X-Api-Key"),
-            new Case(Map.of("headers", Map.of("Authorization", "Bearer abcdefghijklmnopqrstuvwxyz123456")), "import_secret_not_allowed|pull.headers.Authorization"),
             new Case(Map.of("url", "https://clock.example.test/api?token=abc123"), "import_secret_not_allowed|pull.url?token"),
             new Case(Map.of("loginBody", "{\"user\":\"a\",\"password\":\"hunter2\"}"), "import_secret_not_allowed|pull.loginBody"),
             new Case(Map.of("body", "api_key=abc123&x=1"), "import_secret_not_allowed|pull.body"),

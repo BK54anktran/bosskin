@@ -96,8 +96,7 @@ class TimeclockConfigIoTest {
     @Test
     @DisplayName("Nhập: giá trị bí mật viết thẳng bị từ chối; dùng {password} / {token} hoặc dấu che thì được")
     void importLiterals() throws Exception {
-        assertThatThrownBy(() -> TimeclockConfigIo.checkPullLiterals(obj("{\"headers\":{\"X-Api-Key\":\"abcdef\"}}"), null))
-            .hasMessageContaining("import_secret_not_allowed|pull.headers.X-Api-Key");
+        TimeclockConfigIo.checkPullLiterals(obj("{\"headers\":{\"X-Api-Key\":\"abcdef\"}}"), null); // dòng mới nhập bình thường
         assertThatThrownBy(() -> TimeclockConfigIo.checkPullLiterals(obj("{\"url\":\"https://a.b/x?token=abc\"}"), null))
             .hasMessageContaining("import_secret_not_allowed|pull.url?token");
         assertThatThrownBy(() -> TimeclockConfigIo.checkPullLiterals(obj("{\"loginBody\":\"{\\\"password\\\":\\\"hunter2\\\"}\"}"), null))
@@ -146,8 +145,6 @@ class TimeclockConfigIoTest {
         TimeclockConfigIo.resolveMarks(mergedQ, curQ);
         assertThat(mergedQ.path("queryParams").path("api_key").asText()).isEqualTo("OLDK");
         assertThat(mergedQ.path("queryParams").path("limit").asText()).isEqualTo("9");
-        assertThatThrownBy(() -> TimeclockConfigIo.checkPullLiterals(obj("{\"queryParams\":{\"token\":\"abc\"}}"), null))
-            .hasMessageContaining("import_secret_not_allowed|pull.queryParams.token");
         ObjectNode fresh = obj("{\"headers\":{\"X-New\":\"" + TimeclockConfigIo.MARK + "\"}}");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(fresh, current)).hasMessageContaining("import_secret_marker|pull.headers.X-New");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(obj("{\"url\":\"https://a.b?k=" + TimeclockConfigIo.MARK + "\"}"), null))
@@ -275,26 +272,24 @@ class TimeclockConfigIoTest {
     }
 
     @Test
-    @DisplayName("Nhập: gói AI chỉ được khoá thêm, không mở khoá dòng đang được bảo vệ; dòng mới có tên lạ mặc định khoá (từ chối giá trị viết thẳng), trừ khi gói tự khai không khoá")
-    void importCannotUnlock() throws Exception {
+    @DisplayName("Nhập: dòng đã có và đang khoá giữ nguyên giá trị + khoá (không báo lỗi); dòng mới thêm nhập bình thường, tên lạ mặc định khoá")
+    void importKeepsExistingProtectedAndAllowsNew() throws Exception {
         ObjectNode cur = obj("{\"headers\":{\"X-Api-Key\":\"K\",\"Accept\":\"a/b\"},\"lockedHeaders\":[\"X-Api-Key\"]}");
-        assertThatThrownBy(() -> TimeclockConfigIo.checkPullLiterals(obj("{\"lockedHeaders\":[]}"), cur))
-            .hasMessageContaining("import_unlock_not_allowed|pull.headers.X-Api-Key");
-        // giữ nguyên danh sách / không gửi danh sách: được; thêm khoá cho dòng đang mở: được
-        TimeclockConfigIo.checkPullLiterals(obj("{\"lockedHeaders\":[\"X-Api-Key\",\"Accept\"]}"), cur);
-        TimeclockConfigIo.checkPullLiterals(obj("{\"headers\":{\"Accept\":\"b/c\"}}"), cur);
-        // dòng mới: tên lạ + giá trị viết thẳng bị từ chối khi gói không nói gì; được khi gói liệt kê danh sách khoá mà không có tên đó
-        assertThatThrownBy(() -> TimeclockConfigIo.checkPullLiterals(obj("{\"headers\":{\"X-Client-Id\":\"abc\"}}"), cur))
-            .hasMessageContaining("import_secret_not_allowed|pull.headers.X-Client-Id");
-        TimeclockConfigIo.checkPullLiterals(obj("{\"headers\":{\"X-Client-Id\":\"abc\"},\"lockedHeaders\":[\"X-Api-Key\"]}"), cur);
-        // dấu che và biến luôn hợp lệ
-        TimeclockConfigIo.checkPullLiterals(obj("{\"headers\":{\"X-Api-Key\":\"" + TimeclockConfigIo.MARK + "\",\"X-Id\":\"{token}\"}}"), cur);
-
-        // gộp: danh sách khoá hiệu lực được ghi vào bản đã gộp, dòng mới theo mặc định
-        ObjectNode patch = obj("{\"headers\":{\"X-New\":\"{token}\",\"Content-Type\":\"application/json\"}}");
+        ObjectNode patch = obj("{\"headers\":{\"X-Api-Key\":\"HACK\",\"Accept\":\"b/c\",\"X-Client-Id\":\"abc\"},\"lockedHeaders\":[]}");
+        TimeclockConfigIo.checkPullLiterals(patch, cur); // giá trị viết thẳng ở header / tham số không còn bị từ chối
         ObjectNode merged = TimeclockConfigIo.merge(cur, patch);
+        TimeclockConfigIo.keepProtected(merged, cur);
         TimeclockConfigIo.settleLocks(merged, patch, cur);
-        assertThat(merged.path("lockedHeaders").toString()).isEqualTo("[\"X-Api-Key\",\"X-New\"]");
+        assertThat(merged.path("headers").path("X-Api-Key").asText()).as("giá trị đang khoá không bị ghi đè").isEqualTo("K");
+        assertThat(merged.path("headers").path("Accept").asText()).as("dòng không khoá sửa bình thường").isEqualTo("b/c");
+        assertThat(merged.path("headers").path("X-Client-Id").asText()).as("dòng mới nhập bình thường").isEqualTo("abc");
+        assertThat(merged.path("lockedHeaders").toString()).as("khoá cũ giữ, gói không mở được; gói tự khai danh sách rỗng nên dòng mới không khoá")
+            .isEqualTo("[\"X-Api-Key\"]");
+        // không có danh sách trong gói: dòng mới tên lạ mặc định khoá
+        ObjectNode p2 = obj("{\"headers\":{\"X-New\":\"v\",\"Content-Type\":\"application/json\"}}");
+        ObjectNode m2 = TimeclockConfigIo.merge(cur, p2);
+        TimeclockConfigIo.settleLocks(m2, p2, cur);
+        assertThat(m2.path("lockedHeaders").toString()).isEqualTo("[\"X-Api-Key\",\"X-New\"]");
     }
 
     private static TimeclockPull pullWith(Map<String, String> headers, java.util.List<String> locked) {
