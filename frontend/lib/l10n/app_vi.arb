@@ -1576,6 +1576,7 @@
   ,"holidayTemplateAdminHint": "Danh sách mặc định cho mọi công ty. Công ty đã tự chỉnh năm nào thì giữ bản riêng của năm đó."
   ,"holidayEmpty": "Chưa có ngày lễ trong năm này"
   ,"rotationSkipHolidays": "Bỏ qua ngày lễ (không xếp ca vào ngày nghỉ lễ)"
+  ,"rotationSkipRestDays": "Bỏ qua ngày nghỉ theo lịch làm việc (không tính vào chuỗi ca)"
   ,"standardDaysFromCalendar": "Công chuẩn theo lịch làm việc"
   ,"standardDaysFromCalendarHint": "Đếm ngày làm trong kỳ theo lịch tuần của phòng ban (nửa ngày = 0,5), ngày lễ có lương vẫn tính. Tắt để dùng số cố định."
   ,"workCalendarWeekTitle": "Lịch làm việc trong tuần"

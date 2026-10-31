@@ -1573,6 +1573,7 @@
   ,"holidayTemplateAdminHint": "Default list for every company. A company that has customized a year keeps its own list for that year."
   ,"holidayEmpty": "No holidays this year"
   ,"rotationSkipHolidays": "Skip holidays (no shifts on holiday days off)"
+  ,"rotationSkipRestDays": "Skip days off in the work calendar (not counted in the rotation)"
   ,"standardDaysFromCalendar": "Standard days from work calendar"
   ,"standardDaysFromCalendarHint": "Counts working days in the period from the department's weekly calendar (half day = 0.5); paid holidays still count. Turn off to use a fixed number."
   ,"workCalendarWeekTitle": "Weekly work calendar"

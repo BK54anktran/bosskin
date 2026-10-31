@@ -333,6 +333,7 @@ class _GenerateDialogState extends State<_GenerateDialog> {
   int _startOffset = 0;
   int _stagger = 0;
   bool _skipHolidays = true;
+  bool _skipRestDays = false;
   bool _isLoading = true;
   bool _isRunning = false;
 
@@ -378,7 +379,8 @@ class _GenerateDialogState extends State<_GenerateDialog> {
           to: _fmt.format(_to),
           startOffset: _startOffset,
           staggerPerEmployee: _stagger,
-          skipHolidays: _skipHolidays);
+          skipHolidays: _skipHolidays,
+          skipRestDays: _skipRestDays);
       if (mounted) Navigator.pop(context, res);
     } catch (e) {
       if (mounted) {
@@ -451,6 +453,14 @@ class _GenerateDialogState extends State<_GenerateDialog> {
             value: _skipHolidays,
             onChanged: (v) => setState(() => _skipHolidays = v ?? false),
             title: Text(s.rotationSkipHolidays),
+          ),
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _skipRestDays,
+            onChanged: (v) => setState(() => _skipRestDays = v ?? false),
+            title: Text(s.rotationSkipRestDays),
           ),
           TextField(
             controller: _searchCtrl,
