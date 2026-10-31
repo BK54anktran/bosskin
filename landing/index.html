@@ -126,6 +126,9 @@
   .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
   h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
   p, li, summary { text-wrap: pretty; }
+  .role p, .step p { text-wrap: balance; }
+  .role:has(.ic), .step { text-align: center; }
+  .role:has(.ic) .ic, .step::before { margin-inline: auto; }
   h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.01em; }
   .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .lead { color: var(--muted); font-size: 18px; max-width: 62ch; }
@@ -640,7 +643,7 @@
       <div class="role"><div class="ic" style="background:var(--amber)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
         <h3>Quản lý phòng ban</h3><p>Xếp ca, duyệt đơn nghỉ và sửa giờ cho người mình quản lý trực tiếp ngay trên điện thoại.</p></div>
       <div class="role"><div class="ic" style="background:var(--sky)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-        <h3>Nhân viên</h3><p>Chấm công, xin nghỉ, đổi ca, xem số dư phép, phiếu lương, hợp đồng và giấy tờ của mình — chỉ với chiếc điện thoại.</p></div>
+        <h3>Nhân viên</h3><p>Chấm công, xin nghỉ, đổi ca, xem phiếu lương và giấy tờ của mình ngay trên điện thoại.</p></div>
     </div>
   </div>
 </section>
