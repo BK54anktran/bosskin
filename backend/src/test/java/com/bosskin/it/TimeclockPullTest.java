@@ -577,6 +577,25 @@ class TimeclockPullTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Bộ lọc + phân trang: trang đầy toàn bản ghi bị lọc loại vẫn tính là trang đầy (bị cắt) và làm mốc nhích — không mất các lượt chấm công phía sau")
+    void filtersDoNotHidePageFullness() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/bio", "method", "POST", "intervalSeconds", 3600, "pageSize", 3, "maxPages", 1,
+            "placeholderFormat", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "placeholderZone", "UTC",
+            "body", "{\"Query\":{\"limit\":{pageSize},\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}]}}"));
+        // chỉ nhận bản ghi có mã loại sự kiện 4102 VÀ có người dùng; 4 dòng đầu không có người dùng nên bị bộ lọc loại ngay ở trang đầu
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "mapping",
+            Map.of("format", "JSON", "recordsPath", "EventCollection.rows", "codeField", "user_id.user_id", "timeField", "datetime", "timeFormat", "ISO",
+                "filters", List.of(Map.of("field", "user_id.user_id", "op", "EXISTS"))))).expectOk();
+        for (int i = 0; i < 6; i++) {
+            poll(s);
+            if (jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()) >= 4) break;
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()))
+            .as("4 lượt chấm công phía sau 4 sự kiện bị lọc loại: " + seen).isEqualTo(4);
+    }
+
+    @Test
     @DisplayName("Thử lại: lỗi tạm thời (503) được thử lại tức thì theo maxRetries; hết lượt thì lỗi, đếm lỗi liên tiếp và hẹn gọi lại sớm (30 s) thay vì chờ cả chu kỳ; thành công thì đếm về 0")
     void retriesAndBackoff() throws Exception {
         String base = start();

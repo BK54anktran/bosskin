@@ -339,6 +339,7 @@ public class TimeclockPullService {
         int pageSize = cfg.getPageSize() == null ? 0 : cfg.getPageSize();
         int maxPages = pageSize == 0 ? 1 : (cfg.getMaxPages() == null ? 10 : cfg.getMaxPages());
         List<TimeclockMappingParser.Row> rows = new java.util.ArrayList<>();
+        LocalDateTime[] readLastAt = new LocalDateTime[1]; // giờ lớn nhất của MỌI bản ghi đọc được (kể cả bản ghi bị lọc loại)
         boolean truncated = false;
         for (int page = 1; page <= maxPages; page++) {
             vars.put("page", String.valueOf(page));
@@ -350,14 +351,17 @@ public class TimeclockPullService {
             String body = cfg.getBody() == null ? null : substituteBody(cfg.getBody(), vars);
             String text = sendWithRetry(uri, method, cfg, body, vars, password, deadlineNanos).body();
             List<TimeclockMappingParser.Row> got;
+            TimeclockMappingParser.Stats stats = new TimeclockMappingParser.Stats();
             try {
-                got = TimeclockMappingParser.parse(mapping, text, null, zone, MAX_ROWS_TOTAL);
+                got = TimeclockMappingParser.parse(mapping, text, null, null, zone, MAX_ROWS_TOTAL, stats);
             } catch (ResponseStatusException e) {
                 throw new ConnectorException("body_invalid");
             }
             rows.addAll(got);
-            if (pageSize == 0 || got.size() < pageSize) {
-                truncated = pageSize == 0 && got.size() >= MAX_ROWS_TOTAL;
+            if (stats.lastAt != null && (readLastAt[0] == null || stats.lastAt.isAfter(readLastAt[0]))) readLastAt[0] = stats.lastAt;
+            // Trang đầy tính theo số bản ghi ĐỌC ĐƯỢC (trước bộ lọc), không theo số còn lại sau lọc
+            if (pageSize == 0 || stats.read < pageSize) {
+                truncated = pageSize == 0 && stats.read >= MAX_ROWS_TOTAL;
                 break;
             }
             // trang đầy: còn có thể còn dữ liệu — hết số trang / dòng / thời gian thì tính là bị cắt
@@ -365,9 +369,8 @@ public class TimeclockPullService {
         }
         List<TimeclockPunchService.Incoming> punches = new java.util.ArrayList<>();
         int invalid = 0;
-        LocalDateTime lastAt = null;
+        LocalDateTime lastAt = readLastAt[0];
         for (TimeclockMappingParser.Row r : rows) {
-            if (r.at() != null && (lastAt == null || r.at().isAfter(lastAt))) lastAt = r.at(); // mọi dòng có giờ, kể cả dòng không dùng được
             if (r.valid()) punches.add(new TimeclockPunchService.Incoming(r.code(), r.at(), r.raw()));
             else invalid++;
         }

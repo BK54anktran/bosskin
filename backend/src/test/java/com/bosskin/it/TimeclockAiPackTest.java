@@ -369,12 +369,12 @@ class TimeclockAiPackTest extends IntegrationTest {
         }
         assertThat(checked).as("số ví dụ đã kiểm (PUSH, PULL, WebSocket, sửa một phần, HYBRID, SOCKET, XML, TEXT × 2 ngôn ngữ)").isGreaterThanOrEqualTo(16);
 
-        for (String lang : List.of("vi", "en")) {
-            String prompt = api.post(s.c().adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("department"), "need", "x",
-                "includeMoney", false, "includePersonal", false)).expectOk().body().path("markdown").asText();
-            assertThat(prompt).as("lời nhắc chỉ cho AI cách xử lý khi gói thiếu phần cần dùng").contains("tạo lại gói");
-            break;
-        }
+        String vi = api.post(s.c().adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("department"), "need", "x",
+            "includeMoney", false, "includePersonal", false)).expectOk().body().path("markdown").asText();
+        assertThat(vi).as("lời nhắc tiếng Việt chỉ cho AI cách xử lý khi gói thiếu phần cần dùng").contains("tạo lại gói");
+        String en = api.call(org.springframework.http.HttpMethod.POST, s.c().adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("department"),
+            "need", "x", "includeMoney", false, "includePersonal", false), Map.of("Accept-Language", "en")).expectOk().body().path("markdown").asText();
+        assertThat(en).as("lời nhắc tiếng Anh").contains("regenerate the pack");
     }
 
     @Test

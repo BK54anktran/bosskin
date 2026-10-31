@@ -53,6 +53,29 @@ public final class TimeclockMappingParser {
         public boolean valid() { return error == null; }
     }
 
+    /**
+     * Số liệu về MỌI bản ghi đọc được trong một lần phân tích, tính TRƯỚC bộ lọc: {@code read} = số bản ghi, {@code lastAt} = giờ lớn nhất đọc được
+     * (kể cả bản ghi bị bộ lọc loại hoặc thiếu mã). Phân trang cần số liệu này — nếu chỉ đếm bản ghi còn lại sau lọc thì một trang đầy toàn bản ghi bị loại
+     * trông như trang cuối và các bản ghi phía sau bị bỏ sót.
+     */
+    public static final class Stats {
+        public int read;
+        public LocalDateTime lastAt;
+    }
+
+    private static void note(Stats stats, TimeclockMapping m, java.util.function.Function<String, String> get, ZoneId company) {
+        if (stats == null) return;
+        String t = get.apply(m.getTimeField());
+        String d = m.getDateField() == null ? null : get.apply(m.getDateField());
+        if (t == null || t.isBlank() || (m.getDateField() != null && (d == null || d.isBlank()))) return;
+        try {
+            LocalDateTime at = parseTime(m, d == null ? t.trim() : d.trim() + " " + t.trim(), company);
+            if (at.getYear() >= 2000 && at.getYear() <= 2100 && (stats.lastAt == null || at.isAfter(stats.lastAt))) stats.lastAt = at;
+        } catch (RuntimeException ignored) {
+            // giờ không đọc được: không góp vào giờ cuối
+        }
+    }
+
     // ── Kiểm tra cấu hình ──────────────────────────────────────────────
 
     /** Chuẩn hoá (điền mặc định) và kiểm tra; sai thì 400 {@code error.timeclock.mapping_invalid|<lý do>}. */
@@ -261,15 +284,20 @@ public final class TimeclockMappingParser {
      * (tên không phân biệt hoa thường). Không có header (file, gọi vào máy, WebSocket, MQTT) thì trường như vậy coi là không có giá trị.
      */
     public static List<Row> parse(TimeclockMapping m, String body, Map<String, String> params, Map<String, String> headers, ZoneId company, int maxRows) {
+        return parse(m, body, params, headers, company, maxRows, null);
+    }
+
+    /** Như trên, kèm {@link Stats} (số bản ghi và giờ cuối đọc được trước bộ lọc) cho phân trang. */
+    public static List<Row> parse(TimeclockMapping m, String body, Map<String, String> params, Map<String, String> headers, ZoneId company, int maxRows, Stats stats) {
         return switch (m.getFormat()) {
-            case TimeclockMapping.JSON -> parseJson(m, body, headers, company, maxRows);
-            case TimeclockMapping.XML -> parseTree(m, xmlToTree(body), headers, company, maxRows);
-            case TimeclockMapping.TEXT -> parseText(m, body, headers, company, maxRows);
+            case TimeclockMapping.JSON -> parseJson(m, body, headers, company, maxRows, stats);
+            case TimeclockMapping.XML -> parseTree(m, xmlToTree(body), headers, company, maxRows, stats);
+            case TimeclockMapping.TEXT -> parseText(m, body, headers, company, maxRows, stats);
             case TimeclockMapping.QUERY -> {
                 Row r = record(m, 1, params == null ? Map.of() : params, headers, company);
                 yield r == null ? List.<Row>of() : List.of(r);
             }
-            default -> parseRows(m, splitLines(body, m), headers, company, maxRows);
+            default -> parseRows(m, splitLines(body, m), headers, company, maxRows, stats);
         };
     }
 
@@ -288,10 +316,10 @@ public final class TimeclockMappingParser {
 
     /** Dòng đã tách ô (file Excel, hoặc văn bản đã tách). Dòng đầu là tiêu đề khi {@code hasHeader}. */
     public static List<Row> parseRows(TimeclockMapping m, List<List<String>> table, ZoneId company, int maxRows) {
-        return parseRows(m, table, null, company, maxRows);
+        return parseRows(m, table, null, company, maxRows, null);
     }
 
-    static List<Row> parseRows(TimeclockMapping m, List<List<String>> table, Map<String, String> headers, ZoneId company, int maxRows) {
+    static List<Row> parseRows(TimeclockMapping m, List<List<String>> table, Map<String, String> headers, ZoneId company, int maxRows, Stats stats) {
         List<Row> out = new ArrayList<>();
         if (table.isEmpty()) return out;
         boolean header = Boolean.TRUE.equals(m.getHasHeader());
@@ -312,6 +340,8 @@ public final class TimeclockMappingParser {
                 int ci = header ? col(head, f) : (DIGITS.matcher(f.trim()).matches() ? Integer.parseInt(f.trim()) - 1 : -1);
                 return cell(cells, ci);
             };
+            if (stats != null) stats.read++;
+            note(stats, m, get, company);
             if (!passes(m, get)) continue;
             out.add(build(i + 1, codeOf(m, get), get.apply(m.getTimeField()), m.getDateField() == null ? null : get.apply(m.getDateField()), raw, m, company));
         }
@@ -322,18 +352,18 @@ public final class TimeclockMappingParser {
         return spec != null && !isHeaderField(spec) && col(head, spec) < 0;
     }
 
-    private static List<Row> parseJson(TimeclockMapping m, String body, Map<String, String> headers, ZoneId company, int maxRows) {
+    private static List<Row> parseJson(TimeclockMapping m, String body, Map<String, String> headers, ZoneId company, int maxRows, Stats stats) {
         JsonNode root;
         try {
             root = JSON.readTree(body == null ? "" : body);
         } catch (JsonProcessingException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.body_invalid");
         }
-        return parseTree(m, root, headers, company, maxRows);
+        return parseTree(m, root, headers, company, maxRows, stats);
     }
 
     /** Đọc cây dữ liệu (JSON, hoặc XML đã đổi sang cây) theo {@code recordsPath} và các đường dẫn chấm. */
-    private static List<Row> parseTree(TimeclockMapping m, JsonNode root, Map<String, String> headers, ZoneId company, int maxRows) {
+    private static List<Row> parseTree(TimeclockMapping m, JsonNode root, Map<String, String> headers, ZoneId company, int maxRows, Stats stats) {
         if (root == null || root.isMissingNode() || root.isNull()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.body_invalid");
         JsonNode records = m.getRecordsPath() == null ? root : walk(root, m.getRecordsPath());
         List<Row> out = new ArrayList<>();
@@ -345,11 +375,11 @@ public final class TimeclockMappingParser {
             int i = 0;
             for (JsonNode n : records) {
                 if (out.size() >= maxRows) break;
-                Row r = jsonRecord(m, ++i, n, headers, company);
+                Row r = jsonRecord(m, ++i, n, headers, company, stats);
                 if (r != null) out.add(r); // null = bị bộ lọc loại, không tính là lỗi
             }
         } else {
-            Row r = jsonRecord(m, 1, records, headers, company);
+            Row r = jsonRecord(m, 1, records, headers, company, stats);
             if (r != null) out.add(r);
         }
         return out;
@@ -426,7 +456,7 @@ public final class TimeclockMappingParser {
 
     // ── TEXT (cột cố định / khoá=giá trị) ──────────────────────────────
 
-    private static List<Row> parseText(TimeclockMapping m, String body, Map<String, String> headers, ZoneId company, int maxRows) {
+    private static List<Row> parseText(TimeclockMapping m, String body, Map<String, String> headers, ZoneId company, int maxRows, Stats stats) {
         List<Row> out = new ArrayList<>();
         if (body == null) return out;
         if (body.startsWith("﻿")) body = body.substring(1);
@@ -451,6 +481,8 @@ public final class TimeclockMappingParser {
                 Map<String, String> kv = keyValues(raw, m.getDelimiter());
                 get = f -> f == null ? null : isHeaderField(f) ? headerValue(headers, f) : get(kv, f.trim());
             }
+            if (stats != null) stats.read++;
+            note(stats, m, get, company);
             if (!passes(m, get)) continue;
             out.add(build(n, codeOf(m, get), get.apply(m.getTimeField()), m.getDateField() == null ? null : get.apply(m.getDateField()),
                 raw.substring(0, Math.min(raw.length(), 255)), m, company));
@@ -470,11 +502,13 @@ public final class TimeclockMappingParser {
         return kv;
     }
 
-    private static Row jsonRecord(TimeclockMapping m, int line, JsonNode n, Map<String, String> headers, ZoneId company) {
+    private static Row jsonRecord(TimeclockMapping m, int line, JsonNode n, Map<String, String> headers, ZoneId company, Stats stats) {
+        if (stats != null) stats.read++;
         String raw = n.toString();
         raw = raw.substring(0, Math.min(raw.length(), 255));
         if (!n.isObject()) return new Row(line, null, null, raw, "error.timeclock.row_missing_field");
         java.util.function.Function<String, String> get = f -> f == null ? null : isHeaderField(f) ? headerValue(headers, f) : text(walk(n, f));
+        note(stats, m, get, company);
         if (!passes(m, get)) return null;
         return build(line, codeOf(m, get), get.apply(m.getTimeField()), m.getDateField() == null ? null : get.apply(m.getDateField()), raw, m, company);
     }
