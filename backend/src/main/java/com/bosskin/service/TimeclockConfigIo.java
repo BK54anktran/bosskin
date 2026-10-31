@@ -41,12 +41,12 @@ public final class TimeclockConfigIo {
 
     /** Khoá được phép ở cấu hình cách đọc dữ liệu (phải khớp các trường của {@link TimeclockMapping}; có test đối chiếu). */
     public static final Set<String> MAPPING_KEYS = Set.of("format", "recordsPath", "codeField", "timeField", "dateField", "delimiter",
-        "hasHeader", "timeFormat", "timeZone", "filters", "codeFallbackFields", "codeStripLeadingZeros", "codePrefix", "codeSuffix");
+        "hasHeader", "textLayout", "timeFormat", "timeZone", "filters", "codeFallbackFields", "codeStripLeadingZeros", "codePrefix", "codeSuffix");
 
     /** Khoá được phép ở cấu hình gọi vào máy — KHÔNG có {@code password} (phải khớp {@link TimeclockPull} trừ mật khẩu; có test đối chiếu). */
     public static final Set<String> PULL_KEYS = Set.of("url", "method", "headers", "body", "authType", "username", "intervalSeconds",
         "windowMinutes", "queryParams", "placeholderFormat", "placeholderZone", "loginUrl", "loginMethod", "loginBody", "tokenPath", "tokenHeader",
-        "pageSize", "maxPages", "lockedHeaders", "lockedParams");
+        "pageSize", "maxPages", "lockedHeaders", "lockedParams", "timeoutSeconds", "maxRetries");
 
     /** Tên khoá JSON (so không phân biệt hoa thường) mang giá trị bí mật: không được đưa vào JSON nhập. */
     private static final Set<String> SECRET_KEYS = Set.of("password", "passwd", "pwd", "secret", "secrets", "ingesttoken", "ingesttokenhash",

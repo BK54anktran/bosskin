@@ -118,7 +118,7 @@ class TimeclockMappingParserTest {
     @DisplayName("Cấu hình sai bị từ chối: định dạng lạ, mẫu giờ hỏng, múi giờ lạ, cột không phải số khi không có tiêu đề")
     void invalidMappings() {
         TimeclockMapping bad = new TimeclockMapping();
-        bad.setFormat("XML"); bad.setCodeField("a"); bad.setTimeField("b");
+        bad.setFormat("YAML"); bad.setCodeField("a"); bad.setTimeField("b");
         assertThatThrownBy(() -> TimeclockMappingParser.normalize(bad)).hasMessageContaining("mapping_invalid|format");
         assertThatThrownBy(() -> m("JSON", "a", "b", "yyyy-QQQQQQ-zz-bogus{")).hasMessageContaining("mapping_invalid|timeFormat");
         TimeclockMapping tz = new TimeclockMapping();
@@ -143,4 +143,94 @@ class TimeclockMappingParserTest {
             .isEqualTo("error.timeclock.row_invalid_time");
         assertThat(mp.getHasHeader()).isTrue();
     }
+
+    // ── XML ────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("XML: phần tử lặp, thuộc tính @tên, phần tử con lồng nhau, bỏ qua chú thích; bộ lọc và ghép ngày + giờ dùng chung với JSON")
+    void xmlRecords() {
+        TimeclockMapping x = new TimeclockMapping();
+        x.setFormat("XML"); x.setRecordsPath("Events.Event"); x.setCodeField("@pin"); x.setTimeField("Time"); x.setTimeFormat("yyyy-MM-dd HH:mm:ss");
+        TimeclockMapping.Filter f = new TimeclockMapping.Filter(); f.setField("Type"); f.setOp("EQ"); f.setValue("IN"); x.setFilters(List.of(f));
+        TimeclockMapping mp = TimeclockMappingParser.normalize(x);
+        String xml = "<?xml version=\"1.0\"?><!-- chú thích --><Events><Event pin=\"1001\"><Time>2026-11-02 07:58:03</Time><Type>IN</Type></Event>"
+            + "<Event pin=\"1002\"><Time>2026-11-02 08:01:00</Time><Type>OUT</Type></Event><Event pin=\"1003\"><Time>2026-11-02 08:05:09</Time><Type>IN</Type></Event></Events>";
+        List<Row> rows = parse(mp, xml);
+        assertThat(rows).extracting(Row::code).containsExactly("1001", "1003");
+        assertThat(rows.get(0).at()).isEqualTo(LocalDateTime.of(2026, 11, 2, 7, 58, 3));
+
+        // một bản ghi duy nhất (không lặp) vẫn đọc được; phần tử vừa có thuộc tính vừa có chữ → #text
+        TimeclockMapping one = new TimeclockMapping();
+        one.setFormat("XML"); one.setRecordsPath("Punch"); one.setCodeField("User.@id"); one.setTimeField("At.#text"); one.setTimeFormat("ISO");
+        List<Row> r1 = parse(TimeclockMappingParser.normalize(one), "<Punch><User id=\"77\"/><At zone=\"x\">2026-11-02T09:00:00</At></Punch>");
+        assertThat(r1).hasSize(1);
+        assertThat(r1.get(0).code()).isEqualTo("77");
+        assertThat(r1.get(0).at()).isEqualTo(LocalDateTime.of(2026, 11, 2, 9, 0));
+
+        // thiếu đường dẫn bản ghi → báo lỗi dòng, không ném
+        TimeclockMapping miss = new TimeclockMapping();
+        miss.setFormat("XML"); miss.setRecordsPath("Nope.Event"); miss.setCodeField("a"); miss.setTimeField("b");
+        assertThat(parse(TimeclockMappingParser.normalize(miss), xml).get(0).error()).contains("records_not_found");
+    }
+
+    @Test
+    @DisplayName("XML an toàn: DOCTYPE / thực thể (XXE, billion laughs), XML sai cú pháp, quá sâu bị từ chối; nội dung file hệ thống không lọt ra")
+    void xmlIsSafe() {
+        TimeclockMapping mp = TimeclockMappingParser.normalize(xmlMapping());
+        String xxe = "<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><Events><Event pin=\"&e;\"><Time>2026-11-02 07:58:03</Time></Event></Events>";
+        assertThatThrownBy(() -> parse(mp, xxe)).isInstanceOf(ResponseStatusException.class).hasMessageContaining("body_invalid").satisfies(e -> assertThat(e.getMessage()).doesNotContain("root:"));
+        String laughs = "<?xml version=\"1.0\"?><!DOCTYPE l [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]><Events><Event pin=\"&b;\"/></Events>";
+        assertThatThrownBy(() -> parse(mp, laughs)).hasMessageContaining("body_invalid");
+        assertThatThrownBy(() -> parse(mp, "<Events><Event>")).hasMessageContaining("body_invalid");
+        assertThatThrownBy(() -> parse(mp, "")).hasMessageContaining("body_invalid");
+        StringBuilder deep = new StringBuilder();
+        for (int i = 0; i < 60; i++) deep.append("<a>");
+        assertThatThrownBy(() -> parse(mp, deep.toString())).hasMessageContaining("body_invalid");
+    }
+
+    private static TimeclockMapping xmlMapping() {
+        TimeclockMapping x = new TimeclockMapping();
+        x.setFormat("XML"); x.setRecordsPath("Events.Event"); x.setCodeField("@pin"); x.setTimeField("Time"); x.setTimeFormat("yyyy-MM-dd HH:mm:ss");
+        return x;
+    }
+
+    // ── TEXT ───────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("TEXT cột cố định: khoảng ký tự a-b (từ 1); dòng ngắn thiếu cột báo lỗi dòng; khoảng sai bị từ chối")
+    void textFixedWidth() {
+        TimeclockMapping x = new TimeclockMapping();
+        x.setFormat("TEXT"); x.setTextLayout("FIXED"); x.setCodeField("1-6"); x.setTimeField("8-26"); x.setTimeFormat("yyyy-MM-dd HH:mm:ss");
+        TimeclockMapping mp = TimeclockMappingParser.normalize(x);
+        List<Row> rows = parse(mp, "001001 2026-11-02 07:58:03 IN\n001002 2026-11-02 08:01:00 OUT\n\n0010\n");
+        assertThat(rows).hasSize(3);
+        assertThat(rows.get(0).code()).isEqualTo("001001");
+        assertThat(rows.get(1).at()).isEqualTo(LocalDateTime.of(2026, 11, 2, 8, 1));
+        assertThat(rows.get(2).error()).contains("row_missing_field");
+        x.setCodeField("0-3");
+        assertThatThrownBy(() -> TimeclockMappingParser.normalize(x)).hasMessageContaining("char_range");
+        x.setCodeField("6-1");
+        assertThatThrownBy(() -> TimeclockMappingParser.normalize(x)).hasMessageContaining("char_range");
+        x.setCodeField("abc");
+        assertThatThrownBy(() -> TimeclockMappingParser.normalize(x)).hasMessageContaining("char_range");
+    }
+
+    @Test
+    @DisplayName("TEXT khoá=giá trị: cặp ngăn bởi dấu / khoảng trắng, khoá không phân biệt hoa thường, cặp thiếu dấu = bị bỏ; bộ lọc và tiền tố mã dùng chung")
+    void textKeyValue() {
+        TimeclockMapping x = new TimeclockMapping();
+        x.setFormat("TEXT"); x.setDelimiter(";"); x.setCodeField("PIN"); x.setTimeField("time"); x.setTimeFormat("EPOCH_S"); x.setCodePrefix("NV");
+        TimeclockMapping.Filter f = new TimeclockMapping.Filter(); f.setField("state"); f.setOp("NE"); f.setValue("9"); x.setFilters(List.of(f));
+        TimeclockMapping mp = TimeclockMappingParser.normalize(x);
+        assertThat(mp.getTextLayout()).isEqualTo("KEYVALUE");
+        List<Row> rows = parse(mp, "pin=1001;Time=1793581083;state=1;junk\nPIN=1002;time=1793581200;state=9\nPIN=1003;time=1793581300;state=0\n");
+        assertThat(rows).extracting(Row::code).containsExactly("NV1001", "NV1003");
+
+        TimeclockMapping ws = new TimeclockMapping();
+        ws.setFormat("TEXT"); ws.setCodeField("uid"); ws.setTimeField("t"); ws.setTimeFormat("ISO");
+        List<Row> w = parse(TimeclockMappingParser.normalize(ws), "uid=5  t=2026-11-02T07:00:00\tx=1\n");
+        assertThat(w).hasSize(1);
+        assertThat(w.get(0).code()).isEqualTo("5");
+    }
+
 }

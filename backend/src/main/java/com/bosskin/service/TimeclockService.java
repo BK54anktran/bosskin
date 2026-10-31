@@ -176,6 +176,7 @@ public class TimeclockService {
                 if (in.getCodeStripLeadingZeros() == null) in.setCodeStripLeadingZeros(oldMap.getCodeStripLeadingZeros());
                 if (in.getCodePrefix() == null) in.setCodePrefix(oldMap.getCodePrefix());
                 if (in.getCodeSuffix() == null) in.setCodeSuffix(oldMap.getCodeSuffix());
+                if (in.getTextLayout() == null) in.setTextLayout(oldMap.getTextLayout());
             }
             d.setMappingJson(TimeclockGenericService.writeMapping(TimeclockMappingParser.normalize(in)));
         }
@@ -621,7 +622,7 @@ public class TimeclockService {
             .mapping(TimeclockGenericService.readMapping(d.getMappingJson())).hasToken(d.getIngestTokenHash() != null)
             .pendingSecret(isPendingSecret(d))
             .pull(TimeclockConfigIo.screenView(TimeclockPullService.readPull(d.getPullJson()))).pullHasSecret(d.getPullSecret() != null)
-            .pullLastAt(d.getPullLastAt()).pullLastError(d.getPullLastError())
+            .pullLastAt(d.getPullLastAt()).pullLastError(d.getPullLastError()).consecutiveFailures(d.getPullFailCount())
             .driverConfig(readJson(d.getDriverJson())).secretsSet(secretNames(d.getSecretsJson()))
             .configVersion(d.getConfigVersion()).configUpdatedAt(d.getConfigUpdatedAt())
             .lastSyncOkAt(d.getLastSyncOkAt()).lastErrorAt(d.getLastErrorAt()).lastEventAt(d.getLastEventAt()).build();

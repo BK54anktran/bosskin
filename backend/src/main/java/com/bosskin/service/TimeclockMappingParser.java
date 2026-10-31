@@ -7,6 +7,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
+
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
+import java.io.StringReader;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -18,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -51,13 +60,14 @@ public final class TimeclockMappingParser {
         if (in == null) throw bad("missing");
         TimeclockMapping m = new TimeclockMapping();
         String format = up(in.getFormat());
-        if (!List.of(TimeclockMapping.JSON, TimeclockMapping.CSV, TimeclockMapping.QUERY).contains(format)) throw bad("format");
+        if (!List.of(TimeclockMapping.JSON, TimeclockMapping.CSV, TimeclockMapping.QUERY, TimeclockMapping.XML, TimeclockMapping.TEXT).contains(format)) throw bad("format");
         m.setFormat(format);
         m.setRecordsPath(path(in.getRecordsPath(), "recordsPath", false));
         m.setCodeField(path(in.getCodeField(), "codeField", true));
         m.setTimeField(path(in.getTimeField(), "timeField", true));
         m.setDateField(path(in.getDateField(), "dateField", false));
         normalizeExtras(in, m);
+        if (TimeclockMapping.TEXT.equals(format)) normalizeText(in, m);
         if (TimeclockMapping.CSV.equals(format)) {
             String d = in.getDelimiter();
             if (d == null || d.isEmpty()) d = ",";
@@ -89,6 +99,31 @@ public final class TimeclockMappingParser {
         }
         m.setTimeZone(tz);
         return m;
+    }
+
+    private static final Pattern RANGE = Pattern.compile("^(\\d{1,4})-(\\d{1,4})$");
+    private static final int MAX_LINE_CHARS = 4000;
+
+    /** TEXT: kiểu cột cố định ({@code a-b}) hoặc cặp {@code khoá=giá trị}; KHÔNG dùng biểu thức chính quy do người dùng nhập. */
+    private static void normalizeText(TimeclockMapping in, TimeclockMapping m) {
+        String layout = in.getTextLayout() == null || in.getTextLayout().isBlank() ? TimeclockMapping.KEYVALUE : up(in.getTextLayout());
+        if (!layout.equals(TimeclockMapping.FIXED) && !layout.equals(TimeclockMapping.KEYVALUE)) throw bad("textLayout");
+        m.setTextLayout(layout);
+        if (layout.equals(TimeclockMapping.FIXED)) {
+            java.util.List<String> fields = new ArrayList<>(java.util.Arrays.asList(m.getCodeField(), m.getTimeField(), m.getDateField()));
+            if (m.getCodeFallbackFields() != null) fields.addAll(m.getCodeFallbackFields());
+            if (m.getFilters() != null) m.getFilters().forEach(f -> fields.add(f.getField()));
+            for (String f : fields) {
+                if (f == null || isHeaderField(f)) continue;
+                Matcher r = RANGE.matcher(f.trim());
+                if (!r.matches() || Integer.parseInt(r.group(1)) < 1 || Integer.parseInt(r.group(1)) > Integer.parseInt(r.group(2))) throw bad("char_range");
+            }
+        } else {
+            String d = in.getDelimiter();
+            if (d == null || d.isEmpty()) d = "WS";
+            if (!d.equalsIgnoreCase("WS") && !d.equals("\\t") && d.length() != 1) throw bad("delimiter");
+            m.setDelimiter(d.equalsIgnoreCase("WS") ? "WS" : d.equals("\\t") ? "\t" : d);
+        }
     }
 
     private static final int MAX_FILTERS = 5;
@@ -228,6 +263,8 @@ public final class TimeclockMappingParser {
     public static List<Row> parse(TimeclockMapping m, String body, Map<String, String> params, Map<String, String> headers, ZoneId company, int maxRows) {
         return switch (m.getFormat()) {
             case TimeclockMapping.JSON -> parseJson(m, body, headers, company, maxRows);
+            case TimeclockMapping.XML -> parseTree(m, xmlToTree(body), headers, company, maxRows);
+            case TimeclockMapping.TEXT -> parseText(m, body, headers, company, maxRows);
             case TimeclockMapping.QUERY -> {
                 Row r = record(m, 1, params == null ? Map.of() : params, headers, company);
                 yield r == null ? List.<Row>of() : List.of(r);
@@ -292,6 +329,11 @@ public final class TimeclockMappingParser {
         } catch (JsonProcessingException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.body_invalid");
         }
+        return parseTree(m, root, headers, company, maxRows);
+    }
+
+    /** Đọc cây dữ liệu (JSON, hoặc XML đã đổi sang cây) theo {@code recordsPath} và các đường dẫn chấm. */
+    private static List<Row> parseTree(TimeclockMapping m, JsonNode root, Map<String, String> headers, ZoneId company, int maxRows) {
         if (root == null || root.isMissingNode() || root.isNull()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.body_invalid");
         JsonNode records = m.getRecordsPath() == null ? root : walk(root, m.getRecordsPath());
         List<Row> out = new ArrayList<>();
@@ -311,6 +353,121 @@ public final class TimeclockMappingParser {
             if (r != null) out.add(r);
         }
         return out;
+    }
+
+    // ── XML ────────────────────────────────────────────────────────────
+
+    private static final int XML_MAX_DEPTH = 32;
+    private static final int XML_MAX_ELEMENTS = 200_000;
+
+    private static XMLInputFactory xmlFactory() {
+        XMLInputFactory f = XMLInputFactory.newFactory();
+        f.setProperty(XMLInputFactory.SUPPORT_DTD, false);                 // bỏ DOCTYPE: không có thực thể tự khai báo (billion laughs)
+        f.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false); // không đọc file / URL ngoài (XXE)
+        f.setProperty(XMLInputFactory.IS_REPLACING_ENTITY_REFERENCES, false);
+        try { f.setProperty("http://javax.xml.XMLConstants/property/accessExternalDTD", ""); } catch (IllegalArgumentException ignored) { /* bản cài đặt khác */ }
+        try { f.setProperty("http://javax.xml.XMLConstants/property/accessExternalSchema", ""); } catch (IllegalArgumentException ignored) { /* bản cài đặt khác */ }
+        return f;
+    }
+
+    /**
+     * XML → cây giống JSON để dùng chung đường dẫn chấm: phần tử → đối tượng (thuộc tính ở khoá {@code @tên}, chữ ở {@code #text} khi còn con / thuộc tính),
+     * phần tử chỉ có chữ → giá trị chữ, phần tử lặp → mảng; khoá gốc là tên phần tử gốc. Sai cú pháp, có DOCTYPE / thực thể, quá sâu hoặc quá nhiều phần tử → 400 {@code body_invalid}.
+     */
+    static JsonNode xmlToTree(String xml) {
+        if (xml == null || xml.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.body_invalid");
+        if (xml.startsWith("﻿")) xml = xml.substring(1);
+        XMLStreamReader r = null;
+        try {
+            r = xmlFactory().createXMLStreamReader(new StringReader(xml));
+            java.util.ArrayDeque<ObjectNode> stack = new java.util.ArrayDeque<>();
+            java.util.ArrayDeque<StringBuilder> texts = new java.util.ArrayDeque<>();
+            java.util.ArrayDeque<String> names = new java.util.ArrayDeque<>();
+            ObjectNode result = JSON.createObjectNode();
+            int elements = 0;
+            while (r.hasNext()) {
+                int ev = r.next();
+                switch (ev) {
+                    case XMLStreamConstants.DTD, XMLStreamConstants.ENTITY_REFERENCE -> throw new XMLStreamException("dtd");
+                    case XMLStreamConstants.START_ELEMENT -> {
+                        if (++elements > XML_MAX_ELEMENTS || stack.size() >= XML_MAX_DEPTH) throw new XMLStreamException("limit");
+                        ObjectNode o = JSON.createObjectNode();
+                        for (int i = 0; i < r.getAttributeCount(); i++) o.put("@" + r.getAttributeLocalName(i), r.getAttributeValue(i));
+                        stack.push(o);
+                        texts.push(new StringBuilder());
+                        names.push(r.getLocalName());
+                    }
+                    case XMLStreamConstants.CHARACTERS, XMLStreamConstants.CDATA, XMLStreamConstants.SPACE -> {
+                        if (!texts.isEmpty() && texts.peek().length() < MAX_BODY_BYTES) texts.peek().append(r.getText());
+                    }
+                    case XMLStreamConstants.END_ELEMENT -> {
+                        ObjectNode o = stack.pop();
+                        String text = texts.pop().toString().trim();
+                        String name = names.pop();
+                        JsonNode value;
+                        if (o.isEmpty()) value = TextNode.valueOf(text);
+                        else { if (!text.isEmpty()) o.put("#text", text); value = o; }
+                        ObjectNode parent = stack.isEmpty() ? result : stack.peek();
+                        JsonNode existing = parent.get(name);
+                        if (existing == null) parent.set(name, value);
+                        else if (existing.isArray()) ((com.fasterxml.jackson.databind.node.ArrayNode) existing).add(value);
+                        else parent.set(name, JSON.createArrayNode().add(existing).add(value));
+                    }
+                    default -> { /* chú thích, lệnh xử lý: bỏ qua */ }
+                }
+            }
+            return result;
+        } catch (XMLStreamException | RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.body_invalid");
+        } finally {
+            if (r != null) try { r.close(); } catch (XMLStreamException ignored) { /* đóng im lặng */ }
+        }
+    }
+
+    // ── TEXT (cột cố định / khoá=giá trị) ──────────────────────────────
+
+    private static List<Row> parseText(TimeclockMapping m, String body, Map<String, String> headers, ZoneId company, int maxRows) {
+        List<Row> out = new ArrayList<>();
+        if (body == null) return out;
+        if (body.startsWith("﻿")) body = body.substring(1);
+        boolean fixed = TimeclockMapping.FIXED.equals(m.getTextLayout());
+        int n = 0;
+        for (String line : body.split("\\r?\\n")) {
+            n++;
+            if (out.size() >= maxRows) break;
+            if (line.isBlank()) continue;
+            String raw = line.length() > MAX_LINE_CHARS ? line.substring(0, MAX_LINE_CHARS) : line;
+            java.util.function.Function<String, String> get;
+            if (fixed) {
+                get = f -> {
+                    if (f == null) return null;
+                    if (isHeaderField(f)) return headerValue(headers, f);
+                    Matcher rg = RANGE.matcher(f.trim());
+                    if (!rg.matches()) return null;
+                    int a = Integer.parseInt(rg.group(1)) - 1, b = Math.min(Integer.parseInt(rg.group(2)), raw.length());
+                    return a >= raw.length() ? null : raw.substring(a, b).trim();
+                };
+            } else {
+                Map<String, String> kv = keyValues(raw, m.getDelimiter());
+                get = f -> f == null ? null : isHeaderField(f) ? headerValue(headers, f) : get(kv, f.trim());
+            }
+            if (!passes(m, get)) continue;
+            out.add(build(n, codeOf(m, get), get.apply(m.getTimeField()), m.getDateField() == null ? null : get.apply(m.getDateField()),
+                raw.substring(0, Math.min(raw.length(), 255)), m, company));
+        }
+        return out;
+    }
+
+    /** Dòng gồm các cặp {@code khoá=giá trị} ngăn bởi {@code delimiter} ({@code WS} = khoảng trắng / tab); cặp không có dấu {@code =} bị bỏ. Khoá không phân biệt hoa thường khi tra. */
+    private static Map<String, String> keyValues(String line, String delimiter) {
+        Map<String, String> kv = new java.util.LinkedHashMap<>();
+        String[] parts = delimiter == null || delimiter.equals("WS") ? line.trim().split("\\s+") : line.split(Pattern.quote(delimiter), -1);
+        for (String part : parts) {
+            int eq = part.indexOf('=');
+            if (eq <= 0) continue;
+            kv.putIfAbsent(part.substring(0, eq).trim(), part.substring(eq + 1).trim());
+        }
+        return kv;
     }
 
     private static Row jsonRecord(TimeclockMapping m, int line, JsonNode n, Map<String, String> headers, ZoneId company) {

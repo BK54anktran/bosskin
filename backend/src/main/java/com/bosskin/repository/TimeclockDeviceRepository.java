@@ -49,6 +49,7 @@ public interface TimeclockDeviceRepository extends JpaRepository<TimeclockDevice
     @org.springframework.transaction.annotation.Transactional
     @org.springframework.data.jpa.repository.Query("UPDATE TimeclockDevice d SET d.pullLastAt = :at, d.pullLastError = :err, d.pullNextAt = :next, "
         + "d.pullCursor = COALESCE(:cursor, d.pullCursor), "
+        + "d.pullFailCount = CASE WHEN :ok = true THEN 0 ELSE d.pullFailCount + 1 END, "
         + "d.lastSyncOkAt = CASE WHEN :ok = true THEN :at ELSE d.lastSyncOkAt END, "
         + "d.lastErrorAt = CASE WHEN :err IS NULL THEN d.lastErrorAt ELSE :at END, "
         + "d.lastSeenAt = CASE WHEN :ok = true THEN :seen ELSE d.lastSeenAt END WHERE d.id = :id")
