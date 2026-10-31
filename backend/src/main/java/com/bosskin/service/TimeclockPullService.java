@@ -63,6 +63,7 @@ public class TimeclockPullService {
     public static final String SECRET_PURPOSE = "timeclock-pull";
     private static final ObjectMapper OM = new ObjectMapper();
     private static final Pattern HEADER_NAME = Pattern.compile("^[A-Za-z0-9-]{1,40}$");
+    private static final Pattern PARAM_NAME = Pattern.compile("^[A-Za-z0-9_.\\-\\[\\]]{1,40}$");
     private static final Set<String> FORBIDDEN_HEADERS = Set.of("host", "authorization", "content-length", "connection",
         "transfer-encoding", "cookie", "proxy-authorization", "upgrade");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(from|to|fromEpoch|toEpoch|username|password|token|page|offset|pageSize)}");
@@ -112,6 +113,15 @@ public class TimeclockPullService {
                         || v.length() > 300 || v.contains("\n") || v.contains("\r")) throw bad("headers");
             }
             p.setHeaders(Map.copyOf(in.getHeaders()));
+        }
+        if (in.getQueryParams() != null && !in.getQueryParams().isEmpty()) {
+            if (in.getQueryParams().size() > 10) throw bad("queryParams");
+            for (var e : in.getQueryParams().entrySet()) {
+                String k = e.getKey() == null ? "" : e.getKey().trim();
+                String v = e.getValue() == null ? "" : e.getValue();
+                if (!PARAM_NAME.matcher(k).matches() || v.length() > 300 || v.contains("\n") || v.contains("\r")) throw bad("queryParams");
+            }
+            p.setQueryParams(new java.util.TreeMap<>(in.getQueryParams()));
         }
         if (in.getBody() != null && in.getBody().length() > 2000) throw bad("body");
         p.setBody(in.getBody() == null || in.getBody().isBlank() ? null : in.getBody());
@@ -226,6 +236,8 @@ public class TimeclockPullService {
         TimeclockPull p = normalize(in);
         // Đổi nơi gọi (địa chỉ, địa chỉ đăng nhập, tên đăng nhập) mà không gửi mật khẩu mới thì bỏ mật khẩu cũ: không để mật khẩu đã lưu đi theo địa chỉ mới
         TimeclockPull old = readPull(d.getPullJson());
+        // Màn hình cũ không biết tham số URL tuỳ chỉnh nên không gửi lại: không để lần lưu đó xoá mất (muốn xoá thì gửi đối tượng rỗng)
+        if (in.getQueryParams() == null && old != null) p.setQueryParams(old.getQueryParams());
         boolean noPassword = p.getPassword() == null || p.getPassword().isEmpty();
         if (old != null && noPassword && targetChanged(old, p)) {
             d.setPullSecret(null);
@@ -277,7 +289,7 @@ public class TimeclockPullService {
             vars.put("page", String.valueOf(page));
             vars.put("offset", String.valueOf((page - 1) * Math.max(pageSize, 0)));
             vars.put("pageSize", String.valueOf(pageSize));
-            URI uri = toUri(cfg.getUrl(), vars);
+            URI uri = toUri(cfg.getUrl(), vars, cfg.getQueryParams());
             net.check(uri);
             String method = cfg.getMethod() == null ? "GET" : cfg.getMethod();
             String body = cfg.getBody() == null ? null : substituteBody(cfg.getBody(), vars);
@@ -308,11 +320,45 @@ public class TimeclockPullService {
     private static final int MAX_ROWS_TOTAL = 20_000;
 
     private static URI toUri(String template, Map<String, String> vars) {
+        return toUri(template, vars, null);
+    }
+
+    /** Địa chỉ gọi: thay biến rồi nối tham số URL tuỳ chỉnh (tên và giá trị được mã hoá URL). */
+    static URI toUri(String template, Map<String, String> vars, Map<String, String> queryParams) {
         try {
-            return new URI(substitute(template, vars, true));
+            String base = substitute(template, vars, true);
+            if (queryParams != null && !queryParams.isEmpty()) {
+                int hash = base.indexOf('#');
+                String frag = hash >= 0 ? base.substring(hash) : "";
+                if (hash >= 0) base = base.substring(0, hash);
+                StringBuilder sb = new StringBuilder(base).append(base.contains("?") ? (base.endsWith("?") || base.endsWith("&") ? "" : "&") : "?");
+                boolean first = true;
+                for (var e : queryParams.entrySet()) {
+                    if (!first) sb.append('&');
+                    first = false;
+                    sb.append(URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)).append('=').append(encodeParamValue(e.getValue() == null ? "" : e.getValue(), vars));
+                }
+                base = sb.append(frag).toString();
+            }
+            return new URI(base);
         } catch (URISyntaxException e) {
             throw new ConnectorException("url");
         }
+    }
+
+    /** Giá trị tham số URL: phần chữ viết thẳng VÀ giá trị thay vào từ biến đều được mã hoá URL (một dấu {@code &} hay {@code #} không làm vỡ tham số). */
+    private static String encodeParamValue(String template, Map<String, String> vars) {
+        Matcher m = PLACEHOLDER.matcher(template);
+        StringBuilder sb = new StringBuilder();
+        int last = 0;
+        while (m.find()) {
+            sb.append(URLEncoder.encode(template.substring(last, m.start()), StandardCharsets.UTF_8));
+            String v = vars.get(m.group(1));
+            sb.append(URLEncoder.encode(v == null ? m.group() : v, StandardCharsets.UTF_8));
+            last = m.end();
+        }
+        sb.append(URLEncoder.encode(template.substring(last), StandardCharsets.UTF_8));
+        return sb.toString();
     }
 
     /** Bước đăng nhập: lấy token từ JSON phản hồi hoặc header phản hồi. */

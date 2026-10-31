@@ -166,7 +166,18 @@ public class TimeclockService {
         if (req.getActive() != null) d.setActive(req.getActive());
         if (req.getAcceptFrom() != null) d.setAcceptFrom(req.getAcceptFrom());
         if (req.getMapping() != null) {
-            d.setMappingJson(TimeclockGenericService.writeMapping(TimeclockMappingParser.normalize(req.getMapping())));
+            // Màn hình cũ không biết phần mở rộng (bộ lọc, mã dự phòng, chuẩn hoá mã) nên không gửi lại: không để lần lưu đó xoá mất
+            // (muốn xoá thì gửi giá trị rỗng: danh sách rỗng, false, chuỗi rỗng)
+            TimeclockMapping oldMap = TimeclockGenericService.readMapping(d.getMappingJson());
+            TimeclockMapping in = req.getMapping();
+            if (oldMap != null) {
+                if (in.getFilters() == null) in.setFilters(oldMap.getFilters());
+                if (in.getCodeFallbackFields() == null) in.setCodeFallbackFields(oldMap.getCodeFallbackFields());
+                if (in.getCodeStripLeadingZeros() == null) in.setCodeStripLeadingZeros(oldMap.getCodeStripLeadingZeros());
+                if (in.getCodePrefix() == null) in.setCodePrefix(oldMap.getCodePrefix());
+                if (in.getCodeSuffix() == null) in.setCodeSuffix(oldMap.getCodeSuffix());
+            }
+            d.setMappingJson(TimeclockGenericService.writeMapping(TimeclockMappingParser.normalize(in)));
         }
         if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
             requirePullMapping(d.getMappingJson());

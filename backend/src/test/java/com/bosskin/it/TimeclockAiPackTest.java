@@ -363,6 +363,104 @@ class TimeclockAiPackTest extends IntegrationTest {
         assertThat(enable.raw()).contains("error.timeclock.secret_missing");
     }
 
+    // ─── Thân yêu cầu, tham số URL, tương thích màn hình ──────────────
+
+    @Test
+    @DisplayName("Giữ cấu trúc khi che: thân yêu cầu chỉ che giá trị bí mật; tham số URL thêm / sửa / xoá từng cái; dấu che khôi phục đúng; màn hình cũ không xoá mất trường mới; xoá bằng null thật sự xoá")
+    void bodyStructureQueryParamsAndLegacyScreen() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> pull = new LinkedHashMap<>();
+        pull.put("url", "https://clock2.example.test/api/events");
+        pull.put("method", "POST");
+        pull.put("authType", "NONE");
+        pull.put("body", "{\"user\":\"admin\",\"password\":\"BODYPW-77\",\"from\":\"{from}\"}");
+        pull.put("queryParams", Map.of("limit", "500", "api_key", "QPSECRET-5"));
+        pull.put("intervalSeconds", 300);
+        long id = api.post(c.adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "HTTP_PULL", "name", "Máy thân yêu cầu", "mapping", MAPPING, "pull", pull)).expectOk().id();
+        String pullJsonBefore = one("SELECT pull_json FROM timeclock_devices WHERE id = ?", id);
+
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("timeclock_device"), "need", "",
+            "includeMoney", false, "includePersonal", false)).expectOk().body().path("markdown").asText();
+        assertThat(md).doesNotContain("BODYPW-77").doesNotContain("QPSECRET-5");
+        JsonNode exported = null;
+        Matcher m = Pattern.compile("(?s)```json\\n(.*?)\\n```").matcher(md);
+        while (m.find()) {
+            String block = m.group(1);
+            if (block.startsWith("{") && block.contains("\"tcDevice.id\"") && block.contains("Máy thân yêu cầu")) exported = OM.readTree("[" + block + "]").get(0);
+        }
+        assertThat(exported).isNotNull();
+        JsonNode p = exported.path("tcDevice.pull");
+        assertThat(p.path("body").asText()).as("cấu trúc thân còn nguyên, chỉ giá trị bí mật bị che")
+            .isEqualTo("{\"user\":\"admin\",\"password\":\"" + MARK + "\",\"from\":\"{from}\"}");
+        assertThat(p.path("queryParams").path("limit").asText()).isEqualTo("500");
+        assertThat(p.path("queryParams").path("api_key").asText()).isEqualTo(MARK);
+
+        // nhập lại nguyên bản xuất = không đổi, dữ liệu lưu còn nguyên
+        Map<String, Object> same = pack(exported);
+        assertThat(preview(c.adminToken, same).path("diffs").path("timeclock_device").toString()).isEqualTo("[]");
+        apply(c.adminToken, same).expectOk();
+        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", id)).isEqualTo(pullJsonBefore);
+
+        // sửa từng phần: đổi user trong thân (dấu che giữ mật khẩu), đổi / thêm / bỏ tham số
+        Map<String, Object> pull2 = new LinkedHashMap<>();
+        pull2.put("body", "{\"user\":\"boss\",\"password\":\"" + MARK + "\",\"from\":\"{from}\"}");
+        Map<String, Object> qp = new LinkedHashMap<>();
+        qp.put("limit", "1000");
+        qp.put("src", "hr");
+        pull2.put("queryParams", qp);
+        Map<String, Object> change = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.pull", pull2,
+            "tcDevice.mapping", Map.of("filters", List.of(Map.of("field", "type", "op", "EQ", "value", "IN")), "codePrefix", "NV")));
+        String summary = preview(c.adminToken, change).path("diffs").path("timeclock_device").get(0).path("summary").asText();
+        assertThat(summary).contains("pull.queryParams.limit:500→1000").contains("pull.queryParams.src:→hr").contains("pull.body:")
+            .doesNotContain("BODYPW-77").doesNotContain("QPSECRET-5");
+        apply(c.adminToken, change).expectOk();
+        JsonNode d = device(c, id);
+        assertThat(d.path("pull").path("body").asText()).isEqualTo("{\"user\":\"boss\",\"password\":\"BODYPW-77\",\"from\":\"{from}\"}");
+        assertThat(d.path("pull").path("queryParams").path("limit").asText()).isEqualTo("1000");
+        assertThat(d.path("pull").path("queryParams").path("src").asText()).isEqualTo("hr");
+        assertThat(d.path("pull").path("queryParams").path("api_key").asText()).as("khoá giữ nguyên theo dấu che").isEqualTo("QPSECRET-5");
+        assertThat(d.path("mapping").path("filters")).hasSize(1);
+
+        // màn hình cũ (không biết tham số URL / bộ lọc) lưu lại → các trường mới KHÔNG bị xoá
+        Map<String, Object> legacyPull = new LinkedHashMap<>();
+        legacyPull.put("url", "https://clock2.example.test/api/events");
+        legacyPull.put("method", "POST");
+        legacyPull.put("authType", "NONE");
+        legacyPull.put("body", "{\"user\":\"boss\",\"password\":\"BODYPW-77\",\"from\":\"{from}\"}");
+        legacyPull.put("intervalSeconds", 200);
+        api.put(c.adminToken, "/api/v1/timeclock/devices/" + id, Map.of("name", "Máy thân yêu cầu", "mapping", MAPPING, "pull", legacyPull)).expectOk();
+        d = device(c, id);
+        assertThat(d.path("pull").path("intervalSeconds").asInt()).isEqualTo(200);
+        assertThat(d.path("pull").path("queryParams").path("limit").asText()).as("màn hình cũ không xoá tham số URL").isEqualTo("1000");
+        assertThat(d.path("mapping").path("filters")).as("màn hình cũ không xoá bộ lọc").hasSize(1);
+        assertThat(d.path("mapping").path("codePrefix").asText()).isEqualTo("NV");
+
+        // xoá bằng null thì xoá thật: từng tham số, rồi toàn bộ tham số + bộ lọc + tiền tố
+        Map<String, Object> q1 = new LinkedHashMap<>();
+        q1.put("src", null);
+        apply(c.adminToken, pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.pull", Map.of("queryParams", q1)))).expectOk();
+        assertThat(device(c, id).path("pull").path("queryParams").has("src")).isFalse();
+        assertThat(device(c, id).path("pull").path("queryParams").has("limit")).isTrue();
+        Map<String, Object> qAll = new LinkedHashMap<>();
+        qAll.put("limit", null);
+        qAll.put("api_key", null);
+        Map<String, Object> mClear = new LinkedHashMap<>();
+        mClear.put("filters", null);
+        mClear.put("codePrefix", null);
+        apply(c.adminToken, pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.pull", Map.of("queryParams", qAll), "tcDevice.mapping", mClear))).expectOk();
+        d = device(c, id);
+        assertThat(d.path("pull").path("queryParams").isMissingNode() || d.path("pull").path("queryParams").isNull() || d.path("pull").path("queryParams").isEmpty()).isTrue();
+        assertThat(d.path("mapping").path("filters").isMissingNode() || d.path("mapping").path("filters").isNull() || d.path("mapping").path("filters").isEmpty()).isTrue();
+        assertThat(d.path("mapping").path("codePrefix").isMissingNode() || d.path("mapping").path("codePrefix").isNull()).isTrue();
+        assertThat(d.path("mapping").path("codeField").asText()).as("phần còn lại giữ nguyên").isEqualTo("who");
+
+        // thân có bí mật viết thẳng / tham số bí mật viết thẳng vẫn bị từ chối
+        for (Map<String, Object> bad : List.<Map<String, Object>>of(Map.of("body", "{\"password\":\"hunter2\"}"), Map.of("queryParams", Map.of("token", "abc")))) {
+            assertThat(preview(c.adminToken, pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.pull", bad))).path("diffs").toString())
+                .contains("import_secret_not_allowed");
+        }
+    }
+
     // ─── Tạo mới ───────────────────────────────────────────────────────
 
     @Test

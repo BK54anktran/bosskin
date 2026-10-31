@@ -306,12 +306,26 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         if (mapPatch != null) {
             TimeclockMapping curM = TimeclockGenericService.readMapping(e.getMappingJson());
             ObjectNode cur = curM == null ? null : TimeclockConfigIo.exportMapping(curM);
-            TimeclockMapping now = TimeclockMappingParser.normalize(read(TimeclockConfigIo.merge(cur, mapPatch), TimeclockMapping.class, "mapping"));
+            ObjectNode mergedMap = TimeclockConfigIo.merge(cur, mapPatch);
+            // Khoá bị bỏ (null) phải ghi rõ giá trị rỗng, nếu không TimeclockService coi là "không gửi" và giữ bản cũ (bảo vệ màn hình cũ)
+            clearRemoved(cur, mergedMap, "filters", "codeFallbackFields");
+            if (cur != null && cur.has("codeStripLeadingZeros") && !mergedMap.has("codeStripLeadingZeros")) mergedMap.put("codeStripLeadingZeros", false);
+            for (String k : new String[]{"codePrefix", "codeSuffix"}) if (cur != null && cur.has(k) && !mergedMap.has(k)) mergedMap.put(k, "");
+            TimeclockMapping now = TimeclockMappingParser.normalize(read(mergedMap, TimeclockMapping.class, "mapping"));
             if (pullType && TimeclockMapping.QUERY.equals(now.getFormat())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|pull_format");
             }
             List<String> diff = TimeclockConfigIo.diff("mapping", cur == null ? null : safeNormalizedMapping(curM), TimeclockConfigIo.exportMapping(now));
-            if (!diff.isEmpty()) { parts.addAll(diff); u.setMapping(now); }
+            if (!diff.isEmpty()) {
+                parts.addAll(diff);
+                // Gói AI gửi TRẠNG THÁI ĐẦY ĐỦ: phần mở rộng trống phải là giá trị rỗng tường minh (null = "không gửi" = giữ bản cũ theo quy tắc của màn hình cũ)
+                if (now.getFilters() == null) now.setFilters(new ArrayList<>());
+                if (now.getCodeFallbackFields() == null) now.setCodeFallbackFields(new ArrayList<>());
+                if (now.getCodeStripLeadingZeros() == null) now.setCodeStripLeadingZeros(false);
+                if (now.getCodePrefix() == null) now.setCodePrefix("");
+                if (now.getCodeSuffix() == null) now.setCodeSuffix("");
+                u.setMapping(now);
+            }
         }
         boolean secretLost = false;
         if (pullPatch != null) {
@@ -319,10 +333,12 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             ObjectNode curRaw = curP == null ? null : prunedRaw(curP);
             ObjectNode merged = TimeclockConfigIo.merge(curRaw, pullPatch);
             TimeclockConfigIo.resolveMarks(merged, curRaw);
+            clearRemoved(curRaw, merged, "queryParams");
             TimeclockPull now = TimeclockPullService.normalize(read(merged, TimeclockPull.class, "pull"));
             List<String> diff = TimeclockConfigIo.diff("pull", curP == null ? null : safeNormalizedPull(curP), TimeclockConfigIo.exportPull(now));
             if (!diff.isEmpty()) {
                 parts.addAll(diff);
+                if (now.getQueryParams() == null) now.setQueryParams(new java.util.TreeMap<>());
                 u.setPull(now);
                 secretLost = curP != null && TimeclockPullService.targetChanged(curP, now);
             }
@@ -341,6 +357,14 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         if (activeAfter && pendingAfter(e, u, secretLost)) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.secret_missing");
         if (!dryRun) service.updateImportedDevice(e.getId(), companyId, u, currentUserId());
         return String.join(",", parts);
+    }
+
+    /** Khoá mảng / đối tượng có ở bản đang lưu mà bản gộp bỏ mất → ghi rỗng tường minh (xoá thật, không bị hiểu là "không gửi"). */
+    private void clearRemoved(ObjectNode cur, ObjectNode merged, String... keys) {
+        for (String k : keys) {
+            if (cur == null || !cur.has(k) || merged.has(k)) continue;
+            merged.set(k, cur.get(k).isArray() ? mapper.createArrayNode() : mapper.createObjectNode());
+        }
     }
 
     private static boolean pendingAfter(TimeclockDevice e, TimeclockDTO.DeviceUpsert u, boolean secretLost) {
