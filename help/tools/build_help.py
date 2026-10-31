@@ -237,6 +237,7 @@ def page(title, body, pages, current, desc, aside='', videos=()):
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+{chrome.THEME_SCRIPT}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title or INDEX_TITLE[LANG])} · Trợ giúp BossKin</title>
 <meta name="description" content="{html.escape(desc)}">
@@ -254,7 +255,7 @@ def page(title, body, pages, current, desc, aside='', videos=()):
   <button class="menu-btn" aria-label="Mở menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
   <a class="brand" href="../" title="Về trang chủ BossKin"><img class="logo" src="img/logo-80.png" width="38" height="38" alt="">BossKin</a>
   <nav class="links">{chrome.help_nav("vi")}</nav>
-  <div class="actions">@@SW@@<a class="btn-login js-app" href="https://app.bosskin.io.vn/login" hidden>Đăng nhập</a></div>
+  <div class="actions">{chrome.theme_button(LANG)}@@SW@@<a class="btn-login js-app" href="https://app.bosskin.io.vn/login" hidden>Đăng nhập</a></div>
 </div></header>
 <div class="wrap">
 <nav class="side"><div class="side-site">{chrome.help_side("vi")}</div>{'' if current == 'index' else SEARCH_BOX}{nav(pages, current)}</nav>
