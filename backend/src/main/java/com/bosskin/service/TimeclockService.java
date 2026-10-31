@@ -197,11 +197,11 @@ public class TimeclockService {
         return toResponse(d);
     }
 
-    /** Tạo lại mã bí mật của máy loại chung: mã cũ hết hiệu lực ngay, mã mới chỉ hiện một lần. */
+    /** Tạo lại mã bí mật nhận lượt quẹt đẩy lên (máy loại chung, hoặc máy gọi vào để thêm đường đẩy = HYBRID): mã cũ hết hiệu lực ngay, mã mới chỉ hiện một lần. */
     @Transactional
     public TimeclockDTO.DeviceResponse regenerateToken(Long id, Long companyId) {
         TimeclockDevice d = getDevice(id, companyId);
-        if (!TimeclockDevice.VENDOR_GENERIC.equals(d.getVendor())) {
+        if (!TimeclockDevice.pushCapable(d.getVendor())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.not_generic");
         }
         String token = TimeclockGenericService.newToken();

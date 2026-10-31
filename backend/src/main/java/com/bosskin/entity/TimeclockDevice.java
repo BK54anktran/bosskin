@@ -17,6 +17,11 @@ public class TimeclockDevice extends BaseEntity {
     /** Máy / phần mềm bất kỳ đẩy dữ liệu qua HTTP (mã bí mật trong địa chỉ) hoặc nhập file; cách đọc do công ty khai báo ({@code mappingJson}). */
     public static final String VENDOR_GENERIC = "GENERIC";
 
+    /** Loại máy có thể nhận lượt quẹt đẩy lên bằng mã bí mật: máy loại chung, và máy gọi vào (HYBRID). */
+    public static boolean pushCapable(String vendor) {
+        return VENDOR_GENERIC.equals(vendor) || VENDOR_HTTP_PULL.equals(vendor);
+    }
+
     /** Server định kỳ gọi HTTP vào máy / phần mềm hãng để lấy lượt quẹt (cấu hình ở {@code pullJson}). */
     public static final String VENDOR_HTTP_PULL = "HTTP_PULL";
     /** V62: ZKTeco giao thức nhị phân TCP cổng 4370 (server gọi vào máy theo chu kỳ). */

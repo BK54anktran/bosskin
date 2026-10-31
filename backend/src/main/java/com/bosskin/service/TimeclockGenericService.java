@@ -104,7 +104,8 @@ public class TimeclockGenericService {
     public Optional<DeviceRef> authenticateToken(String token, String ip) {
         if (token == null || token.length() < 20 || token.length() > 100) return Optional.empty();
         TimeclockDevice d = deviceRepo.findByIngestTokenHash(hash(token.trim())).orElse(null);
-        if (d == null || !d.isActive() || !TimeclockDevice.VENDOR_GENERIC.equals(d.getVendor())) return Optional.empty();
+        // máy loại chung, hoặc máy gọi vào có thêm mã đẩy (HYBRID: vừa nhận đẩy vừa gọi vào, dùng chung một cách đọc dữ liệu)
+        if (d == null || !d.isActive() || !TimeclockDevice.pushCapable(d.getVendor())) return Optional.empty();
         return adms.refFor(d, ip);
     }
 
