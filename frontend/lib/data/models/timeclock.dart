@@ -56,6 +56,9 @@ class TimeclockPull {
   Map<String, String> headers;
   /// Tham số URL tuỳ chỉnh (nối sau địa chỉ lúc gọi).
   Map<String, String> queryParams;
+  /// Tên header / tham số đang được bảo vệ (biểu tượng khoá): máy chủ không trả giá trị, chỉ trả dấu che; null = chưa từng chọn.
+  List<String>? lockedHeaders;
+  List<String>? lockedParams;
   String? body;
   String authType;
   String? username;
@@ -77,6 +80,8 @@ class TimeclockPull {
     this.method = 'GET',
     Map<String, String>? headers,
     Map<String, String>? queryParams,
+    this.lockedHeaders,
+    this.lockedParams,
     this.body,
     this.authType = 'NONE',
     this.username,
@@ -100,6 +105,8 @@ class TimeclockPull {
         method: m['method'] as String? ?? 'GET',
         headers: ((m['headers'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as String)),
         queryParams: ((m['queryParams'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as String)),
+        lockedHeaders: (m['lockedHeaders'] as List?)?.map((e) => e as String).toList(),
+        lockedParams: (m['lockedParams'] as List?)?.map((e) => e as String).toList(),
         body: m['body'] as String?,
         authType: m['authType'] as String? ?? 'NONE',
         username: m['username'] as String?,
@@ -123,6 +130,8 @@ class TimeclockPull {
         'method': method,
         'headers': headers,
         'queryParams': queryParams,
+        if (lockedHeaders != null) 'lockedHeaders': lockedHeaders,
+        if (lockedParams != null) 'lockedParams': lockedParams,
         'body': _blank(body),
         'authType': authType,
         'username': _blank(username),

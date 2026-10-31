@@ -2720,6 +2720,8 @@
   "timeclockPullHeaders": "Headers",
   "timeclockPullQueryParams": "URL parameters",
   "keyValueName": "Name",
+  "keyValueLock": "Protect value (lock)",
+  "keyValueUnlock": "Protected — tap to unlock",
   "keyValueValue": "Value",
   "timeclockPullBody": "Request body",
   "timeclockPullAuth": "Authentication",
