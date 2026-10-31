@@ -49,10 +49,12 @@ String timeclockTemplateLabel(AppLocalizations s, String id) => switch (id) {
       'QUERY_PARAMS' => s.timeclockTplQueryParams,
       'HIKVISION_ISAPI' => s.timeclockTplHikvision,
       'ZKBIO_TIME' => s.timeclockTplZkbio,
+      'ZKBIO_TIME_JWT' => s.timeclockTplZkbioJwt,
       'SUPREMA_BIOSTAR2' => s.timeclockTplBiostar,
       'ZKTECO_TCP' => s.timeclockTplZktecoTcp,
       'WEBSOCKET_JSON' => s.timeclockTplWebSocket,
       'MQTT_JSON' => s.timeclockTplMqtt,
+      'SOCKET_TEXT' => s.timeclockTplSocket,
       _ => id,
     };
 
@@ -63,6 +65,7 @@ String timeclockVendorLabel(AppLocalizations s, String vendor) => switch (vendor
       'ZK_TCP' => s.timeclockVendorZkTcp,
       'WEBSOCKET' => s.timeclockVendorWebSocket,
       'MQTT' => s.timeclockVendorMqtt,
+      'SOCKET' => s.timeclockVendorSocket,
       _ => vendor,
     };
 
@@ -83,6 +86,7 @@ String timeclockPullErrorLabel(AppLocalizations s, String code) {
     'protocol' => s.timeclockPullErrProtocol,
     'device_error' => s.timeclockPullErrDevice,
     'too_large' => s.timeclockPullErrTooLarge,
+    'empty' => s.timeclockPullErrEmpty,
     'ingest' => s.timeclockPullErrIngest,
     'config' => s.timeclockPullErrConfig,
     'tls' => s.timeclockPullErrTls,

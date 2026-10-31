@@ -12,6 +12,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/permission_guard.dart';
 import '../../widgets/status_badge.dart';
 import 'timeclock_device_dialog.dart';
+import 'timeclock_sync_log_dialog.dart';
 import 'timeclock_token_dialog.dart';
 
 /// Tab "Máy" (V59): danh sách máy chấm công đã khai báo. Máy chưa khai báo thì dữ liệu bị bỏ qua.
@@ -68,6 +69,8 @@ class _TimeclockDevicesTabState extends State<TimeclockDevicesTab> {
     }
     await _load();
   }
+
+  Future<void> _history(TimeclockDevice d) => showInstantDialog<void>(context, (_) => TimeclockSyncLogDialog(device: d));
 
   Future<void> _regenerate(TimeclockDevice d) async {
     final s = AppLocalizations.of(context);
@@ -130,6 +133,7 @@ class _TimeclockDevicesTabState extends State<TimeclockDevicesTab> {
                           device: _items[i],
                           onEdit: () => _openForm(_items[i]),
                           onPoll: () => _poll(_items[i]),
+                          onHistory: () => _history(_items[i]),
                           onRegenerate: () => _regenerate(_items[i]),
                           onDelete: () => _delete(_items[i]),
                         ),
@@ -144,8 +148,10 @@ class _DeviceCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onPoll;
+  final VoidCallback onHistory;
   final VoidCallback onRegenerate;
-  const _DeviceCard({required this.device, required this.onEdit, required this.onDelete, required this.onPoll, required this.onRegenerate});
+  const _DeviceCard(
+      {required this.device, required this.onEdit, required this.onDelete, required this.onPoll, required this.onHistory, required this.onRegenerate});
 
   @override
   Widget build(BuildContext context) {
@@ -190,12 +196,17 @@ class _DeviceCard extends StatelessWidget {
           PermissionGuard(
             permission: 'TIMECLOCK_MANAGE',
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (d.isPull || d.vendor == 'ZK_TCP')
+              if (d.isPull || d.isDriver)
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: IconButton(tooltip: s.timeclockSyncHistory, icon: const Icon(Icons.history, size: 20), onPressed: onHistory),
+                ),
+              if (d.isPull || d.vendor == 'ZK_TCP' || d.vendor == 'SOCKET')
                 MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: IconButton(tooltip: s.timeclockPollNow, icon: const Icon(Icons.sync, size: 20), onPressed: onPoll),
                 ),
-              if (d.isGeneric)
+              if (d.isGeneric || d.isPull)
                 MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: IconButton(tooltip: s.timeclockRegenToken, icon: const Icon(Icons.key_outlined, size: 20), onPressed: onRegenerate),

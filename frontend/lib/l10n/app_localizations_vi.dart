@@ -7896,6 +7896,95 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timeclockTplWebSocket => 'WebSocket (nhận tin liên tục)';
 
   @override
+  String get timeclockTplSocket => 'TCP / UDP (gửi lệnh, đọc phản hồi)';
+
+  @override
+  String get timeclockVendorSocket => 'TCP / UDP';
+
+  @override
+  String get timeclockPullErrEmpty => 'Máy không trả dữ liệu';
+
+  @override
+  String get timeclockMapTextLayout => 'Kiểu văn bản';
+
+  @override
+  String get timeclockMapTextKeyValue => 'Cặp khoá=giá trị';
+
+  @override
+  String get timeclockMapTextFixed => 'Cột cố định (a-b)';
+
+  @override
+  String get timeclockPullTimeout => 'Hạn yêu cầu (giây)';
+
+  @override
+  String get timeclockPullRetries => 'Thử lại (lần)';
+
+  @override
+  String get timeclockFieldRequest => 'Lệnh gửi';
+
+  @override
+  String get timeclockFieldReadUntil => 'Ký tự kết thúc';
+
+  @override
+  String get timeclockFieldProtocol => 'Giao thức';
+
+  @override
+  String get timeclockSyncHistory => 'Lịch sử đồng bộ';
+
+  @override
+  String get timeclockSyncEmpty => 'Chưa có lần đồng bộ nào';
+
+  @override
+  String get timeclockSyncOk => 'Thành công';
+
+  @override
+  String get timeclockSyncFailed => 'Lỗi';
+
+  @override
+  String get timeclockSyncManual => 'Thủ công';
+
+  @override
+  String get timeclockSyncAuto => 'Tự động';
+
+  @override
+  String timeclockSyncReceived(int n) {
+    return 'Nhận $n';
+  }
+
+  @override
+  String timeclockSyncApplied(int n) {
+    return 'Áp dụng $n';
+  }
+
+  @override
+  String timeclockSyncExisting(int n) {
+    return 'Đã có $n';
+  }
+
+  @override
+  String timeclockSyncDuplicate(int n) {
+    return 'Trùng $n';
+  }
+
+  @override
+  String timeclockSyncUnmapped(int n) {
+    return 'Chưa gán $n';
+  }
+
+  @override
+  String timeclockSyncRejected(int n) {
+    return 'Từ chối $n';
+  }
+
+  @override
+  String timeclockSyncInvalid(int n) {
+    return 'Không đọc được $n';
+  }
+
+  @override
+  String get timeclockTplZkbioJwt => 'ZKBio Time (đăng nhập JWT)';
+
+  @override
   String get timeclockTplMqtt => 'MQTT (đăng ký chủ đề trên broker)';
 
   @override

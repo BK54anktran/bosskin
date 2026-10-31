@@ -48,6 +48,19 @@ class TimeclockRepository {
         body,
       );
 
+  /// Nhật ký đồng bộ của một máy (mới nhất trước).
+  Future<TimeclockSyncLogPage> getSyncLogs(int deviceId, {int page = 0, int size = 20}) => _api.get(
+        '/timeclock/devices/$deviceId/logs',
+        (d) {
+          final m = d as Map<String, dynamic>;
+          return TimeclockSyncLogPage(
+            (m['content'] as List).map((e) => TimeclockSyncLog.fromJson(e as Map<String, dynamic>)).toList(),
+            (m['totalElements'] as num).toInt(),
+          );
+        },
+        queryParams: {'page': page, 'size': size},
+      );
+
   Future<void> deleteDevice(int id) => _api.delete('/timeclock/devices/$id');
 
   Future<TimeclockPunchPage> getPunches({

@@ -7915,6 +7915,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeclockTplWebSocket => 'WebSocket (continuous messages)';
 
   @override
+  String get timeclockTplSocket => 'TCP / UDP (send a command, read the reply)';
+
+  @override
+  String get timeclockVendorSocket => 'TCP / UDP';
+
+  @override
+  String get timeclockPullErrEmpty => 'The device returned nothing';
+
+  @override
+  String get timeclockMapTextLayout => 'Text layout';
+
+  @override
+  String get timeclockMapTextKeyValue => 'key=value pairs';
+
+  @override
+  String get timeclockMapTextFixed => 'Fixed columns (a-b)';
+
+  @override
+  String get timeclockPullTimeout => 'Request timeout (s)';
+
+  @override
+  String get timeclockPullRetries => 'Retries';
+
+  @override
+  String get timeclockFieldRequest => 'Request';
+
+  @override
+  String get timeclockFieldReadUntil => 'End marker';
+
+  @override
+  String get timeclockFieldProtocol => 'Protocol';
+
+  @override
+  String get timeclockSyncHistory => 'Sync history';
+
+  @override
+  String get timeclockSyncEmpty => 'No sync yet';
+
+  @override
+  String get timeclockSyncOk => 'Success';
+
+  @override
+  String get timeclockSyncFailed => 'Failed';
+
+  @override
+  String get timeclockSyncManual => 'Manual';
+
+  @override
+  String get timeclockSyncAuto => 'Automatic';
+
+  @override
+  String timeclockSyncReceived(int n) {
+    return 'Received $n';
+  }
+
+  @override
+  String timeclockSyncApplied(int n) {
+    return 'Applied $n';
+  }
+
+  @override
+  String timeclockSyncExisting(int n) {
+    return 'Existing $n';
+  }
+
+  @override
+  String timeclockSyncDuplicate(int n) {
+    return 'Duplicate $n';
+  }
+
+  @override
+  String timeclockSyncUnmapped(int n) {
+    return 'Unmapped $n';
+  }
+
+  @override
+  String timeclockSyncRejected(int n) {
+    return 'Rejected $n';
+  }
+
+  @override
+  String timeclockSyncInvalid(int n) {
+    return 'Unreadable $n';
+  }
+
+  @override
+  String get timeclockTplZkbioJwt => 'ZKBio Time (JWT login)';
+
+  @override
   String get timeclockTplMqtt => 'MQTT (subscribe to a topic on a broker)';
 
   @override
