@@ -296,7 +296,8 @@ class TimeclockAiPackTest extends IntegrationTest {
         JsonNode d = device(s.c(), s.pullId());
         assertThat(d.path("pull").path("intervalSeconds").asInt()).isEqualTo(60);
         assertThat(d.path("pull").path("url").asText()).contains("apikey=URLKEY-999");
-        assertThat(d.path("pull").path("headers").path("X-Api-Key").asText()).isEqualTo(KEY);
+        assertThat(d.path("pull").path("headers").path("X-Api-Key").asText()).as("màn hình chỉ thấy dấu che").isEqualTo(MARK);
+        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", s.pullId())).as("giá trị thật vẫn còn trong CSDL").contains(KEY);
         assertThat(d.path("pull").path("authType").asText()).isEqualTo("BASIC");
         assertThat(d.path("mapping").path("codeField").asText()).isEqualTo("who");
         assertThat(d.path("pullHasSecret").asBoolean()).isTrue();
@@ -310,11 +311,31 @@ class TimeclockAiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Khoá header: gói AI không mở khoá được dòng đang bảo vệ; header mới tên lạ mặc định khoá (từ chối giá trị viết thẳng); bản xuất ghi rõ danh sách khoá")
+    void lockedHeadersCannotBeUnlockedByPack() throws Exception {
+        var s = seed();
+        String id = String.valueOf(s.pullId());
+        assertThat(build(s.c(), s.c().adminToken).path("markdown").asText()).as("bản xuất ghi rõ dòng nào được bảo vệ").contains("\"lockedHeaders\"");
+
+        Map<String, Object> unlock = pack(Map.of("tcDevice.id", id, "tcDevice.pull", Map.of("lockedHeaders", List.of())));
+        assertThat(preview(s.c().adminToken, unlock).path("diffs").toString()).contains("import_unlock_not_allowed|pull.headers.X-Api-Key");
+        assertThat(apply(s.c().adminToken, unlock).status()).isEqualTo(400);
+
+        Map<String, Object> literal = pack(Map.of("tcDevice.id", id, "tcDevice.pull", Map.of("headers", Map.of("X-Client-Id", "abc"))));
+        assertThat(preview(s.c().adminToken, literal).path("diffs").toString()).contains("import_secret_not_allowed|pull.headers.X-Client-Id");
+        assertThat(apply(s.c().adminToken, literal).status()).isEqualTo(400);
+
+        // giá trị thật vẫn nguyên trong CSDL
+        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", s.pullId())).contains(KEY);
+    }
+
+    @Test
     @DisplayName("Sửa header: dấu che = giữ khoá cũ, thêm header dùng {password}, bỏ header bằng null, đổi tên máy theo mã không tạo máy trùng; mapping gộp từng khoá + bộ lọc mới")
     void headersMarksAndMappingMerge() throws Exception {
         var s = seed();
         Map<String, Object> pull = new LinkedHashMap<>();
         pull.put("headers", new LinkedHashMap<>(Map.of("X-Api-Key", MARK, "X-Tenant", "acme", "Accept", "")));
+        pull.put("lockedHeaders", List.of("X-Api-Key")); // X-Tenant là tên lạ nên mặc định khoá: gói tự khai không khoá thì mới nhận giá trị viết thẳng
         Map<String, Object> mapping = new LinkedHashMap<>();
         mapping.put("timeFormat", "yyyy-MM-dd HH:mm:ss");
         mapping.put("filters", List.of(Map.of("field", "type", "op", "IN", "values", List.of("IN", "OUT"))));
@@ -328,7 +349,8 @@ class TimeclockAiPackTest extends IntegrationTest {
         apply(s.c().adminToken, pk).expectOk();
         JsonNode d = device(s.c(), s.pullId());
         assertThat(d.path("name").asText()).isEqualTo("Máy gọi vào (đổi tên)");
-        assertThat(d.path("pull").path("headers").path("X-Api-Key").asText()).as("dấu che → giữ khoá cũ").isEqualTo(KEY);
+        assertThat(d.path("pull").path("headers").path("X-Api-Key").asText()).as("màn hình chỉ thấy dấu che").isEqualTo(MARK);
+        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", s.pullId())).as("dấu che → giữ khoá cũ").contains(KEY);
         assertThat(d.path("pull").path("headers").path("X-Tenant").asText()).isEqualTo("acme");
         assertThat(d.path("mapping").path("codeField").asText()).as("khoá mapping không gửi giữ nguyên").isEqualTo("who");
         assertThat(d.path("mapping").path("timeFormat").asText()).isEqualTo("yyyy-MM-dd HH:mm:ss");
@@ -411,19 +433,20 @@ class TimeclockAiPackTest extends IntegrationTest {
         pull2.put("body", "{\"user\":\"boss\",\"password\":\"" + MARK + "\",\"from\":\"{from}\"}");
         Map<String, Object> qp = new LinkedHashMap<>();
         qp.put("limit", "1000");
-        qp.put("src", "hr");
+        qp.put("type", "hr");
         pull2.put("queryParams", qp);
         Map<String, Object> change = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.pull", pull2,
             "tcDevice.mapping", Map.of("filters", List.of(Map.of("field", "type", "op", "EQ", "value", "IN")), "codePrefix", "NV")));
         String summary = preview(c.adminToken, change).path("diffs").path("timeclock_device").get(0).path("summary").asText();
-        assertThat(summary).contains("pull.queryParams.limit:500→1000").contains("pull.queryParams.src:→hr").contains("pull.body:")
+        assertThat(summary).contains("pull.queryParams.limit:500→1000").contains("pull.queryParams.type:→hr").contains("pull.body:")
             .doesNotContain("BODYPW-77").doesNotContain("QPSECRET-5");
         apply(c.adminToken, change).expectOk();
         JsonNode d = device(c, id);
         assertThat(d.path("pull").path("body").asText()).isEqualTo("{\"user\":\"boss\",\"password\":\"BODYPW-77\",\"from\":\"{from}\"}");
         assertThat(d.path("pull").path("queryParams").path("limit").asText()).isEqualTo("1000");
-        assertThat(d.path("pull").path("queryParams").path("src").asText()).isEqualTo("hr");
-        assertThat(d.path("pull").path("queryParams").path("api_key").asText()).as("khoá giữ nguyên theo dấu che").isEqualTo("QPSECRET-5");
+        assertThat(d.path("pull").path("queryParams").path("type").asText()).isEqualTo("hr");
+        assertThat(d.path("pull").path("queryParams").path("api_key").asText()).as("màn hình chỉ thấy dấu che").isEqualTo(MARK);
+        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", id)).as("khoá giữ nguyên theo dấu che").contains("QPSECRET-5");
         assertThat(d.path("mapping").path("filters")).hasSize(1);
 
         // màn hình cũ (không biết tham số URL / bộ lọc) lưu lại → các trường mới KHÔNG bị xoá
@@ -442,9 +465,9 @@ class TimeclockAiPackTest extends IntegrationTest {
 
         // xoá bằng null thì xoá thật: từng tham số, rồi toàn bộ tham số + bộ lọc + tiền tố
         Map<String, Object> q1 = new LinkedHashMap<>();
-        q1.put("src", null);
+        q1.put("type", null);
         apply(c.adminToken, pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.pull", Map.of("queryParams", q1)))).expectOk();
-        assertThat(device(c, id).path("pull").path("queryParams").has("src")).isFalse();
+        assertThat(device(c, id).path("pull").path("queryParams").has("type")).isFalse();
         assertThat(device(c, id).path("pull").path("queryParams").has("limit")).isTrue();
         Map<String, Object> qAll = new LinkedHashMap<>();
         qAll.put("limit", null);
@@ -741,7 +764,8 @@ class TimeclockAiPackTest extends IntegrationTest {
         assertThat(preview(s.c().adminToken, pk).path("diffs").toString()).contains("import_vendor_change|HTTP_PULL|GENERIC");
 
         assertThat(one("SELECT pull_secret FROM timeclock_devices WHERE id = ?", s.pullId())).isEqualTo(secretBefore);
-        assertThat(device(s.c(), s.pullId()).path("pull").path("headers").path("X-Api-Key").asText()).isEqualTo(KEY);
+        assertThat(device(s.c(), s.pullId()).path("pull").path("headers").path("X-Api-Key").asText()).isEqualTo(MARK);
+        assertThat(one("SELECT pull_json FROM timeclock_devices WHERE id = ?", s.pullId())).contains(KEY);
         // Gói xuất ra sau tất cả các lần thử vẫn không lộ bí mật
         assertThat(build(s.c(), s.c().adminToken).path("markdown").asText()).doesNotContain(PW).doesNotContain(KEY).doesNotContain("URLKEY-999");
         // Nhật ký nhập không chứa nội dung cấu hình

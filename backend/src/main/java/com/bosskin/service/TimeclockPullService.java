@@ -123,6 +123,11 @@ public class TimeclockPullService {
             }
             p.setQueryParams(new java.util.TreeMap<>(in.getQueryParams()));
         }
+        // Danh sách khoá: không gửi (null) = mặc định theo tên (apply() đã xử lý trường hợp màn hình cũ); luôn lưu dạng đầy đủ, chỉ tên còn tồn tại
+        p.setLockedHeaders(p.getHeaders() == null || p.getHeaders().isEmpty() ? null
+            : TimeclockConfigIo.lockedList(p.getHeaders().keySet(), in.getLockedHeaders(), true));
+        p.setLockedParams(p.getQueryParams() == null || p.getQueryParams().isEmpty() ? null
+            : TimeclockConfigIo.lockedList(p.getQueryParams().keySet(), in.getLockedParams(), false));
         if (in.getBody() != null && in.getBody().length() > 2000) throw bad("body");
         p.setBody(in.getBody() == null || in.getBody().isBlank() ? null : in.getBody());
         String auth = in.getAuthType() == null || in.getAuthType().isBlank() ? TimeclockPull.NONE : in.getAuthType().trim().toUpperCase(Locale.ROOT);
@@ -216,6 +221,39 @@ public class TimeclockPullService {
         }
     }
 
+    /**
+     * Màn hình gửi lại {@link TimeclockConfigIo#MARK} cho dòng header / tham số đang được khoá (giá trị không trả ra màn hình): thay bằng giá trị đã lưu
+     * cùng tên; không có giá trị cũ để giữ → 400. Màn hình cũ không gửi danh sách khoá: dòng đã có giữ trạng thái đã lưu, dòng mới theo mặc định.
+     */
+    static void restoreScreenMarks(TimeclockPull in, TimeclockPull old) {
+        in.setHeaders(restoreMap(in.getHeaders(), old == null ? null : old.getHeaders(), "headers"));
+        in.setQueryParams(restoreMap(in.getQueryParams(), old == null ? null : old.getQueryParams(), "queryParams"));
+        if (in.getLockedHeaders() == null && in.getHeaders() != null) {
+            in.setLockedHeaders(TimeclockConfigIo.lockedCompat(in.getHeaders().keySet(),
+                old == null || old.getHeaders() == null ? null : old.getHeaders().keySet(), old == null ? null : old.getLockedHeaders(), true));
+        }
+        if (in.getLockedParams() == null && in.getQueryParams() != null) {
+            in.setLockedParams(TimeclockConfigIo.lockedCompat(in.getQueryParams().keySet(),
+                old == null || old.getQueryParams() == null ? null : old.getQueryParams().keySet(), old == null ? null : old.getLockedParams(), false));
+        }
+    }
+
+    private static Map<String, String> restoreMap(Map<String, String> in, Map<String, String> old, String what) {
+        if (in == null) return null;
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        for (var e : in.entrySet()) {
+            String v = e.getValue();
+            if (TimeclockConfigIo.MARK.equals(v)) {
+                String prev = null;
+                if (old != null) for (var o : old.entrySet()) if (o.getKey().equalsIgnoreCase(e.getKey() == null ? "" : e.getKey().trim())) prev = o.getValue();
+                if (prev == null) throw bad(what);
+                v = prev;
+            }
+            out.put(e.getKey(), v);
+        }
+        return out;
+    }
+
     /** Nơi gọi / tên đăng nhập có đổi không: đổi thì mật khẩu đã lưu không đi theo ({@link #apply}). */
     public static boolean targetChanged(TimeclockPull old, TimeclockPull now) {
         return !java.util.Objects.equals(
@@ -233,11 +271,15 @@ public class TimeclockPullService {
      * cần mật khẩu mà chưa có thì vẫn lưu cấu hình (máy tắt, chờ người quản lý nhập mật khẩu ở màn hình; {@link TimeclockService} chặn bật khi còn thiếu).
      */
     public void apply(TimeclockDevice d, TimeclockPull in, boolean allowMissingSecret) {
+        TimeclockPull old = readPull(d.getPullJson());
+        restoreScreenMarks(in, old);
         TimeclockPull p = normalize(in);
         // Đổi nơi gọi (địa chỉ, địa chỉ đăng nhập, tên đăng nhập) mà không gửi mật khẩu mới thì bỏ mật khẩu cũ: không để mật khẩu đã lưu đi theo địa chỉ mới
-        TimeclockPull old = readPull(d.getPullJson());
         // Màn hình cũ không biết tham số URL tuỳ chỉnh nên không gửi lại: không để lần lưu đó xoá mất (muốn xoá thì gửi đối tượng rỗng)
-        if (in.getQueryParams() == null && old != null) p.setQueryParams(old.getQueryParams());
+        if (in.getQueryParams() == null && old != null) {
+            p.setQueryParams(old.getQueryParams());
+            p.setLockedParams(old.getLockedParams());
+        }
         boolean noPassword = p.getPassword() == null || p.getPassword().isEmpty();
         if (old != null && noPassword && targetChanged(old, p)) {
             d.setPullSecret(null);

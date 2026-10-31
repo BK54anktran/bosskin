@@ -34,6 +34,13 @@ public class TimeclockPull {
      * Không gửi (null) khi sửa từ màn hình cũ = giữ nguyên; rỗng = xoá hết.
      */
     private Map<String, String> queryParams;
+    /**
+     * Tên header / tham số URL được BẢO VỆ (biểu tượng khoá): giá trị không xuất ra gói AI / Excel, không trả cho màn hình (hiện {@code ********};
+     * gửi lại dấu đó = giữ giá trị đã lưu). Không gửi (null) = màn hình cũ: dòng đã có giữ trạng thái đã lưu, dòng mới thêm theo mặc định
+     * (tên không nằm trong danh sách tên an toàn thì khoá). Có gửi (kể cả rỗng) = đúng danh sách đó.
+     */
+    private java.util.List<String> lockedHeaders;
+    private java.util.List<String> lockedParams;
     /** Thân yêu cầu (POST), có thể chứa {from} / {to}. */
     private String body;
     private String authType;

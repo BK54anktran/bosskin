@@ -578,7 +578,7 @@ public class TimeclockService {
             .lastIp(d.getLastIp()).lastPunchAt(d.getLastPunchAt())
             .mapping(TimeclockGenericService.readMapping(d.getMappingJson())).hasToken(d.getIngestTokenHash() != null)
             .pendingSecret(isPendingSecret(d))
-            .pull(TimeclockPullService.readPull(d.getPullJson())).pullHasSecret(d.getPullSecret() != null)
+            .pull(TimeclockConfigIo.screenView(TimeclockPullService.readPull(d.getPullJson()))).pullHasSecret(d.getPullSecret() != null)
             .pullLastAt(d.getPullLastAt()).pullLastError(d.getPullLastError())
             .driverConfig(readJson(d.getDriverJson())).secretsSet(secretNames(d.getSecretsJson()))
             .configVersion(d.getConfigVersion()).configUpdatedAt(d.getConfigUpdatedAt())
