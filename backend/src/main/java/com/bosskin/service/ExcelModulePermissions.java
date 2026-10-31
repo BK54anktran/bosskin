@@ -1,5 +1,6 @@
 package com.bosskin.service;
 
+import com.bosskin.core.CompanyFeatures;
 import com.bosskin.entity.User;
 
 import java.util.Map;
@@ -66,12 +67,58 @@ public final class ExcelModulePermissions {
 
     public static boolean canExport(User user, String type) {
         Rule r = RULES.get(type);
-        return r != null && r.exportPerm() != null && user.hasPermission(r.exportPerm());
+        return r != null && r.exportPerm() != null && user.hasPermission(r.exportPerm()) && enabled(user, type);
     }
 
     public static boolean canImport(User user, String type) {
         Rule r = RULES.get(type);
-        return r != null && r.importPerm() != null && user.hasPermission(r.importPerm());
+        return r != null && r.importPerm() != null && user.hasPermission(r.importPerm()) && enabled(user, type);
+    }
+
+    /** Tính năng của công ty (core/CompanyFeatures) mà loại dữ liệu thuộc về; null = chức năng lõi, luôn có. */
+    public static String featureOf(String type) {
+        return switch (type) {
+            case "work_location" -> CompanyFeatures.SHIFT_LOCATION;
+            case "shift", "shift_assignment" -> CompanyFeatures.SHIFT_BASIC;
+            case "shift_rotation" -> CompanyFeatures.SHIFT_ROTATION;
+            case "dependent" -> CompanyFeatures.PAY_DEPENDENT;
+            case "job_history" -> CompanyFeatures.HR_JOBHISTORY;
+            case "labor_contract", "contract_allowance" -> CompanyFeatures.HR_CONTRACT;
+            case "holiday" -> CompanyFeatures.CAL_HOLIDAY;
+            case "piece_product", "piece_price", "piece_entry" -> CompanyFeatures.PIECE;
+            case "kpi_set", "kpi_assignment", "kpi_target", "kpi_entry" -> CompanyFeatures.KPI;
+            case "workflow_template" -> CompanyFeatures.WORKFLOW;
+            case "shift_registration_round" -> CompanyFeatures.SHIFT_REGISTRATION;
+            case "document_type" -> CompanyFeatures.HR_DOCUMENT;
+            case "time_band", "salary_grade_band_rate" -> CompanyFeatures.TIME_BAND;
+            case "work_calendar" -> CompanyFeatures.CAL_WORKCAL;
+            case "timeclock_device" -> CompanyFeatures.TIMECLOCK;
+            case "leave_accrual_rule" -> CompanyFeatures.LEAVE_ACCRUAL;
+            case "leave_type" -> CompanyFeatures.LEAVE_BASIC;
+            case "salary_grade", "formula_variable", "salary_formula" -> CompanyFeatures.PAY_FORMULA;
+            case "attendance" -> CompanyFeatures.ATT_SHEET;
+            case "payroll" -> CompanyFeatures.PAY_BASIC;
+            case "leave_grant" -> CompanyFeatures.LEAVE_BALANCE;
+            default -> null;
+        };
+    }
+
+    /**
+     * Loại dữ liệu đang dùng được ở công ty của người này: tính năng (system admin bật) còn bật VÀ, với tính năng có công tắc riêng
+     * của công ty (KPI, sản phẩm, quy trình, khung giờ, địa điểm, đăng ký lịch), công tắc đó cũng bật. Tắt thì không hiện, không xuất, không nhập.
+     */
+    public static boolean enabled(User user, String type) {
+        String f = featureOf(type);
+        if (f != null && user.isFeatureDisabled(f)) return false;
+        return switch (type) {
+            case "kpi_set", "kpi_assignment", "kpi_target", "kpi_entry" -> !user.isSwitchOff(CompanyFeatures.KPI);
+            case "piece_product", "piece_price", "piece_entry" -> !user.isSwitchOff(CompanyFeatures.PIECE);
+            case "workflow_template" -> !user.isSwitchOff(CompanyFeatures.WORKFLOW);
+            case "time_band", "salary_grade_band_rate" -> !user.isSwitchOff(CompanyFeatures.TIME_BAND);
+            case "work_location" -> !user.isSwitchOff(CompanyFeatures.SHIFT_LOCATION);
+            case "shift_registration_round" -> !user.isSwitchOff(CompanyFeatures.SHIFT_REGISTRATION);
+            default -> true;
+        };
     }
 
     public static Set<String> exportableTypes(User user) {

@@ -669,6 +669,7 @@ V70 thử lại có lùi dần cho máy chấm công kiểu thăm dò (`timecloc
 - Chưa làm: xuất Excel lưới, nhắc trước hạn chót, ảnh trợ giúp, đợt mẫu trong seed.
 
 ## Tính năng theo công ty (V26, 15/10/2026; thay gói chức năng V24)
+- **Màn Xuất / Nhập Excel chỉ hiện và chỉ cho dùng loại dữ liệu của tính năng đang bật (31/10/2026):** `ExcelModulePermissions.canExport/canImport` kiểm thêm `enabled(user, type)` = tính năng của loại (`featureOf`, MỘT bảng dùng chung với gói AI) còn bật VÀ công tắc riêng của công ty (KPI, sản phẩm, quy trình, khung giờ, địa điểm, đăng ký lịch; `User.isSwitchOff`, JwtAuthFilter nạp sẵn qua `Company.inactiveSwitchSet`) còn bật. Tắt → không có trong `/excel/meta`, xuất / nhập / tải file mẫu bị 403, FE ẩn ô chọn (`excel_import_export_screen`). Thêm loại Excel mới thuộc tính năng → thêm vào `featureOf` (+ công tắc nếu có). Test: `ExcelFeatureFilterTest`.
 - System admin bật / tắt **38 tính năng** cho từng công ty ở hộp "Sửa công ty" (/admin), chia nhóm, có hiệu lực ngay; tiền tính ngoài app (app chỉ giữ công tắc).
   `core/CompanyFeatures` (danh mục + "cần"), `companies.disabled_features` (NULL = bật hết), nhật ký `COMPANY_FEATURES`. Lõi (nhân viên, phòng ban, phân quyền,
   cài đặt, tổng quan, nhật ký, bảo mật) luôn có. Thiết kế + danh mục: `docs/thiet-ke/goi-chuc-nang.md`; cơ chế chặn: `docs/he-thong/phan-quyen.md`.
@@ -680,7 +681,7 @@ V70 thử lại có lùi dần cho máy chấm công kiểu thăm dò (`timecloc
 - FE: `AuthUser.hasFeature`, `routeFeature` (nav_access), Cài đặt công ty ẩn mục của tính năng tắt, app lấy lại quyền + tính năng (`AuthService.syncPermissions`, qua refresh token)
   khi mở app và khi API trả 403 `error.permission.denied` / `module_disabled` / `feature_disabled` (tối đa 1 lần / phút). Màn lõi không gọi API của tính năng khi thiếu quyền
   (vd. Nhân viên chỉ tải bậc lương khi có `PAYROLL_VIEW`).
-- Cài đặt của tính năng tắt = tắt: backend dùng `Company.xxxActive()` / `effectiveApprovalMode()` thay vì đọc cờ thô; lương, job nền, thẻ Tổng quan nhắc hợp đồng / tài liệu đã theo tính năng. Còn lại (giai đoạn 2): lịch + ngày lễ khi `CAL_*` tắt, thẻ Tổng quan khác, lọc Excel theo tính năng, ẩn nút / tab trong các màn còn lại — xem `docs/thiet-ke/goi-chuc-nang.md`.
+- Cài đặt của tính năng tắt = tắt: backend dùng `Company.xxxActive()` / `effectiveApprovalMode()` thay vì đọc cờ thô; lương, job nền, thẻ Tổng quan nhắc hợp đồng / tài liệu đã theo tính năng. Còn lại (giai đoạn 2): lịch + ngày lễ khi `CAL_*` tắt, thẻ Tổng quan khác, ẩn nút / tab trong các màn còn lại — xem `docs/thiet-ke/goi-chuc-nang.md`.
 
 ## Giờ chấm công dạng datetime (V27, 15/10/2026)
 - `attendances.override_check_in/out` là `datetime(6)` (trước là `time`): giờ sửa tay lưu đủ ngày. Giờ công tính trên trục phút tuyệt đối từ 00:00 ngày công

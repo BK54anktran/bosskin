@@ -196,6 +196,21 @@ public class Company extends BaseEntity {
         return com.bosskin.core.CompanyFeatures.parse(disabledFeatures);
     }
 
+    /**
+     * Công tắc của công ty đang TẮT (mặc định tắt: KPI, sản phẩm, khung giờ, địa điểm…) — tên theo mã tính năng tương ứng.
+     * JwtAuthFilter nạp sẵn vào User để màn Xuất / Nhập Excel ẩn đúng loại dữ liệu mà không cần đọc công ty lazy.
+     */
+    public java.util.Set<String> inactiveSwitchSet() {
+        java.util.Set<String> off = new java.util.HashSet<>();
+        if (!kpiEnabled) off.add(com.bosskin.core.CompanyFeatures.KPI);
+        if (!pieceEnabled) off.add(com.bosskin.core.CompanyFeatures.PIECE);
+        if (!workflowEnabled) off.add(com.bosskin.core.CompanyFeatures.WORKFLOW);
+        if (!timeBandEnabled) off.add(com.bosskin.core.CompanyFeatures.TIME_BAND);
+        if (!shiftLocationEnabled) off.add(com.bosskin.core.CompanyFeatures.SHIFT_LOCATION);
+        if (!shiftRegistrationEnabled) off.add(com.bosskin.core.CompanyFeatures.SHIFT_REGISTRATION);
+        return off;
+    }
+
     /** V26: tính năng còn bật cho công ty này. */
     public boolean hasFeature(String feature) {
         return !disabledFeatureSet().contains(feature);

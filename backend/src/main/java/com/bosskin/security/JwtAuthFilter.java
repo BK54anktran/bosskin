@@ -89,6 +89,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                             .ifPresent(co -> {
                                 user.setDisabledFeaturesLoaded(co.disabledFeatureSet());
                                 user.setCompanyTimezoneLoaded(co.getTimezone());
+                                user.setSwitchesOffLoaded(co.inactiveSwitchSet());
                             });
                         setAuth(user, request);
                     }
