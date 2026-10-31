@@ -129,3 +129,8 @@ Thử thật: mình đóng vai AI đọc gói và trả JSON cho vài nhu cầu 
 - Công thức sai nghĩa: kiểm tự động không bắt hết; chốt chặn là xem trước, ngày hiệu lực do người dùng chọn và (GĐ 3) tính thử.
 - Độ dài prompt với công ty lớn: chọn phạm vi + trần kích thước.
 - Nhập nhiều sheet của luồng Excel cũ chưa nằm trong một giao dịch (không ảnh hưởng `apply` của gói AI vì nó có giao dịch riêng).
+
+## 11. Máy chấm công CUSTOM (31/10/2026)
+`timeclock_device` mang thêm cấu hình JSON (`tcDevice.mapping` / `pull` / `driverConfig`) cho máy tuỳ chỉnh đẩy lên (`GENERIC`) hoặc gọi vào máy (`HTTP_PULL`); phần `timeclock_schema` (JSON Schema + quy tắc + ví dụ) tự đi kèm khi chọn Máy chấm công và chỉ có với người có `TIMECLOCK_MANAGE`. Ô JSON trong gói là đối tượng lồng nhau (`AiPackRegistry.JSON_COLUMNS`), nhập nhận cả đối tượng lẫn chuỗi. Bí mật không ra / không vào; sửa gộp từng phần. Chi tiết: `docs/thiet-ke/may-cham-cong.md` mục "Cấu hình máy CUSTOM qua gói AI / Excel".
+
+Nhập JSON báo lỗi cụ thể: `json_invalid`, `json_no_data`, `version_missing`, `fingerprint_missing`, `data_empty`, `row_empty` (thay cho "File trống" khi khoá của AI không khớp gói).

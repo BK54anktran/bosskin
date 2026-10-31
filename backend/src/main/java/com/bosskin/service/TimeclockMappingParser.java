@@ -57,6 +57,7 @@ public final class TimeclockMappingParser {
         m.setCodeField(path(in.getCodeField(), "codeField", true));
         m.setTimeField(path(in.getTimeField(), "timeField", true));
         m.setDateField(path(in.getDateField(), "dateField", false));
+        normalizeExtras(in, m);
         if (TimeclockMapping.CSV.equals(format)) {
             String d = in.getDelimiter();
             if (d == null || d.isEmpty()) d = ",";
@@ -64,7 +65,10 @@ public final class TimeclockMappingParser {
             m.setDelimiter(d.equalsIgnoreCase("WS") ? "WS" : d.equals("\\t") ? "\t" : d);
             m.setHasHeader(in.getHasHeader() == null || in.getHasHeader());
             if (!m.getHasHeader()) {
-                for (String f : new String[]{m.getCodeField(), m.getTimeField(), m.getDateField()}) {
+                java.util.List<String> fields = new ArrayList<>(java.util.Arrays.asList(m.getCodeField(), m.getTimeField(), m.getDateField()));
+                if (m.getCodeFallbackFields() != null) fields.addAll(m.getCodeFallbackFields());
+                if (m.getFilters() != null) m.getFilters().forEach(f -> fields.add(f.getField()));
+                for (String f : fields) {
                     if (f != null && !DIGITS.matcher(f).matches()) throw bad("column_index");
                 }
             }
@@ -85,6 +89,109 @@ public final class TimeclockMappingParser {
         }
         m.setTimeZone(tz);
         return m;
+    }
+
+    private static final int MAX_FILTERS = 5;
+    private static final int MAX_FILTER_VALUES = 20;
+    private static final int MAX_FILTER_VALUE_LEN = 100;
+    private static final int MAX_FALLBACKS = 3;
+    private static final Pattern AFFIX = Pattern.compile("^[A-Za-z0-9._-]{0,8}$");
+    static final java.util.Set<String> FILTER_OPS = java.util.Set.of("EQ", "NE", "IN", "NOT_IN", "EXISTS", "NOT_EXISTS");
+
+    /** Chuẩn hoá phần mở rộng (bộ lọc, trường mã dự phòng, chuẩn hoá mã); các trường này PHẢI được chép ở đây, không thì bị rơi khi lưu. */
+    private static void normalizeExtras(TimeclockMapping in, TimeclockMapping m) {
+        if (in.getFilters() != null && !in.getFilters().isEmpty()) {
+            if (in.getFilters().size() > MAX_FILTERS) throw bad("filters");
+            List<TimeclockMapping.Filter> out = new ArrayList<>();
+            for (TimeclockMapping.Filter f : in.getFilters()) {
+                if (f == null) throw bad("filters");
+                TimeclockMapping.Filter n = new TimeclockMapping.Filter();
+                n.setField(path(f.getField(), "filters.field", true));
+                String op = up(f.getOp());
+                if (!FILTER_OPS.contains(op)) throw bad("filters.op");
+                n.setOp(op);
+                switch (op) {
+                    case "EQ", "NE" -> {
+                        String v = f.getValue() == null ? "" : f.getValue().trim();
+                        if (v.isEmpty() || v.length() > MAX_FILTER_VALUE_LEN) throw bad("filters.value");
+                        n.setValue(v);
+                    }
+                    case "IN", "NOT_IN" -> {
+                        if (f.getValues() == null || f.getValues().isEmpty() || f.getValues().size() > MAX_FILTER_VALUES) throw bad("filters.values");
+                        List<String> vs = new ArrayList<>();
+                        for (String v : f.getValues()) {
+                            String t = v == null ? "" : v.trim();
+                            if (t.isEmpty() || t.length() > MAX_FILTER_VALUE_LEN) throw bad("filters.values");
+                            vs.add(t);
+                        }
+                        n.setValues(vs);
+                    }
+                    default -> { /* EXISTS / NOT_EXISTS: không cần giá trị */ }
+                }
+                out.add(n);
+            }
+            m.setFilters(out);
+        }
+        if (in.getCodeFallbackFields() != null && !in.getCodeFallbackFields().isEmpty()) {
+            if (in.getCodeFallbackFields().size() > MAX_FALLBACKS) throw bad("codeFallbackFields");
+            List<String> out = new ArrayList<>();
+            for (String f : in.getCodeFallbackFields()) out.add(path(f, "codeFallbackFields", true));
+            m.setCodeFallbackFields(out);
+        }
+        if (Boolean.TRUE.equals(in.getCodeStripLeadingZeros())) m.setCodeStripLeadingZeros(true);
+        String prefix = in.getCodePrefix() == null ? "" : in.getCodePrefix().trim();
+        String suffix = in.getCodeSuffix() == null ? "" : in.getCodeSuffix().trim();
+        if (!AFFIX.matcher(prefix).matches()) throw bad("codePrefix");
+        if (!AFFIX.matcher(suffix).matches()) throw bad("codeSuffix");
+        m.setCodePrefix(prefix.isEmpty() ? null : prefix);
+        m.setCodeSuffix(suffix.isEmpty() ? null : suffix);
+    }
+
+    /** Bản ghi có thoả mọi bộ lọc không ({@code get}: tên trường → giá trị chữ, null = không có). */
+    private static boolean passes(TimeclockMapping m, java.util.function.Function<String, String> get) {
+        if (m.getFilters() == null) return true;
+        for (TimeclockMapping.Filter f : m.getFilters()) {
+            String v = get.apply(f.getField());
+            String t = v == null ? null : v.trim();
+            boolean has = t != null && !t.isEmpty();
+            boolean ok = switch (f.getOp()) {
+                case "EXISTS" -> has;
+                case "NOT_EXISTS" -> !has;
+                case "EQ" -> has && t.equalsIgnoreCase(f.getValue());
+                case "NE" -> !has || !t.equalsIgnoreCase(f.getValue());
+                case "IN" -> has && f.getValues().stream().anyMatch(x -> x.equalsIgnoreCase(t));
+                case "NOT_IN" -> !has || f.getValues().stream().noneMatch(x -> x.equalsIgnoreCase(t));
+                default -> true;
+            };
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    /** Mã nhân viên: trường chính, không có thì lần lượt các trường dự phòng. */
+    private static String codeOf(TimeclockMapping m, java.util.function.Function<String, String> get) {
+        String c = get.apply(m.getCodeField());
+        if (c != null && !c.isBlank()) return c;
+        if (m.getCodeFallbackFields() != null) {
+            for (String f : m.getCodeFallbackFields()) {
+                String v = get.apply(f);
+                if (v != null && !v.isBlank()) return v;
+            }
+        }
+        return c;
+    }
+
+    /** Đưa mã trên máy về mã chấm công của nhân viên: bỏ số 0 đầu, thêm tiền tố / hậu tố. */
+    static String transformCode(TimeclockMapping m, String code) {
+        String c = code;
+        if (Boolean.TRUE.equals(m.getCodeStripLeadingZeros()) && c.length() > 1) {
+            int i = 0;
+            while (i < c.length() - 1 && c.charAt(i) == '0') i++;
+            c = c.substring(i);
+        }
+        if (m.getCodePrefix() != null) c = m.getCodePrefix() + c;
+        if (m.getCodeSuffix() != null) c = c + m.getCodeSuffix();
+        return c;
     }
 
     private static String path(String v, String name, boolean required) {
@@ -112,7 +219,10 @@ public final class TimeclockMappingParser {
     public static List<Row> parse(TimeclockMapping m, String body, Map<String, String> params, ZoneId company, int maxRows) {
         return switch (m.getFormat()) {
             case TimeclockMapping.JSON -> parseJson(m, body, company, maxRows);
-            case TimeclockMapping.QUERY -> List.of(record(m, 1, params == null ? Map.of() : params, company));
+            case TimeclockMapping.QUERY -> {
+                Row r = record(m, 1, params == null ? Map.of() : params, company);
+                yield r == null ? List.<Row>of() : List.of(r);
+            }
             default -> parseRows(m, splitLines(body, m), company, maxRows);
         };
     }
@@ -133,11 +243,18 @@ public final class TimeclockMappingParser {
             idx = new int[]{Integer.parseInt(m.getCodeField()) - 1, Integer.parseInt(m.getTimeField()) - 1,
                 m.getDateField() == null ? -2 : Integer.parseInt(m.getDateField()) - 1};
         }
+        final List<String> headRow = head;
         for (int i = header ? 1 : 0; i < table.size() && out.size() < maxRows; i++) {
             List<String> cells = table.get(i);
             String raw = String.join(m.getDelimiter() == null || m.getDelimiter().equals("WS") ? " " : m.getDelimiter(), cells);
             if (cells.stream().allMatch(c -> c == null || c.isBlank())) continue;
-            out.add(build(i + 1, cell(cells, idx[0]), cell(cells, idx[1]), idx[2] == -2 ? null : cell(cells, idx[2]), raw, m, company));
+            java.util.function.Function<String, String> get = f -> {
+                if (f == null) return null;
+                int ci = header ? col(headRow, f) : (DIGITS.matcher(f.trim()).matches() ? Integer.parseInt(f.trim()) - 1 : -1);
+                return cell(cells, ci);
+            };
+            if (!passes(m, get)) continue;
+            out.add(build(i + 1, codeOf(m, get), cell(cells, idx[1]), idx[2] == -2 ? null : cell(cells, idx[2]), raw, m, company));
         }
         return out;
     }
@@ -160,10 +277,12 @@ public final class TimeclockMappingParser {
             int i = 0;
             for (JsonNode n : records) {
                 if (out.size() >= maxRows) break;
-                out.add(jsonRecord(m, ++i, n, company));
+                Row r = jsonRecord(m, ++i, n, company);
+                if (r != null) out.add(r); // null = bị bộ lọc loại, không tính là lỗi
             }
         } else {
-            out.add(jsonRecord(m, 1, records, company));
+            Row r = jsonRecord(m, 1, records, company);
+            if (r != null) out.add(r);
         }
         return out;
     }
@@ -172,13 +291,17 @@ public final class TimeclockMappingParser {
         String raw = n.toString();
         raw = raw.substring(0, Math.min(raw.length(), 255));
         if (!n.isObject()) return new Row(line, null, null, raw, "error.timeclock.row_missing_field");
-        return build(line, text(walk(n, m.getCodeField())), text(walk(n, m.getTimeField())),
+        java.util.function.Function<String, String> get = f -> f == null ? null : text(walk(n, f));
+        if (!passes(m, get)) return null;
+        return build(line, codeOf(m, get), text(walk(n, m.getTimeField())),
             m.getDateField() == null ? null : text(walk(n, m.getDateField())), raw, m, company);
     }
 
     private static Row record(TimeclockMapping m, int line, Map<String, String> params, ZoneId company) {
         String r = params.toString();
-        return build(line, get(params, m.getCodeField()), get(params, m.getTimeField()),
+        java.util.function.Function<String, String> g = f -> f == null ? null : get(params, f);
+        if (!passes(m, g)) return null;
+        return build(line, codeOf(m, g), get(params, m.getTimeField()),
             m.getDateField() == null ? null : get(params, m.getDateField()), r.substring(0, Math.min(r.length(), 255)), m, company);
     }
 
@@ -273,6 +396,7 @@ public final class TimeclockMappingParser {
 
     private static Row build(int line, String code, String time, String date, String raw, TimeclockMapping m, ZoneId company) {
         String c = code == null ? "" : code.trim();
+        if (!c.isEmpty()) c = transformCode(m, c);
         String t = time == null ? "" : time.trim();
         if (c.isEmpty() || t.isEmpty() || (m.getDateField() != null && (date == null || date.isBlank()))) {
             return new Row(line, c.isEmpty() ? null : c, null, raw, "error.timeclock.row_missing_field");

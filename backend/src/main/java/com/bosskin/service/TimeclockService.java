@@ -69,6 +69,20 @@ public class TimeclockService {
 
     @Transactional
     public TimeclockDTO.DeviceResponse createDevice(Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        return doCreate(companyId, req, userId, false);
+    }
+
+    /**
+     * Tạo máy từ gói AI / Excel: luôn TẮT, không phát mã bí mật nhận dữ liệu (người quản lý bấm "Tạo lại mã" ở màn hình — mã không đi qua AI),
+     * và cho phép chưa có mật khẩu gọi vào máy (bật máy bị chặn tới khi đủ, xem {@link #isPendingSecret}).
+     */
+    @Transactional
+    public TimeclockDTO.DeviceResponse createImportedDevice(Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        req.setActive(false);
+        return doCreate(companyId, req, userId, true);
+    }
+
+    private TimeclockDTO.DeviceResponse doCreate(Long companyId, TimeclockDTO.DeviceUpsert req, Long userId, boolean imported) {
         String vendor = req.getVendor() == null || req.getVendor().isBlank() ? TimeclockDevice.VENDOR_ZK_ADMS : req.getVendor().trim().toUpperCase();
         TimeclockMapping mappingIn = req.getMapping();
         TimeclockPull pullIn = req.getPull();
@@ -114,7 +128,7 @@ public class TimeclockService {
         }
         if (pull) {
             requirePullMapping(d.getMappingJson());
-            pullService.apply(d, pullIn);
+            pullService.apply(d, pullIn, imported);
         }
         if (driverType) {
             if (registry.require(vendor).needsMapping()) requirePullMapping(d.getMappingJson());
@@ -124,7 +138,7 @@ public class TimeclockService {
             d.setPullNextAt(TimeclockPullService.sysNow());
         }
         String token = null;
-        if (generic) {
+        if (generic && !imported) {
             token = TimeclockGenericService.newToken();
             d.setIngestTokenHash(TimeclockGenericService.hash(token));
         }
@@ -137,6 +151,16 @@ public class TimeclockService {
 
     @Transactional
     public TimeclockDTO.DeviceResponse updateDevice(Long id, Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        return doUpdate(id, companyId, req, userId, false);
+    }
+
+    /** Sửa máy từ gói AI / Excel: cho phép thiếu mật khẩu gọi vào máy (máy giữ nguyên trạng thái bật / tắt, bật lại phải đủ bí mật). */
+    @Transactional
+    public TimeclockDTO.DeviceResponse updateImportedDevice(Long id, Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        return doUpdate(id, companyId, req, userId, true);
+    }
+
+    private TimeclockDTO.DeviceResponse doUpdate(Long id, Long companyId, TimeclockDTO.DeviceUpsert req, Long userId, boolean imported) {
         TimeclockDevice d = getDevice(id, companyId);
         d.setName(req.getName().trim());
         if (req.getActive() != null) d.setActive(req.getActive());
@@ -146,7 +170,7 @@ public class TimeclockService {
         }
         if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
             requirePullMapping(d.getMappingJson());
-            if (req.getPull() != null) pullService.apply(d, req.getPull());
+            if (req.getPull() != null) pullService.apply(d, req.getPull(), imported);
         }
         if (registry.find(d.getVendor()).isPresent() && !TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())
             && (req.getDriverConfig() != null || (req.getSecrets() != null && !req.getSecrets().isEmpty()))) {
@@ -154,6 +178,8 @@ public class TimeclockService {
             d.setConfigUpdatedBy(userId);
             d.setPullNextAt(TimeclockPullService.sysNow());
         }
+        // Bật máy (hoặc đổi nơi gọi làm mất mật khẩu của máy đang bật) mà còn thiếu bí mật thì chặn: máy sẽ gọi ra ngoài mà không đủ thông tin đăng nhập
+        if (d.isActive() && isPendingSecret(d)) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.secret_missing");
         d = deviceRepo.save(d);
         audit.log("TIMECLOCK_DEVICE_UPDATE").entity("TIMECLOCK_DEVICE", id).summary(label(d)).save();
         return toResponse(d);
@@ -222,6 +248,29 @@ public class TimeclockService {
         }
         d.setConfigVersion(d.getConfigVersion() + 1);
         d.setConfigUpdatedAt(TimeclockPullService.sysNow());
+    }
+
+    /**
+     * Kiểm tra (không ghi) cấu hình driver mới của một máy đã có: dùng bí mật đã lưu nếu nơi kết nối không đổi — như {@link #applyDriver} nhưng
+     * không đổi gì. Cho bước xem trước nhập từ gói AI / Excel. Sai → 400 {@code error.timeclock.config_invalid|…}.
+     */
+    public com.fasterxml.jackson.databind.node.ObjectNode checkDriverConfig(TimeclockDevice d, com.fasterxml.jackson.databind.JsonNode config) {
+        var driver = registry.require(d.getVendor());
+        if (config == null || !config.isObject()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|json");
+        java.util.Map<String, String> plain = new java.util.LinkedHashMap<>();
+        boolean sameTarget = d.getDriverJson() == null || targetOf(d.getVendor(), readJson(d.getDriverJson())).equals(targetOf(d.getVendor(), config));
+        if (sameTarget && d.getSecretsJson() != null && !d.getSecretsJson().isBlank()) {
+            try {
+                var enc = JSON.readValue(d.getSecretsJson(), new com.fasterxml.jackson.core.type.TypeReference<java.util.LinkedHashMap<String, String>>() {});
+                for (var e : enc.entrySet()) {
+                    String v = connector.decryptSecret(e.getValue());
+                    if (v != null) plain.put(e.getKey(), v);
+                }
+            } catch (java.io.IOException e) {
+                // bí mật hỏng: coi như chưa có
+            }
+        }
+        return driver.normalize(config, plain);
     }
 
     /** "Nơi" driver kết nối tới: bí mật đã lưu chỉ được dùng lại khi nơi này không đổi (không để bí mật đi theo địa chỉ mới). */
@@ -301,6 +350,19 @@ public class TimeclockService {
         if (m == null || TimeclockMapping.QUERY.equals(m.getFormat())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|pull_format");
         }
+    }
+
+    /**
+     * Còn thiếu bí mật để máy chạy được (suy ra từ dữ liệu, không có cột riêng): HTTP_PULL có kiểu xác thực khác NONE mà chưa có mật khẩu / token,
+     * hoặc máy loại chung chưa có mã bí mật nhận dữ liệu.
+     */
+    public static boolean isPendingSecret(TimeclockDevice d) {
+        if (TimeclockDevice.VENDOR_GENERIC.equals(d.getVendor())) return d.getIngestTokenHash() == null;
+        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
+            TimeclockPull p = TimeclockPullService.readPull(d.getPullJson());
+            return p != null && p.getAuthType() != null && !TimeclockPull.NONE.equals(p.getAuthType()) && d.getPullSecret() == null;
+        }
+        return false;
     }
 
     private static String label(TimeclockDevice d) {
@@ -457,11 +519,18 @@ public class TimeclockService {
         }
     }
 
+    /** Cho descriptor Excel / gói AI: cùng cách dựng phản hồi với màn hình (không che — người gọi tự kiểm quyền xem cấu hình). */
+    public TimeclockDTO.DeviceResponse toDeviceResponse(TimeclockDevice d) { return toResponse(d); }
+
+    /** Cấu hình driver đã lưu (JSON, không chứa bí mật); null khi chưa có. */
+    public com.fasterxml.jackson.databind.JsonNode driverConfigOf(TimeclockDevice d) { return readJson(d.getDriverJson()); }
+
     private TimeclockDTO.DeviceResponse toResponse(TimeclockDevice d) {
         return TimeclockDTO.DeviceResponse.builder().status(statusOf(d, LocalDateTime.now(clock))).id(d.getId()).vendor(d.getVendor()).serialNo(d.getSerialNo())
             .name(d.getName()).active(d.isActive()).acceptFrom(d.getAcceptFrom()).lastSeenAt(d.getLastSeenAt())
             .lastIp(d.getLastIp()).lastPunchAt(d.getLastPunchAt())
             .mapping(TimeclockGenericService.readMapping(d.getMappingJson())).hasToken(d.getIngestTokenHash() != null)
+            .pendingSecret(isPendingSecret(d))
             .pull(TimeclockPullService.readPull(d.getPullJson())).pullHasSecret(d.getPullSecret() != null)
             .pullLastAt(d.getPullLastAt()).pullLastError(d.getPullLastError())
             .driverConfig(readJson(d.getDriverJson())).secretsSet(secretNames(d.getSecretsJson()))

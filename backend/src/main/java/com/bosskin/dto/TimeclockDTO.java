@@ -35,6 +35,8 @@ public class TimeclockDTO {
         private String pullLastError;
         /** Máy loại chung: đã có mã bí mật nhận dữ liệu. */
         private boolean hasToken;
+        /** Còn thiếu bí mật để bật máy (suy ra từ dữ liệu): HTTP_PULL có kiểu xác thực mà chưa có mật khẩu / token, hoặc máy loại chung chưa có mã nhận dữ liệu. Máy tạo từ gói AI / Excel thường ở trạng thái này. */
+        private boolean pendingSecret;
         /** Cấu hình riêng của driver (ZK_TCP, WEBSOCKET, MQTT…) — KHÔNG có bí mật; chỉ người quản lý mới thấy. */
         private com.fasterxml.jackson.databind.JsonNode driverConfig;
         /** Tên các bí mật đã lưu (vd. {@code commKey}) — không bao giờ trả giá trị. */

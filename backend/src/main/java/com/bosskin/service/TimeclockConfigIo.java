@@ -1,0 +1,362 @@
+package com.bosskin.service;
+
+import com.bosskin.dto.TimeclockMapping;
+import com.bosskin.dto.TimeclockPull;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Cấu hình máy chấm công tuỳ chỉnh (cách đọc dữ liệu, cách gọi vào máy, cấu hình driver) ra / vào dạng JSON cho gói AI và Excel.
+ *
+ * <ul>
+ *   <li><b>Xuất</b>: KHÔNG bao giờ có mật khẩu / token / mã bí mật. Giá trị header, tham số URL, thân yêu cầu có thể chứa khoá API viết thẳng nên
+ *       bị thay bằng {@link #MARK}; giá trị chỉ dùng biến {@code {password}} / {@code {token}} thì giữ nguyên (không phải bí mật).</li>
+ *   <li><b>Nhập</b>: từ chối khoá bí mật và giá trị bí mật viết thẳng; {@link #MARK} = giữ nguyên giá trị đang lưu; thiếu khoá = giữ nguyên
+ *       (gộp từng phần, {@code null} = bỏ khoá); khoá lạ bị báo lỗi thay vì lặng lẽ rơi mất.</li>
+ *   <li><b>So sánh</b> bằng cây JSON đã chuẩn hoá (không phụ thuộc thứ tự khoá) nên nhập lại nguyên file vừa xuất là "không đổi".</li>
+ * </ul>
+ * Hàm thuần, không đụng CSDL.
+ */
+public final class TimeclockConfigIo {
+
+    /** Thay cho giá trị bí mật khi xuất; khi nhập lại nghĩa là "giữ giá trị đang lưu". */
+    public static final String MARK = "********";
+
+    private static final ObjectMapper OM = new ObjectMapper();
+
+    /** Khoá được phép ở cấu hình cách đọc dữ liệu (phải khớp các trường của {@link TimeclockMapping}; có test đối chiếu). */
+    public static final Set<String> MAPPING_KEYS = Set.of("format", "recordsPath", "codeField", "timeField", "dateField", "delimiter",
+        "hasHeader", "timeFormat", "timeZone", "filters", "codeFallbackFields", "codeStripLeadingZeros", "codePrefix", "codeSuffix");
+
+    /** Khoá được phép ở cấu hình gọi vào máy — KHÔNG có {@code password} (phải khớp {@link TimeclockPull} trừ mật khẩu; có test đối chiếu). */
+    public static final Set<String> PULL_KEYS = Set.of("url", "method", "headers", "body", "authType", "username", "intervalSeconds",
+        "windowMinutes", "placeholderFormat", "placeholderZone", "loginUrl", "loginMethod", "loginBody", "tokenPath", "tokenHeader",
+        "pageSize", "maxPages");
+
+    /** Tên khoá JSON (so không phân biệt hoa thường) mang giá trị bí mật: không được đưa vào JSON nhập. */
+    private static final Set<String> SECRET_KEYS = Set.of("password", "passwd", "pwd", "secret", "secrets", "ingesttoken", "ingesttokenhash",
+        "pullsecret", "commkey", "token", "apikey", "api_key", "accesstoken", "access_token");
+
+    private static final Pattern SENSITIVE_NAME = Pattern.compile("(?i)(authorization|auth|token|secret|passw|pwd|key|cookie|session|credential|bearer|signature)");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(from|to|fromEpoch|toEpoch|username|password|token|page|offset|pageSize)}");
+    private static final Pattern BODY_SECRET = Pattern.compile(
+        "(?i)[\"']?(passw\\w*|pwd|secret\\w*|token|api[_-]?key|authorization|credential\\w*)[\"']?\\s*[:=]\\s*[\"']?[^\"'\\s,&}{][^\"',&}\\s]*");
+
+    private TimeclockConfigIo() {}
+
+    // ── Nhận biết bí mật ───────────────────────────────────────────────
+
+    /** Giá trị có phải bí mật viết thẳng không: có chữ và không chỉ là mẫu dùng biến {password} / {token} (cho phép vài chữ cố định như "Bearer "). */
+    static boolean secretLiteral(String value) {
+        if (value == null || value.isBlank()) return false;
+        Matcher m = PLACEHOLDER.matcher(value);
+        boolean usesVar = false;
+        while (m.find()) {
+            String name = m.group(1);
+            if (name.equals("password") || name.equals("token")) usesVar = true;
+        }
+        if (usesVar) return PLACEHOLDER.matcher(value).replaceAll("").trim().length() > 20;
+        return true;
+    }
+
+    static boolean sensitiveName(String name) { return name != null && SENSITIVE_NAME.matcher(name).find(); }
+
+    /** Thân yêu cầu có chứa khoá / giá trị bí mật viết thẳng (kiểu {@code "password":"abc"} hay {@code token=abc}); biến {@code {password}} thì không. */
+    static boolean bodyHasSecret(String body) {
+        return body != null && BODY_SECRET.matcher(body).find();
+    }
+
+    /** Địa chỉ có tham số bí mật viết thẳng (vd. {@code ?apikey=abc}); trả tên tham số đầu tiên, hoặc null. */
+    static String urlSecretParam(String url) {
+        if (url == null) return null;
+        int q = url.indexOf('?');
+        if (q < 0) return null;
+        String query = url.substring(q + 1);
+        int h = query.indexOf('#');
+        if (h >= 0) query = query.substring(0, h);
+        for (String part : query.split("&")) {
+            int eq = part.indexOf('=');
+            if (eq <= 0) continue;
+            String k = part.substring(0, eq), v = part.substring(eq + 1);
+            if (sensitiveName(k) && !MARK.equals(v) && secretLiteral(v)) return k;
+        }
+        return null;
+    }
+
+    // ── Xuất ───────────────────────────────────────────────────────────
+
+    /** Cách đọc dữ liệu → JSON gọn (bỏ trường rỗng). Không có bí mật nào trong này. */
+    public static ObjectNode exportMapping(TimeclockMapping m) {
+        return m == null ? null : prune((ObjectNode) OM.valueToTree(m));
+    }
+
+    /** Cách gọi vào máy → JSON gọn, ĐÃ che bí mật; không bao giờ có mật khẩu. */
+    public static ObjectNode exportPull(TimeclockPull p) {
+        if (p == null) return null;
+        ObjectNode n = OM.valueToTree(p);
+        n.remove("password");
+        redactPull(n);
+        return prune(n);
+    }
+
+    /** Cấu hình driver (đã lưu không chứa bí mật; vẫn che khoá có tên bí mật phòng khi dữ liệu cũ lẫn vào). */
+    public static ObjectNode exportDriver(JsonNode d) {
+        if (d == null || !d.isObject()) return null;
+        ObjectNode n = d.deepCopy();
+        List<String> names = new ArrayList<>();
+        n.fieldNames().forEachRemaining(names::add);
+        for (String k : names) if (SECRET_KEYS.contains(k.toLowerCase(Locale.ROOT)) && n.get(k).isTextual()) n.put(k, MARK);
+        return prune(n);
+    }
+
+    private static void redactPull(ObjectNode n) {
+        JsonNode headers = n.get("headers");
+        if (headers != null && headers.isObject()) {
+            ObjectNode h = (ObjectNode) headers;
+            List<String> names = new ArrayList<>();
+            h.fieldNames().forEachRemaining(names::add);
+            for (String k : names) {
+                String v = h.get(k).asText("");
+                if (sensitiveName(k) && secretLiteral(v)) h.put(k, MARK);
+            }
+        }
+        for (String f : new String[]{"url", "loginUrl"}) {
+            if (n.hasNonNull(f)) n.put(f, redactUrl(n.get(f).asText()));
+        }
+        for (String f : new String[]{"body", "loginBody"}) {
+            if (n.hasNonNull(f) && bodyHasSecret(n.get(f).asText())) n.put(f, MARK);
+        }
+    }
+
+    static String redactUrl(String url) {
+        int q = url.indexOf('?');
+        if (q < 0) return url;
+        String base = url.substring(0, q + 1);
+        String rest = url.substring(q + 1);
+        String frag = "";
+        int h = rest.indexOf('#');
+        if (h >= 0) { frag = rest.substring(h); rest = rest.substring(0, h); }
+        List<String> parts = new ArrayList<>();
+        for (String part : rest.split("&", -1)) {
+            int eq = part.indexOf('=');
+            if (eq > 0 && sensitiveName(part.substring(0, eq)) && secretLiteral(part.substring(eq + 1))) parts.add(part.substring(0, eq + 1) + MARK);
+            else parts.add(part);
+        }
+        return base + String.join("&", parts) + frag;
+    }
+
+    /** Bỏ trường null / mảng rỗng / đối tượng rỗng (đệ quy). */
+    public static ObjectNode prune(ObjectNode n) {
+        Iterator<Map.Entry<String, JsonNode>> it = n.fields();
+        while (it.hasNext()) {
+            var e = it.next();
+            JsonNode v = e.getValue();
+            if (v.isNull() || ((v.isObject() || v.isArray()) && v.isEmpty())) { it.remove(); continue; }
+            if (v.isObject()) {
+                prune((ObjectNode) v);
+                if (v.isEmpty()) it.remove();
+            }
+        }
+        return n;
+    }
+
+    // ── Nhập ───────────────────────────────────────────────────────────
+
+    /** Đọc ô JSON thành đối tượng; sai cú pháp / không phải đối tượng → 400. Chuỗi trống → null (= không gửi). */
+    public static ObjectNode parseCell(String cell, String field) {
+        if (cell == null || cell.isBlank()) return null;
+        try {
+            JsonNode n = OM.readTree(cell);
+            if (n == null || !n.isObject()) throw invalid(field);
+            return (ObjectNode) n;
+        } catch (JsonProcessingException e) {
+            throw invalid(field);
+        }
+    }
+
+    /**
+     * Kiểm khoá của phần cấu hình nhập vào: khoá bí mật bị từ chối (mật khẩu / token nhập tay ở màn hình, không đi qua AI hay file);
+     * khoá lạ báo lỗi (nếu không sẽ bị bỏ lặng lẽ). {@code allowed} = null thì không kiểm khoá lạ (cấu hình driver do từng driver kiểm).
+     */
+    public static void checkKeys(ObjectNode patch, String field, Set<String> allowed) {
+        Iterator<String> it = patch.fieldNames();
+        while (it.hasNext()) {
+            String k = it.next();
+            if (SECRET_KEYS.contains(k.toLowerCase(Locale.ROOT))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|" + field + "." + k);
+            }
+            if (allowed != null && !allowed.contains(k)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_unknown_key|" + field + "|" + k);
+            }
+        }
+    }
+
+    /**
+     * Kiểm giá trị bí mật VIẾT THẲNG trong phần cấu hình gọi vào máy gửi lên (header nhạy cảm, tham số URL, thân yêu cầu). Bí mật phải nhập
+     * tay ở màn hình; header cần khoá API thì dùng {@code {password}} / {@code {token}}. {@link #MARK} thì hợp lệ (giữ giá trị cũ).
+     */
+    public static void checkPullLiterals(ObjectNode patch) {
+        JsonNode headers = patch.get("headers");
+        if (headers != null && headers.isObject()) {
+            Iterator<Map.Entry<String, JsonNode>> it = headers.fields();
+            while (it.hasNext()) {
+                var e = it.next();
+                String v = e.getValue().isNull() ? "" : e.getValue().asText("");
+                if (!MARK.equals(v) && sensitiveName(e.getKey()) && secretLiteral(v)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull.headers." + e.getKey());
+                }
+            }
+        }
+        for (String f : new String[]{"url", "loginUrl"}) {
+            String p = patch.hasNonNull(f) ? urlSecretParam(patch.get(f).asText()) : null;
+            if (p != null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f + "?" + p);
+        }
+        for (String f : new String[]{"body", "loginBody"}) {
+            if (patch.hasNonNull(f) && !MARK.equals(patch.get(f).asText()) && bodyHasSecret(patch.get(f).asText())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f);
+            }
+        }
+    }
+
+    /** Gộp từng phần: khoá thiếu = giữ; {@code null} = bỏ khoá; đối tượng lồng nhau gộp tiếp (header gộp theo tên); mảng thay cả. Không sửa đầu vào. */
+    public static ObjectNode merge(ObjectNode base, ObjectNode patch) {
+        ObjectNode out = base == null ? OM.createObjectNode() : base.deepCopy();
+        Iterator<Map.Entry<String, JsonNode>> it = patch.fields();
+        while (it.hasNext()) {
+            var e = it.next();
+            JsonNode v = e.getValue();
+            if (v.isNull()) { out.remove(e.getKey()); continue; }
+            JsonNode cur = out.get(e.getKey());
+            if (v.isObject() && cur != null && cur.isObject()) out.set(e.getKey(), merge((ObjectNode) cur, (ObjectNode) v));
+            else out.set(e.getKey(), v.deepCopy());
+        }
+        return out;
+    }
+
+    /**
+     * Thay {@link #MARK} trong cấu hình gọi vào máy ĐÃ gộp bằng giá trị đang lưu ({@code current}). Không có giá trị cũ để giữ → 400.
+     * Chỉ gọi sau {@link #checkPullLiterals} trên phần gửi lên.
+     */
+    public static void resolveMarks(ObjectNode merged, ObjectNode current) {
+        JsonNode headers = merged.get("headers");
+        if (headers != null && headers.isObject()) {
+            ObjectNode h = (ObjectNode) headers;
+            List<String> names = new ArrayList<>();
+            h.fieldNames().forEachRemaining(names::add);
+            for (String k : names) {
+                if (!MARK.equals(h.get(k).asText())) continue;
+                JsonNode old = current == null ? null : current.path("headers").get(k);
+                if (old == null || old.isNull()) throw marker("pull.headers." + k);
+                h.set(k, old);
+            }
+        }
+        for (String f : new String[]{"body", "loginBody"}) {
+            if (merged.hasNonNull(f) && MARK.equals(merged.get(f).asText())) {
+                JsonNode old = current == null ? null : current.get(f);
+                if (old == null || old.isNull()) throw marker("pull." + f);
+                merged.set(f, old);
+            }
+        }
+        for (String f : new String[]{"url", "loginUrl"}) {
+            if (!merged.hasNonNull(f) || !merged.get(f).asText().contains(MARK)) continue;
+            String oldUrl = current != null && current.hasNonNull(f) ? current.get(f).asText() : "";
+            merged.put(f, restoreUrl(merged.get(f).asText(), oldUrl, "pull." + f));
+        }
+    }
+
+    private static String restoreUrl(String url, String oldUrl, String field) {
+        int q = url.indexOf('?');
+        if (q < 0) return url;
+        Map<String, String> oldParams = new TreeMap<>();
+        int oq = oldUrl.indexOf('?');
+        if (oq >= 0) {
+            String r = oldUrl.substring(oq + 1);
+            int h = r.indexOf('#');
+            if (h >= 0) r = r.substring(0, h);
+            for (String part : r.split("&")) {
+                int eq = part.indexOf('=');
+                if (eq > 0) oldParams.put(part.substring(0, eq), part.substring(eq + 1));
+            }
+        }
+        String rest = url.substring(q + 1);
+        String frag = "";
+        int h = rest.indexOf('#');
+        if (h >= 0) { frag = rest.substring(h); rest = rest.substring(0, h); }
+        List<String> parts = new ArrayList<>();
+        for (String part : rest.split("&", -1)) {
+            int eq = part.indexOf('=');
+            if (eq > 0 && MARK.equals(part.substring(eq + 1))) {
+                String k = part.substring(0, eq);
+                String old = oldParams.get(k);
+                if (old == null) throw marker(field + "?" + k);
+                parts.add(k + "=" + old);
+            } else {
+                parts.add(part);
+            }
+        }
+        return url.substring(0, q + 1) + String.join("&", parts) + frag;
+    }
+
+    // ── So sánh ────────────────────────────────────────────────────────
+
+    /** Các thay đổi giữa hai cấu hình (đã chuẩn hoá và đã che bí mật): danh sách {@code đường.dẫn:cũ→mới}; rỗng = không đổi. */
+    public static List<String> diff(String prefix, JsonNode before, JsonNode after) {
+        List<String> out = new ArrayList<>();
+        diffInto(prefix, before == null ? OM.createObjectNode() : before, after == null ? OM.createObjectNode() : after, out);
+        return out;
+    }
+
+    private static void diffInto(String path, JsonNode a, JsonNode b, List<String> out) {
+        if (a.isObject() && b.isObject()) {
+            Set<String> keys = new java.util.TreeSet<>();
+            a.fieldNames().forEachRemaining(keys::add);
+            b.fieldNames().forEachRemaining(keys::add);
+            for (String k : keys) {
+                JsonNode x = a.get(k), y = b.get(k);
+                diffInto(path + "." + k, x == null ? OM.missingNode() : x, y == null ? OM.missingNode() : y, out);
+            }
+            return;
+        }
+        if (a.equals(b)) return;
+        out.add(path + ":" + show(a) + "→" + show(b));
+    }
+
+    private static String show(JsonNode n) {
+        if (n == null || n.isMissingNode() || n.isNull()) return "";
+        String s = n.isTextual() ? n.asText() : n.toString();
+        s = s.replace(',', ';').replace('\n', ' ');
+        return s.length() > 80 ? s.substring(0, 77) + "…" : s;
+    }
+
+    /** Cây JSON của danh sách (dùng cho so sánh). */
+    public static ArrayNode array(List<String> items) {
+        ArrayNode a = OM.createArrayNode();
+        items.forEach(a::add);
+        return a;
+    }
+
+    static ObjectMapper mapper() { return OM; }
+
+    private static ResponseStatusException invalid(String field) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_config_invalid|" + field);
+    }
+
+    private static ResponseStatusException marker(String where) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_marker|" + where);
+    }
+}
