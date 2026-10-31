@@ -8042,6 +8042,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyValueName => 'Name';
 
   @override
+  String get keyValueLock => 'Protect value (lock)';
+
+  @override
+  String get keyValueUnlock => 'Protected — tap to unlock';
+
+  @override
   String get keyValueValue => 'Value';
 
   @override

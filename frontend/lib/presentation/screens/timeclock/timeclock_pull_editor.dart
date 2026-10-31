@@ -80,12 +80,18 @@ class _TimeclockPullEditorState extends State<TimeclockPullEditor> {
         label: s.timeclockPullQueryParams,
         initial: _p.queryParams,
         onChanged: (v) => _p.queryParams = v,
+        lockable: true,
+        initialLocked: _p.lockedParams,
+        onLockedChanged: (v) => _p.lockedParams = v,
       ),
       const SizedBox(height: 12),
       KeyValueRowsField(
         label: s.timeclockPullHeaders,
         initial: _p.headers,
         onChanged: (v) => _p.headers = v,
+        lockable: true,
+        initialLocked: _p.lockedHeaders,
+        onLockedChanged: (v) => _p.lockedHeaders = v,
       ),
       if (_p.method == 'POST') ...[
         const SizedBox(height: 12),

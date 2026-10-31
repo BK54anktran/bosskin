@@ -2727,6 +2727,8 @@
   "timeclockPullHeaders": "Header",
   "timeclockPullQueryParams": "Tham số URL",
   "keyValueName": "Tên",
+  "keyValueLock": "Bảo vệ giá trị (khoá)",
+  "keyValueUnlock": "Đang được bảo vệ — bấm để mở khoá",
   "keyValueValue": "Giá trị",
   "timeclockPullBody": "Thân yêu cầu",
   "timeclockPullAuth": "Xác thực",

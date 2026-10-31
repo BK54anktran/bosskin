@@ -8024,6 +8024,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get keyValueName => 'Tên';
 
   @override
+  String get keyValueLock => 'Bảo vệ giá trị (khoá)';
+
+  @override
+  String get keyValueUnlock => 'Đang được bảo vệ — bấm để mở khoá';
+
+  @override
   String get keyValueValue => 'Giá trị';
 
   @override

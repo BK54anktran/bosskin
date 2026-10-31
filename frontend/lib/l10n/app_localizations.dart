@@ -14826,6 +14826,18 @@ abstract class AppLocalizations {
   /// **'Tên'**
   String get keyValueName;
 
+  /// No description provided for @keyValueLock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo vệ giá trị (khoá)'**
+  String get keyValueLock;
+
+  /// No description provided for @keyValueUnlock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang được bảo vệ — bấm để mở khoá'**
+  String get keyValueUnlock;
+
   /// No description provided for @keyValueValue.
   ///
   /// In vi, this message translates to:
