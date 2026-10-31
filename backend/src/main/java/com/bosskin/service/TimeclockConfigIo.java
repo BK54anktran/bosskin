@@ -254,7 +254,65 @@ public final class TimeclockConfigIo {
         List<String> names = new ArrayList<>();
         n.fieldNames().forEachRemaining(names::add);
         for (String k : names) if (SECRET_KEYS.contains(k.toLowerCase(Locale.ROOT)) && n.get(k).isTextual()) n.put(k, MARK);
+        // Ô văn bản tự do (lệnh gửi của SOCKET, tin đăng ký của WebSocket) và header: che giá trị đăng nhập viết thẳng, giữ nguyên cấu trúc
+        for (String f : DRIVER_TEXT_FIELDS) {
+            if (n.hasNonNull(f) && n.get(f).isTextual() && bodyHasSecret(n.get(f).asText())) n.put(f, maskBody(n.get(f).asText()));
+        }
+        JsonNode h = n.get("headers");
+        if (h != null && h.isObject()) {
+            List<String> hn = new ArrayList<>();
+            h.fieldNames().forEachRemaining(hn::add);
+            for (String k : hn) if (sensitiveName(k) && secretLiteral(h.get(k).asText(""))) ((ObjectNode) h).put(k, MARK);
+        }
         return prune(n);
+    }
+
+    /** Ô văn bản của cấu hình driver có thể chứa thông tin đăng nhập viết thẳng. */
+    private static final String[] DRIVER_TEXT_FIELDS = {"request", "subscribeMessage"};
+
+    /** Từ chối giá trị đăng nhập viết thẳng trong cấu hình driver gửi lên (gói AI / Excel): dùng {@code {username}} / {@code {password}} và nhập bí mật ở màn hình. {@link #MARK} thì hợp lệ. */
+    public static void checkDriverLiterals(ObjectNode patch) {
+        for (String f : DRIVER_TEXT_FIELDS) {
+            if (patch.hasNonNull(f) && bodyHasSecret(patch.get(f).asText())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|driverConfig." + f);
+            }
+        }
+        JsonNode h = patch.get("headers");
+        if (h != null && h.isObject()) {
+            Iterator<Map.Entry<String, JsonNode>> it = h.fields();
+            while (it.hasNext()) {
+                var e = it.next();
+                String v = e.getValue().isNull() ? "" : e.getValue().asText("");
+                if (!MARK.equals(v) && sensitiveName(e.getKey()) && secretLiteral(v)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|driverConfig.headers." + e.getKey());
+                }
+            }
+        }
+    }
+
+    /** Thay {@link #MARK} trong cấu hình driver đã gộp bằng giá trị trong bản đang lưu {@code current} (không có để giữ → 400). */
+    public static void resolveDriverMarks(ObjectNode merged, ObjectNode current) {
+        for (String f : DRIVER_TEXT_FIELDS) {
+            if (!merged.hasNonNull(f) || !merged.get(f).asText().contains(MARK)) continue;
+            String old = current != null && current.hasNonNull(f) ? current.get(f).asText() : null;
+            if (MARK.equals(merged.get(f).asText())) {
+                if (old == null) throw marker("driverConfig." + f);
+                merged.put(f, old);
+            } else {
+                merged.put(f, restoreBody(merged.get(f).asText(), old, "driverConfig." + f));
+            }
+        }
+        JsonNode h = merged.get("headers");
+        if (h != null && h.isObject()) {
+            List<String> hn = new ArrayList<>();
+            h.fieldNames().forEachRemaining(hn::add);
+            for (String k : hn) {
+                if (!MARK.equals(h.get(k).asText())) continue;
+                JsonNode old = current == null ? null : current.path("headers").get(k);
+                if (old == null || old.isNull()) throw marker("driverConfig.headers." + k);
+                ((ObjectNode) h).set(k, old);
+            }
+        }
     }
 
     private static void redactPull(ObjectNode n, Set<String> lockedHeaders, Set<String> lockedParams) {

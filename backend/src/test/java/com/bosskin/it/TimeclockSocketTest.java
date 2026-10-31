@@ -184,7 +184,8 @@ class TimeclockSocketTest extends IntegrationTest {
 
         String create = "/api/v1/timeclock/devices";
         for (var bad : List.<Map<String, Object>>of(
-            Map.of("host", "127.0.0.1", "port", 25, "request", "X"), Map.of("host", "127.0.0.1", "port", 0, "request", "X"),
+            Map.of("host", "127.0.0.1", "port", 25, "request", "X"), Map.of("host", "127.0.0.1", "port", 3306, "request", "X"), Map.of("host", "127.0.0.1", "port", 6379, "request", "X"),
+            Map.of("host", "127.0.0.1", "port", 4370, "request", "X"), Map.of("host", "127.0.0.1", "port", 0, "request", "X"),
             Map.of("host", "127.0.0.1", "port", 9000, "request", "X", "protocol", "SCTP"), Map.of("host", "127.0.0.1", "port", 9000, "request", "\\q"),
             Map.of("host", "127.0.0.1", "port", 9000, "request", "ABC", "requestFormat", "HEX"), Map.of("host", "127.0.0.1", "port", 9000),
             Map.of("host", "127.0.0.1", "port", 9000, "request", "X", "maxBytes", 5_000_000), Map.of("host", "a b", "port", 9000, "request", "X"))) {

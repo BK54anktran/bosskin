@@ -93,7 +93,9 @@ public interface TimeclockDriver {
                        LocalDateTime from, LocalDateTime now, int maxRecords, long deadlineNanos) {}
 
     /** {@code truncated}: chạm giới hạn mà chưa hết dữ liệu (lần sau lấy tiếp từ lượt mới nhất đã đọc). {@code invalid}: số dòng không đọc được. */
-    record SyncResult(List<Incoming> punches, boolean truncated, int invalid) {}
+    record SyncResult(List<Incoming> punches, boolean truncated, int invalid, LocalDateTime lastAt) {
+        public SyncResult(List<Incoming> punches, boolean truncated, int invalid) { this(punches, truncated, invalid, null); }
+    }
 
     record StreamContext(TimeclockDevice device, JsonNode config, Secrets secrets, TimeclockMapping mapping, ZoneId zone,
                          ScheduledExecutorService executor) {}

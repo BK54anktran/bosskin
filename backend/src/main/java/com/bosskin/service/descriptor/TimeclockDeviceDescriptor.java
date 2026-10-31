@@ -212,7 +212,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             TimeclockPull curStored = e == null ? null : TimeclockPullService.readPull(e.getPullJson());
             TimeclockConfigIo.checkPullLiterals(pullPatch, curStored == null ? null : prunedRaw(curStored));
         }
-        if (drvPatch != null) TimeclockConfigIo.checkKeys(drvPatch, "driverConfig", null); // khoá bí mật bị từ chối ngay; khoá lạ kiểm sau khi biết loại máy
+        if (drvPatch != null) { TimeclockConfigIo.checkKeys(drvPatch, "driverConfig", null); TimeclockConfigIo.checkDriverLiterals(drvPatch); } // khoá bí mật bị từ chối ngay; khoá lạ kiểm sau khi biết loại máy
 
         if (e == null) {
             if (!blank(d.getId())) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.timeclock.device_not_found");
@@ -247,6 +247,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         com.fasterxml.jackson.databind.node.ObjectNode driverCfg = null;
         if (driverType) {
             if (drvPatch == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
+            TimeclockConfigIo.resolveDriverMarks(drvPatch.deepCopy(), null); // dấu che mà chưa có giá trị cũ để giữ → lỗi
             driverCfg = service.checkNewDriverConfig(vendor, drvPatch); // kiểm cấu hình (không ghi); bí mật nhập tay sau
         }
         if (!adms && (!driverType || needsMap)) {
@@ -376,8 +377,11 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             }
         }
         if (drvPatch != null) {
-            ObjectNode cur = TimeclockConfigIo.exportDriver(service.driverConfigOf(e));
-            ObjectNode merged = TimeclockConfigIo.merge(cur, drvPatch);
+            JsonNode rawNode = service.driverConfigOf(e);
+            ObjectNode rawCfg = rawNode != null && rawNode.isObject() ? (ObjectNode) rawNode : null;
+            ObjectNode cur = TimeclockConfigIo.exportDriver(rawCfg);
+            ObjectNode merged = TimeclockConfigIo.merge(rawCfg == null ? null : rawCfg.deepCopy(), drvPatch); // gộp lên bản THẬT đang lưu: không lưu dấu che xuống CSDL
+            TimeclockConfigIo.resolveDriverMarks(merged, rawCfg);
             // Kiểm dạng cấu hình bằng bí mật giả: máy đang TẮT được giữ cấu hình chưa đủ bí mật (chờ nhập tay); kiểm nghiêm khi bật (bên dưới)
             ObjectNode now = service.checkNewDriverConfig(vendor, merged);
             List<String> diff = TimeclockConfigIo.diff("driverConfig", cur, TimeclockConfigIo.exportDriver(now));

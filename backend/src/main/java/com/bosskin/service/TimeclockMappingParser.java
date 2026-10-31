@@ -581,7 +581,17 @@ public final class TimeclockMappingParser {
         if (!c.isEmpty()) c = transformCode(m, c);
         String t = time == null ? "" : time.trim();
         if (c.isEmpty() || t.isEmpty() || (m.getDateField() != null && (date == null || date.isBlank()))) {
-            return new Row(line, c.isEmpty() ? null : c, null, raw, "error.timeclock.row_missing_field");
+            // Thiếu mã (vd. sự kiện cửa / thiết bị không gắn người) nhưng có giờ đọc được: vẫn mang giờ để mốc đồng bộ nhích theo (không kẹt ở trang toàn dòng không dùng được)
+            LocalDateTime when = null;
+            if (!t.isEmpty() && (m.getDateField() == null || (date != null && !date.isBlank()))) {
+                try {
+                    LocalDateTime at = parseTime(m, date == null ? t : date.trim() + " " + t, company);
+                    if (at.getYear() >= 2000 && at.getYear() <= 2100) when = at;
+                } catch (RuntimeException ignored) {
+                    // giờ không đọc được: để null
+                }
+            }
+            return new Row(line, c.isEmpty() ? null : c, when, raw, "error.timeclock.row_missing_field");
         }
         if (!CODE.matcher(c).matches()) return new Row(line, c, null, raw, "error.timeclock.row_invalid_code");
         try {

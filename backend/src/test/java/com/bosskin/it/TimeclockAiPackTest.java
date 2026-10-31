@@ -343,6 +343,66 @@ class TimeclockAiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Mọi ví dụ JSON trong tài liệu cho AI (vi + en) đều qua xem trước không lỗi — tài liệu và schema không lệch nhau; gói thiếu phần Máy chấm công hướng dẫn tạo lại gói")
+    void documentedExamplesPassPreview() throws Exception {
+        var s = seed();
+        int checked = 0;
+        for (String file : List.of("aipack/timeclock_vi.md", "aipack/timeclock_en.md")) {
+            String md;
+            try (var in = getClass().getClassLoader().getResourceAsStream(file)) {
+                md = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            }
+            var m = java.util.regex.Pattern.compile("```json\\n(.*?)\\n```", java.util.regex.Pattern.DOTALL).matcher(md);
+            while (m.find()) {
+                JsonNode node = OM.readTree(m.group(1));
+                boolean example = node.isObject() && node.size() > 0;
+                for (var it = node.fieldNames(); it.hasNext(); ) if (!it.next().startsWith("tcDevice.")) example = false;
+                if (!example) continue; // khối JSON Schema
+                Map<String, Object> row = OM.convertValue(node, new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {});
+                if (row.containsKey("tcDevice.id")) row.put("tcDevice.id", String.valueOf(s.pullId())); // ví dụ sửa một phần: dùng máy có thật
+                if (row.containsKey("tcDevice.name")) row.put("tcDevice.name", row.get("tcDevice.name") + " " + System.nanoTime());
+                JsonNode diffs = preview(s.c().adminToken, pack(row)).path("diffs").path("timeclock_device");
+                assertThat(diffs).as(file + " " + m.group(1).substring(0, Math.min(80, m.group(1).length()))).isNotEmpty();
+                assertThat(diffs.get(0).path("error").isNull()).as(file + " → " + diffs).isTrue();
+                checked++;
+            }
+        }
+        assertThat(checked).as("số ví dụ đã kiểm (PUSH, PULL, WebSocket, sửa một phần, HYBRID, SOCKET, XML, TEXT × 2 ngôn ngữ)").isGreaterThanOrEqualTo(16);
+
+        for (String lang : List.of("vi", "en")) {
+            String prompt = api.post(s.c().adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("department"), "need", "x",
+                "includeMoney", false, "includePersonal", false)).expectOk().body().path("markdown").asText();
+            assertThat(prompt).as("lời nhắc chỉ cho AI cách xử lý khi gói thiếu phần cần dùng").contains("tạo lại gói");
+            break;
+        }
+    }
+
+    @Test
+    @DisplayName("SOCKET: mật khẩu viết thẳng trong lệnh gửi (tạo ở màn hình) không lộ ở gói xuất; sửa một phần bằng gói AI giữ nguyên lệnh thật; gói AI không đưa được mật khẩu viết thẳng vào")
+    void socketRequestCredentialsStayOut() throws Exception {
+        var s = seed();
+        String name = "SockPw " + System.nanoTime();
+        long id = api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "SOCKET", "name", name, "acceptFrom", "2026-01-01", "active", false,
+            "driverConfig", Map.of("host", "clock.example.test", "port", 7000, "request", "AUTH password=hunter2 {from}\\n"),
+            "mapping", Map.of("format", "JSON", "codeField", "who", "timeField", "at"))).expectOk().id();
+        String md = build(s.c(), s.c().adminToken).path("markdown").asText();
+        assertThat(md).as("gói xuất không chứa mật khẩu viết thẳng").doesNotContain("hunter2");
+        assertThat(md).contains("password=" + MARK);
+
+        Map<String, Object> partial = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("timeoutSeconds", 7)));
+        assertThat(apply(s.c().adminToken, partial).status()).isEqualTo(200);
+        String stored = one("SELECT driver_json FROM timeclock_devices WHERE id = ?", id);
+        assertThat(stored).as("giá trị thật còn nguyên, không bị thay bằng dấu che").contains("password=hunter2").doesNotContain(MARK).contains("\"timeoutSeconds\":7");
+
+        // gửi lại đúng bản xuất (có dấu che) = không đổi; gửi mật khẩu viết thẳng mới = bị từ chối
+        Map<String, Object> echo = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("request", "AUTH password=" + MARK + " {from}\\n")));
+        assertThat(preview(s.c().adminToken, echo).path("diffs").path("timeclock_device").toString()).isEqualTo("[]");
+        Map<String, Object> leak = pack(Map.of("tcDevice.id", String.valueOf(id), "tcDevice.driverConfig", Map.of("request", "AUTH password=newsecret {from}\\n")));
+        assertThat(apply(s.c().adminToken, leak).status()).isEqualTo(400);
+        assertThat(one("SELECT driver_json FROM timeclock_devices WHERE id = ?", id)).doesNotContain("newsecret");
+    }
+
+    @Test
     @DisplayName("HYBRID qua gói AI: máy gọi vào đã có mã đẩy xuất mode HYBRID; nhập lại nguyên dòng đó không đổi; mode HYBRID hợp lệ để tạo máy gọi vào")
     void hybridMode() throws Exception {
         var s = seed();

@@ -313,6 +313,34 @@ class TimeclockConfigIoTest {
     }
 
     @Test
+    @DisplayName("Driver: thông tin đăng nhập viết thẳng trong lệnh / tin đăng ký / header bị che khi xuất, bị từ chối khi nhập, dấu che khôi phục từ giá trị đã lưu; biến {password} giữ nguyên")
+    void driverFreeTextCredentials() throws Exception {
+        ObjectNode raw = obj("{\"host\":\"h\",\"request\":\"LOGIN {username} {password}\\nAUTH password=hunter2\\n\",\"subscribeMessage\":\"{\\\"token\\\":\\\"abc123\\\",\\\"op\\\":\\\"sub\\\"}\","
+            + "\"headers\":{\"X-Api-Key\":\"LITERAL-KEY\",\"Accept\":\"a/b\",\"X-Id\":\"{token}\"}}");
+        ObjectNode out = TimeclockConfigIo.exportDriver(raw);
+        assertThat(out.toString()).doesNotContain("hunter2").doesNotContain("abc123").doesNotContain("LITERAL-KEY");
+        assertThat(out.path("request").asText()).contains("{password}").contains("password=" + TimeclockConfigIo.MARK);
+        assertThat(out.path("subscribeMessage").asText()).contains("\"op\":\"sub\"").contains(TimeclockConfigIo.MARK);
+        assertThat(out.path("headers").path("Accept").asText()).isEqualTo("a/b");
+        assertThat(out.path("headers").path("X-Id").asText()).isEqualTo("{token}");
+        assertThat(out.path("headers").path("X-Api-Key").asText()).isEqualTo(TimeclockConfigIo.MARK);
+
+        // nhập: giá trị viết thẳng bị từ chối, dấu che và biến thì được
+        assertThatThrownBy(() -> TimeclockConfigIo.checkDriverLiterals(obj("{\"request\":\"AUTH password=hunter2\"}"))).hasMessageContaining("import_secret_not_allowed|driverConfig.request");
+        assertThatThrownBy(() -> TimeclockConfigIo.checkDriverLiterals(obj("{\"headers\":{\"Authorization\":\"Bearer abcdefghijklmnopqrstuvwxyz1234\"}}"))).hasMessageContaining("driverConfig.headers.Authorization");
+        TimeclockConfigIo.checkDriverLiterals(obj("{\"request\":\"AUTH password={password}\",\"headers\":{\"X-Api-Key\":\"" + TimeclockConfigIo.MARK + "\",\"Accept\":\"a/b\"}}"));
+
+        // gộp lên bản đã xuất rồi khôi phục dấu che từ bản đang lưu: giá trị thật không mất
+        ObjectNode merged = TimeclockConfigIo.merge(out, obj("{\"host\":\"h2\"}"));
+        TimeclockConfigIo.resolveDriverMarks(merged, raw);
+        assertThat(merged.path("request").asText()).contains("password=hunter2");
+        assertThat(merged.path("subscribeMessage").asText()).contains("abc123");
+        assertThat(merged.path("headers").path("X-Api-Key").asText()).isEqualTo("LITERAL-KEY");
+        assertThat(merged.path("host").asText()).isEqualTo("h2");
+        assertThatThrownBy(() -> TimeclockConfigIo.resolveDriverMarks(obj("{\"headers\":{\"X-New\":\"" + TimeclockConfigIo.MARK + "\"}}"), raw)).hasMessageContaining("import_secret_marker");
+    }
+
+    @Test
     @DisplayName("Dựng địa chỉ gọi: tham số tuỳ chỉnh nối sau địa chỉ (có hoặc chưa có dấu ?), mã hoá URL, thay biến, giữ phần #")
     void uriWithQueryParams() {
         Map<String, String> vars = Map.of("from", "2026-11-01T00:00:00", "page", "2");

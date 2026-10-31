@@ -316,7 +316,7 @@ public class TimeclockPullService {
     public static final long BUDGET_SECONDS = 60;
 
     /** Kết quả một lần gọi: lượt quẹt đọc được, có bị cắt không (chạm giới hạn trang / dòng / thời gian mà chưa hết dữ liệu), số dòng không đọc được. */
-    public record FetchResult(List<TimeclockPunchService.Incoming> punches, boolean truncated, int invalid) {}
+    public record FetchResult(List<TimeclockPunchService.Incoming> punches, boolean truncated, int invalid, LocalDateTime lastAt) {}
 
     /** Gọi máy theo cấu hình và đọc phản hồi. Ném {@link ConnectorException} khi lỗi. Không ghi gì vào CSDL. */
     public FetchResult fetch(TimeclockPull cfg, TimeclockMapping mapping, String password, ZoneId zone,
@@ -365,11 +365,13 @@ public class TimeclockPullService {
         }
         List<TimeclockPunchService.Incoming> punches = new java.util.ArrayList<>();
         int invalid = 0;
+        LocalDateTime lastAt = null;
         for (TimeclockMappingParser.Row r : rows) {
+            if (r.at() != null && (lastAt == null || r.at().isAfter(lastAt))) lastAt = r.at(); // mọi dòng có giờ, kể cả dòng không dùng được
             if (r.valid()) punches.add(new TimeclockPunchService.Incoming(r.code(), r.at(), r.raw()));
             else invalid++;
         }
-        return new FetchResult(punches, truncated, invalid);
+        return new FetchResult(punches, truncated, invalid, lastAt);
     }
 
     private static final int MAX_ROWS_TOTAL = 20_000;

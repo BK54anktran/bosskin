@@ -149,15 +149,28 @@ public final class TimeclockTemplates {
         d.add(new Def("ZKBIO_TIME", "PULL", TimeclockDevice.VENDOR_HTTP_PULL, List.of(scheme("http"), text("host", true), text("username", true), password()),
             json("data", "emp_code", "punch_time", "yyyy-MM-dd HH:mm:ss"), zkb));
 
+        // Biến thể đăng nhập JWT (BioTime 8.x, theo mã nguồn cộng đồng kodlyft/biotime — không phải tài liệu chính thức): POST /jwt-api-token-auth/ → header Authorization: JWT <token>
+        TimeclockPull zkj = base("${scheme}://${host}/iclock/api/transactions/?page={page}&page_size={pageSize}&start_time={from}&end_time={to}", "GET", TimeclockPull.NONE);
+        zkj.setHeaders(Map.of("Authorization", "JWT {token}"));
+        zkj.setLoginUrl("${scheme}://${host}/jwt-api-token-auth/"); zkj.setLoginMethod("POST");
+        zkj.setLoginBody("{\"username\":\"{username}\",\"password\":\"{password}\"}"); zkj.setTokenPath("token");
+        zkj.setPlaceholderFormat("yyyy-MM-dd HH:mm:ss");
+        zkj.setPageSize(100); zkj.setMaxPages(50);
+        d.add(new Def("ZKBIO_TIME_JWT", "PULL", TimeclockDevice.VENDOR_HTTP_PULL, List.of(scheme("http"), text("host", true), text("username", true), password()),
+            json("data", "emp_code", "punch_time", "yyyy-MM-dd HH:mm:ss"), zkj));
+
         TimeclockPull bio = base("${scheme}://${host}/api/events/search", "POST", TimeclockPull.NONE);
         bio.setHeaders(Map.of("bs-session-id", "{token}"));
-        // Đối chiếu tài liệu Suprema (bài "BioStar 2 New Local API Quick Start Guide 5 - Retrieve log data", 31/10/2026): POST /api/events/search, thân Query{limit, conditions, orders},
-        // datetime dạng UTC ISO-8601. Tài liệu KHÔNG có tham số phân trang (offset) nên không gửi; limit khuyến nghị tối đa 2000 → một lần gọi / chu kỳ, sắp tăng dần theo giờ.
-        bio.setBody("{\"Query\":{\"limit\":2000,\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}],"
+        // Đối chiếu tài liệu Suprema (31/10/2026): POST /api/events/search, thân Query{limit, conditions, orders}; `datetime` là UTC-0 (giờ xảy ra sự kiện trên thiết bị),
+        // `server_datetime` là giờ đồng bộ về server — chỉ đọc `datetime`. Tài liệu KHÔNG có `offset`; phân trang chính thức dùng `hint` (chưa hỗ trợ) nên ở đây phân trang theo
+        // thời gian: sắp tăng dần, mỗi lần một trang `limit` dòng, trang đầy = bị cắt → lần sau đọc tiếp từ giờ cuối đã đọc.
+        bio.setBody("{\"Query\":{\"limit\":{pageSize},\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}],"
             + "\"orders\":[{\"column\":\"datetime\",\"descending\":false}]}}");
         bio.setLoginUrl("${scheme}://${host}/api/login"); bio.setLoginMethod("POST");
         bio.setLoginBody("{\"User\":{\"login_id\":\"{username}\",\"password\":\"{password}\"}}"); bio.setTokenHeader("bs-session-id");
         bio.setPlaceholderFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"); bio.setPlaceholderZone("UTC");
+        // Một trang `limit` dòng / lần gọi (tài liệu khuyến nghị ≤ 2000, bài phân trang cảnh báo tránh lấy quá lớn): trang đầy = bị cắt → lần sau đọc tiếp từ giờ cuối đã đọc
+        bio.setPageSize(1000); bio.setMaxPages(1);
         d.add(new Def("SUPREMA_BIOSTAR2", "PULL", TimeclockDevice.VENDOR_HTTP_PULL, List.of(scheme("https"), text("host", true), text("username", true), password()),
             json("EventCollection.rows", "user_id.user_id", "datetime", "ISO"), bio));
 
