@@ -46,7 +46,7 @@ public final class TimeclockConfigIo {
     /** Khoá được phép ở cấu hình gọi vào máy — KHÔNG có {@code password} (phải khớp {@link TimeclockPull} trừ mật khẩu; có test đối chiếu). */
     public static final Set<String> PULL_KEYS = Set.of("url", "method", "headers", "body", "authType", "username", "intervalSeconds",
         "windowMinutes", "queryParams", "placeholderFormat", "placeholderZone", "loginUrl", "loginMethod", "loginBody", "tokenPath", "tokenHeader",
-        "pageSize", "maxPages");
+        "pageSize", "maxPages", "lockedHeaders", "lockedParams");
 
     /** Tên khoá JSON (so không phân biệt hoa thường) mang giá trị bí mật: không được đưa vào JSON nhập. */
     private static final Set<String> SECRET_KEYS = Set.of("password", "passwd", "pwd", "secret", "secrets", "ingesttoken", "ingesttokenhash",
@@ -62,7 +62,10 @@ public final class TimeclockConfigIo {
 
     // ── Nhận biết bí mật ───────────────────────────────────────────────
 
-    /** Giá trị có phải bí mật viết thẳng không: có chữ và không chỉ là mẫu dùng biến {password} / {token} (cho phép vài chữ cố định như "Bearer "). */
+    /**
+     * Giá trị có phải bí mật viết thẳng không: có chữ cố định và không chỉ là mẫu dùng biến ({@code {from}}, {@code {page}}… không bao giờ là bí mật;
+     * {@code {password}} / {@code {token}} kèm vài chữ cố định như "Bearer " cũng không).
+     */
     static boolean secretLiteral(String value) {
         if (value == null || value.isBlank()) return false;
         Matcher m = PLACEHOLDER.matcher(value);
@@ -71,11 +74,88 @@ public final class TimeclockConfigIo {
             String name = m.group(1);
             if (name.equals("password") || name.equals("token")) usesVar = true;
         }
-        if (usesVar) return PLACEHOLDER.matcher(value).replaceAll("").trim().length() > 20;
-        return true;
+        String rest = PLACEHOLDER.matcher(value).replaceAll("").trim();
+        if (rest.replaceAll("[^\\p{L}\\p{N}]", "").isEmpty()) return false; // chỉ còn dấu ngăn giữa các biến ("{from}-{to}")
+        return !usesVar || rest.length() > 20;
     }
 
+    /** Dùng cho địa chỉ ({@code ?k=v}) và thân yêu cầu — chỗ không có danh sách tên: vẫn đoán theo tên. Header / tham số tuỳ chỉnh dùng danh sách khoá, xem {@link #lockedSet}. */
     static boolean sensitiveName(String name) { return name != null && SENSITIVE_NAME.matcher(name).find(); }
+
+    // ── Khoá (bảo vệ) header / tham số ─────────────────────────────────
+
+    /** Header phổ biến, không mang thông tin xác thực: mặc định MỞ (không khoá). Tên khác = mặc định KHOÁ. */
+    private static final Set<String> SAFE_HEADERS = normSet("Accept", "Accept-Language", "Accept-Encoding", "Content-Type", "User-Agent",
+        "Cache-Control", "Pragma", "If-Modified-Since", "Origin", "Referer", "X-Requested-With");
+    /** Tham số URL phổ biến về thời gian / phân trang / định dạng: mặc định MỞ. Tên khác = mặc định KHOÁ. */
+    private static final Set<String> SAFE_PARAMS = normSet("from", "to", "start", "end", "begin", "startTime", "endTime", "startDate", "endDate",
+        "fromDate", "toDate", "dateFrom", "dateTo", "beginTime", "page", "pageNo", "pageNum", "pageIndex", "pageSize", "size", "limit", "offset",
+        "count", "sort", "order", "orderBy", "format", "lang", "language", "locale", "type");
+
+    private static Set<String> normSet(String... names) {
+        Set<String> s = new java.util.HashSet<>();
+        for (String n : names) s.add(norm(n));
+        return Set.copyOf(s);
+    }
+
+    private static String norm(String name) { return name.toLowerCase(Locale.ROOT).replaceAll("[-_.]", ""); }
+
+    /** Tên mới thêm vào có mặc định bị khoá không (không nằm trong danh sách tên an toàn). */
+    public static boolean defaultLocked(String name, boolean header) {
+        return name == null || !(header ? SAFE_HEADERS : SAFE_PARAMS).contains(norm(name));
+    }
+
+    private static boolean containsCI(java.util.Collection<String> c, String name) {
+        if (c == null) return false;
+        for (String s : c) if (s.equalsIgnoreCase(name)) return true;
+        return false;
+    }
+
+    /** Tên đang khoá trong {@code names}: theo danh sách đã lưu {@code stored}; chưa có danh sách (null) thì theo mặc định. */
+    public static Set<String> lockedSet(java.util.Collection<String> names, List<String> stored, boolean header) {
+        Set<String> out = new java.util.TreeSet<>();
+        if (names == null) return out;
+        for (String n : names) if (stored != null ? containsCI(stored, n) : defaultLocked(n, header)) out.add(n);
+        return out;
+    }
+
+    /** Như {@link #lockedSet} dạng danh sách có thứ tự để lưu; rỗng nếu không có tên nào. */
+    public static List<String> lockedList(java.util.Collection<String> names, List<String> stored, boolean header) {
+        return new ArrayList<>(lockedSet(names, stored, header));
+    }
+
+    /**
+     * Màn hình cũ không gửi danh sách khoá: tên đã có từ trước giữ trạng thái đã lưu, tên mới thêm theo mặc định.
+     * {@code oldList} null (chưa từng lưu danh sách) thì mọi tên theo mặc định.
+     */
+    public static List<String> lockedCompat(java.util.Collection<String> names, java.util.Collection<String> oldNames, List<String> oldList, boolean header) {
+        Set<String> out = new java.util.TreeSet<>();
+        for (String n : names) {
+            boolean known = oldNames != null && containsCI(oldNames, n);
+            boolean locked = known && oldList != null ? containsCI(oldList, n) : defaultLocked(n, header);
+            if (locked) out.add(n);
+        }
+        return new ArrayList<>(out);
+    }
+
+    /** Bản dùng cho màn hình: giá trị đang khoá bị thay bằng {@link #MARK}, kèm danh sách khoá hiệu lực. Không đổi đối tượng gốc. */
+    public static TimeclockPull screenView(TimeclockPull p) {
+        if (p == null) return null;
+        TimeclockPull c = OM.convertValue(p, TimeclockPull.class);
+        c.setHeaders(maskedMap(c.getHeaders(), p.getLockedHeaders(), true));
+        c.setQueryParams(maskedMap(c.getQueryParams(), p.getLockedParams(), false));
+        c.setLockedHeaders(c.getHeaders() == null || c.getHeaders().isEmpty() ? null : lockedList(c.getHeaders().keySet(), p.getLockedHeaders(), true));
+        c.setLockedParams(c.getQueryParams() == null || c.getQueryParams().isEmpty() ? null : lockedList(c.getQueryParams().keySet(), p.getLockedParams(), false));
+        return c;
+    }
+
+    private static Map<String, String> maskedMap(Map<String, String> m, List<String> stored, boolean header) {
+        if (m == null) return null;
+        Set<String> locked = lockedSet(m.keySet(), stored, header);
+        Map<String, String> out = new TreeMap<>();
+        for (var e : m.entrySet()) out.put(e.getKey(), locked.contains(e.getKey()) && secretLiteral(e.getValue()) ? MARK : e.getValue());
+        return out;
+    }
 
     /** Thân yêu cầu có chứa giá trị bí mật viết thẳng (kiểu {@code "password":"abc"} hay {@code token=abc}); biến {@code {password}} và dấu che thì không. */
     static boolean bodyHasSecret(String body) {
@@ -149,8 +229,22 @@ public final class TimeclockConfigIo {
         if (p == null) return null;
         ObjectNode n = OM.valueToTree(p);
         n.remove("password");
-        redactPull(n);
-        return prune(n);
+        Set<String> lockedH = lockedSet(p.getHeaders() == null ? null : p.getHeaders().keySet(), p.getLockedHeaders(), true);
+        Set<String> lockedP = lockedSet(p.getQueryParams() == null ? null : p.getQueryParams().keySet(), p.getLockedParams(), false);
+        redactPull(n, lockedH, lockedP);
+        prune(n);
+        // Danh sách khoá hiệu lực luôn có khi có header / tham số (kể cả rỗng = không khoá cái nào) để AI biết dòng nào được bảo vệ
+        n.remove("lockedHeaders");
+        n.remove("lockedParams");
+        if (p.getHeaders() != null && !p.getHeaders().isEmpty()) n.set("lockedHeaders", toArray(lockedH));
+        if (p.getQueryParams() != null && !p.getQueryParams().isEmpty()) n.set("lockedParams", toArray(lockedP));
+        return n;
+    }
+
+    private static ArrayNode toArray(java.util.Collection<String> c) {
+        ArrayNode a = OM.createArrayNode();
+        c.forEach(a::add);
+        return a;
     }
 
     /** Cấu hình driver (đã lưu không chứa bí mật; vẫn che khoá có tên bí mật phòng khi dữ liệu cũ lẫn vào). */
@@ -163,15 +257,14 @@ public final class TimeclockConfigIo {
         return prune(n);
     }
 
-    private static void redactPull(ObjectNode n) {
+    private static void redactPull(ObjectNode n, Set<String> lockedHeaders, Set<String> lockedParams) {
         JsonNode headers = n.get("headers");
         if (headers != null && headers.isObject()) {
             ObjectNode h = (ObjectNode) headers;
             List<String> names = new ArrayList<>();
             h.fieldNames().forEachRemaining(names::add);
             for (String k : names) {
-                String v = h.get(k).asText("");
-                if (sensitiveName(k) && secretLiteral(v)) h.put(k, MARK);
+                if (lockedHeaders.contains(k) && secretLiteral(h.get(k).asText(""))) h.put(k, MARK);
             }
         }
         JsonNode qp = n.get("queryParams");
@@ -179,7 +272,7 @@ public final class TimeclockConfigIo {
             ObjectNode q = (ObjectNode) qp;
             List<String> names = new ArrayList<>();
             q.fieldNames().forEachRemaining(names::add);
-            for (String k : names) if (sensitiveName(k) && secretLiteral(q.get(k).asText(""))) q.put(k, MARK);
+            for (String k : names) if (lockedParams.contains(k) && secretLiteral(q.get(k).asText(""))) q.put(k, MARK);
         }
         for (String f : new String[]{"url", "loginUrl"}) {
             if (n.hasNonNull(f)) n.put(f, redactUrl(n.get(f).asText()));
@@ -256,26 +349,18 @@ public final class TimeclockConfigIo {
      * Kiểm giá trị bí mật VIẾT THẲNG trong phần cấu hình gọi vào máy gửi lên (header nhạy cảm, tham số URL, thân yêu cầu). Bí mật phải nhập
      * tay ở màn hình; header cần khoá API thì dùng {@code {password}} / {@code {token}}. {@link #MARK} thì hợp lệ (giữ giá trị cũ).
      */
-    public static void checkPullLiterals(ObjectNode patch) {
-        JsonNode headers = patch.get("headers");
-        if (headers != null && headers.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> it = headers.fields();
+    public static void checkPullLiterals(ObjectNode patch, ObjectNode cur) {
+        for (boolean header : new boolean[]{true, false}) {
+            String mapKey = header ? "headers" : "queryParams";
+            Set<String> locked = importLocked(patch, cur, header); // ném lỗi nếu gói mở khoá dòng đang được bảo vệ
+            JsonNode m = patch.get(mapKey);
+            if (m == null || !m.isObject()) continue;
+            Iterator<Map.Entry<String, JsonNode>> it = m.fields();
             while (it.hasNext()) {
                 var e = it.next();
                 String v = e.getValue().isNull() ? "" : e.getValue().asText("");
-                if (!MARK.equals(v) && sensitiveName(e.getKey()) && secretLiteral(v)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull.headers." + e.getKey());
-                }
-            }
-        }
-        JsonNode qp = patch.get("queryParams");
-        if (qp != null && qp.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> it = qp.fields();
-            while (it.hasNext()) {
-                var e = it.next();
-                String v = e.getValue().isNull() ? "" : e.getValue().asText("");
-                if (!MARK.equals(v) && sensitiveName(e.getKey()) && secretLiteral(v)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull.queryParams." + e.getKey());
+                if (!MARK.equals(v) && containsCI(locked, e.getKey()) && secretLiteral(v)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + mapKey + "." + e.getKey());
                 }
             }
         }
@@ -287,6 +372,68 @@ public final class TimeclockConfigIo {
             if (patch.hasNonNull(f) && bodyHasSecret(patch.get(f).asText())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f);
             }
+        }
+    }
+
+    private static List<String> names(JsonNode obj, String key) {
+        List<String> out = new ArrayList<>();
+        if (obj != null && obj.path(key).isObject()) obj.get(key).fieldNames().forEachRemaining(out::add);
+        return out;
+    }
+
+    private static List<String> strings(JsonNode arr) {
+        if (arr == null || !arr.isArray()) return null;
+        List<String> out = new ArrayList<>();
+        arr.forEach(x -> out.add(x.asText("")));
+        return out;
+    }
+
+    /**
+     * Tên đang khoá sau khi gộp {@code patch} (gói AI / Excel) vào {@code cur} (bản đang lưu, null nếu máy mới). Quy tắc:
+     * dòng đã có và đang khoá thì gói chỉ được giữ khoá, không được mở ({@code import_unlock_not_allowed}); dòng mới thêm: nếu gói có
+     * danh sách khoá thì theo danh sách đó (cách để tự mở một header công khai), không có thì theo mặc định (tên lạ = khoá).
+     */
+    static Set<String> importLocked(ObjectNode patch, ObjectNode cur, boolean header) {
+        String mapKey = header ? "headers" : "queryParams";
+        String listKey = header ? "lockedHeaders" : "lockedParams";
+        List<String> curNames = names(cur, mapKey);
+        Set<String> curLocked = lockedSet(curNames, cur == null ? null : strings(cur.get(listKey)), header);
+        List<String> patchList = strings(patch.get(listKey));
+        List<String> all = new ArrayList<>(curNames);
+        JsonNode pm = patch.get(mapKey);
+        if (pm != null && pm.isObject()) {
+            Iterator<Map.Entry<String, JsonNode>> it = pm.fields();
+            while (it.hasNext()) {
+                var e = it.next();
+                if (e.getValue().isNull()) { all.removeIf(x -> x.equalsIgnoreCase(e.getKey())); continue; }
+                if (!containsCI(all, e.getKey())) all.add(e.getKey());
+            }
+        }
+        Set<String> out = new java.util.TreeSet<>();
+        for (String n : all) {
+            boolean existing = containsCI(curNames, n);
+            boolean locked;
+            if (existing) {
+                boolean was = containsCI(curLocked, n);
+                if (patchList != null && was && !containsCI(patchList, n)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_unlock_not_allowed|pull." + mapKey + "." + n);
+                }
+                locked = was || (patchList != null && containsCI(patchList, n));
+            } else {
+                locked = patchList != null ? containsCI(patchList, n) : defaultLocked(n, header);
+            }
+            if (locked) out.add(n);
+        }
+        return out;
+    }
+
+    /** Ghi danh sách khoá hiệu lực vào bản đã gộp (header + tham số), để lưu đúng thứ người nhập chọn. Gọi sau {@link #merge}. */
+    public static void settleLocks(ObjectNode merged, ObjectNode patch, ObjectNode cur) {
+        for (boolean header : new boolean[]{true, false}) {
+            String mapKey = header ? "headers" : "queryParams";
+            String listKey = header ? "lockedHeaders" : "lockedParams";
+            if (!merged.path(mapKey).isObject() || merged.get(mapKey).isEmpty()) { merged.remove(listKey); continue; }
+            merged.set(listKey, toArray(importLocked(patch, cur, header)));
         }
     }
 

@@ -7,6 +7,7 @@
 2. **Never put passwords, tokens, ingest codes or API keys in the JSON as literals** — they are rejected. The user types passwords / tokens on the **Time Clocks** screen. A header that needs an API key uses a variable: `"X-Api-Key": "{password}"` or `"Authorization": "Bearer {token}"` (when `authType` is `NONE`).
 3. Existing data in the pack has each secret-looking value **masked** as `********` but the **structure is kept** (header names, parameter names and keys inside the request body are still there). To keep a value, **omit the key** or send `********` back unchanged; to build a NEW device from a copy, replace `********` with the `{password}` / `{token}` variable, never with a guess.
    Headers and URL parameters (`queryParams`) are added / changed / removed one by one: a new key adds, a new value changes, `null` removes.
+   A header / URL parameter with a **protected value** (listed in `lockedHeaders` / `lockedParams`) is masked as `********`; names are protected by default unless they are common harmless ones (Accept, Content-Type, from, to, page, limit...). You can protect more names but **cannot unprotect** one; keep `********` to keep the value.
 4. **Update = partial merge**: send only `tcDevice.id` plus the keys to change (e.g. `{"intervalSeconds": 60}`); keys you do not send are kept, including stored passwords / tokens. `null` removes a key. Headers merge by name.
 5. **New devices are always created disabled.** Push devices: the user clicks "Regenerate code" to get the ingest code; the device sends it in the `X-Timeclock-Token` header (or `Authorization: Bearer <code>`) or inside the URL. A push device's mapping can read values from the **request headers** with `header:<Name>` (e.g. the employee code in header `X-Badge`). Polled devices with `authType` other than `NONE`: the user enters the password / token before it can be enabled. Changing the URL / login URL / username drops the stored password.
 6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), or write `GENERIC` / `HTTP_PULL` / `ZK_ADMS` directly. `ZK_ADMS` needs only a serial, no mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` can be created with `tcDevice.driverConfig` (WebSocket / MQTT also need `tcDevice.mapping`; ZK_TCP is LAN / VPN only, never expose port 4370 to the Internet); tokens / passwords / comm keys are typed by the user on the Time Clocks screen and a device with missing secrets cannot be enabled yet.
@@ -335,6 +336,18 @@
               "null"
             ]
           }
+        },
+        "lockedHeaders": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" },
+          "description": "Names of headers whose VALUE is protected (lock icon in the app): masked as ******** in the pack and never returned to the screen. The pack lists the current set; keep it as is. You may ADD a name to protect more, but you cannot remove a protected name (rejected). A NEW header with an unusual name is protected by default and its literal value is rejected: use {password} / {token}, or leave the name out of this list to declare it public."
+        },
+        "lockedParams": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" },
+          "description": "Same as lockedHeaders, for queryParams. Common names (from, to, page, limit, offset, format...) are public by default; any other name is protected by default."
         },
         "body": {
           "type": "string",

@@ -7,6 +7,7 @@
 2. **Không bao giờ đưa mật khẩu, token, mã nhận dữ liệu hay khoá API viết thẳng vào JSON** — bị từ chối. Mật khẩu / token người dùng tự nhập ở màn **Máy chấm công**. Header cần khoá API thì dùng biến: `"X-Api-Key": "{password}"` hoặc `"Authorization": "Bearer {token}"` (khi `authType` = `NONE`).
 3. Dữ liệu hiện có trong gói đã **che** từng giá trị bí mật bằng `********` nhưng **giữ nguyên cấu trúc** (tên header, tên tham số, khoá trong thân yêu cầu vẫn còn). Muốn giữ nguyên giá trị đó thì **bỏ khoá** hoặc để nguyên `********` khi gửi lại; muốn dựng máy MỚI từ bản sao thì thay `********` bằng biến `{password}` / `{token}`, đừng thay bằng giá trị đoán.
    Header và tham số URL (`queryParams`) thêm / sửa / xoá từng cái: khoá mới = thêm, giá trị mới = sửa, `null` = xoá.
+   Header / tham số URL có **giá trị được bảo vệ** (nằm trong `lockedHeaders` / `lockedParams`) bị che bằng `********`; mặc định tên nào cũng được bảo vệ trừ các tên phổ biến không nhạy cảm (Accept, Content-Type, from, to, page, limit…). Có thể bảo vệ thêm nhưng **không mở khoá** được; giữ `********` để giữ giá trị.
 4. **Sửa = gộp từng phần**: chỉ gửi `tcDevice.id` + khoá cần đổi (vd. `{"intervalSeconds": 60}`); khoá không gửi được giữ nguyên, cả mật khẩu / token đã lưu. `null` = bỏ khoá. Header gộp theo tên.
 5. Máy **mới luôn ở trạng thái tắt**. Máy tự đẩy lên: người dùng bấm "Tạo lại mã" để lấy mã nhận dữ liệu; máy gửi mã bằng header `X-Timeclock-Token` (hoặc `Authorization: Bearer <mã>`) hoặc đặt trong địa chỉ. Cách đọc của máy đẩy lên có thể lấy giá trị từ **header của yêu cầu** bằng `header:<Tên>` (vd. mã nhân viên ở header `X-Badge`). Máy gọi vào máy có `authType` khác `NONE`: người dùng nhập mật khẩu / token rồi mới bật được. Đổi địa chỉ / địa chỉ đăng nhập / tên đăng nhập thì mật khẩu cũ **không** đi theo.
 6. `tcDevice.vendor` = `CUSTOM` + `tcDevice.mode` (`PUSH` | `PULL`), hoặc ghi thẳng `GENERIC` / `HTTP_PULL` / `ZK_ADMS`. `ZK_ADMS` chỉ cần serial, không có mapping / pull. `ZK_TCP`, `WEBSOCKET`, `MQTT` tạo được bằng `tcDevice.driverConfig` (WebSocket / MQTT cần thêm `tcDevice.mapping`; ZK_TCP chỉ dùng trong LAN / VPN, không mở cổng 4370 ra Internet); token / mật khẩu / khoá kết nối người dùng tự nhập ở màn Máy chấm công, máy chưa đủ bí mật chưa bật được.
@@ -335,6 +336,18 @@
               "null"
             ]
           }
+        },
+        "lockedHeaders": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" },
+          "description": "Names of headers whose VALUE is protected (lock icon in the app): masked as ******** in the pack and never returned to the screen. The pack lists the current set; keep it as is. You may ADD a name to protect more, but you cannot remove a protected name (rejected). A NEW header with an unusual name is protected by default and its literal value is rejected: use {password} / {token}, or leave the name out of this list to declare it public."
+        },
+        "lockedParams": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" },
+          "description": "Same as lockedHeaders, for queryParams. Common names (from, to, page, limit, offset, format...) are public by default; any other name is protected by default."
         },
         "body": {
           "type": "string",

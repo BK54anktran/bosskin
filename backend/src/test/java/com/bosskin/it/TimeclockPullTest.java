@@ -490,6 +490,30 @@ class TimeclockPullTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Khoá header: màn hình không nhận lại giá trị khoá; lưu với dấu che giữ giá trị cũ và máy vẫn nhận đúng khoá; mở khoá trên màn hình thì hiện lại")
+    void lockedHeadersProtectedOnScreen() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "SECRET-KEY-1", "Accept", "application/json")));
+        JsonNode pull = device(s).path("pull");
+        assertThat(pull.path("headers").path("X-Api-Key").asText()).isEqualTo("********");
+        assertThat(pull.path("headers").path("Accept").asText()).isEqualTo("application/json");
+        assertThat(pull.path("lockedHeaders").toString()).isEqualTo("[\"X-Api-Key\"]");
+
+        // màn hình gửi lại nguyên bản nhận được (kèm đổi chu kỳ): giá trị khoá giữ nguyên, máy vẫn nhận đúng khoá
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull",
+            Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********", "Accept", "application/json"),
+                "lockedHeaders", List.of("X-Api-Key"), "intervalSeconds", 600))).expectOk();
+        assertThat(poll(s).path("applied").asInt()).isEqualTo(2);
+        assertThat(seen.get(seen.size() - 1)).endsWith("| SECRET-KEY-1");
+        assertThat(device(s).path("pull").path("intervalSeconds").asInt()).isEqualTo(600);
+
+        // mở khoá trên màn hình (giá trị rỗng + dấu che = giữ giá trị, danh sách khoá rỗng): lần xem sau hiện giá trị thật
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull",
+            Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********", "Accept", "application/json"), "lockedHeaders", List.of()))).expectOk();
+        assertThat(device(s).path("pull").path("headers").path("X-Api-Key").asText()).isEqualTo("SECRET-KEY-1");
+    }
+
+    @Test
     @DisplayName("Người chỉ được xem (không có quyền quản lý) không thấy cách gọi vào máy (header có thể chứa khoá API)")
     void viewOnlyDoesNotSeePullConfig() throws Exception {
         String base = start();
@@ -504,7 +528,8 @@ class TimeclockPullTest extends IntegrationTest {
         assertThat(mine.toString()).doesNotContain("SECRET-KEY-1");
         assertThat(mine.get(0).path("pull").isNull()).isTrue();
         assertThat(mine.get(0).path("pullHasSecret").asBoolean()).isFalse();
-        assertThat(api.get(s.c().adminToken, "/api/v1/timeclock/devices").expectOk().body().toString()).contains("SECRET-KEY-1");
+        String manager = api.get(s.c().adminToken, "/api/v1/timeclock/devices").expectOk().body().toString();
+        assertThat(manager).as("người quản lý thấy cấu hình nhưng giá trị khoá chỉ là dấu che").doesNotContain("SECRET-KEY-1").contains("\"X-Api-Key\":\"********\"").contains("\"lockedHeaders\":[\"X-Api-Key\"]");
         assertThat(api.post(token, "/api/v1/timeclock/devices/" + s.deviceId() + "/poll", Map.of()).status()).isEqualTo(403);
     }
 

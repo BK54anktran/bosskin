@@ -204,7 +204,11 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         ObjectNode pullPatch = TimeclockConfigIo.parseCell(d.getPull(), "pull");
         ObjectNode drvPatch = TimeclockConfigIo.parseCell(d.getDriverConfig(), "driverConfig");
         if (mapPatch != null) TimeclockConfigIo.checkKeys(mapPatch, "mapping", TimeclockConfigIo.MAPPING_KEYS);
-        if (pullPatch != null) { TimeclockConfigIo.checkKeys(pullPatch, "pull", TimeclockConfigIo.PULL_KEYS); TimeclockConfigIo.checkPullLiterals(pullPatch); }
+        if (pullPatch != null) {
+            TimeclockConfigIo.checkKeys(pullPatch, "pull", TimeclockConfigIo.PULL_KEYS);
+            TimeclockPull curStored = e == null ? null : TimeclockPullService.readPull(e.getPullJson());
+            TimeclockConfigIo.checkPullLiterals(pullPatch, curStored == null ? null : prunedRaw(curStored));
+        }
         if (drvPatch != null) TimeclockConfigIo.checkKeys(drvPatch, "driverConfig", null); // khoá bí mật bị từ chối ngay; khoá lạ kiểm sau khi biết loại máy
 
         if (e == null) {
@@ -251,8 +255,10 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         }
         if (pullType) {
             if (pullPatch == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.pull_invalid|missing");
-            TimeclockConfigIo.resolveMarks(pullPatch.deepCopy(), null); // dấu che mà chưa có giá trị cũ để giữ → lỗi
-            pull = TimeclockPullService.normalize(read(pullPatch, TimeclockPull.class, "pull"));
+            ObjectNode fresh = pullPatch.deepCopy();
+            TimeclockConfigIo.resolveMarks(fresh, null); // dấu che mà chưa có giá trị cũ để giữ → lỗi
+            TimeclockConfigIo.settleLocks(fresh, pullPatch, null);
+            pull = TimeclockPullService.normalize(read(fresh, TimeclockPull.class, "pull"));
         }
         if (!dryRun) {
             TimeclockDTO.DeviceUpsert u = new TimeclockDTO.DeviceUpsert();
@@ -352,6 +358,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
             TimeclockPull curP = TimeclockPullService.readPull(e.getPullJson());
             ObjectNode curRaw = curP == null ? null : prunedRaw(curP);
             ObjectNode merged = TimeclockConfigIo.merge(curRaw, pullPatch);
+            TimeclockConfigIo.settleLocks(merged, pullPatch, curRaw);
             TimeclockConfigIo.resolveMarks(merged, curRaw);
             clearRemoved(curRaw, merged, "queryParams");
             TimeclockPull now = TimeclockPullService.normalize(read(merged, TimeclockPull.class, "pull"));
@@ -414,7 +421,11 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
     private ObjectNode prunedRaw(TimeclockPull p) {
         ObjectNode n = mapper.valueToTree(p);
         n.remove("password");
-        return TimeclockConfigIo.prune(n);
+        TimeclockConfigIo.prune(n);
+        // danh sách khoá đã lưu giữ nguyên kể cả rỗng ("không khoá dòng nào" khác "chưa từng đặt")
+        if (p.getLockedHeaders() != null && p.getHeaders() != null && !p.getHeaders().isEmpty()) n.set("lockedHeaders", mapper.valueToTree(p.getLockedHeaders()));
+        if (p.getLockedParams() != null && p.getQueryParams() != null && !p.getQueryParams().isEmpty()) n.set("lockedParams", mapper.valueToTree(p.getLockedParams()));
+        return n;
     }
 
     private <T> T read(ObjectNode n, Class<T> type, String field) {
