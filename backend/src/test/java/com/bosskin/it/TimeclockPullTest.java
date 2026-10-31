@@ -41,6 +41,7 @@ class TimeclockPullTest extends IntegrationTest {
     private static final String EVENTS = "{\"events\":[{\"who\":\"1001\",\"at\":\"2026-11-02T07:58:03+07:00\"},"
         + "{\"who\":\"1001\",\"at\":\"2026-11-02T17:05:00+07:00\"}]}";
 
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired TimeclockDeviceRepository deviceRepo;
     @Autowired AttendanceRepository attendanceRepository;
     @Autowired ConnectorRuntime runtime;
@@ -487,6 +488,42 @@ class TimeclockPullTest extends IntegrationTest {
         var s = setup(Map.of("url", base + "/data-token", "headers", Map.of("Authorization", "Token {token}"), "username", "admin", "password", "p\"w\\x",
             "loginUrl", base + "/login-esc", "loginBody", "{\"username\":\"{username}\",\"password\":\"{password}\"}", "tokenPath", "token"));
         assertThat(poll(s).path("applied").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Thử kết nối máy gọi vào: không ghi lượt quẹt, xem trước mã đã che; dấu che của header khoá được thay bằng giá trị đã lưu (máy không bao giờ nhận dấu che); lỗi xác thực / địa chỉ chặn trả mã ngắn")
+    void testConnectionForPull() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "SECRET-KEY-1")));
+        String url = "/api/v1/timeclock/devices/test-connection";
+        int punchesBefore = jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId());
+        seen.clear();
+
+        // cấu hình đang soạn gửi lại dấu che cho header khoá: máy phải nhận khoá thật
+        JsonNode ok = api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "deviceId", s.deviceId(), "mapping", MAPPING,
+            "driverConfig", Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********"), "lockedHeaders", List.of("X-Api-Key")))).expectOk().body();
+        assertThat(ok.path("ok").asBoolean()).as(ok.toString()).isTrue();
+        assertThat(ok.path("total").asInt()).isEqualTo(2);
+        assertThat(ok.path("rows").get(0).path("code").asText()).as("mã nhân viên đã che").startsWith("**");
+        assertThat(seen).isNotEmpty();
+        assertThat(seen.get(seen.size() - 1)).endsWith("| SECRET-KEY-1");
+        assertThat(seen.toString()).doesNotContain("********");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()))
+            .as("thử không ghi lượt quẹt").isEqualTo(punchesBefore);
+
+        // dấu che nhưng không có giá trị đã lưu để giữ (máy chưa lưu, dòng mới) → 400, không gửi gì ra máy
+        seen.clear();
+        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "mapping", MAPPING,
+            "driverConfig", Map.of("url", base + "/events", "headers", Map.of("X-New", "********")))).status()).isEqualTo(400);
+        assertThat(seen).isEmpty();
+
+        // địa chỉ bị chặn / thiếu cách đọc / không có quyền
+        JsonNode meta = api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "mapping", MAPPING,
+            "driverConfig", Map.of("url", "http://169.254.169.254/latest"))).expectOk().body();
+        assertThat(meta.path("ok").asBoolean()).isFalse();
+        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "driverConfig", Map.of("url", base + "/events"))).status()).isEqualTo(400);
+        assertThat(api.post(s.c().tokenOf(s.emp()), url, Map.of("vendor", "HTTP_PULL", "mapping", MAPPING,
+            "driverConfig", Map.of("url", base + "/events"))).status()).isEqualTo(403);
     }
 
     @Test

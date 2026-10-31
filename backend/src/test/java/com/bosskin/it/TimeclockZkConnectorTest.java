@@ -151,7 +151,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
 
         JsonNode meta = api.post(s.c().adminToken, url, Map.of("vendor", "ZK_TCP", "driverConfig", Map.of("host", "169.254.169.254"))).expectOk().body();
         assertThat(meta.path("error").asText()).isEqualTo("blocked_address");
-        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "driverConfig", cfg)).raw()).contains("test_unsupported");
+        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "driverConfig", cfg)).raw()).as("HTTP_PULL cần cấu hình gọi vào, không dùng host / port").contains("pull_invalid");
         assertThat(api.post(s.c().tokenOf(s.emp()), url, Map.of("vendor", "ZK_TCP", "driverConfig", cfg)).status()).isEqualTo(403);
     }
 
