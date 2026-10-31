@@ -66,7 +66,8 @@ public class ShiftRotationService {
 
     /**
      * Sinh phân ca cho danh sách nhân viên trong [from, to]. Ngày thứ k của người thứ i dùng
-     * ngày (k + startOffset + i × staggerPerEmployee) mod N của chu kỳ. Mỗi ngày xử lý trong
+     * ngày (k + startOffset + i × staggerPerEmployee) mod N của chu kỳ. Bật {@code skipRestDays} thì k chỉ đếm
+     * các ngày làm theo lịch (ngày nghỉ tuần / lễ để trống, không tính vào chuỗi). Mỗi ngày xử lý trong
      * giao dịch riêng: ngày lỗi (đã có công, trùng giờ, kỳ khoá) được bỏ qua và báo lại.
      * Không @Transactional ở đây để lỗi một ngày không huỷ cả lần sinh.
      */
@@ -81,18 +82,26 @@ public class ShiftRotationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.rotation.range_invalid");
         }
         int n = days.size();
-        int assigned = 0, cleared = 0, unchanged = 0;
+        int assigned = 0, cleared = 0, unchanged = 0, rest = 0;
         List<ShiftRotationDTO.Conflict> conflicts = new ArrayList<>();
         List<Long> empIds = req.getEmployeeIds();
-        WorkCalendarService.CalendarView calendar = req.isSkipHolidays()
+        WorkCalendarService.CalendarView calendar = (req.isSkipHolidays() || req.isSkipRestDays())
             ? workCalendarService.view(companyId, req.getFrom(), req.getTo()) : WorkCalendarService.CalendarView.defaults();
         for (int i = 0; i < empIds.size(); i++) {
             Employee emp = employeeRepo.findByIdAndCompanyId(empIds.get(i), companyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+            Long deptId = emp.getDepartment() == null ? null : emp.getDepartment().getId();
+            // Vị trí trong chuỗi của ngày đang xét; bật skipRestDays thì ngày nghỉ không làm chuỗi tiến lên
+            long pos = req.getStartOffset() + (long) i * req.getStaggerPerEmployee();
             for (LocalDate d = req.getFrom(); !d.isAfter(req.getTo()); d = d.plusDays(1)) {
-                long k = ChronoUnit.DAYS.between(req.getFrom(), d) + req.getStartOffset()
-                    + (long) i * req.getStaggerPerEmployee();
-                List<Long> shiftIds = calendar.isHolidayOff(d) ? List.of() : days.get((int) Math.floorMod(k, (long) n));
+                List<Long> shiftIds;
+                if (req.isSkipRestDays() && calendar.isOff(deptId, d)) {
+                    shiftIds = List.of();
+                    rest++;
+                } else {
+                    shiftIds = (!req.isSkipRestDays() && calendar.isHolidayOff(d)) ? List.of() : days.get((int) Math.floorMod(pos, (long) n));
+                    pos++;
+                }
                 try {
                     switch (shiftService.applyRotationDay(companyId, emp.getId(), d, shiftIds, createdBy)) {
                         case ASSIGNED -> assigned++;
@@ -105,7 +114,7 @@ public class ShiftRotationService {
             }
         }
         return ShiftRotationDTO.GenerateResult.builder()
-            .assignedDays(assigned).clearedDays(cleared).unchangedDays(unchanged).conflicts(conflicts).build();
+            .assignedDays(assigned).clearedDays(cleared).unchangedDays(unchanged).restDays(rest).conflicts(conflicts).build();
     }
 
     private ShiftRotation get(Long companyId, Long id) {
