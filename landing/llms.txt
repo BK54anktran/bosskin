@@ -11,6 +11,10 @@ Website: https://bosskin.io.vn/ (Vietnamese), https://bosskin.io.vn/en/ (English
 - [Chuyển dữ liệu nhân sự từ Excel](https://bosskin.io.vn/chuyen-du-lieu-cham-cong-tu-excel/): nhập nhân viên, phòng ban, ca, số dư phép; luôn có bước xem trước.
 - [Tính lương, BHXH và thuế TNCN](https://bosskin.io.vn/tinh-luong-bhxh-thue-tncn/): lương ngày / giờ / tháng, công thức tự đặt, duyệt và trả lương.
 - [Quản lý nghỉ phép và duyệt đơn](https://bosskin.io.vn/quan-ly-nghi-phep-va-duyet-don/): quỹ phép, cộng phép tự động, duyệt một hoặc hai bước, sổ trừ hoàn phép.
+- [KPI tuỳ biến và đưa điểm vào lương](https://bosskin.io.vn/kpi-tuy-bien-tinh-luong/): bộ KPI theo tháng / quý / năm, chỉ tiêu, trọng số, điểm và hệ số trong công thức lương.
+- [Tính lương theo sản phẩm](https://bosskin.io.vn/luong-theo-san-pham/): ghi và duyệt sản lượng, đơn giá theo mốc ngày, biến PIECE_*.
+- [Quy trình tự tạo](https://bosskin.io.vn/quy-trinh-duyet-tu-tao/): mẫu đơn, chuỗi duyệt nhiều bước, bước hành động đổi bậc lương / chức vụ / phòng ban.
+- [Kết nối máy chấm công](https://bosskin.io.vn/ket-noi-may-cham-cong/): máy đẩy lên hoặc BossKin gọi vào, cách đọc dữ liệu, giới hạn.
 
 ## Guides (English)
 
@@ -19,6 +23,10 @@ Website: https://bosskin.io.vn/ (Vietnamese), https://bosskin.io.vn/en/ (English
 - [Import employee data from Excel](https://bosskin.io.vn/en/import-employee-data-from-excel/)
 - [Payroll, insurance and income tax in Vietnam](https://bosskin.io.vn/en/payroll-insurance-personal-income-tax/)
 - [Leave management and approvals](https://bosskin.io.vn/en/leave-management-and-approvals/)
+- [Custom KPIs and feeding KPI scores into payroll](https://bosskin.io.vn/en/custom-kpi-payroll/)
+- [Piece-rate payroll from daily output](https://bosskin.io.vn/en/piece-rate-payroll/)
+- [Custom request forms and multi-step approvals](https://bosskin.io.vn/en/custom-approval-workflows/)
+- [Connect fingerprint and face time clocks](https://bosskin.io.vn/en/connect-time-clock-devices/)
 
 ## Help center
 

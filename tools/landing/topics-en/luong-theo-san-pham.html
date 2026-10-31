@@ -1,0 +1,44 @@
+<p class="lead">Garment, wood and packing workshops often pay by the number of items produced rather than by the hour. This article describes how BossKin records daily output, approves it, applies unit prices by effective date and puts piece pay on the payslip.</p>
+
+<h2 id="products">Products and unit prices by date</h2>
+<p>The company defines a list of <strong>products</strong> with a permanent code (for example <code>GHE_A</code>). A product that already has output is not deleted, only retired. Each product has <strong>unit-price milestones by effective date</strong>: the price of a given day is the latest milestone not later than that day, so changing a price never affects past days.</p>
+
+<h2 id="grade">The piece-rate pay grade</h2>
+<p>Employees paid by the piece are placed in a pay grade of the <strong>piece-rate</strong> type. It has no base salary but a <strong>unit-price multiplier</strong> (greater than 0, at most 10), used when the same product pays differently by skill. Only employees on this grade can have output recorded.</p>
+
+<h2 id="approval">Recording and approving output</h2>
+<p>Output is recorded per person, day and product as a whole number. Employees record their own and edit or delete it until it is approved; people with the right permission can record on someone's behalf. A record is pending, approved, or rejected with a reason.</p>
+<ul>
+  <li><strong>Approve line by line or in bulk</strong> over a date range; only approved records count towards pay.</li>
+  <li><strong>Nobody approves</strong> their own output.</li>
+  <li>Editing the figures of an approved or rejected record sends it back to pending.</li>
+  <li>Days in a closed payroll period can no longer be recorded or edited.</li>
+</ul>
+{{img:/assets/man-san-luong.webp|Output list with pending, approved and rejected statuses and amounts|The output list: approve, reject and edit line by line, with the total amount (sample data).}}
+
+<h2 id="payroll">Putting piece pay on the payslip</h2>
+<p>When payroll runs, BossKin takes the approved output in the period, multiplies it by the unit price for the actual work date and by the grade multiplier, and provides these variables to the payroll formula:</p>
+<div class="table-wrap"><table><caption>Piece-rate variables</caption><thead><tr><th scope="col">Variable</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row"><code>PIECE_PAY</code></th><td data-label="Meaning">Piece pay for the whole period</td></tr><tr><th scope="row"><code>PIECE_PAY_OFFDAY</code></th><td data-label="Meaning">The part worked on weekly days off</td></tr><tr><th scope="row"><code>PIECE_PAY_HOLIDAY</code></th><td data-label="Meaning">The part worked on public holidays</td></tr><tr><th scope="row"><code>PIECE_COEF</code></th><td data-label="Meaning">The grade multiplier</td></tr><tr><th scope="row"><code>PIECE_&lt;CODE&gt;_QTY</code>, <code>PIECE_&lt;CODE&gt;_PAY</code></th><td data-label="Meaning">Quantity and amount per product</td></tr></tbody></table></div>
+<p>BossKin does <strong>not</strong> add piece pay to the salary by itself: the company writes the formula, for example adding <code>PIECE_PAY</code> plus an extra percentage for days off and holidays if its policy has one. A missing unit price for a work day makes payslip creation fail with an error naming the employee, product and date. The payslip stores a snapshot of the piece figures it used. See also <a href="/en/payroll-insurance-personal-income-tax/">how payroll, insurance and tax work</a>.</p>
+
+<h2 id="limits">Current limits</h2>
+<p>There is currently no team-based contract pay, tiered unit prices, deduction for defective items, decimal quantities or Excel import of output.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>What if the unit price changes mid-month?</summary>
+  <p>Add a price milestone with the new effective date. Earlier days keep the old price.</p></details>
+<details><summary>Can an employee be paid both by the hour and by the piece?</summary>
+  <p>An employee is on one pay grade at a time; with a piece-rate grade, the rest of the pay is defined by the company's formula.</p></details>
+
+<h2 id="doc-tiep">Read next</h2>
+<ul>
+  <li><a href="/en/payroll-insurance-personal-income-tax/">Payroll, insurance and personal income tax in BossKin</a></li>
+  <li><a href="/en/custom-kpi-payroll/">Custom KPIs: build targets, score them and feed payroll</a></li>
+  <li><a href="/en/gps-time-attendance/">GPS time and attendance: how it works and its limits</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Try piece-rate payroll with your own data</h2>
+  <p>Start a free trial to define products, record output and see the payslip.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start a free trial</a>
+</div>

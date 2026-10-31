@@ -65,6 +65,38 @@ TOPICS = [
         'published': '2026-10-25',
         'modified': '2026-10-30',
     },
+    {
+        'slug': 'kpi-tuy-bien-tinh-luong',
+        'title': 'KPI tuỳ biến và đưa điểm KPI vào lương | BossKin',
+        'description': 'Công ty tự dựng bộ KPI theo tháng, quý, năm, ghi kết quả hằng ngày, tính điểm theo trọng số và đưa điểm, hệ số vào công thức lương trong BossKin.',
+        'h1': 'KPI tuỳ biến: dựng bộ chỉ tiêu, tính điểm và đưa vào công thức lương',
+        'published': '2026-10-31',
+        'modified': '2026-10-31',
+    },
+    {
+        'slug': 'luong-theo-san-pham',
+        'title': 'Tính lương theo sản phẩm, sản lượng từng ngày | BossKin',
+        'description': 'Ghi và duyệt sản lượng từng ngày, đơn giá theo mốc hiệu lực, hệ số bậc lương và các biến đưa tiền sản phẩm vào phiếu lương trong BossKin.',
+        'h1': 'Lương theo sản phẩm: ghi sản lượng, duyệt và đưa vào phiếu lương',
+        'published': '2026-10-31',
+        'modified': '2026-10-31',
+    },
+    {
+        'slug': 'quy-trinh-duyet-tu-tao',
+        'title': 'Tự tạo mẫu đơn và quy trình duyệt nhiều bước | BossKin',
+        'description': 'Công ty tự dựng mẫu đơn, chuỗi duyệt nhiều bước, yêu cầu bổ sung và bước tự đổi bậc lương, chức vụ, phòng ban sau khi duyệt trong BossKin.',
+        'h1': 'Quy trình tự tạo: mẫu đơn, chuỗi duyệt và bước hành động',
+        'published': '2026-10-31',
+        'modified': '2026-10-31',
+    },
+    {
+        'slug': 'ket-noi-may-cham-cong',
+        'title': 'Kết nối máy chấm công vân tay, khuôn mặt | BossKin',
+        'description': 'BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và những giới hạn cần biết.',
+        'h1': 'Kết nối máy chấm công vào BossKin: cách nhận lượt quẹt và giới hạn cần biết',
+        'published': '2026-10-31',
+        'modified': '2026-10-31',
+    },
 ]
 
 EXTRA_CSS = '''
@@ -138,6 +170,30 @@ EN = {
         'description': 'Leave pools, automatic accrual, one- or two-step approval and the deduction/refund ledger in BossKin: trace every day of leave that was deducted or returned.',
         'h1': 'Leave management: pools, approvals and the deduction ledger',
     },
+    'kpi-tuy-bien-tinh-luong': {
+        'slug': 'custom-kpi-payroll',
+        'title': 'Custom KPIs and feeding KPI scores into payroll | BossKin',
+        'description': 'Build KPI sets by month, quarter or year, record results daily, score them by weight and feed the score and factor into the payroll formula in BossKin.',
+        'h1': 'Custom KPIs: build targets, score them and feed payroll',
+    },
+    'luong-theo-san-pham': {
+        'slug': 'piece-rate-payroll',
+        'title': 'Piece-rate payroll from daily output | BossKin',
+        'description': 'Record and approve daily output, unit prices by effective date, pay-grade multipliers and the variables that put piece pay on the payslip in BossKin.',
+        'h1': 'Piece-rate pay: record output, approve it and put it on the payslip',
+    },
+    'quy-trinh-duyet-tu-tao': {
+        'slug': 'custom-approval-workflows',
+        'title': 'Custom request forms and multi-step approvals | BossKin',
+        'description': 'Design your own request forms and multi-step approval chains in BossKin, with steps that change pay grade, position or department once approved.',
+        'h1': 'Custom workflows: request forms, approval chains and action steps',
+    },
+    'ket-noi-may-cham-cong': {
+        'slug': 'connect-time-clock-devices',
+        'title': 'Connect fingerprint and face time clocks | BossKin',
+        'description': 'BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing, and the limits.',
+        'h1': 'Connecting time clocks to BossKin: how punches arrive and the limits to know',
+    },
 }
 
 # Chuỗi giao diện của trang bài theo ngôn ngữ
@@ -172,6 +228,10 @@ IMAGES = {
     'chuyen-du-lieu-cham-cong-tu-excel': 'man-tong-quan.webp',
     'tinh-luong-bhxh-thue-tncn': 'dt-phieu-luong.webp',
     'quan-ly-nghi-phep-va-duyet-don': 'man-nghi-phep.webp',
+    'kpi-tuy-bien-tinh-luong': 'man-kpi.webp',
+    'luong-theo-san-pham': 'man-san-luong.webp',
+    'quy-trinh-duyet-tu-tao': 'man-quy-trinh.webp',
+    'ket-noi-may-cham-cong': 'man-may-cham-cong.webp',
 }
 
 
@@ -232,6 +292,19 @@ def lang_menu(t, cur):
     return f'<details class="lang-dd"><summary aria-label="Language">{cur.upper()}</summary><div class="lang-menu">{items}</div></details>'
 
 
+FAQ_RE = re.compile(r'<details><summary>(.*?)</summary>\s*<p>(.*?)</p></details>', re.S)
+
+
+def plain(x):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', x))).strip()
+
+
+def faq_items(t, lang):
+    src = os.path.join(SRC_DIR if lang == 'vi' else SRC_DIR_EN, t['slug'] + '.html')
+    return [{'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}}
+            for q, a in FAQ_RE.findall(open(src, encoding='utf-8').read())]
+
+
 def jsonld(t, lang):
     s = STR[lang]
     meta = t if lang == 'vi' else {**t, **EN[t['slug']]}
@@ -247,6 +320,9 @@ def jsonld(t, lang):
             {'@type': 'ListItem', 'position': 1, 'name': 'BossKin', 'item': SITE + s['home']},
             {'@type': 'ListItem', 'position': 2, 'name': crumb, 'item': url}]},
     ]}
+    faq = faq_items(t, lang)
+    if faq:
+        data['@graph'].append({'@type': 'FAQPage', 'inLanguage': s['lang'], 'mainEntity': faq})
     return json.dumps(data, ensure_ascii=False, indent=1).replace('</', '<\\/')
 
 

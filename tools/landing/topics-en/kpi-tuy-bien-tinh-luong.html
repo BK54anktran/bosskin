@@ -1,0 +1,48 @@
+<p class="lead">Each department measures performance differently: sales by revenue and contracts, production by output and defect rate. This article describes how BossKin lets a company build its own KPI sets, record results daily, score them by period and feed the score and factor into the payroll formula.</p>
+
+<h2 id="kpi-set">KPI sets: fields, targets and scoring scale</h2>
+<p>A <strong>KPI set</strong> has a period (month, quarter or year) and a list of <strong>calculation months</strong> (for example 3, 6, 9 and 12 for a quarterly KPI). Each set has three parts:</p>
+<ul>
+  <li><strong>Fields:</strong> what a person records each time: numbers, money, percentages, text, dates, yes/no, choices (each with a numeric value) and attached files or photos. Each numeric field has a roll-up for the period: sum, average, count, minimum, maximum or last value.</li>
+  <li><strong>Targets:</strong> a numeric field to reach, its roll-up, a weight (all targets add up to 100%) and a direction, higher is better or lower is better. The completion cap defaults to 150%.</li>
+  <li><strong>Reward scale:</strong> from which score percentage a given factor and rating apply, set by the company.</li>
+</ul>
+<p>Editing a KPI set creates a new version; existing records remember the version they used, so past figures do not change. A set that already has records cannot be deleted.</p>
+{{img:/assets/man-kpi.webp|KPI screen with a score card per employee and a list of records|KPI records and results by month: score, rating and progress per target (sample data).}}
+
+<h2 id="recording">Assignment, targets and recording results</h2>
+<p>A manager assigns a KPI set to each person for a date range and then sets <strong>a target for each calculation month</strong>. Records can only be entered for people assigned on that date, and not for future dates. Employees can record their own results if the set allows it; a record can be edited or deleted by a manager or by the person who entered it.</p>
+<p>Each set has its own lists of roles allowed to view and to write, combined with the department scope of the view permission, so everyone sees only their part.</p>
+
+<h2 id="scoring">How the score is calculated</h2>
+<p>For each target, BossKin takes the rolled-up result for the period, divides it by the target of the calculation month, caps it at the completion cap and multiplies by the weight. For example, a sales KPI set with two targets:</p>
+<div class="table-wrap"><table><caption>Example of KPI scoring</caption><thead><tr><th scope="col">Target</th><th scope="col">Actual / target</th><th scope="col">Completion</th><th scope="col">Weight</th></tr></thead><tbody><tr><th scope="row">Revenue</th><td data-label="Actual / target">270 / 300 million</td><td data-label="Completion">90%</td><td data-label="Weight">70%</td></tr><tr><th scope="row">Contracts</th><td data-label="Actual / target">12 / 10</td><td data-label="Completion">120%</td><td data-label="Weight">30%</td></tr></tbody></table></div>
+<p>Total score = 90% × 70% + 120% × 30% = <strong>99%</strong>. If the company's scale sets a factor of 0.8 from 90% and 1 from 100%, this person gets 0.8. These figures are only an example; the scale and weights are set by the company.</p>
+
+<h2 id="payroll">Feeding KPIs into the payroll formula</h2>
+<p>BossKin only outputs the score, factor, actual result and target as variables; <strong>the bonus amount is decided by the company's payroll formula</strong>. For a KPI set with code <code>KD</code>, the variables look like <code>KPI_KD_DIEM</code> (score) and <code>KPI_KD_HESO</code> (factor), plus variables per target for actual, target and completion percentage. If the person is not assigned or it is not a calculation month, the variables are 0.</p>
+<p>The payslip stores a snapshot of the KPI figures it used (version, date range, score, factor), so recalculating or reconciling later gives the same numbers. See also <a href="/en/payroll-insurance-personal-income-tax/">how payroll, insurance and tax work</a>.</p>
+
+<h2 id="enable">Enabling KPIs</h2>
+<p>KPIs are a per-company feature: BossKin enables the feature for the company, then the company administrator turns on the switch in Company settings. When off, all KPI screens and APIs are blocked and the data already entered is kept.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details><summary>Does a KPI calculate the bonus amount?</summary>
+  <p>No. KPIs produce a score and a factor; the bonus amount is decided by the company's payroll formula, since every company rewards differently.</p></details>
+<details><summary>If I change the scale midway, do past results change?</summary>
+  <p>No. Editing a KPI set creates a new version, old records keep the version they used and payslips already created keep a snapshot.</p></details>
+<details><summary>Can each employee have their own target?</summary>
+  <p>Yes. Targets are set per person, per calculation month and per target.</p></details>
+
+<h2 id="doc-tiep">Read next</h2>
+<ul>
+  <li><a href="/en/payroll-insurance-personal-income-tax/">Payroll, insurance and personal income tax in BossKin</a></li>
+  <li><a href="/en/piece-rate-payroll/">Piece-rate pay: record output, approve it and put it on the payslip</a></li>
+  <li><a href="/en/custom-approval-workflows/">Custom workflows: request forms, approval chains and action steps</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Build your company's first KPI set</h2>
+  <p>Start a free trial to create a KPI set, enter a few records and see the score appear by period.</p>
+  <a class="btn btn-primary" href="/en/#lien-he">Start a free trial</a>
+</div>

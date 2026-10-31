@@ -1,0 +1,48 @@
+<p class="lead">Mỗi bộ phận đo hiệu quả bằng một thước khác nhau: kinh doanh theo doanh số và số hợp đồng, sản xuất theo sản lượng và tỷ lệ lỗi. Bài này mô tả cách BossKin cho công ty tự dựng bộ KPI, ghi kết quả hằng ngày, tính điểm theo kỳ và đưa điểm, hệ số vào công thức lương.</p>
+
+<h2 id="bo-kpi">Bộ KPI: nội dung, chỉ tiêu và thang điểm</h2>
+<p>Một <strong>bộ KPI</strong> có kỳ tính là tháng, quý hoặc năm, và danh sách <strong>tháng tính kết quả</strong> (ví dụ 3, 6, 9, 12 với KPI quý). Mỗi bộ gồm ba phần:</p>
+<ul>
+  <li><strong>Nội dung:</strong> các trường người ghi nhập mỗi lần, gồm số, tiền, phần trăm, chữ, ngày, có / không, lựa chọn (mỗi lựa chọn có giá trị số) và tệp hoặc ảnh đính kèm. Mỗi trường số có cách gộp theo kỳ: tổng, trung bình, đếm, nhỏ nhất, lớn nhất hoặc giá trị cuối.</li>
+  <li><strong>Chỉ tiêu:</strong> trường số cần đạt, cách gộp, trọng số (tổng các chỉ tiêu là 100%) và chiều đánh giá, càng cao càng tốt hoặc càng thấp càng tốt. Trần hoàn thành mặc định là 150%.</li>
+  <li><strong>Thang mức thưởng:</strong> từ mốc % điểm trở lên thì áp hệ số và xếp loại nào, do công ty tự đặt.</li>
+</ul>
+<p>Sửa bộ KPI tạo ra một phiên bản mới; bản ghi cũ vẫn nhớ phiên bản đã dùng, nên số liệu cũ không đổi. Bộ đã có bản ghi thì không xoá được.</p>
+{{img:/assets/man-kpi.webp|Màn KPI với thẻ điểm từng nhân viên và danh sách bản ghi|Bản ghi và kết quả KPI theo tháng: điểm, xếp loại và tiến độ từng chỉ tiêu (dữ liệu minh hoạ).}}
+
+<h2 id="ghi-ket-qua">Phân công, mục tiêu và ghi kết quả</h2>
+<p>Quản lý gán bộ KPI cho từng người trong một khoảng ngày, rồi đặt <strong>mục tiêu cho từng tháng tính</strong>. Bản ghi chỉ ghi được cho người đã được gán vào ngày đó và không ghi được ngày tương lai. Nhân viên có thể tự ghi nếu bộ KPI cho phép; người sửa hoặc xoá bản ghi là người quản lý hoặc chính người đã ghi.</p>
+<p>Mỗi bộ có danh sách vai trò được xem và vai trò được ghi riêng, kết hợp với phạm vi phòng ban của quyền xem, nên mỗi người chỉ thấy phần của mình.</p>
+
+<h2 id="tinh-diem">Cách tính điểm</h2>
+<p>Với mỗi chỉ tiêu, BossKin lấy kết quả đã gộp trong kỳ chia cho mục tiêu của tháng tính, cắt ở trần hoàn thành, rồi nhân trọng số. Ví dụ bộ KPI kinh doanh có hai chỉ tiêu:</p>
+<div class="table-wrap"><table><caption>Ví dụ tính điểm KPI</caption><thead><tr><th scope="col">Chỉ tiêu</th><th scope="col">Thực tế / mục tiêu</th><th scope="col">Hoàn thành</th><th scope="col">Trọng số</th></tr></thead><tbody><tr><th scope="row">Doanh số</th><td data-label="Thực tế / mục tiêu">270 / 300 triệu</td><td data-label="Hoàn thành">90%</td><td data-label="Trọng số">70%</td></tr><tr><th scope="row">Số hợp đồng</th><td data-label="Thực tế / mục tiêu">12 / 10</td><td data-label="Hoàn thành">120%</td><td data-label="Trọng số">30%</td></tr></tbody></table></div>
+<p>Điểm tổng = 90% × 70% + 120% × 30% = <strong>99%</strong>. Nếu thang của công ty ghi mốc 90% là hệ số 0,8 và mốc 100% là hệ số 1, người này được hệ số 0,8. Các con số trên chỉ là ví dụ; thang và trọng số do công ty tự đặt.</p>
+
+<h2 id="vao-luong">Đưa KPI vào công thức lương</h2>
+<p>BossKin chỉ xuất ra điểm, hệ số, kết quả thực tế và mục tiêu dưới dạng biến; <strong>tiền thưởng do công thức lương của công ty quyết định</strong>. Với bộ KPI mã <code>KD</code>, các biến có dạng <code>KPI_KD_DIEM</code>, <code>KPI_KD_HESO</code>, và biến theo từng chỉ tiêu cho thực tế, mục tiêu, phần trăm hoàn thành. Chưa được gán hoặc chưa tới tháng tính thì biến bằng 0.</p>
+<p>Phiếu lương lưu lại bản chụp số liệu KPI đã dùng (phiên bản, khoảng ngày, điểm, hệ số), nên tính lại hay đối soát sau này vẫn ra đúng số. Xem thêm <a href="/tinh-luong-bhxh-thue-tncn/">cách tính lương, bảo hiểm và thuế</a>.</p>
+
+<h2 id="bat-tinh-nang">Bật tính năng KPI</h2>
+<p>KPI là tính năng bật theo công ty: quản trị BossKin bật tính năng cho công ty, rồi quản trị công ty bật công tắc ở Cài đặt công ty. Khi tắt, toàn bộ màn hình và API KPI bị chặn, dữ liệu đã nhập vẫn giữ nguyên.</p>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>KPI có tự tính ra tiền thưởng không?</summary>
+  <p>Không. KPI cho ra điểm và hệ số; số tiền thưởng do công thức lương của công ty quyết định, vì mỗi nơi thưởng một kiểu.</p></details>
+<details><summary>Đổi thang điểm giữa chừng thì kết quả cũ có đổi không?</summary>
+  <p>Không. Sửa bộ KPI tạo phiên bản mới, bản ghi cũ giữ phiên bản đã dùng và phiếu lương đã tạo lưu bản chụp số liệu.</p></details>
+<details><summary>Mỗi nhân viên có mục tiêu riêng được không?</summary>
+  <p>Được. Mục tiêu đặt theo từng người, từng tháng tính, từng chỉ tiêu.</p></details>
+
+<h2 id="doc-tiep">Đọc tiếp</h2>
+<ul>
+  <li><a href="/tinh-luong-bhxh-thue-tncn/">Tính lương, bảo hiểm và thuế TNCN</a></li>
+  <li><a href="/luong-theo-san-pham/">Lương theo sản phẩm: ghi sản lượng, duyệt và đưa vào phiếu lương</a></li>
+  <li><a href="/quy-trinh-duyet-tu-tao/">Quy trình tự tạo: mẫu đơn, chuỗi duyệt và bước hành động</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Dựng bộ KPI đầu tiên cho công ty</h2>
+  <p>Đăng ký dùng thử để thử tạo bộ KPI, ghi vài bản ghi và xem điểm hiện ra theo kỳ.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>
