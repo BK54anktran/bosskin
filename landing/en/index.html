@@ -87,7 +87,7 @@
    "name": "Do I need to buy a time clock?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "No. Employees clock in with their own phones; BossKin checks the GPS location and only accepts the device registered to the account."
+    "text": "Not required. Employees clock in with their own phone; BossKin checks the GPS position and only accepts the phone registered to the account. If your company already has fingerprint or face time clocks, BossKin can receive their punches and merge them into the same timesheet."
    }
   },
   {
@@ -168,6 +168,7 @@
   a { color: inherit; }
   .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
   h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+  p, li, summary { text-wrap: pretty; }
   h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.01em; }
   .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .lead { color: var(--muted); font-size: 18px; max-width: 62ch; }
@@ -582,6 +583,62 @@
         </div>
         <figure><img loading="lazy" src="../assets/man-nhat-ky.webp" srcset="../assets/man-nhat-ky-w800.webp 800w, ../assets/man-nhat-ky.webp 1400w" sizes="(max-width: 700px) 92vw, 560px" width="1400" height="787" alt="Audit log"></figure>
       </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">KPIs</span>
+          <h3>Your own KPIs, with scores feeding straight into payroll</h3>
+          <p>Each team gets its own set of targets, and employees and managers see the results for every period.</p>
+          <ul>
+            <li>KPI sets by month, quarter or year: targets, weights, reward scale and rating</li>
+            <li>Log results daily: numbers, money, percentages, dates, choices, with files or photos attached</li>
+            <li>Assign by person and set monthly targets; see the completion score of every target</li>
+            <li>Scores and factors become variables in the payroll formula; the payslip keeps the figures it used</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-kpi.webp" srcset="../assets/man-kpi-w800.webp 800w, ../assets/man-kpi.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Monthly KPI results for each employee"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Piece-rate pay</span>
+          <h3>Pay by daily output</h3>
+          <p>For workshops and teams paid by the pieces they make.</p>
+          <ul>
+            <li>Record output by day and product; employees log their own, managers can log for them</li>
+            <li>Unit prices by effective date; a price change never touches past days</li>
+            <li>Approve line by line or in bulk; nobody approves their own output</li>
+            <li>Piece pay is split into normal days, days off and holidays, so your payroll formula can apply a different rate to each</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-san-luong.webp" srcset="../assets/man-san-luong-w800.webp 800w, ../assets/man-san-luong.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Output awaiting approval with amounts"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Workflows</span>
+          <h3>Design your own forms and approval chains</h3>
+          <p>Any request beyond leave and timesheet corrections can be designed by the business, no coding needed.</p>
+          <ul>
+            <li>Many field types: text, numbers, money, dates, file attachments, or pick-lists from existing data such as departments, positions and pay grades</li>
+            <li>Multi-step approvals: direct manager, higher managers, a role or a specific person</li>
+            <li>Approvers can ask for more information; the sender fixes it and resubmits to that same step</li>
+            <li>Once approved, it can change the department, position or pay grade from a set effective date</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-quy-trinh.webp" srcset="../assets/man-quy-trinh-w800.webp 800w, ../assets/man-quy-trinh.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="The form and approval-chain designer"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Time clocks</span>
+          <h3>Receive punches from the time clocks you already have</h3>
+          <p>Companies with fingerprint or face clocks don't need to replace them: punches go into the same timesheet as phone clock-ins.</p>
+          <ul>
+            <li>The device pushes data, or BossKin calls into it on a schedule (HTTP, TCP / UDP, WebSocket, MQTT)</li>
+            <li>Describe how to read the data of any device, with a connection test and preview before saving</li>
+            <li>Sync history per device, automatic retries on network errors, no duplicate punches</li>
+            <li>Passwords and connection codes are encrypted and never shown again on screen</li>
+          </ul>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-may-cham-cong.webp" srcset="../assets/man-may-cham-cong-w800.webp 800w, ../assets/man-may-cham-cong.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Time clock list with connection status"></figure>
+      </article>
     </div>
     <div class="section-head" style="margin-top:48px">
       <span class="eyebrow">Employee records</span>
@@ -592,6 +649,16 @@
       <div class="role"><h3>Career history</h3><p>Transfers, promotions and pay grade changes with effective dates; an org chart based on direct managers.</p></div>
       <div class="role"><h3>Tax &amp; insurance</h3><p>Tax code, social insurance book, and dependents deducted by month; sensitive numbers are masked for people without permission.</p></div>
       <div class="role"><h3>HR documents</h3><p>ID cards, degrees and signed contracts are stored privately and opened only through temporary links; alerts for documents that are expiring or missing.</p></div>
+    </div>
+    <div class="section-head" style="margin-top:48px">
+      <span class="eyebrow">Extend as you need</span>
+      <h2>Switch on more features when your business needs them</h2>
+    </div>
+    <div class="roles">
+      <div class="role"><h3>Pay time bands</h3><p>Split regular and overtime hours into day, night or your own bands, each with its own rate, calculated to the minute.</p></div>
+      <div class="role"><h3>Set up with an AI assistant</h3><p>Export a pack describing your company setup, let an AI assistant propose changes, then import them back. Always previewed first, never deletes data, never exposes passwords.</p></div>
+      <div class="role"><h3>Shift registration</h3><p>Open a registration round per department; employees state their preferences, managers approve by day and turn them into shifts.</p></div>
+      <div class="role"><h3>Time zone &amp; currency</h3><p>Each company sets its own time zone and currency; the interface is available in Vietnamese and English.</p></div>
     </div>
   </div>
 </section>
@@ -761,7 +828,7 @@
       <details><summary>How is BossKin priced?</summary>
         <p>Pricing is by number of employees and the features you turn on, from just 5,000 VND per employee per month. You get a 1-month free trial with real data, help with setup and 24/7 incident support, then receive a quote matched to your size and the features you need.</p></details>
       <details><summary>Do I need to buy a time clock?</summary>
-        <p>No. Employees clock in with their own phones; BossKin checks the GPS location and only accepts the device registered to the account.</p></details>
+        <p>Not required. Employees clock in with their own phone; BossKin checks the GPS position and only accepts the phone registered to the account. If your company already has fingerprint or face time clocks, BossKin can receive their punches and merge them into the same timesheet.</p></details>
       <details><summary>Is GPS clock-in accurate, and can someone clock in for a colleague?</summary>
         <p>BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected; when “only clock in on the registered device” is on, each account can clock in from one phone only, so it is hard to clock in for someone else.</p></details>
       <details><summary>What if an employee changes phones?</summary>
