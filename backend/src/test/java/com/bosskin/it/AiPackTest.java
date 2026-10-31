@@ -122,6 +122,26 @@ class AiPackTest extends IntegrationTest {
         assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "không phải json")).raw()).contains("error.aipack.json_invalid");
         assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "{\"bosskinPack\":\"2\",\"data\":{}}")).raw())
             .contains("error.aipack.version_unsupported");
+        // Lỗi cụ thể thay cho "File trống": dán thiếu khối ngoài cùng, thiếu phiên bản / mã nhận dạng, data rỗng, dòng không khớp khoá nào
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String inner = "\"data\": { \"department\": [ { \"department.code\": \"X1\" } ] }";
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "  " + inner + "\n}")).raw())
+            .contains("error.aipack.json_no_data");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "{\"data\":{\"department\":[]}}")).raw())
+            .contains("error.aipack.version_missing");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview",
+            Map.of("json", "{\"bosskinPack\":\"1\",\"data\":{\"department\":[{\"department.code\":\"X1\"}]}}")).raw())
+            .contains("error.aipack.fingerprint_missing");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", mapper.writeValueAsString(pack("fp", Map.of())))).raw())
+            .contains("error.aipack.data_empty");
+        Map<String, Object> wrongKeys = new LinkedHashMap<>();
+        wrongKeys.put("department", List.of(Map.of("Mã phòng ban", "SAI1", "Tên phòng ban", "Sai khoá")));
+        var wrongPv = api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", mapper.writeValueAsString(pack("fp", wrongKeys))));
+        assertThat(wrongPv.status()).isEqualTo(200);
+        assertThat(wrongPv.raw()).contains("error.aipack.row_empty|department|1|").doesNotContain("error.excel.file_empty");
+        var wrongApply = api.post(c.adminToken, "/api/v1/ai-pack/apply", Map.of("json", mapper.writeValueAsString(pack("fp", wrongKeys))));
+        assertThat(wrongApply.status()).isEqualTo(400);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'SAI1'", Integer.class, c.id)).isZero();
         // bỏ rào ```json
         Map<String, Object> ok = new LinkedHashMap<>();
         ok.put("department", List.of(Map.of("department.code", "RAO1", "department.name", "Có rào")));
