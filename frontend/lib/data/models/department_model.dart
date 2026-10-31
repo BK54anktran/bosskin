@@ -171,3 +171,16 @@ class PositionImportDiff {
         warnings: (j['warnings'] as List? ?? []).cast<String>(),
       );
 }
+
+/// Id của phòng ban [id] và mọi phòng ban con cháu của nó (để lọc nhân viên theo cả nhánh).
+Set<int> departmentWithChildren(List<DepartmentFlat> departments, int id) {
+  final out = {id};
+  var added = true;
+  while (added) {
+    added = false;
+    for (final d in departments) {
+      if (d.parentId != null && out.contains(d.parentId) && out.add(d.id)) added = true;
+    }
+  }
+  return out;
+}
