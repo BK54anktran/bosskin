@@ -8549,6 +8549,12 @@ abstract class AppLocalizations {
   /// **'Bỏ qua ngày lễ (không xếp ca vào ngày nghỉ lễ)'**
   String get rotationSkipHolidays;
 
+  /// No description provided for @rotationSkipRestDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua ngày nghỉ theo lịch làm việc (không tính vào chuỗi ca)'**
+  String get rotationSkipRestDays;
+
   /// No description provided for @standardDaysFromCalendar.
   ///
   /// In vi, this message translates to:

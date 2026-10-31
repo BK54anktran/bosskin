@@ -4573,6 +4573,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bỏ qua ngày lễ (không xếp ca vào ngày nghỉ lễ)';
 
   @override
+  String get rotationSkipRestDays =>
+      'Bỏ qua ngày nghỉ theo lịch làm việc (không tính vào chuỗi ca)';
+
+  @override
   String get standardDaysFromCalendar => 'Công chuẩn theo lịch làm việc';
 
   @override

@@ -155,7 +155,8 @@ class ShiftPlanRepository {
           required String to,
           int startOffset = 0,
           int staggerPerEmployee = 0,
-          bool skipHolidays = false}) =>
+          bool skipHolidays = false,
+          bool skipRestDays = false}) =>
       _api.post(
         '/shift-rotations/$rotationId/generate',
         (d) => RotationGenerateResult.fromJson(d as Map<String, dynamic>),
@@ -166,6 +167,7 @@ class ShiftPlanRepository {
           'startOffset': startOffset,
           'staggerPerEmployee': staggerPerEmployee,
           'skipHolidays': skipHolidays,
+          'skipRestDays': skipRestDays,
         },
       );
 

@@ -4575,6 +4575,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Skip holidays (no shifts on holiday days off)';
 
   @override
+  String get rotationSkipRestDays =>
+      'Skip days off in the work calendar (not counted in the rotation)';
+
+  @override
   String get standardDaysFromCalendar => 'Standard days from work calendar';
 
   @override
