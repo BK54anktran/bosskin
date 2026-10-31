@@ -321,9 +321,9 @@
  "Ghi và duyệt sản lượng, đơn giá theo mốc ngày, tiền sản phẩm vào phiếu lương.": "Record and approve output, unit prices by date, piece pay on the payslip.",
  "Mẫu đơn, chuỗi duyệt nhiều bước và bước tự đổi bậc lương, chức vụ.": "Request forms, multi-step approvals and steps that change pay grade or position.",
  "Kết nối máy chấm công": "Connecting time clocks",
- "Nhận lượt quẹt từ máy sẵn có, cách đọc dữ liệu và những giới hạn cần biết.": "Receive punches from existing devices, how data is read and the limits to know.",
  "Đọc thêm: KPI và công thức lương →": "Read more: KPIs and the payroll formula →",
  "Đọc thêm: lương theo sản phẩm →": "Read more: piece-rate pay →",
  "Đọc thêm: quy trình tự tạo →": "Read more: custom workflows →",
- "Đọc thêm: kết nối máy chấm công →": "Read more: connecting time clocks →"
+ "Đọc thêm: kết nối máy chấm công →": "Read more: connecting time clocks →",
+ "Nhận lượt quẹt từ máy sẵn có, cách khai báo đọc dữ liệu và lịch sử đồng bộ.": "Receive punches from existing devices, how to declare the data format, and sync history."
 }

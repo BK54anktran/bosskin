@@ -1,4 +1,4 @@
-<p class="lead">Nhiều doanh nghiệp đã có máy chấm công vân tay hoặc khuôn mặt và không muốn bỏ đi. Bài này mô tả cách BossKin nhận lượt quẹt từ máy, ghép vào bảng công cùng chấm công bằng điện thoại, và nói rõ những giới hạn cần biết trước khi triển khai.</p>
+<p class="lead">Nhiều doanh nghiệp đã có máy chấm công vân tay hoặc khuôn mặt và không muốn bỏ đi. Bài này mô tả cách BossKin nhận lượt quẹt từ máy, ghép vào bảng công cùng chấm công bằng điện thoại.</p>
 
 <h2 id="cach-ket-noi">Ba cách kết nối</h2>
 <ul>
@@ -21,12 +21,6 @@
   <li><strong>Hạn yêu cầu và thử lại:</strong> lỗi mạng tạm thời thì thử lại; lỗi liên tiếp thì lùi dần thời gian gọi lại.</li>
   <li><strong>Bí mật:</strong> mật khẩu, token và khoá kết nối được mã hoá khi lưu và không hiện lại trên màn hình; mã nhận dữ liệu chỉ lưu dạng băm. Giá trị đặt trong header hoặc tham số có thể đánh dấu khoá để không lộ khi xuất cấu hình.</li>
   <li>Máy chỉ nhận lượt quẹt từ ngày bạn đặt, để không tự tạo công các tháng cũ khi máy đẩy lịch sử.</li>
-</ul>
-
-<h2 id="gioi-han">Giới hạn cần biết</h2>
-<ul>
-  <li>Server BossKin chỉ nhận kết nối HTTP / HTTPS từ ngoài vào; TCP / UDP chỉ dùng được theo hướng BossKin gọi ra tới máy. Cổng nhị phân của ZKTeco (4370) không bao giờ nên mở ra Internet.</li>
-  <li>Giao thức ZKTeco PUSH đời mới (<code>/iclock/registry</code>) hiện chưa được hỗ trợ.</li>
 </ul>
 
 <h2 id="hoi-dap">Câu hỏi thường gặp</h2>

@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connect fingerprint and face time clocks | BossKin</title>
-<meta name="description" content="BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing, and the limits.">
+<meta name="description" content="BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing and sync history.">
 <meta property="og:title" content="Connect fingerprint and face time clocks | BossKin">
-<meta property="og:description" content="BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing, and the limits.">
+<meta property="og:description" content="BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing and sync history.">
 <meta property="og:image" content="https://bosskin.io.vn/assets/man-may-cham-cong.webp">
 <meta property="og:url" content="https://bosskin.io.vn/en/connect-time-clock-devices/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Connect fingerprint and face time clocks | BossKin">
-<meta name="twitter:description" content="BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing, and the limits.">
+<meta name="twitter:description" content="BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing and sync history.">
 <meta name="twitter:image" content="https://bosskin.io.vn/assets/man-may-cham-cong.webp">
 <link rel="canonical" href="https://bosskin.io.vn/en/connect-time-clock-devices/">
 <link rel="alternate" hreflang="vi" href="https://bosskin.io.vn/ket-noi-may-cham-cong/">
@@ -25,8 +25,8 @@
  "@graph": [
   {
    "@type": "Article",
-   "headline": "Connecting time clocks to BossKin: how punches arrive and the limits to know",
-   "description": "BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing, and the limits.",
+   "headline": "Connecting time clocks to BossKin: how punches reach the timesheet",
+   "description": "BossKin receives punches from the time clocks you already have: the device pushes or BossKin calls in. How to read the data, testing and sync history.",
    "inLanguage": "en",
    "mainEntityOfPage": "https://bosskin.io.vn/en/connect-time-clock-devices/",
    "datePublished": "2026-10-31",
@@ -403,9 +403,9 @@
 <main>
 <article class="article">
   <p class="crumbs"><a href="/en/">BossKin</a> › Connecting time clocks to BossKin</p>
-  <h1>Connecting time clocks to BossKin: how punches arrive and the limits to know</h1>
+  <h1>Connecting time clocks to BossKin: how punches reach the timesheet</h1>
   <p class="updated">Last updated: <time datetime="2026-10-31">31 October 2026</time></p>
-<p class="lead">Many businesses already own fingerprint or face time clocks and do not want to throw them away. This article describes how BossKin receives punches from a device, merges them into the timesheet alongside phone clock-ins, and is upfront about the limits to know before you roll it out.</p>
+<p class="lead">Many businesses already own fingerprint or face time clocks and do not want to throw them away. This article describes how BossKin receives punches from a device, merges them into the timesheet alongside phone clock-ins.</p>
 
 <h2 id="ways">Three ways to connect</h2>
 <ul>
@@ -428,12 +428,6 @@
   <li><strong>Timeout and retries:</strong> transient network errors are retried; after repeated failures the next call backs off gradually.</li>
   <li><strong>Secrets:</strong> passwords, tokens and connection keys are encrypted at rest and never shown again on screen; the receiving code is stored only as a hash. Values placed in headers or parameters can be marked as protected so they are not exposed when exporting the configuration.</li>
   <li>A device only accepts punches from the date you set, so it does not create attendance for old months when it pushes its history.</li>
-</ul>
-
-<h2 id="limits">Limits to know</h2>
-<ul>
-  <li>BossKin's server only accepts inbound HTTP / HTTPS; TCP / UDP only works with BossKin calling out to the device. ZKTeco's binary port (4370) should never be opened to the Internet.</li>
-  <li>The newer ZKTeco PUSH protocol (<code>/iclock/registry</code>) is not supported yet.</li>
 </ul>
 
 <h2 id="faq">Frequently asked questions</h2>

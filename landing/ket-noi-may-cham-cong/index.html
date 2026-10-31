@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kết nối máy chấm công vân tay, khuôn mặt | BossKin</title>
-<meta name="description" content="BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và những giới hạn cần biết.">
+<meta name="description" content="BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và xem lịch sử đồng bộ.">
 <meta property="og:title" content="Kết nối máy chấm công vân tay, khuôn mặt | BossKin">
-<meta property="og:description" content="BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và những giới hạn cần biết.">
+<meta property="og:description" content="BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và xem lịch sử đồng bộ.">
 <meta property="og:image" content="https://bosskin.io.vn/assets/man-may-cham-cong.webp">
 <meta property="og:url" content="https://bosskin.io.vn/ket-noi-may-cham-cong/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kết nối máy chấm công vân tay, khuôn mặt | BossKin">
-<meta name="twitter:description" content="BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và những giới hạn cần biết.">
+<meta name="twitter:description" content="BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và xem lịch sử đồng bộ.">
 <meta name="twitter:image" content="https://bosskin.io.vn/assets/man-may-cham-cong.webp">
 <link rel="canonical" href="https://bosskin.io.vn/ket-noi-may-cham-cong/">
 <link rel="alternate" hreflang="vi" href="https://bosskin.io.vn/ket-noi-may-cham-cong/">
@@ -25,8 +25,8 @@
  "@graph": [
   {
    "@type": "Article",
-   "headline": "Kết nối máy chấm công vào BossKin: cách nhận lượt quẹt và giới hạn cần biết",
-   "description": "BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và những giới hạn cần biết.",
+   "headline": "Kết nối máy chấm công vào BossKin: cách nhận lượt quẹt vào bảng công",
+   "description": "BossKin nhận lượt quẹt từ máy chấm công sẵn có: máy đẩy lên hoặc BossKin gọi vào, tự khai báo cách đọc dữ liệu, thử kết nối và xem lịch sử đồng bộ.",
    "inLanguage": "vi",
    "mainEntityOfPage": "https://bosskin.io.vn/ket-noi-may-cham-cong/",
    "datePublished": "2026-10-31",
@@ -403,9 +403,9 @@
 <main>
 <article class="article">
   <p class="crumbs"><a href="/">BossKin</a> › Kết nối máy chấm công vào BossKin</p>
-  <h1>Kết nối máy chấm công vào BossKin: cách nhận lượt quẹt và giới hạn cần biết</h1>
+  <h1>Kết nối máy chấm công vào BossKin: cách nhận lượt quẹt vào bảng công</h1>
   <p class="updated">Cập nhật lần cuối: <time datetime="2026-10-31">31/10/2026</time></p>
-<p class="lead">Nhiều doanh nghiệp đã có máy chấm công vân tay hoặc khuôn mặt và không muốn bỏ đi. Bài này mô tả cách BossKin nhận lượt quẹt từ máy, ghép vào bảng công cùng chấm công bằng điện thoại, và nói rõ những giới hạn cần biết trước khi triển khai.</p>
+<p class="lead">Nhiều doanh nghiệp đã có máy chấm công vân tay hoặc khuôn mặt và không muốn bỏ đi. Bài này mô tả cách BossKin nhận lượt quẹt từ máy, ghép vào bảng công cùng chấm công bằng điện thoại.</p>
 
 <h2 id="cach-ket-noi">Ba cách kết nối</h2>
 <ul>
@@ -428,12 +428,6 @@
   <li><strong>Hạn yêu cầu và thử lại:</strong> lỗi mạng tạm thời thì thử lại; lỗi liên tiếp thì lùi dần thời gian gọi lại.</li>
   <li><strong>Bí mật:</strong> mật khẩu, token và khoá kết nối được mã hoá khi lưu và không hiện lại trên màn hình; mã nhận dữ liệu chỉ lưu dạng băm. Giá trị đặt trong header hoặc tham số có thể đánh dấu khoá để không lộ khi xuất cấu hình.</li>
   <li>Máy chỉ nhận lượt quẹt từ ngày bạn đặt, để không tự tạo công các tháng cũ khi máy đẩy lịch sử.</li>
-</ul>
-
-<h2 id="gioi-han">Giới hạn cần biết</h2>
-<ul>
-  <li>Server BossKin chỉ nhận kết nối HTTP / HTTPS từ ngoài vào; TCP / UDP chỉ dùng được theo hướng BossKin gọi ra tới máy. Cổng nhị phân của ZKTeco (4370) không bao giờ nên mở ra Internet.</li>
-  <li>Giao thức ZKTeco PUSH đời mới (<code>/iclock/registry</code>) hiện chưa được hỗ trợ.</li>
 </ul>
 
 <h2 id="hoi-dap">Câu hỏi thường gặp</h2>
