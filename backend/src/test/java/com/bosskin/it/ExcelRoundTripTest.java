@@ -154,6 +154,68 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Phòng ban: cột chấm công (dung sai / làm tròn) — nhập, ô trống giữ, dấu - bỏ về công ty, sai giá trị bị từ chối, nhập lại không đổi")
+    void departmentAttendanceColumns() throws Exception {
+        var c = fixture.standardCompany();
+        byte[] file = exportAndCheckUnchanged(c, "/api/v1/departments/export", "/api/v1/departments/preview-import");
+
+        byte[] set1 = edit(file, wb -> {
+            Sheet d = wb.getSheetAt(0);
+            Row kt = rowWhere(d, 0, "KT");
+            set(kt, col(d, 0, "Check-in tolerance (min)"), "10");
+            set(kt, col(d, 0, "Check-out tolerance (min)"), "5");
+            set(kt, col(d, 0, "Check-in rounding (min)"), "15");
+            set(kt, col(d, 0, "Day/night/OT hours rounding (min)"), "30");
+        });
+        JsonNode prev = preview(c, "/api/v1/departments/preview-import", set1);
+        noProblems(prev);
+        assertThat(actions(prev)).contains("UPDATE");
+        doImport(c, "/api/v1/departments/import", set1);
+        assertThat(one("SELECT CONCAT_WS(',', check_in_tolerance_minutes, check_out_tolerance_minutes, rounding_check_in_minutes, "
+            + "IFNULL(rounding_check_out_minutes,'-'), rounding_work_minutes) FROM departments WHERE company_id = ? AND code = 'KT'", c.id))
+            .isEqualTo("10,5,15,-,30");
+
+        // xuất lại có đủ giá trị và nhập lại nguyên file = không đổi
+        byte[] again = exportAndCheckUnchanged(c, "/api/v1/departments/export", "/api/v1/departments/preview-import");
+
+        // ô trống giữ nguyên; "-" bỏ về công ty
+        byte[] clear = edit(again, wb -> {
+            Sheet d = wb.getSheetAt(0);
+            Row kt = rowWhere(d, 0, "KT");
+            set(kt, col(d, 0, "Check-in tolerance (min)"), "");
+            set(kt, col(d, 0, "Check-out tolerance (min)"), "-");
+        });
+        doImport(c, "/api/v1/departments/import", clear);
+        assertThat(one("SELECT CONCAT_WS(',', IFNULL(check_in_tolerance_minutes,'-'), IFNULL(check_out_tolerance_minutes,'-'), rounding_check_in_minutes) "
+            + "FROM departments WHERE company_id = ? AND code = 'KT'", c.id)).isEqualTo("10,-,15");
+
+        byte[] bad = edit(again, wb -> {
+            Sheet d = wb.getSheetAt(0);
+            set(rowWhere(d, 0, "KT"), col(d, 0, "Check-in rounding (min)"), "7");
+        });
+        var rejected = api.upload(c.adminToken, "/api/v1/departments/preview-import", "f.xlsx", bad);
+        assertThat(rejected.status()).isEqualTo(400);
+        assertThat(rejected.raw()).contains("error.department.rounding_invalid");
+    }
+
+    @Test
+    @DisplayName("Phòng ban API: cờ attendanceSettingsSet ghi đè cả giá trị null (về công ty); thiếu cờ giữ nguyên như app cũ")
+    void departmentAttendanceFlag() throws Exception {
+        var c = fixture.standardCompany();
+        long id = ((Number) jdbc.queryForObject("SELECT id FROM departments WHERE company_id = ? AND code = 'KT'", Long.class, c.id)).longValue();
+        String url = "/api/v1/departments/" + id;
+        api.put(c.adminToken, url, Map.of("name", "Kế toán", "code", "KT", "checkInToleranceMinutes", 12,
+            "roundingWorkMinutes", 60, "attendanceSettingsSet", true));
+        assertThat(one("SELECT CONCAT(check_in_tolerance_minutes, ',', rounding_work_minutes) FROM departments WHERE id = ?", id)).isEqualTo("12,60");
+
+        api.put(c.adminToken, url, Map.of("name", "Kế toán", "code", "KT"));   // app cũ: không gửi cờ
+        assertThat(one("SELECT CONCAT(check_in_tolerance_minutes, ',', rounding_work_minutes) FROM departments WHERE id = ?", id)).isEqualTo("12,60");
+
+        api.put(c.adminToken, url, Map.of("name", "Kế toán", "code", "KT", "attendanceSettingsSet", true));   // xoá hết → công ty
+        assertThat(one("SELECT CONCAT_WS(',', check_in_tolerance_minutes, rounding_work_minutes) FROM departments WHERE id = ?", id)).isEmpty();
+    }
+
+    @Test
     @DisplayName("Phòng ban + chức vụ: đổi tên phòng, thêm phòng con, thêm chức vụ → áp dụng")
     void departmentsAndPositions() throws Exception {
         var c = fixture.standardCompany();

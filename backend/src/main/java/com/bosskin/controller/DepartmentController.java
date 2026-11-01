@@ -48,6 +48,11 @@ public class DepartmentController {
             ExcelColumn.ofI18n("excel.col.department.latitude",      r -> r.getCheckInLatitude(),     (r, v) -> r.setCheckInLatitude(v)),
             ExcelColumn.ofI18n("excel.col.department.longitude",     r -> r.getCheckInLongitude(),    (r, v) -> r.setCheckInLongitude(v)),
             ExcelColumn.ofI18n("excel.col.department.radius",        r -> r.getCheckInRadiusMeters(), (r, v) -> r.setCheckInRadiusMeters(v)),
+            ExcelColumn.ofI18n("excel.col.department.checkInTolerance",  r -> r.getCheckInToleranceMinutes(),  (r, v) -> r.setCheckInToleranceMinutes(v)),
+            ExcelColumn.ofI18n("excel.col.department.checkOutTolerance", r -> r.getCheckOutToleranceMinutes(), (r, v) -> r.setCheckOutToleranceMinutes(v)),
+            ExcelColumn.ofI18n("excel.col.department.roundingCheckIn",   r -> r.getRoundingCheckInMinutes(),   (r, v) -> r.setRoundingCheckInMinutes(v)),
+            ExcelColumn.ofI18n("excel.col.department.roundingCheckOut",  r -> r.getRoundingCheckOutMinutes(),  (r, v) -> r.setRoundingCheckOutMinutes(v)),
+            ExcelColumn.ofI18n("excel.col.department.roundingWork",      r -> r.getRoundingWorkMinutes(),      (r, v) -> r.setRoundingWorkMinutes(v)),
             ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", r -> null),
             ExcelColumn.ofI18n("excel.col.department.delete",        r -> r.getDelete(),              (r, v) -> r.setDelete(v))
     );
@@ -61,6 +66,11 @@ public class DepartmentController {
             ExcelColumn.readOnlyI18n("excel.col.department.latitude",      r -> r.getCheckInLatitude() == null ? "" : r.getCheckInLatitude()),
             ExcelColumn.readOnlyI18n("excel.col.department.longitude",     r -> r.getCheckInLongitude() == null ? "" : r.getCheckInLongitude()),
             ExcelColumn.readOnlyI18n("excel.col.department.radius",        r -> r.getCheckInRadiusMeters() == null ? "" : r.getCheckInRadiusMeters()),
+            ExcelColumn.readOnlyI18n("excel.col.department.checkInTolerance", r -> r.getCheckInToleranceMinutes() == null ? "" : r.getCheckInToleranceMinutes()),
+            ExcelColumn.readOnlyI18n("excel.col.department.checkOutTolerance", r -> r.getCheckOutToleranceMinutes() == null ? "" : r.getCheckOutToleranceMinutes()),
+            ExcelColumn.readOnlyI18n("excel.col.department.roundingCheckIn", r -> r.getRoundingCheckInMinutes() == null ? "" : r.getRoundingCheckInMinutes()),
+            ExcelColumn.readOnlyI18n("excel.col.department.roundingCheckOut", r -> r.getRoundingCheckOutMinutes() == null ? "" : r.getRoundingCheckOutMinutes()),
+            ExcelColumn.readOnlyI18n("excel.col.department.roundingWork", r -> r.getRoundingWorkMinutes() == null ? "" : r.getRoundingWorkMinutes()),
             ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", DepartmentDTO.FlatItem::getEmployeeCount),
             ExcelColumn.readOnlyI18n("excel.col.department.delete",        r -> "")
     );
