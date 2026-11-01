@@ -18,7 +18,7 @@ Open **Departments**. Each department shows its code and headcount; click the ar
 2. Enter the **Department name** and **Department code**, and choose the **Parent department** (blank = top level).
 3. **Check-in location** (optional): click **Use current location**, or click **Paste Google Maps link** and paste a place link (long links and `maps.app.goo.gl` short links both work; you can also paste coordinates such as `10.77, 106.70`) so the system fills in latitude / longitude automatically, or enter latitude / longitude by hand; then set the radius (meters). Employees of this department must
    be inside this area to clock in; if left blank, the company-wide location is used.
-4. You can also set late / early-leave tolerance and time rounding for the department → **Create** / **Save**.
+4. In **Department attendance** you can set check-in / check-out tolerance and time rounding for the department; leave a field empty (*Use company setting*) to inherit the parent department's value, then the company's → **Create** / **Save**.
 
 ![Add department](img:department-new)
 

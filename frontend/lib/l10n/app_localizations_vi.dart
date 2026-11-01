@@ -8524,4 +8524,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleBandRate => 'Đơn giá theo khung giờ';
+
+  @override
+  String get departmentUseCompany => 'Theo phòng cha / công ty';
+
+  @override
+  String get departmentAttendanceSettings =>
+      'Đặt riêng chấm công cho phòng ban';
 }

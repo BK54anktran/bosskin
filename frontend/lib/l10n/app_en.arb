@@ -2893,4 +2893,6 @@
   ,"excelModuleTimeclock": "Time clocks"
   ,"excelModuleWorkCalendar": "Work calendars"
   ,"excelModuleBandRate": "Time band rates"
+  ,"departmentUseCompany": "Inherit from parent / company"
+  ,"departmentAttendanceSettings": "Set attendance separately for this department"
 }
