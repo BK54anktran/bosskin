@@ -15725,6 +15725,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đơn giá theo khung giờ'**
   String get excelModuleBandRate;
+
+  /// No description provided for @departmentUseCompany.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo phòng cha / công ty'**
+  String get departmentUseCompany;
+
+  /// No description provided for @departmentAttendanceSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt riêng chấm công cho phòng ban'**
+  String get departmentAttendanceSettings;
 }
 
 class _AppLocalizationsDelegate

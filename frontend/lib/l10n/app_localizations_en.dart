@@ -8543,4 +8543,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get excelModuleBandRate => 'Time band rates';
+
+  @override
+  String get departmentUseCompany => 'Inherit from parent / company';
+
+  @override
+  String get departmentAttendanceSettings =>
+      'Set attendance separately for this department';
 }

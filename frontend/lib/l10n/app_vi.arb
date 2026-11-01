@@ -2900,4 +2900,6 @@
   ,"excelModuleTimeclock": "Máy chấm công"
   ,"excelModuleWorkCalendar": "Lịch làm việc"
   ,"excelModuleBandRate": "Đơn giá theo khung giờ"
+  ,"departmentUseCompany": "Theo phòng cha / công ty"
+  ,"departmentAttendanceSettings": "Đặt riêng chấm công cho phòng ban"
 }
