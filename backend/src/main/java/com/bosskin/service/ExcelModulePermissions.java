@@ -95,7 +95,8 @@ public final class ExcelModulePermissions {
             case "timeclock_device" -> CompanyFeatures.TIMECLOCK;
             case "leave_accrual_rule" -> CompanyFeatures.LEAVE_ACCRUAL;
             case "leave_type" -> CompanyFeatures.LEAVE_BASIC;
-            case "salary_grade", "formula_variable", "salary_formula" -> CompanyFeatures.PAY_FORMULA;
+            case "salary_grade" -> CompanyFeatures.PAY_BASIC;   // khớp FeatureRoutes: /api/v1/salary-grades/** thuộc PAY_BASIC
+            case "formula_variable", "salary_formula" -> CompanyFeatures.PAY_FORMULA;
             case "attendance" -> CompanyFeatures.ATT_SHEET;
             case "payroll" -> CompanyFeatures.PAY_BASIC;
             case "leave_grant" -> CompanyFeatures.LEAVE_BALANCE;

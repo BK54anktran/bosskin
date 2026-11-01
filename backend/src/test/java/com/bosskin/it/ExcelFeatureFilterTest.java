@@ -49,7 +49,7 @@ class ExcelFeatureFilterTest extends IntegrationTest {
         assertThat(off.has("shift_rotation")).isFalse();
         assertThat(off.has("leave_accrual_rule")).isFalse();
         assertThat(off.has("salary_formula")).isFalse();
-        assertThat(off.has("salary_grade")).isFalse();
+        assertThat(off.has("salary_grade")).isTrue();   // bậc lương thuộc PAY_BASIC (còn bật), không theo PAY_FORMULA
         assertThat(off.has("formula_variable")).isFalse();
         // loại lõi và tính năng còn bật vẫn có
         assertThat(off.has("employee")).isTrue();
