@@ -99,6 +99,31 @@ class AiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Loại nghỉ phép: có cột Trừ quỹ phép; để trống thì tạo mới theo Có lương (nghỉ không lương không đòi số dư), sửa giữ nguyên; xuất ra đủ cột")
+    void leaveTypeRequiresBalance() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("leave_type", List.of(
+            Map.of("leaveType.code", "KLUONG9", "leaveType.name", "Nghỉ không lương 9", "leaveType.paid", "false"),
+            Map.of("leaveType.code", "PHEP9", "leaveType.name", "Phép 9", "leaveType.paid", "true"),
+            Map.of("leaveType.code", "VIEC9", "leaveType.name", "Việc riêng 9", "leaveType.paid", "true", "leaveType.requiresBalance", "false")));
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", importReq(pack("abc", data), null)).expectOk();
+        String q = "SELECT requires_balance FROM leave_types WHERE company_id = ? AND code = ?";
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "KLUONG9")).as("không lương -> không trừ quỹ").isZero();
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "PHEP9")).as("có lương -> trừ quỹ").isEqualTo(1);
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "VIEC9")).as("ghi rõ false").isZero();
+
+        // sửa, bỏ trống cột: giữ nguyên giá trị đang có
+        Map<String, Object> edit = new LinkedHashMap<>();
+        edit.put("leave_type", List.of(Map.of("leaveType.code", "VIEC9", "leaveType.name", "Việc riêng 9 (sửa)", "leaveType.paid", "true")));
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", importReq(pack("abc", edit), null)).expectOk();
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "VIEC9")).isZero();
+
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("leave_type"))).expectOk().text("markdown");
+        assertThat(md).contains("`leaveType.requiresBalance`");
+    }
+
+    @Test
     @DisplayName("Lỗi xem trước chặn nhập: biến lạ trong công thức, khoá lạ, loại lạ, JSON hỏng; nhập thật bị từ chối và không ghi gì")
     void errorsBlockApply() throws Exception {
         var c = fixture.standardCompany();
@@ -183,7 +208,8 @@ class AiPackTest extends IntegrationTest {
         List<String> noPay = CompanyFeatures.ALL.stream().filter(f -> !List.of("PAY_FORMULA", "TIME_BAND", "PIECE").contains(f)).toList();
         api.put(sys, "/admin/companies/" + c.id, Map.of("features", noPay)).expectOk();
         JsonNode s = api.get(c.adminToken, "/api/v1/ai-pack/sections").expectOk().body();
-        assertThat(s.toString()).contains("department").doesNotContain("salary_formula").doesNotContain("salary_grade")
+        assertThat(s.toString()).contains("department").doesNotContain("salary_formula")
+            .contains("salary_grade")                 // bậc lương thuộc PAY_BASIC (còn bật), không theo PAY_FORMULA
             .doesNotContain("formula_catalog");
 
         List<String> noAi = CompanyFeatures.ALL.stream().filter(f -> !f.equals("AI_PACK")).toList();
