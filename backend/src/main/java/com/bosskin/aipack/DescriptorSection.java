@@ -84,6 +84,7 @@ final class DescriptorSection implements AiPackSection {
                 .append(cell(c.example())).append(" | ").append(cell(c.note())).append(" |\n");
         }
         md.append('\n');
+        if (GUIDE_TYPES.contains(type)) md.append(AppText.msgIn(loc, "aipack.guide." + type)).append("\n\n");
         if (!canView) {
             md.append(AppText.msgIn(loc, "aipack.noViewPermission")).append("\n\n");
             return;
@@ -136,6 +137,9 @@ final class DescriptorSection implements AiPackSection {
             } catch (Exception ignore) { /* giữ chuỗi */ }
         }
     }
+
+    /** Loại có hướng dẫn riêng cho AI (khoá `aipack.guide.<loại>` ở messages_*.properties): cách thiết lập cho hợp lý, phần không nằm trong cột. */
+    private static final Set<String> GUIDE_TYPES = Set.of("shift_rotation");
 
     static String featureOfType(String type) {
         return ExcelModulePermissions.featureOf(type);

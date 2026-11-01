@@ -231,6 +231,16 @@ class AiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Mẫu xoay ca: gói AI có hướng dẫn bỏ qua ngày nghỉ / lễ là lựa chọn lúc áp dụng mẫu, cách viết chu kỳ theo ngày làm việc")
+    void rotationGuide() {
+        var c = fixture.standardCompany();
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("shift_rotation"))).expectOk().text("markdown");
+        // ngôn ngữ request mặc định của test là vi (hoặc en tuỳ cấu hình): hướng dẫn phải có bằng đúng ngôn ngữ đó
+        assertThat(md.contains("không tính vào chu kỳ") || md.contains("not counted in the cycle")).isTrue();
+        assertThat(md).contains("CA1,CA2").contains("`0`");
+    }
+
+    @Test
     @DisplayName("Chọn công thức / biến thì gói tự kèm danh mục biến và hàm; loại ngoài gói (chấm công) bị bỏ qua")
     void scopeFromExportTypes() {
         var c = fixture.standardCompany();
