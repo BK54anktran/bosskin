@@ -152,12 +152,13 @@ class TrialReminderServiceTest {
         assertEquals("trial-expiring", warn.topic());
         assertEquals("Dùng thử còn 3 ngày: Cty 11", warn.title());
         assertEquals(NotifyMessage.Severity.WARN, warn.severity());
-        assertNotNull(warn.text());
-        assertEquals("3 ngày", warn.fields().get("Còn lại"));
-        assertEquals("02/11/2026", warn.fields().get("Hết hạn"));
-        assertEquals("khach11@x.vn", warn.fields().get("Email"));
+        assertTrue(warn.fields().isEmpty());
+        assertTrue(warn.text().contains("**Còn lại:** 3 ngày · **Hết hạn:** 02/11/2026"));
+        assertTrue(warn.text().contains("**Email:** khach11@x.vn"));
+        assertTrue(warn.text().contains("Sắp hết hạn"));
         assertEquals(NotifyMessage.Severity.INFO, info.severity());
-        assertNull(info.text());
+        assertTrue(info.text().contains("**Còn lại:** 10 ngày"));
+        assertFalse(info.text().contains("Sắp hết hạn"));
     }
 
     @Test
