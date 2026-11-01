@@ -148,20 +148,28 @@ public class TrialReminderService {
         // báo cho đội BossKin (Discord) để theo dõi khách sắp hết dùng thử; lỗi không ảnh hưởng việc nhắc khách
         try {
             Locale vi = AppText.localeOf("vi");
+            // Gọn: mọi thông tin dồn vào mô tả vài dòng (trường rời của Discord mỗi trường một dòng, trên điện thoại rất dài)
+            StringBuilder t = new StringBuilder();
+            t.append(bold(AppText.msgIn(vi, "notify.field.company"))).append(' ').append(c.getName());
+            if (c.getCode() != null && !c.getCode().isBlank()) t.append(" · ").append(c.getCode());
+            t.append('\n').append(bold(AppText.msgIn(vi, "notify.field.days_left"))).append(' ')
+                .append(AppText.msgIn(vi, "notify.trial_expiring.days", String.valueOf(days)))
+                .append(" · ").append(bold(AppText.msgIn(vi, "notify.field.expires"))).append(' ').append(when);
+            java.util.List<String> contact = new java.util.ArrayList<>();
+            if (c.getPhone() != null && !c.getPhone().isBlank()) contact.add(bold(AppText.msgIn(vi, "notify.field.phone")) + " " + c.getPhone());
+            if (c.getSignupEmail() != null && !c.getSignupEmail().isBlank()) contact.add(bold(AppText.msgIn(vi, "notify.field.email")) + " " + c.getSignupEmail());
+            if (!contact.isEmpty()) t.append('\n').append(String.join(" · ", contact));
+            if (warn) t.append("\n\n").append(AppText.msgIn(vi, "notify.trial_expiring.warn"));
             NotifyMessage.Builder m = NotifyMessage.of(NotifyTopics.TRIAL_EXPIRING,
                     AppText.msgIn(vi, "notify.trial_expiring.title", String.valueOf(days), c.getName()))
                 .severity(warn ? NotifyMessage.Severity.WARN : NotifyMessage.Severity.INFO)
-                .field(AppText.msgIn(vi, "notify.field.company"), c.getName())
-                .field(AppText.msgIn(vi, "notify.field.code"), c.getCode())
-                .field(AppText.msgIn(vi, "notify.field.days_left"), AppText.msgIn(vi, "notify.trial_expiring.days", String.valueOf(days)))
-                .field(AppText.msgIn(vi, "notify.field.expires"), when)
-                .field(AppText.msgIn(vi, "notify.field.email"), c.getSignupEmail())
-                .field(AppText.msgIn(vi, "notify.field.phone"), c.getPhone())
+                .text(t.toString())
                 .url(adminUrl);
-            if (warn) m.text(AppText.msgIn(vi, "notify.trial_expiring.warn"));
             notify.publish(m.build());
         } catch (RuntimeException e) {
             log.warn("Nhắc dùng thử: không báo được đội BossKin: {}", e.getClass().getSimpleName());
         }
     }
+
+    private static String bold(String label) { return "**" + label + ":**"; }
 }
