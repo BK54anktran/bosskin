@@ -65,7 +65,7 @@ Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ c
 
 | Bên nhận | Dữ liệu | Lý do |
 |---|---|---|
-| Nhà cung cấp máy chủ và cơ sở dữ liệu: VibeHost (vibehost.vn), vận hành và hỗ trợ tại Việt Nam [KIỂM TRA: tên pháp nhân, trang của họ không công bố; điều khoản của họ ghi vị trí máy chủ có thể thay đổi, cần hỏi họ máy chủ đặt ở đâu] | Toàn bộ dữ liệu ở mục 2 | Lưu trữ và chạy hệ thống |
+| Nhà cung cấp máy chủ và cơ sở dữ liệu: VibeHost (vibehost.vn), vận hành và hỗ trợ tại Việt Nam | Toàn bộ dữ liệu ở mục 2 | Lưu trữ và chạy hệ thống |
 | Nhà cung cấp kho lưu trữ tệp: VNG Cloud / GreenNode (VINADATA JSC), vùng Hà Nội, Việt Nam | Ảnh, tệp tài liệu nhân sự, tệp Excel lịch sử, nhật ký hệ thống | Lưu tệp |
 | Google (Gmail, qua giao thức SMTP), nước ngoài | Email, họ tên, nội dung thư xác nhận và nhắc dùng thử; thông tin đăng ký dùng thử gửi tới hộp thư của đội BossKin | Gửi email |
 | Google (Firebase Cloud Messaging), nước ngoài | Mã thiết bị, tiêu đề và nội dung thông báo (có thể gồm tên nhân viên, giờ ca) | Gửi thông báo đẩy tới điện thoại |
@@ -82,7 +82,7 @@ Chúng tôi không bán dữ liệu cá nhân của bạn.
 
 ## 5. Nơi lưu, chuyển dữ liệu ra nước ngoài, thời gian lưu
 
-Cơ sở dữ liệu, máy chủ ứng dụng và kho lưu trữ tệp của BossKin đặt tại Việt Nam. Một số dịch vụ ở mục 4 (Google Firebase, Google Gmail, Discord) đặt ở nước ngoài. Việc dùng các dịch vụ này là chuyển dữ liệu cá nhân ra nước ngoài.
+Cơ sở dữ liệu và máy chủ ứng dụng của BossKin chạy trên hạ tầng của VibeHost (vận hành và hỗ trợ tại Việt Nam); kho lưu trữ tệp đặt tại Việt Nam (VNG Cloud, vùng Hà Nội). Một số dịch vụ ở mục 4 (Google Firebase, Google Gmail, Discord) đặt ở nước ngoài. Việc dùng các dịch vụ này là chuyển dữ liệu cá nhân ra nước ngoài.
 
 **Thời gian lưu:**
 - Dữ liệu nhân viên: trong thời gian doanh nghiệp khách hàng còn sử dụng BossKin và sau đó 6 tháng kể từ khi chấm dứt hợp đồng, rồi xoá hoặc ẩn danh, trừ khi pháp luật yêu cầu lưu lâu hơn.
@@ -108,7 +108,6 @@ Chúng tôi áp dụng các biện pháp sau (đều có trong hệ thống):
 - Tệp tài liệu nhân sự để ở chế độ riêng tư, chỉ mở bằng liên kết tạm thời hết hạn sau vài phút.
 - Ghi nhật ký các thao tác nhạy cảm.
 
-[KIỂM TRA: chỉ giữ thêm các câu về mã hoá đường truyền, sao lưu định kỳ nếu bạn xác nhận hệ thống thật sự làm vậy. Trong code đang có thiết lập cho phép kết nối không mã hoá trên ứng dụng Android, cần xử lý trước khi cam kết mã hoá đường truyền.]
 
 <!-- Căn cứ: Luật 116/2025 (Điều 40-41, biện pháp bảo vệ, ứng phó sự cố). Không viết cam kết mà hệ thống không làm. -->
 
