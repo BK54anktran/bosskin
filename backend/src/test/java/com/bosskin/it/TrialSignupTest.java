@@ -60,7 +60,7 @@ class TrialSignupTest extends IntegrationTest {
     private static String dom() { return "kh" + System.nanoTime() + ".test"; }
 
     private Map<String, String> act(String token, String domain) {
-        return Map.of("token", token, "password", "MatKhau2026x", "domain", domain);
+        return Map.of("token", token, "password", "MatKhau2026x", "domain", domain, "acceptTerms", "true");
     }
 
     private String lastTokenTo(String email) {
@@ -94,7 +94,14 @@ class TrialSignupTest extends IntegrationTest {
         // kiểm tra đuôi: còn trống → true
         assertThat(api.get(null, "/api/v1/public/trial-signups/domain-check?token=" + token + "&domain=" + domain).expectOk().body().get("available").asBoolean()).isTrue();
 
+        // V72: không tích đồng ý Điều khoản thì không kích hoạt được, token vẫn dùng được
+        var noTerms = api.post(null, "/api/v1/public/trial-signups/activate", Map.of("token", token, "password", "MatKhau2026x", "domain", domain));
+        assertThat(noTerms.status()).isEqualTo(400);
+        assertThat(noTerms.raw()).contains("error.trial.terms_required");
+
         var done = api.post(null, "/api/v1/public/trial-signups/activate", act(token, domain)).expectOk();
+        String termsVersion = jdbc.queryForObject("SELECT terms_version FROM trial_signups WHERE terms_accepted_at IS NOT NULL ORDER BY id DESC LIMIT 1", String.class);
+        assertThat(termsVersion).isEqualTo("0.1");   // bằng chứng đồng ý điều khoản
         String loginEmail = done.text("loginEmail");
         assertThat(loginEmail).isEqualTo("admin@" + domain);   // tài khoản mặc định = admin@<đuôi khách chọn>
         assertThat(done.text("trialExpiresAt")).isEqualTo(LocalDate.now().plusDays(30).toString());

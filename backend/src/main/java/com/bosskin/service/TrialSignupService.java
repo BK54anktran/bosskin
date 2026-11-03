@@ -62,6 +62,10 @@ public class TrialSignupService {
 
     @Value("${app.trial.auto-signup:false}")
     private boolean autoSignup;
+    /** Phiên bản Điều khoản dịch vụ đang đăng; ghi cùng thời điểm khách đồng ý lúc kích hoạt (V72). Đổi khi đăng bản mới. */
+    @Value("${app.trial-request.terms-version:0.1}")
+    private String termsVersion;
+
     @Value("${app.trial.activate-url:https://bosskin.io.vn/kich-hoat.html}")
     private String activateUrl;
     @Value("${app.trial.app-url:https://app.bosskin.io.vn/login}")
@@ -143,10 +147,11 @@ public class TrialSignupService {
         return !companies.existsByDomainIgnoreCase(d);
     }
 
-    public Preview activate(String token, String password, String domain) {
+    public Preview activate(String token, String password, String domain, boolean acceptTerms) {
         TrialSignup pre = find(token);
         if (pre.getStatus() == TrialSignup.Status.COMPLETED) return completedPreview(pre);
         if (pre.getExpiresAt().isBefore(LocalDateTime.now(clock))) throw bad("error.trial.token_expired");
+        if (!acceptTerms) throw bad("error.trial.terms_required");   // V72: bắt buộc đồng ý Điều khoản dịch vụ (tách khỏi đồng ý xử lý dữ liệu)
         String dom = requireDomain(domain);
         com.bosskin.core.PasswordPolicy.require(password);
         if (companies.existsBySignupEmailIgnoreCase(pre.getEmail())) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.trial.email_used");
@@ -200,9 +205,11 @@ public class TrialSignupService {
         s.setStatus(TrialSignup.Status.COMPLETED);
         s.setCompanyId(created.getId());
         s.setCompletedAt(LocalDateTime.now(clock));
+        s.setTermsAcceptedAt(LocalDateTime.now(clock));
+        s.setTermsVersion(termsVersion == null ? null : termsVersion.trim());
         signups.save(s);
         audit.log("TRIAL_SIGNUP_ACTIVATE").company(created.getId()).entity("COMPANY", created.getId())
-            .summary(code + " · " + s.getEmail() + " · hết hạn " + expires).save();
+            .summary(code + " · " + s.getEmail() + " · hết hạn " + expires + " · điều khoản " + s.getTermsVersion()).save();
         return new Created(new Preview(s.getCompanyName(), true, req.getAdminEmail(), expires), true);
     }
 

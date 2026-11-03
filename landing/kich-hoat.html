@@ -32,6 +32,9 @@
   .err { color:#dc2626; }
   .box { background:#f1f5f9; border-radius:12px; padding:14px; margin:14px 0; font-size:15px; color:var(--ink); }
   .box b { user-select:all; word-break:break-all; }
+  label.consent { display:flex; gap:10px; align-items:flex-start; font-weight:500; font-size:15px; margin:16px 0 0; }
+  label.consent input { width:18px; height:18px; margin-top:3px; flex:none; accent-color:var(--blue); }
+  label.consent a { color:var(--blue-d); }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -51,6 +54,7 @@
     <input id="pw" type="password" autocomplete="new-password" minlength="8">
     <label for="pw2" id="tPw2"></label>
     <input id="pw2" type="password" autocomplete="new-password" minlength="8">
+    <label class="consent" for="terms"><input id="terms" type="checkbox"><span><span id="tTerms1"></span><a id="tTerms2" href="#" target="_blank" rel="noopener"></a></span></label>
     <button type="submit" id="tSubmit"></button>
     <p class="msg err" id="formErr" role="alert"></p>
   </form>
@@ -85,6 +89,7 @@
           domHint: 'Áp dụng cho TOÀN BỘ tài khoản trong công ty (quản trị và nhân viên đều có dạng ten@đuôi-này). Tài khoản quản trị mặc định là admin@đuôi-này. Sau khi tạo khó đổi.',
           domBad: 'Đuôi email chưa đúng (ví dụ: noithatsaomai.vn).', domFree: 'Dùng được', domTaken: 'Đuôi này đã có công ty khác dùng, vui lòng chọn đuôi khác.',
           pw: 'Mật khẩu (ít nhất 8 ký tự, có chữ và số)', pw2: 'Nhập lại mật khẩu', submit: 'Tạo công ty và bắt đầu dùng thử',
+          terms1: 'Tôi đồng ý với ', terms2: 'Điều khoản dịch vụ', termsHref: '/dieu-khoan-dich-vu/', termsNeed: 'Vui lòng đồng ý Điều khoản dịch vụ để tiếp tục.',
           mismatch: 'Hai mật khẩu chưa giống nhau.', weak: 'Mật khẩu cần ít nhất 8 ký tự, có cả chữ và số.', net: 'Không kết nối được máy chủ, vui lòng thử lại.',
           doneTitle: 'Tài khoản dùng thử đã sẵn sàng', login: 'Email đăng nhập quản trị:', pass: 'Mật khẩu: mật khẩu bạn vừa đặt.',
           until: 'Dùng thử đến hết ngày: ', note: 'Chúng tôi cũng đã gửi thông tin này qua email của bạn.', goApp: 'Đăng nhập BossKin',
@@ -92,6 +97,7 @@
           'error.trial.token_invalid': 'Liên kết không đúng hoặc đã bị thay thế. Vui lòng đăng ký dùng thử lại.',
           'error.trial.token_expired': 'Liên kết đã hết hạn (hiệu lực 24 giờ). Vui lòng đăng ký dùng thử lại.',
           'error.trial.code_unavailable': 'Chưa tạo được công ty lúc này. Vui lòng thử lại sau ít phút.',
+          'error.trial.terms_required': 'Vui lòng đồng ý Điều khoản dịch vụ để tiếp tục.',
           'error.trial.email_used': 'Email này đã được dùng để dùng thử, mỗi email chỉ tạo được một công ty.' },
     en: { title: 'Activate your BossKin trial', loading: 'Checking the link…',
           intro: function (c) { return 'The company "' + c + '" will be created for a free 30-day trial. Set a password for the admin account.'; },
@@ -99,6 +105,7 @@
           domHint: 'Applies to ALL accounts in the company (admins and employees all look like name@this-suffix). The default admin account is admin@this-suffix. Hard to change after creation.',
           domBad: 'The email suffix is not valid (e.g. saomaifurniture.com).', domFree: 'Available', domTaken: 'Another company already uses this suffix, please choose a different one.',
           pw: 'Password (at least 8 characters, with letters and digits)', pw2: 'Repeat password', submit: 'Create company and start the trial',
+          terms1: 'I agree to the ', terms2: 'Terms of Service', termsHref: '/en/terms-of-service/', termsNeed: 'Please accept the Terms of Service to continue.',
           mismatch: 'The two passwords do not match.', weak: 'The password needs at least 8 characters, with letters and digits.', net: 'Cannot reach the server, please try again.',
           doneTitle: 'Your trial account is ready', login: 'Admin sign-in email:', pass: 'Password: the one you just set.',
           until: 'Trial runs until the end of: ', note: 'We also emailed you these details.', goApp: 'Sign in to BossKin',
@@ -106,6 +113,7 @@
           'error.trial.token_invalid': 'The link is not valid or has been replaced. Please sign up for the trial again.',
           'error.trial.token_expired': 'The link has expired (valid for 24 hours). Please sign up for the trial again.',
           'error.trial.code_unavailable': 'Could not create the company right now. Please try again in a few minutes.',
+          'error.trial.terms_required': 'Please accept the Terms of Service to continue.',
           'error.trial.email_used': 'This email has already been used for a trial; each email can create only one company.' }
   }[L];
   var token = q.get('t') || '';
@@ -128,6 +136,7 @@
     if (!r.ok) { bad(r.j && r.j.message); return; }
     if (r.j.completed) { done(r.j); return; }
     $('tTitle').textContent = T.title; $('tIntro').textContent = T.intro(r.j.companyName); $('tDom').textContent = T.dom; $('dom').placeholder = T.domPh; $('tDomHint').textContent = T.domHint; $('tPw').textContent = T.pw; $('tPw2').textContent = T.pw2; $('tSubmit').textContent = T.submit;
+    $('tTerms1').textContent = T.terms1; $('tTerms2').textContent = T.terms2; $('tTerms2').href = T.termsHref;
     show('setForm');
   }).catch(function () { bad(); });
   var DOMAIN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
@@ -153,8 +162,9 @@
     if (!dom || dom.length > 100 || !DOMAIN.test(dom)) { domSay(T.domBad, 'err'); $('dom').focus(); return; }
     if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(pw)) { err.textContent = T.weak; return; }
     if (pw !== $('pw2').value) { err.textContent = T.mismatch; return; }
+    if (!$('terms').checked) { err.textContent = T.termsNeed; return; }
     var b = $('tSubmit'); b.disabled = true;
-    call('/api/v1/public/trial-signups/activate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': L }, body: JSON.stringify({ token: token, password: pw, domain: dom }) })
+    call('/api/v1/public/trial-signups/activate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': L }, body: JSON.stringify({ token: token, password: pw, domain: dom, acceptTerms: true }) })
       .then(function (r) {
         if (r.ok) { done(r.j); return; }
         var k = String((r.j && r.j.message) || '').split('|')[0];
