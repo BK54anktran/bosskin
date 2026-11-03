@@ -463,7 +463,8 @@ V67 nhắc lịch dùng thử (`trial_reminders`: mỗi (công ty, mốc, ngày 
 V68 lương theo sản phẩm (`companies.piece_enabled`, `payrolls.piece_snapshot`, `salary_grades.pay_type` thêm `PIECE` + `piece_coefficient`, bảng `piece_products` / `piece_prices` / `piece_entries`, quyền `PIECE_SELF` / `PIECE_VIEW` / `PIECE_EDIT` / `PIECE_MANAGE`; xem mục "Lương theo sản phẩm")
 V69 mở rộng `excel_history.module` lên 1000 ký tự (nhập / xuất nhiều loại Excel cùng lúc không còn lỗi 409; tên file nhập chỉ ghi tối đa 3 loại, nhiều hơn ghi `nhieu-loai`)
 V70 thử lại có lùi dần cho máy chấm công kiểu thăm dò (`timeclock_devices.pull_fail_count`: số lần đồng bộ lỗi liên tiếp; lỗi → gọi lại sau `min(chu kỳ, 30 giây × 2^(lần lỗi − 1))`, thành công → 0; xem mục "Tích hợp thiết bị tuỳ chỉnh")
-→ Migration tiếp theo phải là **V71** (`dev`, `release`, `main` đều đã tới V69; V70 mới ở `dev`)
+V71 bằng chứng đồng ý của form dùng thử (`trial_requests.consent_at` + `consent_policy_version`: thời điểm tích đồng ý theo giờ máy chủ + phiên bản chính sách lấy từ `TRIAL_POLICY_VERSION`, mặc định `0.1`; dòng cũ để NULL; `TrialRequestService.submit`, test `TrialRequestTest`; chưa hiện ở màn quản trị, kho Supabase cũ không ghi)
+→ Migration tiếp theo phải là **V72** (`dev`, `release`, `main` đều đã tới V69; V70, V71 mới ở `dev`)
 
 ## Vận hành (Bước 2)
 - Build frontend: `.github/workflows/frontend-build.yml` (job check → web; job apk chỉ chạy tay — Run workflow, tích ô apk — để tiết kiệm phút Actions, APK lỗi không chặn gói web; chạy khi push `main` + PR, commit mới huỷ lượt cũ cùng nhánh; Flutter ghim 3.47.6; APK ký bằng `android/key.properties` do CI tạo từ

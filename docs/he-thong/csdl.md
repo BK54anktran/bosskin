@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V70 – timeclock retry**, 78 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V71 – trial request consent evidence**, 78 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -220,6 +220,8 @@ Duy nhất: (company_id, milestone, expires_on)
 | `admin_note` | varchar(1000) | có | ∅ |  |
 | `source` | varchar(200) | có | ∅ |  |
 | `ip` | varchar(64) | có | ∅ |  |
+| `consent_at` | datetime(6) | có | ∅ |  |
+| `consent_policy_version` | varchar(20) | có | ∅ |  |
 | `handled_by` | varchar(150) | có | ∅ |  |
 | `handled_at` | datetime(6) | có | ∅ |  |
 | `created_at` | datetime(6) |  | ∅ |  |

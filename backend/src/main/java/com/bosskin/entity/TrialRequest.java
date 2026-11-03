@@ -53,6 +53,13 @@ public class TrialRequest extends BaseEntity {
     @Column(name = "ip", length = 64)
     private String ip;
 
+    /** Thời điểm người gửi tích đồng ý (giờ máy chủ) và phiên bản chính sách bảo vệ dữ liệu lúc đó (V71). NULL = dòng trước V71. */
+    @Column(name = "consent_at")
+    private LocalDateTime consentAt;
+
+    @Column(name = "consent_policy_version", length = 20)
+    private String consentPolicyVersion;
+
     @Column(name = "handled_by", length = 150)
     private String handledBy;
 
