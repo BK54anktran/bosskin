@@ -13,10 +13,10 @@ Chưa commit, chưa đăng lên landing / app.
 
 ## 1. Chúng tôi là ai
 
-[ĐIỀN: tên pháp nhân / chủ sở hữu] (gọi là "BossKin", "chúng tôi") vận hành phần mềm chấm công, xếp ca, nghỉ phép và tính lương BossKin tại `bosskin.io.vn` (trang giới thiệu), `app.bosskin.io.vn` (bản web), `api.bosskin.io.vn` (máy chủ) và ứng dụng Android.
+Trần Ngọc Anh, cá nhân (gọi là "BossKin", "chúng tôi") vận hành phần mềm chấm công, xếp ca, nghỉ phép và tính lương BossKin tại `bosskin.io.vn` (trang giới thiệu), `app.bosskin.io.vn` (bản web), `api.bosskin.io.vn` (máy chủ) và ứng dụng Android.
 
-- Mã số doanh nghiệp / mã số thuế: [ĐIỀN]
-- Địa chỉ: [ĐIỀN]
+- Mã số doanh nghiệp / mã số thuế: cá nhân, chưa có mã số thuế
+- Địa chỉ: 134/143/5 Dương Thị Mười, phường Tân Thới Hiệp, TP. Hồ Chí Minh
 - Email tiếp nhận yêu cầu về dữ liệu cá nhân: [ĐIỀN]
 - Số điện thoại hỗ trợ: [ĐIỀN]
 

@@ -14,10 +14,10 @@ Chưa commit, chưa đăng lên landing / app.
 
 ## 1. Giới thiệu và phạm vi
 
-[ĐIỀN: tên pháp nhân / chủ sở hữu] (gọi là "BossKin", "chúng tôi") cung cấp phần mềm chấm công, xếp ca, nghỉ phép, tính lương và quản lý nhân sự (gọi là "Dịch vụ") qua trang `bosskin.io.vn`, bản web `app.bosskin.io.vn` và ứng dụng Android.
+Trần Ngọc Anh, cá nhân (gọi là "BossKin", "chúng tôi") cung cấp phần mềm chấm công, xếp ca, nghỉ phép, tính lương và quản lý nhân sự (gọi là "Dịch vụ") qua trang `bosskin.io.vn`, bản web `app.bosskin.io.vn` và ứng dụng Android.
 
-- Mã số doanh nghiệp / mã số thuế: [ĐIỀN]
-- Địa chỉ: [ĐIỀN]
+- Mã số doanh nghiệp / mã số thuế: cá nhân, chưa có mã số thuế
+- Địa chỉ: 134/143/5 Dương Thị Mười, phường Tân Thới Hiệp, TP. Hồ Chí Minh
 - Email, số điện thoại liên hệ: [ĐIỀN]
 
 Điều khoản này áp dụng cho doanh nghiệp, tổ chức dùng thử hoặc mua Dịch vụ ("Khách hàng") và những người được Khách hàng cho phép dùng Dịch vụ như quản trị viên, kế toán, nhân sự, quản lý, nhân viên ("Người dùng"). Khi bạn bấm xác nhận đồng ý với Điều khoản này (lúc kích hoạt tài khoản dùng thử hoặc lúc ký đăng ký gói trả phí) thì Điều khoản này là hợp đồng điện tử giữa Khách hàng và BossKin. Nếu bạn thay mặt một doanh nghiệp, bạn xác nhận mình có quyền thay mặt doanh nghiệp đó.
@@ -114,7 +114,8 @@ Mọi thắc mắc về Điều khoản: [ĐIỀN: email] · [ĐIỀN: số đi�
 PHỤ LỤC NỘI BỘ — xoá trước khi đăng
 
 A. Chỗ phải điền / xác nhận
-- [ĐIỀN] tên pháp nhân, mã số thuế, địa chỉ, email và số điện thoại; ngày cập nhật; nơi toà án giải quyết.
+- [ĐIỀN] email và số điện thoại; ngày cập nhật; nơi toà án giải quyết. (Đã có: tên, địa chỉ; chủ sở hữu là cá nhân, chưa có mã số thuế.)
+- [KIỂM TRA] luật sư / kế toán: cá nhân bán dịch vụ trả phí có cần đăng ký hộ kinh doanh, mã số thuế, hoá đơn và khai thuế không; điều này ảnh hưởng mục thanh toán, chứng từ và điều khoản với khách doanh nghiệp.
 - [ĐIỀN] kỳ và hình thức thanh toán, hạn thanh toán, số ngày chậm thanh toán trước khi tạm ngừng, chính sách hoàn tiền, báo trước khi tạm ngừng / chấm dứt / đổi điều khoản.
 - [ĐIỀN] thời hạn giữ dữ liệu sau hết dùng thử và sau chấm dứt hợp đồng (phải khớp mục "Thời gian lưu" của chính sách bảo vệ dữ liệu).
 - [ĐIỀN] mức giới hạn trách nhiệm bồi thường và mức sẵn sàng của Dịch vụ (nếu có cam kết).
