@@ -1001,18 +1001,12 @@
                    companySize: d.get('size'), need: d.get('need') || null, consent: true, website: d.get('website') || '', language: L,
                    source: (location.host + location.pathname).slice(0, 200) };
       btn.disabled = true; say(TXT.sending, '#475569');
-      // Có backend → lưu vào BossKin; không thì Supabase (/admin → Yêu cầu dùng thử đọc cả hai, xem site-config.js).
+      // Gửi vào API BossKin (lưu ở MySQL của BossKin; /admin → Yêu cầu dùng thử đọc ở đó, xem site-config.js).
       if (body.website) { form.reset(); say(TXT.ok, '#0f766e'); btn.disabled = false; return; }   // bẫy bot
       var req = cfg.apiUrl
         ? fetch(cfg.apiUrl + '/api/v1/public/trial-requests', {
             method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': L }, body: JSON.stringify(body) })
-        : cfg.supabaseUrl
-        ? fetch(cfg.supabaseUrl + '/rest/v1/trial_requests', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseKey, Prefer: 'return=minimal' },
-            body: JSON.stringify({ full_name: body.fullName, company_name: body.companyName, phone: body.phone, email: body.email,
-                                   company_size: body.companySize, need: body.need, consent: true, source: body.source }) })
-        : Promise.reject(new Error('site-config.js: chưa có apiUrl / supabaseUrl'));
+        : Promise.reject(new Error('site-config.js: chưa có apiUrl'));
       req.then(function (r) {
         if (r.ok) { form.reset(); say(TXT.sent, '#0f766e'); return; }
         return r.json().catch(function () { return {}; }).then(function (j) {

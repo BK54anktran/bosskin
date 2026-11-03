@@ -38,7 +38,8 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `NOTIFY_DEFAULT_CHANNELS`, `NOTIFY_ROUTES_<CHỦ_ĐỀ>`, `NOTIFY_ADMIN_URL` | Không | Chọn kênh: mặc định `email,discord` (kênh chưa cấu hình tự bị bỏ qua); ghi đè theo chủ đề, vd `NOTIFY_ROUTES_TRIAL_REQUEST=discord`. `NOTIFY_ADMIN_URL` = liên kết đặt trong thông báo (mặc định `https://app.bosskin.io.vn/admin`) |
 | `TRIAL_ACTIVATE_URL`, `TRIAL_APP_URL`, `TRIAL_MAX_PER_DAY`, `TRIAL_CONTACT_PHONE` | Không | Trang kích hoạt (`https://bosskin.io.vn/kich-hoat.html`), trang đăng nhập app, trần đăng ký tự động mỗi 24 giờ (mặc định 100), số liên hệ trong email |
 | `TRIAL_CONTACT_EMAIL`, `TRIAL_REMINDER_CRON`, `TRIAL_REMINDER_CATCHUP` | Không | Nhắc lịch dùng thử (mốc 20 / 10 / 3 / 1 ngày): email liên hệ ghi trong thông báo (mặc định `bosskinhrm@gmail.com`; số điện thoại lấy từ `TRIAL_CONTACT_PHONE`), giờ chạy (mặc định `0 0 10 * * *` = 10:00 giờ VN), chạy bù lúc khởi động sau 10:00 (mặc định `true`). Email nhắc gửi qua SMTP tới email đã đăng ký dùng thử; thông báo trong app tới tài khoản quản trị công ty |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Không | Đặt cả hai → yêu cầu dùng thử đọc/ghi bảng `trial_requests` trên Supabase (nguồn chung với trang giới thiệu). Khoá bí mật lấy ở Supabase → Project Settings → API Keys (`sb_secret_…`), chỉ để ở biến môi trường |
+| `TRIAL_REQUEST_STORE` | Không | Nơi lưu yêu cầu dùng thử: `jpa` (MySQL của BossKin, **mặc định**) hoặc `supabase`. Từ 03/11/2026 mặc định là MySQL dù máy chủ còn biến `SUPABASE_*` |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Không | Chỉ dùng khi `TRIAL_REQUEST_STORE=supabase`: yêu cầu dùng thử đọc/ghi bảng `trial_requests` trên Supabase. Khoá bí mật lấy ở Supabase → Project Settings → API Keys (`sb_secret_…`), chỉ để ở biến môi trường. Bình thường KHÔNG cần |
 | `BOOTSTRAP_SYSADMIN_EMAIL`, `BOOTSTRAP_SYSADMIN_PASSWORD` | Lần đầu | Chỉ dùng khi DB chưa có system admin. Xoá sau khi đăng nhập được |
 | `BOOTSTRAP_ADD_SYSADMIN_EMAIL`, `BOOTSTRAP_ADD_SYSADMIN_PASSWORD` | Không | Thêm một system admin lúc khởi động nếu email chưa có (không sửa tài khoản đang có). Dùng khi không vào được /admin; xoá sau khi đăng nhập được |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Nên có | Nội dung JSON hoặc base64. Không đặt → tắt push |
@@ -198,12 +199,9 @@ rồi `flutter build apk --release --dart-define=API_HOST=...`.
 
 ## 12. Trang giới thiệu và yêu cầu dùng thử
 
-- Nguồn dữ liệu chung: Supabase project `bosskin`, bảng `trial_requests` (`landing/supabase/*.sql`). Trang giới thiệu ghi thẳng vào đó
-  (khoá công khai, chỉ được thêm); app BossKin đọc/xử lý ở `/admin` → tab "Yêu cầu dùng thử" qua `SUPABASE_URL` + `SUPABASE_SECRET_KEY`.
-  Thiếu hai biến này thì backend dùng bảng MySQL `trial_requests` (V12) như trước.
-- Chống spam: trigger trên Supabase (chuẩn hoá số điện thoại, trùng số 10 phút bỏ qua, ≤ 5 lượt/IP/giờ); API của BossKin còn giới hạn theo IP
-  (`TRIAL_MAX_PER_IP_HOUR`).
-- Supabase không gọi được (sai khoá, mất mạng) → tab báo `error.trial.store_unavailable`; dữ liệu vẫn nằm trên Supabase, xem tạm ở Dashboard.
+- Nguồn dữ liệu (từ 03/11/2026): bảng MySQL `trial_requests` (V12) của BossKin. Trang giới thiệu gửi vào `POST /api/v1/public/trial-requests`; app đọc / xử lý ở `/admin` → tab "Yêu cầu dùng thử".
+  Supabase `bosskin` không còn dùng cho form (`landing/supabase/*.sql` giữ làm lịch sử); muốn dùng lại: `TRIAL_REQUEST_STORE=supabase` + `SUPABASE_URL` + `SUPABASE_SECRET_KEY`.
+- Chống spam: ô bẫy bot `website`, trùng số điện thoại trong 10 phút bỏ qua, giới hạn theo IP của API (`TRIAL_MAX_PER_IP_HOUR`).
 - Đây là dữ liệu cá nhân của khách: chỉ system admin xem; form có ô đồng ý liên hệ. Không đưa khoá bí mật vào trang hay vào git.
 
 ## 13. Thông số thuế TNCN và bảo hiểm (bước I)
