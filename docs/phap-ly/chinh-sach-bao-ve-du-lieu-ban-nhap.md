@@ -70,7 +70,6 @@ Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ c
 | Google (Gmail, qua giao thức SMTP), nước ngoài | Email, họ tên, nội dung thư xác nhận và nhắc dùng thử; thông tin đăng ký dùng thử gửi tới hộp thư của đội BossKin | Gửi email |
 | Google (Firebase Cloud Messaging), nước ngoài | Mã thiết bị, tiêu đề và nội dung thông báo (có thể gồm tên nhân viên, giờ ca) | Gửi thông báo đẩy tới điện thoại |
 | Discord, nước ngoài | Họ tên, tên công ty, số điện thoại, email, quy mô và nội dung cần tư vấn của người đăng ký dùng thử; tên công ty khi nhắc hết hạn dùng thử | Báo cho đội BossKin khi có đăng ký mới hoặc dùng thử sắp hết hạn |
-| Ahrefs (Ahrefs Web Analytics), nước ngoài | Thông tin truy cập trang giới thiệu [KIỂM TRA: loại dữ liệu cụ thể, xem mục 6] | Thống kê lượt truy cập |
 | OpenStreetMap | Ô bản đồ được tải qua máy chủ của chúng tôi, nên OpenStreetMap nhận địa chỉ của máy chủ, không nhận địa chỉ của bạn | Hiển thị bản đồ |
 
 Khi bạn bấm nút mở Google Maps ở màn chi tiết chấm công, toạ độ trong liên kết được gửi tới Google theo thao tác của bạn.
@@ -83,7 +82,7 @@ Chúng tôi không bán dữ liệu cá nhân của bạn.
 
 ## 5. Nơi lưu, chuyển dữ liệu ra nước ngoài, thời gian lưu
 
-Cơ sở dữ liệu, máy chủ ứng dụng và kho lưu trữ tệp của BossKin đặt tại Việt Nam. Một số dịch vụ ở mục 4 (Google Firebase, Discord, Ahrefs) đặt ở nước ngoài. Việc dùng các dịch vụ này là chuyển dữ liệu cá nhân ra nước ngoài.
+Cơ sở dữ liệu, máy chủ ứng dụng và kho lưu trữ tệp của BossKin đặt tại Việt Nam. Một số dịch vụ ở mục 4 (Google Firebase, Google Gmail, Discord) đặt ở nước ngoài. Việc dùng các dịch vụ này là chuyển dữ liệu cá nhân ra nước ngoài.
 
 **Thời gian lưu:**
 - Dữ liệu nhân viên: trong thời gian doanh nghiệp khách hàng còn sử dụng BossKin và sau đó 6 tháng kể từ khi chấm dứt hợp đồng, rồi xoá hoặc ẩn danh, trừ khi pháp luật yêu cầu lưu lâu hơn.
@@ -95,9 +94,7 @@ Cơ sở dữ liệu, máy chủ ứng dụng và kho lưu trữ tệp của Bos
 
 ## 6. Cookie và công cụ theo dõi
 
-Trang giới thiệu `bosskin.io.vn` dùng Ahrefs Web Analytics để thống kê lượt truy cập. Công cụ này chỉ được bật khi bạn bấm "Đồng ý" trên biểu ngữ cookie. Bạn từ chối vẫn dùng được trang như bình thường, và đổi lựa chọn bất cứ lúc nào qua nút "Cài đặt cookie" ở cuối trang. [KIỂM TRA: điều này chỉ đúng khi trang đã được sửa để chỉ nạp Ahrefs sau khi đồng ý. Hiện script đang chạy ngay khi mở trang.]
-
-Ứng dụng và bản web không dùng cookie quảng cáo hay công cụ theo dõi hành vi của bên thứ ba. [KIỂM TRA: xác nhận bản web `app.bosskin.io.vn` không nạp script thống kê.]
+Trang giới thiệu, bản web và ứng dụng của BossKin không dùng cookie quảng cáo, không nhúng công cụ thống kê hay theo dõi hành vi của bên thứ ba. Vì vậy chúng tôi không hiện biểu ngữ cookie. Nếu sau này thêm công cụ thống kê, chúng tôi sẽ xin đồng ý trước khi nạp và cập nhật mục này.
 
 <!-- Căn cứ: Điều 9 khoản 4 điểm d, Điều 28 khoản 3, 5 Luật 91/2025; luật không có điều riêng về cookie (chưa xác minh). -->
 
