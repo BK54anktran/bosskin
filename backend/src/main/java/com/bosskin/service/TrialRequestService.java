@@ -41,6 +41,10 @@ public class TrialRequestService {
     /** IP → mốc gửi trong 1 giờ gần nhất (bộ nhớ của một instance, như LoginAttemptService). */
     private final Map<String, Deque<Instant>> byIp = new ConcurrentHashMap<>();
 
+    /** Phiên bản chính sách bảo vệ dữ liệu đang đăng; ghi cùng thời điểm đồng ý để làm bằng chứng (V71). Đổi khi đăng bản mới. */
+    @Value("${app.trial-request.policy-version:0.1}")
+    private String policyVersion;
+
     @Value("${app.trial-request.max-per-ip-hour:5}")
     private int maxPerIpHour;
     /** Liên kết trong thông báo tới màn xử lý yêu cầu (tab "Yêu cầu dùng thử" ở /admin). */
@@ -66,7 +70,7 @@ public class TrialRequestService {
         if (store.phoneSubmittedAfter(normPhone, LocalDateTime.now(clock).minusMinutes(10))) return false;
         TrialRequest saved = TrialRequest.builder().fullName(name).companyName(company).phone(normPhone).email(email)
             .companySize(trim(r.getCompanySize(), 30)).need(trim(r.getNeed(), 1000)).source(trim(r.getSource(), 200))
-            .ip(ip).build();
+            .ip(ip).consentAt(LocalDateTime.now(clock)).consentPolicyVersion(trim(policyVersion, 20)).build();
         store.insert(saved);
         notify.publishAfterCommit(notification(saved));
         return true;

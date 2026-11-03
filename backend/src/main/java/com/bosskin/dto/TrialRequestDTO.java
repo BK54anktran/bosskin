@@ -43,13 +43,15 @@ public class TrialRequestDTO {
         private String source;
         private String handledBy;
         private LocalDateTime handledAt;
+        private LocalDateTime consentAt;
+        private String consentPolicyVersion;
         private LocalDateTime createdAt;
 
         public static Response of(TrialRequest t) {
             return Response.builder().id(t.getId()).fullName(t.getFullName()).companyName(t.getCompanyName())
                 .phone(t.getPhone()).email(t.getEmail()).companySize(t.getCompanySize()).need(t.getNeed())
                 .status(t.getStatus()).adminNote(t.getAdminNote()).source(t.getSource()).handledBy(t.getHandledBy())
-                .handledAt(t.getHandledAt()).createdAt(t.getCreatedAt()).build();
+                .handledAt(t.getHandledAt()).consentAt(t.getConsentAt()).consentPolicyVersion(t.getConsentPolicyVersion()).createdAt(t.getCreatedAt()).build();
         }
     }
 }
