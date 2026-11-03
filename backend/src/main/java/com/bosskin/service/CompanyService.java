@@ -207,7 +207,9 @@ public class CompanyService {
     @Transactional
     public void toggleActive(Long id) {
         Company company = getOrThrow(id);
+        if (company.getPurgedAt() != null) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.company.purged");
         company.setActive(!company.isActive());
+        company.setDeactivatedAt(company.isActive() ? null : java.time.LocalDateTime.now());
         companyRepository.save(company);
     }
 

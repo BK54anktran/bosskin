@@ -9,6 +9,14 @@ import java.util.Optional;
 @Repository
 public interface CompanyRepository extends JpaRepository<Company, Long> {
     Optional<Company> findByCode(String code);
+
+    /** Công ty dùng thử đã hết hạn trước {@code cutoff} và chưa bị xoá dữ liệu (RetentionService). */
+    @org.springframework.data.jpa.repository.Query("SELECT c FROM Company c WHERE c.plan = com.bosskin.entity.Company.Plan.TRIAL AND c.trialExpiresAt < :cutoff AND c.purgedAt IS NULL ORDER BY c.trialExpiresAt")
+    java.util.List<Company> findTrialExpiredBefore(@org.springframework.data.repository.query.Param("cutoff") java.time.LocalDate cutoff);
+
+    /** Công ty bị vô hiệu hoá trước {@code cutoff} và chưa bị xoá dữ liệu. */
+    @org.springframework.data.jpa.repository.Query("SELECT c FROM Company c WHERE c.active = false AND c.deactivatedAt < :cutoff AND c.purgedAt IS NULL ORDER BY c.deactivatedAt")
+    java.util.List<Company> findDeactivatedBefore(@org.springframework.data.repository.query.Param("cutoff") java.time.LocalDateTime cutoff);
     boolean existsByCode(String code);
     boolean existsByIdAndActiveTrue(Long id);
 
