@@ -6,6 +6,7 @@ Soạn từ mã nguồn (nhánh dev) và nội dung công bố trên landing, đ
 - [KIỂM TRA: ...] = suy ra từ code / nội dung công bố, cần chủ dự án / luật sư xác nhận.
 - Chú thích "Căn cứ: ..." (comment HTML) để đối chiếu, xoá khi đăng chính thức. Phần "PHỤ LỤC NỘI BỘ" ở cuối cũng xoá.
 Chưa commit, chưa đăng lên landing / app.
+Ghi chú 03/11/2026: chủ dự án quyết định bỏ bước luật sư xem lại; các ghi chú "[KIỂM TRA: luật sư …]" đã gỡ, rủi ro pháp lý do chủ dự án tự chịu. Tài liệu này vẫn KHÔNG phải tư vấn pháp lý.
 -->
 
 # Điều khoản dịch vụ BossKin
@@ -49,14 +50,14 @@ Việc đồng ý Điều khoản này tách riêng với việc đồng ý xử
 - Chúng tôi cấp chứng từ thanh toán cho mỗi lần thanh toán. [KIỂM TRA: hoá đơn điện tử theo quy định thuế hiện hành do kế toán xác nhận.]
 - Khách hàng bật hoặc tắt từng chức năng bất cứ lúc nào; thay đổi số nhân viên hoặc chức năng ảnh hưởng chi phí từ kỳ thanh toán kế tiếp.
 - Chậm thanh toán quá 15 ngày, chúng tôi có thể tạm ngừng Dịch vụ sau khi báo trước 7 ngày; dữ liệu vẫn được giữ trong thời gian ghi ở mục 10.
-- Hoàn tiền: không hoàn lại phần phí của kỳ đã sử dụng; kỳ trả trước chưa sử dụng được hoàn lại theo thoả thuận hai bên. [KIỂM TRA: luật sư xem quy định về đơn phương chấm dứt hợp đồng giao kết từ xa, số điều CHƯA XÁC MINH.]
+- Hoàn tiền: không hoàn lại phần phí của kỳ đã sử dụng; kỳ trả trước chưa sử dụng được hoàn lại theo thoả thuận hai bên.
 
 <!-- Căn cứ: landing/index.html mục Bảng giá + Hỏi đáp (giá chưa gồm VAT, trả theo số nhân viên và chức năng, bật tắt từng chức năng); docs/in-an (phiếu thu, đề nghị thanh toán). Thông tin kỳ hạn thanh toán, hoàn tiền không có trong code. -->
 
 ## 5. Dữ liệu của Khách hàng
 
 - Dữ liệu Khách hàng nhập vào Dịch vụ (hồ sơ nhân viên, chấm công, nghỉ phép, lương, hợp đồng, tài liệu...) thuộc quyền của Khách hàng. Chúng tôi chỉ xử lý dữ liệu đó để cung cấp Dịch vụ theo hướng dẫn của Khách hàng, và không dùng cho mục đích khác khi chưa được Khách hàng đồng ý.
-- **Khách hàng chịu trách nhiệm** về dữ liệu mình nhập và về việc có cơ sở hợp pháp để nhập: thông báo cho nhân viên và xin sự đồng ý khi pháp luật yêu cầu, đặc biệt với **dữ liệu vị trí lúc chấm công**, số CCCD, tài khoản ngân hàng, mã số thuế, sổ BHXH và thông tin người phụ thuộc. [KIỂM TRA: luật sư xác nhận phân vai bên kiểm soát / bên xử lý và nên có thỏa thuận xử lý dữ liệu kèm theo.]
+- **Khách hàng chịu trách nhiệm** về dữ liệu mình nhập và về việc có cơ sở hợp pháp để nhập: thông báo cho nhân viên và xin sự đồng ý khi pháp luật yêu cầu, đặc biệt với **dữ liệu vị trí lúc chấm công**, số CCCD, tài khoản ngân hàng, mã số thuế, sổ BHXH và thông tin người phụ thuộc.
 - Khách hàng xuất dữ liệu của mình ra tệp Excel bất cứ lúc nào bằng chức năng Xuất. Khi chấm dứt, Khách hàng có thể yêu cầu cung cấp bản dữ liệu và yêu cầu xoá theo mục 10.
 - Chức năng "Gói cho AI" chỉ tạo ra một tệp để người quản trị tự dán vào dịch vụ AI mà họ chọn; BossKin không gửi dữ liệu cho dịch vụ AI nào. Khách hàng tự quyết định có dán hay không và chịu trách nhiệm với dịch vụ AI đó; nội dung do AI trả lại luôn đi qua bước xem trước và chỉ được lưu khi quản trị viên xác nhận.
 
@@ -78,7 +79,7 @@ Khách hàng và Người dùng cam kết:
 - Hỗ trợ: qua email bosskinhrm@gmail.com và số điện thoại / Zalo 0865 854 002, trong giờ làm việc; chúng tôi cố gắng phản hồi sớm nhất có thể. [KIỂM TRA: trang giới thiệu đang ghi hỗ trợ cài đặt và xử lý sự cố 24/24; chỉ giữ cam kết này nếu thật sự làm được.]
 - Mức sẵn sàng của Dịch vụ: chúng tôi cố gắng duy trì Dịch vụ hoạt động liên tục nhưng không bảo đảm không gián đoạn. Chúng tôi có thể bảo trì và báo trước khi có thể.
 - Một số chức năng phụ thuộc vào điều kiện bên ngoài nên không bảo đảm tuyệt đối: GPS có thể sai lệch hoặc mất tín hiệu; kết nối với máy chấm công của từng hãng cần Khách hàng khai báo và kiểm thử, chúng tôi không bảo đảm tương thích với mọi thiết bị; thông báo đẩy phụ thuộc dịch vụ của Google và điện thoại của người nhận.
-- Trong phạm vi pháp luật cho phép, trách nhiệm bồi thường của chúng tôi với một khiếu nại không vượt quá tổng phí Khách hàng đã trả trong 3 tháng gần nhất, trừ trường hợp do lỗi cố ý hoặc vi phạm nghĩa vụ bảo vệ dữ liệu cá nhân theo quy định pháp luật. Điều khoản này không loại trừ toàn bộ trách nhiệm của chúng tôi. [KIỂM TRA: luật sư xem điều khoản hạn chế trách nhiệm có phù hợp quy định về hợp đồng theo mẫu / điều khoản bị cấm hay không.]
+- Trong phạm vi pháp luật cho phép, trách nhiệm bồi thường của chúng tôi với một khiếu nại không vượt quá tổng phí Khách hàng đã trả trong 3 tháng gần nhất, trừ trường hợp do lỗi cố ý hoặc vi phạm nghĩa vụ bảo vệ dữ liệu cá nhân theo quy định pháp luật. Điều khoản này không loại trừ toàn bộ trách nhiệm của chúng tôi.
 
 <!-- Căn cứ: Luật 19/2023/QH15 Điều 23, 25, 28 (hợp đồng theo mẫu; không có điều khoản miễn toàn bộ trách nhiệm hay hạn chế quyền khởi kiện). Không viết cam kết mà hệ thống không làm. -->
 

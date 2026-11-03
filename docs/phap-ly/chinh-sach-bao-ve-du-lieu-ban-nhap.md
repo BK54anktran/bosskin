@@ -5,6 +5,7 @@ Soạn từ mã nguồn (nhánh dev) theo bộ kiểm tra vn-law-check. KHÔNG p
 - [KIỂM TRA: ...] = suy ra từ code, cần chủ dự án / luật sư xác nhận.
 - Các chú thích "Căn cứ: ..." (dạng comment HTML) để đối chiếu, xoá khi đăng chính thức. Phần "PHỤ LỤC NỘI BỘ" ở cuối cũng xoá.
 Chưa commit, chưa đăng lên landing / app.
+Ghi chú 03/11/2026: chủ dự án quyết định bỏ bước luật sư xem lại; các ghi chú "[KIỂM TRA: luật sư …]" đã gỡ, rủi ro pháp lý do chủ dự án tự chịu. Tài liệu này vẫn KHÔNG phải tư vấn pháp lý.
 -->
 
 # Chính sách bảo vệ dữ liệu cá nhân của BossKin
@@ -22,7 +23,7 @@ Trần Ngọc Anh, cá nhân (gọi là "BossKin", "chúng tôi") vận hành ph
 
 **Hai vai trò của chúng tôi:**
 - **Với dữ liệu của người đăng ký dùng thử và liên hệ tư vấn** (mục 2.A): chúng tôi tự quyết định mục đích xử lý, nên chúng tôi là bên kiểm soát dữ liệu.
-- **Với dữ liệu nhân viên mà doanh nghiệp khách hàng nhập vào BossKin** (mục 2.B): doanh nghiệp khách hàng (người sử dụng lao động) quyết định mục đích, chúng tôi xử lý theo hướng dẫn của họ để cung cấp phần mềm. [KIỂM TRA: luật sư xác nhận cách phân vai này và nên có thỏa thuận xử lý dữ liệu với từng khách hàng.]
+- **Với dữ liệu nhân viên mà doanh nghiệp khách hàng nhập vào BossKin** (mục 2.B): doanh nghiệp khách hàng (người sử dụng lao động) quyết định mục đích, chúng tôi xử lý theo hướng dẫn của họ để cung cấp phần mềm.
 
 <!-- Căn cứ: Điều 9 khoản 2 Luật 91/2025/QH15: người dùng phải biết rõ bên kiểm soát dữ liệu. Vai trò bên kiểm soát / bên xử lý: số điều chưa xác minh. -->
 
@@ -56,7 +57,7 @@ Chúng tôi không dùng dữ liệu cho mục đích khác ngoài các bảng t
 
 ## 3. Dữ liệu nhạy cảm
 
-Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ chặt: số CCCD, số tài khoản ngân hàng, mã số thuế, số sổ BHXH, dữ liệu tài chính và **dữ liệu vị trí**. Chúng tôi chỉ xử lý các dữ liệu này để thực hiện mục đích ghi ở mục 2.B và áp dụng các biện pháp ở mục 7. [KIỂM TRA: luật sư xác nhận dữ liệu vị trí và dữ liệu hành vi trực tuyến có thuộc nhóm nhạy cảm theo NĐ 356/2025 hay không; bản nháp cứ xử lý như nhạy cảm cho an toàn.]
+Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ chặt: số CCCD, số tài khoản ngân hàng, mã số thuế, số sổ BHXH, dữ liệu tài chính và **dữ liệu vị trí**. Chúng tôi chỉ xử lý các dữ liệu này để thực hiện mục đích ghi ở mục 2.B và áp dụng các biện pháp ở mục 7.
 
 <!-- Căn cứ: Điều 2 khoản 3 Luật 91/2025; NĐ 356/2025 (danh mục nhạy cảm, số điều chưa xác minh). -->
 
@@ -82,7 +83,7 @@ Chúng tôi không bán dữ liệu cá nhân của bạn.
 
 ## 5. Nơi lưu, chuyển dữ liệu ra nước ngoài, thời gian lưu
 
-Cơ sở dữ liệu, máy chủ ứng dụng và kho lưu trữ tệp của BossKin đặt tại Việt Nam. Một số dịch vụ ở mục 4 (Google Firebase, Discord, Ahrefs) đặt ở nước ngoài. Việc dùng các dịch vụ này là chuyển dữ liệu cá nhân ra nước ngoài, và chúng tôi thực hiện theo quy định của Luật Bảo vệ dữ liệu cá nhân. [KIỂM TRA: luật sư xác nhận hồ sơ đánh giá tác động chuyển dữ liệu xuyên biên giới.]
+Cơ sở dữ liệu, máy chủ ứng dụng và kho lưu trữ tệp của BossKin đặt tại Việt Nam. Một số dịch vụ ở mục 4 (Google Firebase, Discord, Ahrefs) đặt ở nước ngoài. Việc dùng các dịch vụ này là chuyển dữ liệu cá nhân ra nước ngoài.
 
 **Thời gian lưu:**
 - Dữ liệu nhân viên: trong thời gian doanh nghiệp khách hàng còn sử dụng BossKin và sau đó 6 tháng kể từ khi chấm dứt hợp đồng, rồi xoá hoặc ẩn danh, trừ khi pháp luật yêu cầu lưu lâu hơn.
@@ -138,13 +139,13 @@ Yêu cầu phức tạp có thể được gia hạn một lần và chúng tôi
 
 ## 9. Khi có sự cố
 
-Nếu xảy ra lộ hoặc mất dữ liệu cá nhân, chúng tôi thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân theo quy định, chậm nhất 72 giờ kể từ khi phát hiện. [KIỂM TRA: chỉ thêm cam kết "chúng tôi cũng báo cho bạn" nếu bạn làm được; luật không bắt buộc báo người dùng.]
+Nếu xảy ra lộ hoặc mất dữ liệu cá nhân, chúng tôi thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân theo quy định, chậm nhất 72 giờ kể từ khi phát hiện. 
 
 <!-- Căn cứ: Điều 23 khoản 1 Luật 91/2025; Mẫu 08 theo NĐ 356/2025. Cần có quy trình nội bộ thật để thực hiện. -->
 
 ## 10. Thay đổi chính sách
 
-Khi thay đổi mục đích hoặc loại dữ liệu xử lý, chúng tôi thông báo trên trang giới thiệu [KIỂM TRA: và qua email tới quản trị công ty; ứng dụng hiện chưa có cơ chế thông báo thay đổi chính sách], và xin lại sự đồng ý nếu cần.
+Khi thay đổi mục đích hoặc loại dữ liệu xử lý, chúng tôi thông báo trên trang giới thiệu và xin lại sự đồng ý nếu cần.
 
 ---
 

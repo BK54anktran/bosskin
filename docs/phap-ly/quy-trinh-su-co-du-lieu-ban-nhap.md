@@ -23,10 +23,10 @@ Quy định cách BossKin phát hiện, đánh giá, ngăn chặn và báo cáo 
 | T0 | Thời điểm **phát hiện** (hoặc nhận báo) có dấu hiệu sự cố | Ghi giờ chính xác vào hồ sơ sự cố |
 | T0 + 4 giờ | Người chịu trách nhiệm đã nhận việc, mở hồ sơ, bắt đầu ngăn chặn | Nội bộ, không phải luật định |
 | T0 + 24 giờ | Có đánh giá sơ bộ: có phải vi phạm bảo vệ dữ liệu cá nhân không, ảnh hưởng ai, dữ liệu gì | Nội bộ |
-| **T0 + 72 giờ** | **Gửi thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân** (Mẫu 08) | Luật 91/2025 Điều 23 khoản 1: "chậm nhất 72 giờ". Nếu chưa đủ thông tin vẫn gửi bản đầu và bổ sung sau [KIỂM TRA: luật sư xác nhận cách bổ sung] |
+| **T0 + 72 giờ** | **Gửi thông báo cho cơ quan chuyên trách bảo vệ dữ liệu cá nhân** (Mẫu 08) | Luật 91/2025 Điều 23 khoản 1: "chậm nhất 72 giờ". Nếu chưa đủ thông tin vẫn gửi bản đầu và bổ sung sau |
 | Sau đó | Báo cho khách hàng bị ảnh hưởng, khắc phục, tổng kết | Xem mục 6, 7 |
 
-Chuyên trách: theo nguồn tham khảo của bộ kiểm tra, cơ quan chuyên trách là Cục A05 (Bộ Công an) [KIỂM TRA: kênh và địa chỉ nhận thông báo hiện hành do luật sư / cơ quan xác nhận trước khi cần dùng — chưa đối chiếu văn bản].
+Chuyên trách: theo nguồn tham khảo của bộ kiểm tra, cơ quan chuyên trách là Cục A05 (Bộ Công an).
 
 ## 3. Phát hiện — các nguồn cảnh báo hiện có trong hệ thống
 
@@ -68,7 +68,7 @@ Gửi qua kênh do cơ quan hướng dẫn [ĐIỀN: sau khi luật sư xác nh�
 
 ## 6. Thông báo cho khách hàng
 
-- BossKin thường là bên **xử lý** dữ liệu thay mặt khách hàng (bên kiểm soát), nên khách hàng cần biết sớm để thực hiện nghĩa vụ của họ [KIỂM TRA: luật sư xác nhận phân vai và nghĩa vụ từng bên]. Điều khoản dịch vụ và thỏa thuận xử lý dữ liệu nên ghi thời hạn BossKin báo cho khách: 48 giờ kể từ khi xác định có sự cố ảnh hưởng tới dữ liệu của khách.
+- BossKin thường là bên **xử lý** dữ liệu thay mặt khách hàng (bên kiểm soát), nên khách hàng cần biết sớm để thực hiện nghĩa vụ của họ. Điều khoản dịch vụ và thỏa thuận xử lý dữ liệu nên ghi thời hạn BossKin báo cho khách: 48 giờ kể từ khi xác định có sự cố ảnh hưởng tới dữ liệu của khách.
 - Kênh: email tới quản trị viên công ty + thông báo trong ứng dụng; nội dung dùng ngôn ngữ của người nhận. Không gửi dữ liệu cá nhân trong thư, không nêu chi tiết kỹ thuật có thể bị lợi dụng.
 - Chỉ ghi vào chính sách / điều khoản cam kết "chúng tôi báo cho bạn" khi bước này thật sự làm được (xem bản nháp chính sách mục 9).
 
@@ -83,7 +83,7 @@ Gửi qua kênh do cơ quan hướng dẫn [ĐIỀN: sau khi luật sư xác nh�
 
 - Chỉ phản hồi **yêu cầu bằng văn bản của cơ quan có thẩm quyền**, xác minh danh tính và căn cứ pháp lý; không cung cấp qua điện thoại hay tin nhắn thường. Người tiếp nhận: Trần Ngọc Anh. Chuyển luật sư xem trước khi trả lời.
 - Chỉ cung cấp **đúng phạm vi yêu cầu** (công ty, khoảng thời gian, loại dữ liệu), qua kênh an toàn; ghi lại ai yêu cầu, căn cứ, đã cung cấp gì, khi nào.
-- Dữ liệu thuộc về khách hàng: trừ khi pháp luật hoặc văn bản yêu cầu cấm tiết lộ, thông báo cho khách hàng liên quan [KIỂM TRA: luật sư].
+- Dữ liệu thuộc về khách hàng: trừ khi pháp luật hoặc văn bản yêu cầu cấm tiết lộ, thông báo cho khách hàng liên quan.
 - Cung cấp nhật ký hệ thống cho cơ quan chuyên trách khi có yêu cầu hợp lệ: các nguồn ở mục 3 là nguồn dữ liệu. Căn cứ Luật An ninh mạng 2025 và NĐ 333/2026: số điều CHƯA XÁC MINH; không viết cam kết thời hạn / nghĩa vụ cụ thể cho tới khi luật sư đối chiếu.
 
 ## 9. Mẫu hồ sơ sự cố (sao chép cho từng vụ)
