@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'landing'))
 import build_topics
+import build_policy
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SITE = 'https://bosskin.io.vn'
@@ -37,6 +38,10 @@ def url_to_file(url):
         return 'help/index.html'
     if path == '/help/en/':
         return 'help/en/index.html'
+    if path == '/' + build_policy.SLUG['vi'] + '/':
+        return f'landing/{build_policy.SLUG["vi"]}/index.html'
+    if path == '/en/' + build_policy.SLUG['en'] + '/':
+        return f'landing/en/{build_policy.SLUG["en"]}/index.html'
     m = re.fullmatch(r'/([\w-]+)/', path)
     if m and m.group(1) in {tp['slug'] for tp in build_topics.TOPICS}:
         return f'landing/{m.group(1)}/index.html'
@@ -105,7 +110,8 @@ def main():
         errors.append(f'help/src-en lệch help/src: thiếu {sorted(slugs - en_slugs)}, thừa {sorted(en_slugs - slugs)}')
     expected = ({SITE + '/', SITE + '/en/', SITE + '/help/', SITE + '/help/en/'} | {u for tp in build_topics.TOPICS for u in (build_topics.page_url(tp, 'vi'), build_topics.page_url(tp, 'en'))}
                 | {f'{SITE}/help/{s}.html' for s in slugs}
-                | {f'{SITE}/help/en/{s}.html' for s in slugs})
+                | {f'{SITE}/help/en/{s}.html' for s in slugs}
+                | (set() if build_policy.pending() else {build_policy.url('vi'), build_policy.url('en')}))
     if set(urls) != expected:
         errors.append(f'thiếu: {sorted(expected - set(urls))}; thừa: {sorted(set(urls) - expected)} '
                       '(chạy lại python3 help/tools/build_help.py)')
