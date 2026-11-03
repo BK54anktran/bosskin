@@ -9,8 +9,7 @@ Sửa `window.BOSSKIN` trong `site-config.js` (dùng chung cho trang giới thi�
 | Khoá | Ý nghĩa |
 |---|---|
 | `appUrl` | Link nút "Đăng nhập" tới app web. Để trống thì ẩn nút (khi app chưa lên mạng) |
-| `apiUrl` | Backend BossKin nhận form dùng thử (vd `https://api.ten-mien.vn`, phải có trong `CORS_ALLOWED_ORIGINS`). Ưu tiên cao nhất |
-| `supabaseUrl`, `supabaseKey` | Khi chưa có `apiUrl`: form ghi vào bảng `trial_requests` trên Supabase (khoá publishable, RLS chỉ cho THÊM). Phải có `apiUrl` hoặc Supabase, không thì form báo lỗi |
+| `apiUrl` | Backend BossKin nhận form dùng thử (vd `https://api.ten-mien.vn`, phải có trong `CORS_ALLOWED_ORIGINS`). |
 | `contactEmail` | Email liên hệ hiện ở mục dùng thử (tuỳ chọn) |
 | `contactPhone` | Số điện thoại / Zalo hiện ở mục dùng thử và chân trang (để trống thì ẩn) |
 | `facebookUrl`, `tiktokUrl`, `youtubeUrl` | Link trang mạng xã hội, hiện thành biểu tượng ở chân trang (để trống thì ẩn) |
@@ -18,19 +17,11 @@ Sửa `window.BOSSKIN` trong `site-config.js` (dùng chung cho trang giới thi�
 Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 22 ngày đo được 47–50 giây (`docs/pilot-2026-10.md`),
 8 báo cáo Excel, BHXH 8% / BHYT 1,5% / BHTN 1% + thuế TNCN luỹ tiến. Đổi tính năng thì sửa trang theo (quy tắc 2).
 
-## Yêu cầu dùng thử trên Supabase (đang dùng, 10/2026)
-- Project Supabase `bosskin` (`apcppqwwnoyliwlhqtyx`), bảng `public.trial_requests` — cấu trúc ở `supabase/001_trial_requests.sql`.
-- Trang chỉ được thêm dòng (RLS + quyền theo cột); trigger chuẩn hoá số điện thoại, bỏ qua trùng số trong 10 phút, tối đa 5 lượt/IP/giờ.
-- Xem / xử lý: app BossKin `/admin` → tab **Yêu cầu dùng thử** (backend đọc Supabase khi `backend/.env` có `SUPABASE_URL` + `SUPABASE_SECRET_KEY`),
-  hoặc Supabase Dashboard → **Table Editor → trial_requests**.
-- `apiUrl` để trống: mọi nơi (kể cả `localhost:8099`) đều ghi vào Supabase — một nguồn duy nhất.
-- **Thông báo khi có yêu cầu mới (từ 29/10/2026): do backend BossKin gửi**, Supabase không còn gửi email (đã gỡ trigger `trial_requests_notify` + Edge Function `notify-trial-request`, xem `supabase/005_drop_trial_requests_notify.sql`). Đội nhận email + Discord (`NOTIFY_EMAIL_TO`, `NOTIFY_DISCORD_WEBHOOK_URL`), khách nhận thư cảm ơn — cần `apiUrl` đặt trong `site-config.js` (form gửi qua API; để trống thì form ghi thẳng vào Supabase và **sẽ không có thông báo nào**).
-
-**Đăng ký dùng thử tự động (V57):** form gửi `language` + bắt buộc email; backend gửi email có liên kết tới `kich-hoat.html` (trang kích hoạt: đọc `?t=<token>&lang=`, gọi
-`/api/v1/public/trial-signups/preview|activate` qua `apiUrl`, khách tự đặt mật khẩu → tạo công ty dùng thử 30 ngày). Cần `apiUrl` (không để Supabase trực tiếp), CORS, SMTP và `TRIAL_AUTO_SIGNUP=true` (xem `docs/runbook.md`).
-Chưa bật thì form vẫn chạy như cũ (chỉ lưu yêu cầu để gọi lại) nhưng ghi chú "thông tin tài khoản gửi qua email" trên form chưa đúng — chỉ đăng trang lên khi đã bật.
-
-Khi backend lên mạng: đặt `apiUrl` (và `appUrl`) trong `site-config.js`, thêm tên miền trang vào `CORS_ALLOWED_ORIGINS` — form chuyển sang lưu vào BossKin.
+## Yêu cầu dùng thử (MySQL của BossKin, từ 03/11/2026)
+- Form gửi vào `POST {apiUrl}/api/v1/public/trial-requests`; backend lưu ở bảng `trial_requests` (MySQL, V12). Không còn gửi thẳng Supabase.
+- Xem / xử lý: app BossKin `/admin` → tab **Yêu cầu dùng thử**.
+- Máy dev (`localhost:8099`) gửi vào backend local `http://localhost:8080` (phải đang chạy).
+- Supabase `bosskin` (`apcppqwwnoyliwlhqtyx`) không còn dùng cho form; `supabase/*.sql` giữ làm lịch sử. Chuyển lại Supabase (ít khi cần): `TRIAL_REQUEST_STORE=supabase` + `SUPABASE_URL` + `SUPABASE_SECRET_KEY`.
 
 ## File cài Android trên trang (nút "Tải cho Android", 11/10/2026)
 
