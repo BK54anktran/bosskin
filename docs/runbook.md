@@ -113,10 +113,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
   gửi lỗi thì lần sau thử lại, bản trên máy giữ nguyên. Xem / tải: app → trang quản trị `/admin` → tab **Nhật ký máy chủ**
   (tìm theo mã request, tải từng tệp) hoặc `GET /admin/logs?q=&entries=` / `GET /admin/logs/files` / `GET /admin/logs/download?name=` (chỉ system admin).
   Lỗi 500 có thêm một dòng gọn `LOI500 rid=… <loại lỗi> <thông điệp> <- 6 khung mã bosskin đầu` để tra nhanh.
-- **Số liệu truy cập web (30/10/2026):** trang công khai của `bosskin.io.vn` (giới thiệu, chuyên đề, trợ giúp; không gồm
-  app, trang kích hoạt dùng thử và 404) nhúng Ahrefs Web Analytics (`data-key` công khai, không cookie), gắn ở chỗ sinh trang
-  (`landing/index.html`, `tools/landing/build_topics.py`, `help/tools/build_help.py`). CSP ở `landing/nginx.conf` cho phép
-  `analytics.ahrefs.com` ở `script-src` và `connect-src`; đổi nhà cung cấp thì sửa cả hai chỗ.
+- **Số liệu truy cập web:** từ 03/11/2026 trang công khai KHÔNG còn nhúng công cụ thống kê nào (đã gỡ Ahrefs Web Analytics; nên không có cookie theo dõi và không cần biểu ngữ cookie). CSP ở `landing/nginx.conf` chỉ cho script / kết nối của chính trang và `api.bosskin.io.vn`; thêm công cụ thống kê mới thì phải xin đồng ý trước khi nạp và sửa CSP.
 
 ## 7. Sự cố thường gặp
 
