@@ -10,7 +10,7 @@ Chưa commit, chưa đăng lên landing / app.
 
 # Điều khoản dịch vụ BossKin
 
-**Cập nhật lần cuối:** [ĐIỀN: ngày] · **Phiên bản:** 0.1 (bản nháp)
+**Cập nhật lần cuối:** 03/11/2026 · **Phiên bản:** 0.1 (bản nháp)
 
 ## 1. Giới thiệu và phạm vi
 
@@ -18,7 +18,7 @@ Trần Ngọc Anh, cá nhân (gọi là "BossKin", "chúng tôi") cung cấp ph�
 
 - Mã số doanh nghiệp / mã số thuế: cá nhân, chưa có mã số thuế
 - Địa chỉ: 134/143/5 Dương Thị Mười, phường Tân Thới Hiệp, TP. Hồ Chí Minh
-- Email, số điện thoại liên hệ: [ĐIỀN]
+- Email, số điện thoại liên hệ: bosskinhrm@gmail.com · 0865 854 002
 
 Điều khoản này áp dụng cho doanh nghiệp, tổ chức dùng thử hoặc mua Dịch vụ ("Khách hàng") và những người được Khách hàng cho phép dùng Dịch vụ như quản trị viên, kế toán, nhân sự, quản lý, nhân viên ("Người dùng"). Khi bạn bấm xác nhận đồng ý với Điều khoản này (lúc kích hoạt tài khoản dùng thử hoặc lúc ký đăng ký gói trả phí) thì Điều khoản này là hợp đồng điện tử giữa Khách hàng và BossKin. Nếu bạn thay mặt một doanh nghiệp, bạn xác nhận mình có quyền thay mặt doanh nghiệp đó.
 
@@ -31,12 +31,12 @@ Việc đồng ý Điều khoản này tách riêng với việc đồng ý xử
 - Quản trị viên của Khách hàng tạo và quản lý tài khoản, vai trò, quyền và phạm vi phòng ban của Người dùng. Khách hàng chịu trách nhiệm về việc ai được cấp quyền gì.
 - Mật khẩu phải có ít nhất 8 ký tự, gồm cả chữ và số. Giữ bí mật mật khẩu và mã xác thực hai bước; không chia sẻ tài khoản cho người khác.
 - Hệ thống khoá tạm tài khoản khi nhập sai mật khẩu nhiều lần. Xác thực hai bước là tuỳ chọn với quản trị viên của Khách hàng và bắt buộc với quản trị hệ thống của BossKin; Khách hàng nên bật cho quản trị viên của mình.
-- Khi phát hiện tài khoản bị dùng trái phép, Khách hàng báo cho chúng tôi ngay qua [ĐIỀN: email] để chúng tôi hỗ trợ khoá và đặt lại.
+- Khi phát hiện tài khoản bị dùng trái phép, Khách hàng báo cho chúng tôi ngay qua bosskinhrm@gmail.com để chúng tôi hỗ trợ khoá và đặt lại.
 
 ## 3. Dùng thử
 
 - Dùng thử miễn phí **30 ngày** kể từ ngày kích hoạt, với dữ liệu thật của Khách hàng; mỗi địa chỉ email chỉ đăng ký được một lần.
-- Hết thời hạn dùng thử, tài khoản của công ty dùng thử **không đăng nhập được nữa**. Dữ liệu được giữ nguyên, không bị xoá ngay. Khách hàng có thể liên hệ để gia hạn hoặc chuyển sang gói trả phí. Nếu không tiếp tục, chúng tôi xoá hoặc ẩn danh dữ liệu sau [ĐIỀN: số ngày / tháng]; trong thời gian đó, Khách hàng có thể đề nghị chúng tôi cung cấp bản dữ liệu của mình. [KIỂM TRA: hiện hệ thống chưa có việc tự xoá theo thời hạn; chỉ giữ câu này khi đã có quy trình xoá thật.]
+- Hết thời hạn dùng thử, tài khoản của công ty dùng thử **không đăng nhập được nữa**. Dữ liệu được giữ nguyên, không bị xoá ngay. Khách hàng có thể liên hệ để gia hạn hoặc chuyển sang gói trả phí. Nếu không tiếp tục, chúng tôi xoá hoặc ẩn danh dữ liệu sau 90 ngày kể từ ngày hết hạn; trong thời gian đó, Khách hàng có thể đề nghị chúng tôi cung cấp bản dữ liệu của mình. [KIỂM TRA: hiện hệ thống chưa có việc tự xoá theo thời hạn; chỉ giữ câu này khi đã có quy trình xoá thật.]
 - Trước khi hết hạn chúng tôi gửi email nhắc (còn khoảng 20, 10, 3 và 1 ngày) tới email đăng ký và thông báo trong ứng dụng cho quản trị viên của Khách hàng.
 - Chúng tôi có thể dừng dùng thử nếu phát hiện lạm dụng (ví dụ tạo nhiều công ty dùng thử để né thời hạn, hoặc dùng để tấn công, dò quét).
 
@@ -45,11 +45,11 @@ Việc đồng ý Điều khoản này tách riêng với việc đồng ý xử
 ## 4. Gói dịch vụ, giá và thanh toán
 
 - Chi phí hằng tháng tính theo **số nhân viên đang làm việc** và **các chức năng Khách hàng bật**. Mức giá công bố trên trang `bosskin.io.vn` chỉ là mức khởi điểm (từ 5.000 đồng / nhân viên / tháng cho gói Chấm công & ca làm); giá chính thức theo báo giá hoặc đăng ký gói đã được hai bên xác nhận. Giá chưa gồm thuế giá trị gia tăng (VAT). [KIỂM TRA: khớp với bảng giá đang công bố khi đăng.]
-- Kỳ thanh toán: [ĐIỀN: hằng tháng / quý / năm, trả trước hay sau]. Hình thức thanh toán: [ĐIỀN: chuyển khoản / khác]. Hạn thanh toán: [ĐIỀN: số ngày] kể từ ngày [ĐIỀN: đề nghị thanh toán / hoá đơn].
+- Kỳ thanh toán: hằng tháng, trả trước (hoặc theo kỳ khác ghi trong báo giá / đăng ký gói). Hình thức thanh toán: chuyển khoản. Hạn thanh toán: 7 ngày kể từ ngày chúng tôi gửi đề nghị thanh toán.
 - Chúng tôi cấp chứng từ thanh toán cho mỗi lần thanh toán. [KIỂM TRA: hoá đơn điện tử theo quy định thuế hiện hành do kế toán xác nhận.]
-- Khách hàng bật hoặc tắt từng chức năng bất cứ lúc nào; thay đổi số nhân viên hoặc chức năng ảnh hưởng chi phí từ kỳ thanh toán [ĐIỀN: kỳ hiện tại / kỳ sau].
-- Chậm thanh toán quá [ĐIỀN: số ngày], chúng tôi có thể tạm ngừng Dịch vụ sau khi báo trước [ĐIỀN: số ngày]; dữ liệu vẫn được giữ trong thời gian ghi ở mục 10.
-- Hoàn tiền: [ĐIỀN: chính sách hoàn tiền / không hoàn tiền phần đã sử dụng]. [KIỂM TRA: luật sư xem quy định về đơn phương chấm dứt hợp đồng giao kết từ xa, số điều CHƯA XÁC MINH.]
+- Khách hàng bật hoặc tắt từng chức năng bất cứ lúc nào; thay đổi số nhân viên hoặc chức năng ảnh hưởng chi phí từ kỳ thanh toán kế tiếp.
+- Chậm thanh toán quá 15 ngày, chúng tôi có thể tạm ngừng Dịch vụ sau khi báo trước 7 ngày; dữ liệu vẫn được giữ trong thời gian ghi ở mục 10.
+- Hoàn tiền: không hoàn lại phần phí của kỳ đã sử dụng; kỳ trả trước chưa sử dụng được hoàn lại theo thoả thuận hai bên. [KIỂM TRA: luật sư xem quy định về đơn phương chấm dứt hợp đồng giao kết từ xa, số điều CHƯA XÁC MINH.]
 
 <!-- Căn cứ: landing/index.html mục Bảng giá + Hỏi đáp (giá chưa gồm VAT, trả theo số nhân viên và chức năng, bật tắt từng chức năng); docs/in-an (phiếu thu, đề nghị thanh toán). Thông tin kỳ hạn thanh toán, hoàn tiền không có trong code. -->
 
@@ -75,10 +75,10 @@ Khách hàng và Người dùng cam kết:
 ## 7. Cam kết và giới hạn của BossKin
 
 - Chúng tôi cung cấp Dịch vụ với sự cẩn trọng hợp lý và áp dụng các biện pháp bảo vệ dữ liệu nêu trong Chính sách bảo vệ dữ liệu cá nhân.
-- Hỗ trợ: [ĐIỀN: kênh, giờ hỗ trợ]. [KIỂM TRA: trang giới thiệu đang ghi hỗ trợ cài đặt và xử lý sự cố 24/24; chỉ giữ cam kết này nếu thật sự làm được.]
-- Mức sẵn sàng của Dịch vụ: [ĐIỀN: nếu có cam kết cụ thể; nếu không, ghi "chúng tôi cố gắng duy trì Dịch vụ hoạt động liên tục nhưng không bảo đảm không gián đoạn"]. Chúng tôi có thể bảo trì và báo trước khi có thể.
+- Hỗ trợ: qua email bosskinhrm@gmail.com và số điện thoại / Zalo 0865 854 002, trong giờ làm việc; chúng tôi cố gắng phản hồi sớm nhất có thể. [KIỂM TRA: trang giới thiệu đang ghi hỗ trợ cài đặt và xử lý sự cố 24/24; chỉ giữ cam kết này nếu thật sự làm được.]
+- Mức sẵn sàng của Dịch vụ: chúng tôi cố gắng duy trì Dịch vụ hoạt động liên tục nhưng không bảo đảm không gián đoạn. Chúng tôi có thể bảo trì và báo trước khi có thể.
 - Một số chức năng phụ thuộc vào điều kiện bên ngoài nên không bảo đảm tuyệt đối: GPS có thể sai lệch hoặc mất tín hiệu; kết nối với máy chấm công của từng hãng cần Khách hàng khai báo và kiểm thử, chúng tôi không bảo đảm tương thích với mọi thiết bị; thông báo đẩy phụ thuộc dịch vụ của Google và điện thoại của người nhận.
-- Trong phạm vi pháp luật cho phép, trách nhiệm bồi thường của chúng tôi với một khiếu nại không vượt quá [ĐIỀN: mức, ví dụ tổng phí Khách hàng đã trả trong [ĐIỀN] tháng gần nhất], trừ trường hợp do lỗi cố ý hoặc vi phạm nghĩa vụ bảo vệ dữ liệu cá nhân theo quy định pháp luật. Điều khoản này không loại trừ toàn bộ trách nhiệm của chúng tôi. [KIỂM TRA: luật sư xem điều khoản hạn chế trách nhiệm có phù hợp quy định về hợp đồng theo mẫu / điều khoản bị cấm hay không.]
+- Trong phạm vi pháp luật cho phép, trách nhiệm bồi thường của chúng tôi với một khiếu nại không vượt quá tổng phí Khách hàng đã trả trong 3 tháng gần nhất, trừ trường hợp do lỗi cố ý hoặc vi phạm nghĩa vụ bảo vệ dữ liệu cá nhân theo quy định pháp luật. Điều khoản này không loại trừ toàn bộ trách nhiệm của chúng tôi. [KIỂM TRA: luật sư xem điều khoản hạn chế trách nhiệm có phù hợp quy định về hợp đồng theo mẫu / điều khoản bị cấm hay không.]
 
 <!-- Căn cứ: Luật 19/2023/QH15 Điều 23, 25, 28 (hợp đồng theo mẫu; không có điều khoản miễn toàn bộ trách nhiệm hay hạn chế quyền khởi kiện). Không viết cam kết mà hệ thống không làm. -->
 
@@ -92,21 +92,21 @@ Mỗi bên không phải chịu trách nhiệm với việc chậm hoặc không
 
 ## 10. Tạm ngừng và chấm dứt
 
-- Khách hàng có thể chấm dứt bất cứ lúc nào bằng cách thông báo qua [ĐIỀN: email]; nghĩa vụ thanh toán phát sinh đến ngày chấm dứt vẫn phải hoàn tất. [KIỂM TRA: thời hạn báo trước.]
-- Chúng tôi có thể tạm ngừng hoặc chấm dứt khi Khách hàng vi phạm nghiêm trọng Điều khoản, chậm thanh toán theo mục 4 hoặc có yêu cầu của cơ quan có thẩm quyền, và báo trước [ĐIỀN: số ngày] khi có thể.
-- Sau khi chấm dứt, Khách hàng được [ĐIỀN: số ngày] để yêu cầu bản dữ liệu của mình. Sau thời hạn đó chúng tôi xoá hoặc ẩn danh dữ liệu, trừ phần pháp luật yêu cầu giữ (ví dụ chứng từ kế toán, nhật ký hệ thống). [KIỂM TRA: cần cơ chế xoá thật; hiện hệ thống chưa tự xoá theo thời hạn.]
+- Khách hàng có thể chấm dứt bất cứ lúc nào bằng cách thông báo qua bosskinhrm@gmail.com trước ít nhất 30 ngày; nghĩa vụ thanh toán phát sinh đến ngày chấm dứt vẫn phải hoàn tất. [KIỂM TRA: thời hạn báo trước.]
+- Chúng tôi có thể tạm ngừng hoặc chấm dứt khi Khách hàng vi phạm nghiêm trọng Điều khoản, chậm thanh toán theo mục 4 hoặc có yêu cầu của cơ quan có thẩm quyền, và báo trước ít nhất 7 ngày khi có thể.
+- Sau khi chấm dứt, Khách hàng được 30 ngày để yêu cầu bản dữ liệu của mình. Sau 6 tháng kể từ khi chấm dứt (khớp Chính sách bảo vệ dữ liệu) chúng tôi xoá hoặc ẩn danh dữ liệu, trừ phần pháp luật yêu cầu giữ (ví dụ chứng từ kế toán, nhật ký hệ thống). [KIỂM TRA: cần cơ chế xoá thật; hiện hệ thống chưa tự xoá theo thời hạn.]
 
 ## 11. Thay đổi Điều khoản
 
-Khi thay đổi Điều khoản, chúng tôi thông báo cho quản trị viên của Khách hàng qua email hoặc thông báo trong ứng dụng ít nhất [ĐIỀN: số ngày] trước ngày áp dụng. Khách hàng không đồng ý có quyền chấm dứt theo mục 10 trước ngày áp dụng. [KIỂM TRA: hiện ứng dụng chưa có cơ chế thông báo / xin xác nhận lại khi đổi điều khoản.]
+Khi thay đổi Điều khoản, chúng tôi thông báo cho quản trị viên của Khách hàng qua email hoặc thông báo trong ứng dụng ít nhất 30 ngày trước ngày áp dụng. Khách hàng không đồng ý có quyền chấm dứt theo mục 10 trước ngày áp dụng. [KIỂM TRA: hiện ứng dụng chưa có cơ chế thông báo / xin xác nhận lại khi đổi điều khoản.]
 
 ## 12. Giải quyết tranh chấp và luật áp dụng
 
-Hai bên ưu tiên thương lượng, hoà giải. Nếu không giải quyết được, tranh chấp được giải quyết tại [ĐIỀN: Toà án có thẩm quyền]. Điều khoản này theo pháp luật Việt Nam. Điều khoản bằng tiếng Việt là bản có giá trị.
+Hai bên ưu tiên thương lượng, hoà giải. Nếu không giải quyết được, tranh chấp được giải quyết tại Toà án nhân dân có thẩm quyền tại Thành phố Hồ Chí Minh. Điều khoản này theo pháp luật Việt Nam. Điều khoản bằng tiếng Việt là bản có giá trị.
 
 ## 13. Liên hệ
 
-Mọi thắc mắc về Điều khoản: [ĐIỀN: email] · [ĐIỀN: số điện thoại] · [ĐIỀN: địa chỉ].
+Mọi thắc mắc về Điều khoản: bosskinhrm@gmail.com · 0865 854 002 · 134/143/5 Dương Thị Mười, phường Tân Thới Hiệp, TP. Hồ Chí Minh.
 
 ---
 
@@ -114,7 +114,8 @@ Mọi thắc mắc về Điều khoản: [ĐIỀN: email] · [ĐIỀN: số đi�
 PHỤ LỤC NỘI BỘ — xoá trước khi đăng
 
 A. Chỗ phải điền / xác nhận
-- [ĐIỀN] email và số điện thoại; ngày cập nhật; nơi toà án giải quyết. (Đã có: tên, địa chỉ; chủ sở hữu là cá nhân, chưa có mã số thuế.)
+- Đã điền theo mức ĐỀ XUẤT của Claude, chủ dự án xem lại và sửa nếu muốn: email / điện thoại lấy từ `landing/site-config.js`; thanh toán hằng tháng trả trước, chuyển khoản, hạn 7 ngày; chậm 15 ngày thì tạm ngừng sau báo trước 7 ngày; không hoàn phần đã dùng; bồi thường tối đa phí 3 tháng gần nhất; báo trước 30 ngày khi đổi điều khoản / chấm dứt; giữ dữ liệu dùng thử hết hạn 90 ngày, sau chấm dứt 6 tháng (khách có 30 ngày yêu cầu bản dữ liệu); toà án TP. Hồ Chí Minh.
+- Đã có từ chủ dự án: tên, địa chỉ; chủ sở hữu là cá nhân, chưa có mã số thuế.
 - [KIỂM TRA] luật sư / kế toán: cá nhân bán dịch vụ trả phí có cần đăng ký hộ kinh doanh, mã số thuế, hoá đơn và khai thuế không; điều này ảnh hưởng mục thanh toán, chứng từ và điều khoản với khách doanh nghiệp.
 - [ĐIỀN] kỳ và hình thức thanh toán, hạn thanh toán, số ngày chậm thanh toán trước khi tạm ngừng, chính sách hoàn tiền, báo trước khi tạm ngừng / chấm dứt / đổi điều khoản.
 - [ĐIỀN] thời hạn giữ dữ liệu sau hết dùng thử và sau chấm dứt hợp đồng (phải khớp mục "Thời gian lưu" của chính sách bảo vệ dữ liệu).

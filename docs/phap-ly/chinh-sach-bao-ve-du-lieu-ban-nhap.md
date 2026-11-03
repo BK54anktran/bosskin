@@ -9,7 +9,7 @@ Chưa commit, chưa đăng lên landing / app.
 
 # Chính sách bảo vệ dữ liệu cá nhân của BossKin
 
-**Cập nhật lần cuối:** [ĐIỀN: ngày] · **Phiên bản:** 0.1 (bản nháp)
+**Cập nhật lần cuối:** 03/11/2026 · **Phiên bản:** 0.1 (bản nháp)
 
 ## 1. Chúng tôi là ai
 
@@ -17,8 +17,8 @@ Trần Ngọc Anh, cá nhân (gọi là "BossKin", "chúng tôi") vận hành ph
 
 - Mã số doanh nghiệp / mã số thuế: cá nhân, chưa có mã số thuế
 - Địa chỉ: 134/143/5 Dương Thị Mười, phường Tân Thới Hiệp, TP. Hồ Chí Minh
-- Email tiếp nhận yêu cầu về dữ liệu cá nhân: [ĐIỀN]
-- Số điện thoại hỗ trợ: [ĐIỀN]
+- Email tiếp nhận yêu cầu về dữ liệu cá nhân: bosskinhrm@gmail.com
+- Số điện thoại hỗ trợ: 0865 854 002
 
 **Hai vai trò của chúng tôi:**
 - **Với dữ liệu của người đăng ký dùng thử và liên hệ tư vấn** (mục 2.A): chúng tôi tự quyết định mục đích xử lý, nên chúng tôi là bên kiểm soát dữ liệu.
@@ -76,7 +76,7 @@ Khi bạn bấm nút mở Google Maps ở màn chi tiết chấm công, toạ đ
 
 **Gói cho AI:** tính năng này chỉ tạo một tệp để người quản trị tự dán vào dịch vụ AI mà họ chọn. BossKin không gửi dữ liệu cho dịch vụ AI nào. Mặc định tệp không kèm dữ liệu cá nhân; số CCCD, mã số thuế, số tài khoản, số sổ BHXH luôn được che trong tệp.
 
-Chúng tôi không bán dữ liệu cá nhân của bạn. [KIỂM TRA: chỉ giữ câu này khi đúng thực tế.]
+Chúng tôi không bán dữ liệu cá nhân của bạn.
 
 <!-- Căn cứ: Điều 7 khoản 6 Luật 91/2025 cấm mua bán dữ liệu cá nhân. Nguồn: FcmService, PushService, mẫu push.* ở messages_vi.properties; NotifyService (Discord); landing/index.html (Ahrefs); MapTileService; AiPackService. -->
 
@@ -85,9 +85,10 @@ Chúng tôi không bán dữ liệu cá nhân của bạn. [KIỂM TRA: chỉ gi
 Cơ sở dữ liệu, máy chủ ứng dụng và kho lưu trữ tệp của BossKin đặt tại Việt Nam. Một số dịch vụ ở mục 4 (Google Firebase, Discord, Ahrefs) đặt ở nước ngoài. Việc dùng các dịch vụ này là chuyển dữ liệu cá nhân ra nước ngoài, và chúng tôi thực hiện theo quy định của Luật Bảo vệ dữ liệu cá nhân. [KIỂM TRA: luật sư xác nhận hồ sơ đánh giá tác động chuyển dữ liệu xuyên biên giới.]
 
 **Thời gian lưu:**
-- Dữ liệu nhân viên: trong thời gian doanh nghiệp khách hàng còn sử dụng BossKin và sau đó [ĐIỀN: số tháng] kể từ khi chấm dứt hợp đồng, rồi xoá hoặc ẩn danh, trừ khi pháp luật yêu cầu lưu lâu hơn.
-- Yêu cầu dùng thử không phát triển thành khách hàng: [ĐIỀN: số tháng], sau đó xoá.
-- Nhật ký đăng nhập, nhật ký thao tác và nhật ký hệ thống: [ĐIỀN: tối thiểu 12 tháng theo yêu cầu về lưu nhật ký hệ thống].
+- Dữ liệu nhân viên: trong thời gian doanh nghiệp khách hàng còn sử dụng BossKin và sau đó 6 tháng kể từ khi chấm dứt hợp đồng, rồi xoá hoặc ẩn danh, trừ khi pháp luật yêu cầu lưu lâu hơn.
+- Dữ liệu của công ty dùng thử sau khi hết hạn mà không chuyển sang gói trả phí: 90 ngày kể từ ngày hết hạn, sau đó xoá hoặc ẩn danh.
+- Yêu cầu dùng thử không phát triển thành khách hàng: 6 tháng, sau đó xoá.
+- Nhật ký đăng nhập, nhật ký thao tác và nhật ký hệ thống: tối thiểu 12 tháng.
 
 <!-- Căn cứ: Điều 20 khoản 1-2 Luật 91/2025; Điều 14 khoản 1 điểm b (xoá khi hoàn thành mục đích); Điều 16, 20 NĐ 333/2026 (lưu nhật ký tối thiểu 12 tháng). Hiện code chưa có cơ chế tự xoá theo thời hạn: cần làm hoặc ghi đúng thực tế. -->
 
@@ -125,7 +126,7 @@ Bạn có quyền:
 
 **Nếu bạn là nhân viên của một doanh nghiệp dùng BossKin:** dữ liệu của bạn do doanh nghiệp quản lý, nên hãy liên hệ bộ phận nhân sự của doanh nghiệp trước. Bạn cũng có thể gửi yêu cầu tới chúng tôi, chúng tôi sẽ chuyển và phối hợp với doanh nghiệp đó.
 
-**Cách yêu cầu:** gửi email tới [ĐIỀN]. Chúng tôi:
+**Cách yêu cầu:** gửi email tới bosskinhrm@gmail.com. Chúng tôi:
 - xác nhận đã nhận yêu cầu và hướng dẫn thủ tục trong **2 ngày làm việc**;
 - cho xem, chỉnh sửa, cung cấp dữ liệu trong **10 ngày** (15 ngày nếu cần bên xử lý dữ liệu hoặc bên thứ ba cùng thực hiện);
 - xử lý yêu cầu rút đồng ý, hạn chế, phản đối trong **15 ngày** (20 ngày nếu cần bên xử lý hoặc bên thứ ba ngừng xử lý);
