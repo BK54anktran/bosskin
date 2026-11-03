@@ -254,7 +254,6 @@ def page(title, body, pages, current, desc, aside='', videos=()):
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>{CSS}</style>
-<script src="https://analytics.ahrefs.com/analytics.js" data-key="QNEP5chvTHqfkFsUTFD1Fg" async></script>
 </head>
 <body{' class="home"' if current == 'index' else ''}>
 <header class="top"><div class="top-in">
