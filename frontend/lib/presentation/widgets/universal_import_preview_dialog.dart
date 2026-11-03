@@ -200,6 +200,7 @@ class _SheetSection extends StatelessWidget {
     'user_role' => s.excelModuleUserRole,
     'kpi_entry' => s.excelModuleKpiEntry,
     'shift_registration_round' => s.excelModuleShiftRound,
+    'timeclock_code' => s.excelModuleTimeclockCode,
     'time_band'        => s.excelModuleTimeBand,
     'salary_grade_band_rate' => s.excelModuleBandRate,
     'work_calendar'    => s.excelModuleWorkCalendar,

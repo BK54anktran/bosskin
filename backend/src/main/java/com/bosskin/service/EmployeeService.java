@@ -53,6 +53,7 @@ public class EmployeeService {
     private final com.bosskin.repository.LaborContractRepository laborContractRepository;
     private final WorkShiftService workShiftService;
     private final DepartmentService departmentService;
+    private final com.bosskin.audit.AuditService audit;
 
     public PageResponse<EmployeeDTO.Response> findAll(
         Long companyId, Long userId, int page, int size, String search,
@@ -515,6 +516,42 @@ public class EmployeeService {
 
     private static String blankToNull(String v) {
         return v == null || v.isBlank() ? null : v.trim();
+    }
+
+    /** Kết quả một dòng mã chấm công qua Excel chung: {@code error} (mã lỗi) hoặc {@code diff} ("" = không đổi). */
+    public record CodeOutcome(String error, String diff) {}
+
+    /**
+     * Mã máy chấm công của MỘT nhân viên cho Excel chung (cần EMPLOYEE_UPDATE + phạm vi EMPLOYEE_VIEW). Ô trống = giữ nguyên, {@code -} = xoá mã.
+     * Lỗi bắt TRONG lớp (không làm lượt nhập rollback-only). {@code takenInFile}: các mã đã gán cho dòng trước trong cùng file (xem trước không thấy).
+     */
+    public CodeOutcome importTimeclockCode(User user, String employeeCode, String raw, java.util.Set<String> takenInFile, boolean dryRun) {
+        try {
+            if (!user.hasPermission("EMPLOYEE_UPDATE")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+            Long companyId = user.getCompany().getId();
+            Employee e = employeeRepository.findByEmployeeCodeAndCompanyId(employeeCode.trim(), companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.employee.not_found|" + employeeCode.trim()));
+            Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "EMPLOYEE_VIEW");
+            if (!scope.isEmpty() && (e.getDepartment() == null || !scope.contains(e.getDepartment().getId()))) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.department_scope");
+            }
+            if (raw == null || raw.isBlank()) return new CodeOutcome(null, "");
+            boolean clear = raw.trim().equals("-");
+            String next = clear ? null : normalizeTimeclockCode(companyId, raw, e.getId());
+            if (next != null && !takenInFile.add(next.toLowerCase())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.code_duplicate|" + next);
+            }
+            if (java.util.Objects.equals(next, e.getTimeclockCode())) return new CodeOutcome(null, "");
+            String old = e.getTimeclockCode() == null ? "" : e.getTimeclockCode();
+            if (!dryRun) {
+                e.setTimeclockCode(next);
+                employeeRepository.save(e);
+                audit.log("EMPLOYEE_TIMECLOCK_CODE").entity("EMPLOYEE", e.getId()).summary(e.getEmployeeCode()).save();
+            }
+            return new CodeOutcome(null, "excel.col.timeclockCode.code:" + old + "→" + (next == null ? "" : next));
+        } catch (ResponseStatusException ex) {
+            return new CodeOutcome(ex.getReason(), null);
+        }
     }
 
     /** Mã trên máy chấm công (V59): rỗng → null; chỉ chữ, số, . _ -; không trùng nhân viên khác trong công ty. */

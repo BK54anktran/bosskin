@@ -142,6 +142,7 @@ final class DescriptorSection implements AiPackSection {
             case "workflow_template" -> CompanyFeatures.WORKFLOW;
             case "kpi_entry" -> CompanyFeatures.KPI;
             case "shift_registration_round" -> CompanyFeatures.SHIFT_REGISTRATION;
+            case "timeclock_code" -> CompanyFeatures.TIMECLOCK;
             case "document_type" -> CompanyFeatures.HR_DOCUMENT;
             case "time_band" -> CompanyFeatures.TIME_BAND;
             case "salary_grade_band_rate" -> CompanyFeatures.TIME_BAND;

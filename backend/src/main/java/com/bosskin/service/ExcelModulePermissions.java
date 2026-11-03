@@ -39,6 +39,7 @@ public final class ExcelModulePermissions {
         Map.entry("user_role", new Rule("USER_MANAGE", "USER_MANAGE")),
         Map.entry("kpi_entry", new Rule("KPI_VIEW", "KPI_VIEW")),
         Map.entry("shift_registration_round", new Rule("SHIFT_REGISTRATION_MANAGE", "SHIFT_REGISTRATION_MANAGE")),
+        Map.entry("timeclock_code", new Rule("EMPLOYEE_VIEW", "EMPLOYEE_UPDATE")),
         Map.entry("document_type",    new Rule("EMPLOYEE_DOCUMENT_VIEW", "EMPLOYEE_DOCUMENT_EDIT")),
         Map.entry("leave_accrual_rule", new Rule("LEAVE_ACCRUAL_VIEW", "LEAVE_ACCRUAL_MANAGE")),
         Map.entry("company_setting",  new Rule("COMPANY_SETTING_MANAGE", "COMPANY_SETTING_MANAGE")),
