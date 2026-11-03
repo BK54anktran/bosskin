@@ -339,6 +339,7 @@
   .foot-contact li { display: flex; gap: 10px; align-items: flex-start; }
   .foot-contact .ic { flex: none; width: 20px; opacity: .7; }
   .foot-bottom { border-top: 1px solid rgba(255,255,255,.1); }
+  .foot-bottom .foot-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
   .foot-bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 18px; font-size: 14px; color: rgba(255,255,255,.55); }
   footer.site .btn { padding: 10px 18px; font-size: 15px; }
   .socials { display: flex; gap: 10px; margin: 0 0 18px; }
@@ -844,7 +845,7 @@
         <select name="size"><option>Dưới 20</option><option selected>20 – 100</option><option>100 – 300</option><option>Trên 300</option></select>
       </label>
       <label>Bạn cần giải quyết việc gì?<textarea name="need" rows="3" placeholder="Ví dụ: chấm công cho xưởng 2 ca, tính lương theo ngày công"></textarea></label>
-      <label class="consent"><input type="checkbox" name="consent" value="1"> Tôi đồng ý để BossKin dùng thông tin trên để liên hệ tư vấn dùng thử.</label>
+      <label class="consent"><input type="checkbox" name="consent" value="1"> <span>Tôi đồng ý để BossKin dùng thông tin trên để liên hệ tư vấn dùng thử. <a href="chinh-sach-bao-ve-du-lieu/" target="_blank" rel="noopener">Chính sách bảo vệ dữ liệu</a></span></label>
       <p class="note">Email là bắt buộc: nội dung đăng ký dùng thử sẽ được gửi về email này. Dùng thử miễn phí 30 ngày, không giới hạn nhân viên; mỗi email chỉ đăng ký được một lần.</p>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn btn-primary" type="submit" style="justify-content:center">Gửi yêu cầu dùng thử</button>
@@ -901,7 +902,7 @@
     </div>
   </div>
   <div class="foot-bottom">
-    <div class="wrap"><span>© <span id="yr"></span> BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.</span><a href="#">Lên đầu trang ↑</a></div>
+    <div class="wrap"><span>© <span id="yr"></span> BossKin. Chấm công đúng · Tính lương nhanh · Quản lý nhẹ nhàng.</span><span class="foot-links"><a href="chinh-sach-bao-ve-du-lieu/">Chính sách bảo vệ dữ liệu</a><a href="#">Lên đầu trang ↑</a></span></div>
   </div>
 </footer>
 

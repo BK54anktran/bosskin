@@ -382,6 +382,7 @@
   .foot-contact li { display: flex; gap: 10px; align-items: flex-start; }
   .foot-contact .ic { flex: none; width: 20px; opacity: .7; }
   .foot-bottom { border-top: 1px solid rgba(255,255,255,.1); }
+  .foot-bottom .foot-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
   .foot-bottom .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 18px; font-size: 14px; color: rgba(255,255,255,.55); }
   footer.site .btn { padding: 10px 18px; font-size: 15px; }
   .socials { display: flex; gap: 10px; margin: 0 0 18px; }
@@ -886,7 +887,7 @@
         <select name="size"><option>Under 20</option><option selected>20 – 100</option><option>100 – 300</option><option>Over 300</option></select>
       </label>
       <label>What do you need to solve?<textarea name="need" rows="3" placeholder="Example: attendance for a 2-shift factory, payroll by work days"></textarea></label>
-      <label class="consent"><input type="checkbox" name="consent" value="1"> I agree that BossKin may use the information above to contact me about the trial.</label>
+      <label class="consent"><input type="checkbox" name="consent" value="1"> <span>I agree that BossKin may use the information above to contact me about the trial. <a href="privacy-policy/" target="_blank" rel="noopener">Data protection policy</a></span></label>
       <p class="note">Email is required: the trial signup details will be sent to this email. Free 30-day trial, no limit on employees; each email can sign up only once.</p>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn btn-primary" type="submit" style="justify-content:center">Send trial request</button>
@@ -943,7 +944,7 @@
     </div>
   </div>
   <div class="foot-bottom">
-    <div class="wrap"><span>© <span id="yr"></span> BossKin. Accurate attendance · Fast payroll · Easy management.</span><a href="#">Back to top ↑</a></div>
+    <div class="wrap"><span>© <span id="yr"></span> BossKin. Accurate attendance · Fast payroll · Easy management.</span><span class="foot-links"><a href="privacy-policy/">Data protection policy</a><a href="#">Back to top ↑</a></span></div>
   </div>
 </footer>
 
