@@ -53,6 +53,7 @@ server:
 app:
   trial-request:
     max-per-ip-hour: ${TRIAL_MAX_PER_IP_HOUR:5}   # form dùng thử ở trang giới thiệu (V12)
+    terms-version: ${TRIAL_TERMS_VERSION:0.1}     # phiên bản Điều khoản dịch vụ, lưu cùng lúc khách đồng ý khi kích hoạt dùng thử (V72)
     policy-version: ${TRIAL_POLICY_VERSION:0.1}   # phiên bản chính sách bảo vệ dữ liệu, lưu cùng lúc người gửi form đồng ý (V71)
     store: ${TRIAL_REQUEST_STORE:jpa}             # nơi lưu: jpa (MySQL, mặc định) | supabase (cần thêm SUPABASE_URL + SUPABASE_SECRET_KEY)
   # V57: đăng ký dùng thử tự động (email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày). Cần SMTP (xem SmtpMailService).

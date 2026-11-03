@@ -147,6 +147,7 @@ def build():
     for tp in build_topics.TOPICS:
         res = res.replace(f'href="../{tp["slug"]}/"', f'href="{build_topics.EN[tp["slug"]]["slug"]}/"')
     res = res.replace('href="../chinh-sach-bao-ve-du-lieu/"', 'href="privacy-policy/"')   # trang chính sách (build_policy.py)
+    res = res.replace('href="../dieu-khoan-dich-vu/"', 'href="terms-of-service/"')   # trang điều khoản (build_policy.py)
     res = res.replace('@@LANGDD@@', '<!--lang-dd-->' + chrome.lang_dropdown('en') + '<!--/lang-dd-->')
     return res, missing
 

@@ -55,4 +55,11 @@ public class TrialSignup {
 
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
+
+    /** V72: thời điểm khách tích đồng ý Điều khoản dịch vụ + phiên bản điều khoản lúc đó. NULL = dòng trước V72. */
+    @Column(name = "terms_accepted_at")
+    private LocalDateTime termsAcceptedAt;
+
+    @Column(name = "terms_version", length = 20)
+    private String termsVersion;
 }

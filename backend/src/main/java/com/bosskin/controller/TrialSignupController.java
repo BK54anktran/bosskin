@@ -27,6 +27,6 @@ public class TrialSignupController {
 
     @PostMapping("/activate")
     public TrialSignupService.Preview activate(@RequestBody Map<String, String> body) {
-        return service.activate(body.get("token"), body.get("password"), body.get("domain"));
+        return service.activate(body.get("token"), body.get("password"), body.get("domain"), "true".equalsIgnoreCase(body.get("acceptTerms")));
     }
 }

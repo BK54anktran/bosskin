@@ -38,10 +38,11 @@ def url_to_file(url):
         return 'help/index.html'
     if path == '/help/en/':
         return 'help/en/index.html'
-    if path == '/' + build_policy.SLUG['vi'] + '/':
-        return f'landing/{build_policy.SLUG["vi"]}/index.html'
-    if path == '/en/' + build_policy.SLUG['en'] + '/':
-        return f'landing/en/{build_policy.SLUG["en"]}/index.html'
+    for sl in build_policy.SLUGS.values():
+        if path == '/' + sl['vi'] + '/':
+            return f'landing/{sl["vi"]}/index.html'
+        if path == '/en/' + sl['en'] + '/':
+            return f'landing/en/{sl["en"]}/index.html'
     m = re.fullmatch(r'/([\w-]+)/', path)
     if m and m.group(1) in {tp['slug'] for tp in build_topics.TOPICS}:
         return f'landing/{m.group(1)}/index.html'
@@ -111,7 +112,7 @@ def main():
     expected = ({SITE + '/', SITE + '/en/', SITE + '/help/', SITE + '/help/en/'} | {u for tp in build_topics.TOPICS for u in (build_topics.page_url(tp, 'vi'), build_topics.page_url(tp, 'en'))}
                 | {f'{SITE}/help/{s}.html' for s in slugs}
                 | {f'{SITE}/help/en/{s}.html' for s in slugs}
-                | (set() if build_policy.pending() else {build_policy.url('vi'), build_policy.url('en')}))
+                | {build_policy.url(l, d) for d in build_policy.DOCS if not build_policy.pending(d) for l in ('vi', 'en')})
     if set(urls) != expected:
         errors.append(f'thiếu: {sorted(expected - set(urls))}; thừa: {sorted(set(urls) - expected)} '
                       '(chạy lại python3 help/tools/build_help.py)')

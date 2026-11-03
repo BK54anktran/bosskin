@@ -402,9 +402,11 @@ def write_sitemap(pages_by_lang):
     entries = [(SITE + '/', landing_mod), (SITE + '/en/', landing_mod)]
     for tp in build_topics.TOPICS:   # trang chuyên đề SEO, vi + en (tools/landing/build_topics.py)
         entries += [(build_topics.page_url(tp, 'vi'), tp['modified']), (build_topics.page_url(tp, 'en'), tp['modified'])]
-    if not build_policy.pending():   # trang chính sách: còn chỗ [ĐIỀN] / [KIỂM TRA] thì noindex, chưa vào sitemap
-        pol = lastmod(*[os.path.join(build_policy.SRC, f) for f in ('vi.html', 'en.html')], os.path.join(REPO, 'tools', 'landing', 'build_policy.py'))
-        entries += [(build_policy.url(l), pol) for l in ('vi', 'en')]
+    for doc in build_policy.DOCS:   # chính sách + điều khoản: còn chỗ [ĐIỀN] / [KIỂM TRA] thì noindex, chưa vào sitemap
+        if build_policy.pending(doc): continue
+        srcs = [os.path.join(build_policy.SRC, f'{l}.html' if doc == 'policy' else f'terms-{l}.html') for l in ('vi', 'en')]
+        mod = lastmod(*srcs, os.path.join(REPO, 'tools', 'landing', 'build_policy.py'))
+        entries += [(build_policy.url(l, doc), mod) for l in ('vi', 'en')]
     for lang, pages in pages_by_lang.items():
         d = 'src' if lang == 'vi' else 'src-en'
         src = lambda p: os.path.join(ROOT, d, p['order'])
