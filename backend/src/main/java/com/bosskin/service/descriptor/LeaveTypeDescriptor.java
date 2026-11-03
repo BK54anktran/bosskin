@@ -34,6 +34,7 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
         private String name;
         private String unit;
         private String paid;
+        private String requiresBalance;
         private String deductPerDay;
         private String active;
         private String description;
@@ -49,6 +50,7 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
             ExcelColumn.ofI18n("excel.col.leaveType.name",         r -> r.getName(),         (r, v) -> r.setName(v)),
             ExcelColumn.ofI18n("excel.col.leaveType.unit",         r -> r.getUnit(),         (r, v) -> r.setUnit(v)),
             ExcelColumn.ofI18n("excel.col.leaveType.paid",         r -> r.getPaid(),         (r, v) -> r.setPaid(v)),
+            ExcelColumn.ofI18n("excel.col.leaveType.requiresBalance", r -> r.getRequiresBalance(), (r, v) -> r.setRequiresBalance(v)),
             ExcelColumn.ofI18n("excel.col.leaveType.deductPerDay", ColType.DECIMAL,
                                                                     r -> r.getDeductPerDay(), (r, v) -> r.setDeductPerDay(v)),
             ExcelColumn.ofI18n("excel.col.leaveType.active",       r -> r.getActive(),       (r, v) -> r.setActive(v)),
@@ -89,6 +91,7 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
                 r.setName(t.getName());
                 r.setUnit(t.getUnit().name());
                 r.setPaid(String.valueOf(t.isPaid()));
+                r.setRequiresBalance(String.valueOf(t.isRequiresBalance()));
                 r.setDeductPerDay(t.getDeductPerDay() != null ? t.getDeductPerDay().toPlainString() : "1");
                 r.setActive(String.valueOf(t.isActive()));
                 r.setDescription(t.getDescription() != null ? t.getDescription() : "");
@@ -154,6 +157,10 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
                 }
 
                 boolean paid   = parseBool(data.getPaid(), true);
+                // Trừ quỹ phép: để trống thì tạo mới = theo "có lương" (như màn hình), sửa = giữ giá trị đang có
+                boolean hasBalanceCell = data.getRequiresBalance() != null && !data.getRequiresBalance().isBlank();
+                boolean requiresBalance = hasBalanceCell ? parseBool(data.getRequiresBalance(), true)
+                    : (entity != null ? entity.isRequiresBalance() : paid);
                 boolean active = parseBool(data.getActive(), true);
 
                 BigDecimal deduct;
@@ -169,6 +176,7 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
                     boolean same = entity.getName().equals(data.getName().trim())
                         && entity.getUnit() == unit
                         && entity.isPaid() == paid
+                        && entity.isRequiresBalance() == requiresBalance
                         && entity.isActive() == active
                         && entity.getDeductPerDay().compareTo(deduct) == 0;
                     if (same) {
@@ -182,6 +190,8 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
                         parts.add("unit: " + entity.getUnit() + " → " + unit);
                     if (entity.isPaid() != paid)
                         parts.add("paid: " + entity.isPaid() + " → " + paid);
+                    if (entity.isRequiresBalance() != requiresBalance)
+                        parts.add("requiresBalance: " + entity.isRequiresBalance() + " → " + requiresBalance);
                     if (entity.isActive() != active)
                         parts.add("active: " + entity.isActive() + " → " + active);
                     diffSummary = String.join(" | ", parts);
@@ -201,6 +211,7 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
                             .name(data.getName().trim())
                             .unit(unit)
                             .paid(paid)
+                            .requiresBalance(requiresBalance)
                             .deductPerDay(deduct)
                             .active(active)
                             .description(data.getDescription())
@@ -209,6 +220,7 @@ public class LeaveTypeDescriptor implements ExcelEntityDescriptor<LeaveTypeDescr
                         entity.setName(data.getName().trim());
                         entity.setUnit(unit);
                         entity.setPaid(paid);
+                        entity.setRequiresBalance(requiresBalance);
                         entity.setDeductPerDay(deduct);
                         entity.setActive(active);
                         if (data.getDescription() != null)

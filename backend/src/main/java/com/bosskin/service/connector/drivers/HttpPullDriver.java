@@ -54,7 +54,7 @@ public class HttpPullDriver implements TimeclockDriver {
     public SyncResult poll(SyncContext ctx) {
         if (ctx.mapping() == null) throw new ConnectorException("config");
         var r = pull.fetch(convert(ctx.config()), ctx.mapping(), ctx.secrets().get("password"), ctx.zone(), ctx.from(), ctx.now(), ctx.deadlineNanos());
-        return new SyncResult(r.punches(), r.truncated(), r.invalid());
+        return new SyncResult(r.punches(), r.truncated(), r.invalid(), r.lastAt());
     }
 
     @Override

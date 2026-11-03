@@ -523,6 +523,12 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
   double? _checkInLat;
   double? _checkInLng;
   int _checkInRadius = 100;
+  late final TextEditingController _checkInTol;
+  late final TextEditingController _checkOutTol;
+  int? _roundIn;
+  int? _roundOut;
+  int? _roundWork;
+  bool _customAtt = false;
 
   @override
   void initState() {
@@ -535,6 +541,13 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
     _checkInLat = n?.checkInLatitude;
     _checkInLng = n?.checkInLongitude;
     _checkInRadius = n?.checkInRadiusMeters ?? 100;
+    _checkInTol = TextEditingController(text: n?.checkInToleranceMinutes?.toString() ?? '');
+    _checkOutTol = TextEditingController(text: n?.checkOutToleranceMinutes?.toString() ?? '');
+    _roundIn = n?.roundingCheckInMinutes;
+    _roundOut = n?.roundingCheckOutMinutes;
+    _roundWork = n?.roundingWorkMinutes;
+    _customAtt = [n?.checkInToleranceMinutes, n?.checkOutToleranceMinutes, n?.roundingCheckInMinutes,
+      n?.roundingCheckOutMinutes, n?.roundingWorkMinutes].any((v) => v != null);
   }
 
   @override
@@ -542,6 +555,8 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
     _name.dispose();
     _code.dispose();
     _desc.dispose();
+    _checkInTol.dispose();
+    _checkOutTol.dispose();
     super.dispose();
   }
 
@@ -563,6 +578,12 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
       'checkInLatitude': _checkInLat,
       'checkInLongitude': _checkInLng,
       'checkInRadiusMeters': _checkInRadius,
+      'checkInToleranceMinutes': _customAtt ? int.tryParse(_checkInTol.text.trim()) : null,
+      'checkOutToleranceMinutes': _customAtt ? int.tryParse(_checkOutTol.text.trim()) : null,
+      'roundingCheckInMinutes': _customAtt ? _roundIn : null,
+      'roundingCheckOutMinutes': _customAtt ? _roundOut : null,
+      'roundingWorkMinutes': _customAtt ? _roundWork : null,
+      'attendanceSettingsSet': true,
     };
     try {
       if (widget.node == null) {
@@ -629,6 +650,71 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                   decoration: InputDecoration(labelText: s.descriptionLabel),
                   maxLines: 2,
                 ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _customAtt,
+                  onChanged: (v) => setState(() => _customAtt = v),
+                  title: Text(s.departmentAttendanceSettings),
+                ),
+                if (_customAtt) ...[
+                TextFormField(
+                  controller: _checkInTol,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                      labelText: s.uiCheckInToleranceMinutes,
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      hintText: s.departmentUseCompany),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _checkOutTol,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                      labelText: s.uiCheckOutToleranceMinutes,
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      hintText: s.departmentUseCompany),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int?>(
+                  initialValue: _roundIn,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: s.uiRoundCheckIn),
+                  items: const [null, 1, 5, 15, 30, 60]
+                      .map((v) => DropdownMenuItem<int?>(
+                            value: v,
+                            child: Text(v == null ? s.departmentUseCompany : s.uiMinutesValue('$v')),
+                          ))
+                      .toList(),
+                  onChanged: (v) => setState(() => _roundIn = v),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int?>(
+                  initialValue: _roundOut,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: s.uiRoundCheckOut),
+                  items: const [null, 1, 5, 15, 30, 60]
+                      .map((v) => DropdownMenuItem<int?>(
+                            value: v,
+                            child: Text(v == null ? s.departmentUseCompany : s.uiMinutesValue('$v')),
+                          ))
+                      .toList(),
+                  onChanged: (v) => setState(() => _roundOut = v),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int?>(
+                  initialValue: _roundWork,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: s.uiRoundWorkHours),
+                  items: const [null, 1, 5, 15, 30, 60]
+                      .map((v) => DropdownMenuItem<int?>(
+                            value: v,
+                            child: Text(v == null ? s.departmentUseCompany : s.uiMinutesValue('$v')),
+                          ))
+                      .toList(),
+                  onChanged: (v) => setState(() => _roundWork = v),
+                ),
+                ],
                 const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerLeft,

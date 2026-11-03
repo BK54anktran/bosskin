@@ -63,6 +63,7 @@ public class TimeclockPullService {
     public static final String SECRET_PURPOSE = "timeclock-pull";
     private static final ObjectMapper OM = new ObjectMapper();
     private static final Pattern HEADER_NAME = Pattern.compile("^[A-Za-z0-9-]{1,40}$");
+    private static final Pattern PARAM_NAME = Pattern.compile("^[A-Za-z0-9_.\\-\\[\\]]{1,40}$");
     private static final Set<String> FORBIDDEN_HEADERS = Set.of("host", "authorization", "content-length", "connection",
         "transfer-encoding", "cookie", "proxy-authorization", "upgrade");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(from|to|fromEpoch|toEpoch|username|password|token|page|offset|pageSize)}");
@@ -70,6 +71,10 @@ public class TimeclockPullService {
     private static final ZoneId SYSTEM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     public static final int DEFAULT_INTERVAL = 300;
     public static final int DEFAULT_WINDOW = 1440;
+    /** Hạn một yêu cầu HTTP (giây): 5–120, mặc định 20. */
+    public static final int DEFAULT_TIMEOUT = 20;
+    /** Số lần thử lại tức thì tối đa trong một lượt gọi. */
+    public static final int MAX_RETRIES = 3;
 
     private final TimeclockDeviceRepository deviceRepo;
     private final NetGuard net;
@@ -113,6 +118,20 @@ public class TimeclockPullService {
             }
             p.setHeaders(Map.copyOf(in.getHeaders()));
         }
+        if (in.getQueryParams() != null && !in.getQueryParams().isEmpty()) {
+            if (in.getQueryParams().size() > 10) throw bad("queryParams");
+            for (var e : in.getQueryParams().entrySet()) {
+                String k = e.getKey() == null ? "" : e.getKey().trim();
+                String v = e.getValue() == null ? "" : e.getValue();
+                if (!PARAM_NAME.matcher(k).matches() || v.length() > 300 || v.contains("\n") || v.contains("\r")) throw bad("queryParams");
+            }
+            p.setQueryParams(new java.util.TreeMap<>(in.getQueryParams()));
+        }
+        // Danh sách khoá: không gửi (null) = mặc định theo tên (apply() đã xử lý trường hợp màn hình cũ); luôn lưu dạng đầy đủ, chỉ tên còn tồn tại
+        p.setLockedHeaders(p.getHeaders() == null || p.getHeaders().isEmpty() ? null
+            : TimeclockConfigIo.lockedList(p.getHeaders().keySet(), in.getLockedHeaders(), true));
+        p.setLockedParams(p.getQueryParams() == null || p.getQueryParams().isEmpty() ? null
+            : TimeclockConfigIo.lockedList(p.getQueryParams().keySet(), in.getLockedParams(), false));
         if (in.getBody() != null && in.getBody().length() > 2000) throw bad("body");
         p.setBody(in.getBody() == null || in.getBody().isBlank() ? null : in.getBody());
         String auth = in.getAuthType() == null || in.getAuthType().isBlank() ? TimeclockPull.NONE : in.getAuthType().trim().toUpperCase(Locale.ROOT);
@@ -157,6 +176,12 @@ public class TimeclockPullService {
             p.setPageSize(in.getPageSize());
             p.setMaxPages(mp);
         }
+        int to = in.getTimeoutSeconds() == null ? DEFAULT_TIMEOUT : in.getTimeoutSeconds();
+        if (to < 5 || to > 120) throw bad("timeoutSeconds");
+        p.setTimeoutSeconds(to);
+        int rt = in.getMaxRetries() == null ? 0 : in.getMaxRetries();
+        if (rt < 0 || rt > MAX_RETRIES) throw bad("maxRetries");
+        p.setMaxRetries(rt);
         String pf = in.getPlaceholderFormat() == null || in.getPlaceholderFormat().isBlank() ? "yyyy-MM-dd'T'HH:mm:ss" : in.getPlaceholderFormat().trim();
         if (pf.length() > 60) throw bad("placeholderFormat");
         try { DateTimeFormatter.ofPattern(pf, Locale.ROOT); } catch (IllegalArgumentException e) { throw bad("placeholderFormat"); }
@@ -206,22 +231,77 @@ public class TimeclockPullService {
         }
     }
 
+    /**
+     * Màn hình gửi lại {@link TimeclockConfigIo#MARK} cho dòng header / tham số đang được khoá (giá trị không trả ra màn hình): thay bằng giá trị đã lưu
+     * cùng tên; không có giá trị cũ để giữ → 400. Màn hình cũ không gửi danh sách khoá: dòng đã có giữ trạng thái đã lưu, dòng mới theo mặc định.
+     */
+    static void restoreScreenMarks(TimeclockPull in, TimeclockPull old) {
+        in.setHeaders(restoreMap(in.getHeaders(), old == null ? null : old.getHeaders(), "headers"));
+        in.setQueryParams(restoreMap(in.getQueryParams(), old == null ? null : old.getQueryParams(), "queryParams"));
+        if (in.getLockedHeaders() == null && in.getHeaders() != null) {
+            in.setLockedHeaders(TimeclockConfigIo.lockedCompat(in.getHeaders().keySet(),
+                old == null || old.getHeaders() == null ? null : old.getHeaders().keySet(), old == null ? null : old.getLockedHeaders(), true));
+        }
+        if (in.getLockedParams() == null && in.getQueryParams() != null) {
+            in.setLockedParams(TimeclockConfigIo.lockedCompat(in.getQueryParams().keySet(),
+                old == null || old.getQueryParams() == null ? null : old.getQueryParams().keySet(), old == null ? null : old.getLockedParams(), false));
+        }
+    }
+
+    private static Map<String, String> restoreMap(Map<String, String> in, Map<String, String> old, String what) {
+        if (in == null) return null;
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        for (var e : in.entrySet()) {
+            String v = e.getValue();
+            if (TimeclockConfigIo.MARK.equals(v)) {
+                String prev = null;
+                if (old != null) for (var o : old.entrySet()) if (o.getKey().equalsIgnoreCase(e.getKey() == null ? "" : e.getKey().trim())) prev = o.getValue();
+                if (prev == null) throw bad(what);
+                v = prev;
+            }
+            out.put(e.getKey(), v);
+        }
+        return out;
+    }
+
+    /** Nơi gọi / tên đăng nhập có đổi không: đổi thì mật khẩu đã lưu không đi theo ({@link #apply}). */
+    public static boolean targetChanged(TimeclockPull old, TimeclockPull now) {
+        return !java.util.Objects.equals(
+            java.util.List.of(String.valueOf(old.getUrl()), String.valueOf(old.getLoginUrl()), String.valueOf(old.getUsername())),
+            java.util.List.of(String.valueOf(now.getUrl()), String.valueOf(now.getLoginUrl()), String.valueOf(now.getUsername())));
+    }
+
     /** Gắn cấu hình đã kiểm tra + mật khẩu đã mã hoá vào máy. Mật khẩu trống khi sửa = giữ mật khẩu cũ. */
     public void apply(TimeclockDevice d, TimeclockPull in) {
+        apply(d, in, false);
+    }
+
+    /**
+     * Như {@link #apply(TimeclockDevice, TimeclockPull)}; {@code allowMissingSecret} = true cho máy tạo / sửa từ gói AI hoặc Excel: kiểu xác thực
+     * cần mật khẩu mà chưa có thì vẫn lưu cấu hình (máy tắt, chờ người quản lý nhập mật khẩu ở màn hình; {@link TimeclockService} chặn bật khi còn thiếu).
+     */
+    public void apply(TimeclockDevice d, TimeclockPull in, boolean allowMissingSecret) {
+        TimeclockPull old = readPull(d.getPullJson());
+        restoreScreenMarks(in, old);
         TimeclockPull p = normalize(in);
         // Đổi nơi gọi (địa chỉ, địa chỉ đăng nhập, tên đăng nhập) mà không gửi mật khẩu mới thì bỏ mật khẩu cũ: không để mật khẩu đã lưu đi theo địa chỉ mới
-        TimeclockPull old = readPull(d.getPullJson());
+        // Màn hình cũ không biết tham số URL tuỳ chỉnh nên không gửi lại: không để lần lưu đó xoá mất (muốn xoá thì gửi đối tượng rỗng)
+        if (in.getQueryParams() == null && old != null) {
+            p.setQueryParams(old.getQueryParams());
+            p.setLockedParams(old.getLockedParams());
+        }
+        // Màn hình cũ không gửi hạn yêu cầu / số lần thử lại: giữ giá trị đã lưu
+        if (old != null && in.getTimeoutSeconds() == null && old.getTimeoutSeconds() != null) p.setTimeoutSeconds(old.getTimeoutSeconds());
+        if (old != null && in.getMaxRetries() == null && old.getMaxRetries() != null) p.setMaxRetries(old.getMaxRetries());
         boolean noPassword = p.getPassword() == null || p.getPassword().isEmpty();
-        if (old != null && noPassword && !java.util.Objects.equals(
-            java.util.List.of(String.valueOf(old.getUrl()), String.valueOf(old.getLoginUrl()), String.valueOf(old.getUsername())),
-            java.util.List.of(String.valueOf(p.getUrl()), String.valueOf(p.getLoginUrl()), String.valueOf(p.getUsername())))) {
+        if (old != null && noPassword && targetChanged(old, p)) {
             d.setPullSecret(null);
         }
         if (p.getPassword() != null && !p.getPassword().isEmpty()) {
             if (p.getPassword().length() > 300) throw bad("password");
             d.setPullSecret(SecretBox.encrypt(p.getPassword(), secret, SECRET_PURPOSE));
         }
-        if (!TimeclockPull.NONE.equals(p.getAuthType()) && d.getPullSecret() == null) throw bad("password");
+        if (!allowMissingSecret && !TimeclockPull.NONE.equals(p.getAuthType()) && d.getPullSecret() == null) throw bad("password");
         p.setPassword(null);
         d.setPullJson(writePull(p));
         d.setPullNextAt(sysNow().plusSeconds(p.getIntervalSeconds()));
@@ -236,7 +316,7 @@ public class TimeclockPullService {
     public static final long BUDGET_SECONDS = 60;
 
     /** Kết quả một lần gọi: lượt quẹt đọc được, có bị cắt không (chạm giới hạn trang / dòng / thời gian mà chưa hết dữ liệu), số dòng không đọc được. */
-    public record FetchResult(List<TimeclockPunchService.Incoming> punches, boolean truncated, int invalid) {}
+    public record FetchResult(List<TimeclockPunchService.Incoming> punches, boolean truncated, int invalid, LocalDateTime lastAt) {}
 
     /** Gọi máy theo cấu hình và đọc phản hồi. Ném {@link ConnectorException} khi lỗi. Không ghi gì vào CSDL. */
     public FetchResult fetch(TimeclockPull cfg, TimeclockMapping mapping, String password, ZoneId zone,
@@ -254,30 +334,34 @@ public class TimeclockPullService {
         if (password != null) vars.put("password", password);
 
         if (cfg.getLoginUrl() != null) {
-            vars.put("token", login(cfg, vars, password));
+            vars.put("token", login(cfg, vars, password, deadlineNanos));
         }
         int pageSize = cfg.getPageSize() == null ? 0 : cfg.getPageSize();
         int maxPages = pageSize == 0 ? 1 : (cfg.getMaxPages() == null ? 10 : cfg.getMaxPages());
         List<TimeclockMappingParser.Row> rows = new java.util.ArrayList<>();
+        LocalDateTime[] readLastAt = new LocalDateTime[1]; // giờ lớn nhất của MỌI bản ghi đọc được (kể cả bản ghi bị lọc loại)
         boolean truncated = false;
         for (int page = 1; page <= maxPages; page++) {
             vars.put("page", String.valueOf(page));
             vars.put("offset", String.valueOf((page - 1) * Math.max(pageSize, 0)));
             vars.put("pageSize", String.valueOf(pageSize));
-            URI uri = toUri(cfg.getUrl(), vars);
+            URI uri = toUri(cfg.getUrl(), vars, cfg.getQueryParams());
             net.check(uri);
             String method = cfg.getMethod() == null ? "GET" : cfg.getMethod();
             String body = cfg.getBody() == null ? null : substituteBody(cfg.getBody(), vars);
-            String text = send(uri, method, cfg, body, vars, password, null).body();
+            String text = sendWithRetry(uri, method, cfg, body, vars, password, deadlineNanos).body();
             List<TimeclockMappingParser.Row> got;
+            TimeclockMappingParser.Stats stats = new TimeclockMappingParser.Stats();
             try {
-                got = TimeclockMappingParser.parse(mapping, text, null, zone, MAX_ROWS_TOTAL);
+                got = TimeclockMappingParser.parse(mapping, text, null, null, zone, MAX_ROWS_TOTAL, stats);
             } catch (ResponseStatusException e) {
                 throw new ConnectorException("body_invalid");
             }
             rows.addAll(got);
-            if (pageSize == 0 || got.size() < pageSize) {
-                truncated = pageSize == 0 && got.size() >= MAX_ROWS_TOTAL;
+            if (stats.lastAt != null && (readLastAt[0] == null || stats.lastAt.isAfter(readLastAt[0]))) readLastAt[0] = stats.lastAt;
+            // Trang đầy tính theo số bản ghi ĐỌC ĐƯỢC (trước bộ lọc), không theo số còn lại sau lọc
+            if (pageSize == 0 || stats.read < pageSize) {
+                truncated = pageSize == 0 && stats.read >= MAX_ROWS_TOTAL;
                 break;
             }
             // trang đầy: còn có thể còn dữ liệu — hết số trang / dòng / thời gian thì tính là bị cắt
@@ -285,34 +369,71 @@ public class TimeclockPullService {
         }
         List<TimeclockPunchService.Incoming> punches = new java.util.ArrayList<>();
         int invalid = 0;
+        LocalDateTime lastAt = readLastAt[0];
         for (TimeclockMappingParser.Row r : rows) {
             if (r.valid()) punches.add(new TimeclockPunchService.Incoming(r.code(), r.at(), r.raw()));
             else invalid++;
         }
-        return new FetchResult(punches, truncated, invalid);
+        return new FetchResult(punches, truncated, invalid, lastAt);
     }
 
     private static final int MAX_ROWS_TOTAL = 20_000;
 
     private static URI toUri(String template, Map<String, String> vars) {
+        return toUri(template, vars, null);
+    }
+
+    /** Địa chỉ gọi: thay biến rồi nối tham số URL tuỳ chỉnh (tên và giá trị được mã hoá URL). */
+    static URI toUri(String template, Map<String, String> vars, Map<String, String> queryParams) {
         try {
-            return new URI(substitute(template, vars, true));
+            String base = substitute(template, vars, true);
+            if (queryParams != null && !queryParams.isEmpty()) {
+                int hash = base.indexOf('#');
+                String frag = hash >= 0 ? base.substring(hash) : "";
+                if (hash >= 0) base = base.substring(0, hash);
+                StringBuilder sb = new StringBuilder(base).append(base.contains("?") ? (base.endsWith("?") || base.endsWith("&") ? "" : "&") : "?");
+                boolean first = true;
+                for (var e : queryParams.entrySet()) {
+                    if (!first) sb.append('&');
+                    first = false;
+                    sb.append(URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)).append('=').append(encodeParamValue(e.getValue() == null ? "" : e.getValue(), vars));
+                }
+                base = sb.append(frag).toString();
+            }
+            return new URI(base);
         } catch (URISyntaxException e) {
             throw new ConnectorException("url");
         }
     }
 
+    /** Giá trị tham số URL: phần chữ viết thẳng VÀ giá trị thay vào từ biến đều được mã hoá URL (một dấu {@code &} hay {@code #} không làm vỡ tham số). */
+    private static String encodeParamValue(String template, Map<String, String> vars) {
+        Matcher m = PLACEHOLDER.matcher(template);
+        StringBuilder sb = new StringBuilder();
+        int last = 0;
+        while (m.find()) {
+            sb.append(URLEncoder.encode(template.substring(last, m.start()), StandardCharsets.UTF_8));
+            String v = vars.get(m.group(1));
+            sb.append(URLEncoder.encode(v == null ? m.group() : v, StandardCharsets.UTF_8));
+            last = m.end();
+        }
+        sb.append(URLEncoder.encode(template.substring(last), StandardCharsets.UTF_8));
+        return sb.toString();
+    }
+
     /** Bước đăng nhập: lấy token từ JSON phản hồi hoặc header phản hồi. */
-    private String login(TimeclockPull cfg, Map<String, String> vars, String password) {
+    private String login(TimeclockPull cfg, Map<String, String> vars, String password, long deadlineNanos) {
         URI uri = toUri(cfg.getLoginUrl(), vars);
         net.check(uri);
         String method = cfg.getLoginMethod() == null ? "POST" : cfg.getLoginMethod();
         String body = cfg.getLoginBody() == null ? null : substituteBody(cfg.getLoginBody(), vars);
         TimeclockPull loginCfg = new TimeclockPull();
         loginCfg.setAuthType(TimeclockPull.NONE);
+        loginCfg.setTimeoutSeconds(cfg.getTimeoutSeconds());
+        loginCfg.setMaxRetries(cfg.getMaxRetries());
         Http r;
         try {
-            r = send(uri, method, loginCfg, body, vars, password, null);
+            r = sendWithRetry(uri, method, loginCfg, body, vars, password, deadlineNanos);
         } catch (ConnectorException f) {
             throw new ConnectorException("login_" + f.code());
         }
@@ -325,8 +446,34 @@ public class TimeclockPullService {
 
     private record Http(String body, java.net.http.HttpHeaders headers) {}
 
+    /** Lỗi tạm thời đáng thử lại: không kết nối được, quá hạn, 429 và 5xx. Lỗi xác thực / cấu hình (401, 403, 404, dữ liệu sai) thì không. */
+    static boolean transientCode(String code) {
+        if ("connect".equals(code) || "timeout".equals(code) || "http_429".equals(code)) return true;
+        return code != null && code.startsWith("http_5");
+    }
+
+    /** Gọi một lần; lỗi tạm thời thì thử lại tối đa {@code maxRetries} lần, cách nhau 1 s, 2 s, 4 s… và không vượt hạn của cả lượt gọi. */
+    private Http sendWithRetry(URI uri, String method, TimeclockPull cfg, String body, Map<String, String> vars, String password, long deadlineNanos) {
+        int retries = cfg.getMaxRetries() == null ? 0 : Math.max(0, Math.min(MAX_RETRIES, cfg.getMaxRetries()));
+        for (int attempt = 0; ; attempt++) {
+            try {
+                return send(uri, method, cfg, body, vars, password, null);
+            } catch (ConnectorException f) {
+                long delayMs = 1000L << attempt;
+                if (attempt >= retries || !transientCode(f.code()) || System.nanoTime() + delayMs * 1_000_000L >= deadlineNanos) throw f;
+                try {
+                    Thread.sleep(delayMs);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new ConnectorException("interrupted");
+                }
+            }
+        }
+    }
+
     private Http send(URI uri, String method, TimeclockPull cfg, String body, Map<String, String> vars, String password, String digestChallenge) {
-        HttpRequest.Builder b = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(20));
+        int timeout = cfg.getTimeoutSeconds() == null ? DEFAULT_TIMEOUT : cfg.getTimeoutSeconds();
+        HttpRequest.Builder b = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(timeout));
         if (cfg.getHeaders() != null) cfg.getHeaders().forEach((k, v) -> b.header(k, substitute(v, vars, false)));
         String auth = cfg.getAuthType();
         if (TimeclockPull.BASIC.equals(auth)) {

@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://bosskin.io.vn/</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-10-31</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/en/</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-10-31</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/cham-cong-bang-gps/</loc>
@@ -49,27 +49,59 @@
     <lastmod>2026-10-30</lastmod>
   </url>
   <url>
+    <loc>https://bosskin.io.vn/kpi-tuy-bien-tinh-luong/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/en/custom-kpi-payroll/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/luong-theo-san-pham/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/en/piece-rate-payroll/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/quy-trinh-duyet-tu-tao/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/en/custom-approval-workflows/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/ket-noi-may-cham-cong/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/en/connect-time-clock-devices/</loc>
+    <lastmod>2026-10-31</lastmod>
+  </url>
+  <url>
     <loc>https://bosskin.io.vn/help/</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/bat-dau.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/thong-tin-ca-nhan.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/cham-cong-ca-nhan.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-checkin.jpg</video:thumbnail_loc>
       <video:title>Màn Check-in / Check-out — hướng dẫn BossKin</video:title>
       <video:description>Màn Check-in / Check-out. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Chấm công của tôi».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-checkin.mp4</video:content_loc>
       <video:duration>18</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
@@ -79,57 +111,57 @@
       <video:description>Gửi yêu cầu chấm công. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Chấm công của tôi».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-yeu-cau-cham-cong.mp4</video:content_loc>
       <video:duration>38</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/nghi-phep-ca-nhan.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-nghi-phep-tao-don.jpg</video:thumbnail_loc>
       <video:title>Xem số phép còn lại và tạo đơn nghỉ — hướng dẫn BossKin</video:title>
       <video:description>Xem số phép còn lại và tạo đơn nghỉ. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Xin nghỉ phép».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-nghi-phep-tao-don.mp4</video:content_loc>
       <video:duration>59</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/doi-ca.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/phieu-luong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/duyet-cho-nhom.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-duyet-nhom.jpg</video:thumbnail_loc>
       <video:title>Quản lý trực tiếp duyệt cho nhóm — hướng dẫn BossKin</video:title>
       <video:description>Quản lý trực tiếp duyệt cho nhóm. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Duyệt cho nhóm (quản lý trực tiếp)».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-duyet-nhom.mp4</video:content_loc>
       <video:duration>44</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/cham-cong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-cham-cong-bang-cong.jpg</video:thumbnail_loc>
       <video:title>Xem bảng công theo ngày, theo tháng và duyệt cả kỳ — hướng dẫn BossKin</video:title>
       <video:description>Xem bảng công theo ngày, theo tháng và duyệt cả kỳ. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Bảng công, duyệt và khoá kỳ».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-cham-cong-bang-cong.mp4</video:content_loc>
       <video:duration>74</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
@@ -139,21 +171,21 @@
       <video:description>Duyệt yêu cầu chấm công. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Bảng công, duyệt và khoá kỳ».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-duyet-yeu-cau-cham-cong.mp4</video:content_loc>
       <video:duration>27</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/ca-lam.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-ca-lam-tao-ca.jpg</video:thumbnail_loc>
       <video:title>Tạo ca làm mới — hướng dẫn BossKin</video:title>
       <video:description>Tạo ca làm mới. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Ca làm và phân ca».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-ca-lam-tao-ca.mp4</video:content_loc>
       <video:duration>54</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
@@ -163,119 +195,119 @@
       <video:description>Điền nhanh ca trên lưới phân công. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Ca làm và phân ca».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-ca-lam-phan-cong.mp4</video:content_loc>
       <video:duration>40</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/nghi-phep-quan-ly.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-duyet-nghi-phep.jpg</video:thumbnail_loc>
       <video:title>Duyệt đơn nghỉ phép — hướng dẫn BossKin</video:title>
       <video:description>Duyệt đơn nghỉ phép. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Quản lý nghỉ phép».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-duyet-nghi-phep.mp4</video:content_loc>
       <video:duration>23</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/nhan-vien.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-nhan-vien-them.jpg</video:thumbnail_loc>
       <video:title>Thêm nhân viên mới và tìm lại hồ sơ — hướng dẫn BossKin</video:title>
       <video:description>Thêm nhân viên mới và tìm lại hồ sơ. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Nhân viên và sơ đồ tổ chức».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-nhan-vien-them.mp4</video:content_loc>
       <video:duration>89</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/phong-ban.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/hop-dong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-hop-dong-tao.jpg</video:thumbnail_loc>
       <video:title>Tạo hợp đồng lao động — hướng dẫn BossKin</video:title>
       <video:description>Tạo hợp đồng lao động. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Hợp đồng lao động».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-hop-dong-tao.mp4</video:content_loc>
       <video:duration>72</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/tai-lieu.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/bang-luong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-bang-luong-tao-phieu.jpg</video:thumbnail_loc>
       <video:title>Tạo phiếu lương, xem chi tiết, duyệt và thanh toán — hướng dẫn BossKin</video:title>
       <video:description>Tạo phiếu lương, xem chi tiết, duyệt và thanh toán. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Bảng lương».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-bang-luong-tao-phieu.mp4</video:content_loc>
       <video:duration>121</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/tong-quan-bao-cao.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/phan-quyen.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-phan-quyen-vai-tro.jpg</video:thumbnail_loc>
       <video:title>Tạo vai trò và chọn quyền hạn — hướng dẫn BossKin</video:title>
       <video:description>Tạo vai trò và chọn quyền hạn. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Phân quyền và người dùng».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-phan-quyen-vai-tro.mp4</video:content_loc>
       <video:duration>70</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/import-export.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/nhat-ky.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/cai-dat.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/quan-tri-he-thong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/quy-trinh.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-quy-trinh-gui-don.jpg</video:thumbnail_loc>
       <video:title>Gửi đơn theo mẫu — hướng dẫn BossKin</video:title>
       <video:description>Gửi đơn theo mẫu. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Quy trình tự tạo (mẫu đơn và chuỗi duyệt)».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-quy-trinh-gui-don.mp4</video:content_loc>
       <video:duration>43</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
@@ -285,21 +317,21 @@
       <video:description>Duyệt đơn quy trình. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «Quy trình tự tạo (mẫu đơn và chuỗi duyệt)».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-quy-trinh-duyet-don.mp4</video:content_loc>
       <video:duration>43</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/kpi.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
     <video:video>
       <video:thumbnail_loc>https://bosskin.io.vn/help/video/v-kpi-dung-bo.jpg</video:thumbnail_loc>
       <video:title>Xem và sửa bộ KPI — hướng dẫn BossKin</video:title>
       <video:description>Xem và sửa bộ KPI. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «KPI tuỳ biến».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-kpi-dung-bo.mp4</video:content_loc>
       <video:duration>53</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
@@ -309,7 +341,7 @@
       <video:description>Gán nhân viên (chọn nhiều người) và đặt mục tiêu. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «KPI tuỳ biến».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-kpi-ap-dung.mp4</video:content_loc>
       <video:duration>54</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
@@ -319,121 +351,121 @@
       <video:description>Xem kết quả, thêm bản ghi. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, thuộc trang trợ giúp «KPI tuỳ biến».</video:description>
       <video:content_loc>https://bosskin.io.vn/help/video/v-kpi-ghi-ban-ghi.mp4</video:content_loc>
       <video:duration>79</video:duration>
-      <video:publication_date>2026-10-28</video:publication_date>
+      <video:publication_date>2026-10-28T09:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/san-luong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/cau-hoi.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/bat-dau.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/thong-tin-ca-nhan.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/cham-cong-ca-nhan.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/nghi-phep-ca-nhan.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/doi-ca.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/phieu-luong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/duyet-cho-nhom.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/cham-cong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/ca-lam.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/nghi-phep-quan-ly.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/nhan-vien.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/phong-ban.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/hop-dong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/tai-lieu.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/bang-luong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/tong-quan-bao-cao.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/phan-quyen.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/import-export.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/nhat-ky.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/cai-dat.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/quan-tri-he-thong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/quy-trinh.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/kpi.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/san-luong.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/cau-hoi.html</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-11-02</lastmod>
   </url>
 </urlset>

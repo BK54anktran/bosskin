@@ -117,6 +117,12 @@ def nav(pages, current):
     return '\n'.join(parts)
 
 
+def iso_datetime(d):
+    """Google Videos yêu cầu uploadDate có giờ + múi giờ (ISO 8601): ngày trần `2026-10-28` → `2026-10-28T09:00:00+07:00`."""
+    d = str(d).strip()
+    return d + 'T09:00:00+07:00' if re.fullmatch(r'\d{4}-\d{2}-\d{2}', d) else d
+
+
 def video_info(page_title, v):
     """Tiêu đề + mô tả + URL tuyệt đối của một clip nhúng (dùng chung cho JSON-LD và sitemap video)."""
     cap = re.sub(r'^Video:\s*', '', v['cap']).strip()
@@ -126,7 +132,7 @@ def video_info(page_title, v):
             'desc': (f'{cap}. Video hướng dẫn thao tác trực tiếp trên ứng dụng BossKin, có phụ đề tiếng Việt, '
                      f'thuộc trang trợ giúp «{page_title}».')[:2000],
             'content': f'{SITE}/help/video/{v["id"]}.mp4', 'thumb': f'{SITE}/help/video/{v["id"]}.jpg',
-            'duration': m.get('duration'), 'date': m.get('uploadDate', '2026-10-28')}
+            'duration': m.get('duration'), 'date': iso_datetime(m.get('uploadDate', '2026-10-28'))}
 
 
 def video_jsonld(page_title, slug, videos):
@@ -237,6 +243,7 @@ def page(title, body, pages, current, desc, aside='', videos=()):
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+{chrome.THEME_SCRIPT}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title or INDEX_TITLE[LANG])} · Trợ giúp BossKin</title>
 <meta name="description" content="{html.escape(desc)}">
@@ -254,7 +261,7 @@ def page(title, body, pages, current, desc, aside='', videos=()):
   <button class="menu-btn" aria-label="Mở menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
   <a class="brand" href="../" title="Về trang chủ BossKin"><img class="logo" src="img/logo-80.png" width="38" height="38" alt="">BossKin</a>
   <nav class="links">{chrome.help_nav("vi")}</nav>
-  <div class="actions">@@SW@@<a class="btn-login js-app" href="https://app.bosskin.io.vn/login" hidden>Đăng nhập</a></div>
+  <div class="actions">{chrome.theme_button(LANG)}@@SW@@<a class="btn-login js-app" href="https://app.bosskin.io.vn/login" hidden>Đăng nhập</a></div>
 </div></header>
 <div class="wrap">
 <nav class="side"><div class="side-site">{chrome.help_side("vi")}</div>{'' if current == 'index' else SEARCH_BOX}{nav(pages, current)}</nav>

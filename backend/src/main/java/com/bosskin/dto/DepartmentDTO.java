@@ -30,6 +30,8 @@ public class DepartmentDTO {
         private Integer roundingCheckInMinutes;
         private Integer roundingCheckOutMinutes;
         private Integer roundingWorkMinutes;
+        /** true = ghi đè cả 5 giá trị chấm công (null = bỏ, dùng của phòng cha / công ty); thiếu = giữ như cũ (app cũ). */
+        private Boolean attendanceSettingsSet;
     }
 
     @Data
@@ -71,6 +73,11 @@ public class DepartmentDTO {
         private Double checkInLatitude;
         private Double checkInLongitude;
         private Integer checkInRadiusMeters;
+        private Integer checkInToleranceMinutes;
+        private Integer checkOutToleranceMinutes;
+        private Integer roundingCheckInMinutes;
+        private Integer roundingCheckOutMinutes;
+        private Integer roundingWorkMinutes;
     }
 
     @Data
@@ -82,6 +89,12 @@ public class DepartmentDTO {
         private String checkInLatitude;
         private String checkInLongitude;
         private String checkInRadiusMeters;
+        /** Chấm công theo phòng ban: ô trống = giữ nguyên, "-" = bỏ (dùng của phòng cha / công ty). */
+        private String checkInToleranceMinutes;
+        private String checkOutToleranceMinutes;
+        private String roundingCheckInMinutes;
+        private String roundingCheckOutMinutes;
+        private String roundingWorkMinutes;
         /** "x", "X", "1", "true" → xóa phòng ban này */
         private String delete;
 

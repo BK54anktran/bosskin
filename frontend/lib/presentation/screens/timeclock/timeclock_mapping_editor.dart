@@ -80,6 +80,8 @@ class _TimeclockMappingEditorState extends State<TimeclockMappingEditor> {
     final formats = [
       const DropdownMenuItem(value: 'JSON', child: Text('JSON')),
       const DropdownMenuItem(value: 'CSV', child: Text('CSV')),
+      const DropdownMenuItem(value: 'XML', child: Text('XML')),
+      const DropdownMenuItem(value: 'TEXT', child: Text('TEXT')),
       if (widget.allowQuery) DropdownMenuItem(value: 'QUERY', child: Text(s.timeclockMapFormatQuery)),
     ];
     final timeFormats = [
@@ -95,7 +97,7 @@ class _TimeclockMappingEditorState extends State<TimeclockMappingEditor> {
         items: formats,
         onChanged: (v) => setState(() => _m.format = v ?? _m.format),
       ),
-      if (_m.format == 'JSON') ...[
+      if (_m.format == 'JSON' || _m.format == 'XML') ...[
         const SizedBox(height: 12),
         TextField(
           controller: _records,
@@ -103,20 +105,33 @@ class _TimeclockMappingEditorState extends State<TimeclockMappingEditor> {
           onChanged: (v) => _m.recordsPath = v,
         ),
       ],
-      if (_m.format == 'CSV') ...[
+      if (_m.format == 'TEXT') ...[
+        const SizedBox(height: 12),
+        AppDropdown<String>(
+          value: _m.textLayout ?? 'KEYVALUE',
+          label: s.timeclockMapTextLayout,
+          items: [
+            DropdownMenuItem(value: 'KEYVALUE', child: Text(s.timeclockMapTextKeyValue)),
+            DropdownMenuItem(value: 'FIXED', child: Text(s.timeclockMapTextFixed)),
+          ],
+          onChanged: (v) => setState(() => _m.textLayout = v),
+        ),
+      ],
+      if (_m.format == 'CSV' || (_m.format == 'TEXT' && (_m.textLayout ?? 'KEYVALUE') == 'KEYVALUE')) ...[
         const SizedBox(height: 12),
         TextField(
           controller: _delimiter,
           decoration: InputDecoration(labelText: s.timeclockMapDelimiter, hintText: ', ; \\t WS'),
           onChanged: (v) => _m.delimiter = v == '\\t' ? '\t' : v,
         ),
+      ],
+      if (_m.format == 'CSV')
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _m.hasHeader,
           onChanged: (v) => setState(() => _m.hasHeader = v),
           title: Text(s.timeclockMapHasHeader),
         ),
-      ],
       const SizedBox(height: 12),
       TextField(controller: _code, decoration: InputDecoration(labelText: s.timeclockMapCodeField), onChanged: (v) => _m.codeField = v),
       const SizedBox(height: 12),

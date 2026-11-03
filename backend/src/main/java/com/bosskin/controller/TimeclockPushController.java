@@ -44,7 +44,21 @@ public class TimeclockPushController {
         Map<String, String> params = new LinkedHashMap<>(query(req.getQueryString()));
         String type = req.getContentType();
         if (type != null && type.toLowerCase().contains("application/x-www-form-urlencoded")) params.putAll(query(text));
-        return generic.push(device, text, params);
+        return generic.push(device, text, params, headers(req));
+    }
+
+    /** Header của yêu cầu cho cách đọc dữ liệu (trường dạng {@code header:Tên}); bỏ các header mang bí mật, giới hạn số lượng và độ dài. */
+    private static Map<String, String> headers(HttpServletRequest req) {
+        Map<String, String> out = new LinkedHashMap<>();
+        var names = req.getHeaderNames();
+        while (names != null && names.hasMoreElements() && out.size() < 50) {
+            String n = names.nextElement();
+            String l = n.toLowerCase();
+            if (l.equals("authorization") || l.equals("cookie") || l.equals("proxy-authorization") || l.equals("x-timeclock-token")) continue;
+            String v = req.getHeader(n);
+            if (v != null && v.length() <= 300) out.put(n, v);
+        }
+        return out;
     }
 
     private static String headerToken(HttpServletRequest req) {

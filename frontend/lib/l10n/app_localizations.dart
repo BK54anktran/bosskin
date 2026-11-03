@@ -8549,6 +8549,12 @@ abstract class AppLocalizations {
   /// **'Bỏ qua ngày lễ (không xếp ca vào ngày nghỉ lễ)'**
   String get rotationSkipHolidays;
 
+  /// No description provided for @rotationSkipRestDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua ngày nghỉ theo lịch làm việc (không tính vào chuỗi ca)'**
+  String get rotationSkipRestDays;
+
   /// No description provided for @standardDaysFromCalendar.
   ///
   /// In vi, this message translates to:
@@ -14580,6 +14586,156 @@ abstract class AppLocalizations {
   /// **'WebSocket (nhận tin liên tục)'**
   String get timeclockTplWebSocket;
 
+  /// No description provided for @timeclockTplSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'TCP / UDP (gửi lệnh, đọc phản hồi)'**
+  String get timeclockTplSocket;
+
+  /// No description provided for @timeclockVendorSocket.
+  ///
+  /// In vi, this message translates to:
+  /// **'TCP / UDP'**
+  String get timeclockVendorSocket;
+
+  /// No description provided for @timeclockPullErrEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy không trả dữ liệu'**
+  String get timeclockPullErrEmpty;
+
+  /// No description provided for @timeclockMapTextLayout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu văn bản'**
+  String get timeclockMapTextLayout;
+
+  /// No description provided for @timeclockMapTextKeyValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cặp khoá=giá trị'**
+  String get timeclockMapTextKeyValue;
+
+  /// No description provided for @timeclockMapTextFixed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cột cố định (a-b)'**
+  String get timeclockMapTextFixed;
+
+  /// No description provided for @timeclockPullTimeout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn yêu cầu (giây)'**
+  String get timeclockPullTimeout;
+
+  /// No description provided for @timeclockPullRetries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại (lần)'**
+  String get timeclockPullRetries;
+
+  /// No description provided for @timeclockFieldRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lệnh gửi'**
+  String get timeclockFieldRequest;
+
+  /// No description provided for @timeclockFieldReadUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ký tự kết thúc'**
+  String get timeclockFieldReadUntil;
+
+  /// No description provided for @timeclockFieldProtocol.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao thức'**
+  String get timeclockFieldProtocol;
+
+  /// No description provided for @timeclockSyncHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử đồng bộ'**
+  String get timeclockSyncHistory;
+
+  /// No description provided for @timeclockSyncEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lần đồng bộ nào'**
+  String get timeclockSyncEmpty;
+
+  /// No description provided for @timeclockSyncOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành công'**
+  String get timeclockSyncOk;
+
+  /// No description provided for @timeclockSyncFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get timeclockSyncFailed;
+
+  /// No description provided for @timeclockSyncManual.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thủ công'**
+  String get timeclockSyncManual;
+
+  /// No description provided for @timeclockSyncAuto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự động'**
+  String get timeclockSyncAuto;
+
+  /// No description provided for @timeclockSyncReceived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận {n}'**
+  String timeclockSyncReceived(int n);
+
+  /// No description provided for @timeclockSyncApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng {n}'**
+  String timeclockSyncApplied(int n);
+
+  /// No description provided for @timeclockSyncExisting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có {n}'**
+  String timeclockSyncExisting(int n);
+
+  /// No description provided for @timeclockSyncDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng {n}'**
+  String timeclockSyncDuplicate(int n);
+
+  /// No description provided for @timeclockSyncUnmapped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gán {n}'**
+  String timeclockSyncUnmapped(int n);
+
+  /// No description provided for @timeclockSyncRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối {n}'**
+  String timeclockSyncRejected(int n);
+
+  /// No description provided for @timeclockSyncInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được {n}'**
+  String timeclockSyncInvalid(int n);
+
+  /// No description provided for @timeclockTplZkbioJwt.
+  ///
+  /// In vi, this message translates to:
+  /// **'ZKBio Time (đăng nhập JWT)'**
+  String get timeclockTplZkbioJwt;
+
   /// No description provided for @timeclockTplMqtt.
   ///
   /// In vi, this message translates to:
@@ -14805,8 +14961,38 @@ abstract class AppLocalizations {
   /// No description provided for @timeclockPullHeaders.
   ///
   /// In vi, this message translates to:
-  /// **'Header (mỗi dòng: Tên: giá trị)'**
+  /// **'Header'**
   String get timeclockPullHeaders;
+
+  /// No description provided for @timeclockPullQueryParams.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham số URL'**
+  String get timeclockPullQueryParams;
+
+  /// No description provided for @keyValueName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên'**
+  String get keyValueName;
+
+  /// No description provided for @keyValueLock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo vệ giá trị (khoá)'**
+  String get keyValueLock;
+
+  /// No description provided for @keyValueUnlock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang được bảo vệ — bấm để mở khoá'**
+  String get keyValueUnlock;
+
+  /// No description provided for @keyValueValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị'**
+  String get keyValueValue;
 
   /// No description provided for @timeclockPullBody.
   ///
@@ -15545,6 +15731,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đơn giá theo khung giờ'**
   String get excelModuleBandRate;
+
+  /// No description provided for @departmentUseCompany.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo phòng cha / công ty'**
+  String get departmentUseCompany;
+
+  /// No description provided for @departmentAttendanceSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt riêng chấm công cho phòng ban'**
+  String get departmentAttendanceSettings;
 }
 
 class _AppLocalizationsDelegate

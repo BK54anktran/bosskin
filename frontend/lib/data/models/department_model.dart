@@ -13,6 +13,11 @@ class DepartmentNode {
   final double? checkInLatitude;
   final double? checkInLongitude;
   final int checkInRadiusMeters;
+  final int? checkInToleranceMinutes;
+  final int? checkOutToleranceMinutes;
+  final int? roundingCheckInMinutes;
+  final int? roundingCheckOutMinutes;
+  final int? roundingWorkMinutes;
 
   const DepartmentNode({
     required this.id,
@@ -29,6 +34,11 @@ class DepartmentNode {
     this.checkInLatitude,
     this.checkInLongitude,
     this.checkInRadiusMeters = 100,
+    this.checkInToleranceMinutes,
+    this.checkOutToleranceMinutes,
+    this.roundingCheckInMinutes,
+    this.roundingCheckOutMinutes,
+    this.roundingWorkMinutes,
   });
 
   factory DepartmentNode.fromJson(Map<String, dynamic> j) => DepartmentNode(
@@ -48,6 +58,11 @@ class DepartmentNode {
         checkInLatitude: (j['checkInLatitude'] as num?)?.toDouble(),
         checkInLongitude: (j['checkInLongitude'] as num?)?.toDouble(),
         checkInRadiusMeters: (j['checkInRadiusMeters'] as num?)?.toInt() ?? 100,
+        checkInToleranceMinutes: (j['checkInToleranceMinutes'] as num?)?.toInt(),
+        checkOutToleranceMinutes: (j['checkOutToleranceMinutes'] as num?)?.toInt(),
+        roundingCheckInMinutes: (j['roundingCheckInMinutes'] as num?)?.toInt(),
+        roundingCheckOutMinutes: (j['roundingCheckOutMinutes'] as num?)?.toInt(),
+        roundingWorkMinutes: (j['roundingWorkMinutes'] as num?)?.toInt(),
       );
 }
 
@@ -170,4 +185,17 @@ class PositionImportDiff {
             .toList(),
         warnings: (j['warnings'] as List? ?? []).cast<String>(),
       );
+}
+
+/// Id của phòng ban [id] và mọi phòng ban con cháu của nó (để lọc nhân viên theo cả nhánh).
+Set<int> departmentWithChildren(List<DepartmentFlat> departments, int id) {
+  final out = {id};
+  var added = true;
+  while (added) {
+    added = false;
+    for (final d in departments) {
+      if (d.parentId != null && out.contains(d.parentId) && out.add(d.id)) added = true;
+    }
+  }
+  return out;
 }

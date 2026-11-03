@@ -79,34 +79,38 @@ class _UniversalImportPreviewDialogState
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     return AlertDialog(
-      title: Row(children: [
-        const Icon(Icons.preview_outlined, size: 20),
-        const SizedBox(width: 8),
-        Text(s.importPreviewTitle),
-        const Spacer(),
-        if (_totalCreate > 0) ...[
-          _Chip('$_totalCreate ${s.importPreviewCreate}', Colors.green),
-          const SizedBox(width: 4),
-        ],
-        if (_totalMerge > 0) ...[
-          _Chip('$_totalMerge ${s.importPreviewMerge}', Colors.blue),
-          const SizedBox(width: 4),
-        ],
-        if (_totalUpdate > 0) ...[
-          _Chip('$_totalUpdate ${s.importPreviewUpdate}', Colors.orange),
-          const SizedBox(width: 4),
-        ],
-        if (_totalDelete > 0) ...[
-          _Chip('$_totalDelete ${s.importPreviewDelete}', Colors.red),
-          const SizedBox(width: 4),
-        ],
-        if (_totalWarn > 0) ...[
-          _Chip('$_totalWarn ${s.importPreviewWarn}', Colors.orange),
-          const SizedBox(width: 4),
-        ],
-        if (_totalError > 0)
-          _Chip(s.excelImportResultError(_totalError), Colors.red.shade900),
-      ]),
+      title: Builder(builder: (context) {
+        final wide = MediaQuery.of(context).size.width >= 760;
+        final chips = <Widget>[
+          if (_totalCreate > 0) _Chip('$_totalCreate ${s.importPreviewCreate}', Colors.green),
+          if (_totalMerge > 0) _Chip('$_totalMerge ${s.importPreviewMerge}', Colors.blue),
+          if (_totalUpdate > 0) _Chip('$_totalUpdate ${s.importPreviewUpdate}', Colors.orange),
+          if (_totalDelete > 0) _Chip('$_totalDelete ${s.importPreviewDelete}', Colors.red),
+          if (_totalWarn > 0) _Chip('$_totalWarn ${s.importPreviewWarn}', Colors.orange),
+          if (_totalError > 0) _Chip(s.excelImportResultError(_totalError), Colors.red.shade900),
+        ];
+        final titleRow = Row(children: [
+          const Icon(Icons.preview_outlined, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(s.importPreviewTitle)),
+        ]);
+        if (wide) {
+          return Row(children: [
+            const Icon(Icons.preview_outlined, size: 20),
+            const SizedBox(width: 8),
+            Text(s.importPreviewTitle),
+            const Spacer(),
+            for (final chip in chips) ...[chip, const SizedBox(width: 4)],
+          ]);
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          titleRow,
+          if (chips.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(spacing: 4, runSpacing: 4, children: chips),
+          ],
+        ]);
+      }),
       content: SizedBox(
         width: 680,
         height: 520,
@@ -436,8 +440,8 @@ class _DiffTile extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: 0.2)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Header row: số dòng + identifier
-          Row(children: [
+          // Header row: số dòng + identifier (lỗi / cảnh báo dài thì xuống dòng, không cắt)
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${s.importPreviewRow} ${diff.rowNum}',
                 style: TextStyle(
                     fontSize: 10,
@@ -453,8 +457,7 @@ class _DiffTile extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: isWarning ? const Color(0xFFB45309) : Colors.red),
-                      overflow: TextOverflow.ellipsis)),
+                          color: isWarning ? const Color(0xFFB45309) : Colors.red))),
             ],
           ]),
           // Change rows

@@ -33,8 +33,12 @@ public class TimeclockDTO {
         private LocalDateTime pullLastAt;
         /** Mã lỗi lần gọi gần nhất ({@code http_401}, {@code timeout}, {@code connect}…); null = thành công. */
         private String pullLastError;
+        /** Số lần đồng bộ lỗi liên tiếp (0 = lần gần nhất thành công). */
+        private int consecutiveFailures;
         /** Máy loại chung: đã có mã bí mật nhận dữ liệu. */
         private boolean hasToken;
+        /** Còn thiếu bí mật để bật máy (suy ra từ dữ liệu): HTTP_PULL có kiểu xác thực mà chưa có mật khẩu / token, hoặc máy loại chung chưa có mã nhận dữ liệu. Máy tạo từ gói AI / Excel thường ở trạng thái này. */
+        private boolean pendingSecret;
         /** Cấu hình riêng của driver (ZK_TCP, WEBSOCKET, MQTT…) — KHÔNG có bí mật; chỉ người quản lý mới thấy. */
         private com.fasterxml.jackson.databind.JsonNode driverConfig;
         /** Tên các bí mật đã lưu (vd. {@code commKey}) — không bao giờ trả giá trị. */
@@ -139,6 +143,9 @@ public class TimeclockDTO {
         private TimeclockMapping mapping;
         @NotNull @Size(max = 65536)
         private String sample;
+        /** Header giả định của yêu cầu máy đẩy lên (cho trường dạng {@code header:Tên}); tối đa 30 header. */
+        @Size(max = 30)
+        private java.util.Map<String, String> headers;
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor

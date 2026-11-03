@@ -196,14 +196,26 @@ public class ConnectorRuntime {
             // Bị cắt: mốc chỉ tới lượt mới nhất đã đọc (lần sau lấy tiếp); không thì tới bây giờ
             LocalDateTime cursor = nowLocal;
             if (r.truncated()) {
-                cursor = r.punches().stream().map(Incoming::at).max(Comparator.naturalOrder()).orElse(from);
+                // Lần sau đọc tiếp từ ĐÚNG giờ cuối đã đọc (cộng phần gối để trừ lại, không lùi về trong vùng gối); giờ cuối lấy theo mọi dòng đọc được,
+                // kể cả dòng không dùng được, để trang toàn dòng không phải chấm công không làm mốc đứng yên.
+                LocalDateTime last = r.lastAt() != null ? r.lastAt()
+                    : r.punches().stream().map(Incoming::at).max(Comparator.naturalOrder()).orElse(from);
+                cursor = last.plusMinutes(OVERLAP_MINUTES);
             }
             deviceRepo.recordSync(d.getId(), attempt, r.truncated() ? "truncated" : null, true, attempt.plusSeconds(interval), cursor, nowLocal);
             if (r.truncated()) lastTruncated.put(d.getId(), Boolean.TRUE);
             return res;
         } catch (ConnectorException f) {
-            deviceRepo.recordSync(d.getId(), attempt, f.code(), false, attempt.plusSeconds(interval), null, null);
+            // lỗi: gọi lại sớm hơn một chu kỳ, lùi dần theo số lần lỗi liên tiếp (lần lỗi này chưa được tính vào d.getPullFailCount())
+            int fresh = deviceRepo.findById(d.getId()).map(TimeclockDevice::getPullFailCount).orElse(0) + 1;
+            deviceRepo.recordSync(d.getId(), attempt, f.code(), false, attempt.plusSeconds(retryDelaySeconds(fresh, interval)), null, null);
             throw f;
         }
+    }
+
+    /** Chờ bao lâu sau lần lỗi thứ {@code failures} liên tiếp: 30 giây, 60, 120… nhưng không quá một chu kỳ gọi bình thường. */
+    public static int retryDelaySeconds(int failures, int intervalSeconds) {
+        long d = 30L << Math.max(0, Math.min(failures - 1, 20));
+        return (int) Math.max(1, Math.min(d, Math.max(30, intervalSeconds)));
     }
 }

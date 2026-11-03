@@ -84,6 +84,7 @@ final class DescriptorSection implements AiPackSection {
                 .append(cell(c.example())).append(" | ").append(cell(c.note())).append(" |\n");
         }
         md.append('\n');
+        if (GUIDE_TYPES.contains(type)) md.append(AppText.msgIn(loc, "aipack.guide." + type)).append("\n\n");
         if (!canView) {
             md.append(AppText.msgIn(loc, "aipack.noViewPermission")).append("\n\n");
             return;
@@ -103,60 +104,45 @@ final class DescriptorSection implements AiPackSection {
     }
 
     /** Một dòng ví dụ (khoá cột → ví dụ) cho phần "Định dạng trả về". */
-    Map<String, String> exampleRow(Locale loc) {
-        Map<String, String> o = new LinkedHashMap<>();
+    Map<String, Object> exampleRow(Locale loc) {
+        Map<String, Object> o = new LinkedHashMap<>();
         for (UniversalExcelService.TableColumn c : excel.exportTable(desc.type(), 0L, 0L, Map.of(), loc, false, true, 0).columns()) {
             if (c.importable() && !c.example().isEmpty()) o.put(c.key(), c.example());
         }
+        unpackJsonCells(o);
         return o;
     }
 
     private static final Set<String> SENSITIVE_KEYS = Set.of("dependent.taxCode", "dependent.identityNo", "employee.identityCard",
         "employee.bankAccount", "employee.taxCode", "employee.socialInsuranceNo");
 
-    private static Map<String, String> maskSensitive(Map<String, String> row) {
-        Map<String, String> out = new LinkedHashMap<>(row);
+    private static Map<String, Object> maskSensitive(Map<String, String> row) {
+        Map<String, Object> out = new LinkedHashMap<>(row);
         for (String k : SENSITIVE_KEYS) {
-            String v = out.get(k);
-            if (v != null && !v.isEmpty()) out.put(k, com.bosskin.core.SensitiveData.mask(v));
+            Object v = out.get(k);
+            if (v instanceof String sv && !sv.isEmpty()) out.put(k, com.bosskin.core.SensitiveData.mask(sv));
         }
+        unpackJsonCells(out);
         return out;
     }
 
+    /** Ô cấu hình JSON (chuỗi) → đối tượng JSON lồng nhau, để AI đọc / viết trực tiếp; chuỗi không phải JSON giữ nguyên. */
+    static void unpackJsonCells(Map<String, Object> row) {
+        for (String k : AiPackRegistry.JSON_COLUMNS) {
+            Object v = row.get(k);
+            if (!(v instanceof String sv) || sv.isBlank()) continue;
+            try {
+                com.fasterxml.jackson.databind.JsonNode n = Json.MAPPER.readTree(sv);
+                if (n != null && n.isObject()) row.put(k, n);
+            } catch (Exception ignore) { /* giữ chuỗi */ }
+        }
+    }
+
+    /** Loại có hướng dẫn riêng cho AI (khoá `aipack.guide.<loại>` ở messages_*.properties): cách thiết lập cho hợp lý, phần không nằm trong cột. */
+    private static final Set<String> GUIDE_TYPES = Set.of("shift_rotation");
+
     static String featureOfType(String type) {
-        return switch (type) {
-            case "work_location" -> CompanyFeatures.SHIFT_LOCATION;
-            case "shift" -> CompanyFeatures.SHIFT_BASIC;
-            case "shift_rotation" -> CompanyFeatures.SHIFT_ROTATION;
-            case "dependent" -> CompanyFeatures.PAY_DEPENDENT;
-            case "job_history" -> CompanyFeatures.HR_JOBHISTORY;
-            case "labor_contract" -> CompanyFeatures.HR_CONTRACT;
-            case "contract_allowance" -> CompanyFeatures.HR_CONTRACT;
-            case "holiday" -> CompanyFeatures.CAL_HOLIDAY;
-            case "piece_product" -> CompanyFeatures.PIECE;
-            case "piece_price" -> CompanyFeatures.PIECE;
-            case "piece_entry" -> CompanyFeatures.PIECE;
-            case "kpi_set" -> CompanyFeatures.KPI;
-            case "kpi_assignment" -> CompanyFeatures.KPI;
-            case "kpi_target" -> CompanyFeatures.KPI;
-            case "workflow_template" -> CompanyFeatures.WORKFLOW;
-            case "kpi_entry" -> CompanyFeatures.KPI;
-            case "shift_registration_round" -> CompanyFeatures.SHIFT_REGISTRATION;
-            case "timeclock_code" -> CompanyFeatures.TIMECLOCK;
-            case "document_type" -> CompanyFeatures.HR_DOCUMENT;
-            case "time_band" -> CompanyFeatures.TIME_BAND;
-            case "salary_grade_band_rate" -> CompanyFeatures.TIME_BAND;
-            case "work_calendar" -> CompanyFeatures.CAL_WORKCAL;
-            case "timeclock_device" -> CompanyFeatures.TIMECLOCK;
-            case "leave_accrual_rule" -> CompanyFeatures.LEAVE_ACCRUAL;
-            case "leave_type" -> CompanyFeatures.LEAVE_BASIC;
-            case "salary_grade", "formula_variable", "salary_formula" -> CompanyFeatures.PAY_FORMULA;
-            case "shift_assignment" -> CompanyFeatures.SHIFT_BASIC;
-            case "attendance" -> CompanyFeatures.ATT_SHEET;
-            case "payroll" -> CompanyFeatures.PAY_BASIC;
-            case "leave_grant" -> CompanyFeatures.LEAVE_BALANCE;
-            default -> null;
-        };
+        return ExcelModulePermissions.featureOf(type);
     }
 
     private static String cell(String s) {

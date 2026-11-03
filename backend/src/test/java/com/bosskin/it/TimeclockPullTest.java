@@ -41,10 +41,21 @@ class TimeclockPullTest extends IntegrationTest {
     private static final String EVENTS = "{\"events\":[{\"who\":\"1001\",\"at\":\"2026-11-02T07:58:03+07:00\"},"
         + "{\"who\":\"1001\",\"at\":\"2026-11-02T17:05:00+07:00\"}]}";
 
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired TimeclockDeviceRepository deviceRepo;
     @Autowired AttendanceRepository attendanceRepository;
     @Autowired ConnectorRuntime runtime;
     @Autowired NetGuard netGuard;
+
+    private final java.util.concurrent.atomic.AtomicInteger flakyCalls = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger flakyFails = new java.util.concurrent.atomic.AtomicInteger();
+    /** Giờ UTC dạng "…SSS'Z'" của 8 sự kiện, mỗi phút một cái, bắt đầu từ 60 phút trước (tính theo giờ thật nên không phụ thuộc ngày chạy test). */
+    private static final List<String> BIO = new java.util.ArrayList<>();
+    static {
+        java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+        java.time.LocalDateTime t0 = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC).minusMinutes(60).withSecond(0).withNano(0);
+        for (int i = 0; i < 8; i++) BIO.add(f.format(t0.plusMinutes(i)));
+    }
 
     private HttpServer server;
     private final List<String> seen = new CopyOnWriteArrayList<>();
@@ -63,6 +74,27 @@ class TimeclockPullTest extends IntegrationTest {
         server.createContext("/events", ex -> {
             seen.add(ex.getRequestMethod() + " " + ex.getRequestURI() + " " + bodyOf(ex) + " | " + ex.getRequestHeaders().getFirst("X-Api-Key"));
             reply(ex, 200, EVENTS);
+        });
+        server.createContext("/bio", ex -> {
+            // Máy chủ giả kiểu BioStar 2: POST Query{limit, conditions[datetime BETWEEN từ..đến], orders} → EventCollection.rows sắp tăng dần; chỉ 4 dòng đầu KHÔNG có user_id.user_id
+            JsonNode q = new com.fasterxml.jackson.databind.ObjectMapper().readTree(bodyOf(ex)).path("Query");
+            int limit = q.path("limit").asInt(0);
+            String from = q.path("conditions").path(0).path("values").path(0).asText("");
+            StringBuilder rows = new StringBuilder();
+            int n = 0;
+            for (int i = 0; i < BIO.size() && n < limit; i++) {
+                if (BIO.get(i).compareTo(from) < 0) continue;
+                if (n++ > 0) rows.append(',');
+                rows.append("{\"id\":\"").append(i).append("\",\"datetime\":\"").append(BIO.get(i)).append("\",\"event_type_id\":{\"code\":\"4102\"},")
+                    .append(i < 4 ? "\"user_id\":{\"photo_exists\":\"false\"}" : "\"user_id\":{\"user_id\":\"1001\",\"name\":\"A\"}").append("}");
+            }
+            seen.add("BIO limit=" + limit + " from=" + from);
+            reply(ex, 200, "{\"EventCollection\":{\"rows\":[" + rows + "]}}");
+        });
+        server.createContext("/flaky", ex -> reply(ex, flakyCalls.incrementAndGet() <= flakyFails.get() ? 503 : 200, EVENTS));
+        server.createContext("/slow", ex -> {
+            try { Thread.sleep(7000); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            try { reply(ex, 200, EVENTS); } catch (IOException ignored) { /* client đã bỏ chờ */ }
         });
         server.createContext("/basic", ex -> {
             String h = ex.getRequestHeaders().getFirst("Authorization");
@@ -464,7 +496,7 @@ class TimeclockPullTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Bị cắt do hết số trang mà trang cuối còn đầy: báo 'truncated', mốc dừng ở lượt quẹt mới nhất đã đọc (lần sau lấy tiếp, không bỏ sót)")
+    @DisplayName("Bị cắt do hết số trang mà trang cuối còn đầy: báo 'truncated', lần sau đọc tiếp từ đúng giờ của lượt quẹt mới nhất đã đọc (không bỏ sót)")
     void truncatedKeepsCursorAtLatestRow() throws Exception {
         String base = start();
         var s = setup(Map.of("url", base + "/paged?page={page}", "pageSize", 2, "maxPages", 1));
@@ -472,7 +504,8 @@ class TimeclockPullTest extends IntegrationTest {
         var d = deviceRepo.findById(s.deviceId()).orElseThrow();
         assertThat(d.getPullLastError()).isEqualTo("truncated");
         assertThat(device(s).path("status").asText()).isEqualTo("ERROR");
-        assertThat(d.getPullCursor()).isEqualTo(LocalDateTime.of(2026, 11, 2, 8, 0));   // trang 1 có 07:58:03 và 08:00:00
+        // trang 1 có 07:58:03 và 08:00:00: mốc lưu = giờ cuối + 30 phút gối, nên lần sau (trừ 30 phút) đọc tiếp từ ĐÚNG 08:00 — không lùi về vùng đã đọc, không bỏ sót
+        assertThat(d.getPullCursor()).isEqualTo(LocalDateTime.of(2026, 11, 2, 8, 30));
         // đủ trang để hết dữ liệu thì không còn bị cắt
         api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo",
             "pull", Map.of("url", base + "/paged?page={page}", "pageSize", 2, "maxPages", 5))).expectOk();
@@ -490,6 +523,193 @@ class TimeclockPullTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("HYBRID: máy gọi vào có thêm mã đẩy — nhận đẩy qua cổng chung VÀ gọi vào được; lượt đẩy rồi gọi vào cùng giờ không tạo hai lần; mã sai bị từ chối")
+    void hybridPushAndPull() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events", "intervalSeconds", 3600));
+        assertThat(device(s).path("hasToken").asBoolean()).isFalse();
+        String token = api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/regenerate-token", Map.of()).expectOk().body().path("ingestToken").asText();
+        assertThat(token).isNotBlank();
+        assertThat(device(s).path("hasToken").asBoolean()).isTrue();
+
+        String push = "/api/v1/public/timeclock/push";
+        var first = api.call(org.springframework.http.HttpMethod.POST, null, push,
+            Map.of("events", List.of(Map.of("who", "1001", "at", "2026-11-02T07:58:03+07:00"))), Map.of("X-Timeclock-Token", token));
+        assertThat(first.status()).as(first.raw()).isEqualTo(200);
+        assertThat(first.body().path("applied").asInt()).isEqualTo(1);
+
+        // gọi vào: máy trả cả hai lượt, lượt 07:58:03 đã nhận qua đẩy → không áp lại
+        JsonNode r = poll(s);
+        assertThat(r.path("applied").asInt()).as(r.toString()).isEqualTo(1);
+        assertThat(r.path("existing").asInt()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId())).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM attendances WHERE employee_id = ? AND date = '2026-11-02' AND deleted = 0", Integer.class, s.emp().id()))
+            .as("một dòng công, không nhân đôi").isEqualTo(1);
+
+        var bad = api.call(org.springframework.http.HttpMethod.POST, null, push, Map.of("events", List.of()), Map.of("X-Timeclock-Token", token + "x"));
+        assertThat(bad.status()).isEqualTo(401);
+        // máy ngừng hoạt động thì không nhận đẩy
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "active", false)).expectOk();
+        assertThat(api.call(org.springframework.http.HttpMethod.POST, null, push, Map.of("events", List.of()), Map.of("X-Timeclock-Token", token)).status()).isEqualTo(401);
+        // loại không đẩy được (ZK_ADMS) không tạo được mã
+        var adms = api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "ZK_ADMS", "name", "ZK", "serialNo", "HY" + System.nanoTime(), "acceptFrom", "2026-01-01")).expectOk();
+        assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + adms.id() + "/regenerate-token", Map.of()).raw()).contains("not_generic");
+    }
+
+    @Test
+    @DisplayName("Phân trang theo thời gian (kiểu BioStar 2, không có offset): trang đầy toàn sự kiện không có người dùng vẫn làm mốc nhích; các lượt chấm công phía sau không bị mất")
+    void timePagingWithNonUserEvents() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/bio", "method", "POST", "intervalSeconds", 3600, "pageSize", 3, "maxPages", 1,
+            "placeholderFormat", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "placeholderZone", "UTC",
+            "body", "{\"Query\":{\"limit\":{pageSize},\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}],\"orders\":[{\"column\":\"datetime\",\"descending\":false}]}}"));
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "mapping",
+            Map.of("format", "JSON", "recordsPath", "EventCollection.rows", "codeField", "user_id.user_id", "timeField", "datetime", "timeFormat", "ISO"))).expectOk();
+        int[] counts = new int[6];
+        for (int i = 0; i < 6; i++) {
+            counts[i] = poll(s) == null ? -1 : jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId());
+            if (counts[i] >= 4) break;
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()))
+            .as("4 lượt chấm công phía sau 4 sự kiện không có người dùng: " + java.util.Arrays.toString(counts) + " " + seen).isEqualTo(4);
+        assertThat(seen.get(0)).as("lần đầu đọc từ đầu cửa sổ").startsWith("BIO limit=3 from=");
+        assertThat(seen.stream().map(x -> x.substring(x.indexOf("from="))).distinct().count()).as("mỗi lần gọi đọc từ một mốc mới, không đứng yên").isGreaterThan(2);
+    }
+
+    @Test
+    @DisplayName("Bộ lọc + phân trang: trang đầy toàn bản ghi bị lọc loại vẫn tính là trang đầy (bị cắt) và làm mốc nhích — không mất các lượt chấm công phía sau")
+    void filtersDoNotHidePageFullness() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/bio", "method", "POST", "intervalSeconds", 3600, "pageSize", 3, "maxPages", 1,
+            "placeholderFormat", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "placeholderZone", "UTC",
+            "body", "{\"Query\":{\"limit\":{pageSize},\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}]}}"));
+        // chỉ nhận bản ghi có mã loại sự kiện 4102 VÀ có người dùng; 4 dòng đầu không có người dùng nên bị bộ lọc loại ngay ở trang đầu
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "mapping",
+            Map.of("format", "JSON", "recordsPath", "EventCollection.rows", "codeField", "user_id.user_id", "timeField", "datetime", "timeFormat", "ISO",
+                "filters", List.of(Map.of("field", "user_id.user_id", "op", "EXISTS"))))).expectOk();
+        for (int i = 0; i < 6; i++) {
+            poll(s);
+            if (jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()) >= 4) break;
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()))
+            .as("4 lượt chấm công phía sau 4 sự kiện bị lọc loại: " + seen).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("Thử lại: lỗi tạm thời (503) được thử lại tức thì theo maxRetries; hết lượt thì lỗi, đếm lỗi liên tiếp và hẹn gọi lại sớm (30 s) thay vì chờ cả chu kỳ; thành công thì đếm về 0")
+    void retriesAndBackoff() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/flaky", "maxRetries", 2, "intervalSeconds", 3600));
+        String poll = "/api/v1/timeclock/devices/" + s.deviceId() + "/poll";
+
+        flakyFails.set(2);
+        assertThat(api.post(s.c().adminToken, poll, Map.of()).expectOk().body().path("applied").asInt()).as("hai lần 503 rồi 200 trong cùng một lượt gọi").isEqualTo(2);
+        assertThat(flakyCalls.get()).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT pull_fail_count FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isZero();
+
+        // hết số lần thử lại: lỗi, đếm 1, hẹn gọi lại sau 30 giây (không phải 3600)
+        flakyCalls.set(0);
+        flakyFails.set(99);
+        var bad = api.post(s.c().adminToken, poll, Map.of());
+        assertThat(bad.status()).isEqualTo(502);
+        assertThat(bad.raw()).contains("pull_failed|http_503");
+        assertThat(flakyCalls.get()).as("1 lần gọi + 2 lần thử lại").isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT pull_fail_count FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT TIMESTAMPDIFF(SECOND, pull_last_at, pull_next_at) FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isEqualTo(30);
+        assertThat(device(s).path("consecutiveFailures").asInt()).isEqualTo(1);
+        api.post(s.c().adminToken, poll, Map.of());
+        assertThat(jdbc.queryForObject("SELECT TIMESTAMPDIFF(SECOND, pull_last_at, pull_next_at) FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).as("lỗi thứ hai: 60 s").isEqualTo(60);
+
+        // lỗi không tạm thời (404) không thử lại
+        flakyCalls.set(0);
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull", Map.of("url", base + "/nope", "maxRetries", 2))).expectOk();
+        assertThat(api.post(s.c().adminToken, poll, Map.of()).raw()).contains("http_404");
+        assertThat(flakyCalls.get()).isZero();
+
+        // thành công thì về 0
+        flakyFails.set(0);
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull", Map.of("url", base + "/flaky"))).expectOk();
+        api.post(s.c().adminToken, poll, Map.of()).expectOk();
+        assertThat(jdbc.queryForObject("SELECT pull_fail_count FROM timeclock_devices WHERE id = ?", Integer.class, s.deviceId())).isZero();
+        assertThat(device(s).path("pull").path("maxRetries").asInt()).as("màn hình cũ không gửi maxRetries: giữ giá trị đã lưu").isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Hạn yêu cầu: timeoutSeconds ngắn hơn thời gian máy trả lời → lỗi timeout; giá trị ngoài 5–120 và maxRetries ngoài 0–3 bị từ chối")
+    void requestTimeout() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/slow", "timeoutSeconds", 5, "intervalSeconds", 3600));
+        String poll = "/api/v1/timeclock/devices/" + s.deviceId() + "/poll";
+        long t0 = System.nanoTime();
+        assertThat(api.post(s.c().adminToken, poll, Map.of()).raw()).contains("pull_failed|timeout");
+        assertThat((System.nanoTime() - t0) / 1_000_000_000.0).as("bỏ chờ sau ~5 giây, không đợi 7 giây của máy").isLessThan(6.8);
+        String put = "/api/v1/timeclock/devices/" + s.deviceId();
+        assertThat(api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", base + "/events", "timeoutSeconds", 2))).raw()).contains("pull_invalid|timeoutSeconds");
+        assertThat(api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", base + "/events", "timeoutSeconds", 121))).raw()).contains("pull_invalid|timeoutSeconds");
+        assertThat(api.put(s.c().adminToken, put, Map.of("name", "A", "pull", Map.of("url", base + "/events", "maxRetries", 4))).raw()).contains("pull_invalid|maxRetries");
+    }
+
+    @Test
+    @DisplayName("Thử kết nối máy gọi vào: không ghi lượt quẹt, xem trước mã đã che; dấu che của header khoá được thay bằng giá trị đã lưu (máy không bao giờ nhận dấu che); lỗi xác thực / địa chỉ chặn trả mã ngắn")
+    void testConnectionForPull() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "SECRET-KEY-1")));
+        String url = "/api/v1/timeclock/devices/test-connection";
+        int punchesBefore = jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId());
+        seen.clear();
+
+        // cấu hình đang soạn gửi lại dấu che cho header khoá: máy phải nhận khoá thật
+        JsonNode ok = api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "deviceId", s.deviceId(), "mapping", MAPPING,
+            "driverConfig", Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********"), "lockedHeaders", List.of("X-Api-Key")))).expectOk().body();
+        assertThat(ok.path("ok").asBoolean()).as(ok.toString()).isTrue();
+        assertThat(ok.path("total").asInt()).isEqualTo(2);
+        assertThat(ok.path("rows").get(0).path("code").asText()).as("mã nhân viên đã che").startsWith("**");
+        assertThat(seen).isNotEmpty();
+        assertThat(seen.get(seen.size() - 1)).endsWith("| SECRET-KEY-1");
+        assertThat(seen.toString()).doesNotContain("********");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM timeclock_punches WHERE device_id = ?", Integer.class, s.deviceId()))
+            .as("thử không ghi lượt quẹt").isEqualTo(punchesBefore);
+
+        // dấu che nhưng không có giá trị đã lưu để giữ (máy chưa lưu, dòng mới) → 400, không gửi gì ra máy
+        seen.clear();
+        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "mapping", MAPPING,
+            "driverConfig", Map.of("url", base + "/events", "headers", Map.of("X-New", "********")))).status()).isEqualTo(400);
+        assertThat(seen).isEmpty();
+
+        // địa chỉ bị chặn / thiếu cách đọc / không có quyền
+        JsonNode meta = api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "mapping", MAPPING,
+            "driverConfig", Map.of("url", "http://169.254.169.254/latest"))).expectOk().body();
+        assertThat(meta.path("ok").asBoolean()).isFalse();
+        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "driverConfig", Map.of("url", base + "/events"))).status()).isEqualTo(400);
+        assertThat(api.post(s.c().tokenOf(s.emp()), url, Map.of("vendor", "HTTP_PULL", "mapping", MAPPING,
+            "driverConfig", Map.of("url", base + "/events"))).status()).isEqualTo(403);
+    }
+
+    @Test
+    @DisplayName("Khoá header: màn hình không nhận lại giá trị khoá; lưu với dấu che giữ giá trị cũ và máy vẫn nhận đúng khoá; mở khoá trên màn hình thì hiện lại")
+    void lockedHeadersProtectedOnScreen() throws Exception {
+        String base = start();
+        var s = setup(Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "SECRET-KEY-1", "Accept", "application/json")));
+        JsonNode pull = device(s).path("pull");
+        assertThat(pull.path("headers").path("X-Api-Key").asText()).isEqualTo("********");
+        assertThat(pull.path("headers").path("Accept").asText()).isEqualTo("application/json");
+        assertThat(pull.path("lockedHeaders").toString()).isEqualTo("[\"X-Api-Key\"]");
+
+        // màn hình gửi lại nguyên bản nhận được (kèm đổi chu kỳ): giá trị khoá giữ nguyên, máy vẫn nhận đúng khoá
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull",
+            Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********", "Accept", "application/json"),
+                "lockedHeaders", List.of("X-Api-Key"), "intervalSeconds", 600))).expectOk();
+        assertThat(poll(s).path("applied").asInt()).isEqualTo(2);
+        assertThat(seen.get(seen.size() - 1)).endsWith("| SECRET-KEY-1");
+        assertThat(device(s).path("pull").path("intervalSeconds").asInt()).isEqualTo(600);
+
+        // mở khoá trên màn hình (giá trị rỗng + dấu che = giữ giá trị, danh sách khoá rỗng): lần xem sau hiện giá trị thật
+        api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull",
+            Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********", "Accept", "application/json"), "lockedHeaders", List.of()))).expectOk();
+        assertThat(device(s).path("pull").path("headers").path("X-Api-Key").asText()).isEqualTo("SECRET-KEY-1");
+    }
+
+    @Test
     @DisplayName("Người chỉ được xem (không có quyền quản lý) không thấy cách gọi vào máy (header có thể chứa khoá API)")
     void viewOnlyDoesNotSeePullConfig() throws Exception {
         String base = start();
@@ -504,7 +724,8 @@ class TimeclockPullTest extends IntegrationTest {
         assertThat(mine.toString()).doesNotContain("SECRET-KEY-1");
         assertThat(mine.get(0).path("pull").isNull()).isTrue();
         assertThat(mine.get(0).path("pullHasSecret").asBoolean()).isFalse();
-        assertThat(api.get(s.c().adminToken, "/api/v1/timeclock/devices").expectOk().body().toString()).contains("SECRET-KEY-1");
+        String manager = api.get(s.c().adminToken, "/api/v1/timeclock/devices").expectOk().body().toString();
+        assertThat(manager).as("người quản lý thấy cấu hình nhưng giá trị khoá chỉ là dấu che").doesNotContain("SECRET-KEY-1").contains("\"X-Api-Key\":\"********\"").contains("\"lockedHeaders\":[\"X-Api-Key\"]");
         assertThat(api.post(token, "/api/v1/timeclock/devices/" + s.deviceId() + "/poll", Map.of()).status()).isEqualTo(403);
     }
 

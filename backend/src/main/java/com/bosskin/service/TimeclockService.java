@@ -69,6 +69,20 @@ public class TimeclockService {
 
     @Transactional
     public TimeclockDTO.DeviceResponse createDevice(Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        return doCreate(companyId, req, userId, false);
+    }
+
+    /**
+     * Tạo máy từ gói AI / Excel: luôn TẮT, không phát mã bí mật nhận dữ liệu (người quản lý bấm "Tạo lại mã" ở màn hình — mã không đi qua AI),
+     * và cho phép chưa có mật khẩu gọi vào máy (bật máy bị chặn tới khi đủ, xem {@link #isPendingSecret}).
+     */
+    @Transactional
+    public TimeclockDTO.DeviceResponse createImportedDevice(Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        req.setActive(false);
+        return doCreate(companyId, req, userId, true);
+    }
+
+    private TimeclockDTO.DeviceResponse doCreate(Long companyId, TimeclockDTO.DeviceUpsert req, Long userId, boolean imported) {
         String vendor = req.getVendor() == null || req.getVendor().isBlank() ? TimeclockDevice.VENDOR_ZK_ADMS : req.getVendor().trim().toUpperCase();
         TimeclockMapping mappingIn = req.getMapping();
         TimeclockPull pullIn = req.getPull();
@@ -114,17 +128,17 @@ public class TimeclockService {
         }
         if (pull) {
             requirePullMapping(d.getMappingJson());
-            pullService.apply(d, pullIn);
+            pullService.apply(d, pullIn, imported);
         }
         if (driverType) {
             if (registry.require(vendor).needsMapping()) requirePullMapping(d.getMappingJson());
             if (req.getDriverConfig() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
-            applyDriver(d, req.getDriverConfig(), req.getSecrets());
+            applyDriver(d, req.getDriverConfig(), req.getSecrets(), imported);
             d.setConfigUpdatedBy(userId);
             d.setPullNextAt(TimeclockPullService.sysNow());
         }
         String token = null;
-        if (generic) {
+        if (generic && !imported) {
             token = TimeclockGenericService.newToken();
             d.setIngestTokenHash(TimeclockGenericService.hash(token));
         }
@@ -137,33 +151,57 @@ public class TimeclockService {
 
     @Transactional
     public TimeclockDTO.DeviceResponse updateDevice(Long id, Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        return doUpdate(id, companyId, req, userId, false);
+    }
+
+    /** Sửa máy từ gói AI / Excel: cho phép thiếu mật khẩu gọi vào máy (máy giữ nguyên trạng thái bật / tắt, bật lại phải đủ bí mật). */
+    @Transactional
+    public TimeclockDTO.DeviceResponse updateImportedDevice(Long id, Long companyId, TimeclockDTO.DeviceUpsert req, Long userId) {
+        return doUpdate(id, companyId, req, userId, true);
+    }
+
+    private TimeclockDTO.DeviceResponse doUpdate(Long id, Long companyId, TimeclockDTO.DeviceUpsert req, Long userId, boolean imported) {
         TimeclockDevice d = getDevice(id, companyId);
         d.setName(req.getName().trim());
         if (req.getActive() != null) d.setActive(req.getActive());
         if (req.getAcceptFrom() != null) d.setAcceptFrom(req.getAcceptFrom());
         if (req.getMapping() != null) {
-            d.setMappingJson(TimeclockGenericService.writeMapping(TimeclockMappingParser.normalize(req.getMapping())));
+            // Màn hình cũ không biết phần mở rộng (bộ lọc, mã dự phòng, chuẩn hoá mã) nên không gửi lại: không để lần lưu đó xoá mất
+            // (muốn xoá thì gửi giá trị rỗng: danh sách rỗng, false, chuỗi rỗng)
+            TimeclockMapping oldMap = TimeclockGenericService.readMapping(d.getMappingJson());
+            TimeclockMapping in = req.getMapping();
+            if (oldMap != null) {
+                if (in.getFilters() == null) in.setFilters(oldMap.getFilters());
+                if (in.getCodeFallbackFields() == null) in.setCodeFallbackFields(oldMap.getCodeFallbackFields());
+                if (in.getCodeStripLeadingZeros() == null) in.setCodeStripLeadingZeros(oldMap.getCodeStripLeadingZeros());
+                if (in.getCodePrefix() == null) in.setCodePrefix(oldMap.getCodePrefix());
+                if (in.getCodeSuffix() == null) in.setCodeSuffix(oldMap.getCodeSuffix());
+                if (in.getTextLayout() == null) in.setTextLayout(oldMap.getTextLayout());
+            }
+            d.setMappingJson(TimeclockGenericService.writeMapping(TimeclockMappingParser.normalize(in)));
         }
         if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
             requirePullMapping(d.getMappingJson());
-            if (req.getPull() != null) pullService.apply(d, req.getPull());
+            if (req.getPull() != null) pullService.apply(d, req.getPull(), imported);
         }
         if (registry.find(d.getVendor()).isPresent() && !TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())
             && (req.getDriverConfig() != null || (req.getSecrets() != null && !req.getSecrets().isEmpty()))) {
-            applyDriver(d, req.getDriverConfig() != null ? req.getDriverConfig() : readJson(d.getDriverJson()), req.getSecrets());
+            applyDriver(d, req.getDriverConfig() != null ? req.getDriverConfig() : readJson(d.getDriverJson()), req.getSecrets(), imported);
             d.setConfigUpdatedBy(userId);
             d.setPullNextAt(TimeclockPullService.sysNow());
         }
+        // Bật máy (hoặc đổi nơi gọi làm mất mật khẩu của máy đang bật) mà còn thiếu bí mật thì chặn: máy sẽ gọi ra ngoài mà không đủ thông tin đăng nhập
+        if (d.isActive() && isPendingSecret(d)) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.secret_missing");
         d = deviceRepo.save(d);
         audit.log("TIMECLOCK_DEVICE_UPDATE").entity("TIMECLOCK_DEVICE", id).summary(label(d)).save();
         return toResponse(d);
     }
 
-    /** Tạo lại mã bí mật của máy loại chung: mã cũ hết hiệu lực ngay, mã mới chỉ hiện một lần. */
+    /** Tạo lại mã bí mật nhận lượt quẹt đẩy lên (máy loại chung, hoặc máy gọi vào để thêm đường đẩy = HYBRID): mã cũ hết hiệu lực ngay, mã mới chỉ hiện một lần. */
     @Transactional
     public TimeclockDTO.DeviceResponse regenerateToken(Long id, Long companyId) {
         TimeclockDevice d = getDevice(id, companyId);
-        if (!TimeclockDevice.VENDOR_GENERIC.equals(d.getVendor())) {
+        if (!TimeclockDevice.pushCapable(d.getVendor())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.not_generic");
         }
         String token = TimeclockGenericService.newToken();
@@ -180,6 +218,14 @@ public class TimeclockService {
      * Không bao giờ ghi bí mật vào audit.
      */
     private void applyDriver(TimeclockDevice d, com.fasterxml.jackson.databind.JsonNode config, java.util.Map<String, String> secretsIn) {
+        applyDriver(d, config, secretsIn, false);
+    }
+
+    /**
+     * {@code lenient} = true (tạo / sửa từ gói AI, Excel): bí mật driver cần mà chưa có thì KHÔNG báo lỗi — cấu hình vẫn được kiểm bằng bí mật giả
+     * (không lưu), máy ở trạng thái "chờ bí mật" ({@link #isPendingSecret}) và bật không được tới khi người quản lý nhập đủ ở màn hình.
+     */
+    private void applyDriver(TimeclockDevice d, com.fasterxml.jackson.databind.JsonNode config, java.util.Map<String, String> secretsIn, boolean lenient) {
         var driver = registry.require(d.getVendor());
         if (config == null || !config.isObject()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|json");
         java.util.Map<String, String> stored = new java.util.LinkedHashMap<>();
@@ -213,7 +259,12 @@ public class TimeclockService {
                 }
             }
         }
-        var normalized = driver.normalize(config, plainEffective);
+        java.util.Map<String, String> forCheck = plainEffective;
+        if (lenient) {
+            forCheck = new java.util.LinkedHashMap<>(plainEffective);
+            for (String k : driver.secretKeys()) forCheck.putIfAbsent(k, "0");
+        }
+        var normalized = driver.normalize(config, forCheck);
         try {
             d.setDriverJson(JSON.writeValueAsString(normalized));
             d.setSecretsJson(stored.isEmpty() ? null : JSON.writeValueAsString(stored));
@@ -224,6 +275,29 @@ public class TimeclockService {
         d.setConfigUpdatedAt(TimeclockPullService.sysNow());
     }
 
+    /**
+     * Kiểm tra (không ghi) cấu hình driver mới của một máy đã có: dùng bí mật đã lưu nếu nơi kết nối không đổi — như {@link #applyDriver} nhưng
+     * không đổi gì. Cho bước xem trước nhập từ gói AI / Excel. Sai → 400 {@code error.timeclock.config_invalid|…}.
+     */
+    public com.fasterxml.jackson.databind.node.ObjectNode checkDriverConfig(TimeclockDevice d, com.fasterxml.jackson.databind.JsonNode config) {
+        var driver = registry.require(d.getVendor());
+        if (config == null || !config.isObject()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|json");
+        java.util.Map<String, String> plain = new java.util.LinkedHashMap<>();
+        boolean sameTarget = d.getDriverJson() == null || targetOf(d.getVendor(), readJson(d.getDriverJson())).equals(targetOf(d.getVendor(), config));
+        if (sameTarget && d.getSecretsJson() != null && !d.getSecretsJson().isBlank()) {
+            try {
+                var enc = JSON.readValue(d.getSecretsJson(), new com.fasterxml.jackson.core.type.TypeReference<java.util.LinkedHashMap<String, String>>() {});
+                for (var e : enc.entrySet()) {
+                    String v = connector.decryptSecret(e.getValue());
+                    if (v != null) plain.put(e.getKey(), v);
+                }
+            } catch (java.io.IOException e) {
+                // bí mật hỏng: coi như chưa có
+            }
+        }
+        return driver.normalize(config, plain);
+    }
+
     /** "Nơi" driver kết nối tới: bí mật đã lưu chỉ được dùng lại khi nơi này không đổi (không để bí mật đi theo địa chỉ mới). */
     static String targetOf(String vendor, com.fasterxml.jackson.databind.JsonNode c) {
         if (c == null) return "";
@@ -232,6 +306,7 @@ public class TimeclockService {
             case TimeclockDevice.VENDOR_ZK_TCP -> c.path("host").asText("") + "|" + c.path("port").asText("");
             case TimeclockDevice.VENDOR_WEBSOCKET -> c.path("url").asText("");
             case TimeclockDevice.VENDOR_MQTT -> c.path("brokerUrl").asText("") + "|" + c.path("username").asText("");
+            case TimeclockDevice.VENDOR_SOCKET -> c.path("host").asText("") + "|" + c.path("port").asText("") + "|" + c.path("protocol").asText("TCP") + "|" + c.path("username").asText("");
             default -> c.toString();
         };
         return t.trim().toLowerCase(java.util.Locale.ROOT);
@@ -251,9 +326,7 @@ public class TimeclockService {
      */
     public TimeclockDTO.ConnectionTestResponse testConnection(Long companyId, TimeclockDTO.ConnectionTestRequest req) {
         var driver = registry.require(req.getVendor().trim().toUpperCase());
-        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(driver.type())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.test_unsupported");
-        }
+        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(driver.type())) return testPull(companyId, req, driver);
         java.util.Map<String, String> secrets = new java.util.LinkedHashMap<>();
         if (req.getDeviceId() != null) {
             TimeclockDevice d = getDevice(req.getDeviceId(), companyId);
@@ -280,12 +353,56 @@ public class TimeclockService {
         }
         if (req.getDriverConfig() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
         var cfg = driver.normalize(req.getDriverConfig(), secrets);
+        return runTest(companyId, req.getDeviceId(), driver, cfg, secrets, req.getMapping() == null ? null : TimeclockMappingParser.normalize(req.getMapping()));
+    }
+
+    /**
+     * Thử gọi vào máy HTTP với cấu hình đang soạn (chưa lưu), KHÔNG ghi gì. Giá trị header / tham số đang khoá gửi lên dạng dấu che được thay bằng giá trị
+     * đã lưu (cùng quy tắc với lúc lưu: không bao giờ gửi dấu che ra máy); mật khẩu gửi kèm hoặc lấy từ máy đã lưu khi nơi gọi không đổi.
+     */
+    private TimeclockDTO.ConnectionTestResponse testPull(Long companyId, TimeclockDTO.ConnectionTestRequest req, com.bosskin.service.connector.TimeclockDriver driver) {
+        if (req.getDriverConfig() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
+        TimeclockPull in;
+        try {
+            in = JSON.treeToValue(req.getDriverConfig(), TimeclockPull.class);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.pull_invalid|json");
+        }
+        TimeclockPull old = null;
+        TimeclockMapping storedMapping = null;
+        String storedPassword = null;
+        if (req.getDeviceId() != null) {
+            TimeclockDevice d = getDevice(req.getDeviceId(), companyId);
+            if (!TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.vendor_invalid");
+            old = TimeclockPullService.readPull(d.getPullJson());
+            storedMapping = TimeclockGenericService.readMapping(d.getMappingJson());
+            try {
+                storedPassword = connector.load(d).secrets().get("password");
+            } catch (com.bosskin.service.connector.ConnectorException ignored) {
+                // bí mật hỏng: coi như chưa có
+            }
+        }
+        String typed = req.getSecrets() == null ? null : req.getSecrets().get("password");
+        if (typed != null && !typed.isBlank() && (in.getPassword() == null || in.getPassword().isBlank())) in.setPassword(typed);
+        TimeclockPullService.restoreScreenMarks(in, old);
+        TimeclockPull p = TimeclockPullService.normalize(in);
+        boolean typedPassword = p.getPassword() != null && !p.getPassword().isBlank();
+        if (!typedPassword && old != null && storedPassword != null && !TimeclockPullService.targetChanged(old, p)) p.setPassword(storedPassword);
+        java.util.Map<String, String> secrets = new java.util.LinkedHashMap<>();
+        if (p.getPassword() != null && !p.getPassword().isBlank()) secrets.put("password", p.getPassword());
+        TimeclockMapping mapping = req.getMapping() != null ? TimeclockMappingParser.normalize(req.getMapping()) : storedMapping;
+        if (mapping == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|missing");
+        if (TimeclockMapping.QUERY.equals(mapping.getFormat())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|pull_format");
+        return runTest(companyId, req.getDeviceId(), driver, JSON.valueToTree(p), secrets, mapping);
+    }
+
+    private TimeclockDTO.ConnectionTestResponse runTest(Long companyId, Long deviceId, com.bosskin.service.connector.TimeclockDriver driver,
+                                                        com.fasterxml.jackson.databind.JsonNode cfg, java.util.Map<String, String> secrets, TimeclockMapping mapping) {
         java.time.ZoneId zone = java.time.ZoneId.of(companyRepo.findById(companyId).map(Company::getTimezone).filter(z -> z != null && !z.isBlank()).orElse("Asia/Ho_Chi_Minh"));
         long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
         var r = driver.test(new com.bosskin.service.connector.TimeclockDriver.TestContext(cfg,
-            new com.bosskin.service.connector.TimeclockDriver.Secrets(secrets),
-            req.getMapping() == null ? null : TimeclockMappingParser.normalize(req.getMapping()), zone, 5, deadline));
-        audit.log("TIMECLOCK_DEVICE_TEST").entity("TIMECLOCK_DEVICE", req.getDeviceId()).summary(driver.type() + (r.ok() ? " OK" : " " + r.error())).save();
+            new com.bosskin.service.connector.TimeclockDriver.Secrets(secrets), mapping, zone, 5, deadline));
+        audit.log("TIMECLOCK_DEVICE_TEST").entity("TIMECLOCK_DEVICE", deviceId).summary(driver.type() + (r.ok() ? " OK" : " " + r.error())).save();
         return TimeclockDTO.ConnectionTestResponse.builder().ok(r.ok()).error(r.error()).total(r.total()).note(r.note())
             .rows(r.rows().stream().map(x -> TimeclockDTO.PreviewRow.builder().code(maskCode(x.code())).at(x.at()).build()).toList()).build();
     }
@@ -301,6 +418,42 @@ public class TimeclockService {
         if (m == null || TimeclockMapping.QUERY.equals(m.getFormat())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|pull_format");
         }
+    }
+
+    /**
+     * Còn thiếu bí mật để máy chạy được (suy ra từ dữ liệu, không có cột riêng): HTTP_PULL có kiểu xác thực khác NONE mà chưa có mật khẩu / token,
+     * máy loại chung chưa có mã bí mật nhận dữ liệu, hoặc máy driver (ZK_TCP / WebSocket / MQTT) mà cấu hình cần bí mật chưa lưu (vd. WebSocket
+     * {@code BEARER} chưa có token) — driver tự quyết bằng cách kiểm cấu hình đã lưu với bí mật đã lưu.
+     */
+    public boolean isPendingSecret(TimeclockDevice d) {
+        if (TimeclockDevice.VENDOR_GENERIC.equals(d.getVendor())) return d.getIngestTokenHash() == null;
+        if (TimeclockDevice.VENDOR_HTTP_PULL.equals(d.getVendor())) {
+            TimeclockPull p = TimeclockPullService.readPull(d.getPullJson());
+            return p != null && p.getAuthType() != null && !TimeclockPull.NONE.equals(p.getAuthType()) && d.getPullSecret() == null;
+        }
+        var driver = registry.find(d.getVendor());
+        if (driver.isPresent() && d.getDriverJson() != null && !driver.get().secretKeys().isEmpty()) {
+            try {
+                checkDriverConfig(d, readJson(d.getDriverJson()));
+            } catch (ResponseStatusException e) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Loại này có driver không (ZK_TCP / WebSocket / MQTT) và có cần "cách đọc dữ liệu" (mapping) không. */
+    public boolean isDriverVendor(String vendor) { return registry.find(vendor).isPresent() && !TimeclockDevice.VENDOR_HTTP_PULL.equals(vendor); }
+
+    public boolean driverNeedsMapping(String vendor) { return registry.find(vendor).map(com.bosskin.service.connector.TimeclockDriver::needsMapping).orElse(false); }
+
+    /** Kiểm tra (không ghi) cấu hình driver của một máy MỚI, chưa có bí mật: bí mật driver cần được coi là có để chỉ kiểm phần cấu hình. */
+    public com.fasterxml.jackson.databind.node.ObjectNode checkNewDriverConfig(String vendor, com.fasterxml.jackson.databind.JsonNode config) {
+        var driver = registry.require(vendor);
+        if (config == null || !config.isObject()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|json");
+        java.util.Map<String, String> dummy = new java.util.LinkedHashMap<>();
+        for (String k : driver.secretKeys()) dummy.put(k, "0");
+        return driver.normalize(config, dummy);
     }
 
     private static String label(TimeclockDevice d) {
@@ -457,13 +610,20 @@ public class TimeclockService {
         }
     }
 
+    /** Cho descriptor Excel / gói AI: cùng cách dựng phản hồi với màn hình (không che — người gọi tự kiểm quyền xem cấu hình). */
+    public TimeclockDTO.DeviceResponse toDeviceResponse(TimeclockDevice d) { return toResponse(d); }
+
+    /** Cấu hình driver đã lưu (JSON, không chứa bí mật); null khi chưa có. */
+    public com.fasterxml.jackson.databind.JsonNode driverConfigOf(TimeclockDevice d) { return readJson(d.getDriverJson()); }
+
     private TimeclockDTO.DeviceResponse toResponse(TimeclockDevice d) {
         return TimeclockDTO.DeviceResponse.builder().status(statusOf(d, LocalDateTime.now(clock))).id(d.getId()).vendor(d.getVendor()).serialNo(d.getSerialNo())
             .name(d.getName()).active(d.isActive()).acceptFrom(d.getAcceptFrom()).lastSeenAt(d.getLastSeenAt())
             .lastIp(d.getLastIp()).lastPunchAt(d.getLastPunchAt())
             .mapping(TimeclockGenericService.readMapping(d.getMappingJson())).hasToken(d.getIngestTokenHash() != null)
-            .pull(TimeclockPullService.readPull(d.getPullJson())).pullHasSecret(d.getPullSecret() != null)
-            .pullLastAt(d.getPullLastAt()).pullLastError(d.getPullLastError())
+            .pendingSecret(isPendingSecret(d))
+            .pull(TimeclockConfigIo.screenView(TimeclockPullService.readPull(d.getPullJson()))).pullHasSecret(d.getPullSecret() != null)
+            .pullLastAt(d.getPullLastAt()).pullLastError(d.getPullLastError()).consecutiveFailures(d.getPullFailCount())
             .driverConfig(readJson(d.getDriverJson())).secretsSet(secretNames(d.getSecretsJson()))
             .configVersion(d.getConfigVersion()).configUpdatedAt(d.getConfigUpdatedAt())
             .lastSyncOkAt(d.getLastSyncOkAt()).lastErrorAt(d.getLastErrorAt()).lastEventAt(d.getLastEventAt()).build();

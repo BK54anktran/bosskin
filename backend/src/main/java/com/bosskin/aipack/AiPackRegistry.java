@@ -29,6 +29,12 @@ public class AiPackRegistry {
     /** Loại có dữ liệu cá nhân / theo người: chỉ đưa dữ liệu thật vào gói khi người dùng tích "kèm dữ liệu cá nhân". */
     static final Set<String> PERSONAL_TYPES = Set.of("employee", "timeclock_code", "kpi_entry", "kpi_target", "kpi_assignment", "piece_entry", "contract_allowance", "labor_contract", "job_history", "dependent", "leave_grant", "shift_assignment", "attendance", "payroll");
 
+    /**
+     * Cột chứa cấu hình JSON lồng nhau (khoá cột). Trong gói AI hiện là đối tượng JSON (dễ đọc / dễ viết), trong Excel là chuỗi JSON:
+     * AI gửi đối tượng hay chuỗi đều được nhận ({@link AiPackImportService}).
+     */
+    static final Set<String> JSON_COLUMNS = Set.of("tcDevice.mapping", "tcDevice.pull", "tcDevice.driverConfig");
+
     private final List<AiPackSection> all;
     private final Map<String, DescriptorSection> descriptorSections;
     private final Map<String, ExcelEntityDescriptor<?>> descriptors;
@@ -54,9 +60,12 @@ public class AiPackRegistry {
     public List<AiPackSection> sections(User user, Set<String> scope) {
         // Chọn công thức / biến thì danh mục biến và hàm đi kèm (AI không dùng được công thức nếu thiếu danh mục)
         boolean withCatalog = scope != null && (scope.contains("salary_formula") || scope.contains("formula_variable"));
+        // Chọn máy chấm công thì mô tả cấu hình JSON (schema) đi kèm: AI không tạo / sửa được máy tuỳ chỉnh nếu thiếu
+        boolean withTimeclock = scope != null && scope.contains("timeclock_device");
         return all.stream().filter(s -> s.available(user))
             .filter(s -> scope == null || scope.isEmpty() || scope.contains(s.key())
-                || (withCatalog && "formula_catalog".equals(s.key()))).toList();
+                || (withCatalog && "formula_catalog".equals(s.key()))
+                || (withTimeclock && "timeclock_schema".equals(s.key()))).toList();
     }
 
     /** Loại Excel người này được nhập qua gói (đã tính tính năng + quyền). */

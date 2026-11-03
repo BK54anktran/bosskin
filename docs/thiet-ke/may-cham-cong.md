@@ -129,3 +129,87 @@ Mọi cách kết nối do **server chủ động mở** (HTTP, WebSocket, MQTT,
 - API: `GET /api/v1/timeclock/devices/{id}/logs?page&size` (cần `TIMECLOCK_VIEW`, máy phải thuộc công ty; mới nhất trước, ≤ 100 dòng / trang). Chưa có màn hình xem (chờ duyệt ảnh bố cục — ý định: một mục "Nhật ký đồng bộ" trong thẻ máy). Xem tạm bằng API hoặc SQL: `SELECT * FROM timeclock_sync_logs WHERE device_id = ? ORDER BY at DESC`.
 - Test: `TimeclockZkConnectorTest.syncLog` (thành công + lỗi + người bấm + không lộ bí mật + chặn công ty khác / thiếu quyền + dọn), `TimeclockWsConnectorTest.streamLog` (mở / nối / lỗi không lặp / đóng).
 
+
+## Cấu hình máy CUSTOM qua gói AI / Excel (31/10/2026)
+
+**"CUSTOM" nghĩa là gì.** Không có loại máy `CUSTOM` trong CSDL. Máy tuỳ chỉnh = loại chung `GENERIC` (máy tự đẩy lên, `mode = PUSH`) hoặc `HTTP_PULL` (server gọi vào máy, `mode = PULL`), với cách đọc dữ liệu (`mapping_json`) và cách gọi (`pull_json`) do công ty khai báo. JSON gửi `vendor = CUSTOM` + `mode` thì được đổi thành một trong hai loại trên.
+
+**Luồng đầy đủ**: Xuất gói (có cấu hình đã che bí mật + schema) → AI trả JSON → xem trước (CREATE hoặc `đường.dẫn:cũ→mới`) → lưu → đọc lại ở màn Máy chấm công. Không có migration (trạng thái "chờ bí mật" suy ra từ dữ liệu).
+
+| Thành phần | Nơi | Ghi chú |
+|---|---|---|
+| Cột | `TimeclockDeviceDescriptor` | `id`, `vendor`, `mode`, `serialNo`, `name`, `active`, `acceptFrom`, `mapping`, `pull`, `driverConfig` (JSON), `secretStatus`, `status` (chỉ xem) |
+| Xuất / che / gộp / so sánh | `TimeclockConfigIo` (hàm thuần) | khoá cho phép phải khớp DTO (`TimeclockConfigIoTest.keySetsMatchDtos`) |
+| Mô tả cho AI | `TimeclockSchemaSection` + `resources/aipack/timeclock_vi|en.md` | JSON Schema, quy tắc, ví dụ PUSH / PULL / sửa từng phần |
+| Tạo / sửa không bí mật | `TimeclockService.createImportedDevice` / `updateImportedDevice` | luôn tắt; không phát mã nhận dữ liệu |
+
+**Quy tắc bảo mật**
+- Xuất: không bao giờ có mật khẩu, token, mã nhận dữ liệu (`ingest_token_hash`), `pull_secret`, `secrets_json`. Giá trị header / tham số URL **đang khoá** (`lockedHeaders` / `lockedParams`, biểu tượng khoá ở màn hình) bị thay bằng `********` — cả ở bản xuất lẫn ở dữ liệu trả cho màn hình; mặc định tên nào cũng khoá trừ danh sách tên an toàn (Accept, Content-Type, from, to, page, limit…). Giá trị chỉ gồm biến (`{from}`, `{password}`, `Bearer {token}`) không bao giờ bị che. Địa chỉ (`?k=v`) và thân yêu cầu / thân đăng nhập chưa có danh sách khoá nên vẫn đoán theo tên khoá (giới hạn còn lại). Cấu hình chỉ cho người có `TIMECLOCK_MANAGE`.
+- Khoá: dòng header / tham số **đã có và đang khoá** — nhập (gói AI / Excel) không ghi đè giá trị và không đổi trạng thái khoá (giữ bản đang lưu, không báo lỗi); dòng **mới thêm** nhập bình thường (kể cả giá trị viết thẳng), tên lạ mặc định khoá từ đó (che ở lần xuất sau), trừ khi gói liệt kê `lockedHeaders` / `lockedParams` không có tên đó. Màn hình gửi lại `********` = giữ giá trị đã lưu; bỏ khoá ở màn hình thì lần xem sau hiện giá trị thật.
+- Nhập: từ chối khoá bí mật (`password`, `token`, `secret(s)`, `ingestToken`, `commKey`…) và bí mật viết thẳng (`error.timeclock.import_secret_not_allowed`); khoá lạ báo lỗi (`import_unknown_key`) thay vì bị bỏ lặng lẽ; `********` = giữ giá trị đang lưu (không có giá trị cũ → `import_secret_marker`).
+- Máy tạo từ JSON luôn tắt; bật khi còn thiếu bí mật → 409 `error.timeclock.secret_missing`. Đổi địa chỉ / địa chỉ đăng nhập / tên đăng nhập thì mật khẩu đã lưu không đi theo.
+- Mã nhận dữ liệu của máy đẩy lên KHÔNG đi qua AI: người quản lý bấm "Tạo lại mã".
+
+**Sửa = gộp từng phần**: khoá không gửi giữ nguyên (cả bí mật đã lưu), `null` bỏ khoá, header gộp theo tên, mảng thay cả. Nhập lại nguyên bản xuất = "không đổi" (so cây JSON đã chuẩn hoá, không tăng `config_version`).
+
+**Tương thích**: gói cũ chỉ có hãng / serial / tên / ngày vẫn tạo máy `ZK_ADMS` luôn tắt như trước; cột mới để trống = giữ nguyên. `ZK_TCP`, `WEBSOCKET`, `MQTT` tạo được bằng JSON / Excel kèm `driverConfig` (WebSocket / MQTT cần `mapping`): máy luôn tắt, không lưu bí mật nào; WebSocket `BEARER` chưa có token là "chờ bí mật" và không bật được tới khi nhập tay. Khoá `driverConfig` bị giới hạn theo từng driver; máy TẮT được giữ cấu hình chưa đủ bí mật, kiểm nghiêm khi bật.
+
+**Cách đọc dữ liệu mở rộng** (mọi nguồn: đẩy, gọi vào, WebSocket, MQTT, file, ô thử): `filters` (≤ 5, `EQ | NE | IN | NOT_IN | EXISTS | NOT_EXISTS`, bản ghi không thoả bị bỏ qua và không tính lỗi), `codeFallbackFields` (≤ 3), `codeStripLeadingZeros`, `codePrefix` / `codeSuffix`. Không dùng biểu thức chính quy.
+
+**Máy đẩy lên đọc header (31/10/2026)**: trường cách đọc dạng `header:<Tên>` lấy giá trị từ header của yêu cầu đẩy (mã nhân viên, giờ, bộ lọc…); mã nhận dữ liệu gửi bằng `X-Timeclock-Token` / `Authorization: Bearer` hoặc trong địa chỉ.
+
+**Chưa làm**: nhãn "Chưa nhập mật khẩu" + nút nhập mật khẩu ở thẻ máy (cần duyệt ảnh; API đã trả `pendingSecret`); trường tuỳ chỉnh lưu kèm lượt quẹt (hiện chỉ dùng để lọc / chọn mã); kiểm chứng trên máy thật.
+
+
+## Đối chiếu tài liệu hãng (31/10/2026)
+
+Chỉ đánh dấu một mẫu là "đã đối chiếu tài liệu" khi đã đọc tài liệu thật của hãng; `verified` (đối chiếu với **máy thật**) vẫn là `false` cho mọi mẫu.
+
+| Mẫu | Nguồn đã đọc | Khớp tài liệu | Khác / chưa có tài liệu |
+|---|---|---|---|
+| `SUPREMA_BIOSTAR2` | Suprema Support: "BioStar 2 API How To Login" (24000072553) và "New Local API Quick Start Guide 5 – Retrieve log data" (24000072557) | `POST /api/login` thân `{"User":{"login_id","password"}}`; mã phiên ở header phản hồi `bs-session-id`, gửi lại bằng header cùng tên; `POST /api/events/search` thân `{"Query":{"limit","conditions":[{"column":"datetime","operator":3,"values":[từ,đến]}],"orders"}}`; giờ dạng UTC ISO-8601 `…SSS'Z'`; kết quả `EventCollection.rows[]` có `datetime` | Tài liệu **không có tham số phân trang** → đã bỏ `offset`, gọi một lần với `limit` 2000 (khuyến nghị tối đa của Suprema), sắp tăng dần theo giờ. Trường mã người dùng `user_id.user_id` có trong danh sách cột điều kiện nhưng ví dụ phản hồi không cho thấy giá trị → chưa xác minh |
+| `ZKTECO_ADMS` | Bản PDF chính thức đọc được (cdn.tvc.mx) chỉ là 2 trang giới thiệu tính năng, KHÔNG có chi tiết giao thức | — | Khoá bắt tay (`Stamp`, `ATTLOGStamp`, `TransFlag`, `Realtime`…), thứ tự cột ATTLOG, phản hồi `getrequest` / `devicecmd`: **chưa có tài liệu đã đọc**. Bản đặc tả "HTTP PUSH SDK 2.0.1" nằm ở `f02.s.alicdn.com` (môi trường chưa cho truy cập). Cài đặt hiện theo các bản mã nguồn mở |
+| ZKTeco PUSH 3.x | Mã nguồn ví dụ cộng đồng (không chính thức) dùng `/iclock/registry` → `/iclock/push` thay cho `/iclock/cdata` | — | **Chưa hỗ trợ** `registry` / `push` / `querydata`: chưa có tài liệu chính thức để dựng, không làm theo một mã nguồn cộng đồng duy nhất |
+| `ZKBIO_TIME` | Không tìm được tài liệu API công khai | — | Chưa xác minh gì |
+| `HIKVISION_ISAPI` | Tài liệu chính thức cần đăng ký đối tác + NDA; `hikvision.com` trả 403. Chỉ có thư viện cộng đồng (MIT) | `POST /ISAPI/AccessControl/AcsEvent`, Digest, `startTime` / `endTime`, trả `serialNo` `time` `major` `minor` `employeeNoString`, `responseStatusStrg` = `MORE` còn dữ liệu (theo thư viện cộng đồng, không phải tài liệu hãng) | Cộng đồng báo máy DS-K1T343MX trả `badJsonContent` khi gửi `beginSerialNo`; `searchID` / `searchResultPosition` / `maxResults` chưa kiểm chứng |
+
+## Thử lại và hạn yêu cầu (V70, 31/10/2026)
+
+- `pull.timeoutSeconds` (5–120, mặc định 20) và `pull.maxRetries` (0–3, mặc định 0): thử lại **tức thì** trong một lượt gọi, chỉ với lỗi tạm thời (`connect`, `timeout`, `http_429`, `http_5xx`), chờ 1 s, 2 s, 4 s và không vượt hạn 60 giây của cả lượt. Lỗi xác thực / cấu hình (401, 403, 404, dữ liệu sai) không thử lại. Màn hình cũ không gửi hai trường này thì giữ giá trị đã lưu.
+- `timeclock_devices.pull_fail_count` đếm lỗi liên tiếp; sau một lần lỗi, lần gọi kế tiếp là `min(chu kỳ, 30 giây × 2^(số lần lỗi − 1))` thay vì chờ trọn một chu kỳ (`ConnectorRuntime.retryDelaySeconds`), thành công thì về 0. `claimPull` vẫn chiếm lượt nên nhiều instance không gọi trùng.
+- Thử kết nối / xem trước cho máy HTTP gọi vào: `POST /timeclock/devices/test-connection` với `vendor = HTTP_PULL` (không ghi lượt quẹt; dấu che header khoá được thay bằng giá trị đã lưu, mật khẩu lấy từ máy đã lưu khi nơi gọi không đổi).
+
+## Định dạng dữ liệu XML và TEXT (31/10/2026)
+
+Cùng một cấu hình `mapping` (đẩy lên, gọi vào, WebSocket, MQTT, ô thử) nay đọc thêm hai định dạng, dùng chung bộ lọc, mã dự phòng, tiền / hậu tố mã, múi giờ và mẫu giờ như JSON / CSV:
+
+- **XML** (`format = XML`): `recordsPath` là đường dẫn chấm tới phần tử lặp, **gồm cả tên phần tử gốc** (vd. `Events.Event`); trường là đường dẫn chấm tới phần tử con, `@thuộc_tính` (vd. `@pin`, `User.@id`) hoặc `#text` (chữ của phần tử vừa có thuộc tính vừa có chữ). Đọc bằng StAX với DOCTYPE, thực thể (XXE, billion laughs) và tài nguyên ngoài **bị tắt**; giới hạn độ sâu 32, 200.000 phần tử và 1 MB thân. Sai cú pháp / có DOCTYPE → 400 `error.timeclock.body_invalid`.
+- **TEXT** (`format = TEXT`): `textLayout` = `KEYVALUE` (mặc định; mỗi dòng gồm các cặp `khoá=giá trị` ngăn bởi `delimiter`, `WS` = khoảng trắng / tab; khoá không phân biệt hoa thường) hoặc `FIXED` (trường là khoảng ký tự `a-b` tính từ 1, vd. mã `1-6`, giờ `8-26`; khoảng sai → `mapping_invalid|char_range`). Không dùng biểu thức chính quy do người dùng nhập (cổng nhận dữ liệu công khai).
+
+## HYBRID — vừa đẩy lên vừa gọi vào (31/10/2026)
+
+Máy gọi vào (`HTTP_PULL`) có thể có thêm **mã đẩy** (nút "Tạo lại mã" → `POST /devices/{id}/regenerate-token`): `POST /api/v1/public/timeclock/push[/{token}]` nhận lượt quẹt của máy đó như máy loại chung, dùng **cùng cách đọc dữ liệu** (`mapping`; định dạng QUERY không dùng được vì máy gọi vào không có). Không có cột mới: chế độ HYBRID suy ra từ "vendor = HTTP_PULL và đã có mã đẩy" (gói AI xuất `mode = HYBRID`; nhập `mode = HYBRID` tạo máy gọi vào, mã đẩy do người quản lý tạo). Không trùng lượt giữa hai đường: khoá duy nhất `(máy, mã, giờ)` và quy tắc `DUPLICATE` (< 120 giây) của `TimeclockPunchService` áp cho mọi nguồn — test `TimeclockPullTest.hybridPushAndPull` (đẩy một lượt rồi gọi vào trả cả hai lượt → chỉ áp lượt còn thiếu, một dòng công).
+
+## Driver TCP / UDP thô và cách viết driver cho SDK của hãng (31/10/2026)
+
+**`SOCKET` (TCP / UDP hỏi – đáp, server gọi ra).** Kết nối tới `host:port`, gửi MỘT lệnh do công ty khai báo (`request` văn bản với `\r \n \t \\ \xHH` và biến `{from} {to} {fromEpoch} {toEpoch} {username} {password}`, hoặc `requestFormat = HEX`), đọc phản hồi tới ký tự `readUntil` / khi máy đóng kết nối / hết thời gian (UDP: một gói), rồi đọc bằng `mapping` (JSON, CSV, XML, TEXT). Bí mật `password` mã hoá như các driver khác, không được có ký tự điều khiển (không chèn được lệnh thứ hai). Qua `NetGuard` (địa chỉ nội bộ chỉ khi `TIMECLOCK_PULL_ALLOW_PRIVATE`), chặn cổng thư 25 / 110 / 143 / 465 / 587 / 993 / 995. **Không có cổng nghe vào**: Vibe Host chỉ mở cổng HTTP nên server không thể ngồi chờ thiết bị kết nối TCP / UDP tới; thiết bị chỉ biết đẩy qua HTTP dùng cổng đẩy (`/api/v1/public/timeclock/push`). Giới hạn: một lần hỏi – đáp mỗi chu kỳ (chưa có bước đăng nhập nhiều lệnh), không giả định giao thức của hãng nào — người quản lý phải biết lệnh thiết bị chấp nhận. Chưa kiểm chứng với thiết bị thật.
+
+**Viết driver cho SDK của hãng.** BossKin không đóng gói SDK nào của hãng (giấy phép, chưa kiểm chứng). Cách thêm: một lớp `@Component` implement `TimeclockDriver` (`type()` ≤ 20 ký tự, `mode()` POLLING hoặc STREAMING, `normalize` kiểm cấu hình + bí mật, `poll` / `open`, `test` không được ghi gì); mọi kết nối mạng qua `NetGuard`; trả `Incoming` chuẩn hoá để `TimeclockPunchService.ingest` ghép công (không đụng phần ghép công). Rồi: thêm mã loại vào `TimeclockDevice` (+ `POLLING_VENDORS` nếu là POLLING), `TimeclockDeviceDescriptor.CREATABLE / DRIVER_KEYS / DRIVER_TYPES`, `TimeclockService.targetOf`, schema `timeclock_vi|en.md`, nhãn FE. Mẫu tối thiểu và hợp đồng của điểm mở rộng: `DriverExtensionTest`.
+
+## Đối chiếu tài liệu hãng — vòng hai (31/10/2026)
+
+**Suprema BioStar 2 (tài liệu chính thức đã đọc: bài đăng nhập 24000072553, lấy nhật ký sự kiện 24000072557, cách hiểu giờ theo múi giờ thiết bị 24000090878, phân trang 24000106474).**
+- `datetime` là giờ sự kiện xảy ra trên thiết bị, **UTC-0**; `server_datetime` là giờ đồng bộ về server (múi giờ cài ở BioStar) — mẫu chỉ đọc `datetime` (ISO có `Z` → đổi về giờ công ty đúng). `timezone` {hour, half, negative} cho biết múi giờ thiết bị, chưa dùng.
+- Phân trang chính thức dùng **`hint`** (lấy `hint` của bản ghi cuối trang gửi kèm `limit` ở lần sau), **không có `offset`** → đã bỏ `offset`. BossKin chưa hỗ trợ `hint` nên phân trang theo thời gian: mỗi lần một trang `limit` = 1000 dòng, sắp tăng dần theo `datetime`; trang đầy = "bị cắt" và lần sau đọc tiếp từ giờ cuối đã đọc.
+- `events/search` trả **mọi loại sự kiện** (cửa, thiết bị…): dòng không có `user_id.user_id` đếm là "không đọc được" (không phải lỗi hệ thống). Mốc đồng bộ nhích theo giờ của MỌI dòng đã đọc, kể cả dòng không dùng được (`SyncResult.lastAt`), nếu không một trang toàn sự kiện cửa làm mốc đứng yên và các lượt chấm công phía sau không bao giờ được đọc (test `TimeclockPullTest.timePagingWithNonUserEvents`). Khi bị cắt, mốc = giờ cuối + 30 phút (phần gối bị trừ lại) nên lần sau đọc từ ĐÚNG giờ cuối, không lùi.
+- Còn chưa xác minh: tên trường mã người dùng trong phản hồi (`user_id.user_id` có trong danh sách cột điều kiện, ví dụ phản hồi của tài liệu chỉ cho thấy sự kiện không gắn người).
+
+**ZKTeco ADMS (mã nguồn cộng đồng, KHÔNG phải tài liệu chính thức: `tanemrahman/zkteco-adms`, `Nishan487/biometric-data-receiver`, `RodrigoAWeber/example-zkteco-push-protocol-communication`).** Khớp với cài đặt hiện tại: thứ tự cột ATTLOG `PIN, giờ, trạng thái, xác minh, workcode` ngăn bởi tab / khoảng trắng; trả lời `OK: <n>` cho POST ATTLOG; `getrequest` và `devicecmd` trả `OK`; `TimeZone` theo giờ. Khác nhỏ: bắt tay của BossKin trả `ATTLOGStamp=None` / `Encrypt=None` (một triển khai khác trả số và thêm `Stamp=`, `OpStamp=`, `TransFlag` nhiều cờ, `DateTime=`, `ServerVer=`); không hỗ trợ bố cục ATTLOG kiểu cũ có SN ở đầu dòng; múi giờ nửa giờ (vd. +5:30) làm tròn xuống. **Hai triển khai độc lập có thêm luồng PUSH đời mới `/iclock/registry` → `/iclock/push`** (trả `RegistryCode=…` rồi các dòng cấu hình `ServerVersion`, `PushVersion`, `TransTables`, `RealTime`…): BossKin **chưa hỗ trợ**. Máy ZKTeco có menu "Cloud Server / ADMS" thường dùng `/iclock/cdata` (đã hỗ trợ); nếu máy thật chỉ nói `registry` thì chưa nhận được — cần kiểm tra firmware.
+
+**ZKBio Time / BioTime (mã nguồn cộng đồng `kodlyft/biotime`, MIT, không phải tài liệu chính thức).** Hai kiểu đăng nhập: `POST /jwt-api-token-auth/` → header `Authorization: JWT <token>` (mặc định của client đó cho BioTime 8.5) và `POST /api-token-auth/` → `Authorization: Token <token>`; token ở trường `token`; giao dịch `GET /iclock/api/transactions/` với `start_time`, `end_time` (`yyyy-MM-dd HH:mm:ss`), `page`, `page_size`; danh sách ở `data` (hoặc `results`), trường `emp_code`, `punch_time`. Đã thêm mẫu `ZKBIO_TIME_JWT` cạnh `ZKBIO_TIME`; cả hai chưa kiểm chứng với máy chủ thật.
+
+**Hikvision ISAPI.** Không có tài liệu chính thức công khai (cổng đối tác + NDA; `hikvision.com` trả 403); vẫn chỉ có thông tin từ thư viện cộng đồng.
+
+## Gói AI — rà soát (31/10/2026)
+
+Đã dựng gói thật có phần Máy chấm công và đọc từ đầu đến cuối như một AI: có bộ cột + ví dụ, dữ liệu máy hiện có (che bí mật, kèm `lockedHeaders` / `lockedParams`, `mode` HYBRID), JSON Schema, quy tắc, ví dụ PUSH / PULL / WebSocket / sửa một phần / **HYBRID / SOCKET / XML / TEXT**, và khối "Hỏi người dùng trước khi viết cấu hình" (serial, giao thức, tài liệu hãng; ZKTeco ADMS dùng `ZK_ADMS` chỉ cần serial; không đoán lệnh của hãng; không đưa thông tin đăng nhập vào JSON). Đã sửa: lời nhắc bước 4 còn nói "cài đặt công ty, KPI chưa hỗ trợ"; chú thích cột `vendor` / `mode` / `pull` / `driverConfig` lỗi thời; thêm chỉ dẫn "gói thiếu phần cần dùng thì tạo lại gói và tích thêm phần đó" (gốc của lần AI báo "chưa xuất được `timeclock_device`"). Test `TimeclockAiPackTest.documentedExamplesPassPreview` giữ cho mọi ví dụ trong tài liệu luôn qua xem trước. Credential trong ô văn bản của driver (`request`, `subscribeMessage`, header WebSocket) được che khi xuất và từ chối khi nhập (`TimeclockConfigIo.exportDriver` / `checkDriverLiterals` / `resolveDriverMarks`); giới hạn: lệnh dạng `LOGIN admin hunter2` không có khoá nhận dạng được nên không phát hiện — phải dùng `{username}` / `{password}`.

@@ -209,21 +209,9 @@ class _AssignDialogState extends State<_AssignDialog> {
     super.dispose();
   }
 
-  Set<int> _deptWithChildren(int id) {
-    final out = {id};
-    var added = true;
-    while (added) {
-      added = false;
-      for (final d in _depts) {
-        if (d.parentId != null && out.contains(d.parentId) && out.add(d.id)) added = true;
-      }
-    }
-    return out;
-  }
-
   List<Employee> get _visible {
     final all = _employees ?? const <Employee>[];
-    final ids = _deptId == null ? null : _deptWithChildren(_deptId!);
+    final ids = _deptId == null ? null : departmentWithChildren(_depts, _deptId!);
     final q = foldSearchText(_searchCtrl.text.trim());
     return [
       for (final e in all)

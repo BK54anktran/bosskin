@@ -53,6 +53,12 @@ public class ApiExceptionHandler {
         if (ex instanceof AccessDeniedException || ex instanceof AuthenticationException) {
             throw ex; // để Spring Security xử lý 401/403 như cũ
         }
+        // Người dùng đóng kết nối / huỷ yêu cầu giữa chừng (vd. bản đồ kéo / thu phóng huỷ các ô đang tải): không phải lỗi máy chủ,
+        // không còn gì để trả về nên không ghi 500 và không báo cảnh báo vận hành.
+        if (isClientAbort(ex)) {
+            log.debug("Client ngắt kết nối {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getClass().getSimpleName());
+            return null;
+        }
         if (ex instanceof org.springframework.beans.TypeMismatchException
                 || ex instanceof org.springframework.http.converter.HttpMessageNotReadableException
                 || ex instanceof jakarta.validation.ConstraintViolationException
@@ -77,6 +83,20 @@ public class ApiExceptionHandler {
         alerts.unhandledError(request.getMethod(), request.getRequestURI(), com.bosskin.config.RequestIdFilter.current(), ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR,
             "error.internal", request);
+    }
+
+    /** Lỗi do phía client đóng kết nối khi máy chủ đang ghi phản hồi. */
+    static boolean isClientAbort(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof org.springframework.web.context.request.async.AsyncRequestNotUsableException
+                    || t.getClass().getName().endsWith("ClientAbortException")) return true;
+            if (t instanceof java.io.IOException io && io.getMessage() != null) {
+                String m = io.getMessage().toLowerCase();
+                if (m.contains("broken pipe") || m.contains("connection reset") || m.contains("connection was aborted")) return true;
+            }
+            if (t.getCause() == t) break;
+        }
+        return false;
     }
 
     private ResponseEntity<Map<String, Object>> build(HttpStatusCode status, String message, HttpServletRequest request) {

@@ -38,6 +38,11 @@ public class ShiftRotationDTO {
         private int staggerPerEmployee;
         /** Bước J: ngày lễ / nghỉ bù để trống ca (chu kỳ vẫn chạy tiếp). */
         private boolean skipHolidays;
+        /**
+         * Bỏ qua ngày nghỉ theo lịch làm việc (lịch tuần của phòng ban + ngày lễ nghỉ): ngày đó để trống và
+         * KHÔNG tính vào chuỗi — chuỗi dừng lại rồi tiếp tục ở ngày làm kế tiếp. Tắt = chu kỳ chạy theo ngày lịch như cũ.
+         */
+        private boolean skipRestDays;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
@@ -45,6 +50,8 @@ public class ShiftRotationDTO {
         private int assignedDays;
         private int clearedDays;
         private int unchangedDays;
+        /** Số ngày nghỉ theo lịch được bỏ qua (chỉ khi bật {@code skipRestDays}), cộng dồn mọi nhân viên. */
+        private int restDays;
         private List<Conflict> conflicts;
     }
 

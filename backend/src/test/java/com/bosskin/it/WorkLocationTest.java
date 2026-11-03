@@ -305,4 +305,33 @@ class WorkLocationTest extends IntegrationTest {
         assertThat(freeToday.path("allowedLocations").isNull() || freeToday.path("allowedLocations").isMissingNode()).isTrue();
         assertThat(api.post(free, "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
     }
+
+    @Test
+    @DisplayName("Ca gắn địa điểm không toạ độ = làm ở đâu cũng được: dù công ty bật kiểm vị trí, không rơi về phòng ban / công ty; ca không gắn địa điểm vẫn bị kiểm")
+    void locationWithoutCoordinatesIsFree() {
+        var c = company(true);
+        Company co = companyRepository.findById(c.id).orElseThrow();
+        co.setLocationCheckEnabled(true);
+        co.setCheckInLatitude(21.0285);
+        co.setCheckInLongitude(105.8542);
+        co.setCheckInRadiusMeters(100);
+        companyRepository.save(co);
+        long nha = create(c, "NHA", "Làm tại nhà", "HOME");
+        LocalDate day = LocalDate.of(2026, 11, 9);
+        api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 7, "HC", day, nha)).expectOk();
+        api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 8, "HC", day, null)).expectOk();
+        String home = c.tokenOf(c.emp(7));
+        String office = c.tokenOf(c.emp(8));
+        clock.set(day.atTime(8, 5));
+
+        JsonNode today = api.get(home, "/api/v1/attendances/self/today").expectOk().body();
+        assertThat(today.path("allowedLocations").isNull() || today.path("allowedLocations").isMissingNode()).isTrue();
+        assertThat(api.post(home, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7769, "longitude", 106.7009)).status())
+            .isEqualTo(201);
+
+        assertThat(api.get(office, "/api/v1/attendances/self/today").expectOk().body().path("allowedLocations").size()).isEqualTo(1);
+        var far = api.post(office, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7769, "longitude", 106.7009));
+        assertThat(far.status()).isEqualTo(400);
+        assertThat(far.raw()).contains("error.attendance.out_of_company_range");
+    }
 }

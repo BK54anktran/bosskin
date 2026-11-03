@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('bk_theme')}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.theme-btn');if(!b)return;var c=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('bk_theme',n)}catch(e){}});})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BossKin — GPS time &amp; attendance, shifts and payroll software</title>
@@ -87,7 +88,7 @@
    "name": "Do I need to buy a time clock?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "No. Employees clock in with their own phones; BossKin checks the GPS location and only accepts the device registered to the account."
+    "text": "Not required. Employees clock in with their own phone; BossKin checks the GPS position and only accepts the phone registered to the account. If your company already has fingerprint or face time clocks, BossKin can receive their punches and merge them into the same timesheet."
    }
   },
   {
@@ -155,9 +156,11 @@
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --ink: #e8eefb; --ink-2: #c5d0e6; --muted: #a3b0c8; --line: #24324f; --accent: #8ab4ff; --accent-bg: rgba(138,180,255,.14); --bg: #0a1224; --bg-soft: #0f1a33;
+    :root:not([data-theme="light"]) { --ink: #e8eefb; --ink-2: #c5d0e6; --muted: #a3b0c8; --line: #24324f; --accent: #8ab4ff; --accent-bg: rgba(138,180,255,.14); --bg: #0a1224; --bg-soft: #0f1a33;
             --card: #121f3d; --shadow: 0 18px 50px -20px rgba(0, 0, 0, .6); color-scheme: dark; }
   }
+  :root[data-theme="dark"] { --ink: #e8eefb; --ink-2: #c5d0e6; --muted: #a3b0c8; --line: #24324f; --accent: #8ab4ff; --accent-bg: rgba(138,180,255,.14); --bg: #0a1224; --bg-soft: #0f1a33;
+            --card: #121f3d; --shadow: 0 18px 50px -20px rgba(0, 0, 0, .6); color-scheme: dark; }
   @font-face{font-family:'Be Vietnam Pro Fallback';src:local('Arial'),local('Helvetica Neue'),local('Liberation Sans');size-adjust:107%;ascent-override:93%;descent-override:25%;line-gap-override:0%}
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -168,6 +171,10 @@
   a { color: inherit; }
   .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
   h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+  p, li, summary { text-wrap: pretty; }
+  .role p, .step p { text-wrap: balance; }
+  .role:has(.ic), .step { text-align: center; }
+  .role:has(.ic) .ic, .step::before { margin-inline: auto; }
   h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.01em; }
   .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .lead { color: var(--muted); font-size: 18px; max-width: 62ch; }
@@ -186,6 +193,12 @@
   nav.links { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
   nav.links a { text-decoration: none; opacity: .82; } nav.links a:hover { opacity: 1; }
   header.top .btn { padding: 10px 18px; font-size: 15px; white-space: nowrap; }
+  .theme-btn { width: 42px; height: 42px; margin-right: 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); background: transparent; color: #fff; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+  .theme-btn:hover { background: rgba(255,255,255,.1); }
+  .theme-btn .i-sun { display: none; }
+  :root[data-theme="dark"] .theme-btn .i-sun { display: block; } :root[data-theme="dark"] .theme-btn .i-moon { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme]) .theme-btn .i-sun { display: block; } :root:not([data-theme]) .theme-btn .i-moon { display: none; } }
+  @media (max-width: 440px) { .theme-btn { width: 38px; height: 38px; margin-right: 4px; } }
   .lang-dd { position: relative; margin-right: 8px; }
   .lang-dd summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; user-select: none; }
   .lang-dd summary::-webkit-details-marker { display: none; }
@@ -252,6 +265,7 @@
   .feature h3 { font-size: 26px; font-weight: 800; margin: 8px 0 12px; }
   .feature p { color: var(--muted); margin: 0 0 14px; }
   .feature ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .feature ul + p { margin: 22px 0 0; }
   .feature li { padding-left: 28px; position: relative; color: var(--ink-2); }
   .feature li::before { content: ''; position: absolute; left: 0; top: 8px; width: 16px; height: 9px; border-left: 3px solid var(--green);
                         border-bottom: 3px solid var(--green); transform: rotate(-45deg); }
@@ -296,7 +310,7 @@
     .price-table tr:first-child { border-top: 0; }
     .price-table th, .price-table td { border: 0; padding: 6px 20px; }
     .price-table tbody th { min-width: 0; }
-    .price-table tbody th, .price-table td { width: auto; }
+    .price-table tbody th, .price-table td, .price-table td:nth-child(n) { width: auto; }
     .price-table .p { white-space: normal; }
     .price-table tr.hot th { box-shadow: none; }
     .price-table tr.hot { box-shadow: inset 4px 0 0 var(--blue); }
@@ -407,7 +421,7 @@
     <nav class="links">
       <a href="#cai-dat">Install</a><a href="#video">Video</a><a href="#tinh-nang">Features</a><a href="#vai-tro">Who it's for</a><a href="#bang-gia">Pricing</a><a href="#bai-viet">Articles</a><a href="#hoi-dap">FAQ</a><a href="../help/en/">Help</a>
     </nav>
-    <div class="actions"><!--lang-dd--><details class="lang-dd"><summary aria-label="Language">EN</summary><div class="lang-menu"><a href="../" hreflang="vi" lang="vi" data-lang="vi">Tiếng Việt</a><a href="../en/" hreflang="en" lang="en" data-lang="en" class="on" aria-current="true">English</a></div></details><!--/lang-dd--><a class="btn btn-ghost js-app" href="https://app.bosskin.io.vn/login">Log in</a></div>
+    <div class="actions"><button class="theme-btn" type="button" aria-label="Switch light / dark theme" title="Switch light / dark theme"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><!--lang-dd--><details class="lang-dd"><summary aria-label="Language">EN</summary><div class="lang-menu"><a href="../" hreflang="vi" lang="vi" data-lang="vi">Tiếng Việt</a><a href="../en/" hreflang="en" lang="en" data-lang="en" class="on" aria-current="true">English</a></div></details><!--/lang-dd--><a class="btn btn-ghost js-app" href="https://app.bosskin.io.vn/login">Log in</a></div>
     <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
   </div>
 </header>
@@ -582,6 +596,66 @@
         </div>
         <figure><img loading="lazy" src="../assets/man-nhat-ky.webp" srcset="../assets/man-nhat-ky-w800.webp 800w, ../assets/man-nhat-ky.webp 1400w" sizes="(max-width: 700px) 92vw, 560px" width="1400" height="787" alt="Audit log"></figure>
       </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">KPIs</span>
+          <h3>Your own KPIs, with scores feeding straight into payroll</h3>
+          <p>Each team gets its own set of targets, and employees and managers see the results for every period.</p>
+          <ul>
+            <li>KPI sets by month, quarter or year: targets, weights, reward scale and rating</li>
+            <li>Log results daily: numbers, money, percentages, dates, choices, with files or photos attached</li>
+            <li>Assign by person and set monthly targets; see the completion score of every target</li>
+            <li>Scores and factors become variables in the payroll formula; the payslip keeps the figures it used</li>
+          </ul>
+          <p><a href="custom-kpi-payroll/">Read more: KPIs and the payroll formula →</a></p>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-kpi.webp" srcset="../assets/man-kpi-w800.webp 800w, ../assets/man-kpi.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Monthly KPI results for each employee"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Piece-rate pay</span>
+          <h3>Pay by daily output</h3>
+          <p>For workshops and teams paid by the pieces they make.</p>
+          <ul>
+            <li>Record output by day and product; employees log their own, managers can log for them</li>
+            <li>Unit prices by effective date; a price change never touches past days</li>
+            <li>Approve line by line or in bulk; nobody approves their own output</li>
+            <li>Piece pay is split into normal days, days off and holidays, so your payroll formula can apply a different rate to each</li>
+          </ul>
+          <p><a href="piece-rate-payroll/">Read more: piece-rate pay →</a></p>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-san-luong.webp" srcset="../assets/man-san-luong-w800.webp 800w, ../assets/man-san-luong.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Output awaiting approval with amounts"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Workflows</span>
+          <h3>Design your own forms and approval chains</h3>
+          <p>Any request beyond leave and timesheet corrections can be designed by the business, no coding needed.</p>
+          <ul>
+            <li>Many field types: text, numbers, money, dates, file attachments, or pick-lists from existing data such as departments, positions and pay grades</li>
+            <li>Multi-step approvals: direct manager, higher managers, a role or a specific person</li>
+            <li>Approvers can ask for more information; the sender fixes it and resubmits to that same step</li>
+            <li>Once approved, it can change the department, position or pay grade from a set effective date</li>
+          </ul>
+          <p><a href="custom-approval-workflows/">Read more: custom workflows →</a></p>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-quy-trinh.webp" srcset="../assets/man-quy-trinh-w800.webp 800w, ../assets/man-quy-trinh.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="The form and approval-chain designer"></figure>
+      </article>
+      <article class="feature">
+        <div class="feature-text">
+          <span class="tag">Time clocks</span>
+          <h3>Receive punches from the time clocks you already have</h3>
+          <p>Companies with fingerprint or face clocks don't need to replace them: punches go into the same timesheet as phone clock-ins.</p>
+          <ul>
+            <li>The device pushes data, or BossKin calls into it on a schedule (HTTP, TCP / UDP, WebSocket, MQTT)</li>
+            <li>Describe how to read the data of any device, with a connection test and preview before saving</li>
+            <li>Sync history per device, automatic retries on network errors, no duplicate punches</li>
+            <li>Passwords and connection codes are encrypted and never shown again on screen</li>
+          </ul>
+          <p><a href="connect-time-clock-devices/">Read more: connecting time clocks →</a></p>
+        </div>
+        <figure><img loading="lazy" src="../assets/man-may-cham-cong.webp" srcset="../assets/man-may-cham-cong-w800.webp 800w, ../assets/man-may-cham-cong.webp 1280w" sizes="(max-width: 700px) 92vw, 560px" width="1280" height="800" alt="Time clock list with connection status"></figure>
+      </article>
     </div>
     <div class="section-head" style="margin-top:48px">
       <span class="eyebrow">Employee records</span>
@@ -592,6 +666,16 @@
       <div class="role"><h3>Career history</h3><p>Transfers, promotions and pay grade changes with effective dates; an org chart based on direct managers.</p></div>
       <div class="role"><h3>Tax &amp; insurance</h3><p>Tax code, social insurance book, and dependents deducted by month; sensitive numbers are masked for people without permission.</p></div>
       <div class="role"><h3>HR documents</h3><p>ID cards, degrees and signed contracts are stored privately and opened only through temporary links; alerts for documents that are expiring or missing.</p></div>
+    </div>
+    <div class="section-head" style="margin-top:48px">
+      <span class="eyebrow">Extend as you need</span>
+      <h2>Switch on more features when your business needs them</h2>
+    </div>
+    <div class="roles">
+      <div class="role"><h3>Pay time bands</h3><p>Split regular and overtime hours into day, night or your own bands, each with its own rate, calculated to the minute.</p></div>
+      <div class="role"><h3>Set up with an AI assistant</h3><p>Export a pack describing your company setup, let an AI assistant propose changes, then import them back. Always previewed first, never deletes data, never exposes passwords.</p></div>
+      <div class="role"><h3>Shift registration</h3><p>Open a registration round per department; employees state their preferences, managers approve by day and turn them into shifts.</p></div>
+      <div class="role"><h3>Time zone &amp; currency</h3><p>Each company sets its own time zone and currency; the interface is available in Vietnamese and English.</p></div>
     </div>
   </div>
 </section>
@@ -610,7 +694,7 @@
       <div class="role"><div class="ic" style="background:var(--amber)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
         <h3>Department managers</h3><p>Schedule shifts, approve leave and time corrections for your direct reports right on your phone.</p></div>
       <div class="role"><div class="ic" style="background:var(--sky)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-        <h3>Employees</h3><p>Clock in, request leave, swap shifts, check leave balance, payslips, contracts and documents — with just a phone.</p></div>
+        <h3>Employees</h3><p>Clock in, request leave, swap shifts, view payslips and documents, right on the phone.</p></div>
     </div>
   </div>
 </section>
@@ -750,6 +834,10 @@
       <a class="role art" href="import-employee-data-from-excel/"><h3>Import data from Excel</h3><p>Paste into a table or use the template, always with a preview before saving.</p></a>
       <a class="role art" href="payroll-insurance-personal-income-tax/"><h3>Payroll, insurance and tax</h3><p>Pay grades, your own formulas, insurance, progressive tax and the monthly workflow.</p></a>
       <a class="role art" href="leave-management-and-approvals/"><h3>Leave management</h3><p>Leave pools, one- or two-step approval, and a ledger of every deduction and refund.</p></a>
+      <a class="role art" href="custom-kpi-payroll/"><h3>Custom KPIs</h3><p>Build targets, score them by weight and feed the payroll formula.</p></a>
+      <a class="role art" href="piece-rate-payroll/"><h3>Piece-rate pay</h3><p>Record and approve output, unit prices by date, piece pay on the payslip.</p></a>
+      <a class="role art" href="custom-approval-workflows/"><h3>Custom workflows</h3><p>Request forms, multi-step approvals and steps that change pay grade or position.</p></a>
+      <a class="role art" href="connect-time-clock-devices/"><h3>Connecting time clocks</h3><p>Receive punches from existing devices, how to declare the data format, and sync history.</p></a>
     </div>
   </div>
 </section>
@@ -761,7 +849,7 @@
       <details><summary>How is BossKin priced?</summary>
         <p>Pricing is by number of employees and the features you turn on, from just 5,000 VND per employee per month. You get a 1-month free trial with real data, help with setup and 24/7 incident support, then receive a quote matched to your size and the features you need.</p></details>
       <details><summary>Do I need to buy a time clock?</summary>
-        <p>No. Employees clock in with their own phones; BossKin checks the GPS location and only accepts the device registered to the account.</p></details>
+        <p>Not required. Employees clock in with their own phone; BossKin checks the GPS position and only accepts the phone registered to the account. If your company already has fingerprint or face time clocks, BossKin can receive their punches and merge them into the same timesheet.</p></details>
       <details><summary>Is GPS clock-in accurate, and can someone clock in for a colleague?</summary>
         <p>BossKin only records a clock-in when the employee is within the radius you set for the company, department or work location. Spoofed locations and very weak GPS signals are rejected; when “only clock in on the registered device” is on, each account can clock in from one phone only, so it is hard to clock in for someone else.</p></details>
       <details><summary>What if an employee changes phones?</summary>

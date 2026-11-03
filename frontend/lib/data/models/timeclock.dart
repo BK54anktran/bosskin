@@ -10,6 +10,9 @@ class TimeclockMapping {
   String timeFormat;
   String timeZone;
 
+  /// Chỉ với format TEXT: KEYVALUE (cặp khoá=giá trị) | FIXED (cột cố định a-b).
+  String? textLayout;
+
   TimeclockMapping({
     this.format = 'JSON',
     this.recordsPath,
@@ -20,6 +23,7 @@ class TimeclockMapping {
     this.hasHeader = true,
     this.timeFormat = 'ISO',
     this.timeZone = 'COMPANY',
+    this.textLayout,
   });
 
   factory TimeclockMapping.fromJson(Map<String, dynamic> m) => TimeclockMapping(
@@ -32,6 +36,7 @@ class TimeclockMapping {
         hasHeader: m['hasHeader'] as bool? ?? true,
         timeFormat: m['timeFormat'] as String? ?? 'ISO',
         timeZone: m['timeZone'] as String? ?? 'COMPANY',
+        textLayout: m['textLayout'] as String?,
       );
 
   static String? _blank(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
@@ -42,7 +47,8 @@ class TimeclockMapping {
         'codeField': codeField.trim(),
         'timeField': timeField.trim(),
         'dateField': _blank(dateField),
-        'delimiter': format == 'CSV' ? (_blank(delimiter) ?? ',') : null,
+        'delimiter': format == 'CSV' ? (_blank(delimiter) ?? ',') : (format == 'TEXT' && (textLayout ?? 'KEYVALUE') == 'KEYVALUE' ? (_blank(delimiter) ?? 'WS') : null),
+        'textLayout': format == 'TEXT' ? (textLayout ?? 'KEYVALUE') : null,
         'hasHeader': hasHeader,
         'timeFormat': _blank(timeFormat) ?? 'ISO',
         'timeZone': _blank(timeZone) ?? 'COMPANY',
@@ -54,6 +60,11 @@ class TimeclockPull {
   String url;
   String method;
   Map<String, String> headers;
+  /// Tham số URL tuỳ chỉnh (nối sau địa chỉ lúc gọi).
+  Map<String, String> queryParams;
+  /// Tên header / tham số đang được bảo vệ (biểu tượng khoá): máy chủ không trả giá trị, chỉ trả dấu che; null = chưa từng chọn.
+  List<String>? lockedHeaders;
+  List<String>? lockedParams;
   String? body;
   String authType;
   String? username;
@@ -67,6 +78,10 @@ class TimeclockPull {
   String? tokenHeader;
   int? pageSize;
   int? maxPages;
+
+  /// Hạn một yêu cầu (giây, 5–120) và số lần thử lại tức thì khi lỗi tạm thời (0–3); null = giữ giá trị đã lưu / mặc định.
+  int? timeoutSeconds;
+  int? maxRetries;
   String? placeholderFormat;
   String? placeholderZone;
 
@@ -74,6 +89,9 @@ class TimeclockPull {
     this.url = '',
     this.method = 'GET',
     Map<String, String>? headers,
+    Map<String, String>? queryParams,
+    this.lockedHeaders,
+    this.lockedParams,
     this.body,
     this.authType = 'NONE',
     this.username,
@@ -87,14 +105,20 @@ class TimeclockPull {
     this.tokenHeader,
     this.pageSize,
     this.maxPages,
+    this.timeoutSeconds,
+    this.maxRetries,
     this.placeholderFormat,
     this.placeholderZone,
-  }) : headers = headers ?? {};
+  })  : headers = headers ?? {},
+        queryParams = queryParams ?? {};
 
   factory TimeclockPull.fromJson(Map<String, dynamic> m) => TimeclockPull(
         url: m['url'] as String? ?? '',
         method: m['method'] as String? ?? 'GET',
         headers: ((m['headers'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as String)),
+        queryParams: ((m['queryParams'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as String)),
+        lockedHeaders: (m['lockedHeaders'] as List?)?.map((e) => e as String).toList(),
+        lockedParams: (m['lockedParams'] as List?)?.map((e) => e as String).toList(),
         body: m['body'] as String?,
         authType: m['authType'] as String? ?? 'NONE',
         username: m['username'] as String?,
@@ -107,6 +131,8 @@ class TimeclockPull {
         tokenHeader: m['tokenHeader'] as String?,
         pageSize: (m['pageSize'] as num?)?.toInt(),
         maxPages: (m['maxPages'] as num?)?.toInt(),
+        timeoutSeconds: (m['timeoutSeconds'] as num?)?.toInt(),
+        maxRetries: (m['maxRetries'] as num?)?.toInt(),
         placeholderFormat: m['placeholderFormat'] as String?,
         placeholderZone: m['placeholderZone'] as String?,
       );
@@ -117,6 +143,9 @@ class TimeclockPull {
         'url': url.trim(),
         'method': method,
         'headers': headers,
+        'queryParams': queryParams,
+        if (lockedHeaders != null) 'lockedHeaders': lockedHeaders,
+        if (lockedParams != null) 'lockedParams': lockedParams,
         'body': _blank(body),
         'authType': authType,
         'username': _blank(username),
@@ -130,6 +159,8 @@ class TimeclockPull {
         'tokenHeader': _blank(loginUrl) == null ? null : _blank(tokenHeader),
         'pageSize': pageSize,
         'maxPages': pageSize == null ? null : (maxPages ?? 10),
+        if (timeoutSeconds != null) 'timeoutSeconds': timeoutSeconds,
+        if (maxRetries != null) 'maxRetries': maxRetries,
         'placeholderFormat': _blank(placeholderFormat),
         'placeholderZone': _blank(placeholderZone),
       };
@@ -156,6 +187,9 @@ class TimeclockDevice {
   final DateTime? lastSyncOkAt;
   final DateTime? lastErrorAt;
 
+  /// Số lần đồng bộ lỗi liên tiếp (0 = lần gần nhất thành công).
+  final int consecutiveFailures;
+
   /// Cấu hình riêng của ZK_TCP / WEBSOCKET / MQTT (không có bí mật) và tên các bí mật đã lưu.
   final Map<String, dynamic>? driverConfig;
   final List<String> secretsSet;
@@ -181,12 +215,13 @@ class TimeclockDevice {
     this.pullLastError,
     this.lastSyncOkAt,
     this.lastErrorAt,
+    this.consecutiveFailures = 0,
     this.driverConfig,
     this.secretsSet = const [],
     this.ingestToken,
   });
 
-  static const driverVendors = {'ZK_TCP', 'WEBSOCKET', 'MQTT'};
+  static const driverVendors = {'ZK_TCP', 'SOCKET', 'WEBSOCKET', 'MQTT'};
 
   /// Loại máy dùng driver kết nối riêng (không phải HTTP / máy đẩy lên).
   bool get isDriver => driverVendors.contains(vendor);
@@ -213,6 +248,7 @@ class TimeclockDevice {
         pullLastError: m['pullLastError'] as String?,
         lastSyncOkAt: _dt(m['lastSyncOkAt']),
         lastErrorAt: _dt(m['lastErrorAt']),
+        consecutiveFailures: (m['consecutiveFailures'] as num?)?.toInt() ?? 0,
         driverConfig: m['driverConfig'] == null ? null : Map<String, dynamic>.from(m['driverConfig'] as Map),
         secretsSet: ((m['secretsSet'] as List?) ?? const []).map((e) => e as String).toList(),
         ingestToken: m['ingestToken'] as String?,
@@ -409,4 +445,63 @@ class TimeclockConnectionTest {
                 ))
             .toList(),
       );
+}
+
+/// Một dòng nhật ký đồng bộ của máy (V63). [kind]: POLL | STREAM; [runBy]: AUTO | MANUAL.
+class TimeclockSyncLog {
+  final DateTime at;
+  final String kind;
+  final String runBy;
+  final bool ok;
+  final String? errorCode;
+  final String? note;
+  final int received;
+  final int applied;
+  final int duplicate;
+  final int unmapped;
+  final int rejected;
+  final int existing;
+  final int invalid;
+  final int durationMs;
+  const TimeclockSyncLog({
+    required this.at,
+    required this.kind,
+    required this.runBy,
+    required this.ok,
+    this.errorCode,
+    this.note,
+    this.received = 0,
+    this.applied = 0,
+    this.duplicate = 0,
+    this.unmapped = 0,
+    this.rejected = 0,
+    this.existing = 0,
+    this.invalid = 0,
+    this.durationMs = 0,
+  });
+
+  static int _i(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+  factory TimeclockSyncLog.fromJson(Map<String, dynamic> m) => TimeclockSyncLog(
+        at: DateTime.parse(m['at'] as String),
+        kind: m['kind'] as String? ?? 'POLL',
+        runBy: m['runBy'] as String? ?? 'AUTO',
+        ok: m['ok'] as bool? ?? false,
+        errorCode: m['errorCode'] as String?,
+        note: m['note'] as String?,
+        received: _i(m['received']),
+        applied: _i(m['applied']),
+        duplicate: _i(m['duplicate']),
+        unmapped: _i(m['unmapped']),
+        rejected: _i(m['rejected']),
+        existing: _i(m['existing']),
+        invalid: _i(m['invalid']),
+        durationMs: _i(m['durationMs']),
+      );
+}
+
+class TimeclockSyncLogPage {
+  final List<TimeclockSyncLog> items;
+  final int total;
+  const TimeclockSyncLogPage(this.items, this.total);
 }

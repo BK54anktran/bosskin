@@ -1,0 +1,45 @@
+<p class="lead">Nhiều doanh nghiệp đã có máy chấm công vân tay hoặc khuôn mặt và không muốn bỏ đi. Bài này mô tả cách BossKin nhận lượt quẹt từ máy, ghép vào bảng công cùng chấm công bằng điện thoại.</p>
+
+<h2 id="cach-ket-noi">Ba cách kết nối</h2>
+<ul>
+  <li><strong>Máy đẩy dữ liệu lên:</strong> máy hoặc phần mềm của hãng gửi lượt quẹt tới địa chỉ nhận của BossKin. Với máy ZKTeco có mục Cloud Server hoặc ADMS, chỉ cần khai báo số serial. Máy khác gửi qua HTTP thì dùng mã nhận dữ liệu riêng của từng máy.</li>
+  <li><strong>BossKin gọi vào máy:</strong> BossKin hỏi máy theo chu kỳ qua HTTP / HTTPS, TCP hoặc UDP hỏi – đáp, hoặc giao thức nhị phân của ZKTeco (chỉ trong mạng nội bộ hoặc VPN).</li>
+  <li><strong>Giữ kết nối liên tục:</strong> qua WebSocket hoặc MQTT với thiết bị hoặc phần mềm hỗ trợ.</li>
+</ul>
+<p>Một máy có thể vừa được gọi vào vừa nhận đẩy lên; hai đường không ghi trùng một lượt quẹt.</p>
+{{img:/assets/man-may-cham-cong.webp|Danh sách máy chấm công với trạng thái hoạt động và nút xem lịch sử đồng bộ|Danh sách máy chấm công: trạng thái, lần gọi cuối, lịch sử đồng bộ và tạo lại mã (dữ liệu minh hoạ).}}
+
+<h2 id="cach-doc">Khai báo cách đọc dữ liệu</h2>
+<p>Mỗi hãng trả dữ liệu một kiểu, nên BossKin cho khai báo cách đọc thay vì ép một định dạng: JSON, CSV, XML, văn bản hoặc tham số URL. Bạn chỉ rõ trường chứa mã nhân viên và giờ quẹt, định dạng giờ, múi giờ, bộ lọc bản ghi (ví dụ chỉ lấy sự kiện vào / ra) và cách chuẩn hoá mã (bỏ số 0 đầu, thêm tiền tố). Có ô thử trên dữ liệu mẫu và nút thử kết nối để xem trước kết quả mà không ghi gì vào hệ thống.</p>
+
+<h2 id="ma-cham-cong">Mã chấm công và ghép vào bảng công</h2>
+<p>Mỗi nhân viên có một <strong>mã chấm công</strong> trên máy. Lượt quẹt có mã chưa gán được giữ lại ở danh sách "Mã chưa gán"; gán mã xong là BossKin xử lý lại theo thứ tự thời gian. Lượt quẹt đi qua cùng luật chấm công với điện thoại: chọn ca theo khung giờ, ca qua đêm, ca linh hoạt, chấm không cần xếp ca. Chiều vào hay ra không tin theo máy: có dòng công đang mở thì là chấm ra, không thì là chấm vào. Lượt quẹt thô được giữ nguyên và máy gửi lại cũng không tạo trùng; các lượt sát nhau chỉ tính một.</p>
+
+<h2 id="van-hanh">Theo dõi và độ tin cậy</h2>
+<ul>
+  <li><strong>Lịch sử đồng bộ</strong> từng máy: mỗi lần gọi vào máy ghi thành công hay lỗi gì.</li>
+  <li><strong>Hạn yêu cầu và thử lại:</strong> lỗi mạng tạm thời thì thử lại; lỗi liên tiếp thì lùi dần thời gian gọi lại.</li>
+  <li><strong>Bí mật:</strong> mật khẩu, token và khoá kết nối được mã hoá khi lưu và không hiện lại trên màn hình; mã nhận dữ liệu chỉ lưu dạng băm. Giá trị đặt trong header hoặc tham số có thể đánh dấu khoá để không lộ khi xuất cấu hình.</li>
+  <li>Máy chỉ nhận lượt quẹt từ ngày bạn đặt, để không tự tạo công các tháng cũ khi máy đẩy lịch sử.</li>
+</ul>
+
+<h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+<details><summary>Có cần dùng máy chấm công không?</summary>
+  <p>Không bắt buộc. Nhân viên có thể chỉ chấm công bằng điện thoại; máy chấm công là lựa chọn thêm.</p></details>
+<details><summary>Quẹt máy và chấm công điện thoại có trùng nhau không?</summary>
+  <p>Cả hai đi qua cùng luật chấm công nên cùng vào một bảng công, và các lượt sát nhau chỉ tính một.</p></details>
+<details><summary>Quên mật khẩu máy thì có xem lại được không?</summary>
+  <p>Không. Mật khẩu và token không hiện lại; bạn nhập lại khi cần đổi.</p></details>
+
+<h2 id="doc-tiep">Đọc tiếp</h2>
+<ul>
+  <li><a href="/cham-cong-bang-gps/">Chấm công bằng GPS: cách hoạt động, cách thiết lập và giới hạn cần biết</a></li>
+  <li><a href="/cham-cong-ca-dem-ca-gay-ca-linh-hoat/">Chấm công ca đêm, ca gãy và ca linh hoạt</a></li>
+  <li><a href="/chuyen-du-lieu-cham-cong-tu-excel/">Chuyển dữ liệu nhân sự từ Excel</a></li>
+</ul>
+
+<div class="cta-box">
+  <h2 style="margin-top:0">Thử kết nối máy chấm công của bạn</h2>
+  <p>Đăng ký dùng thử để khai báo một máy và xem lượt quẹt đầu tiên vào bảng công.</p>
+  <a class="btn btn-primary" href="/#lien-he">Đăng ký dùng thử</a>
+</div>

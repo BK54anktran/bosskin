@@ -149,20 +149,39 @@ public final class TimeclockTemplates {
         d.add(new Def("ZKBIO_TIME", "PULL", TimeclockDevice.VENDOR_HTTP_PULL, List.of(scheme("http"), text("host", true), text("username", true), password()),
             json("data", "emp_code", "punch_time", "yyyy-MM-dd HH:mm:ss"), zkb));
 
+        // Biến thể đăng nhập JWT (BioTime 8.x, theo mã nguồn cộng đồng kodlyft/biotime — không phải tài liệu chính thức): POST /jwt-api-token-auth/ → header Authorization: JWT <token>
+        TimeclockPull zkj = base("${scheme}://${host}/iclock/api/transactions/?page={page}&page_size={pageSize}&start_time={from}&end_time={to}", "GET", TimeclockPull.NONE);
+        zkj.setHeaders(Map.of("Authorization", "JWT {token}"));
+        zkj.setLoginUrl("${scheme}://${host}/jwt-api-token-auth/"); zkj.setLoginMethod("POST");
+        zkj.setLoginBody("{\"username\":\"{username}\",\"password\":\"{password}\"}"); zkj.setTokenPath("token");
+        zkj.setPlaceholderFormat("yyyy-MM-dd HH:mm:ss");
+        zkj.setPageSize(100); zkj.setMaxPages(50);
+        d.add(new Def("ZKBIO_TIME_JWT", "PULL", TimeclockDevice.VENDOR_HTTP_PULL, List.of(scheme("http"), text("host", true), text("username", true), password()),
+            json("data", "emp_code", "punch_time", "yyyy-MM-dd HH:mm:ss"), zkj));
+
         TimeclockPull bio = base("${scheme}://${host}/api/events/search", "POST", TimeclockPull.NONE);
         bio.setHeaders(Map.of("bs-session-id", "{token}"));
-        bio.setBody("{\"Query\":{\"limit\":{pageSize},\"offset\":{offset},\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}],"
+        // Đối chiếu tài liệu Suprema (31/10/2026): POST /api/events/search, thân Query{limit, conditions, orders}; `datetime` là UTC-0 (giờ xảy ra sự kiện trên thiết bị),
+        // `server_datetime` là giờ đồng bộ về server — chỉ đọc `datetime`. Tài liệu KHÔNG có `offset`; phân trang chính thức dùng `hint` (chưa hỗ trợ) nên ở đây phân trang theo
+        // thời gian: sắp tăng dần, mỗi lần một trang `limit` dòng, trang đầy = bị cắt → lần sau đọc tiếp từ giờ cuối đã đọc.
+        bio.setBody("{\"Query\":{\"limit\":{pageSize},\"conditions\":[{\"column\":\"datetime\",\"operator\":3,\"values\":[\"{from}\",\"{to}\"]}],"
             + "\"orders\":[{\"column\":\"datetime\",\"descending\":false}]}}");
         bio.setLoginUrl("${scheme}://${host}/api/login"); bio.setLoginMethod("POST");
         bio.setLoginBody("{\"User\":{\"login_id\":\"{username}\",\"password\":\"{password}\"}}"); bio.setTokenHeader("bs-session-id");
         bio.setPlaceholderFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"); bio.setPlaceholderZone("UTC");
-        bio.setPageSize(100); bio.setMaxPages(50);
+        // Một trang `limit` dòng / lần gọi (tài liệu khuyến nghị ≤ 2000, bài phân trang cảnh báo tránh lấy quá lớn): trang đầy = bị cắt → lần sau đọc tiếp từ giờ cuối đã đọc
+        bio.setPageSize(1000); bio.setMaxPages(1);
         d.add(new Def("SUPREMA_BIOSTAR2", "PULL", TimeclockDevice.VENDOR_HTTP_PULL, List.of(scheme("https"), text("host", true), text("username", true), password()),
             json("EventCollection.rows", "user_id.user_id", "datetime", "ISO"), bio));
 
         // Giao thức khác HTTP: danh sách trường để dựng form; cấu hình kết nối (driverConfig) do app dựng và gửi kèm khi tạo máy.
         d.add(new Def("ZKTECO_TCP", "PULL", TimeclockDevice.VENDOR_ZK_TCP,
             List.of(text("host", true), TemplateField.builder().key("port").type("TEXT").required(true).defaultValue("4370").build(), secret("commKey", false)), null, null));
+        d.add(new Def("SOCKET_TEXT", "PULL", TimeclockDevice.VENDOR_SOCKET,
+            List.of(text("host", true), TemplateField.builder().key("port").type("TEXT").required(true).build(),
+                TemplateField.builder().key("protocol").type("SELECT").required(true).defaultValue("TCP").options(List.of("TCP", "UDP")).build(),
+                TemplateField.builder().key("request").type("TEXT").required(true).build(), text("readUntil", false), text("username", false), secret("password", false)),
+            json(null, "code", "time", "ISO"), null));
         d.add(new Def("WEBSOCKET_JSON", "PULL", TimeclockDevice.VENDOR_WEBSOCKET, List.of(text("url", true), secret("token", false)),
             json(null, "employeeNo", "time", "ISO"), null));
         d.add(new Def("MQTT_JSON", "PULL", TimeclockDevice.VENDOR_MQTT,

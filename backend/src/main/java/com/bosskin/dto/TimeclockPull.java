@@ -29,6 +29,18 @@ public class TimeclockPull {
     /** GET (mặc định) hoặc POST. */
     private String method;
     private Map<String, String> headers;
+    /**
+     * Tham số URL tuỳ chỉnh (thêm / sửa / xoá từng tham số, như {@code headers}): nối vào cuối {@code url} lúc gọi, giá trị có thể dùng biến {@code {…}}.
+     * Không gửi (null) khi sửa từ màn hình cũ = giữ nguyên; rỗng = xoá hết.
+     */
+    private Map<String, String> queryParams;
+    /**
+     * Tên header / tham số URL được BẢO VỆ (biểu tượng khoá): giá trị không xuất ra gói AI / Excel, không trả cho màn hình (hiện {@code ********};
+     * gửi lại dấu đó = giữ giá trị đã lưu). Không gửi (null) = màn hình cũ: dòng đã có giữ trạng thái đã lưu, dòng mới thêm theo mặc định
+     * (tên không nằm trong danh sách tên an toàn thì khoá). Có gửi (kể cả rỗng) = đúng danh sách đó.
+     */
+    private java.util.List<String> lockedHeaders;
+    private java.util.List<String> lockedParams;
     /** Thân yêu cầu (POST), có thể chứa {from} / {to}. */
     private String body;
     private String authType;
@@ -38,6 +50,10 @@ public class TimeclockPull {
     private String password;
     /** Chu kỳ gọi, giây (30–86400, mặc định 300). */
     private Integer intervalSeconds;
+    /** Hạn một yêu cầu HTTP, giây (5–120, mặc định 20). Không gửi (null) từ màn hình cũ = giữ giá trị đã lưu. */
+    private Integer timeoutSeconds;
+    /** Số lần thử lại tức thì khi lỗi tạm thời (kết nối, quá hạn, 429, 5xx), 0–3, mặc định 0. Không gửi (null) từ màn hình cũ = giữ giá trị đã lưu. */
+    private Integer maxRetries;
     /** Lấy dữ liệu của bao nhiêu phút gần nhất (10–44640, mặc định 1440). */
     private Integer windowMinutes;
     private String placeholderFormat;

@@ -41,8 +41,9 @@ before importing.
 For teams working rotating shifts (e.g. 6 days of shift 1 – 6 days of shift 2 – 2 days off).
 
 1. **Rotations** tab → **Add rotation**: set a name, the cycle length, and pick a shift for each day (leave blank = day off).
-2. Click **Apply to employees** on the pattern: choose the employees, the start date, each person's day offset and the date range to generate.
+2. Click **Apply to employees** on the pattern: choose the employees (filter by department or search by name / code), the start date, each person's day offset and the date range to generate.
 3. Optionally **Skip holidays**. Days that already have attendance are left untouched.
+4. Optionally **Skip days off in the work calendar (not counted in the rotation)**: days off in the department's work calendar (for example Saturday and Sunday) and holidays are left blank, and the rotation pauses and resumes on the next working day. The template then only needs the consecutive shifts (for example 2 mornings, 2 afternoons, 2 nights) without adding rest days to it. Off by default; tick it only for groups with a fixed work calendar.
 
 ![Rotation pattern](img:shift-rotation)
 

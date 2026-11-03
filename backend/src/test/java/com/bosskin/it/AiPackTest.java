@@ -99,6 +99,31 @@ class AiPackTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Loại nghỉ phép: có cột Trừ quỹ phép; để trống thì tạo mới theo Có lương (nghỉ không lương không đòi số dư), sửa giữ nguyên; xuất ra đủ cột")
+    void leaveTypeRequiresBalance() throws Exception {
+        var c = fixture.standardCompany();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("leave_type", List.of(
+            Map.of("leaveType.code", "KLUONG9", "leaveType.name", "Nghỉ không lương 9", "leaveType.paid", "false"),
+            Map.of("leaveType.code", "PHEP9", "leaveType.name", "Phép 9", "leaveType.paid", "true"),
+            Map.of("leaveType.code", "VIEC9", "leaveType.name", "Việc riêng 9", "leaveType.paid", "true", "leaveType.requiresBalance", "false")));
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", importReq(pack("abc", data), null)).expectOk();
+        String q = "SELECT requires_balance FROM leave_types WHERE company_id = ? AND code = ?";
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "KLUONG9")).as("không lương -> không trừ quỹ").isZero();
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "PHEP9")).as("có lương -> trừ quỹ").isEqualTo(1);
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "VIEC9")).as("ghi rõ false").isZero();
+
+        // sửa, bỏ trống cột: giữ nguyên giá trị đang có
+        Map<String, Object> edit = new LinkedHashMap<>();
+        edit.put("leave_type", List.of(Map.of("leaveType.code", "VIEC9", "leaveType.name", "Việc riêng 9 (sửa)", "leaveType.paid", "true")));
+        api.post(c.adminToken, "/api/v1/ai-pack/apply", importReq(pack("abc", edit), null)).expectOk();
+        assertThat(jdbc.queryForObject(q, Integer.class, c.id, "VIEC9")).isZero();
+
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("leave_type"))).expectOk().text("markdown");
+        assertThat(md).contains("`leaveType.requiresBalance`");
+    }
+
+    @Test
     @DisplayName("Lỗi xem trước chặn nhập: biến lạ trong công thức, khoá lạ, loại lạ, JSON hỏng; nhập thật bị từ chối và không ghi gì")
     void errorsBlockApply() throws Exception {
         var c = fixture.standardCompany();
@@ -122,6 +147,26 @@ class AiPackTest extends IntegrationTest {
         assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "không phải json")).raw()).contains("error.aipack.json_invalid");
         assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "{\"bosskinPack\":\"2\",\"data\":{}}")).raw())
             .contains("error.aipack.version_unsupported");
+        // Lỗi cụ thể thay cho "File trống": dán thiếu khối ngoài cùng, thiếu phiên bản / mã nhận dạng, data rỗng, dòng không khớp khoá nào
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String inner = "\"data\": { \"department\": [ { \"department.code\": \"X1\" } ] }";
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "  " + inner + "\n}")).raw())
+            .contains("error.aipack.json_no_data");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "{\"data\":{\"department\":[]}}")).raw())
+            .contains("error.aipack.version_missing");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview",
+            Map.of("json", "{\"bosskinPack\":\"1\",\"data\":{\"department\":[{\"department.code\":\"X1\"}]}}")).raw())
+            .contains("error.aipack.fingerprint_missing");
+        assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", mapper.writeValueAsString(pack("fp", Map.of())))).raw())
+            .contains("error.aipack.data_empty");
+        Map<String, Object> wrongKeys = new LinkedHashMap<>();
+        wrongKeys.put("department", List.of(Map.of("Mã phòng ban", "SAI1", "Tên phòng ban", "Sai khoá")));
+        var wrongPv = api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", mapper.writeValueAsString(pack("fp", wrongKeys))));
+        assertThat(wrongPv.status()).isEqualTo(200);
+        assertThat(wrongPv.raw()).contains("error.aipack.row_empty|department|1|").doesNotContain("error.excel.file_empty");
+        var wrongApply = api.post(c.adminToken, "/api/v1/ai-pack/apply", Map.of("json", mapper.writeValueAsString(pack("fp", wrongKeys))));
+        assertThat(wrongApply.status()).isEqualTo(400);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'SAI1'", Integer.class, c.id)).isZero();
         // bỏ rào ```json
         Map<String, Object> ok = new LinkedHashMap<>();
         ok.put("department", List.of(Map.of("department.code", "RAO1", "department.name", "Có rào")));
@@ -163,7 +208,8 @@ class AiPackTest extends IntegrationTest {
         List<String> noPay = CompanyFeatures.ALL.stream().filter(f -> !List.of("PAY_FORMULA", "TIME_BAND", "PIECE").contains(f)).toList();
         api.put(sys, "/admin/companies/" + c.id, Map.of("features", noPay)).expectOk();
         JsonNode s = api.get(c.adminToken, "/api/v1/ai-pack/sections").expectOk().body();
-        assertThat(s.toString()).contains("department").doesNotContain("salary_formula").doesNotContain("salary_grade")
+        assertThat(s.toString()).contains("department").doesNotContain("salary_formula")
+            .contains("salary_grade")                 // bậc lương thuộc PAY_BASIC (còn bật), không theo PAY_FORMULA
             .doesNotContain("formula_catalog");
 
         List<String> noAi = CompanyFeatures.ALL.stream().filter(f -> !f.equals("AI_PACK")).toList();
@@ -208,6 +254,16 @@ class AiPackTest extends IntegrationTest {
         var p2 = api.upload(c.adminToken, "/api/v1/excel/preview-import", "ai.json", b2);
         assertThat(p2.raw()).contains("error.aipack.type_not_allowed");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM roles WHERE company_id = ? AND name = 'Leo'", Integer.class, c.id)).isZero();
+    }
+
+    @Test
+    @DisplayName("Mẫu xoay ca: gói AI có hướng dẫn bỏ qua ngày nghỉ / lễ là lựa chọn lúc áp dụng mẫu, cách viết chu kỳ theo ngày làm việc")
+    void rotationGuide() {
+        var c = fixture.standardCompany();
+        String md = api.post(c.adminToken, "/api/v1/ai-pack/build", Map.of("mode", "ADJUST", "scope", List.of("shift_rotation"))).expectOk().text("markdown");
+        // ngôn ngữ request mặc định của test là vi (hoặc en tuỳ cấu hình): hướng dẫn phải có bằng đúng ngôn ngữ đó
+        assertThat(md.contains("không tính vào chu kỳ") || md.contains("not counted in the cycle")).isTrue();
+        assertThat(md).contains("CA1,CA2").contains("`0`");
     }
 
     @Test
