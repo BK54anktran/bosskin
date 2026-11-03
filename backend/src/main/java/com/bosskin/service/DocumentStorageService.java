@@ -77,6 +77,59 @@ public class DocumentStorageService {
 
     public Mode mode() { return mode; }
 
+    /**
+     * Xoá HẾT tệp của một công ty (RetentionService): tài liệu / tệp KPI / tệp quy trình ở {@code documents/<id>/} (kho đang dùng) và
+     * ảnh / tệp tải lên ở {@code company-<id>/} (chỉ có trên S3). Trả số tệp đã xoá; lỗi từng tệp chỉ ghi log (dữ liệu DB đã xoá rồi).
+     */
+    public int deleteCompanyFiles(Long companyId) {
+        int n = 0;
+        if (companyId == null || companyId <= 0) return 0;
+        if (mode == Mode.S3) {
+            n += deleteS3Prefix("documents/" + companyId + "/");
+        } else {
+            n += deleteLocalDir(localDir.resolve("documents/" + companyId));
+        }
+        if (s3Props.getBucket() != null && !s3Props.getBucket().isBlank()) {
+            n += deleteS3Prefix("company-" + companyId + "/");
+        }
+        return n;
+    }
+
+    private int deleteS3Prefix(String prefix) {
+        int deleted = 0;
+        try {
+            String token = null;
+            do {
+                var resp = s3Client.listObjectsV2(software.amazon.awssdk.services.s3.model.ListObjectsV2Request.builder()
+                    .bucket(s3Props.getBucket()).prefix(prefix).continuationToken(token).build());
+                var objs = resp.contents();
+                if (!objs.isEmpty()) {
+                    var ids = objs.stream().map(o -> software.amazon.awssdk.services.s3.model.ObjectIdentifier.builder().key(o.key()).build()).toList();
+                    s3Client.deleteObjects(software.amazon.awssdk.services.s3.model.DeleteObjectsRequest.builder().bucket(s3Props.getBucket())
+                        .delete(software.amazon.awssdk.services.s3.model.Delete.builder().objects(ids).build()).build());
+                    deleted += ids.size();
+                }
+                token = Boolean.TRUE.equals(resp.isTruncated()) ? resp.nextContinuationToken() : null;
+            } while (token != null);
+        } catch (RuntimeException e) {
+            log.warn("Xoá tệp kho S3 tiền tố {} lỗi: {}", prefix, e.getClass().getSimpleName());
+        }
+        return deleted;
+    }
+
+    private int deleteLocalDir(Path dir) {
+        if (!Files.isDirectory(dir)) return 0;
+        int[] n = {0};
+        try (var walk = Files.walk(dir)) {
+            walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> {
+                try { if (Files.deleteIfExists(p) && !Files.isDirectory(p)) n[0]++; } catch (IOException e) { log.warn("Không xoá được {}", p.getFileName()); }
+            });
+        } catch (IOException e) {
+            log.warn("Xoá thư mục tài liệu local lỗi: {}", e.getClass().getSimpleName());
+        }
+        return n[0];
+    }
+
     /** Lưu file, trả khoá. */
     public String store(Long companyId, byte[] bytes, String fileName, String contentType) {
         String ext = fileName != null && fileName.contains(".") ? fileName.substring(fileName.lastIndexOf('.')).toLowerCase() : "";

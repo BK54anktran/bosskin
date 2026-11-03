@@ -62,6 +62,14 @@ public class Company extends BaseEntity {
     @Column(name = "signup_email", length = 150)
     private String signupEmail;
 
+    /** V73: lúc công ty bị vô hiệu hoá (NULL khi đang hoạt động); mốc bắt đầu đếm hạn xoá dữ liệu. */
+    @Column(name = "deactivated_at")
+    private java.time.LocalDateTime deactivatedAt;
+
+    /** V73: lúc đã xoá dữ liệu công ty (RetentionService); dòng này chỉ còn mã / đuôi, đã ẩn danh. */
+    @Column(name = "purged_at")
+    private java.time.LocalDateTime purgedAt;
+
     public enum Plan { ACTIVE, TRIAL }
 
     /** Dùng thử đã quá hạn tính tới {@code today} (ngày hết hạn còn dùng được hết ngày đó). */

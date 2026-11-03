@@ -12,6 +12,13 @@ import java.util.List;
 
 public interface TrialRequestRepository extends JpaRepository<TrialRequest, Long> {
 
+    /** Yêu cầu dùng thử không thành khách (chưa chuyển sang TRIAL) cũ hơn {@code cutoff}: xoá theo thời hạn lưu. */
+    long countByStatusInAndCreatedAtBefore(java.util.Collection<TrialRequest.Status> statuses, java.time.LocalDateTime cutoff);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    long deleteByStatusInAndCreatedAtBefore(java.util.Collection<TrialRequest.Status> statuses, java.time.LocalDateTime cutoff);
+
     @Query("""
         SELECT t FROM TrialRequest t
         WHERE (:status IS NULL OR t.status = :status)

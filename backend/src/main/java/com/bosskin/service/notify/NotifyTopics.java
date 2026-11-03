@@ -13,6 +13,9 @@ public final class NotifyTopics {
     /** Công ty dùng thử chạm mốc nhắc 20 / 10 / 3 / 1 ngày (báo cho đội để theo dõi, chốt bán). */
     public static final String TRIAL_EXPIRING = "trial-expiring";
 
+    /** Đã xoá dữ liệu công ty / yêu cầu dùng thử theo thời hạn lưu (RetentionService). */
+    public static final String RETENTION = "retention";
+
     /** Lỗi 500 chưa xử lý ở API (kênh "Lỗi hệ thống"). */
     public static final String SYSTEM_ERROR = "system-error";
 

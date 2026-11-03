@@ -51,6 +51,16 @@ server:
     connection-timeout: 120000   # 2 phút cho import file lớn
 
 app:
+  # Tự xoá dữ liệu theo thời hạn lưu (RetentionService). Xoá cứng, không hoàn tác: MẶC ĐỊNH TẮT; bật thì mặc định chạy thử (chỉ báo danh sách).
+  retention:
+    enabled: ${RETENTION_ENABLED:false}
+    dry-run: ${RETENTION_DRY_RUN:true}
+    trial-grace-days: ${RETENTION_TRIAL_GRACE_DAYS:90}            # công ty dùng thử hết hạn quá số ngày này thì xoá
+    deactivated-months: ${RETENTION_DEACTIVATED_MONTHS:6}         # công ty bị vô hiệu hoá quá số tháng này thì xoá
+    trial-request-months: ${RETENTION_TRIAL_REQUEST_MONTHS:6}     # yêu cầu dùng thử không thành khách quá số tháng này thì xoá
+    max-companies-per-run: ${RETENTION_MAX_COMPANIES_PER_RUN:3}
+    protect-codes: ${RETENTION_PROTECT_CODES:}                    # mã công ty không bao giờ bị xoá, cách nhau dấu phẩy (vd TEST,ANPHAT)
+    cron: ${RETENTION_CRON:0 40 3 * * *}
   trial-request:
     max-per-ip-hour: ${TRIAL_MAX_PER_IP_HOUR:5}   # form dùng thử ở trang giới thiệu (V12)
     terms-version: ${TRIAL_TERMS_VERSION:0.1}     # phiên bản Điều khoản dịch vụ, lưu cùng lúc khách đồng ý khi kích hoạt dùng thử (V72)
