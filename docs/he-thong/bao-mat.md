@@ -12,6 +12,7 @@
 | Refresh token | 7 ngày, mỗi phiên một dòng `user_sessions` (jti, thiết bị) — đăng xuất / khoá tài khoản / đặt lại mật khẩu thu hồi được | `AuthService` |
 | 2FA (TOTP) | Tuỳ chọn cho người dùng công ty; quản trị hệ thống **bắt buộc**; quản trị hệ thống có thể bắt buộc cho quản trị của một công ty (`companies.require_admin_2fa`). Đăng nhập trả `challengeToken` 5 phút thay cho token thật; 8 mã dự phòng băm BCrypt, dùng một lần | `Totp`, `TwoFactorService` |
 | Token quản trị hệ thống | Chuỗi lọc riêng `/admin/**`, vai trò `SYSTEM_ADMIN`; token công ty không vào được và ngược lại | `SecurityConfig` |
+| Kết nối của app Android | Bản **release** không còn cho phép kết nối `http://` (bỏ `android:usesCleartextTraffic` ở `AndroidManifest.xml` chính, 03/11/2026): chỉ gọi `API_HOST` qua https (CI build APK truyền `vars.API_HOST`). Bản **debug / profile** vẫn cho phép http (manifest riêng ở `src/debug`, `src/profile`) để thử qua IP LAN / localhost; ô "đổi server" chỉ có ở hai bản đó | `frontend/android/app/src/*/AndroidManifest.xml`, `ServerConfig` |
 | Lưu phiên ở app | Phiên system admin (`admin_access_token`, `current_admin_user`) và phiên công ty (`access_token`, `refresh_token`, `current_user`) lưu ở **hai nhóm khoá riêng**: đăng nhập / đăng xuất bên này không đụng bên kia nên một máy đăng nhập đồng thời được cả hai (web: hai tab; tab mở ở `/admin…` dùng phiên system admin, tab khác dùng phiên công ty). Phiên impersonate chỉ giữ trong bộ nhớ của tab, tải lại trang là thoát | `AuthService` |
 
 ## Chấm công
