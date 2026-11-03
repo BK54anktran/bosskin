@@ -66,8 +66,8 @@ Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ c
 | Bên nhận | Dữ liệu | Lý do |
 |---|---|---|
 | Nhà cung cấp máy chủ và cơ sở dữ liệu: VibeHost (vibehost.vn), vận hành và hỗ trợ tại Việt Nam [KIỂM TRA: tên pháp nhân, trang của họ không công bố; điều khoản của họ ghi vị trí máy chủ có thể thay đổi, cần hỏi họ máy chủ đặt ở đâu] | Toàn bộ dữ liệu ở mục 2 | Lưu trữ và chạy hệ thống |
-| Nhà cung cấp kho lưu trữ tệp: VNG Cloud / GreenNode (VINADATA JSC), vùng Hà Nội, Việt Nam [KIỂM TRA: xác nhận trên Vibe Host giá trị `AWS_S3_ENDPOINT` và `AWS_REGION` trỏ tới kho VNG HAN02; mặc định trong code vẫn là AWS] | Ảnh, tệp tài liệu nhân sự, tệp Excel lịch sử, nhật ký hệ thống | Lưu tệp |
-| Nhà cung cấp gửi email [ĐIỀN: tên nhà cung cấp SMTP, nơi đặt máy chủ] | Email, họ tên, nội dung thư xác nhận và nhắc dùng thử; thông tin đăng ký dùng thử gửi tới hộp thư của đội BossKin | Gửi email |
+| Nhà cung cấp kho lưu trữ tệp: VNG Cloud / GreenNode (VINADATA JSC), vùng Hà Nội, Việt Nam | Ảnh, tệp tài liệu nhân sự, tệp Excel lịch sử, nhật ký hệ thống | Lưu tệp |
+| Google (Gmail, qua giao thức SMTP), nước ngoài | Email, họ tên, nội dung thư xác nhận và nhắc dùng thử; thông tin đăng ký dùng thử gửi tới hộp thư của đội BossKin | Gửi email |
 | Google (Firebase Cloud Messaging), nước ngoài | Mã thiết bị, tiêu đề và nội dung thông báo (có thể gồm tên nhân viên, giờ ca) | Gửi thông báo đẩy tới điện thoại |
 | Discord, nước ngoài | Họ tên, tên công ty, số điện thoại, email, quy mô và nội dung cần tư vấn của người đăng ký dùng thử; tên công ty khi nhắc hết hạn dùng thử | Báo cho đội BossKin khi có đăng ký mới hoặc dùng thử sắp hết hạn |
 | Ahrefs (Ahrefs Web Analytics), nước ngoài | Thông tin truy cập trang giới thiệu [KIỂM TRA: loại dữ liệu cụ thể, xem mục 6] | Thống kê lượt truy cập |
