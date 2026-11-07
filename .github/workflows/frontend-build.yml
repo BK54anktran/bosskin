@@ -22,6 +22,7 @@ on:
       - 'tools/ci/**'
       - 'backend/core/src/main/java/com/bosskin/core/CompanyFeatures.java'
       - 'backend/core/src/main/java/com/bosskin/core/FeatureRoutes.java'
+      - 'backend/hrm/src/main/java/com/bosskin/hrm/HrmFeatureModule.java'
       - '.github/workflows/frontend-build.yml'
   pull_request:
     paths:
@@ -30,6 +31,7 @@ on:
       - 'tools/ci/**'
       - 'backend/core/src/main/java/com/bosskin/core/CompanyFeatures.java'
       - 'backend/core/src/main/java/com/bosskin/core/FeatureRoutes.java'
+      - 'backend/hrm/src/main/java/com/bosskin/hrm/HrmFeatureModule.java'
       - '.github/workflows/frontend-build.yml'
   workflow_dispatch:
     inputs:

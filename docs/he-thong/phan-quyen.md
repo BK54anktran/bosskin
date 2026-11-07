@@ -20,7 +20,7 @@ Danh mục + lý do chia: `docs/thiet-ke/goi-chuc-nang.md`. Tiền tính ngoài 
   (`PAY_BASIC` → `PAY_FORMULA` / `PAY_TAX_INS` → `PAY_DEPENDENT` → `RPT_INSURANCE`…). Ràng buộc riêng: tự chấm công (`ATT_SELF`) cần `SHIFT_BASIC` **hoặc** `ATT_NOSHIFT`.
 - **Ba lớp chặn**: (1) `User.getPermissions()` bỏ mã quyền thuộc tính năng tắt (`CompanyFeatures.featureOfPermission`: mã riêng của tính năng như
   `SHIFT_REGISTRATION_*`, `WORK_LOCATION_*`, `LEAVE_ACCRUAL_*`; quyền chung như `ATTENDANCE_SELF` thuộc tính năng gốc của gói); (2) `FeatureRouteInterceptor` +
-  bảng `core/FeatureRoutes` (đường dẫn → tính năng) trả 403 `error.company.feature_disabled` — một chỗ duy nhất cho mọi API; (3) hành vi trong nghiệp vụ /
+  bảng `core/FeatureRoutes` (đường dẫn → tính năng; gộp từ `FeatureModule.routes()`, của nhân sự ở `hrm/HrmFeatureModule`) trả 403 `error.company.feature_disabled` — một chỗ duy nhất cho mọi API; (3) hành vi trong nghiệp vụ /
   job nền kiểm `CompanyFeatures.require(user|company, F)` / `User.isFeatureDisabled(F)`. `JwtAuthFilter` nạp sẵn tập tắt vào user; đăng nhập thay của system admin cũng bị chặn.
 - **Tương thích V24**: đăng nhập / làm mới token trả `features` (mới) và `modules` (7 gói cũ = tính năng gốc còn bật) vì app điện thoại đã cài chỉ đọc `modules`;
   `PUT /admin/companies/{id}` nhận `features` (ưu tiên) hoặc `modules` (cũ). Migration V26 chuyển đúng: gói cũ tắt ⇒ mọi tính năng con tắt, rồi bỏ `disabled_modules`.
@@ -32,7 +32,7 @@ Danh mục + lý do chia: `docs/thiet-ke/goi-chuc-nang.md`. Tiền tính ngoài 
   `PAY_EMPLOYER_COST` tắt → BH công ty đóng = 0. Job: nhắc ca / chấm công (`SHIFT_REMINDER`), cộng phép (`LEAVE_ACCRUAL`), báo hợp đồng / tài liệu (`HR_*_ALERT`).
   Bảng đầy đủ + phần còn lại: `docs/thiet-ke/goi-chuc-nang.md`.
 - Sửa ở `PUT /admin/companies/{id}` `{features: [...]}` (tính năng BẬT; không gửi = giữ), nhật ký `COMPANY_FEATURES` (`turnedOn` / `turnedOff`).
-  Thêm tính năng mới → thêm vào `CompanyFeatures.CATALOG` + `company_feature_utils.dart` + nhãn vi / en; `tools/ci/check_features.py` kiểm hai bên khớp.
+  Thêm tính năng mới → thêm vào `features()` của module (nhân sự: `HrmFeatureModule`) + `company_feature_utils.dart` + nhãn vi / en; `tools/ci/check_features.py` kiểm hai bên khớp.
   Test: `CompanyFeaturesCatalogTest`, `CompanyFeaturesTest`, `CompanyModulesTest` (tương thích).
 
 ## Vai trò và quyền
