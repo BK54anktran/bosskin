@@ -50,6 +50,25 @@ public interface FeatureModule {
     /** Tên bộ chuỗi tiêu đề cột / ví dụ Excel riêng của module (như {@link #messageBundles()}, nạp thêm sau {@code excel}). */
     default List<String> excelBundles() { return List.of(); }
 
+    /**
+     * Loại dữ liệu Excel / gói AI của module (xem {@code ExcelEntityDescriptor.type()}): quyền xem để xuất, quyền để nhập, tính năng
+     * công ty và công tắc riêng của công ty (nếu có). Loại chưa khai báo = không ai xuất / nhập được (đóng mặc định).
+     */
+    default List<ExcelType> excelTypes() { return List.of(); }
+
+    /**
+     * @param type          mã loại dữ liệu (khớp {@code ExcelEntityDescriptor.type()})
+     * @param exportPerm    quyền xem để xuất; null = không xuất được
+     * @param importPerm    quyền để nhập; null = không nhập được
+     * @param feature       tính năng công ty mà loại thuộc về (tắt thì ẩn / chặn); null = chức năng lõi, luôn có
+     * @param switchFeature tính năng có công tắc riêng của công ty ({@code User.isSwitchOff}); null = không có công tắc
+     */
+    record ExcelType(String type, String exportPerm, String importPerm, String feature, String switchFeature) {
+        public ExcelType(String type, String exportPerm, String importPerm, String feature) {
+            this(type, exportPerm, importPerm, feature, null);
+        }
+    }
+
     /** Mã quyền do tính năng nào của module sở hữu riêng; null = module này không biết mã đó. */
     default String featureOfPermission(String permissionCode) { return null; }
 

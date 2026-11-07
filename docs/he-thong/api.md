@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-57 controller, 441 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+58 controller, 443 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -13,9 +13,12 @@
 | [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
+| [RegionalSettingController](#regionalsettingcontroller) | `/api/v1/company/regional` | 2 |
 | [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
+| [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 10 |
+| [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
 | [UserController](#usercontroller) | `/api/v1/users` | 11 |
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
@@ -57,8 +60,6 @@
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
-| [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 10 |
-| [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
 | [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 20 |
@@ -153,6 +154,15 @@
 | PUT | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `update` |
 | DELETE | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `delete` |
 
+## RegionalSettingController
+
+`backend/core/src/main/java/com/bosskin/controller/RegionalSettingController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/company/regional` | — | `get` |
+| PUT | `/api/v1/company/regional` | COMPANY_SETTING_MANAGE | `update` |
+
 ## RoleController
 
 `backend/core/src/main/java/com/bosskin/controller/RoleController.java`
@@ -191,6 +201,32 @@
 | POST | `/api/v1/profile/2fa/disable` | ROLE_MANAGE | `disable` |
 | DELETE | `/api/v1/users/{id}/2fa` | USER_MANAGE | `reset` |
 | PUT | `/admin/companies/{id}/require-admin-2fa` | SYSTEM_ADMIN | `requireAdmin2fa` |
+
+## UniversalExcelController
+
+`backend/core/src/main/java/com/bosskin/controller/UniversalExcelController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/excel/search` | EXCEL_EXPORT, EXCEL_IMPORT | `search` |
+| GET | `/api/v1/excel/meta` | EXCEL_EXPORT, EXCEL_IMPORT | `meta` |
+| POST | `/api/v1/excel/export` | EXCEL_EXPORT | `export` |
+| GET | `/api/v1/excel/template` | EXCEL_IMPORT | `template` |
+| POST | `/api/v1/excel/preview-import` | EXCEL_IMPORT | `previewImport` |
+| POST | `/api/v1/excel/import` | EXCEL_IMPORT | `importAll` |
+| POST | `/api/v1/excel/rows/preview` | EXCEL_IMPORT | `previewRows` |
+| POST | `/api/v1/excel/rows/import` | EXCEL_IMPORT | `importRows` |
+| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `downloadHistory` |
+| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `history` |
+
+## UploadController
+
+`backend/core/src/main/java/com/bosskin/controller/UploadController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| POST | `/api/v1/upload/image` | — | `uploadImage` |
+| POST | `/api/v1/upload/document` | — | `uploadDocument` |
 
 ## UserController
 
@@ -791,32 +827,6 @@
 | GET | `/api/v1/public/trial-signups/preview` | — | `preview` |
 | GET | `/api/v1/public/trial-signups/domain-check` | — | `domainCheck` |
 | POST | `/api/v1/public/trial-signups/activate` | — | `activate` |
-
-## UniversalExcelController
-
-`backend/hrm/src/main/java/com/bosskin/controller/UniversalExcelController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/excel/search` | EXCEL_EXPORT, EXCEL_IMPORT | `search` |
-| GET | `/api/v1/excel/meta` | EXCEL_EXPORT, EXCEL_IMPORT | `meta` |
-| POST | `/api/v1/excel/export` | EXCEL_EXPORT | `export` |
-| GET | `/api/v1/excel/template` | EXCEL_IMPORT | `template` |
-| POST | `/api/v1/excel/preview-import` | EXCEL_IMPORT | `previewImport` |
-| POST | `/api/v1/excel/import` | EXCEL_IMPORT | `importAll` |
-| POST | `/api/v1/excel/rows/preview` | EXCEL_IMPORT | `previewRows` |
-| POST | `/api/v1/excel/rows/import` | EXCEL_IMPORT | `importRows` |
-| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `downloadHistory` |
-| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `history` |
-
-## UploadController
-
-`backend/hrm/src/main/java/com/bosskin/controller/UploadController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| POST | `/api/v1/upload/image` | — | `uploadImage` |
-| POST | `/api/v1/upload/document` | — | `uploadDocument` |
 
 ## WorkCalendarController
 

@@ -1,0 +1,64 @@
+package com.bosskin.core;
+
+import com.bosskin.entity.Company;
+import com.bosskin.entity.Permission;
+import com.bosskin.entity.Role;
+import com.bosskin.entity.User;
+import com.bosskin.service.ExcelModulePermissions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Bảng loại dữ liệu Excel do module nhân sự khai báo ({@code FeatureModule.excelTypes}) được lõi gộp và áp đúng quyền / tính năng / công tắc (không cần DB). */
+class ExcelModulePermissionsTest {
+
+    @Test
+    @DisplayName("Bảng loại dữ liệu: đủ 37 loại, đúng quyền xuất / nhập, tính năng, công tắc như trước khi chuyển lên lõi")
+    void table() {
+        var types = CompanyFeatures.excelTypes();
+        assertThat(types).hasSize(37);
+        assertThat(ExcelModulePermissions.exportPermission("employee")).isEqualTo("EMPLOYEE_VIEW");
+        assertThat(ExcelModulePermissions.exportPermission("payroll")).isEqualTo("PAYROLL_VIEW");
+        assertThat(types.get("payroll").importPerm()).isNull();                       // bảng lương chỉ xuất
+        assertThat(types.get("salary_grade").importPerm()).isEqualTo("PAYROLL_CREATE");
+        assertThat(ExcelModulePermissions.featureOf("salary_grade")).isEqualTo(CompanyFeatures.PAY_BASIC);
+        assertThat(ExcelModulePermissions.featureOf("kpi_entry")).isEqualTo(CompanyFeatures.KPI);
+        assertThat(ExcelModulePermissions.featureOf("employee")).isNull();            // lõi, luôn có
+        assertThat(types.get("kpi_set").switchFeature()).isEqualTo(CompanyFeatures.KPI);
+        assertThat(types.get("work_location").switchFeature()).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(types.get("holiday").switchFeature()).isNull();
+        assertThat(ExcelModulePermissions.exportPermission("no_such_type")).isNull(); // chưa khai báo = đóng
+    }
+
+    @Test
+    @DisplayName("Quyền + tính năng + công tắc: thiếu quyền, tắt tính năng hoặc tắt công tắc công ty đều không xuất / nhập được")
+    void gates() {
+        User allowed = user(Company.builder().build(), "EMPLOYEE_VIEW", "EMPLOYEE_CREATE", "PAYROLL_VIEW", "KPI_MANAGE");
+        assertThat(ExcelModulePermissions.canExport(allowed, "employee")).isTrue();
+        assertThat(ExcelModulePermissions.canImport(allowed, "employee")).isTrue();
+        assertThat(ExcelModulePermissions.canExport(allowed, "department")).isFalse();     // thiếu quyền
+        assertThat(ExcelModulePermissions.canImport(allowed, "payroll")).isFalse();        // loại chỉ xuất
+        assertThat(ExcelModulePermissions.canExport(allowed, "salary_grade")).isTrue();    // PAYROLL_VIEW + PAY_BASIC bật
+        assertThat(ExcelModulePermissions.exportableTypes(allowed)).contains("employee", "salary_grade", "payroll");
+
+        User payBasicOff = user(Company.builder().disabledFeatures(CompanyFeatures.PAY_BASIC).build(), "PAYROLL_VIEW");
+        assertThat(ExcelModulePermissions.canExport(payBasicOff, "salary_grade")).isFalse(); // tính năng tắt
+
+        // KPI: có quyền + tính năng bật nhưng công tắc công ty KPI mặc định TẮT → không xuất được
+        assertThat(ExcelModulePermissions.canExport(allowed, "kpi_set")).isFalse();
+    }
+
+    private static User user(Company company, String... permissionCodes) {
+        Role role = new Role();
+        for (String code : permissionCodes) {
+            Permission p = new Permission();
+            p.setCode(code);
+            role.getPermissions().add(p);
+        }
+        User u = new User();
+        u.setCompany(company);
+        u.getRoles().add(role);
+        return u;
+    }
+}
