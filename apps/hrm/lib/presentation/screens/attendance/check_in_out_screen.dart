@@ -1,4 +1,4 @@
-import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin/data/services/company_feature_service.dart';
 import 'dart:async';
 import 'dart:math' as math;
 

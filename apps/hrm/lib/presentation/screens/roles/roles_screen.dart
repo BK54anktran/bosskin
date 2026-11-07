@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:bosskin_core/core/utils/file_saver_utils.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
-import 'package:bosskin_core/core/utils/permission_labels.dart';
+import 'package:bosskin/core/utils/permission_labels.dart';
 import 'package:bosskin_core/core/utils/text_utils.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';

@@ -5,7 +5,7 @@ import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
-import 'package:bosskin_core/data/services/profile_service.dart';
+import 'package:bosskin/data/services/hrm_profile_service.dart';
 import 'package:bosskin_core/l10n/app_localizations.dart';
 import '../../widgets/department_picker_field.dart';
 import 'package:bosskin_core/presentation/widgets/empty_state.dart';
@@ -58,7 +58,7 @@ class _EditRequestsScreenState extends State<EditRequestsScreen>
     });
     try {
       final all =
-          await ProfileService.instance.getEditRequests(departmentId: _filterDept);
+          await HrmProfileService.instance.getEditRequests(departmentId: _filterDept);
       setState(() {
         _pending = all.where((r) => r.status == 'PENDING').toList();
         _resolved = all.where((r) => r.status != 'PENDING').toList();
@@ -74,7 +74,7 @@ class _EditRequestsScreenState extends State<EditRequestsScreen>
   Future<void> _approve(EditRequest req) async {
     final s = AppLocalizations.of(context);
     try {
-      await ProfileService.instance.approveRequest(req.id);
+      await HrmProfileService.instance.approveRequest(req.id);
       await AuthService.instance.refreshCurrentUserProfile();
       _showSnack(s.approveRequestFor(req.employeeName), success: true);
       await _loadAll();
@@ -114,7 +114,7 @@ class _EditRequestsScreenState extends State<EditRequestsScreen>
     );
     if (note == null) return;
     try {
-      await ProfileService.instance
+      await HrmProfileService.instance
           .rejectRequest(req.id, note: note.isEmpty ? null : note);
       _showSnack(s.rejectRequestFor(req.employeeName));
       await _loadAll();

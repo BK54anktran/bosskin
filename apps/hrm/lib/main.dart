@@ -16,7 +16,7 @@ import 'package:bosskin_core/core/theme/theme_controller.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/device_service.dart';
 import 'package:bosskin_core/data/services/notification_service.dart';
-import 'package:bosskin_core/core/utils/company_feature_utils.dart';
+import 'package:bosskin_core/core/utils/app_module_utils.dart';
 import 'package:bosskin_core/presentation/widgets/module_not_activated.dart';
 import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart';
 import 'package:bosskin_core/presentation/screens/auth/login_screen.dart';

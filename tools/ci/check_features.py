@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V26: danh mục tính năng công ty phải giống nhau ở backend (core/CompanyFeatures.java hằng + hrm/HrmFeatureModule.java danh mục) và app (company_feature_utils.dart):
+"""V26: danh mục tính năng công ty phải giống nhau ở backend (core/CompanyFeatures.java hằng + hrm/HrmFeatureModule.java danh mục) và app (apps/hrm company_feature_utils.dart):
 cùng mã, cùng nhóm, cùng thứ tự, cùng tính năng 'cần'; mọi mã có nhãn dịch vi + en; mọi mã nằm trong bảng đường dẫn hoặc được liệt kê
 là tính năng 'theo hành vi' (không có API riêng). Chạy: python3 tools/ci/check_features.py"""
 import re, sys, pathlib
@@ -7,7 +7,7 @@ import re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 java = (ROOT / "backend/core/src/main/java/com/bosskin/core/CompanyFeatures.java").read_text(encoding="utf-8")  # hằng mã tính năng
 module = (ROOT / "backend/hrm/src/main/java/com/bosskin/hrm/HrmFeatureModule.java").read_text(encoding="utf-8")  # danh mục + đường dẫn (module nhân sự)
-dart = (ROOT / "packages/bosskin_core/lib/core/utils/company_feature_utils.dart").read_text(encoding="utf-8")
+dart = (ROOT / "apps/hrm/lib/core/utils/company_feature_utils.dart").read_text(encoding="utf-8")
 
 # Java: f(ATT_SELF, "ATTENDANCE", CompanyModules.X|null, REQ...)
 const = dict(re.findall(r'(\w+) = "(\w+)"', java))

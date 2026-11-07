@@ -10,7 +10,7 @@ import '../../../data/models/salary_grade.dart';
 import '../../../data/models/time_band.dart';
 import '../../../data/repositories/salary_grade_repository.dart';
 import '../../../data/repositories/time_band_repository.dart';
-import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin/data/services/company_feature_service.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';

@@ -10,6 +10,7 @@ import 'package:bosskin_core/core/utils/file_picker_utils.dart';
 import 'package:bosskin_core/data/repositories/upload_repository.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/profile_service.dart';
+import 'package:bosskin/data/services/hrm_profile_service.dart';
 import 'my_dependents_card.dart';
 import 'my_documents_card.dart';
 import 'appearance_card.dart';
@@ -88,8 +89,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final s = AppLocalizations.of(context);
     setState(() { _loading = true; _error = null; });
     try {
-      final p = await ProfileService.instance.getMyProfile();
-      await AuthService.instance.syncCurrentUserProfile(p);
+      final p = await HrmProfileService.instance.getMyProfile();
+      await AuthService.instance.syncCurrentUserProfile(fullName: p.fullName, avatar: p.avatar);
       setState(() {
         _profile = p;
         _fullNameCtrl.text      = p.fullName;
@@ -121,8 +122,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         filename: filename,
         folder: 'avatars',
       );
-      final updated = await ProfileService.instance.updateAvatar(url);
-      await AuthService.instance.syncCurrentUserProfile(updated);
+      final updated = await HrmProfileService.instance.updateAvatar(url);
+      await AuthService.instance.syncCurrentUserProfile(fullName: updated.fullName, avatar: updated.avatar);
       if (!mounted) return;
       final s = AppLocalizations.of(context);
       setState(() {
@@ -144,7 +145,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final s = AppLocalizations.of(context);
     setState(() => _saving = true);
     try {
-      final updated = await ProfileService.instance.adminUpdateProfile(
+      final updated = await HrmProfileService.instance.adminUpdateProfile(
         fullName:      _fullNameCtrl.text.trim().isEmpty ? null : _fullNameCtrl.text.trim(),
         gender:        _selectedGender,
         dateOfBirth:   _selectedDob != null
@@ -154,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         personalEmail: _personalEmailCtrl.text.trim().isEmpty ? null : _personalEmailCtrl.text.trim(),
         avatar:        _avatarCtrl.text.trim().isEmpty ? null : _avatarCtrl.text.trim(),
       );
-      await AuthService.instance.syncCurrentUserProfile(updated);
+      await AuthService.instance.syncCurrentUserProfile(fullName: updated.fullName, avatar: updated.avatar);
       setState(() => _profile = updated);
       if (mounted) _showSnack(s.saveSuccess, success: true);
     } catch (e) {
@@ -175,7 +176,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     setState(() => _saving = true);
     try {
-      await ProfileService.instance.submitEditRequest(
+      await HrmProfileService.instance.submitEditRequest(
         fullName: _fullNameCtrl.text.trim() != (_profile?.fullName ?? '')
             ? _fullNameCtrl.text.trim() : null,
         gender: _selectedGender != _profile?.gender ? _selectedGender : null,

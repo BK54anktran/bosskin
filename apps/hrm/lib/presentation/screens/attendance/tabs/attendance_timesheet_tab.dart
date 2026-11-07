@@ -17,7 +17,7 @@ import '../../../widgets/open_maps_link.dart';
 import '../../../widgets/punch_detail_lines.dart';
 import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/day_offset_text.dart';
-import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin/data/services/company_feature_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
 import '../../../widgets/department_picker_field.dart';
 import '../../../widgets/import_preview_dialog.dart';

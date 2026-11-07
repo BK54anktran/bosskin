@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../repositories/company_setting_repository.dart';
-import 'auth_service.dart';
+import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
 
 /// Tính năng công ty bật / tắt mà menu cần biết (đăng ký lịch làm việc — V23, địa điểm làm việc — V35).
 /// Đọc từ cài đặt công ty; lỗi mạng → coi như tắt, không chặn giao diện.

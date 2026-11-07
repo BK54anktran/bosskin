@@ -5,7 +5,8 @@ import 'package:bosskin_core/presentation/screens/auth/force_change_password_scr
 import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/core/utils/company_identity_utils.dart';
-import 'package:bosskin_core/core/utils/company_feature_utils.dart';
+import 'package:bosskin_core/core/utils/app_module_utils.dart';
+import 'package:bosskin/core/utils/company_feature_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
