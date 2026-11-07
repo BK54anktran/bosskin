@@ -34,6 +34,8 @@ def count_file(path):
     try:
         with open(path, encoding='utf-8') as f:
             for line in f:
+                if 'purity-ok' in line:
+                    continue
                 if PATTERN.search(line) or LEAVE.search(line):
                     n += 1
     except UnicodeDecodeError:

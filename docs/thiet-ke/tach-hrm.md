@@ -36,3 +36,10 @@ Thứ tự: P0 → (F1, P1, F2) → P2 → F3 → P3 → P4. P3 chỉ sau P2.
 
 ## Giới hạn đã biết
 "Core độc lập" ở mức **mã nguồn / thư viện**, không phải mức CSDL: `V1__baseline.sql` trộn bảng core + HRM, khoá ngoại `users.employee_id → employees` và `departments.manager_id → employees` còn đó, main class + `application.yml` + migration nằm ở hrm. Chấp nhận được; tách hẳn CSDL là việc khác (P5, đã bỏ).
+
+## Tiến độ (cập nhật khi dừng phiên, 07/11/2026)
+- **P0 xong** (script + baseline + CI): baseline đầu 63 file / 1.799 dòng.
+- **P1 làm dở**: đã chuyển nhắc ca / nhắc check-in + `FcmNotificationLog` + repo sang hrm (`ShiftPushService`; `FcmService` ở lõi còn gửi tin chung + `dropIfDead` public) → baseline 62 file / 1.774 dòng. **Còn lại của P1:** chuỗi `/iclock` (`SecurityConfig` → bean `SecurityFilterChain` trong hrm), `CompanyIdentity.requireEmployeeCode` → hrm, `RoleController.ensurePermission SHIFT_*` → hrm (kiểm migration đã cấp quyền chưa), mã lỗi Excel → `FeatureModule` (`UniversalExcelService` ~dòng 407, 461-468), truy vấn HRM trong `UserRepository` (~dòng 45, 53) → hrm, bộ `messages-core`, `RetentionService` + `CompanyPurgeService` xuống core + hook xoá tệp.
+- Chưa bắt đầu: F1, F2, P2, F3, P3, P4.
+- Quy ước đã thêm: dòng có chú thích `// purity-ok: <lý do>` được `check_core_purity.py` bỏ qua (chỉ dùng khi bắt buộc, vd. tên kênh Android đã đăng ký ở app).
+- Cách làm mỗi giai đoạn: sửa trên `dev` → kiểm (unit test không Docker, chạy backend local so JSON trước/sau, `check_*.py`) → commit → khi xong CẢ KHỐI giai đoạn mới đưa `release` / `main`, triển khai buổi tối.
