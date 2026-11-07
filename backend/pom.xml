@@ -23,6 +23,8 @@
   <modules>
     <module>core</module>
     <module>hrm</module>
+    <module>warehouse</module>
+    <module>app</module>
   </modules>
 
   <properties>

@@ -12,8 +12,8 @@
     <relativePath>../pom.xml</relativePath>
   </parent>
 
-  <artifactId>bosskin</artifactId>
-  <name>bosskin</name>
+  <artifactId>bosskin-hrm</artifactId>
+  <name>bosskin-hrm</name>
   <description>Bosskin HRM - nhân sự (hiện đang chứa cả phần lõi; sẽ tách bosskin-core)</description>
 
 
@@ -172,20 +172,4 @@
     </dependency>
   </dependencies>
 
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-        <configuration>
-          <excludes>
-            <exclude>
-              <groupId>org.projectlombok</groupId>
-              <artifactId>lombok</artifactId>
-            </exclude>
-          </excludes>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
 </project>
