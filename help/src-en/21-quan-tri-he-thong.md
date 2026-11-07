@@ -28,6 +28,9 @@ A disabled package: the menu is hidden for everyone in the company (admins inclu
 (ticking Attendance ticks Shifts automatically). Employees, departments, permissions and company settings are always available. Each change is logged as `COMPANY_MODULES`.
 People who are signed in see the change after signing in again (or when the session refreshes itself, within 30 minutes at most).
 
+**Modules:** at the top of the features section in the edit dialog there is a *Modules* block — one checkbox per module (currently only *HR*; later Sales, Warehouse, Accounting…). A new company, and an existing company that has not chosen anything, has only *HR*.
+Unticking a module turns the whole module and all its features off; each feature's own switch is kept, so turning the module back on does not require choosing again. If a company's HR module is off, people signing in see the "This module is not activated for your company" screen (with a Log out button). Each change is logged as `COMPANY_APP_MODULES`.
+
 **In use / Trial:** the edit-company box has a *Usage status* field. A *Trial* company also has *Trial expires* (usable through the end of that day);
 after it nobody in the company can sign in ("trial has ended"), the data is kept, and you can still **sign in as** the company to look. Switch to *In use* to reopen it, or change the date to extend.
 The company card shows "Trial until …" (red once expired). Companies that customers sign up for on the landing page (see below) start as a 30-day *Trial*.

@@ -72,6 +72,15 @@ String companyFeatureGroupLabel(AppLocalizations s, String group) => switch (gro
       _ => group,
     };
 
+/// Nhãn module (V74); module mới chưa có bản dịch thì hiện mã.
+String appModuleLabel(AppLocalizations s, String id) => switch (id) {
+      'HRM' => s.appModuleHrm,
+      'SALES' => s.appModuleSales,
+      'WAREHOUSE' => s.appModuleWarehouse,
+      'ACCOUNTING' => s.appModuleAccounting,
+      _ => id,
+    };
+
 String companyFeatureLabel(AppLocalizations s, String code) => switch (code) {
       'ATT_SHEET' => s.featureAttSheet,
       'ATT_SELF' => s.featureAttSelf,

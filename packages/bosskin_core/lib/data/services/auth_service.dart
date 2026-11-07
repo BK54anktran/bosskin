@@ -55,6 +55,9 @@ class AuthUser {
   /// V26: tính năng công ty đang bật (core/CompanyFeatures). null = phiên cũ / không rõ → coi như bật hết
   /// (lấy lại khi mở app qua [AuthService.syncPermissions]).
   final Set<String>? features;
+
+  /// V74: module BẬT của công ty (HRM, SALES…); null (system admin / phiên cũ) = coi như bật.
+  final Set<String>? appModules;
   final int? employeeId;
   final Set<String> permissions;
 
@@ -76,6 +79,7 @@ class AuthUser {
     this.companyUtcOffsetMinutes,
     this.modules,
     this.features,
+    this.appModules,
     this.employeeId,
     this.permissions = const {},
     this.deptScopes = const {},
@@ -93,6 +97,9 @@ class AuthUser {
   /// V26: tính năng có bật cho công ty không (system admin / phiên cũ → có).
   bool hasFeature(String feature) => isSystemAdmin || features == null || features!.contains(feature);
 
+  /// V74: module (HRM, SALES…) có bật cho công ty không (system admin / phiên cũ → có).
+  bool hasAppModule(String id) => isSystemAdmin || appModules == null || appModules!.contains(id);
+
   Map<String, dynamic> toJson() => {
         'email': email,
         'fullName': fullName,
@@ -108,6 +115,7 @@ class AuthUser {
         'companyUtcOffsetMinutes': companyUtcOffsetMinutes,
         'modules': modules?.toList(),
         'features': features?.toList(),
+        'appModules': appModules?.toList(),
         'employeeId': employeeId,
         'permissions': permissions.toList(),
         'deptScopes': deptScopes.map(
@@ -131,6 +139,7 @@ class AuthUser {
         companyUtcOffsetMinutes: (m['companyUtcOffsetMinutes'] as num?)?.toInt(),
         modules: (m['modules'] as List?)?.map((e) => e.toString()).toSet(),
         features: (m['features'] as List?)?.map((e) => e.toString()).toSet(),
+        appModules: (m['appModules'] as List?)?.map((e) => e.toString()).toSet(),
         employeeId: m['employeeId'] as int?,
         permissions: (m['permissions'] as List?)
                 ?.map((e) => e.toString())
@@ -503,6 +512,7 @@ class AuthService extends ChangeNotifier {
       companyUtcOffsetMinutes: (userMap['companyUtcOffsetMinutes'] as num?)?.toInt(),
       modules: (userMap['modules'] as List?)?.map((e) => e.toString()).toSet(),
       features: (userMap['features'] as List?)?.map((e) => e.toString()).toSet(),
+      appModules: (userMap['appModules'] as List?)?.map((e) => e.toString()).toSet(),
       employeeId: userMap['employeeId'] as int?,
       permissions: perms,
     );
@@ -551,6 +561,7 @@ class AuthService extends ChangeNotifier {
         companyUtcOffsetMinutes: _currentUser!.companyUtcOffsetMinutes,
       modules: _currentUser!.modules,
       features: _currentUser!.features,
+      appModules: _currentUser!.appModules,
         employeeId: _currentUser!.employeeId,
         permissions: _currentUser!.permissions,
         deptScopes: _currentUser!.deptScopes,
@@ -581,6 +592,7 @@ class AuthService extends ChangeNotifier {
       companyUtcOffsetMinutes: _currentUser!.companyUtcOffsetMinutes,
       modules: _currentUser!.modules,
       features: _currentUser!.features,
+      appModules: _currentUser!.appModules,
       employeeId: _currentUser!.employeeId,
       permissions: _currentUser!.permissions,
       deptScopes: _currentUser!.deptScopes,
@@ -678,6 +690,7 @@ class AuthService extends ChangeNotifier {
         companyUtcOffsetMinutes: (userMap['companyUtcOffsetMinutes'] as num?)?.toInt(),
       modules: (userMap['modules'] as List?)?.map((e) => e.toString()).toSet(),
       features: (userMap['features'] as List?)?.map((e) => e.toString()).toSet(),
+      appModules: (userMap['appModules'] as List?)?.map((e) => e.toString()).toSet(),
         employeeId:
             userMap['employeeId'] as int?,
         permissions: perms,
@@ -808,6 +821,7 @@ class AuthService extends ChangeNotifier {
       companyUtcOffsetMinutes: (userMap['companyUtcOffsetMinutes'] as num?)?.toInt(),
       modules: (userMap['modules'] as List?)?.map((e) => e.toString()).toSet(),
       features: (userMap['features'] as List?)?.map((e) => e.toString()).toSet(),
+      appModules: (userMap['appModules'] as List?)?.map((e) => e.toString()).toSet(),
       employeeId: userMap['employeeId'] as int?,
       permissions: perms,
     );
@@ -844,6 +858,7 @@ class AuthService extends ChangeNotifier {
       companyUtcOffsetMinutes: _currentUser!.companyUtcOffsetMinutes,
       modules: _currentUser!.modules,
       features: _currentUser!.features,
+      appModules: _currentUser!.appModules,
       employeeId: _currentUser!.employeeId,
       permissions: newPermissions,
       deptScopes:

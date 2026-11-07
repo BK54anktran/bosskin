@@ -35,6 +35,7 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String notifications = '/notifications';
   static const String changePassword = '/change-password';
+  static const String moduleDisabled = '/module-disabled';
   static const String editRequests = '/profile/edit-requests';
   static const String excelImportExport = '/excel';
   static const String reports = '/reports';

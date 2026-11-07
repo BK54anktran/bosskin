@@ -158,3 +158,7 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-03 | dieu-khoan-dich-vu | Trang Điều khoản dịch vụ | phone 780×1688 | Đầu trang điều khoản (vi, desktop + điện thoại) | [terms-vi-m.webp](2026-11-03-dieu-khoan-dich-vu/terms-vi-m.webp) |
 | 2026-11-03 | dieu-khoan-dich-vu | Chân trang landing | desktop 2560×120 | Link Điều khoản dịch vụ + Chính sách ở chân trang (desktop + điện thoại) | [footer-d.webp](2026-11-03-dieu-khoan-dich-vu/footer-d.webp) |
 | 2026-11-03 | dieu-khoan-dich-vu | Chân trang landing | phone 780×286 | Link Điều khoản dịch vụ + Chính sách ở chân trang (desktop + điện thoại) | [footer-m.webp](2026-11-03-dieu-khoan-dich-vu/footer-m.webp) |
+| 2026-11-07 | cong-tac-module | Sửa công ty (system admin) | desktop 1280×800 | Khối Module + Tính năng, desktop | [fix_d1.webp](2026-11-07-cong-tac-module/fix_d1.webp) |
+| 2026-11-07 | cong-tac-module | Sửa công ty (system admin) | phone 390×844 | Khối Module, điện thoại | [fix_m.webp](2026-11-07-cong-tac-module/fix_m.webp) |
+| 2026-11-07 | cong-tac-module | Công ty chưa kích hoạt module | desktop 1280×800 | Màn hiện khi công ty tắt module Nhân sự, desktop | [nomod_1280x800.webp](2026-11-07-cong-tac-module/nomod_1280x800.webp) |
+| 2026-11-07 | cong-tac-module | Công ty chưa kích hoạt module | phone 390×844 | Màn hiện khi công ty tắt module Nhân sự, điện thoại | [nomod_390x844.webp](2026-11-07-cong-tac-module/nomod_390x844.webp) |

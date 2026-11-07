@@ -2895,4 +2895,11 @@
   ,"excelModuleBandRate": "Time band rates"
   ,"departmentUseCompany": "Inherit from parent / company"
   ,"departmentAttendanceSettings": "Set attendance separately for this department"
+  ,"appModulesTitle": "Modules"
+  ,"appModuleHrm": "HR"
+  ,"appModuleSales": "Sales"
+  ,"appModuleWarehouse": "Warehouse"
+  ,"appModuleAccounting": "Accounting"
+  ,"moduleNotActivated": "This module is not activated for your company. Contact BossKin to enable it."
+  ,"auditActCompanyAppModules": "Change company modules"
 }
