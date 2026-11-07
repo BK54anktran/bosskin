@@ -19,4 +19,9 @@ public class WarehouseFeatureModule implements FeatureModule {
     @Override public int order() { return 200; }
 
     @Override public List<Feature> features() { return List.of(); }
+
+    /** Mặc định từ chối: công ty chưa bật module Kho thì không gọi được API Kho và không có quyền Kho, kể cả khi chưa khai báo tính năng nào. */
+    @Override public List<String> apiPrefixes() { return List.of("/api/v1/warehouse/**"); }
+
+    @Override public List<String> permissionPrefixes() { return List.of("WAREHOUSE_"); }
 }

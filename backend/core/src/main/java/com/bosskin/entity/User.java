@@ -176,7 +176,25 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
 
         directPermissions.forEach(p -> perms.add(p.getCode()));
         // V24/V26: tính năng công ty đang tắt → bỏ quyền thuộc tính năng đó
-        return com.bosskin.core.CompanyFeatures.filter(perms, companyDisabledFeatures());
+        java.util.Set<String> byFeature = com.bosskin.core.CompanyFeatures.filter(perms, companyDisabledFeatures());
+        // V74: module công ty chưa bật → mất mọi quyền có tiền tố riêng của module đó (mặc định từ chối)
+        return com.bosskin.core.CompanyFeatures.filterByModules(byFeature, enabledModules());
+    }
+
+    /** Module công ty đang bật; do JwtAuthFilter nạp sẵn. Không biết (chưa nạp, công ty lazy) → chỉ module mặc định (từ chối module khác). */
+    @Transient
+    private java.util.Set<String> enabledModulesLoaded;
+
+    public void setEnabledModulesLoaded(java.util.Set<String> enabled) { this.enabledModulesLoaded = enabled; }
+
+    public java.util.Set<String> enabledModules() {
+        if (enabledModulesLoaded != null) return enabledModulesLoaded;
+        try {
+            if (company != null) return company.enabledModuleSet();
+        } catch (org.hibernate.LazyInitializationException e) {
+            // rơi xuống mặc định
+        }
+        return com.bosskin.core.CompanyFeatures.enabledModuleIds(null);
     }
 
     /** V26: tính năng đang tắt, do JwtAuthFilter nạp sẵn (user được nạp ngoài phiên JPA, company là proxy lazy). */

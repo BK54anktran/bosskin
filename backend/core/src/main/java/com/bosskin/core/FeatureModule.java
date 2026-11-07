@@ -30,6 +30,16 @@ public interface FeatureModule {
     /** Đường dẫn API → tính năng; mục cụ thể đứng trước mục chung. Tạo bằng {@link FeatureRoutes#any}. */
     default List<FeatureRoutes.Route> routes() { return List.of(); }
 
+    /**
+     * Đường dẫn API (mẫu Ant, ví dụ {@code /api/v1/warehouse/**}) mà RIÊNG module này sở hữu. Công ty đã tắt module → 403
+     * {@code error.company.module_disabled} cho mọi đường dẫn khớp, KỂ CẢ khi chưa khai báo tính năng / {@link #routes()} nào
+     * (mặc định từ chối, không phụ thuộc việc khai báo đủ). Module mới nên luôn khai báo tiền tố của mình; tiền tố không được giao nhau giữa các module.
+     */
+    default List<String> apiPrefixes() { return List.of(); }
+
+    /** Tiền tố mã quyền riêng của module (ví dụ {@code WAREHOUSE_}); công ty tắt module thì người dùng mất mọi quyền có tiền tố này. */
+    default List<String> permissionPrefixes() { return List.of(); }
+
     /** Mã quyền do tính năng nào của module sở hữu riêng; null = module này không biết mã đó. */
     default String featureOfPermission(String permissionCode) { return null; }
 
