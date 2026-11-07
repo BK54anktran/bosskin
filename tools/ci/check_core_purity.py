@@ -17,10 +17,10 @@ BASELINE = os.path.join(os.path.dirname(__file__), 'core_purity_baseline.json')
 
 # Khái niệm nhân sự (không phân biệt hoa thường, khớp trong định danh camelCase / snake_case)
 TERMS = ['employee', 'salary', 'payroll', 'attendance', 'timeclock', 'time_band', 'timeband', 'workflow', 'kpi', 'piece',
-         'shift', 'contract', 'check_in', 'checkin', 'checkout', 'check_out', 'rounding', 'absent', 'overtime', 'holiday',
+         'shift', 'contract', 'check_in', 'checkin', 'checkout', 'check_out', 'rounding', 'overtime', 'holiday',
          'dependent', 'jobhistory', 'job_history', 'work_calendar', 'workcalendar', 'worklocation', 'work_location']
 LEAVE = re.compile(r'(?<![a-z])leave(?!r)', re.I)   # "leave" nhưng không tính "leaver"…
-PATTERN = re.compile('|'.join(TERMS), re.I)
+PATTERN = re.compile('|'.join(TERMS) + r'|(?<!if)absent', re.I)   # "absent" nhưng không tính computeIfAbsent / putIfAbsent
 
 ROOTS = [
     ('backend/core/src/main', ('.java', '.properties', '.yml', '.xml', '.sql')),

@@ -1,5 +1,6 @@
 package com.bosskin.service;
 
+import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.DocumentDTO;
 import com.bosskin.entity.*;
@@ -213,7 +214,7 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
 
     /** Link ký tạm; mỗi lần lấy ghi nhật ký DOCUMENT_VIEW. */
     @Transactional
-    public DocumentDTO.Link link(Long companyId, Long userId, Long id) {
+    public StorageLinkDTO link(Long companyId, Long userId, Long id) {
         EmployeeDocument d = document(companyId, id);
         requireScope(userId, d.getEmployee());
         return issueLink(d, false);
@@ -278,7 +279,7 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
     }
 
     @Transactional
-    public DocumentDTO.Link linkSelf(Long userId, Long id) {
+    public StorageLinkDTO linkSelf(Long userId, Long id) {
         EmployeeDocument d = ownDocument(userId, id);
         return issueLink(d, true);
     }
@@ -395,8 +396,8 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
         }
     }
 
-    private DocumentDTO.Link issueLink(EmployeeDocument d, boolean self) {
-        DocumentDTO.Link link = storage.link(d.getFileKey(), d.getFileName(), d.getContentType());
+    private StorageLinkDTO issueLink(EmployeeDocument d, boolean self) {
+        StorageLinkDTO link = storage.link(d.getFileKey(), d.getFileName(), d.getContentType());
         audit.log("DOCUMENT_VIEW").entity("EMPLOYEE", d.getEmployee().getId()).summary(summary(d))
             .detail(AuditService.map("documentId", d.getId(), "file", d.getFileName(), "self", self)).save();
         return link;

@@ -1,5 +1,6 @@
 package com.bosskin.service;
 
+import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.DocumentDTO;
 import com.bosskin.dto.WorkflowDTO;
@@ -233,7 +234,7 @@ public class WorkflowRequestService {
 
     /** Link ký tạm: người tải lên, người gửi / người được duyệt của đơn, hoặc WORKFLOW_MANAGE. */
     @Transactional
-    public DocumentDTO.Link fileLink(User user, Long fileId) {
+    public StorageLinkDTO fileLink(User user, Long fileId) {
         WorkflowFile f = files.findByIdAndCompanyId(fileId, user.getCompanyId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.workflow.file_not_found"));
         boolean ok = f.getUploadedBy().equals(user.getId());

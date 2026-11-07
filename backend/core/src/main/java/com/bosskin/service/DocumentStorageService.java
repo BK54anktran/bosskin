@@ -1,7 +1,7 @@
 package com.bosskin.service;
 
 import com.bosskin.config.S3Properties;
-import com.bosskin.dto.DocumentDTO;
+import com.bosskin.dto.StorageLinkDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -78,7 +78,7 @@ public class DocumentStorageService {
     public Mode mode() { return mode; }
 
     /**
-     * Xoá HẾT tệp của một công ty (RetentionService): tài liệu / tệp KPI / tệp quy trình ở {@code documents/<id>/} (kho đang dùng) và
+     * Xoá HẾT tệp của một công ty (RetentionService): tệp của các module (tài liệu, tệp đính kèm…) ở {@code documents/<id>/} (kho đang dùng) và
      * ảnh / tệp tải lên ở {@code company-<id>/} (chỉ có trên S3). Trả số tệp đã xoá; lỗi từng tệp chỉ ghi log (dữ liệu DB đã xoá rồi).
      */
     public int deleteCompanyFiles(Long companyId) {
@@ -151,7 +151,7 @@ public class DocumentStorageService {
     }
 
     /** Link ký tạm để xem / tải. */
-    public DocumentDTO.Link link(String key, String fileName, String contentType) {
+    public StorageLinkDTO link(String key, String fileName, String contentType) {
         Instant expires = clock.instant().plus(ttl);
         if (mode == Mode.S3) {
             GetObjectRequest get = GetObjectRequest.builder().bucket(s3Props.getBucket()).key(key)
@@ -160,11 +160,11 @@ public class DocumentStorageService {
                 .build();
             String url = presigner.presignGetObject(GetObjectPresignRequest.builder()
                 .signatureDuration(ttl).getObjectRequest(get).build()).url().toString();
-            return new DocumentDTO.Link(url, expires, fileName);
+            return new StorageLinkDTO(url, expires, fileName);
         }
         String payload = key + "\n" + expires.getEpochSecond() + "\n" + fileName + "\n" + contentType;
         String token = b64(payload.getBytes(StandardCharsets.UTF_8)) + "." + b64(hmac(payload));
-        return new DocumentDTO.Link(LOCAL_PATH + "?t=" + token, expires, fileName);
+        return new StorageLinkDTO(LOCAL_PATH + "?t=" + token, expires, fileName);
     }
 
     /** Đọc file theo token của link LOCAL; sai chữ ký → 403, quá hạn → 410. */

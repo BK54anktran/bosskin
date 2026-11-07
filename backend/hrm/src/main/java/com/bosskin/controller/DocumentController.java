@@ -1,5 +1,6 @@
 package com.bosskin.controller;
 
+import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.dto.DocumentDTO;
 import com.bosskin.entity.User;
 import com.bosskin.service.DocumentService;
@@ -120,7 +121,7 @@ public class DocumentController {
     }
 
     @GetMapping("/api/v1/employee-documents/{id}/link")
-    public DocumentDTO.Link link(@AuthenticationPrincipal User user, @PathVariable Long id) {
+    public StorageLinkDTO link(@AuthenticationPrincipal User user, @PathVariable Long id) {
         require(user, DocumentService.VIEW);
         return service.link(user.getCompanyId(), user.getId(), id);
     }
@@ -167,7 +168,7 @@ public class DocumentController {
     }
 
     @GetMapping("/api/v1/employee-documents/self/{id}/link")
-    public DocumentDTO.Link selfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
+    public StorageLinkDTO selfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
         require(user);
         return service.linkSelf(user.getId(), id);
     }

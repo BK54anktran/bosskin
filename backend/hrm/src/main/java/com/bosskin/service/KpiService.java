@@ -1,5 +1,6 @@
 package com.bosskin.service;
 
+import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.CompanyZone;
 import com.bosskin.core.KpiCalc;
@@ -879,7 +880,7 @@ public class KpiService {
 
     /** Link ký tạm: người tải lên, hoặc người xem được bản ghi chứa tệp. */
     @Transactional
-    public DocumentDTO.Link fileLink(User user, Long fileId) {
+    public StorageLinkDTO fileLink(User user, Long fileId) {
         Long companyId = requireEnabled(user);
         KpiFile f = files.findByIdAndCompanyId(fileId, companyId).orElseThrow(() -> notFound("error.kpi.file_not_found"));
         boolean ok = f.getUploadedBy().equals(user.getId());

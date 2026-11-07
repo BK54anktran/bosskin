@@ -144,7 +144,7 @@ public class KpiController {
     }
 
     @GetMapping("/files/{id}/link")
-    public com.bosskin.dto.DocumentDTO.Link fileLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
+    public com.bosskin.dto.StorageLinkDTO fileLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
         return kpi.fileLink(user, id);
     }
 
