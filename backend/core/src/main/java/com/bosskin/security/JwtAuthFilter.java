@@ -88,6 +88,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         companyRepository.findById(user.getCompanyId())
                             .ifPresent(co -> {
                                 user.setDisabledFeaturesLoaded(co.disabledFeatureSet());
+                                user.setEnabledModulesLoaded(co.enabledModuleSet());
                                 user.setCompanyTimezoneLoaded(co.getTimezone());
                                 user.setSwitchesOffLoaded(co.inactiveSwitchSet());
                             });

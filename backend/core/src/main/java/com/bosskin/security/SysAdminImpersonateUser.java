@@ -43,9 +43,17 @@ public class SysAdminImpersonateUser extends User {
         return overrideCompany != null ? overrideCompany.disabledFeatureSet() : Set.of();
     }
 
+    /** V74: module công ty đã bật (đăng nhập thay cũng theo công tắc module). */
+    @Override
+    public Set<String> enabledModules() {
+        return overrideCompany != null ? overrideCompany.enabledModuleSet()
+            : com.bosskin.core.CompanyFeatures.enabledModuleIds(null);
+    }
+
     @Override
     public Set<String> getPermissions() {
-        return com.bosskin.core.CompanyFeatures.filter(allPermissions, companyDisabledFeatures());
+        return com.bosskin.core.CompanyFeatures.filterByModules(
+            com.bosskin.core.CompanyFeatures.filter(allPermissions, companyDisabledFeatures()), enabledModules());
     }
 
     @Override
@@ -55,6 +63,8 @@ public class SysAdminImpersonateUser extends User {
 
     @Override
     public boolean hasPermission(String permissionCode) {
+        String module = com.bosskin.core.CompanyFeatures.moduleOfPermission(permissionCode);
+        if (module != null && !enabledModules().contains(module)) return false;
         String feature = com.bosskin.core.CompanyFeatures.featureOfPermission(permissionCode);
         return feature == null || !companyDisabledFeatures().contains(feature);
     }

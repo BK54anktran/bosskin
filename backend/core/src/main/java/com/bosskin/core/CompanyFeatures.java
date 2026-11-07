@@ -130,6 +130,55 @@ public final class CompanyFeatures {
         return null;
     }
 
+    private static final org.springframework.util.AntPathMatcher PATHS = new org.springframework.util.AntPathMatcher();
+
+    /** Module sở hữu đường dẫn API này (theo {@link FeatureModule#apiPrefixes()}); null = phần nền hoặc chưa module nào nhận. */
+    public static String moduleOfPath(String path) {
+        if (path == null) return null;
+        for (FeatureModule m : FeatureModules.all())
+            for (String pattern : m.apiPrefixes()) if (PATHS.match(pattern, path)) return m.id();
+        return null;
+    }
+
+    /** Module sở hữu mã quyền này (theo {@link FeatureModule#permissionPrefixes()}); null = phần nền / chưa module nào nhận. */
+    public static String moduleOfPermission(String code) {
+        if (code == null) return null;
+        for (FeatureModule m : FeatureModules.all())
+            for (String prefix : m.permissionPrefixes()) if (code.startsWith(prefix)) return m.id();
+        return null;
+    }
+
+    /** Bỏ quyền thuộc module công ty chưa bật (mặc định từ chối, không cần tính năng nào khai báo). */
+    public static Set<String> filterByModules(Set<String> permissionCodes, Set<String> enabledModules) {
+        return permissionCodes.stream()
+            .filter(code -> { String m = moduleOfPermission(code); return m == null || enabledModules.contains(m); })
+            .collect(Collectors.toSet());
+    }
+
+    /** Kiểm lúc khởi động / test: tiền tố đường dẫn và mã quyền không được giao nhau giữa các module; ném IllegalStateException nếu trùng. */
+    public static void checkModulePrefixes() {
+        java.util.Map<String, String> seen = new java.util.HashMap<>();
+        for (FeatureModule m : FeatureModules.all()) {
+            for (String p : m.apiPrefixes()) claim(seen, "api:" + p, m.id());
+            for (String p : m.permissionPrefixes()) claim(seen, "perm:" + p, m.id());
+        }
+        for (String a : seen.keySet())
+            for (String b : seen.keySet())
+                if (!a.equals(b) && a.substring(0, a.indexOf(':')).equals(b.substring(0, b.indexOf(':')))
+                        && !seen.get(a).equals(seen.get(b)) && overlaps(a, b))
+                    throw new IllegalStateException("Tiền tố của hai module giao nhau: " + a + " (" + seen.get(a) + ") ~ " + b + " (" + seen.get(b) + ")");
+    }
+
+    private static void claim(java.util.Map<String, String> seen, String key, String module) {
+        String prev = seen.putIfAbsent(key, module);
+        if (prev != null && !prev.equals(module)) throw new IllegalStateException("Tiền tố trùng giữa hai module: " + key);
+    }
+
+    private static boolean overlaps(String a, String b) {
+        String x = a.substring(a.indexOf(':') + 1).replace("**", ""), y = b.substring(b.indexOf(':') + 1).replace("**", "");
+        return x.startsWith(y) || y.startsWith(x);
+    }
+
     /** Chuỗi lưu DB → tập tính năng đang tắt (mã lạ bị bỏ). */
     public static Set<String> parse(String stored) {
         if (stored == null || stored.isBlank()) return Set.of();

@@ -1,8 +1,16 @@
 package com.bosskin.warehouse;
 
 import com.bosskin.core.CompanyFeatures;
+import com.bosskin.core.FeatureRoutes;
+import com.bosskin.entity.Company;
+import com.bosskin.entity.Permission;
+import com.bosskin.entity.Role;
+import com.bosskin.entity.User;
+import com.bosskin.security.SysAdminImpersonateUser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,5 +25,51 @@ class WarehouseFeatureModuleTest {
         assertThat(wh.defaultEnabled()).isFalse();
         assertThat(CompanyFeatures.enabledModuleIds(null)).doesNotContain("WAREHOUSE");
         assertThat(CompanyFeatures.enabledModuleIds("WAREHOUSE")).containsExactly("WAREHOUSE");
+    }
+
+    @Test
+    @DisplayName("Mặc định từ chối: đường dẫn / quyền Kho thuộc module WAREHOUSE dù chưa khai báo tính năng nào")
+    void ownsItsPathsAndPermissions() {
+        assertThat(CompanyFeatures.moduleOfPath("/api/v1/warehouse/items")).isEqualTo("WAREHOUSE");
+        assertThat(CompanyFeatures.moduleOfPath("/api/v1/employees")).isNull();
+        assertThat(CompanyFeatures.moduleOfPermission("WAREHOUSE_VIEW")).isEqualTo("WAREHOUSE");
+        assertThat(CompanyFeatures.moduleOfPermission("EMPLOYEE_VIEW")).isNull();
+        // bảng đường dẫn tính năng không biết Kho (chưa có tính năng): chính là chỗ trước đây lọt
+        assertThat(FeatureRoutes.featureOf("GET", "/api/v1/warehouse/items")).isNull();
+        CompanyFeatures.checkModulePrefixes();
+    }
+
+    @Test
+    @DisplayName("Công ty chưa bật Kho: người dùng mất quyền WAREHOUSE_*; bật Kho thì có; quyền module khác không đổi")
+    void permissionsFollowModuleSwitch() {
+        Set<String> all = Set.of("WAREHOUSE_VIEW", "WAREHOUSE_EDIT", "EMPLOYEE_VIEW");
+        assertThat(CompanyFeatures.filterByModules(all, Set.of("HRM"))).containsExactly("EMPLOYEE_VIEW");
+        assertThat(CompanyFeatures.filterByModules(all, Set.of("HRM", "WAREHOUSE"))).containsExactlyInAnyOrderElementsOf(all);
+
+        Company off = Company.builder().build();                       // enabled_modules NULL = chỉ HRM
+        Company on = Company.builder().enabledModules("HRM,WAREHOUSE").build();
+        assertThat(userWith(off, "WAREHOUSE_VIEW", "EMPLOYEE_VIEW").getPermissions()).containsExactly("EMPLOYEE_VIEW");
+        assertThat(userWith(on, "WAREHOUSE_VIEW", "EMPLOYEE_VIEW").getPermissions())
+            .containsExactlyInAnyOrder("WAREHOUSE_VIEW", "EMPLOYEE_VIEW");
+        assertThat(userWith(off, "WAREHOUSE_VIEW").enabledModules()).doesNotContain("WAREHOUSE");
+
+        // system admin đăng nhập thay công ty cũng theo công tắc module
+        Set<String> admin = Set.of("WAREHOUSE_VIEW", "EMPLOYEE_VIEW");
+        assertThat(new SysAdminImpersonateUser("a@x", 1L, off, admin).can("WAREHOUSE_VIEW")).isFalse();
+        assertThat(new SysAdminImpersonateUser("a@x", 1L, off, admin).getPermissions()).containsExactly("EMPLOYEE_VIEW");
+        assertThat(new SysAdminImpersonateUser("a@x", 1L, on, admin).can("WAREHOUSE_VIEW")).isTrue();
+    }
+
+    private static User userWith(Company company, String... permissionCodes) {
+        Role role = new Role();
+        for (String code : permissionCodes) {
+            Permission p = new Permission();
+            p.setCode(code);
+            role.getPermissions().add(p);
+        }
+        User u = new User();
+        u.setCompany(company);
+        u.getRoles().add(role);
+        return u;
     }
 }

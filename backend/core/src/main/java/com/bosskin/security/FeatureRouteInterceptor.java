@@ -23,6 +23,11 @@ public class FeatureRouteInterceptor implements HandlerInterceptor {
     public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof User user)) return true;
+        // Mặc định từ chối theo module: đường dẫn của module chưa bật bị chặn dù chưa khai báo tính năng nào
+        String module = com.bosskin.core.CompanyFeatures.moduleOfPath(request.getRequestURI());
+        if (module != null && !user.enabledModules().contains(module)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.module_disabled");
+        }
         String feature = FeatureRoutes.featureOf(request.getMethod(), request.getRequestURI());
         if (feature != null && user.isFeatureDisabled(feature)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.feature_disabled");
