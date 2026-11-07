@@ -1,0 +1,10 @@
+# Nguồn: lõi + apps/hrm/l10n_src/hrm_*.arb → python3 tools/l10n/merge_arb.py → lib/l10n/app_*.arb (sinh ra) → flutter gen-l10n
+arb-dir: lib/l10n
+template-arb-file: app_vi.arb
+output-class: AppLocalizations
+output-localization-file: app_localizations.dart
+nullable-getter: false
+use-deferred-loading: false
+preferred-supported-locales:
+  - vi
+  - en

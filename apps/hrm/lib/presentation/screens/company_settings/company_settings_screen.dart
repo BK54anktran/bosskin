@@ -6,7 +6,7 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
 import '../../../data/services/team_approval_service.dart';
 import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import 'package:bosskin_core/presentation/widgets/collapsible_card.dart';
 import '../../widgets/location_picker_field.dart';

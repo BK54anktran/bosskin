@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bosskin_core/core/config/server_config.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:dio/dio.dart';
@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) context.go(widget.homeRoute);
     } catch (e) {
       if (!mounted) return;
-      final s = AppLocalizations.of(context);
+      final s = CoreLocalizations.of(context);
       String msg = s.loginFailed;
       if (e is DioException) {
         final data = e.response?.data;
@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: SafeArea(
@@ -186,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           onTap: () =>
                               setState(() => _rememberMe = !_rememberMe),
                           child: Text(
-                            AppLocalizations.of(context).rememberMe,
+                            CoreLocalizations.of(context).rememberMe,
                             style: const TextStyle(fontSize: 13),
                           ),
                         ),
@@ -241,7 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildLogo(AppLocalizations s) {
+  Widget _buildLogo(CoreLocalizations s) {
     return Row(
       children: [
         Container(
@@ -276,7 +276,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _showServerDialog() async {
     final ctrl = TextEditingController(text: ServerConfig.host);
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     await showInstantDialog(
       context,
       (ctx) => AlertDialog(

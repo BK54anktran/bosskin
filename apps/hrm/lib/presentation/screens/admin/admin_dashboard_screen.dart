@@ -10,7 +10,8 @@ import 'package:bosskin/core/utils/company_feature_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/core/localization/language_service.dart';
@@ -447,7 +448,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                         contentPadding: EdgeInsets.zero,
                         controlAffinity: ListTileControlAffinity.leading,
                         value: appModules.contains(m),
-                        title: Text(appModuleLabel(s, m)),
+                        title: Text(appModuleLabel(CoreLocalizations.of(context), m)),
                         onChanged: (v) => setS(() => v == true ? appModules.add(m) : appModules.remove(m)),
                       ),
                     if (appModules.contains('HRM')) ...[

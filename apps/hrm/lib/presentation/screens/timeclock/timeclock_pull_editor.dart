@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/models/timeclock.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import 'package:bosskin_core/presentation/widgets/collapsible_card.dart';
 import '../../widgets/key_value_rows_field.dart';

@@ -1,4 +1,4 @@
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -71,7 +71,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(s.twoFactorTitle)),
       body: Center(
@@ -86,7 +86,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
     );
   }
 
-  Widget _buildCodeStep(AppLocalizations s) {
+  Widget _buildCodeStep(CoreLocalizations s) {
     final uri = _setup?['otpauthUri'] as String?;
     final secret = _setup?['secret'] as String?;
     return Column(
@@ -135,7 +135,7 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
     );
   }
 
-  Widget _buildRecovery(AppLocalizations s) {
+  Widget _buildRecovery(CoreLocalizations s) {
     final codes = _recoveryCodes!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

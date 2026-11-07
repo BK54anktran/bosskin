@@ -8,7 +8,7 @@ import '../../../data/repositories/formula_variable_repository.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
 import 'custom_var_dialog.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 
 class VariablesTab extends StatefulWidget {
   const VariablesTab({super.key});

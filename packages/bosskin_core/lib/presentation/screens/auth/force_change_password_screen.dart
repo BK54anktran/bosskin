@@ -1,4 +1,4 @@
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -69,7 +69,7 @@ class _ForceChangePasswordScreenState extends State<ForceChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     final email = AuthService.instance.currentUser?.email ?? '';
     InputDecoration deco(String label, {String? helper}) => InputDecoration(
           labelText: label,

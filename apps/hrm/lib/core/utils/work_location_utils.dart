@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 
 /// Nhãn loại địa điểm làm việc (V35); loại lạ giữ nguyên mã.

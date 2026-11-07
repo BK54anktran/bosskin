@@ -12,7 +12,7 @@ import '../../../../data/repositories/attendance_repository.dart';
 import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
 import '../../../../data/repositories/leave_repository.dart';
 import 'package:bosskin_core/core/utils/locale_utils.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import '../../../widgets/open_maps_link.dart';
 import '../../../widgets/punch_detail_lines.dart';
 import '../../../widgets/punch_note_overlay.dart';

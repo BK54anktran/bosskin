@@ -9,7 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/language_service.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import '../../core/navigation/navigator_keys.dart';
 import '../../core/config/runtime_host.dart';
 import '../repositories/notification_repository.dart';
@@ -30,7 +30,7 @@ const _typeCheckOut = 'CHECK_OUT_REMINDER';
 
 final _local = FlutterLocalNotificationsPlugin();
 
-AppLocalizations _l10n() => lookupAppLocalizations(LanguageService.instance.locale);
+CoreLocalizations _l10n() => lookupCoreLocalizations(LanguageService.instance.locale);
 
 // ── AppNotification ──────────────────────────────────────────────────────────
 

@@ -13,7 +13,7 @@ import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/notification_service.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
 import '../../data/services/team_approval_service.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'app_drawer.dart';
 import 'package:bosskin_core/core/navigation/navigator_keys.dart';
 

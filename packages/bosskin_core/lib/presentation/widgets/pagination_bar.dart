@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
-import '../../l10n/app_localizations.dart';
+import '../../l10n/core_localizations.dart';
 
 /// Thanh phân trang chuẩn: Rows/page + X–Y / total + < page/total >.
 class PaginationBar extends StatelessWidget {
@@ -25,7 +25,7 @@ class PaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     final first = total == 0 ? 0 : page * pageSize + 1;
     final last = ((page + 1) * pageSize).clamp(0, total);
 

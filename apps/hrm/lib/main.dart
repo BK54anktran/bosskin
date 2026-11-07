@@ -53,7 +53,8 @@ import 'presentation/screens/workflows/workflow_templates_screen.dart';
 import 'presentation/screens/kpi/kpi_screen.dart';
 import 'presentation/screens/piece/piece_screen.dart';
 import 'presentation/widgets/app_shell.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -164,7 +165,7 @@ final _router = GoRouter(
     GoRoute(
       path: AppRoutes.moduleDisabled,
       builder: (ctx, __) => ModuleNotActivated(
-        moduleLabel: appModuleLabel(AppLocalizations.of(ctx), 'HRM'),
+        moduleLabel: appModuleLabel(CoreLocalizations.of(ctx), 'HRM'),
         onLogout: () async {
           await AuthService.instance.logout();
           if (ctx.mounted) ctx.go(AppRoutes.login);
@@ -376,6 +377,7 @@ class BossKinApp extends StatelessWidget {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
+            CoreLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

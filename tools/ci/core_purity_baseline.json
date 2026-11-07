@@ -40,7 +40,6 @@
  "packages/bosskin_core/lib/core/constants/app_constants.dart": 16,
  "packages/bosskin_core/lib/core/utils/default_text_utils.dart": 3,
  "packages/bosskin_core/lib/core/utils/error_utils.dart": 10,
- "packages/bosskin_core/lib/core/utils/text_utils.dart": 1,
  "packages/bosskin_core/lib/data/models/department.dart": 3,
  "packages/bosskin_core/lib/data/models/department_model.dart": 30,
  "packages/bosskin_core/lib/data/services/auth_service.dart": 13,
