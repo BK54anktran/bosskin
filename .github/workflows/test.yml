@@ -47,6 +47,11 @@ jobs:
       - name: Tài liệu hệ thống khớp code
         run: python3 tools/docs/gen_he_thong.py --check
 
+      # Docker Engine mới trên runner (29+) đòi API tối thiểu 1.44 nhưng Testcontainers 1.19 / docker-java mặc định dùng API cũ
+      # → "Could not find a valid Docker environment" ở mọi test tích hợp. Chốt phiên bản API cho docker-java.
+      - name: Cấu hình docker-java cho Testcontainers (API 1.44)
+        run: echo "api.version=1.44" > ~/.docker-java.properties
+
       # Integration test dùng Testcontainers (MySQL 8) — Docker có sẵn trên ubuntu-latest
       - name: Run tests
         working-directory: backend
