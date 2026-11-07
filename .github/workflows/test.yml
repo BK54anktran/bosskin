@@ -37,6 +37,9 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Migration của mọi module: version duy nhất, tên đúng dạng
+        run: python3 tools/ci/check_migrations.py
+
       - name: Mã lỗi có bản dịch vi + en
         run: python3 tools/ci/check_error_keys.py
 

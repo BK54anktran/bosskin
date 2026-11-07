@@ -4,7 +4,7 @@
     .\dev\start.ps1 backend       # chỉ backend  (http://localhost:8080)
     .\dev\start.ps1 frontend      # chỉ frontend (http://localhost:3000)
     .\dev\start.ps1 landing       # chỉ trang giới thiệu (http://localhost:8099, landing\)
-  Backend: mvn spring-boot:run trong backend\ (đọc backend\.env). Cần MySQL ở localhost:3306.
+  Backend: đóng gói (mvn package -DskipTests) rồi chạy jar app\target\bosskin-1.0.0.jar từ backend\ (đọc backend\.env). Cần MySQL ở localhost:3306.
   Frontend: flutter run -d web-server (bản debug, có ô đổi server), API_HOST=http://localhost:8080.
 #>
 param([ValidateSet('all','backend','frontend','landing')][string]$Target = 'all',
@@ -22,7 +22,8 @@ function Start-Backend {
   }
   $mvn = if (Get-Command mvn -ErrorAction SilentlyContinue) { 'mvn' } else { '.\mvnw.cmd' }
   $log = Join-Path $LogDir 'backend.log'; $err = Join-Path $LogDir 'backend.err.log'
-  $p = Start-Detached "$mvn -q spring-boot:run" $Services.backend.Dir $log $err
+  # Backend là Maven nhiều module (core, hrm, warehouse, app): spring-boot:run ở thư mục gốc không có main class → đóng gói rồi chạy jar lắp ráp của module app
+  $p = Start-Detached "$mvn -q -DskipTests package && java -jar app\target\bosskin-1.0.0.jar" $Services.backend.Dir $log $err
   Remove-Item Env:BOSSKIN_DEV_RESET_DB, Env:SPRING_FLYWAY_CLEAN_DISABLED -ErrorAction SilentlyContinue
   Set-Content (Get-PidFile 'backend') $p.Id
   Write-Host "backend: đang khởi động (PID $($p.Id)), log: dev\logs\backend.log"

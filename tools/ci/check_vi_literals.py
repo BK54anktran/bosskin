@@ -17,7 +17,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LIB = os.path.join(ROOT, 'apps', 'hrm', 'lib')
 CORE_LIB = os.path.join(ROOT, 'packages', 'bosskin_core', 'lib')   # phần dùng chung (tách 11/2026)
-LIBS = [LIB, CORE_LIB]
+LIBS = [LIB, CORE_LIB] + [d for d in (os.path.join(ROOT, "apps", "warehouse", "lib"),) if os.path.isdir(d)]
 BASELINE = os.path.join(os.path.dirname(__file__), 'vi_literals_baseline.json')
 
 # Bảng dịch hợp lệ — được phép chứa tiếng Việt

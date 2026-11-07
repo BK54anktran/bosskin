@@ -34,6 +34,9 @@ spring:
     # Chỉ dev\reset-db.cmd mới mở (SPRING_FLYWAY_CLEAN_DISABLED=false); prod luôn cấm clean
     clean-disabled: ${SPRING_FLYWAY_CLEAN_DISABLED:true}
     validate-on-migrate: true
+    # Chọn từng commit dev → release → main (CLAUDE.md quy tắc 1c) làm V(n+1) lên trước V(n): không cho phép out-of-order thì migration đến
+    # sau thành "ignored" và lần khởi động kế tiếp báo lỗi kiểm tra. Quy tắc đi kèm: migration chỉ THÊM (không sửa bảng của migration chưa lên cùng nhánh).
+    out-of-order: true
 
   servlet:
     multipart:
