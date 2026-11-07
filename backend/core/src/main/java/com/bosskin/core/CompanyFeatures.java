@@ -158,6 +158,26 @@ public final class CompanyFeatures {
         }
     }
 
+    /** Đường dẫn của khung Excel chung ở lõi (không thuộc riêng tính năng của module nào). */
+    public static final String EXCEL_PATH = "/api/v1/excel/**";
+
+    /**
+     * Công ty có dùng được khung Excel chung không: ít nhất một module ĐANG BẬT có loại dữ liệu Excel và cổng riêng của module
+     * ({@link FeatureModule#excelGateFeature()}) còn bật hoặc không có.
+     */
+    public static boolean excelAccessible(Set<String> enabledModules, java.util.function.Predicate<String> featureDisabled) {
+        return excelAccessible(FeatureModules.all(), enabledModules, featureDisabled);
+    }
+
+    static boolean excelAccessible(List<FeatureModule> modules, Set<String> enabledModules, java.util.function.Predicate<String> featureDisabled) {
+        for (FeatureModule m : modules) {
+            if (!enabledModules.contains(m.id()) || m.excelTypes().isEmpty()) continue;
+            String gate = m.excelGateFeature();
+            if (gate == null || !featureDisabled.test(gate)) return true;
+        }
+        return false;
+    }
+
     /** Quyền cấp sẵn cho vai trò mặc định "Nhân viên" (gộp mọi module). */
     public static Set<String> defaultEmployeePermissions() {
         return FeatureModules.all().stream().flatMap(m -> m.defaultEmployeePermissions().stream()).collect(Collectors.toUnmodifiableSet());

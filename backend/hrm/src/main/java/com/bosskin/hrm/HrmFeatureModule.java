@@ -126,7 +126,6 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/reports/insured-employees", RPT_INSURANCE),
         FeatureRoutes.any("/api/v1/reports/dependents", RPT_INSURANCE),
         FeatureRoutes.any("/api/v1/reports/**", RPT_OVERVIEW),
-        FeatureRoutes.any("/api/v1/excel/**", DATA_EXCEL),
         FeatureRoutes.any("/api/v1/ai-pack/**", AI_PACK));
 
     @Override public String id() { return "HRM"; }
@@ -232,6 +231,10 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("formula_variable", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA)
         );
     }
+
+    /** Excel chung của lõi chỉ dùng được với nhân sự khi tính năng DATA_EXCEL bật (trước đây là dòng /api/v1/excel/** trong bảng đường dẫn). */
+    @Override
+    public String excelGateFeature() { return DATA_EXCEL; }
 
     /** ATTENDANCE_VIEW / LEAVE_VIEW là quyền tiên quyết của module, giới hạn phạm vi "chỉ mình tôi". */
     @Override

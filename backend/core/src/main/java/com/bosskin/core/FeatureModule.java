@@ -69,6 +69,13 @@ public interface FeatureModule {
         }
     }
 
+    /**
+     * Tính năng của module mà khung Excel chung (/api/v1/excel/**) phụ thuộc — tắt thì module này không còn dùng được Excel. null = không cần tính năng nào.
+     * Công ty dùng được Excel khi CÓ ÍT NHẤT MỘT module đang bật khai báo {@link #excelTypes()} mà cổng của nó (nếu có) còn bật
+     * (ví dụ công ty chỉ dùng Kho không bị mất Excel khi tắt tính năng Excel của nhân sự).
+     */
+    default String excelGateFeature() { return null; }
+
     /** Quyền cấp sẵn cho vai trò mặc định "Nhân viên" của công ty mới (người dùng thường tự dùng; không cấp quyền quản lý). */
     default Set<String> defaultEmployeePermissions() { return Set.of(); }
 

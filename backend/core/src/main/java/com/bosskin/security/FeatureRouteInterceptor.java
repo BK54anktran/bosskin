@@ -19,6 +19,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Component
 public class FeatureRouteInterceptor implements HandlerInterceptor {
 
+    private static final org.springframework.util.AntPathMatcher PATHS = new org.springframework.util.AntPathMatcher();
+
     @Override
     public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -27,6 +29,11 @@ public class FeatureRouteInterceptor implements HandlerInterceptor {
         String module = com.bosskin.core.CompanyFeatures.moduleOfPath(request.getRequestURI());
         if (module != null && !user.enabledModules().contains(module)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.module_disabled");
+        }
+        // Khung Excel chung ở lõi: dùng được khi có module đang bật (có loại dữ liệu Excel) mà cổng riêng còn bật
+        if (PATHS.match(com.bosskin.core.CompanyFeatures.EXCEL_PATH, request.getRequestURI())
+                && !com.bosskin.core.CompanyFeatures.excelAccessible(user.enabledModules(), user::isFeatureDisabled)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.feature_disabled");
         }
         String feature = FeatureRoutes.featureOf(request.getMethod(), request.getRequestURI());
         if (feature != null && user.isFeatureDisabled(feature)) {
