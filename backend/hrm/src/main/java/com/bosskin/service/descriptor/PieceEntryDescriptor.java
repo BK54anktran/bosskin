@@ -143,7 +143,7 @@ public class PieceEntryDescriptor implements ExcelEntityDescriptor<PieceEntryDes
     }
 
     private boolean enabled(Long companyId) {
-        return companyRepo.findById(companyId).map(c -> c.pieceActive()).orElse(false);
+        return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.pieceActive(c)).orElse(false);
     }
 
     private static LocalDate date(String v) {

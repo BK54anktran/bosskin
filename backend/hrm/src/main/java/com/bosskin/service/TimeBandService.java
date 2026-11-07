@@ -47,7 +47,7 @@ public class TimeBandService {
     public Long requireEnabled(com.bosskin.entity.User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
-        boolean enabled = companyRepo.findById(companyId).map(Company::timeBandActive).orElse(false);
+        boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::timeBandActive).orElse(false);
         if (!enabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.time_band.disabled");
         return companyId;
     }

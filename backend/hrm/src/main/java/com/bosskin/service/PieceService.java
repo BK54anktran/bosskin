@@ -55,7 +55,7 @@ public class PieceService {
     public Long requireEnabled(User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
-        if (!companies.findById(companyId).map(Company::pieceActive).orElse(false)) {
+        if (!companies.findById(companyId).map(com.bosskin.core.HrmCompany::pieceActive).orElse(false)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.piece.disabled");
         }
         return companyId;

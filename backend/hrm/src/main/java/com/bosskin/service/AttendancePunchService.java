@@ -157,7 +157,7 @@ public class AttendancePunchService {
     private static final int DEFAULT_NO_SHIFT_SESSION_MINUTES = 24 * 60;
 
     private static int noShiftSessionMinutes(Company company) {
-        Integer m = company.getNoShiftMaxSessionMinutes();
+        Integer m = com.bosskin.core.HrmCompany.of(company).getNoShiftMaxSessionMinutes();
         return m != null && m > 0 ? m : DEFAULT_NO_SHIFT_SESSION_MINUTES;
     }
 
@@ -172,7 +172,7 @@ public class AttendancePunchService {
      * của ca qua đêm hôm qua → được chấm vào / ra một lần trong ngày, công không gắn ca.
      */
     private boolean isFreeCheckInDay(Employee employee, Company company, LocalDateTime now) {
-        if (company == null || !company.checkInWithoutShiftActive()) return false;
+        if (company == null || !com.bosskin.core.HrmCompany.checkInWithoutShiftActive(company)) return false;
         if (!shiftAssignmentRepository.findByEmployeeIdAndWorkDateWithShift(employee.getId(), now.toLocalDate()).isEmpty()) {
             return false;
         }
@@ -182,7 +182,7 @@ public class AttendancePunchService {
 
     /** Công không theo ca (hôm nay hoặc hôm qua) đã chấm vào, chưa chấm ra, trong thời hạn chấm ra của công ty (mặc định 24 giờ). */
     private ShiftTarget findNoShiftCheckOutTarget(Employee employee, Company company, LocalDateTime now) {
-        if (company == null || !company.checkInWithoutShiftActive()) return null;
+        if (company == null || !com.bosskin.core.HrmCompany.checkInWithoutShiftActive(company)) return null;
         for (LocalDate d : List.of(now.toLocalDate(), now.toLocalDate().minusDays(1))) {
             for (Attendance att : noShiftAttendances(employee, d)) {
                 if (!now.isBefore(att.getCheckIn() != null ? att.getCheckIn() : now)
@@ -275,10 +275,10 @@ public class AttendancePunchService {
             return null;
         }
         if (start == null || end == null) return null;
-        int ciBefore = company != null ? company.getCheckInBeforeMinutes() : 30;
-        int ciAfter  = company != null ? company.getCheckInAfterMinutes()  : 30;
-        int coBefore = company != null ? company.getCheckOutBeforeMinutes() : 30;
-        int coAfter  = company != null ? company.getCheckOutAfterMinutes()  : 30;
+        int ciBefore = company != null ? com.bosskin.core.HrmCompany.of(company).getCheckInBeforeMinutes() : 30;
+        int ciAfter  = company != null ? com.bosskin.core.HrmCompany.of(company).getCheckInAfterMinutes()  : 30;
+        int coBefore = company != null ? com.bosskin.core.HrmCompany.of(company).getCheckOutBeforeMinutes() : 30;
+        int coAfter  = company != null ? com.bosskin.core.HrmCompany.of(company).getCheckOutAfterMinutes()  : 30;
         return new ShiftWindow(id, name, color, start, end, ciBefore, ciAfter, coBefore, coAfter);
     }
 }

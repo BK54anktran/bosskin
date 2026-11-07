@@ -73,7 +73,7 @@ class CompanyFeatureBehaviorTest extends IntegrationTest {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("managerId", lead.id());
         api.put(c.adminToken, "/api/v1/employees/" + staff.id(), body).expectOk();
-        company(c, co -> co.setApprovalMode(Company.ApprovalMode.MANAGER_THEN_HR));
+        company(c, co -> com.bosskin.core.HrmCompany.update(co, s -> s.setApprovalMode(com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR)));
 
         long blockedId = api.post(c.tokenOf(staff), "/api/v1/leaves/requests", dayLeave(c.leaveTypes.get("PN"), "2026-11-10")).expectOk().id();
         assertThat(api.put(hr, "/api/v1/leaves/requests/" + blockedId + "/approve", Map.of()).status()).isEqualTo(409);
@@ -89,7 +89,7 @@ class CompanyFeatureBehaviorTest extends IntegrationTest {
     @DisplayName("Chấm không ca: cài đặt đang bật mà tắt tính năng ATT_NOSHIFT → ngày không ca không chấm được")
     void noShiftOff_ignoresStoredSetting() {
         var c = fixture.standardCompany();
-        company(c, co -> co.setCheckInWithoutShift(true));
+        company(c, co -> com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInWithoutShift(true)));
         String token = c.tokenOf(c.emp(6));
         clock.set(MON.atTime(9, 0));
         assertThat(api.post(token, "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
@@ -110,11 +110,11 @@ class CompanyFeatureBehaviorTest extends IntegrationTest {
         var e = c.emp(6);
         c.assign(e, "HC", MON);
         company(c, co -> {
-            co.setLocationCheckEnabled(true);
-            co.setCheckInLatitude(10.0);
-            co.setCheckInLongitude(106.0);
-            co.setCheckInRadiusMeters(50);
-            co.setDeviceBindingEnabled(true);
+            com.bosskin.core.HrmCompany.update(co, s -> s.setLocationCheckEnabled(true));
+            com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInLatitude(10.0));
+            com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInLongitude(106.0));
+            com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInRadiusMeters(50));
+            com.bosskin.core.HrmCompany.update(co, s -> s.setDeviceBindingEnabled(true));
         });
         String token = c.tokenOf(e);
         clock.set(MON.atTime(8, 0));
@@ -144,7 +144,7 @@ class CompanyFeatureBehaviorTest extends IntegrationTest {
     @DisplayName("Công ty chưa đăng ký tính năng: bảng công của ngày không ca đã duyệt trước đó vẫn đọc được (dữ liệu cũ giữ)")
     void existingNoShiftDataKeptWhenFeatureOff() {
         var c = fixture.standardCompany();
-        company(c, co -> co.setCheckInWithoutShift(true));
+        company(c, co -> com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInWithoutShift(true)));
         var e = c.emp(6);
         String token = c.tokenOf(e);
         clock.set(MON.atTime(9, 0));

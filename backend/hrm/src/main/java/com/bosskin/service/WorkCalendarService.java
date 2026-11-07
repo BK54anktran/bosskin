@@ -273,9 +273,9 @@ public class WorkCalendarService {
      */
     public static BigDecimal standardDaysOf(com.bosskin.entity.Company company, CalendarView calendar, Long departmentId,
                                             LocalDate from, LocalDate to, boolean forceCalendar) {
-        if (company.isStandardDaysFromCalendar() || forceCalendar) {
+        if (com.bosskin.core.HrmCompany.of(company).isStandardDaysFromCalendar() || forceCalendar) {
             return calendar.periodDays(departmentId, from, to).standardDays();
         }
-        return BigDecimal.valueOf(company.getStandardWorkDays());
+        return BigDecimal.valueOf(com.bosskin.core.HrmCompany.of(company).getStandardWorkDays());
     }
 }

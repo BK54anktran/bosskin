@@ -647,9 +647,9 @@ public class DashboardService {
             return List.of();
         }
 
-        BigDecimal hoursPerDay = company.getLeaveHoursPerDay() != null
-            && company.getLeaveHoursPerDay().compareTo(BigDecimal.ZERO) > 0
-            ? company.getLeaveHoursPerDay()
+        BigDecimal hoursPerDay = com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay() != null
+            && com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay().compareTo(BigDecimal.ZERO) > 0
+            ? com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay()
             : BigDecimal.valueOf(8);
 
         Map<Long, GradeAcc> byGrade = new java.util.LinkedHashMap<>();
@@ -691,7 +691,7 @@ public class DashboardService {
      * {@link WorkCalendarService#standardDaysOf}); lưu theo (kỳ, phòng ban) để không dựng lịch lại cho từng dòng công.
      */
     private BigDecimal standardDaysOf(Company company, Attendance attendance, Map<String, BigDecimal> cache) {
-        com.bosskin.core.PayrollPeriod period = com.bosskin.core.PayrollPeriod.containing(attendance.getDate(), company.getPayrollCutoffDay());
+        com.bosskin.core.PayrollPeriod period = com.bosskin.core.PayrollPeriod.containing(attendance.getDate(), com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
         Long deptId = attendance.getEmployee().getDepartment() != null ? attendance.getEmployee().getDepartment().getId() : null;
         return cache.computeIfAbsent(period.from() + "|" + deptId, k -> WorkCalendarService.standardDaysOf(company,
             workCalendarService.view(company.getId(), period.from(), period.to()), deptId, period.from(), period.to(), false));

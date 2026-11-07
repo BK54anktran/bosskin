@@ -27,7 +27,7 @@ class CheckInWithoutShiftTest extends IntegrationTest {
 
     private void enable(Fixture.TestCompany c) {
         Company company = companyRepository.findById(c.id).orElseThrow();
-        company.setCheckInWithoutShift(true);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setCheckInWithoutShift(true));
         companyRepository.save(company);
     }
 
@@ -171,7 +171,7 @@ class CheckInWithoutShiftTest extends IntegrationTest {
         var c = fixture.standardCompany();
         enable(c);
         Company company = companyRepository.findById(c.id).orElseThrow();
-        company.setNoShiftMaxSessionMinutes(12 * 60);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setNoShiftMaxSessionMinutes(12 * 60));
         companyRepository.save(company);
         var e = c.emp(6);
         String token = c.tokenOf(e);
@@ -192,7 +192,7 @@ class CheckInWithoutShiftTest extends IntegrationTest {
         var c = fixture.standardCompany();
         enable(c);
         Company company = companyRepository.findById(c.id).orElseThrow();
-        company.setNoShiftMaxCountedMinutes(8 * 60);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setNoShiftMaxCountedMinutes(8 * 60));
         companyRepository.save(company);
         var e = c.emp(6);
         String token = c.tokenOf(e);

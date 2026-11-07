@@ -41,7 +41,7 @@ public class PiecePayrollService {
         List<PieceProduct> all = products.findByCompanyIdOrderByNameAsc(companyId);
         List<String> codes = all.stream().map(PieceProduct::getCode).toList();
         BigDecimal coef = grade != null && grade.getPayType() == SalaryGrade.PayType.PIECE ? grade.getPieceCoefficient() : BigDecimal.ONE;
-        List<PieceEntry> rows = employee.getCompany().pieceActive()
+        List<PieceEntry> rows = com.bosskin.core.HrmCompany.pieceActive(employee.getCompany())
             ? entries.findByEmployeeIdAndStatusAndWorkDateBetweenOrderByWorkDateAsc(employee.getId(), PieceEntry.Status.APPROVED, period.from(), period.to())
             : List.of();
         if (rows.isEmpty()) {

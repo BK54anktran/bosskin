@@ -81,7 +81,7 @@ class FormulaConsistencyTest extends IntegrationTest {
     void dashboardUsesPayrollStandardDays() {
         var c = fixture.standardCompany();
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setStandardDaysFromCalendar(true);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setStandardDaysFromCalendar(true));
         companyRepository.save(company);
 
         long gradeId = api.post(c.adminToken, "/api/v1/salary-grades", new HashMap<>(Map.of(

@@ -89,7 +89,7 @@ class PeriodLockTest extends IntegrationTest {
     void lockFollowsCutoffDay() {
         var c = fixture.standardCompany();
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setPayrollCutoffDay(26);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setPayrollCutoffDay(26));
         companyRepository.save(company);
         var e = c.emp(6);
         c.assign(e, "HC", LocalDate.of(2026, 11, 25));

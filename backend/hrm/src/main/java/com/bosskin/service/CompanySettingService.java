@@ -36,15 +36,15 @@ public class CompanySettingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.hours_per_day_invalid");
         }
 
-        c.setAttendanceDayNightMode(Boolean.TRUE.equals(req.getAttendance().getDayNightMode()));
-        c.setAttendanceOtEnabled(Boolean.TRUE.equals(req.getAttendance().getOtEnabled()));
+        com.bosskin.core.HrmCompany.update(c, s -> s.setAttendanceDayNightMode(Boolean.TRUE.equals(req.getAttendance().getDayNightMode())));
+        com.bosskin.core.HrmCompany.update(c, s -> s.setAttendanceOtEnabled(Boolean.TRUE.equals(req.getAttendance().getOtEnabled())));
         if (req.getAttendance().getDayStartTime() != null) {
-            c.setDayStartTime(req.getAttendance().getDayStartTime());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setDayStartTime(req.getAttendance().getDayStartTime()));
         }
         if (req.getAttendance().getDayEndTime() != null) {
-            c.setDayEndTime(req.getAttendance().getDayEndTime());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setDayEndTime(req.getAttendance().getDayEndTime()));
         }
-        c.setLeaveHoursPerDay(req.getLeaves().getHoursPerDay().setScale(2, RoundingMode.HALF_UP));
+        com.bosskin.core.HrmCompany.update(c, s -> s.setLeaveHoursPerDay(req.getLeaves().getHoursPerDay().setScale(2, RoundingMode.HALF_UP)));
         if (req.getRegional() != null) {
             // Khu vực & tiền tệ thuộc lõi (RegionalSettingService) — một nơi chuẩn hoá cho mọi module
             regionalSettingService.apply(c, new com.bosskin.dto.RegionalDTO(
@@ -52,93 +52,93 @@ public class CompanySettingService {
         }
         if (req.getPayroll() != null) {
             if (req.getPayroll().getStandardWorkDays() != null && req.getPayroll().getStandardWorkDays() > 0) {
-                c.setStandardWorkDays(req.getPayroll().getStandardWorkDays());
+                com.bosskin.core.HrmCompany.update(c, s -> s.setStandardWorkDays(req.getPayroll().getStandardWorkDays()));
             }
             if (req.getPayroll().getPayrollCutoffDay() != null) {
                 int cutoff = req.getPayroll().getPayrollCutoffDay();
                 if (cutoff < 1 || cutoff > 28) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.cutoff_day_invalid");
                 }
-                c.setPayrollCutoffDay(cutoff);
+                com.bosskin.core.HrmCompany.update(c, s -> s.setPayrollCutoffDay(cutoff));
             }
             if (req.getPayroll().getMinWageRegion() != null) {
                 int region = req.getPayroll().getMinWageRegion();
                 if (region < 1 || region > 4) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.min_wage_region_invalid");
                 }
-                c.setMinWageRegion(region);
+                com.bosskin.core.HrmCompany.update(c, s -> s.setMinWageRegion(region));
             }
             if (req.getPayroll().getStandardDaysFromCalendar() != null) {
-                c.setStandardDaysFromCalendar(req.getPayroll().getStandardDaysFromCalendar());
+                com.bosskin.core.HrmCompany.update(c, s -> s.setStandardDaysFromCalendar(req.getPayroll().getStandardDaysFromCalendar()));
             }
             if (req.getPayroll().getEmployerSocialPercent() != null)
-                c.setEmployerSocialRate(employerRate(req.getPayroll().getEmployerSocialPercent()));
+                com.bosskin.core.HrmCompany.update(c, s -> s.setEmployerSocialRate(employerRate(req.getPayroll().getEmployerSocialPercent())));
             if (req.getPayroll().getEmployerHealthPercent() != null)
-                c.setEmployerHealthRate(employerRate(req.getPayroll().getEmployerHealthPercent()));
+                com.bosskin.core.HrmCompany.update(c, s -> s.setEmployerHealthRate(employerRate(req.getPayroll().getEmployerHealthPercent())));
             if (req.getPayroll().getEmployerUnemploymentPercent() != null)
-                c.setEmployerUnemploymentRate(employerRate(req.getPayroll().getEmployerUnemploymentPercent()));
+                com.bosskin.core.HrmCompany.update(c, s -> s.setEmployerUnemploymentRate(employerRate(req.getPayroll().getEmployerUnemploymentPercent())));
         }
         if (req.getAttendance().getDeviceBindingEnabled() != null) {
-            c.setDeviceBindingEnabled(req.getAttendance().getDeviceBindingEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setDeviceBindingEnabled(req.getAttendance().getDeviceBindingEnabled()));
         }
         if (req.getAttendance().getLocationCheckEnabled() != null) {
-            c.setLocationCheckEnabled(req.getAttendance().getLocationCheckEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setLocationCheckEnabled(req.getAttendance().getLocationCheckEnabled()));
         }
         if (req.getAttendance().getShowPunchLocation() != null) {
-            c.setShowPunchLocation(req.getAttendance().getShowPunchLocation());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setShowPunchLocation(req.getAttendance().getShowPunchLocation()));
         }
         if (req.getAttendance().getPunchNoteEnabled() != null) {
-            c.setPunchNoteEnabled(req.getAttendance().getPunchNoteEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setPunchNoteEnabled(req.getAttendance().getPunchNoteEnabled()));
         }
         if (req.getAttendance().getCheckInWithoutShift() != null) {
-            c.setCheckInWithoutShift(req.getAttendance().getCheckInWithoutShift());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInWithoutShift(req.getAttendance().getCheckInWithoutShift()));
         }
         if (Boolean.TRUE.equals(req.getAttendance().getNoShiftLimitsSet())) {
-            c.setNoShiftMaxSessionMinutes(hoursToMinutes(req.getAttendance().getNoShiftMaxSessionHours(), 1, 48));
-            c.setNoShiftMaxCountedMinutes(hoursToMinutes(req.getAttendance().getNoShiftMaxCountedHours(), 1, 24));
+            com.bosskin.core.HrmCompany.update(c, s -> s.setNoShiftMaxSessionMinutes(hoursToMinutes(req.getAttendance().getNoShiftMaxSessionHours(), 1, 48)));
+            com.bosskin.core.HrmCompany.update(c, s -> s.setNoShiftMaxCountedMinutes(hoursToMinutes(req.getAttendance().getNoShiftMaxCountedHours(), 1, 24)));
         }
-        c.setCheckInLatitude(req.getAttendance().getCheckInLatitude());
-        c.setCheckInLongitude(req.getAttendance().getCheckInLongitude());
+        com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInLatitude(req.getAttendance().getCheckInLatitude()));
+        com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInLongitude(req.getAttendance().getCheckInLongitude()));
         if (req.getAttendance().getCheckInRadiusMeters() != null) {
-            c.setCheckInRadiusMeters(req.getAttendance().getCheckInRadiusMeters());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInRadiusMeters(req.getAttendance().getCheckInRadiusMeters()));
         }
         if (req.getAttendance().getCheckInBeforeMinutes() != null && req.getAttendance().getCheckInBeforeMinutes() >= 0) {
-            c.setCheckInBeforeMinutes(req.getAttendance().getCheckInBeforeMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInBeforeMinutes(req.getAttendance().getCheckInBeforeMinutes()));
         }
         if (req.getAttendance().getCheckInAfterMinutes() != null && req.getAttendance().getCheckInAfterMinutes() >= 0) {
-            c.setCheckInAfterMinutes(req.getAttendance().getCheckInAfterMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInAfterMinutes(req.getAttendance().getCheckInAfterMinutes()));
         }
         if (req.getAttendance().getCheckOutBeforeMinutes() != null && req.getAttendance().getCheckOutBeforeMinutes() >= 0) {
-            c.setCheckOutBeforeMinutes(req.getAttendance().getCheckOutBeforeMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckOutBeforeMinutes(req.getAttendance().getCheckOutBeforeMinutes()));
         }
         if (req.getAttendance().getCheckOutAfterMinutes() != null && req.getAttendance().getCheckOutAfterMinutes() >= 0) {
-            c.setCheckOutAfterMinutes(req.getAttendance().getCheckOutAfterMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckOutAfterMinutes(req.getAttendance().getCheckOutAfterMinutes()));
         }
         if (req.getAttendance().getCheckInToleranceMinutes() != null) {
             validateTolerance(req.getAttendance().getCheckInToleranceMinutes(), "checkIn");
-            c.setCheckInToleranceMinutes(req.getAttendance().getCheckInToleranceMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInToleranceMinutes(req.getAttendance().getCheckInToleranceMinutes()));
         }
         if (req.getAttendance().getCheckOutToleranceMinutes() != null) {
             validateTolerance(req.getAttendance().getCheckOutToleranceMinutes(), "checkOut");
-            c.setCheckOutToleranceMinutes(req.getAttendance().getCheckOutToleranceMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setCheckOutToleranceMinutes(req.getAttendance().getCheckOutToleranceMinutes()));
         }
         boolean roundingSet = Boolean.TRUE.equals(req.getAttendance().getRoundingSet());
         if (roundingSet || req.getAttendance().getRoundingCheckInMinutes() != null) {
             validateRounding(req.getAttendance().getRoundingCheckInMinutes(), "checkIn");
-            c.setRoundingCheckInMinutes(req.getAttendance().getRoundingCheckInMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setRoundingCheckInMinutes(req.getAttendance().getRoundingCheckInMinutes()));
         }
         if (roundingSet || req.getAttendance().getRoundingCheckOutMinutes() != null) {
             validateRounding(req.getAttendance().getRoundingCheckOutMinutes(), "checkOut");
-            c.setRoundingCheckOutMinutes(req.getAttendance().getRoundingCheckOutMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setRoundingCheckOutMinutes(req.getAttendance().getRoundingCheckOutMinutes()));
         }
         if (roundingSet || req.getAttendance().getRoundingWorkMinutes() != null) {
             validateRounding(req.getAttendance().getRoundingWorkMinutes(), "work");
-            c.setRoundingWorkMinutes(req.getAttendance().getRoundingWorkMinutes());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setRoundingWorkMinutes(req.getAttendance().getRoundingWorkMinutes()));
         }
 
         if (req.getApproval() != null) {
             try {
-                c.setApprovalMode(com.bosskin.entity.Company.ApprovalMode.valueOf(req.getApproval().getMode()));
+                com.bosskin.core.HrmCompany.update(c, s -> s.setApprovalMode(com.bosskin.entity.HrmCompanySettings.ApprovalMode.valueOf(req.getApproval().getMode())));
             } catch (IllegalArgumentException | NullPointerException ex) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.approval_mode_invalid");
             }
@@ -149,26 +149,26 @@ public class CompanySettingService {
             if (days < 1 || days > 180) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.contract_warning_days_invalid");
             }
-            c.setContractExpiryWarningDays(days);
+            com.bosskin.core.HrmCompany.update(c, s -> s.setContractExpiryWarningDays(days));
         }
 
         if (req.getWorkflow() != null) {
-            c.setWorkflowEnabled(req.getWorkflow().isEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setWorkflowEnabled(req.getWorkflow().isEnabled()));
         }
         if (req.getKpi() != null) {
-            c.setKpiEnabled(req.getKpi().isEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setKpiEnabled(req.getKpi().isEnabled()));
         }
         if (req.getPiece() != null) {
-            c.setPieceEnabled(req.getPiece().isEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setPieceEnabled(req.getPiece().isEnabled()));
         }
         if (req.getShiftRegistration() != null) {
-            c.setShiftRegistrationEnabled(req.getShiftRegistration().isEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setShiftRegistrationEnabled(req.getShiftRegistration().isEnabled()));
         }
         if (req.getShiftLocation() != null) {
-            c.setShiftLocationEnabled(req.getShiftLocation().isEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setShiftLocationEnabled(req.getShiftLocation().isEnabled()));
         }
         if (req.getTimeBand() != null) {
-            c.setTimeBandEnabled(req.getTimeBand().isEnabled());
+            com.bosskin.core.HrmCompany.update(c, s -> s.setTimeBandEnabled(req.getTimeBand().isEnabled()));
         }
 
         companyRepository.save(c);
@@ -202,69 +202,69 @@ public class CompanySettingService {
     private CompanySettingDTO.Response toResponse(Company c) {
         return CompanySettingDTO.Response.builder()
             .attendance(CompanySettingDTO.AttendanceSetting.builder()
-                .dayNightMode(c.isAttendanceDayNightMode())
-                .otEnabled(c.isAttendanceOtEnabled())
-                .dayStartTime(c.getDayStartTime())
-                .dayEndTime(c.getDayEndTime())
-                .locationCheckEnabled(c.isLocationCheckEnabled())
-                .deviceBindingEnabled(c.isDeviceBindingEnabled())
-                .checkInWithoutShift(c.isCheckInWithoutShift())
-                .showPunchLocation(c.isShowPunchLocation())
-                .punchNoteEnabled(c.isPunchNoteEnabled())
-                .noShiftMaxSessionHours(c.getNoShiftMaxSessionMinutes() == null ? null : c.getNoShiftMaxSessionMinutes() / 60.0)
-                .noShiftMaxCountedHours(c.getNoShiftMaxCountedMinutes() == null ? null : c.getNoShiftMaxCountedMinutes() / 60.0)
-                .checkInLatitude(c.getCheckInLatitude())
-                .checkInLongitude(c.getCheckInLongitude())
-                .checkInRadiusMeters(c.getCheckInRadiusMeters())
-                .checkInBeforeMinutes(c.getCheckInBeforeMinutes())
-                .checkInAfterMinutes(c.getCheckInAfterMinutes())
-                .checkOutBeforeMinutes(c.getCheckOutBeforeMinutes())
-                .checkOutAfterMinutes(c.getCheckOutAfterMinutes())
-                .checkInToleranceMinutes(c.getCheckInToleranceMinutes())
-                .checkOutToleranceMinutes(c.getCheckOutToleranceMinutes())
-                .roundingCheckInMinutes(c.getRoundingCheckInMinutes())
-                .roundingCheckOutMinutes(c.getRoundingCheckOutMinutes())
-                .roundingWorkMinutes(c.getRoundingWorkMinutes())
+                .dayNightMode(com.bosskin.core.HrmCompany.of(c).isAttendanceDayNightMode())
+                .otEnabled(com.bosskin.core.HrmCompany.of(c).isAttendanceOtEnabled())
+                .dayStartTime(com.bosskin.core.HrmCompany.of(c).getDayStartTime())
+                .dayEndTime(com.bosskin.core.HrmCompany.of(c).getDayEndTime())
+                .locationCheckEnabled(com.bosskin.core.HrmCompany.of(c).isLocationCheckEnabled())
+                .deviceBindingEnabled(com.bosskin.core.HrmCompany.of(c).isDeviceBindingEnabled())
+                .checkInWithoutShift(com.bosskin.core.HrmCompany.of(c).isCheckInWithoutShift())
+                .showPunchLocation(com.bosskin.core.HrmCompany.of(c).isShowPunchLocation())
+                .punchNoteEnabled(com.bosskin.core.HrmCompany.of(c).isPunchNoteEnabled())
+                .noShiftMaxSessionHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() / 60.0)
+                .noShiftMaxCountedHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() / 60.0)
+                .checkInLatitude(com.bosskin.core.HrmCompany.of(c).getCheckInLatitude())
+                .checkInLongitude(com.bosskin.core.HrmCompany.of(c).getCheckInLongitude())
+                .checkInRadiusMeters(com.bosskin.core.HrmCompany.of(c).getCheckInRadiusMeters())
+                .checkInBeforeMinutes(com.bosskin.core.HrmCompany.of(c).getCheckInBeforeMinutes())
+                .checkInAfterMinutes(com.bosskin.core.HrmCompany.of(c).getCheckInAfterMinutes())
+                .checkOutBeforeMinutes(com.bosskin.core.HrmCompany.of(c).getCheckOutBeforeMinutes())
+                .checkOutAfterMinutes(com.bosskin.core.HrmCompany.of(c).getCheckOutAfterMinutes())
+                .checkInToleranceMinutes(com.bosskin.core.HrmCompany.of(c).getCheckInToleranceMinutes())
+                .checkOutToleranceMinutes(com.bosskin.core.HrmCompany.of(c).getCheckOutToleranceMinutes())
+                .roundingCheckInMinutes(com.bosskin.core.HrmCompany.of(c).getRoundingCheckInMinutes())
+                .roundingCheckOutMinutes(com.bosskin.core.HrmCompany.of(c).getRoundingCheckOutMinutes())
+                .roundingWorkMinutes(com.bosskin.core.HrmCompany.of(c).getRoundingWorkMinutes())
                 .build())
             .leaves(CompanySettingDTO.LeaveSetting.builder()
-                .hoursPerDay(c.getLeaveHoursPerDay())
+                .hoursPerDay(com.bosskin.core.HrmCompany.of(c).getLeaveHoursPerDay())
                 .build())
             .regional(CompanySettingDTO.RegionalSetting.builder()
                 .currencyCode(RegionalSettingService.of(c).getCurrencyCode())
                 .timezone(RegionalSettingService.of(c).getTimezone())
                 .build())
             .payroll(CompanySettingDTO.PayrollSetting.builder()
-                .standardWorkDays(c.getStandardWorkDays())
-                .payrollCutoffDay(c.getPayrollCutoffDay())
-                .minWageRegion(c.getMinWageRegion())
-                .standardDaysFromCalendar(c.isStandardDaysFromCalendar())
-                .employerSocialPercent(percent(c.getEmployerSocialRate()))
-                .employerHealthPercent(percent(c.getEmployerHealthRate()))
-                .employerUnemploymentPercent(percent(c.getEmployerUnemploymentRate()))
+                .standardWorkDays(com.bosskin.core.HrmCompany.of(c).getStandardWorkDays())
+                .payrollCutoffDay(com.bosskin.core.HrmCompany.of(c).getPayrollCutoffDay())
+                .minWageRegion(com.bosskin.core.HrmCompany.of(c).getMinWageRegion())
+                .standardDaysFromCalendar(com.bosskin.core.HrmCompany.of(c).isStandardDaysFromCalendar())
+                .employerSocialPercent(percent(com.bosskin.core.HrmCompany.of(c).getEmployerSocialRate()))
+                .employerHealthPercent(percent(com.bosskin.core.HrmCompany.of(c).getEmployerHealthRate()))
+                .employerUnemploymentPercent(percent(com.bosskin.core.HrmCompany.of(c).getEmployerUnemploymentRate()))
                 .build())
             .approval(CompanySettingDTO.ApprovalSetting.builder()
-                .mode((c.getApprovalMode() != null ? c.getApprovalMode() : com.bosskin.entity.Company.ApprovalMode.PERMISSION).name())
+                .mode((com.bosskin.core.HrmCompany.of(c).getApprovalMode() != null ? com.bosskin.core.HrmCompany.of(c).getApprovalMode() : com.bosskin.entity.HrmCompanySettings.ApprovalMode.PERMISSION).name())
                 .build())
             .contract(CompanySettingDTO.ContractSetting.builder()
-                .expiryWarningDays(c.getContractExpiryWarningDays())
+                .expiryWarningDays(com.bosskin.core.HrmCompany.of(c).getContractExpiryWarningDays())
                 .build())
             .shiftRegistration(CompanySettingDTO.ShiftRegistrationSetting.builder()
-                .enabled(c.isShiftRegistrationEnabled())
+                .enabled(com.bosskin.core.HrmCompany.of(c).isShiftRegistrationEnabled())
                 .build())
             .shiftLocation(CompanySettingDTO.ShiftLocationSetting.builder()
-                .enabled(c.isShiftLocationEnabled())
+                .enabled(com.bosskin.core.HrmCompany.of(c).isShiftLocationEnabled())
                 .build())
             .timeBand(CompanySettingDTO.TimeBandSetting.builder()
-                .enabled(c.isTimeBandEnabled())
+                .enabled(com.bosskin.core.HrmCompany.of(c).isTimeBandEnabled())
                 .build())
             .workflow(CompanySettingDTO.WorkflowSetting.builder()
-                .enabled(c.isWorkflowEnabled())
+                .enabled(com.bosskin.core.HrmCompany.of(c).isWorkflowEnabled())
                 .build())
             .kpi(CompanySettingDTO.KpiSetting.builder()
-                .enabled(c.isKpiEnabled())
+                .enabled(com.bosskin.core.HrmCompany.of(c).isKpiEnabled())
                 .build())
             .piece(CompanySettingDTO.PieceSetting.builder()
-                .enabled(c.isPieceEnabled())
+                .enabled(com.bosskin.core.HrmCompany.of(c).isPieceEnabled())
                 .build())
             .build();
     }

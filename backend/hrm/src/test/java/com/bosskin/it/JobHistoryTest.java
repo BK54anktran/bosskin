@@ -50,7 +50,7 @@ class JobHistoryTest extends IntegrationTest {
 
     private void managerMode(Fixture.TestCompany c) {
         Company company = companyRepository.findById(c.id).orElseThrow();
-        company.setApprovalMode(Company.ApprovalMode.MANAGER_THEN_HR);
+        com.bosskin.core.HrmCompany.update(company, st -> st.setApprovalMode(com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR));
         companyRepository.save(company);
     }
 

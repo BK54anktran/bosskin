@@ -22,7 +22,9 @@ public class CompanyResponse {
     private java.time.LocalDate trialExpiresAt;
     /** Bước C: bắt buộc 2FA với quản trị công ty. */
     private boolean requireAdmin2fa;
-    private boolean selfAttendanceEnabled;
+    /** Trường bổ sung do module trả (vd. nhân sự: selfAttendanceEnabled) — đưa ra JSON phẳng. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private java.util.Map<String, Object> extras;
     /** V24 (tương thích): gói chức năng đang bật. */
     private java.util.List<String> modules;
     /** V26: tính năng đang bật. */
@@ -33,4 +35,7 @@ public class CompanyResponse {
     private long   employeeCount;
     private String adminEmail;
     private LocalDateTime createdAt;
+
+    @com.fasterxml.jackson.annotation.JsonAnyGetter
+    public java.util.Map<String, Object> anyExtras() { return extras == null ? java.util.Map.of() : extras; }
 }
