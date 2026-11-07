@@ -1,6 +1,7 @@
 package com.bosskin.warehouse;
 
 import com.bosskin.core.CompanyFeatures;
+import com.bosskin.i18n.AppText;
 import com.bosskin.core.FeatureRoutes;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Permission;
@@ -58,6 +59,15 @@ class WarehouseFeatureModuleTest {
         assertThat(new SysAdminImpersonateUser("a@x", 1L, off, admin).can("WAREHOUSE_VIEW")).isFalse();
         assertThat(new SysAdminImpersonateUser("a@x", 1L, off, admin).getPermissions()).containsExactly("EMPLOYEE_VIEW");
         assertThat(new SysAdminImpersonateUser("a@x", 1L, on, admin).can("WAREHOUSE_VIEW")).isTrue();
+    }
+
+    @Test
+    @DisplayName("Bộ chuỗi riêng của module được AppText nạp thêm (không cần sửa bộ chung); khoá lạ trả lại chính khoá")
+    void moduleMessageBundleIsLoaded() {
+        assertThat(CompanyFeatures.messageBundles()).contains("messages-warehouse");
+        assertThat(AppText.msgIn(java.util.Locale.forLanguageTag("vi"), "warehouse.module.label")).isEqualTo("Kho");
+        assertThat(AppText.msgIn(java.util.Locale.ENGLISH, "warehouse.module.label")).isEqualTo("Warehouse");
+        assertThat(AppText.msgIn(java.util.Locale.ENGLISH, "no.such.key")).isEqualTo("no.such.key");
     }
 
     private static User userWith(Company company, String... permissionCodes) {

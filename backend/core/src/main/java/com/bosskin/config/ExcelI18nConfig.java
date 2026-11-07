@@ -11,7 +11,9 @@ public class ExcelI18nConfig {
     @Bean
     public ResourceBundleMessageSource excelMessageSource() {
         ResourceBundleMessageSource source = new ResourceBundleMessageSource();
-        source.setBasename("excel");
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of("excel"));
+        names.addAll(com.bosskin.core.CompanyFeatures.excelBundles());
+        source.setBasenames(names.toArray(new String[0]));
         source.setDefaultEncoding("UTF-8");
         source.setUseCodeAsDefaultMessage(true);
         return source;

@@ -23,5 +23,8 @@ public class WarehouseFeatureModule implements FeatureModule {
     /** Mặc định từ chối: công ty chưa bật module Kho thì không gọi được API Kho và không có quyền Kho, kể cả khi chưa khai báo tính năng nào. */
     @Override public List<String> apiPrefixes() { return List.of("/api/v1/warehouse/**"); }
 
+    /** Chuỗi riêng của Kho nằm ở jar này (messages-warehouse_vi/en.properties), không sửa bộ chuỗi chung của lõi / nhân sự. */
+    @Override public List<String> messageBundles() { return List.of("messages-warehouse"); }
+
     @Override public List<String> permissionPrefixes() { return List.of("WAREHOUSE_"); }
 }

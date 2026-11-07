@@ -130,6 +130,16 @@ public final class CompanyFeatures {
         return null;
     }
 
+    /** Bộ chuỗi (ResourceBundle) của mọi module, theo thứ tự module — {@code AppText} nạp sau bộ chung {@code messages}. */
+    public static List<String> messageBundles() {
+        return FeatureModules.all().stream().flatMap(m -> m.messageBundles().stream()).distinct().toList();
+    }
+
+    /** Bộ chuỗi Excel của mọi module — nạp sau bộ chung {@code excel}. */
+    public static List<String> excelBundles() {
+        return FeatureModules.all().stream().flatMap(m -> m.excelBundles().stream()).distinct().toList();
+    }
+
     private static final org.springframework.util.AntPathMatcher PATHS = new org.springframework.util.AntPathMatcher();
 
     /** Module sở hữu đường dẫn API này (theo {@link FeatureModule#apiPrefixes()}); null = phần nền hoặc chưa module nào nhận. */

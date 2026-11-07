@@ -40,6 +40,16 @@ public interface FeatureModule {
     /** Tiền tố mã quyền riêng của module (ví dụ {@code WAREHOUSE_}); công ty tắt module thì người dùng mất mọi quyền có tiền tố này. */
     default List<String> permissionPrefixes() { return List.of(); }
 
+    /**
+     * Tên bộ chuỗi riêng của module (ResourceBundle, ví dụ {@code messages-warehouse} → {@code messages-warehouse_vi.properties} trong jar module),
+     * nạp THÊM sau bộ chung {@code messages}. Mỗi module dùng tên riêng — hai jar cùng tên bộ chuỗi thì chỉ một bên được đọc.
+     * Khoá của module nên có tiền tố riêng (vd. {@code warehouse.*}) để không đè khoá của lõi / nhân sự.
+     */
+    default List<String> messageBundles() { return List.of(); }
+
+    /** Tên bộ chuỗi tiêu đề cột / ví dụ Excel riêng của module (như {@link #messageBundles()}, nạp thêm sau {@code excel}). */
+    default List<String> excelBundles() { return List.of(); }
+
     /** Mã quyền do tính năng nào của module sở hữu riêng; null = module này không biết mã đó. */
     default String featureOfPermission(String permissionCode) { return null; }
 
