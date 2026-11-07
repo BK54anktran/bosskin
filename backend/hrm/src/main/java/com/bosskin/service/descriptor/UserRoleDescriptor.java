@@ -73,7 +73,7 @@ public class UserRoleDescriptor implements ExcelEntityDescriptor<UserRoleDescrip
             if (!search.isEmpty() && !u.getEmail().toLowerCase(Locale.ROOT).contains(search)) continue;
             Row r = new Row();
             r.setEmail(u.getEmail());
-            r.setEmpName(u.getEmployee() == null ? "" : u.getEmployee().getFullName());
+            r.setEmpName(java.util.Objects.requireNonNullElse(com.bosskin.core.UserEmployees.fullNameOf(u), ""));
             r.setRoles(u.getRoles().stream().map(Role::getName).sorted().collect(Collectors.joining(";")));
             out.add(r);
         }

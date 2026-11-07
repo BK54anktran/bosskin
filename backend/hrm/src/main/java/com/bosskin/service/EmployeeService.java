@@ -201,7 +201,7 @@ public class EmployeeService implements com.bosskin.core.UserAccountSync {
             .password(passwordEncoder.encode(req.getPassword()))
             .mustChangePassword(true)
             .company(company)
-            .employee(employee)
+            .employeeId(employee.getId())
             .enabled(true)
             .build();
         if (role.isPresent()) {
@@ -315,9 +315,9 @@ public class EmployeeService implements com.bosskin.core.UserAccountSync {
                     userByEmployee.setEmail(email);
                     changed = true;
                 }
-                if (userByEmployee.getEmployee() == null ||
-                    !userByEmployee.getEmployee().getId().equals(employee.getId())) {
-                    userByEmployee.setEmployee(employee);
+                if (userByEmployee.getEmployeeId() == null ||
+                    !userByEmployee.getEmployeeId().equals(employee.getId())) {
+                    userByEmployee.setEmployeeId(employee.getId());
                     changed = true;
                 }
                 if (!userByEmployee.isEnabled()) {
@@ -342,10 +342,10 @@ public class EmployeeService implements com.bosskin.core.UserAccountSync {
                     continue;
                 }
                 boolean changed = false;
-                if (existing.getEmployee() == null) {
-                    existing.setEmployee(employee);
+                if (existing.getEmployeeId() == null) {
+                    existing.setEmployeeId(employee.getId());
                     changed = true;
-                } else if (!existing.getEmployee().getId().equals(employee.getId())) {
+                } else if (!existing.getEmployeeId().equals(employee.getId())) {
                     skippedCount++;
                     continue;
                 }
@@ -369,7 +369,7 @@ public class EmployeeService implements com.bosskin.core.UserAccountSync {
                 .password(passwordEncoder.encode(initialPassword))
                 .mustChangePassword(true)
                 .company(company)
-                .employee(employee)
+                .employeeId(employee.getId())
                 .enabled(true)
                 .build();
             if (employeeRole != null) {

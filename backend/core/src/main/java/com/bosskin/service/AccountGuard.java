@@ -18,6 +18,7 @@ public class AccountGuard {
     private final UserRepository userRepository;
     private final GrantGuard grantGuard;
     private final DeptScopeService deptScopeService;
+    private final com.bosskin.core.AccountDirectory accountDirectory;
 
     public boolean isFirstAdmin(User target) {
         if (target == null || target.getId() == null || target.getCompany() == null) return false;
@@ -43,12 +44,12 @@ public class AccountGuard {
         if (caller instanceof SysAdminImpersonateUser || target == null) return;
         java.util.Set<Long> scope = deptScopeService.resolvedScopes(caller.getId(), "USER_MANAGE");
         if (scope == null || scope.isEmpty()) return;
-        var emp = target.getEmployee();
+        var emp = accountDirectory.personOf(target);
         boolean ok;
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY)) {
-            ok = emp != null && caller.getEmployee() != null && caller.getEmployee().getId().equals(emp.getId());
+            ok = emp != null && caller.getEmployeeId() != null && caller.getEmployeeId().equals(emp.id());
         } else {
-            ok = emp != null && emp.getDepartment() != null && scope.contains(emp.getDepartment().getId());
+            ok = emp != null && emp.departmentId() != null && scope.contains(emp.departmentId());
         }
         if (!ok) {
             throw new org.springframework.web.server.ResponseStatusException(

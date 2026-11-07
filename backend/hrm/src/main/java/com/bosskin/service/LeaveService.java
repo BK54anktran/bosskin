@@ -1020,13 +1020,13 @@ public class LeaveService {
             .applied(r.isApplied())
             .reason(r.getReason())
             .adminNote(r.getAdminNote())
-            .processedByName(r.getProcessedBy() != null && r.getProcessedBy().getEmployee() != null
-                ? r.getProcessedBy().getEmployee().getFullName() : null)
+            .processedByName(r.getProcessedBy() != null
+                ? com.bosskin.core.UserEmployees.fullNameOf(r.getProcessedBy()) : null)
             .createdAt(r.getCreatedAt())
             .processedAt(r.getProcessedAt())
             .managerApprovedAt(r.getManagerApprovedAt())
-            .managerApprovedByName(r.getManagerApprovedBy() != null && r.getManagerApprovedBy().getEmployee() != null
-                ? r.getManagerApprovedBy().getEmployee().getFullName() : null)
+            .managerApprovedByName(r.getManagerApprovedBy() != null
+                ? com.bosskin.core.UserEmployees.fullNameOf(r.getManagerApprovedBy()) : null)
             .managerNote(r.getManagerNote())
             .awaitingManagerName(managerApproval.awaitingManager(e, r, r.getStatus() == LeaveRequest.Status.PENDING)
                 ? managerApproval.managerOf(e).getFullName() : null)

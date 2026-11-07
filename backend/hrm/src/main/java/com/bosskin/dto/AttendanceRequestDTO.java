@@ -128,11 +128,9 @@ public class AttendanceRequestDTO {
                 return null;
             }
             try {
-                if (processedBy.getEmployee() != null && Hibernate.isInitialized(processedBy.getEmployee())) {
-                    String fullName = processedBy.getEmployee().getFullName();
-                    if (fullName != null && !fullName.isBlank()) {
-                        return fullName;
-                    }
+                String fullName = com.bosskin.core.UserEmployees.fullNameOf(processedBy);
+                if (fullName != null && !fullName.isBlank()) {
+                    return fullName;
                 }
             } catch (Exception ignored) {
                 // Fallback to email below

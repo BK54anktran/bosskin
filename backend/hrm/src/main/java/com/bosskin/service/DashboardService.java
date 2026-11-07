@@ -322,8 +322,9 @@ public class DashboardService {
                 org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.department_scope");
             return requested;
         }
-        Long own = user.getEmployee() != null && user.getEmployee().getDepartment() != null
-            ? user.getEmployee().getDepartment().getId() : null;
+        var ownEmployee = com.bosskin.core.UserEmployees.of(user);
+        Long own = ownEmployee != null && ownEmployee.getDepartment() != null
+            ? ownEmployee.getDepartment().getId() : null;
         if (own != null && depts.contains(own)) return own;
         if (depts.size() == 1) return depts.iterator().next();
         throw new org.springframework.web.server.ResponseStatusException(

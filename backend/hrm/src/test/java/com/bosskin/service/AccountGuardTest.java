@@ -34,7 +34,7 @@ class AccountGuardTest {
         User first = user(10L, company), second = user(11L, company);
         UserRepository repo = mock(UserRepository.class);
         when(repo.findFirstByCompanyIdOrderByIdAsc(7L)).thenReturn(Optional.of(first));
-        AccountGuard guard = new AccountGuard(repo, new GrantGuard(), mock(DeptScopeService.class));
+        AccountGuard guard = new AccountGuard(repo, new GrantGuard(), mock(DeptScopeService.class), mock(com.bosskin.core.AccountDirectory.class));
 
         assertThat(guard.isFirstAdmin(first)).isTrue();
         assertThat(guard.isFirstAdmin(second)).isFalse();

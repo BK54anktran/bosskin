@@ -24,9 +24,6 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
     List<Position> findUsableInDepartment(@Param("departmentId") Long departmentId, @Param("companyId") Long companyId);
     long countByDepartmentIdAndDepartmentCompanyId(Long departmentId, Long companyId);
 
-    @Query("SELECT p.id, COUNT(e) FROM Position p LEFT JOIN Employee e ON e.position.id = p.id WHERE p.company.id = :companyId AND p.deleted = false GROUP BY p.id")
-    List<Object[]> countEmployeesByCompany(@Param("companyId") Long companyId);
-
     @Modifying
     @Query("UPDATE Position p SET p.deleted = true WHERE p.id IN :ids")
     void softDeleteByIds(@Param("ids") Collection<Long> ids);

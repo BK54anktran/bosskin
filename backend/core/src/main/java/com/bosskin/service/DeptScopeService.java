@@ -1,7 +1,6 @@
 package com.bosskin.service;
 
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.UserPermDeptScopeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +17,7 @@ public class DeptScopeService {
 
     private final UserPermDeptScopeRepository deptScopeRepo;
     private final DepartmentRepository departmentRepo;
-    private final EmployeeRepository employeeRepository;
+    private final com.bosskin.core.AccountDirectory accountDirectory;
 
     /**
      * D12: phạm vi phòng ban gửi lên (vai trò / người dùng) chỉ được chứa phòng ban của chính công ty
@@ -74,9 +73,7 @@ public class DeptScopeService {
             resolved.addAll(expandDescendants(explicitDeptRoots));
         }
 
-        Long myDeptId = employeeRepository.findByUserIdFetch(userId)
-            .map(e -> e.getDepartment() != null ? e.getDepartment().getId() : null)
-            .orElse(null);
+        Long myDeptId = accountDirectory.departmentIdOfUser(userId);
         if (myDeptId != null) {
             if (myDeptOnly) {
                 resolved.add(myDeptId);

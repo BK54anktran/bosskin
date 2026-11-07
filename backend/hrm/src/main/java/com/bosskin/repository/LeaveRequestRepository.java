@@ -18,7 +18,6 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
         JOIN FETCH e.department d
         JOIN FETCH r.leaveType t
         LEFT JOIN FETCH r.processedBy p
-        LEFT JOIN FETCH p.employee pe
         WHERE r.company.id = :companyId
           AND (:status IS NULL OR r.status = :status)
         ORDER BY r.createdAt DESC, r.id DESC
@@ -127,7 +126,6 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
         JOIN FETCH e.department d
         JOIN FETCH r.leaveType t
         LEFT JOIN FETCH r.processedBy p
-        LEFT JOIN FETCH p.employee pe
         WHERE r.id = :id
           AND r.company.id = :companyId
         """)

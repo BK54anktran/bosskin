@@ -197,7 +197,7 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
         if (d.getStatus() != EmployeeDocument.Status.PENDING) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.document.not_pending");
         }
-        if (user.getEmployee() != null && user.getEmployee().getId().equals(d.getEmployee().getId())) {
+        if (user.getEmployeeId() != null && user.getEmployeeId().equals(d.getEmployee().getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.document.cannot_review_own");
         }
         d.setStatus(approve ? EmployeeDocument.Status.APPROVED : EmployeeDocument.Status.REJECTED);

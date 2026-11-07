@@ -121,7 +121,7 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
         // Xuất cũng theo phạm vi LEAVE_VIEW như nhập (userId null = job nền / system admin: không giới hạn)
         java.util.Set<Long> scope = userId == null ? java.util.Set.of() : deptScopeService.resolvedScopes(userId, "LEAVE_VIEW");
         Long selfEmployeeId = userId == null ? null
-            : userRepo.findById(userId).map(u -> u.getEmployee() != null ? u.getEmployee().getId() : null).orElse(null);
+            : userRepo.findById(userId).map(u -> u.getEmployeeId()).orElse(null);
 
         return grants.stream()
             .filter(g -> g.getEmployee() != null)
@@ -215,7 +215,7 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
         // Phạm vi LEAVE_VIEW của người nhập (giống cấp phép tay): chỉ cấp / sửa / xoá quỹ phép cho nhân viên trong phạm vi
         java.util.Set<Long> scope = userId == null ? java.util.Set.of() : deptScopeService.resolvedScopes(userId, "LEAVE_VIEW");
         Long selfEmployeeId = userId == null ? null
-            : userRepo.findById(userId).map(u -> u.getEmployee() != null ? u.getEmployee().getId() : null).orElse(null);
+            : userRepo.findById(userId).map(u -> u.getEmployeeId()).orElse(null);
 
         for (RowWithCommand<Row> rw : rows) {
             int rowNum = rw.rowNum();

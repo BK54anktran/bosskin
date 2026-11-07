@@ -408,13 +408,13 @@ public class WorkflowTemplateService {
 
     /** Nhãn trong hộp chọn người: tên · mã nhân viên · phòng ban (tránh nhầm người trùng tên); tài khoản không gắn nhân viên → email. */
     static String pickerLabel(User u) {
-        if (u.getEmployee() == null) return u.getEmail();
-        var e = u.getEmployee();
+        var e = com.bosskin.core.UserEmployees.of(u);
+        if (e == null) return u.getEmail();
         return e.getFullName() + " · " + e.getEmployeeCode() + (e.getDepartment() != null ? " · " + e.getDepartment().getName() : "");
     }
 
     static String displayName(User u) {
-        return u.getEmployee() != null ? u.getEmployee().getFullName() : u.getEmail();
+        return com.bosskin.core.UserEmployees.nameOrEmail(u);
     }
 
     List<WorkflowDTO.FieldDef> fields(String j) {

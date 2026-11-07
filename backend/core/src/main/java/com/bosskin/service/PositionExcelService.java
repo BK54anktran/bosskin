@@ -6,7 +6,6 @@ import com.bosskin.entity.Department;
 import com.bosskin.entity.Position;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.core.PositionUsage;
-import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PositionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,17 +23,13 @@ public class PositionExcelService {
     private final PositionRepository positionRepo;
     private final DepartmentRepository departmentRepo;
     private final com.bosskin.repository.CompanyRepository companyRepo;
-    private final EmployeeRepository employeeRepo;
+    private final com.bosskin.core.DepartmentMembers members;
     private final List<PositionUsage> positionUsages;
 
     @Transactional(readOnly = true)
     public List<PositionDTO.FlatItem> getFlat(Long companyId) {
         // Build map positionId → employeeCount
-        Map<Long, Long> empCount = positionRepo.countEmployeesByCompany(companyId)
-            .stream().collect(Collectors.toMap(
-                row -> ((Number) row[0]).longValue(),
-                row -> ((Number) row[1]).longValue()
-            ));
+        Map<Long, Long> empCount = members.countByPosition(companyId);
 
         return positionRepo.findByCompanyId(companyId).stream()
             .map(p -> PositionDTO.FlatItem.builder()
@@ -56,11 +51,7 @@ public class PositionExcelService {
         Map<String, Position> existing = positionRepo.findByCompanyId(companyId)
             .stream().collect(Collectors.toMap(Position::getCode, p -> p));
 
-        Map<Long, Long> empCount = positionRepo.countEmployeesByCompany(companyId)
-            .stream().collect(Collectors.toMap(
-                r -> ((Number) r[0]).longValue(),
-                r -> ((Number) r[1]).longValue()
-            ));
+        Map<Long, Long> empCount = members.countByPosition(companyId);
 
         List<PositionDTO.ImportDiff> result = new ArrayList<>();
 
@@ -130,7 +121,7 @@ public class PositionExcelService {
             Position pos = existing.get(code);
             if (pos == null) continue;
             // Như nút xoá: chức vụ còn NV / quá trình công tác dùng thì không xoá (xoá mềm làm hỏng nạp NV)
-            if (employeeRepo.countByPositionIdAndCompanyId(pos.getId(), companyId) > 0
+            if (members.countInPosition(pos.getId(), companyId) > 0
                     || positionUsages.stream().anyMatch(u -> u.inUse(pos.getId())))
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "error.import.position_in_use|" + code);
             deleteIds.add(pos.getId());

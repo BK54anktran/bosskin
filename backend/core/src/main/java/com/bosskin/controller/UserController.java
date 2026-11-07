@@ -1,11 +1,10 @@
 package com.bosskin.controller;
 
 import com.bosskin.dto.UserDTO;
-import com.bosskin.entity.Employee;
 import com.bosskin.entity.Permission;
 import com.bosskin.entity.Role;
+import com.bosskin.core.AccountDirectory;
 import com.bosskin.entity.User;
-import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PermissionRepository;
 import com.bosskin.repository.RoleRepository;
 import com.bosskin.repository.UserPermDeptScopeRepository;
@@ -32,7 +31,7 @@ public class UserController {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
-    private final EmployeeRepository employeeRepository;
+    private final com.bosskin.core.AccountDirectory accountDirectory;
     private final UserPermDeptScopeRepository deptScopeRepo;
     private final java.util.List<UserAccountSync> accountSyncs;
     private final PermissionConsistencyService permissionConsistencyService;
@@ -51,13 +50,15 @@ public class UserController {
     public ResponseEntity<List<Map<String, Object>>> listUsers(@AuthenticationPrincipal User caller) {
         requirePermission(caller, "USER_MANAGE");
         Set<Long> manageScope = deptScopeService.resolvedScopes(caller.getId(), "USER_MANAGE");
-        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
-        List<User> users = userRepository.findForListing(caller.getCompany().getId()).stream()
-            .filter(u -> canManageTarget(caller, u, manageScope, selfEmployeeId))
+        Long selfEmployeeId = caller.getEmployeeId();
+        List<User> all = userRepository.findForListing(caller.getCompany().getId());
+        Map<Long, AccountDirectory.Person> persons = accountDirectory.personsOf(all);
+        List<User> users = all.stream()
+            .filter(u -> canManageTarget(caller, persons.get(u.getId()), manageScope, selfEmployeeId))
             .toList();
         Map<Long, Map<String, Set<Long>>> scopes = deptScopeRepo.findScopesMaps(users.stream().map(User::getId).toList());
         List<Map<String, Object>> result = users.stream()
-            .map(u -> toUserMap(u, scopes.getOrDefault(u.getId(), Map.of())))
+            .map(u -> toUserMap(u, scopes.getOrDefault(u.getId(), Map.of()), persons.get(u.getId())))
             .toList();
         return ResponseEntity.ok(result);
     }
@@ -101,11 +102,13 @@ public class UserController {
     public ResponseEntity<byte[]> issueInitialPasswords(@AuthenticationPrincipal User caller, Locale locale) throws java.io.IOException {
         requirePermission(caller, "USER_MANAGE");
         Set<Long> manageScope = deptScopeService.resolvedScopes(caller.getId(), "USER_MANAGE");
-        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
-        List<User> targets = userRepository.findForListing(caller.getCompany().getId()).stream()
+        Long selfEmployeeId = caller.getEmployeeId();
+        List<User> listing = userRepository.findForListing(caller.getCompany().getId());
+        Map<Long, AccountDirectory.Person> persons = accountDirectory.personsOf(listing);
+        List<User> targets = listing.stream()
             .filter(u -> u.isEnabled() && u.isMustChangePassword() && !u.getId().equals(caller.getId()))
-            .filter(u -> canManageTarget(caller, u, manageScope, selfEmployeeId))
-            .sorted(Comparator.comparing((User u) -> u.getEmployee() == null ? "" : u.getEmployee().getEmployeeCode()))
+            .filter(u -> canManageTarget(caller, persons.get(u.getId()), manageScope, selfEmployeeId))
+            .sorted(Comparator.comparing((User u) -> persons.get(u.getId()) == null ? "" : persons.get(u.getId()).code()))
             .toList();
         if (targets.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.user.no_pending_accounts");
 
@@ -124,10 +127,10 @@ public class UserController {
             int r = 1;
             for (User u : targets) {
                 String pw = issueTemporaryPassword(u, caller);
-                Employee e = u.getEmployee();
+                AccountDirectory.Person e = persons.get(u.getId());
                 var row = sh.createRow(r++);
-                String[] v = {e == null ? "" : e.getEmployeeCode(), e == null ? "" : e.getFullName(),
-                    e == null || e.getDepartment() == null ? "" : e.getDepartment().getName(), u.getEmail(), pw};
+                String[] v = {e == null ? "" : e.code(), e == null ? "" : e.fullName(),
+                    e == null || e.departmentName() == null ? "" : e.departmentName(), u.getEmail(), pw};
                 for (int i = 0; i < v.length; i++) row.createCell(i).setCellValue(v[i] == null ? "" : v[i]);
             }
             for (int i = 0; i < cols.length; i++) sh.autoSizeColumn(i);
@@ -175,11 +178,11 @@ public class UserController {
         Set<Role> roles = resolveRoles(roleIds, caller.getCompany().getId());
         grantGuard.requireCanGrantRoles(caller, roles);
 
-        Employee employee = null;
+        AccountDirectory.Person employee = null;
         Object empIdObj = body.get("employeeId");
         if (empIdObj != null) {
             Long empId = ((Number) empIdObj).longValue();
-            employee = employeeRepository.findByIdAndCompanyId(empId, caller.getCompany().getId()).orElse(null);
+            employee = accountDirectory.findPerson(empId, caller.getCompany().getId());
             if (employee == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found");
         }
         Set<Long> manageScope = deptScopeService.resolvedScopes(caller.getId(), "USER_MANAGE");
@@ -193,14 +196,14 @@ public class UserController {
             .mustChangePassword(true)
             .company(caller.getCompany())
             .roles(roles)
-            .employee(employee)
+            .employeeId(employee == null ? null : employee.id())
             .enabled(true)
             .build();
         User saved = userRepository.save(user);
         audit.log("USER_CREATE").entity("USER", saved.getId()).summary(saved.getEmail())
             .detail(com.bosskin.audit.AuditService.map("roles", roles.stream().map(Role::getName).sorted().toList(),
-                "employeeId", employee != null ? employee.getId() : null)).save();
-        return ResponseEntity.status(HttpStatus.CREATED).body(toUserMap(saved));
+                "employeeId", employee != null ? employee.id() : null)).save();
+        return ResponseEntity.status(HttpStatus.CREATED).body(toUserMap(saved, deptScopeRepo.findScopesMap(saved.getId()), employee));
     }
 
     @PostMapping("/sync-from-employees")
@@ -339,36 +342,23 @@ public class UserController {
     private User findUserInCompanyAndScope(Long userId, User caller) {
         User user = findUserInCompany(userId, caller.getCompany().getId());
         Set<Long> manageScope = deptScopeService.resolvedScopes(caller.getId(), "USER_MANAGE");
-        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
-        if (!canManageTarget(caller, user, manageScope, selfEmployeeId)) {
+        Long selfEmployeeId = caller.getEmployeeId();
+        if (!canManageTarget(caller, accountDirectory.personOf(user), manageScope, selfEmployeeId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.department_scope");
         }
         return user;
     }
 
-    private boolean canManageTarget(User caller, Employee targetEmployee, Set<Long> scope) {
-        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
-        if (scope == null || scope.isEmpty()) return true;
-        if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY)) {
-            return targetEmployee != null
-                && selfEmployeeId != null
-                && selfEmployeeId.equals(targetEmployee.getId());
-        }
-        return targetEmployee != null
-            && targetEmployee.getDepartment() != null
-            && scope.contains(targetEmployee.getDepartment().getId());
+    private boolean canManageTarget(User caller, AccountDirectory.Person target, Set<Long> scope) {
+        return canManageTarget(caller, target, scope, caller.getEmployeeId());
     }
 
-    private boolean canManageTarget(User caller, User targetUser, Set<Long> scope, Long selfEmployeeId) {
+    private boolean canManageTarget(User caller, AccountDirectory.Person target, Set<Long> scope, Long selfEmployeeId) {
         if (scope == null || scope.isEmpty()) return true;
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY)) {
-            return targetUser.getEmployee() != null
-                && selfEmployeeId != null
-                && selfEmployeeId.equals(targetUser.getEmployee().getId());
+            return target != null && selfEmployeeId != null && selfEmployeeId.equals(target.id());
         }
-        return targetUser.getEmployee() != null
-            && targetUser.getEmployee().getDepartment() != null
-            && scope.contains(targetUser.getEmployee().getDepartment().getId());
+        return target != null && target.departmentId() != null && scope.contains(target.departmentId());
     }
 
     private User findUserInCompany(Long userId, Long companyId) {
@@ -395,20 +385,16 @@ public class UserController {
     }
 
     private Map<String, Object> toUserMap(User user) {
-        return toUserMap(user, deptScopeRepo.findScopesMap(user.getId()));
+        return toUserMap(user, deptScopeRepo.findScopesMap(user.getId()), accountDirectory.personOf(user));
     }
 
-    private Map<String, Object> toUserMap(User user, Map<String, Set<Long>> deptScopes) {
+    private Map<String, Object> toUserMap(User user, Map<String, Set<Long>> deptScopes, AccountDirectory.Person person) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("id", user.getId());
         map.put("email", user.getEmail());
-        String fullName = user.getEmployee() != null ? user.getEmployee().getFullName() : null;
-        map.put("fullName", fullName);
-        String avatar = user.getEmployee() != null ? user.getEmployee().getAvatar() : null;
-        map.put("avatar", avatar);
-        Long departmentId = user.getEmployee() != null && user.getEmployee().getDepartment() != null
-            ? user.getEmployee().getDepartment().getId() : null;
-        map.put("departmentId", departmentId);
+        map.put("fullName", person != null ? person.fullName() : null);
+        map.put("avatar", person != null ? person.avatar() : null);
+        map.put("departmentId", person != null ? person.departmentId() : null);
         map.put("enabled", user.isEnabled());
         map.put("totpEnabled", user.isTotpEnabled());
         List<Map<String, Object>> roleList = user.getRoles().stream()

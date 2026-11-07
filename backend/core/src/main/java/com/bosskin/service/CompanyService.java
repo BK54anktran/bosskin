@@ -9,7 +9,6 @@ import com.bosskin.entity.Permission;
 import com.bosskin.entity.Role;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PermissionRepository;
 import com.bosskin.repository.RoleRepository;
 import com.bosskin.repository.UserRepository;
@@ -31,7 +30,7 @@ public class CompanyService {
 
     private final CompanyRepository    companyRepository;
     private final UserRepository       userRepository;
-    private final EmployeeRepository   employeeRepository;
+    private final com.bosskin.core.DepartmentMembers members;
     private final RoleRepository       roleRepository;
     private final com.bosskin.repository.RolePermDeptScopeRepository rolePermDeptScopeRepository;
     private final PermissionRepository permissionRepository;
@@ -257,7 +256,7 @@ public class CompanyService {
     private CompanyResponse toResponse(Company c) {
         String adminEmail = userRepository.findFirstByCompanyId(c.getId())
             .map(User::getEmail).orElse(null);
-        long empCount = employeeRepository.countByCompanyId(c.getId());
+        long empCount = members.countInCompany(c.getId());
         return CompanyResponse.builder()
             .id(c.getId()).name(c.getName()).code(c.getCode())
             .domain(c.getDomain()).currencyCode(c.getCurrencyCode()).timezone(c.getTimezone()).address(c.getAddress())

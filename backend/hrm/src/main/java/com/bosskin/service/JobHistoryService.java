@@ -87,7 +87,7 @@ public class JobHistoryService {
     public List<JobHistoryDTO.OrgNode> orgChart(Long companyId, Long userId) {
         Set<Long> scope = deptScopeService.resolvedScopes(userId, "EMPLOYEE_VIEW");
         Set<Long> heads = departmentRepository.findByCompanyIdOrderByLevelAscNameAsc(companyId).stream()
-            .filter(d -> d.getManager() != null).map(d -> d.getManager().getId()).collect(Collectors.toSet());
+            .filter(d -> d.getManagerId() != null).map(d -> d.getManagerId()).collect(Collectors.toSet());
         return employeeRepository.findAllByCompanyIdFetchDepartment(companyId).stream()
             .filter(e -> e.getStatus() != Employee.Status.INACTIVE)
             .filter(e -> scope.isEmpty() || scope.contains(deptIdOf(e)))
@@ -314,7 +314,7 @@ public class JobHistoryService {
     }
 
     private static String displayName(User u) {
-        return u.getEmployee() != null ? u.getEmployee().getFullName() : u.getEmail();
+        return com.bosskin.core.UserEmployees.nameOrEmail(u);
     }
 
     private JobHistoryDTO.Response toResponse(EmployeeJobHistory h, boolean current, String createdByName) {

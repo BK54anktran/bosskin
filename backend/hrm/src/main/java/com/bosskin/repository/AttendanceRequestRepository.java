@@ -67,7 +67,6 @@ public interface AttendanceRequestRepository extends JpaRepository<AttendanceReq
         LEFT JOIN FETCH r.shiftAssignment sa
         LEFT JOIN FETCH sa.shift
         LEFT JOIN FETCH r.processedBy pb
-        LEFT JOIN FETCH pb.employee pbe
         WHERE e.company.id = :companyId
           AND (:status IS NULL OR r.status = :status)
           AND (:type IS NULL OR r.requestType = :type)
@@ -86,7 +85,6 @@ public interface AttendanceRequestRepository extends JpaRepository<AttendanceReq
         LEFT JOIN FETCH r.shiftAssignment sa
         LEFT JOIN FETCH sa.shift
         LEFT JOIN FETCH r.processedBy pb
-        LEFT JOIN FETCH pb.employee pbe
         WHERE e.company.id = :companyId AND r.id = :id
         """)
     Optional<AttendanceRequest> findByIdAndCompanyId(
@@ -101,7 +99,6 @@ public interface AttendanceRequestRepository extends JpaRepository<AttendanceReq
         LEFT JOIN FETCH r.shiftAssignment sa
         LEFT JOIN FETCH sa.shift
         LEFT JOIN FETCH r.processedBy pb
-        LEFT JOIN FETCH pb.employee pbe
         WHERE r.employee.id = :employeeId
         ORDER BY r.requestDate DESC, r.id DESC
         """)
@@ -114,7 +111,6 @@ public interface AttendanceRequestRepository extends JpaRepository<AttendanceReq
         LEFT JOIN FETCH r.shiftAssignment sa
         LEFT JOIN FETCH sa.shift
         LEFT JOIN FETCH r.processedBy pb
-        LEFT JOIN FETCH pb.employee pbe
         WHERE r.employee.id = :employeeId
           AND r.requestDate BETWEEN :from AND :to
         ORDER BY r.requestDate DESC, r.id DESC
@@ -179,7 +175,6 @@ public interface AttendanceRequestRepository extends JpaRepository<AttendanceReq
         LEFT JOIN FETCH r.shiftAssignment sa
         LEFT JOIN FETCH sa.shift
         LEFT JOIN FETCH r.processedBy pb
-        LEFT JOIN FETCH pb.employee pbe
         WHERE e.company.id = :companyId
           AND r.requestDate = :requestDate
         ORDER BY e.fullName, r.id DESC

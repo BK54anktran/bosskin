@@ -37,7 +37,7 @@ public class EmployeeScopeGuard {
 
     public boolean inScope(User caller, Employee target, String viewPermission) {
         Set<Long> scope = deptScopeService.resolvedScopes(caller.getId(), viewPermission);
-        return inScope(scope, target, caller.getEmployee() != null ? caller.getEmployee().getId() : null);
+        return inScope(scope, target, caller.getEmployeeId());
     }
 
     public static boolean inScope(Set<Long> scope, Employee target, Long selfEmployeeId) {

@@ -322,14 +322,14 @@ public class ProfileService {
         if (scope.isEmpty()) return true;
         if (e == null) return false;
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY)
-                && user.getEmployee() != null && user.getEmployee().getId().equals(e.getId())) return true;
+                && user.getEmployeeId() != null && user.getEmployeeId().equals(e.getId())) return true;
         return e.getDepartment() != null && scope.contains(e.getDepartment().getId());
     }
 
     /** D11: chỉ duyệt đơn trong phạm vi, và không tự duyệt đơn sửa hồ sơ của chính mình. */
     private void requireCanProcess(User admin, ProfileEditRequest req) {
         Employee e = req.getEmployee();
-        if (admin.getEmployee() != null && e != null && admin.getEmployee().getId().equals(e.getId()))
+        if (admin.getEmployeeId() != null && e != null && admin.getEmployeeId().equals(e.getId()))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.profile.cannot_process_own");
         if (!inScope(admin, updateScope(admin), e))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.department_scope");

@@ -822,7 +822,7 @@ public class ShiftRegistrationService {
         String userName(Long userId) {
             if (userId == null) return null;
             return userNames.computeIfAbsent(userId, id -> userRepo.findById(id)
-                .map(u -> u.getEmployee() != null ? u.getEmployee().getFullName() : u.getEmail()).orElse(null));
+                .map(u -> com.bosskin.core.UserEmployees.nameOrEmail(u)).orElse(null));
         }
     }
 }
