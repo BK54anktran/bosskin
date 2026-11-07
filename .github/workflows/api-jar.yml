@@ -37,7 +37,7 @@ jobs:
         working-directory: backend
         run: |
           mvn -B -q clean package -DskipTests
-          cp "$(ls target/*.jar | grep -v original | head -1)" "$RUNNER_TEMP/bosskin-api.jar"
+          cp "$(ls hrm/target/*.jar | grep -v original | head -1)" "$RUNNER_TEMP/bosskin-api.jar"
           ls -la "$RUNNER_TEMP/bosskin-api.jar"
 
       - name: Publish to release api-latest

@@ -34,7 +34,7 @@ def has(sec, key):
 
 def main():
     keys = set()
-    for f in glob.glob(os.path.join(ROOT, 'backend/src/main/java/**/*.java'), recursive=True):
+    for f in glob.glob(os.path.join(ROOT, 'backend/hrm/src/main/java/**/*.java'), recursive=True):
         with open(f, encoding='utf-8') as fh:
             keys.update(KEY.findall(fh.read()))
     keys -= EXAMPLES

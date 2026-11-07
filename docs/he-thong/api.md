@@ -66,7 +66,7 @@
 
 ## AuditLogController
 
-`backend/src/main/java/com/bosskin/audit/AuditLogController.java`
+`backend/hrm/src/main/java/com/bosskin/audit/AuditLogController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -75,7 +75,7 @@
 
 ## LoginEventController
 
-`backend/src/main/java/com/bosskin/audit/LoginEventController.java`
+`backend/hrm/src/main/java/com/bosskin/audit/LoginEventController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -84,7 +84,7 @@
 
 ## AdminLogController
 
-`backend/src/main/java/com/bosskin/controller/AdminLogController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AdminLogController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -94,7 +94,7 @@
 
 ## AdminRetentionController
 
-`backend/src/main/java/com/bosskin/controller/AdminRetentionController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AdminRetentionController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -103,7 +103,7 @@
 
 ## AdminStatsController
 
-`backend/src/main/java/com/bosskin/controller/AdminStatsController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AdminStatsController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -111,7 +111,7 @@
 
 ## AiPackController
 
-`backend/src/main/java/com/bosskin/controller/AiPackController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AiPackController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -122,7 +122,7 @@
 
 ## AttendanceController
 
-`backend/src/main/java/com/bosskin/controller/AttendanceController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AttendanceController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -156,7 +156,7 @@
 
 ## AttendancePeriodController
 
-`backend/src/main/java/com/bosskin/controller/AttendancePeriodController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AttendancePeriodController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -166,7 +166,7 @@
 
 ## AttendanceRequestController
 
-`backend/src/main/java/com/bosskin/controller/AttendanceRequestController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AttendanceRequestController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -181,7 +181,7 @@
 
 ## AuthController
 
-`backend/src/main/java/com/bosskin/controller/AuthController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/AuthController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -198,7 +198,7 @@
 
 ## CompanyController
 
-`backend/src/main/java/com/bosskin/controller/CompanyController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/CompanyController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -211,7 +211,7 @@
 
 ## CompanySettingController
 
-`backend/src/main/java/com/bosskin/controller/CompanySettingController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/CompanySettingController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -220,7 +220,7 @@
 
 ## ContractController
 
-`backend/src/main/java/com/bosskin/controller/ContractController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/ContractController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -242,7 +242,7 @@
 
 ## DashboardController
 
-`backend/src/main/java/com/bosskin/controller/DashboardController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/DashboardController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -254,7 +254,7 @@
 
 ## DepartmentController
 
-`backend/src/main/java/com/bosskin/controller/DepartmentController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/DepartmentController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -271,7 +271,7 @@
 
 ## DependentController
 
-`backend/src/main/java/com/bosskin/controller/DependentController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/DependentController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -283,7 +283,7 @@
 
 ## DocumentController
 
-`backend/src/main/java/com/bosskin/controller/DocumentController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/DocumentController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -308,7 +308,7 @@
 
 ## EmployeeController
 
-`backend/src/main/java/com/bosskin/controller/EmployeeController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/EmployeeController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -326,7 +326,7 @@
 
 ## EmployeeLocationController
 
-`backend/src/main/java/com/bosskin/controller/EmployeeLocationController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/EmployeeLocationController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -337,7 +337,7 @@
 
 ## FormulaVariableController
 
-`backend/src/main/java/com/bosskin/controller/FormulaVariableController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/FormulaVariableController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -353,7 +353,7 @@
 
 ## GeoController
 
-`backend/src/main/java/com/bosskin/controller/GeoController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/GeoController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -361,7 +361,7 @@
 
 ## HolidayTemplateController
 
-`backend/src/main/java/com/bosskin/controller/HolidayTemplateController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/HolidayTemplateController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -373,7 +373,7 @@
 
 ## IclockController
 
-`backend/src/main/java/com/bosskin/controller/IclockController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/IclockController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -386,7 +386,7 @@
 
 ## JobHistoryController
 
-`backend/src/main/java/com/bosskin/controller/JobHistoryController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/JobHistoryController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -397,7 +397,7 @@
 
 ## KpiController
 
-`backend/src/main/java/com/bosskin/controller/KpiController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/KpiController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -423,7 +423,7 @@
 
 ## LeaveController
 
-`backend/src/main/java/com/bosskin/controller/LeaveController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/LeaveController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -451,7 +451,7 @@
 
 ## MapTileController
 
-`backend/src/main/java/com/bosskin/controller/MapTileController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/MapTileController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -459,7 +459,7 @@
 
 ## NotificationController
 
-`backend/src/main/java/com/bosskin/controller/NotificationController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/NotificationController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -472,7 +472,7 @@
 
 ## PayrollController
 
-`backend/src/main/java/com/bosskin/controller/PayrollController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/PayrollController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -489,7 +489,7 @@
 
 ## PieceController
 
-`backend/src/main/java/com/bosskin/controller/PieceController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/PieceController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -510,7 +510,7 @@
 
 ## PositionController
 
-`backend/src/main/java/com/bosskin/controller/PositionController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/PositionController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -521,7 +521,7 @@
 
 ## ProfileController
 
-`backend/src/main/java/com/bosskin/controller/ProfileController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/ProfileController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -540,7 +540,7 @@
 
 ## PublicDocumentFileController
 
-`backend/src/main/java/com/bosskin/controller/PublicDocumentFileController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/PublicDocumentFileController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -548,7 +548,7 @@
 
 ## ReportController
 
-`backend/src/main/java/com/bosskin/controller/ReportController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/ReportController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -567,7 +567,7 @@
 
 ## RoleController
 
-`backend/src/main/java/com/bosskin/controller/RoleController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/RoleController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -581,7 +581,7 @@
 
 ## SalaryFormulaController
 
-`backend/src/main/java/com/bosskin/controller/SalaryFormulaController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/SalaryFormulaController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -593,7 +593,7 @@
 
 ## SalaryGradeController
 
-`backend/src/main/java/com/bosskin/controller/SalaryGradeController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/SalaryGradeController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -604,7 +604,7 @@
 
 ## SalaryHistoryController
 
-`backend/src/main/java/com/bosskin/controller/SalaryHistoryController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/SalaryHistoryController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -615,7 +615,7 @@
 
 ## SetupController
 
-`backend/src/main/java/com/bosskin/controller/SetupController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/SetupController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -624,7 +624,7 @@
 
 ## ShiftPlanController
 
-`backend/src/main/java/com/bosskin/controller/ShiftPlanController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/ShiftPlanController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -643,7 +643,7 @@
 
 ## ShiftRegistrationController
 
-`backend/src/main/java/com/bosskin/controller/ShiftRegistrationController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/ShiftRegistrationController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -663,7 +663,7 @@
 
 ## SystemAdminController
 
-`backend/src/main/java/com/bosskin/controller/SystemAdminController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/SystemAdminController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -675,7 +675,7 @@
 
 ## TaxPolicyController
 
-`backend/src/main/java/com/bosskin/controller/TaxPolicyController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TaxPolicyController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -686,7 +686,7 @@
 
 ## TeamApprovalController
 
-`backend/src/main/java/com/bosskin/controller/TeamApprovalController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TeamApprovalController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -697,7 +697,7 @@
 
 ## TimeBandController
 
-`backend/src/main/java/com/bosskin/controller/TimeBandController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TimeBandController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -709,7 +709,7 @@
 
 ## TimeclockController
 
-`backend/src/main/java/com/bosskin/controller/TimeclockController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TimeclockController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -733,7 +733,7 @@
 
 ## TimeclockPushController
 
-`backend/src/main/java/com/bosskin/controller/TimeclockPushController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TimeclockPushController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -741,7 +741,7 @@
 
 ## TrialRequestController
 
-`backend/src/main/java/com/bosskin/controller/TrialRequestController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TrialRequestController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -753,7 +753,7 @@
 
 ## TrialSignupController
 
-`backend/src/main/java/com/bosskin/controller/TrialSignupController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TrialSignupController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -763,7 +763,7 @@
 
 ## TwoFactorController
 
-`backend/src/main/java/com/bosskin/controller/TwoFactorController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/TwoFactorController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -776,7 +776,7 @@
 
 ## UniversalExcelController
 
-`backend/src/main/java/com/bosskin/controller/UniversalExcelController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/UniversalExcelController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -793,7 +793,7 @@
 
 ## UploadController
 
-`backend/src/main/java/com/bosskin/controller/UploadController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/UploadController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -802,7 +802,7 @@
 
 ## UserController
 
-`backend/src/main/java/com/bosskin/controller/UserController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/UserController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -820,7 +820,7 @@
 
 ## WorkCalendarController
 
-`backend/src/main/java/com/bosskin/controller/WorkCalendarController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/WorkCalendarController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -842,7 +842,7 @@
 
 ## WorkLocationController
 
-`backend/src/main/java/com/bosskin/controller/WorkLocationController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/WorkLocationController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -853,7 +853,7 @@
 
 ## WorkShiftController
 
-`backend/src/main/java/com/bosskin/controller/WorkShiftController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/WorkShiftController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -880,7 +880,7 @@
 
 ## WorkflowController
 
-`backend/src/main/java/com/bosskin/controller/WorkflowController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/WorkflowController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|

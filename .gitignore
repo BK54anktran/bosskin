@@ -1,5 +1,6 @@
 # Backend build outputs
 /backend/target/
+/backend/*/target/
 /backend/.mvn/
 
 # Frontend build outputs

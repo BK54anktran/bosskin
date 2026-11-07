@@ -21,10 +21,10 @@ import sys
 from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-JAVA = os.path.join(ROOT, 'backend/src/main/java/com/bosskin')
+JAVA = os.path.join(ROOT, 'backend/hrm/src/main/java/com/bosskin')
 DART = os.path.join(ROOT, 'apps/hrm/lib')
 DART_CORE = os.path.join(ROOT, 'packages/bosskin_core/lib')   # phần dùng chung (tách 11/2026)
-MIG = os.path.join(ROOT, 'backend/src/main/resources/db/migration')
+MIG = os.path.join(ROOT, 'backend/hrm/src/main/resources/db/migration')
 OUT = os.path.join(ROOT, 'docs/he-thong')
 HEAD = '<!-- Tự sinh bởi tools/docs/gen_he_thong.py — không sửa tay; sửa code rồi chạy lại. -->\n\n'
 MAP_RE = re.compile(r'@(Get|Post|Put|Patch|Delete|Request)Mapping\s*(?:\(([^)]*)\))?')
@@ -228,7 +228,7 @@ def gen_db():
         grouped[g].append((t, cm))
     out = [HEAD, '# Cơ sở dữ liệu\n\n',
            f'MySQL 8, utf8mb4. Lược đồ tại migration **V{ver[0]} – {ver[1]}**, {len(tables)} bảng (không kể `flyway_schema_history`). '
-           'Mọi thay đổi lược đồ đi qua file Flyway mới `backend/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, '
+           'Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, '
            'không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. '
            'Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).\n\n'
            'Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.\n\n'

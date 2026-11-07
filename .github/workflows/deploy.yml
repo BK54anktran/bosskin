@@ -31,7 +31,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: surefire-reports
-          path: backend/target/surefire-reports/
+          path: backend/hrm/target/surefire-reports/
           retention-days: 7
 
   deploy:
@@ -58,7 +58,7 @@ jobs:
         working-directory: backend
         # Jar + Procfile ở gốc gói (Procfile chạy "bosskin-1.0.0.jar"), kèm .ebextensions (health check, PORT)
         run: |
-          zip -j deploy.zip target/bosskin-1.0.0.jar Procfile
+          zip -j deploy.zip hrm/target/bosskin-1.0.0.jar Procfile
           zip -r deploy.zip .ebextensions
 
       - name: Deploy to Elastic Beanstalk
