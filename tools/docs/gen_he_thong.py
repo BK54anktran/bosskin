@@ -14,6 +14,7 @@ khác với flyway_schema_history của DB.
 Không có MYSQL_CMD → chỉ sinh api.md (csdl.md, quyen.md giữ nguyên). DB dùng để sinh phải là DB trống vừa migrate
 (vd. container test), không cần dữ liệu thật.
 """
+import glob
 import os
 import re
 import subprocess
@@ -21,17 +22,27 @@ import sys
 from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-JAVA = os.path.join(ROOT, 'backend/hrm/src/main/java/com/bosskin')
-JAVA_CORE = os.path.join(ROOT, 'backend/core/src/main/java/com/bosskin')   # lõi dùng chung (tách 11/2026)
+# Mọi module backend (core, hrm, warehouse…) — module mới tự được quét, không phải sửa script
+JAVA_DIRS = sorted(glob.glob(os.path.join(ROOT, 'backend', '*', 'src', 'main', 'java', 'com', 'bosskin')))
 
 
 def walk_java():
-    for base in (JAVA, JAVA_CORE):
+    for base in JAVA_DIRS:
         yield from os.walk(base)
 
 DART = os.path.join(ROOT, 'apps/hrm/lib')
 DART_CORE = os.path.join(ROOT, 'packages/bosskin_core/lib')   # phần dùng chung (tách 11/2026)
-MIG = os.path.join(ROOT, 'backend/hrm/src/main/resources/db/migration')
+MIG_DIRS = sorted(glob.glob(os.path.join(ROOT, 'backend', '*', 'src', 'main', 'resources', 'db', 'migration')))
+
+
+def migration_files():
+    """Mọi file migration của mọi module (kể cả thư mục con theo module): (tên file, đường dẫn)."""
+    for base in MIG_DIRS:
+        for d, _, fs in os.walk(base):
+            for f in sorted(fs):
+                if f.endswith('.sql'):
+                    yield f, os.path.join(d, f)
+
 OUT = os.path.join(ROOT, 'docs/he-thong')
 HEAD = '<!-- Tự sinh bởi tools/docs/gen_he_thong.py — không sửa tay; sửa code rồi chạy lại. -->\n\n'
 MAP_RE = re.compile(r'@(Get|Post|Put|Patch|Delete|Request)Mapping\s*(?:\(([^)]*)\))?')
@@ -55,8 +66,8 @@ def method_of(kind, args):
 def known_codes():
     """Mã quyền khai báo trong migration (INSERT INTO permissions …) — không cần DB."""
     codes = set()
-    for f in os.listdir(MIG):
-        for blk in re.findall(r'INSERT INTO permissions[^;]*;', open(os.path.join(MIG, f), encoding='utf-8').read(), re.S):
+    for f, path in migration_files():
+        for blk in re.findall(r'INSERT INTO permissions[^;]*;', open(path, encoding='utf-8').read(), re.S):
             codes |= set(re.findall(r"\(\s*'([A-Z][A-Z0-9_]+)'\s*,", blk))
     return codes
 
@@ -272,7 +283,7 @@ def gen_perm(ctrls):
     codes = {p[0] for p in perms}
     used_be, used_fe = defaultdict(set), defaultdict(set)
     lit = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
-    for base, store, ext in ((JAVA, used_be, '.java'), (JAVA_CORE, used_be, '.java'), (DART, used_fe, '.dart'), (DART_CORE, used_fe, '.dart')):
+    for base, store, ext in [(b, used_be, '.java') for b in JAVA_DIRS] + [(DART, used_fe, '.dart'), (DART_CORE, used_fe, '.dart')]:
         for d, _, fs in os.walk(base):
             for f in fs:
                 if f.endswith(ext):
@@ -297,7 +308,7 @@ def gen_perm(ctrls):
     # Kiểm tra chéo: chỉ xét chuỗi xuất hiện trong ngữ cảnh quyền
     ctx = re.compile(r'(?:requirePermission|requireAnyPermission|hasPermission|can|permissions?\.contains|hasAny)\s*\([^;]*?["\']([A-Z][A-Z0-9_]+)["\']')
     missing = set()
-    for base, ext in ((JAVA, '.java'), (JAVA_CORE, '.java'), (DART, '.dart'), (DART_CORE, '.dart')):
+    for base, ext in [(b, '.java') for b in JAVA_DIRS] + [(DART, '.dart'), (DART_CORE, '.dart')]:
         for d, _, fs in os.walk(base):
             for f in fs:
                 if f.endswith(ext):
@@ -314,7 +325,7 @@ def gen_perm(ctrls):
 
 
 def latest_migration():
-    vs = [int(re.match(r'V(\d+)__', f).group(1)) for f in os.listdir(MIG) if re.match(r'V\d+__', f)]
+    vs = [int(re.match(r'V(\d+)__', f).group(1)) for f, _ in migration_files() if re.match(r'V\d+__', f)]
     return max(vs)
 
 

@@ -34,7 +34,7 @@ dev\reset-db.cmd           :: XOÁ SẠCH DB dev, chạy lại migration, tạo 
 dev\seed-th.cmd            :: tạo công ty mẫu "TH company" (cần backend đang chạy; mật khẩu = SEED_USER_PASSWORD trong .env)
 ```
 
-- Backend: `mvn spring-boot:run` trong `backend\` (dùng `mvnw.cmd` nếu chưa có `mvn`), đọc `backend\.env`.
+- Backend: `mvn -q -DskipTests package` rồi `java -jar app\target\bosskin-1.0.0.jar` trong `backend\` (Maven nhiều module; `dev\start.cmd backend` làm sẵn hai lệnh này), đọc `backend\.env`.
   Flyway tự chạy migration khi khởi động. Log: `dev\logs\backend.log`.
 - Frontend: `flutter run -d web-server` cổng 3000, bản debug, `API_HOST=http://localhost:8080`.
   Không có flutter trên Windows thì tự chạy qua WSL2. Log: `dev\logs\frontend.log`.
@@ -49,7 +49,7 @@ dev\seed-th.cmd            :: tạo công ty mẫu "TH company" (cần backend �
 
 ```bash
 cd backend
-mvn spring-boot:run                    # hoặc: mvn clean package -DskipTests && java -jar target/bosskin-*.jar
+mvn -q -DskipTests package && java -jar app/target/bosskin-1.0.0.jar   # backend là Maven nhiều module; jar lắp ráp nằm ở module app
 ```
 
 Biến môi trường chính (đặt trong `backend/.env`, xem `.env.example`):

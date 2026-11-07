@@ -234,6 +234,9 @@ payroll.delete      — xóa
 - Unique trên bảng có xoá mềm dùng cột sinh `*_key` (NULL khi đã xoá), xem cuối `V1__baseline.sql`.
 - **Không bao giờ sửa file migration đã có, kể cả chú thích hay khi thay đường dẫn hàng loạt** (Flyway so checksum cả nội dung: lệch 1 chữ là backend không khởi động, `FlywayValidateException`). Khi sed / perl đổi tên thư mục toàn repo phải loại `db/migration/`; kiểm bằng `git diff --stat -- '*db/migration*'` (07/11/2026: đổi `landing/` → `landing/hrm/` đã lỡ sửa V12, phát hiện khi chạy backend thật).
 - Mỗi thay đổi schema **bắt buộc** có file Flyway mới (`V{n+1}__...sql`)
+- **Nhiều module, một chuỗi Flyway (07/11/2026):** Flyway quét mọi jar nên migration của module nằm ở `backend/<module>/src/main/resources/db/migration/` (file cũ của nhân sự KHÔNG di chuyển — checksum); số `V{n}` vẫn duy nhất trên toàn hệ thống (`tools/ci/check_migrations.py`). `spring.flyway.out-of-order=true`:
+  chọn từng commit dev → release → main có thể đưa V(n+1) lên trước V(n) mà API vẫn khởi động. Điều kiện: migration chỉ THÊM và không phụ thuộc migration chưa lên cùng nhánh. Bảng của module mới đặt tiền tố (`wh_`…) và chỉ có khoá ngoại tới bảng lõi
+  (`companies`, `users`…), không khoá ngoại sang bảng của module khác — để sau này còn tách được cơ sở dữ liệu. Tài liệu sinh tự động (`tools/docs/gen_he_thong.py`) quét mọi `backend/*`.
 - Kiểm tra version hiện tại: `ls db/migration/ | sort -t'V' -k2 -n | tail -3`
 - Entity dùng Lombok (`@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor`)
 - DTO tách rõ `Response` (read) và `Upsert`/`Request` (write)
