@@ -44,4 +44,7 @@ public class CreateCompanyRequest {
     private String signupEmail;
     /** V57: mật khẩu admin do chính khách đặt (kích hoạt dùng thử) → không bắt đổi lại ở lần đăng nhập đầu. */
     private boolean adminPasswordChosen;
+
+    /** V74: module BẬT cho công ty mới; không gửi = chỉ các module bật mặc định (HRM). */
+    private java.util.List<String> appModules;
 }

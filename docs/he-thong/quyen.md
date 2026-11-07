@@ -141,7 +141,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `SHIFT_VIEW` | Xem ca làm |  | 28 | nav_access, permission_labels, report_screen, roles_screen, shift_screen |
+| `SHIFT_VIEW` | Xem ca làm |  | 28 | nav_access, permission_labels, report_screen, roles_screen, shift_rotation_tab,  |
 | `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 26 | nav_access, permission_labels, shift_assign_tab, shift_screen |
 | `SHIFT_SWAP_APPROVE` | Duyệt yêu cầu đổi ca / nhường ca | `SHIFT_VIEW` | 1 | nav_access, permission_labels, shift_swap_screen |
 | `SHIFT_REGISTRATION_SELF` | Tự đăng ký lịch làm việc (khi công ty bật) |  | 3 | nav_access, permission_labels |
