@@ -69,6 +69,18 @@ public interface FeatureModule {
         }
     }
 
+    /** Quyền cấp sẵn cho vai trò mặc định "Nhân viên" của công ty mới (người dùng thường tự dùng; không cấp quyền quản lý). */
+    default Set<String> defaultEmployeePermissions() { return Set.of(); }
+
+    /** Trong số {@link #defaultEmployeePermissions()}, các quyền {@code *_VIEW} chỉ cấp phạm vi "chỉ mình tôi" cho vai trò mặc định. */
+    default Set<String> defaultSelfOnlyViewPermissions() { return Set.of(); }
+
+    /** Quyền dùng cho chính mình, không cần (và không kéo theo) quyền xem của nhóm — vd. gửi đơn quy trình không có nghĩa là xem mọi đơn. */
+    default Set<String> noViewRequiredPermissions() { return Set.of(); }
+
+    /** Mã loại thông báo có công tắc bật / tắt theo người dùng (khớp {@code type} của {@code PushService.notifyUser}), theo thứ tự hiển thị. */
+    default List<String> notificationCategories() { return List.of(); }
+
     /** Mã quyền do tính năng nào của module sở hữu riêng; null = module này không biết mã đó. */
     default String featureOfPermission(String permissionCode) { return null; }
 

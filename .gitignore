@@ -4,6 +4,10 @@
 /backend/.mvn/
 
 # Frontend build outputs
+# Flutter (mọi app / gói trong apps/* và packages/*)
+**/.dart_tool/
+**/build/
+!/backend/**/build/
 /apps/hrm/build/
 /apps/hrm/.dart_tool/
 /apps/hrm/.flutter-plugins

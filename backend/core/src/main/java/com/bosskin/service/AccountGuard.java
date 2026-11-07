@@ -33,7 +33,7 @@ public class AccountGuard {
     public void requireNotHigherPrivileged(User caller, User target) {
         if (caller instanceof SysAdminImpersonateUser || target == null) return;
         var targetCodes = target.getPermissions().stream()
-            .filter(c -> c != null && !c.endsWith("_SELF") && !CompanyService.DEFAULT_EMPLOYEE_PERMISSIONS.contains(c))
+            .filter(c -> c != null && !c.endsWith("_SELF") && !CompanyService.defaultEmployeePermissions().contains(c))
             .collect(java.util.stream.Collectors.toSet());
         grantGuard.requireCanGrant(caller, targetCodes);
     }

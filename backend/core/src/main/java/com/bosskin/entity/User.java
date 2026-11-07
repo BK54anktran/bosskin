@@ -83,19 +83,19 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
     @Column(name = "notif_muted", length = 255)
     private String notifMuted;
 
-    /** Mã loại thông báo cho phép bật / tắt (khớp {@code type} của {@code PushService.notifyUser}). */
-    public static final java.util.List<String> NOTIF_CATEGORIES = java.util.List.of(
-        "REQUEST_RESULT", "PAYROLL", "SHIFT_CHANGED", "SHIFT_REGISTRATION",
-        "TEAM_APPROVAL", "CONTRACT_EXPIRING", "DOCUMENT_EXPIRING", "PROFILE_EDIT", "WORKFLOW", "PIECE");
+    /** Mã loại thông báo cho phép bật / tắt (khớp {@code type} của {@code PushService.notifyUser}); do từng module khai báo ({@code FeatureModule.notificationCategories}). */
+    public static java.util.List<String> notifCategories() {
+        return com.bosskin.core.CompanyFeatures.notificationCategories();
+    }
 
-    /** Loại ngoài {@link #NOTIF_CATEGORIES} luôn được gửi (tự có công tắc riêng hoặc không tắt được). */
+    /** Loại ngoài {@link #notifCategories()} luôn được gửi (tự có công tắc riêng hoặc không tắt được). */
     public boolean wantsNotification(String type) {
         if (notifMuted == null || notifMuted.isBlank()) return true;
         return !java.util.Arrays.asList(notifMuted.split(",")).contains(type);
     }
 
     public void setNotificationCategory(String type, boolean on) {
-        if (!NOTIF_CATEGORIES.contains(type)) return;
+        if (!notifCategories().contains(type)) return;
         java.util.LinkedHashSet<String> muted = new java.util.LinkedHashSet<>();
         if (notifMuted != null && !notifMuted.isBlank()) muted.addAll(java.util.Arrays.asList(notifMuted.split(",")));
         if (on) muted.remove(type); else muted.add(type);

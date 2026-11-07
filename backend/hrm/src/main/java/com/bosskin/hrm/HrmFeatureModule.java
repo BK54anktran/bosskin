@@ -231,4 +231,23 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("formula_variable", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA)
         );
     }
+
+    /** ATTENDANCE_VIEW / LEAVE_VIEW là quyền tiên quyết của module, giới hạn phạm vi "chỉ mình tôi". */
+    @Override
+    public Set<String> defaultEmployeePermissions() {
+        return Set.of("ATTENDANCE_VIEW", "ATTENDANCE_SELF", "LEAVE_VIEW", "LEAVE_REQUEST_CREATE", "SHIFT_REGISTRATION_SELF",
+            "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF");
+    }
+
+    @Override
+    public Set<String> defaultSelfOnlyViewPermissions() { return Set.of("ATTENDANCE_VIEW", "LEAVE_VIEW"); }
+
+    @Override
+    public Set<String> noViewRequiredPermissions() { return Set.of("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF"); }
+
+    @Override
+    public List<String> notificationCategories() {
+        return List.of("REQUEST_RESULT", "PAYROLL", "SHIFT_CHANGED", "SHIFT_REGISTRATION",
+            "TEAM_APPROVAL", "CONTRACT_EXPIRING", "DOCUMENT_EXPIRING", "PROFILE_EDIT", "WORKFLOW", "PIECE");
+    }
 }
