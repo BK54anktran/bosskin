@@ -401,12 +401,7 @@ public class UniversalExcelService {
              XSSFWorkbook wb = new XSSFWorkbook(is)) {
             Map<String, Set<String>> pending = pendingCodes(wb);
             // Công thức trong file có thể dùng biến Global mà sheet Biến số của CÙNG file sẽ tạo
-            com.bosskin.util.ImportContext.setPendingVariables(
-                pending.getOrDefault("excel.sheet.formula_variable.list", Set.of()));
-            com.bosskin.util.ImportContext.setPendingShiftCodes(
-                pending.getOrDefault("excel.sheet.shift.list", Set.of()));
-            com.bosskin.util.ImportContext.setPendingBandCodes(
-                pending.getOrDefault("excel.sheet.time_band.list", Set.of()));
+            com.bosskin.util.ImportContext.setPending(pending);
 
             for (ExcelEntityDescriptor<?> desc : descriptors) {
                 if (!desc.importable()) continue;
@@ -453,28 +448,23 @@ public class UniversalExcelService {
     // Xem trước chạy từng sheet trên dữ liệu hiện có, còn nhập thật đi theo @Order (phòng ban → … → nhân viên → phân ca):
     // dòng tham chiếu mã mà sheet trước CÙNG FILE sẽ tạo (CREATE / MERGE) thì không phải lỗi — vd. file mẫu điền cả phòng ban
     // lẫn nhân viên. Bảng: tiền tố mã lỗi → (sheet tạo mã, cột mã).
-    private static final Map<String, String[]> PENDING_REFS = Map.ofEntries(
+    private static final Map<String, String[]> CORE_PENDING_REFS = Map.ofEntries(
         Map.entry("error.import.department_missing|", new String[]{"excel.sheet.department.list", "excel.col.department.code"}),
         Map.entry("error.import.parent_department_missing|", new String[]{"excel.sheet.department.list", "excel.col.department.code"}),
         Map.entry("error.import.position_department_missing|", new String[]{"excel.sheet.department.list", "excel.col.department.code"}),
-        Map.entry("error.import.position_missing|", new String[]{"excel.sheet.position.list", "excel.col.position.code"}),
-        Map.entry("error.employee.not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
-        Map.entry("error.leaveGrant.leaveType_not_found|", new String[]{"excel.sheet.leave_type.list", "excel.col.leaveType.code"}),
-        Map.entry("error.assignment.invalid_shift|", new String[]{"excel.sheet.shift.list", "excel.col.shift.code"}),
-        Map.entry("error.work_location.not_found|", new String[]{"excel.sheet.work_location.list", "excel.col.workLocation.code"}),
-        Map.entry("error.grade.not_found|", new String[]{"excel.sheet.salary_grade.list", "excel.col.grade.code"}),
-        Map.entry("error.import.manager_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
-        Map.entry("error.piece.product_missing|", new String[]{"excel.sheet.piece_product.list", "excel.col.pieceProduct.code"}),
-        Map.entry("error.contract.import_employee_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
-        Map.entry("error.contract.import_allowance_unknown|", new String[]{"excel.sheet.contract", "excel.col.contract.no"}),
-        Map.entry("error.kpi.set_missing|", new String[]{"excel.sheet.kpi_set.list", "excel.col.kpiSet.code"}),
-        Map.entry("error.time_band.code_not_found|", new String[]{"excel.sheet.time_band.list", "excel.col.timeBand.code"}),
-        Map.entry("~formula_variable_names", new String[]{"excel.sheet.formula_variable.list", "excel.col.variable.name"}));
+        Map.entry("error.import.position_missing|", new String[]{"excel.sheet.position.list", "excel.col.position.code"}));
+
+    /** Bảng của lõi + bảng do các module khai báo ({@code FeatureModule.excelPendingRefs()}). */
+    private static Map<String, String[]> pendingRefs() {
+        Map<String, String[]> all = new LinkedHashMap<>(CORE_PENDING_REFS);
+        all.putAll(com.bosskin.core.CompanyFeatures.excelPendingRefs());
+        return all;
+    }
 
     /** Sheet key → mã (viết hoa) mà file sẽ tạo / cập nhật bằng CREATE hoặc MERGE. */
     private Map<String, Set<String>> pendingCodes(XSSFWorkbook wb) {
         Map<String, Set<String>> out = new HashMap<>();
-        for (String[] ref : PENDING_REFS.values()) {
+        for (String[] ref : pendingRefs().values()) {
             if (out.containsKey(ref[0])) continue;
             Set<String> codes = new HashSet<>();
             out.put(ref[0], codes);
@@ -506,7 +496,7 @@ public class UniversalExcelService {
             String err = d.error();
             UniversalImportDiff fixed = d;
             if (err != null) {
-                for (var e : PENDING_REFS.entrySet()) {
+                for (var e : pendingRefs().entrySet()) {
                     if (!err.startsWith(e.getKey())) continue;
                     String rest = err.substring(e.getKey().length());
                     String code = (rest.contains("|") ? rest.substring(0, rest.indexOf('|')) : rest).trim().toUpperCase();

@@ -135,6 +135,13 @@ public final class CompanyFeatures {
         return FeatureModules.all().stream().flatMap(m -> m.messageBundles().stream()).distinct().toList();
     }
 
+    /** Tham chiếu mã "do sheet trước cùng file tạo" gộp từ mọi module (xem {@link FeatureModule#excelPendingRefs()}). */
+    public static java.util.Map<String, String[]> excelPendingRefs() {
+        java.util.Map<String, String[]> out = new java.util.LinkedHashMap<>();
+        for (FeatureModule m : FeatureModules.all()) out.putAll(m.excelPendingRefs());
+        return out;
+    }
+
     /** Bộ chuỗi Excel của mọi module — nạp sau bộ chung {@code excel}. */
     public static List<String> excelBundles() {
         return FeatureModules.all().stream().flatMap(m -> m.excelBundles().stream()).distinct().toList();

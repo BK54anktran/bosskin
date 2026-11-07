@@ -57,6 +57,13 @@ public interface FeatureModule {
     default List<ExcelType> excelTypes() { return List.of(); }
 
     /**
+     * Tham chiếu mã mà sheet trước CÙNG FILE nhập có thể tạo (xem trước Excel không báo lỗi cho mã đó): tiền tố mã lỗi →
+     * {sheet tạo mã, cột mã} (khoá chuỗi {@code excel.sheet.*} / {@code excel.col.*}). Khoá bắt đầu bằng {@code ~} chỉ để khai báo
+     * sheet cần quét mã (không khớp mã lỗi nào).
+     */
+    default java.util.Map<String, String[]> excelPendingRefs() { return java.util.Map.of(); }
+
+    /**
      * @param type          mã loại dữ liệu (khớp {@code ExcelEntityDescriptor.type()})
      * @param exportPerm    quyền xem để xuất; null = không xuất được
      * @param importPerm    quyền để nhập; null = không nhập được

@@ -3,7 +3,7 @@ package com.bosskin.service;
 import com.bosskin.entity.ShiftAssignment;
 import com.bosskin.entity.User;
 import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.UserHrmRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -21,7 +21,7 @@ import java.util.List;
 @Slf4j
 public class ShiftReminderScheduler {
 
-    private final UserRepository userRepository;
+    private final UserHrmRepository userRepository;
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final ShiftPushService shiftPushService;
     private final PushService pushService;

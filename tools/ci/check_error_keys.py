@@ -38,10 +38,17 @@ def main():
         with open(f, encoding='utf-8') as fh:
             keys.update(KEY.findall(fh.read()))
     keys -= EXAMPLES
+    vi = en = ''
+    # Lõi giữ mã lỗi dùng chung; mỗi app đăng ký thêm mã lỗi riêng (apps/*/lib/**/*_error_messages.dart)
     with open(os.path.join(ROOT, 'packages/bosskin_core/lib/core/utils/error_utils.dart'), encoding='utf-8') as fh:
         src = fh.read()
-    vi = section(src, 'const _viMessages', 'const _enMessages')
-    en = section(src, 'const _enMessages')
+    vi += section(src, 'const _viMessages', 'const _enMessages')
+    en += section(src, 'const _enMessages')
+    for f in glob.glob(os.path.join(ROOT, 'apps/*/lib/**/*_error_messages.dart'), recursive=True):
+        with open(f, encoding='utf-8') as fh:
+            src = fh.read()
+        vi += section(src, 'const hrmErrorMessagesVi', 'const hrmErrorMessagesEn')
+        en += section(src, 'const hrmErrorMessagesEn')
     missing = sorted(k for k in keys if not has(vi, k) or not has(en, k))
     if missing:
         print('Thiếu bản dịch mã lỗi (vi/en) trong error_utils.dart:')

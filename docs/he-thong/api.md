@@ -179,7 +179,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/roles` | ROLE_VIEW | `getAll` |
-| GET | `/api/v1/roles/permissions` | DASHBOARD_VIEW, SHIFT_VIEW, SHIFT_MANAGE | `getAllPermissions` |
+| GET | `/api/v1/roles/permissions` | DASHBOARD_VIEW | `getAllPermissions` |
 | GET | `/api/v1/roles/{id}/dept-scopes` | ROLE_MANAGE | `getDeptScopes` |
 | POST | `/api/v1/roles` | ROLE_MANAGE | `create` |
 | PUT | `/api/v1/roles/{id}` | ROLE_MANAGE | `update` |

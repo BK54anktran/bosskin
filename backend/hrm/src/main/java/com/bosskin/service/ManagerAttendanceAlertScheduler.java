@@ -11,7 +11,7 @@ import com.bosskin.i18n.AppText;
 import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.repository.LeaveRequestRepository;
 import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.UserHrmRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -53,7 +53,7 @@ public class ManagerAttendanceAlertScheduler {
 
     private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm");
 
-    private final UserRepository userRepository;
+    private final UserHrmRepository userRepository;
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final AttendanceRepository attendanceRepository;
     private final LeaveRequestRepository leaveRequestRepository;

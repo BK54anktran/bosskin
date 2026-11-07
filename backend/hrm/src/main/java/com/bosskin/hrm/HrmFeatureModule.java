@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -182,6 +183,24 @@ public class HrmFeatureModule implements FeatureModule {
     @Override
     public List<String> legacyModulesOf(Set<String> disabled) {
         return CompanyModules.ALL.stream().filter(m -> !disabled.contains(baseOf(m))).toList();
+    }
+
+    /** Tham chiếu mã do sheet trước cùng file nhập tạo (trước đây gắn cứng ở UniversalExcelService của lõi). */
+    @Override
+    public Map<String, String[]> excelPendingRefs() {
+        return Map.ofEntries(
+            Map.entry("error.employee.not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+            Map.entry("error.leaveGrant.leaveType_not_found|", new String[]{"excel.sheet.leave_type.list", "excel.col.leaveType.code"}),
+            Map.entry("error.assignment.invalid_shift|", new String[]{"excel.sheet.shift.list", "excel.col.shift.code"}),
+            Map.entry("error.work_location.not_found|", new String[]{"excel.sheet.work_location.list", "excel.col.workLocation.code"}),
+            Map.entry("error.grade.not_found|", new String[]{"excel.sheet.salary_grade.list", "excel.col.grade.code"}),
+            Map.entry("error.import.manager_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+            Map.entry("error.piece.product_missing|", new String[]{"excel.sheet.piece_product.list", "excel.col.pieceProduct.code"}),
+            Map.entry("error.contract.import_employee_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
+            Map.entry("error.contract.import_allowance_unknown|", new String[]{"excel.sheet.contract", "excel.col.contract.no"}),
+            Map.entry("error.kpi.set_missing|", new String[]{"excel.sheet.kpi_set.list", "excel.col.kpiSet.code"}),
+            Map.entry("error.time_band.code_not_found|", new String[]{"excel.sheet.time_band.list", "excel.col.timeBand.code"}),
+            Map.entry("~formula_variable_names", new String[]{"excel.sheet.formula_variable.list", "excel.col.variable.name"}));
     }
 
     /**
