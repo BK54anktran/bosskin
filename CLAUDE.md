@@ -80,6 +80,9 @@
      trong `Wrap` (mục cuối rớt dòng lẻ). Bố cục phải gọn ở cả 390 px lẫn desktop; không đặt chiều rộng cố định cho từng mục.
    - Dùng lại widget có sẵn (mục "Component & Widget"), không tự dựng kiểu mới khi đã có; xem màn tương tự trong app để giữ cùng phong cách.
    - Đổi thứ gì thì xoá luôn phần thừa đi kèm (khoá l10n, biến, import không còn dùng) — rồi sinh lại l10n bằng `flutter gen-l10n` nếu sửa `.arb`.
+9. **Web trước, APK/app di động để sau (chủ dự án đặt 07/11/2026).** Hiện chỉ làm và kiểm tra bản **web**. Không build / sửa / kiểm tra APK Android, không làm đóng gói app di động
+   (workflow job `apk`, ký khoá, `android/`, `file_picker`/`share_plus` bản di động…) trừ khi chủ dự án **nói rõ đến "app"** (APK / Android / iOS / app di động) trong lần đó.
+   Áp cho cả các app mới của hệ sinh thái (Bán hàng, Kho, Kế toán…): chỉ web. Thay đổi chạm code dùng chung vẫn phải giữ cho bản di động còn biên dịch được (không xoá nhánh `_io`/`_stub`), nhưng không cần dựng APK để kiểm.
 
 ## Chạy & quản lý server dev (khi chủ dự án yêu cầu)
 - Script ở `dev/` (Windows PowerShell): `dev\start.cmd [backend|frontend]`, `dev\status.cmd`, `dev\stop.cmd [-Force]`,
