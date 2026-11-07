@@ -84,6 +84,10 @@ jobs:
         working-directory: .
         run: python3 tools/ci/check_vi_literals.py
 
+      - name: Lõi không biết nhân sự (baseline chỉ được giảm)
+        working-directory: .
+        run: python3 tools/ci/check_core_purity.py
+
       - name: Danh mục tính năng công ty khớp backend (V26)
         working-directory: .
         run: python3 tools/ci/check_features.py
