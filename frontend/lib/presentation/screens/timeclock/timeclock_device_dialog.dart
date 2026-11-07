@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 
-import '../../../core/utils/company_currency_utils.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/timeclock_utils.dart';
 import '../../../data/models/timeclock.dart';
 import '../../../data/repositories/timeclock_repository.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/collapsible_card.dart';
-import '../../widgets/date_field.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/collapsible_card.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
 import 'timeclock_mapping_editor.dart';
 import 'timeclock_pull_editor.dart';
 import 'timeclock_token_dialog.dart';

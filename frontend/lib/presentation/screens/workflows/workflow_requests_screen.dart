@@ -1,20 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/workflow_utils.dart';
 import '../../../data/models/workflow.dart';
 import '../../../data/repositories/workflow_repository.dart';
-import '../../../data/services/auth_service.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/pagination_bar.dart';
-import '../../widgets/search_text_field.dart';
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'workflow_detail_dialog.dart';
 import 'workflow_form_dialog.dart';
 

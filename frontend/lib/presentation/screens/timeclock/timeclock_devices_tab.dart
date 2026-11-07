@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/timeclock_utils.dart';
 import '../../../data/models/timeclock.dart';
 import '../../../data/repositories/timeclock_repository.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/permission_guard.dart';
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'timeclock_device_dialog.dart';
 import 'timeclock_sync_log_dialog.dart';
 import 'timeclock_token_dialog.dart';

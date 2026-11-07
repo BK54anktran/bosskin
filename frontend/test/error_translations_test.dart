@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:bosskin/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Mọi mã lỗi backend ném ra ("error.module.reason") phải có bản dịch vi + en (CLAUDE.md, quy tắc đa ngôn ngữ).

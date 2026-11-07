@@ -1,12 +1,12 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../data/services/profile_service.dart';
+import 'package:bosskin_core/core/constants/app_constants.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/profile_service.dart';
 
 /// Chính sách mật khẩu — khớp backend `PasswordPolicy` (≥ 8 ký tự, có chữ và số).
 bool isStrongPassword(String pw) =>

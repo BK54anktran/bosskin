@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 import '../attendance_shared.dart';
 
 /// Lưới chấm công có cột đầu cố định.

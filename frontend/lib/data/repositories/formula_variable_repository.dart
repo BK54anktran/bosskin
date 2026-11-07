@@ -1,6 +1,6 @@
 import '../models/all_variable.dart';
 import '../models/formula_variable.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 class FormulaVariableRepository {
   final _api = ApiService.instance;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 /// Giá trị máy chủ trả thay cho nội dung đang được bảo vệ (khoá); gửi lại đúng dấu này = giữ giá trị đã lưu.
 const String protectedValueMark = '********';

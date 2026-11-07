@@ -4,13 +4,13 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/map/app_tile_layer.dart';
-import '../../core/utils/dialog_utils.dart';
-import '../../core/utils/error_utils.dart';
-import '../../core/utils/maps_link_utils.dart';
-import '../../data/repositories/geo_repository.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/map/app_tile_layer.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/maps_link_utils.dart';
+import 'package:bosskin_core/data/repositories/geo_repository.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 typedef LocationChanged = void Function(double? lat, double? lng, int radiusMeters);
 

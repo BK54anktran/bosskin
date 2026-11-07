@@ -1,4 +1,4 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 String attendanceMessage(AppLocalizations s, String? raw) {
   final value = raw?.trim();

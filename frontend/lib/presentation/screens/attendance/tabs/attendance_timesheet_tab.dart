@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/dialog_utils.dart';
-import '../../../../core/utils/error_utils.dart';
-import '../../../../core/utils/file_saver_utils.dart';
-import '../../../../core/utils/file_picker_excel_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/core/utils/file_picker_excel_utils.dart';
 import '../../../../data/models/attendance.dart';
-import '../../../../data/models/department_model.dart';
+import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../../data/models/employee.dart';
 import '../../../../data/repositories/attendance_repository.dart';
-import '../../../../data/repositories/company_setting_repository.dart';
+import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
 import '../../../../data/repositories/leave_repository.dart';
-import '../../../../core/utils/locale_utils.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/core/utils/locale_utils.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import '../../../widgets/open_maps_link.dart';
 import '../../../widgets/punch_detail_lines.dart';
 import '../../../widgets/punch_note_overlay.dart';
 import '../../../widgets/day_offset_text.dart';
-import '../../../../data/services/company_feature_service.dart';
-import '../../../../data/services/department_service.dart';
+import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin_core/data/services/department_service.dart';
 import '../../../widgets/department_picker_field.dart';
 import '../../../widgets/import_preview_dialog.dart';
 import '../attendance_shared.dart';
 import '../../../widgets/holiday_widgets.dart';
 import '../widgets/attendance_grid.dart';
-import '../../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 // ── Tab key ───────────────────────────────────────────────────────────────────
 

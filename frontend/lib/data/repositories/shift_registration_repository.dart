@@ -1,4 +1,4 @@
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Đăng ký lịch làm việc (V23): đợt, khung đăng ký, ca có sẵn để chọn.
 class RegRound {

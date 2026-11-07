@@ -1,27 +1,27 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/company_currency_utils.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/kpi_utils.dart';
 import '../../../data/models/kpi.dart';
 import '../../../data/repositories/kpi_repository.dart';
-import '../../../data/services/auth_service.dart';
-import '../../widgets/app_dropdown.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import '../../widgets/document_widgets.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/pagination_bar.dart';
-import '../../../data/models/department_model.dart';
-import '../../../data/services/department_service.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
+import 'package:bosskin_core/data/models/department_model.dart';
+import 'package:bosskin_core/data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';
 import '../../widgets/percent_ring.dart';
-import '../../widgets/search_text_field.dart';
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'kpi_entry_dialog.dart';
 
 /// Bản ghi + kết quả KPI theo kỳ: thẻ điểm từng người, bảng bản ghi trong khoảng ngày của kỳ.

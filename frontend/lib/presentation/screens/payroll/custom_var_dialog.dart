@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/all_variable.dart';
 import '../../../data/models/formula_variable.dart';
 import '../../../data/repositories/formula_variable_repository.dart';
 import 'salary_formula_tab.dart' show buildGroupedGlobalChips, buildSystemVarChips;
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 class CustomVarDialog extends StatefulWidget {
   final FormulaVariableRepository repo;

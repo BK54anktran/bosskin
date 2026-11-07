@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/company_currency_utils.dart';
-import '../../../core/utils/text_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 import '../../../data/models/payroll.dart';
 import '../../../data/repositories/payroll_repository.dart';
-import '../../../data/services/auth_service.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import '../../widgets/payslip_tax_info.dart';
 
 NumberFormat get _currFmt2 => moneyNumberFormat();

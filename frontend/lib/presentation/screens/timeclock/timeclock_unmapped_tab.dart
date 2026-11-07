@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/timeclock_utils.dart';
 import '../../../data/models/timeclock.dart';
 import '../../../data/repositories/timeclock_repository.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/empty_state.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import 'timeclock_assign_dialog.dart';
 
 /// Tab "Mã chưa gán" (V59): mã người dùng trên máy chưa gán cho nhân viên; gán xong các lượt quẹt được ghi vào công.

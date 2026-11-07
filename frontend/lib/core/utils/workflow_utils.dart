@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 import '../../data/models/workflow.dart';
-import '../theme/app_theme.dart';
-import 'text_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 
 /// Nhãn / màu dùng chung cho quy trình tự tạo (V52).
 String workflowStatusLabel(AppLocalizations s, String status) => switch (status) {

@@ -1,12 +1,12 @@
 import '../../widgets/view_range_dropdown.dart';
-import '../../../core/utils/locale_utils.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/core/utils/locale_utils.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/text_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 import '../../../data/models/work_shift.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
@@ -14,14 +14,14 @@ import '../../widgets/work_location_dropdown.dart';
 import 'work_location_bulk_dialog.dart';
 import 'work_location_form_dialog.dart';
 import '../../../data/models/employee.dart';
-import '../../../data/repositories/company_setting_repository.dart';
+import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
 import '../../../data/models/work_calendar.dart';
 import '../../../data/repositories/work_calendar_repository.dart';
-import '../../../data/services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 import '../../widgets/holiday_widgets.dart';
-import '../../../data/services/auth_service.dart';
-import '../../widgets/pagination_bar.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 // ── Layout constants ─────────────────────────────────────────────────────────
 const double _nameW = 200.0;

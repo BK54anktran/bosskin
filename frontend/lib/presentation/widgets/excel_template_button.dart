@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/error_utils.dart';
-import '../../core/utils/file_saver_utils.dart';
-import '../../data/services/api_service.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Nút "Tải file mẫu" đặt cạnh "Nhập Excel": tải file mẫu nhập (GET [path], chỉ tiêu đề cột nhập + sheet Hướng dẫn)
 /// do backend sinh từ chính danh sách cột nhập. Bọc trong PermissionGuard cùng quyền với nút nhập.

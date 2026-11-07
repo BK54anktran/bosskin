@@ -1,4 +1,4 @@
-import 'package:bosskin/core/utils/company_identity_utils.dart';
+import 'package:bosskin_core/core/utils/company_identity_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

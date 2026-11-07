@@ -1,4 +1,4 @@
-# Bản web BossKin — build Flutter web TỪ MÃ NGUỒN rồi phục vụ bằng Nginx (docker build -f Dockerfile.build .).
+# Bản web BossKin — build Flutter web TỪ MÃ NGUỒN rồi phục vụ bằng Nginx (chạy TỪ GỐC REPO: docker build -f frontend/Dockerfile.build .).
 # Bản mặc định (Dockerfile) tải gói web CI đã build sẵn; dùng file này khi cần build tại chỗ, không qua GitHub.
 # Địa chỉ backend: đặt biến môi trường API_HOST cho container lúc chạy (ghi vào env.js, không cần build lại);
 # hoặc truyền --build-arg API_HOST=... để gắn cứng lúc build.
@@ -12,16 +12,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends git curl unzip 
 ENV PATH=/flutter/bin:$PATH
 RUN flutter config --no-analytics && flutter precache --web
 ARG API_HOST=
-WORKDIR /app
-COPY pubspec.yaml pubspec.lock* ./
+WORKDIR /src
+# Gói dùng chung nằm ngoài frontend/ (pubspec trỏ ../packages/bosskin_core) nên context phải là gốc repo
+COPY packages ./packages
+COPY frontend/pubspec.yaml frontend/pubspec.lock* ./frontend/
+WORKDIR /src/frontend
 RUN flutter pub get
-COPY . .
+COPY frontend/ .
 RUN flutter build web --release --pwa-strategy=none --dart-define=API_HOST=$API_HOST
 
 FROM nginx:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY docker/40-env.sh /docker-entrypoint.d/40-env.sh
+COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+COPY frontend/docker/40-env.sh /docker-entrypoint.d/40-env.sh
 RUN chmod +x /docker-entrypoint.d/40-env.sh
-COPY --from=build /app/build/web /usr/share/nginx/html
+COPY --from=build /src/frontend/build/web /usr/share/nginx/html
 ENV API_HOST=
 EXPOSE 8080 3000

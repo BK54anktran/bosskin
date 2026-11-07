@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:bosskin/l10n/app_localizations.dart';
-import '../../core/theme/app_theme.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 
 /// Giờ kèm chú thích nhỏ "+N" phía trên khi giờ đó lệch ngày công (vd. ca đêm vào 22:00, ra 06:00 hôm sau → "+1").
 /// [dayOffset] = số ngày giờ đó cách ngày công: 0 = cùng ngày (không hiện gì), 1 = hôm sau, -1 = hôm trước.

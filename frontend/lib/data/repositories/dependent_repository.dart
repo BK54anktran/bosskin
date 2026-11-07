@@ -1,5 +1,5 @@
 import '../models/dependent.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Bước M — /dependents: người phụ thuộc của nhân viên.
 class DependentRepository {

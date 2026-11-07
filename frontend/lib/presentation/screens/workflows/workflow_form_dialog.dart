@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/file_picker_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_picker_utils.dart';
 import '../../../data/models/workflow.dart';
 import '../../../data/repositories/workflow_repository.dart';
-import '../../widgets/date_field.dart';
-import '../../widgets/searchable_select_field.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/searchable_select_field.dart';
 
 /// Điền và gửi đơn theo mẫu (hoặc sửa và gửi lại khi được yêu cầu bổ sung). Trả true khi đã gửi.
 class WorkflowFormDialog extends StatefulWidget {

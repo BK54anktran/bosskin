@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/work_location_utils.dart';
 import '../../data/models/work_location.dart';
-import '../../l10n/app_localizations.dart';
-import 'app_dropdown.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 
 /// Chọn địa điểm làm việc (V35). [allowNone] thêm lựa chọn "Không gắn địa điểm" (giá trị null).
 /// [onCreate] khác null → thêm mục "Thêm địa điểm" cuối danh sách: gọi [onCreate] (hộp tạo địa điểm), địa điểm vừa tạo

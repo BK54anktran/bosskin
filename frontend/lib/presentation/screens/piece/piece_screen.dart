@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
 import 'piece_entries_tab.dart';
 import 'piece_products_tab.dart';
 

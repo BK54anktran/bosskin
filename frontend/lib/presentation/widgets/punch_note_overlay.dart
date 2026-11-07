@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'attendance_location_chip.dart';
 
 /// Ô giờ vào / ra có ghi chú (V37) / vị trí lúc tự chấm / giờ sửa tay: bấm vào CẢ Ô mở popup chi tiết (ghi chú + bản đồ + nút sang

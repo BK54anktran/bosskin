@@ -18,6 +18,7 @@ on:
     branches: [main]
     paths:
       - 'frontend/**'
+      - 'packages/**'
       - 'tools/ci/**'
       - 'backend/src/main/java/com/bosskin/core/CompanyFeatures.java'
       - 'backend/src/main/java/com/bosskin/core/FeatureRoutes.java'
@@ -25,6 +26,7 @@ on:
   pull_request:
     paths:
       - 'frontend/**'
+      - 'packages/**'
       - 'tools/ci/**'
       - 'backend/src/main/java/com/bosskin/core/CompanyFeatures.java'
       - 'backend/src/main/java/com/bosskin/core/FeatureRoutes.java'
@@ -69,6 +71,12 @@ jobs:
 
       - name: Analyze (chặn lỗi)
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Analyze gói dùng chung bosskin_core (chặn lỗi)
+        working-directory: packages/bosskin_core
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Chuỗi tiếng Việt viết cứng
         working-directory: .

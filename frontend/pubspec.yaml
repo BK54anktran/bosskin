@@ -10,6 +10,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Phần dùng chung của các app BossKin (đăng nhập, API, theme, l10n, widget chung)
+  bosskin_core:
+    path: ../packages/bosskin_core
+
   # State management
   flutter_riverpod: ^2.5.1
   riverpod_annotation: ^2.3.5
@@ -91,7 +95,6 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
-  generate: true
   assets:
     - assets/images/
     - assets/icons/

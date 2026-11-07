@@ -1,5 +1,5 @@
 import '../models/attendance.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 import 'shift_plan_repository.dart';
 
 /// Bước K — đơn của cấp dưới trực tiếp chờ quản lý duyệt.

@@ -1,11 +1,11 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/services/auth_service.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
 
 /// Bước C — bước 2 khi đăng nhập: nhập mã 2FA, hoặc cài 2FA lần đầu khi bị buộc
 /// (system admin; quản trị công ty khi công ty bắt buộc). Trả true khi đăng nhập xong.

@@ -1,4 +1,4 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 /// Nhãn hiển thị cho mã quyền / module — dùng chung cho mọi màn phân quyền.
 /// Thêm quyền mới ở backend thì thêm vào đây (một chỗ duy nhất).

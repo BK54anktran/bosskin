@@ -1,12 +1,12 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 import '../../data/models/work_calendar.dart';
-import 'app_dropdown.dart';
-import 'status_badge.dart';
-import '../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 /// Ngày lễ dùng chung cho tab "Lịch làm việc" (công ty) và tab "Ngày lễ mẫu" (system admin).
 

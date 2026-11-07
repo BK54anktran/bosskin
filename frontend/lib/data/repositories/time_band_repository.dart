@@ -1,5 +1,5 @@
 import '../models/time_band.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Khung giờ tính công + đơn giá theo khung của bậc lương (V38).
 class TimeBandRepository {

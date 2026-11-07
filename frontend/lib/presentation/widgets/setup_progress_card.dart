@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/constants/app_constants.dart';
+import 'package:bosskin_core/core/constants/app_constants.dart';
 import '../../core/navigation/nav_access.dart';
-import '../../core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 import '../../data/models/setup_progress.dart';
 import '../../data/repositories/setup_repository.dart';
-import '../../data/services/auth_service.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 /// Thẻ tiến độ Thiết lập nhanh ở màn Tổng quan: chỉ hiện cho người dùng được vào Thiết lập nhanh khi công ty còn bước chưa xong
 /// và chưa bấm "Ẩn" (nhớ theo máy, theo công ty).

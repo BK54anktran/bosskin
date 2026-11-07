@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'time_band_section.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/services/company_feature_service.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/company_feature_service.dart';
 import '../../../data/services/team_approval_service.dart';
-import '../../../data/repositories/company_setting_repository.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/collapsible_card.dart';
+import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/collapsible_card.dart';
 import '../../widgets/location_picker_field.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import 'work_calendar_tab.dart';
 
 /// Cài đặt công ty: tab "Chung" (quyền COMPANY_SETTING_VIEW) và "Lịch làm việc" (CALENDAR_VIEW, bước J).

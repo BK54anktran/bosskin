@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
 
 import 'payroll_screen.dart';
 import 'salary_grade_tab.dart';
 import 'salary_formula_tab.dart';
 import 'variables_tab.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 class PayrollTabScreen extends StatefulWidget {
   const PayrollTabScreen({super.key});

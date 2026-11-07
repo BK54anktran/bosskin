@@ -1,9 +1,9 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/models/kpi.dart';
-import 'company_currency_utils.dart';
-import 'text_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 
 String kpiTypeLabel(AppLocalizations s, String type) => switch (type) {
       'NUMBER' => s.kpiTypeNumber,

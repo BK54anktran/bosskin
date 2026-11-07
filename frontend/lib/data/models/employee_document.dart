@@ -1,4 +1,4 @@
-import '../../core/utils/default_text_utils.dart';
+import 'package:bosskin_core/core/utils/default_text_utils.dart';
 const _defaultDocTypeCodes = {'CCCD', 'SYLL', 'BANG_CAP', 'CHUNG_CHI', 'HD_DA_KY', 'KHAM_SK'};
 
 /// Bước N — loại tài liệu nhân sự do công ty cấu hình.

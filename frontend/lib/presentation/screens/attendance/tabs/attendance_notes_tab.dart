@@ -2,18 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/company_currency_utils.dart';
-import '../../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../../data/models/punch_note.dart';
 import '../../../../data/repositories/attendance_repository.dart';
-import '../../../widgets/date_field.dart';
-import '../../../widgets/empty_state.dart';
-import '../../../widgets/pagination_bar.dart';
-import '../../../widgets/search_text_field.dart';
-import '../../../widgets/status_badge.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 
 /// Tab "Ghi chú" ở Chấm công: các ghi chú nhân viên nhập lúc chấm vào / ra, lọc theo khoảng ngày và tên / mã nhân viên.
 class AttendanceNotesTab extends StatefulWidget {

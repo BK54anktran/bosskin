@@ -1,8 +1,8 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/theme_controller.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/theme_controller.dart';
 
 /// Bước F — mục "Giao diện" ở Hồ sơ: theo hệ thống / sáng / tối (lưu trên máy này).
 class AppearanceCard extends StatelessWidget {

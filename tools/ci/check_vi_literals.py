@@ -16,11 +16,13 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LIB = os.path.join(ROOT, 'frontend', 'lib')
+CORE_LIB = os.path.join(ROOT, 'packages', 'bosskin_core', 'lib')   # phần dùng chung (tách 11/2026)
+LIBS = [LIB, CORE_LIB]
 BASELINE = os.path.join(os.path.dirname(__file__), 'vi_literals_baseline.json')
 
 # Bảng dịch hợp lệ — được phép chứa tiếng Việt
-EXCLUDE_DIRS = {os.path.join(LIB, 'l10n')}
-EXCLUDE_FILES = {os.path.join(LIB, 'core', 'utils', 'error_utils.dart')}
+EXCLUDE_DIRS = {os.path.join(LIB, 'l10n'), os.path.join(CORE_LIB, 'l10n')}
+EXCLUDE_FILES = {os.path.join(CORE_LIB, 'core', 'utils', 'error_utils.dart')}
 
 VI = re.compile('[À-ỹĐđ]')
 # Chuỗi Dart: '...', "...", r'...', '''...''', """...""" (không xét lồng ${} phức tạp — đủ cho mục đích đếm)
@@ -57,7 +59,7 @@ def literals(path: str):
 
 def scan():
     result = {}
-    for dp, dirs, files in os.walk(LIB):
+    for dp, dirs, files in (t for base in LIBS for t in os.walk(base)):
         if any(dp == d or dp.startswith(d + os.sep) for d in EXCLUDE_DIRS):
             continue
         for f in files:

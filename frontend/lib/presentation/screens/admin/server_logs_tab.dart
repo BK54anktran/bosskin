@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/file_saver_utils.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/search_text_field.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 
 /// Tab "Nhật ký máy chủ" ở trang system admin: tải file log và tìm bản ghi theo mã request / chữ bất kỳ.
 class ServerLogsTab extends StatefulWidget {

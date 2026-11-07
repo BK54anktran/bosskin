@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/labor_contract.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Bước L — /contracts: hợp đồng, phụ lục, cần gia hạn, xuất / nhập Excel.
 class ContractRepository {

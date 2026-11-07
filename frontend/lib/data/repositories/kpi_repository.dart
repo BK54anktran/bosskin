@@ -5,7 +5,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../models/employee_document.dart';
 import '../models/kpi.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 import 'document_repository.dart';
 
 /// KPI tuỳ biến (V65): /kpi/sets, /kpi/assignments, /kpi/entries, /kpi/files.

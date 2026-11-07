@@ -116,6 +116,11 @@
   Bản web đọc địa chỉ API lúc chạy: biến `API_HOST` của container Nginx → `env.js` → `window.BOSSKIN_API_HOST` (`core/config/runtime_host*.dart`).
 
 ## Cấu trúc thư mục
+Phần FE dùng chung đã tách ra gói `packages/bosskin_core/` (07/11/2026, giai đoạn 1 của `docs/thiet-ke/he-sinh-thai.md`): `core/{config,constants,localization,map,navigation,theme}`,
+`core/utils` (error, dialog, text, locale, time_input, company_*, file_*, maps_link, permission_labels…), `data/services` (api, auth, company_feature, device, notification, profile, department, position),
+`data/models` (app_user, role, department*), `data/repositories` (upload, geo, notification, company_setting), một số widget chung và **toàn bộ `l10n/`** (arb + `AppLocalizations`; `flutter gen-l10n` chạy trong gói).
+Import trong app: `package:bosskin_core/<đường dẫn cũ trong lib>`. File mới dùng chung nhiều app → vào gói; đặc thù nhân sự → ở `frontend/lib`. Gói **không được** import ngược `frontend/` (CI analyze từng gói).
+Chuỗi l10n, `error_utils.dart`, `company_feature_utils.dart` nay nằm ở `packages/bosskin_core/lib/…` (các script `tools/ci/check_*.py` đã trỏ theo).
 ```
 frontend/lib/
   data/models/              # Dart model classes (fromJson)

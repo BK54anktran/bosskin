@@ -1,5 +1,5 @@
 import '../models/piece.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Lương theo sản phẩm (V68): /piece/products, /piece/entries, /piece/employees.
 class PieceRepository {
