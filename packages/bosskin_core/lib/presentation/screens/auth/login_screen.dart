@@ -12,7 +12,9 @@ import 'package:bosskin_core/data/services/auth_service.dart';
 import 'two_factor_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  /// Đường dẫn của app chủ để vào sau khi đăng nhập (mỗi app một màn đầu)
+  final String homeRoute;
+  const LoginScreen({super.key, this.homeRoute = AppRoutes.dashboard});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -84,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } else {
         await prefs.remove(_savedEmailKey);
       }
-      if (mounted) context.go(AppRoutes.dashboard);
+      if (mounted) context.go(widget.homeRoute);
     } catch (e) {
       if (!mounted) return;
       final s = AppLocalizations.of(context);
