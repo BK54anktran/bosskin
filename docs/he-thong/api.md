@@ -8,6 +8,15 @@
 |---|---|---|
 | [AuditLogController](#auditlogcontroller) | `/` | 2 |
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
+| [AuthController](#authcontroller) | `/` | 10 |
+| [CompanyController](#companycontroller) | `/admin/companies` | 6 |
+| [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
+| [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
+| [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
+| [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
+| [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
+| [TwoFactorController](#twofactorcontroller) | `/` | 6 |
+| [UserController](#usercontroller) | `/api/v1/users` | 11 |
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
@@ -15,12 +24,9 @@
 | [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 27 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
-| [AuthController](#authcontroller) | `/` | 10 |
-| [CompanyController](#companycontroller) | `/admin/companies` | 6 |
 | [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
 | [ContractController](#contractcontroller) | `/api/v1/contracts` | 15 |
 | [DashboardController](#dashboardcontroller) | `/api/v1/dashboard` | 5 |
-| [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
 | [DependentController](#dependentcontroller) | `/api/v1/dependents` | 5 |
 | [DocumentController](#documentcontroller) | `/` | 18 |
 | [EmployeeController](#employeecontroller) | `/api/v1/employees` | 11 |
@@ -33,21 +39,17 @@
 | [KpiController](#kpicontroller) | `/api/v1/kpi` | 19 |
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
-| [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 10 |
 | [PieceController](#piececontroller) | `/api/v1/piece` | 14 |
-| [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 12 |
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
-| [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
 | [SalaryGradeController](#salarygradecontroller) | `/api/v1/salary-grades` | 4 |
 | [SalaryHistoryController](#salaryhistorycontroller) | `/api/v1/salary-histories` | 4 |
 | [SetupController](#setupcontroller) | `/api/v1/setup` | 2 |
 | [ShiftPlanController](#shiftplancontroller) | `/` | 12 |
 | [ShiftRegistrationController](#shiftregistrationcontroller) | `/` | 13 |
-| [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
@@ -55,10 +57,8 @@
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
-| [TwoFactorController](#twofactorcontroller) | `/` | 6 |
 | [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 10 |
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
-| [UserController](#usercontroller) | `/api/v1/users` | 11 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
 | [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 20 |
@@ -81,6 +81,134 @@
 |---|---|---|---|
 | GET | `/api/v1/login-events` | AUDIT_VIEW | `companyEvents` |
 | GET | `/admin/login-events` | SYSTEM_ADMIN | `systemEvents` |
+
+## AuthController
+
+`backend/core/src/main/java/com/bosskin/controller/AuthController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| POST | `/api/v1/auth/login` | — | `login` |
+| POST | `/api/v1/auth/refresh` | — | `refresh` |
+| POST | `/api/v1/auth/logout` | — | `logout` |
+| POST | `/admin/auth/login` | — | `systemLogin` |
+| POST | `/api/v1/auth/2fa/verify` | — | `verify2fa` |
+| POST | `/api/v1/auth/2fa/setup` | — | `setup2fa` |
+| POST | `/api/v1/auth/2fa/enable` | — | `enable2fa` |
+| POST | `/admin/auth/2fa/verify` | — | `verifySystem2fa` |
+| POST | `/admin/auth/2fa/setup` | — | `setupSystem2fa` |
+| POST | `/admin/auth/2fa/enable` | — | `enableSystem2fa` |
+
+## CompanyController
+
+`backend/core/src/main/java/com/bosskin/controller/CompanyController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/companies` | SYSTEM_ADMIN | `getAll` |
+| GET | `/admin/companies/{id}` | SYSTEM_ADMIN | `getById` |
+| POST | `/admin/companies` | SYSTEM_ADMIN | `create` |
+| PUT | `/admin/companies/{id}` | SYSTEM_ADMIN | `update` |
+| PATCH | `/admin/companies/{id}/toggle-active` | SYSTEM_ADMIN | `toggleActive` |
+| POST | `/admin/companies/{id}/impersonate` | SYSTEM_ADMIN | `impersonate` |
+
+## DepartmentController
+
+`backend/core/src/main/java/com/bosskin/controller/DepartmentController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/departments` | DEPARTMENT_VIEW | `getTree` |
+| GET | `/api/v1/departments/export` | DEPARTMENT_VIEW | `export` |
+| POST | `/api/v1/departments/positions/preview-import` | DEPARTMENT_MANAGE | `previewImportPositions` |
+| POST | `/api/v1/departments/positions/import` | DEPARTMENT_MANAGE | `importPositions` |
+| POST | `/api/v1/departments/preview-import` | DEPARTMENT_MANAGE | `previewImport` |
+| POST | `/api/v1/departments/import` | DEPARTMENT_MANAGE | `importExcel` |
+| GET | `/api/v1/departments/flat` | DEPARTMENT_VIEW | `getFlat` |
+| POST | `/api/v1/departments` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `create` |
+| PUT | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `update` |
+| DELETE | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `delete` |
+
+## NotificationController
+
+`backend/core/src/main/java/com/bosskin/controller/NotificationController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/notifications` | — | `list` |
+| GET | `/api/v1/notifications/unread-count` | — | `unread` |
+| POST | `/api/v1/notifications/read-all` | — | `readAll` |
+| POST | `/api/v1/notifications/{id}/read` | — | `read` |
+| DELETE | `/api/v1/notifications/{id}` | — | `delete` |
+| DELETE | `/api/v1/notifications` | — | `clear` |
+
+## PositionController
+
+`backend/core/src/main/java/com/bosskin/controller/PositionController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/positions` | DEPARTMENT_VIEW | `getAll` |
+| POST | `/api/v1/positions` | POSITION_MANAGE, DEPARTMENT_VIEW | `create` |
+| PUT | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `update` |
+| DELETE | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `delete` |
+
+## RoleController
+
+`backend/core/src/main/java/com/bosskin/controller/RoleController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/roles` | ROLE_VIEW | `getAll` |
+| GET | `/api/v1/roles/permissions` | DASHBOARD_VIEW, SHIFT_VIEW, SHIFT_MANAGE | `getAllPermissions` |
+| GET | `/api/v1/roles/{id}/dept-scopes` | ROLE_MANAGE | `getDeptScopes` |
+| POST | `/api/v1/roles` | ROLE_MANAGE | `create` |
+| PUT | `/api/v1/roles/{id}` | ROLE_MANAGE | `update` |
+| PUT | `/api/v1/roles/{id}/permissions` | ROLE_MANAGE | `updatePermissions` |
+| DELETE | `/api/v1/roles/{id}` | ROLE_MANAGE | `delete` |
+
+## SystemAdminController
+
+`backend/core/src/main/java/com/bosskin/controller/SystemAdminController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/system-admins` | SYSTEM_ADMIN | `list` |
+| POST | `/admin/system-admins` | SYSTEM_ADMIN | `create` |
+| PATCH | `/admin/system-admins/{id}/enabled` | SYSTEM_ADMIN | `enabled` |
+| POST | `/admin/system-admins/{id}/reset-password` | SYSTEM_ADMIN | `resetPassword` |
+| POST | `/admin/system-admins/{id}/reset-2fa` | SYSTEM_ADMIN | `reset2fa` |
+
+## TwoFactorController
+
+`backend/core/src/main/java/com/bosskin/controller/TwoFactorController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/profile/2fa` | ROLE_MANAGE | `status` |
+| POST | `/api/v1/profile/2fa/setup` | — | `setup` |
+| POST | `/api/v1/profile/2fa/enable` | — | `enable` |
+| POST | `/api/v1/profile/2fa/disable` | ROLE_MANAGE | `disable` |
+| DELETE | `/api/v1/users/{id}/2fa` | USER_MANAGE | `reset` |
+| PUT | `/admin/companies/{id}/require-admin-2fa` | SYSTEM_ADMIN | `requireAdmin2fa` |
+
+## UserController
+
+`backend/core/src/main/java/com/bosskin/controller/UserController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/users` | USER_MANAGE | `listUsers` |
+| POST | `/api/v1/users/{id}/reset-password` | USER_MANAGE | `resetPassword` |
+| POST | `/api/v1/users/by-employee/{employeeId}/reset-password` | USER_MANAGE | `resetPasswordByEmployee` |
+| POST | `/api/v1/users/initial-passwords` | USER_MANAGE | `issueInitialPasswords` |
+| POST | `/api/v1/users` | USER_MANAGE | `createUser` |
+| POST | `/api/v1/users/sync-from-employees` | USER_MANAGE | `syncFromEmployees` |
+| PUT | `/api/v1/users/{id}/roles` | USER_MANAGE | `updateRoles` |
+| PUT | `/api/v1/users/{id}/permissions` | USER_MANAGE | `updateDirectPermissions` |
+| GET | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `getDeptScopes` |
+| PUT | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `updateDeptScopes` |
+| PATCH | `/api/v1/users/{id}/enabled` | USER_MANAGE | `setEnabled` |
 
 ## AdminLogController
 
@@ -179,36 +307,6 @@
 | PUT | `/api/v1/attendance-requests/{id}/cancel` | ATTENDANCE_SELF hoặc ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `cancel` |
 | PUT | `/api/v1/attendance-requests/{id}/applied` | ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `toggleApplied` |
 
-## AuthController
-
-`backend/hrm/src/main/java/com/bosskin/controller/AuthController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| POST | `/api/v1/auth/login` | — | `login` |
-| POST | `/api/v1/auth/refresh` | — | `refresh` |
-| POST | `/api/v1/auth/logout` | — | `logout` |
-| POST | `/admin/auth/login` | — | `systemLogin` |
-| POST | `/api/v1/auth/2fa/verify` | — | `verify2fa` |
-| POST | `/api/v1/auth/2fa/setup` | — | `setup2fa` |
-| POST | `/api/v1/auth/2fa/enable` | — | `enable2fa` |
-| POST | `/admin/auth/2fa/verify` | — | `verifySystem2fa` |
-| POST | `/admin/auth/2fa/setup` | — | `setupSystem2fa` |
-| POST | `/admin/auth/2fa/enable` | — | `enableSystem2fa` |
-
-## CompanyController
-
-`backend/hrm/src/main/java/com/bosskin/controller/CompanyController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/companies` | SYSTEM_ADMIN | `getAll` |
-| GET | `/admin/companies/{id}` | SYSTEM_ADMIN | `getById` |
-| POST | `/admin/companies` | SYSTEM_ADMIN | `create` |
-| PUT | `/admin/companies/{id}` | SYSTEM_ADMIN | `update` |
-| PATCH | `/admin/companies/{id}/toggle-active` | SYSTEM_ADMIN | `toggleActive` |
-| POST | `/admin/companies/{id}/impersonate` | SYSTEM_ADMIN | `impersonate` |
-
 ## CompanySettingController
 
 `backend/hrm/src/main/java/com/bosskin/controller/CompanySettingController.java`
@@ -251,23 +349,6 @@
 | GET | `/api/v1/dashboard/kpi` | DASHBOARD_VIEW | `getKpi` |
 | GET | `/api/v1/dashboard/risks` | DASHBOARD_VIEW | `getRisks` |
 | GET | `/api/v1/dashboard/range` | DASHBOARD_VIEW | `getRangeDashboard` |
-
-## DepartmentController
-
-`backend/hrm/src/main/java/com/bosskin/controller/DepartmentController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/departments` | DEPARTMENT_VIEW | `getTree` |
-| GET | `/api/v1/departments/export` | DEPARTMENT_VIEW | `export` |
-| POST | `/api/v1/departments/positions/preview-import` | DEPARTMENT_MANAGE | `previewImportPositions` |
-| POST | `/api/v1/departments/positions/import` | DEPARTMENT_MANAGE | `importPositions` |
-| POST | `/api/v1/departments/preview-import` | DEPARTMENT_MANAGE | `previewImport` |
-| POST | `/api/v1/departments/import` | DEPARTMENT_MANAGE | `importExcel` |
-| GET | `/api/v1/departments/flat` | DEPARTMENT_VIEW | `getFlat` |
-| POST | `/api/v1/departments` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `create` |
-| PUT | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `update` |
-| DELETE | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `delete` |
 
 ## DependentController
 
@@ -457,19 +538,6 @@
 |---|---|---|---|
 | GET | `/api/v1/map-tiles/{z}/{x}/{y}.png` | — | `tile` |
 
-## NotificationController
-
-`backend/hrm/src/main/java/com/bosskin/controller/NotificationController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/notifications` | — | `list` |
-| GET | `/api/v1/notifications/unread-count` | — | `unread` |
-| POST | `/api/v1/notifications/read-all` | — | `readAll` |
-| POST | `/api/v1/notifications/{id}/read` | — | `read` |
-| DELETE | `/api/v1/notifications/{id}` | — | `delete` |
-| DELETE | `/api/v1/notifications` | — | `clear` |
-
 ## PayrollController
 
 `backend/hrm/src/main/java/com/bosskin/controller/PayrollController.java`
@@ -507,17 +575,6 @@
 | POST | `/api/v1/piece/entries/{id}/approve` | — | `approve` |
 | POST | `/api/v1/piece/entries/{id}/reject` | — | `reject` |
 | POST | `/api/v1/piece/entries/approve-bulk` | — | `approveBulk` |
-
-## PositionController
-
-`backend/hrm/src/main/java/com/bosskin/controller/PositionController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/positions` | DEPARTMENT_VIEW | `getAll` |
-| POST | `/api/v1/positions` | POSITION_MANAGE, DEPARTMENT_VIEW | `create` |
-| PUT | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `update` |
-| DELETE | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `delete` |
 
 ## ProfileController
 
@@ -564,20 +621,6 @@
 | GET | `/api/v1/reports/yearly-overview` | PAYROLL_VIEW, EMPLOYEE_VIEW, LEAVE_VIEW, REPORT_VIEW | `yearlyOverview` |
 | GET | `/api/v1/reports/leave-balance` | LEAVE_VIEW, REPORT_VIEW | `leaveBalance` |
 | GET | `/api/v1/reports/leave-usage` | LEAVE_VIEW, REPORT_VIEW | `leaveUsage` |
-
-## RoleController
-
-`backend/hrm/src/main/java/com/bosskin/controller/RoleController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/roles` | ROLE_VIEW | `getAll` |
-| GET | `/api/v1/roles/permissions` | DASHBOARD_VIEW, SHIFT_VIEW, SHIFT_MANAGE | `getAllPermissions` |
-| GET | `/api/v1/roles/{id}/dept-scopes` | ROLE_MANAGE | `getDeptScopes` |
-| POST | `/api/v1/roles` | ROLE_MANAGE | `create` |
-| PUT | `/api/v1/roles/{id}` | ROLE_MANAGE | `update` |
-| PUT | `/api/v1/roles/{id}/permissions` | ROLE_MANAGE | `updatePermissions` |
-| DELETE | `/api/v1/roles/{id}` | ROLE_MANAGE | `delete` |
 
 ## SalaryFormulaController
 
@@ -660,18 +703,6 @@
 | GET | `/api/v1/shift-registrations/self/rounds` | SHIFT_REGISTRATION_SELF | `myRounds` |
 | GET | `/api/v1/shift-registrations/self/rounds/{id}` | SHIFT_REGISTRATION_SELF | `myRound` |
 | PUT | `/api/v1/shift-registrations/self/rounds/{id}` | SHIFT_REGISTRATION_SELF | `saveMine` |
-
-## SystemAdminController
-
-`backend/hrm/src/main/java/com/bosskin/controller/SystemAdminController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/system-admins` | SYSTEM_ADMIN | `list` |
-| POST | `/admin/system-admins` | SYSTEM_ADMIN | `create` |
-| PATCH | `/admin/system-admins/{id}/enabled` | SYSTEM_ADMIN | `enabled` |
-| POST | `/admin/system-admins/{id}/reset-password` | SYSTEM_ADMIN | `resetPassword` |
-| POST | `/admin/system-admins/{id}/reset-2fa` | SYSTEM_ADMIN | `reset2fa` |
 
 ## TaxPolicyController
 
@@ -761,19 +792,6 @@
 | GET | `/api/v1/public/trial-signups/domain-check` | — | `domainCheck` |
 | POST | `/api/v1/public/trial-signups/activate` | — | `activate` |
 
-## TwoFactorController
-
-`backend/hrm/src/main/java/com/bosskin/controller/TwoFactorController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/profile/2fa` | ROLE_MANAGE | `status` |
-| POST | `/api/v1/profile/2fa/setup` | — | `setup` |
-| POST | `/api/v1/profile/2fa/enable` | — | `enable` |
-| POST | `/api/v1/profile/2fa/disable` | ROLE_MANAGE | `disable` |
-| DELETE | `/api/v1/users/{id}/2fa` | USER_MANAGE | `reset` |
-| PUT | `/admin/companies/{id}/require-admin-2fa` | SYSTEM_ADMIN | `requireAdmin2fa` |
-
 ## UniversalExcelController
 
 `backend/hrm/src/main/java/com/bosskin/controller/UniversalExcelController.java`
@@ -799,24 +817,6 @@
 |---|---|---|---|
 | POST | `/api/v1/upload/image` | — | `uploadImage` |
 | POST | `/api/v1/upload/document` | — | `uploadDocument` |
-
-## UserController
-
-`backend/hrm/src/main/java/com/bosskin/controller/UserController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/users` | USER_MANAGE | `listUsers` |
-| POST | `/api/v1/users/{id}/reset-password` | USER_MANAGE | `resetPassword` |
-| POST | `/api/v1/users/by-employee/{employeeId}/reset-password` | USER_MANAGE | `resetPasswordByEmployee` |
-| POST | `/api/v1/users/initial-passwords` | USER_MANAGE | `issueInitialPasswords` |
-| POST | `/api/v1/users` | USER_MANAGE | `createUser` |
-| POST | `/api/v1/users/sync-from-employees` | USER_MANAGE | `syncFromEmployees` |
-| PUT | `/api/v1/users/{id}/roles` | USER_MANAGE | `updateRoles` |
-| PUT | `/api/v1/users/{id}/permissions` | USER_MANAGE | `updateDirectPermissions` |
-| GET | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `getDeptScopes` |
-| PUT | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `updateDeptScopes` |
-| PATCH | `/api/v1/users/{id}/enabled` | USER_MANAGE | `setEnabled` |
 
 ## WorkCalendarController
 
