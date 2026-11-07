@@ -66,7 +66,7 @@
 
 ## AuditLogController
 
-`backend/hrm/src/main/java/com/bosskin/audit/AuditLogController.java`
+`backend/core/src/main/java/com/bosskin/audit/AuditLogController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -75,7 +75,7 @@
 
 ## LoginEventController
 
-`backend/hrm/src/main/java/com/bosskin/audit/LoginEventController.java`
+`backend/core/src/main/java/com/bosskin/audit/LoginEventController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|

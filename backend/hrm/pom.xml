@@ -19,6 +19,12 @@
 
 
   <dependencies>
+    <!-- Lõi dùng chung (cùng gói com.bosskin.*, nên Spring quét thấy bean / entity / repository của lõi) -->
+    <dependency>
+      <groupId>com.bosskin</groupId>
+      <artifactId>bosskin-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <!-- Spring Boot Core -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

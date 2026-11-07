@@ -3,6 +3,8 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml .
+COPY core/pom.xml ./core/pom.xml
+COPY core/src ./core/src
 COPY hrm/pom.xml ./hrm/pom.xml
 COPY hrm/src ./hrm/src
 # Một bước duy nhất, không chạy dependency:go-offline: nền tảng không giữ cache lớp giữa các lượt build nên bước đó

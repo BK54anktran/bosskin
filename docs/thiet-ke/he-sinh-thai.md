@@ -123,3 +123,8 @@ Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, kh
 - Trang giới thiệu của BossKin Nhân sự nay ở `landing/hrm/`; các trang giới thiệu app khác sau này nằm cạnh (`landing/sales/`, …), mỗi trang một Dockerfile / project Vibe Host riêng. URL công khai không đổi (nginx phục vụ nội dung của `landing/hrm/` ở gốc `bosskin.io.vn`).
 - Bộ sinh trang (`tools/landing/*`, `help/tools/build_help.py`) giữ tên thư mục cũ nhưng ghi vào `landing/hrm/`; CI `site-check.yml` đã trỏ theo.
 - **Khi triển khai:** project Vibe Host **Home** hiện lấy mã từ `landing/` (Dockerfile `landing/Dockerfile`) → sau khi gộp lên `main` phải đổi đường dẫn gốc / Dockerfile sang `landing/hrm`. Gói trợ giúp `help-latest` do CI đăng, không đổi.
+
+
+## Tiến độ backend (07/11/2026)
+- Bước 1 xong: Maven nhiều module (parent + `hrm`). Bước 2a xong (commit này): tách `backend/core` (98 file: danh tính, bảo mật, thông báo, nhật ký, i18n, Excel chung); `hrm` phụ thuộc `core`; không đổi schema, không đổi API.
+- Còn lại của bước 2: chuyển `AuthService`, `CompanyService`, `RoleService`, controller người dùng / phòng ban / chức vụ sang lõi sau khi có điểm mở rộng (hook lập công ty → `DocumentService.createDefaultTypes`; đăng ký tính năng / quyền / đường dẫn theo module thay `CompanyFeatures` / `FeatureRoutes` cứng; đăng ký dọn dữ liệu cho `RetentionService`). Bước 4: tách `Employee` tối thiểu + `SalaryGrade` về `hrm`.
