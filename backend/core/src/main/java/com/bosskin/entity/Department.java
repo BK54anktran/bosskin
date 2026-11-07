@@ -59,33 +59,4 @@ public class Department extends BaseEntity {
 
     @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)
     private List<Position> positions;
-
-    @Column(name = "check_in_latitude")
-    private Double checkInLatitude;
-
-    @Column(name = "check_in_longitude")
-    private Double checkInLongitude;
-
-    @Column(name = "check_in_radius_meters", nullable = false)
-    @Builder.Default
-    private int checkInRadiusMeters = 100;
-
-    @Column(name = "check_in_tolerance_minutes")
-    private Integer checkInToleranceMinutes;
-
-    @Column(name = "check_out_tolerance_minutes")
-    private Integer checkOutToleranceMinutes;
-
-    @Column(name = "rounding_check_in_minutes")
-    private Integer roundingCheckInMinutes;
-
-    @Column(name = "rounding_check_out_minutes")
-    private Integer roundingCheckOutMinutes;
-
-    @Column(name = "rounding_work_minutes")
-    private Integer roundingWorkMinutes;
-
-    /** Bước J: lịch làm việc tuần riêng của phòng; null = theo phòng cha → lịch mặc định công ty. */
-    @Column(name = "work_calendar_id")
-    private Long workCalendarId;
 }

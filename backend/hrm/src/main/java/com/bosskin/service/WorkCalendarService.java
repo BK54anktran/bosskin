@@ -31,6 +31,14 @@ public class WorkCalendarService {
     private final DepartmentRepository departmentRepository;
     private final HolidayService holidayService;
     private final AuditService audit;
+    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
+
+    /** Lịch làm việc đã gán của từng phòng ban trong công ty (phòng không gán thì vắng mặt). */
+    private Map<Long, Long> calendarOfDepartments(Long companyId) {
+        Map<Long, Long> m = new HashMap<>();
+        for (var s : deptSettings.findByCompanyId(companyId)) if (s.getWorkCalendarId() != null) m.put(s.getId(), s.getWorkCalendarId());
+        return m;
+    }
 
     // ── Quản lý lịch ─────────────────────────────────────────────────────────
 
@@ -38,9 +46,10 @@ public class WorkCalendarService {
     @Transactional(readOnly = true)
     public List<WorkCalendarDTO.Response> list(Long companyId) {
         List<WorkCalendar> cals = repository.findByCompanyIdAndDeletedFalseOrderByIsDefaultDescNameAsc(companyId);
+        Map<Long, Long> calOfDept = calendarOfDepartments(companyId);
         Map<Long, List<Long>> deptsByCal = departmentRepository.findByCompanyIdOrderByLevelAscNameAsc(companyId).stream()
-            .filter(d -> d.getWorkCalendarId() != null)
-            .collect(Collectors.groupingBy(Department::getWorkCalendarId, Collectors.mapping(Department::getId, Collectors.toList())));
+            .filter(d -> calOfDept.get(d.getId()) != null)
+            .collect(Collectors.groupingBy(d -> calOfDept.get(d.getId()), Collectors.mapping(Department::getId, Collectors.toList())));
         List<WorkCalendarDTO.Response> out = new ArrayList<>();
         if (cals.stream().noneMatch(WorkCalendar::isDefault)) {
             out.add(WorkCalendarDTO.Response.builder().name("").weekPattern(WorkCalendar.DEFAULT_PATTERN)
@@ -107,15 +116,19 @@ public class WorkCalendarService {
         Set<Long> wanted = new HashSet<>(departmentIds == null ? List.of() : departmentIds);
         List<Long> assigned = new ArrayList<>();
         Set<Long> known = new HashSet<>();
+        Map<Long, com.bosskin.entity.HrmDepartmentSettings> settings = deptSettings.findByCompanyId(companyId).stream()
+            .collect(Collectors.toMap(com.bosskin.entity.HrmDepartmentSettings::getId, s -> s));
         for (Department d : departmentRepository.findByCompanyIdOrderByLevelAscNameAsc(companyId)) {
             known.add(d.getId());
             boolean want = wanted.contains(d.getId());
-            if (want && !calendarId.equals(d.getWorkCalendarId())) {
-                d.setWorkCalendarId(calendarId);
-                departmentRepository.save(d);
-            } else if (!want && calendarId.equals(d.getWorkCalendarId())) {
-                d.setWorkCalendarId(null);
-                departmentRepository.save(d);
+            var st = settings.get(d.getId());
+            if (st == null) continue;
+            if (want && !calendarId.equals(st.getWorkCalendarId())) {
+                st.setWorkCalendarId(calendarId);
+                deptSettings.save(st);
+            } else if (!want && calendarId.equals(st.getWorkCalendarId())) {
+                st.setWorkCalendarId(null);
+                deptSettings.save(st);
             }
             if (want) assigned.add(d.getId());
         }
@@ -167,8 +180,10 @@ public class WorkCalendarService {
         }
         // Phòng chưa gán lịch kế thừa phòng cha; danh sách đã xếp theo level nên cha luôn được giải trước
         Map<Long, String> deptPatterns = new LinkedHashMap<>();
+        Map<Long, Long> calOfDept = calendarOfDepartments(companyId);
         for (Department d : departmentRepository.findByCompanyIdOrderByLevelAscNameAsc(companyId)) {
-            String p = d.getWorkCalendarId() != null ? patterns.get(d.getWorkCalendarId()) : null;
+            Long calId = calOfDept.get(d.getId());
+            String p = calId != null ? patterns.get(calId) : null;
             if (p == null && d.getParent() != null) p = deptPatterns.get(d.getParent().getId());
             deptPatterns.put(d.getId(), p != null ? p : defaultPattern);
         }

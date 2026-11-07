@@ -41,6 +41,7 @@ public class WorkCalendarDescriptor extends CatalogDescriptor<WorkCalendarDescri
     private final WorkCalendarService service;
     private final DepartmentRepository deptRepo;
     private final CompanyRepository companyRepo;
+    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
 
     @Data
     public static class Row {
@@ -134,8 +135,7 @@ public class WorkCalendarDescriptor extends CatalogDescriptor<WorkCalendarDescri
             if (!e.getName().equals(d.getName().trim())) parts.add("name: " + e.getName() + " → " + d.getName().trim());
             if (!e.getWeekPattern().equals(pattern)) parts.add("weekPattern: " + e.getWeekPattern() + " → " + pattern);
             if (deptIds != null) {
-                Set<Long> cur = deptRepo.findByCompanyIdOrderByLevelAscNameAsc(companyId).stream()
-                    .filter(x -> e.getId().equals(x.getWorkCalendarId())).map(Department::getId).collect(Collectors.toSet());
+                Set<Long> cur = new java.util.HashSet<>(deptSettings.findDepartmentIdsByCalendar(companyId, e.getId()));
                 if (!cur.equals(new java.util.HashSet<>(deptIds))) parts.add("departments");
             }
             diff = String.join(" | ", parts);
@@ -149,8 +149,7 @@ public class WorkCalendarDescriptor extends CatalogDescriptor<WorkCalendarDescri
                 u.setDepartmentIds(deptIds == null ? List.of() : deptIds);
                 service.create(companyId, u);
             } else {
-                u.setDepartmentIds(deptIds != null ? deptIds : deptRepo.findByCompanyIdOrderByLevelAscNameAsc(companyId).stream()
-                    .filter(x -> e.getId().equals(x.getWorkCalendarId())).map(Department::getId).collect(Collectors.toList()));
+                u.setDepartmentIds(deptIds != null ? deptIds : deptSettings.findDepartmentIdsByCalendar(companyId, e.getId()));
                 service.update(companyId, e.getId(), u);
             }
         }

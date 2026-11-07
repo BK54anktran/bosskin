@@ -1,11 +1,16 @@
 package com.bosskin.dto;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
 import lombok.Data;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DepartmentDTO {
 
@@ -22,16 +27,12 @@ public class DepartmentDTO {
         private String description;
         private Long parentId;
         private Long managerId;
-        private Double checkInLatitude;
-        private Double checkInLongitude;
-        private Integer checkInRadiusMeters;
-        private Integer checkInToleranceMinutes;
-        private Integer checkOutToleranceMinutes;
-        private Integer roundingCheckInMinutes;
-        private Integer roundingCheckOutMinutes;
-        private Integer roundingWorkMinutes;
-        /** true = ghi đè cả 5 giá trị chấm công (null = bỏ, dùng của phòng cha / công ty); thiếu = giữ như cũ (app cũ). */
-        private Boolean attendanceSettingsSet;
+        /** Trường lõi không biết (module khác bổ sung, vd. chấm công của phòng ban) — giữ nguyên tên khoá JSON; xem {@code DepartmentExtension}. */
+        @JsonIgnore
+        private Map<String, Object> extras = new LinkedHashMap<>();
+
+        @JsonAnySetter
+        public void putExtra(String key, Object value) { extras.put(key, value); }
     }
 
     @Data
@@ -48,14 +49,12 @@ public class DepartmentDTO {
         private Long managerId;
         private String managerName;
         private List<Response> children;
-        private Double checkInLatitude;
-        private Double checkInLongitude;
-        private int checkInRadiusMeters;
-        private Integer checkInToleranceMinutes;
-        private Integer checkOutToleranceMinutes;
-        private Integer roundingCheckInMinutes;
-        private Integer roundingCheckOutMinutes;
-        private Integer roundingWorkMinutes;
+        /** Trường bổ sung của module (đưa ra JSON phẳng). */
+        @JsonIgnore
+        private Map<String, Object> extras;
+
+        @JsonAnyGetter
+        public Map<String, Object> anyExtras() { return extras == null ? Map.of() : extras; }
     }
 
     @Data
@@ -70,14 +69,12 @@ public class DepartmentDTO {
         private String parentCode;
         private int level;
         private int employeeCount;
-        private Double checkInLatitude;
-        private Double checkInLongitude;
-        private Integer checkInRadiusMeters;
-        private Integer checkInToleranceMinutes;
-        private Integer checkOutToleranceMinutes;
-        private Integer roundingCheckInMinutes;
-        private Integer roundingCheckOutMinutes;
-        private Integer roundingWorkMinutes;
+        /** Trường bổ sung của module (đưa ra JSON phẳng). */
+        @JsonIgnore
+        private Map<String, Object> extras;
+
+        @JsonAnyGetter
+        public Map<String, Object> anyExtras() { return extras == null ? Map.of() : extras; }
     }
 
     @Data
@@ -86,15 +83,12 @@ public class DepartmentDTO {
         private String name;
         private String parentCode;
         private String description;
-        private String checkInLatitude;
-        private String checkInLongitude;
-        private String checkInRadiusMeters;
-        /** Chấm công theo phòng ban: ô trống = giữ nguyên, "-" = bỏ (dùng của phòng cha / công ty). */
-        private String checkInToleranceMinutes;
-        private String checkOutToleranceMinutes;
-        private String roundingCheckInMinutes;
-        private String roundingCheckOutMinutes;
-        private String roundingWorkMinutes;
+        /** Ô của cột bổ sung do module khai báo (khoá cột → giá trị chữ). */
+        private Map<String, String> extras = new LinkedHashMap<>();
+
+        public String extra(String key) { return extras.get(key); }
+
+        public void putExtra(String key, String value) { extras.put(key, value); }
         /** "x", "X", "1", "true" → xóa phòng ban này */
         private String delete;
 
@@ -114,9 +108,13 @@ public class DepartmentDTO {
         private String name;
         private String parentCode;
         private String description;
-        private String latitude;
-        private String longitude;
-        private String radiusMeters;
+        /** Giá trị hiển thị của phần bổ sung (khoá phẳng: latitude, longitude, radiusMeters… do module quyết định). */
+        @JsonIgnore
+        private Map<String, String> extras;
+
+        @JsonAnyGetter
+        public Map<String, String> anyExtras() { return extras == null ? Map.of() : extras; }
+
         private java.util.List<FieldChange> changes;
         /** Cảnh báo liên đới khi xóa (nhân viên, chức vụ, phòng con) */
         private java.util.List<String> warnings;
