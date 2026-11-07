@@ -3,10 +3,8 @@ package com.bosskin.service;
 import com.bosskin.dto.DepartmentDTO;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PositionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,7 +21,7 @@ public class DepartmentService {
 
     private final DepartmentRepository departmentRepo;
     private final CompanyRepository    companyRepo;
-    private final EmployeeRepository   employeeRepo;
+    private final com.bosskin.core.DepartmentMembers members;
     private final PositionRepository   positionRepo;
     private final DeptScopeService     deptScopeService;
     private static final Set<Integer> ALLOWED_ROUNDING = Set.of(1, 5, 15, 30, 60);
@@ -55,18 +53,14 @@ public class DepartmentService {
             .toList();
     }
 
-    /** D10: đếm NV theo phòng bằng một câu GROUP BY. */
+    /** D10: đếm thành viên theo phòng bằng một câu GROUP BY (module cung cấp số liệu). */
     private Map<Long, Long> employeeCounts(Long companyId) {
-        Map<Long, Long> m = new HashMap<>();
-        for (Object[] r : employeeRepo.countByDepartment(companyId)) {
-            if (r[0] != null) m.put(((Number) r[0]).longValue(), ((Number) r[1]).longValue());
-        }
-        return m;
+        return members.countByDepartment(companyId);
     }
 
-    private static int countOf(Department d, Map<Long, Long> counts) {
+    private int countOf(Department d, Map<Long, Long> counts) {
         if (counts != null) return counts.getOrDefault(d.getId(), 0L).intValue();
-        return d.getEmployees() == null ? 0 : d.getEmployees().size();
+        return (int) members.countIn(d.getId());
     }
 
     private DepartmentDTO.Response toResponseScoped(Department d, Map<Long, List<Department>> byParent, Map<Long, Long> counts) {
@@ -78,8 +72,8 @@ public class DepartmentService {
             .parentId(d.getParent() == null ? null : d.getParent().getId())
             .parentName(d.getParent() == null ? null : d.getParent().getName())
             .level(d.getLevel())
-            .managerId(d.getManager() == null ? null : d.getManager().getId())
-            .managerName(d.getManager() == null ? null : d.getManager().getFullName())
+            .managerId(d.getManagerId())
+            .managerName(d.getManagerId() == null ? null : members.nameOf(d.getManagerId()))
             .employeeCount(countOf(d, counts))
             .children(children)
             .checkInLatitude(d.getCheckInLatitude())
@@ -226,7 +220,7 @@ public class DepartmentService {
         long posCount = positionRepo.countByDepartmentIdAndDepartmentCompanyId(dept.getId(), dept.getCompany().getId());
         if (posCount > 0)
             warnings.add("Có " + posCount + " chức vụ thuộc phòng ban này sẽ bị xóa");
-        int empCount = dept.getEmployees() == null ? 0 : dept.getEmployees().size();
+        int empCount = (int) members.countIn(dept.getId());
         if (empCount > 0)
             warnings.add("Có " + empCount + " nhân viên đang thuộc phòng ban này");
         return warnings;
@@ -312,9 +306,10 @@ public class DepartmentService {
             Department dept = existing.get(code);
             if (dept == null) continue;
             // D8: không xoá qua import phòng ban còn nhân viên (giống nút xoá trên màn hình)
-            if (dept.getEmployees() != null && !dept.getEmployees().isEmpty())
+            long inDept = members.countIn(dept.getId());
+            if (inDept > 0)
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "error.import.department_has_employees|" + code + "|" + dept.getEmployees().size());
+                    "error.import.department_has_employees|" + code + "|" + inDept);
             deletedCodes.add(code);
             deleteIds.add(dept.getId());
             saved.remove(code);
@@ -461,10 +456,11 @@ public class DepartmentService {
             level = parent.getLevel() + 1;
         }
 
-        Employee manager = null;
+        Long manager = null;
         if (req.getManagerId() != null) {
-            manager = employeeRepo.findByIdAndCompanyId(req.getManagerId(), companyId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+            if (!members.existsPerson(req.getManagerId(), companyId))
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found");
+            manager = req.getManagerId();
         }
 
         Department dept = Department.builder()
@@ -473,7 +469,7 @@ public class DepartmentService {
             .code(req.getCode().toUpperCase())
             .description(req.getDescription())
             .parent(parent)
-            .manager(manager)
+            .managerId(manager)
             .level(level)
             .checkInLatitude(req.getCheckInLatitude())
             .checkInLongitude(req.getCheckInLongitude())
@@ -509,17 +505,18 @@ public class DepartmentService {
             level = parent.getLevel() + 1;
         }
 
-        Employee manager = null;
+        Long manager = null;
         if (req.getManagerId() != null) {
-            manager = employeeRepo.findByIdAndCompanyId(req.getManagerId(), companyId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+            if (!members.existsPerson(req.getManagerId(), companyId))
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found");
+            manager = req.getManagerId();
         }
 
         dept.setName(req.getName());
         dept.setCode(req.getCode().toUpperCase());
         dept.setDescription(req.getDescription());
         dept.setParent(parent);
-        dept.setManager(manager);
+        dept.setManagerId(manager);
         dept.setLevel(level);
         dept.setCheckInLatitude(req.getCheckInLatitude());
         dept.setCheckInLongitude(req.getCheckInLongitude());
@@ -564,7 +561,7 @@ public class DepartmentService {
         if (positionRepo.countByDepartmentIdAndDepartmentCompanyId(id, companyId) > 0)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.department.has_positions");
 
-        if (dept.getEmployees() != null && !dept.getEmployees().isEmpty())
+        if (members.countIn(id) > 0)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.department.has_employees");
 
         departmentRepo.delete(dept);
@@ -583,8 +580,8 @@ public class DepartmentService {
             .parentId(d.getParent() == null ? null : d.getParent().getId())
             .parentName(d.getParent() == null ? null : d.getParent().getName())
             .level(d.getLevel())
-            .managerId(d.getManager() == null ? null : d.getManager().getId())
-            .managerName(d.getManager() == null ? null : d.getManager().getFullName())
+            .managerId(d.getManagerId())
+            .managerName(d.getManagerId() == null ? null : members.nameOf(d.getManagerId()))
             .employeeCount(countOf(d, counts))
             .children(d.getChildren() == null ? List.of() :
                 d.getChildren().stream()

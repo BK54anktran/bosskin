@@ -553,8 +553,8 @@ public class AttendanceController {
             .leaveMode(leave != null ? leave.getMode().name() : null)
             .leaveStatus(leave != null ? leave.getStatus() : null)
             .leaveApplied(leave != null ? leave.isApplied() : null)
-            .leaveProcessedByName(leave != null && leave.getProcessedBy() != null && leave.getProcessedBy().getEmployee() != null
-                ? leave.getProcessedBy().getEmployee().getFullName() : null)
+            .leaveProcessedByName(leave != null && leave.getProcessedBy() != null
+                ? com.bosskin.core.UserEmployees.fullNameOf(leave.getProcessedBy()) : null)
             .leaveProcessedAt(leave != null ? leave.getProcessedAt() : null)
             .leaveCreatedAt(leave != null ? leave.getCreatedAt() : null)
             .leaveAmount(leave != null ? leave.getRequestedAmount() : null)
@@ -563,8 +563,8 @@ public class AttendanceController {
             .attendanceId(att != null ? att.getId() : null)
             .approved(att != null && att.isApproved())
             .approvedAt(att != null ? att.getApprovedAt() : null)
-            .approvedByName(att != null && att.getApprovedBy() != null && att.getApprovedBy().getEmployee() != null
-                ? att.getApprovedBy().getEmployee().getFullName() : null)
+            .approvedByName(att != null && att.getApprovedBy() != null
+                ? com.bosskin.core.UserEmployees.fullNameOf(att.getApprovedBy()) : null)
             .workFlags(resolveWorkFlags(att, data, leave, policy))
             .overrideCheckIn(att != null ? att.getOverrideCheckInAt() : null)
             .overrideCheckOut(att != null ? att.getOverrideCheckOutAt() : null)
@@ -711,8 +711,8 @@ public class AttendanceController {
             .leaveMode(leave != null ? leave.getMode().name() : null)
             .leaveStatus(leave != null ? leave.getStatus() : null)
             .leaveApplied(leave != null ? leave.isApplied() : null)
-            .leaveProcessedByName(leave != null && leave.getProcessedBy() != null && leave.getProcessedBy().getEmployee() != null
-                ? leave.getProcessedBy().getEmployee().getFullName() : null)
+            .leaveProcessedByName(leave != null && leave.getProcessedBy() != null
+                ? com.bosskin.core.UserEmployees.fullNameOf(leave.getProcessedBy()) : null)
             .leaveProcessedAt(leave != null ? leave.getProcessedAt() : null)
             .leaveCreatedAt(leave != null ? leave.getCreatedAt() : null)
             .leaveAmount(leave != null ? leave.getRequestedAmount() : null)
@@ -726,8 +726,8 @@ public class AttendanceController {
             .overrideNote(att != null ? att.getOverrideNote() : null)
             .approved(approved)
             .approvedAt(att != null ? att.getApprovedAt() : null)
-            .approvedByName(att != null && att.getApprovedBy() != null && att.getApprovedBy().getEmployee() != null
-                ? att.getApprovedBy().getEmployee().getFullName() : null)
+            .approvedByName(att != null && att.getApprovedBy() != null
+                ? com.bosskin.core.UserEmployees.fullNameOf(att.getApprovedBy()) : null)
             .workFlags(resolveWorkFlags(att, data, leave, policy))
             .leaves(allLeaves == null ? List.of() : allLeaves.stream().map(lr -> AttendanceDTO.DayViewRow.LeaveInfo.builder()
                 .leaveRequestId(lr.getId())
@@ -735,8 +735,8 @@ public class AttendanceController {
                 .leaveMode(lr.getMode().name())
                 .leaveStatus(lr.getStatus())
                 .leaveApplied(lr.isApplied())
-                .leaveProcessedByName(lr.getProcessedBy() != null && lr.getProcessedBy().getEmployee() != null
-                    ? lr.getProcessedBy().getEmployee().getFullName() : null)
+                .leaveProcessedByName(lr.getProcessedBy() != null
+                    ? com.bosskin.core.UserEmployees.fullNameOf(lr.getProcessedBy()) : null)
                 .leaveProcessedAt(lr.getProcessedAt())
                 .leaveCreatedAt(lr.getCreatedAt())
                 .leaveAmount(lr.getRequestedAmount())
@@ -1088,7 +1088,7 @@ public class AttendanceController {
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && scope.size() == 1) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        Long selfEmpId = user.getEmployee() != null ? user.getEmployee().getId() : null;
+        Long selfEmpId = user.getEmployeeId();
         java.util.function.Predicate<Employee> inScope = e -> e.getDepartment() != null
             && (departmentId == null || departmentId.equals(e.getDepartment().getId()))
             && (scope.isEmpty() || scope.contains(e.getDepartment().getId()))
@@ -1220,7 +1220,7 @@ public class AttendanceController {
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && scope.size() == 1) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        Long selfEmpId = user.getEmployee() != null ? user.getEmployee().getId() : null;
+        Long selfEmpId = user.getEmployeeId();
 
         record Row(Long attendanceId, String employeeName, LocalDate date) {}
         List<Row> rows = new ArrayList<>();
@@ -1602,7 +1602,7 @@ public class AttendanceController {
 
     private AttendanceDTO.SelfTodayResponse buildSelfToday(User user, LocalDate targetDate, Locale locale) {
         Company company = user != null ? getSelfCompany(user) : null;
-        if (user == null || user.getEmployee() == null) {
+        if (user == null || user.getEmployeeId() == null) {
             return AttendanceDTO.SelfTodayResponse.builder()
                 .enabled(company != null && company.isSelfAttendanceEnabled())
                 .message("attendanceAccountNotLinked")
@@ -1738,10 +1738,10 @@ public class AttendanceController {
     }
 
     private Employee getSelfEmployee(User user) {
-        if (user == null || user.getEmployee() == null) {
+        if (user == null || user.getEmployeeId() == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.user.employee_not_linked");
         }
-        return employeeRepository.findById(user.getEmployee().getId())
+        return employeeRepository.findById(user.getEmployeeId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
     }
 
@@ -1904,7 +1904,7 @@ public class AttendanceController {
     }
 
     private void requireNotOwnAttendance(User user, Employee employee) {
-        if (user.getEmployee() != null && user.getEmployee().getId().equals(employee.getId())) {
+        if (user.getEmployeeId() != null && user.getEmployeeId().equals(employee.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.cannot_approve_own");
         }
     }

@@ -259,7 +259,7 @@ public class AttendanceExcelService {
         com.bosskin.entity.User caller = userRepo.findById(userId).orElseThrow(() ->
             new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied"));
-        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
+        Long selfEmployeeId = caller.getEmployeeId();
         if (selfEmployeeId != null && selfEmployeeId.equals(target.getId())) {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.FORBIDDEN, "error.attendance.cannot_approve_own");

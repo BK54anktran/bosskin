@@ -14,20 +14,18 @@ import java.util.List;
 public interface ExcelHistoryRepository extends JpaRepository<ExcelHistory, Long> {
 
     @Query("""
-        SELECT h, COALESCE(e.fullName, u.email, 'System')
+        SELECT h, COALESCE(u.email, 'System')
         FROM ExcelHistory h
         LEFT JOIN User u ON u.id = h.userId
-        LEFT JOIN Employee e ON e.id = u.employeeId
         WHERE h.companyId = :companyId
         ORDER BY h.createdAt DESC
         """)
     List<Object[]> findWithPerformerByCompanyId(@Param("companyId") Long companyId, Pageable pageable);
 
     @Query("""
-        SELECT h, COALESCE(e.fullName, u.email, 'System')
+        SELECT h, COALESCE(u.email, 'System')
         FROM ExcelHistory h
         LEFT JOIN User u ON u.id = h.userId
-        LEFT JOIN Employee e ON e.id = u.employeeId
         WHERE h.companyId = :companyId
           AND h.userId = :userId
           AND (:type IS NULL OR h.type = :type)
@@ -47,10 +45,9 @@ public interface ExcelHistoryRepository extends JpaRepository<ExcelHistory, Long
 
     /** Lịch sử của chính người dùng + mọi file XUẤT cùng công ty (ứng viên cho người có đủ quyền tải; service lọc tiếp theo quyền). */
     @Query("""
-        SELECT h, COALESCE(e.fullName, u.email, 'System')
+        SELECT h, COALESCE(u.email, 'System')
         FROM ExcelHistory h
         LEFT JOIN User u ON u.id = h.userId
-        LEFT JOIN Employee e ON e.id = u.employeeId
         WHERE h.companyId = :companyId
           AND (h.userId = :userId OR h.type = com.bosskin.entity.ExcelHistory.HistoryType.EXPORT)
           AND (:type IS NULL OR h.type = :type)

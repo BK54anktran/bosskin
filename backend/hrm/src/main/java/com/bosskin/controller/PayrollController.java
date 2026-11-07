@@ -255,10 +255,10 @@ public class PayrollController {
     ) {
         requirePermission(user, "ATTENDANCE_SELF");
         com.bosskin.core.CompanyModules.requireEnabled(user, com.bosskin.core.CompanyModules.PAYROLL);
-        if (user.getEmployee() == null) {
+        if (user.getEmployeeId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.user.employee_not_linked");
         }
-        Long employeeId = user.getEmployee().getId();
+        Long employeeId = user.getEmployeeId();
         List<PayrollDTO.Response> result = payrollRepository.findSelfPayrolls(employeeId, year)
             .stream()
             .filter(p -> p.getStatus() != Payroll.Status.DRAFT)

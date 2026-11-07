@@ -36,6 +36,7 @@ public class UniversalExcelService {
     private final DepartmentRepository deptRepo;
     private final ExcelHistoryRepository historyRepo;
     private final ExcelHistoryHelper historyHelper;
+    private final com.bosskin.core.AccountDirectory accountDirectory;
 
     // ─── EXPORT ──────────────────────────────────────────────────────────────
 
@@ -573,10 +574,17 @@ public class UniversalExcelService {
     public record HistoryWithPerformer(ExcelHistory history, String performedBy) {}
 
     public List<HistoryWithPerformer> getHistory(Long companyId) {
-        return historyRepo.findWithPerformerByCompanyId(companyId, PageRequest.of(0, 20))
-                .stream()
-                .map(row -> new HistoryWithPerformer((ExcelHistory) row[0], (String) row[1]))
-                .toList();
+        return withPerformers(historyRepo.findWithPerformerByCompanyId(companyId, PageRequest.of(0, 20)));
+    }
+
+    /** Người thực hiện = họ tên người gắn với tài khoản (do module nhân sự cung cấp), không có thì email, không có nữa thì "System". */
+    private List<HistoryWithPerformer> withPerformers(List<Object[]> rows) {
+        Map<Long, String> names = accountDirectory.displayNamesOf(rows.stream()
+            .map(r -> ((ExcelHistory) r[0]).getUserId()).filter(java.util.Objects::nonNull).collect(Collectors.toSet()));
+        return rows.stream().map(r -> {
+            ExcelHistory h = (ExcelHistory) r[0];
+            return new HistoryWithPerformer(h, h.getUserId() != null && names.containsKey(h.getUserId()) ? names.get(h.getUserId()) : (String) r[1]);
+        }).toList();
     }
 
     public record HistoryPage(List<HistoryWithPerformer> items, long total) {}
@@ -598,12 +606,12 @@ public class UniversalExcelService {
             final int batch = 200, maxRows = 5000;
             for (int pg = 0; pg * batch < maxRows; pg++) {
                 List<Object[]> rows = historyRepo.findOwnOrExports(companyId, userId, historyType, moduleFilter, dateFrom, dateTo, PageRequest.of(pg, batch));
+                List<Object[]> visible = new java.util.ArrayList<>();
                 for (Object[] r : rows) {
                     ExcelHistory h = (ExcelHistory) r[0];
-                    if ((userId != null && userId.equals(h.getUserId())) || canSeeOthers.test(h)) {
-                        all.add(new HistoryWithPerformer(h, (String) r[1]));
-                    }
+                    if ((userId != null && userId.equals(h.getUserId())) || canSeeOthers.test(h)) visible.add(r);
                 }
+                all.addAll(withPerformers(visible));
                 if (rows.size() < batch) break;
             }
             int from = Math.min(all.size(), page * size);
@@ -612,9 +620,7 @@ public class UniversalExcelService {
         Page<Object[]> pageResult = historyRepo.findWithFilters(
             companyId, userId, historyType, moduleFilter, dateFrom, dateTo,
             PageRequest.of(page, size));
-        List<HistoryWithPerformer> items = pageResult.getContent().stream()
-            .map(row -> new HistoryWithPerformer((ExcelHistory) row[0], (String) row[1]))
-            .toList();
+        List<HistoryWithPerformer> items = withPerformers(pageResult.getContent());
         return new HistoryPage(items, pageResult.getTotalElements());
     }
 

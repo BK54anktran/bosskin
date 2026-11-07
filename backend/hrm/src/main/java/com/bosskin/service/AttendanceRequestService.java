@@ -627,11 +627,9 @@ public class AttendanceRequestService {
             return null;
         }
         try {
-            if (processedBy.getEmployee() != null && Hibernate.isInitialized(processedBy.getEmployee())) {
-                String fullName = processedBy.getEmployee().getFullName();
-                if (fullName != null && !fullName.isBlank()) {
-                    return fullName;
-                }
+            String fullName = com.bosskin.core.UserEmployees.fullNameOf(processedBy);
+            if (fullName != null && !fullName.isBlank()) {
+                return fullName;
             }
         } catch (Exception ignored) {
             // Fallback to email below
@@ -641,8 +639,8 @@ public class AttendanceRequestService {
 
     /** Người duyệt không tự duyệt / đổi áp dụng đơn của chính mình. */
     private void requireNotOwnRequest(User admin, AttendanceRequest request) {
-        if (admin.getEmployee() != null && request.getEmployee() != null
-                && admin.getEmployee().getId().equals(request.getEmployee().getId())) {
+        if (admin.getEmployeeId() != null && request.getEmployee() != null
+                && admin.getEmployeeId().equals(request.getEmployee().getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance_request.cannot_process_own");
         }
     }

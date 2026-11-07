@@ -36,6 +36,23 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     @Query("SELECT e.department.id, COUNT(e) FROM Employee e WHERE e.company.id = :companyId GROUP BY e.department.id")
     List<Object[]> countByDepartment(@Param("companyId") Long companyId);
     long countByPositionIdAndCompanyId(Long positionId, Long companyId);
+    long countByDepartmentId(Long departmentId);
+    boolean existsByIdAndCompanyId(Long id, Long companyId);
+
+    /** Số NV theo chức vụ trong công ty (DepartmentMembers.countByPosition). */
+    @Query("SELECT e.position.id, COUNT(e) FROM Employee e WHERE e.company.id = :companyId AND e.position IS NOT NULL GROUP BY e.position.id")
+    List<Object[]> countByPosition(@Param("companyId") Long companyId);
+
+    /** Nhân viên kèm phòng ban (AccountDirectory): một truy vấn, không N+1. */
+    @Query("SELECT e FROM Employee e JOIN FETCH e.department WHERE e.id IN :ids")
+    List<Employee> findAllByIdInFetchDepartment(@Param("ids") Collection<Long> ids);
+
+    @Query("SELECT e FROM Employee e JOIN FETCH e.department WHERE e.id = :id AND e.company.id = :companyId")
+    Optional<Employee> findByIdAndCompanyIdFetchDepartment(@Param("id") Long id, @Param("companyId") Long companyId);
+
+    /** (id tài khoản, họ tên nhân viên gắn tài khoản) cho các tài khoản đã gắn nhân viên. */
+    @Query("SELECT u.id, e.fullName FROM User u JOIN Employee e ON e.id = u.employeeId WHERE u.id IN :userIds")
+    List<Object[]> fullNamesByUserIds(@Param("userIds") Collection<Long> userIds);
     long countBySalaryGradeId(Long salaryGradeId);
 
     @Query("""
@@ -64,7 +81,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
         SELECT e FROM Employee e
         JOIN FETCH e.department
         LEFT JOIN FETCH e.position
-        WHERE e.id = (SELECT u.employee.id FROM User u WHERE u.id = :userId)
+        WHERE e.id = (SELECT u.employeeId FROM User u WHERE u.id = :userId)
         """)
     Optional<Employee> findByUserIdFetch(@Param("userId") Long userId);
 

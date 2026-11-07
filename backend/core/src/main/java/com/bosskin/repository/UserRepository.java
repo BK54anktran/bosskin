@@ -33,10 +33,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT COUNT(u) FROM User u WHERE u.company.id = :companyId AND LOWER(u.email) NOT LIKE CONCAT('%@', :domain)")
     long countEmailOutsideDomain(@Param("companyId") Long companyId, @Param("domain") String domain);
 
-    /** D10: danh sách người dùng — nạp sẵn nhân viên, phòng ban, vai trò, quyền trực tiếp trong một câu. */
+    /** D10: danh sách người dùng — nạp sẵn vai trò, quyền trực tiếp trong một câu (người gắn tài khoản lấy theo lô qua AccountDirectory). */
     @org.springframework.data.jpa.repository.Query("""
         SELECT DISTINCT u FROM User u
-        LEFT JOIN FETCH u.employee e LEFT JOIN FETCH e.department
         LEFT JOIN FETCH u.roles LEFT JOIN FETCH u.directPermissions
         WHERE u.company.id = :companyId""")
     List<User> findForListing(@org.springframework.data.repository.query.Param("companyId") Long companyId);

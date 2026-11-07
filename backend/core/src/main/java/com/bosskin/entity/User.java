@@ -39,12 +39,9 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
 
-    @Column(name = "employee_id", insertable = false, updatable = false)
+    /** Người (nhân viên) gắn với tài khoản — chỉ là số tham chiếu; thông tin người do {@code AccountDirectory} của module cung cấp. */
+    @Column(name = "employee_id")
     private Long employeeId;
-
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_id")
-    private Employee employee;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

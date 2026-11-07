@@ -6,7 +6,6 @@ import com.bosskin.entity.Position;
 import com.bosskin.entity.User;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.core.PositionUsage;
-import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PositionRepository;
 import com.bosskin.service.DeptScopeService;
 import jakarta.validation.Valid;
@@ -27,7 +26,7 @@ public class PositionController {
 
     private final PositionRepository positionRepository;
     private final DepartmentRepository departmentRepository;
-    private final EmployeeRepository employeeRepository;
+    private final com.bosskin.core.DepartmentMembers members;
     private final java.util.List<PositionUsage> positionUsages;
     private final DeptScopeService deptScopeService;
 
@@ -97,7 +96,7 @@ public class PositionController {
         Position pos = positionRepository.findByIdAndCompanyId(id, user.getCompany().getId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.position.not_found"));
         requireViewScope(user, pos.getDepartment() == null ? null : pos.getDepartment().getId());
-        if (employeeRepository.countByPositionIdAndCompanyId(pos.getId(), user.getCompany().getId()) > 0) {
+        if (members.countInPosition(pos.getId(), user.getCompany().getId()) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.position.has_employees");
         }
         if (positionUsages.stream().anyMatch(u -> u.inUse(pos.getId()))) {

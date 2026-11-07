@@ -335,7 +335,7 @@ public class EmployeeImportService {
                 String pwd = importPassword(row);
                 var user = com.bosskin.entity.User.builder()
                     .email(email).password(passwordEncoder.encode(pwd)).mustChangePassword(true)
-                    .company(company).employee(savedEmp).enabled(true).build();
+                    .company(company).employeeId(savedEmp.getId()).enabled(true).build();
                 defaultRole.ifPresent(r -> user.getRoles().add(r));
                 toCreateUsers.add(user);
 
@@ -601,7 +601,7 @@ public class EmployeeImportService {
         }
         Set<Long> scope = deptScopeService.resolvedScopes(userId, "EMPLOYEE_VIEW");
         if (scope.isEmpty()) return null;
-        Long selfEmployeeId = caller.getEmployee() != null ? caller.getEmployee().getId() : null;
+        Long selfEmployeeId = caller.getEmployeeId();
         if (existing != null && !com.bosskin.service.EmployeeScopeGuard.inScope(scope, existing, selfEmployeeId)) {
             return "error.permission.department_scope";
         }
@@ -711,7 +711,7 @@ public class EmployeeImportService {
         String pwd = importPassword(row);
         var user = com.bosskin.entity.User.builder()
             .email(email).password(passwordEncoder.encode(pwd)).mustChangePassword(true)
-            .company(company).employee(emp).enabled(true).build();
+            .company(company).employeeId(emp.getId()).enabled(true).build();
         defaultRole.ifPresent(r -> user.getRoles().add(r));
         userRepo.save(user);
     }

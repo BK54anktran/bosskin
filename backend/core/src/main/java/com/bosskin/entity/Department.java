@@ -31,9 +31,9 @@ public class Department extends BaseEntity {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "manager_id")
-    private Employee manager;
+    /** Người quản lý phòng ban (id người, nhân viên của công ty); thông tin người do module cung cấp. */
+    @Column(name = "manager_id")
+    private Long managerId;
 
     // Tree structure — unlimited depth
     @ManyToOne(fetch = FetchType.LAZY)
@@ -56,9 +56,6 @@ public class Department extends BaseEntity {
     @Column(name = "deleted", nullable = false)
     @Builder.Default
     private boolean deleted = false;
-
-    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
-    private List<Employee> employees;
 
     @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)
     private List<Position> positions;

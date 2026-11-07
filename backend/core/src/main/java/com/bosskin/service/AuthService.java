@@ -40,6 +40,7 @@ public class AuthService {
     private final com.bosskin.security.LoginAttemptService loginAttemptService;
     private final com.bosskin.audit.LoginEventService loginEvents;
     private final TwoFactorService twoFactorService;
+    private final com.bosskin.core.AccountDirectory accountDirectory;
 
     /** Bước C: system admin bắt buộc 2FA (tắt được bằng cấu hình, chỉ dùng cho test). */
     @org.springframework.beans.factory.annotation.Value("${app.security.require-sysadmin-2fa:true}")
@@ -107,6 +108,7 @@ public class AuthService {
             .expiresAt(expiresAt)
             .build());
 
+        var person = accountDirectory.personOf(user);
         return AuthDTO.LoginResponse.builder()
             .accessToken(accessToken)
             .refreshToken(refreshToken)
@@ -126,9 +128,9 @@ public class AuthService {
                 .modules(com.bosskin.core.CompanyFeatures.modulesOf(user.getCompany().disabledFeatureSet()))
                 .features(com.bosskin.core.CompanyFeatures.enabledOf(user.getCompany().disabledFeatureSet()))
                 .appModules(new java.util.ArrayList<>(user.getCompany().enabledModuleSet()))
-                .fullName(user.getEmployee() != null ? user.getEmployee().getFullName() : null)
-                .avatar(user.getEmployee() != null ? user.getEmployee().getAvatar() : null)
-                .employeeId(user.getEmployee() != null ? user.getEmployee().getId() : null)
+                .fullName(person != null ? person.fullName() : null)
+                .avatar(person != null ? person.avatar() : null)
+                .employeeId(person != null ? person.id() : null)
                 .permissions(user.getPermissions())
                 .departmentScope(deptScopeRepo.findScopesMap(user.getId()))
                 .mustChangePassword(user.isMustChangePassword())
@@ -190,6 +192,7 @@ public class AuthService {
             .expiresAt(expiresAt)
             .build());
 
+        var person = accountDirectory.personOf(user);
         return AuthDTO.LoginResponse.builder()
             .accessToken(newAccessToken)
             .refreshToken(newRefreshToken)
@@ -209,9 +212,9 @@ public class AuthService {
                 .modules(com.bosskin.core.CompanyFeatures.modulesOf(user.getCompany().disabledFeatureSet()))
                 .features(com.bosskin.core.CompanyFeatures.enabledOf(user.getCompany().disabledFeatureSet()))
                 .appModules(new java.util.ArrayList<>(user.getCompany().enabledModuleSet()))
-                .fullName(user.getEmployee() != null ? user.getEmployee().getFullName() : null)
-                .avatar(user.getEmployee() != null ? user.getEmployee().getAvatar() : null)
-                .employeeId(user.getEmployee() != null ? user.getEmployee().getId() : null)
+                .fullName(person != null ? person.fullName() : null)
+                .avatar(person != null ? person.avatar() : null)
+                .employeeId(person != null ? person.id() : null)
                 .permissions(user.getPermissions())
                 .departmentScope(deptScopeRepo.findScopesMap(user.getId()))
                 .mustChangePassword(user.isMustChangePassword())
