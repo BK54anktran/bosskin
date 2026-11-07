@@ -23,7 +23,7 @@ public class CheckInOutReminderScheduler {
 
     private final UserRepository userRepository;
     private final ShiftAssignmentRepository shiftAssignmentRepository;
-    private final FcmService fcmService;
+    private final ShiftPushService shiftPushService;
     private final PushService pushService;
 
     private final java.time.Clock clock;
@@ -82,11 +82,11 @@ public class CheckInOutReminderScheduler {
 
     /** Ghi hộp thư một lần rồi đẩy tới thiết bị của tài khoản. */
     private void pushDevices(User user, String shiftName, LocalTime time, LocalDate day, boolean isCheckIn) {
-        String[] text = FcmService.checkInOutText(user.getLanguage(), shiftName, time, isCheckIn);
+        String[] text = ShiftPushService.checkInOutText(user.getLanguage(), shiftName, time, isCheckIn);
         pushService.record(user.getId(), isCheckIn ? "CHECK_IN_REMINDER" : "CHECK_OUT_REMINDER", text[0], text[1],
             java.util.Map.of("workDate", day.toString(), "shiftTime", time.toString()));
         for (String token : pushService.tokensOf(user.getId())) {
-            fcmService.sendCheckInOutNotif(token, user.getId(), user.getLanguage(), shiftName, time, day, isCheckIn);
+            shiftPushService.sendCheckInOutNotif(token, user.getId(), user.getLanguage(), shiftName, time, day, isCheckIn);
         }
     }
 }
