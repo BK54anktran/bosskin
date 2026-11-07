@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 
 import '../../core/utils/locale_utils.dart';
+import '../../core/utils/status_label_utils.dart';
 import '../../data/models/attendance.dart';
 
 /// Các dòng thông tin trong popup chi tiết một lượt chấm (ô giờ vào / ra của bảng công và chấm công theo ngày).
