@@ -32,6 +32,7 @@ public class ProfileService {
     private final PushService pushService;
     private final EmployeeNotifier employeeNotifier;
     private final com.bosskin.repository.FcmTokenRepository fcmTokenRepository;
+    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
 
     public ProfileDTO.ProfileResponse getMyProfile(User user) {
         if (user == null || user.getId() == null) {
@@ -200,24 +201,26 @@ public class ProfileService {
         if (req.getFcmToken() != null && !req.getFcmToken().isBlank()) {
             pushService.registerToken(u.getId(), req.getFcmToken());
         }
-        u.setShiftReminderMinutes(req.getShiftReminderMinutes());
-        u.setCheckInOutNotifMinutes(req.getCheckInOutNotifMinutes());
-        if (req.getLateAlert() != null) u.setNotifLateAlert(req.getLateAlert());
-        if (req.getEarlyLeaveAlert() != null) u.setNotifEarlyLeaveAlert(req.getEarlyLeaveAlert());
+        var p = prefs(u);
+        p.setShiftReminderMinutes(req.getShiftReminderMinutes());
+        p.setCheckInOutNotifMinutes(req.getCheckInOutNotifMinutes());
+        if (req.getLateAlert() != null) p.setNotifLateAlert(req.getLateAlert());
+        if (req.getEarlyLeaveAlert() != null) p.setNotifEarlyLeaveAlert(req.getEarlyLeaveAlert());
         if (req.getAbsentMinutes() != null) {
-            if (req.getAbsentMinutes() < User.MIN_ABSENT_MINUTES || req.getAbsentMinutes() > User.MAX_ABSENT_MINUTES) {
+            if (req.getAbsentMinutes() < com.bosskin.entity.HrmUserPrefs.MIN_ABSENT_MINUTES || req.getAbsentMinutes() > com.bosskin.entity.HrmUserPrefs.MAX_ABSENT_MINUTES) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.profile.absent_minutes_invalid");
             }
-            u.setNotifAbsentMinutes(req.getAbsentMinutes());
+            p.setNotifAbsentMinutes(req.getAbsentMinutes());
         }
-        if (req.getAbsentAlert() != null) u.setNotifAbsentAlert(req.getAbsentAlert());
+        if (req.getAbsentAlert() != null) p.setNotifAbsentAlert(req.getAbsentAlert());
         if (req.getMissedCheckoutMinutes() != null) {
-            if (req.getMissedCheckoutMinutes() < User.MIN_ABSENT_MINUTES || req.getMissedCheckoutMinutes() > User.MAX_ABSENT_MINUTES) {
+            if (req.getMissedCheckoutMinutes() < com.bosskin.entity.HrmUserPrefs.MIN_ABSENT_MINUTES || req.getMissedCheckoutMinutes() > com.bosskin.entity.HrmUserPrefs.MAX_ABSENT_MINUTES) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.profile.missed_checkout_minutes_invalid");
             }
-            u.setNotifMissedCheckoutMinutes(req.getMissedCheckoutMinutes());
+            p.setNotifMissedCheckoutMinutes(req.getMissedCheckoutMinutes());
         }
-        if (req.getMissedCheckoutAlert() != null) u.setNotifMissedCheckoutAlert(req.getMissedCheckoutAlert());
+        if (req.getMissedCheckoutAlert() != null) p.setNotifMissedCheckoutAlert(req.getMissedCheckoutAlert());
+        prefsRepository.save(p);
         if (req.getCategories() != null) req.getCategories().forEach((k, v) -> { if (v != null) u.setNotificationCategory(k, v); });
         userRepository.save(u);
         return toNotificationSettingsResponse(u);
@@ -250,19 +253,24 @@ public class ProfileService {
         return toNotificationSettingsResponse(user);
     }
 
+    private com.bosskin.entity.HrmUserPrefs prefs(User u) {
+        return prefsRepository.findById(u.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.user.not_found"));
+    }
+
     private ProfileDTO.NotificationSettingsResponse toNotificationSettingsResponse(User u) {
+        var p = prefs(u);
         int devices = fcmTokenRepository.findByUserId(u.getId()).size();
         return ProfileDTO.NotificationSettingsResponse.builder()
                 .enabled(devices > 0)
                 .deviceCount(devices)
-                .shiftReminderMinutes(u.getShiftReminderMinutes())
-                .checkInOutNotifMinutes(u.getCheckInOutNotifMinutes())
-                .lateAlert(u.isNotifLateAlert())
-                .earlyLeaveAlert(u.isNotifEarlyLeaveAlert())
-                .absentAlert(u.isNotifAbsentAlert())
-                .absentMinutes(u.effectiveAbsentMinutes())
-                .missedCheckoutAlert(u.isNotifMissedCheckoutAlert())
-                .missedCheckoutMinutes(u.effectiveMissedCheckoutMinutes())
+                .shiftReminderMinutes(p.getShiftReminderMinutes())
+                .checkInOutNotifMinutes(p.getCheckInOutNotifMinutes())
+                .lateAlert(p.isNotifLateAlert())
+                .earlyLeaveAlert(p.isNotifEarlyLeaveAlert())
+                .absentAlert(p.isNotifAbsentAlert())
+                .absentMinutes(p.effectiveAbsentMinutes())
+                .missedCheckoutAlert(p.isNotifMissedCheckoutAlert())
+                .missedCheckoutMinutes(p.effectiveMissedCheckoutMinutes())
                 .manager(u.getEmployeeId() != null && employeeRepository.existsByManagerIdAndStatusNot(
                         u.getEmployeeId(), com.bosskin.entity.Employee.Status.INACTIVE))
                 .available(availableNotifications(u))

@@ -25,6 +25,7 @@ public class CheckInOutReminderScheduler {
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final ShiftPushService shiftPushService;
     private final PushService pushService;
+    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
 
     private final java.time.Clock clock;
 
@@ -50,7 +51,9 @@ public class CheckInOutReminderScheduler {
         for (User user : users) {
             if (user.getEmployeeId() == null) continue;
             if (user.getCompany() != null && !user.getCompany().hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_REMINDER)) continue;
-            int minutes = user.getCheckInOutNotifMinutes();
+            Integer minutesPref = prefsRepository.findById(user.getId()).map(com.bosskin.entity.HrmUserPrefs::getCheckInOutNotifMinutes).orElse(null);
+            if (minutesPref == null) continue;
+            int minutes = minutesPref;
 
             for (LocalDate day : List.of(today.minusDays(1), today, today.plusDays(1))) {
                 for (ShiftAssignment sa : shiftAssignmentRepository.findByEmployeeIdAndWorkDate(user.getEmployeeId(), day)) {
