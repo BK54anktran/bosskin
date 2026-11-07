@@ -71,7 +71,7 @@ Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, kh
 3. Di chuyển bằng script (`git mv`, giữ lịch sử), viết lại import: `package:bosskin/...` → `package:bosskin_core/...`, import tương đối băng qua ranh giới → import package. Script chạy lại được (idempotent) và có chế độ `--check`.
 4. L10n: chuỗi chung sang lõi; app Nhân sự giữ `.arb` của mình và gộp delegate lúc chạy (kiểm tra `flutter gen-l10n` ở cả hai nơi; test `error_translations_test` đổi chỗ theo).
 5. CI: `frontend-build.yml` thêm `packages/**` vào `paths`; `check_vi_literals.py` quét cả `packages/`, baseline giữ nguyên.
-6. Kiểm: analyze + test + build web + so ảnh. Android: `flutter build apk` thử một lần (chạy tay, tích `apk`) vì package path có thể ảnh hưởng plugin native.
+6. Kiểm: analyze + test + build web + so ảnh. Android: tạm hoãn (quy tắc 9) — không dựng APK; chỉ giữ nguyên các cặp file `_io/_stub` để bản di động còn biên dịch được khi quay lại.
 - Rủi ro chính: import hàng trăm file, `part`/`export` lẫn, file có điều kiện `_web/_io/_stub` (giữ nguyên cặp file khi chuyển), `AppLocalizations` sinh mã. Giảm rủi ro: chuyển theo từng lát (config/theme → utils → services → models → widgets), mỗi lát một commit xanh.
 
 ## Giai đoạn 2 — Khung app có thể cắm module (FE)
@@ -113,4 +113,4 @@ Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, kh
 ## Việc chủ dự án cần quyết
 1. Ngoài Bán hàng, thứ tự làm tiếp: Kho → Kế toán (đề xuất).
 2. Tên subdomain từng app (`sales.`, `kho.`, `ketoan.`?).
-3. Có đóng gói APK riêng cho từng app không, hay chỉ web ở giai đoạn đầu (đề xuất: chỉ web).
+3. ~~APK riêng cho từng app~~ — chủ dự án chốt 07/11/2026: **chỉ làm web**, APK/app di động để sau, chỉ làm khi chủ dự án nói rõ đến "app" (CLAUDE.md quy tắc 9).
