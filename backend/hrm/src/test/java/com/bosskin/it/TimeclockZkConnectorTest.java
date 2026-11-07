@@ -94,6 +94,10 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         var rows = attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON);
         assertThat(rows).hasSize(1);
         assertThat(rows.get(0).getCheckOut()).isNotNull();
+        // lượt gọi lần hai chỉ đọc từ mốc đã nhích tới giờ thật (cộng phần gối) → trả mốc về NULL để đọc lại cả cửa sổ và thử chống trùng
+        TimeclockDevice dv = deviceRepo.findById(s.deviceId()).orElseThrow();
+        dv.setPullCursor(null);
+        deviceRepo.save(dv);
         assertThat(poll(s).path("existing").asInt()).isEqualTo(2);
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).hasSize(1);
         JsonNode d = device(s);
