@@ -243,9 +243,9 @@ Mỗi app web có CODE riêng (`apps/<tên>`), gói web riêng do CI đăng, pro
 
 Các bước cho app Kho (`apps/warehouse`):
 1. Gộp code lên `main` (theo quy tắc `dev → release → main`), chờ workflow **Warehouse build** xanh — nó đăng gói web lên release `web-warehouse-latest` (repo nguồn + bản sao `bosskin-releases` nếu có secret `RELEASES_TOKEN`).
-2. Tạo project Vibe Host mới: nguồn là repo này, **Dockerfile `apps/warehouse/Dockerfile`**, thư mục gốc `apps/warehouse`; biến môi trường `API_HOST=https://api.bosskin.io.vn`; gắn tên miền (đề xuất `kho.bosskin.io.vn`).
-3. Kiểm tra API có cho nguồn `kho.bosskin.io.vn` gọi vào không (cấu hình CORS) trước khi mở cho người dùng.
+2. Tạo project Vibe Host mới: nguồn là repo này, **Dockerfile `apps/warehouse/Dockerfile`**, thư mục gốc `apps/warehouse`; biến môi trường `API_HOST=https://api.bosskin.io.vn`; gắn tên miền (đề xuất `warehouse.bosskin.io.vn`).
+3. Kiểm tra API có cho nguồn `warehouse.bosskin.io.vn` gọi vào không (cấu hình CORS) trước khi mở cho người dùng.
 4. Backend phải đã chạy bản có module `WAREHOUSE` (V74 `enabled_modules`); đăng nhập `/admin` → Công ty → Sửa công ty → tích **Kho** cho công ty thử. Công ty chưa tích sẽ thấy màn "Công ty chưa kích hoạt module này".
-5. Mở `https://kho.bosskin.io.vn` → đăng nhập bằng tài khoản công ty thử → thấy tên công ty + tài khoản. Công ty có 2FA bắt buộc thì nhập mã như app Nhân sự.
+5. Mở `https://warehouse.bosskin.io.vn` → đăng nhập bằng tài khoản công ty thử → thấy tên công ty + tài khoản. Công ty có 2FA bắt buộc thì nhập mã như app Nhân sự.
 
 Build thử tại chỗ: `cd apps/warehouse && flutter build web --release --dart-define=API_HOST=…`. Chạy thử khi phát triển: `flutter run -d web-server --web-port=3001 --dart-define=API_HOST=http://127.0.0.1:8080` (backend `tools/mobile-audit/run.sh up`).
