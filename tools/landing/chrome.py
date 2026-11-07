@@ -1,5 +1,5 @@
-"""Phần khung dùng chung của trang giới thiệu (landing/index.html, /en/) và trang trợ giúp (help/): MỘT danh sách mục menu.
-Sửa menu ở đây → `python3 tools/landing/build_i18n.py` (ghi lại menu trong landing/index.html + dựng /en/) và
+"""Phần khung dùng chung của trang giới thiệu (landing/hrm/index.html, /en/) và trang trợ giúp (help/): MỘT danh sách mục menu.
+Sửa menu ở đây → `python3 tools/landing/build_i18n.py` (ghi lại menu trong landing/hrm/index.html + dựng /en/) và
 `python3 help/tools/build_help.py` (menu đầu trang + menu trượt của trợ giúp). CI `build_i18n.py --check` báo nếu index.html lệch."""
 
 # (neo trên trang giới thiệu, nhãn tiếng Việt, nhãn tiếng Anh); mục cuối "Trợ giúp" trỏ sang /help/
@@ -16,7 +16,7 @@ HELP = ('Trợ giúp', 'Help')
 
 
 def landing_nav():
-    """<nav class="links"> của landing/index.html (bản tiếng Việt, nguồn)."""
+    """<nav class="links"> của landing/hrm/index.html (bản tiếng Việt, nguồn)."""
     return ''.join(f'<a href="#{a}">{vi}</a>' for a, vi, _ in NAV) + f'<a href="help/">{HELP[0]}</a>'
 
 
@@ -34,7 +34,7 @@ def help_side(lang, up='../'):
 
 
 # Ngôn ngữ: mã, tên hiển thị (tên gốc của ngôn ngữ). ROOT_LANG nằm ở gốc (/ và /help/), các ngôn ngữ khác ở /<mã>/ và /help/<mã>/.
-# Thêm ngôn ngữ mới: thêm một dòng ở đây + landing/i18n/<mã>.json + help/src-<mã>/ (xem landing/README.md).
+# Thêm ngôn ngữ mới: thêm một dòng ở đây + landing/hrm/i18n/<mã>.json + help/src-<mã>/ (xem landing/hrm/README.md).
 LANGS = [('vi', 'Tiếng Việt'), ('en', 'English')]
 ROOT_LANG = 'vi'
 

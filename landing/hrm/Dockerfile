@@ -1,5 +1,5 @@
 # Trang giới thiệu + trang trợ giúp (/help/) bằng Nginx — cho Vibe Host / nền tảng Docker.
-# Ngữ cảnh build là thư mục landing/ nên trang trợ giúp (help/ ở gốc repo) lấy từ gói bosskin-help.tar.gz ở repo công khai
+# Ngữ cảnh build là thư mục landing/hrm/ nên trang trợ giúp (help/ ở gốc repo) lấy từ gói bosskin-help.tar.gz ở repo công khai
 # bosskin-releases (release help-latest, do .github/workflows/site-check.yml đăng mỗi lần push main) — repo mã nguồn để private vẫn build được.
 FROM alpine:3.20 AS help
 ARG HELP_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/help-latest/bosskin-help.tar.gz

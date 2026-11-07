@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dựng trang Chính sách bảo vệ dữ liệu cá nhân và Điều khoản dịch vụ (vi + en):
-  landing/chinh-sach-bao-ve-du-lieu/, landing/en/privacy-policy/, landing/dieu-khoan-dich-vu/, landing/en/terms-of-service/.
+  landing/hrm/chinh-sach-bao-ve-du-lieu/, landing/hrm/en/privacy-policy/, landing/hrm/dieu-khoan-dich-vu/, landing/hrm/en/terms-of-service/.
 
 Nội dung ở tools/landing/policy/{vi,en}.html (chính sách) và terms-{vi,en}.html (điều khoản) (đoạn HTML). Khung trang / CSS / menu dùng lại của build_topics.py.
 Chữ trong ngoặc vuông `[ĐIỀN: …]` / `[KIỂM TRA: …]` (en: `[FILL IN: …]` / `[VERIFY: …]`) là chỗ chủ dự án chưa điền / chưa xác nhận:

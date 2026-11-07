@@ -22,10 +22,10 @@
 
 ## Sửa và xuất lại
 Nội dung ở `poster-a3.html`, `to-gioi-thieu-a4.html`, `phieu-dang-ky-a4.html` (+ `common.css`), ảnh ở `img/`
-(chép từ `landing/assets/`, QR tạo bằng thư viện `qrcode`: `qr-web` → https://bosskin.io.vn/#lien-he, `qr-zalo` → https://zalo.me/0865854002).
+(chép từ `landing/hrm/assets/`, QR tạo bằng thư viện `qrcode`: `qr-web` → https://bosskin.io.vn/#lien-he, `qr-zalo` → https://zalo.me/0865854002).
 ```
 pip install playwright && python -m playwright install chromium
 python docs/in-an/build.py [tên …]  # chỉ dựng tài liệu nêu tên, vd. phieu-thu-a4 · → pdf/*.pdf, pdf/kich-ban-ban-hang.docx (cần pandoc + pip install markdown), preview/*.png
 ```
-Đổi số điện thoại / website → sửa cả 3 file HTML + tạo lại QR, giữ khớp `landing/site-config.js`.
+Đổi số điện thoại / website → sửa cả 3 file HTML + tạo lại QR, giữ khớp `landing/hrm/site-config.js`.
 Đổi tính năng / ảnh màn hình chính → cập nhật cùng trang giới thiệu (quy tắc 2).

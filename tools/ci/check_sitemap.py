@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Kiểm landing/sitemap.xml + robots.txt (sinh bởi help/tools/build_help.py).
+"""Kiểm landing/hrm/sitemap.xml + robots.txt (sinh bởi help/tools/build_help.py).
 
 - XML hợp lệ, đúng namespace sitemaps.org, ≤ 50.000 URL, <lastmod> dạng YYYY-MM-DD, không trùng URL;
-- mỗi URL https://bosskin.io.vn/… ứng với một file có thật (landing/ hoặc help/), file đó có canonical đúng bằng URL
+- mỗi URL https://bosskin.io.vn/… ứng với một file có thật (landing/hrm/ hoặc help/), file đó có canonical đúng bằng URL
   và không có noindex;
 - đủ mọi trang trợ giúp trong help/src (thêm trang mà quên dựng lại → báo);
 - robots.txt trỏ tới sitemap, không chặn toàn trang; 404.html có noindex.
@@ -31,31 +31,31 @@ def read(path):
 def url_to_file(url):
     path = url[len(SITE):]
     if path == '/':
-        return 'landing/index.html'
+        return 'landing/hrm/index.html'
     if path == '/en/':
-        return 'landing/en/index.html'
+        return 'landing/hrm/en/index.html'
     if path == '/help/':
         return 'help/index.html'
     if path == '/help/en/':
         return 'help/en/index.html'
     for sl in build_policy.SLUGS.values():
         if path == '/' + sl['vi'] + '/':
-            return f'landing/{sl["vi"]}/index.html'
+            return f'landing/hrm/{sl["vi"]}/index.html'
         if path == '/en/' + sl['en'] + '/':
-            return f'landing/en/{sl["en"]}/index.html'
+            return f'landing/hrm/en/{sl["en"]}/index.html'
     m = re.fullmatch(r'/([\w-]+)/', path)
     if m and m.group(1) in {tp['slug'] for tp in build_topics.TOPICS}:
-        return f'landing/{m.group(1)}/index.html'
+        return f'landing/hrm/{m.group(1)}/index.html'
     m = re.fullmatch(r'/en/([\w-]+)/', path)
     if m and m.group(1) in {build_topics.EN[tp['slug']]['slug'] for tp in build_topics.TOPICS}:
-        return f'landing/en/{m.group(1)}/index.html'
+        return f'landing/hrm/en/{m.group(1)}/index.html'
     m = re.fullmatch(r'/help/(en/)?([\w-]+\.html)', path)
     return f'help/{m.group(1) or ""}{m.group(2)}' if m else None
 
 
 def main():
     try:
-        root = ET.fromstring(read('landing/sitemap.xml').encode('utf-8'))
+        root = ET.fromstring(read('landing/hrm/sitemap.xml').encode('utf-8'))
     except (ET.ParseError, FileNotFoundError) as e:
         sys.exit(f'sitemap.xml không đọc được: {e}')
     if root.tag != NS + 'urlset':
@@ -117,12 +117,12 @@ def main():
         errors.append(f'thiếu: {sorted(expected - set(urls))}; thừa: {sorted(set(urls) - expected)} '
                       '(chạy lại python3 help/tools/build_help.py)')
 
-    robots = read('landing/robots.txt')
+    robots = read('landing/hrm/robots.txt')
     if f'Sitemap: {SITE}/sitemap.xml' not in robots.splitlines():
         errors.append('robots.txt thiếu dòng Sitemap')
     if re.search(r'^Disallow:\s*/\s*$', robots, re.M):
         errors.append('robots.txt chặn toàn trang (Disallow: /)')
-    if 'noindex' not in read('landing/404.html'):
+    if 'noindex' not in read('landing/hrm/404.html'):
         errors.append('404.html thiếu noindex')
 
     if errors:

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Dựng các trang chuyên đề SEO của trang giới thiệu (hiện chỉ tiếng Việt): landing/<slug>/index.html.
+"""Dựng các trang chuyên đề SEO của trang giới thiệu (hiện chỉ tiếng Việt): landing/hrm/<slug>/index.html.
 
 Nội dung bài ở tools/landing/topics/<slug>.html (đoạn HTML, không ship vào image Docker). Giao diện (CSS) lấy NGUYÊN khối <style> của
-landing/index.html nên luôn khớp trang chủ; menu lấy từ chrome.NAV (cùng nguồn với trang chủ và trợ giúp).
+landing/hrm/index.html nên luôn khớp trang chủ; menu lấy từ chrome.NAV (cùng nguồn với trang chủ và trợ giúp).
 
-    python3 tools/landing/build_topics.py          # dựng lại landing/<slug>/index.html
+    python3 tools/landing/build_topics.py          # dựng lại landing/hrm/<slug>/index.html
     python3 tools/landing/build_topics.py --check  # CI: báo file cũ so với nguồn, không ghi
 
 Thêm bài: thêm một dòng vào TOPICS + file nguồn, chạy script, rồi `python3 help/tools/build_help.py` (đưa URL vào sitemap)."""
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chrome
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-LANDING = os.path.join(ROOT, 'landing')
+LANDING = os.path.join(ROOT, 'landing', 'hrm')
 SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'topics')
 SRC_DIR_EN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'topics-en')   # bản tiếng Anh viết tay, cùng tên file với bản Việt
 SITE = 'https://bosskin.io.vn'

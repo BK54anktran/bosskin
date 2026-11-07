@@ -1,7 +1,7 @@
 # Trang trợ giúp BossKin
 
 Hướng dẫn sử dụng cho người dùng cuối (web desktop), chia theo vai trò, mỗi chức năng có các bước kèm ảnh chụp màn hình đánh dấu.
-Là HTML tĩnh, đăng cùng trang giới thiệu ở `/help/`: image Docker của website (`landing/Dockerfile`, Vibe Host) lấy `help/*.html` và `help/img/`
+Là HTML tĩnh, đăng cùng trang giới thiệu ở `/help/`: image Docker của website (`landing/hrm/Dockerfile`, Vibe Host) lấy `help/*.html` và `help/img/`
 từ nhánh `main` lúc build — sửa xong, push `main` rồi triển khai lại website trên Vibe Host. Muốn host riêng thì đưa các file đó lên host tĩnh bất kỳ.
 
 ```
@@ -34,10 +34,10 @@ nhãn tiếng Việt trong `capture.py` tự đổi sang tiếng Anh qua `app_vi
    ```
 
    Số `NN` quyết định thứ tự; tên trang (`slug`) là phần sau, dùng để liên kết (`[xem](nghi-phep-ca-nhan.html#muc)`).
-   Ảnh: `![Chú thích](img:<id>)`. Video: `![Video: chú thích](video:<id>)` (file `help/video/<id>.mp4` + `<id>.jpg` ảnh bìa; chỉ bản tiếng Việt). Thêm / thay clip → `python3 help/tools/video_meta.py` (ghi `meta.json`: thời lượng, ngày đăng) rồi dựng lại. SEO video: `build_help.py` tự gắn JSON-LD `VideoObject` vào `<head>` trang và `<video:video>` vào `landing/sitemap.xml` (CI `check_sitemap.py` kiểm file, tiêu đề, mô tả, nhúng đủ). Hộp lưu ý: `> **Lưu ý:** …` (hoặc `Mẹo:`, `Quan trọng:`).
+   Ảnh: `![Chú thích](img:<id>)`. Video: `![Video: chú thích](video:<id>)` (file `help/video/<id>.mp4` + `<id>.jpg` ảnh bìa; chỉ bản tiếng Việt). Thêm / thay clip → `python3 help/tools/video_meta.py` (ghi `meta.json`: thời lượng, ngày đăng) rồi dựng lại. SEO video: `build_help.py` tự gắn JSON-LD `VideoObject` vào `<head>` trang và `<video:video>` vào `landing/hrm/sitemap.xml` (CI `check_sitemap.py` kiểm file, tiêu đề, mô tả, nhúng đủ). Hộp lưu ý: `> **Lưu ý:** …` (hoặc `Mẹo:`, `Quan trọng:`).
 2. `python3 help/tools/build_help.py` (cần `pip install markdown`) — sinh lại toàn bộ HTML + chỉ mục tìm kiếm, gắn `<link rel="canonical">`
-   (`https://bosskin.io.vn/help/<slug>.html`, trang chủ trợ giúp `/help/`) và sinh lại `landing/sitemap.xml` (`<lastmod>` = commit gần nhất
-   của file nguồn, file đang sửa = hôm nay). Commit cả `landing/sitemap.xml`; CI `site-check.yml` chạy `tools/ci/check_sitemap.py`.
+   (`https://bosskin.io.vn/help/<slug>.html`, trang chủ trợ giúp `/help/`) và sinh lại `landing/hrm/sitemap.xml` (`<lastmod>` = commit gần nhất
+   của file nguồn, file đang sửa = hôm nay). Commit cả `landing/hrm/sitemap.xml`; CI `site-check.yml` chạy `tools/ci/check_sitemap.py`.
 3. Mở `help/index.html` kiểm tra.
 
 Khi đổi giao diện / luồng của một màn, sửa trang trợ giúp tương ứng và chụp lại ảnh trong cùng commit.
@@ -51,8 +51,8 @@ Không chạy vào DB dev hay prod.
 2. Dữ liệu mẫu — công ty hư cấu "Nội thất An Phát" (dùng chung với video giới thiệu):
 
    ```bash
-   python3 landing/video/seed_demo.py http://localhost:8080 <email sysadmin> <mật khẩu sysadmin>
-   python3 landing/video/prep_scenes.py            # nếu cần cảnh như video
+   python3 landing/hrm/video/seed_demo.py http://localhost:8080 <email sysadmin> <mật khẩu sysadmin>
+   python3 landing/hrm/video/prep_scenes.py            # nếu cần cảnh như video
    DEMO_API=http://localhost:8080 python3 help/tools/seed_help_extra.py
    ```
 

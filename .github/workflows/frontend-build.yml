@@ -7,7 +7,7 @@ name: Frontend build
 # - APK: có secrets ANDROID_KEYSTORE_BASE64 (+ ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)
 #   thì ký bằng khoá thật; chưa có thì APK ký khoá debug (chỉ để thử nội bộ). Xem docs/runbook.md mục 10.
 # - Nhánh main + có khoá thật: APK được đăng thành bosskin.apk ở release "app-latest" — trang giới thiệu (nút "Tải cho Android")
-#   tải file này. Khoá gốc: apps/hrm/android/app/release.jks + key.properties trên máy dev (không commit), xem landing/README.md.
+#   tải file này. Khoá gốc: apps/hrm/android/app/release.jks + key.properties trên máy dev (không commit), xem landing/hrm/README.md.
 # - Số phiên bản: tên theo pubspec, số build = số lần chạy workflow (versionCode luôn tăng).
 # - APK chỉ build khi chạy tay và tích ô apk (không build theo mỗi push).
 # - 3 job: check (analyze + chuỗi + test) → web và apk chạy song song trên 2 máy riêng; APK lỗi không chặn gói web.

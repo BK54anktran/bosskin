@@ -118,3 +118,8 @@ Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, kh
 ## Đổi tên thư mục `frontend/` → `apps/hrm/` (07/11/2026, theo yêu cầu chủ dự án)
 - App Nhân sự nay ở `apps/hrm/` (cùng chỗ với các app sau: `apps/sales`, `apps/warehouse`…); gói dùng chung vẫn `packages/bosskin_core`. Tên workflow `frontend-build.yml` giữ nguyên.
 - **Khi đưa lên `main`/triển khai:** project Vibe Host **Web** hiện lấy mã từ thư mục `frontend/` (Dockerfile ở `frontend/Dockerfile`). Sau khi gộp phải đổi đường dẫn gốc / Dockerfile của project đó sang `apps/hrm` (làm ở bảng điều khiển Vibe Host, rồi mới redeploy); chưa đổi thì build Web sẽ không tìm thấy thư mục. Gói web CI (`bosskin-web.tar.gz`) không đổi.
+
+## Đổi `landing/` → `landing/hrm/` (07/11/2026, theo yêu cầu chủ dự án)
+- Trang giới thiệu của BossKin Nhân sự nay ở `landing/hrm/`; các trang giới thiệu app khác sau này nằm cạnh (`landing/sales/`, …), mỗi trang một Dockerfile / project Vibe Host riêng. URL công khai không đổi (nginx phục vụ nội dung của `landing/hrm/` ở gốc `bosskin.io.vn`).
+- Bộ sinh trang (`tools/landing/*`, `help/tools/build_help.py`) giữ tên thư mục cũ nhưng ghi vào `landing/hrm/`; CI `site-check.yml` đã trỏ theo.
+- **Khi triển khai:** project Vibe Host **Home** hiện lấy mã từ `landing/` (Dockerfile `landing/Dockerfile`) → sau khi gộp lên `main` phải đổi đường dẫn gốc / Dockerfile sang `landing/hrm`. Gói trợ giúp `help-latest` do CI đăng, không đổi.

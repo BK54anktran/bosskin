@@ -14,7 +14,7 @@ FILES=$(mktemp)
   echo tools/video/topics.md
   echo tools/video/scripts/_mau.json
   echo tools/video/scripts/di-tre-5-phut.json
-  ls landing/assets/*.webp landing/assets/*.png 2>/dev/null
+  ls landing/hrm/assets/*.webp landing/hrm/assets/*.png 2>/dev/null
   ls help/img/*.webp 2>/dev/null
 } > "$FILES"
 tar -czf "$OUT" -T "$FILES"

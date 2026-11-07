@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Công ty dùng thử trên PROD: "Công ty test" (mã TEST, đuôi email @test.com, 24 NV, mã NV TEST00001…).
 
-Gộp dữ liệu chụp ảnh trợ giúp (landing/video/seed_demo.py + help/tools/seed_help_extra.py) và đổi sang khoá test.
+Gộp dữ liệu chụp ảnh trợ giúp (landing/hrm/video/seed_demo.py + help/tools/seed_help_extra.py) và đổi sang khoá test.
 Script CHỈ THÊM một công ty mới qua API — không đụng công ty khác, không xoá gì. Có công ty TEST rồi thì dừng.
 
   python3 tools/demo/seed_test_company.py [API]            (mặc định https://api.bosskin.io.vn)

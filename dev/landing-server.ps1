@@ -2,14 +2,14 @@
   Máy chủ tĩnh nhỏ cho trang giới thiệu (landing\) + trang trợ giúp ở /help/ (help\) — chạy qua dev\start.ps1 landing.
   Dùng HttpListener có sẵn của Windows, hỗ trợ Range để tua video.
 #>
-param([int]$Port = 8099, [string]$Root = (Join-Path (Split-Path -Parent $PSScriptRoot) 'landing'))
+param([int]$Port = 8099, [string]$Root = (Join-Path (Split-Path -Parent $PSScriptRoot) 'landing\hrm'))
 $ErrorActionPreference = 'Stop'
 $types = @{ '.html'='text/html; charset=utf-8'; '.css'='text/css'; '.js'='text/javascript'; '.json'='application/json'
   '.png'='image/png'; '.jpg'='image/jpeg'; '.webp'='image/webp'; '.svg'='image/svg+xml'; '.ico'='image/x-icon'
   '.mp4'='video/mp4'; '.vtt'='text/vtt'; '.md'='text/plain; charset=utf-8' }
 $rootFull = [IO.Path]::GetFullPath($Root)
 # /help/ lấy thẳng từ help\ (như image Docker chép help\*.html + help\img vào /help/); src\, tools\ không phục vụ
-$helpFull = [IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $rootFull) 'help'))
+$helpFull = [IO.Path]::GetFullPath((Join-Path (Split-Path -Parent (Split-Path -Parent $rootFull)) 'help'))
 $http = New-Object Net.HttpListener
 $http.Prefixes.Add("http://localhost:$Port/")
 $http.Start()

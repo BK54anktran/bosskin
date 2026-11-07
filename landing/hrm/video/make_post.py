@@ -14,7 +14,7 @@ spec.json:
          | {"type": "phone", "shot": "p_checkin_after"}
          | {"type": "stat", "big": "10,5%", "label": "người lao động đóng BHXH, BHYT, BHTN"},
   "voice": "đường dẫn mp3 (tuỳ chọn)" }
-Ảnh giao diện: landing/video/shots/<shot>.webp (d_* = màn hình máy tính 3200 px, p_* = điện thoại).
+Ảnh giao diện: landing/hrm/video/shots/<shot>.webp (d_* = màn hình máy tính 3200 px, p_* = điện thoại).
 """
 import json, os, subprocess, sys, wave
 HERE = os.path.dirname(os.path.abspath(__file__))

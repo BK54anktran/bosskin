@@ -27,7 +27,7 @@ import java.util.Optional;
 
 /**
  * Đọc/ghi bảng {@code public.trial_requests} trên Supabase qua REST (PostgREST) bằng khoá bí mật (bỏ qua RLS).
- * Cấu trúc bảng: {@code landing/supabase/*.sql}. Khoá bí mật chỉ nằm ở backend (biến môi trường), không bao giờ gửi ra trình duyệt.
+ * Cấu trúc bảng: {@code landing/hrm/supabase/*.sql}. Khoá bí mật chỉ nằm ở backend (biến môi trường), không bao giờ gửi ra trình duyệt.
  */
 @Slf4j
 public class SupabaseTrialRequestStore implements TrialRequestStore {

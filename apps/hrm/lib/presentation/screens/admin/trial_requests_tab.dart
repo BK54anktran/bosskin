@@ -14,7 +14,7 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
-/// Tab "Yêu cầu dùng thử" ở trang system admin — đơn gửi từ trang giới thiệu (landing/).
+/// Tab "Yêu cầu dùng thử" ở trang system admin — đơn gửi từ trang giới thiệu (landing/hrm/).
 class TrialRequestsTab extends StatefulWidget {
   final Dio dio;                       // Dio của trang admin (baseUrl /admin, token system admin)
   final VoidCallback? onChanged;       // báo trang cha cập nhật số yêu cầu mới

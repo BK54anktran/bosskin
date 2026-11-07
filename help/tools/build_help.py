@@ -9,7 +9,7 @@ Mỗi file src có phần đầu:
     summary: Một câu mô tả
     ---
 Nội dung Markdown; ảnh chụp viết  ![Chú thích](img:id)  → <figure> có phóng to; khối  > **Lưu ý:** …  thành hộp lưu ý.
-Mỗi trang có <link rel="canonical">; cuối cùng sinh luôn landing/sitemap.xml (trang chủ + /help/ + từng trang trợ giúp).
+Mỗi trang có <link rel="canonical">; cuối cùng sinh luôn landing/hrm/sitemap.xml (trang chủ + /help/ + từng trang trợ giúp).
     python3 help/tools/build_help.py
 
 Bản tiếng Anh: help/src-en/ (cùng tên file, group = Getting started | Employee | Manager | HR | Accounting | Administration | Support)
@@ -36,8 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 SRC = os.path.join(ROOT, 'src')
 REPO = os.path.abspath(os.path.join(ROOT, '..'))
-LANDING = os.path.join(REPO, 'landing')
-# Tên miền chính (Vibe Host). Đổi tên miền → sửa ở đây, landing/index.html (canonical, og:url) và landing/robots.txt.
+LANDING = os.path.join(REPO, 'landing', 'hrm')
+# Tên miền chính (Vibe Host). Đổi tên miền → sửa ở đây, landing/hrm/index.html (canonical, og:url) và landing/hrm/robots.txt.
 SITE = 'https://bosskin.io.vn'
 HELP_URL = SITE + '/help/'
 GROUPS = ['Bắt đầu', 'Nhân viên', 'Quản lý', 'Nhân sự', 'Kế toán', 'Quản trị', 'Hỗ trợ']
@@ -327,7 +327,7 @@ def main():
         pages_by_lang[lang] = build(out_dir)
     LANG, SRC, GROUPS = 'vi', os.path.join(ROOT, 'src'), vi_groups
     n = write_sitemap(pages_by_lang)
-    print({k: len(v) for k, v in pages_by_lang.items()}, 'ngôn ngữ,', n, 'URL trong landing/sitemap.xml')
+    print({k: len(v) for k, v in pages_by_lang.items()}, 'ngôn ngữ,', n, 'URL trong landing/hrm/sitemap.xml')
 
 
 def build(out_dir):
@@ -396,7 +396,7 @@ def lastmod(*paths):
 
 
 def write_sitemap(pages_by_lang):
-    """landing/sitemap.xml theo giao thức sitemaps.org: chỉ URL canonical, công khai (trang chủ vi / en + trợ giúp vi / en).
+    """landing/hrm/sitemap.xml theo giao thức sitemaps.org: chỉ URL canonical, công khai (trang chủ vi / en + trợ giúp vi / en).
     Trang đăng nhập / ứng dụng ở app.bosskin.io.vn, API ở api.bosskin.io.vn: tên miền khác, không thuộc sitemap này."""
     landing_mod = lastmod(os.path.join(LANDING, 'index.html'), os.path.join(LANDING, 'i18n', 'en.json'))
     entries = [(SITE + '/', landing_mod), (SITE + '/en/', landing_mod)]

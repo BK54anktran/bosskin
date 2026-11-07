@@ -45,7 +45,7 @@ apps/hrm/.env
 /backend/deploy.zip
 /backend/BOOT-INF/
 
-# Ảnh/video đăng mạng xã hội (dựng lại bằng landing/video/), không commit
+# Ảnh/video đăng mạng xã hội (dựng lại bằng landing/hrm/video/), không commit
 marketing/
 
 # Ảnh thô khi chụp trang trợ giúp

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Dựng bản tiếng Anh của trang giới thiệu: landing/en/index.html từ landing/index.html (nguồn tiếng Việt)
-+ landing/i18n/en.json (bảng "câu tiếng Việt → câu tiếng Anh", khoá là chữ đã gộp khoảng trắng).
+"""Dựng bản tiếng Anh của trang giới thiệu: landing/hrm/en/index.html từ landing/hrm/index.html (nguồn tiếng Việt)
++ landing/hrm/i18n/en.json (bảng "câu tiếng Việt → câu tiếng Anh", khoá là chữ đã gộp khoảng trắng).
 
-    python3 tools/landing/build_i18n.py          # dựng lại landing/en/index.html
+    python3 tools/landing/build_i18n.py          # dựng lại landing/hrm/en/index.html
     python3 tools/landing/build_i18n.py --check  # CI: báo lệch / thiếu bản dịch, không ghi file
 
-Sửa chữ ở landing/index.html → thêm/sửa dòng tương ứng trong en.json rồi chạy lại (chữ chưa có bản dịch bị báo).
+Sửa chữ ở landing/hrm/index.html → thêm/sửa dòng tương ứng trong en.json rồi chạy lại (chữ chưa có bản dịch bị báo).
 Phần JS của trang đọc <html lang> để chọn chuỗi vi / en, nên không đi qua bảng này."""
 import html as htmllib
 import json
@@ -18,9 +18,9 @@ import chrome
 import build_topics
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-SRC = os.path.join(ROOT, 'landing', 'index.html')
-DICT = os.path.join(ROOT, 'landing', 'i18n', 'en.json')
-OUT = os.path.join(ROOT, 'landing', 'en', 'index.html')
+SRC = os.path.join(ROOT, 'landing', 'hrm', 'index.html')
+DICT = os.path.join(ROOT, 'landing', 'hrm', 'i18n', 'en.json')
+OUT = os.path.join(ROOT, 'landing', 'hrm', 'en', 'index.html')
 SITE = 'https://bosskin.io.vn'
 
 ATTRS = ('alt', 'title', 'aria-label', 'placeholder')
@@ -155,16 +155,16 @@ def build():
 def main():
     res, missing = build()
     if missing:
-        print('✘ chữ tiếng Việt chưa có bản dịch trong landing/i18n/en.json:')
+        print('✘ chữ tiếng Việt chưa có bản dịch trong landing/hrm/i18n/en.json:')
         print('\n'.join('   ' + m[:100] for m in dict.fromkeys(missing)))
         sys.exit(1)
     if '--check' in sys.argv:
         if synced_source() != open(SRC, encoding='utf-8').read():
-            sys.exit('✘ menu trong landing/index.html lệch tools/landing/chrome.py — chạy python3 tools/landing/build_i18n.py')
+            sys.exit('✘ menu trong landing/hrm/index.html lệch tools/landing/chrome.py — chạy python3 tools/landing/build_i18n.py')
         cur = open(OUT, encoding='utf-8').read() if os.path.isfile(OUT) else ''
         if cur != res:
-            sys.exit('✘ landing/en/index.html cũ so với index.html / en.json — chạy python3 tools/landing/build_i18n.py')
-        print('✔ landing/en/index.html khớp nguồn')
+            sys.exit('✘ landing/hrm/en/index.html cũ so với index.html / en.json — chạy python3 tools/landing/build_i18n.py')
+        print('✔ landing/hrm/en/index.html khớp nguồn')
         return
     src_html = synced_source()   # đọc trước khi mở file để ghi (mở 'w' xoá nội dung)
     open(SRC, 'w', encoding='utf-8', newline='\n').write(src_html)

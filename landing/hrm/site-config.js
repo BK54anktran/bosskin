@@ -1,9 +1,9 @@
-/* Cấu hình trang giới thiệu + trang trợ giúp (/help/ đọc ../site-config.js) — sửa ở đây khi triển khai (xem landing/README.md) */
+/* Cấu hình trang giới thiệu + trang trợ giúp (/help/ đọc ../site-config.js) — sửa ở đây khi triển khai (xem landing/hrm/README.md) */
 window.BOSSKIN = {
   // Trang đăng nhập app web. '' = ẩn nút "Đăng nhập" (khi app chưa lên mạng). 8099 = chạy thử trên máy dev.
   appUrl: location.port === '8099' ? 'http://localhost:3000/login' : 'https://app.bosskin.io.vn/login',
   // File cài cho Android (nút "Tải cho Android" ở mục Cài đặt). '' = nút Android cài bằng trình duyệt (nút "Cài đặt" một chạm, giống iPhone).
-  // File do máy dev build + ký khoá phát hành rồi đưa lên release "app-latest" (landing/README.md).
+  // File do máy dev build + ký khoá phát hành rồi đưa lên release "app-latest" (landing/hrm/README.md).
   // TẠM ẨN (23/10/2026): app còn sửa nhiều, không để người dùng tải file liên tục. Cần mở lại → điền:
   //   'https://github.com/BK54anktran/bosskin-releases/releases/download/app-latest/bosskin.apk'
   apkUrl: '',

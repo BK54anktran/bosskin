@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'landing/**'
+      - 'landing/hrm/**'
       - 'help/**'
       - 'tools/ci/check_sitemap.py'
       - 'tools/landing/**'
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'landing/**'
+      - 'landing/hrm/**'
       - 'help/**'
       - 'tools/ci/check_sitemap.py'
       - 'tools/landing/**'
@@ -34,7 +34,7 @@ jobs:
       - name: Trang chính sách bảo vệ dữ liệu khớp nguồn
         run: python3 tools/landing/build_policy.py --check
 
-  # Gói trang trợ giúp sang repo công khai bosskin-releases (release help-latest): landing/Dockerfile tải về thay vì git clone repo mã nguồn.
+  # Gói trang trợ giúp sang repo công khai bosskin-releases (release help-latest): landing/hrm/Dockerfile tải về thay vì git clone repo mã nguồn.
   publish-help:
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: sitemap
@@ -51,6 +51,6 @@ jobs:
           tar -czf "$RUNNER_TEMP/bosskin-help.tar.gz" -C help $(cd help && ls *.html) img img-en video en
           gh release view help-latest >/dev/null 2>&1 || gh release create help-latest \
             --title "Trang trợ giúp (bản build mới nhất của main)" --prerelease \
-            --notes "File do workflow site-check.yml tự cập nhật; landing/Dockerfile tải về khi build image."
+            --notes "File do workflow site-check.yml tự cập nhật; landing/hrm/Dockerfile tải về khi build image."
           gh release upload help-latest "$RUNNER_TEMP/bosskin-help.tar.gz" --clobber
           gh release edit help-latest --notes "Commit: ${GITHUB_SHA}  ·  Run: ${GITHUB_RUN_NUMBER}"

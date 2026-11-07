@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 CAP, VO, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOGO = os.path.join(HERE, '..', '..', 'apps', 'hrm', 'assets', 'images', 'bosskin_icons', 'round_512x512.png')
+LOGO = os.path.join(HERE, '..', '..', '..', 'apps', 'hrm', 'assets', 'images', 'bosskin_icons', 'round_512x512.png')
 W, H, FPS = 1920, 1080, 30
 FONT_DIR = '/usr/share/fonts/opentype/inter/'
 NAVY, NAVY2 = (11, 22, 48), (22, 46, 96)

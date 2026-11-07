@@ -17,7 +17,7 @@ if [ ! -x /opt/fl/flutter/bin/flutter ]; then
   git config --global --add safe.directory /opt/fl/flutter
 fi
 
-# 3) Python cho script seed (landing/video/seed_demo.py)
+# 3) Python cho script seed (landing/hrm/video/seed_demo.py)
 python3 -m venv /tmp/ev 2>/dev/null || true
 /tmp/ev/bin/pip install -q requests pillow || true
 

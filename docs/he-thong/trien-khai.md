@@ -59,9 +59,9 @@ Biến môi trường của API (bí mật đặt ở mục biến môi trườn
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Nên có (thông báo đẩy) |
 
 Đang chạy (11/10/2026): API `https://api.bosskin.io.vn`, bản web `https://app.bosskin.io.vn`, trang giới thiệu + trợ giúp `https://bosskin.io.vn`
-(website `landing/`, xem `landing/README.md`). Tên miền gắn ở trang quản lý Vibe Host; đổi tên miền → sửa `API_HOST` (web), `CORS_ALLOWED_ORIGINS` (API),
-`appUrl` trong `landing/site-config.js`; tên miền trang giới thiệu còn ở `SITE` (`help/tools/build_help.py`, sinh canonical + `sitemap.xml`),
-canonical / `og:url` của `landing/index.html` và `landing/robots.txt`. Sơ đồ trang gửi ở Google Search Console (xem `landing/README.md`). Bản web `app.bosskin.io.vn` có `<meta name="robots" content="noindex, nofollow">` (`apps/hrm/web/index.html`) để Google không lập chỉ mục màn đăng nhập, kèm `apps/hrm/web/robots.txt` chỉ `Allow: /` (chú thích viết tiếng Anh không dấu vì nginx trả `text/plain` không kèm bảng mã; không Disallow, vì chặn thu thập thì Google không đọc được `noindex`; không có file này nginx trả `index.html` cho `/robots.txt` và Search Console báo lỗi cú pháp); trang chuyên đề SEO (vd. `/cham-cong-bang-gps/`) dựng bởi `tools/landing/build_topics.py`.
+(website `landing/hrm/`, xem `landing/hrm/README.md`). Tên miền gắn ở trang quản lý Vibe Host; đổi tên miền → sửa `API_HOST` (web), `CORS_ALLOWED_ORIGINS` (API),
+`appUrl` trong `landing/hrm/site-config.js`; tên miền trang giới thiệu còn ở `SITE` (`help/tools/build_help.py`, sinh canonical + `sitemap.xml`),
+canonical / `og:url` của `landing/hrm/index.html` và `landing/hrm/robots.txt`. Sơ đồ trang gửi ở Google Search Console (xem `landing/hrm/README.md`). Bản web `app.bosskin.io.vn` có `<meta name="robots" content="noindex, nofollow">` (`apps/hrm/web/index.html`) để Google không lập chỉ mục màn đăng nhập, kèm `apps/hrm/web/robots.txt` chỉ `Allow: /` (chú thích viết tiếng Anh không dấu vì nginx trả `text/plain` không kèm bảng mã; không Disallow, vì chặn thu thập thì Google không đọc được `noindex`; không có file này nginx trả `index.html` cho `/robots.txt` và Search Console báo lỗi cú pháp); trang chuyên đề SEO (vd. `/cham-cong-bang-gps/`) dựng bởi `tools/landing/build_topics.py`.
 
 Thông báo đẩy trên **bản web** (FCM Web Push): đặt cho website Web 5 biến `FIREBASE_WEB_API_KEY`, `FIREBASE_WEB_APP_ID`, `FIREBASE_WEB_SENDER_ID`,
 `FIREBASE_WEB_PROJECT_ID`, `FIREBASE_WEB_VAPID_KEY` (Firebase Console → Project settings: mục Your apps → Web app; tab Cloud Messaging → Web Push
@@ -91,7 +91,7 @@ Lưu ý khi tạo trên Vibe Host:
   không chuyển repo sang công khai.
 
 Sau khi chạy: `curl https://<api>/actuator/health` → `UP`; đăng nhập `/admin` bằng tài khoản bootstrap; tạo công ty; trỏ `appUrl` trong
-`landing/site-config.js` tới bản web để hiện nút Đăng nhập. Sao lưu DB: dùng tính năng sao lưu của Vibe Host nếu có, và tải bản dump định kỳ
+`landing/hrm/site-config.js` tới bản web để hiện nút Đăng nhập. Sao lưu DB: dùng tính năng sao lưu của Vibe Host nếu có, và tải bản dump định kỳ
 về nơi khác (runbook mục 5).
 
 ## Vận hành hằng ngày

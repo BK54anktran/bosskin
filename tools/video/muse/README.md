@@ -1,7 +1,7 @@
 # Muse AI: ảnh app + prompt dựng video
 
 Muse AI hay **tự vẽ giao diện giả** (chữ Anh, logo sai). Cách tránh: đưa cho nó **ảnh app thật** và cấm vẽ giao diện khác.
-Ảnh nằm trong `anh/` (đổi từ `landing/assets/`, không có nét đánh dấu đỏ). Repo công khai nên Muse đọc được qua link raw:
+Ảnh nằm trong `anh/` (đổi từ `landing/hrm/assets/`, không có nét đánh dấu đỏ). Repo công khai nên Muse đọc được qua link raw:
 
 `https://raw.githubusercontent.com/BK54anktran/bosskin/main/tools/video/muse/anh/<tên file>`
 
