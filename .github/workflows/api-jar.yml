@@ -11,6 +11,8 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'tools/ci/check_core_purity.py'
+      - 'tools/ci/core_purity_baseline.json'
       - '.github/workflows/api-jar.yml'
   workflow_dispatch:
 
@@ -32,6 +34,10 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+
+      # Lõi không được dính thêm khái niệm nhân sự (tách HRM thành module độc lập); baseline ở tools/ci/core_purity_baseline.json
+      - name: Lõi không biết nhân sự (baseline chỉ được giảm)
+        run: python3 tools/ci/check_core_purity.py
 
       - name: Package
         working-directory: backend
