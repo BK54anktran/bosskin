@@ -3,7 +3,7 @@ import 'time_band_section.dart';
 
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
-import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin/data/services/company_feature_service.dart';
 import '../../../data/services/team_approval_service.dart';
 import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
 import 'package:bosskin_core/l10n/app_localizations.dart';

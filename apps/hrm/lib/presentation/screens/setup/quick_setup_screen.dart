@@ -7,7 +7,7 @@ import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/core/utils/file_picker_excel_utils.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin/data/services/company_feature_service.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../data/models/salary_grade.dart';
 import '../../../data/models/setup_progress.dart';

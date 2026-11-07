@@ -1,5 +1,5 @@
 import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin/data/services/company_feature_service.dart';
 import '../../data/services/team_approval_service.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
 

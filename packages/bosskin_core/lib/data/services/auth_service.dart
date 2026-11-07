@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/config/server_config.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/language_service.dart';
-import 'profile_service.dart';
 import 'device_service.dart';
 
 enum UserType { company, system }
@@ -574,13 +573,13 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> syncCurrentUserProfile(ProfileData profile) async {
+  Future<void> syncCurrentUserProfile({required String fullName, String? avatar}) async {
     if (_currentUser == null) return;
 
     _currentUser = AuthUser(
       email: _currentUser!.email,
-      fullName: profile.fullName,
-      avatar: profile.avatar,
+      fullName: fullName,
+      avatar: avatar,
       token: _currentUser!.token,
       type: _currentUser!.type,
       companyId: _currentUser!.companyId,

@@ -44,17 +44,14 @@
  "backend/core/src/main/java/com/bosskin/util/ExportRequest.java": 3,
  "backend/core/src/main/java/com/bosskin/util/ImportContext.java": 1,
  "packages/bosskin_core/lib/core/constants/app_constants.dart": 16,
- "packages/bosskin_core/lib/core/utils/company_feature_utils.dart": 60,
  "packages/bosskin_core/lib/core/utils/default_text_utils.dart": 3,
  "packages/bosskin_core/lib/core/utils/error_utils.dart": 10,
- "packages/bosskin_core/lib/core/utils/permission_labels.dart": 110,
  "packages/bosskin_core/lib/core/utils/text_utils.dart": 1,
  "packages/bosskin_core/lib/data/models/department.dart": 3,
  "packages/bosskin_core/lib/data/models/department_model.dart": 30,
  "packages/bosskin_core/lib/data/services/auth_service.dart": 13,
- "packages/bosskin_core/lib/data/services/company_feature_service.dart": 35,
  "packages/bosskin_core/lib/data/services/notification_service.dart": 86,
- "packages/bosskin_core/lib/data/services/profile_service.dart": 42,
+ "packages/bosskin_core/lib/data/services/profile_service.dart": 30,
  "packages/bosskin_core/lib/presentation/widgets/notification_tile.dart": 12,
  "packages/bosskin_core/lib/presentation/widgets/status_badge.dart": 1
 }

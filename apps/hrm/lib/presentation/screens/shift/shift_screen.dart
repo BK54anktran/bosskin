@@ -26,7 +26,7 @@ import 'shift_rotation_tab.dart';
 import 'work_location_tab.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
-import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin/data/services/company_feature_service.dart';
 import 'shift_form_dialog.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 

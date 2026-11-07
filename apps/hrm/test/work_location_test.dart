@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:bosskin_core/core/utils/company_feature_utils.dart';
+import 'package:bosskin/core/utils/company_feature_utils.dart';
 import 'package:bosskin_core/core/utils/maps_link_utils.dart';
 import 'package:bosskin/core/utils/work_location_utils.dart';
 import 'package:bosskin/data/models/work_location.dart';
