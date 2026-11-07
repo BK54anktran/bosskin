@@ -25,6 +25,7 @@ public class ShiftReminderScheduler {
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final ShiftPushService shiftPushService;
     private final PushService pushService;
+    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
 
     @Scheduled(fixedDelay = 60_000)
     @Transactional
@@ -43,7 +44,9 @@ public class ShiftReminderScheduler {
             LocalDate today = LocalDate.now(zoneClock);
             LocalTime nowMinute = LocalTime.now(zoneClock).truncatedTo(ChronoUnit.MINUTES);
             if (user.getCompany() != null && !user.getCompany().hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_REMINDER)) continue;
-            int minutes = user.getShiftReminderMinutes();
+            Integer minutesPref = prefsRepository.findById(user.getId()).map(com.bosskin.entity.HrmUserPrefs::getShiftReminderMinutes).orElse(null);
+            if (minutesPref == null) continue;
+            int minutes = minutesPref;
             LocalTime targetShiftStart = nowMinute.plusMinutes(minutes);
 
             List<ShiftAssignment> assignments = shiftAssignmentRepository

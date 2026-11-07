@@ -24,6 +24,7 @@ public class AttendanceAlertService {
 
     private final UserRepository userRepository;
     private final PushService pushService;
+    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
 
     public void lateCheckIn(Employee employee, LocalDateTime at, LocalDateTime shiftStart) {
         long minutes = Duration.between(shiftStart, at).toMinutes();
@@ -42,7 +43,8 @@ public class AttendanceAlertService {
             Employee manager = employee.getManager();
             if (manager == null || manager.getStatus() == Employee.Status.INACTIVE) return;
             userRepository.findByEmployeeId(manager.getId())
-                .filter(u -> u.isEnabled() && (late ? u.isNotifLateAlert() : u.isNotifEarlyLeaveAlert()))
+                .filter(u -> u.isEnabled() && prefsRepository.findById(u.getId())
+                    .map(p -> late ? p.isNotifLateAlert() : p.isNotifEarlyLeaveAlert()).orElse(false))
                 .ifPresent(u -> {
                     var loc = com.bosskin.i18n.AppText.localeOf(u.getLanguage());
                     pushService.notifyUser(u, type, com.bosskin.i18n.AppText.msgIn(loc, titleKey),

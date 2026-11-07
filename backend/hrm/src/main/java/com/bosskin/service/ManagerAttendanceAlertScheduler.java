@@ -60,6 +60,7 @@ public class ManagerAttendanceAlertScheduler {
     private final AttendanceCalculationService calcSvc;
     private final WorkCalendarService workCalendarService;
     private final PushService pushService;
+    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
     private final Clock clock;
 
     @Scheduled(cron = "0 */5 * * * *", zone = "Asia/Ho_Chi_Minh")
@@ -83,6 +84,8 @@ public class ManagerAttendanceAlertScheduler {
     private int alertManager(User manager) {
         Company company = manager.getCompany();
         if (company == null) return 0;
+        var prefs = prefsRepository.findById(manager.getId()).orElse(null);
+        if (prefs == null) return 0;
         // Công ty không cho nhân viên tự chấm công (nhập từ máy chấm công…) hoặc không dùng ca → ai cũng "chưa check-in / check-out", không được báo
         if (!company.hasFeature(CompanyFeatures.ATT_SELF) || !company.hasFeature(CompanyFeatures.SHIFT_BASIC)) return 0;
 
@@ -102,11 +105,11 @@ public class ManagerAttendanceAlertScheduler {
         try {
             for (ShiftAssignment sa : candidates) {
                 if (sa.isFlexible()) continue;
-                if (manager.isNotifAbsentAlert() && sa.getAbsentAlertSentAt() == null) {
-                    sent += tryAbsent(manager, loc, sa, now, calendar);
+                if (prefs.isNotifAbsentAlert() && sa.getAbsentAlertSentAt() == null) {
+                    sent += tryAbsent(manager, loc, sa, now, calendar, prefs.effectiveAbsentMinutes());
                 }
-                if (manager.isNotifMissedCheckoutAlert() && sa.getMissedCheckoutAlertSentAt() == null) {
-                    sent += tryMissedCheckout(manager, loc, sa, now);
+                if (prefs.isNotifMissedCheckoutAlert() && sa.getMissedCheckoutAlertSentAt() == null) {
+                    sent += tryMissedCheckout(manager, loc, sa, now, prefs.effectiveMissedCheckoutMinutes());
                 }
             }
         } finally {
@@ -115,9 +118,9 @@ public class ManagerAttendanceAlertScheduler {
         return sent;
     }
 
-    private int tryAbsent(User manager, Locale loc, ShiftAssignment sa, LocalDateTime now, WorkCalendarService.CalendarView calendar) {
+    private int tryAbsent(User manager, Locale loc, ShiftAssignment sa, LocalDateTime now, WorkCalendarService.CalendarView calendar, int waitMinutes) {
         try {
-            if (!isAbsent(sa, now, manager.effectiveAbsentMinutes(), calendar)) return 0;
+            if (!isAbsent(sa, now, waitMinutes, calendar)) return 0;
             if (shiftAssignmentRepository.claimAbsentAlert(sa.getId(), now) != 1) return 0; // instance khác đã báo
             LocalDateTime start = sa.getWorkDate().atTime(sa.effectiveStartTime());
             send(manager, loc, sa, "ATTENDANCE_ABSENT", "push.absent.title", "push.absent.body", start, now);
@@ -128,9 +131,9 @@ public class ManagerAttendanceAlertScheduler {
         }
     }
 
-    private int tryMissedCheckout(User manager, Locale loc, ShiftAssignment sa, LocalDateTime now) {
+    private int tryMissedCheckout(User manager, Locale loc, ShiftAssignment sa, LocalDateTime now, int waitMinutes) {
         try {
-            if (!isMissedCheckout(sa, now, manager.effectiveMissedCheckoutMinutes())) return 0;
+            if (!isMissedCheckout(sa, now, waitMinutes)) return 0;
             if (shiftAssignmentRepository.claimMissedCheckoutAlert(sa.getId(), now) != 1) return 0;
             send(manager, loc, sa, "ATTENDANCE_MISSED_CHECKOUT", "push.missedout.title", "push.missedout.body", shiftEnd(sa), now);
             return 1;
