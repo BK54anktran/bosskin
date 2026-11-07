@@ -11,6 +11,7 @@ import 'package:bosskin_core/core/theme/theme_controller.dart';
 import 'package:bosskin_core/core/navigation/navigator_keys.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart';
 import 'package:bosskin_core/presentation/screens/auth/login_screen.dart';
 import 'presentation/home_screen.dart';
 
@@ -41,11 +42,17 @@ final _router = GoRouter(
     final onLogin = state.matchedLocation == AppRoutes.login;
     // System admin không dùng app kho (đăng nhập quản trị ở app Nhân sự)
     if (user == null || user.isSystemAdmin) return onLogin ? null : AppRoutes.login;
+    // Tài khoản bị ép đổi mật khẩu (V7): chỉ được ở màn đổi mật khẩu, nếu không mọi API trả 403 error.auth.password_change_required
+    final mustChange = AuthService.instance.mustChangePassword;
+    final onChange = state.matchedLocation == AppRoutes.changePassword;
+    if (mustChange) return onChange ? null : AppRoutes.changePassword;
+    if (onChange) return _homeRoute;
     if (onLogin) return _homeRoute;
     return null;
   },
   routes: [
     GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen(homeRoute: _homeRoute)),
+    GoRoute(path: AppRoutes.changePassword, builder: (_, __) => const ForceChangePasswordScreen()),
     GoRoute(path: _homeRoute, builder: (_, __) => const HomeScreen()),
   ],
 );
