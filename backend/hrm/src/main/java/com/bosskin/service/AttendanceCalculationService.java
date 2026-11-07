@@ -29,9 +29,11 @@ public class AttendanceCalculationService {
     private static final Set<Integer> ALLOWED_ROUNDING = Set.of(1, 5, 15, 30, 60);
 
     private final Clock clock;
+    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
 
-    public AttendanceCalculationService(Clock clock) {
+    public AttendanceCalculationService(Clock clock, com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings) {
         this.clock = clock;
+        this.deptSettings = deptSettings;
     }
 
     // ── Public records ────────────────────────────────────────────────────────
@@ -97,11 +99,14 @@ public class AttendanceCalculationService {
 
         Department dept = employee != null ? employee.getDepartment() : null;
         while (dept != null) {
-            if (checkInTolerance  == null && dept.getCheckInToleranceMinutes()  != null) checkInTolerance  = dept.getCheckInToleranceMinutes();
-            if (checkOutTolerance == null && dept.getCheckOutToleranceMinutes() != null) checkOutTolerance = dept.getCheckOutToleranceMinutes();
-            if (roundingCheckIn   == null && dept.getRoundingCheckInMinutes()   != null) roundingCheckIn   = dept.getRoundingCheckInMinutes();
-            if (roundingCheckOut  == null && dept.getRoundingCheckOutMinutes()  != null) roundingCheckOut  = dept.getRoundingCheckOutMinutes();
-            if (roundingWork      == null && dept.getRoundingWorkMinutes()      != null) roundingWork      = dept.getRoundingWorkMinutes();
+            var st = deptSettings.findById(dept.getId()).orElse(null);
+            if (st != null) {
+                if (checkInTolerance  == null && st.getCheckInToleranceMinutes()  != null) checkInTolerance  = st.getCheckInToleranceMinutes();
+                if (checkOutTolerance == null && st.getCheckOutToleranceMinutes() != null) checkOutTolerance = st.getCheckOutToleranceMinutes();
+                if (roundingCheckIn   == null && st.getRoundingCheckInMinutes()   != null) roundingCheckIn   = st.getRoundingCheckInMinutes();
+                if (roundingCheckOut  == null && st.getRoundingCheckOutMinutes()  != null) roundingCheckOut  = st.getRoundingCheckOutMinutes();
+                if (roundingWork      == null && st.getRoundingWorkMinutes()      != null) roundingWork      = st.getRoundingWorkMinutes();
+            }
             dept = dept.getParent();
         }
 

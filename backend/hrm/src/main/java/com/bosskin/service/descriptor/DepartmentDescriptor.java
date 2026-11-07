@@ -37,14 +37,15 @@ public class DepartmentDescriptor implements ExcelEntityDescriptor<DepartmentDTO
             ExcelColumn.ofI18n("excel.col.department.name",        r -> r.getName(),                (r, v) -> r.setName(v)),
             ExcelColumn.ofI18n("excel.col.department.parentCode",  r -> r.getParentCode(),          (r, v) -> r.setParentCode(v)),
             ExcelColumn.ofI18n("excel.col.department.description", r -> r.getDescription(),         (r, v) -> r.setDescription(v)),
-            ExcelColumn.ofI18n("excel.col.department.latitude",    r -> r.getCheckInLatitude(),     (r, v) -> r.setCheckInLatitude(v)),
-            ExcelColumn.ofI18n("excel.col.department.longitude",   r -> r.getCheckInLongitude(),    (r, v) -> r.setCheckInLongitude(v)),
-            ExcelColumn.ofI18n("excel.col.department.radius",      r -> r.getCheckInRadiusMeters(), (r, v) -> r.setCheckInRadiusMeters(v)),
-            ExcelColumn.ofI18n("excel.col.department.checkInTolerance",  r -> r.getCheckInToleranceMinutes(),  (r, v) -> r.setCheckInToleranceMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.checkOutTolerance", r -> r.getCheckOutToleranceMinutes(), (r, v) -> r.setCheckOutToleranceMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.roundingCheckIn",   r -> r.getRoundingCheckInMinutes(),   (r, v) -> r.setRoundingCheckInMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.roundingCheckOut",  r -> r.getRoundingCheckOutMinutes(),  (r, v) -> r.setRoundingCheckOutMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.roundingWork",      r -> r.getRoundingWorkMinutes(),      (r, v) -> r.setRoundingWorkMinutes(v)),
+            // cột chấm công của phòng ban do HrmDepartmentExtension khai báo (cùng khoá cột, ô lưu ở ImportRow.extras)
+            ExcelColumn.ofI18n("excel.col.department.latitude", r -> r.extra("checkInLatitude"), (r, v) -> r.putExtra("checkInLatitude", v)),
+            ExcelColumn.ofI18n("excel.col.department.longitude", r -> r.extra("checkInLongitude"), (r, v) -> r.putExtra("checkInLongitude", v)),
+            ExcelColumn.ofI18n("excel.col.department.radius", r -> r.extra("checkInRadiusMeters"), (r, v) -> r.putExtra("checkInRadiusMeters", v)),
+            ExcelColumn.ofI18n("excel.col.department.checkInTolerance", r -> r.extra("checkInToleranceMinutes"), (r, v) -> r.putExtra("checkInToleranceMinutes", v)),
+            ExcelColumn.ofI18n("excel.col.department.checkOutTolerance", r -> r.extra("checkOutToleranceMinutes"), (r, v) -> r.putExtra("checkOutToleranceMinutes", v)),
+            ExcelColumn.ofI18n("excel.col.department.roundingCheckIn", r -> r.extra("roundingCheckInMinutes"), (r, v) -> r.putExtra("roundingCheckInMinutes", v)),
+            ExcelColumn.ofI18n("excel.col.department.roundingCheckOut", r -> r.extra("roundingCheckOutMinutes"), (r, v) -> r.putExtra("roundingCheckOutMinutes", v)),
+            ExcelColumn.ofI18n("excel.col.department.roundingWork", r -> r.extra("roundingWorkMinutes"), (r, v) -> r.putExtra("roundingWorkMinutes", v)),
             ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", r -> null)
         );
     }
@@ -107,14 +108,14 @@ public class DepartmentDescriptor implements ExcelEntityDescriptor<DepartmentDTO
                 r.setName(flat.getName());
                 r.setParentCode(flat.getParentCode() != null ? flat.getParentCode() : "");
                 r.setDescription(flat.getDescription() != null ? flat.getDescription() : "");
-                r.setCheckInLatitude(flat.getCheckInLatitude() != null ? String.valueOf(flat.getCheckInLatitude()) : "");
-                r.setCheckInLongitude(flat.getCheckInLongitude() != null ? String.valueOf(flat.getCheckInLongitude()) : "");
-                r.setCheckInRadiusMeters(flat.getCheckInRadiusMeters() != null ? String.valueOf(flat.getCheckInRadiusMeters()) : "");
-                r.setCheckInToleranceMinutes(flat.getCheckInToleranceMinutes() != null ? String.valueOf(flat.getCheckInToleranceMinutes()) : "");
-                r.setCheckOutToleranceMinutes(flat.getCheckOutToleranceMinutes() != null ? String.valueOf(flat.getCheckOutToleranceMinutes()) : "");
-                r.setRoundingCheckInMinutes(flat.getRoundingCheckInMinutes() != null ? String.valueOf(flat.getRoundingCheckInMinutes()) : "");
-                r.setRoundingCheckOutMinutes(flat.getRoundingCheckOutMinutes() != null ? String.valueOf(flat.getRoundingCheckOutMinutes()) : "");
-                r.setRoundingWorkMinutes(flat.getRoundingWorkMinutes() != null ? String.valueOf(flat.getRoundingWorkMinutes()) : "");
+                r.putExtra("checkInLatitude", flat.getExtras() != null && flat.getExtras().get("checkInLatitude") != null ? String.valueOf(flat.getExtras().get("checkInLatitude")) : "");
+                r.putExtra("checkInLongitude", flat.getExtras() != null && flat.getExtras().get("checkInLongitude") != null ? String.valueOf(flat.getExtras().get("checkInLongitude")) : "");
+                r.putExtra("checkInRadiusMeters", flat.getExtras() != null && flat.getExtras().get("checkInRadiusMeters") != null ? String.valueOf(flat.getExtras().get("checkInRadiusMeters")) : "");
+                r.putExtra("checkInToleranceMinutes", flat.getExtras() != null && flat.getExtras().get("checkInToleranceMinutes") != null ? String.valueOf(flat.getExtras().get("checkInToleranceMinutes")) : "");
+                r.putExtra("checkOutToleranceMinutes", flat.getExtras() != null && flat.getExtras().get("checkOutToleranceMinutes") != null ? String.valueOf(flat.getExtras().get("checkOutToleranceMinutes")) : "");
+                r.putExtra("roundingCheckInMinutes", flat.getExtras() != null && flat.getExtras().get("roundingCheckInMinutes") != null ? String.valueOf(flat.getExtras().get("roundingCheckInMinutes")) : "");
+                r.putExtra("roundingCheckOutMinutes", flat.getExtras() != null && flat.getExtras().get("roundingCheckOutMinutes") != null ? String.valueOf(flat.getExtras().get("roundingCheckOutMinutes")) : "");
+                r.putExtra("roundingWorkMinutes", flat.getExtras() != null && flat.getExtras().get("roundingWorkMinutes") != null ? String.valueOf(flat.getExtras().get("roundingWorkMinutes")) : "");
                 return r;
             }).collect(Collectors.toList());
     }

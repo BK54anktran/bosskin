@@ -32,6 +32,7 @@ public class DepartmentController {
     private final DeptScopeService     deptScopeService;
     private final PositionExcelService positionExcelService;
     private final ExcelI18n            excelI18n;
+    private final com.bosskin.core.DepartmentExtension extension;
 
     @GetMapping
     public ResponseEntity<List<DepartmentDTO.Response>> getTree(@AuthenticationPrincipal User user) {
@@ -40,40 +41,43 @@ public class DepartmentController {
     }
 
     // ── Department import columns ─────────────────────────────────────────────
-    private static final List<ExcelColumn<DepartmentDTO.ImportRow>> IMPORT_COLUMNS = List.of(
+    private static final List<ExcelColumn<DepartmentDTO.ImportRow>> IMPORT_HEAD = List.of(
             ExcelColumn.ofI18n("excel.col.department.code",          r -> r.getCode(),                (r, v) -> r.setCode(v)),
             ExcelColumn.ofI18n("excel.col.department.name",          r -> r.getName(),                (r, v) -> r.setName(v)),
             ExcelColumn.ofI18n("excel.col.department.parentCode",    r -> r.getParentCode(),          (r, v) -> r.setParentCode(v)),
-            ExcelColumn.ofI18n("excel.col.department.description",   r -> r.getDescription(),         (r, v) -> r.setDescription(v)),
-            ExcelColumn.ofI18n("excel.col.department.latitude",      r -> r.getCheckInLatitude(),     (r, v) -> r.setCheckInLatitude(v)),
-            ExcelColumn.ofI18n("excel.col.department.longitude",     r -> r.getCheckInLongitude(),    (r, v) -> r.setCheckInLongitude(v)),
-            ExcelColumn.ofI18n("excel.col.department.radius",        r -> r.getCheckInRadiusMeters(), (r, v) -> r.setCheckInRadiusMeters(v)),
-            ExcelColumn.ofI18n("excel.col.department.checkInTolerance",  r -> r.getCheckInToleranceMinutes(),  (r, v) -> r.setCheckInToleranceMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.checkOutTolerance", r -> r.getCheckOutToleranceMinutes(), (r, v) -> r.setCheckOutToleranceMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.roundingCheckIn",   r -> r.getRoundingCheckInMinutes(),   (r, v) -> r.setRoundingCheckInMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.roundingCheckOut",  r -> r.getRoundingCheckOutMinutes(),  (r, v) -> r.setRoundingCheckOutMinutes(v)),
-            ExcelColumn.ofI18n("excel.col.department.roundingWork",      r -> r.getRoundingWorkMinutes(),      (r, v) -> r.setRoundingWorkMinutes(v)),
+            ExcelColumn.ofI18n("excel.col.department.description",   r -> r.getDescription(),         (r, v) -> r.setDescription(v))
+    );
+    private static final List<ExcelColumn<DepartmentDTO.ImportRow>> IMPORT_TAIL = List.of(
             ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", r -> null),
             ExcelColumn.ofI18n("excel.col.department.delete",        r -> r.getDelete(),              (r, v) -> r.setDelete(v))
     );
 
+    /** Cột nhập: cột lõi + cột bổ sung của module (cùng vị trí như trước khi tách) + số thành viên + cột xoá. */
+    private List<ExcelColumn<DepartmentDTO.ImportRow>> importColumns() {
+        List<ExcelColumn<DepartmentDTO.ImportRow>> all = new java.util.ArrayList<>(IMPORT_HEAD);
+        all.addAll(extension.importColumns());
+        all.addAll(IMPORT_TAIL);
+        return all;
+    }
+
     // ── Department export columns ─────────────────────────────────────────────
-    private static final List<ExcelColumn<DepartmentDTO.FlatItem>> DEPT_COLUMNS = List.of(
+    private static final List<ExcelColumn<DepartmentDTO.FlatItem>> DEPT_HEAD = List.of(
             ExcelColumn.readOnlyI18n("excel.col.department.code",          DepartmentDTO.FlatItem::getCode),
             ExcelColumn.readOnlyI18n("excel.col.department.name",          DepartmentDTO.FlatItem::getName),
             ExcelColumn.readOnlyI18n("excel.col.department.parentCode",    r -> r.getParentCode() == null ? "" : r.getParentCode()),
-            ExcelColumn.readOnlyI18n("excel.col.department.description",   r -> r.getDescription() == null ? "" : r.getDescription()),
-            ExcelColumn.readOnlyI18n("excel.col.department.latitude",      r -> r.getCheckInLatitude() == null ? "" : r.getCheckInLatitude()),
-            ExcelColumn.readOnlyI18n("excel.col.department.longitude",     r -> r.getCheckInLongitude() == null ? "" : r.getCheckInLongitude()),
-            ExcelColumn.readOnlyI18n("excel.col.department.radius",        r -> r.getCheckInRadiusMeters() == null ? "" : r.getCheckInRadiusMeters()),
-            ExcelColumn.readOnlyI18n("excel.col.department.checkInTolerance", r -> r.getCheckInToleranceMinutes() == null ? "" : r.getCheckInToleranceMinutes()),
-            ExcelColumn.readOnlyI18n("excel.col.department.checkOutTolerance", r -> r.getCheckOutToleranceMinutes() == null ? "" : r.getCheckOutToleranceMinutes()),
-            ExcelColumn.readOnlyI18n("excel.col.department.roundingCheckIn", r -> r.getRoundingCheckInMinutes() == null ? "" : r.getRoundingCheckInMinutes()),
-            ExcelColumn.readOnlyI18n("excel.col.department.roundingCheckOut", r -> r.getRoundingCheckOutMinutes() == null ? "" : r.getRoundingCheckOutMinutes()),
-            ExcelColumn.readOnlyI18n("excel.col.department.roundingWork", r -> r.getRoundingWorkMinutes() == null ? "" : r.getRoundingWorkMinutes()),
+            ExcelColumn.readOnlyI18n("excel.col.department.description",   r -> r.getDescription() == null ? "" : r.getDescription())
+    );
+    private static final List<ExcelColumn<DepartmentDTO.FlatItem>> DEPT_TAIL = List.of(
             ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", DepartmentDTO.FlatItem::getEmployeeCount),
             ExcelColumn.readOnlyI18n("excel.col.department.delete",        r -> "")
     );
+
+    private List<ExcelColumn<DepartmentDTO.FlatItem>> deptColumns() {
+        List<ExcelColumn<DepartmentDTO.FlatItem>> all = new java.util.ArrayList<>(DEPT_HEAD);
+        all.addAll(extension.exportColumns());
+        all.addAll(DEPT_TAIL);
+        return all;
+    }
 
     // ── Position export columns ───────────────────────────────────────────────
     private static final List<ExcelColumn<PositionDTO.FlatItem>> POS_COLUMNS = List.of(
@@ -105,7 +109,7 @@ public class DepartmentController {
                 user.getCompany().getId(), user.getId(), "DEPARTMENT_VIEW");
         List<PositionDTO.FlatItem> posRows = positionExcelService.getFlat(user.getCompany().getId());
         return ExcelUtils.exportSheets("excel.file.department", List.of(
-                ExcelSheet.ofI18n("excel.sheet.department.list", DEPT_COLUMNS, deptRows),
+                ExcelSheet.ofI18n("excel.sheet.department.list", deptColumns(), deptRows),
                 ExcelSheet.ofI18n("excel.sheet.position.list",   POS_COLUMNS,  posRows)
         ), excelI18n, locale);
     }
@@ -134,7 +138,7 @@ public class DepartmentController {
             @AuthenticationPrincipal User user,
             @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         requirePermission(user, "DEPARTMENT_MANAGE");
-        List<DepartmentDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 0, IMPORT_COLUMNS, DepartmentDTO.ImportRow::new, excelI18n);
+        List<DepartmentDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 0, importColumns(), DepartmentDTO.ImportRow::new, excelI18n);
         return ResponseEntity.ok(departmentService.previewImport(user.getCompany().getId(), user.getId(), rows));
     }
 
@@ -143,7 +147,7 @@ public class DepartmentController {
             @AuthenticationPrincipal User user,
             @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         requirePermission(user, "DEPARTMENT_MANAGE");
-        List<DepartmentDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 0, IMPORT_COLUMNS, DepartmentDTO.ImportRow::new, excelI18n);
+        List<DepartmentDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 0, importColumns(), DepartmentDTO.ImportRow::new, excelI18n);
         departmentService.importFromExcel(user.getCompany().getId(), user.getId(), rows);
         return ResponseEntity.ok().build();
     }

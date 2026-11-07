@@ -22,9 +22,9 @@ public class DepartmentService {
     private final DepartmentRepository departmentRepo;
     private final CompanyRepository    companyRepo;
     private final com.bosskin.core.DepartmentMembers members;
+    private final com.bosskin.core.DepartmentExtension extension;
     private final PositionRepository   positionRepo;
     private final DeptScopeService     deptScopeService;
-    private static final Set<Integer> ALLOWED_ROUNDING = Set.of(1, 5, 15, 30, 60);
 
     @Transactional(readOnly = true)
     public List<DepartmentDTO.Response> getTree(Long companyId, Long userId) {
@@ -32,7 +32,7 @@ public class DepartmentService {
 
         if (scopeIds.isEmpty()) {
             List<Department> roots = departmentRepo.findByCompanyIdAndParentIsNullOrderByName(companyId);
-            Map<Long, Long> counts = employeeCounts(companyId);
+            Ctx counts = employeeCounts(companyId);
             return roots.stream().map(d -> toResponse(d, counts)).toList();
         }
 
@@ -47,23 +47,26 @@ public class DepartmentService {
         }
         byParent.values().forEach(list -> list.sort(Comparator.comparing(Department::getName)));
 
-        Map<Long, Long> counts = employeeCounts(companyId);
+        Ctx counts = employeeCounts(companyId);
         return byParent.getOrDefault(null, List.of()).stream()
             .map(d -> toResponseScoped(d, byParent, counts))
             .toList();
     }
 
-    /** D10: đếm thành viên theo phòng bằng một câu GROUP BY (module cung cấp số liệu). */
-    private Map<Long, Long> employeeCounts(Long companyId) {
-        return members.countByDepartment(companyId);
+    /** Số liệu dùng chung cho một lượt dựng phản hồi: số thành viên theo phòng + trường bổ sung của module. */
+    private record Ctx(Map<Long, Long> counts, Map<Long, Map<String, Object>> extras) {}
+
+    /** D10: đếm thành viên theo phòng bằng một câu GROUP BY (module cung cấp số liệu) + trường bổ sung một lượt cho cả công ty. */
+    private Ctx employeeCounts(Long companyId) {
+        return new Ctx(members.countByDepartment(companyId), extension.extrasOfCompany(companyId));
     }
 
-    private int countOf(Department d, Map<Long, Long> counts) {
-        if (counts != null) return counts.getOrDefault(d.getId(), 0L).intValue();
+    private int countOf(Department d, Ctx ctx) {
+        if (ctx.counts() != null) return ctx.counts().getOrDefault(d.getId(), 0L).intValue();
         return (int) members.countIn(d.getId());
     }
 
-    private DepartmentDTO.Response toResponseScoped(Department d, Map<Long, List<Department>> byParent, Map<Long, Long> counts) {
+    private DepartmentDTO.Response toResponseScoped(Department d, Map<Long, List<Department>> byParent, Ctx counts) {
         List<DepartmentDTO.Response> children = byParent.getOrDefault(d.getId(), List.of()).stream()
             .map(child -> toResponseScoped(child, byParent, counts))
             .toList();
@@ -76,14 +79,7 @@ public class DepartmentService {
             .managerName(d.getManagerId() == null ? null : members.nameOf(d.getManagerId()))
             .employeeCount(countOf(d, counts))
             .children(children)
-            .checkInLatitude(d.getCheckInLatitude())
-            .checkInLongitude(d.getCheckInLongitude())
-            .checkInRadiusMeters(d.getCheckInRadiusMeters())
-            .checkInToleranceMinutes(d.getCheckInToleranceMinutes())
-            .checkOutToleranceMinutes(d.getCheckOutToleranceMinutes())
-            .roundingCheckInMinutes(d.getRoundingCheckInMinutes())
-            .roundingCheckOutMinutes(d.getRoundingCheckOutMinutes())
-            .roundingWorkMinutes(d.getRoundingWorkMinutes())
+                .extras(counts.extras().get(d.getId()))
             .build();
     }
 
@@ -115,7 +111,7 @@ public class DepartmentService {
 
     private void walkFlat(Map<Long, List<Department>> byParent, Long parentId,
                           String parentName, String parentCode, List<DepartmentDTO.FlatItem> result,
-                          Map<Long, Long> counts) {
+                          Ctx counts) {
         for (Department d : byParent.getOrDefault(parentId, List.of())) {
             result.add(DepartmentDTO.FlatItem.builder()
                 .id(d.getId())
@@ -127,14 +123,7 @@ public class DepartmentService {
                 .parentCode(parentCode)
                 .level(d.getLevel())
                 .employeeCount(countOf(d, counts))
-                .checkInLatitude(d.getCheckInLatitude())
-                .checkInLongitude(d.getCheckInLongitude())
-                .checkInRadiusMeters(d.getCheckInRadiusMeters())
-                .checkInToleranceMinutes(d.getCheckInToleranceMinutes())
-                .checkOutToleranceMinutes(d.getCheckOutToleranceMinutes())
-                .roundingCheckInMinutes(d.getRoundingCheckInMinutes())
-                .roundingCheckOutMinutes(d.getRoundingCheckOutMinutes())
-                .roundingWorkMinutes(d.getRoundingWorkMinutes())
+                .extras(counts.extras().get(d.getId()))
                 .build());
             walkFlat(byParent, d.getId(), d.getName(), d.getCode(), result, counts);
         }
@@ -168,9 +157,7 @@ public class DepartmentService {
                 result.add(DepartmentDTO.ImportDiff.builder()
                     .action("DELETE").code(code).name(dept.getName())
                     .description(dept.getDescription())
-                    .latitude(str(dept.getCheckInLatitude()))
-                    .longitude(str(dept.getCheckInLongitude()))
-                    .radiusMeters(str(dept.getCheckInRadiusMeters() == 0 ? null : dept.getCheckInRadiusMeters()))
+                    .extras(extension.previewImport(dept.getId(), row.getExtras(), true).display())
                     .changes(List.of()).warnings(warnings).build());
                 continue;
             }
@@ -182,9 +169,7 @@ public class DepartmentService {
                 result.add(DepartmentDTO.ImportDiff.builder()
                     .action("CREATE").code(code).name(name).parentCode(parentCode)
                     .description(row.getDescription() == null ? null : row.getDescription().trim())
-                    .latitude(row.getCheckInLatitude())
-                    .longitude(row.getCheckInLongitude())
-                    .radiusMeters(row.getCheckInRadiusMeters())
+                    .extras(extension.previewImport(null, row.getExtras(), false).display())
                     .changes(List.of()).warnings(List.of()).build());
             } else {
                 // ── UPDATE / NO_CHANGE ───────────────────────────────────────
@@ -192,20 +177,13 @@ public class DepartmentService {
                 addChange(changes, com.bosskin.i18n.AppText.msg("import.field.name"),         dept.getName(),        name);
                 addChange(changes, com.bosskin.i18n.AppText.msg("import.field.parentDept"),      dept.getParent() == null ? null : dept.getParent().getCode(), parentCode);
                 addChange(changes, com.bosskin.i18n.AppText.msg("import.field.description"),       dept.getDescription(), row.getDescription() == null ? null : row.getDescription().trim());
-                addChange(changes, com.bosskin.i18n.AppText.msg("import.field.latitude"),   str(dept.getCheckInLatitude()),  row.getCheckInLatitude());
-                addChange(changes, com.bosskin.i18n.AppText.msg("import.field.longitude"), str(dept.getCheckInLongitude()), row.getCheckInLongitude());
-                // Chỉ so sánh bán kính khi ít nhất 1 phía có tọa độ thực sự (không phải empty)
-                boolean dbHasLocation  = dept.getCheckInLatitude() != null;
-                boolean rowHasLocation = row.getCheckInLatitude() != null && !row.getCheckInLatitude().isBlank();
-                if (dbHasLocation || rowHasLocation) {
-                    addChange(changes, com.bosskin.i18n.AppText.msg("import.field.radius"), str(dept.getCheckInRadiusMeters()), row.getCheckInRadiusMeters());
-                }
-
-                addAttendanceChanges(changes, dept, row);
+                var extraPreview = extension.previewImport(dept.getId(), row.getExtras(), false);
+                changes.addAll(extraPreview.changes());
 
                 result.add(DepartmentDTO.ImportDiff.builder()
                     .action(changes.isEmpty() ? "NO_CHANGE" : "UPDATE")
                     .code(code).name(name).parentCode(parentCode)
+                    .extras(extraPreview.display())
                     .changes(changes).warnings(List.of()).build());
             }
         }
@@ -232,41 +210,6 @@ public class DepartmentService {
         if (!o.equals(n)) {
             list.add(DepartmentDTO.FieldChange.builder().field(field).oldValue(o).newValue(n).build());
         }
-    }
-
-    /** Ô chấm công của file: trống = giữ nguyên (trả {@code current}), "-" = bỏ (null), còn lại = số đã kiểm. */
-    private Integer cellValue(String cell, Integer current, boolean rounding) {
-        if (cell == null || cell.isBlank()) return current;
-        String v = cell.trim();
-        if ("-".equals(v)) return null;
-        int n;
-        try { n = Integer.parseInt(v); }
-        catch (NumberFormatException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                rounding ? "error.department.rounding_invalid" : "error.department.tolerance_invalid");
-        }
-        return rounding ? validateRounding(n) : validateTolerance(n);
-    }
-
-    private void applyAttendance(Department dept, DepartmentDTO.ImportRow row) {
-        dept.setCheckInToleranceMinutes(cellValue(row.getCheckInToleranceMinutes(), dept.getCheckInToleranceMinutes(), false));
-        dept.setCheckOutToleranceMinutes(cellValue(row.getCheckOutToleranceMinutes(), dept.getCheckOutToleranceMinutes(), false));
-        dept.setRoundingCheckInMinutes(cellValue(row.getRoundingCheckInMinutes(), dept.getRoundingCheckInMinutes(), true));
-        dept.setRoundingCheckOutMinutes(cellValue(row.getRoundingCheckOutMinutes(), dept.getRoundingCheckOutMinutes(), true));
-        dept.setRoundingWorkMinutes(cellValue(row.getRoundingWorkMinutes(), dept.getRoundingWorkMinutes(), true));
-    }
-
-    private void addAttendanceChanges(List<DepartmentDTO.FieldChange> changes, Department dept, DepartmentDTO.ImportRow row) {
-        addChange(changes, com.bosskin.i18n.AppText.msg("import.field.checkInTolerance"), str(dept.getCheckInToleranceMinutes()),
-            str(cellValue(row.getCheckInToleranceMinutes(), dept.getCheckInToleranceMinutes(), false)));
-        addChange(changes, com.bosskin.i18n.AppText.msg("import.field.checkOutTolerance"), str(dept.getCheckOutToleranceMinutes()),
-            str(cellValue(row.getCheckOutToleranceMinutes(), dept.getCheckOutToleranceMinutes(), false)));
-        addChange(changes, com.bosskin.i18n.AppText.msg("import.field.roundingCheckIn"), str(dept.getRoundingCheckInMinutes()),
-            str(cellValue(row.getRoundingCheckInMinutes(), dept.getRoundingCheckInMinutes(), true)));
-        addChange(changes, com.bosskin.i18n.AppText.msg("import.field.roundingCheckOut"), str(dept.getRoundingCheckOutMinutes()),
-            str(cellValue(row.getRoundingCheckOutMinutes(), dept.getRoundingCheckOutMinutes(), true)));
-        addChange(changes, com.bosskin.i18n.AppText.msg("import.field.roundingWork"), str(dept.getRoundingWorkMinutes()),
-            str(cellValue(row.getRoundingWorkMinutes(), dept.getRoundingWorkMinutes(), true)));
     }
 
     private String str(Object val) {
@@ -344,19 +287,8 @@ public class DepartmentService {
             dept.setName(row.getName().trim());
             dept.setDescription(row.getDescription() == null ? null : row.getDescription().trim());
             if (dept.getId() == null) dept.setLevel(0);
-            if (row.getCheckInLatitude() != null && !row.getCheckInLatitude().isBlank()) {
-                try { dept.setCheckInLatitude(Double.parseDouble(row.getCheckInLatitude())); } catch (NumberFormatException ignored) {}
-            }
-            if (row.getCheckInLongitude() != null && !row.getCheckInLongitude().isBlank()) {
-                try { dept.setCheckInLongitude(Double.parseDouble(row.getCheckInLongitude())); } catch (NumberFormatException ignored) {}
-            }
-            if (row.getCheckInRadiusMeters() != null && !row.getCheckInRadiusMeters().isBlank()) {
-                try { dept.setCheckInRadiusMeters(Integer.parseInt(row.getCheckInRadiusMeters())); } catch (NumberFormatException ignored) {}
-            }
-
-            applyAttendance(dept, row);
-
             Department persisted = departmentRepo.save(dept);
+            extension.applyImport(persisted.getId(), row.getExtras());
             saved.put(code, persisted);
         }
 
@@ -463,6 +395,7 @@ public class DepartmentService {
             manager = req.getManagerId();
         }
 
+        extension.validateRequest(req.getExtras(), true); // kiểm trước khi ghi để yêu cầu sai không tiêu mất số thứ tự id
         Department dept = Department.builder()
             .company(company)
             .name(req.getName())
@@ -471,17 +404,11 @@ public class DepartmentService {
             .parent(parent)
             .managerId(manager)
             .level(level)
-            .checkInLatitude(req.getCheckInLatitude())
-            .checkInLongitude(req.getCheckInLongitude())
-            .checkInRadiusMeters(req.getCheckInRadiusMeters() != null ? req.getCheckInRadiusMeters() : 100)
-            .checkInToleranceMinutes(validateTolerance(req.getCheckInToleranceMinutes()))
-            .checkOutToleranceMinutes(validateTolerance(req.getCheckOutToleranceMinutes()))
-            .roundingCheckInMinutes(validateRounding(req.getRoundingCheckInMinutes()))
-            .roundingCheckOutMinutes(validateRounding(req.getRoundingCheckOutMinutes()))
-            .roundingWorkMinutes(validateRounding(req.getRoundingWorkMinutes()))
             .build();
 
-        return toResponse(departmentRepo.save(dept));
+        Department created = departmentRepo.save(dept);
+        extension.applyRequest(created.getId(), req.getExtras(), true);
+        return toResponse(created);
     }
 
     @Transactional
@@ -518,34 +445,9 @@ public class DepartmentService {
         dept.setParent(parent);
         dept.setManagerId(manager);
         dept.setLevel(level);
-        dept.setCheckInLatitude(req.getCheckInLatitude());
-        dept.setCheckInLongitude(req.getCheckInLongitude());
-        if (req.getCheckInRadiusMeters() != null) dept.setCheckInRadiusMeters(req.getCheckInRadiusMeters());
-        if (Boolean.TRUE.equals(req.getAttendanceSettingsSet())) {
-            dept.setCheckInToleranceMinutes(validateTolerance(req.getCheckInToleranceMinutes()));
-            dept.setCheckOutToleranceMinutes(validateTolerance(req.getCheckOutToleranceMinutes()));
-            dept.setRoundingCheckInMinutes(validateRounding(req.getRoundingCheckInMinutes()));
-            dept.setRoundingCheckOutMinutes(validateRounding(req.getRoundingCheckOutMinutes()));
-            dept.setRoundingWorkMinutes(validateRounding(req.getRoundingWorkMinutes()));
-        } else {
-            if (req.getCheckInToleranceMinutes() != null) {
-                dept.setCheckInToleranceMinutes(validateTolerance(req.getCheckInToleranceMinutes()));
-            }
-            if (req.getCheckOutToleranceMinutes() != null) {
-                dept.setCheckOutToleranceMinutes(validateTolerance(req.getCheckOutToleranceMinutes()));
-            }
-            if (req.getRoundingCheckInMinutes() != null) {
-                dept.setRoundingCheckInMinutes(validateRounding(req.getRoundingCheckInMinutes()));
-            }
-            if (req.getRoundingCheckOutMinutes() != null) {
-                dept.setRoundingCheckOutMinutes(validateRounding(req.getRoundingCheckOutMinutes()));
-            }
-            if (req.getRoundingWorkMinutes() != null) {
-                dept.setRoundingWorkMinutes(validateRounding(req.getRoundingWorkMinutes()));
-            }
-        }
 
         Department savedDept = departmentRepo.save(dept);
+        extension.applyRequest(savedDept.getId(), req.getExtras(), false);
         recomputeLevels(companyId); // D8: phòng con / cháu đổi cấp theo
         return toResponse(savedDept);
     }
@@ -568,10 +470,10 @@ public class DepartmentService {
     }
 
     private DepartmentDTO.Response toResponse(Department d) {
-        return toResponse(d, null);
+        return toResponse(d, new Ctx(null, extension.extrasOfCompany(d.getCompany().getId())));
     }
 
-    private DepartmentDTO.Response toResponse(Department d, Map<Long, Long> counts) {
+    private DepartmentDTO.Response toResponse(Department d, Ctx counts) {
         return DepartmentDTO.Response.builder()
             .id(d.getId())
             .name(d.getName())
@@ -587,30 +489,7 @@ public class DepartmentService {
                 d.getChildren().stream()
                     .sorted((a, b) -> a.getName().compareTo(b.getName()))
                     .map(c -> toResponse(c, counts)).toList())
-            .checkInLatitude(d.getCheckInLatitude())
-            .checkInLongitude(d.getCheckInLongitude())
-            .checkInRadiusMeters(d.getCheckInRadiusMeters())
-            .checkInToleranceMinutes(d.getCheckInToleranceMinutes())
-            .checkOutToleranceMinutes(d.getCheckOutToleranceMinutes())
-            .roundingCheckInMinutes(d.getRoundingCheckInMinutes())
-            .roundingCheckOutMinutes(d.getRoundingCheckOutMinutes())
-            .roundingWorkMinutes(d.getRoundingWorkMinutes())
+                .extras(counts.extras().get(d.getId()))
             .build();
-    }
-
-    private Integer validateRounding(Integer value) {
-        if (value == null) return null;
-        if (!ALLOWED_ROUNDING.contains(value)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.department.rounding_invalid");
-        }
-        return value;
-    }
-
-    private Integer validateTolerance(Integer value) {
-        if (value == null) return null;
-        if (value < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.department.tolerance_invalid");
-        }
-        return value;
     }
 }

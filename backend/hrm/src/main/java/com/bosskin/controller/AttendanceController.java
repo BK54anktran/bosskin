@@ -88,6 +88,7 @@ public class AttendanceController {
     private final com.bosskin.audit.AuditService audit;
     private final com.bosskin.service.WorkCalendarService workCalendarService;
     private final AttendancePunchService punch;
+    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
 
     private static final ZoneId ATTENDANCE_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
@@ -1931,11 +1932,12 @@ public class AttendanceController {
         // 2. Department tree
         Department dept = employee.getDepartment();
         while (dept != null) {
-            if (dept.getCheckInLatitude() != null) {
+            var st = deptSettings.findById(dept.getId()).orElse(null);
+            if (st != null && st.getCheckInLatitude() != null) {
                 return List.of(AttendanceDTO.AllowedLocation.builder()
-                        .latitude(dept.getCheckInLatitude())
-                        .longitude(dept.getCheckInLongitude())
-                        .radiusMeters(dept.getCheckInRadiusMeters())
+                        .latitude(st.getCheckInLatitude())
+                        .longitude(st.getCheckInLongitude())
+                        .radiusMeters(st.getCheckInRadiusMeters())
                         .source("department")
                         .build());
             }
@@ -2000,9 +2002,10 @@ public class AttendanceController {
         // 2. Walk up department tree
         Department dept = employee.getDepartment();
         while (dept != null) {
-            if (dept.getCheckInLatitude() != null) {
-                if (haversineMeters(lat, lng, dept.getCheckInLatitude(), dept.getCheckInLongitude())
-                        > dept.getCheckInRadiusMeters()) {
+            var st = deptSettings.findById(dept.getId()).orElse(null);
+            if (st != null && st.getCheckInLatitude() != null) {
+                if (haversineMeters(lat, lng, st.getCheckInLatitude(), st.getCheckInLongitude())
+                        > st.getCheckInRadiusMeters()) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                             "error.attendance.out_of_department_range|" + dept.getName());
                 }
