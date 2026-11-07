@@ -2,12 +2,13 @@
 
 # Danh sách API
 
-58 controller, 443 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+59 controller, 443 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
 | [AuditLogController](#auditlogcontroller) | `/` | 2 |
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
+| [AccountController](#accountcontroller) | `/api/v1/profile` | 1 |
 | [AuthController](#authcontroller) | `/` | 10 |
 | [CompanyController](#companycontroller) | `/admin/companies` | 6 |
 | [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
@@ -44,7 +45,7 @@
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
 | [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 10 |
 | [PieceController](#piececontroller) | `/api/v1/piece` | 14 |
-| [ProfileController](#profilecontroller) | `/api/v1/profile` | 12 |
+| [ProfileController](#profilecontroller) | `/api/v1/profile` | 11 |
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
@@ -82,6 +83,14 @@
 |---|---|---|---|
 | GET | `/api/v1/login-events` | AUDIT_VIEW | `companyEvents` |
 | GET | `/admin/login-events` | SYSTEM_ADMIN | `systemEvents` |
+
+## AccountController
+
+`backend/core/src/main/java/com/bosskin/controller/AccountController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| PATCH | `/api/v1/profile/password` | — | `changePassword` |
 
 ## AuthController
 
@@ -621,7 +630,6 @@
 | GET | `/api/v1/profile` | — | `getMyProfile` |
 | PUT | `/api/v1/profile` | — | `adminUpdate` |
 | PATCH | `/api/v1/profile/avatar` | — | `updateAvatar` |
-| PATCH | `/api/v1/profile/password` | — | `changePassword` |
 | POST | `/api/v1/profile/edit-requests` | — | `submitEditRequest` |
 | GET | `/api/v1/profile/edit-requests` | — | `getEditRequests` |
 | GET | `/api/v1/profile/edit-requests/pending-count` | — | `getPendingCount` |

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import '../auth/force_change_password_screen.dart' show isStrongPassword;
+import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart' show isStrongPassword;
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/core/localization/language_service.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';

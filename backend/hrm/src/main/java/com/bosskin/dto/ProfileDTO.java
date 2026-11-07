@@ -111,17 +111,6 @@ public class ProfileDTO {
         private String avatarUrl;
     }
 
-    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-    public static class ChangePasswordRequest {
-        @NotBlank @Size(min = 6, max = 100)
-        private String currentPassword;
-
-        @NotBlank @Size(min = 6, max = 100)
-        private String newPassword;
-
-        @NotBlank @Size(min = 6, max = 100)
-        private String confirmPassword;
-    }
 
     /** Số lượng yêu cầu pending (cho badge) */
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
