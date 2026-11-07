@@ -5,9 +5,9 @@ là tính năng 'theo hành vi' (không có API riêng). Chạy: python3 tools/c
 import re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-java = (ROOT / "backend/hrm/src/main/java/com/bosskin/core/CompanyFeatures.java").read_text(encoding="utf-8")
+java = (ROOT / "backend/core/src/main/java/com/bosskin/core/CompanyFeatures.java").read_text(encoding="utf-8")
 dart = (ROOT / "packages/bosskin_core/lib/core/utils/company_feature_utils.dart").read_text(encoding="utf-8")
-routes = (ROOT / "backend/hrm/src/main/java/com/bosskin/core/FeatureRoutes.java").read_text(encoding="utf-8")
+routes = (ROOT / "backend/core/src/main/java/com/bosskin/core/FeatureRoutes.java").read_text(encoding="utf-8")
 
 # Java: f(ATT_SELF, "ATTENDANCE", CompanyModules.X|null, REQ...)
 const = dict(re.findall(r'(\w+) = "(\w+)"', java))

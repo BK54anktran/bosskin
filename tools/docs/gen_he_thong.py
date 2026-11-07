@@ -22,6 +22,13 @@ from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 JAVA = os.path.join(ROOT, 'backend/hrm/src/main/java/com/bosskin')
+JAVA_CORE = os.path.join(ROOT, 'backend/core/src/main/java/com/bosskin')   # lõi dùng chung (tách 11/2026)
+
+
+def walk_java():
+    for base in (JAVA, JAVA_CORE):
+        yield from os.walk(base)
+
 DART = os.path.join(ROOT, 'apps/hrm/lib')
 DART_CORE = os.path.join(ROOT, 'packages/bosskin_core/lib')   # phần dùng chung (tách 11/2026)
 MIG = os.path.join(ROOT, 'backend/hrm/src/main/resources/db/migration')
@@ -86,7 +93,7 @@ def body_at(src, i):
 def java_consts():
     """static final String X = "CODE" trong toàn BE → để hiểu require(user, DocumentService.VIEW)."""
     out = {}
-    for d, _, fs in os.walk(JAVA):
+    for d, _, fs in walk_java():
         for f in fs:
             if f.endswith('.java'):
                 for n, v in re.findall(r'static\s+final\s+String\s+([A-Z_]+)\s*=\s*"([A-Z][A-Z0-9_]+|/[\w/{}.-]+)"',
@@ -110,7 +117,7 @@ def parse_controllers():
     code_re = re.compile(r'"([A-Z][A-Z0-9_]+)"')
     res = []
     files = []
-    for d, _, fs in os.walk(JAVA):
+    for d, _, fs in walk_java():
         files += [os.path.join(d, f) for f in fs if f.endswith('Controller.java')]
     for f in sorted(files):
         src = open(f, encoding='utf-8').read()
@@ -265,7 +272,7 @@ def gen_perm(ctrls):
     codes = {p[0] for p in perms}
     used_be, used_fe = defaultdict(set), defaultdict(set)
     lit = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
-    for base, store, ext in ((JAVA, used_be, '.java'), (DART, used_fe, '.dart'), (DART_CORE, used_fe, '.dart')):
+    for base, store, ext in ((JAVA, used_be, '.java'), (JAVA_CORE, used_be, '.java'), (DART, used_fe, '.dart'), (DART_CORE, used_fe, '.dart')):
         for d, _, fs in os.walk(base):
             for f in fs:
                 if f.endswith(ext):
@@ -290,7 +297,7 @@ def gen_perm(ctrls):
     # Kiểm tra chéo: chỉ xét chuỗi xuất hiện trong ngữ cảnh quyền
     ctx = re.compile(r'(?:requirePermission|requireAnyPermission|hasPermission|can|permissions?\.contains|hasAny)\s*\([^;]*?["\']([A-Z][A-Z0-9_]+)["\']')
     missing = set()
-    for base, ext in ((JAVA, '.java'), (DART, '.dart'), (DART_CORE, '.dart')):
+    for base, ext in ((JAVA, '.java'), (JAVA_CORE, '.java'), (DART, '.dart'), (DART_CORE, '.dart')):
         for d, _, fs in os.walk(base):
             for f in fs:
                 if f.endswith(ext):

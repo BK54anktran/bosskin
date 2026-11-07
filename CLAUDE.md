@@ -121,6 +121,12 @@ Phần FE dùng chung đã tách ra gói `packages/bosskin_core/` (07/11/2026, g
 `data/models` (app_user, role, department*), `data/repositories` (upload, geo, notification, company_setting), một số widget chung và **toàn bộ `l10n/`** (arb + `AppLocalizations`; `flutter gen-l10n` chạy trong gói).
 Import trong app: `package:bosskin_core/<đường dẫn cũ trong lib>`. File mới dùng chung nhiều app → vào gói; đặc thù nhân sự → ở `apps/hrm/lib`. Gói **không được** import ngược `apps/hrm/` (CI analyze từng gói).
 Chuỗi l10n, `error_utils.dart`, `company_feature_utils.dart` nay nằm ở `packages/bosskin_core/lib/…` (các script `tools/ci/check_*.py` đã trỏ theo).
+Backend là Maven nhiều module (`backend/pom.xml` là gốc): **`backend/core`** (thư viện dùng chung, không chạy riêng) và **`backend/hrm`** (nhân sự + hiện là app chạy được, đóng gói jar `bosskin-1.0.0.jar`).
+Cả hai dùng chung gói `com.bosskin.*` (Spring quét thấy bean / entity / repository của lõi). `core` **không được** import `hrm` (Maven không cho biên dịch). Lõi hiện gồm (07/11/2026, bước 2 của `docs/thiet-ke/he-sinh-thai.md`, 98 file):
+entity + repository của danh tính (`User`, `Company`, `Department`, `Position`, `Role`, `Permission`, phạm vi phòng ban, `SystemAdmin`, phiên, FCM, hộp thư), `Employee` + `SalaryGrade` (**tạm**, kéo theo từ `Department` / `DeptScopeService`; bước 4 sẽ tách `Employee` tối thiểu),
+`security/*`, `config/*`, `audit/*`, `i18n/*`, `util/*` (Excel chung…), `service/{mail,notify}`, `PushService` / `FcmService` / `NotificationInboxService` / `TwoFactorService` / `DeptScopeService` / `PermissionConsistencyService` / `S3Service`, `core/*` (`CompanyFeatures`, `FeatureRoutes`… — **đang chứa danh mục tính năng của nhân sự**, sẽ chuyển thành đăng ký theo từng module).
+Còn ở `hrm` (chưa gỡ được vì dính nghiệp vụ nhân sự): `AuthService`, `CompanyService`, `RoleService`, `UserController`, `DepartmentController`, `PositionController`… (cần điểm mở rộng: hook khi lập công ty, đăng ký tính năng / quyền, đăng ký dọn dữ liệu).
+File mới dùng chung nhiều module → `backend/core`; đặc thù nhân sự → `backend/hrm`. Tài nguyên (`application.yml`, `messages_*.properties`, migration Flyway) vẫn nằm ở `hrm` (một bộ migration chung). Test vẫn ở `hrm`.
 ```
 apps/hrm/lib/
   data/models/              # Dart model classes (fromJson)
