@@ -172,4 +172,19 @@
     </dependency>
   </dependencies>
 
+
+  <build>
+    <plugins>
+      <!-- Phát hành test-jar (support/IntegrationTest, Fixture, Api…) để module khác (kho, bán hàng…) viết integration test cùng nền -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals><goal>test-jar</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
