@@ -52,6 +52,9 @@ public final class ExcelModulePermissions {
         ExcelType r = rule(type);
         if (r == null) return true;
         if (r.feature() != null && user.isFeatureDisabled(r.feature())) return false;
+        // Cổng Excel của module sở hữu loại này (nhân sự: DATA_EXCEL): tắt thì mọi loại của module đó đóng, kể cả khi công ty còn module khác dùng Excel
+        String gate = CompanyFeatures.excelGateOf(type);
+        if (gate != null && user.isFeatureDisabled(gate)) return false;
         return r.switchFeature() == null || !user.isSwitchOff(r.switchFeature());
     }
 
