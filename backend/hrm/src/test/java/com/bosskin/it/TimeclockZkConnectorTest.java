@@ -20,7 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Máy ZKTeco TCP 4370 đi qua API → ConnectorRuntime → TimeclockPunchService; máy giả là server TCP ở loopback. */
 class TimeclockZkConnectorTest extends IntegrationTest {
 
-    private static final LocalDate MON = LocalDate.of(2026, 11, 2);
+    // ngày thật (múi giờ VN): driver gọi máy lọc theo cửa sổ tính từ giờ hệ thống thật, ngày cứng sẽ trôi ra ngoài cửa sổ
+    private static final LocalDate MON = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
     @Autowired TimeclockDeviceRepository deviceRepo;
     @Autowired AttendanceRepository attendanceRepository;
     @Autowired com.bosskin.repository.TimeclockSyncLogRepository logRepo;
