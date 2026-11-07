@@ -27,7 +27,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `RETENTION_ENABLED` | Không | `true` → bật việc tự xoá dữ liệu theo thời hạn lưu (V73, `RetentionService`, hằng ngày 03:40 giờ VN). **Xoá cứng, không hoàn tác** nên mặc định `false`. Xoá: công ty dùng thử hết hạn quá `RETENTION_TRIAL_GRACE_DAYS` (90) ngày, công ty bị vô hiệu hoá quá `RETENTION_DEACTIVATED_MONTHS` (6) tháng, yêu cầu dùng thử không thành khách (NEW / CONTACTED / REJECTED) quá `RETENTION_TRIAL_REQUEST_MONTHS` (6) tháng. Khuyến nghị: bật cùng `RETENTION_DRY_RUN=true`, xem `GET /admin/retention/preview` + log vài ngày rồi mới tắt dry-run, và sao lưu DB trước lần xoá thật đầu tiên |
 | `RETENTION_DRY_RUN` | Không | Mặc định `true`: bật việc xoá nhưng chỉ ghi log danh sách sẽ bị xoá. Đặt `false` để xoá thật |
 | `RETENTION_MAX_COMPANIES_PER_RUN`, `RETENTION_PROTECT_CODES`, `RETENTION_CRON` | Không | Tối đa công ty xoá mỗi lượt (3); mã công ty không bao giờ bị xoá, cách nhau dấu phẩy (vd công ty demo / của chính mình); lịch chạy (cron 6 trường, mặc định `0 40 3 * * *`) |
-| `TRIAL_AUTO_SIGNUP` | Không | `true` → bật đăng ký dùng thử tự động (V57): form trang giới thiệu → email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày. Cần SMTP bên dưới + `apiUrl` ở `landing/site-config.js` + `CORS_ALLOWED_ORIGINS` có tên miền trang giới thiệu. Mặc định `false` (chỉ lưu yêu cầu) |
+| `TRIAL_AUTO_SIGNUP` | Không | `true` → bật đăng ký dùng thử tự động (V57): form trang giới thiệu → email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày. Cần SMTP bên dưới + `apiUrl` ở `landing/hrm/site-config.js` + `CORS_ALLOWED_ORIGINS` có tên miền trang giới thiệu. Mặc định `false` (chỉ lưu yêu cầu) |
 | `TIMECLOCK_LOG_RETENTION_DAYS` | Không | Số ngày giữ nhật ký đồng bộ máy chấm công (`timeclock_sync_logs`, V63); mặc định 90, ≤ 0 = giữ mãi |
 | `TIMECLOCK_PULL_ENABLED`, `TIMECLOCK_PULL_ALLOW_PRIVATE` | Không | Việc nền của máy chấm công do server chủ động kết nối (V61, V62: HTTP, ZK TCP, WebSocket, MQTT): `ENABLED` (mặc định `true`) bật việc gọi máy mỗi 30 giây và quản lý kết nối giữ liên tục mỗi 15 giây; `ALLOW_PRIVATE` (mặc định `false`) cho phép gọi vào địa chỉ nội bộ (loopback / mạng riêng) — chỉ bật khi server cùng mạng với máy, vì đây là rủi ro SSRF. Mật khẩu gọi vào máy mã hoá bằng khoá từ `JWT_SECRET` |
 | `LOG_FILE` | Không | Đường dẫn file log của máy chủ (profile prod). Mặc định `/data/logs/bosskin.log`; thư mục phải ghi được bởi user `app` (Dockerfile đã tạo `/data/logs`). Không ghi được thì log vẫn ra console. Xem mục 6 |
@@ -118,7 +118,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
   gửi lỗi thì lần sau thử lại, bản trên máy giữ nguyên. Xem / tải: app → trang quản trị `/admin` → tab **Nhật ký máy chủ**
   (tìm theo mã request, tải từng tệp) hoặc `GET /admin/logs?q=&entries=` / `GET /admin/logs/files` / `GET /admin/logs/download?name=` (chỉ system admin).
   Lỗi 500 có thêm một dòng gọn `LOI500 rid=… <loại lỗi> <thông điệp> <- 6 khung mã bosskin đầu` để tra nhanh.
-- **Số liệu truy cập web:** từ 03/11/2026 trang công khai KHÔNG còn nhúng công cụ thống kê nào (đã gỡ Ahrefs Web Analytics; nên không có cookie theo dõi và không cần biểu ngữ cookie). CSP ở `landing/nginx.conf` chỉ cho script / kết nối của chính trang và `api.bosskin.io.vn`; thêm công cụ thống kê mới thì phải xin đồng ý trước khi nạp và sửa CSP.
+- **Số liệu truy cập web:** từ 03/11/2026 trang công khai KHÔNG còn nhúng công cụ thống kê nào (đã gỡ Ahrefs Web Analytics; nên không có cookie theo dõi và không cần biểu ngữ cookie). CSP ở `landing/hrm/nginx.conf` chỉ cho script / kết nối của chính trang và `api.bosskin.io.vn`; thêm công cụ thống kê mới thì phải xin đồng ý trước khi nạp và sửa CSP.
 
 ## 7. Sự cố thường gặp
 
@@ -202,7 +202,7 @@ rồi `flutter build apk --release --dart-define=API_HOST=...`.
 ## 12. Trang giới thiệu và yêu cầu dùng thử
 
 - Nguồn dữ liệu (từ 03/11/2026): bảng MySQL `trial_requests` (V12) của BossKin. Trang giới thiệu gửi vào `POST /api/v1/public/trial-requests`; app đọc / xử lý ở `/admin` → tab "Yêu cầu dùng thử".
-  Supabase `bosskin` không còn dùng cho form (`landing/supabase/*.sql` giữ làm lịch sử); muốn dùng lại: `TRIAL_REQUEST_STORE=supabase` + `SUPABASE_URL` + `SUPABASE_SECRET_KEY`.
+  Supabase `bosskin` không còn dùng cho form (`landing/hrm/supabase/*.sql` giữ làm lịch sử); muốn dùng lại: `TRIAL_REQUEST_STORE=supabase` + `SUPABASE_URL` + `SUPABASE_SECRET_KEY`.
 - Chống spam: ô bẫy bot `website`, trùng số điện thoại trong 10 phút bỏ qua, giới hạn theo IP của API (`TRIAL_MAX_PER_IP_HOUR`).
 - Đây là dữ liệu cá nhân của khách: chỉ system admin xem; form có ô đồng ý liên hệ. Không đưa khoá bí mật vào trang hay vào git.
 

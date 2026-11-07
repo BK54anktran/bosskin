@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dữ liệu bổ sung cho ảnh chụp trang trợ giúp (chạy SAU landing/video/seed_demo.py, cùng môi trường thử riêng).
+"""Dữ liệu bổ sung cho ảnh chụp trang trợ giúp (chạy SAU landing/hrm/video/seed_demo.py, cùng môi trường thử riêng).
 
 Thêm vào công ty hư cấu "Nội thất An Phát": quản lý trực tiếp + chế độ duyệt 2 bước, hợp đồng (1 HĐ sắp hết hạn,
 1 phụ lục tăng lương), người phụ thuộc, tài liệu chờ duyệt, yêu cầu sửa hồ sơ, lịch làm việc "T7 làm sáng" cho
@@ -9,7 +9,7 @@ xưởng, mốc chuyển phòng tương lai. Không chạy vào DB dev / prod.
 import datetime as dt
 import os
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'landing', 'video'))  # seed_demo_lib dùng chung
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'landing', 'hrm', 'video'))  # seed_demo_lib dùng chung
 from seed_demo_lib import call, login, items, API, S
 
 A = login('admin@anphat.local')

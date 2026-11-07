@@ -25,7 +25,7 @@ flowchart LR
 | CSDL | MySQL 8, utf8mb4, giờ `Asia/Ho_Chi_Minh` | migration `backend/src/main/resources/db/migration` |
 | Lưu file | S3 (prod) hoặc thư mục local (dev) | `S3Service`, `DocumentStorageService` |
 | Hạ tầng | CloudFormation: EB + RDS + S3 + Secrets Manager + SNS | `infra/aws/` |
-| Trang giới thiệu | HTML tĩnh + Supabase | `landing/` |
+| Trang giới thiệu | HTML tĩnh + Supabase | `landing/hrm/` |
 | Trang trợ giúp | HTML tĩnh sinh từ Markdown | `help/` |
 
 ## Đường đi của một request

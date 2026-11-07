@@ -28,7 +28,7 @@ up() {
   # Dữ liệu mẫu (chỉ khi chưa có công ty An Phát). Tài khoản: admin@anphat.local / AnPhat2026demo, nhân viên kd@anphat.local
   if ! curl -s -X POST http://127.0.0.1:8080/api/v1/auth/login -H 'Content-Type: application/json' \
        -d '{"email":"admin@anphat.local","password":"AnPhat2026demo"}' | grep -q accessToken; then
-    (cd "$ROOT/landing/video" && /tmp/ev/bin/python seed_demo.py http://127.0.0.1:8080 sys@bosskin.local 'SysAudit2026x')
+    (cd "$ROOT/landing/hrm/video" && /tmp/ev/bin/python seed_demo.py http://127.0.0.1:8080 sys@bosskin.local 'SysAudit2026x')
   fi
   # Flutter web (debug, có hot reload qua fifo)
   rm -f $W/fl.in; mkfifo $W/fl.in

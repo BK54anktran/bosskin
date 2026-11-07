@@ -16,7 +16,7 @@ Kịch bản mẫu đã dùng: `scripts/thue-tncn-2026.json`.
 
 ## Kịch bản JSON
 - `scenes[]`: mỗi cảnh có `title` (+ `sub`), `clip` (tên Mixkit), `say` (các câu đọc), `caption` (phụ đề, cùng số câu), `card` (tuỳ chọn):
-  - `rows`: các dòng "cũ → mới";  `stat`: số liệu so sánh + số lớn;  `image`: ảnh trong repo (vd. `landing/assets/man-bang-luong.webp`);  `cta`: nút kêu gọi.
+  - `rows`: các dòng "cũ → mới";  `stat`: số liệu so sánh + số lớn;  `image`: ảnh trong repo (vd. `landing/hrm/assets/man-bang-luong.webp`);  `cta`: nút kêu gọi.
 - Viết số trong `say` bằng chữ ("ba mươi lăm triệu") để giọng đọc đúng; `caption` viết số bình thường.
 - Cảnh càng nhiều câu thì phụ đề càng phụ thuộc vào việc cắt đúng khoảng lặng; mỗi câu nên kết thúc bằng dấu chấm.
 

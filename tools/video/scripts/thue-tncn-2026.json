@@ -30,7 +30,7 @@
      "caption": ["Công thức cũ: nhân viên bị trừ sai, kế toán tính lại cuối năm."]},
     {"title": "BossKin tự tính đúng", "sub": "Giảm trừ và biểu thuế theo ngày hiệu lực",
      "clip": "hands-of-a-person-typing-on-a-cell-phone-4915",
-     "card": {"type": "image", "src": "landing/assets/man-bang-luong.webp"},
+     "card": {"type": "image", "src": "landing/hrm/assets/man-bang-luong.webp"},
      "say": ["BossKin lưu mức giảm trừ và biểu thuế theo ngày hiệu lực.", "Luật đổi, chỉ cần cập nhật thông số, bảng lương tự tính đúng."],
      "caption": ["BossKin lưu giảm trừ và biểu thuế theo ngày hiệu lực.", "Luật đổi, chỉ cần cập nhật thông số — bảng lương tự tính đúng."]},
     {"title": "Thử với dữ liệu thật",

@@ -1,6 +1,6 @@
 # Bảng giá trên trang giới thiệu (16/10/2026)
 
-Mục `#bang-gia` ở `landing/index.html`, nằm giữa "Cho ai" và "Hỏi đáp"; có link ở menu đầu trang và chân trang, và một câu hỏi trong phần Hỏi đáp.
+Mục `#bang-gia` ở `landing/hrm/index.html`, nằm giữa "Cho ai" và "Hỏi đáp"; có link ở menu đầu trang và chân trang, và một câu hỏi trong phần Hỏi đáp.
 
 ## Quyết định của chủ dự án
 - Chỉ từ **5.000đ / nhân viên / tháng**.

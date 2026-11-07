@@ -41,7 +41,7 @@ Việc đồng ý Điều khoản này tách riêng với việc đồng ý xử
 - Trước khi hết hạn chúng tôi gửi email nhắc (còn khoảng 20, 10, 3 và 1 ngày) tới email đăng ký và thông báo trong ứng dụng cho quản trị viên của Khách hàng.
 - Chúng tôi có thể dừng dùng thử nếu phát hiện lạm dụng (ví dụ tạo nhiều công ty dùng thử để né thời hạn, hoặc dùng để tấn công, dò quét).
 
-<!-- Căn cứ: CompanyService.TRIAL_DAYS = 30; trial_signups / companies.signup_email unique (một email một công ty dùng thử); AuthService + JwtAuthFilter chặn đăng nhập khi hết hạn (error.company.trial_expired), dữ liệu giữ nguyên; TrialReminderService (20 / 10 / 3 / 1 ngày); landing/index.html (dùng thử 30 ngày, không giới hạn nhân viên). -->
+<!-- Căn cứ: CompanyService.TRIAL_DAYS = 30; trial_signups / companies.signup_email unique (một email một công ty dùng thử); AuthService + JwtAuthFilter chặn đăng nhập khi hết hạn (error.company.trial_expired), dữ liệu giữ nguyên; TrialReminderService (20 / 10 / 3 / 1 ngày); landing/hrm/index.html (dùng thử 30 ngày, không giới hạn nhân viên). -->
 
 ## 4. Gói dịch vụ, giá và thanh toán
 
@@ -52,7 +52,7 @@ Việc đồng ý Điều khoản này tách riêng với việc đồng ý xử
 - Chậm thanh toán quá 15 ngày, chúng tôi có thể tạm ngừng Dịch vụ sau khi báo trước 7 ngày; dữ liệu vẫn được giữ trong thời gian ghi ở mục 10.
 - Hoàn tiền: không hoàn lại phần phí của kỳ đã sử dụng; kỳ trả trước chưa sử dụng được hoàn lại theo thoả thuận hai bên.
 
-<!-- Căn cứ: landing/index.html mục Bảng giá + Hỏi đáp (giá chưa gồm VAT, trả theo số nhân viên và chức năng, bật tắt từng chức năng); docs/in-an (phiếu thu, đề nghị thanh toán). Thông tin kỳ hạn thanh toán, hoàn tiền không có trong code. -->
+<!-- Căn cứ: landing/hrm/index.html mục Bảng giá + Hỏi đáp (giá chưa gồm VAT, trả theo số nhân viên và chức năng, bật tắt từng chức năng); docs/in-an (phiếu thu, đề nghị thanh toán). Thông tin kỳ hạn thanh toán, hoàn tiền không có trong code. -->
 
 ## 5. Dữ liệu của Khách hàng
 
@@ -115,7 +115,7 @@ Mọi thắc mắc về Điều khoản: bosskinhrm@gmail.com · 0865 854 002 ·
 PHỤ LỤC NỘI BỘ — xoá trước khi đăng
 
 A. Chỗ phải điền / xác nhận
-- Đã điền theo mức ĐỀ XUẤT của Claude, chủ dự án xem lại và sửa nếu muốn: email / điện thoại lấy từ `landing/site-config.js`; thanh toán hằng tháng trả trước, chuyển khoản, hạn 7 ngày; chậm 15 ngày thì tạm ngừng sau báo trước 7 ngày; không hoàn phần đã dùng; bồi thường tối đa phí 3 tháng gần nhất; báo trước 30 ngày khi đổi điều khoản / chấm dứt; giữ dữ liệu dùng thử hết hạn 90 ngày, sau chấm dứt 6 tháng (khách có 30 ngày yêu cầu bản dữ liệu); toà án TP. Hồ Chí Minh.
+- Đã điền theo mức ĐỀ XUẤT của Claude, chủ dự án xem lại và sửa nếu muốn: email / điện thoại lấy từ `landing/hrm/site-config.js`; thanh toán hằng tháng trả trước, chuyển khoản, hạn 7 ngày; chậm 15 ngày thì tạm ngừng sau báo trước 7 ngày; không hoàn phần đã dùng; bồi thường tối đa phí 3 tháng gần nhất; báo trước 30 ngày khi đổi điều khoản / chấm dứt; giữ dữ liệu dùng thử hết hạn 90 ngày, sau chấm dứt 6 tháng (khách có 30 ngày yêu cầu bản dữ liệu); toà án TP. Hồ Chí Minh.
 - Đã có từ chủ dự án: tên, địa chỉ; chủ sở hữu là cá nhân, chưa có mã số thuế.
 - [KIỂM TRA] luật sư / kế toán: cá nhân bán dịch vụ trả phí có cần đăng ký hộ kinh doanh, mã số thuế, hoá đơn và khai thuế không; điều này ảnh hưởng mục thanh toán, chứng từ và điều khoản với khách doanh nghiệp.
 - [ĐIỀN] kỳ và hình thức thanh toán, hạn thanh toán, số ngày chậm thanh toán trước khi tạm ngừng, chính sách hoàn tiền, báo trước khi tạm ngừng / chấm dứt / đổi điều khoản.
@@ -125,7 +125,7 @@ A. Chỗ phải điền / xác nhận
 - [KIỂM TRA] hoá đơn điện tử / chứng từ; điều khoản hạn chế trách nhiệm; quyền đơn phương chấm dứt hợp đồng giao kết từ xa (Luật 19/2023, số điều CHƯA XÁC MINH).
 
 B. Điều khoản không tự giải quyết được (cần làm thật)
-1. Trang kích hoạt dùng thử (`landing/kich-hoat.html`) hiện CHƯA có ô đồng ý Điều khoản. Cần thêm ô đồng ý riêng (không tích sẵn, tách khỏi đồng ý xử lý dữ liệu), kèm liên kết tới Điều khoản, và lưu bằng chứng (thời điểm, phiên bản Điều khoản) cùng tài khoản dùng thử — cần migration mới.
+1. Trang kích hoạt dùng thử (`landing/hrm/kich-hoat.html`) hiện CHƯA có ô đồng ý Điều khoản. Cần thêm ô đồng ý riêng (không tích sẵn, tách khỏi đồng ý xử lý dữ liệu), kèm liên kết tới Điều khoản, và lưu bằng chứng (thời điểm, phiên bản Điều khoản) cùng tài khoản dùng thử — cần migration mới.
 2. Khách trả phí: cần bản ký / xác nhận điện tử (hoặc phiếu đăng ký có chữ ký) dẫn tới Điều khoản. Chữ ký điện tử theo Luật 20/2023 và NĐ 23/2025 (loại chữ ký và giá trị pháp lý: hỏi luật sư).
 3. Đăng Điều khoản + Chính sách ở chân trang landing, trang đăng nhập app / web và màn Hồ sơ trong app.
 4. Thỏa thuận xử lý dữ liệu với từng khách hàng (mục 5) — nên là phụ lục hợp đồng.
@@ -137,7 +137,7 @@ C. Bảng bằng chứng
 - Dùng thử 30 ngày, mỗi email một lần: CompanyService.TRIAL_DAYS, companies.signup_email (V57), TrialSignupService.
 - Khoá khi hết hạn, giữ dữ liệu: AuthService + JwtAuthFilter (error.company.trial_expired); nhắc 20 / 10 / 3 / 1 ngày: TrialReminderService (V67).
 - Mật khẩu ≥ 8 ký tự có chữ và số: core/PasswordPolicy; khoá khi sai nhiều lần: LoginAttemptService; 2FA: TwoFactorService (docs/he-thong/bao-mat.md).
-- Giá, gói, giá chưa gồm VAT, bật tắt chức năng: landing/index.html (Bảng giá, Hỏi đáp).
+- Giá, gói, giá chưa gồm VAT, bật tắt chức năng: landing/hrm/index.html (Bảng giá, Hỏi đáp).
 - Xuất Excel: UniversalExcelService; Gói cho AI: com.bosskin.aipack (docs/thiet-ke/goi-ai.md).
 - Máy chấm công chưa kiểm chứng với máy thật: docs/thiet-ke/may-cham-cong.md (mẫu hãng `verified=false`).
 -->

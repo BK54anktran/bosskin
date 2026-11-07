@@ -53,7 +53,7 @@ Trần Ngọc Anh, cá nhân (gọi là "BossKin", "chúng tôi") vận hành ph
 
 Chúng tôi không dùng dữ liệu cho mục đích khác ngoài các bảng trên khi chưa hỏi ý kiến bạn.
 
-<!-- Căn cứ: Điều 9 khoản 2 điểm a, khoản 4 điểm a Luật 91/2025. Bảng 2.A lấy từ biểu mẫu `landing/index.html` + bảng trial_requests (V12) + login_events (V58). Bảng 2.B lấy từ bảng employees, employee_dependents, employee_documents, attendances, payrolls (xem phụ lục). -->
+<!-- Căn cứ: Điều 9 khoản 2 điểm a, khoản 4 điểm a Luật 91/2025. Bảng 2.A lấy từ biểu mẫu `landing/hrm/index.html` + bảng trial_requests (V12) + login_events (V58). Bảng 2.B lấy từ bảng employees, employee_dependents, employee_documents, attendances, payrolls (xem phụ lục). -->
 
 ## 3. Dữ liệu nhạy cảm
 
@@ -78,7 +78,7 @@ Khi bạn bấm nút mở Google Maps ở màn chi tiết chấm công, toạ đ
 
 Chúng tôi không bán dữ liệu cá nhân của bạn.
 
-<!-- Căn cứ: Điều 7 khoản 6 Luật 91/2025 cấm mua bán dữ liệu cá nhân. Nguồn: FcmService, PushService, mẫu push.* ở messages_vi.properties; NotifyService (Discord); landing/index.html (Ahrefs); MapTileService; AiPackService. -->
+<!-- Căn cứ: Điều 7 khoản 6 Luật 91/2025 cấm mua bán dữ liệu cá nhân. Nguồn: FcmService, PushService, mẫu push.* ở messages_vi.properties; NotifyService (Discord); landing/hrm/index.html (Ahrefs); MapTileService; AiPackService. -->
 
 ## 5. Nơi lưu, chuyển dữ liệu ra nước ngoài, thời gian lưu
 
@@ -170,12 +170,12 @@ B. Chính sách không tự giải quyết được (cần làm thật)
 9. Tự xoá dữ liệu theo thời hạn lưu: hiện chưa có.
 
 C. Bảng bằng chứng
-- Biểu mẫu dùng thử: landing/index.html (name, company, phone, email, size, need, consent), backend TrialRequestService + V12.
+- Biểu mẫu dùng thử: landing/hrm/index.html (name, company, phone, email, size, need, consent), backend TrialRequestService + V12.
 - Nhật ký đăng nhập (email, IP, user agent): V58 login_events.
 - Nhân viên: employees (CCCD, tài khoản ngân hàng, MST, BHXH), employee_dependents, employee_documents, attendances (toạ độ), payrolls.
 - Thông báo: FcmService, PushService, mẫu push.* trong messages_vi.properties.
 - Thông báo nội bộ: service/notify (Discord, email).
-- Thống kê trang: landing/index.html nạp analytics.ahrefs.com.
+- Thống kê trang: landing/hrm/index.html nạp analytics.ahrefs.com.
 - Bản đồ: MapTileService (proxy OpenStreetMap).
 - Gói AI: com.bosskin.aipack (che CCCD / MST / tài khoản / BHXH, mặc định không kèm dữ liệu cá nhân).
 - Bảo mật: BCrypt (SecurityConfig), 2FA (TwoFactorService), khoá đăng nhập (LoginAttemptService), che dữ liệu nhạy cảm (SensitiveData), liên kết tài liệu tạm 300 giây (DocumentStorageService).

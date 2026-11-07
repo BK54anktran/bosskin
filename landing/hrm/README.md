@@ -37,14 +37,14 @@ Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 
   (số build = số lần chạy workflow nên Android luôn coi là bản mới hơn). Build tay trên máy dev vẫn được: `flutter build apk --release --dart-define=API_HOST=https://api.bosskin.io.vn`.
 
 ## Đa ngôn ngữ vi / en (17/10/2026)
-- `landing/index.html` là bản tiếng Việt (nguồn). Bản tiếng Anh `landing/en/index.html` (https://bosskin.io.vn/en/) **sinh tự động**, không sửa tay:
-  `python3 tools/landing/build_i18n.py` (từ `index.html` + bảng `landing/i18n/en.json`: câu tiếng Việt → câu tiếng Anh, khoá gộp khoảng trắng).
+- `landing/hrm/index.html` là bản tiếng Việt (nguồn). Bản tiếng Anh `landing/hrm/en/index.html` (https://bosskin.io.vn/en/) **sinh tự động**, không sửa tay:
+  `python3 tools/landing/build_i18n.py` (từ `index.html` + bảng `landing/hrm/i18n/en.json`: câu tiếng Việt → câu tiếng Anh, khoá gộp khoảng trắng).
   Sửa chữ trong `index.html` → thêm / sửa dòng cùng khoá trong `en.json` rồi chạy lại; chữ Việt chưa có bản dịch thì script báo lỗi. CI `site-check.yml` chạy `--check`.
 - Menu đầu trang (Cài đặt, Video, … Trợ giúp) khai báo **một chỗ** ở `tools/landing/chrome.py` (`NAV`), dùng cho cả trang giới thiệu (`build_i18n.py` ghi lại `<nav class="links">` trong `index.html`)
   và trang trợ giúp (`build_help.py`): thêm / đổi mục menu ở đó rồi chạy cả hai script. CSS đầu trang vẫn là hai bản (`index.html`, `help/tools/help.css`) — đổi kiểu thì sửa cả hai.
 - Chuỗi trong JS (lỗi form, "Đang gửi…", dòng liên hệ) nằm trong `TXT` / `ERR` của `index.html`, chọn theo `<html lang>`; form gửi `Accept-Language` theo trang.
 - Chọn ngôn ngữ bằng danh sách thả xuống (`<details class="lang-dd">`, không cần JS) ở thanh trên cả trang giới thiệu và trợ giúp; danh sách ngôn ngữ nằm ở `LANGS` trong `tools/landing/chrome.py`.
-  **Thêm ngôn ngữ mới** (vd. `ja`): thêm `('ja', '日本語')` vào `LANGS`, tạo `landing/i18n/ja.json` (khoá tiếng Việt → câu mới, copy từ `en.json`) và `help/src-ja/`, rồi mở rộng `build_i18n.py` / `build_help.py` (hiện đang cố định `en`: tham số hoá theo `LANGS`), `check_sitemap.py`, Dockerfile (`help/ja`).
+  **Thêm ngôn ngữ mới** (vd. `ja`): thêm `('ja', '日本語')` vào `LANGS`, tạo `landing/hrm/i18n/ja.json` (khoá tiếng Việt → câu mới, copy từ `en.json`) và `help/src-ja/`, rồi mở rộng `build_i18n.py` / `build_help.py` (hiện đang cố định `en`: tham số hoá theo `LANGS`), `check_sitemap.py`, Dockerfile (`help/ja`).
 - Lựa chọn ngôn ngữ; nhớ trong `localStorage` (`bk_lang`), trang tiếng Việt chỉ tự chuyển sang `/<mã>/` khi người dùng đã chọn English (không dò ngôn ngữ trình duyệt để khỏi ảnh hưởng SEO).
   Cả hai trang có canonical riêng + `hreflang` vi / en / x-default; `/en/` có trong sitemap.
 - Trang trợ giúp `/help/`, ảnh chụp màn hình và video vẫn tiếng Việt (chưa có bản Anh).
@@ -61,7 +61,7 @@ Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 
 
 ## Host trên Vibe Host (host duy nhất từ 12/10/2026, đã gỡ Netlify)
 
-Website Docker từ thư mục `landing/` (`landing/Dockerfile` + `nginx.conf`): Nginx phục vụ trang giới thiệu, trang trợ giúp được lấy từ
+Website Docker từ thư mục `landing/hrm/` (`landing/hrm/Dockerfile` + `nginx.conf`): Nginx phục vụ trang giới thiệu, trang trợ giúp được lấy từ
 `help/` trên nhánh `main` của GitHub lúc build và đặt ở `/help/`. Không chép `video/`, `supabase/`, `social/`, `README.md` (`.dockerignore`).
 Sửa `help/` → triển khai lại website này để cập nhật. Form dùng thử ghi Supabase.
 
@@ -75,7 +75,7 @@ Dựng lại toàn bộ bằng các script trong `video/` (chạy trên môi tr�
 4. Chụp màn hình: `capture_phone.py <thư mục ảnh>`, rồi `capture_desktop.py <thư mục ảnh> views|leave|payroll|profile`,
    cuối cùng `capture_desktop.py <thư mục ảnh> approve` (bước này duyệt công thật trên DB thử).
 5. Lồng tiếng: sửa lời ở `video/script.json`, chạy `python3 video/tts.py video/script.json <thư mục giọng>` (cần `pip install edge-tts`).
-6. `python3 video/make_video.py <thư mục ảnh> <thư mục giọng> landing/assets/bosskin-gioi-thieu.mp4` — dựng chuyển động,
+6. `python3 video/make_video.py <thư mục ảnh> <thư mục giọng> landing/hrm/assets/bosskin-gioi-thieu.mp4` — dựng chuyển động,
    con trỏ, phụ đề, nhạc nền tổng hợp (không bản quyền). Xem trước vài khung: thêm `--frames 5,20,40`.
 
 Đổi giao diện app thì chụp lại (bước 4) — toạ độ bấm trong `capture_*.py` và `make_video.py` là toạ độ CSS của bản web hiện tại.
@@ -84,7 +84,7 @@ Poster video: `ffmpeg -ss 9.6 -i assets/bosskin-gioi-thieu.mp4 -frames:v 1 asset
 ## Video chính trên trang `assets/bosskin-reel.mp4` (~51 giây, 16:9, nền tối, nhạc + giọng nam Nam Minh; poster `reel-poster.jpg`)
 Cùng bộ ảnh chụp ở trên. Lời đọc ở `video/script_reel.json`:
 `python3 video/tts.py video/script_reel.json <thư mục giọng>` rồi
-`python3 video/make_reel.py <thư mục ảnh> <thư mục giọng> landing/assets/bosskin-reel.mp4` (xem trước: thêm `--frames 5,20`).
+`python3 video/make_reel.py <thư mục ảnh> <thư mục giọng> landing/hrm/assets/bosskin-reel.mp4` (xem trước: thêm `--frames 5,20`).
 Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; không đưa lên trang): `python3 video/make_reel_vertical.py <thư mục ảnh> <thư mục giọng> <file .mp4>`
 (chừa vùng an toàn trên ~220 px, dưới ~380 px cho chữ/nút của app). Bản đã dựng để đăng mạng xã hội lưu ngoài repo (`marketing/facebook/`).
 Đổi lời / dựng lại thì tạo lại phụ đề `assets/bosskin-reel.vi.vtt` (thời điểm = đầu cảnh + 0,35 s, dài bằng file giọng — cùng cách tính độ dài cảnh trong `make_reel.py`).
@@ -104,19 +104,19 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
   dựng bài, upload, rồi hẹn giờ đăng qua Metricool (brand BossKin: Trang Facebook + TikTok `bosskin_hrm`). Không cần bật máy tính.
 - Chạy hoàn toàn trên cloud: `video/tts_edge.py "<lời>" vo.mp3` lồng tiếng chỉ bằng thư viện chuẩn Python (không cần pip edge-tts).
   Bộ dựng đóng gói sẵn ở `https://bosskin.io.vn/social/kit.tar.gz` (giải nén ra đúng cấu trúc repo). Sửa script/ảnh thì đóng gói lại:
-  `tar czf landing/social/kit.tar.gz landing/video/{make_post.py,make_reel_vertical.py,make_reel.py,script_reel.json,tts_edge.py,shots} apps/hrm/assets/images/bosskin_icons/round_512x512.png`
+  `tar czf landing/hrm/social/kit.tar.gz landing/hrm/video/{make_post.py,make_reel_vertical.py,make_reel.py,script_reel.json,tts_edge.py,shots} apps/hrm/assets/images/bosskin_icons/round_512x512.png`
 
 ## SEO (25/10/2026)
 - `<title>` / mô tả meta nhắm cụm "chấm công bằng GPS"; JSON-LD ở `<head>`: `Organization` + `SoftwareApplication` (viết tay trong `index.html`) và `FAQPage` **sinh tự động** từ mục Hỏi đáp
   giữa hai dấu `<!--ld-faq-->…<!--/ld-faq-->` (do `tools/landing/build_i18n.py` đồng bộ; CI `--check` báo lệch). Thêm / sửa câu hỏi ở `index.html` rồi thêm bản dịch vào `i18n/en.json` và chạy lại script.
   Bản `/en/` dịch cả JSON-LD qua `en.json` (đặt `inLanguage`, `url` về `/en/`).
 - Thêm trang công khai mới → thêm vào `write_sitemap` ở `help/tools/build_help.py` (xem `tools/ci/check_sitemap.py`).
-- Trang chuyên đề SEO (chỉ tiếng Việt, tự dựng): nội dung ở `tools/landing/topics/<slug>.html`, danh sách `TOPICS` + dựng bằng `python3 tools/landing/build_topics.py` → `landing/<slug>/index.html`
+- Trang chuyên đề SEO (chỉ tiếng Việt, tự dựng): nội dung ở `tools/landing/topics/<slug>.html`, danh sách `TOPICS` + dựng bằng `python3 tools/landing/build_topics.py` → `landing/hrm/<slug>/index.html`
   (CSS lấy nguyên khối `<style>` của trang chủ, menu từ `chrome.NAV`, JSON-LD `Article` + `BreadcrumbList`); URL tự vào sitemap (`build_help.py`), CI `site-check.yml` chạy `--check`.
   Chỉ nêu tính năng đang có thật; không viết số liệu / so sánh đối thủ không kiểm chứng được.
 - Các bài chuyên đề hiện có (tools/landing/topics/): `cham-cong-bang-gps`, `cham-cong-ca-dem-ca-gay-ca-linh-hoat`, `chuyen-du-lieu-cham-cong-tu-excel`, `tinh-luong-bhxh-thue-tncn`, `quan-ly-nghi-phep-va-duyet-don`.
   Mỗi bài dẫn tới nhau ở mục liên quan và được trang chủ liên kết ở khối tính năng tương ứng. Viết bài mới: chỉ nêu điều đối chiếu được với trợ giúp / mã nguồn, không số liệu khách hàng hay so sánh đối thủ; không tạo nhiều trang mỏng.
-- Ảnh trong bài: viết `{{img:/assets/x.webp|mô tả (alt)|chú thích}}` trong file nguồn; `build_topics.py` tự đọc kích thước thật (width / height, ảnh lười tải) và báo lỗi nếu thiếu file. Chỉ dùng ảnh trong `landing/assets/` hoặc `help/img/` (dữ liệu hư cấu "Nội thất An Phát", không dùng ảnh có dữ liệu thật).
-- Bản tiếng Anh của bài: `tools/landing/topics-en/<slug Việt>.html` (viết tay, cùng tên file), metadata + slug tiếng Anh ở dict `EN` trong `build_topics.py` → `landing/en/<slug-en>/index.html`
+- Ảnh trong bài: viết `{{img:/assets/x.webp|mô tả (alt)|chú thích}}` trong file nguồn; `build_topics.py` tự đọc kích thước thật (width / height, ảnh lười tải) và báo lỗi nếu thiếu file. Chỉ dùng ảnh trong `landing/hrm/assets/` hoặc `help/img/` (dữ liệu hư cấu "Nội thất An Phát", không dùng ảnh có dữ liệu thật).
+- Bản tiếng Anh của bài: `tools/landing/topics-en/<slug Việt>.html` (viết tay, cùng tên file), metadata + slug tiếng Anh ở dict `EN` trong `build_topics.py` → `landing/hrm/en/<slug-en>/index.html`
   (canonical riêng, `hreflang` vi / en / x-default hai chiều, menu đổi ngôn ngữ, JSON-LD `inLanguage: en`). Sửa bài Việt thì sửa luôn bản Anh. Trang chủ có mục "Bài viết" (`#bai-viet`, 5 thẻ) và mục menu
   "Bài viết / Articles" (`chrome.NAV`); `build_i18n.py` đổi liên kết bài ở trang `/en/` sang bản tiếng Anh. Sitemap có cả hai ngôn ngữ (`build_help.py`).

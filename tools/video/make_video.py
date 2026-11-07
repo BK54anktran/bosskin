@@ -80,7 +80,7 @@ def card(c):
         d.rounded_rectangle((x - 6, y - 6, x + s.width + 6, y + s.height + 6), 30, fill=(56, 189, 248, 90)); im.alpha_composite(s, (x, y))
     elif t == 'cta':
         d.rounded_rectangle((60, 560, W - 60, 1168), 32, fill=PANEL, outline=(51, 65, 85, 255), width=2)
-        im.alpha_composite(Image.open(ROOT / 'landing/assets/logo-192.png').convert('RGBA'), ((W - 192) // 2, 600))
+        im.alpha_composite(Image.open(ROOT / 'landing/hrm/assets/logo-192.png').convert('RGBA'), ((W - 192) // 2, 600))
         d.text((W // 2, 830), c['title'], font=font(64, 'ExtraBold'), fill=INK, anchor='ma')
         d.text((W // 2, 920), c.get('sub', ''), font=font(42, 'Medium'), fill=(148, 163, 184), anchor='ma')
         d.rounded_rectangle((250, 1020, W - 250, 1120), 50, fill=ACC + (255,)); d.text((W // 2, 1042), c['button'], font=font(54, 'ExtraBold'), fill=(7, 11, 22), anchor='ma')

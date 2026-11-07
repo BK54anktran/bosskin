@@ -5,7 +5,7 @@ Metricool chỉ nhận media bằng link công khai, nên bộ ảnh đăng Face
 
 | File | Nội dung |
 |---|---|
-| `reel-doc.mp4` | Video dọc 9:16, 52 giây (dựng bằng `landing/video/make_reel_vertical.py`) |
+| `reel-doc.mp4` | Video dọc 9:16, 52 giây (dựng bằng `landing/hrm/video/make_reel_vertical.py`) |
 | `01-cover.jpg` | Ảnh bìa: Chốt công 300 nhân viên chưa tới 1 phút |
 | `02-cham-cong.jpg` | Chấm công GPS trên điện thoại |
 | `03-xep-ca.jpg` | Xếp ca cả xưởng |

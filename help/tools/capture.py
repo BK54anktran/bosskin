@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Chụp ảnh cho trang trợ giúp theo chương:  python3 capture.py <chương> [<chương>...]   (hoặc: all)
 
-Chạy trên MÔI TRƯỜNG THỬ RIÊNG đã có dữ liệu mẫu (landing/video/seed_demo.py, landing/video/prep_scenes.py,
+Chạy trên MÔI TRƯỜNG THỬ RIÊNG đã có dữ liệu mẫu (landing/hrm/video/seed_demo.py, landing/hrm/video/prep_scenes.py,
 help/tools/seed_help_extra.py) — một số bước tạo dữ liệu thật (đơn nghỉ, yêu cầu…) nên không chạy vào DB dev / prod.
 Ảnh ra help/img/<id>.webp; id dùng trong các trang help/*.html."""
 import asyncio
@@ -9,7 +9,7 @@ import sys
 
 import os
 import shoot_lib as L
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'landing', 'video'))  # seed_demo_lib dùng chung
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'landing', 'hrm', 'video'))  # seed_demo_lib dùng chung
 from seed_demo_lib import call, login as api_login
 
 CH = {}
