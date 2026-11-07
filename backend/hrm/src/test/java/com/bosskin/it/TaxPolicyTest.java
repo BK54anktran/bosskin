@@ -84,7 +84,7 @@ class TaxPolicyTest extends IntegrationTest {
     void unemploymentCap_followsCompanyRegion() {
         var c = fixture.standardCompany();
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setMinWageRegion(4);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setMinWageRegion(4));
         companyRepository.save(company);
         var e = c.emp(6);
         setContractSalary(e, 120_000_000);

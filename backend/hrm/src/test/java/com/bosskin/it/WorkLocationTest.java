@@ -31,7 +31,7 @@ class WorkLocationTest extends IntegrationTest {
 
     private void setEnabled(Fixture.TestCompany c, boolean enabled) {
         Company co = companyRepository.findById(c.id).orElseThrow();
-        co.setShiftLocationEnabled(enabled);
+        com.bosskin.core.HrmCompany.update(co, s -> s.setShiftLocationEnabled(enabled));
         companyRepository.save(co);
     }
 
@@ -311,10 +311,10 @@ class WorkLocationTest extends IntegrationTest {
     void locationWithoutCoordinatesIsFree() {
         var c = company(true);
         Company co = companyRepository.findById(c.id).orElseThrow();
-        co.setLocationCheckEnabled(true);
-        co.setCheckInLatitude(21.0285);
-        co.setCheckInLongitude(105.8542);
-        co.setCheckInRadiusMeters(100);
+        com.bosskin.core.HrmCompany.update(co, s -> s.setLocationCheckEnabled(true));
+        com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInLatitude(21.0285));
+        com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInLongitude(105.8542));
+        com.bosskin.core.HrmCompany.update(co, s -> s.setCheckInRadiusMeters(100));
         companyRepository.save(co);
         long nha = create(c, "NHA", "Làm tại nhà", "HOME");
         LocalDate day = LocalDate.of(2026, 11, 9);

@@ -245,7 +245,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
 
         Map<String, WorkLocation> locationMap = locationRepo.findByCompanyIdOrderByNameAsc(companyId).stream()
             .collect(Collectors.toMap(l -> l.getCode().toUpperCase(Locale.ROOT), l -> l, (a, b) -> a));
-        boolean locationEnabled = companyRepo.findById(companyId).map(c -> c.shiftLocationActive()).orElse(false);
+        boolean locationEnabled = companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.shiftLocationActive(c)).orElse(false);
         boolean canAssignLocation = hasPermission(userId, "WORK_LOCATION_VIEW") && hasPermission(userId, "WORK_LOCATION_ASSIGN");
 
         List<SheetImportResult.RowResult> results = new ArrayList<>();

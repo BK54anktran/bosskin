@@ -35,7 +35,7 @@ public class PieceVariableService {
     @Transactional(readOnly = true)
     public Map<String, String[]> info(Long companyId, BiFunction<String, Object[], String> text) {
         Map<String, String[]> out = new LinkedHashMap<>();
-        if (!companies.findById(companyId).map(Company::pieceActive).orElse(false)) return out;
+        if (!companies.findById(companyId).map(com.bosskin.core.HrmCompany::pieceActive).orElse(false)) return out;
         out.put(PieceCalc.PAY, new String[]{text.apply("var.desc.piece.pay", new Object[0])});
         out.put(PieceCalc.PAY_OFFDAY, new String[]{text.apply("var.desc.piece.offday", new Object[0])});
         out.put(PieceCalc.PAY_HOLIDAY, new String[]{text.apply("var.desc.piece.holiday", new Object[0])});

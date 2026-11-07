@@ -118,7 +118,7 @@ public class WorkflowTemplateDescriptor implements ExcelEntityDescriptor<Workflo
     }
 
     private boolean enabled(Long companyId) {
-        return companyRepo.findById(companyId).map(c -> c.workflowActive()).orElse(false);
+        return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.workflowActive(c)).orElse(false);
     }
 
     private static boolean blank(String v) { return v == null || v.isBlank(); }

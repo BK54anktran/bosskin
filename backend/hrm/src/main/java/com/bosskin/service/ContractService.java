@@ -109,7 +109,7 @@ public class ContractService {
     }
 
     public int warningDays(Long companyId) {
-        return companyRepository.findById(companyId).map(Company::getContractExpiryWarningDays).orElse(30);
+        return companyRepository.findById(companyId).map(co -> com.bosskin.core.HrmCompany.of(co).getContractExpiryWarningDays()).orElse(30);
     }
 
     // ── Ghi ─────────────────────────────────────────────────────────────────

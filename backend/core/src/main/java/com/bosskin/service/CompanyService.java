@@ -37,6 +37,7 @@ public class CompanyService {
     private final PasswordEncoder      passwordEncoder;
     private final java.util.List<com.bosskin.core.CompanyCreatedHook> companyCreatedHooks;
     private final com.bosskin.audit.AuditService audit;
+    private final java.util.List<com.bosskin.core.CompanyResponseExtras> responseExtras;
 
     public List<CompanyResponse> findAll() {
         return companyRepository.findAll().stream().map(this::toResponse).toList();
@@ -253,6 +254,12 @@ public class CompanyService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
     }
 
+    private java.util.Map<String, Object> responseExtras(Long companyId) {
+        java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+        for (var e : responseExtras) m.putAll(e.extrasOf(companyId));
+        return m;
+    }
+
     private CompanyResponse toResponse(Company c) {
         String adminEmail = userRepository.findFirstByCompanyId(c.getId())
             .map(User::getEmail).orElse(null);
@@ -263,7 +270,7 @@ public class CompanyService {
             .phone(c.getPhone()).email(c.getEmail())
             .active(c.isActive()).plan(c.getPlan()).trialExpiresAt(c.getTrialExpiresAt())
             .requireAdmin2fa(c.isRequireAdmin2fa())
-            .selfAttendanceEnabled(c.isSelfAttendanceEnabled())
+            .extras(responseExtras(c.getId()))
             // Màn system admin hiện và lưu công tắc từng tính năng (không tính module) để bật lại module thì tính năng giữ nguyên
             .modules(com.bosskin.core.CompanyFeatures.modulesOf(c.ownDisabledFeatureSet()))
             .features(com.bosskin.core.CompanyFeatures.enabledOf(c.ownDisabledFeatureSet()))

@@ -123,7 +123,7 @@ public class KpiSetDescriptor implements ExcelEntityDescriptor<KpiSetDescriptor.
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private boolean enabled(Long companyId) {
-        return companyRepo.findById(companyId).map(c -> c.kpiActive()).orElse(false);
+        return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.kpiActive(c)).orElse(false);
     }
 
     private static SheetImportResult.RowResult result(int n, KpiService.RowOutcome o) {

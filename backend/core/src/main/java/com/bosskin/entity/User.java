@@ -168,7 +168,7 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
         }
     }
 
-    /** Công tắc công ty đang tắt (Company.inactiveSwitchSet), JwtAuthFilter nạp sẵn. */
+    /** Công tắc công ty đang tắt (do module trả qua CompanySwitches), JwtAuthFilter nạp sẵn. */
     @Transient
     private java.util.Set<String> switchesOffLoaded;
 
@@ -176,12 +176,7 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
 
     /** Công tắc riêng của công ty (theo mã tính năng: KPI, PIECE, WORKFLOW, TIME_BAND, SHIFT_LOCATION, SHIFT_REGISTRATION) đang tắt; chưa nạp được → coi như bật. */
     public boolean isSwitchOff(String feature) {
-        if (switchesOffLoaded != null) return switchesOffLoaded.contains(feature);
-        try {
-            return company != null && company.inactiveSwitchSet().contains(feature);
-        } catch (org.hibernate.LazyInitializationException e) {
-            return false;
-        }
+        return switchesOffLoaded != null && switchesOffLoaded.contains(feature);
     }
 
     public void setDisabledFeaturesLoaded(java.util.Set<String> disabled) {

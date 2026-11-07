@@ -167,7 +167,7 @@ public class ShiftRegistrationRoundDescriptor implements ExcelEntityDescriptor<S
     }
 
     private boolean enabled(Long companyId) {
-        return companyRepo.findById(companyId).map(c -> c.shiftRegistrationActive()).orElse(false);
+        return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.shiftRegistrationActive(c)).orElse(false);
     }
 
     private static LocalDate date(String v) {

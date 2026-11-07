@@ -28,6 +28,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final UserRepository userRepository;
     private final SystemAdminRepository systemAdminRepository;
     private final CompanyRepository companyRepository;
+    private final java.util.List<com.bosskin.core.CompanySwitches> companySwitches;
     private final java.time.Clock clock;
 
     @Override
@@ -66,7 +67,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         com.bosskin.entity.Company company = companyRepository.findById(companyId).orElse(null);
                         if (company != null && company.isActive()) {
                             Set<String> perms = jwtUtil.extractPermissions(jwt);
-                            setAuth(new SysAdminImpersonateUser(email, companyId, company, perms), request);
+                            SysAdminImpersonateUser imp = new SysAdminImpersonateUser(email, companyId, company, perms);
+                            java.util.Set<String> off = new java.util.HashSet<>();
+                            for (var sw : companySwitches) off.addAll(sw.inactiveOf(companyId));
+                            imp.setSwitchesOffLoaded(off);
+                            setAuth(imp, request);
                         }
                     }
                 } else {
@@ -90,7 +95,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                 user.setDisabledFeaturesLoaded(co.disabledFeatureSet());
                                 user.setEnabledModulesLoaded(co.enabledModuleSet());
                                 user.setCompanyTimezoneLoaded(co.getTimezone());
-                                user.setSwitchesOffLoaded(co.inactiveSwitchSet());
+                                java.util.Set<String> off = new java.util.HashSet<>();
+                                for (var sw : companySwitches) off.addAll(sw.inactiveOf(co.getId()));
+                                user.setSwitchesOffLoaded(off);
                             });
                         setAuth(user, request);
                     }

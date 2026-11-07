@@ -246,7 +246,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     }
                 }
                 if (payType == SalaryGrade.PayType.PIECE && (grade == null || grade.getPayType() != SalaryGrade.PayType.PIECE)
-                    && !companyRepo.findById(companyId).map(com.bosskin.entity.Company::pieceActive).orElse(false)) {
+                    && !companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::pieceActive).orElse(false)) {
                     results.add(SheetImportResult.RowResult.error(rowNum, "error.piece.disabled"));
                     continue;
                 }

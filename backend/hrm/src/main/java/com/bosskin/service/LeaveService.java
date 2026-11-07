@@ -527,7 +527,7 @@ public class LeaveService {
         Company c = companyRepository.findById(companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
         return LeaveDTO.LeaveSettingResponse.builder()
-            .leaveHoursPerDay(c.getLeaveHoursPerDay())
+            .leaveHoursPerDay(com.bosskin.core.HrmCompany.of(c).getLeaveHoursPerDay())
             .build();
     }
 
@@ -538,10 +538,10 @@ public class LeaveService {
         if (req.getLeaveHoursPerDay() == null || req.getLeaveHoursPerDay().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.hours_per_day_invalid");
         }
-        c.setLeaveHoursPerDay(req.getLeaveHoursPerDay().setScale(2, RoundingMode.HALF_UP));
+        com.bosskin.core.HrmCompany.update(c, s -> s.setLeaveHoursPerDay(req.getLeaveHoursPerDay().setScale(2, RoundingMode.HALF_UP)));
         companyRepository.save(c);
         return LeaveDTO.LeaveSettingResponse.builder()
-            .leaveHoursPerDay(c.getLeaveHoursPerDay())
+            .leaveHoursPerDay(com.bosskin.core.HrmCompany.of(c).getLeaveHoursPerDay())
             .build();
     }
 
@@ -620,8 +620,8 @@ public class LeaveService {
     public Map<String, Integer> runAccrualForCompany(Long companyId, LocalDate date) {
         Company company = companyRepository.findById(companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
-        BigDecimal hoursPerDay = company.getLeaveHoursPerDay() != null && company.getLeaveHoursPerDay().compareTo(BigDecimal.ZERO) > 0
-            ? company.getLeaveHoursPerDay() : BigDecimal.valueOf(8);
+        BigDecimal hoursPerDay = com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay() != null && com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay().compareTo(BigDecimal.ZERO) > 0
+            ? com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay() : BigDecimal.valueOf(8);
         List<LeaveAccrualRule> rules = leaveAccrualRuleRepository.findByCompanyIdAndDeletedFalseOrderByCreatedAtDesc(companyId)
             .stream().filter(LeaveAccrualRule::isActive).toList();
         List<Employee> employees = employeeRepository.findByCompanyId(companyId);
@@ -859,7 +859,7 @@ public class LeaveService {
             return BigDecimal.valueOf(8);
         }
         Company c = companyRepository.findById(company.getId()).orElse(company);
-        BigDecimal v = c.getLeaveHoursPerDay();
+        BigDecimal v = com.bosskin.core.HrmCompany.of(c).getLeaveHoursPerDay();
         if (v == null || v.compareTo(BigDecimal.ZERO) <= 0) {
             return BigDecimal.valueOf(8);
         }
@@ -1290,7 +1290,7 @@ public class LeaveService {
 
     private BigDecimal loadHoursPerDay(Long companyId) {
         return companyRepository.findById(companyId)
-            .map(Company::getLeaveHoursPerDay)
+            .map(co -> com.bosskin.core.HrmCompany.of(co).getLeaveHoursPerDay())
             .filter(h -> h != null && h.compareTo(BigDecimal.ZERO) > 0)
             .orElse(BigDecimal.valueOf(8));
     }

@@ -112,11 +112,11 @@ public class AttendanceCalculationService {
 
         Company company = employee != null ? employee.getCompany() : null;
         if (company != null) {
-            if (checkInTolerance  == null) checkInTolerance  = company.getCheckInToleranceMinutes();
-            if (checkOutTolerance == null) checkOutTolerance = company.getCheckOutToleranceMinutes();
-            if (roundingCheckIn   == null) roundingCheckIn   = company.getRoundingCheckInMinutes();
-            if (roundingCheckOut  == null) roundingCheckOut  = company.getRoundingCheckOutMinutes();
-            if (roundingWork      == null) roundingWork      = company.getRoundingWorkMinutes();
+            if (checkInTolerance  == null) checkInTolerance  = com.bosskin.core.HrmCompany.of(company).getCheckInToleranceMinutes();
+            if (checkOutTolerance == null) checkOutTolerance = com.bosskin.core.HrmCompany.of(company).getCheckOutToleranceMinutes();
+            if (roundingCheckIn   == null) roundingCheckIn   = com.bosskin.core.HrmCompany.of(company).getRoundingCheckInMinutes();
+            if (roundingCheckOut  == null) roundingCheckOut  = com.bosskin.core.HrmCompany.of(company).getRoundingCheckOutMinutes();
+            if (roundingWork      == null) roundingWork      = com.bosskin.core.HrmCompany.of(company).getRoundingWorkMinutes();
         }
 
         return new AttendancePolicy(
@@ -125,7 +125,7 @@ public class AttendanceCalculationService {
             normalizeRounding(roundingCheckIn),
             normalizeRounding(roundingCheckOut),
             normalizeRounding(roundingWork),
-            company != null && company.checkInWithoutShiftActive() ? company.getNoShiftMaxCountedMinutes() : null
+            company != null && com.bosskin.core.HrmCompany.checkInWithoutShiftActive(company) ? com.bosskin.core.HrmCompany.of(company).getNoShiftMaxCountedMinutes() : null
         );
     }
 
@@ -546,7 +546,7 @@ public class AttendanceCalculationService {
     public void applyBandSnapshot(Attendance att, AttendanceRowData data, ComputedHours snap, AttendancePolicy policy,
                                   LocalTime dayStart, LocalTime dayEnd, Company company,
                                   List<com.bosskin.entity.TimeBand> bands) {
-        if (company == null || !company.timeBandActive() || bands == null || bands.isEmpty()) {
+        if (company == null || !com.bosskin.core.HrmCompany.timeBandActive(company) || bands == null || bands.isEmpty()) {
             att.writeBandMinutes(null);
             return;
         }

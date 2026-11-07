@@ -32,7 +32,7 @@ class ShiftRegistrationTest extends IntegrationTest {
         clock.set(NOW);
         var c = fixture.standardCompany();
         var co = companyRepository.findById(c.id).orElseThrow();
-        co.setShiftRegistrationEnabled(enabled);
+        com.bosskin.core.HrmCompany.update(co, s -> s.setShiftRegistrationEnabled(enabled));
         companyRepository.save(co);
         return c;
     }

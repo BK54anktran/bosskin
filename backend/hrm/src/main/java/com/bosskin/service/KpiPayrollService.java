@@ -45,7 +45,7 @@ public class KpiPayrollService {
         Company company = employee.getCompany();
         Map<String, BigDecimal> vars = new LinkedHashMap<>();
         Long companyId = company.getId();
-        boolean active = company.kpiActive();
+        boolean active = com.bosskin.core.HrmCompany.kpiActive(company);
         Map<String, Object> snapshot = new LinkedHashMap<>();
         for (KpiSet set : sets.findByCompanyIdOrderByNameAsc(companyId)) {
             KpiDTO.Spec spec = kpiService.latestSpec(set);
@@ -55,7 +55,7 @@ public class KpiPayrollService {
             Set<Integer> calcMonths = kpiService.parseMonths(set);
             Optional<PayrollPeriod> window = periodType == Payroll.PeriodType.CUSTOM
                 ? (calcMonths.contains(month) ? Optional.of(period) : Optional.empty())
-                : KpiCalc.window(calcMonths, year, month, company.getPayrollCutoffDay());
+                : KpiCalc.window(calcMonths, year, month, com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
             if (window.isEmpty()) continue;
             LocalDate from = window.get().from(), to = window.get().to();
             List<KpiAssignment> mine = assignments.findBySetIdAndEmployeeId(set.getId(), employee.getId()).stream()
@@ -94,7 +94,7 @@ public class KpiPayrollService {
             org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
         Set<Integer> calcMonths = kpiService.parseMonths(set);
         Company company = companies.findById(companyId).orElseThrow();
-        Optional<PayrollPeriod> window = KpiCalc.window(calcMonths, year, month, company.getPayrollCutoffDay());
+        Optional<PayrollPeriod> window = KpiCalc.window(calcMonths, year, month, com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
         if (window.isEmpty()) return KpiDTO.ResultPage.builder().rows(List.of()).build();
         LocalDate from = window.get().from(), to = window.get().to();
         KpiDTO.Spec spec = kpiService.latestSpec(set);

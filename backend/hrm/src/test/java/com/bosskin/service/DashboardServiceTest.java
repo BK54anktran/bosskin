@@ -56,8 +56,6 @@ class DashboardServiceTest {
             .id(10L)
             .name("Bosskin")
             .code("BK")
-            .standardWorkDays(22)
-            .leaveHoursPerDay(new BigDecimal("8"))
             .build();
         Department department = Department.builder()
             .id(20L)

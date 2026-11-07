@@ -76,7 +76,7 @@ public class PayrollService {
         }
         Employee employee = employeeRepository.findById(employeeId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
-        PayrollPeriod period = PayrollPeriod.of(year, month, employee.getCompany().getPayrollCutoffDay());
+        PayrollPeriod period = PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(employee.getCompany()).getPayrollCutoffDay());
         requireNoOverlap(employeeId, period, null);
         return doGeneratePayroll(employeeId, year, month, formulaId, null);
     }
@@ -135,7 +135,7 @@ public class PayrollService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
 
         PayrollPeriod period = explicitPeriod != null ? explicitPeriod
-            : PayrollPeriod.of(year, month, employee.getCompany().getPayrollCutoffDay());
+            : PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(employee.getCompany()).getPayrollCutoffDay());
         // Bước I: thông số thuế / BH theo chính sách hiệu lực ở ngày cuối kỳ; PIT_VN dùng biểu của chính sách đó
         TaxPolicy policy = taxPolicyService.forDate(period.to());
         return formulaEngine.withPitBrackets(taxPolicyService.bracketsOf(policy),
@@ -354,9 +354,9 @@ public class PayrollService {
             .familyDeduction(vars.get("FAMILY_DEDUCTION"))
             .insuranceBase(vars.get("INSURANCE_BASE"))
             .dependents(dependents)
-            .employerSocialIns(employerShare(employee.getCompany(), vars.get("INSURANCE_BASE"), employee.getCompany().getEmployerSocialRate()))
-            .employerHealthIns(employerShare(employee.getCompany(), vars.get("INSURANCE_BASE"), employee.getCompany().getEmployerHealthRate()))
-            .employerUnemploymentIns(employerShare(employee.getCompany(), vars.get("UNEMPLOYMENT_BASE"), employee.getCompany().getEmployerUnemploymentRate()))
+            .employerSocialIns(employerShare(employee.getCompany(), vars.get("INSURANCE_BASE"), com.bosskin.core.HrmCompany.of(employee.getCompany()).getEmployerSocialRate()))
+            .employerHealthIns(employerShare(employee.getCompany(), vars.get("INSURANCE_BASE"), com.bosskin.core.HrmCompany.of(employee.getCompany()).getEmployerHealthRate()))
+            .employerUnemploymentIns(employerShare(employee.getCompany(), vars.get("UNEMPLOYMENT_BASE"), com.bosskin.core.HrmCompany.of(employee.getCompany()).getEmployerUnemploymentRate()))
             .periodType(periodType)
             .periodFrom(period.from())
             .periodTo(period.to())
@@ -637,7 +637,7 @@ public class PayrollService {
     private static void putTaxPolicyVars(Map<String, BigDecimal> vars, TaxPolicy policy, Employee employee,
                                          int dependentCount) {
         BigDecimal raw = vars.getOrDefault("INSURANCE_SALARY", BigDecimal.ZERO);
-        BigDecimal regionMinWage = policy.minWageOfRegion(employee.getCompany().getMinWageRegion());
+        BigDecimal regionMinWage = policy.minWageOfRegion(com.bosskin.core.HrmCompany.of(employee.getCompany()).getMinWageRegion());
         BigDecimal insuranceCap = policy.getReferenceWage()
             .multiply(BigDecimal.valueOf(policy.getInsuranceCapMultiplier()));
         BigDecimal unemploymentCap = regionMinWage
@@ -664,7 +664,7 @@ public class PayrollService {
     private void putBandVars(Map<String, BigDecimal> vars, List<Attendance> attendances, Employee employee, SalaryGrade grade) {
         BigDecimal bandPay = BigDecimal.ZERO, bandOtPay = BigDecimal.ZERO;
         Long companyId = employee.getCompany().getId();
-        boolean on = employee.getCompany().timeBandActive();
+        boolean on = com.bosskin.core.HrmCompany.timeBandActive(employee.getCompany());
         List<com.bosskin.entity.TimeBand> bands = timeBandService.allBands(companyId);
         Map<Long, BigDecimal> rates = on ? timeBandService.ratesOfGrade(grade != null ? grade.getId() : null) : Map.of();
         Map<String, long[]> minutes = new java.util.HashMap<>();
@@ -793,8 +793,8 @@ public class PayrollService {
                 + (a.getSnapNightOt() != null ? a.getSnapNightOt() : 0))
             .sum();
         vars.put("HOLIDAY_OT_HOURS", BigDecimal.valueOf(holidayHours).setScale(2, RoundingMode.HALF_UP));
-        vars.put("HOURS_PER_DAY", company.getLeaveHoursPerDay() != null
-            ? company.getLeaveHoursPerDay() : BigDecimal.valueOf(8));
+        vars.put("HOURS_PER_DAY", com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay() != null
+            ? com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay() : BigDecimal.valueOf(8));
 
         // L1: ngày nghỉ phép có lương / không lương (theo snapshot khi duyệt công)
         java.util.Map<Long, java.time.LocalDate> leaveAttDates = attendances.stream()

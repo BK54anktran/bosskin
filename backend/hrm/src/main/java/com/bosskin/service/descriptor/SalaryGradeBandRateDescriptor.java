@@ -91,7 +91,7 @@ public class SalaryGradeBandRateDescriptor extends CatalogDescriptor<SalaryGrade
 
     @Override
     protected boolean enabled(Long companyId) {
-        return companyRepo.findById(companyId).map(c -> c.timeBandActive()).orElse(false);
+        return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.timeBandActive(c)).orElse(false);
     }
 
     @Override

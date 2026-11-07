@@ -614,7 +614,7 @@ public class ShiftRegistrationService {
     private Long requireEnabled(User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
-        boolean enabled = companyRepo.findById(companyId).map(Company::shiftRegistrationActive).orElse(false);
+        boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::shiftRegistrationActive).orElse(false);
         if (!enabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.shift_registration.disabled");
         return companyId;
     }

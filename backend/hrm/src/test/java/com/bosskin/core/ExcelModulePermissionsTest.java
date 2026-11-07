@@ -51,7 +51,8 @@ class ExcelModulePermissionsTest {
         assertThat(ExcelModulePermissions.canExport(gateOff, "payroll")).isFalse();
         assertThat(ExcelModulePermissions.exportableTypes(gateOff)).isEmpty();
 
-        // KPI: có quyền + tính năng bật nhưng công tắc công ty KPI mặc định TẮT → không xuất được
+        // KPI: có quyền + tính năng bật nhưng công tắc công ty KPI mặc định TẮT (JwtAuthFilter nạp sẵn từ module nhân sự) → không xuất được
+        allowed.setSwitchesOffLoaded(java.util.Set.of(CompanyFeatures.KPI));
         assertThat(ExcelModulePermissions.canExport(allowed, "kpi_set")).isFalse();
     }
 

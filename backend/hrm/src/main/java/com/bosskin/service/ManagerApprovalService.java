@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * Bước K — chế độ duyệt "quản lý trực tiếp trước, rồi HR" ({@link Company.ApprovalMode#MANAGER_THEN_HR}).
+ * Bước K — chế độ duyệt "quản lý trực tiếp trước, rồi HR" ({@link com.bosskin.entity.HrmCompanySettings.ApprovalMode#MANAGER_THEN_HR}).
  * Chế độ PERMISSION (mặc định) giữ nguyên cách cũ: ai có quyền duyệt + phạm vi thì duyệt.
  * Khi bật: đơn của nhân viên có quản lý trực tiếp (còn làm) phải được quản lý duyệt trước; HR duyệt cuối.
  * Người duyệt cuối chính là quản lý trực tiếp → ghi luôn cả bước quản lý.
@@ -31,7 +31,7 @@ public class ManagerApprovalService {
     private final Clock clock;
 
     public boolean enabled(Company company) {
-        return company != null && company.effectiveApprovalMode() == Company.ApprovalMode.MANAGER_THEN_HR;
+        return company != null && com.bosskin.core.HrmCompany.effectiveApprovalMode(company) == com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR;
     }
 
     /** Quản lý trực tiếp còn làm việc của nhân viên; null nếu không có. */

@@ -149,11 +149,11 @@ public class AttendanceController {
                 deptScope = intersection;
             }
             Long companyId = user.getCompany().getId();
-            com.bosskin.core.PayrollPeriod period = PayrollPeriod.of(year, month, getSelfCompany(user).getPayrollCutoffDay());
+            com.bosskin.core.PayrollPeriod period = PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(getSelfCompany(user)).getPayrollCutoffDay());
             result = attendanceRepository.findByPeriodWithDeptScope(period.from(), period.to(), companyId, employeeId, deptScope, pageable);
         } else {
             Long companyId = user.getCompany().getId();
-            com.bosskin.core.PayrollPeriod period = PayrollPeriod.of(year, month, getSelfCompany(user).getPayrollCutoffDay());
+            com.bosskin.core.PayrollPeriod period = PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(getSelfCompany(user)).getPayrollCutoffDay());
             if (selectedDeptScope != null) {
                 result = attendanceRepository.findByPeriodWithDeptScope(period.from(), period.to(), companyId, employeeId, selectedDeptScope, pageable);
             } else {
@@ -185,15 +185,15 @@ public class AttendanceController {
 
         var company = employee.getCompany();
         LocalTime dayStart, dayEnd;
-        if (company.isAttendanceDayNightMode()) {
-            dayStart = company.getDayStartTime() != null ? company.getDayStartTime() : LocalTime.of(6, 0);
-            dayEnd   = company.getDayEndTime()   != null ? company.getDayEndTime()   : LocalTime.of(22, 0);
+        if (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode()) {
+            dayStart = com.bosskin.core.HrmCompany.of(company).getDayStartTime() != null ? com.bosskin.core.HrmCompany.of(company).getDayStartTime() : LocalTime.of(6, 0);
+            dayEnd   = com.bosskin.core.HrmCompany.of(company).getDayEndTime()   != null ? com.bosskin.core.HrmCompany.of(company).getDayEndTime()   : LocalTime.of(22, 0);
         } else {
             dayStart = LocalTime.MIDNIGHT;
             dayEnd   = LocalTime.of(23, 59);
         }
 
-        var period = PayrollPeriod.of(year, month, employee.getCompany().getPayrollCutoffDay());
+        var period = PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(employee.getCompany()).getPayrollCutoffDay());
         LocalDate from = period.from();
         LocalDate to   = period.to();
 
@@ -216,14 +216,14 @@ public class AttendanceController {
             }
         }
 
-        boolean otEnabled = company.isAttendanceOtEnabled();
+        boolean otEnabled = com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled();
         AttendancePolicy policy = resolveAttendancePolicy(employee);
         List<AttendanceDTO.TimesheetRow> rows = new ArrayList<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
             rows.addAll(buildTimesheetRows(d, attMap.getOrDefault(d, List.of()), shiftMap.get(d), requestMap.get(d), leaveMap.get(d), dayStart, dayEnd, otEnabled, policy));
         }
         markCalendar(rows, employee, from, to);
-        if (!company.isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
+        if (!com.bosskin.core.HrmCompany.of(company).isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
         return ResponseEntity.ok(rows);
     }
 
@@ -246,9 +246,9 @@ public class AttendanceController {
         }
         var company = employee.getCompany();
         LocalTime dayStart, dayEnd;
-        if (company.isAttendanceDayNightMode()) {
-            dayStart = company.getDayStartTime() != null ? company.getDayStartTime() : LocalTime.of(6, 0);
-            dayEnd   = company.getDayEndTime()   != null ? company.getDayEndTime()   : LocalTime.of(22, 0);
+        if (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode()) {
+            dayStart = com.bosskin.core.HrmCompany.of(company).getDayStartTime() != null ? com.bosskin.core.HrmCompany.of(company).getDayStartTime() : LocalTime.of(6, 0);
+            dayEnd   = com.bosskin.core.HrmCompany.of(company).getDayEndTime()   != null ? com.bosskin.core.HrmCompany.of(company).getDayEndTime()   : LocalTime.of(22, 0);
         } else {
             dayStart = LocalTime.MIDNIGHT;
             dayEnd   = LocalTime.of(23, 59);
@@ -268,14 +268,14 @@ public class AttendanceController {
                 leaveMap.putIfAbsent(d, lr);
             }
         }
-        boolean otEnabled = company.isAttendanceOtEnabled();
+        boolean otEnabled = com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled();
         AttendancePolicy policy = resolveAttendancePolicy(employee);
         List<AttendanceDTO.TimesheetRow> rows = new ArrayList<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
             rows.addAll(buildTimesheetRows(d, attMap.getOrDefault(d, List.of()), shiftMap.get(d), requestMap.get(d), leaveMap.get(d), dayStart, dayEnd, otEnabled, policy));
         }
         markCalendar(rows, employee, from, to);
-        if (!company.isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
+        if (!com.bosskin.core.HrmCompany.of(company).isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
         return ResponseEntity.ok(rows);
     }
 
@@ -293,7 +293,7 @@ public class AttendanceController {
         @RequestParam(defaultValue = "50") int size
     ) {
         requirePermission(user, "ATTENDANCE_VIEW");
-        if (!getSelfCompany(user).isPunchNoteEnabled()) {
+        if (!com.bosskin.core.HrmCompany.of(getSelfCompany(user)).isPunchNoteEnabled()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.punch_note.disabled");
         }
         if (to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 366) {
@@ -340,9 +340,9 @@ public class AttendanceController {
         }
 
         LocalTime dayStart, dayEnd;
-        if (company.isAttendanceDayNightMode()) {
-            dayStart = company.getDayStartTime() != null ? company.getDayStartTime() : LocalTime.of(6, 0);
-            dayEnd   = company.getDayEndTime()   != null ? company.getDayEndTime()   : LocalTime.of(22, 0);
+        if (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode()) {
+            dayStart = com.bosskin.core.HrmCompany.of(company).getDayStartTime() != null ? com.bosskin.core.HrmCompany.of(company).getDayStartTime() : LocalTime.of(6, 0);
+            dayEnd   = com.bosskin.core.HrmCompany.of(company).getDayEndTime()   != null ? com.bosskin.core.HrmCompany.of(company).getDayEndTime()   : LocalTime.of(22, 0);
         } else {
             dayStart = LocalTime.MIDNIGHT;
             dayEnd   = LocalTime.of(23, 59);
@@ -367,7 +367,7 @@ public class AttendanceController {
             .stream()
             .collect(Collectors.groupingBy(lr -> lr.getEmployee().getId()));
 
-        boolean otEnabled = company.isAttendanceOtEnabled();
+        boolean otEnabled = com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled();
         List<AttendanceDTO.DayViewRow> rows = employees.stream()
             .flatMap(employee -> {
                 List<LeaveRequest> empLeaves = leaveMap.getOrDefault(employee.getId(), List.of());
@@ -386,7 +386,7 @@ public class AttendanceController {
             })
             .toList();
         markCalendarDay(rows, company.getId(), date);
-        if (!company.isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
+        if (!com.bosskin.core.HrmCompany.of(company).isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
         return ResponseEntity.ok(rows);
     }
 
@@ -967,9 +967,9 @@ public class AttendanceController {
 
         Company company = getSelfCompany(user);
         LocalTime dayStart, dayEnd;
-        if (company.isAttendanceDayNightMode()) {
-            dayStart = company.getDayStartTime() != null ? company.getDayStartTime() : LocalTime.of(6, 0);
-            dayEnd   = company.getDayEndTime()   != null ? company.getDayEndTime()   : LocalTime.of(22, 0);
+        if (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode()) {
+            dayStart = com.bosskin.core.HrmCompany.of(company).getDayStartTime() != null ? com.bosskin.core.HrmCompany.of(company).getDayStartTime() : LocalTime.of(6, 0);
+            dayEnd   = com.bosskin.core.HrmCompany.of(company).getDayEndTime()   != null ? com.bosskin.core.HrmCompany.of(company).getDayEndTime()   : LocalTime.of(22, 0);
         } else {
             dayStart = LocalTime.MIDNIGHT;
             dayEnd   = LocalTime.of(23, 59);
@@ -988,7 +988,7 @@ public class AttendanceController {
         LocalTime leaveFrom = slotLeave != null && slotLeave.isApplied() && slotLeave.getMode() == LeaveRequest.Mode.HOUR_RANGE ? slotLeave.getFromTime() : null;
         LocalTime leaveTo   = slotLeave != null && slotLeave.isApplied() && slotLeave.getMode() == LeaveRequest.Mode.HOUR_RANGE ? slotLeave.getToTime()   : null;
 
-        boolean otEnabled = company.isAttendanceOtEnabled();
+        boolean otEnabled = com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled();
         AttendancePolicy policy = resolveAttendancePolicy(att.getEmployee());
         AttendanceRowData data = computeRowData(att, sa, slotIdx, requests, leaveFrom, leaveTo, dayStart, dayEnd, otEnabled, policy);
 
@@ -1003,7 +1003,7 @@ public class AttendanceController {
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
         calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
-            company.timeBandActive() ? timeBandService.activeBands(company.getId()) : java.util.List.of());
+            com.bosskin.core.HrmCompany.timeBandActive(company) ? timeBandService.activeBands(company.getId()) : java.util.List.of());
 
         // Recompute status dựa trên giờ công thực tế
         boolean hasActualHours = snap.actualHours() > 0
@@ -1037,7 +1037,7 @@ public class AttendanceController {
                 leaveHours = (to - from) / 60.0;
             } else {
                 leaveHours = slotLeave.getRequestedAmount() != null
-                    ? slotLeave.getRequestedAmount().doubleValue() * company.getLeaveHoursPerDay().doubleValue()
+                    ? slotLeave.getRequestedAmount().doubleValue() * com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay().doubleValue()
                     : 0;
             }
             attendanceApproveLeaveRepository.save(AttendanceApproveLeave.builder()
@@ -1479,7 +1479,7 @@ public class AttendanceController {
     ) {
         requirePermission(user, "ATTENDANCE_SELF");
         var employee = getSelfEmployee(user);
-        var period = PayrollPeriod.of(year, month, employee.getCompany().getPayrollCutoffDay());
+        var period = PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(employee.getCompany()).getPayrollCutoffDay());
         List<AttendanceDTO.Response> history = attendanceRepository
             .findByEmployeeAndDateRange(employee.getId(), period.from(), period.to())
             .stream()
@@ -1497,14 +1497,14 @@ public class AttendanceController {
         requirePermission(user, "ATTENDANCE_MANAGE");
         boolean enabled = Boolean.TRUE.equals(body.get("enabled"));
         Company company = getSelfCompany(user);
-        company.setSelfAttendanceEnabled(enabled);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setSelfAttendanceEnabled(enabled));
         companyRepository.save(company);
         return ResponseEntity.ok(buildSelfToday(user, null, locale));
     }
 
     /** Ghi chú lúc chấm (tuỳ chọn, ≤ 255 ký tự); rỗng → null. Công ty tắt ghi chú (V50) thì bỏ qua ghi chú app gửi lên. */
     private String punchNote(User user, Map<String, Object> body) {
-        if (!getSelfCompany(user).isPunchNoteEnabled()) return null;
+        if (!com.bosskin.core.HrmCompany.of(getSelfCompany(user)).isPunchNoteEnabled()) return null;
         Object v = body == null ? null : body.get("note");
         if (v == null) return null;
         String t = v.toString().trim();
@@ -1605,7 +1605,7 @@ public class AttendanceController {
         Company company = user != null ? getSelfCompany(user) : null;
         if (user == null || user.getEmployeeId() == null) {
             return AttendanceDTO.SelfTodayResponse.builder()
-                .enabled(company != null && company.isSelfAttendanceEnabled())
+                .enabled(company != null && com.bosskin.core.HrmCompany.of(company).isSelfAttendanceEnabled())
                 .message("attendanceAccountNotLinked")
                 .build();
         }
@@ -1613,7 +1613,7 @@ public class AttendanceController {
         var employee = getSelfEmployee(user);
         LocalDate today = LocalDate.now(clock);
         LocalDate date = targetDate != null ? targetDate : today;
-        boolean enabled = company.isSelfAttendanceEnabled();
+        boolean enabled = com.bosskin.core.HrmCompany.of(company).isSelfAttendanceEnabled();
         LocalTime now = LocalTime.now(clock);
         boolean isToday = date.equals(today);
 
@@ -1670,7 +1670,7 @@ public class AttendanceController {
             message = localizedCheckInOutDisabledMessage(locale);
         } else if (shift == null) {
             // V25: không có ca nhưng công ty cho chấm không cần ca → báo công tính theo giờ thực tế
-            message = isToday && company.checkInWithoutShiftActive()
+            message = isToday && com.bosskin.core.HrmCompany.checkInWithoutShiftActive(company)
                 ? "attendanceNoShiftFreeCheckIn" : localizedNoShiftMessage(locale, isToday);
         }
 
@@ -1682,7 +1682,7 @@ public class AttendanceController {
                 .radiusMeters(fence.getRadiusMeters()).source("workLocation").name(fence.getName()).build())
             : (isLocationFree(employee, currentSa) ? null : resolveAllowedLocations(employee));
         Map<Long, WorkLocation> locationByAssignment = new java.util.HashMap<>();
-        if (company.shiftLocationActive()) {
+        if (com.bosskin.core.HrmCompany.shiftLocationActive(company)) {
             for (ShiftAssignment a : assignments) {
                 if (a.getWorkLocation() != null) locationByAssignment.put(a.getId(), a.getWorkLocation());
             }
@@ -1755,7 +1755,7 @@ public class AttendanceController {
     }
 
     private void validateSelfAttendanceEnabled(User user) {
-        if (!getSelfCompany(user).isSelfAttendanceEnabled()) {
+        if (!com.bosskin.core.HrmCompany.of(getSelfCompany(user)).isSelfAttendanceEnabled()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.self_check_disabled");
         }
     }
@@ -1824,7 +1824,7 @@ public class AttendanceController {
      * tự gắn thiết bị đang dùng; khác thiết bị → 403, quản lý gỡ gắn khi nhân viên đổi máy.
      */
     private void requireBoundDevice(Employee employee, String deviceId) {
-        if (!employee.getCompany().deviceBindingActive()) return;
+        if (!com.bosskin.core.HrmCompany.deviceBindingActive(employee.getCompany())) return;
         if (deviceId == null || deviceId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.device_missing");
         }
@@ -1853,7 +1853,7 @@ public class AttendanceController {
         Double accuracy = numberOrNull(body, "accuracy");
         if (accuracy != null && accuracy > MAX_GPS_ACCURACY_METERS
             && (geofenceOf(employee, sa) != null
-                || (employee.getCompany().locationCheckActive() && !isLocationFree(employee, sa)))) {
+                || (com.bosskin.core.HrmCompany.locationCheckActive(employee.getCompany()) && !isLocationFree(employee, sa)))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.gps_inaccurate");
         }
     }
@@ -1918,7 +1918,7 @@ public class AttendanceController {
 
     /** Trả về danh sách vị trí cho phép theo thứ tự ưu tiên. null = tự do (không cấu hình hoặc tắt). */
     private List<AttendanceDTO.AllowedLocation> resolveAllowedLocations(Employee employee) {
-        if (!employee.getCompany().locationCheckActive()) return null;
+        if (!com.bosskin.core.HrmCompany.locationCheckActive(employee.getCompany())) return null;
         // 1. Employee locations
         List<EmployeeLocation> empLocs = employeeLocationRepository.findByEmployeeId(employee.getId());
         if (!empLocs.isEmpty()) {
@@ -1945,11 +1945,11 @@ public class AttendanceController {
         }
         // 3. Company
         Company company = employee.getCompany();
-        if (company.getCheckInLatitude() != null) {
+        if (com.bosskin.core.HrmCompany.of(company).getCheckInLatitude() != null) {
             return List.of(AttendanceDTO.AllowedLocation.builder()
-                    .latitude(company.getCheckInLatitude())
-                    .longitude(company.getCheckInLongitude())
-                    .radiusMeters(company.getCheckInRadiusMeters())
+                    .latitude(com.bosskin.core.HrmCompany.of(company).getCheckInLatitude())
+                    .longitude(com.bosskin.core.HrmCompany.of(company).getCheckInLongitude())
+                    .radiusMeters(com.bosskin.core.HrmCompany.of(company).getCheckInRadiusMeters())
                     .source("company")
                     .build());
         }
@@ -1961,14 +1961,14 @@ public class AttendanceController {
      * nhân viên / phòng ban / công ty cho ca đó (và áp cả khi công ty không bật "kiểm tra vị trí"). Không có toạ độ → null (theo quy tắc cũ).
      */
     private WorkLocation geofenceOf(Employee employee, ShiftAssignment sa) {
-        if (sa == null || sa.getWorkLocation() == null || !employee.getCompany().shiftLocationActive()) return null;
+        if (sa == null || sa.getWorkLocation() == null || !com.bosskin.core.HrmCompany.shiftLocationActive(employee.getCompany())) return null;
         WorkLocation l = sa.getWorkLocation();
         return l.getLatitude() != null && l.getLongitude() != null ? l : null;
     }
 
     /** Ca gắn địa điểm nhưng địa điểm không có toạ độ = làm ở đâu cũng được: không kiểm vị trí, không rơi về phòng ban / công ty. */
     private boolean isLocationFree(Employee employee, ShiftAssignment sa) {
-        if (sa == null || sa.getWorkLocation() == null || !employee.getCompany().shiftLocationActive()) return false;
+        if (sa == null || sa.getWorkLocation() == null || !com.bosskin.core.HrmCompany.shiftLocationActive(employee.getCompany())) return false;
         WorkLocation l = sa.getWorkLocation();
         return l.getLatitude() == null || l.getLongitude() == null;
     }
@@ -1985,7 +1985,7 @@ public class AttendanceController {
             return;
         }
         if (isLocationFree(employee, sa)) return;
-        if (!employee.getCompany().locationCheckActive()) return; // cài đặt tắt hoặc tính năng GPS của công ty tắt → không cần GPS
+        if (!com.bosskin.core.HrmCompany.locationCheckActive(employee.getCompany())) return; // cài đặt tắt hoặc tính năng GPS của công ty tắt → không cần GPS
         if (lat == null || lng == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.location_required");
 
@@ -2016,9 +2016,9 @@ public class AttendanceController {
 
         // 3. Company
         Company company = employee.getCompany();
-        if (company.getCheckInLatitude() != null) {
-            if (haversineMeters(lat, lng, company.getCheckInLatitude(), company.getCheckInLongitude())
-                    > company.getCheckInRadiusMeters()) {
+        if (com.bosskin.core.HrmCompany.of(company).getCheckInLatitude() != null) {
+            if (haversineMeters(lat, lng, com.bosskin.core.HrmCompany.of(company).getCheckInLatitude(), com.bosskin.core.HrmCompany.of(company).getCheckInLongitude())
+                    > com.bosskin.core.HrmCompany.of(company).getCheckInRadiusMeters()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "error.attendance.out_of_company_range");
             }
@@ -2049,17 +2049,17 @@ public class AttendanceController {
         return attendanceExcelService.exportTimesheetRange(
             user.getCompany().getId(), user.getId(),
             employee.getFullName(), employee.getEmployeeCode(), from, to, rows,
-            company.isAttendanceDayNightMode(), company.isAttendanceOtEnabled(), LocaleContextHolder.getLocale());
+            com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(), LocaleContextHolder.getLocale());
     }
 
     /** Các dòng bảng công của một NV (giống màn hình / file xuất) — dùng khi xuất và khi so sánh lúc nhập lại. */
     private List<AttendanceDTO.TimesheetRow> timesheetRowsFor(Employee employee, LocalDate from, LocalDate to) {
         Long employeeId = employee.getId();
         var company = employee.getCompany();
-        LocalTime dayStart = company.isAttendanceDayNightMode() && company.getDayStartTime() != null
-            ? company.getDayStartTime() : (company.isAttendanceDayNightMode() ? LocalTime.of(6,0) : LocalTime.MIDNIGHT);
-        LocalTime dayEnd = company.isAttendanceDayNightMode() && company.getDayEndTime() != null
-            ? company.getDayEndTime() : (company.isAttendanceDayNightMode() ? LocalTime.of(22,0) : LocalTime.of(23,59));
+        LocalTime dayStart = com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() && com.bosskin.core.HrmCompany.of(company).getDayStartTime() != null
+            ? com.bosskin.core.HrmCompany.of(company).getDayStartTime() : (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() ? LocalTime.of(6,0) : LocalTime.MIDNIGHT);
+        LocalTime dayEnd = com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() && com.bosskin.core.HrmCompany.of(company).getDayEndTime() != null
+            ? com.bosskin.core.HrmCompany.of(company).getDayEndTime() : (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() ? LocalTime.of(22,0) : LocalTime.of(23,59));
         Map<LocalDate, List<Attendance>> attMap = attendanceRepository
             .findByEmployeeAndDateRange(employeeId, from, to)
             .stream().collect(Collectors.groupingBy(Attendance::getDate));
@@ -2074,7 +2074,7 @@ public class AttendanceController {
             for (LocalDate d = lr.getFromDate(); !d.isAfter(lr.getToDate()); d = d.plusDays(1))
                 leaveMap.putIfAbsent(d, lr);
         }
-        boolean otEnabled = company.isAttendanceOtEnabled();
+        boolean otEnabled = com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled();
         AttendancePolicy policy = resolveAttendancePolicy(employee);
         List<AttendanceDTO.TimesheetRow> rows = new ArrayList<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1))
@@ -2095,14 +2095,14 @@ public class AttendanceController {
         if (employees.isEmpty()) {
             return attendanceExcelService.exportDayView(user.getCompany().getId(), user.getId(),
                 date, List.of(),
-                company.isAttendanceDayNightMode(), company.isAttendanceOtEnabled(),
+                com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
                 LocaleContextHolder.getLocale());
         }
 
         LocalTime dayStart, dayEnd;
-        if (company.isAttendanceDayNightMode()) {
-            dayStart = company.getDayStartTime() != null ? company.getDayStartTime() : LocalTime.of(6, 0);
-            dayEnd   = company.getDayEndTime()   != null ? company.getDayEndTime()   : LocalTime.of(22, 0);
+        if (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode()) {
+            dayStart = com.bosskin.core.HrmCompany.of(company).getDayStartTime() != null ? com.bosskin.core.HrmCompany.of(company).getDayStartTime() : LocalTime.of(6, 0);
+            dayEnd   = com.bosskin.core.HrmCompany.of(company).getDayEndTime()   != null ? com.bosskin.core.HrmCompany.of(company).getDayEndTime()   : LocalTime.of(22, 0);
         } else {
             dayStart = LocalTime.MIDNIGHT;
             dayEnd   = LocalTime.of(23, 59);
@@ -2120,7 +2120,7 @@ public class AttendanceController {
             .findApprovedByCompanyAndDate(company.getId(), date)
             .stream().collect(Collectors.groupingBy(lr -> lr.getEmployee().getId()));
 
-        boolean otEnabled = company.isAttendanceOtEnabled();
+        boolean otEnabled = com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled();
         List<AttendanceDTO.DayViewRow> rows = employees.stream()
             .flatMap(employee -> buildDayViewRows(
                 employee, date,
@@ -2136,7 +2136,7 @@ public class AttendanceController {
 
         return attendanceExcelService.exportDayView(user.getCompany().getId(), user.getId(),
             date, rows,
-            company.isAttendanceDayNightMode(), otEnabled, LocaleContextHolder.getLocale());
+            com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), otEnabled, LocaleContextHolder.getLocale());
     }
 
     @GetMapping("/export")
@@ -2228,10 +2228,10 @@ public class AttendanceController {
         LocalDate date  = att.getDate();
         ShiftAssignment sa = att.getShiftAssignment();
         Company company = getSelfCompany(user);
-        LocalTime dayStart = company.isAttendanceDayNightMode() && company.getDayStartTime() != null
-            ? company.getDayStartTime() : (company.isAttendanceDayNightMode() ? LocalTime.of(6,0) : LocalTime.MIDNIGHT);
-        LocalTime dayEnd = company.isAttendanceDayNightMode() && company.getDayEndTime() != null
-            ? company.getDayEndTime() : (company.isAttendanceDayNightMode() ? LocalTime.of(22,0) : LocalTime.of(23,59));
+        LocalTime dayStart = com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() && com.bosskin.core.HrmCompany.of(company).getDayStartTime() != null
+            ? com.bosskin.core.HrmCompany.of(company).getDayStartTime() : (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() ? LocalTime.of(6,0) : LocalTime.MIDNIGHT);
+        LocalTime dayEnd = com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() && com.bosskin.core.HrmCompany.of(company).getDayEndTime() != null
+            ? com.bosskin.core.HrmCompany.of(company).getDayEndTime() : (com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode() ? LocalTime.of(22,0) : LocalTime.of(23,59));
 
         List<ShiftAssignment> allAssignments = shiftAssignmentRepository
             .findByEmployeeIdAndWorkDateWithShift(employeeId, date)
@@ -2245,7 +2245,7 @@ public class AttendanceController {
         LocalTime leaveFrom = slotLeave != null && slotLeave.isApplied() && slotLeave.getMode() == LeaveRequest.Mode.HOUR_RANGE ? slotLeave.getFromTime() : null;
         LocalTime leaveTo   = slotLeave != null && slotLeave.isApplied() && slotLeave.getMode() == LeaveRequest.Mode.HOUR_RANGE ? slotLeave.getToTime()   : null;
 
-        boolean otEnabled = company.isAttendanceOtEnabled();
+        boolean otEnabled = com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled();
         AttendancePolicy policy = resolveAttendancePolicy(att.getEmployee());
         AttendanceRowData data = computeRowData(att, sa, slotIdx, requests, leaveFrom, leaveTo, dayStart, dayEnd, otEnabled, policy);
         var snap = computeHours(att, data, policy, dayStart, dayEnd, false);
@@ -2259,7 +2259,7 @@ public class AttendanceController {
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
         calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
-            company.timeBandActive() ? timeBandService.activeBands(company.getId()) : java.util.List.of());
+            com.bosskin.core.HrmCompany.timeBandActive(company) ? timeBandService.activeBands(company.getId()) : java.util.List.of());
 
         boolean hasActualHours2 = snap.actualHours() > 0 || snap.regularDayHours() > 0
             || snap.otDayHours() > 0 || snap.regularNightHours() > 0 || snap.otNightHours() > 0;
@@ -2288,7 +2288,7 @@ public class AttendanceController {
                 leaveHours = (t - f) / 60.0;
             } else {
                 leaveHours = slotLeave.getRequestedAmount() != null
-                    ? slotLeave.getRequestedAmount().doubleValue() * company.getLeaveHoursPerDay().doubleValue() : 0;
+                    ? slotLeave.getRequestedAmount().doubleValue() * com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay().doubleValue() : 0;
             }
             attendanceApproveLeaveRepository.save(AttendanceApproveLeave.builder()
                 .attendance(att).leaveRequest(slotLeave)

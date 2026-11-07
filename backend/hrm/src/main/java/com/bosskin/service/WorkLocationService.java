@@ -36,7 +36,7 @@ public class WorkLocationService {
     public Long requireEnabled(com.bosskin.entity.User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
-        boolean enabled = companyRepo.findById(companyId).map(Company::shiftLocationActive).orElse(false);
+        boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::shiftLocationActive).orElse(false);
         if (!enabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.work_location.disabled");
         return companyId;
     }

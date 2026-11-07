@@ -295,15 +295,15 @@ public class ProfileService {
                 || on.test(com.bosskin.core.CompanyFeatures.ATT_REQUEST) || on.test(com.bosskin.core.CompanyFeatures.SHIFT_SWAP)));
         m.put("PAYROLL", emp && on.test(com.bosskin.core.CompanyFeatures.PAY_BASIC));
         m.put("SHIFT_CHANGED", emp && on.test(com.bosskin.core.CompanyFeatures.SHIFT_SWAP));
-        m.put("SHIFT_REGISTRATION", emp && co.shiftRegistrationActive() && u.hasPermission("SHIFT_REGISTRATION_SELF"));
+        m.put("SHIFT_REGISTRATION", emp && com.bosskin.core.HrmCompany.shiftRegistrationActive(co) && u.hasPermission("SHIFT_REGISTRATION_SELF"));
         m.put("MANAGER_ATTENDANCE", mgr && on.test(com.bosskin.core.CompanyFeatures.ATT_SELF)
                 && on.test(com.bosskin.core.CompanyFeatures.SHIFT_BASIC));
-        m.put("TEAM_APPROVAL", mgr && co.effectiveApprovalMode() == com.bosskin.entity.Company.ApprovalMode.MANAGER_THEN_HR);
+        m.put("TEAM_APPROVAL", mgr && com.bosskin.core.HrmCompany.effectiveApprovalMode(co) == com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR);
         m.put("CONTRACT_EXPIRING", u.hasPermission("CONTRACT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_CONTRACT_ALERT));
         m.put("DOCUMENT_EXPIRING", u.hasPermission("EMPLOYEE_DOCUMENT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_DOCUMENT_ALERT));
         m.put("PROFILE_EDIT", u.hasPermission("EMPLOYEE_UPDATE"));
-        m.put("WORKFLOW", on.test(com.bosskin.core.CompanyFeatures.WORKFLOW) && co.workflowActive() && (u.hasPermission("WORKFLOW_SUBMIT") || u.hasPermission("WORKFLOW_VIEW") || u.hasPermission("WORKFLOW_MANAGE")));
-        m.put("PIECE", co.pieceActive() && u.hasPermission("PIECE_SELF"));
+        m.put("WORKFLOW", on.test(com.bosskin.core.CompanyFeatures.WORKFLOW) && com.bosskin.core.HrmCompany.workflowActive(co) && (u.hasPermission("WORKFLOW_SUBMIT") || u.hasPermission("WORKFLOW_VIEW") || u.hasPermission("WORKFLOW_MANAGE")));
+        m.put("PIECE", com.bosskin.core.HrmCompany.pieceActive(co) && u.hasPermission("PIECE_SELF"));
         return m;
     }
 

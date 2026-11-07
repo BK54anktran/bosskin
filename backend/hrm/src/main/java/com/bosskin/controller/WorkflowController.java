@@ -39,7 +39,7 @@ public class WorkflowController {
     @ModelAttribute
     void requireEnabled(@AuthenticationPrincipal User user) {
         if (user == null || user.getCompanyId() == null) return;
-        boolean on = companyRepository.findById(user.getCompanyId()).map(com.bosskin.entity.Company::workflowActive).orElse(false);
+        boolean on = companyRepository.findById(user.getCompanyId()).map(com.bosskin.core.HrmCompany::workflowActive).orElse(false);
         if (!on) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.workflow.disabled");
     }
 

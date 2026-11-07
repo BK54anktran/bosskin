@@ -85,7 +85,7 @@ public class TimeBandDescriptor extends CatalogDescriptor<TimeBandDescriptor.Row
 
     @Override
     protected boolean enabled(Long companyId) {
-        return companyRepo.findById(companyId).map(c -> c.timeBandActive()).orElse(false);
+        return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.timeBandActive(c)).orElse(false);
     }
 
     @Override

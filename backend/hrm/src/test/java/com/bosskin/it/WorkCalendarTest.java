@@ -44,7 +44,7 @@ class WorkCalendarTest extends IntegrationTest {
 
     private void calendarMode(Fixture.TestCompany c) {
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setStandardDaysFromCalendar(true);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setStandardDaysFromCalendar(true));
         companyRepository.save(company);
     }
 

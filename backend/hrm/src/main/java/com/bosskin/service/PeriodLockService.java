@@ -110,7 +110,7 @@ public class PeriodLockService {
         }
         Company company = companyRepository.findById(companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
-        return PayrollPeriod.of(year, month, company.getPayrollCutoffDay());
+        return PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
     }
 
     private static PeriodStatus toStatus(AttendancePeriodLock l) {

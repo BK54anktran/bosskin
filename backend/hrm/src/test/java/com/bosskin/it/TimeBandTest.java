@@ -40,7 +40,7 @@ class TimeBandTest extends IntegrationTest {
             .as("công tắc công ty tắt").isEqualTo(403);
 
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setTimeBandEnabled(true);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setTimeBandEnabled(true));
         companyRepository.save(company);
 
         assertThat(api.post(c.tokenOf(c.emp(6)), "/api/v1/time-bands", band("GIO_NGAY", "Ngày", "07:00", "17:00")).status())
@@ -69,7 +69,7 @@ class TimeBandTest extends IntegrationTest {
     void splitApproveAndPay() {
         var c = fixture.standardCompany();
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setTimeBandEnabled(true);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setTimeBandEnabled(true));
         companyRepository.save(company);
 
         long ngay = api.post(c.adminToken, "/api/v1/time-bands", band("GIO_NGAY", "Ngày", "07:00", "17:00")).expectOk().id();
@@ -128,8 +128,8 @@ class TimeBandTest extends IntegrationTest {
         var e = c.emp(6);
         String token = c.tokenOf(e);
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setTimeBandEnabled(true);
-        company.setAttendanceDayNightMode(true);   // chia giờ ngày / đêm theo khung 06:00–22:00
+        com.bosskin.core.HrmCompany.update(company, s -> s.setTimeBandEnabled(true));
+        com.bosskin.core.HrmCompany.update(company, s -> s.setAttendanceDayNightMode(true));  // chia giờ ngày / đêm theo khung 06:00–22:00
         companyRepository.save(company);
         api.post(c.adminToken, "/api/v1/time-bands", band("GIO_NGAY", "Ngày", "07:00", "17:00")).expectOk();
         api.post(c.adminToken, "/api/v1/time-bands", band("GIO_CHIEU", "Chiều tối", "17:00", "22:00")).expectOk();
@@ -195,7 +195,7 @@ class TimeBandTest extends IntegrationTest {
     void overrideAndApprovedBeforeBands() {
         var c = fixture.standardCompany();
         var company = companyRepository.findById(c.id).orElseThrow();
-        company.setTimeBandEnabled(true);
+        com.bosskin.core.HrmCompany.update(company, s -> s.setTimeBandEnabled(true));
         companyRepository.save(company);
 
         long shiftId = api.post(c.adminToken, "/api/v1/shifts", new HashMap<>(Map.of(

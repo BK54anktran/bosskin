@@ -60,7 +60,7 @@ public class KpiService {
     public Long requireEnabled(User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
-        if (!companies.findById(companyId).map(Company::kpiActive).orElse(false)) {
+        if (!companies.findById(companyId).map(com.bosskin.core.HrmCompany::kpiActive).orElse(false)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.kpi.disabled");
         }
         return companyId;
@@ -519,7 +519,7 @@ public class KpiService {
     @Transactional(readOnly = true)
     public Map<String, String[]> variableInfo(Long companyId, java.util.function.BiFunction<String, Object[], String> text) {
         Map<String, String[]> out = new LinkedHashMap<>();
-        if (!companies.findById(companyId).map(Company::kpiActive).orElse(false)) return out;
+        if (!companies.findById(companyId).map(com.bosskin.core.HrmCompany::kpiActive).orElse(false)) return out;
         for (KpiSet s : sets.findByCompanyIdOrderByNameAsc(companyId)) {
             KpiDTO.Spec spec = latestSpec(s);
             String p = "KPI_" + s.getCode() + "_";

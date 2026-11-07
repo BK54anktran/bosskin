@@ -145,7 +145,7 @@ public class SalaryGradeController {
     /** Loại "theo sản phẩm" chỉ chọn được khi công ty bật lương theo sản phẩm (V68). */
     private void requirePieceActive(Long companyId) {
         // công ty của người dùng là LAZY — nạp lại bằng repository
-        if (!companyRepo.findById(companyId).map(Company::pieceActive).orElse(false)) {
+        if (!companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::pieceActive).orElse(false)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.piece.disabled");
         }
     }
