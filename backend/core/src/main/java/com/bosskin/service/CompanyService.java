@@ -36,7 +36,7 @@ public class CompanyService {
     private final com.bosskin.repository.RolePermDeptScopeRepository rolePermDeptScopeRepository;
     private final PermissionRepository permissionRepository;
     private final PasswordEncoder      passwordEncoder;
-    private final DocumentService      documentService;
+    private final java.util.List<com.bosskin.core.CompanyCreatedHook> companyCreatedHooks;
     private final com.bosskin.audit.AuditService audit;
 
     public List<CompanyResponse> findAll() {
@@ -131,8 +131,10 @@ public class CompanyService {
             .build();
         userRepository.save(admin);
 
-        // 4. Danh mục loại tài liệu nhân sự mặc định (Bước N)
-        documentService.createDefaultTypes(company.getId(), seedLocale);
+        // 4. Dữ liệu mặc định do các module khác cấp (vd. nhân sự: loại tài liệu mặc định)
+        for (com.bosskin.core.CompanyCreatedHook hook : companyCreatedHooks) {
+            hook.onCompanyCreated(company.getId(), seedLocale);
+        }
 
         return toResponse(company);
     }

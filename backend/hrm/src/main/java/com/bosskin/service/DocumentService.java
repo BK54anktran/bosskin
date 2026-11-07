@@ -30,7 +30,14 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class DocumentService {
+public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
+
+    @Override
+    @Transactional
+    public void onCompanyCreated(Long companyId, java.util.Locale seedLocale) {
+        createDefaultTypes(companyId, seedLocale);
+    }
+
 
     public static final String VIEW = "EMPLOYEE_DOCUMENT_VIEW";
     public static final String EDIT = "EMPLOYEE_DOCUMENT_EDIT";

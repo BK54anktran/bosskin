@@ -36,7 +36,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class EmployeeService {
+public class EmployeeService implements com.bosskin.core.UserAccountSync {
 
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
@@ -280,6 +280,7 @@ public class EmployeeService {
     }
 
     @Transactional
+    @Override
     public UserDTO.SyncEmployeesResponse syncMissingUserAccounts(Long companyId, String initialPassword) {
         com.bosskin.core.PasswordPolicy.require(initialPassword);
 

@@ -5,7 +5,7 @@ import com.bosskin.dto.PositionDTO;
 import com.bosskin.entity.Department;
 import com.bosskin.entity.Position;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeJobHistoryRepository;
+import com.bosskin.core.PositionUsage;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PositionRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,7 @@ public class PositionExcelService {
     private final DepartmentRepository departmentRepo;
     private final com.bosskin.repository.CompanyRepository companyRepo;
     private final EmployeeRepository employeeRepo;
-    private final EmployeeJobHistoryRepository jobHistoryRepo;
+    private final List<PositionUsage> positionUsages;
 
     @Transactional(readOnly = true)
     public List<PositionDTO.FlatItem> getFlat(Long companyId) {
@@ -131,7 +131,7 @@ public class PositionExcelService {
             if (pos == null) continue;
             // Như nút xoá: chức vụ còn NV / quá trình công tác dùng thì không xoá (xoá mềm làm hỏng nạp NV)
             if (employeeRepo.countByPositionIdAndCompanyId(pos.getId(), companyId) > 0
-                    || jobHistoryRepo.countUsingPosition(pos.getId()) > 0)
+                    || positionUsages.stream().anyMatch(u -> u.inUse(pos.getId())))
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "error.import.position_in_use|" + code);
             deleteIds.add(pos.getId());
             deletedCodes.add(code);

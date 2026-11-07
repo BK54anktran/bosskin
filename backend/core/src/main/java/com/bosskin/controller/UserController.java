@@ -11,7 +11,7 @@ import com.bosskin.repository.RoleRepository;
 import com.bosskin.repository.UserPermDeptScopeRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.EmployeeService;
+import com.bosskin.core.UserAccountSync;
 import com.bosskin.service.PermissionConsistencyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -34,7 +34,7 @@ public class UserController {
     private final PermissionRepository permissionRepository;
     private final EmployeeRepository employeeRepository;
     private final UserPermDeptScopeRepository deptScopeRepo;
-    private final EmployeeService employeeService;
+    private final java.util.List<UserAccountSync> accountSyncs;
     private final PermissionConsistencyService permissionConsistencyService;
     private final DeptScopeService deptScopeService;
     private final PasswordEncoder passwordEncoder;
@@ -213,7 +213,10 @@ public class UserController {
         if (!manageScope.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.user.sync_requires_company_scope");
         }
-        var synced = employeeService.syncMissingUserAccounts(caller.getCompany().getId(), body.getInitialPassword());
+        if (accountSyncs.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.feature_disabled");
+        }
+        var synced = accountSyncs.get(0).syncMissingUserAccounts(caller.getCompany().getId(), body.getInitialPassword());
         audit.log("USER_SYNC_FROM_EMPLOYEES").detail(synced).save();
         return ResponseEntity.ok(synced);
     }
