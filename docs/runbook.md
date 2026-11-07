@@ -236,3 +236,16 @@ rồi `flutter build apk --release --dart-define=API_HOST=...`.
 - Khung: `NotifyService` + `AlertService` (`service/notify/`). Lỗi 500: `ApiExceptionHandler.handleOther`; việc nền lỗi: `config/SchedulingAlertConfig` (bộ lập lịch có error handler); sức khoẻ + máy chấm công: `service/OpsWatchdog` (60 giây, chỉ báo khi **đổi trạng thái**, lượt chạy đầu sau khởi động không báo dồn máy vốn đã offline).
 - Nội dung tin chỉ gồm loại lỗi, vị trí trong code, đường dẫn (không query), mã request — **không** có thông điệp lỗi hay dữ liệu khách. Tra chi tiết theo mã request ở log (`get_runtime_logs`).
 - Hạn chế: không phát hiện được "cả ứng dụng chết" (watchdog chạy trong chính app) — cần giám sát ngoài (UptimeRobot / Better Stack) gọi `https://api.bosskin.io.vn/actuator/health` và bắn webhook Discord kênh vận hành. Log runtime của Vibe Host chỉ giữ rất ít dòng nên lỗi cũ không tra lại được; muốn lưu lâu cần bảng lỗi hoặc dịch vụ log ngoài (chưa làm).
+
+## Thêm một app web vào hệ sinh thái (ví dụ app Kho, 07/11/2026)
+
+Mỗi app web có CODE riêng (`apps/<tên>`), gói web riêng do CI đăng, project Vibe Host riêng và subdomain riêng; tất cả dùng CHUNG một API (`api.bosskin.io.vn`) và một tài khoản. Quy tắc triển khai vẫn như mục 3: từ `main`, CI xanh, buổi tối (từ 18:00), khi chủ dự án yêu cầu.
+
+Các bước cho app Kho (`apps/warehouse`):
+1. Gộp code lên `main` (theo quy tắc `dev → release → main`), chờ workflow **Warehouse build** xanh — nó đăng gói web lên release `web-warehouse-latest` (repo nguồn + bản sao `bosskin-releases` nếu có secret `RELEASES_TOKEN`).
+2. Tạo project Vibe Host mới: nguồn là repo này, **Dockerfile `apps/warehouse/Dockerfile`**, thư mục gốc `apps/warehouse`; biến môi trường `API_HOST=https://api.bosskin.io.vn`; gắn tên miền (đề xuất `kho.bosskin.io.vn`).
+3. Kiểm tra API có cho nguồn `kho.bosskin.io.vn` gọi vào không (cấu hình CORS) trước khi mở cho người dùng.
+4. Backend phải đã chạy bản có module `WAREHOUSE` (V74 `enabled_modules`); đăng nhập `/admin` → Công ty → Sửa công ty → tích **Kho** cho công ty thử. Công ty chưa tích sẽ thấy màn "Công ty chưa kích hoạt module này".
+5. Mở `https://kho.bosskin.io.vn` → đăng nhập bằng tài khoản công ty thử → thấy tên công ty + tài khoản. Công ty có 2FA bắt buộc thì nhập mã như app Nhân sự.
+
+Build thử tại chỗ: `cd apps/warehouse && flutter build web --release --dart-define=API_HOST=…`. Chạy thử khi phát triển: `flutter run -d web-server --web-port=3001 --dart-define=API_HOST=http://127.0.0.1:8080` (backend `tools/mobile-audit/run.sh up`).

@@ -1,0 +1,30 @@
+name: bosskin_warehouse
+description: "BossKin Kho - app web quản lý kho (bản khung, đăng nhập và một màn hình)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+
+  # Phần dùng chung của các app BossKin (đăng nhập, API, theme, l10n, widget chung)
+  bosskin_core:
+    path: ../../packages/bosskin_core
+
+  go_router: ^13.2.0
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true

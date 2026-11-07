@@ -1,0 +1,4 @@
+# App host (app.bosskin.io.vn) is not indexed: the noindex meta tag is in index.html.
+# Do not Disallow here: if crawling is blocked, Google cannot read the noindex tag.
+User-agent: *
+Allow: /
