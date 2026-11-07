@@ -1,0 +1,4083 @@
+{
+  "@@locale": "vi",
+  "menu": "Menu",
+  "notifications": "Thông báo",
+  "employees": "Nhân viên",
+  "departments": "Phòng ban",
+  "shifts": "Ca làm",
+  "attendanceRequests": "Yêu cầu chấm công",
+  "leaves": "Nghỉ phép",
+  "payroll": "Bảng lương",
+  "profile": "Thông tin cá nhân",
+  "editRequests": "Yêu cầu chỉnh sửa",
+  "personalInfo": "Thông tin cá nhân",
+  "language": "Ngôn ngữ",
+  "vietnamese": "Tiếng Việt",
+  "english": "English",
+  "selectLanguage": "Chọn ngôn ngữ",
+  "retry": "Thử lại",
+  "send": "Gửi",
+  "sendRequest": "Gửi yêu cầu chỉnh sửa",
+  "saveChanges": "Lưu thay đổi",
+  "editInfoTitle": "Yêu cầu chỉnh sửa thông tin cá nhân",
+  "editInfoAdminTitle": "Chỉnh sửa thông tin cá nhân",
+  "editInfoSubtitle": "Thay đổi sẽ được gửi cho admin duyệt",
+  "workInfo": "Thông tin công việc",
+  "employeeCode": "Mã nhân viên",
+  "address": "Địa chỉ",
+  "workEmail": "Email công việc",
+  "joinDate": "Ngày vào làm",
+  "gender": "Giới tính",
+  "genderMale": "Nam",
+  "genderFemale": "Nữ",
+  "genderOther": "Khác",
+  "dateOfBirth": "Ngày sinh",
+  "phone": "Số điện thoại",
+  "personalEmail": "Email cá nhân",
+  "avatarUrl": "URL ảnh đại diện",
+  "updateAvatarTitle": "Cập nhật ảnh đại diện",
+  "avatarUrlLabel": "URL ảnh đại diện",
+  "avatarUrlHint": "https://...",
+  "passwordNote": "Mật khẩu mới sẽ có hiệu lực cho lần đăng nhập tiếp theo",
+  "noChanges": "Không có thông tin nào thay đổi",
+  "chooseDate": "Chọn ngày",
+  "dateCancel": "Hủy",
+  "dateOk": "OK",
+  "chooseLanguage": "Chọn ngôn ngữ",
+  "vietnameseShort": "Tiếng Việt",
+  "englishShort": "English",
+  "admin": "Quản trị viên",
+  "employee": "Nhân viên",
+  "profileLoadError": "Không thể tải thông tin",
+  "avatarUpdatedSuccess": "Cập nhật ảnh đại diện thành công",
+  "saveSuccess": "Lưu thành công",
+  "requestSentSuccess": "Đã gửi yêu cầu mới, đơn chờ cũ (nếu có) đã được hủy tự động",
+  "companyManagementTitle": "Quản lý công ty",
+  "companyManagementSubtitle": "Quản lý tất cả công ty trên nền tảng BossKin",
+  "createCompany": "Tạo công ty",
+  "createCompanyNew": "Tạo công ty mới",
+  "companyInfoSection": "Thông tin công ty",
+  "adminAccountSection": "Tài khoản Admin công ty",
+  "accountUsedToLoginSystem": "Tài khoản dùng để đăng nhập vào hệ thống",
+  "companyCodeHint": "Viết hoa, không dấu",
+  "phoneNumber": "Số điện thoại",
+  "domain": "Domain",
+  "contactEmail": "Email liên hệ",
+  "adminEmailLabel": "Email admin *",
+  "atLeast6Chars": "Ít nhất 6 ký tự",
+  "genericError": "Đã có lỗi xảy ra",
+  "companyLoadError": "Không thể tải danh sách công ty",
+  "companyLoginError": "Không thể đăng nhập vào công ty",
+  "requiredField": "Bắt buộc",
+  "noCompaniesYet": "Chưa có công ty nào",
+  "impersonatingCompanyNotice": "Bạn đang đăng nhập với vai trò quản trị viên hệ thống.\nMàn hình này chỉ dành cho nhân viên của công ty.",
+  "todayAttendance": "Chấm công hôm nay",
+  "viewAll": "Xem tất cả",
+  "recentPayroll": "Bảng lương gần đây",
+  "viewDetails": "Xem chi tiết",
+  "totalSalary": "Tổng chi lương",
+  "paidStatus": "Đã thanh toán",
+  "present": "Có mặt",
+  "leave": "Nghỉ phép",
+  "absent": "Vắng mặt",
+  "late": "Đi muộn",
+  "onTime": "Đúng giờ",
+  "workStatus": "Trạng thái",
+  "earlyIn": "Vào sớm",
+  "lateIn": "Vào muộn",
+  "earlyOut": "Về sớm",
+  "lateOut": "Về muộn",
+  "overtime": "Tăng ca",
+  "statistics": "Thống kê",
+  "adminLoginTitle": "Đăng nhập quản trị",
+  "systemAdministrator": "SYSTEM ADMINISTRATOR",
+  "adminLoginSubtitle": "Chỉ dành cho quản trị viên hệ thống BossKin.",
+  "backToCompanyLogin": "← Quay lại đăng nhập công ty",
+  "loadRequestsError": "Không thể tải danh sách",
+  "approveRequestFor": "Đã duyệt yêu cầu của {name}",
+  "rejectRequestFor": "Đã từ chối yêu cầu của {name}",
+  "rejectRequestTitle": "Từ chối yêu cầu của {name}",
+  "rejectionReasonLabel": "Lý do từ chối",
+  "enterReason": "Nhập lý do...",
+  "noPendingRequests": "Không có yêu cầu nào đang chờ",
+  "noProcessedRequests": "Chưa có yêu cầu nào được xử lý",
+  "chooseTime": "Chọn giờ",
+  "shiftAssignmentsTab": "Phân công ca",
+  "shiftListTab": "Danh sách ca",
+  "createShiftTitle": "Tạo ca làm mới",
+  "editShiftTitle": "Sửa ca làm",
+  "createShift": "Tạo ca mới",
+  "deleteShiftAssignmentWarning": "Ca này có thể đã có dữ liệu chấm công và yêu cầu sửa giờ liên quan. Xóa ca sẽ xóa toàn bộ dữ liệu đó. Bạn có chắc muốn xóa?",
+  "deleteShiftTitle": "Xóa ca làm",
+  "deleteShiftPrompt": "Xóa ca \"{name}\"?",
+  "shiftNameLabel": "Tên ca *",
+  "shiftNameRequired": "Nhập tên ca",
+  "enterShiftName": "Nhập tên ca",
+  "shiftCodeLabel": "Mã ca *",
+  "shiftCodeRequired": "Nhập mã ca",
+  "enterShiftCode": "Nhập mã ca",
+  "shiftTypeLabel": "Loại ca",
+  "shiftStartLabel": "Giờ bắt đầu",
+  "shiftEndLabel": "Giờ kết thúc",
+  "shiftBreakStartLabel": "Nghỉ giải lao từ",
+  "shiftBreakEndLabel": "Nghỉ giải lao đến",
+  "displayColor": "Màu hiển thị",
+  "applyToDepartments": "Áp dụng cho phòng ban",
+  "noDepartments": "Không có phòng ban",
+  "workingHours": "Giờ làm",
+  "shiftEditTooltip": "Sửa",
+  "shiftDeleteTooltip": "Xóa",
+  "noShiftsYet": "Chưa có ca làm nào. Tạo ca mới để bắt đầu.",
+  "shift": "Ca làm",
+  "breakTime": "Thời gian giải lao",
+  "totalTime": "Tổng thời gian",
+  "dayHours": "Thời gian ngày",
+  "dayOT": "Tăng ca ngày",
+  "nightHours": "Thời gian đêm",
+  "nightOT": "Tăng ca đêm",
+  "createdAt": "Tạo lúc",
+  "note": "Ghi chú",
+  "chooseMonth": "Chọn tháng",
+  "refresh": "Làm mới",
+  "edit": "Chỉnh sửa",
+  "departmentShort": "Phòng ban",
+  "employeeShort": "Nhân viên",
+  "selectEmployeeToViewTimesheet": "Chọn nhân viên để xem bảng chấm công",
+  "checkIn": "Check-in",
+  "checkOut": "Check-out",
+  "request": "Yêu cầu",
+  "extraHours": "Giờ làm thêm (không OT)",
+  "extraHoursDayNight": "Ngày / đêm",
+  "extraHoursDuration": "Thời lượng giờ làm thêm",
+  "processingBy": "Xử lý bởi",
+  "approvedBy": "Duyệt bởi",
+  "rejectedBy": "Từ chối bởi",
+  "cancelledBy": "Hủy bởi",
+  "insideShift": "Trong ca",
+  "outsideShift": "Ngoài ca",
+  "night": "Đêm",
+  "unknown": "Không rõ",
+  "noAttendanceDataForThisDay": "Không có dữ liệu chấm công trong ngày này",
+  "checkInRequest": "Yêu cầu check-in",
+  "checkOutRequest": "Yêu cầu check-out",
+  "requestedTime": "Giờ yêu cầu",
+  "status": "Trạng thái",
+  "addEmployee": "Thêm nhân viên",
+  "syncEmployeeAccounts": "Đồng bộ tài khoản",
+  "syncEmployeeAccountsDesc": "Hệ thống sẽ tạo tài khoản cho các nhân viên chưa có user, hoặc nối lại tài khoản cùng email nếu có.",
+  "sync": "Đồng bộ",
+  "syncEmployeeAccountsSuccess": "Đã tạo {created} tài khoản, nối {linked} tài khoản, bỏ qua {skipped} nhân viên.",
+  "initialPassword": "Mật khẩu khởi tạo *",
+  "confirmPasswordLabel": "Xác nhận mật khẩu *",
+  "employeeSearchHint": "Tìm theo tên, email, mã NV...",
+  "noEmployeesFound": "Không tìm thấy nhân viên",
+  "employeeDeleteTitle": "Nghỉ việc nhân viên",
+  "employeeDeletePrompt": "Đánh dấu \"{name}\" là không còn làm việc?",
+  "employeeResignLastDay": "Ngày làm việc cuối",
+  "employeeReinstateTitle": "Đi làm lại",
+  "employeeReinstatePrompt": "Cho \"{name}\" đi làm lại? Trạng thái đổi thành Đang làm và tài khoản đăng nhập được mở lại.",
+  "auditActEmployeeResign": "Cho nhân viên nghỉ việc",
+  "auditActEmployeeReinstate": "Cho nhân viên đi làm lại",
+  "employeeStatusActive": "Đang làm",
+  "employeeStatusInactive": "Nghỉ việc",
+  "employeeStatusOnLeave": "Nghỉ phép",
+  "chooseTimeRange": "Chọn khoảng thời gian",
+  "viewRange": "Xem theo",
+  "viewRangePayroll": "Kỳ lương",
+  "viewRangeWeek": "Tuần",
+  "viewRangeCustom": "Khoảng thời gian",
+  "fromDate": "Từ ngày",
+  "toDate": "Đến ngày",
+  "parentDepartment": "Phòng ban cha",
+  "noParentDepartment": "— Không có (cấp cao nhất) —",
+  "dayOvertime": "Tăng ca ngày",
+  "nightOvertime": "Tăng ca đêm",
+  "otTime": "Giờ OT",
+  "noApprovedRequests": "Không có yêu cầu đã duyệt",
+  "createAttendanceRequestTitle": "Tạo yêu cầu chấm công / OT",
+  "chooseShiftApply": "Chọn ca áp dụng",
+  "requestType": "Loại yêu cầu",
+  "leaveAllDay": "Cả ngày",
+  "searchHint": "Tên, phòng ban, ghi chú...",
+  "filterType": "Loại",
+  "clearFilters": "Xóa lọc",
+  "approve": "Duyệt",
+  "unapprove": "Bỏ duyệt",
+  "selectAll": "Chọn tất cả",
+  "deselectAll": "Bỏ chọn tất cả",
+  "selectedCount": "{count} đã chọn",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkApprove": "Duyệt hàng loạt",
+  "bulkUnapprove": "Bỏ duyệt hàng loạt",
+  "bulkEdit": "Chỉnh sửa hàng loạt",
+  "bulkActionDone": "Hoàn thành {success}/{total}",
+  "@bulkActionDone": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dayShifts": "Ca làm trong ngày",
+  "otDayNight": "OT ngày / đêm",
+  "overtimeFromTime": "Từ giờ",
+  "overtimeToTime": "Đến giờ",
+  "otScope": "Phạm vi OT",
+  "overtimeDuration": "Thời lượng OT",
+  "timeFormatHint": "HH:mm",
+  "pleaseChooseShift": "Vui lòng chọn ca",
+  "pleaseEnterCheckInTime": "Vui lòng nhập giờ check-in",
+  "pleaseEnterCheckOutTime": "Vui lòng nhập giờ check-out",
+  "pleaseEnterOvertimeDuration": "Vui lòng nhập thời lượng OT",
+  "validHhmmFormat": "Dạng hợp lệ: HH:mm",
+  "requestSent": "Đã gửi yêu cầu",
+  "rejectRequest": "Từ chối yêu cầu",
+  "reason": "Lý do",
+  "enterRejectionReason": "Nhập lý do từ chối",
+  "reject": "Từ chối",
+  "durationMustBeHHmm": "Thời lượng phải ở dạng HH:mm",
+  "invalidDuration": "Thời lượng không hợp lệ",
+  "chooseShift": "Chọn ca",
+  "noShiftsToday": "Ngày này chưa được xếp ca",
+  "attendanceAccountNotLinked": "Tài khoản chưa được liên kết với nhân viên nào",
+  "attendanceCheckInOutDisabled": "Chức năng check-in/out đang tắt",
+  "attendanceNoShiftsOnDate": "Ngày này chưa được xếp ca",
+  "loggedInEmployee": "Nhân viên đang đăng nhập",
+  "todayShift": "Ca hôm nay",
+  "checkInSuccess": "Check-in thành công",
+  "checkOutSuccess": "Check-out thành công",
+  "locationUnavailable": "Không lấy được vị trí",
+  "outsideAllowedZone": "Bạn đang nằm ngoài khu vực được phép check-in",
+  "locationCheckEnabled": "Bật kiểm tra vị trí check-in",
+  "useCurrentLocation": "Lấy vị trí hiện tại",
+  "radius": "Bán kính",
+  "clearLocation": "Xóa vị trí",
+  "noLocations": "Chưa có vị trí làm việc",
+  "addLocation": "Thêm vị trí",
+  "editLocation": "Sửa vị trí",
+  "locationName": "Tên vị trí",
+  "locationRequired": "Vui lòng chọn vị trí trên bản đồ",
+  "deleteLocationConfirm": "Xóa vị trí",
+  "checkInRadius": "Vị trí check-in",
+  "checkInTime": "Giờ vào",
+  "checkOutTime": "Giờ ra",
+  "workedHours": "Giờ công",
+  "historyTitle": "Lịch sử chấm công",
+  "noHistoryThisMonth": "Không có lịch sử chấm công trong tháng này",
+  "createRequest": "Tạo yêu cầu",
+  "pendingTab": "Chờ duyệt",
+  "apply": "Áp dụng",
+  "byDay": "Theo ngày",
+  "byMonth": "Theo tháng",
+  "processedTab": "Đã xử lý",
+  "checkInRequestTime": "Giờ check-in yêu cầu",
+  "checkOutRequestTime": "Giờ check-out yêu cầu",
+  "updatePasswordSuccess": "Đã đổi mật khẩu. Vui lòng đăng nhập lại",
+  "errorPrefix": "Lỗi",
+  "deleteDepartmentTitle": "Xóa phòng ban",
+  "deleteDepartmentPrompt": "Xóa \"{name}\"? Phòng ban không được có phòng con hoặc nhân viên.",
+  "@deleteDepartmentPrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addDepartment": "Thêm phòng ban",
+  "noDepartmentsYet": "Chưa có phòng ban nào",
+  "createFirstDepartment": "Tạo phòng ban đầu tiên",
+  "managePositions": "Quản lý chức vụ",
+  "addSubDepartment": "Thêm phòng con",
+  "editDepartment": "Chỉnh sửa phòng ban",
+  "departmentNameLabel": "Tên phòng ban *",
+  "departmentCodeLabel": "Mã phòng ban *",
+  "departmentCodeHintAlt": "VD: IT, HR",
+  "descriptionLabel": "Mô tả",
+  "create": "Tạo",
+  "deletePositionTitle": "Xóa chức vụ",
+  "deletePositionPrompt": "Xóa chức vụ \"{name}\"?",
+  "@deletePositionPrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "positionsOfDepartment": "Chức vụ — {name}",
+  "@positionsOfDepartment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addPosition": "Thêm chức vụ",
+  "noPositionsYet": "Chưa có chức vụ nào",
+  "editPosition": "Chỉnh sửa chức vụ",
+  "positionNameLabel": "Tên chức vụ *",
+  "positionCodeLabel": "Mã chức vụ *",
+  "positionCodeHintText": "VD: CEO, SE_SR",
+  "employeeCountLabel": "{count} nhân viên",
+  "@employeeCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "departmentUnassignedDefault": "Chưa phân phòng ban (mặc định)",
+  "pleaseChooseDepartment": "Vui lòng chọn phòng ban",
+  "pleaseChoosePosition": "Vui lòng chọn chức vụ",
+  "deleteRoleTitle": "Xóa vai trò",
+  "deleteRolePrompt": "Bạn có chắc muốn xóa vai trò \"{name}\"?",
+  "@deleteRolePrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addRole": "Thêm vai trò",
+  "editRole": "Chỉnh sửa vai trò",
+  "noRolesYet": "Chưa có vai trò nào",
+  "roleNameLabel": "Tên vai trò",
+  "roleNameRequired": "Tên vai trò không được để trống",
+  "permissionsLabel": "Quyền hạn",
+  "roleGroupsTab": "Nhóm quyền",
+  "directPermissionsTab": "Quyền riêng",
+  "noUsersYet": "Chưa có người dùng nào",
+  "noResults": "Không có kết quả phù hợp",
+  "scopeDepartmentLabel": "Phạm vi phòng ban",
+  "scopeCompanyLabel": "Toàn công ty",
+  "scopeCompanyDesc": "Không giới hạn phòng ban",
+  "scopeSelfLabel": "Chỉ mình tôi",
+  "scopeSelfDesc": "Chỉ xem dữ liệu của tài khoản hiện tại",
+  "scopeMyDepartmentLabel": "Chỉ phòng ban của tôi",
+  "scopeMyDepartmentDesc": "Giới hạn trong đúng phòng ban mà tài khoản thuộc về",
+  "scopeMyDepartmentAndBelowLabel": "Phòng ban của tôi và cấp dưới",
+  "scopeMyDepartmentAndBelowDesc": "Bao gồm phòng ban của tôi và toàn bộ phòng ban con",
+  "scopeSelfPlusDepartments": "Chỉ mình tôi + {count} phòng ban",
+  "@scopeSelfPlusDepartments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scopeOneDepartment": "1 phòng ban",
+  "scopeDepartments": "{count} phòng ban",
+  "@scopeDepartments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orSelectSpecificDepartment": "Hoặc chọn phòng ban cụ thể:",
+  "permUiDashboardView": "Hiển thị mục Tổng quan trên menu",
+  "permUiEmployeeView": "Hiển thị mục Nhân viên trên menu",
+  "permUiEmployeeCreate": "Nút Thêm nhân viên",
+  "permUiEmployeeUpdate": "Nút Chỉnh sửa nhân viên",
+  "permUiEmployeeDelete": "Nút Nghỉ việc nhân viên",
+  "permUiDepartmentView": "Hiển thị mục Phòng ban trên menu",
+  "permUiDepartmentManage": "Nút Thêm/sửa/xóa phòng ban",
+  "permUiPositionManage": "Nút Thêm/sửa/xóa chức vụ",
+  "permUiAttendanceView": "Hiển thị mục Chấm công trên menu",
+  "permUiAttendanceManage": "Nút quản lý chấm công",
+  "permUiAttendanceSelf": "Hiển thị mục Chấm công cá nhân",
+  "permUiAttendanceApprove": "Duyệt yêu cầu chấm công",
+  "permUiShiftView": "Hiển thị mục Ca làm trên menu",
+  "permUiShiftManage": "Nút Thêm/sửa/xóa ca làm",
+  "permUiPayrollView": "Hiển thị mục Bảng lương trên menu",
+  "permUiPayrollCreate": "Nút tạo bảng lương",
+  "permUiPayrollApprove": "Nút duyệt bảng lương",
+  "permUiPayrollPay": "Nút chi trả bảng lương",
+  "permUiRoleView": "Hiển thị mục Phân quyền trên menu",
+  "permUiRoleManage": "Nút Thêm/sửa/xóa vai trò",
+  "permUiUserManage": "Nút Thêm/sửa/xóa tài khoản",
+  "permUiCompanyManage": "Nút Quản lý công ty",
+  "permUiLeaveCreateForOthers": "Tạo đơn nghỉ phép hộ nhân viên",
+  "permUiLeaveView": "Hiển thị mục Nghỉ phép trên menu",
+  "permUiLeaveRequestCreate": "Tạo đơn nghỉ phép",
+  "permUiLeaveRequestApprove": "Duyệt/từ chối đơn nghỉ phép",
+  "permUiLeaveGrantManual": "Cấp phép thủ công",
+  "permUiLeaveTypeView": "Xem danh sách loại nghỉ phép",
+  "permUiLeaveTypeManage": "Quản lý loại nghỉ phép",
+  "permUiLeaveAccrualView": "Xem rule cộng phép",
+  "permUiLeaveAccrualManage": "Quản lý rule cộng phép",
+  "permUiCompanySettingView": "Xem cài đặt chung công ty",
+  "permUiCompanySettingManage": "Quản lý cài đặt chung công ty",
+  "permDescEmployeeView": "Xem danh sách nhân viên",
+  "permDescEmployeeCreate": "Thêm nhân viên mới",
+  "permDescEmployeeUpdate": "Cập nhật thông tin nhân viên",
+  "permDescEmployeeDelete": "Xóa/vô hiệu hóa nhân viên",
+  "permDescDepartmentView": "Xem cơ cấu phòng ban",
+  "permDescDepartmentManage": "Tạo/sửa/xóa phòng ban",
+  "permDescPositionManage": "Tạo/sửa/xóa chức vụ",
+  "permDescAttendanceView": "Xem dữ liệu chấm công",
+  "permDescAttendanceManage": "Chỉnh sửa chấm công",
+  "permDescAttendanceSelf": "Tự check-in/check-out",
+  "permDescAttendanceApprove": "Duyệt yêu cầu chấm công",
+  "permDescShiftView": "Xem ca làm",
+  "permDescShiftManage": "Quản lý ca làm",
+  "permDescPayrollView": "Xem bảng lương",
+  "permDescPayrollCreate": "Tạo phiếu lương",
+  "permDescPayrollApprove": "Phê duyệt bảng lương",
+  "permDescPayrollPay": "Đánh dấu đã thanh toán lương",
+  "permDescRoleView": "Xem danh sách vai trò",
+  "permDescRoleManage": "Tạo/sửa/xóa vai trò",
+  "permDescUserManage": "Quản lý tài khoản người dùng",
+  "permDescCompanyManage": "Toàn quyền quản trị công ty",
+  "permDescLeaveCreateForOthers": "Tạo đơn nghỉ phép thay mặt nhân viên khác trong phạm vi được cấp",
+  "permDescLeaveView": "Xem đơn nghỉ và số phép",
+  "permDescLeaveRequestCreate": "Tạo đơn nghỉ phép",
+  "permDescLeaveRequestApprove": "Duyệt hoặc từ chối đơn nghỉ phép",
+  "permDescLeaveGrantManual": "Cấp phép thủ công cho nhân viên",
+  "permDescLeaveTypeView": "Xem danh sách loại nghỉ phép",
+  "permDescLeaveTypeManage": "Tạo/sửa/xóa loại nghỉ phép",
+  "permDescLeaveAccrualView": "Xem cấu hình rule cộng phép",
+  "permDescLeaveAccrualManage": "Quản lý rule cộng phép tự động",
+  "permDescCompanySettingView": "Xem cài đặt chung của công ty",
+  "permDescCompanySettingManage": "Cập nhật cài đặt chung của công ty",
+  "permDescDashboardView": "Hiển thị mục Tổng quan trên menu",
+  "assignedShifts": "Ca đã phân công",
+  "maxShiftsPerDay": "Đã đạt tối đa 2 ca/ngày",
+  "addSecondShift": "Thêm ca thứ 2",
+  "customHoursLabel": "Giờ tùy chỉnh",
+  "shiftTemplatesLabel": "Ca mẫu",
+  "noShiftsAvailable": "Chưa có ca nào",
+  "editShiftAssignment": "Chỉnh sửa ca",
+  "startLabel": "Bắt đầu",
+  "endLabel": "Kết thúc",
+  "adminNoteReason": "Lý do: {note}",
+  "@adminNoteReason": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "noChangesContent": "Không có thay đổi nào",
+  "sentAtLabel": "Gửi lúc:",
+  "goBack": "Quay lại",
+  "processedTabLabel": "Đã xử lý",
+  "defaultLabel": "Mặc định",
+  "loginToCompany": "Đăng nhập vào công ty",
+  "activate": "Kích hoạt",
+  "deactivate": "Vô hiệu hoá",
+  "stopped": "Dừng",
+  "basicInfo": "Thông tin cơ bản",
+  "departmentAndPosition": "Phòng ban & Chức vụ",
+  "additionalInfo": "Thông tin bổ sung",
+  "bankInfo": "Thông tin ngân hàng",
+  "identityCardLabel": "CCCD / CMND",
+  "bankAccountLabel": "Số tài khoản",
+  "bankNameLabel": "Ngân hàng",
+  "monday": "Thứ 2",
+  "tuesday": "Thứ 3",
+  "wednesday": "Thứ 4",
+  "thursday": "Thứ 5",
+  "friday": "Thứ 6",
+  "saturday": "Thứ 7",
+  "sunday": "Chủ nhật",
+  "applyTimeRange": "Áp dụng {from} – {to}",
+  "@applyTimeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidData": "Dữ liệu không hợp lệ",
+  "sessionExpired": "Phiên đăng nhập hết hạn, vui lòng đăng nhập lại",
+  "noPermissionForAction": "Không có quyền thực hiện thao tác này",
+  "dataNotFound": "Không tìm thấy dữ liệu",
+  "dataConflict": "Xung đột dữ liệu, vui lòng kiểm tra lại",
+  "serverErrorTryLater": "Lỗi server, vui lòng thử lại sau",
+  "cannotConnectServerCode": "Không thể kết nối server (mã lỗi {code})",
+  "@cannotConnectServerCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveApplyDepartment": "Phòng ban áp dụng",
+  "leaveAllCompany": "Toàn công ty",
+  "leaveTypeLabel": "Loại nghỉ phép",
+  "leaveTypeCode": "Mã loại phép",
+  "leaveTypeName": "Tên loại phép",
+  "leaveCreateRequest": "Tạo đơn nghỉ phép",
+  "leaveManualGrant": "Cấp phép thủ công",
+  "leaveRequestsTab": "Yêu cầu phép",
+  "leaveTypesTab": "Loại nghỉ phép",
+  "leaveRulesTab": "Thiết lập cộng phép",
+  "leaveRequestHistory": "Lịch sử yêu cầu",
+  "leaveCurrentBalance": "Số dư phép hiện tại",
+  "leaveRemaining": "Còn",
+  "leaveValidity": "Hiệu lực",
+  "leaveAddType": "Thêm loại phép",
+  "leaveEditType": "Cập nhật loại phép",
+  "leaveUnit": "Đơn vị",
+  "leaveDeductPerDay": "Trừ mỗi ngày",
+  "leavePaid": "Có lương",
+  "leaveUnpaid": "Không lương",
+  "leaveAddRule": "Thêm rule cộng phép",
+  "leaveEditRule": "Cập nhật rule cộng phép",
+  "leaveRunNow": "Chạy ngay",
+  "leaveUnitDay": "ngày",
+  "leaveUnitHour": "tiếng",
+  "leaveGrantAmount": "Số lượng cộng",
+  "leaveFrequency": "Chu kỳ",
+  "leaveDayOfMonth": "Ngày trong tháng",
+  "leaveMonthOfYear": "Tháng trong năm",
+  "leaveMinTenure": "Số năm kinh nghiệm tối thiểu",
+  "leaveExpireAfterDays": "Hết hạn sau X ngày (tùy chọn)",
+  "leaveUnlimited": "Không giới hạn",
+  "leaveValidFrom": "Hiệu lực từ",
+  "leaveValidTo": "Hiệu lực đến",
+  "leaveByDay": "Theo ngày",
+  "leaveByHour": "Theo giờ",
+  "leaveFromTime": "Từ giờ",
+  "leaveToTime": "Đến giờ",
+  "leaveRequestMode": "Kiểu đơn",
+  "leaveAmount": "Số lượng",
+  "leaveAmountGtZero": "Số lượng phải > 0",
+  "leaveRuleName": "Tên rule",
+  "leaveRequestCreated": "Đã tạo đơn nghỉ phép",
+  "leaveManualGrantCreated": "Đã cấp phép thủ công",
+  "leaveRequestApproved": "Đã duyệt đơn",
+  "leaveRejectRequest": "Từ chối đơn",
+  "leaveRequestRejected": "Đã từ chối đơn",
+  "leaveTypeCreated": "Đã thêm loại phép",
+  "leaveTypeUpdated": "Đã cập nhật loại phép",
+  "leaveTypeDeleted": "Đã xóa loại phép",
+  "leaveRuleCreated": "Đã thêm rule",
+  "leaveRuleUpdated": "Đã cập nhật rule",
+  "leaveRuleDeleted": "Đã xóa rule",
+  "leaveDeleteTypeConfirm": "Bạn có chắc muốn xóa loại phép này?",
+  "leaveDeleteRuleConfirm": "Bạn có chắc muốn xóa rule này?",
+  "leaveAccrualRunDone": "Đã chạy cộng phép tự động",
+  "leaveCompanySettingTitle": "Thiết lập công ty cho phép",
+  "leaveHoursPerDay": "1 ngày = bao nhiêu giờ",
+  "payrollSettings": "Lương",
+  "standardWorkDaysLabel": "Số ngày công tiêu chuẩn / tháng",
+  "payrollCutoffDayLabel": "Ngày chốt lương (bắt đầu kỳ)",
+  "daysSuffix": "ngày",
+  "hourSuffix": "giờ",
+  "companySettings": "Cài đặt công ty",
+  "companySettingDayNightMode": "Phân biệt ngày/đêm",
+  "companySettingOtMode": "Bật chế độ OT",
+  "companySettingDayFrom": "Ban ngày từ",
+  "companySettingDayTo": "Ban ngày đến",
+  "companySettingNightSummary": "Ban đêm: {end} ~ {start}",
+  "@companySettingNightSummary": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "companySettingAttendanceWindowTitle": "Phạm vi giờ check-in/out",
+  "companySettingCheckInBefore": "Check-in trước ca",
+  "companySettingCheckInAfter": "Check-in sau ca",
+  "companySettingCheckOutBefore": "Check-out trước ca",
+  "companySettingCheckOutAfter": "Check-out sau ca",
+  "invalidTimeFormat": "Định dạng thời gian không hợp lệ (dùng HH:mm)",
+  "companySettingLeaveTitle": "Thiết lập phép",
+  "leaveRemainingDays": "Số ngày phép còn lại",
+  "leaveRemainingBalance": "Số dư phép",
+  "leaveCancelRequest": "Hủy yêu cầu",
+  "leaveCancelConfirm": "Bạn có chắc muốn hủy yêu cầu phép này? Số dư sẽ được hoàn lại.",
+  "leaveCancelledSuccess": "Đã hủy yêu cầu phép",
+  "cannotConnectServer": "Không thể kết nối server, kiểm tra kết nối mạng",
+  "leaveDepleted": "Hết ngày",
+  "leaveExpired": "Hết hạn",
+  "payrollList": "Danh sách bảng lương",
+  "payrollGenerate": "Tạo phiếu lương",
+  "payrollGenerateBtn": "Tạo phiếu lương",
+  "exportPayroll": "Xuất lương Excel",
+  "exportPayrollSuccess": "Xuất bảng lương thành công",
+  "exportPayslips": "Xuất phiếu lương",
+  "exportPayslipsSelected": "Xuất phiếu lương ({count})",
+  "@exportPayslipsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPayslipsSuccess": "Xuất phiếu lương thành công",
+  "monthLabel": "Tháng {month}",
+  "@monthLabel": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "searchEmployeeHint": "Tìm nhân viên để thêm...",
+  "incomeSection": "Thu nhập",
+  "allowanceSection": "Trợ cấp",
+  "deductionSection": "Khấu trừ",
+  "payrollDeleteConfirm": "Xóa bảng lương tháng {month}/{year} của \"{employee}\"?",
+  "@payrollDeleteConfirm": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      },
+      "employee": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollDeleteAction": "Xóa",
+  "payrollRecalculateDone": "Đã tính lại bảng lương",
+  "payrollRecalculateTooltip": "Tính lại theo công thức",
+  "payrollPickFormulaTitle": "Chọn công thức tính lương",
+  "payrollPickFormulaCustomSubtitle": "Công thức đã chỉnh sửa · chỉ áp dụng cho bảng lương này",
+  "payrollPickFormulaDateSubtitle": "Hiệu lực: {date}",
+  "@payrollPickFormulaDateSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollPickFormulaRecentNote": "Gần nhất với tháng được chọn",
+  "payrollRecalculateAction": "Tính lại",
+  "payslip": "Phiếu lương",
+  "payrollStatusDraft": "Nháp",
+  "payrollStatusApproved": "Đã duyệt",
+  "payrollStatusPaid": "Đã thanh toán",
+  "payrollApprove": "Duyệt",
+  "payrollPay": "Thanh toán",
+  "payrollEdit": "Chỉnh sửa",
+  "baseSalary": "Lương cơ bản",
+  "baseSalaryMonthly": "Lương bậc / tháng",
+  "baseSalaryPerDay": "Đơn giá / ngày",
+  "baseSalaryPerHour": "Lương bậc / giờ",
+  "actualWorkDays": "Ngày làm thực tế",
+  "actualWorkHours": "Giờ làm thực tế",
+  "grossSalary": "Tổng lương gộp",
+  "netSalary": "Lương thực nhận",
+  "allowance": "Phụ cấp",
+  "bonus": "Thưởng",
+  "overtimePay": "Lương OT",
+  "socialInsurance": "BHXH (8%)",
+  "healthInsurance": "BHYT (1.5%)",
+  "unemploymentInsurance": "BHTN (1%)",
+  "personalIncomeTax": "Thuế TNCN",
+  "otherDeductions": "Khấu trừ khác",
+  "presentDays": "Ngày công",
+  "overtimeHours": "Giờ OT",
+  "dayShiftHours": "Giờ ca ngày",
+  "nightShiftHours": "Giờ ca đêm",
+  "otDayShift": "OT ca ngày",
+  "otNightShift": "OT ca đêm",
+  "salaryHistory": "Lịch sử lương",
+  "salaryHistoryAdd": "Thêm mức lương",
+  "effectiveDate": "Ngày hiệu lực",
+  "payrollMonthlyHistory": "Lịch sử bảng lương",
+  "salaryGradeHistory": "Lịch sử bậc lương",
+  "actualSalary": "Lương thực tế",
+  "totalDeductions": "Tổng khấu trừ",
+  "payrollNoSalaryConfig": "Chưa cấu hình lương cho nhân viên này",
+  "payrollConfirmApprove": "Xác nhận duyệt bảng lương?",
+  "payrollConfirmPay": "Xác nhận đã thanh toán?",
+  "selfPayroll": "Phiếu lương của tôi",
+  "salaryGrade": "Bậc lương",
+  "salaryGradeAdd": "Thêm bậc lương",
+  "salaryGradeEdit": "Sửa bậc lương",
+  "salaryGradeCode": "Mã bậc",
+  "salaryGradeName": "Tên bậc",
+  "payTypeDaily": "Ngày công",
+  "payTypeHourly": "Giờ công",
+  "payTypeMonthly": "Tháng công",
+  "payMonthShort": "Tháng",
+  "unitMonth": "tháng",
+  "baseRate": "Đơn giá cơ bản",
+  "salaryFormula": "Công thức lương",
+  "formulaGross": "Công thức lương gộp",
+  "formulaNet": "Công thức lương thực nhận",
+  "formulaVariables": "Biến số",
+  "formulaValidate": "Kiểm tra",
+  "formulaValid": "Công thức hợp lệ",
+  "formulaInvalid": "Công thức có lỗi",
+  "formulaTabGrade": "Bậc lương",
+  "formulaTabFormula": "Công thức lương",
+  "formulaTabPayroll": "Bảng lương",
+  "formulaTabVariables": "Biến số",
+  "varColName": "Tên biến",
+  "varColDesc": "Mô tả",
+  "varColExpr": "Biểu thức",
+  "varColScope": "Scope",
+  "varColActions": "Thao tác",
+  "varAddGlobal": "Thêm biến Global",
+  "varScopeSystem": "Hệ thống",
+  "varScopeGlobal": "Toàn công ty",
+  "varEditGlobal": "Sửa biến Global",
+  "varAddGlobalTitle": "Thêm biến Global",
+  "varNameHint": "VD: THUONG_LE",
+  "varNameLabel": "Tên biến (A-Z, 0-9, _)",
+  "varDescLabel": "Mô tả (tuỳ chọn)",
+  "varExprLabel": "Biểu thức",
+  "varExprHint": "VD: BASE_RATE * 0.5",
+  "varExprValid": "Biểu thức hợp lệ",
+  "varChipInsertHint": "Nhấn chip để chèn vào biểu thức",
+  "varCannotDelete": "Không thể xoá",
+  "varUsedInFormulas": "đang được dùng trong {count} công thức",
+  "varFixFormulasFirst": "Vui lòng xoá biến này khỏi các công thức trên trước.",
+  "varPrivateSection": "Biến Private (công thức này)",
+  "varGlobalSection": "Biến Global (toàn công ty)",
+  "varNoPrivate": "Chưa có biến private",
+  "varNoGlobal": "Chưa có biến global",
+  "varAddPrivate": "Thêm biến private",
+  "varEditPrivate": "Sửa biến private",
+  "disableUserTitle": "Vô hiệu hóa tài khoản",
+  "disableUserPrompt": "Bạn có chắc muốn vô hiệu hóa tài khoản của {name}?",
+  "disable": "Vô hiệu hóa",
+  "quickFillPanel": "Điền nhanh ca",
+  "quickFillHint": "Chọn ca bên dưới rồi nhấn vào ô để gán",
+  "quickFillClearSelection": "Bỏ chọn",
+  "quickFillCustomHours": "Giờ tùy chỉnh",
+  "quickFillNoShifts": "Chưa có ca nào",
+  "shiftGroup": "Nhóm ca",
+  "shiftGroupHint": "Ví dụ: Ca hành chính, Ca kỹ thuật...",
+  "shiftGroupUngrouped": "Chưa phân nhóm",
+  "adminOverrideTitle": "Chỉnh sửa toàn quyền",
+  "adminOverrideHint": "Bỏ trống để dùng dữ liệu thực tế",
+  "adminOverrideOtDay": "OT ngày (phút)",
+  "adminOverrideOtNight": "OT đêm (phút)",
+  "adminOverrideBreak": "Nghỉ giải lao (phút)",
+  "adminOverrideNote": "Ghi chú override",
+  "adminOverrideClear": "Xóa override",
+  "adminOverrideActive": "Đang override",
+  "shiftAssignmentApproved": "Ca đã được duyệt",
+  "shiftAssignmentApprovedCannotDelete": "Ca này đã được duyệt. Vui lòng bỏ duyệt trước khi xóa.",
+  "exportExcel": "Xuất Excel",
+  "exportSuccess": "Xuất file thành công",
+  "importExcel": "Nhập Excel",
+  "importSuccess": "Nhập dữ liệu thành công",
+  "importPreviewRow": "Dòng",
+  "importPreviewTitle": "Xem trước thay đổi",
+  "importPreviewCreate": "Tạo mới",
+  "importPreviewUpdate": "Cập nhật",
+  "importPreviewMerge": "Hợp nhất",
+  "importPreviewWarn": "Cảnh báo",
+  "importPreviewNoChange": "Không đổi",
+  "importPreviewEmpty": "Không có thay đổi nào",
+  "importConfirm": "Xác nhận nhập",
+  "importPreviewOld": "Cũ",
+  "importPreviewNew": "Mới",
+  "importPreviewDelete": "Xóa",
+  "importPreviewDeleteWarning": "Cảnh báo liên đới",
+  "exportAttendance": "Xuất chấm công Excel",
+  "importAttendance": "Nhập chấm công Excel",
+  "importAttendanceSuccess": "Nhập chấm công thành công",
+  "excelScreenTitle": "Import / Export dữ liệu",
+  "excelExportTitle": "Xuất dữ liệu",
+  "excelExportSubtitle": "Chọn module muốn xuất. Bỏ trống để xuất toàn bộ.",
+  "excelExportButton": "Chọn & Xuất",
+  "excelExportButtonN": "Chọn & Xuất ({n})",
+  "@excelExportButtonN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "excelExportHint": "File Excel xuất ra có cột \"Lệnh\" (hoặc \"Command\"). Điền CREATE / UPDATE / MERGE / DELETE vào cột đó rồi import lại để thực hiện thay đổi hàng loạt.",
+  "excelModuleEmployee": "Nhân viên",
+  "excelModuleDepartment": "Phòng ban",
+  "excelModulePosition": "Chức vụ",
+  "excelModuleShift": "Ca làm việc",
+  "excelModuleShiftAssignment": "Phân công ca",
+  "excelImportTitle": "Nhập dữ liệu",
+  "excelImportSubtitle": "Chọn file Excel (đã điền cột Lệnh) để xem trước và nhập.",
+  "excelImportDropzone": "Nhấn để chọn file .xlsx",
+  "excelImportPreviewBtn": "Xem trước & Nhập",
+  "excelImportClearFile": "Xóa file",
+  "excelImportResultDownload": "Tải file kết quả",
+  "excelImportResultOk": "{n} thành công",
+  "@excelImportResultOk": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "excelImportResultError": "{n} lỗi",
+  "@excelImportResultError": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "excelImportResultSkip": "{n} bỏ qua",
+  "@excelImportResultSkip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "excelStepExport": "Xuất file mẫu ở trên",
+  "excelStepFill": "Điền cột Lệnh:\nCREATE / UPDATE /\nMERGE / DELETE",
+  "excelStepPick": "Chọn file đã điền",
+  "excelStepPreview": "Xem trước thay đổi",
+  "excelStepConfirm": "Xác nhận → nhận file kết quả",
+  "excelHistoryTitle": "Lịch sử",
+  "excelHistoryEmpty": "Chưa có lịch sử.",
+  "excelHistoryTypeExport": "Xuất",
+  "excelHistoryTypeImport": "Nhập",
+  "excelHistoryFilterType": "Loại",
+  "excelHistoryFilterModule": "Module",
+  "excelHistoryFilterFrom": "Từ ngày",
+  "excelHistoryFilterTo": "Đến ngày",
+  "excelHistoryModuleAll": "Tất cả",
+  "excelHistoryModuleEmployee": "Nhân viên",
+  "excelHistoryModuleDepartment": "Phòng ban",
+  "excelHistoryModulePosition": "Chức vụ",
+  "excelHistoryModuleShift": "Ca làm việc",
+  "excelHistoryModuleAttendance": "Chấm công",
+  "excelHistoryModulePayroll": "Bảng lương",
+  "excelHistoryDownload": "Tải lại",
+  "excelHistoryOk": "{n} thành công",
+  "@excelHistoryOk": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "excelHistoryError": "{n} lỗi",
+  "@excelHistoryError": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "excelHistorySkip": "{n} bỏ qua",
+  "@excelHistorySkip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "excelHistoryTypeReport": "Báo cáo",
+  "excelModulePayroll": "Bảng lương",
+  "excelModuleAttendance": "Chấm công",
+  "excelModuleUniversal": "Dữ liệu",
+  "excelModuleSalaryGrade": "Bậc lương",
+  "excelModuleSalaryFormula": "Công thức lương",
+  "excelModuleFormulaVariable": "Biến công thức",
+  "excelModuleLeaveType": "Loại nghỉ phép",
+  "excelModuleLeaveGrant": "Số dư phép",
+  "reportScreenTitle": "Báo cáo",
+  "reportScreenSubtitle": "Xuất báo cáo kinh doanh ra Excel",
+  "reportGroupEmployee": "Nhân sự",
+  "reportGroupAttendance": "Báo cáo chấm công",
+  "reportGroupPayroll": "Báo cáo lương",
+  "reportGroupLeave": "Báo cáo nghỉ phép",
+  "reportEmployee": "Thống kê nhân sự",
+  "reportEmployeeDesc": "Nhân viên đang làm / đã nghỉ theo phòng ban",
+  "reportNewHires": "Nhân viên mới",
+  "reportNewHiresDesc": "Nhân viên vào làm trong kỳ được chọn",
+  "reportResigned": "Nhân viên nghỉ việc",
+  "reportResignedDesc": "Nhân viên đã nghỉ trong kỳ được chọn",
+  "reportAttendanceSummary": "Tổng hợp chấm công",
+  "reportAttendanceSummaryDesc": "Số ngày có mặt, vắng mặt, trễ theo từng nhân viên mỗi tháng",
+  "reportLateCheckin": "Báo cáo đi trễ",
+  "reportLateCheckinDesc": "Nhân viên có tần suất đi trễ cao",
+  "reportOvertimeSummary": "Tổng hợp tăng ca",
+  "reportOvertimeSummaryDesc": "Tổng giờ OT của từng nhân viên trong tháng",
+  "reportPayrollSummary": "Tổng hợp chi phí lương",
+  "reportPayrollSummaryDesc": "Chi phí lương tháng phân theo phòng ban",
+  "reportPayrollDetail": "Chi tiết bảng lương",
+  "reportPayrollDetailDesc": "Chi tiết lương của tất cả nhân viên trong tháng được chọn",
+  "reportLeaveBalance": "Tổng hợp số dư phép",
+  "reportLeaveBalanceDesc": "Số ngày phép còn lại của từng nhân viên theo loại phép",
+  "reportLeaveUsage": "Thống kê sử dụng phép",
+  "reportLeaveUsageDesc": "Các đơn nghỉ phép và số ngày đã dùng trong kỳ",
+  "reportFilterYear": "Năm",
+  "reportFilterMonth": "Tháng",
+  "reportFilterDepartment": "Phòng ban",
+  "reportFilterAllDepts": "Tất cả phòng ban",
+  "reportExportBtn": "Xuất Excel",
+  "reportExporting": "Đang xuất...",
+  "reportExportSuccess": "Xuất báo cáo thành công",
+  "reportExportOptions": "Tùy chọn xuất",
+  "reportGroupYearly": "Báo cáo năm",
+  "reportYearlyOverview": "Báo cáo tổng quan năm",
+  "reportYearlyOverviewDesc": "Báo cáo quản lý cả năm — lương, nhân sự, chấm công, nghỉ phép kèm biểu đồ xu hướng",
+  "dashboardErrorLoad": "Không thể tải dữ liệu tổng quan",
+  "dashboardOnLeave": "Nghỉ phép",
+  "dashboardPayrollDraft": "Nháp",
+  "dashboardPayrollApproved": "Đã duyệt",
+  "dashboardPayrollPaid": "Đã thanh toán",
+  "dashboardNoPayroll": "Chưa có bảng lương",
+  "dashboardNoAttendance": "Chưa có dữ liệu chấm công hôm nay",
+  "dashboardCheckIn": "Vào: {time}",
+  "@dashboardCheckIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardCheckOut": "Ra: {time}",
+  "@dashboardCheckOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNotCheckedIn": "Chưa check-in",
+  "dashboardFilterDepartment": "Lọc theo phòng ban",
+  "today": "Hôm nay",
+  "dashboardTabAnalytics": "Phân tích",
+  "dashboardAnalyticsSalaryTrend": "Chi lương theo tháng",
+  "dashboardAnalyticsAttendanceTrend": "Xu hướng chấm công (90 ngày)",
+  "dashboardAnalyticsTopLate": "Đi muộn nhiều nhất",
+  "dashboardAnalyticsOverall": "Tổng kết năm",
+  "dashboardAnalyticsLateDays": "ngày muộn",
+  "dashboardAnalyticsNoData": "Chưa có dữ liệu phân tích",
+  "dashboardAnalyticsDailyTimeline": "Xu hướng giờ công & chi phí theo ngày",
+  "dashboardAnalyticsDailyTimelineSubtitle": "Đường liền: giờ công — Đường đứt: chi phí ước tính",
+  "dashboardAnalyticsHours": "Giờ công",
+  "dashboardTabDay": "Ngày",
+  "dashboardTabMonth": "Tháng",
+  "dashboardTabRange": "Khoảng",
+  "dashboardRangeTotalWorkDays": "Tổng ngày công",
+  "dashboardRangeTotalLate": "Đi muộn",
+  "dashboardRangeTotalAbsent": "Vắng mặt",
+  "dashboardRangeTotalLeave": "Nghỉ phép",
+  "dashboardRangePresent": "Có mặt",
+  "dashboardRangeFrom": "Từ ngày",
+  "dashboardRangeTo": "Đến ngày",
+  "dashboardRangeNoData": "Không có dữ liệu trong khoảng này",
+  "dashboardTooltipGrade": "Cấp",
+  "dashboardTooltipHours": "Giờ",
+  "dashboardTooltipAmount": "Tiền",
+  "dashboardTooltipTotal": "Tổng",
+  "dashboardTabOverview": "Tổng quan",
+  "dashboardTabAttendance": "Chấm công",
+  "dashboardKpiNewHires": "Tuyển mới",
+  "dashboardKpiResigned": "Nghỉ việc",
+  "dashboardKpiAttendanceRate": "Tỷ lệ đi làm",
+  "dashboardKpiAttritionRate": "Tỷ lệ nghỉ việc",
+  "dashboardKpiCurrentPayroll": "Lương kỳ gần nhất",
+  "dashboardKpiThisMonth": "tháng này",
+  "dashboardKpiVsLastMonth": "so tháng trước",
+  "dashboardKpiNoChange": "không đổi",
+  "dashboardRisks": "Cảnh báo & Rủi ro",
+  "dashboardRisksRepeatedLate": "Đi trễ nhiều lần",
+  "dashboardRisksMissingCheckout": "Chưa chấm ra",
+  "dashboardRisksProbationEnding": "Sắp hết thử việc",
+  "dashboardRisksNoSalaryGrade": "Chưa có bậc lương",
+  "dashboardRisksNoWarnings": "Không có cảnh báo",
+  "dashboardRisksTimeThisMonth": "{n}× tháng này",
+  "@dashboardRisksTimeThisMonth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardRisksDaysLeft": "còn {n} ngày",
+  "@dashboardRisksDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardRisksCheckedInAt": "Vào: {time}",
+  "@dashboardRisksCheckedInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardRisksJoinedOn": "Ngày vào: {date}",
+  "@dashboardRisksJoinedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAttendancePeriodWeek": "7 ngày qua",
+  "dashboardAttendancePeriodMonth": "Tháng này",
+  "dashboardAttendancePeriodCustom": "Khoảng tùy chọn",
+  "unitHour": "Giờ",
+  "unitDay": "Ngày",
+  "adminTabCompanies": "Công ty",
+  "adminTabOverview": "Tổng quan",
+  "adminStatsTotalCompanies": "Tổng công ty",
+  "adminStatsActiveCompanies": "Đang hoạt động",
+  "adminStatsInactiveCompanies": "Đã tắt",
+  "adminStatsTotalEmployees": "Tổng nhân viên",
+  "adminStatsTotalUsers": "Tổng tài khoản",
+  "adminStatsPayrollThisMonth": "Bảng lương tháng {month}/{year}",
+  "@adminStatsPayrollThisMonth": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStatsCompanyGrowth": "Tăng trưởng công ty",
+  "adminStatsPayrollByCompany": "Lương theo công ty",
+  "adminStatsPickMonth": "Chọn tháng xem",
+  "adminStatsNoPayroll": "Chưa có dữ liệu lương tháng này",
+  "adminStatsEmployees": "{count} nhân viên",
+  "@adminStatsEmployees": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStatsPayrolls": "{count} phiếu lương",
+  "@adminStatsPayrolls": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStatsLoadError": "Không thể tải thống kê hệ thống",
+  "adminCompanyCount": "{count} công ty",
+  "@adminCompanyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "excelColEmployeeCode": "Mã NV",
+  "excelColEmployeeFullName": "Họ và tên",
+  "excelColEmployeeEmail": "Email",
+  "excelColEmployeePhone": "Số điện thoại",
+  "excelColEmployeeGender": "Giới tính",
+  "excelColEmployeeDateOfBirth": "Ngày sinh",
+  "excelColEmployeeJoinDate": "Ngày vào làm",
+  "excelColEmployeeLeaveDate": "Ngày nghỉ",
+  "excelColEmployeeStatus": "Trạng thái",
+  "excelColEmployeeDepartmentCode": "Phòng ban",
+  "excelColEmployeePositionCode": "Chức vụ",
+  "excelColEmployeeSalaryGradeCode": "Bậc lương",
+  "excelColEmployeeContractSalary": "Lương hợp đồng",
+  "excelColEmployeeIdentityCard": "CCCD/CMND",
+  "excelColEmployeeAddress": "Địa chỉ",
+  "excelColEmployeePersonalEmail": "Email cá nhân",
+  "excelColEmployeeBankAccount": "Số tài khoản NH",
+  "excelColEmployeeBankName": "Ngân hàng",
+  "excelColAttendanceDate": "Ngày (*)",
+  "excelColAttendanceEmployeeCode": "Mã NV (*)",
+  "excelColAttendanceEmployeeName": "Họ và tên",
+  "excelColAttendanceDepartmentName": "Phòng ban",
+  "excelColAttendanceStatus": "Trạng thái",
+  "excelColAttendanceCheckIn": "Check-in",
+  "excelColAttendanceCheckOut": "Check-out",
+  "excelColAttendanceNote": "Ghi chú",
+  "excelColAttendanceSnapActualHours": "Giờ thực tế",
+  "excelColAttendanceSnapDayOt": "OT ngày",
+  "excelColAttendanceSnapNightOt": "OT đêm",
+  "excelColAttendanceApproved": "Đã duyệt",
+  "excelColAttendanceOverrideCheckIn": "Override Check-in",
+  "excelColAttendanceOverrideCheckOut": "Override Check-out",
+  "excelColAttendanceOverrideBreakMinutes": "Override nghỉ (phút)",
+  "excelColAttendanceOverrideOtDayMinutes": "Override OT ngày (phút)",
+  "excelColAttendanceOverrideOtNightMinutes": "Override OT đêm (phút)",
+  "excelColPayrollYear": "Năm",
+  "excelColPayrollMonth": "Tháng",
+  "excelColPayrollEmployeeCode": "Mã NV",
+  "excelColPayrollEmployeeName": "Họ và tên",
+  "excelColPayrollDepartmentName": "Phòng ban",
+  "excelColPayrollPositionName": "Chức vụ",
+  "excelColPayrollSalaryGradeCode": "Bậc lương",
+  "excelColPayrollPayType": "Loại tính",
+  "excelColPayrollBaseSalary": "Lương cơ bản",
+  "excelColPayrollAllowance": "Trợ cấp",
+  "excelColPayrollBonus": "Thưởng",
+  "excelColPayrollOvertimePay": "Lương OT",
+  "excelColPayrollGrossSalary": "Gross",
+  "excelColPayrollSocialInsurance": "BHXH",
+  "excelColPayrollHealthInsurance": "BHYT",
+  "excelColPayrollUnemploymentInsurance": "BHTN",
+  "excelColPayrollPersonalIncomeTax": "Thuế TNCN",
+  "excelColPayrollOtherDeductions": "Khấu trừ khác",
+  "excelColPayrollNetSalary": "Net (thực lãnh)",
+  "excelColPayrollStatus": "Trạng thái",
+  "excelColPayrollNote": "Ghi chú",
+  "excelColPayrollPeriodFrom": "Kỳ từ ngày",
+  "excelColPayrollPeriodTo": "Kỳ đến ngày",
+  "excelColPayrollStandardWorkDays": "Ngày công chuẩn",
+  "excelColPayrollPresentDays": "Ngày công thực tế",
+  "excelColPayrollDayHours": "Giờ ngày",
+  "excelColPayrollNightHours": "Giờ đêm",
+  "excelColPayrollDayOt": "OT ngày",
+  "excelColPayrollNightOt": "OT đêm",
+  "excelFilterDepartment": "Phòng ban",
+  "excelFilterYear": "Năm",
+  "excelFilterMonth": "Tháng",
+  "excelFilterStatus": "Trạng thái",
+  "excelFilterAll": "Tất cả",
+  "shiftReminderDesc": "Nhận thông báo trước khi ca bắt đầu",
+  "shiftReminderMinutesLabel": "Nhắc trước (phút)",
+  "notificationSaveSuccess": "Đã lưu cài đặt thông báo",
+  "notificationTestButton": "Gửi thông báo thử",
+  "notificationTestTitle": "BossKin — thông báo thử",
+  "notificationTestBody": "Thiết bị này đã nhận được thông báo từ BossKin.",
+  "notificationTestSent": "Đã gửi thông báo thử — xem thanh thông báo của điện thoại, hoặc biểu tượng chuông trong ứng dụng",
+  "notificationTestNeedEnable": "Bật ít nhất một loại thông báo ở trên rồi mới gửi thử được",
+  "notificationTestNoDevice": "Thiết bị này chưa lấy được mã nhận thông báo — kiểm tra quyền thông báo của ứng dụng và kết nối mạng",
+  "notificationTestHint": "Gửi một thông báo tới chính thiết bị này để kiểm tra đã nhận được chưa.",
+  "notificationTestPermissionDenied": "Ứng dụng đang bị tắt quyền thông báo — vào Cài đặt của điện thoại → Ứng dụng → BossKin → Thông báo để bật",
+  "notificationPermissionDeniedWeb": "Trình duyệt đang chặn thông báo của BossKin — bấm biểu tượng ổ khoá cạnh địa chỉ trang → Thông báo → Cho phép, rồi thử lại",
+  "errorAttendanceLocationRequired": "Công ty yêu cầu GPS để check-in — vui lòng mở app",
+  "checkInOutNotifTitle": "Thông báo check-in / check-out nhanh",
+  "checkInOutNotifDesc": "Nhận nút check-in trước ca và check-out sau ca",
+  "checkInOutNotifMinutesLabel": "Khoảng thời gian (phút)",
+  "minutesBefore": "{minutes} phút trước",
+  "@minutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllAsRead": "Đọc hết",
+  "noNotificationsYet": "Chưa có thông báo",
+  "impersonationBanner": "Đang xem công ty {company} với quyền quản trị hệ thống",
+  "@impersonationBanner": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "impersonationExit": "Thoát",
+  "periodLockButton": "Khoá kỳ công",
+  "periodLockTitle": "Khoá kỳ công năm {year}",
+  "@periodLockTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "periodLabel": "Kỳ {month}/{year}",
+  "@periodLabel": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "periodLocked": "Đã khoá",
+  "periodOpen": "Đang mở",
+  "periodLockAction": "Khoá",
+  "periodUnlockAction": "Mở lại",
+  "periodLockConfirm": "Khoá kỳ {period} ({from} – {to})? Sau khi khoá sẽ không ai sửa được chấm công, đơn từ, nghỉ phép và phân ca trong khoảng này.",
+  "@periodLockConfirm": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "periodUnlockReasonHint": "Lý do mở lại kỳ (bắt buộc)",
+  "periodLockedAt": "Khoá lúc {time}",
+  "@periodLockedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReopened": "Đã mở lại: {reason}",
+  "@periodReopened": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "periodLockDone": "Đã khoá kỳ công",
+  "periodUnlockDone": "Đã mở lại kỳ công",
+  "leaveRequiresBalance": "Trừ vào quỹ phép",
+  "leaveRequiresBalanceHint": "Tắt cho loại nghỉ không giới hạn (nghỉ không lương, ốm, chế độ…): không cần cấp quỹ, không trừ phép",
+  "leaveNoBalance": "Không trừ quỹ",
+  "permModuleExcel": "Excel tổng hợp",
+  "permUiAttendanceRecordApprove": "Nút duyệt / bỏ duyệt trên bảng công",
+  "permDescAttendanceRecordApprove": "Duyệt / bỏ duyệt bảng công",
+  "permUiAttendancePeriodLock": "Nút Khoá kỳ công trên màn Chấm công",
+  "permDescAttendancePeriodLock": "Khoá / mở lại kỳ công",
+  "permUiExcelExport": "Xuất file Excel tổng hợp (chỉ các sheet thuộc module có quyền)",
+  "permDescExcelExport": "Xuất Excel tổng hợp",
+  "permUiExcelImport": "Nhập file Excel tổng hợp (chỉ các sheet thuộc module có quyền)",
+  "permDescExcelImport": "Nhập Excel tổng hợp",
+  "payAddItemTitle": "Thêm {item}",
+  "@payAddItemTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "payEditItemTitle": "Sửa {item}",
+  "@payEditItemTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "payAmountExprHint": "VD: 500000   hoặc   ABSENT_DAYS * 50000",
+  "payAmountExprLabel": "Biểu thức (số tiền hoặc công thức)",
+  "payCustomVarAddTitle": "Thêm biến tùy chỉnh",
+  "payCustomVarEditTitle": "Sửa biến tùy chỉnh",
+  "payHourShort": "Giờ",
+  "payDayShort": "Ngày",
+  "payDeductionDeleteConfirm": "Xoá khoản khấu trừ \"{name}\"?",
+  "@payDeductionDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payDeductionItemsTitle": "Khoản khấu trừ",
+  "payDeductionKeyHint": "VD: ADVANCE_DEDUCT",
+  "payDeleteNamed": "Xoá {name}",
+  "@payDeleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payEditNamed": "Sửa {name}",
+  "@payEditNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payDuplicate": "Nhân bản",
+  "payExprRequired": "Vui lòng nhập biểu thức",
+  "payFillAllFields": "Vui lòng điền đầy đủ",
+  "payFillAllInfo": "Vui lòng điền đầy đủ thông tin",
+  "payFormulaAddTitle": "Thêm công thức lương",
+  "payFormulaCustomizeTitle": "Chỉnh sửa công thức lương",
+  "payFormulaEditTitle": "Sửa công thức lương",
+  "payFormulaDuplicateTitle": "Nhân bản công thức lương",
+  "payFormulaDeleteConfirm": "Xoá công thức lương \"{name}\"?",
+  "@payFormulaDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payFormulaEditedName": "{name} (đã chỉnh sửa)",
+  "@payFormulaEditedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payFormulaIncomplete": "Vui lòng nhập đầy đủ công thức",
+  "payFormulaInlineNote": "Thay đổi chỉ áp dụng cho bảng lương này. Công thức gốc không bị ảnh hưởng.",
+  "payFormulaNameHint": "VD: Lương tháng — ca ngày",
+  "payFormulaNameLabel": "Tên công thức",
+  "payFormulaNameRequired": "Vui lòng nhập tên công thức",
+  "payFormulaVarsChipHint": "{label} — nhấn chip để chèn vào công thức đang focus",
+  "@payFormulaVarsChipHint": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "payFromDate": "Từ {date}",
+  "@payFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payGlobalVarGroup": "Biến Global",
+  "payGradeDeleteConfirm": "Xoá bậc lương \"{name}\"?",
+  "@payGradeDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payGradeRequired": "Vui lòng chọn bậc lương",
+  "payGrossFormulaHint": "Vd: BASE_RATE / 22 * PRESENT_DAYS + DAY_OT * BASE_RATE / 8 * 1.5",
+  "payNetFormulaHint": "Vd: GROSS - GROSS * SOCIAL_INS_RATE - GROSS * HEALTH_INS_RATE",
+  "payGrossVarsHint": "Dùng tên biến trong công thức Gross để cộng, hiển thị riêng trên phiếu lương",
+  "payDisplaySection": "Thông tin đầu phiếu lương",
+  "payDisplaySectionHint": "Chỉ để hiển thị ở đầu phiếu, không cộng vào lương và không dùng làm biến. Để trống = hiện 5 dòng mặc định (ngày công, giờ ca, OT)",
+  "payNetVarsHint": "Dùng tên biến trong công thức Net để trừ, hiển thị riêng trên phiếu lương",
+  "payHideFromFormula": "Ẩn khỏi công thức",
+  "payShowInFormula": "Hiện trong công thức",
+  "payInvalidRate": "Đơn giá không hợp lệ",
+  "payNameFormatError": "Tên phải bắt đầu bằng chữ hoa, chỉ dùng A-Z, 0-9, _",
+  "payVarNameFormatError": "Tên biến phải bắt đầu bằng chữ hoa, chỉ gồm A-Z, 0-9, _",
+  "payNoItems": "Chưa có mục nào",
+  "payPayslipLabel": "Tên hiển thị trên phiếu lương",
+  "payPayslipLabelHint": "VD: Tạm ứng tháng 5",
+  "payPrivateVarNameHint": "VD: HOA_HONG",
+  "payPrivateVarExprHint": "VD: BASE_RATE * 0.1",
+  "payUnderstood": "Đã hiểu",
+  "payUpdateAction": "Cập nhật",
+  "payVarCategoryLabel": "Nhóm / Module (tuỳ chọn)",
+  "payVarCategoryHint": "VD: Bảo hiểm, Phụ cấp, Thuế...",
+  "payVarCategoryOther": "Khác",
+  "payVarDeleteConfirm": "Xoá biến \"{name}\"?",
+  "@payVarDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payVarGroup": "Nhóm",
+  "payVarNameExists": "Tên biến \"{name}\" đã tồn tại",
+  "@payVarNameExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "payVarNameExistsPlain": "Tên biến đã tồn tại",
+  "payVarNameRequired": "Vui lòng nhập tên biến",
+  "payVarSearchHint": "Tìm tên, mô tả, biểu thức...",
+  "payVarUsedInFormulas": "Biến \"{name}\" đang được dùng trong {count} công thức:",
+  "@payVarUsedInFormulas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "xlColumnsOfType": "{count} cột {type}",
+  "@xlColumnsOfType": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "xlSelectExportColumns": "Chọn cột xuất",
+  "xlRequiredForReimport": "(*) Bắt buộc để import lại được",
+  "xlNoFilters": "Không có bộ lọc",
+  "xlFilters": "Bộ lọc",
+  "xlExportOnlyTooltip": "Chỉ export, không import",
+  "xlGroupContractSalary": "Hợp đồng & Lương",
+  "xlGroupComputed": "Dữ liệu tổng hợp",
+  "xlGroupOverride": "Ghi đè thủ công",
+  "xlGroupIdentification": "Định danh",
+  "xlGroupDeductions": "Khấu trừ & Net",
+  "xlGroupPeriodHours": "Kỳ lương & Giờ công",
+  "xlFilterStatusInactive": "Đã nghỉ",
+  "xlFilterHalfDay": "Nửa ngày",
+  "xlFilterPayType": "Loại tính lương",
+  "xlFilterVariableCategory": "Nhóm biến",
+  "xlSearchNameOrCode": "Tìm tên hoặc mã...",
+  "xlErrorsCount": "Lỗi ({count})",
+  "@xlErrorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "xlWarnEmployeeExistsSkipped": "Nhân viên đã tồn tại — bỏ qua",
+  "xlErrEmployeeNotFound": "Không tìm thấy nhân viên",
+  "xlErrEmployeeAlreadyExists": "Nhân viên đã tồn tại",
+  "xlChangesCount": "{count} thay đổi",
+  "@xlChangesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "empDeleteSalaryConfirm": "Xoá mức lương này?",
+  "empSalaryMustBePositive": "Lương phải > 0",
+  "empContractSalaryVnd": "Lương hợp đồng (VNĐ)",
+  "empContractSalaryHint": "VD: 20000000",
+  "dashDateFromLabel": "Từ: {date}",
+  "@dashDateFromLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashDateToLabel": "Đến: {date}",
+  "@dashDateToLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMonthShort": "T{month}",
+  "@dashMonthShort": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMonthYearShort": "T{month}/{year}",
+  "@dashMonthYearShort": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "uiRowsEditing": "{count} hàng đang sửa",
+  "@uiRowsEditing": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "uiApproveAttendanceConfirm": "Phê duyệt chấm công {name} ngày {date}?",
+  "@uiApproveAttendanceConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "uiUnapproveAttendanceConfirm": "Bỏ phê duyệt chấm công {name} ngày {date}? Dữ liệu sẽ được tính toán lại.",
+  "@uiUnapproveAttendanceConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "uiToleranceMustBeNonNegative": "Dung sai phải là số >= 0",
+  "uiPayrollCutoffDayHelper": "1–28. VD: 25 → kỳ tháng 5 = 25/4–24/5",
+  "uiCheckInToleranceMinutes": "Dung sai check-in (phút)",
+  "uiCheckOutToleranceMinutes": "Dung sai check-out (phút)",
+  "uiRoundCheckIn": "Làm tròn check-in",
+  "uiRoundCheckOut": "Làm tròn check-out",
+  "uiRoundWorkHours": "Làm tròn giờ ngày/đêm/OT",
+  "uiNotApplied": "Không áp dụng",
+  "uiMinutesValue": "{minutes} phút",
+  "@uiMinutesValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "uiLeaveHistoryTitle": "Lịch sử phép — {name}",
+  "@uiLeaveHistoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "uiGrantDate": "Cấp ngày",
+  "uiSource": "Nguồn",
+  "uiGranted": "Cấp",
+  "uiUsed": "Đã dùng",
+  "uiRemaining": "Còn lại",
+  "uiManual": "Thủ công",
+  "uiAutomatic": "Tự động",
+  "uiHoursMinutesShort": "{hours}h{minutes}p",
+  "@uiHoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftTypeFixed": "Giờ cố định",
+  "shiftTypeFlexible": "Linh hoạt",
+  "shiftFlexibleHint": "Nhân viên vào/ra lúc nào cũng được trong khung giờ bên dưới, chỉ cần làm đủ số giờ. Làm thiếu giờ được tính là đi muộn.",
+  "shiftRequiredHoursLabel": "Số giờ phải làm",
+  "shiftRequiredHoursInvalid": "Nhập số giờ từ 0 đến 24",
+  "shiftFlexibleWindow": "Linh hoạt trong khung {window}",
+  "@shiftFlexibleWindow": {
+    "placeholders": {
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationTab": "Xoay ca",
+  "rotationIntro": "Mẫu xoay ca: chu kỳ các ngày, mỗi ngày một hoặc nhiều ca hoặc nghỉ. Áp dụng để tự sinh phân ca cho nhiều nhân viên.",
+  "rotationAdd": "Thêm mẫu xoay",
+  "rotationEdit": "Sửa mẫu xoay",
+  "rotationEmpty": "Chưa có mẫu xoay ca",
+  "rotationName": "Tên mẫu",
+  "rotationDaysHint": "Chọn ca cho từng ngày trong chu kỳ; không chọn ca nào = ngày nghỉ.",
+  "rotationDayN": "Ngày {n}",
+  "@rotationDayN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationDayOff": "Nghỉ",
+  "rotationAddDay": "Thêm ngày",
+  "rotationCycleDays": "Chu kỳ {n} ngày",
+  "@rotationCycleDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationNeedNameAndShift": "Nhập tên và chọn ít nhất một ca",
+  "rotationDeleteTitle": "Xoá mẫu xoay ca",
+  "rotationDeleteConfirm": "Xoá mẫu \"{name}\"? Phân ca đã sinh không bị ảnh hưởng.",
+  "@rotationDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationApply": "Áp dụng cho nhân viên",
+  "rotationApplyTitle": "Áp dụng mẫu \"{name}\"",
+  "@rotationApplyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationStartAt": "Ngày bắt đầu ứng với",
+  "rotationStagger": "Mỗi người sau lệch",
+  "rotationStaggerNone": "Không lệch",
+  "rotationStaggerDays": "{n} ngày",
+  "@rotationStaggerDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationSelectedCount": "Đã chọn {n} người",
+  "@rotationSelectedCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationOrderHint": "Thứ tự chọn quyết định độ lệch: người chọn trước lệch ít hơn. Ngày đã có chấm công được giữ nguyên.",
+  "rotationResultTitle": "Kết quả áp dụng mẫu",
+  "rotationResultSummary": "Đã xếp {assigned} ngày, bỏ ca {cleared} ngày nghỉ, giữ nguyên {unchanged} ngày.",
+  "@rotationResultSummary": {
+    "placeholders": {
+      "assigned": {
+        "type": "String"
+      },
+      "cleared": {
+        "type": "String"
+      },
+      "unchanged": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationResultConflicts": "{n} ngày không xếp được:",
+  "@rotationResultConflicts": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "swapMenu": "Đổi ca",
+  "swapCreate": "Xin đổi / nhường ca",
+  "swapEmpty": "Chưa có yêu cầu đổi ca",
+  "swapMyShift": "Ca của tôi",
+  "swapNoUpcoming": "Bạn không có ca sắp tới nào có thể đổi",
+  "swapPickColleague": "Chọn đồng nghiệp",
+  "swapGiveOption": "Nhường ca này cho người này",
+  "swapWithShift": "Đổi lấy ca {shift}",
+  "@swapWithShift": {
+    "placeholders": {
+      "shift": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSend": "Gửi yêu cầu",
+  "swapSent": "Đã gửi yêu cầu, chờ quản lý duyệt",
+  "swapGiveTitle": "{from} nhường ca cho {to}",
+  "@swapGiveTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "swapSwapTitle": "{from} đổi ca với {to}",
+  "@swapSwapTitle": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "swapReject": "Từ chối",
+  "swapRejectTitle": "Từ chối yêu cầu đổi ca",
+  "swapApproved": "Đã duyệt, phân ca đã được đổi",
+  "swapRejected": "Đã từ chối",
+  "swapCancelled": "Đã huỷ yêu cầu",
+  "permUiShiftSwapApprove": "Nút duyệt / từ chối trên màn Đổi ca",
+  "permDescShiftSwapApprove": "Duyệt yêu cầu đổi ca / nhường ca",
+  "deviceBindingEnabled": "Chỉ chấm công trên thiết bị đã gắn",
+  "deviceBindingHint": "Lần chấm công đầu tiên tự gắn điện thoại đang dùng; đổi máy thì quản lý gỡ gắn trong hồ sơ nhân viên.",
+  "checkInWithoutShiftEnabled": "Cho chấm vào / ra khi không được xếp ca",
+  "checkInWithoutShiftHint": "Ngày nhân viên không có ca vẫn chấm vào / ra được một lần; công không gắn ca, không xét đi muộn, giờ làm tính theo giờ thực tế và vẫn cần duyệt.",
+  "attendanceNoShiftFreeCheckIn": "Hôm nay bạn không có ca — vẫn chấm vào / ra được, công tính theo giờ thực tế.",
+  "deviceBoundLabel": "Đã gắn thiết bị chấm công",
+  "deviceNotBoundLabel": "Chưa gắn thiết bị chấm công",
+  "deviceBoundSince": "Gắn lúc {time}",
+  "@deviceBoundSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUnbind": "Gỡ thiết bị",
+  "deviceUnbound": "Đã gỡ thiết bị, lần chấm công sau sẽ gắn máy mới",
+  "leaveCommonPool": "Quỹ chung",
+  "leaveGrantTypeLabel": "Quỹ cho loại phép",
+  "leaveCommonPoolHint": "Quỹ chung (dùng cho mọi loại trừ quỹ)",
+  "leaveLedgerTab": "Sổ trừ/hoàn",
+  "leaveGrantsTab": "Các đợt cấp",
+  "leaveLedgerDeduct": "Trừ",
+  "leaveLedgerRefund": "Hoàn",
+  "leaveLedgerRequest": "Đơn {type} {range}",
+  "@leaveLedgerRequest": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveLedgerPool": "Quỹ: {pool} (cấp {date})",
+  "@leaveLedgerPool": {
+    "placeholders": {
+      "pool": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "formulaDeductionRest": "Bảo hiểm, thuế & khoản trừ theo công thức",
+  "auditActAttendanceApprove": "Duyệt công",
+  "auditActAttendanceUnapprove": "Bỏ duyệt công",
+  "auditActAttendanceOverride": "Sửa giờ công",
+  "auditActAttendanceDelete": "Xoá bản ghi công",
+  "auditActAttendanceManualCheckIn": "Chấm vào hộ",
+  "auditActAttendanceManualCheckOut": "Chấm ra hộ",
+  "auditActAttendanceImport": "Nhập chấm công từ Excel",
+  "auditActAttendanceImportTimesheet": "Nhập bảng công từ Excel",
+  "auditActAttendanceRequestApprove": "Duyệt đơn sửa giờ",
+  "auditActAttendanceRequestReject": "Từ chối đơn sửa giờ",
+  "auditActPeriodLock": "Khoá kỳ công",
+  "auditActPeriodUnlock": "Mở lại kỳ công",
+  "auditActPayrollGenerate": "Tạo bảng lương",
+  "auditActPayrollUpdate": "Sửa bảng lương nháp",
+  "auditActPayrollRecalculate": "Tính lại lương",
+  "auditActPayrollApprove": "Duyệt lương",
+  "auditActPayrollPay": "Đánh dấu đã trả lương",
+  "auditActPayrollDelete": "Xoá bảng lương nháp",
+  "auditActRoleCreate": "Tạo vai trò",
+  "auditActRoleUpdate": "Sửa vai trò",
+  "auditActRolePermissions": "Đổi quyền vai trò",
+  "auditActRoleDelete": "Xoá vai trò",
+  "auditActUserCreate": "Tạo tài khoản",
+  "auditActUserSyncFromEmployees": "Tạo tài khoản hàng loạt",
+  "auditActUserRoles": "Đổi vai trò tài khoản",
+  "auditActUserPermissions": "Đổi quyền riêng tài khoản",
+  "auditActUserDeptScopes": "Đổi phạm vi quyền",
+  "auditActUserEnable": "Mở khoá tài khoản",
+  "auditActUserDisable": "Khoá tài khoản",
+  "auditActDeviceUnbind": "Gỡ thiết bị chấm công",
+  "auditActImpersonateStart": "Quản trị hệ thống truy cập công ty",
+  "auditActCompanyCreate": "Tạo công ty",
+  "auditActCompanyUpdate": "Sửa công ty",
+  "auditActCompanyToggleActive": "Bật/tắt công ty",
+  "auditLogTitle": "Nhật ký thao tác",
+  "auditAllActions": "Tất cả thao tác",
+  "auditActorFilter": "Người thực hiện (email)",
+  "auditImpersonated": "Quản trị hệ thống",
+  "auditDetail": "Chi tiết",
+  "auditRequestId": "Mã request: {id}",
+  "@auditRequestId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "auditIp": "IP: {ip}",
+  "@auditIp": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLoadMore": "Xem thêm",
+  "auditEmpty": "Chưa có thao tác nào trong khoảng này",
+  "permUiAuditView": "Mở màn Nhật ký thao tác",
+  "permDescAuditView": "Xem nhật ký thao tác (ai sửa công, duyệt lương, đổi quyền…)",
+  "bulkApproveMonthButton": "Duyệt cả kỳ",
+  "bulkApproveMonthTitle": "Duyệt công cả kỳ",
+  "bulkApproveMonthDesc": "Duyệt mọi ca chưa duyệt của các ngày đã qua trong kỳ, theo phòng ban đã chọn. Bỏ qua hôm nay và các ngày sau, dòng chấm thiếu giờ ra/vào (duyệt từng dòng sau khi kiểm tra), công của chính bạn, kỳ đã khoá và ngày không có ca.",
+  "bulkApprovePeriod": "Kỳ công",
+  "bulkApproveAllDepartments": "Tất cả phòng ban trong phạm vi",
+  "bulkApproveRun": "Duyệt",
+  "bulkApproveRunning": "Đang duyệt… (có thể mất tới 1 phút)",
+  "bulkApproveResult": "Đã duyệt {approved} · đã duyệt trước {already} · chưa hết ngày {notEnded} · chấm thiếu giờ ra/vào {incomplete} · kỳ khoá {locked} · lỗi {failed}",
+  "@bulkApproveResult": {
+    "placeholders": {
+      "approved": {
+        "type": "String"
+      },
+      "already": {
+        "type": "String"
+      },
+      "locked": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      },
+      "notEnded": {
+        "type": "String"
+      },
+      "incomplete": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkApproveErrors": "Các dòng lỗi",
+  "auditActAttendanceBulkApprove": "Duyệt công hàng loạt",
+  "twoFactorDisableButton": "Tắt xác thực 2 lớp",
+  "twoFactorOn": "Đang bật",
+  "twoFactorOff": "Đang tắt",
+  "twoFactorProfileDesc": "Khi bật, đăng nhập cần thêm mã từ ứng dụng xác thực trên điện thoại.",
+  "twoFactorCodesLeft": "Còn {count} mã dự phòng",
+  "@twoFactorCodesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "twoFactorRequiredByCompany": "Công ty bắt buộc quản trị dùng xác thực 2 lớp.",
+  "twoFactorDisabled": "Đã tắt xác thực 2 lớp",
+  "twoFactorResetTooltip": "Gỡ xác thực 2 lớp",
+  "twoFactorResetConfirm": "Gỡ xác thực 2 lớp của {name}? Lần đăng nhập tới chỉ cần mật khẩu; họ có thể bật lại trong Hồ sơ.",
+  "@twoFactorResetConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "twoFactorCompanyRequiredOn": "Đang bắt buộc quản trị dùng 2FA — bấm để bỏ",
+  "twoFactorCompanyRequiredOff": "Bắt buộc quản trị dùng 2FA",
+  "auditAct2faEnable": "Bật xác thực 2 lớp",
+  "auditAct2faDisable": "Tắt xác thực 2 lớp",
+  "auditAct2faReset": "Gỡ xác thực 2 lớp của người khác",
+  "auditActCompanyRequire2fa": "Bắt buộc 2FA cho quản trị",
+  "adminTabTrialRequests": "Yêu cầu dùng thử",
+  "trialStatusNew": "Mới",
+  "trialStatusContacted": "Đã liên hệ",
+  "trialStatusTrial": "Đang dùng thử",
+  "trialStatusRejected": "Không phù hợp",
+  "trialSearchHint": "Tìm theo tên, công ty, điện thoại, email",
+  "trialEmpty": "Chưa có yêu cầu dùng thử nào",
+  "trialEmployees": "{size} nhân viên",
+  "@trialEmployees": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "trialNoteLine": "Ghi chú: {note} — {by}",
+  "@trialNoteLine": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "trialStatusLabel": "Trạng thái",
+  "trialNote": "Ghi chú xử lý",
+  "auditActTrialRequestUpdate": "Xử lý yêu cầu dùng thử",
+  "adminTabSystemAdmins": "Quản trị viên",
+  "sysAdminIntro": "Tài khoản quản trị hệ thống (trang /admin). Mật khẩu do hệ thống tạo và chỉ hiện một lần; lần đăng nhập đầu phải cài xác thực 2 lớp.",
+  "sysAdminAdd": "Thêm quản trị viên",
+  "sysAdminAddNote": "Mật khẩu sẽ được tạo tự động và hiện một lần sau khi tạo.",
+  "sysAdminCreate": "Tạo tài khoản",
+  "sysAdminPasswordTitle": "Mật khẩu đăng nhập",
+  "sysAdminPasswordDesc": "Mật khẩu cho {email}. Chép lại và gửi riêng cho người dùng — mật khẩu chỉ hiện lần này.",
+  "@sysAdminPasswordDesc": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sysAdminCopyPassword": "Chép mật khẩu",
+  "sysAdminYou": "Bạn",
+  "sysAdmin2faOn": "Đã cài 2FA",
+  "sysAdmin2faPending": "Chưa cài 2FA",
+  "sysAdminResetPassword": "Đặt lại mật khẩu",
+  "sysAdminDisableConfirm": "Khoá tài khoản {email}? Người này sẽ không đăng nhập được nữa.",
+  "@sysAdminDisableConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sysAdminResetPasswordConfirm": "Tạo mật khẩu mới cho {email}? Mật khẩu cũ sẽ không dùng được.",
+  "@sysAdminResetPasswordConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sysAdminReset2faConfirm": "Gỡ xác thực 2 lớp của {email}? Lần đăng nhập tới họ phải cài lại.",
+  "@sysAdminReset2faConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "auditActSysadminCreate": "Thêm quản trị viên hệ thống",
+  "auditActSysadminEnable": "Mở khoá quản trị viên hệ thống",
+  "auditActSysadminDisable": "Khoá quản trị viên hệ thống",
+  "auditActSysadminResetPassword": "Đặt lại mật khẩu quản trị viên",
+  "auditActSysadminReset2fa": "Gỡ 2FA quản trị viên",
+  "profileAccountTitle": "Tài khoản",
+  "profileNoEmployeeNote": "Tài khoản quản trị không gắn với hồ sơ nhân viên — chỉ có phần bảo mật đăng nhập.",
+  "adminTabTaxPolicies": "Thuế & BH",
+  "taxPolicyIntro": "Thông số thuế TNCN và bảo hiểm dùng chung cho mọi công ty. Bảng lương mỗi kỳ dùng chính sách có ngày hiệu lực gần nhất trước ngày cuối kỳ; phiếu đã duyệt không đổi.",
+  "taxPolicyAdd": "Thêm chính sách",
+  "taxPolicyEdit": "Sửa chính sách",
+  "taxPolicyEmpty": "Chưa có chính sách thuế nào — bảng lương sẽ không tính được.",
+  "taxPolicyCurrent": "Đang áp dụng",
+  "taxPolicyFrom": "Hiệu lực từ {date}",
+  "@taxPolicyFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taxPolicyDeleteConfirm": "Xoá chính sách hiệu lực từ {date}? Các kỳ lương sau ngày này sẽ dùng chính sách trước đó khi tính lại.",
+  "@taxPolicyDeleteConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taxPolicyUpdatedBy": "Cập nhật bởi {by}",
+  "@taxPolicyUpdatedBy": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "taxPersonalDeduction": "Giảm trừ bản thân / tháng",
+  "taxDependentDeduction": "Giảm trừ mỗi người phụ thuộc / tháng",
+  "taxBrackets": "Biểu thuế lũy tiến",
+  "taxBracketsHint": "Theo thu nhập tính thuế mỗi tháng; bậc cuối áp cho phần còn lại.",
+  "taxBracketUpTo": "đến {amount}: {rate}",
+  "@taxBracketUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "taxBracketAbove": "trên {amount}: {rate}",
+  "@taxBracketAbove": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "taxBracketUpToLabel": "Đến (thu nhập tính thuế)",
+  "taxBracketRest": "Phần còn lại",
+  "taxBracketRate": "Thuế suất",
+  "taxBracketAdd": "Thêm bậc",
+  "taxReferenceWage": "Mức tham chiếu (lương cơ sở)",
+  "taxInsuranceCap": "trần BHXH/BHYT {amount} ({multiplier} ×)",
+  "@taxInsuranceCap": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "taxCapMultiplier": "Trần BHXH/BHYT",
+  "taxMinWages": "Lương tối thiểu vùng",
+  "taxUnemploymentCap": "Trần BHTN",
+  "taxUnemploymentCapValue": "{multiplier} × lương tối thiểu vùng của công ty",
+  "@taxUnemploymentCapValue": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "taxUnemploymentCapMultiplier": "Trần BHTN (× lương tối thiểu vùng)",
+  "taxPolicyNote": "Ghi chú / căn cứ pháp lý",
+  "taxPolicyFormInvalid": "Vui lòng nhập đủ các số tiền, hệ số và thuế suất.",
+  "minWageRegionLabel": "Vùng lương tối thiểu",
+  "minWageRegionOption": "Vùng {region}",
+  "@minWageRegionOption": {
+    "placeholders": {
+      "region": {
+        "type": "int"
+      }
+    }
+  },
+  "minWageRegionShort": "Vùng {region}",
+  "@minWageRegionShort": {
+    "placeholders": {
+      "region": {
+        "type": "int"
+      }
+    }
+  },
+  "minWageRegionHelper": "Dùng để tính trần lương đóng BHTN (20 × lương tối thiểu vùng). Thông số do quản trị hệ thống cập nhật.",
+  "payslipInsuranceBase": "Lương đóng BHXH/BHYT",
+  "payslipFamilyDeduction": "Giảm trừ gia cảnh",
+  "auditActTaxPolicyCreate": "Thêm chính sách thuế / BH",
+  "auditActTaxPolicyUpdate": "Sửa chính sách thuế / BH",
+  "auditActTaxPolicyDelete": "Xoá chính sách thuế / BH",
+  "currencyVndSuffix": "đ",
+  "multiplierSuffix": "×",
+  "adminTabHolidays": "Ngày lễ mẫu",
+  "auditActHolidayCreate": "Thêm ngày lễ",
+  "auditActHolidayUpdate": "Sửa ngày lễ",
+  "auditActHolidayDelete": "Xoá ngày lễ",
+  "auditActHolidayImport": "Nhập ngày lễ từ Excel",
+  "auditActHolidayTemplateCreate": "Thêm ngày lễ mẫu",
+  "auditActHolidayTemplateUpdate": "Sửa ngày lễ mẫu",
+  "auditActHolidayTemplateDelete": "Xoá ngày lễ mẫu",
+  "auditActWorkCalendarCreate": "Thêm lịch làm việc",
+  "auditActWorkCalendarUpdate": "Sửa lịch làm việc",
+  "auditActWorkCalendarDelete": "Xoá lịch làm việc",
+  "calPrevYear": "Năm trước",
+  "calNextYear": "Năm sau",
+  "companySettingsGeneralTab": "Chung",
+  "workCalendarTab": "Lịch làm việc",
+  "workDayFull": "Làm cả ngày",
+  "workDayHalf": "Làm nửa ngày",
+  "workDayOff": "Nghỉ",
+  "holidayTitle": "Ngày lễ",
+  "holidayAdd": "Thêm ngày lễ",
+  "holidayEdit": "Sửa ngày lễ",
+  "holidayDate": "Ngày",
+  "holidayName": "Tên ngày lễ",
+  "holidayNameRequired": "Cần nhập tên ngày lễ",
+  "holidayType": "Loại",
+  "holidayTypeHoliday": "Ngày lễ",
+  "holidayTypeCompensatory": "Nghỉ bù",
+  "holidayTypeSwapWorkday": "Làm bù",
+  "holidayTypeHolidayHint": "Ngày nghỉ lễ / Tết. Tắt \"có lương\" để nhập ngày nghỉ hoán đổi.",
+  "holidayTypeCompensatoryHint": "Nghỉ bù khi ngày lễ trùng ngày nghỉ hằng tuần.",
+  "holidayTypeSwapWorkdayHint": "Ngày nghỉ hằng tuần chuyển thành ngày làm cả ngày (đổi lấy ngày nghỉ hoán đổi).",
+  "holidayPaid": "Có lương",
+  "holidayUnpaid": "Không lương",
+  "holidayPaidLabel": "Hưởng lương",
+  "holidayPaidHint": "Ngày có lương vẫn tính vào công chuẩn và biến HOLIDAY_DAYS.",
+  "holidayUsingTemplate": "Đang dùng mẫu hệ thống",
+  "holidayCustomized": "Công ty đã chỉnh",
+  "holidayTemplateHint": "Năm này đang theo danh sách mẫu của hệ thống. Thêm, sửa hoặc xoá một ngày sẽ chép mẫu sang công ty, từ đó công ty tự quản lý năm này.",
+  "holidayCustomizedHint": "Công ty tự quản lý danh sách năm này; thay đổi ở mẫu hệ thống không còn áp dụng.",
+  "holidayTemplateAdminHint": "Danh sách mặc định cho mọi công ty. Công ty đã tự chỉnh năm nào thì giữ bản riêng của năm đó.",
+  "holidayEmpty": "Chưa có ngày lễ trong năm này",
+  "rotationSkipHolidays": "Bỏ qua ngày lễ (không xếp ca vào ngày nghỉ lễ)",
+  "rotationSkipRestDays": "Bỏ qua ngày nghỉ theo lịch làm việc (không tính vào chuỗi ca)",
+  "standardDaysFromCalendar": "Công chuẩn theo lịch làm việc",
+  "standardDaysFromCalendarHint": "Đếm ngày làm trong kỳ theo lịch tuần của phòng ban (nửa ngày = 0,5), ngày lễ có lương vẫn tính. Tắt để dùng số cố định.",
+  "workCalendarWeekTitle": "Lịch làm việc trong tuần",
+  "workCalendarWeekHint": "Phòng ban chưa gán lịch dùng lịch của phòng cha, rồi đến lịch mặc định.",
+  "workCalendarDefaultName": "Lịch mặc định",
+  "workCalendarDefaultHint": "Áp cho mọi phòng ban chưa gán lịch riêng",
+  "workCalendarNoDepartments": "Chưa gán phòng ban nào",
+  "workCalendarAdd": "Thêm lịch",
+  "workCalendarEdit": "Sửa lịch",
+  "workCalendarName": "Tên lịch",
+  "workCalendarNameRequired": "Cần nhập tên lịch",
+  "workCalendarPatternHint": "Bấm vào từng ngày để đổi: cả ngày → nửa ngày → nghỉ.",
+  "workCalendarDepartments": "Phòng ban áp dụng",
+  "workCalendarDepartmentsHint": "Phòng con chưa gán lịch sẽ dùng theo.",
+  "workCalendarDeptHasOther": "Đang dùng lịch khác — chọn sẽ chuyển sang lịch này",
+  "permModuleCalendar": "Lịch làm việc",
+  "permUiCalendarView": "Mở tab Lịch làm việc trong Cài đặt công ty",
+  "permUiCalendarManage": "Thêm / sửa ngày lễ và lịch tuần",
+  "permDescCalendarView": "Xem ngày lễ và lịch làm việc tuần",
+  "permDescCalendarManage": "Sửa ngày lễ, nhập Excel, sửa lịch tuần của công ty và phòng ban",
+  "holidayDeleteConfirm": "Xoá ngày lễ \"{name}\" ({date})?",
+  "@holidayDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workCalendarDeleteConfirm": "Xoá lịch \"{name}\"? Phòng ban đang dùng sẽ quay về lịch của phòng cha / mặc định.",
+  "@workCalendarDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workCalendarWeekDays": "{days} công / tuần",
+  "@workCalendarWeekDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "orgChartTitle": "Sơ đồ tổ chức",
+  "orgChartByPerson": "Theo người",
+  "orgChartByDepartment": "Theo phòng ban",
+  "orgChartSearch": "Tìm theo tên hoặc mã NV",
+  "orgChartPeopleCount": "{count} người",
+  "@orgChartPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orgChartManagerOf": "Quản lý: {name}",
+  "@orgChartManagerOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orgChartReports": "{count} cấp dưới",
+  "@orgChartReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orgChartDepartmentHead": "Trưởng phòng",
+  "teamApprovalsTitle": "Duyệt cho nhóm",
+  "teamApprovalsHint": "Đơn của nhân viên bạn quản lý trực tiếp. Bạn duyệt trước, sau đó HR duyệt cuối; từ chối thì đơn kết thúc luôn.",
+  "teamApprovalsApproveTitle": "Duyệt đơn (bước quản lý)",
+  "teamApprovalsRejectTitle": "Từ chối đơn",
+  "teamApprovalsApproved": "Đã duyệt, đơn chuyển cho HR",
+  "teamApprovalsRejected": "Đã từ chối đơn",
+  "teamApprovalsDisabled": "Công ty đang duyệt theo quyền, không có bước quản lý trực tiếp.",
+  "teamApprovalsNoReports": "Bạn chưa là quản lý trực tiếp của ai.",
+  "teamApprovalsEmpty": "Không có đơn nào chờ bạn ({count} người dưới quyền).",
+  "@teamApprovalsEmpty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamApprovalsMinutes": "{minutes} phút",
+  "@teamApprovalsMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalModeTitle": "Người duyệt đơn",
+  "approvalModeLabel": "Đơn nghỉ, đơn sửa công, đổi ca do ai duyệt",
+  "approvalModePermission": "Người có quyền duyệt (theo phạm vi phòng ban)",
+  "approvalModeManagerThenHr": "Quản lý trực tiếp duyệt trước, rồi HR",
+  "approvalModeHelper": "Khi bật, nhân viên có quản lý trực tiếp thì quản lý duyệt trước ở màn \"Duyệt cho nhóm\"; HR chỉ duyệt cuối được sau đó. Nhân viên chưa có quản lý vẫn duyệt như cũ.",
+  "directManager": "Quản lý trực tiếp",
+  "directManagerNone": "Không có",
+  "jobChangeHire": "Tuyển mới",
+  "jobChangeTransfer": "Chuyển phòng ban",
+  "jobChangePromotion": "Đổi chức vụ",
+  "jobChangeSalary": "Đổi bậc lương",
+  "jobChangeManager": "Đổi quản lý",
+  "jobChangeOther": "Khác",
+  "jobHistoryTitle": "Quá trình công tác",
+  "jobHistoryAdd": "Thêm mốc",
+  "jobHistoryHint": "Mỗi mốc là phòng ban, chức vụ, bậc lương và quản lý áp dụng từ ngày hiệu lực. Mốc ngày tương lai tự áp dụng khi tới ngày; bảng lương dùng mốc hiệu lực ở cuối kỳ.",
+  "jobHistoryDeleteConfirm": "Xoá mốc chưa tới ngày này?",
+  "jobHistoryCurrent": "Hiện tại",
+  "jobHistoryUpcoming": "Sắp áp dụng",
+  "jobHistoryBy": "Người ghi: {name}",
+  "@jobHistoryBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobHistoryChangeType": "Loại thay đổi",
+  "auditActJobHistoryCreate": "Ghi quá trình công tác",
+  "auditActJobHistoryDelete": "Xoá mốc công tác",
+  "auditActManagerApprove": "Quản lý trực tiếp duyệt",
+  "auditActManagerReject": "Quản lý trực tiếp từ chối",
+  "contractsTitle": "Hợp đồng lao động",
+  "contractNo": "Số hợp đồng",
+  "contractType": "Loại hợp đồng",
+  "contractTypeProbation": "Thử việc",
+  "contractTypeFixedTerm": "Xác định thời hạn",
+  "contractTypeIndefinite": "Không xác định thời hạn",
+  "contractTypeSeasonal": "Thời vụ",
+  "contractTypeService": "Cộng tác / dịch vụ",
+  "contractStatusDraft": "Nháp",
+  "contractStatusActive": "Hiệu lực",
+  "contractStatusExpired": "Hết hạn",
+  "contractStatusTerminated": "Chấm dứt",
+  "contractNeedsRenewal": "Cần gia hạn",
+  "contractRenewalBanner": "{count} hợp đồng sắp hết hạn hoặc đã quá hạn mà chưa có hợp đồng nối tiếp — bấm để xem",
+  "@contractRenewalBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contractSignDate": "Ngày ký",
+  "contractStartDate": "Ngày hiệu lực",
+  "contractEndDate": "Ngày kết thúc",
+  "contractBaseSalary": "Lương cơ bản",
+  "contractInsuranceSalary": "Lương đóng BH",
+  "contractInsuranceSalaryHint": "Trống = lương + phụ cấp đóng BH",
+  "contractPositionTitle": "Chức danh",
+  "contractCurrentSalary": "Lương đang áp dụng",
+  "contractAllowances": "Phụ cấp",
+  "contractAllowanceAdd": "Thêm phụ cấp",
+  "contractAllowanceCode": "Mã",
+  "contractAllowanceName": "Tên phụ cấp",
+  "contractAllowanceAmount": "Số tiền",
+  "contractAllowanceInsurable": "Đóng BH",
+  "contractAllowanceTaxable": "Chịu thuế",
+  "contractAllowanceNonTaxable": "Không chịu thuế",
+  "contractAllowanceCodeHint": "Mã gồm A–Z, 0–9, _ — dùng trong công thức lương là ALLOWANCE_<mã>",
+  "contractAppendices": "Phụ lục",
+  "contractAppendixAdd": "Thêm phụ lục",
+  "contractAppendixEdit": "Sửa phụ lục",
+  "contractAppendixNo": "Số phụ lục",
+  "contractAppendixCount": "{count} phụ lục",
+  "@contractAppendixCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contractAppendixKeepHint": "Ô để trống giữ nguyên giá trị trước đó. Lương mới áp dụng từ ngày hiệu lực; kỳ lương có ngày đổi được tính bình quân theo công chuẩn.",
+  "contractAppendixOverridesAllowances": "Thay bộ phụ cấp từ ngày này",
+  "contractEffectiveFrom": "từ {date}",
+  "@contractEffectiveFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "contractAdd": "Thêm hợp đồng",
+  "contractEdit": "Sửa hợp đồng",
+  "contractActivate": "Kích hoạt",
+  "contractActivateConfirm": "Kích hoạt hợp đồng {no}? Lương HĐ của nhân viên sẽ theo hợp đồng này.",
+  "@contractActivateConfirm": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "contractTerminate": "Chấm dứt",
+  "contractTerminateTitle": "Chấm dứt hợp đồng {no}",
+  "@contractTerminateTitle": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "contractTerminationDate": "Ngày chấm dứt (ngày làm việc cuối)",
+  "contractDeleteConfirm": "Xoá hợp đồng {no}? Kỳ lương chưa duyệt sẽ không còn tính theo hợp đồng này.",
+  "@contractDeleteConfirm": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "contractAppendixDeleteConfirm": "Xoá phụ lục {no}?",
+  "@contractAppendixDeleteConfirm": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "contractDaysLeft": "Còn {days} ngày",
+  "@contractDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "contractOverdue": "Quá hạn {days} ngày",
+  "@contractOverdue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "contractNoEnd": "Không thời hạn",
+  "contractEmpty": "Chưa có hợp đồng nào",
+  "contractSearchHint": "Tìm số HĐ, tên, mã NV, phòng ban",
+  "contractSaved": "Đã lưu hợp đồng",
+  "contractRequiredFields": "Điền đủ các ô có dấu *",
+  "dashboardRisksContractExpiring": "Hợp đồng cần gia hạn",
+  "companyContractWarningDays": "Báo trước hợp đồng hết hạn (ngày)",
+  "companyContractWarningDaysHelper": "Hợp đồng còn ít ngày hơn số này hiện ở \"Cần gia hạn\" và Tổng quan; HR nhận thông báo khi còn đúng số ngày này, 7 ngày và ngày cuối.",
+  "permModuleContract": "Hợp đồng lao động",
+  "permUiContractView": "Mở màn Hợp đồng, thấy cảnh báo hợp đồng hết hạn ở Tổng quan",
+  "permUiContractEdit": "Thêm / sửa / kích hoạt / chấm dứt hợp đồng, phụ lục, nhập Excel",
+  "permUiContractDelete": "Xoá hợp đồng",
+  "permDescContractView": "Xem hợp đồng lao động, phụ lục, phụ cấp (theo phạm vi phòng ban)",
+  "permDescContractEdit": "Tạo / sửa hợp đồng và phụ lục; lương hợp đồng dùng cho bảng lương",
+  "permDescContractDelete": "Xoá hợp đồng lao động",
+  "auditActContractCreate": "Tạo hợp đồng",
+  "auditActContractUpdate": "Sửa hợp đồng",
+  "auditActContractActivate": "Kích hoạt hợp đồng",
+  "auditActContractTerminate": "Chấm dứt hợp đồng",
+  "auditActContractDelete": "Xoá hợp đồng",
+  "auditActContractAppendixCreate": "Thêm phụ lục hợp đồng",
+  "auditActContractAppendixUpdate": "Sửa phụ lục hợp đồng",
+  "auditActContractAppendixDelete": "Xoá phụ lục hợp đồng",
+  "auditActContractImport": "Nhập hợp đồng từ Excel",
+  "permUiEmployeeSensitiveView": "Xem đủ CCCD, số tài khoản, MST, số sổ BHXH (không có thì hiện dạng ****1234)",
+  "permDescEmployeeSensitiveView": "Xem dữ liệu nhạy cảm của nhân viên",
+  "taxInsuranceInfo": "Thuế & bảo hiểm",
+  "empTaxCode": "Mã số thuế cá nhân",
+  "empSocialInsuranceNo": "Số sổ BHXH",
+  "empHealthInsurancePlace": "Nơi đăng ký KCB ban đầu",
+  "empInsuranceJoinDate": "Ngày tham gia bảo hiểm",
+  "sensitiveMaskedHint": "Một số trường đang che vì bạn không có quyền xem dữ liệu nhạy cảm. Để nguyên thì giữ giá trị cũ, nhập số mới thì ghi đè.",
+  "dependentsTitle": "Người phụ thuộc",
+  "dependentsHint": "Giảm trừ gia cảnh tính theo tháng của kỳ lương. Người \"Chưa đăng ký\" không được giảm trừ.",
+  "dependentAdd": "Thêm người phụ thuộc",
+  "dependentEdit": "Sửa người phụ thuộc",
+  "dependentEmpty": "Chưa có người phụ thuộc",
+  "dependentName": "Họ tên người phụ thuộc",
+  "dependentRelationship": "Quan hệ",
+  "dependentRelChild": "Con",
+  "dependentRelSpouse": "Vợ / chồng",
+  "dependentRelParent": "Cha / mẹ",
+  "dependentRelOther": "Khác",
+  "dependentTaxCode": "MST người phụ thuộc",
+  "dependentIdentityNo": "CCCD / số định danh",
+  "dependentFrom": "Giảm trừ từ tháng",
+  "dependentTo": "Đến tháng",
+  "dependentNoEnd": "chưa kết thúc",
+  "dependentPeriod": "Giảm trừ",
+  "dependentMonthHint": "Chọn ngày bất kỳ trong tháng; hệ thống tính theo cả tháng. Để trống \"Đến tháng\" nếu chưa kết thúc.",
+  "dependentStatus": "Trạng thái đăng ký",
+  "dependentStatusNotRegistered": "Chưa đăng ký",
+  "dependentStatusPending": "Đã nộp, chờ MST",
+  "dependentStatusRegistered": "Đã đăng ký",
+  "dependentActiveNow": "Đang giảm trừ",
+  "payslipEmployerInsurance": "BH công ty đóng (BHXH / BHYT / BHTN)",
+  "employerInsuranceTitle": "Tỷ lệ bảo hiểm công ty đóng",
+  "employerSocialPercent": "BHXH (gồm TNLĐ-BNN)",
+  "employerHealthPercent": "BHYT",
+  "employerUnemploymentPercent": "BHTN",
+  "employerInsuranceHelper": "Mặc định 17,5% / 3% / 1%. Tính trên lương đóng BH của phiếu lương, ra cột chi phí công ty ở báo cáo lương; không trừ vào lương nhân viên.",
+  "reportInsured": "NV tham gia bảo hiểm",
+  "reportInsuredDesc": "MST, số sổ BHXH, nơi KCB, ngày tham gia và lương đóng BH hiện hành",
+  "reportDependents": "Người phụ thuộc",
+  "reportDependentsDesc": "Người phụ thuộc giảm trừ gia cảnh, tháng bắt đầu / kết thúc, trạng thái đăng ký",
+  "auditActDependentCreate": "Thêm người phụ thuộc",
+  "auditActDependentUpdate": "Sửa người phụ thuộc",
+  "auditActDependentDelete": "Xoá người phụ thuộc",
+  "payslipDependents": "{count} người phụ thuộc",
+  "@payslipDependents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dependentDeleteConfirm": "Xoá người phụ thuộc {name}? Kỳ lương tính lại sau đó sẽ không còn giảm trừ cho người này.",
+  "@dependentDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "docScreenTitle": "Tài liệu nhân sự",
+  "docTitleDialog": "Tài liệu",
+  "docMyTitle": "Tài liệu của tôi",
+  "docStatusPending": "Chờ duyệt",
+  "docStatusApproved": "Đã duyệt",
+  "docStatusRejected": "Bị từ chối",
+  "docExpired": "Đã hết hạn",
+  "docExpiresInDays": "Còn {days} ngày",
+  "@docExpiresInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "docExpiresOn": "Hết hạn",
+  "docIssuedOn": "Ngày cấp",
+  "docContract": "Hợp đồng",
+  "docNoContract": "Không gắn hợp đồng",
+  "docReviewNote": "Ghi chú duyệt",
+  "docDownload": "Tải về",
+  "docDownloaded": "Đã tải {name}",
+  "@docDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "docUpload": "Tải lên tài liệu",
+  "docSubmit": "Gửi bổ sung",
+  "docSubmitted": "Đã gửi, chờ nhân sự duyệt",
+  "docEdit": "Sửa thông tin tài liệu",
+  "docType": "Loại tài liệu",
+  "docTitle": "Tiêu đề / số giấy tờ",
+  "docNoFile": "Chưa chọn file",
+  "docChooseFile": "Chọn file",
+  "docFileHint": "PDF, ảnh (JPG, PNG, WEBP) hoặc Word, tối đa 10 MB. Trên điện thoại chỉ chọn được ảnh.",
+  "docSelfHint": "Tài liệu bạn gửi cần nhân sự duyệt mới được tính là đã nộp. Bản đang chờ duyệt có thể rút lại.",
+  "docEmpty": "Chưa có tài liệu",
+  "docMissingRequired": "Còn thiếu: {types}",
+  "@docMissingRequired": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "docDeleteConfirm": "Xoá tài liệu {name}? Có thể khôi phục từ cơ sở dữ liệu nếu cần.",
+  "@docDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "docTabExpiring": "Sắp hết hạn",
+  "docTabMissing": "Thiếu bắt buộc",
+  "docTabPending": "Chờ duyệt",
+  "docTabTypes": "Loại tài liệu",
+  "docExpiringHint": "Bản mới nhất của mỗi loại sẽ hết hạn trong số ngày báo trước của công ty (cài đặt cùng hợp đồng) hoặc đã hết hạn.",
+  "docExpiringEmpty": "Không có tài liệu sắp hết hạn",
+  "docMissingEmpty": "Nhân viên đã đủ tài liệu bắt buộc",
+  "docPendingEmpty": "Không có tài liệu chờ duyệt",
+  "docTypeEmpty": "Chưa có loại tài liệu",
+  "docTypeAdd": "Thêm loại tài liệu",
+  "docTypeEdit": "Sửa loại tài liệu",
+  "docTypeCode": "Mã",
+  "docTypeName": "Tên loại",
+  "docTypeOrder": "Thứ tự",
+  "docTypeRequired": "Bắt buộc",
+  "docTypeRequiredHint": "Nhân viên thiếu loại này sẽ nằm trong danh sách thiếu",
+  "docTypeHasExpiry": "Có hạn dùng",
+  "docTypeHasExpiryHint": "Bắt buộc nhập ngày hết hạn và cảnh báo khi sắp hết hạn",
+  "docTypeDeleteConfirm": "Xoá loại tài liệu {name}? Tài liệu đã tải lên vẫn giữ nguyên.",
+  "@docTypeDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardRisksDocumentExpiring": "Tài liệu sắp hết hạn",
+  "permUiEmployeeDocumentView": "Xem tài liệu nhân sự, danh sách sắp hết hạn / thiếu",
+  "permUiEmployeeDocumentEdit": "Tải lên, sửa, xoá, duyệt tài liệu; cấu hình loại tài liệu",
+  "permDescEmployeeDocumentView": "Xem tài liệu nhân sự của nhân viên",
+  "permDescEmployeeDocumentEdit": "Tải lên / sửa / xoá / duyệt tài liệu nhân sự, cấu hình loại tài liệu",
+  "auditActDocumentTypeCreate": "Thêm loại tài liệu",
+  "auditActDocumentTypeUpdate": "Sửa loại tài liệu",
+  "auditActDocumentTypeDelete": "Xoá loại tài liệu",
+  "auditActDocumentUpload": "Tải lên tài liệu",
+  "auditActDocumentUpdate": "Sửa tài liệu",
+  "auditActDocumentDelete": "Xoá tài liệu",
+  "auditActDocumentApprove": "Duyệt tài liệu",
+  "auditActDocumentReject": "Từ chối tài liệu",
+  "auditActDocumentView": "Xem / tải tài liệu",
+  "appearanceTitle": "Giao diện",
+  "appearanceHint": "Chọn giao diện sáng, tối hoặc theo cài đặt của máy. Lưu trên máy này.",
+  "appearanceSystem": "Theo máy",
+  "appearanceLight": "Sáng",
+  "appearanceDark": "Tối",
+  "excelColLeaveGrantDays": "Số ngày phép",
+  "excelColLeaveGrantHours": "Số giờ phép",
+  "permUiReportView": "Hiển thị mục Báo cáo trên menu",
+  "permDescReportView": "Xem và xuất báo cáo nhân sự (mỗi báo cáo còn cần quyền xem module tương ứng)",
+  "navGroupSelf": "Của tôi",
+  "navGroupRequests": "Đơn từ & phê duyệt",
+  "navGroupHr": "Nhân sự",
+  "navGroupTime": "Ca & chấm công",
+  "navGroupPayReports": "Lương & báo cáo",
+  "navGroupSystem": "Cài đặt & hệ thống",
+  "navImportExport": "Import / Export",
+  "userResetPasswordTitle": "Đặt lại mật khẩu",
+  "userResetPasswordConfirm": "Cấp mật khẩu tạm mới cho {name}? Mật khẩu hiện tại hết hiệu lực, các phiên đăng nhập bị đăng xuất.",
+  "@userResetPasswordConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userResetPasswordDoneTitle": "Mật khẩu tạm",
+  "userResetPasswordDoneHint": "Gửi mật khẩu này cho {name}. Mật khẩu chỉ hiện một lần; người dùng phải đổi khi đăng nhập.",
+  "@userResetPasswordDoneHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userInitialPasswordsButton": "Xuất mật khẩu tạm",
+  "userInitialPasswordsTitle": "Xuất mật khẩu tạm",
+  "userInitialPasswordsConfirm": "Cấp mật khẩu tạm mới cho mọi tài khoản trong phạm vi của bạn còn chưa đổi mật khẩu lần đầu (vd. vừa nhập từ Excel) và tải về file Excel để phát cho nhân viên. Mật khẩu tạm cấp trước đó sẽ hết hiệu lực.",
+  "auditActUserResetPassword": "Đặt lại mật khẩu tài khoản",
+  "auditActUserIssueInitialPasswords": "Xuất mật khẩu tạm",
+  "auditActProfileEditApprove": "Duyệt yêu cầu sửa hồ sơ",
+  "auditActProfileEditReject": "Từ chối yêu cầu sửa hồ sơ",
+  "excelDownloadTemplate": "Tải file mẫu",
+  "excelDownloadTemplateHint": "File Excel trống đúng các cột cần nhập, kèm sheet Hướng dẫn và ví dụ cho từng cột",
+  "excelTemplateIntro": "Lần đầu nhập dữ liệu? Tải file mẫu, điền theo sheet Hướng dẫn rồi chọn file ở dưới.",
+  "companyPlan": "Trạng thái sử dụng",
+  "companyPlanActive": "Đang sử dụng",
+  "companyPlanTrial": "Dùng thử",
+  "companyTrialExpiresAt": "Hết hạn dùng thử",
+  "companyTrialUntil": "Dùng thử đến {date}",
+  "@companyTrialUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "companyTrialExpiredOn": "Hết hạn dùng thử {date}",
+  "@companyTrialExpiredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editCompany": "Sửa công ty",
+  "companyCodeRule": "2–12 ký tự chữ hoa / số, bắt đầu bằng chữ. Là tiền tố mã nhân viên (VD: TH → TH00001), không đổi được sau khi tạo.",
+  "companyCodeInvalid": "Mã công ty 2–12 ký tự chữ hoa / số, bắt đầu bằng chữ",
+  "companyCodeLocked": "Mã công ty là tiền tố mã nhân viên nên không đổi được",
+  "emailDomain": "Đuôi email",
+  "emailDomainExample": "VD: th.com",
+  "emailDomainInvalid": "Đuôi email không hợp lệ (VD: th.com)",
+  "emailDomainChangeRule": "Mọi tài khoản trong công ty phải dùng đuôi này. Chỉ đổi được khi không còn tài khoản dùng đuôi cũ.",
+  "emailDomainMismatch": "Email phải có dạng tên@{domain} (VD: an.nguyen@{domain})",
+  "@emailDomainMismatch": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "emailDomainHint": "VD: ten@{domain}",
+  "@emailDomainHint": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegMenu": "Đăng ký lịch",
+  "shiftRegTab": "Đăng ký lịch",
+  "shiftRegSettingEnabled": "Cho nhân viên đăng ký lịch làm việc",
+  "shiftRegSettingHelper": "Bật: hiện menu \"Đăng ký lịch\" cho nhân viên và tab \"Đăng ký lịch\" ở Ca làm. Quản lý mở / đóng từng đợt (tuần, tháng hoặc khoảng ngày tuỳ chọn). Tắt: ẩn cả hai, dữ liệu cũ giữ nguyên.",
+  "shiftRegTabHelper": "Mở đợt cho nhân viên tự đăng ký ngày làm và khung giờ; duyệt theo ngày để tạo phân ca.",
+  "shiftRegCreate": "Tạo đợt đăng ký",
+  "shiftRegEdit": "Sửa đợt đăng ký",
+  "shiftRegEmpty": "Chưa có đợt đăng ký nào",
+  "shiftRegStatusDraft": "Nháp",
+  "shiftRegStatusOpen": "Đang mở",
+  "shiftRegStatusClosed": "Đã đóng",
+  "shiftRegOpen": "Mở đăng ký",
+  "shiftRegReopen": "Mở lại",
+  "shiftRegClose": "Đóng",
+  "shiftRegOpened": "Đã mở đợt đăng ký",
+  "shiftRegClosed": "Đã đóng đợt đăng ký",
+  "shiftRegDeleteTitle": "Xoá đợt đăng ký",
+  "shiftRegDeleteConfirm": "Xoá đợt \"{name}\" và các đăng ký trong đợt?",
+  "@shiftRegDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegDeleted": "Đã xoá đợt",
+  "shiftRegDeadline": "Hạn chót {time}",
+  "@shiftRegDeadline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegNoDeadline": "Không hạn chót",
+  "shiftRegDeadlineLabel": "Hạn chót — tới giờ tự đóng",
+  "shiftRegRegistered": "{count} / {total} người đã đăng ký",
+  "@shiftRegRegistered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegName": "Tên đợt",
+  "shiftRegRange": "Khoảng ngày",
+  "shiftRegPresetNextWeek": "Tuần sau",
+  "shiftRegPresetNext2Weeks": "2 tuần tới",
+  "shiftRegPresetNextMonth": "Tháng sau",
+  "shiftRegPresetCustom": "Tự chọn",
+  "shiftRegLimits": "Giới hạn (không bắt buộc)",
+  "shiftRegEarliest": "Khung giờ từ (HH:mm)",
+  "shiftRegLatest": "Khung giờ đến (HH:mm)",
+  "shiftRegMinHours": "Mỗi khung ít nhất (giờ)",
+  "shiftRegMaxHours": "Mỗi khung tối đa (giờ)",
+  "shiftRegMinDays": "Mỗi người ít nhất (ngày)",
+  "shiftRegNeededPerDay": "Cần mỗi ngày (người)",
+  "shiftRegFormHelper": "Chỉ nhân viên thuộc phòng ban đã chọn (gồm phòng con) được đăng ký. Mở đợt sẽ gửi thông báo cho họ. Giới hạn giờ chỉ áp cho giờ tuỳ chỉnh.",
+  "shiftRegFormRequired": "Nhập tên đợt, khoảng ngày và chọn phòng ban",
+  "shiftRegSaveDraft": "Lưu nháp",
+  "shiftRegSaveOpen": "Lưu và mở đăng ký",
+  "shiftRegBoardHelper": "Bấm ô chờ duyệt để duyệt / đổi giờ / từ chối; bấm ngày để xem số người theo giờ.",
+  "shiftRegBoardEmpty": "Chưa có nhân viên trong đợt",
+  "shiftRegPeople": "{count} người",
+  "@shiftRegPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegPeopleNeed": "{count} / cần {need}",
+  "@shiftRegPeopleNeed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegApproveDay": "Duyệt ({count})",
+  "@shiftRegApproveDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegApprovedCount": "Đã duyệt {count} đăng ký → phân ca",
+  "@shiftRegApprovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegSkippedTitle": "{count} đăng ký chưa duyệt được:",
+  "@shiftRegSkippedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegRejectedOne": "Đã từ chối đăng ký",
+  "shiftRegAnyPickTitle": "Chọn ca cho người rảnh cả ngày",
+  "shiftRegSkipAny": "Bỏ qua họ",
+  "shiftRegShift": "Ca",
+  "shiftRegKeep": "Theo đăng ký",
+  "shiftRegRegisteredAs": "Đã đăng ký: {slot}",
+  "@shiftRegRegisteredAs": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegKindShift": "Ca có sẵn",
+  "shiftRegKindCustom": "Giờ tuỳ chỉnh",
+  "shiftRegKindAny": "Rảnh cả ngày",
+  "shiftRegAnyShort": "Rảnh cả ngày",
+  "shiftRegAnyTime": "Rảnh cả ngày — xếp ca nào cũng được",
+  "shiftRegAnyHelper": "Quản lý sẽ chọn ca cho bạn khi xếp lịch.",
+  "shiftRegDaysOf": "mới {days}/{min} ngày",
+  "@shiftRegDaysOf": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegChartTitle": "{day} — số người theo giờ",
+  "@shiftRegChartTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegChartHelper": "Người rảnh cả ngày được tính vào mọi giờ.",
+  "shiftRegChartNeedHelper": "Cột đỏ: giờ có ít hơn {need} người. Người rảnh cả ngày được tính vào mọi giờ.",
+  "@shiftRegChartNeedHelper": {
+    "placeholders": {
+      "need": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegNoOpenRound": "Hiện không có đợt đăng ký lịch nào dành cho bạn",
+  "shiftRegRound": "Đợt đăng ký",
+  "shiftRegWindow": "Khung giờ {from}–{to}",
+  "@shiftRegWindow": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegClosedHint": "Đợt đã đóng — chỉ xem được.",
+  "shiftRegNotWorking": "Không làm",
+  "shiftRegAddSlot": "Thêm khung 2",
+  "shiftRegHours": "{hours} giờ",
+  "@shiftRegHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegTotals": "{days} ngày · {hours} giờ",
+  "@shiftRegTotals": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftRegMinDaysHint": "Cần ít nhất {days} ngày",
+  "@shiftRegMinDaysHint": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftRegSubmit": "Gửi đăng ký",
+  "shiftRegUpdate": "Cập nhật đăng ký",
+  "shiftRegSaved": "Đã gửi đăng ký",
+  "shiftRegPickShift": "Chọn ca",
+  "shiftRegTooManySlots": "Tối đa 2 khung mỗi ngày",
+  "shiftRegAnyAlone": "\"Rảnh cả ngày\" không đi kèm khung khác",
+  "shiftRegOverlap": "Các khung giờ bị chồng nhau",
+  "shiftRegInvalidTime": "Giờ không hợp lệ",
+  "permUiShiftRegistrationSelf": "Menu Đăng ký lịch (khi công ty bật)",
+  "permDescShiftRegistrationSelf": "Tự đăng ký ngày làm và khung giờ trong đợt đang mở",
+  "permUiShiftRegistrationManage": "Tab Đăng ký lịch ở Ca làm",
+  "permDescShiftRegistrationManage": "Tạo / mở / đóng đợt đăng ký lịch, duyệt đăng ký thành phân ca",
+  "auditActShiftRegRoundCreate": "Tạo đợt đăng ký lịch",
+  "auditActShiftRegRoundUpdate": "Sửa đợt đăng ký lịch",
+  "auditActShiftRegRoundDelete": "Xoá đợt đăng ký lịch",
+  "auditActShiftRegRoundOpen": "Mở đợt đăng ký lịch",
+  "auditActShiftRegRoundClose": "Đóng đợt đăng ký lịch",
+  "auditActShiftRegSubmit": "Gửi đăng ký lịch",
+  "auditActShiftRegApprove": "Duyệt đăng ký lịch → phân ca",
+  "auditActShiftRegReject": "Từ chối đăng ký lịch",
+  "companyFeaturesTitle": "Tính năng",
+  "companyFeaturesHelper": "Tắt tính năng nào thì công ty không dùng được tính năng đó (menu, nút ẩn; API bị chặn; dữ liệu cũ giữ nguyên). Có hiệu lực ngay. Nhân viên, phòng ban, phân quyền, cài đặt, nhật ký luôn có.",
+  "companyFeatureNeeds": "Cần {name}",
+  "@companyFeatureNeeds": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditActCompanyFeatures": "Đổi tính năng công ty",
+  "featureGroupAttendance": "Chấm công",
+  "featureGroupShift": "Ca làm",
+  "featureGroupCalendar": "Lịch & ngày lễ",
+  "featureGroupLeave": "Nghỉ phép",
+  "featureGroupPayroll": "Tính lương",
+  "featureGroupHr": "Nhân sự mở rộng",
+  "featureGroupReport": "Báo cáo & dữ liệu",
+  "featureAttSheet": "Bảng công & duyệt công",
+  "featureAttSelf": "Tự check-in / check-out",
+  "featureAttGeofence": "Kiểm tra vị trí GPS",
+  "featureAttDevice": "Gắn thiết bị chấm công",
+  "featureAttNoshift": "Chấm công khi không có ca",
+  "featureAttRequest": "Yêu cầu chấm công & tăng ca",
+  "featureShiftBasic": "Ca làm & phân ca",
+  "featureShiftAdvanced": "Ca linh hoạt, ca gãy, ca qua đêm",
+  "featureShiftRotation": "Xoay ca",
+  "featureShiftSwap": "Đổi / nhường ca",
+  "featureShiftRegistration": "Đăng ký lịch làm việc",
+  "featureShiftReminder": "Nhắc ca & nhắc chấm công",
+  "featureCalWorkcal": "Lịch làm việc theo phòng ban",
+  "featureCalHoliday": "Ngày lễ",
+  "featureLeaveBasic": "Đơn nghỉ phép & duyệt",
+  "featureLeaveBalance": "Quỹ phép & sổ trừ / hoàn",
+  "featureLeaveAccrual": "Cộng phép tự động",
+  "featurePayBasic": "Bảng lương & phiếu lương",
+  "featurePayFormula": "Biến & công thức lương tuỳ biến",
+  "featurePayTaxIns": "Thuế TNCN & bảo hiểm",
+  "featurePayDependent": "Người phụ thuộc, MST, sổ BHXH",
+  "featurePayEmployerCost": "Bảo hiểm công ty đóng & tổng chi phí",
+  "featureHrContract": "Hợp đồng lao động & phụ lục",
+  "featureHrContractAlert": "Cảnh báo hợp đồng sắp hết hạn",
+  "featureHrDocument": "Tài liệu nhân sự",
+  "featureHrDocumentAlert": "Cảnh báo tài liệu hết hạn / thiếu",
+  "featureHrOrgchart": "Sơ đồ tổ chức & quản lý trực tiếp",
+  "featureHrJobhistory": "Quá trình công tác",
+  "featureHrManagerApproval": "Duyệt 2 cấp (quản lý → nhân sự)",
+  "featureRptOverview": "Báo cáo nhân sự & chấm công",
+  "featureRptPayroll": "Báo cáo lương",
+  "featureRptInsurance": "Báo cáo bảo hiểm & người phụ thuộc",
+  "featureAiPack": "Gói cho AI (xuất gói ngữ cảnh, nhập lại kết quả AI trả về)",
+  "featureDataExcel": "Nhập / xuất Excel",
+  "attendanceDayOffsetTooltip": "Lệch {days} ngày so với ngày công",
+  "@attendanceDayOffsetTooltip": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "freqMonthly": "Hàng tháng",
+  "freqYearly": "Hàng năm",
+  "scopeSystemLabel": "Hệ thống",
+  "pasteMapsLink": "Dán link Google Maps",
+  "mapsLinkTitle": "Lấy tọa độ từ link Google Maps",
+  "mapsLinkHint": "Dán link Google Maps (kể cả link rút gọn maps.app.goo.gl) hoặc tọa độ dạng 10.77, 106.70",
+  "mapsLinkField": "Link hoặc tọa độ",
+  "mapsLinkApply": "Lấy tọa độ",
+  "mapsLinkPaste": "Dán từ bộ nhớ tạm",
+  "mapsLinkNotFound": "Không tìm thấy tọa độ trong nội dung này",
+  "roleSystemLocked": "Vai trò Admin mặc định được khoá — không sửa quyền, đổi tên hay xoá được",
+  "roleSystemBadge": "Hệ thống",
+  "navCheckInShort": "Chấm công",
+  "navRequestsShort": "Yêu cầu",
+  "navProfileShort": "Cá nhân",
+  "commonPositions": "Chức vụ chung",
+  "commonPositionsHint": "Chức vụ chung dùng được ở mọi phòng ban (vd. Quản lý, Nhân viên); chức vụ riêng của phòng ban quản lý ở đây.",
+  "commonPositionsNote": "Chức vụ chung — không thuộc phòng ban nào",
+  "regionalSettings": "Khu vực & tiền tệ",
+  "currencyLabel": "Tiền tệ",
+  "currencyHint": "Đơn vị hiển thị số tiền (lương, chi phí, báo cáo). Không tự quy đổi các số đã nhập.",
+  "timezoneLabel": "Múi giờ",
+  "timezoneHint": "Chấm công, ca làm và ngày công tính theo giờ địa phương của công ty. Đổi múi giờ khi đã có dữ liệu chỉ áp dụng cho các ngày từ lúc đổi trở đi.",
+  "empContractSalaryIn": "Lương hợp đồng ({currency})",
+  "@empContractSalaryIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceLocationTitle": "Vị trí chấm công",
+  "notificationsInboxTab": "Hộp thư",
+  "notificationsSettingsTab": "Cài đặt",
+  "notificationsMarkAllRead": "Đánh dấu đã đọc hết",
+  "notificationsClearAll": "Xoá tất cả",
+  "notificationsClearConfirm": "Xoá toàn bộ thông báo? Thao tác này áp dụng cho mọi thiết bị của bạn.",
+  "notificationsSharedHint": "Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo gửi tới một máy nhưng đăng nhập máy khác vẫn xem lại được. Thông báo đẩy chỉ gửi tới máy bạn bật sau cùng.",
+  "notificationsSharedHintShort": "Hộp thư dùng chung cho mọi thiết bị đăng nhập tài khoản này.",
+  "notificationsPushOn": "Đang nhận thông báo đẩy trên một thiết bị (máy bật sau cùng)",
+  "notificationsNoDevice": "Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.",
+  "lateAlertTitle": "Nhân viên đi trễ",
+  "lateAlertDesc": "Báo khi nhân viên bạn quản lý check-in trễ so với ca.",
+  "earlyLeaveAlertTitle": "Nhân viên về sớm",
+  "earlyLeaveAlertDesc": "Báo khi nhân viên bạn quản lý check-out sớm hơn giờ kết thúc ca.",
+  "absentAlertTitle": "Nhân viên vắng mặt",
+  "absentAlertDesc": "Báo khi nhân viên bạn quản lý quá giờ vào ca mà vẫn chưa check-in.",
+  "absentMinutesLabel": "Báo sau khi quá giờ vào ca (phút)",
+  "absentMinutesInvalid": "Nhập số phút từ 5 đến 120",
+  "missedCheckoutAlertTitle": "Nhân viên quên check-out",
+  "missedCheckoutAlertDesc": "Báo khi nhân viên bạn quản lý đã check-in nhưng quá giờ kết thúc ca mà vẫn chưa check-out.",
+  "missedCheckoutMinutesLabel": "Báo sau khi quá giờ kết thúc ca (phút)",
+  "notificationsNothingToSet": "Tài khoản này không gắn với nhân viên nên không có nhắc ca hay nhắc check-in / check-out. Mục báo nhân viên đi trễ / về sớm / vắng mặt / quên check-out chỉ hiện khi bạn là quản lý trực tiếp của ít nhất một nhân viên (đặt ở Nhân viên → Quản lý trực tiếp). Hộp thư thông báo vẫn nhận bình thường.",
+  "noShiftMaxSessionHours": "Giờ tối đa của một lượt chấm (không ca)",
+  "noShiftMaxSessionHint": "Quá số giờ này kể từ lúc chấm vào mà chưa chấm ra thì không chấm ra được nữa — lượt đó coi như không có check-out. Để trống = 24 giờ.",
+  "noShiftMaxCountedHours": "Giờ tối đa được tính công mỗi lượt",
+  "noShiftMaxCountedHint": "Chấm ra muộn hơn vẫn chỉ tính tối đa số giờ này (vd. 8 giờ, ra sau 11 giờ vẫn tính 8). Để trống = không giới hạn.",
+  "noShiftLimitInvalid": "Giờ tối đa phiên 1–48, giờ tính công 1–24",
+  "workLocationsTab": "Địa điểm",
+  "workLocationLabel": "Địa điểm làm việc",
+  "workLocationNone": "Không gắn địa điểm",
+  "workLocationCreate": "Thêm địa điểm",
+  "workLocationEdit": "Sửa địa điểm",
+  "workLocationCode": "Mã địa điểm *",
+  "workLocationCodeInvalid": "Chỉ gồm chữ, số, _ . - (tối đa 20 ký tự)",
+  "workLocationName": "Tên địa điểm *",
+  "workLocationNameRequired": "Nhập tên địa điểm",
+  "workLocationType": "Loại địa điểm",
+  "workLocationTypeOffice": "Văn phòng / cửa hàng",
+  "workLocationTypeWarehouse": "Kho",
+  "workLocationTypeSite": "Công trình / địa điểm ngoài",
+  "workLocationTypeHome": "Làm tại nhà",
+  "workLocationTypeOther": "Khác",
+  "workLocationAddress": "Địa chỉ",
+  "workLocationColor": "Màu hiển thị",
+  "workLocationCoordinates": "Vị trí trên bản đồ (tuỳ chọn)",
+  "workLocationCoordinatesHint": "Có toạ độ: nhân viên chỉ chấm công vào / ra được trong bán kính này khi làm ca ở địa điểm (thay vị trí công ty / phòng ban cho ca đó). Để trống = không giới hạn vị trí.",
+  "workLocationNote": "Ghi chú",
+  "workLocationActive": "Đang dùng",
+  "workLocationActiveHint": "Tắt = ngừng dùng: không chọn được khi xếp ca nhưng ca cũ vẫn giữ tên địa điểm.",
+  "workLocationInactive": "Ngừng dùng",
+  "workLocationShowInactive": "Hiện cả địa điểm ngừng dùng",
+  "workLocationUsedIn": "Đã dùng trong {count} phân ca",
+  "workLocationInUseHint": "Đang dùng trong phân ca — hãy ngừng dùng thay vì xoá",
+  "workLocationDeletePrompt": "Xoá địa điểm \"{name}\"?",
+  "workLocationEmpty": "Chưa có địa điểm nào. Thêm nhà, kho, cửa hàng, công trình… để xếp nhân viên đi làm.",
+  "workLocationTabHelper": "Danh mục nơi làm việc (nhà, kho, cửa hàng, địa điểm A / B / C…). Chọn địa điểm khi xếp ca; có trong bảng công và báo cáo.",
+  "workLocationQuickFill": "Địa điểm khi xếp nhanh",
+  "workLocationOnlyChange": "Chỉ đổi địa điểm",
+  "workLocationBulkTitle": "Gán địa điểm hàng loạt",
+  "workLocationBulkHint": "Gán địa điểm cho các ca đã xếp của nhân viên được chọn trong khoảng ngày; ngày chưa có ca sẽ bỏ qua. Chọn \"Không gắn địa điểm\" để bỏ địa điểm.",
+  "workLocationBulkSkipDays": "Bỏ qua các thứ",
+  "workLocationBulkSelectAll": "Chọn tất cả",
+  "workLocationBulkUnselectAll": "Bỏ chọn tất cả",
+  "workLocationBulkSelected": "Đã chọn {count} nhân viên",
+  "workLocationBulkApply": "Áp dụng",
+  "workLocationBulkDone": "Đã cập nhật địa điểm cho {count} ca",
+  "shiftLocationSettingEnabled": "Gắn địa điểm làm việc vào ca",
+  "shiftLocationSettingHelper": "Bật: có tab \"Địa điểm\" ở Ca làm (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên.",
+  "featureShiftLocation": "Địa điểm làm việc",
+  "permUiWorkLocationView": "Xem danh mục địa điểm làm việc",
+  "permUiWorkLocationManage": "Tạo / sửa / xoá địa điểm",
+  "permUiWorkLocationAssign": "Gán địa điểm khi xếp ca",
+  "permDescWorkLocationView": "Xem danh mục địa điểm làm việc và báo cáo phân ca theo địa điểm (cần quyền xem ca làm)",
+  "permDescWorkLocationManage": "Tạo, sửa, ngừng dùng và xoá địa điểm làm việc",
+  "permDescWorkLocationAssign": "Gắn / đổi địa điểm làm việc cho ca khi xếp ca (cần thêm quyền quản lý ca làm)",
+  "excelModuleWorkLocation": "Địa điểm làm việc",
+  "reportWorkLocations": "Phân ca theo địa điểm",
+  "reportWorkLocationsDesc": "Số nhân viên, số ca, giờ kế hoạch và giờ thực tế theo từng địa điểm; chi tiết từng ca",
+  "auditActWorkLocationCreate": "Tạo địa điểm làm việc",
+  "auditActWorkLocationUpdate": "Sửa địa điểm làm việc",
+  "auditActWorkLocationDelete": "Xoá địa điểm làm việc",
+  "auditActShiftLocationSet": "Gán địa điểm cho ca",
+  "auditActShiftLocationBulkSet": "Gán địa điểm hàng loạt",
+  "workLocationCheckInZone": "Vùng chấm công: {name} · bán kính {radius} m",
+  "outsideWorkLocationZone": "Bạn đang ngoài vị trí làm việc của ca ({name}). Hãy đến đúng nơi để chấm công.",
+  "openInGoogleMaps": "Mở Google Maps",
+  "openGoogleMapsFailed": "Không mở được Google Maps",
+  "punchNoteLabel": "Ghi chú (tuỳ chọn)",
+  "punchNoteHint": "Ghi chú sẽ lưu cùng lần check-in / check-out này",
+  "timeBandSettingEnabled": "Chia giờ công theo khung giờ",
+  "timeBandSettingHelper": "Khai báo các khung giờ trong ngày (ví dụ 07:00–17:00, 17:00–22:00, 22:00–05:00) và đơn giá mỗi khung ở Bậc lương. Khi duyệt công, giờ làm được chia theo khung; công thức lương dùng biến theo tên khung. Công đã duyệt trước khi bật không có giờ theo khung.",
+  "timeBandSaveFirst": "Lưu cài đặt để bắt đầu khai báo khung giờ.",
+  "timeBandAdd": "Thêm khung giờ",
+  "timeBandEdit": "Sửa khung giờ",
+  "timeBandCode": "Tên biến",
+  "timeBandCodeHint": "Chữ HOA, số, _ (tối đa 30). Không đổi được sau khi tạo.",
+  "timeBandName": "Tên khung",
+  "timeBandStart": "Từ giờ",
+  "timeBandEnd": "Đến giờ",
+  "timeBandOvernight": "Qua nửa đêm",
+  "timeBandInactive": "Ngừng dùng",
+  "timeBandActive": "Đang dùng",
+  "timeBandEmpty": "Chưa có khung giờ nào",
+  "timeBandVarsLine": "Biến: {code}, {code}_OT, {code}_RATE",
+  "timeBandRatesTitle": "Đơn giá theo khung giờ",
+  "timeBandRatesHelper": "Đơn giá mỗi giờ làm trong từng khung (dùng với biến BAND_PAY hoặc <TÊN>_RATE). Để trống = chưa nhập giá.",
+  "featureTimeBand": "Khung giờ tính công & đơn giá theo khung",
+  "permUiTimeBandManage": "Quản lý khung giờ tính công",
+  "permDescTimeBandManage": "Bật chức năng và khai báo các khung giờ tính công (chỉ Admin)",
+  "auditActTimeBandCreate": "Tạo khung giờ tính công",
+  "auditActTimeBandUpdate": "Sửa khung giờ tính công",
+  "auditActTimeBandRates": "Sửa đơn giá theo khung của bậc lương",
+  "payrollModeMonth": "Theo tháng",
+  "payrollModeRange": "Theo khoảng ngày",
+  "payrollRangeFrom": "Từ ngày",
+  "payrollRangeTo": "Đến ngày",
+  "payrollRangeInvalid": "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu",
+  "payrollRangeHelper": "Tối đa 93 ngày. Công chuẩn tính theo lịch làm việc; không được chồng ngày với phiếu khác của cùng nhân viên.",
+  "timeBandRecalcButton": "Tính lại giờ theo khung cho công đã duyệt",
+  "timeBandRecalcRun": "Tính lại",
+  "timeBandRecalcHelp": "Công đã duyệt TRƯỚC khi khai báo (hoặc sửa) khung giờ chưa có giờ theo khung nên phiếu lương ra 0. Chọn khoảng ngày để duyệt lại các dòng công đó, rồi vào phiếu lương bấm \"Tính lại theo công thức\". Tối đa 93 ngày; kỳ công đã khoá và công của chính bạn được bỏ qua.",
+  "timeBandRecalcDone": "Đã tính lại {count} dòng công (khoá kỳ bỏ qua: {locked}, lỗi: {failed})",
+  "auditActAttendanceRecalcBands": "Tính lại giờ theo khung giờ",
+  "showPunchLocationEnabled": "Hiện vị trí lúc chấm cho quản lý",
+  "showPunchLocationHint": "Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.",
+  "punchDetailRaw": "Giờ chấm thực tế",
+  "punchDetailCounted": "Giờ tính công",
+  "punchDetailManual": "Giờ sửa tay",
+  "punchDetailManualNote": "Ghi chú sửa tay",
+  "punchDetailApprovedBy": "Duyệt bởi",
+  "moreActions": "Thao tác khác",
+  "quickSetupTitle": "Thiết lập nhanh",
+  "quickSetupIntro": "Nhập dữ liệu ban đầu theo 5 bước. Nên làm theo thứ tự, bước nào cũng bỏ qua được.",
+  "quickSetupStepOf": "Bước {n} trên {total}",
+  "@quickSetupStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSetupStepCompany": "Thông tin công ty",
+  "quickSetupStepDepartments": "Phòng ban",
+  "quickSetupStepPositions": "Chức vụ",
+  "quickSetupStepPayShift": "Bậc lương và ca làm",
+  "quickSetupStepEmployees": "Nhân viên",
+  "quickSetupStepOptional": "Tuỳ chọn",
+  "quickSetupModeGrid": "Nhập bảng",
+  "quickSetupModeExcel": "File Excel",
+  "quickSetupModeForm": "Từng dòng",
+  "quickSetupGridHint": "Gõ trực tiếp, hoặc dán nhiều dòng từ Excel vào ô đầu tiên của bảng.",
+  "quickSetupAddRows": "Thêm 5 dòng",
+  "quickSetupClearRows": "Xoá hết",
+  "quickSetupRowCount": "{count} dòng",
+  "@quickSetupRowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSetupPreview": "Xem trước",
+  "quickSetupSkip": "Bỏ qua bước này",
+  "quickSetupBack": "Quay lại",
+  "quickSetupNext": "Tiếp tục",
+  "quickSetupFinish": "Hoàn tất",
+  "quickSetupExcelHint": "Tải file mẫu, điền xong chọn file lên để xem trước trước khi lưu.",
+  "quickSetupFormHint": "Mở màn quản lý để thêm từng dòng bằng biểu mẫu.",
+  "quickSetupOpenScreen": "Mở màn quản lý",
+  "quickSetupGrades": "Bậc lương",
+  "quickSetupShifts": "Ca làm",
+  "quickSetupExisting": "Đã có {count} dòng trong hệ thống. Nhập trùng mã sẽ cập nhật dòng đó, xem hoặc sửa ở màn quản lý.",
+  "@quickSetupExisting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSetupSaved": "Đã lưu {count} dòng",
+  "@quickSetupSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSetupAllDone": "Đã xong cả 5 bước. Công ty sẵn sàng dùng.",
+  "quickSetupCardTitle": "Hoàn tất thiết lập: {done} trên {total} bước",
+  "@quickSetupCardTitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quickSetupCardBody": "Làm xong là chấm công và tính lương được ngay.",
+  "quickSetupCardAction": "Tiếp tục thiết lập",
+  "quickSetupCardHide": "Ẩn",
+  "quickSetupPaste": "Dán từ Excel",
+  "punchNoteEnabled": "Cho nhân viên ghi chú lúc chấm công",
+  "attendanceNotesSearchHint": "Tìm tên hoặc mã nhân viên",
+  "attendanceNotesEmpty": "Không có ghi chú nào trong khoảng ngày này",
+  "attendanceNotesColKind": "Loại",
+  "attendanceNotesColTime": "Giờ",
+  "attendanceSheetTab": "Bảng công",
+  "companyGroupWorkTime": "Giờ làm & tính công",
+  "companyGroupPunchMode": "Cách chấm công",
+  "companyGroupLocationDevice": "Vị trí & thiết bị",
+  "companyGroupShiftSchedule": "Ca & lịch làm việc",
+  "notifGroupMine": "Của tôi",
+  "notifGroupManager": "Quản lý",
+  "notifGroupHr": "Nhân sự & quản trị",
+  "notifGroupCount": "{on}/{total} bật",
+  "notifCatRequestResultTitle": "Kết quả duyệt đơn",
+  "notifCatRequestResultDesc": "Đơn nghỉ, sửa công, đổi ca, sửa hồ sơ, tài liệu được duyệt hoặc từ chối",
+  "notifCatPayrollTitle": "Phiếu lương",
+  "notifCatPayrollDesc": "Phiếu lương được duyệt, lương đã chi trả",
+  "notifCatShiftChangedTitle": "Ca làm bị thay đổi",
+  "notifCatShiftChangedDesc": "Đồng nghiệp đổi ca với bạn và được duyệt",
+  "notifCatShiftRegistrationTitle": "Đợt đăng ký lịch mở",
+  "notifCatShiftRegistrationDesc": "Có đợt đăng ký lịch làm việc mới",
+  "notifCatTeamApprovalTitle": "Đơn chờ tôi duyệt",
+  "notifCatTeamApprovalDesc": "Nghỉ phép, sửa công, đổi ca của nhân viên bạn quản lý",
+  "notifCatContractExpiringTitle": "Hợp đồng sắp hết hạn",
+  "notifCatContractExpiringDesc": "Còn đúng số ngày báo trước, 7 ngày và 0 ngày",
+  "notifCatDocumentExpiringTitle": "Tài liệu sắp hết hạn",
+  "notifCatDocumentExpiringDesc": "Còn đúng số ngày báo trước, 7 ngày và 0 ngày",
+  "notifCatProfileEditTitle": "Yêu cầu sửa hồ sơ mới",
+  "notifCatProfileEditDesc": "Nhân viên gửi yêu cầu sửa thông tin hồ sơ",
+  "@notifGroupCount": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "featureWorkflow": "Quy trình tự tạo (mẫu đơn + chuỗi duyệt)",
+  "featureKpi": "KPI tuỳ biến (bộ chỉ tiêu, mục tiêu, bản ghi, biến cho công thức lương)",
+  "featurePiece": "Lương theo sản phẩm (sản phẩm, đơn giá, sản lượng, biến cho công thức lương)",
+  "pieceTitle": "Sản lượng",
+  "pieceSettingEnabled": "Bật lương theo sản phẩm cho công ty",
+  "pieceTabEntries": "Sản lượng",
+  "pieceTabProducts": "Sản phẩm & đơn giá",
+  "pieceAddEntry": "Ghi sản lượng",
+  "pieceEditEntry": "Sửa sản lượng",
+  "pieceDeleteEntryConfirm": "Xoá bản ghi sản lượng này?",
+  "pieceNoEntries": "Chưa có sản lượng nào",
+  "pieceSearchEmployee": "Tìm nhân viên",
+  "pieceNoEmployees": "Chưa có nhân viên nào ở bậc lương Sản phẩm",
+  "pieceProduct": "Sản phẩm",
+  "pieceQuantity": "Số lượng",
+  "pieceAmount": "Thành tiền",
+  "pieceFillAll": "Vui lòng nhập đủ thông tin bắt buộc",
+  "pieceRejectTitle": "Từ chối sản lượng",
+  "pieceRejectReason": "Lý do từ chối",
+  "pieceApproveAll": "Duyệt tất cả chờ duyệt",
+  "pieceApproveAllConfirm": "Duyệt mọi sản lượng đang chờ duyệt trong khoảng ngày đã chọn?",
+  "pieceApproveAllDone": "Đã duyệt {approved} bản ghi, bỏ qua {skipped}",
+  "@pieceApproveAllDone": {
+    "placeholders": {
+      "approved": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "pieceAddProduct": "Thêm sản phẩm",
+  "pieceEditProduct": "Sửa sản phẩm",
+  "pieceNoProducts": "Chưa có sản phẩm nào",
+  "pieceDeleteProductConfirm": "Xoá sản phẩm này?",
+  "pieceProductCode": "Mã sản phẩm",
+  "pieceProductName": "Tên sản phẩm",
+  "pieceProductUnit": "Đơn vị tính",
+  "pieceProductActive": "Đang sử dụng",
+  "pieceInactive": "Ngừng dùng",
+  "piecePrices": "Đơn giá",
+  "piecePrice": "Đơn giá",
+  "pieceNoPrice": "Chưa có đơn giá",
+  "pieceEffectiveFrom": "Áp dụng từ",
+  "pieceAddPrice": "Thêm mốc đơn giá",
+  "salaryGradePayType": "Loại tính lương",
+  "payTypePiece": "Sản phẩm",
+  "payPieceShort": "Sản phẩm",
+  "pieceCoefficient": "Hệ số đơn giá sản phẩm",
+  "pieceCoefficientInvalid": "Hệ số phải lớn hơn 0 và không quá 10",
+  "pieceGradeCoefficient": "Hệ số {coef}",
+  "@pieceGradeCoefficient": {
+    "placeholders": {
+      "coef": {
+        "type": "String"
+      }
+    }
+  },
+  "permModulePiece": "Sản lượng",
+  "permUiPieceSelf": "Menu Sản lượng của tôi",
+  "permDescPieceSelf": "Ghi và xem sản lượng của chính mình",
+  "permUiPieceView": "Xem sản lượng nhân viên",
+  "permDescPieceView": "Xem sản lượng của nhân viên theo phạm vi phòng ban",
+  "permUiPieceEdit": "Ghi hộ và duyệt sản lượng",
+  "permDescPieceEdit": "Ghi hộ, sửa, duyệt và từ chối sản lượng của nhân viên trong phạm vi phòng ban",
+  "permUiPieceManage": "Quản lý sản phẩm và đơn giá",
+  "permDescPieceManage": "Quản lý sản phẩm, đơn giá và bật / tắt lương theo sản phẩm",
+  "notifCatPieceTitle": "Sản lượng",
+  "notifCatPieceDesc": "Khi sản lượng của bạn được duyệt hoặc bị từ chối",
+  "auditActPieceProductCreate": "Thêm sản phẩm",
+  "auditActPieceProductUpdate": "Sửa sản phẩm",
+  "auditActPieceProductDelete": "Xoá sản phẩm",
+  "auditActPiecePriceCreate": "Thêm mốc đơn giá sản phẩm",
+  "auditActPiecePriceDelete": "Xoá mốc đơn giá sản phẩm",
+  "auditActPieceEntryCreate": "Ghi sản lượng",
+  "auditActPieceEntryUpdate": "Sửa sản lượng",
+  "auditActPieceEntryDelete": "Xoá sản lượng",
+  "auditActPieceEntryApprove": "Duyệt sản lượng",
+  "auditActPieceEntryReject": "Từ chối sản lượng",
+  "kpiTitle": "KPI",
+  "kpiTabEntries": "Bản ghi & kết quả",
+  "kpiTabSets": "Bộ KPI",
+  "kpiTabAssign": "Áp dụng & mục tiêu",
+  "kpiSettingEnabled": "Bật KPI cho công ty",
+  "kpiSelectSet": "Bộ KPI",
+  "kpiPeriod": "Kỳ",
+  "kpiPeriodItem": "Tháng {month} / {year}",
+  "@kpiPeriodItem": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiAllEmployees": "Tất cả nhân viên",
+  "kpiAddEntry": "Thêm bản ghi",
+  "kpiEditEntry": "Sửa bản ghi",
+  "kpiDeleteEntryConfirm": "Xoá bản ghi KPI này?",
+  "kpiNoSets": "Chưa có bộ KPI nào",
+  "kpiNoEntries": "Chưa có bản ghi nào",
+  "kpiNoResults": "Kỳ này chưa có nhân viên nào được gán KPI",
+  "kpiDate": "Ngày",
+  "kpiEmployee": "Nhân viên",
+  "kpiFiles": "Tệp",
+  "kpiAddFile": "Thêm tệp",
+  "kpiGradeFactor": "Loại {grade} · hệ số {factor}",
+  "@kpiGradeFactor": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      },
+      "factor": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiBelowScale": "Chưa đạt · hệ số {factor}",
+  "@kpiBelowScale": {
+    "placeholders": {
+      "factor": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiIndicatorProgress": "{label} {actual} / {target} ({percent}%)",
+  "@kpiIndicatorProgress": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiIndicatorNoTarget": "{label}: chưa đặt mục tiêu",
+  "@kpiIndicatorNoTarget": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiAddSet": "Thêm bộ KPI",
+  "kpiDeleteSetConfirm": "Xoá bộ KPI \"{name}\"?",
+  "@kpiDeleteSetConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiSetCode": "Mã bộ KPI",
+  "kpiSetName": "Tên bộ KPI",
+  "kpiPeriodType": "Kỳ tính",
+  "kpiPeriodMonthly": "Theo tháng",
+  "kpiPeriodQuarterly": "Theo quý",
+  "kpiPeriodYearly": "Theo năm",
+  "kpiCalcMonths": "Tháng tính",
+  "kpiActive": "Đang dùng",
+  "kpiInactive": "Tạm ngưng",
+  "kpiSelfEntry": "Cho nhân viên tự ghi cho mình",
+  "kpiSectionFields": "Nội dung (các trường nhập)",
+  "kpiAddField": "Thêm trường",
+  "kpiFieldLabel": "Tên trường",
+  "kpiFieldCode": "Mã biến",
+  "kpiFieldType": "Loại",
+  "kpiFieldAgg": "Cách gộp",
+  "kpiRequired": "Bắt buộc",
+  "kpiOptionsLabel": "Lựa chọn (mỗi dòng: tên=giá trị số)",
+  "kpiTypeNumber": "Số",
+  "kpiTypeMoney": "Tiền",
+  "kpiTypePercent": "Phần trăm",
+  "kpiTypeText": "Văn bản ngắn",
+  "kpiTypeTextarea": "Văn bản dài",
+  "kpiTypeDate": "Ngày",
+  "kpiTypeBool": "Có / không",
+  "kpiTypeSelect": "Chọn một",
+  "kpiTypeFile": "Ảnh / tệp",
+  "kpiAggSum": "Tổng",
+  "kpiAggAvg": "Trung bình",
+  "kpiAggCount": "Đếm",
+  "kpiAggMin": "Nhỏ nhất",
+  "kpiAggMax": "Lớn nhất",
+  "kpiAggLast": "Mới nhất",
+  "kpiSectionIndicators": "Mục tiêu (chỉ tiêu, trọng số tổng 100%)",
+  "kpiAddIndicator": "Thêm chỉ tiêu",
+  "kpiIndicatorLabel": "Tên chỉ tiêu",
+  "kpiIndicatorCode": "Mã chỉ tiêu",
+  "kpiIndicatorField": "Trường nguồn",
+  "kpiWeight": "Trọng số (%)",
+  "kpiDirection": "Chiều",
+  "kpiHigherBetter": "Cao tốt",
+  "kpiLowerBetter": "Thấp tốt",
+  "kpiCapPercent": "Trần hoàn thành (%)",
+  "kpiSectionScale": "Thang mức thưởng",
+  "kpiAddScaleStep": "Thêm bậc",
+  "kpiScaleFrom": "Từ điểm ≥ (%)",
+  "kpiScaleFactor": "Hệ số",
+  "kpiScaleLabel": "Xếp loại",
+  "kpiViewRoles": "Vai trò được xem (trống = chỉ quản lý KPI)",
+  "kpiWriteRoles": "Vai trò được ghi (trống = chỉ quản lý KPI)",
+  "kpiAssignEmployee": "Gán nhân viên",
+  "kpiFromDate": "Từ ngày",
+  "kpiToDate": "Đến ngày",
+  "kpiColRange": "Áp dụng từ – đến",
+  "kpiUntilNow": "nay",
+  "kpiTargetNotSet": "chưa đặt",
+  "kpiSetTargets": "Đặt mục tiêu",
+  "kpiTargetsOf": "Mục tiêu: {name}",
+  "@kpiTargetsOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiUnassignConfirm": "Bỏ gán KPI của {name}?",
+  "@kpiUnassignConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiNoAssignments": "Chưa gán nhân viên nào",
+  "permModuleKpi": "KPI",
+  "permUiKpiSelf": "Menu KPI của tôi",
+  "permDescKpiSelf": "Xem KPI của chính mình",
+  "permUiKpiView": "Xem KPI nhân viên",
+  "permDescKpiView": "Xem KPI của nhân viên theo phạm vi phòng ban (và vai trò được xem của từng bộ)",
+  "permUiKpiManage": "Quản lý KPI",
+  "permDescKpiManage": "Dựng bộ KPI, gán KPI cho nhân viên, đặt mục tiêu, bật / tắt KPI",
+  "auditActKpiSetCreate": "Tạo bộ KPI",
+  "auditActKpiSetUpdate": "Sửa bộ KPI",
+  "auditActKpiSetDelete": "Xoá bộ KPI",
+  "auditActKpiAssign": "Gán KPI cho nhân viên",
+  "auditActKpiUnassign": "Bỏ gán KPI",
+  "auditActKpiTargetSet": "Đặt mục tiêu KPI",
+  "auditActKpiEntryCreate": "Ghi bản ghi KPI",
+  "auditActKpiEntryUpdate": "Sửa bản ghi KPI",
+  "auditActKpiEntryDelete": "Xoá bản ghi KPI",
+  "auditActKpiFileView": "Xem tệp KPI",
+  "wfTitle": "Quy trình",
+  "wfTemplatesTitle": "Mẫu đơn & quy trình",
+  "wfTabMine": "Đơn của tôi",
+  "wfTabPending": "Chờ tôi duyệt",
+  "wfSearchHint": "Tìm theo tên đơn, người gửi",
+  "wfSettingEnabled": "Bật quy trình tự tạo (mẫu đơn, duyệt nhiều bước)",
+  "wfFilterScope": "Hiển thị",
+  "wfFilterStatus": "Trạng thái",
+  "wfFilterTemplate": "Mẫu đơn",
+  "wfFilterAll": "Tất cả",
+  "wfTabAll": "Tất cả đơn",
+  "wfCreate": "Tạo đơn",
+  "wfPickTemplate": "Chọn mẫu đơn",
+  "wfNoTemplates": "Chưa có mẫu đơn nào đang dùng",
+  "wfEmptyMine": "Bạn chưa gửi đơn nào",
+  "wfEmptyPending": "Không có đơn nào chờ bạn duyệt",
+  "wfEmptyAll": "Chưa có đơn nào",
+  "wfStatusPending": "Chờ duyệt",
+  "wfStatusNeedsInfo": "Cần bổ sung",
+  "wfStatusApproved": "Đã duyệt",
+  "wfStatusRejected": "Từ chối",
+  "wfStatusCancelled": "Đã huỷ",
+  "wfSubmit": "Gửi đơn",
+  "wfResubmit": "Gửi lại",
+  "wfCancelRequest": "Huỷ đơn",
+  "wfCancelConfirm": "Huỷ đơn này?",
+  "wfApprove": "Duyệt",
+  "wfReject": "Từ chối",
+  "wfRequestInfo": "Yêu cầu bổ sung",
+  "wfNoteLabel": "Ghi chú",
+  "wfFiles": "Tệp đính kèm",
+  "wfAddFile": "Thêm tệp / ảnh",
+  "wfPath": "Đường đi của đơn",
+  "wfHistory": "Lịch sử",
+  "wfStepOf": "Bước {current}/{total}: {name}",
+  "@wfStepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wfActionSubmit": "Gửi đơn",
+  "wfActionApprove": "Đã duyệt",
+  "wfActionReject": "Từ chối",
+  "wfActionRequestInfo": "Yêu cầu bổ sung",
+  "wfActionResubmit": "Gửi lại",
+  "wfActionCancel": "Huỷ đơn",
+  "wfYes": "Có",
+  "wfNo": "Không",
+  "wfAddTemplate": "Thêm quy trình",
+  "wfTemplatesEmpty": "Chưa có quy trình nào. Bấm \"Thêm quy trình\" để dựng mẫu đơn đầu tiên.",
+  "wfDeleteTemplateConfirm": "Xoá quy trình \"{name}\"? Các đơn đã gửi vẫn xem được.",
+  "@wfDeleteTemplateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wfTplName": "Tên quy trình",
+  "wfTplDescription": "Mô tả",
+  "wfTplActive": "Đang dùng",
+  "wfTplSubmitRoles": "Vai trò được gửi (trống = tất cả)",
+  "wfTplViewRoles": "Vai trò được xem (trống = tất cả)",
+  "wfTplInactive": "Tạm ngưng",
+  "wfSectionFields": "Biểu mẫu",
+  "wfSectionSteps": "Chuỗi duyệt",
+  "wfAddField": "Thêm ô",
+  "wfAddStep": "Thêm bước duyệt",
+  "wfFieldLabel": "Tên ô",
+  "wfFieldType": "Loại ô",
+  "wfFieldRequired": "Bắt buộc",
+  "wfFieldOptions": "Các lựa chọn (mỗi dòng một lựa chọn)",
+  "wfTypeText": "Chữ ngắn",
+  "wfTypeTextarea": "Chữ dài",
+  "wfTypeNumber": "Số",
+  "wfTypeMoney": "Tiền",
+  "wfTypeDate": "Ngày",
+  "wfTypeSelect": "Chọn một",
+  "wfTypeBool": "Có / không",
+  "wfTypeFile": "Tệp / ảnh",
+  "wfTypeEmployee": "Nhân viên",
+  "wfStepName": "Tên bước",
+  "wfStepKind": "Người duyệt",
+  "wfStepLevel": "Cấp trên thứ",
+  "wfStepRole": "Chọn vai trò",
+  "wfStepUser": "Chọn người",
+  "wfKindDirectManager": "Quản lý trực tiếp",
+  "wfKindManagerLevel": "Cấp trên của quản lý",
+  "wfKindRole": "Một vai trò",
+  "wfKindUser": "Một người cụ thể",
+  "wfNameRequired": "Vui lòng nhập tên quy trình",
+  "wfFieldNameRequired": "Vui lòng nhập tên cho mọi ô",
+  "wfFieldsCount": "{count} ô",
+  "@wfFieldsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wfStepsCount": "{count} bước duyệt",
+  "@wfStepsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifCatWorkflowTitle": "Đơn quy trình",
+  "notifCatWorkflowDesc": "Có đơn chờ bạn duyệt, kết quả đơn bạn đã gửi",
+  "permUiWorkflowSubmit": "Menu Quy trình (gửi đơn)",
+  "permUiWorkflowView": "Xem mọi đơn quy trình",
+  "permDescWorkflowView": "Xem mọi đơn quy trình của công ty, theo phạm vi phòng ban",
+  "permUiWorkflowManage": "Dựng mẫu đơn và quy trình",
+  "permDescWorkflowSubmit": "Gửi đơn theo quy trình tự tạo của công ty, xem đơn của mình",
+  "permDescWorkflowManage": "Tạo / sửa quy trình và mẫu đơn",
+  "auditActWorkflowTemplateCreate": "Tạo quy trình",
+  "auditActWorkflowTemplateUpdate": "Sửa quy trình",
+  "auditActWorkflowTemplateDelete": "Xoá quy trình",
+  "auditActWorkflowSubmit": "Gửi đơn quy trình",
+  "auditActWorkflowResubmit": "Gửi lại đơn quy trình",
+  "auditActWorkflowApprove": "Duyệt đơn quy trình",
+  "auditActWorkflowReject": "Từ chối đơn quy trình",
+  "auditActWorkflowRequestInfo": "Yêu cầu bổ sung đơn quy trình",
+  "auditActWorkflowCancel": "Huỷ đơn quy trình",
+  "auditActWorkflowFileView": "Xem tệp đơn quy trình",
+  "wfSource": "Nguồn lựa chọn",
+  "wfSourceCustom": "Tự nhập danh sách",
+  "wfSourceDepartment": "Phòng ban",
+  "wfSourcePosition": "Chức vụ",
+  "wfSourceSalaryGrade": "Bậc lương",
+  "wfSourceLeaveType": "Loại phép",
+  "wfSourceWorkShift": "Ca làm",
+  "wfSourceWorkLocation": "Địa điểm làm việc",
+  "wfStatusActionFailed": "Lỗi thực thi",
+  "wfActionDone": "Đã thực thi",
+  "wfActionFailed": "Thực thi lỗi",
+  "wfAddAction": "Thêm hành động",
+  "wfActionKind": "Hành động",
+  "wfActKindSalaryGrade": "Đổi bậc lương",
+  "wfActKindPosition": "Đổi chức vụ",
+  "wfActKindTransfer": "Điều chuyển phòng ban",
+  "wfActEmployeeField": "Nhân viên lấy từ ô",
+  "wfActValueField": "Giá trị mới lấy từ ô",
+  "wfActDateField": "Ngày hiệu lực lấy từ ô",
+  "wfRetryAction": "Thực thi lại",
+  "auditActWorkflowActionDone": "Thực thi hành động đơn quy trình",
+  "auditActWorkflowActionFailed": "Hành động đơn quy trình lỗi",
+  "auditActWorkflowActionRetry": "Thực thi lại hành động đơn quy trình",
+  "featureTimeclock": "Máy chấm công",
+  "permModuleTimeclock": "Máy chấm công",
+  "permUiTimeclockView": "Xem máy chấm công và lượt quẹt",
+  "permDescTimeclockView": "Xem danh sách máy chấm công và lượt quẹt của nhân viên trong phạm vi phòng ban được chọn",
+  "permUiTimeclockManage": "Quản lý máy chấm công",
+  "permDescTimeclockManage": "Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)",
+  "auditActTimeclockDeviceCreate": "Thêm máy chấm công",
+  "auditActTimeclockDeviceUpdate": "Sửa máy chấm công",
+  "auditActTimeclockDeviceDelete": "Xoá máy chấm công",
+  "auditActTimeclockAssign": "Gán mã máy chấm công cho nhân viên",
+  "auditActTimeclockReprocess": "Xử lý lại lượt quẹt máy chấm công",
+  "timeclockTitle": "Máy chấm công",
+  "timeclockTabPunches": "Lượt quẹt",
+  "timeclockTabDevices": "Máy",
+  "timeclockTabUnmapped": "Mã chưa gán",
+  "timeclockStatusApplied": "Đã ghi vào công",
+  "timeclockStatusDuplicate": "Quẹt lặp",
+  "timeclockStatusUnmapped": "Chưa gán mã",
+  "timeclockStatusRejected": "Bị từ chối",
+  "timeclockDevice": "Máy",
+  "timeclockReprocess": "Xử lý lại",
+  "timeclockPunchesEmpty": "Không có lượt quẹt nào trong khoảng này",
+  "timeclockDeviceAdd": "Thêm máy",
+  "timeclockDeviceEdit": "Sửa máy",
+  "timeclockSerial": "Số serial",
+  "timeclockSerialInvalid": "Số serial gồm chữ, số, dấu _ . - (4–40 ký tự)",
+  "timeclockDeviceName": "Tên máy",
+  "timeclockAcceptFrom": "Nhận lượt quẹt từ ngày",
+  "timeclockDeviceActive": "Đang dùng",
+  "timeclockDeviceInactive": "Đã tắt",
+  "timeclockDevicesEmpty": "Chưa có máy chấm công nào",
+  "timeclockUnmappedEmpty": "Không có mã nào chưa gán",
+  "timeclockAssign": "Gán nhân viên",
+  "empTimeclockCode": "Mã chấm công",
+  "timeclockReprocessResult": "Đã ghi {applied} lượt, {rejected} lượt còn bị từ chối",
+  "@timeclockReprocessResult": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "rejected": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockDeviceDeletePrompt": "Xoá máy \"{name}\"?",
+  "@timeclockDeviceDeletePrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockLastSeen": "Kết nối lần cuối: {time}",
+  "@timeclockLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockAcceptFromValue": "Nhận lượt quẹt từ {date}",
+  "@timeclockAcceptFromValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockAssignTitle": "Gán mã {code} cho nhân viên",
+  "@timeclockAssignTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockUnmappedInfo": "{count} lượt · gần nhất {time}",
+  "@timeclockUnmappedInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockModePush": "Máy đẩy lên server",
+  "timeclockModePull": "Server gọi vào máy",
+  "timeclockTemplate": "Mẫu",
+  "timeclockTemplateCustom": "Tuỳ chỉnh",
+  "timeclockTplZktecoAdms": "ZKTeco (ADMS)",
+  "timeclockTplJsonFlat": "JSON",
+  "timeclockTplCsvHeader": "CSV",
+  "timeclockTplQueryParams": "Tham số URL",
+  "timeclockTplHikvision": "Hikvision (ISAPI)",
+  "timeclockTplZkbio": "ZKBio Time",
+  "timeclockTplBiostar": "Suprema BioStar 2",
+  "timeclockFieldScheme": "Giao thức",
+  "timeclockTplZktecoTcp": "ZKTeco (TCP 4370)",
+  "timeclockTplWebSocket": "WebSocket (nhận tin liên tục)",
+  "timeclockTplSocket": "TCP / UDP (gửi lệnh, đọc phản hồi)",
+  "timeclockVendorSocket": "TCP / UDP",
+  "timeclockPullErrEmpty": "Máy không trả dữ liệu",
+  "timeclockMapTextLayout": "Kiểu văn bản",
+  "timeclockMapTextKeyValue": "Cặp khoá=giá trị",
+  "timeclockMapTextFixed": "Cột cố định (a-b)",
+  "timeclockPullTimeout": "Hạn yêu cầu (giây)",
+  "timeclockPullRetries": "Thử lại (lần)",
+  "timeclockFieldRequest": "Lệnh gửi",
+  "timeclockFieldReadUntil": "Ký tự kết thúc",
+  "timeclockFieldProtocol": "Giao thức",
+  "timeclockSyncHistory": "Lịch sử đồng bộ",
+  "timeclockSyncEmpty": "Chưa có lần đồng bộ nào",
+  "timeclockSyncOk": "Thành công",
+  "timeclockSyncFailed": "Lỗi",
+  "timeclockSyncManual": "Thủ công",
+  "timeclockSyncAuto": "Tự động",
+  "timeclockSyncReceived": "Nhận {n}",
+  "@timeclockSyncReceived": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockSyncApplied": "Áp dụng {n}",
+  "@timeclockSyncApplied": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockSyncExisting": "Đã có {n}",
+  "@timeclockSyncExisting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockSyncDuplicate": "Trùng {n}",
+  "@timeclockSyncDuplicate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockSyncUnmapped": "Chưa gán {n}",
+  "@timeclockSyncUnmapped": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockSyncRejected": "Từ chối {n}",
+  "@timeclockSyncRejected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockSyncInvalid": "Không đọc được {n}",
+  "@timeclockSyncInvalid": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockTplZkbioJwt": "ZKBio Time (đăng nhập JWT)",
+  "timeclockTplMqtt": "MQTT (đăng ký chủ đề trên broker)",
+  "timeclockFieldPort": "Cổng",
+  "timeclockFieldCommKey": "Mật khẩu kết nối của máy (nếu có)",
+  "timeclockFieldUrl": "Địa chỉ (ws:// hoặc wss://)",
+  "timeclockFieldToken": "Token (nếu có)",
+  "timeclockFieldBrokerUrl": "Địa chỉ broker (tcp:// hoặc ssl://)",
+  "timeclockFieldTopic": "Chủ đề",
+  "timeclockTestConnection": "Thử kết nối",
+  "timeclockTestOk": "Kết nối được",
+  "timeclockTestOkRows": "Kết nối được, máy có {count} bản ghi",
+  "@timeclockTestOkRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockTestOkNoMessages": "Kết nối được, chưa nhận được tin nào",
+  "timeclockTestOkBroker": "Kết nối được broker (chưa chứng minh máy chấm công đang gửi)",
+  "timeclockTestFailed": "Không kết nối được: {detail}",
+  "@timeclockTestFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockLastSyncOk": "Đồng bộ thành công lần cuối: {time}",
+  "@timeclockLastSyncOk": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockFieldHostName": "Địa chỉ máy (IP hoặc tên)",
+  "timeclockFieldHost": "Địa chỉ máy (IP:cổng)",
+  "timeclockFieldUsername": "Tên đăng nhập",
+  "timeclockFieldPassword": "Mật khẩu",
+  "timeclockAdvanced": "Cài đặt nâng cao",
+  "timeclockMappingTitle": "Cách đọc dữ liệu",
+  "timeclockMapFormat": "Định dạng dữ liệu",
+  "timeclockMapFormatQuery": "Tham số URL / form",
+  "timeclockMapRecordsPath": "Đường dẫn danh sách bản ghi",
+  "timeclockMapCodeField": "Trường mã nhân viên",
+  "timeclockMapTimeField": "Trường giờ",
+  "timeclockMapDateField": "Trường ngày (nếu tách riêng)",
+  "timeclockMapDelimiter": "Dấu ngăn cách",
+  "timeclockMapHasHeader": "Có dòng tiêu đề",
+  "timeclockMapTimeFormat": "Định dạng giờ",
+  "timeclockMapTimeFormatEpochS": "Epoch (giây)",
+  "timeclockMapTimeFormatEpochMs": "Epoch (mili giây)",
+  "timeclockMapTimeFormatPattern": "Mẫu tuỳ chỉnh",
+  "timeclockMapTimePattern": "Mẫu giờ",
+  "timeclockMapTimeZone": "Múi giờ của dữ liệu",
+  "timeclockPullTitle": "Cách gọi vào máy",
+  "timeclockPullUrl": "Địa chỉ gọi (http hoặc https)",
+  "timeclockPullMethod": "Phương thức",
+  "timeclockPullHeaders": "Header",
+  "timeclockPullQueryParams": "Tham số URL",
+  "keyValueName": "Tên",
+  "keyValueLock": "Bảo vệ giá trị (khoá)",
+  "keyValueUnlock": "Đang được bảo vệ — bấm để mở khoá",
+  "keyValueValue": "Giá trị",
+  "timeclockPullBody": "Thân yêu cầu",
+  "timeclockPullAuth": "Xác thực",
+  "timeclockPullAuthNone": "Không",
+  "timeclockPullPassword": "Mật khẩu / token",
+  "timeclockPullInterval": "Chu kỳ gọi (giây)",
+  "timeclockPullWindow": "Cửa sổ lấy (phút)",
+  "timeclockPullLoginUrl": "Địa chỉ đăng nhập lấy token",
+  "timeclockPullLoginBody": "Thân yêu cầu đăng nhập",
+  "timeclockPullTokenPath": "Đường dẫn token trong phản hồi",
+  "timeclockPullTokenHeader": "Hoặc tên header chứa token",
+  "timeclockPullPageSize": "Số bản ghi mỗi trang",
+  "timeclockPullMaxPages": "Số trang tối đa",
+  "timeclockTestTitle": "Thử cấu hình",
+  "timeclockTestSample": "Dữ liệu mẫu từ máy",
+  "timeclockTestRun": "Thử",
+  "timeclockTestResult": "Đọc được {valid}/{total} dòng",
+  "@timeclockTestResult": {
+    "placeholders": {
+      "valid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockDevStatusDisabled": "Đã tắt",
+  "timeclockDevStatusNever": "Chưa kết nối",
+  "timeclockDevStatusOnline": "Đang hoạt động",
+  "timeclockDevStatusOffline": "Mất kết nối",
+  "timeclockDevStatusError": "Lỗi",
+  "timeclockVendorZk": "ZKTeco",
+  "timeclockVendorGeneric": "HTTP",
+  "timeclockVendorPull": "Gọi vào",
+  "timeclockPollNow": "Gọi ngay",
+  "timeclockPollResult": "Nhận {received} lượt, ghi vào công {applied}",
+  "@timeclockPollResult": {
+    "placeholders": {
+      "received": {
+        "type": "int"
+      },
+      "applied": {
+        "type": "int"
+      }
+    }
+  },
+  "timeclockLastPoll": "Gọi lần cuối: {time}",
+  "@timeclockLastPoll": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockRegenToken": "Tạo lại mã",
+  "timeclockRegenPrompt": "Mã cũ sẽ ngừng dùng được. Tạo lại mã mới?",
+  "timeclockTokenTitle": "Địa chỉ nhận dữ liệu",
+  "timeclockCopy": "Sao chép",
+  "timeclockCopied": "Đã sao chép",
+  "timeclockPullErrHttp": "Máy trả lỗi {code}",
+  "@timeclockPullErrHttp": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockPullErrTimeout": "Hết thời gian chờ",
+  "timeclockPullErrConnect": "Không kết nối được tới máy",
+  "timeclockPullErrBlocked": "Địa chỉ bị chặn",
+  "timeclockPullErrDns": "Không tìm thấy tên máy",
+  "timeclockPullErrBody": "Dữ liệu trả về không đọc được",
+  "timeclockPullErrLogin": "Đăng nhập lỗi: {detail}",
+  "@timeclockPullErrLogin": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockPullErrTruncated": "Lấy chưa hết (chạm giới hạn số trang)",
+  "timeclockPullErrSecret": "Cần nhập lại mật khẩu",
+  "timeclockPullErrOther": "Lỗi: {code}",
+  "@timeclockPullErrOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "timeclockPullErrAuth": "Sai mật khẩu hoặc chưa được cấp quyền",
+  "timeclockPullErrClosed": "Kết nối bị đóng",
+  "timeclockPullErrProtocol": "Máy trả dữ liệu không đúng giao thức",
+  "timeclockPullErrDevice": "Máy báo lỗi",
+  "timeclockPullErrTooLarge": "Dữ liệu quá lớn",
+  "timeclockPullErrIngest": "Ghi lượt quẹt không thành công",
+  "timeclockPullErrConfig": "Cấu hình chưa hợp lệ",
+  "timeclockPullErrTls": "Lỗi chứng chỉ bảo mật (TLS)",
+  "timeclockVendorZkTcp": "ZKTeco (TCP 4370)",
+  "timeclockVendorWebSocket": "WebSocket",
+  "timeclockVendorMqtt": "MQTT",
+  "auditActTimeclockDeviceTest": "Thử kết nối máy chấm công",
+  "timeclockPullLogin": "Đăng nhập lấy token",
+  "timeclockPullPaging": "Phân trang",
+  "kpiViewResults": "Kết quả",
+  "kpiViewEntries": "Bản ghi",
+  "kpiSearchEmployee": "Tên / mã nhân viên",
+  "kpiSummaryHigh": "≥100%: {n}",
+  "@kpiSummaryHigh": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiSummaryMid": "60–99%: {n}",
+  "@kpiSummaryMid": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiSummaryLow": "<60%: {n}",
+  "@kpiSummaryLow": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiSummaryNoTarget": "Chưa có mục tiêu: {n}",
+  "@kpiSummaryNoTarget": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiOpenEntries": "Xem bản ghi",
+  "kpiRowNoTarget": "chưa có mục tiêu",
+  "kpiFilterEmployee": "Nhân viên: {name}",
+  "@kpiFilterEmployee": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiSelectAllShown": "Chọn tất cả ({n} người)",
+  "@kpiSelectAllShown": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiSelectedCount": "Đã chọn {n}",
+  "@kpiSelectedCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiAssignSkippedTitle": "Đã gán {created} người, bỏ qua {skipped}",
+  "@kpiAssignSkippedTitle": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTabLogs": "Nhật ký máy chủ",
+  "adminLogsNone": "Máy chủ chưa ghi log ra file",
+  "adminLogsDownload": "Tải về",
+  "adminLogsSearch": "Tìm",
+  "adminLogsSearchHint": "Mã request hoặc chữ cần tìm",
+  "adminLogsEmpty": "Không có bản ghi khớp",
+  "aiPackTitle": "Tạo gói cho AI",
+  "aiPackMode": "Mục đích",
+  "aiPackModeSetup": "Dựng mới",
+  "aiPackModeAdjust": "Điều chỉnh",
+  "aiPackNeed": "Nhu cầu của bạn",
+  "aiPackIncludeMoney": "Kèm mức lương và số tiền hiện có",
+  "aiPackRiskTitle": "Lưu ý về rủi ro khi dùng AI",
+  "aiPackRiskBody": "AI có thể bịa biến, mã hoặc số liệu và hiểu sai nghiệp vụ; công thức đúng cú pháp vẫn có thể tính sai lương.\nLuôn xem trước, kiểm tra bằng số thật, chọn đúng ngày hiệu lực và nhờ kế toán / nhân sự xem lại.\nGói chứa cấu hình và số tiền của công ty: khi đưa vào dịch vụ AI bên ngoài, dữ liệu đó rời khỏi BossKin — chỉ dùng dịch vụ bạn tin tưởng.\nNếu kèm dữ liệu cá nhân, thông tin thật của nhân viên cũng rời khỏi BossKin — chỉ tích khi thật sự cần.\nKết quả của AI không tự áp dụng, chỉ có hiệu lực khi bạn xác nhận.",
+  "aiPackConsent": "Tôi đã hiểu và đồng ý",
+  "aiPackBuild": "Tạo gói",
+  "aiPackReady": "Đã tạo gói ({n} ký tự)",
+  "@aiPackReady": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "aiPackDownload": "Tải gói (.md)",
+  "aiPackCopy": "Sao chép",
+  "aiPackCopied": "Đã sao chép gói",
+  "aiPackImportTitle": "Nhập kết quả từ AI",
+  "aiPackPaste": "Dán JSON AI trả về",
+  "aiPackPreview": "Xem trước",
+  "aiPackEffectiveDate": "Ngày hiệu lực công thức",
+  "aiPackAssumptions": "Giả định của AI",
+  "aiPackReviewConsent": "Tôi đã xem lại kết quả và chịu trách nhiệm khi nhập",
+  "aiPackImported": "Đã nhập {n} dòng",
+  "@aiPackImported": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "aiPackAttachNote": "Có file Excel cũ? Đính kèm cùng gói khi gửi cho AI để AI tự chuyển đổi.",
+  "aiPackIncludePersonal": "Kèm dữ liệu cá nhân (nhân viên, phân ca, chấm công, lương, số dư phép)",
+  "excelModuleShiftRotation": "Mẫu xoay ca",
+  "excelModuleDocumentType": "Loại tài liệu",
+  "excelModuleDependent": "Người phụ thuộc",
+  "excelModuleJobHistory": "Quá trình công tác",
+  "excelModuleContract": "Hợp đồng lao động",
+  "excelModuleContractAllowance": "Phụ cấp hợp đồng",
+  "excelModuleHoliday": "Ngày lễ",
+  "excelModulePieceProduct": "Sản phẩm (lương SP)",
+  "excelModulePiecePrice": "Đơn giá sản phẩm",
+  "excelModulePieceEntry": "Sản lượng",
+  "excelModuleKpiSet": "Bộ KPI",
+  "excelModuleKpiAssignment": "Phân công KPI",
+  "excelModuleKpiTarget": "Mục tiêu KPI",
+  "excelModuleWorkflowTemplate": "Mẫu đơn quy trình",
+  "excelModuleRole": "Vai trò",
+  "excelModuleUserRole": "Vai trò của tài khoản",
+  "excelModuleKpiEntry": "Bản ghi KPI",
+  "excelModuleShiftRound": "Đợt đăng ký lịch",
+  "excelModuleTimeBand": "Khung giờ tính công",
+  "excelModuleLeaveAccrual": "Quy tắc cộng phép",
+  "excelModuleCompanySetting": "Cài đặt công ty",
+  "excelModuleTimeclock": "Máy chấm công",
+  "excelModuleWorkCalendar": "Lịch làm việc",
+  "excelModuleBandRate": "Đơn giá theo khung giờ",
+  "departmentUseCompany": "Theo phòng cha / công ty",
+  "departmentAttendanceSettings": "Đặt riêng chấm công cho phòng ban",
+  "appModulesTitle": "Module",
+  "auditActCompanyAppModules": "Đổi module công ty"
+}

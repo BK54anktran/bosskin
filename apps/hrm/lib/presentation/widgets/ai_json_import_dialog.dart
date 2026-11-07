@@ -8,7 +8,7 @@ import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../data/repositories/ai_pack_repository.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'ai_pack_dialog.dart';
 import 'package:bosskin_core/presentation/widgets/date_field.dart';
 import 'universal_import_preview_dialog.dart';

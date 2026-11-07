@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 
 /// Màn hiện khi công ty chưa được bật module của app này (system admin bật ở /admin → Sửa công ty → Module).
@@ -10,7 +10,7 @@ class ModuleNotActivated extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surface,
       body: Center(

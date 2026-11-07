@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/services/notification_service.dart';
@@ -43,7 +43,7 @@ class NotificationTile extends StatelessWidget {
             ),
           const SizedBox(height: 2),
           Text(
-            _relativeTime(AppLocalizations.of(context), notification.time),
+            _relativeTime(CoreLocalizations.of(context), notification.time),
             style: TextStyle(
               fontSize: 11,
               color: AppTheme.textSecondary.withValues(alpha: 0.7),
@@ -78,7 +78,7 @@ class NotificationTile extends StatelessWidget {
     };
   }
 
-  String _relativeTime(AppLocalizations s, DateTime time) {
+  String _relativeTime(CoreLocalizations s, DateTime time) {
     final diff = DateTime.now().difference(time);
     if (diff.inMinutes < 1) return s.uiJustNow;
     if (diff.inMinutes < 60) return s.uiMinutesAgo('${diff.inMinutes}');

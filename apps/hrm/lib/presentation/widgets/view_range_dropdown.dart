@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 
 /// Ô "Xem theo" chọn cách xem (kỳ lương / tuần / khoảng thời gian…) — dùng chung cho Ca làm và Chấm công để cùng một kiểu.
 class ViewRangeDropdown<T> extends StatelessWidget {

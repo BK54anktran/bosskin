@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:intl/intl.dart';
 
 import 'package:bosskin_core/core/theme/app_theme.dart';
@@ -280,7 +281,7 @@ class _EntryCard extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            StatusBadge.requestStatus(e.status, s),
+            StatusBadge.requestStatus(e.status, CoreLocalizations.of(context)),
             if (e.note.isNotEmpty) Text(e.note, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
             if (e.status == 'REJECTED' && e.rejectReason.isNotEmpty) Text(e.rejectReason, style: const TextStyle(color: AppTheme.error, fontSize: 12)),
             if (e.canReview && e.status != 'APPROVED')

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/timeclock.dart';
 import '../../../data/repositories/timeclock_repository.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import '../../widgets/manager_dropdown.dart';
 
 /// Gán mã chưa ánh xạ cho một nhân viên (V59); các lượt quẹt của mã đó được ghi vào công ngay. Trả kết quả (null khi huỷ).

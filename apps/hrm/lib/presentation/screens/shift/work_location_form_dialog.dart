@@ -6,7 +6,7 @@ import '../../../core/utils/work_location_utils.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import '../../widgets/location_picker_field.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 
 Future<T?> showInstantDialog<T>(
   BuildContext context,
@@ -33,7 +33,7 @@ Future<T?> showInstantBottomSheet<T>(
 
 /// Hộp xác nhận Huỷ / Xác nhận; trả true khi người dùng xác nhận.
 Future<bool> confirmDialog(BuildContext context, {required String message, String? confirmLabel}) async {
-  final s = AppLocalizations.of(context);
+  final s = CoreLocalizations.of(context);
   final ok = await showInstantDialog<bool>(
     context,
     (ctx) => AlertDialog(

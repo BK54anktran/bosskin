@@ -4,7 +4,7 @@ import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/app_module_utils.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:bosskin_core/presentation/widgets/module_not_activated.dart';
 import '../main.dart' show warehouseModuleId;
 
@@ -19,7 +19,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     final user = AuthService.instance.currentUser!;
     final title = appModuleLabel(s, warehouseModuleId);
     if (!user.hasAppModule(warehouseModuleId)) {

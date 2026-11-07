@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../l10n/app_localizations.dart';
+import '../../l10n/core_localizations.dart';
 
 /// Search field chuẩn: prefixIcon search, suffixIcon clear, isDense.
 class SearchTextField extends StatelessWidget {
@@ -18,7 +18,7 @@ class SearchTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     return TextField(
       controller: controller,
       decoration: InputDecoration(

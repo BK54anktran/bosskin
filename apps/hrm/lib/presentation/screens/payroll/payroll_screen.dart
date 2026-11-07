@@ -21,7 +21,8 @@ import '../../widgets/payslip_tax_info.dart';
 import '../../widgets/department_picker_field.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
 import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin/core/utils/payroll_text_utils.dart';
 import 'salary_formula_tab.dart' show FormulaEditorDialog;
 
 NumberFormat get _currFmt => moneyNumberFormat();

@@ -31,7 +31,7 @@ if jf != df:
     errors += [f"  khác nhóm / 'cần': {a[0]}" for a, b in zip(jf, df) if a[0] == b[0] and a != b]
 
 for lang in ("vi", "en"):
-    arb = (ROOT / f"packages/bosskin_core/lib/l10n/app_{lang}.arb").read_text(encoding="utf-8")
+    arb = (ROOT / f"apps/hrm/lib/l10n/app_{lang}.arb").read_text(encoding="utf-8")
     for code, group, _ in jf:
         key = "feature" + "".join(w.capitalize() for w in code.split("_"))
         if f'"{key}"' not in arb:

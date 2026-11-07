@@ -4,7 +4,7 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/timeclock_utils.dart';
 import '../../../data/models/timeclock.dart';
 import '../../../data/repositories/timeclock_repository.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 
 /// Cách đọc dữ liệu máy chấm công (V60) + ô thử trên dữ liệu mẫu. Sửa thẳng vào [mapping].

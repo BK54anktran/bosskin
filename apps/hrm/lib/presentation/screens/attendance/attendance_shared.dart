@@ -6,7 +6,8 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/attendance.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -819,7 +820,7 @@ class _AttRequestInfoCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text('${req.employeeName} • ${req.departmentName}',
                         style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary)),
-                    if (StatusBadge.managerStep(s,
+                    if (StatusBadge.managerStep(CoreLocalizations.of(context),
                             awaitingManagerName: req.awaitingManagerName,
                             managerApprovedByName: req.managerApprovedByName) case final badge?)
                       Padding(padding: const EdgeInsets.only(top: 4), child: badge),

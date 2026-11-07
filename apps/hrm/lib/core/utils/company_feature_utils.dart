@@ -1,4 +1,4 @@
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 
 /// V26: tính năng của công ty (khớp backend core/CompanyFeatures.CATALOG — `tools/ci/check_features.py` kiểm hai bên cùng danh sách).
 class CompanyFeatureDef {

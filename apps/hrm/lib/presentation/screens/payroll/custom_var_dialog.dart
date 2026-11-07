@@ -6,7 +6,7 @@ import '../../../data/models/all_variable.dart';
 import '../../../data/models/formula_variable.dart';
 import '../../../data/repositories/formula_variable_repository.dart';
 import 'salary_formula_tab.dart' show buildGroupedGlobalChips, buildSystemVarChips;
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 
 class CustomVarDialog extends StatefulWidget {
   final FormulaVariableRepository repo;

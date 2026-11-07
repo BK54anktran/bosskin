@@ -2,7 +2,7 @@ import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin/core/navigation/nav_access.dart';
 import 'package:bosskin/core/navigation/nav_menu.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/l10n/app_localizations_vi.dart';
+import 'package:bosskin/l10n/app_localizations_vi.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 AuthUser user(Set<String> perms, {UserType type = UserType.company}) =>

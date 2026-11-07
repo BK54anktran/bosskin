@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
-import '../../l10n/app_localizations.dart';
+import '../../l10n/core_localizations.dart';
 
 /// Generic badge: label + color. Dùng cho mọi trạng thái trong app.
 class StatusBadge extends StatelessWidget {
@@ -16,7 +16,7 @@ class StatusBadge extends StatelessWidget {
   });
 
   /// Preset cho leave/attendance/payroll request status.
-  factory StatusBadge.requestStatus(String status, AppLocalizations s) {
+  factory StatusBadge.requestStatus(String status, CoreLocalizations s) {
     final (label, color) = switch (status) {
       'APPROVED' => (s.approved, AppTheme.secondary),
       'REJECTED' => (s.rejected, AppTheme.error),
@@ -28,7 +28,7 @@ class StatusBadge extends StatelessWidget {
 
   /// Bước K: nhãn bước quản lý trực tiếp trên đơn chờ duyệt — "Chờ QL: tên" hoặc "QL đã duyệt: tên".
   /// Không có bước quản lý → null.
-  static Widget? managerStep(AppLocalizations s, {String? awaitingManagerName, String? managerApprovedByName}) {
+  static Widget? managerStep(CoreLocalizations s, {String? awaitingManagerName, String? managerApprovedByName}) {
     if (awaitingManagerName != null && awaitingManagerName.isNotEmpty) {
       return StatusBadge(label: s.approvalAwaitingManager(awaitingManagerName), color: AppTheme.warning);
     }

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 
 
 /// Mã ngôn ngữ đang dùng ("vi" / "en") — truyền cho DateFormat để ngày, thứ theo ngôn ngữ người dùng, không cố định tiếng Việt.
@@ -8,7 +8,7 @@ String localeCode(BuildContext context) => Localizations.localeOf(context).langu
 
 /// Thứ viết tắt theo ngôn ngữ (T2…CN / Mon…Sun); [weekday] theo DateTime.weekday (1 = thứ hai).
 String weekdayShort(BuildContext context, int weekday) {
-  final s = AppLocalizations.of(context);
+  final s = CoreLocalizations.of(context);
   return [s.dowMon, s.dowTue, s.dowWed, s.dowThu, s.dowFri, s.dowSat, s.dowSun][weekday - 1];
 }
 

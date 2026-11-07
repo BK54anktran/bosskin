@@ -11,7 +11,8 @@ import '../../../data/repositories/employee_repository.dart';
 import '../../../data/repositories/leave_repository.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import '../../widgets/department_picker_field.dart';
 import 'package:bosskin_core/presentation/widgets/empty_state.dart';
@@ -587,7 +588,7 @@ class _LeavesScreenState extends State<LeavesScreen>
                                   color: AppTheme.textSecondary,
                                 ),
                               ),
-                              if (StatusBadge.managerStep(s,
+                              if (StatusBadge.managerStep(CoreLocalizations.of(context),
                                       awaitingManagerName: r['awaitingManagerName'] as String?,
                                       managerApprovedByName: r['managerApprovedByName'] as String?)
                                   case final badge?)
@@ -595,7 +596,7 @@ class _LeavesScreenState extends State<LeavesScreen>
                             ],
                           ),
                         ),
-                        StatusBadge.requestStatus(status, s),
+                        StatusBadge.requestStatus(status, CoreLocalizations.of(context)),
                       ],
                     ),
                     const SizedBox(height: 10),

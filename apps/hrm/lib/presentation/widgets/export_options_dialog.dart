@@ -3,7 +3,7 @@ import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
 import '../../data/repositories/universal_excel_repository.dart';
 import 'department_picker_field.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 final _excelRepo = UniversalExcelRepository();

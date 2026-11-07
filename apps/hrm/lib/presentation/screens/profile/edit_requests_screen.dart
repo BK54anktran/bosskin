@@ -6,7 +6,7 @@ import 'package:bosskin_core/data/models/department_model.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
 import 'package:bosskin/data/services/hrm_profile_service.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import '../../widgets/department_picker_field.dart';
 import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';

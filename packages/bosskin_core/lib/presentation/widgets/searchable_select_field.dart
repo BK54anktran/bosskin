@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/dialog_utils.dart';
@@ -102,7 +102,7 @@ class _PickDialogState<T> extends State<_PickDialog<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
+    final s = CoreLocalizations.of(context);
     final q = _fold(_search.text.trim());
     final items = q.isEmpty ? widget.options : widget.options.where((o) => _fold(o.label).contains(q)).toList();
     return AlertDialog(

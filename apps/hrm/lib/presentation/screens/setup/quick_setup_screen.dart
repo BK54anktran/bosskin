@@ -16,7 +16,7 @@ import 'package:bosskin_core/data/services/department_service.dart';
 import 'package:bosskin_core/data/services/position_service.dart';
 import '../../../data/repositories/setup_repository.dart';
 import '../../../data/repositories/universal_excel_repository.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import '../../widgets/ai_json_import_dialog.dart';
 import '../../widgets/ai_pack_dialog.dart';
 import '../../widgets/editable_rows_grid.dart';

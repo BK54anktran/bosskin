@@ -12,22 +12,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get appName => 'BossKin';
 
   @override
-  String get menu => 'Menu';
-
-  @override
-  String get notifications => 'Thông báo';
-
-  @override
   String get dashboard => 'Tổng quan';
-
-  @override
-  String get employees => 'Nhân viên';
-
-  @override
-  String get departments => 'Phòng ban';
-
-  @override
-  String get shifts => 'Ca làm';
 
   @override
   String get roles => 'Phân quyền';
@@ -37,6 +22,383 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get checkInOut => 'Check-in / Check-out';
+
+  @override
+  String get logout => 'Đăng xuất';
+
+  @override
+  String get save => 'Lưu';
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get confirm => 'Xác nhận';
+
+  @override
+  String get close => 'Đóng';
+
+  @override
+  String get loading => 'Đang tải...';
+
+  @override
+  String get department => 'Phòng ban';
+
+  @override
+  String get position => 'Chức vụ';
+
+  @override
+  String get fullName => 'Họ và tên';
+
+  @override
+  String get currentPassword => 'Mật khẩu hiện tại';
+
+  @override
+  String get newPassword => 'Mật khẩu mới';
+
+  @override
+  String get confirmPassword => 'Xác nhận mật khẩu mới';
+
+  @override
+  String get changePassword => 'Đổi mật khẩu';
+
+  @override
+  String get user => 'Người dùng';
+
+  @override
+  String get companyName => 'Tên công ty *';
+
+  @override
+  String get companyCode => 'Mã công ty * (VD: ACME)';
+
+  @override
+  String get passwordLabel => 'Mật khẩu *';
+
+  @override
+  String get invalidEmail => 'Email không hợp lệ';
+
+  @override
+  String get signIn => 'Đăng nhập';
+
+  @override
+  String get welcomeBack => 'Chào mừng trở lại! Vui lòng đăng nhập.';
+
+  @override
+  String get serverSettings => 'Cài đặt server';
+
+  @override
+  String get serverAddress => 'Địa chỉ server';
+
+  @override
+  String get enterServerAddress => 'Nhập IP hoặc domain của server:';
+
+  @override
+  String get serverHint => 'http://192.168.x.x:8080';
+
+  @override
+  String get loginFailed => 'Email hoặc mật khẩu không đúng';
+
+  @override
+  String get loginCompanyInactive =>
+      'Công ty đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút hoặc nhờ quản trị đặt lại mật khẩu.';
+
+  @override
+  String get passwordMinLength => 'Mật khẩu ít nhất 6 ký tự';
+
+  @override
+  String get employeeCount => 'Số nhân viên';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get action => 'Hành động';
+
+  @override
+  String get date => 'Ngày';
+
+  @override
+  String get response => 'Phản hồi';
+
+  @override
+  String get year => 'Năm';
+
+  @override
+  String get month => 'Tháng';
+
+  @override
+  String get delete => 'Xóa';
+
+  @override
+  String get rowsPerPage => 'Số hàng / trang';
+
+  @override
+  String get previousPage => 'Trang trước';
+
+  @override
+  String get nextPage => 'Trang sau';
+
+  @override
+  String get all => 'Tất cả';
+
+  @override
+  String get day => 'Ngày';
+
+  @override
+  String get search => 'Tìm kiếm';
+
+  @override
+  String get approved => 'Đã duyệt';
+
+  @override
+  String get rejected => 'Đã từ chối';
+
+  @override
+  String get cancelled => 'Đã hủy';
+
+  @override
+  String get latitude => 'Vĩ độ';
+
+  @override
+  String get longitude => 'Kinh độ';
+
+  @override
+  String get add => 'Thêm';
+
+  @override
+  String get pending => 'Chờ duyệt';
+
+  @override
+  String get fillAllPasswordFields => 'Vui lòng nhập đầy đủ mật khẩu';
+
+  @override
+  String get newPasswordMinLength =>
+      'Mật khẩu mới phải có ít nhất 8 ký tự, gồm cả chữ và số';
+
+  @override
+  String get passwordMismatch => 'Mật khẩu xác nhận không khớp';
+
+  @override
+  String get company => 'Công ty';
+
+  @override
+  String get rememberMe => 'Ghi nhớ đăng nhập';
+
+  @override
+  String adminStatsMonth(int month, int year) {
+    return 'Tháng $month/$year';
+  }
+
+  @override
+  String get shiftReminderTitle => 'Nhắc nhở ca làm';
+
+  @override
+  String get uiJustNow => 'Vừa xong';
+
+  @override
+  String uiMinutesAgo(String minutes) {
+    return '$minutes phút trước';
+  }
+
+  @override
+  String uiHoursAgo(String hours) {
+    return '$hours giờ trước';
+  }
+
+  @override
+  String uiDaysAgo(String days) {
+    return '$days ngày trước';
+  }
+
+  @override
+  String get uiCheckResultChannelName => 'Kết quả check-in/out';
+
+  @override
+  String get uiNotifSessionExpired =>
+      'Phiên đăng nhập hết hạn — vui lòng mở app';
+
+  @override
+  String get uiNotifCheckInSuccess => 'Check-in thành công!';
+
+  @override
+  String get uiNotifCheckOutSuccess => 'Check-out thành công!';
+
+  @override
+  String get uiNotifConnectionError =>
+      'Lỗi kết nối — vui lòng kiểm tra trong app';
+
+  @override
+  String get uiNotifOpenAndCheckIn => 'Mở & Check-in';
+
+  @override
+  String get uiNotifOpenAndCheckOut => 'Mở & Check-out';
+
+  @override
+  String get uiNotifGpsRequiredCheckIn =>
+      'Công ty yêu cầu GPS — nhấn để check-in ngay khi mở app';
+
+  @override
+  String get uiNotifGpsRequiredCheckOut =>
+      'Công ty yêu cầu GPS — nhấn để check-out ngay khi mở app';
+
+  @override
+  String get uiNotifCheckInFailed => 'Không thể check-in';
+
+  @override
+  String get uiNotifCheckOutFailed => 'Không thể check-out';
+
+  @override
+  String get forceChangePasswordTitle => 'Đổi mật khẩu lần đầu';
+
+  @override
+  String get forceChangePasswordDesc =>
+      'Mật khẩu của bạn do quản trị viên đặt. Vui lòng đặt mật khẩu mới để tiếp tục sử dụng.';
+
+  @override
+  String get passwordPolicyHint => 'Ít nhất 8 ký tự, gồm cả chữ và số';
+
+  @override
+  String get passwordSameAsCurrent =>
+      'Mật khẩu mới phải khác mật khẩu hiện tại';
+
+  @override
+  String get twoFactorTitle => 'Xác thực 2 lớp';
+
+  @override
+  String get twoFactorSetupDesc =>
+      'Quét mã QR bằng ứng dụng xác thực (Google Authenticator, Microsoft Authenticator…), rồi nhập mã 6 số đang hiện.';
+
+  @override
+  String get twoFactorVerifyDesc => 'Nhập mã 6 số trong ứng dụng xác thực.';
+
+  @override
+  String get twoFactorManualKey =>
+      'Không quét được? Nhập khoá này vào ứng dụng:';
+
+  @override
+  String get twoFactorCodeLabel => 'Mã xác thực';
+
+  @override
+  String get twoFactorRecoveryHint => 'Mất điện thoại? Nhập một mã dự phòng';
+
+  @override
+  String get twoFactorEnableButton => 'Bật xác thực 2 lớp';
+
+  @override
+  String get twoFactorVerifyButton => 'Xác nhận';
+
+  @override
+  String get twoFactorRecoveryTitle => 'Lưu mã dự phòng';
+
+  @override
+  String get twoFactorRecoveryDesc =>
+      'Mỗi mã dùng được một lần khi mất điện thoại. Mã chỉ hiện lúc này — hãy chép lại và cất ở nơi an toàn.';
+
+  @override
+  String get twoFactorCopyCodes => 'Chép mã';
+
+  @override
+  String get twoFactorSavedContinue => 'Đã lưu, tiếp tục';
+
+  @override
+  String get dowMon => 'T2';
+
+  @override
+  String get dowTue => 'T3';
+
+  @override
+  String get dowWed => 'T4';
+
+  @override
+  String get dowThu => 'T5';
+
+  @override
+  String get dowFri => 'T6';
+
+  @override
+  String get dowSat => 'T7';
+
+  @override
+  String get dowSun => 'CN';
+
+  @override
+  String approvalAwaitingManager(String name) {
+    return 'Chờ quản lý: $name';
+  }
+
+  @override
+  String approvalManagerApproved(String name) {
+    return 'Quản lý đã duyệt: $name';
+  }
+
+  @override
+  String get defaultRoleEmployeeDesc =>
+      'Vai trò mặc định của nhân viên mới — tự chấm công, xin nghỉ phép';
+
+  @override
+  String get defaultRoleAdminDesc => 'Quản trị viên công ty — toàn quyền';
+
+  @override
+  String get defaultDocCCCD => 'Căn cước công dân (2 mặt)';
+
+  @override
+  String get defaultDocSYLL => 'Sơ yếu lý lịch';
+
+  @override
+  String get defaultDocBangCap => 'Bằng cấp';
+
+  @override
+  String get defaultDocChungChi => 'Chứng chỉ';
+
+  @override
+  String get defaultDocHdDaKy => 'Hợp đồng / phụ lục đã ký';
+
+  @override
+  String get defaultDocKhamSk => 'Giấy khám sức khoẻ';
+
+  @override
+  String get defaultRoleEmployeeName => 'Nhân viên';
+
+  @override
+  String get wfNoMatch => 'Không có kết quả';
+
+  @override
+  String get wfClearSelection => 'Bỏ chọn';
+
+  @override
+  String get appModuleHrm => 'Nhân sự';
+
+  @override
+  String get appModuleSales => 'Bán hàng';
+
+  @override
+  String get appModuleWarehouse => 'Kho';
+
+  @override
+  String get appModuleAccounting => 'Kế toán';
+
+  @override
+  String get moduleNotActivated =>
+      'Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật.';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get notifications => 'Thông báo';
+
+  @override
+  String get employees => 'Nhân viên';
+
+  @override
+  String get departments => 'Phòng ban';
+
+  @override
+  String get shifts => 'Ca làm';
 
   @override
   String get attendanceRequests => 'Yêu cầu chấm công';
@@ -57,9 +419,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get personalInfo => 'Thông tin cá nhân';
 
   @override
-  String get logout => 'Đăng xuất';
-
-  @override
   String get language => 'Ngôn ngữ';
 
   @override
@@ -72,22 +431,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get selectLanguage => 'Chọn ngôn ngữ';
 
   @override
-  String get save => 'Lưu';
-
-  @override
-  String get cancel => 'Hủy';
-
-  @override
-  String get confirm => 'Xác nhận';
-
-  @override
   String get retry => 'Thử lại';
-
-  @override
-  String get close => 'Đóng';
-
-  @override
-  String get loading => 'Đang tải...';
 
   @override
   String get send => 'Gửi';
@@ -114,12 +458,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get employeeCode => 'Mã nhân viên';
 
   @override
-  String get department => 'Phòng ban';
-
-  @override
-  String get position => 'Chức vụ';
-
-  @override
   String get address => 'Địa chỉ';
 
   @override
@@ -127,9 +465,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get joinDate => 'Ngày vào làm';
-
-  @override
-  String get fullName => 'Họ và tên';
 
   @override
   String get gender => 'Giới tính';
@@ -165,18 +500,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get avatarUrlHint => 'https://...';
 
   @override
-  String get currentPassword => 'Mật khẩu hiện tại';
-
-  @override
-  String get newPassword => 'Mật khẩu mới';
-
-  @override
-  String get confirmPassword => 'Xác nhận mật khẩu mới';
-
-  @override
-  String get changePassword => 'Đổi mật khẩu';
-
-  @override
   String get passwordNote =>
       'Mật khẩu mới sẽ có hiệu lực cho lần đăng nhập tiếp theo';
 
@@ -200,9 +523,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get englishShort => 'English';
-
-  @override
-  String get user => 'Người dùng';
 
   @override
   String get admin => 'Quản trị viên';
@@ -247,12 +567,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tài khoản dùng để đăng nhập vào hệ thống';
 
   @override
-  String get companyName => 'Tên công ty *';
-
-  @override
-  String get companyCode => 'Mã công ty * (VD: ACME)';
-
-  @override
   String get companyCodeHint => 'Viết hoa, không dấu';
 
   @override
@@ -266,12 +580,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get adminEmailLabel => 'Email admin *';
-
-  @override
-  String get passwordLabel => 'Mật khẩu *';
-
-  @override
-  String get invalidEmail => 'Email không hợp lệ';
 
   @override
   String get atLeast6Chars => 'Ít nhất 6 ký tự';
@@ -292,40 +600,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noCompaniesYet => 'Chưa có công ty nào';
 
   @override
-  String get signIn => 'Đăng nhập';
-
-  @override
-  String get welcomeBack => 'Chào mừng trở lại! Vui lòng đăng nhập.';
-
-  @override
-  String get serverSettings => 'Cài đặt server';
-
-  @override
-  String get serverAddress => 'Địa chỉ server';
-
-  @override
-  String get enterServerAddress => 'Nhập IP hoặc domain của server:';
-
-  @override
-  String get serverHint => 'http://192.168.x.x:8080';
-
-  @override
-  String get loginFailed => 'Email hoặc mật khẩu không đúng';
-
-  @override
-  String get loginCompanyInactive =>
-      'Công ty đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.';
-
-  @override
-  String get loginTooManyAttempts =>
-      'Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút hoặc nhờ quản trị đặt lại mật khẩu.';
-
-  @override
   String get impersonatingCompanyNotice =>
       'Bạn đang đăng nhập với vai trò quản trị viên hệ thống.\nMàn hình này chỉ dành cho nhân viên của công ty.';
-
-  @override
-  String get passwordMinLength => 'Mật khẩu ít nhất 6 ký tự';
 
   @override
   String get todayAttendance => 'Chấm công hôm nay';
@@ -341,9 +617,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get totalSalary => 'Tổng chi lương';
-
-  @override
-  String get employeeCount => 'Số nhân viên';
 
   @override
   String get paidStatus => 'Đã thanh toán';
@@ -383,9 +656,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get statistics => 'Thống kê';
-
-  @override
-  String get email => 'Email';
 
   @override
   String get adminLoginTitle => 'Đăng nhập quản trị';
@@ -536,28 +806,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nightOT => 'Tăng ca đêm';
 
   @override
-  String get action => 'Hành động';
-
-  @override
-  String get date => 'Ngày';
-
-  @override
   String get createdAt => 'Tạo lúc';
 
   @override
   String get note => 'Ghi chú';
 
   @override
-  String get response => 'Phản hồi';
-
-  @override
   String get chooseMonth => 'Chọn tháng';
-
-  @override
-  String get year => 'Năm';
-
-  @override
-  String get month => 'Tháng';
 
   @override
   String get refresh => 'Làm mới';
@@ -566,22 +821,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get edit => 'Chỉnh sửa';
 
   @override
-  String get delete => 'Xóa';
-
-  @override
-  String get rowsPerPage => 'Số hàng / trang';
-
-  @override
-  String get previousPage => 'Trang trước';
-
-  @override
-  String get nextPage => 'Trang sau';
-
-  @override
   String get departmentShort => 'Phòng ban';
-
-  @override
-  String get all => 'Tất cả';
 
   @override
   String get employeeShort => 'Nhân viên';
@@ -625,9 +865,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get outsideShift => 'Ngoài ca';
-
-  @override
-  String get day => 'Ngày';
 
   @override
   String get night => 'Đêm';
@@ -768,9 +1005,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get leaveAllDay => 'Cả ngày';
 
   @override
-  String get search => 'Tìm kiếm';
-
-  @override
   String get searchHint => 'Tên, phòng ban, ghi chú...';
 
   @override
@@ -850,15 +1084,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get requestSent => 'Đã gửi yêu cầu';
 
   @override
-  String get approved => 'Đã duyệt';
-
-  @override
-  String get rejected => 'Đã từ chối';
-
-  @override
-  String get cancelled => 'Đã hủy';
-
-  @override
   String get rejectRequest => 'Từ chối yêu cầu';
 
   @override
@@ -918,19 +1143,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get useCurrentLocation => 'Lấy vị trí hiện tại';
 
   @override
-  String get latitude => 'Vĩ độ';
-
-  @override
-  String get longitude => 'Kinh độ';
-
-  @override
   String get radius => 'Bán kính';
 
   @override
   String get clearLocation => 'Xóa vị trí';
-
-  @override
-  String get add => 'Thêm';
 
   @override
   String get noLocations => 'Chưa có vị trí làm việc';
@@ -975,9 +1191,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pendingTab => 'Chờ duyệt';
 
   @override
-  String get pending => 'Chờ duyệt';
-
-  @override
   String get apply => 'Áp dụng';
 
   @override
@@ -997,16 +1210,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get updatePasswordSuccess => 'Đã đổi mật khẩu. Vui lòng đăng nhập lại';
-
-  @override
-  String get fillAllPasswordFields => 'Vui lòng nhập đầy đủ mật khẩu';
-
-  @override
-  String get newPasswordMinLength =>
-      'Mật khẩu mới phải có ít nhất 8 ký tự, gồm cả chữ và số';
-
-  @override
-  String get passwordMismatch => 'Mật khẩu xác nhận không khớp';
 
   @override
   String get errorPrefix => 'Lỗi';
@@ -1128,9 +1331,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get directPermissionsTab => 'Quyền riêng';
-
-  @override
-  String get company => 'Công ty';
 
   @override
   String get noUsersYet => 'Chưa có người dùng nào';
@@ -2113,9 +2313,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get varEditPrivate => 'Sửa biến private';
 
   @override
-  String get rememberMe => 'Ghi nhớ đăng nhập';
-
-  @override
   String get disableUserTitle => 'Vô hiệu hóa tài khoản';
 
   @override
@@ -2777,11 +2974,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminStatsNoPayroll => 'Chưa có dữ liệu lương tháng này';
 
   @override
-  String adminStatsMonth(int month, int year) {
-    return 'Tháng $month/$year';
-  }
-
-  @override
   String adminStatsEmployees(int count) {
     return '$count nhân viên';
   }
@@ -3007,9 +3199,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelFilterAll => 'Tất cả';
-
-  @override
-  String get shiftReminderTitle => 'Nhắc nhở ca làm';
 
   @override
   String get shiftReminderDesc => 'Nhận thông báo trước khi ca bắt đầu';
@@ -3499,24 +3688,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get uiJustNow => 'Vừa xong';
-
-  @override
-  String uiMinutesAgo(String minutes) {
-    return '$minutes phút trước';
-  }
-
-  @override
-  String uiHoursAgo(String hours) {
-    return '$hours giờ trước';
-  }
-
-  @override
-  String uiDaysAgo(String days) {
-    return '$days ngày trước';
-  }
-
-  @override
   String uiRowsEditing(String count) {
     return '$count hàng đang sửa';
   }
@@ -3591,43 +3762,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String uiHoursMinutesShort(String hours, String minutes) {
     return '${hours}h${minutes}p';
   }
-
-  @override
-  String get uiCheckResultChannelName => 'Kết quả check-in/out';
-
-  @override
-  String get uiNotifSessionExpired =>
-      'Phiên đăng nhập hết hạn — vui lòng mở app';
-
-  @override
-  String get uiNotifCheckInSuccess => 'Check-in thành công!';
-
-  @override
-  String get uiNotifCheckOutSuccess => 'Check-out thành công!';
-
-  @override
-  String get uiNotifConnectionError =>
-      'Lỗi kết nối — vui lòng kiểm tra trong app';
-
-  @override
-  String get uiNotifOpenAndCheckIn => 'Mở & Check-in';
-
-  @override
-  String get uiNotifOpenAndCheckOut => 'Mở & Check-out';
-
-  @override
-  String get uiNotifGpsRequiredCheckIn =>
-      'Công ty yêu cầu GPS — nhấn để check-in ngay khi mở app';
-
-  @override
-  String get uiNotifGpsRequiredCheckOut =>
-      'Công ty yêu cầu GPS — nhấn để check-out ngay khi mở app';
-
-  @override
-  String get uiNotifCheckInFailed => 'Không thể check-in';
-
-  @override
-  String get uiNotifCheckOutFailed => 'Không thể check-out';
 
   @override
   String get shiftTypeFixed => 'Giờ cố định';
@@ -3846,20 +3980,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đã gỡ thiết bị, lần chấm công sau sẽ gắn máy mới';
 
   @override
-  String get forceChangePasswordTitle => 'Đổi mật khẩu lần đầu';
-
-  @override
-  String get forceChangePasswordDesc =>
-      'Mật khẩu của bạn do quản trị viên đặt. Vui lòng đặt mật khẩu mới để tiếp tục sử dụng.';
-
-  @override
-  String get passwordPolicyHint => 'Ít nhất 8 ký tự, gồm cả chữ và số';
-
-  @override
-  String get passwordSameAsCurrent =>
-      'Mật khẩu mới phải khác mật khẩu hiện tại';
-
-  @override
   String get leaveCommonPool => 'Quỹ chung';
 
   @override
@@ -4069,46 +4189,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActAttendanceBulkApprove => 'Duyệt công hàng loạt';
 
   @override
-  String get twoFactorTitle => 'Xác thực 2 lớp';
-
-  @override
-  String get twoFactorSetupDesc =>
-      'Quét mã QR bằng ứng dụng xác thực (Google Authenticator, Microsoft Authenticator…), rồi nhập mã 6 số đang hiện.';
-
-  @override
-  String get twoFactorVerifyDesc => 'Nhập mã 6 số trong ứng dụng xác thực.';
-
-  @override
-  String get twoFactorManualKey =>
-      'Không quét được? Nhập khoá này vào ứng dụng:';
-
-  @override
-  String get twoFactorCodeLabel => 'Mã xác thực';
-
-  @override
-  String get twoFactorRecoveryHint => 'Mất điện thoại? Nhập một mã dự phòng';
-
-  @override
-  String get twoFactorEnableButton => 'Bật xác thực 2 lớp';
-
-  @override
-  String get twoFactorVerifyButton => 'Xác nhận';
-
-  @override
   String get twoFactorDisableButton => 'Tắt xác thực 2 lớp';
-
-  @override
-  String get twoFactorRecoveryTitle => 'Lưu mã dự phòng';
-
-  @override
-  String get twoFactorRecoveryDesc =>
-      'Mỗi mã dùng được một lần khi mất điện thoại. Mã chỉ hiện lúc này — hãy chép lại và cất ở nơi an toàn.';
-
-  @override
-  String get twoFactorCopyCodes => 'Chép mã';
-
-  @override
-  String get twoFactorSavedContinue => 'Đã lưu, tiếp tục';
 
   @override
   String get twoFactorOn => 'Đang bật';
@@ -4463,27 +4544,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workCalendarTab => 'Lịch làm việc';
 
   @override
-  String get dowMon => 'T2';
-
-  @override
-  String get dowTue => 'T3';
-
-  @override
-  String get dowWed => 'T4';
-
-  @override
-  String get dowThu => 'T5';
-
-  @override
-  String get dowFri => 'T6';
-
-  @override
-  String get dowSat => 'T7';
-
-  @override
-  String get dowSun => 'CN';
-
-  @override
   String get workDayFull => 'Làm cả ngày';
 
   @override
@@ -4722,16 +4782,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String teamApprovalsMinutes(int minutes) {
     return '$minutes phút';
-  }
-
-  @override
-  String approvalAwaitingManager(String name) {
-    return 'Chờ quản lý: $name';
-  }
-
-  @override
-  String approvalManagerApproved(String name) {
-    return 'Quản lý đã duyệt: $name';
   }
 
   @override
@@ -6043,34 +6093,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scopeSystemLabel => 'Hệ thống';
-
-  @override
-  String get defaultRoleEmployeeDesc =>
-      'Vai trò mặc định của nhân viên mới — tự chấm công, xin nghỉ phép';
-
-  @override
-  String get defaultRoleAdminDesc => 'Quản trị viên công ty — toàn quyền';
-
-  @override
-  String get defaultDocCCCD => 'Căn cước công dân (2 mặt)';
-
-  @override
-  String get defaultDocSYLL => 'Sơ yếu lý lịch';
-
-  @override
-  String get defaultDocBangCap => 'Bằng cấp';
-
-  @override
-  String get defaultDocChungChi => 'Chứng chỉ';
-
-  @override
-  String get defaultDocHdDaKy => 'Hợp đồng / phụ lục đã ký';
-
-  @override
-  String get defaultDocKhamSk => 'Giấy khám sức khoẻ';
-
-  @override
-  String get defaultRoleEmployeeName => 'Nhân viên';
 
   @override
   String get pasteMapsLink => 'Dán link Google Maps';
@@ -7667,12 +7689,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wfSourceWorkLocation => 'Địa điểm làm việc';
 
   @override
-  String get wfNoMatch => 'Không có kết quả';
-
-  @override
-  String get wfClearSelection => 'Bỏ chọn';
-
-  @override
   String get wfStatusActionFailed => 'Lỗi thực thi';
 
   @override
@@ -8534,22 +8550,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get appModulesTitle => 'Module';
-
-  @override
-  String get appModuleHrm => 'Nhân sự';
-
-  @override
-  String get appModuleSales => 'Bán hàng';
-
-  @override
-  String get appModuleWarehouse => 'Kho';
-
-  @override
-  String get appModuleAccounting => 'Kế toán';
-
-  @override
-  String get moduleNotActivated =>
-      'Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật.';
 
   @override
   String get auditActCompanyAppModules => 'Đổi module công ty';

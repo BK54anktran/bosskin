@@ -20,6 +20,7 @@ on:
       - 'apps/hrm/**'
       - 'packages/**'
       - 'tools/ci/**'
+      - 'tools/l10n/**'
       - 'backend/core/src/main/java/com/bosskin/core/CompanyFeatures.java'
       - 'backend/core/src/main/java/com/bosskin/core/FeatureRoutes.java'
       - 'backend/hrm/src/main/java/com/bosskin/hrm/HrmFeatureModule.java'
@@ -29,6 +30,7 @@ on:
       - 'apps/hrm/**'
       - 'packages/**'
       - 'tools/ci/**'
+      - 'tools/l10n/**'
       - 'backend/core/src/main/java/com/bosskin/core/CompanyFeatures.java'
       - 'backend/core/src/main/java/com/bosskin/core/FeatureRoutes.java'
       - 'backend/hrm/src/main/java/com/bosskin/hrm/HrmFeatureModule.java'
@@ -70,6 +72,10 @@ jobs:
 
       - name: Install packages
         run: flutter pub get
+
+      - name: Chuỗi giao diện — arb gộp của nhân sự khớp nguồn (lõi + hrm_*.arb)
+        working-directory: .
+        run: python3 tools/l10n/merge_arb.py --check
 
       - name: Analyze (chặn lỗi)
         run: flutter analyze --no-fatal-infos --no-fatal-warnings

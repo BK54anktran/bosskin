@@ -10,7 +10,7 @@ import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/theme/theme_controller.dart';
 import 'package:bosskin_core/core/navigation/navigator_keys.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart';
 import 'package:bosskin_core/presentation/screens/auth/login_screen.dart';
 import 'presentation/home_screen.dart';
@@ -67,13 +67,13 @@ class WarehouseApp extends StatelessWidget {
       builder: (_, __) {
         final dark = ThemeController.instance.effectiveDark;
         return MaterialApp.router(
-          onGenerateTitle: (context) => AppLocalizations.of(context).appModuleWarehouse,
+          onGenerateTitle: (context) => CoreLocalizations.of(context).appModuleWarehouse,
           theme: dark ? AppTheme.dark : AppTheme.light,
           routerConfig: _router,
           locale: LanguageService.instance.locale,
-          supportedLocales: AppLocalizations.supportedLocales,
+          supportedLocales: CoreLocalizations.supportedLocales,
           localizationsDelegates: const [
-            AppLocalizations.delegate,
+            CoreLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

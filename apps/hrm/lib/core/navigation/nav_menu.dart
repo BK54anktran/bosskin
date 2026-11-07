@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
