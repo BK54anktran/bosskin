@@ -1,3 +1,5 @@
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'core/utils/hrm_error_messages.dart';
 import 'package:flutter/material.dart';
 import 'core/navigation/nav_access.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -55,6 +57,7 @@ import 'package:bosskin_core/l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerErrorMessages(vi: hrmErrorMessagesVi, en: hrmErrorMessagesEn);
   await ServerConfig.load();
   usePathUrlStrategy();
   await initializeDateFormatting('vi', null);

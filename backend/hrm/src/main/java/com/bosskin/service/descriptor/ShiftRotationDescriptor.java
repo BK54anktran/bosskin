@@ -141,7 +141,7 @@ public class ShiftRotationDescriptor extends CatalogDescriptor<ShiftRotationDesc
                     String c = code.trim().toUpperCase(Locale.ROOT);
                     if (c.isEmpty()) continue;
                     Long id = shiftIds.get(c);
-                    if (id == null && dryRun && ImportContext.pendingShiftCodes().contains(c)) id = -1L;
+                    if (id == null && dryRun && ImportContext.pending("excel.sheet.shift.list").contains(c)) id = -1L;
                     if (id == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.rotation.shift_code_not_found|" + code.trim());
                     ids.add(id);
                 }

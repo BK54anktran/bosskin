@@ -116,7 +116,7 @@ public class SalaryGradeBandRateDescriptor extends CatalogDescriptor<SalaryGrade
         List<TimeBandDTO.GradeRate> all = service.gradeRates(grade.getId(), companyId);
         TimeBandDTO.GradeRate target = all.stream().filter(r -> code(r.getCode()).equals(code(d.getBandCode()))).findFirst().orElse(null);
         if (target == null) {
-            if (dryRun && com.bosskin.util.ImportContext.pendingBandCodes().contains(code(d.getBandCode()))) return e == null ? null : "rate";
+            if (dryRun && com.bosskin.util.ImportContext.pending("excel.sheet.time_band.list").contains(code(d.getBandCode()))) return e == null ? null : "rate";
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.code_not_found|" + d.getBandCode().trim());
         }
         if (rate.signum() < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.rate_invalid");

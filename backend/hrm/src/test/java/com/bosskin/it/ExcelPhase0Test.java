@@ -157,7 +157,7 @@ class ExcelPhase0Test extends IntegrationTest {
 
         // Biến Global chưa có trong CSDL nhưng sheet Biến số của cùng file sẽ tạo
         assertThat(formulaRow(c, "BASE_RATE + THUONG_MOI", "BASE_RATE").status()).isEqualTo("ERROR");
-        com.bosskin.util.ImportContext.setPendingVariables(Set.of("THUONG_MOI"));
+        com.bosskin.util.ImportContext.setPending(java.util.Map.of("excel.sheet.formula_variable.list", Set.of("THUONG_MOI")));
         try {
             assertThat(formulaRow(c, "BASE_RATE + THUONG_MOI", "BASE_RATE").status()).isEqualTo("OK");
         } finally {

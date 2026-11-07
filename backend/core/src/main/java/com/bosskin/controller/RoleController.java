@@ -52,8 +52,6 @@ public class RoleController {
     @Transactional
     public ResponseEntity<List<Permission>> getAllPermissions(@AuthenticationPrincipal User user) {
         ensurePermission("DASHBOARD_VIEW", "Hiển thị mục Tổng quan trên menu", "DASHBOARD");
-        ensurePermission("SHIFT_VIEW", "Xem ca làm", "SHIFT");
-        ensurePermission("SHIFT_MANAGE", "Quản lý ca làm", "SHIFT");
         // V26: quyền của tính năng công ty đã tắt không hiện để cấp (cấp cũng vô nghĩa vì bị gỡ khỏi tài khoản)
         Set<String> off = user != null ? user.disabledFeatureSet() : Set.of();
         return ResponseEntity.ok(permissionRepository.findAll().stream()

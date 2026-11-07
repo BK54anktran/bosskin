@@ -203,7 +203,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
                     String effNet = data.getExpressionNet() != null && !data.getExpressionNet().isBlank()
                         ? data.getExpressionNet().trim() : (formula != null ? formula.getExpressionNet() : "");
                     List<String> problems = formulaValidation.validateFormula(companyId, effGross, effNet, customVars,
-                        deductionVars, incomeVars, allowanceVars, displayVars, com.bosskin.util.ImportContext.pendingVariables()).all();
+                        deductionVars, incomeVars, allowanceVars, displayVars, com.bosskin.util.ImportContext.pending("excel.sheet.formula_variable.list")).all();
                     if (!problems.isEmpty()) {
                         results.add(SheetImportResult.RowResult.error(rowNum,
                             "error.formula.invalid|" + String.join("; ", problems).replace('|', '/')));

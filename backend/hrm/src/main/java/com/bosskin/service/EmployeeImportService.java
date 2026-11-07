@@ -449,7 +449,7 @@ public class EmployeeImportService {
 
     /** V22: mã NV nhập tay phải bắt đầu bằng mã công ty, email phải theo đuôi công ty. null = hợp lệ. */
     private static String identityProblem(Company company, String code, String email) {
-        if (!isBlank(code) && !com.bosskin.core.CompanyIdentity.codeMatches(company.getCode(), code))
+        if (!isBlank(code) && !com.bosskin.core.EmployeeCodes.codeMatches(company.getCode(), code))
             return "error.employee.code_prefix|" + company.getCode() + "|" + code;
         if (!isBlank(email) && !com.bosskin.core.CompanyIdentity.emailMatches(company.getDomain(), email.trim()))
             return "error.email.domain_mismatch|" + company.getDomain();

@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin/core/utils/hrm_error_messages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Mọi mã lỗi backend ném ra ("error.module.reason") phải có bản dịch vi + en (CLAUDE.md, quy tắc đa ngôn ngữ).
 void main() {
   test('mã lỗi backend đều có bản dịch vi và en', () {
+    registerErrorMessages(vi: hrmErrorMessagesVi, en: hrmErrorMessagesEn);
     final root = Directory('../../backend/hrm/src/main/java');
     if (!root.existsSync()) {
       markTestSkipped('không có mã backend cạnh apps/hrm');

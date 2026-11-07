@@ -58,19 +58,4 @@ public final class CompanyIdentity {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.email.domain_mismatch|" + company.getDomain());
         }
     }
-
-    /** Mã NV phải bắt đầu bằng mã công ty và có thêm ít nhất 1 ký tự. */
-    public static boolean codeMatches(String companyCode, String employeeCode) {
-        if (employeeCode == null) return false;
-        String c = employeeCode.trim().toUpperCase(Locale.ROOT);
-        return c.length() > companyCode.length() && c.startsWith(companyCode.toUpperCase(Locale.ROOT));
-    }
-
-    /** Mã NV nhập tay (Excel) sai tiền tố → 400 error.employee.code_prefix|MÃ CTY|mã NV. */
-    public static void requireEmployeeCode(Company company, String employeeCode) {
-        if (!codeMatches(company.getCode(), employeeCode)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                "error.employee.code_prefix|" + company.getCode() + "|" + employeeCode);
-        }
-    }
 }
