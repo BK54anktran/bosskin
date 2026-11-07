@@ -59,7 +59,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 ## 3. Deploy
 
 1. Push code lên `main` → workflow **Backend tests** chạy toàn bộ test (Testcontainers). Phải xanh.
-2. Nếu bản này có migration mới (`backend/src/main/resources/db/migration/V*.sql` khác bản đang chạy):
+2. Nếu bản này có migration mới (`backend/hrm/src/main/resources/db/migration/V*.sql` khác bản đang chạy):
    **tạo snapshot RDS thủ công** trước (mục 5) và ghi tên snapshot vào ghi chú phát hành.
 3. GitHub → Actions → **Deploy to Elastic Beanstalk** → *Run workflow* (nhánh `main`).
    Workflow chạy lại test, đóng gói và deploy với nhãn phiên bản = mã commit.

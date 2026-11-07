@@ -1,4 +1,4 @@
--- Yêu cầu dùng thử gửi từ trang giới thiệu (landing/hrm/). Không thuộc công ty nào; chỉ system admin xem/xử lý.
+-- Yêu cầu dùng thử gửi từ trang giới thiệu (landing/). Không thuộc công ty nào; chỉ system admin xem/xử lý.
 CREATE TABLE `trial_requests` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `full_name` varchar(100) NOT NULL,

@@ -22,7 +22,7 @@ flowchart LR
 |---|---|---|
 | Backend | Java 17, Spring Boot 3.3, Spring Security, JPA/Hibernate, Flyway, Apache POI, Lombok | `backend/` |
 | Frontend | Flutter 3 (web CanvasKit + Android), Riverpod, go_router, Dio, fl_chart, flutter_map, geolocator, firebase_messaging | `apps/hrm/` |
-| CSDL | MySQL 8, utf8mb4, giờ `Asia/Ho_Chi_Minh` | migration `backend/src/main/resources/db/migration` |
+| CSDL | MySQL 8, utf8mb4, giờ `Asia/Ho_Chi_Minh` | migration `backend/hrm/src/main/resources/db/migration` |
 | Lưu file | S3 (prod) hoặc thư mục local (dev) | `S3Service`, `DocumentStorageService` |
 | Hạ tầng | CloudFormation: EB + RDS + S3 + Secrets Manager + SNS | `infra/aws/` |
 | Trang giới thiệu | HTML tĩnh + Supabase | `landing/hrm/` |

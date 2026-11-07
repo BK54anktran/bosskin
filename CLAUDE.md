@@ -129,14 +129,14 @@ apps/hrm/lib/
   presentation/
     widgets/                # Shared widgets dùng lại nhiều màn hình
     screens/                # UI screens theo module
-backend/src/main/java/com/bosskin/
+backend/hrm/src/main/java/com/bosskin/
   entity/                   # JPA entities (kế thừa BaseEntity)
   dto/                      # Request/Response DTOs
   service/                  # Business logic
   controller/               # REST controllers (@RequestMapping /api/v1/...)
   repository/               # Spring Data JPA repos
   security/                 # JWT + UserDetails
-backend/src/main/resources/db/migration/
+backend/hrm/src/main/resources/db/migration/
   V{n}__description.sql     # Flyway migrations — luôn tăng số version
 apps/hrm/lib/l10n/
   app_vi.arb                # Chuỗi tiếng Việt
@@ -224,6 +224,7 @@ payroll.delete      — xóa
 - Không seed tài khoản trong migration. System admin đầu tiên tạo qua `BOOTSTRAP_SYSADMIN_EMAIL` / `BOOTSTRAP_SYSADMIN_PASSWORD`.
   Thêm system admin khi chưa vào được /admin: `BOOTSTRAP_ADD_SYSADMIN_EMAIL` / `_PASSWORD` (tạo lúc khởi động nếu email chưa có).
 - Unique trên bảng có xoá mềm dùng cột sinh `*_key` (NULL khi đã xoá), xem cuối `V1__baseline.sql`.
+- **Không bao giờ sửa file migration đã có, kể cả chú thích hay khi thay đường dẫn hàng loạt** (Flyway so checksum cả nội dung: lệch 1 chữ là backend không khởi động, `FlywayValidateException`). Khi sed / perl đổi tên thư mục toàn repo phải loại `db/migration/`; kiểm bằng `git diff --stat -- '*db/migration*'` (07/11/2026: đổi `landing/` → `landing/hrm/` đã lỡ sửa V12, phát hiện khi chạy backend thật).
 - Mỗi thay đổi schema **bắt buộc** có file Flyway mới (`V{n+1}__...sql`)
 - Kiểm tra version hiện tại: `ls db/migration/ | sort -t'V' -k2 -n | tail -3`
 - Entity dùng Lombok (`@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor`)

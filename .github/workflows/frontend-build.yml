@@ -20,16 +20,16 @@ on:
       - 'apps/hrm/**'
       - 'packages/**'
       - 'tools/ci/**'
-      - 'backend/src/main/java/com/bosskin/core/CompanyFeatures.java'
-      - 'backend/src/main/java/com/bosskin/core/FeatureRoutes.java'
+      - 'backend/hrm/src/main/java/com/bosskin/core/CompanyFeatures.java'
+      - 'backend/hrm/src/main/java/com/bosskin/core/FeatureRoutes.java'
       - '.github/workflows/frontend-build.yml'
   pull_request:
     paths:
       - 'apps/hrm/**'
       - 'packages/**'
       - 'tools/ci/**'
-      - 'backend/src/main/java/com/bosskin/core/CompanyFeatures.java'
-      - 'backend/src/main/java/com/bosskin/core/FeatureRoutes.java'
+      - 'backend/hrm/src/main/java/com/bosskin/core/CompanyFeatures.java'
+      - 'backend/hrm/src/main/java/com/bosskin/core/FeatureRoutes.java'
       - '.github/workflows/frontend-build.yml'
   workflow_dispatch:
     inputs:
