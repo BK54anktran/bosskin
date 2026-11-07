@@ -71,7 +71,7 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 - **Module Maven mới `backend/warehouse`** (phụ thuộc `bosskin-core`, gói `com.bosskin.warehouse.*`: entity / repository / dto / service / controller), `WarehouseFeatureModule` (id `WAREHOUSE`, tính năng + đường dẫn + quyền), đăng ký ở `META-INF/services/com.bosskin.core.FeatureModule`. Không import `hrm`, `hrm` không import `warehouse`.
 - **Cần làm trước (bước 0):** hiện `hrm` là module chạy được (`BosskinApplication`, `application.yml`, jar `bosskin-1.0.0.jar`). Thêm module thứ hai thì tách phần lắp ráp thành **`backend/app`** (main class, cấu hình, đóng gói jar; phụ thuộc `core` + `hrm` + `warehouse`). Giữ nguyên tên jar để CI / Vibe Host / Docker không đổi; chuyển `application*.yml`, `static`, `messages_*` / `excel_*` dùng chung. Test tích hợp hiện ở `hrm` cần `support/IntegrationTest` + `Fixture` → tách thành test-jar dùng chung để `warehouse` cũng dùng.
 - **Migration:** Flyway quét `classpath:db/migration` trên mọi jar nên `warehouse` mang `V75__warehouse_*.sql` của riêng nó; số phiên bản vẫn là MỘT dãy chung (không trùng, không chèn giữa). Hệ quả: triển khai thiếu jar `warehouse` sau khi DB đã chạy V75 sẽ lỗi "migration đã áp dụng nhưng không tìm thấy" → luôn triển khai mọi module cùng một jar. Sửa `tools/docs/gen_he_thong.py` quét thêm thư mục migration / controller của module mới, `check_features.py` đọc `WarehouseFeatureModule`.
-- **Frontend:** `apps/warehouse` (pubspec riêng, path dependency `../../packages/bosskin_core`), workflow CI riêng lọc `paths`, gói web + project Vibe Host + subdomain (đề xuất `kho.bosskin.io.vn`) tách ở giai đoạn 5.
+- **Frontend:** `apps/warehouse` (pubspec riêng, path dependency `../../packages/bosskin_core`), workflow CI riêng lọc `paths`, gói web + project Vibe Host + subdomain (đề xuất `warehouse.bosskin.io.vn`) tách ở giai đoạn 5.
 
 ## 7. Điểm nối với module khác (chưa làm đợt 1, chỉ chừa chỗ)
 
@@ -94,7 +94,7 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 4. **Số lượng thập phân** (3 số lẻ: kg, mét…) — đề xuất có; đơn vị tính là chữ tự do, chưa quy đổi.
 5. **Lô / hạn dùng / số seri:** để đợt 2. Khách nào cần ngay (thực phẩm, dược…)?
 6. **Đối tác:** đợt 1 ghi chữ tự do ở phiếu; danh mục nhà cung cấp / khách hàng làm cùng Bán hàng.
-7. **Tên và địa chỉ:** module `WAREHOUSE`, nhãn "Kho", subdomain `kho.bosskin.io.vn`.
+7. **Tên và địa chỉ:** module `WAREHOUSE`, nhãn "Kho", subdomain `warehouse.bosskin.io.vn`.
 8. **Người lập có được tự ghi sổ không:** đợt 1 cho phép; muốn bắt buộc tách người ngay thì thêm cài đặt.
 
 ## 10. Các bước làm (mỗi bước build + test xanh, vào `dev`, giao diện duyệt ảnh trước khi commit)
