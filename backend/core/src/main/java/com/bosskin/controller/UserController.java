@@ -10,7 +10,6 @@ import com.bosskin.repository.RoleRepository;
 import com.bosskin.repository.UserPermDeptScopeRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.core.UserAccountSync;
 import com.bosskin.service.PermissionConsistencyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,7 +32,6 @@ public class UserController {
     private final PermissionRepository permissionRepository;
     private final com.bosskin.core.AccountDirectory accountDirectory;
     private final UserPermDeptScopeRepository deptScopeRepo;
-    private final java.util.List<UserAccountSync> accountSyncs;
     private final PermissionConsistencyService permissionConsistencyService;
     private final DeptScopeService deptScopeService;
     private final PasswordEncoder passwordEncoder;
@@ -204,24 +202,6 @@ public class UserController {
             .detail(com.bosskin.audit.AuditService.map("roles", roles.stream().map(Role::getName).sorted().toList(),
                 "employeeId", employee != null ? employee.id() : null)).save();
         return ResponseEntity.status(HttpStatus.CREATED).body(toUserMap(saved, deptScopeRepo.findScopesMap(saved.getId()), employee));
-    }
-
-    @PostMapping("/sync-from-employees")
-    public ResponseEntity<UserDTO.SyncEmployeesResponse> syncFromEmployees(
-        @AuthenticationPrincipal User caller,
-        @RequestBody UserDTO.SyncEmployeesRequest body
-    ) {
-        requirePermission(caller, "USER_MANAGE");
-        Set<Long> manageScope = deptScopeService.resolvedScopes(caller.getId(), "USER_MANAGE");
-        if (!manageScope.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.user.sync_requires_company_scope");
-        }
-        if (accountSyncs.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.feature_disabled");
-        }
-        var synced = accountSyncs.get(0).syncMissingUserAccounts(caller.getCompany().getId(), body.getInitialPassword());
-        audit.log("USER_SYNC_FROM_EMPLOYEES").detail(synced).save();
-        return ResponseEntity.ok(synced);
     }
 
     @PutMapping("/{id}/roles")

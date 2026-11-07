@@ -890,22 +890,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addEmployee => 'Add employee';
 
   @override
-  String get syncEmployeeAccounts => 'Sync accounts';
-
-  @override
-  String get syncEmployeeAccountsDesc =>
-      'The system will create accounts for employees without a user, or re-link accounts with matching emails if available.';
-
-  @override
-  String get sync => 'Sync';
-
-  @override
-  String syncEmployeeAccountsSuccess(
-      Object created, Object linked, Object skipped) {
-    return 'Created $created accounts, linked $linked accounts, skipped $skipped employees.';
-  }
-
-  @override
   String get initialPassword => 'Initial password *';
 
   @override

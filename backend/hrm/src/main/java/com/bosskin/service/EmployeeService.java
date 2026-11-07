@@ -2,7 +2,6 @@ package com.bosskin.service;
 
 import com.bosskin.dto.EmployeeDTO;
 import com.bosskin.dto.PageResponse;
-import com.bosskin.dto.UserDTO;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
 import com.bosskin.entity.Employee;
@@ -36,7 +35,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class EmployeeService implements com.bosskin.core.UserAccountSync {
+public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
@@ -277,113 +276,6 @@ public class EmployeeService implements com.bosskin.core.UserAccountSync {
         // Bước K: đổi phòng / chức vụ / bậc / quản lý → ghi mốc lịch sử công tác hiệu lực hôm nay
         jobHistoryService.recordIfChanged(e, before, userId);
         return toResponse(e);
-    }
-
-    @Transactional
-    @Override
-    public UserDTO.SyncEmployeesResponse syncMissingUserAccounts(Long companyId, String initialPassword) {
-        com.bosskin.core.PasswordPolicy.require(initialPassword);
-
-        Company company = companyRepository.findById(companyId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
-        List<Employee> employees = employeeRepository.findByCompanyId(companyId);
-        Role employeeRole = resolveEmployeeRole(companyId).orElse(null);
-
-        int createdCount = 0;
-        int linkedCount = 0;
-        int skippedCount = 0;
-
-        for (Employee employee : employees) {
-            String email = employee.getEmail();
-            // V22: email không theo đuôi công ty (NV tạo trước khi có quy tắc) → không tạo / đổi tài khoản
-            if (email == null || email.isBlank()
-                    || !com.bosskin.core.CompanyIdentity.emailMatches(company.getDomain(), email)) {
-                skippedCount++;
-                continue;
-            }
-
-            User userByEmployee = userRepository.findByEmployeeId(employee.getId()).orElse(null);
-            if (userByEmployee != null) {
-                boolean changed = false;
-                if (!email.equalsIgnoreCase(userByEmployee.getEmail())) {
-                    User sameEmail = userRepository.findByEmail(email).orElse(null);
-                    if (sameEmail != null && !sameEmail.getId().equals(userByEmployee.getId())) {
-                        skippedCount++;
-                        continue;
-                    }
-                    userByEmployee.setEmail(email);
-                    changed = true;
-                }
-                if (userByEmployee.getEmployeeId() == null ||
-                    !userByEmployee.getEmployeeId().equals(employee.getId())) {
-                    userByEmployee.setEmployeeId(employee.getId());
-                    changed = true;
-                }
-                if (!userByEmployee.isEnabled()) {
-                    userByEmployee.setEnabled(true);
-                    changed = true;
-                }
-                if (employeeRole != null && userByEmployee.getRoles().isEmpty()) {
-                    userByEmployee.getRoles().add(employeeRole);
-                    changed = true;
-                }
-                if (changed) {
-                    userRepository.save(userByEmployee);
-                }
-                linkedCount++;
-                continue;
-            }
-
-            User existing = userRepository.findByEmail(email).orElse(null);
-            if (existing != null) {
-                if (!existing.getCompany().getId().equals(companyId)) {
-                    skippedCount++;
-                    continue;
-                }
-                boolean changed = false;
-                if (existing.getEmployeeId() == null) {
-                    existing.setEmployeeId(employee.getId());
-                    changed = true;
-                } else if (!existing.getEmployeeId().equals(employee.getId())) {
-                    skippedCount++;
-                    continue;
-                }
-                if (!existing.isEnabled()) {
-                    existing.setEnabled(true);
-                    changed = true;
-                }
-                if (employeeRole != null && existing.getRoles().isEmpty()) {
-                    existing.getRoles().add(employeeRole);
-                    changed = true;
-                }
-                if (changed) {
-                    userRepository.save(existing);
-                }
-                linkedCount++;
-                continue;
-            }
-
-            User newUser = User.builder()
-                .email(email)
-                .password(passwordEncoder.encode(initialPassword))
-                .mustChangePassword(true)
-                .company(company)
-                .employeeId(employee.getId())
-                .enabled(true)
-                .build();
-            if (employeeRole != null) {
-                newUser.getRoles().add(employeeRole);
-            }
-            userRepository.save(newUser);
-            createdCount++;
-        }
-
-        return UserDTO.SyncEmployeesResponse.builder()
-            .createdCount(createdCount)
-            .linkedCount(linkedCount)
-            .skippedCount(skippedCount)
-            .totalEmployees(employees.size())
-            .build();
     }
 
     /** Gỡ thiết bị chấm công đã gắn (nhân viên đổi máy) — lần chấm sau tự gắn máy mới. */
