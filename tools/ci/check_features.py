@@ -42,7 +42,9 @@ for lang in ("vi", "en"):
 
 # Tính năng không có đường dẫn riêng vì được kiểm trong nghiệp vụ / job / cài đặt (V26 giai đoạn 2 gắn dần).
 BEHAVIOUR_ONLY = {"ATT_DEVICE", "ATT_NOSHIFT", "SHIFT_ADVANCED", "SHIFT_REMINDER", "PAY_TAX_INS", "PAY_EMPLOYER_COST",
-                  "HR_CONTRACT_ALERT", "HR_DOCUMENT_ALERT"}
+                  "HR_CONTRACT_ALERT", "HR_DOCUMENT_ALERT",
+                  # Cổng Excel chung ở lõi (/api/v1/excel/**): chặn bằng FeatureModule.excelGateFeature() + CompanyFeatures.excelAccessible, không bằng bảng đường dẫn
+                  "DATA_EXCEL"}
 used = {const[x] for x in re.findall(r'FeatureRoutes\.any\("[^"]*", (\w+)\)', module) if x in const}
 for code, _, _ in jf:
     if code not in used and code not in BEHAVIOUR_ONLY:
