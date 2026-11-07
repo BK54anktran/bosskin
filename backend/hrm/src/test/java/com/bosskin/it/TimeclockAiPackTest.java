@@ -617,7 +617,7 @@ class TimeclockAiPackTest extends IntegrationTest {
         apply(c.adminToken, pk).expectOk();
         long id = jdbc.queryForObject("SELECT id FROM timeclock_devices WHERE company_id = ? AND name = 'Máy đẩy header'", Long.class, c.id);
         String token = api.post(c.adminToken, "/api/v1/timeclock/devices/" + id + "/regenerate-token", Map.of()).expectOk().text("ingestToken");
-        api.put(c.adminToken, "/api/v1/timeclock/devices/" + id, Map.of("name", "Máy đẩy header", "active", true)).expectOk();
+        api.put(c.adminToken, "/api/v1/timeclock/devices/" + id, Map.of("name", "Máy đẩy header", "active", true, "acceptFrom", "2026-01-01")).expectOk();
 
         String body = "{\"events\":[{\"at\":\"2026-11-02T07:58:03+07:00\"}]}";
         var ok = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/public/timeclock/push")
