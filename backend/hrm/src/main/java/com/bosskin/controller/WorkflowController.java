@@ -1,5 +1,6 @@
 package com.bosskin.controller;
 
+import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.dto.DocumentDTO;
 import com.bosskin.dto.WorkflowDTO;
 import com.bosskin.entity.User;
@@ -176,7 +177,7 @@ public class WorkflowController {
     }
 
     @GetMapping("/files/{id}/link")
-    public DocumentDTO.Link fileLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
+    public StorageLinkDTO fileLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
         return requests.fileLink(user, id);
     }
 

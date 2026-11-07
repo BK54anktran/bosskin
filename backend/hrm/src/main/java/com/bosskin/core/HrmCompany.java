@@ -16,7 +16,7 @@ import java.util.Set;
  * tính các cờ "hiệu lực" (cài đặt bật VÀ tính năng của công ty còn bật) và cài đặt các điểm mở rộng của lõi (công tắc, phản hồi công ty).
  */
 @Component
-public class HrmCompany implements CompanySwitches, CompanyResponseExtras {
+public class HrmCompany implements CompanySwitches, CompanyResponseExtras, CompanyPurgeHook {
 
     private static volatile HrmCompanySettingsRepository repo;
 
@@ -113,5 +113,11 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras {
         Map<String, Object> m = new HashMap<>();
         m.put("selfAttendanceEnabled", of(companyId).isSelfAttendanceEnabled());
         return m;
+    }
+
+    /** Xoá dữ liệu công ty hết hạn: dòng công ty ở lại nên ẩn danh nốt toạ độ chấm công của công ty. */
+    @Override
+    public java.util.List<String> anonymizeSql(long companyId) {
+        return java.util.List.of("UPDATE `companies` SET `check_in_latitude` = NULL, `check_in_longitude` = NULL WHERE `id` = " + companyId);
     }
 }

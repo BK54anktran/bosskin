@@ -74,14 +74,6 @@ public class DocumentDTO {
         @Size(max = 500) private String note;
     }
 
-    /** Link ký tạm để xem / tải; {@code url} bắt đầu bằng "/" là đường dẫn trên chính backend. */
-    @Getter @AllArgsConstructor
-    public static class Link {
-        private String url;
-        private Instant expiresAt;
-        private String fileName;
-    }
-
     /** NV còn thiếu tài liệu bắt buộc (chưa có bản đã duyệt còn hạn). */
     @Getter @Builder
     public static class Missing {

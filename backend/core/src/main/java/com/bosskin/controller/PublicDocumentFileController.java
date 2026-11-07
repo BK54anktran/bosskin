@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Bước N — tải file tài liệu khi lưu cục bộ (dev / test). Không cần đăng nhập: quyền nằm ở token ký HMAC có hạn
- * do {@code GET /employee-documents/{id}/link} cấp (cùng cách presigned URL của S3).
+ * do API cấp link của module sở hữu tệp cấp (cùng cách presigned URL của S3).
  */
 @RestController
 @RequiredArgsConstructor

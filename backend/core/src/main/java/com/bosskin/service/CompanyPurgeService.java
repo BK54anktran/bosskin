@@ -1,5 +1,6 @@
 package com.bosskin.service;
 
+import com.bosskin.core.CompanyPurgeHook;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,7 +17,7 @@ import java.util.*;
  * <p>Không liệt kê bảng bằng tay (sẽ lỗi thời khi thêm bảng): đọc đồ thị khoá ngoại từ {@code information_schema} lúc chạy.
  * Bảng "thuộc công ty" = có cột {@code company_id}, hoặc có khoá ngoại tới một bảng thuộc công ty (đi tiếp theo từng tầng).
  * Xoá từ tầng sâu nhất lên (con trước, cha sau) để điều kiện chọn dòng còn tìm được cha; cả lượt chạy trong MỘT giao dịch với
- * kiểm tra khoá ngoại tạm tắt trong phiên đó (vì có vòng tham chiếu như users ↔ employees), lỗi giữa chừng → huỷ hết.
+ * kiểm tra khoá ngoại tạm tắt trong phiên đó (vì có vòng tham chiếu giữa các bảng, vd. tài khoản ↔ người), lỗi giữa chừng → huỷ hết.
  * Sau cùng dòng {@code companies} chỉ còn mã + đuôi email, mọi thông tin liên hệ bị xoá, {@code purged_at} được ghi.
  * Bảng dùng chung mọi công ty (permissions, tax_policies, flyway…) và đăng ký dùng thử không bị đụng ở đây.
  */
@@ -33,6 +34,7 @@ public class CompanyPurgeService {
 
     private final JdbcTemplate jdbc;
     private final DocumentStorageService storage;
+    private final java.util.List<CompanyPurgeHook> hooks;
 
     /** Câu DELETE theo thứ tự thực thi (tầng sâu trước) cho công ty {@code cid}; chỉ sinh câu lệnh, không chạy. */
     List<Map.Entry<String, String>> plan(long cid) {
@@ -82,7 +84,9 @@ public class CompanyPurgeService {
                 }
                 st.executeUpdate("DELETE FROM `trial_signups` WHERE `company_id` = " + companyId);
                 st.executeUpdate("UPDATE `companies` SET `name` = `code`, `logo` = NULL, `address` = NULL, `phone` = NULL, `email` = NULL, `signup_email` = NULL, " +
-                    "`check_in_latitude` = NULL, `check_in_longitude` = NULL, `active` = 0, `purged_at` = NOW(6) WHERE `id` = " + companyId);
+                    "`active` = 0, `purged_at` = NOW(6) WHERE `id` = " + companyId);
+                // Cột riêng của module trên dòng công ty (vd. vị trí chấm công) do module ẩn danh nốt
+                for (CompanyPurgeHook hook : hooks) for (String sql : hook.anonymizeSql(companyId)) st.executeUpdate(sql);
                 st.execute("SET FOREIGN_KEY_CHECKS = 1");
                 con.commit();
             } catch (SQLException | RuntimeException ex) {

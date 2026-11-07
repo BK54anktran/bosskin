@@ -9,20 +9,23 @@
 | [AuditLogController](#auditlogcontroller) | `/` | 2 |
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
 | [AccountController](#accountcontroller) | `/api/v1/profile` | 1 |
+| [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
 | [AuthController](#authcontroller) | `/` | 10 |
 | [CompanyController](#companycontroller) | `/admin/companies` | 6 |
 | [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
+| [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [RegionalSettingController](#regionalsettingcontroller) | `/api/v1/company/regional` | 2 |
 | [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
+| [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
+| [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [TwoFactorController](#twofactorcontroller) | `/` | 6 |
 | [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 10 |
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
 | [UserController](#usercontroller) | `/api/v1/users` | 10 |
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
-| [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
 | [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
 | [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 27 |
@@ -46,7 +49,6 @@
 | [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 10 |
 | [PieceController](#piececontroller) | `/api/v1/piece` | 14 |
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 11 |
-| [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
 | [SalaryGradeController](#salarygradecontroller) | `/api/v1/salary-grades` | 4 |
@@ -59,8 +61,6 @@
 | [TimeBandController](#timebandcontroller) | `/` | 5 |
 | [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 17 |
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
-| [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
-| [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
 | [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 20 |
@@ -91,6 +91,15 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | PATCH | `/api/v1/profile/password` | — | `changePassword` |
+
+## AdminRetentionController
+
+`backend/core/src/main/java/com/bosskin/controller/AdminRetentionController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/retention/preview` | SYSTEM_ADMIN | `preview` |
+| POST | `/admin/retention/run` | SYSTEM_ADMIN | `run` |
 
 ## AuthController
 
@@ -163,6 +172,14 @@
 | PUT | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `update` |
 | DELETE | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `delete` |
 
+## PublicDocumentFileController
+
+`backend/core/src/main/java/com/bosskin/controller/PublicDocumentFileController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/public/document-files` | — | `file` |
+
 ## RegionalSettingController
 
 `backend/core/src/main/java/com/bosskin/controller/RegionalSettingController.java`
@@ -197,6 +214,28 @@
 | PATCH | `/admin/system-admins/{id}/enabled` | SYSTEM_ADMIN | `enabled` |
 | POST | `/admin/system-admins/{id}/reset-password` | SYSTEM_ADMIN | `resetPassword` |
 | POST | `/admin/system-admins/{id}/reset-2fa` | SYSTEM_ADMIN | `reset2fa` |
+
+## TrialRequestController
+
+`backend/core/src/main/java/com/bosskin/controller/TrialRequestController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| POST | `/api/v1/public/trial-requests` | — | `submit` |
+| GET | `/admin/trial-requests` | SYSTEM_ADMIN | `list` |
+| GET | `/admin/trial-requests/count-new` | SYSTEM_ADMIN | `countNew` |
+| PATCH | `/admin/trial-requests/{id}` | SYSTEM_ADMIN | `update` |
+| GET | `/admin/trial-requests/export` | SYSTEM_ADMIN | `export` |
+
+## TrialSignupController
+
+`backend/core/src/main/java/com/bosskin/controller/TrialSignupController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/public/trial-signups/preview` | — | `preview` |
+| GET | `/api/v1/public/trial-signups/domain-check` | — | `domainCheck` |
+| POST | `/api/v1/public/trial-signups/activate` | — | `activate` |
 
 ## TwoFactorController
 
@@ -263,15 +302,6 @@
 | GET | `/admin/logs` | SYSTEM_ADMIN | `tail` |
 | GET | `/admin/logs/files` | SYSTEM_ADMIN | `files` |
 | GET | `/admin/logs/download` | SYSTEM_ADMIN | `download` |
-
-## AdminRetentionController
-
-`backend/hrm/src/main/java/com/bosskin/controller/AdminRetentionController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/retention/preview` | SYSTEM_ADMIN | `preview` |
-| POST | `/admin/retention/run` | SYSTEM_ADMIN | `run` |
 
 ## AdminStatsController
 
@@ -638,14 +668,6 @@
 | PATCH | `/api/v1/profile/notification-settings` | — | `updateNotificationSettings` |
 | POST | `/api/v1/profile/notification-settings/test` | — | `sendTestNotification` |
 
-## PublicDocumentFileController
-
-`backend/hrm/src/main/java/com/bosskin/controller/PublicDocumentFileController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/public/document-files` | — | `file` |
-
 ## ReportController
 
 `backend/hrm/src/main/java/com/bosskin/controller/ReportController.java`
@@ -812,28 +834,6 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | POST | `/api/v1/public/timeclock/push` | — | `push` |
-
-## TrialRequestController
-
-`backend/hrm/src/main/java/com/bosskin/controller/TrialRequestController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| POST | `/api/v1/public/trial-requests` | — | `submit` |
-| GET | `/admin/trial-requests` | SYSTEM_ADMIN | `list` |
-| GET | `/admin/trial-requests/count-new` | SYSTEM_ADMIN | `countNew` |
-| PATCH | `/admin/trial-requests/{id}` | SYSTEM_ADMIN | `update` |
-| GET | `/admin/trial-requests/export` | SYSTEM_ADMIN | `export` |
-
-## TrialSignupController
-
-`backend/hrm/src/main/java/com/bosskin/controller/TrialSignupController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/public/trial-signups/preview` | — | `preview` |
-| GET | `/api/v1/public/trial-signups/domain-check` | — | `domainCheck` |
-| POST | `/api/v1/public/trial-signups/activate` | — | `activate` |
 
 ## WorkCalendarController
 
