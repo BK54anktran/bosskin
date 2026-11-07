@@ -13,13 +13,13 @@ mỗi app có **mã nguồn FE độc lập** và **triển khai riêng**.
 ## Cấu trúc FE đích
 ```
 packages/bosskin_core/   phần dùng chung (đăng nhập, API, theme, l10n, phân quyền, widget chung, utils chung)
-frontend/                app Nhân sự (giữ tên cũ để CI / triển khai hiện tại không vỡ)
+apps/hrm/                app Nhân sự (giữ tên cũ để CI / triển khai hiện tại không vỡ)
 apps/sales|warehouse|accounting/   app mới, mỗi app một pubspec.yaml, main.dart, router
 ```
 App nào cũng phụ thuộc `bosskin_core` bằng `path`. Sửa `bosskin_core` thì CI build mọi app; sửa một app thì CI chỉ build app đó (`paths:`).
 
 ## Hiện trạng (đo ngày 07/11/2026)
-- `frontend/lib`: core 42 file, data 67, widgets 37, screens 97, `l10n` (arb + sinh `AppLocalizations`).
+- `apps/hrm/lib`: core 42 file, data 67, widgets 37, screens 97, `l10n` (arb + sinh `AppLocalizations`).
 - Phân tầng sạch: `core`, `data`, `widgets`, `l10n` **không** import `screens` → tách được mà không phải gỡ vòng phụ thuộc.
 - 184 file dùng import tương đối, 106 file import `package:bosskin/l10n/...` → khi chuyển phải viết lại import (làm bằng script).
 
@@ -67,7 +67,7 @@ Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, kh
 
 ## Giai đoạn 1 — Tách `packages/bosskin_core` (FE, không đổi hành vi) — **ĐÃ LÀM 07/11/2026 trên `dev`** (63 file; xem `tools/frontend/split_core.py`; analyze = đường cơ sở, 48 test xanh, build web + ảnh đối chiếu đạt)
 1. Chốt danh sách file vào lõi (xem "Phân loại"); các file lẫn (vừa chung vừa Nhân sự) chia đôi trước: ví dụ `nav_menu`/`nav_access` → khung chung + mục Nhân sự, `permission_labels` → nhãn chung + nhãn nhóm quyền Nhân sự.
-2. Tạo `packages/bosskin_core/pubspec.yaml` (phụ thuộc: flutter, riverpod, go_router, dio, secure_storage, shared_preferences, intl, flutter_localizations, firebase_*…), `frontend/pubspec.yaml` thêm `bosskin_core: path: ../packages/bosskin_core`.
+2. Tạo `packages/bosskin_core/pubspec.yaml` (phụ thuộc: flutter, riverpod, go_router, dio, secure_storage, shared_preferences, intl, flutter_localizations, firebase_*…), `apps/hrm/pubspec.yaml` thêm `bosskin_core: path: ../packages/bosskin_core`.
 3. Di chuyển bằng script (`git mv`, giữ lịch sử), viết lại import: `package:bosskin/...` → `package:bosskin_core/...`, import tương đối băng qua ranh giới → import package. Script chạy lại được (idempotent) và có chế độ `--check`.
 4. L10n: chuỗi chung sang lõi; app Nhân sự giữ `.arb` của mình và gộp delegate lúc chạy (kiểm tra `flutter gen-l10n` ở cả hai nơi; test `error_translations_test` đổi chỗ theo).
 5. CI: `frontend-build.yml` thêm `packages/**` vào `paths`; `check_vi_literals.py` quét cả `packages/`, baseline giữ nguyên.
@@ -114,3 +114,7 @@ Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, kh
 1. Ngoài Bán hàng, thứ tự làm tiếp: Kho → Kế toán (đề xuất).
 2. Tên subdomain từng app (`sales.`, `kho.`, `ketoan.`?).
 3. ~~APK riêng cho từng app~~ — chủ dự án chốt 07/11/2026: **chỉ làm web**, APK/app di động để sau, chỉ làm khi chủ dự án nói rõ đến "app" (CLAUDE.md quy tắc 9).
+
+## Đổi tên thư mục `frontend/` → `apps/hrm/` (07/11/2026, theo yêu cầu chủ dự án)
+- App Nhân sự nay ở `apps/hrm/` (cùng chỗ với các app sau: `apps/sales`, `apps/warehouse`…); gói dùng chung vẫn `packages/bosskin_core`. Tên workflow `frontend-build.yml` giữ nguyên.
+- **Khi đưa lên `main`/triển khai:** project Vibe Host **Web** hiện lấy mã từ thư mục `frontend/` (Dockerfile ở `frontend/Dockerfile`). Sau khi gộp phải đổi đường dẫn gốc / Dockerfile của project đó sang `apps/hrm` (làm ở bảng điều khiển Vibe Host, rồi mới redeploy); chưa đổi thì build Web sẽ không tìm thấy thư mục. Gói web CI (`bosskin-web.tar.gz`) không đổi.

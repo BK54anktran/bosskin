@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mọi mã lỗi backend ("error.module.reason") phải có bản dịch vi + en trong packages/bosskin_core/lib/core/utils/error_utils.dart.
 
-Cùng quy tắc với frontend/test/error_translations_test.dart (chạy khi frontend đổi); script này chạy ở CI
+Cùng quy tắc với apps/hrm/test/error_translations_test.dart (chạy khi frontend đổi); script này chạy ở CI
 backend để bắt trường hợp thêm mã lỗi mới mà quên bản dịch. Tra theo tiền tố như error_utils (error.a.b.c → error.a.b).
 
   python3 tools/ci/check_error_keys.py

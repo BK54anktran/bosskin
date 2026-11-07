@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chặn chuỗi tiếng Việt viết cứng trong code Flutter (frontend/lib/**/*.dart).
+"""Chặn chuỗi tiếng Việt viết cứng trong code Flutter (apps/hrm/lib/**/*.dart).
 
 Chữ hiển thị phải đi qua l10n (app_vi.arb / app_en.arb); mã lỗi backend dịch ở error_utils.dart.
 Code cũ còn chuỗi cứng được ghi trong baseline (số chuỗi theo từng file): CI fail khi một file
@@ -15,7 +15,7 @@ import re
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-LIB = os.path.join(ROOT, 'frontend', 'lib')
+LIB = os.path.join(ROOT, 'apps', 'hrm', 'lib')
 CORE_LIB = os.path.join(ROOT, 'packages', 'bosskin_core', 'lib')   # phần dùng chung (tách 11/2026)
 LIBS = [LIB, CORE_LIB]
 BASELINE = os.path.join(os.path.dirname(__file__), 'vi_literals_baseline.json')

@@ -3,13 +3,13 @@
 /backend/.mvn/
 
 # Frontend build outputs
-/frontend/build/
-/frontend/.dart_tool/
-/frontend/.flutter-plugins
-/frontend/.flutter-plugins-dependencies
-/frontend/.packages
-/frontend/.pub/
-/frontend/.pub-cache/
+/apps/hrm/build/
+/apps/hrm/.dart_tool/
+/apps/hrm/.flutter-plugins
+/apps/hrm/.flutter-plugins-dependencies
+/apps/hrm/.packages
+/apps/hrm/.pub/
+/apps/hrm/.pub-cache/
 
 # Flutter/IDE generated files
 **/app.*.symbols
@@ -30,7 +30,7 @@
 !.env.example
 **/. env
 backend/.env
-frontend/.env
+apps/hrm/.env
 
 # Backend build outputs (gradle)
 /backend/.gradle/

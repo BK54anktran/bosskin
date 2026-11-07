@@ -1,5 +1,5 @@
 {
-  "frontend/lib/presentation/screens/admin/admin_dashboard_screen.dart": 1,
+  "apps/hrm/lib/presentation/screens/admin/admin_dashboard_screen.dart": 1,
   "packages/bosskin_core/lib/core/localization/language_service.dart": 1,
   "packages/bosskin_core/lib/core/utils/text_utils.dart": 1
 }

@@ -30,7 +30,7 @@ tools/mobile-audit/run.sh reload   # sau khi sửa Dart
 
 ## Chụp một luồng màn hình (desktop / tuỳ cỡ)
 `python3 tools/mobile-audit/shot_flow.py admin@th.vn 'mật-khẩu' --size 1280x800 --out /tmp/shots --click "Tiếp tục thiết lập" --click "Từng dòng"`
-(cần web đang chạy ở cổng 3000 — `run.sh up` hoặc `flutter build web` + `python3 -m http.server 3000 -d frontend/build/web`). Ảnh `a0.png` = sau đăng nhập, `a1.png`… = sau mỗi `--click`.
+(cần web đang chạy ở cổng 3000 — `run.sh up` hoặc `flutter build web` + `python3 -m http.server 3000 -d apps/hrm/build/web`). Ảnh `a0.png` = sau đăng nhập, `a1.png`… = sau mỗi `--click`.
 Nhãn phải khớp nguyên văn nhãn trợ năng; bấm vào mục ở thanh bên nếu nhãn trùng thì dùng toạ độ (sửa script).
 
 ## Chụp một luồng theo bước (desktop + điện thoại): `flow.js`

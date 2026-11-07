@@ -14,7 +14,7 @@ if [ -x /opt/fl/flutter/bin/flutter ]; then
   export PATH=/opt/fl/flutter/bin:$PATH
   flutter config --no-analytics >/dev/null 2>&1
   flutter precache --web >/dev/null 2>&1 || echo "flutter precache lỗi (tiếp tục)"
-  (cd /home/user/bosskin/frontend && flutter pub get >/dev/null 2>&1) || echo "flutter pub get lỗi (tiếp tục)"
+  (cd /home/user/bosskin/apps/hrm && flutter pub get >/dev/null 2>&1) || echo "flutter pub get lỗi (tiếp tục)"
 fi
 # Docker daemon cho Testcontainers (mvn verify)
 if command -v dockerd >/dev/null && ! docker info >/dev/null 2>&1; then

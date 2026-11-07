@@ -22,7 +22,7 @@ from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 JAVA = os.path.join(ROOT, 'backend/src/main/java/com/bosskin')
-DART = os.path.join(ROOT, 'frontend/lib')
+DART = os.path.join(ROOT, 'apps/hrm/lib')
 DART_CORE = os.path.join(ROOT, 'packages/bosskin_core/lib')   # phần dùng chung (tách 11/2026)
 MIG = os.path.join(ROOT, 'backend/src/main/resources/db/migration')
 OUT = os.path.join(ROOT, 'docs/he-thong')

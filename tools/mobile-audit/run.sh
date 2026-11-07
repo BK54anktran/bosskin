@@ -32,14 +32,14 @@ up() {
   fi
   # Flutter web (debug, có hot reload qua fifo)
   rm -f $W/fl.in; mkfifo $W/fl.in
-  (cd "$ROOT/frontend" && nohup bash -c "exec 3<>$W/fl.in; $FL run -d web-server --web-port=3000 --web-hostname=127.0.0.1 --dart-define=API_HOST=http://127.0.0.1:8080 <&3" > $W/fl.log 2>&1 &)
+  (cd "$ROOT/apps/hrm" && nohup bash -c "exec 3<>$W/fl.in; $FL run -d web-server --web-port=3000 --web-hostname=127.0.0.1 --dart-define=API_HOST=http://127.0.0.1:8080 <&3" > $W/fl.log 2>&1 &)
   for i in $(seq 1 90); do curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/ | grep -q 200 && break; sleep 5; done
   echo "Sẵn sàng: http://127.0.0.1:3000 (log trong $W)"
 }
 
 crawl() {
   cd "$ROOT/tools/mobile-audit"
-  # Muốn thấy dòng RenderFlex overflowed kèm vị trí: thêm TẠM vào frontend/lib/main.dart
+  # Muốn thấy dòng RenderFlex overflowed kèm vị trí: thêm TẠM vào apps/hrm/lib/main.dart
   #   FlutterError.presentError = (d) => FlutterError.dumpErrorToConsole(d, forceReport: true);   // KHÔNG commit
   NODE_PATH=$(npm root -g) TAG="${TAG:-run}" node crawl.js
   node -e "const r=require('./report-${TAG:-run}.json');const m={};for(const x of r)for(const i of x.issues||[]){const o=(i.match(/overflowed by [\d.]+ pixels on the \w+/)||[])[0];const l=(i.match(/lib\/[^ ]+dart:\d+:\d+/)||[])[0];if(o)(m[o+' @ '+l]=1)}console.log(Object.keys(m).join('\n')||'Không có lỗi tràn layout')"
