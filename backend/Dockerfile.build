@@ -7,6 +7,9 @@ COPY core/pom.xml ./core/pom.xml
 COPY core/src ./core/src
 COPY hrm/pom.xml ./hrm/pom.xml
 COPY hrm/src ./hrm/src
+COPY warehouse/pom.xml ./warehouse/pom.xml
+COPY warehouse/src ./warehouse/src
+COPY app/pom.xml ./app/pom.xml
 # Một bước duy nhất, không chạy dependency:go-offline: nền tảng không giữ cache lớp giữa các lượt build nên bước đó
 # chỉ tải thừa (mọi plugin của mọi phase, ~3 phút) và làm build vượt giới hạn chờ khi mạng chậm.
 # Tải đứt giữa chừng → thử lại đúng một lần (phần đã tải nằm sẵn trong ~/.m2 của lớp này).
@@ -16,7 +19,7 @@ FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 # Chạy bằng user thường; thư mục dữ liệu cho tài liệu nhân sự (DOCUMENTS_STORAGE=local) và cache ô bản đồ
 RUN addgroup -S app && adduser -S app -G app && mkdir -p /data/documents /data/map-tiles && chown -R app:app /data
-COPY --from=build /app/hrm/target/*.jar app.jar
+COPY --from=build /app/app/target/bosskin-1.0.0.jar app.jar
 COPY docker/entrypoint.sh /app/entrypoint.sh
 USER app
 ENV PORT=8080 \

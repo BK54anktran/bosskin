@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.bosskin</groupId>
+    <artifactId>bosskin-parent</artifactId>
+    <version>1.0.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <!-- Lắp ráp các module thành MỘT file chạy được (bosskin-1.0.0.jar). Không có mã nguồn riêng: main class nằm ở bosskin-hrm.
+       Thêm module mới = thêm một dependency ở đây. Mọi module luôn đóng gói chung một jar (migration Flyway là một dãy chung). -->
+  <artifactId>bosskin</artifactId>
+  <name>bosskin</name>
+  <description>BossKin - gói chạy được (core + hrm + warehouse)</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.bosskin</groupId>
+      <artifactId>bosskin-hrm</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.bosskin</groupId>
+      <artifactId>bosskin-warehouse</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.bosskin.BosskinApplication</mainClass>
+          <excludes>
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

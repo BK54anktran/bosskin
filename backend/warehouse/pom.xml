@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.bosskin</groupId>
+    <artifactId>bosskin-parent</artifactId>
+    <version>1.0.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>bosskin-warehouse</artifactId>
+  <name>bosskin-warehouse</name>
+  <description>Module Kho (WAREHOUSE) - bản khung: chỉ khai báo module, nghiệp vụ kho làm ở các bước sau (docs/thiet-ke/kho.md)</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.bosskin</groupId>
+      <artifactId>bosskin-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

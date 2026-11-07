@@ -1,6 +1,6 @@
 # Module Kho (WAREHOUSE) — thiết kế đợt 1 (dự thảo 07/11/2026, nhánh `dev`)
 
-Trạng thái: **dự thảo, chờ chủ dự án chốt các câu hỏi ở mục 9**; chưa có code. Nằm trong hệ sinh thái nhiều app dùng chung tài khoản
+Trạng thái: **dự thảo, chờ chủ dự án chốt các câu hỏi ở mục 9**. Đã làm (07/11/2026, theo yêu cầu thử triển khai): bước 0 (`backend/app` lắp ráp jar), module `backend/warehouse` BẢN KHUNG (chỉ `WarehouseFeatureModule`: module `WAREHOUSE`, mặc định tắt, chưa có bảng / API / quyền) và app `apps/warehouse` BẢN KHUNG (đăng nhập dùng chung `LoginScreen` ở `bosskin_core` + một màn hình xác nhận đã đăng nhập, công ty chưa bật Kho → `ModuleNotActivated`). Nghiệp vụ kho (mục 2–5) chưa làm. Nằm trong hệ sinh thái nhiều app dùng chung tài khoản
 (`docs/thiet-ke/he-sinh-thai.md`): module thứ hai sau Nhân sự, làm trước Bán hàng và Kế toán vì danh mục hàng + số tồn là nền chung.
 
 ## 1. Mục tiêu và phạm vi đợt 1
