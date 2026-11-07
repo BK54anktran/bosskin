@@ -44,3 +44,73 @@ App nào cũng phụ thuộc `bosskin_core` bằng `path`. Sửa `bosskin_core` 
 ## Việc cần chốt sau
 - Danh mục dùng chung (khách hàng, nhà cung cấp, sản phẩm) nằm ở lõi backend.
 - Quy tắc CLAUDE.md (mục "Stack", "Cấu trúc thư mục", CI) cập nhật sau bước 1.
+
+---
+
+# Kế hoạch sửa BossKin hiện tại (07/11/2026)
+
+Nguyên tắc: **BossKin Nhân sự chạy bình thường suốt quá trình** — người dùng thử không thấy khác gì, không đổi API, không đổi giao diện, không migration phá cột.
+Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, không viết lại; xong giai đoạn nào thì build + test xanh và dừng lại được ở đó.
+
+## Hiện trạng cần xử lý
+- FE: một app, `core`/`data`/`widgets`/`l10n` không phụ thuộc ngược vào `screens` (đã đo) → tách an toàn.
+  Nhưng `nav_menu`, `nav_access`, `permission_labels`, `app_shell`, router đang biết toàn bộ menu / màn Nhân sự.
+- BE: tổ chức theo **tầng** (service 159, repository 69, entity 69, controller 55, dto 39), không theo module. Không đụng vào; app mới đi theo gói riêng.
+  Chỗ chặn thêm app: danh mục tính năng (`core/CompanyFeatures`, `core/FeatureRoutes`, CI `check_features.py`) và danh mục quyền / nhóm quyền đang là danh sách duy nhất cho Nhân sự.
+- CI / triển khai: một workflow `frontend-build.yml`, một gói web `bosskin-web.tar.gz`, một project Vibe Host Web.
+
+## Giai đoạn 0 — Chuẩn bị an toàn (không đổi code chạy)
+- Chốt "đường cơ sở": `flutter analyze` + `flutter test` + build web của `dev` xanh; ghi lại số cảnh báo hiện có và baseline `vi_literals`.
+- Bộ ảnh đối chiếu: chụp 390×844 và 1280×800 các màn chính (đăng nhập, Tổng quan, Chấm công, Lương, Phân quyền, Cài đặt) trước khi tách; sau mỗi giai đoạn chụp lại và so — phải giống hệt.
+- Nhánh: tất cả ở `dev`; không đưa lên `release` / `main` cho tới khi chủ dự án thử trên `dev` và đồng ý (quy tắc 1b, 1c).
+- Tiêu chí dừng: bất kỳ bước nào làm CI đỏ hoặc ảnh đối chiếu khác → quay lại commit trước, không vá chồng.
+
+## Giai đoạn 1 — Tách `packages/bosskin_core` (FE, không đổi hành vi)
+1. Chốt danh sách file vào lõi (xem "Phân loại"); các file lẫn (vừa chung vừa Nhân sự) chia đôi trước: ví dụ `nav_menu`/`nav_access` → khung chung + mục Nhân sự, `permission_labels` → nhãn chung + nhãn nhóm quyền Nhân sự.
+2. Tạo `packages/bosskin_core/pubspec.yaml` (phụ thuộc: flutter, riverpod, go_router, dio, secure_storage, shared_preferences, intl, flutter_localizations, firebase_*…), `frontend/pubspec.yaml` thêm `bosskin_core: path: ../packages/bosskin_core`.
+3. Di chuyển bằng script (`git mv`, giữ lịch sử), viết lại import: `package:bosskin/...` → `package:bosskin_core/...`, import tương đối băng qua ranh giới → import package. Script chạy lại được (idempotent) và có chế độ `--check`.
+4. L10n: chuỗi chung sang lõi; app Nhân sự giữ `.arb` của mình và gộp delegate lúc chạy (kiểm tra `flutter gen-l10n` ở cả hai nơi; test `error_translations_test` đổi chỗ theo).
+5. CI: `frontend-build.yml` thêm `packages/**` vào `paths`; `check_vi_literals.py` quét cả `packages/`, baseline giữ nguyên.
+6. Kiểm: analyze + test + build web + so ảnh. Android: `flutter build apk` thử một lần (chạy tay, tích `apk`) vì package path có thể ảnh hưởng plugin native.
+- Rủi ro chính: import hàng trăm file, `part`/`export` lẫn, file có điều kiện `_web/_io/_stub` (giữ nguyên cặp file khi chuyển), `AppLocalizations` sinh mã. Giảm rủi ro: chuyển theo từng lát (config/theme → utils → services → models → widgets), mỗi lát một commit xanh.
+
+## Giai đoạn 2 — Khung app có thể cắm module (FE)
+- Định nghĩa trong lõi một "hợp đồng module": `AppModule { id, featureCode, menu items (nhãn l10n, icon, route, quyền cần), routes }`.
+  App Nhân sự đăng ký các module hiện có bằng hợp đồng này (menu / route đang viết cứng chuyển dần sang khai báo, không đổi thứ tự / hiển thị).
+- `app_shell`, `app_drawer`, router của lõi nhận danh sách module từ app. Menu vẫn lọc theo `AuthUser.hasFeature` + quyền như hiện nay.
+- Kiểm: `grouped_nav_test`, `nav_access_test` giữ nguyên kết quả; ảnh đối chiếu menu desktop + điện thoại giống hệt.
+
+## Giai đoạn 3 — Backend: chuẩn bị chỗ cho app mới (không đổi hành vi Nhân sự)
+- Gói code mới theo module: `com.bosskin.sales.*`, `warehouse.*`, `accounting.*` (controller/service/entity/repository/dto trong từng gói). Không di chuyển code Nhân sự.
+- Danh mục tính năng / quyền: thêm tính năng `SALES`, `WAREHOUSE`, `ACCOUNTING` (mặc định TẮT cho mọi công ty) vào `CompanyFeatures`; `FeatureRoutes` thêm `/api/v1/sales/**`… ; nhãn vi / en; nhóm quyền mới. CI `check_features.py` giữ xanh.
+- Migration chỉ **thêm** (bảng mới, quyền mới), số tiếp `V74+`; không đổi bảng cũ. Danh mục dùng chung (khách hàng, nhà cung cấp, sản phẩm) tạo ở lõi BE (`partners`, `products`), có `company_id`, xoá mềm, quyền riêng.
+- Không có API nào của Nhân sự thay đổi → app / bản APK cũ vẫn chạy.
+- Kiểm: toàn bộ test BE hiện có xanh (CI), thêm test "tính năng mới tắt → 403 `error.company.feature_disabled`".
+
+## Giai đoạn 4 — App thứ hai (Bán hàng, bản tối thiểu) để chứng minh kiến trúc
+- `apps/sales/` dùng `bosskin_core`: đăng nhập (riêng từng app, cùng tài khoản), khung menu theo module, màn đầu tiên (khách hàng / sản phẩm).
+- Phạm vi: chỉ đủ để chạy qua toàn đường ống (đăng nhập → quyền → API → hiển thị) — chưa cần nghiệp vụ đầy đủ.
+- UI mới → quy trình duyệt ảnh trước khi commit như mọi thay đổi giao diện (quy tắc 7).
+
+## Giai đoạn 5 — CI & triển khai theo từng app
+- Tách workflow: `frontend-build.yml` (Nhân sự) giữ tên; thêm workflow cho từng app với `paths` riêng (`apps/<tên>/**` + `packages/**`). Sửa lõi → build mọi app.
+- Mỗi app một gói web đăng release riêng (`bosskin-<app>-web.tar.gz`), một Dockerfile lấy gói đó, một project Vibe Host, một subdomain; `API_HOST` chung.
+- Triển khai vẫn theo CLAUDE.md quy tắc 2b/2c: từ `main`, CI xanh, buổi tối, khi chủ dự án yêu cầu. App mới triển khai lần đầu không ảnh hưởng người dùng Nhân sự.
+- Cập nhật `docs/runbook.md` + `CLAUDE.md` (Stack / Cấu trúc thư mục / Vận hành).
+
+## Mức độ rủi ro & cách quay lại
+| Giai đoạn | Ảnh hưởng người dùng | Quay lại |
+|---|---|---|
+| 0 | Không | — |
+| 1 | Không (chỉ đổi chỗ code) | `git revert` cụm commit; chưa lên `main` nên prod không dính |
+| 2 | Không (menu giống hệt) | revert |
+| 3 | Không (chỉ thêm, tính năng tắt) | revert; migration chỉ thêm nên không cần khôi phục DB |
+| 4–5 | Chỉ app mới | tắt tính năng theo công ty / không triển khai |
+
+## Thứ tự đề xuất & khối lượng ước tính
+1 → 2 → 3 (song song được với 2) → 4 → 5. Giai đoạn 1 là nặng nhất (nhiều file, cần Flutter SDK để kiểm; máy cloud hiện không có → dựa CI `dev` hoặc chạy trên máy dev của chủ dự án).
+
+## Việc chủ dự án cần quyết
+1. Ngoài Bán hàng, thứ tự làm tiếp: Kho → Kế toán (đề xuất).
+2. Tên subdomain từng app (`sales.`, `kho.`, `ketoan.`?).
+3. Có đóng gói APK riêng cho từng app không, hay chỉ web ở giai đoạn đầu (đề xuất: chỉ web).
