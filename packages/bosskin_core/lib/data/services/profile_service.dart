@@ -23,28 +23,15 @@ class ProfileService {
     );
   }
 
+  /// [extra]: trường cài đặt của module (nhân sự: nhắc ca, báo vắng…) gửi nguyên văn; lõi chỉ biết token + công tắc theo loại.
   Future<void> updateNotificationSettings({
     required String? fcmToken,
-    required int? shiftReminderMinutes,
-    int? checkInOutNotifMinutes,
-    bool? lateAlert,
-    bool? earlyLeaveAlert,
-    bool? absentAlert,
-    int? absentMinutes,
-    bool? missedCheckoutAlert,
-    int? missedCheckoutMinutes,
+    Map<String, dynamic> extra = const {},
     Map<String, bool>? categories,
   }) async {
     await _dio.patch('/profile/notification-settings', data: {
       'fcmToken': fcmToken,
-      'shiftReminderMinutes': shiftReminderMinutes,
-      'checkInOutNotifMinutes': checkInOutNotifMinutes,
-      if (lateAlert != null) 'lateAlert': lateAlert,
-      if (earlyLeaveAlert != null) 'earlyLeaveAlert': earlyLeaveAlert,
-      if (absentAlert != null) 'absentAlert': absentAlert,
-      if (absentMinutes != null) 'absentMinutes': absentMinutes,
-      if (missedCheckoutAlert != null) 'missedCheckoutAlert': missedCheckoutAlert,
-      if (missedCheckoutMinutes != null) 'missedCheckoutMinutes': missedCheckoutMinutes,
+      ...extra,
       if (categories != null) 'categories': categories,
     });
   }
@@ -60,61 +47,32 @@ class ProfileService {
   }
 }
 
-/// Cài đặt thông báo của tài khoản — lưu ở máy chủ, dùng chung mọi thiết bị.
+/// Cài đặt thông báo của tài khoản — lưu ở máy chủ, dùng chung mọi thiết bị. Trường riêng của module nằm trong [raw].
 class NotificationSettings {
   final bool enabled;
   final int deviceCount;
-  final int? shiftReminderMinutes;
-  final int? checkInOutNotifMinutes;
-  final bool lateAlert;
-  final bool earlyLeaveAlert;
-
-  /// Báo vắng: bật + số phút chờ sau giờ vào ca (mặc định 15).
-  final bool absentAlert;
-  final int absentMinutes;
-
-  /// Báo quên check-out: bật + số phút chờ sau giờ ra ca (mặc định 15).
-  final bool missedCheckoutAlert;
-  final int missedCheckoutMinutes;
-
-  /// Có nhân viên quản lý trực tiếp → hiện mục báo đi trễ / về sớm.
-  final bool manager;
 
   /// Bật / tắt theo loại thông báo, và mục nào được hiện (đủ quyền + tính năng công ty đang bật).
   final Map<String, bool> categories;
   final Map<String, bool> available;
 
+  /// Toàn bộ JSON máy chủ trả (module đọc trường của mình từ đây).
+  final Map<String, dynamic> raw;
+
   const NotificationSettings({
     required this.enabled,
     this.deviceCount = 0,
-    this.shiftReminderMinutes,
-    this.checkInOutNotifMinutes,
-    this.lateAlert = false,
-    this.earlyLeaveAlert = false,
-    this.absentAlert = false,
-    this.absentMinutes = 15,
-    this.missedCheckoutAlert = false,
-    this.missedCheckoutMinutes = 15,
-    this.manager = false,
     this.categories = const {},
     this.available = const {},
+    this.raw = const {},
   });
 
-  factory NotificationSettings.fromJson(Map<String, dynamic> j) =>
-      NotificationSettings(
+  factory NotificationSettings.fromJson(Map<String, dynamic> j) => NotificationSettings(
         enabled: j['enabled'] as bool? ?? false,
         deviceCount: (j['deviceCount'] as num?)?.toInt() ?? 0,
-        shiftReminderMinutes: (j['shiftReminderMinutes'] as num?)?.toInt(),
-        checkInOutNotifMinutes: (j['checkInOutNotifMinutes'] as num?)?.toInt(),
-        lateAlert: j['lateAlert'] as bool? ?? false,
-        earlyLeaveAlert: j['earlyLeaveAlert'] as bool? ?? false,
-        absentAlert: j['absentAlert'] as bool? ?? false,
-        absentMinutes: (j['absentMinutes'] as num?)?.toInt() ?? 15,
-        missedCheckoutAlert: j['missedCheckoutAlert'] as bool? ?? false,
-        missedCheckoutMinutes: (j['missedCheckoutMinutes'] as num?)?.toInt() ?? 15,
-        manager: j['manager'] as bool? ?? false,
         categories: _boolMap(j['categories']),
         available: _boolMap(j['available']),
+        raw: j,
       );
 
   static Map<String, bool> _boolMap(dynamic v) =>

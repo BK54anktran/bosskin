@@ -1,3 +1,4 @@
+import 'package:bosskin/data/services/hrm_notification_settings.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
@@ -120,7 +121,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
       final shift = _shiftEnabled ? _shiftMinutes : null;
       final inOut = _checkInOutEnabled ? _checkInOutMinutes : null;
       if (!_wantsPush) {
-        await NotificationService.instance.saveSettingsOnly(
+        await saveHrmNotificationSettings(
           shiftReminderMinutes: null,
           checkInOutNotifMinutes: null,
           lateAlert: false,
@@ -139,7 +140,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           if (mounted) _snack(s.notificationPermissionDeniedWeb);
           return;
         }
-        await NotificationService.instance.registerToken(
+        await registerHrmNotificationToken(
           shiftReminderMinutes: shift,
           checkInOutNotifMinutes: inOut,
           lateAlert: _lateAlert,
@@ -177,7 +178,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         if (mounted) _snack(s.notificationTestNoDevice);
         return;
       }
-      await NotificationService.instance.registerToken(
+      await registerHrmNotificationToken(
         shiftReminderMinutes: _shiftEnabled ? _shiftMinutes : null,
         checkInOutNotifMinutes: _checkInOutEnabled ? _checkInOutMinutes : null,
         lateAlert: _lateAlert,

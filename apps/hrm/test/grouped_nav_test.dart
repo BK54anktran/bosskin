@@ -1,3 +1,4 @@
+import 'package:bosskin/core/constants/hrm_routes.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin/core/navigation/nav_menu.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
@@ -30,7 +31,7 @@ void main() {
         email: 'nv@x.test', token: 't', type: UserType.company, employeeId: 7,
         permissions: {'ATTENDANCE_SELF', 'LEAVE_VIEW', 'DASHBOARD_VIEW'}));
     final visited = <String>[];
-    await tester.pumpWidget(host(AppRoutes.checkInOut, visited));
+    await tester.pumpWidget(host(HrmRoutes.checkInOut, visited));
     await tester.pumpAndSettle();
 
     expect(find.text('CỦA TÔI'), findsOneWidget);
@@ -40,7 +41,7 @@ void main() {
     expect(find.text('Bảng lương'), findsNothing);
 
     await tester.tap(find.text('Nghỉ phép'));
-    expect(visited, [AppRoutes.leaves]);
+    expect(visited, [HrmRoutes.leaves]);
   });
 
   testWidgets('thu gọn nhóm bằng tiêu đề, nhớ trạng thái; nhóm chứa màn đang mở không thu gọn', (tester) async {
@@ -58,7 +59,7 @@ void main() {
     expect(prefs.getStringList('nav_collapsed_groups'), contains('hr'));
 
     // Mở màn Nhân viên → nhóm Nhân sự tự mở dù đã thu gọn
-    await tester.pumpWidget(host(AppRoutes.employees, []));
+    await tester.pumpWidget(host(HrmRoutes.employees, []));
     await tester.pumpAndSettle();
     expect(find.text('Nhân viên'), findsOneWidget);
 

@@ -4076,5 +4076,31 @@
   "departmentUseCompany": "Theo phòng cha / công ty",
   "departmentAttendanceSettings": "Đặt riêng chấm công cho phòng ban",
   "appModulesTitle": "Module",
-  "auditActCompanyAppModules": "Đổi module công ty"
+  "auditActCompanyAppModules": "Đổi module công ty",
+  "attendance": "Chấm công",
+  "checkInOut": "Check-in / Check-out",
+  "close": "Đóng",
+  "adminStatsMonth": "Tháng {month}/{year}",
+  "@adminStatsMonth": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftReminderTitle": "Nhắc nhở ca làm",
+  "uiCheckResultChannelName": "Kết quả check-in/out",
+  "uiNotifSessionExpired": "Phiên đăng nhập hết hạn — vui lòng mở app",
+  "uiNotifCheckInSuccess": "Check-in thành công!",
+  "uiNotifCheckOutSuccess": "Check-out thành công!",
+  "uiNotifConnectionError": "Lỗi kết nối — vui lòng kiểm tra trong app",
+  "uiNotifOpenAndCheckIn": "Mở & Check-in",
+  "uiNotifOpenAndCheckOut": "Mở & Check-out",
+  "uiNotifGpsRequiredCheckIn": "Công ty yêu cầu GPS — nhấn để check-in ngay khi mở app",
+  "uiNotifGpsRequiredCheckOut": "Công ty yêu cầu GPS — nhấn để check-out ngay khi mở app",
+  "uiNotifCheckInFailed": "Không thể check-in",
+  "uiNotifCheckOutFailed": "Không thể check-out"
 }

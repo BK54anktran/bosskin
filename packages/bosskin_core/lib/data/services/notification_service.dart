@@ -1,36 +1,13 @@
-import '../../core/config/server_config.dart';
-import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_messaging/firebase_messaging.dart' hide NotificationSettings;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../core/constants/app_constants.dart';
-import '../../core/localization/language_service.dart';
-import 'package:bosskin_core/l10n/core_localizations.dart';
 import '../../core/navigation/navigator_keys.dart';
 import '../../core/config/runtime_host.dart';
 import '../repositories/notification_repository.dart';
 import 'profile_service.dart';
-
-const _channelId         = 'shift_reminders';
-String get _channelName => _l10n().shiftReminderTitle;
-const _channelResultId   = 'check_results';
-String get _channelResultName => _l10n().uiCheckResultChannelName;
-
-const _actionCheckIn      = 'action_check_in';
-const _actionCheckOut     = 'action_check_out';
-const _actionOpenCheckIn  = 'action_open_check_in';
-const _actionOpenCheckOut = 'action_open_check_out';
-
-const _typeCheckIn  = 'CHECK_IN_REMINDER';
-const _typeCheckOut = 'CHECK_OUT_REMINDER';
-
-final _local = FlutterLocalNotificationsPlugin();
-
-CoreLocalizations _l10n() => lookupCoreLocalizations(LanguageService.instance.locale);
 
 // ── AppNotification ──────────────────────────────────────────────────────────
 
@@ -75,251 +52,59 @@ class AppNotification {
       );
 }
 
-// ── FCM background handler ───────────────────────────────────────────────────
 
-@pragma('vm:entry-point')
-Future<void> _onBackgroundMessage(RemoteMessage message) async {
-  await Firebase.initializeApp();
-  await LanguageService.instance.load();
-  final type = message.data['type'] as String?;
-  if (message.notification != null && type != _typeCheckIn && type != _typeCheckOut) return;
-  await _initLocalPlugin();
-  await _ensureResultChannel();
-  await _showShiftNotification(message);
-}
+/// Plugin thông báo cục bộ dùng chung (mỗi isolate một bản — cả isolate nền của FCM).
+final localNotifications = FlutterLocalNotificationsPlugin();
 
-@pragma('vm:entry-point')
-void _onBackgroundActionResponse(NotificationResponse response) {
-  _handleBackgroundAction(response);
-}
-
-Future<void> _handleBackgroundAction(NotificationResponse response) async {
-  final actionId = response.actionId;
-  if (actionId != _actionCheckIn && actionId != _actionCheckOut) return;
-  await LanguageService.instance.load();
-  await _initLocalPlugin();
-  await _ensureResultChannel();
-  await _callCheckInOut(actionId!);
-}
-
-// ── Foreground action / tap handler ─────────────────────────────────────────
-
-void _onForegroundResponse(NotificationResponse response) {
-  final actionId = response.actionId;
-
-  if (actionId == _actionCheckIn || actionId == _actionCheckOut) {
-    _callCheckInOut(actionId!);
-    return;
-  }
-
-  if (actionId == _actionOpenCheckIn || actionId == _actionOpenCheckOut) {
-    NotificationService.instance._pendingAutoAction =
-        actionId == _actionOpenCheckIn ? _actionCheckIn : _actionCheckOut;
-    _navigateOrPend(AppRoutes.checkInOut);
-    return;
-  }
-
-  final payload = response.payload;
-  if (payload == _actionCheckIn || payload == _actionCheckOut) {
-    NotificationService.instance._pendingAutoAction = payload;
-  }
-  if (payload != null) _navigateOrPend(AppRoutes.checkInOut);
-}
-
-void _navigateOrPend(String? route) {
-  if (route == null) return;
-  final ctx = rootNavigatorKey.currentContext;
-  if (ctx != null && ctx.mounted) {
-    ctx.go(route);
-  } else {
-    NotificationService.instance._pendingRoute = route;
-  }
-}
-
-// ── Core: gọi API check-in / check-out (silent) ──────────────────────────────
-
-Future<void> _callCheckInOut(String actionId) async {
-  final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString(AppConstants.tokenKey);
-  await ServerConfig.load();
-  final host  = ServerConfig.host;
-
-  if (token == null) {
-    await _showResultNotif(_l10n().uiNotifSessionExpired);
-    return;
-  }
-
-  final isCheckIn = actionId == _actionCheckIn;
-  final path = isCheckIn
-      ? '/api/v1/attendances/self/check-in'   // F1: trước đây sai đường dẫn (/attendance)
-      : '/api/v1/attendances/self/check-out';
-
-  try {
-    final client = HttpClient();
-    final req = await client.postUrl(Uri.parse('$host$path'));
-    req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    req.headers.contentType = ContentType.json;
-    req.write('{}');
-    final res  = await req.close();
-    final body = await res.transform(utf8.decoder).join();
-    client.close();
-
-    if (res.statusCode == 200 || res.statusCode == 201) {
-      await _showResultNotif(
-          isCheckIn ? _l10n().uiNotifCheckInSuccess : _l10n().uiNotifCheckOutSuccess);
-      return;
-    }
-
-    final errorKey = _parseErrorKey(body);
-    if (errorKey == 'error.attendance.location_required') {
-      await _showOpenAppNotif(isCheckIn);
-    } else {
-      await _showResultNotif(_parseMsg(body, isCheckIn));
-    }
-  } catch (_) {
-    await _showResultNotif(_l10n().uiNotifConnectionError);
-  }
-}
-
-Future<void> _showOpenAppNotif(bool isCheckIn) async {
-  final openAction = isCheckIn ? _actionOpenCheckIn : _actionOpenCheckOut;
-  final s          = _l10n();
-  final label      = isCheckIn ? s.uiNotifOpenAndCheckIn : s.uiNotifOpenAndCheckOut;
-  final msg        = isCheckIn
-      ? s.uiNotifGpsRequiredCheckIn
-      : s.uiNotifGpsRequiredCheckOut;
-
-  await _local.show(
-    DateTime.now().millisecondsSinceEpoch ~/ 1000,
-    'BossKin',
-    msg,
-    NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channelResultId,
-        _channelResultName,
-        importance: Importance.high,
-        priority: Priority.high,
-        largeIcon: const DrawableResourceAndroidBitmap('ic_launcher'),
-        actions: [
-          AndroidNotificationAction(openAction, label, showsUserInterface: true),
-        ],
-      ),
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentSound: true,
-      ),
-    ),
-    payload: isCheckIn ? _actionCheckIn : _actionCheckOut,
-  );
-}
-
-Future<void> _showResultNotif(String message) async {
-  await _local.show(
-    DateTime.now().millisecondsSinceEpoch ~/ 1000,
-    'BossKin',
-    message,
-    NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channelResultId,
-        _channelResultName,
-        importance: Importance.high,
-        priority: Priority.high,
-        largeIcon: const DrawableResourceAndroidBitmap('ic_launcher'),
-      ),
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentSound: true,
-      ),
-    ),
-  );
-}
-
-Future<void> _showShiftNotification(RemoteMessage message) async {
-  final title = message.data['title'] ?? message.notification?.title;
-  final body  = message.data['body']  ?? message.notification?.body;
-  if (title == null && body == null) return;
-
-  final type    = message.data['type'] as String?;
-  final actions = _actionsFor(type);
-  final payload = (type == _typeCheckIn || type == _typeCheckOut)
-      ? (type == _typeCheckIn ? _actionCheckIn : _actionCheckOut)
-      : null;
-
-  NotificationDetails details({required bool withLargeIcon}) => NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          importance: Importance.high,
-          priority: Priority.high,
-          largeIcon: withLargeIcon ? const DrawableResourceAndroidBitmap('ic_launcher') : null,
-          actions: actions,
-        ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-        ),
-      );
-  final id = message.hashCode & 0x7fffffff;
-  try {
-    await _local.show(id, title, body, details(withLargeIcon: true), payload: payload);
-  } catch (e) {
-    // Ảnh lớn không đọc được (bản release rút gọn tài nguyên…) → vẫn phải hiện thông báo
-    debugPrint('local notification with large icon failed: $e');
-    try {
-      await _local.show(id, title, body, details(withLargeIcon: false), payload: payload);
-    } catch (e2) {
-      debugPrint('local notification failed: $e2');
-    }
-  }
-}
-
-List<AndroidNotificationAction> _actionsFor(String? type) {
-  if (type == _typeCheckIn) {
-    return const [AndroidNotificationAction(
-        _actionCheckIn, 'Check-in', showsUserInterface: false)];
-  }
-  if (type == _typeCheckOut) {
-    return const [AndroidNotificationAction(
-        _actionCheckOut, 'Check-out', showsUserInterface: false)];
-  }
-  return const [];
-}
-
-Future<void> _initLocalPlugin() async {
+/// Khởi tạo plugin thông báo cục bộ (không đăng ký callback) — dùng được trong isolate nền.
+Future<void> initLocalNotificationsPlugin() async {
   const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
   const iosSettings = DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,
     requestSoundPermission: false,
   );
-  await _local.initialize(
+  await localNotifications.initialize(
     const InitializationSettings(android: androidSettings, iOS: iosSettings),
   );
 }
 
-Future<void> _ensureResultChannel() async {
-  final plugin = _local.resolvePlatformSpecificImplementation<
-      AndroidFlutterLocalNotificationsPlugin>();
-  await plugin?.createNotificationChannel(AndroidNotificationChannel(
-    _channelResultId, _channelResultName, importance: Importance.high,
-  ));
+/// Tạo kênh thông báo Android (idempotent).
+Future<void> ensureNotificationChannel(AndroidNotificationChannel channel) async {
+  final plugin = localNotifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  await plugin?.createNotificationChannel(channel);
 }
 
-String _parseErrorKey(String body) {
-  try {
-    return (jsonDecode(body) as Map<String, dynamic>)['message'] as String? ?? '';
-  } catch (_) {
-    return '';
-  }
-}
+/// Điểm mở rộng của thông báo đẩy: lõi lo FCM, token, hộp thư; module (nhân sự: nhắc ca, nút check-in / check-out trong thông báo)
+/// cắm xử lý riêng qua đây. Hàm chạy ở isolate nền ({@link onBackgroundMessage}, {@link onBackgroundResponse}) PHẢI là hàm cấp cao nhất
+/// có {@code @pragma('vm:entry-point')} của module.
+class NotificationHooks {
+  const NotificationHooks({
+    this.channels,
+    this.onBackgroundMessage,
+    this.onBackgroundResponse,
+    this.onForegroundResponse,
+    this.onForegroundMessage,
+    this.onMessageOpened,
+    this.onLaunchResponse,
+    this.wantsPush,
+    this.resendFields,
+  });
 
-String _parseMsg(String body, bool isCheckIn) {
-  try {
-    final msg = (jsonDecode(body) as Map<String, dynamic>)['message'] as String?;
-    if (msg != null && msg.isNotEmpty) return msg;
-  } catch (_) {}
-  return isCheckIn ? _l10n().uiNotifCheckInFailed : _l10n().uiNotifCheckOutFailed;
+  /// Kênh Android cần tạo khi khởi động (tên kênh theo ngôn ngữ hiện tại nên trả về bằng hàm).
+  final List<AndroidNotificationChannel> Function()? channels;
+  final Future<void> Function(RemoteMessage message)? onBackgroundMessage;
+  final void Function(NotificationResponse response)? onBackgroundResponse;
+  final void Function(NotificationResponse response)? onForegroundResponse;
+  /// Tin FCM đến lúc app đang mở (ngoài việc tải lại hộp thư).
+  final Future<void> Function(RemoteMessage message)? onForegroundMessage;
+  final void Function(RemoteMessage message)? onMessageOpened;
+  /// Thông báo cục bộ đã mở app (lúc khởi động).
+  final void Function(NotificationResponse? response)? onLaunchResponse;
+  /// Tài khoản này có bật nhận thông báo đẩy theo cài đặt của module không (quyết định có gắn thiết bị lúc đăng nhập).
+  final bool Function(NotificationSettings settings)? wantsPush;
+  /// Trường cài đặt của module cần gửi lại nguyên văn khi gắn thiết bị (máy chủ ghi đè mọi trường được gửi).
+  final Map<String, dynamic> Function(NotificationSettings settings)? resendFields;
 }
 
 // ── Service class ────────────────────────────────────────────────────────────
@@ -330,10 +115,11 @@ class NotificationService {
 
   late final _fcm = FirebaseMessaging.instance;
 
+  NotificationHooks _hooks = const NotificationHooks();
+
   /// main.dart gắn hàm kiểm tra đã đăng nhập (tránh import vòng với AuthService).
   bool Function()? onTokenRefreshWhileSignedIn;
   String? _pendingRoute;
-  String? _pendingAutoAction;
 
   final inbox = ValueNotifier<List<AppNotification>>([]);
 
@@ -345,20 +131,14 @@ class NotificationService {
     return r;
   }
 
-  String? consumePendingAutoAction() {
-    final a = _pendingAutoAction;
-    _pendingAutoAction = null;
-    return a;
-  }
-
-  void _handleFcmTap(RemoteMessage message) {
-    final type = message.data['type'] as String?;
-    if (type == _typeCheckIn) {
-      _pendingAutoAction = _actionCheckIn;
-      _navigateOrPend(AppRoutes.checkInOut);
-    } else if (type == _typeCheckOut) {
-      _pendingAutoAction = _actionCheckOut;
-      _navigateOrPend(AppRoutes.checkInOut);
+  /// Chuyển tới màn hình ngay nếu app đang mở, không thì nhớ để mở sau khi đăng nhập xong.
+  void navigateOrPend(String? route) {
+    if (route == null) return;
+    final ctx = rootNavigatorKey.currentContext;
+    if (ctx != null && ctx.mounted) {
+      ctx.go(route);
+    } else {
+      _pendingRoute = route;
     }
   }
 
@@ -434,7 +214,7 @@ class NotificationService {
       }
     }
     try {
-      final android = _local.resolvePlatformSpecificImplementation<
+      final android = localNotifications.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       if (android != null) {
         if (await android.areNotificationsEnabled() ?? true) return true;
@@ -476,24 +256,20 @@ class NotificationService {
       if (t == null) return;
       final settings = await ProfileService.instance.getNotificationSettings();
       // Cài đặt lưu theo tài khoản: đăng nhập thêm một máy thì máy đó cũng nhận (nhiều thiết bị / tài khoản)
-      final wantsPush = settings.shiftReminderMinutes != null ||
-          settings.checkInOutNotifMinutes != null ||
-          settings.lateAlert ||
-          settings.earlyLeaveAlert ||
-          settings.absentAlert ||
-          settings.missedCheckoutAlert;
+      final wantsPush = _hooks.wantsPush?.call(settings) ?? false;
       if (!wantsPush && !settings.enabled) return;
       await ProfileService.instance.updateNotificationSettings(
         fcmToken: t,
-        shiftReminderMinutes: settings.shiftReminderMinutes,
-        checkInOutNotifMinutes: settings.checkInOutNotifMinutes,
+        extra: _hooks.resendFields?.call(settings) ?? const {},
       );
     } catch (_) {
       // chưa đăng nhập / mất mạng: lần đăng nhập sau sẽ đồng bộ lại
     }
   }
 
-  Future<void> initialize() async {
+  /// [hooks]: xử lý riêng của module (nhân sự…); không truyền = chỉ hộp thư + token.
+  Future<void> initialize({NotificationHooks hooks = const NotificationHooks()}) async {
+    _hooks = hooks;
     if (kIsWeb) {
       await _initializeWeb();
       return;
@@ -510,7 +286,8 @@ class NotificationService {
       if (onTokenRefreshWhileSignedIn?.call() ?? false) syncDeviceToken(token: t);
     });
 
-    FirebaseMessaging.onBackgroundMessage(_onBackgroundMessage);
+    final bg = hooks.onBackgroundMessage;
+    if (bg != null) FirebaseMessaging.onBackgroundMessage(bg);
 
     if (Platform.isAndroid || Platform.isIOS) {
       await _fcm.requestPermission(alert: true, badge: true, sound: true);
@@ -522,47 +299,30 @@ class NotificationService {
       requestBadgePermission: false,
       requestSoundPermission: false,
     );
-    await _local.initialize(
+    await localNotifications.initialize(
       const InitializationSettings(android: androidSettings, iOS: iosSettings),
-      onDidReceiveNotificationResponse: _onForegroundResponse,
-      onDidReceiveBackgroundNotificationResponse: _onBackgroundActionResponse,
+      onDidReceiveNotificationResponse: hooks.onForegroundResponse,
+      onDidReceiveBackgroundNotificationResponse: hooks.onBackgroundResponse,
     );
 
-    final androidPlugin = _local.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    await androidPlugin?.createNotificationChannel(AndroidNotificationChannel(
-      _channelId, _channelName, importance: Importance.high,
-    ));
-    await androidPlugin?.createNotificationChannel(AndroidNotificationChannel(
-      _channelResultId, _channelResultName, importance: Importance.high,
-    ));
-
-    final launch = await _local.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp == true) {
-      final response = launch!.notificationResponse;
-      final payload  = response?.payload;
-      final actionId = response?.actionId;
-      if (actionId == _actionOpenCheckIn || actionId == _actionOpenCheckOut) {
-        _pendingAutoAction =
-            actionId == _actionOpenCheckIn ? _actionCheckIn : _actionCheckOut;
-        _pendingRoute = AppRoutes.checkInOut;
-      } else if (payload == _actionCheckIn || payload == _actionCheckOut) {
-        _pendingAutoAction = payload;
-        _pendingRoute = AppRoutes.checkInOut;
-      } else if (payload != null) {
-        _pendingRoute = payload;
-      }
+    for (final ch in hooks.channels?.call() ?? const <AndroidNotificationChannel>[]) {
+      await ensureNotificationChannel(ch);
     }
 
+    final launch = await localNotifications.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp == true) hooks.onLaunchResponse?.call(launch!.notificationResponse);
+
     FirebaseMessaging.onMessage.listen((msg) {
-      _showShiftNotification(msg);
+      hooks.onForegroundMessage?.call(msg);
       refreshInbox();   // thông báo đã được máy chủ lưu — chỉ cần tải lại
     });
 
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleFcmTap);
-
-    final initial = await _fcm.getInitialMessage();
-    if (initial != null) _handleFcmTap(initial);
+    final opened = hooks.onMessageOpened;
+    if (opened != null) {
+      FirebaseMessaging.onMessageOpenedApp.listen(opened);
+      final initial = await _fcm.getInitialMessage();
+      if (initial != null) opened(initial);
+    }
   }
 
   /// Bản web: Firebase khởi tạo bằng cấu hình trong env.js; thông báo do web/firebase-messaging-sw.js hiện (cả khi
@@ -594,54 +354,13 @@ class NotificationService {
   }
 
   /// Gắn thiết bị này vào tài khoản (một tài khoản có nhiều thiết bị) và lưu cài đặt thông báo.
-  Future<void> registerToken({
-    required int? shiftReminderMinutes,
-    required int? checkInOutNotifMinutes,
-    bool? lateAlert,
-    bool? earlyLeaveAlert,
-    bool? absentAlert,
-    int? absentMinutes,
-    bool? missedCheckoutAlert,
-    int? missedCheckoutMinutes,
-    Map<String, bool>? categories,
-  }) async {
+  /// [extra]: trường cài đặt của module (nhân sự: nhắc ca, báo vắng…) gửi nguyên văn lên máy chủ.
+  Future<void> registerToken({Map<String, dynamic> extra = const {}, Map<String, bool>? categories}) async {
     final token = await deviceToken();
-    await ProfileService.instance.updateNotificationSettings(
-      fcmToken: token,
-      shiftReminderMinutes: shiftReminderMinutes,
-      checkInOutNotifMinutes: checkInOutNotifMinutes,
-      lateAlert: lateAlert,
-      earlyLeaveAlert: earlyLeaveAlert,
-      absentAlert: absentAlert,
-      absentMinutes: absentMinutes,
-      missedCheckoutAlert: missedCheckoutAlert,
-      missedCheckoutMinutes: missedCheckoutMinutes,
-      categories: categories,
-    );
+    await ProfileService.instance.updateNotificationSettings(fcmToken: token, extra: extra, categories: categories);
   }
 
   /// Lưu cài đặt không gắn thiết bị (cũng dùng khi tắt hết nhắc).
-  Future<void> saveSettingsOnly({
-    required int? shiftReminderMinutes,
-    required int? checkInOutNotifMinutes,
-    bool? lateAlert,
-    bool? earlyLeaveAlert,
-    bool? absentAlert,
-    int? absentMinutes,
-    bool? missedCheckoutAlert,
-    int? missedCheckoutMinutes,
-    Map<String, bool>? categories,
-  }) =>
-      ProfileService.instance.updateNotificationSettings(
-        fcmToken: null,
-        shiftReminderMinutes: shiftReminderMinutes,
-        checkInOutNotifMinutes: checkInOutNotifMinutes,
-        lateAlert: lateAlert,
-        earlyLeaveAlert: earlyLeaveAlert,
-        absentAlert: absentAlert,
-        absentMinutes: absentMinutes,
-        missedCheckoutAlert: missedCheckoutAlert,
-        missedCheckoutMinutes: missedCheckoutMinutes,
-        categories: categories,
-      );
+  Future<void> saveSettingsOnly({Map<String, dynamic> extra = const {}, Map<String, bool>? categories}) =>
+      ProfileService.instance.updateNotificationSettings(fcmToken: null, extra: extra, categories: categories);
 }

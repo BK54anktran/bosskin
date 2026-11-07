@@ -1,0 +1,23 @@
+/// Đường dẫn màn hình của nhân sự (tách từ AppRoutes của lõi — lõi chỉ giữ đăng nhập, đổi mật khẩu, hồ sơ, thông báo…).
+class HrmRoutes {
+  static const String employees = '/employees';
+  static const String attendance = '/attendance';
+  static const String checkInOut = '/check-in-out';
+  static const String attendanceRequests = '/attendance-requests';
+  static const String payroll = '/payroll';
+  static const String selfPayroll = '/payroll/self';
+  static const String shifts = '/shifts';
+  static const String shiftSwaps = '/shift-swaps';
+  static const String shiftRegistration = '/shift-registration';
+  static const String leaves = '/leaves';
+  static const String editRequests = '/profile/edit-requests';
+  static const String orgChart = '/org-chart';
+  static const String teamApprovals = '/team-approvals';
+  static const String workflows = '/workflows';
+  static const String workflowTemplates = '/workflow-templates';
+  static const String contracts = '/contracts';
+  static const String documents = '/documents';
+  static const String timeclock = '/timeclock';
+  static const String kpi = '/kpi';
+  static const String piece = '/piece';
+}

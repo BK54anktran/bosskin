@@ -1,3 +1,4 @@
+import 'package:bosskin/data/services/shift_notification_service.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -15,7 +16,6 @@ import '../../../core/utils/attendance_message_utils.dart';
 import '../../../data/models/attendance.dart';
 import '../../../data/repositories/attendance_repository.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/data/services/notification_service.dart';
 import '../../../core/utils/status_label_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
@@ -53,7 +53,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
   @override
   void initState() {
     super.initState();
-    _autoAction = NotificationService.instance.consumePendingAutoAction();
+    _autoAction = consumePendingShiftAutoAction();
     _load();
     _loadLocation();
   }
