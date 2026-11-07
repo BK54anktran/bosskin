@@ -5,6 +5,8 @@ mỗi app có **mã nguồn FE độc lập** và **triển khai riêng**.
 
 ## Quyết định của chủ dự án (07/11/2026)
 - Một repo (monorepo), FE tách theo app. Mỗi app build + triển khai riêng (project Vibe Host + subdomain riêng).
+- Đăng nhập: **mỗi app đăng nhập riêng**, cùng một tài khoản và cùng backend (không dùng cookie chung giữa subdomain).
+  Token do từng app tự lưu như hiện nay, backend không đổi cách cấp token.
 - Backend giai đoạn đầu giữ MỘT Spring Boot, mỗi app là một gói code riêng + mã quyền riêng + tính năng công ty riêng
   (`CompanyFeatures`, `FeatureRoutes`). Chưa tách dịch vụ.
 
@@ -37,10 +39,8 @@ App nào cũng phụ thuộc `bosskin_core` bằng `path`. Sửa `bosskin_core` 
 1. Tách `packages/bosskin_core`, app Nhân sự dùng lại, hành vi không đổi (`flutter analyze`, `flutter test`, build web).
 2. App Bán hàng trống dùng `bosskin_core`: đăng nhập chung, menu theo tính năng công ty.
 3. CI + gói web + project Vibe Host theo từng app (`.github/workflows` lọc `paths`).
-4. Đăng nhập một lần giữa các subdomain (phiên dùng chung — cần quyết định: cookie `.bosskin.io.vn` hay chuyển token qua liên kết).
-5. Backend: gói code + quyền + tính năng cho app đầu tiên.
+4. Backend: gói code + quyền + tính năng cho app đầu tiên.
 
 ## Việc cần chốt sau
-- Chia sẻ phiên giữa subdomain (bước 4).
 - Danh mục dùng chung (khách hàng, nhà cung cấp, sản phẩm) nằm ở lõi backend.
 - Quy tắc CLAUDE.md (mục "Stack", "Cấu trúc thư mục", CI) cập nhật sau bước 1.
