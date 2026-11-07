@@ -1,0 +1,38 @@
+package com.bosskin.core;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Điểm mở rộng: MỘT module (nhân sự, bán hàng, kho, kế toán…) tự khai báo tính năng bật / tắt theo công ty, bảng đường dẫn API → tính năng
+ * và quy tắc mã quyền → tính năng của chính nó. Lõi ({@link CompanyFeatures}, {@link FeatureRoutes}) chỉ gộp các module tìm thấy.
+ *
+ * <p>Đăng ký bằng {@code META-INF/services/com.bosskin.core.FeatureModule} (ServiceLoader, không phải bean Spring, vì danh mục được dùng ở
+ * chỗ tĩnh như entity {@code User} / {@code Company}). Thêm module mới = thêm một lớp implement interface này + một dòng đăng ký,
+ * KHÔNG sửa lõi. Mã tính năng phải duy nhất giữa các module và thứ tự trong {@link #features()} là thứ tự hiển thị;
+ * tính năng mà {@code requires} trỏ tới phải đứng trước nó (cùng module hoặc module có {@link #order()} nhỏ hơn).
+ */
+public interface FeatureModule {
+
+    /** Thứ tự gộp giữa các module (nhỏ trước). */
+    default int order() { return 100; }
+
+    /** Tính năng của module, theo thứ tự hiển thị. */
+    List<CompanyFeatures.Feature> features();
+
+    /** Đường dẫn API → tính năng; mục cụ thể đứng trước mục chung. Tạo bằng {@link FeatureRoutes#any}. */
+    default List<FeatureRoutes.Route> routes() { return List.of(); }
+
+    /** Mã quyền do tính năng nào của module sở hữu riêng; null = module này không biết mã đó. */
+    default String featureOfPermission(String permissionCode) { return null; }
+
+    /** Quy tắc bật / tắt riêng của module (ngoài "cần"): ném {@code ResponseStatusException} 400 nếu tập tính năng BẬT không hợp lệ. */
+    default void validateEnabled(Set<String> enabledFeatures) {}
+
+    /** Tương thích gói cũ (V24): danh sách gói BẬT gửi lên → tập tính năng TẮT thuộc module này. */
+    default Set<String> disabledFromLegacyModules(Collection<String> enabledModules) { return Set.of(); }
+
+    /** Tương thích gói cũ (V24): gói cũ đang bật của module này (theo tập tính năng tắt). */
+    default List<String> legacyModulesOf(Set<String> disabledFeatures) { return List.of(); }
+}
