@@ -3,13 +3,10 @@
   "appName": "BossKin",
   "dashboard": "Dashboard",
   "roles": "Roles",
-  "attendance": "Attendance",
-  "checkInOut": "Check-in / Check-out",
   "logout": "Logout",
   "save": "Save",
   "cancel": "Cancel",
   "confirm": "Confirm",
-  "close": "Close",
   "loading": "Loading...",
   "department": "Department",
   "position": "Position",
@@ -59,18 +56,6 @@
   "passwordMismatch": "Password confirmation does not match",
   "company": "Company",
   "rememberMe": "Remember me",
-  "adminStatsMonth": "Month {month}/{year}",
-  "@adminStatsMonth": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "year": {
-        "type": "int"
-      }
-    }
-  },
-  "shiftReminderTitle": "Shift reminder",
   "uiJustNow": "Just now",
   "uiMinutesAgo": "{minutes} min ago",
   "@uiMinutesAgo": {
@@ -96,17 +81,6 @@
       }
     }
   },
-  "uiCheckResultChannelName": "Check-in/out results",
-  "uiNotifSessionExpired": "Session expired — please open the app",
-  "uiNotifCheckInSuccess": "Checked in successfully!",
-  "uiNotifCheckOutSuccess": "Checked out successfully!",
-  "uiNotifConnectionError": "Connection error — please check in the app",
-  "uiNotifOpenAndCheckIn": "Open & Check in",
-  "uiNotifOpenAndCheckOut": "Open & Check out",
-  "uiNotifGpsRequiredCheckIn": "Your company requires GPS — tap to check in when the app opens",
-  "uiNotifGpsRequiredCheckOut": "Your company requires GPS — tap to check out when the app opens",
-  "uiNotifCheckInFailed": "Unable to check in",
-  "uiNotifCheckOutFailed": "Unable to check out",
   "forceChangePasswordTitle": "Change your password",
   "forceChangePasswordDesc": "Your password was set by an administrator. Please choose a new password to continue.",
   "passwordPolicyHint": "At least 8 characters, with letters and digits",
@@ -4209,5 +4183,31 @@
   "departmentUseCompany": "Inherit from parent / company",
   "departmentAttendanceSettings": "Set attendance separately for this department",
   "appModulesTitle": "Modules",
-  "auditActCompanyAppModules": "Change company modules"
+  "auditActCompanyAppModules": "Change company modules",
+  "attendance": "Attendance",
+  "checkInOut": "Check-in / Check-out",
+  "close": "Close",
+  "adminStatsMonth": "Month {month}/{year}",
+  "@adminStatsMonth": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftReminderTitle": "Shift reminder",
+  "uiCheckResultChannelName": "Check-in/out results",
+  "uiNotifSessionExpired": "Session expired — please open the app",
+  "uiNotifCheckInSuccess": "Checked in successfully!",
+  "uiNotifCheckOutSuccess": "Checked out successfully!",
+  "uiNotifConnectionError": "Connection error — please check in the app",
+  "uiNotifOpenAndCheckIn": "Open & Check in",
+  "uiNotifOpenAndCheckOut": "Open & Check out",
+  "uiNotifGpsRequiredCheckIn": "Your company requires GPS — tap to check in when the app opens",
+  "uiNotifGpsRequiredCheckOut": "Your company requires GPS — tap to check out when the app opens",
+  "uiNotifCheckInFailed": "Unable to check in",
+  "uiNotifCheckOutFailed": "Unable to check out"
 }

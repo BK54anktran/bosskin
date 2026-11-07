@@ -18,12 +18,6 @@ class CoreLocalizationsVi extends CoreLocalizations {
   String get roles => 'Phân quyền';
 
   @override
-  String get attendance => 'Chấm công';
-
-  @override
-  String get checkInOut => 'Check-in / Check-out';
-
-  @override
   String get logout => 'Đăng xuất';
 
   @override
@@ -34,9 +28,6 @@ class CoreLocalizationsVi extends CoreLocalizations {
 
   @override
   String get confirm => 'Xác nhận';
-
-  @override
-  String get close => 'Đóng';
 
   @override
   String get loading => 'Đang tải...';
@@ -189,14 +180,6 @@ class CoreLocalizationsVi extends CoreLocalizations {
   String get rememberMe => 'Ghi nhớ đăng nhập';
 
   @override
-  String adminStatsMonth(int month, int year) {
-    return 'Tháng $month/$year';
-  }
-
-  @override
-  String get shiftReminderTitle => 'Nhắc nhở ca làm';
-
-  @override
   String get uiJustNow => 'Vừa xong';
 
   @override
@@ -213,43 +196,6 @@ class CoreLocalizationsVi extends CoreLocalizations {
   String uiDaysAgo(String days) {
     return '$days ngày trước';
   }
-
-  @override
-  String get uiCheckResultChannelName => 'Kết quả check-in/out';
-
-  @override
-  String get uiNotifSessionExpired =>
-      'Phiên đăng nhập hết hạn — vui lòng mở app';
-
-  @override
-  String get uiNotifCheckInSuccess => 'Check-in thành công!';
-
-  @override
-  String get uiNotifCheckOutSuccess => 'Check-out thành công!';
-
-  @override
-  String get uiNotifConnectionError =>
-      'Lỗi kết nối — vui lòng kiểm tra trong app';
-
-  @override
-  String get uiNotifOpenAndCheckIn => 'Mở & Check-in';
-
-  @override
-  String get uiNotifOpenAndCheckOut => 'Mở & Check-out';
-
-  @override
-  String get uiNotifGpsRequiredCheckIn =>
-      'Công ty yêu cầu GPS — nhấn để check-in ngay khi mở app';
-
-  @override
-  String get uiNotifGpsRequiredCheckOut =>
-      'Công ty yêu cầu GPS — nhấn để check-out ngay khi mở app';
-
-  @override
-  String get uiNotifCheckInFailed => 'Không thể check-in';
-
-  @override
-  String get uiNotifCheckOutFailed => 'Không thể check-out';
 
   @override
   String get forceChangePasswordTitle => 'Đổi mật khẩu lần đầu';

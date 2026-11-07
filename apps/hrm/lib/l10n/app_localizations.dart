@@ -116,18 +116,6 @@ abstract class AppLocalizations {
   /// **'Phân quyền'**
   String get roles;
 
-  /// No description provided for @attendance.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chấm công'**
-  String get attendance;
-
-  /// No description provided for @checkInOut.
-  ///
-  /// In vi, this message translates to:
-  /// **'Check-in / Check-out'**
-  String get checkInOut;
-
   /// No description provided for @logout.
   ///
   /// In vi, this message translates to:
@@ -151,12 +139,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xác nhận'**
   String get confirm;
-
-  /// No description provided for @close.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đóng'**
-  String get close;
 
   /// No description provided for @loading.
   ///
@@ -452,18 +434,6 @@ abstract class AppLocalizations {
   /// **'Ghi nhớ đăng nhập'**
   String get rememberMe;
 
-  /// No description provided for @adminStatsMonth.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tháng {month}/{year}'**
-  String adminStatsMonth(int month, int year);
-
-  /// No description provided for @shiftReminderTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhắc nhở ca làm'**
-  String get shiftReminderTitle;
-
   /// No description provided for @uiJustNow.
   ///
   /// In vi, this message translates to:
@@ -487,72 +457,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{days} ngày trước'**
   String uiDaysAgo(String days);
-
-  /// No description provided for @uiCheckResultChannelName.
-  ///
-  /// In vi, this message translates to:
-  /// **'Kết quả check-in/out'**
-  String get uiCheckResultChannelName;
-
-  /// No description provided for @uiNotifSessionExpired.
-  ///
-  /// In vi, this message translates to:
-  /// **'Phiên đăng nhập hết hạn — vui lòng mở app'**
-  String get uiNotifSessionExpired;
-
-  /// No description provided for @uiNotifCheckInSuccess.
-  ///
-  /// In vi, this message translates to:
-  /// **'Check-in thành công!'**
-  String get uiNotifCheckInSuccess;
-
-  /// No description provided for @uiNotifCheckOutSuccess.
-  ///
-  /// In vi, this message translates to:
-  /// **'Check-out thành công!'**
-  String get uiNotifCheckOutSuccess;
-
-  /// No description provided for @uiNotifConnectionError.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lỗi kết nối — vui lòng kiểm tra trong app'**
-  String get uiNotifConnectionError;
-
-  /// No description provided for @uiNotifOpenAndCheckIn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mở & Check-in'**
-  String get uiNotifOpenAndCheckIn;
-
-  /// No description provided for @uiNotifOpenAndCheckOut.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mở & Check-out'**
-  String get uiNotifOpenAndCheckOut;
-
-  /// No description provided for @uiNotifGpsRequiredCheckIn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Công ty yêu cầu GPS — nhấn để check-in ngay khi mở app'**
-  String get uiNotifGpsRequiredCheckIn;
-
-  /// No description provided for @uiNotifGpsRequiredCheckOut.
-  ///
-  /// In vi, this message translates to:
-  /// **'Công ty yêu cầu GPS — nhấn để check-out ngay khi mở app'**
-  String get uiNotifGpsRequiredCheckOut;
-
-  /// No description provided for @uiNotifCheckInFailed.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không thể check-in'**
-  String get uiNotifCheckInFailed;
-
-  /// No description provided for @uiNotifCheckOutFailed.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không thể check-out'**
-  String get uiNotifCheckOutFailed;
 
   /// No description provided for @forceChangePasswordTitle.
   ///
@@ -15754,6 +15658,102 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đổi module công ty'**
   String get auditActCompanyAppModules;
+
+  /// No description provided for @attendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công'**
+  String get attendance;
+
+  /// No description provided for @checkInOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Check-in / Check-out'**
+  String get checkInOut;
+
+  /// No description provided for @close.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get close;
+
+  /// No description provided for @adminStatsMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month}/{year}'**
+  String adminStatsMonth(int month, int year);
+
+  /// No description provided for @shiftReminderTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở ca làm'**
+  String get shiftReminderTitle;
+
+  /// No description provided for @uiCheckResultChannelName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả check-in/out'**
+  String get uiCheckResultChannelName;
+
+  /// No description provided for @uiNotifSessionExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên đăng nhập hết hạn — vui lòng mở app'**
+  String get uiNotifSessionExpired;
+
+  /// No description provided for @uiNotifCheckInSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Check-in thành công!'**
+  String get uiNotifCheckInSuccess;
+
+  /// No description provided for @uiNotifCheckOutSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Check-out thành công!'**
+  String get uiNotifCheckOutSuccess;
+
+  /// No description provided for @uiNotifConnectionError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi kết nối — vui lòng kiểm tra trong app'**
+  String get uiNotifConnectionError;
+
+  /// No description provided for @uiNotifOpenAndCheckIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở & Check-in'**
+  String get uiNotifOpenAndCheckIn;
+
+  /// No description provided for @uiNotifOpenAndCheckOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở & Check-out'**
+  String get uiNotifOpenAndCheckOut;
+
+  /// No description provided for @uiNotifGpsRequiredCheckIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty yêu cầu GPS — nhấn để check-in ngay khi mở app'**
+  String get uiNotifGpsRequiredCheckIn;
+
+  /// No description provided for @uiNotifGpsRequiredCheckOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty yêu cầu GPS — nhấn để check-out ngay khi mở app'**
+  String get uiNotifGpsRequiredCheckOut;
+
+  /// No description provided for @uiNotifCheckInFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể check-in'**
+  String get uiNotifCheckInFailed;
+
+  /// No description provided for @uiNotifCheckOutFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể check-out'**
+  String get uiNotifCheckOutFailed;
 }
 
 class _AppLocalizationsDelegate

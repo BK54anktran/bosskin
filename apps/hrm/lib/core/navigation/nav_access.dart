@@ -1,3 +1,4 @@
+import 'package:bosskin/core/constants/hrm_routes.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
 import '../../data/services/team_approval_service.dart';
@@ -11,26 +12,26 @@ import 'package:bosskin_core/core/constants/app_constants.dart';
 /// Route không có trong bảng (vd. /profile) → mọi tài khoản công ty đã đăng nhập.
 const Map<String, List<String>> routeAnyOf = {
   AppRoutes.dashboard: ['DASHBOARD_VIEW'],
-  AppRoutes.employees: ['EMPLOYEE_VIEW'],
-  AppRoutes.orgChart: ['EMPLOYEE_VIEW'],
-  AppRoutes.contracts: ['CONTRACT_VIEW'],
-  AppRoutes.documents: ['EMPLOYEE_DOCUMENT_VIEW'],
+  HrmRoutes.employees: ['EMPLOYEE_VIEW'],
+  HrmRoutes.orgChart: ['EMPLOYEE_VIEW'],
+  HrmRoutes.contracts: ['CONTRACT_VIEW'],
+  HrmRoutes.documents: ['EMPLOYEE_DOCUMENT_VIEW'],
   AppRoutes.departments: ['DEPARTMENT_VIEW'],
-  AppRoutes.shifts: ['SHIFT_VIEW', 'SHIFT_MANAGE'],
-  AppRoutes.shiftSwaps: ['ATTENDANCE_SELF', 'SHIFT_SWAP_APPROVE'],
-  AppRoutes.shiftRegistration: ['SHIFT_REGISTRATION_SELF'],
-  AppRoutes.attendance: ['ATTENDANCE_VIEW'],
-  AppRoutes.timeclock: ['TIMECLOCK_VIEW'],
-  AppRoutes.checkInOut: ['ATTENDANCE_SELF'],
-  AppRoutes.attendanceRequests: [
+  HrmRoutes.shifts: ['SHIFT_VIEW', 'SHIFT_MANAGE'],
+  HrmRoutes.shiftSwaps: ['ATTENDANCE_SELF', 'SHIFT_SWAP_APPROVE'],
+  HrmRoutes.shiftRegistration: ['SHIFT_REGISTRATION_SELF'],
+  HrmRoutes.attendance: ['ATTENDANCE_VIEW'],
+  HrmRoutes.timeclock: ['TIMECLOCK_VIEW'],
+  HrmRoutes.checkInOut: ['ATTENDANCE_SELF'],
+  HrmRoutes.attendanceRequests: [
     'ATTENDANCE_SELF',
     'ATTENDANCE_MANAGE',
     'ATTENDANCE_REQUEST_APPROVE',
   ],
-  AppRoutes.payroll: ['PAYROLL_VIEW'],
-  AppRoutes.selfPayroll: ['ATTENDANCE_SELF'],
+  HrmRoutes.payroll: ['PAYROLL_VIEW'],
+  HrmRoutes.selfPayroll: ['ATTENDANCE_SELF'],
   AppRoutes.roles: ['ROLE_VIEW'],
-  AppRoutes.leaves: ['LEAVE_VIEW'],
+  HrmRoutes.leaves: ['LEAVE_VIEW'],
   AppRoutes.companySettings: ['COMPANY_SETTING_VIEW', 'CALENDAR_VIEW'],
   // Backend lọc từng sheet theo quyền module; vào màn chỉ cần một trong hai quyền Excel.
   AppRoutes.excelImportExport: ['EXCEL_EXPORT', 'EXCEL_IMPORT'],
@@ -39,34 +40,34 @@ const Map<String, List<String>> routeAnyOf = {
   AppRoutes.reports: ['REPORT_VIEW'],
   AppRoutes.auditLogs: ['AUDIT_VIEW'],
   // Duyệt yêu cầu sửa hồ sơ — backend yêu cầu EMPLOYEE_UPDATE.
-  AppRoutes.editRequests: ['EMPLOYEE_UPDATE'],
-  AppRoutes.workflows: ['WORKFLOW_SUBMIT', 'WORKFLOW_VIEW', 'WORKFLOW_MANAGE'],
-  AppRoutes.workflowTemplates: ['WORKFLOW_MANAGE'],
-  AppRoutes.kpi: ['KPI_SELF', 'KPI_VIEW', 'KPI_MANAGE'],
-  AppRoutes.piece: ['PIECE_SELF', 'PIECE_VIEW', 'PIECE_MANAGE'],
+  HrmRoutes.editRequests: ['EMPLOYEE_UPDATE'],
+  HrmRoutes.workflows: ['WORKFLOW_SUBMIT', 'WORKFLOW_VIEW', 'WORKFLOW_MANAGE'],
+  HrmRoutes.workflowTemplates: ['WORKFLOW_MANAGE'],
+  HrmRoutes.kpi: ['KPI_SELF', 'KPI_VIEW', 'KPI_MANAGE'],
+  HrmRoutes.piece: ['PIECE_SELF', 'PIECE_VIEW', 'PIECE_MANAGE'],
 };
 
 /// V26: màn thuộc tính năng của công ty (khớp backend core/FeatureRoutes) → ẩn khi công ty tắt tính năng đó.
 /// Cần cả khi quyền đã bị gỡ theo tính năng: nhiều màn dùng quyền chung / quyền lõi (vd. ATTENDANCE_SELF, EMPLOYEE_VIEW).
 const Map<String, String> routeFeature = {
-  AppRoutes.attendance: 'ATT_SHEET',
-  AppRoutes.timeclock: 'TIMECLOCK',
-  AppRoutes.checkInOut: 'ATT_SELF',
-  AppRoutes.attendanceRequests: 'ATT_REQUEST',
-  AppRoutes.shifts: 'SHIFT_BASIC',
-  AppRoutes.shiftSwaps: 'SHIFT_SWAP',
-  AppRoutes.shiftRegistration: 'SHIFT_REGISTRATION',
-  AppRoutes.leaves: 'LEAVE_BASIC',
-  AppRoutes.payroll: 'PAY_BASIC',
-  AppRoutes.selfPayroll: 'PAY_BASIC',
-  AppRoutes.contracts: 'HR_CONTRACT',
-  AppRoutes.documents: 'HR_DOCUMENT',
-  AppRoutes.orgChart: 'HR_ORGCHART',
-  AppRoutes.teamApprovals: 'HR_MANAGER_APPROVAL',
-  AppRoutes.workflows: 'WORKFLOW',
-  AppRoutes.workflowTemplates: 'WORKFLOW',
-  AppRoutes.kpi: 'KPI',
-  AppRoutes.piece: 'PIECE',
+  HrmRoutes.attendance: 'ATT_SHEET',
+  HrmRoutes.timeclock: 'TIMECLOCK',
+  HrmRoutes.checkInOut: 'ATT_SELF',
+  HrmRoutes.attendanceRequests: 'ATT_REQUEST',
+  HrmRoutes.shifts: 'SHIFT_BASIC',
+  HrmRoutes.shiftSwaps: 'SHIFT_SWAP',
+  HrmRoutes.shiftRegistration: 'SHIFT_REGISTRATION',
+  HrmRoutes.leaves: 'LEAVE_BASIC',
+  HrmRoutes.payroll: 'PAY_BASIC',
+  HrmRoutes.selfPayroll: 'PAY_BASIC',
+  HrmRoutes.contracts: 'HR_CONTRACT',
+  HrmRoutes.documents: 'HR_DOCUMENT',
+  HrmRoutes.orgChart: 'HR_ORGCHART',
+  HrmRoutes.teamApprovals: 'HR_MANAGER_APPROVAL',
+  HrmRoutes.workflows: 'WORKFLOW',
+  HrmRoutes.workflowTemplates: 'WORKFLOW',
+  HrmRoutes.kpi: 'KPI',
+  HrmRoutes.piece: 'PIECE',
   AppRoutes.reports: 'RPT_OVERVIEW',
   AppRoutes.excelImportExport: 'DATA_EXCEL',
   AppRoutes.quickSetup: 'DATA_EXCEL',
@@ -74,10 +75,10 @@ const Map<String, String> routeFeature = {
 
 /// Màn chỉ dành cho bản thân nhân viên — ẩn khi system admin đang impersonate.
 const Set<String> selfOnlyRoutes = {
-  AppRoutes.checkInOut,
-  AppRoutes.selfPayroll,
+  HrmRoutes.checkInOut,
+  HrmRoutes.selfPayroll,
   AppRoutes.profile,
-  AppRoutes.shiftRegistration,
+  HrmRoutes.shiftRegistration,
 };
 
 bool canAccessRoute(AuthUser? user, String route) {
@@ -94,15 +95,15 @@ bool canAccessRoute(AuthUser? user, String route) {
 bool showInMenu(AuthUser? user, String route) {
   if (AuthService.instance.isImpersonating && selfOnlyRoutes.contains(route)) return false;
   // V23: chỉ hiện khi công ty bật đăng ký lịch làm việc
-  if (route == AppRoutes.shiftRegistration && !CompanyFeatureService.instance.shiftRegistration) return false;
+  if (route == HrmRoutes.shiftRegistration && !CompanyFeatureService.instance.shiftRegistration) return false;
   // V55: công ty tắt quy trình tự tạo → ẩn cả hai menu
-  if ((route == AppRoutes.workflows || route == AppRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
+  if ((route == HrmRoutes.workflows || route == HrmRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
   // V65: công ty tắt KPI → ẩn menu
-  if (route == AppRoutes.kpi && !CompanyFeatureService.instance.kpi) return false;
+  if (route == HrmRoutes.kpi && !CompanyFeatureService.instance.kpi) return false;
   // V68: công ty tắt lương theo sản phẩm → ẩn menu
-  if (route == AppRoutes.piece && !CompanyFeatureService.instance.piece) return false;
+  if (route == HrmRoutes.piece && !CompanyFeatureService.instance.piece) return false;
   // Bước K: quyền đến từ quan hệ quản lý trực tiếp (backend kiểm), menu chỉ hiện khi có cấp dưới + chế độ bật
-  if (route == AppRoutes.teamApprovals) {
+  if (route == HrmRoutes.teamApprovals) {
     return user != null && !user.isSystemAdmin && TeamApprovalService.instance.visible;
   }
   return canAccessRoute(user, route);

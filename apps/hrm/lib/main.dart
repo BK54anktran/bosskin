@@ -1,5 +1,7 @@
+import 'package:bosskin/core/constants/hrm_routes.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'core/utils/hrm_error_messages.dart';
+import 'data/services/shift_notification_service.dart';
 import 'package:flutter/material.dart';
 import 'core/navigation/nav_access.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -66,7 +68,7 @@ void main() async {
   await LanguageService.instance.load();
   await ThemeController.instance.load();
   await DeviceService.instance.getOrCreateDeviceId();
-  await NotificationService.instance.initialize();
+  await NotificationService.instance.initialize(hooks: shiftNotificationHooks);
   AuthService.instance.deviceFcmToken = NotificationService.instance.deviceToken;
   await AuthService.instance.restoreAndVerify();
   _wireNotificationLifecycle();
@@ -195,44 +197,44 @@ final _router = GoRouter(
               const NoTransitionPage(child: DashboardScreen()),
         ),
         GoRoute(
-          path: AppRoutes.employees,
+          path: HrmRoutes.employees,
           pageBuilder: (_, __) =>
               const NoTransitionPage(child: EmployeeScreen()),
         ),
         GoRoute(
-          path: AppRoutes.contracts,
+          path: HrmRoutes.contracts,
           pageBuilder: (_, __) => const NoTransitionPage(child: ContractsScreen()),
         ),
         GoRoute(
-          path: AppRoutes.timeclock,
+          path: HrmRoutes.timeclock,
           pageBuilder: (_, __) => const NoTransitionPage(child: TimeclockScreen()),
         ),
         GoRoute(
-          path: AppRoutes.documents,
+          path: HrmRoutes.documents,
           pageBuilder: (_, __) => const NoTransitionPage(child: DocumentsScreen()),
         ),
         GoRoute(
-          path: AppRoutes.orgChart,
+          path: HrmRoutes.orgChart,
           pageBuilder: (_, __) => const NoTransitionPage(child: OrgChartScreen()),
         ),
         GoRoute(
-          path: AppRoutes.teamApprovals,
+          path: HrmRoutes.teamApprovals,
           pageBuilder: (_, __) => const NoTransitionPage(child: TeamApprovalsScreen()),
         ),
         GoRoute(
-          path: AppRoutes.workflows,
+          path: HrmRoutes.workflows,
           pageBuilder: (_, __) => const NoTransitionPage(child: WorkflowRequestsScreen()),
         ),
         GoRoute(
-          path: AppRoutes.kpi,
+          path: HrmRoutes.kpi,
           pageBuilder: (_, __) => const NoTransitionPage(child: KpiScreen()),
         ),
         GoRoute(
-          path: AppRoutes.piece,
+          path: HrmRoutes.piece,
           pageBuilder: (_, __) => const NoTransitionPage(child: PieceScreen()),
         ),
         GoRoute(
-          path: AppRoutes.workflowTemplates,
+          path: HrmRoutes.workflowTemplates,
           pageBuilder: (_, __) => const NoTransitionPage(child: WorkflowTemplatesScreen()),
         ),
         GoRoute(
@@ -241,30 +243,30 @@ final _router = GoRouter(
               const NoTransitionPage(child: DepartmentScreen()),
         ),
         GoRoute(
-          path: AppRoutes.attendance,
+          path: HrmRoutes.attendance,
           pageBuilder: (_, __) =>
               const NoTransitionPage(child: AttendanceScreen()),
         ),
         GoRoute(
-          path: AppRoutes.checkInOut,
+          path: HrmRoutes.checkInOut,
           pageBuilder: (_, __) =>
               const NoTransitionPage(child: CheckInOutScreen()),
         ),
         GoRoute(
-          path: AppRoutes.attendanceRequests,
+          path: HrmRoutes.attendanceRequests,
           pageBuilder: (_, __) =>
               const NoTransitionPage(child: AttendanceRequestsScreen()),
         ),
         GoRoute(
-          path: AppRoutes.shifts,
+          path: HrmRoutes.shifts,
           pageBuilder: (_, __) => const NoTransitionPage(child: ShiftScreen()),
         ),
         GoRoute(
-          path: AppRoutes.shiftSwaps,
+          path: HrmRoutes.shiftSwaps,
           pageBuilder: (_, __) => const NoTransitionPage(child: ShiftSwapScreen()),
         ),
         GoRoute(
-          path: AppRoutes.shiftRegistration,
+          path: HrmRoutes.shiftRegistration,
           pageBuilder: (_, __) => const NoTransitionPage(child: MyShiftRegistrationScreen()),
         ),
         GoRoute(
@@ -272,15 +274,15 @@ final _router = GoRouter(
           pageBuilder: (_, __) => const NoTransitionPage(child: RolesScreen()),
         ),
         GoRoute(
-          path: AppRoutes.leaves,
+          path: HrmRoutes.leaves,
           pageBuilder: (_, __) => const NoTransitionPage(child: LeavesScreen()),
         ),
         GoRoute(
-          path: AppRoutes.payroll,
+          path: HrmRoutes.payroll,
           pageBuilder: (_, __) => const NoTransitionPage(child: PayrollTabScreen()),
         ),
         GoRoute(
-          path: AppRoutes.selfPayroll,
+          path: HrmRoutes.selfPayroll,
           pageBuilder: (_, __) => const NoTransitionPage(child: SelfPayrollScreen()),
         ),
         GoRoute(
@@ -299,7 +301,7 @@ final _router = GoRouter(
               const NoTransitionPage(child: ProfileScreen()),
         ),
         GoRoute(
-          path: AppRoutes.editRequests,
+          path: HrmRoutes.editRequests,
           pageBuilder: (_, __) =>
               const NoTransitionPage(child: EditRequestsScreen()),
         ),
@@ -336,17 +338,17 @@ String _firstAccessibleRoute(dynamic user) {
 
   final routes = <String>[
     AppRoutes.dashboard,
-    AppRoutes.employees,
+    HrmRoutes.employees,
     AppRoutes.departments,
-    AppRoutes.shifts,
+    HrmRoutes.shifts,
     AppRoutes.roles,
-    AppRoutes.leaves,
+    HrmRoutes.leaves,
     AppRoutes.companySettings,
     // Check-in/out trước bảng công: nhân viên có cả quyền xem bảng công lẫn tự chấm công thì mở app vào chấm công ngay
-    AppRoutes.checkInOut,
-    AppRoutes.attendance,
-    AppRoutes.attendanceRequests,
-    AppRoutes.payroll,
+    HrmRoutes.checkInOut,
+    HrmRoutes.attendance,
+    HrmRoutes.attendanceRequests,
+    HrmRoutes.payroll,
     AppRoutes.profile,
   ];
 

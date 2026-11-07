@@ -1,3 +1,4 @@
+import 'package:bosskin/core/constants/hrm_routes.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin/core/navigation/nav_access.dart';
 import 'package:bosskin/core/navigation/nav_menu.dart';
@@ -14,16 +15,16 @@ void main() {
   group('canAccessRoute', () {
     test('nhân viên chỉ có quyền tự phục vụ', () {
       final u = user({'ATTENDANCE_SELF', 'LEAVE_VIEW'});
-      expect(canAccessRoute(u, AppRoutes.checkInOut), isTrue);
-      expect(canAccessRoute(u, AppRoutes.leaves), isTrue);
+      expect(canAccessRoute(u, HrmRoutes.checkInOut), isTrue);
+      expect(canAccessRoute(u, HrmRoutes.leaves), isTrue);
       expect(canAccessRoute(u, AppRoutes.profile), isTrue, reason: 'route không khai báo quyền = mọi tài khoản');
-      expect(canAccessRoute(u, AppRoutes.employees), isFalse);
-      expect(canAccessRoute(u, AppRoutes.payroll), isFalse);
+      expect(canAccessRoute(u, HrmRoutes.employees), isFalse);
+      expect(canAccessRoute(u, HrmRoutes.payroll), isFalse);
       expect(canAccessRoute(u, AppRoutes.auditLogs), isFalse);
     });
 
     test('một trong nhiều quyền là đủ', () {
-      expect(canAccessRoute(user({'SHIFT_MANAGE'}), AppRoutes.shifts), isTrue);
+      expect(canAccessRoute(user({'SHIFT_MANAGE'}), HrmRoutes.shifts), isTrue);
       expect(canAccessRoute(user({'EXCEL_IMPORT'}), AppRoutes.excelImportExport), isTrue);
       expect(canAccessRoute(user({'CALENDAR_VIEW'}), AppRoutes.companySettings), isTrue);
     });
@@ -46,8 +47,8 @@ void main() {
   test('impersonate: ẩn các màn cá nhân trên menu', () {
     final company = user({'ATTENDANCE_SELF', 'DASHBOARD_VIEW'});
     AuthService.instance.debugSetUser(company, impersonatedBy: user({}, type: UserType.system));
-    expect(showInMenu(company, AppRoutes.checkInOut), isFalse);
-    expect(showInMenu(company, AppRoutes.selfPayroll), isFalse);
+    expect(showInMenu(company, HrmRoutes.checkInOut), isFalse);
+    expect(showInMenu(company, HrmRoutes.selfPayroll), isFalse);
     expect(showInMenu(company, AppRoutes.dashboard), isTrue);
   });
 
@@ -60,7 +61,7 @@ void main() {
     });
 
     test('mọi màn có khai báo quyền trong nav_access (trừ màn mở cho mọi tài khoản)', () {
-      const open = {AppRoutes.profile, AppRoutes.notifications, AppRoutes.teamApprovals};
+      const open = {AppRoutes.profile, AppRoutes.notifications, HrmRoutes.teamApprovals};
       for (final r in routes) {
         expect(routeAnyOf.containsKey(r) || open.contains(r), isTrue, reason: r);
       }
@@ -80,13 +81,13 @@ void main() {
   });
 
   group('activeNavRoute', () {
-    final routes = [AppRoutes.dashboard, AppRoutes.profile, AppRoutes.editRequests, AppRoutes.payroll, AppRoutes.selfPayroll];
+    final routes = [AppRoutes.dashboard, AppRoutes.profile, HrmRoutes.editRequests, HrmRoutes.payroll, HrmRoutes.selfPayroll];
     test('khớp đúng thắng tiền tố', () {
-      expect(activeNavRoute(AppRoutes.selfPayroll, routes), AppRoutes.selfPayroll);
-      expect(activeNavRoute(AppRoutes.payroll, routes), AppRoutes.payroll);
+      expect(activeNavRoute(HrmRoutes.selfPayroll, routes), HrmRoutes.selfPayroll);
+      expect(activeNavRoute(HrmRoutes.payroll, routes), HrmRoutes.payroll);
     });
     test('tiền tố dài nhất', () {
-      expect(activeNavRoute('${AppRoutes.editRequests}/12', routes), AppRoutes.editRequests);
+      expect(activeNavRoute('${HrmRoutes.editRequests}/12', routes), HrmRoutes.editRequests);
       expect(activeNavRoute('${AppRoutes.profile}/x', routes), AppRoutes.profile);
     });
     test('không khớp thì null; /dashboardx không nhầm thành /dashboard', () {

@@ -1,3 +1,4 @@
+import 'package:bosskin/core/constants/hrm_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -68,7 +69,7 @@ const _steps = <_StepDef>[
     _TableDef(
         'salary_grade',
         ['grade.code', 'grade.name', 'grade.payType', 'grade.baseRate'],
-        AppRoutes.payroll),
+        HrmRoutes.payroll),
     _TableDef(
         'shift',
         [
@@ -79,7 +80,7 @@ const _steps = <_StepDef>[
           'shift.breakStart',
           'shift.breakEnd'
         ],
-        AppRoutes.shifts),
+        HrmRoutes.shifts),
   ]),
   _StepDef('employees', [
     _TableDef(
@@ -93,7 +94,7 @@ const _steps = <_StepDef>[
           'employee.positionCode',
           'employee.salaryGradeCode',
         ],
-        AppRoutes.employees),
+        HrmRoutes.employees),
   ]),
 ];
 

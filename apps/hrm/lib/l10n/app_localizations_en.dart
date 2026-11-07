@@ -18,12 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roles => 'Roles';
 
   @override
-  String get attendance => 'Attendance';
-
-  @override
-  String get checkInOut => 'Check-in / Check-out';
-
-  @override
   String get logout => 'Logout';
 
   @override
@@ -34,9 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirm => 'Confirm';
-
-  @override
-  String get close => 'Close';
 
   @override
   String get loading => 'Loading...';
@@ -189,14 +180,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rememberMe => 'Remember me';
 
   @override
-  String adminStatsMonth(int month, int year) {
-    return 'Month $month/$year';
-  }
-
-  @override
-  String get shiftReminderTitle => 'Shift reminder';
-
-  @override
   String get uiJustNow => 'Just now';
 
   @override
@@ -213,42 +196,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String uiDaysAgo(String days) {
     return '$days days ago';
   }
-
-  @override
-  String get uiCheckResultChannelName => 'Check-in/out results';
-
-  @override
-  String get uiNotifSessionExpired => 'Session expired — please open the app';
-
-  @override
-  String get uiNotifCheckInSuccess => 'Checked in successfully!';
-
-  @override
-  String get uiNotifCheckOutSuccess => 'Checked out successfully!';
-
-  @override
-  String get uiNotifConnectionError =>
-      'Connection error — please check in the app';
-
-  @override
-  String get uiNotifOpenAndCheckIn => 'Open & Check in';
-
-  @override
-  String get uiNotifOpenAndCheckOut => 'Open & Check out';
-
-  @override
-  String get uiNotifGpsRequiredCheckIn =>
-      'Your company requires GPS — tap to check in when the app opens';
-
-  @override
-  String get uiNotifGpsRequiredCheckOut =>
-      'Your company requires GPS — tap to check out when the app opens';
-
-  @override
-  String get uiNotifCheckInFailed => 'Unable to check in';
-
-  @override
-  String get uiNotifCheckOutFailed => 'Unable to check out';
 
   @override
   String get forceChangePasswordTitle => 'Change your password';
@@ -8556,4 +8503,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActCompanyAppModules => 'Change company modules';
+
+  @override
+  String get attendance => 'Attendance';
+
+  @override
+  String get checkInOut => 'Check-in / Check-out';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String adminStatsMonth(int month, int year) {
+    return 'Month $month/$year';
+  }
+
+  @override
+  String get shiftReminderTitle => 'Shift reminder';
+
+  @override
+  String get uiCheckResultChannelName => 'Check-in/out results';
+
+  @override
+  String get uiNotifSessionExpired => 'Session expired — please open the app';
+
+  @override
+  String get uiNotifCheckInSuccess => 'Checked in successfully!';
+
+  @override
+  String get uiNotifCheckOutSuccess => 'Checked out successfully!';
+
+  @override
+  String get uiNotifConnectionError =>
+      'Connection error — please check in the app';
+
+  @override
+  String get uiNotifOpenAndCheckIn => 'Open & Check in';
+
+  @override
+  String get uiNotifOpenAndCheckOut => 'Open & Check out';
+
+  @override
+  String get uiNotifGpsRequiredCheckIn =>
+      'Your company requires GPS — tap to check in when the app opens';
+
+  @override
+  String get uiNotifGpsRequiredCheckOut =>
+      'Your company requires GPS — tap to check out when the app opens';
+
+  @override
+  String get uiNotifCheckInFailed => 'Unable to check in';
+
+  @override
+  String get uiNotifCheckOutFailed => 'Unable to check out';
 }

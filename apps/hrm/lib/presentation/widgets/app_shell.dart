@@ -1,3 +1,4 @@
+import 'package:bosskin/core/constants/hrm_routes.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -225,50 +226,50 @@ class _AppShellState extends State<AppShell>
   static List<_NavItem> _bottomNavItems(AppLocalizations s) => [
         _NavItem(s.dashboard, Icons.dashboard_outlined, AppRoutes.dashboard,
             requiredPermission: 'DASHBOARD_VIEW'),
-        _NavItem(s.navCheckInShort, Icons.login_outlined, AppRoutes.checkInOut,
+        _NavItem(s.navCheckInShort, Icons.login_outlined, HrmRoutes.checkInOut,
             requiredPermission: 'ATTENDANCE_SELF'),
         _NavItem(s.navRequestsShort, Icons.note_add_outlined,
-            AppRoutes.attendanceRequests,
+            HrmRoutes.attendanceRequests,
             requiredPermission: 'ATTENDANCE_SELF'),
-        _NavItem(s.leaves, Icons.beach_access_outlined, AppRoutes.leaves,
+        _NavItem(s.leaves, Icons.beach_access_outlined, HrmRoutes.leaves,
             requiredPermission: 'LEAVE_VIEW'),
         _NavItem(s.navProfileShort, Icons.person_outline, AppRoutes.profile),
       ];
 
   static String _titleFor(String path, AppLocalizations s) {
-    if (path.startsWith(AppRoutes.editRequests)) return s.editRequests;
-    if (path.startsWith(AppRoutes.attendanceRequests)) {
+    if (path.startsWith(HrmRoutes.editRequests)) return s.editRequests;
+    if (path.startsWith(HrmRoutes.attendanceRequests)) {
       return s.attendanceRequests;
     }
     return switch (path) {
       AppRoutes.dashboard => s.dashboard,
-      AppRoutes.employees => s.employees,
-      AppRoutes.shiftSwaps => s.swapMenu,
-      AppRoutes.shiftRegistration => s.shiftRegMenu,
+      HrmRoutes.employees => s.employees,
+      HrmRoutes.shiftSwaps => s.swapMenu,
+      HrmRoutes.shiftRegistration => s.shiftRegMenu,
       AppRoutes.departments => s.departments,
-      AppRoutes.shifts => s.shifts,
+      HrmRoutes.shifts => s.shifts,
       AppRoutes.roles => s.roles,
-      AppRoutes.attendance => s.attendance,
-      AppRoutes.timeclock => s.timeclockTitle,
-      AppRoutes.leaves => s.leaves,
+      HrmRoutes.attendance => s.attendance,
+      HrmRoutes.timeclock => s.timeclockTitle,
+      HrmRoutes.leaves => s.leaves,
       AppRoutes.companySettings => s.companySettings,
-      AppRoutes.checkInOut => s.checkInOut,
-      AppRoutes.payroll => s.payroll,
-      AppRoutes.selfPayroll => s.selfPayroll,
+      HrmRoutes.checkInOut => s.checkInOut,
+      HrmRoutes.payroll => s.payroll,
+      HrmRoutes.selfPayroll => s.selfPayroll,
       AppRoutes.profile => s.profile,
       AppRoutes.notifications => s.notifications,
       AppRoutes.excelImportExport => s.navImportExport,
       AppRoutes.quickSetup => s.quickSetupTitle,
       AppRoutes.reports => s.reportScreenTitle,
       AppRoutes.auditLogs => s.auditLogTitle,
-      AppRoutes.orgChart => s.orgChartTitle,
-      AppRoutes.contracts => s.contractsTitle,
-      AppRoutes.documents => s.docScreenTitle,
-      AppRoutes.teamApprovals => s.teamApprovalsTitle,
-      AppRoutes.workflows => s.wfTitle,
-      AppRoutes.workflowTemplates => s.wfTemplatesTitle,
-      AppRoutes.kpi => s.kpiTitle,
-      AppRoutes.piece => s.pieceTitle,
+      HrmRoutes.orgChart => s.orgChartTitle,
+      HrmRoutes.contracts => s.contractsTitle,
+      HrmRoutes.documents => s.docScreenTitle,
+      HrmRoutes.teamApprovals => s.teamApprovalsTitle,
+      HrmRoutes.workflows => s.wfTitle,
+      HrmRoutes.workflowTemplates => s.wfTemplatesTitle,
+      HrmRoutes.kpi => s.kpiTitle,
+      HrmRoutes.piece => s.pieceTitle,
       _ => s.appName,
     };
   }
