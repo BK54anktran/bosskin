@@ -7,14 +7,12 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.ProfileEditRequestRepository;
 import com.bosskin.repository.UserRepository;
-import com.bosskin.repository.UserSessionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,11 +26,8 @@ public class ProfileService {
     private final EmployeeRepository employeeRepository;
     private final ProfileEditRequestRepository editRequestRepository;
     private final UserRepository userRepository;
-    private final UserSessionRepository userSessionRepository;
-    private final PasswordEncoder passwordEncoder;
     private final DeptScopeService deptScopeService;
     private final com.bosskin.audit.AuditService audit;
-    private final com.bosskin.audit.LoginEventService loginEvents;
     private final FcmService fcmService;
     private final PushService pushService;
     private final EmployeeNotifier employeeNotifier;
@@ -146,27 +141,6 @@ public class ProfileService {
             : editRequestRepository.findByCompanyId(user.getCompany().getId(), ProfileEditRequest.Status.PENDING).stream()
                 .filter(r -> inScope(user, scope, r.getEmployee())).count();
         return ProfileDTO.PendingCount.builder().count(count).build();
-    }
-
-    @Transactional
-    public void changePassword(User user, ProfileDTO.ChangePasswordRequest req) {
-        com.bosskin.core.PasswordPolicy.require(req.getNewPassword());
-        if (!req.getNewPassword().equals(req.getConfirmPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.password.confirm_mismatch");
-        }
-        User account = userRepository.findById(user.getId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.user.not_found"));
-        if (!passwordEncoder.matches(req.getCurrentPassword(), account.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.password.current_wrong");
-        }
-        if (passwordEncoder.matches(req.getNewPassword(), account.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.password.same_as_current");
-        }
-        account.setPassword(passwordEncoder.encode(req.getNewPassword()));
-        account.setMustChangePassword(false);
-        userRepository.save(account);
-        userSessionRepository.revokeAllByUserId(account.getId());
-        loginEvents.recordInTx(com.bosskin.audit.LoginEventService.PASSWORD_CHANGED, account.getEmail(), "self_change", null, null);
     }
 
     @Transactional

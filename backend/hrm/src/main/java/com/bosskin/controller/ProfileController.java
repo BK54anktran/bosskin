@@ -41,14 +41,6 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.updateAvatar(user, req.getAvatarUrl()));
     }
 
-    @PatchMapping("/password")
-    public ResponseEntity<Void> changePassword(
-            @AuthenticationPrincipal User user,
-            @Valid @RequestBody ProfileDTO.ChangePasswordRequest req) {
-        profileService.changePassword(user, req);
-        return ResponseEntity.noContent().build();
-    }
-
     /** User gửi yêu cầu chỉnh sửa thông tin */
     @PostMapping("/edit-requests")
     public ResponseEntity<ProfileDTO.EditRequestResponse> submitEditRequest(

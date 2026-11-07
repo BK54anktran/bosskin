@@ -1,6 +1,6 @@
 import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import '../auth/force_change_password_screen.dart' show isStrongPassword;
+import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart' show isStrongPassword;
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import 'package:bosskin_core/core/utils/company_identity_utils.dart';
