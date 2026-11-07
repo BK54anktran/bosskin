@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/dialog_utils.dart';
-import '../../core/utils/error_utils.dart';
-import '../../core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
 import '../../data/repositories/ai_pack_repository.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 /// Khối cảnh báo rủi ro AI dùng chung (hộp tạo gói + hộp xem trước kết quả).
 class AiRiskNotice extends StatelessWidget {

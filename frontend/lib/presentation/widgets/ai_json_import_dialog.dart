@@ -3,14 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/company_currency_utils.dart';
-import '../../core/utils/dialog_utils.dart';
-import '../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../data/repositories/ai_pack_repository.dart';
-import '../../l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'ai_pack_dialog.dart';
-import 'date_field.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
 import 'universal_import_preview_dialog.dart';
 
 /// Hộp "Nhập kết quả từ AI": dán JSON → xem trước bằng chính hộp xem trước của nhập Excel → xác nhận. Trả true khi đã nhập.

@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import '../models/employee.dart';
-import '../services/api_service.dart';
-import '../services/auth_service.dart';
-import '../../core/config/server_config.dart';
-import '../../core/localization/language_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/core/config/server_config.dart';
+import 'package:bosskin_core/core/localization/language_service.dart';
 
 
 class EmployeeRepository {

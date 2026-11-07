@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../core/map/app_tile_layer.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/maps_link_utils.dart';
+import 'package:bosskin_core/core/map/app_tile_layer.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/maps_link_utils.dart';
 
 /// Chip nhỏ "📍 Check-in" / "📍 Check-out" ở lịch sử chấm công: bấm mở hộp bản đồ nhỏ đúng điểm chấm.
 class AttendanceLocationChip extends StatelessWidget {

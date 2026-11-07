@@ -1,5 +1,5 @@
 import '../models/job_history.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Bước K — quá trình công tác và sơ đồ tổ chức.
 class JobHistoryRepository {

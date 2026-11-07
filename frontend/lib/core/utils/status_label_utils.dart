@@ -1,4 +1,4 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 import '../../data/models/attendance.dart';
 import '../../data/models/payroll.dart';

@@ -1,10 +1,10 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/error_utils.dart';
-import '../../data/services/api_service.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Đặt lại mật khẩu cho người khác: hỏi xác nhận → gọi [endpoint] (POST, trả `{password}`) → hiện mật khẩu tạm
 /// một lần kèm nút chép. Dùng ở tab Người dùng (`/users/{id}/reset-password`) và màn Nhân viên

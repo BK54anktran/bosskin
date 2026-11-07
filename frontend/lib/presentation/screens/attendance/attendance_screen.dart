@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../data/services/company_feature_service.dart';
-import '../../../core/theme/app_theme.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/company_feature_service.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import '../../widgets/actions_menu_button.dart';
 import 'attendance_shared.dart';
 import 'tabs/attendance_timesheet_tab.dart';

@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/services/api_service.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 /// Bước 2 — Nhật ký thao tác: ai sửa công, duyệt lương, đổi quyền, impersonate… (quyền AUDIT_VIEW).
 class AuditLogScreen extends StatefulWidget {

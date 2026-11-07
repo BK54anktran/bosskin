@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/text_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 import '../../../core/utils/work_location_utils.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/empty_state.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import '../../widgets/open_maps_link.dart';
-import '../../widgets/permission_guard.dart';
-import '../../widgets/search_text_field.dart';
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'work_location_form_dialog.dart';
 
 /// Tab "Địa điểm" của màn Ca làm (V35): danh mục nhà / kho / cửa hàng / công trình… để gắn vào phân ca.

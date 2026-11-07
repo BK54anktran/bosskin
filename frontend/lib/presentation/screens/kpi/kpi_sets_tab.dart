@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/kpi_utils.dart';
 import '../../../data/models/kpi.dart';
 import '../../../data/repositories/kpi_repository.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'kpi_set_dialog.dart';
 
 /// Danh sách bộ KPI của công ty (quyền KPI_MANAGE): thêm, sửa, xoá.

@@ -1,5 +1,5 @@
 import '../models/salary_grade.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 class SalaryGradeRepository {
   final _api = ApiService.instance;

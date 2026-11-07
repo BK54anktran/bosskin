@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/locale_utils.dart';
-import '../../../core/utils/text_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/locale_utils.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 import '../../../data/models/employee.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/date_field.dart';
-import '../../widgets/search_text_field.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import '../../widgets/work_location_dropdown.dart';
 import 'work_location_form_dialog.dart';
 

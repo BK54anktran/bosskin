@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/models/timeclock.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/collapsible_card.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/collapsible_card.dart';
 import '../../widgets/key_value_rows_field.dart';
 
 /// Cách server gọi vào máy (V61). Sửa thẳng vào [pull]. [hasSecret]: máy đã lưu mật khẩu (để trống = giữ).

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../data/services/notification_service.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/notification_tile.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/data/services/notification_service.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/notification_tile.dart';
 import 'notification_settings_tab.dart';
 
 /// Màn Thông báo: hộp thư (lưu ở máy chủ, mọi thiết bị thấy giống nhau) + cài đặt thông báo của tài khoản.

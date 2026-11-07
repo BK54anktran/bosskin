@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../l10n/app_localizations.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'timeclock_devices_tab.dart';
 import 'timeclock_punches_tab.dart';
 import 'timeclock_unmapped_tab.dart';

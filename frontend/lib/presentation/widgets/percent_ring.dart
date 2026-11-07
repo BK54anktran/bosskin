@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 
 /// Vòng tròn tiến độ kèm số % ở giữa; vòng đầy khi ≥ 100%, màu theo [color].
 class PercentRing extends StatelessWidget {

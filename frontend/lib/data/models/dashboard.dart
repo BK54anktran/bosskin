@@ -1,4 +1,4 @@
-import '../../core/utils/default_text_utils.dart';
+import 'package:bosskin_core/core/utils/default_text_utils.dart';
 class DashboardTodayStats {
   final int totalEmployees;
   final int present;

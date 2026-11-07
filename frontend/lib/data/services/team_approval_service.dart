@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../repositories/team_approval_repository.dart';
-import 'auth_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
 
 /// Bước K — menu "Duyệt cho nhóm": chỉ hiện khi công ty bật quản lý trực tiếp duyệt trước
 /// và người dùng có cấp dưới trực tiếp. [count] = số đơn đang chờ mình (badge).

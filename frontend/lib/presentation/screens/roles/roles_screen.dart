@@ -1,30 +1,30 @@
 import 'dart:typed_data';
 
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../core/utils/file_saver_utils.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/permission_labels.dart';
-import '../../../core/utils/text_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/permission_labels.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../data/models/app_user.dart';
-import '../../../data/models/department_model.dart';
-import '../../../data/models/role.dart';
-import '../../../data/services/api_service.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../data/services/department_service.dart';
+import 'package:bosskin_core/core/constants/app_constants.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/data/models/app_user.dart';
+import 'package:bosskin_core/data/models/department_model.dart';
+import 'package:bosskin_core/data/models/role.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';
-import '../../widgets/permission_guard.dart';
+import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
 import '../../widgets/reset_password_flow.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/pagination_bar.dart';
-import '../../widgets/search_text_field.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 Future<T?> _showInstantDialog<T>(BuildContext context, WidgetBuilder builder,
     {bool dismissible = true}) {

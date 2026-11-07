@@ -1,14 +1,14 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/models/department_model.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../data/models/work_shift.dart';
-import '../../../data/services/api_service.dart';
-import '../../../data/services/department_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
+import 'package:bosskin_core/data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';
 
 class ShiftFormDialog extends StatefulWidget {

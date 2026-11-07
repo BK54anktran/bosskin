@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 import '../../data/models/employee.dart';
 import '../../data/repositories/employee_repository.dart';
-import 'searchable_select_field.dart';
+import 'package:bosskin_core/presentation/widgets/searchable_select_field.dart';
 
 /// Bước K — chọn quản lý trực tiếp (nhân viên đang làm, trừ chính người đang sửa).
 /// Backend kiểm vòng lặp quản lý; ở đây chỉ loại chính mình.

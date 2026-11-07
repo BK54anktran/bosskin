@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/time_band.dart';
 import '../../../data/repositories/time_band_repository.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../core/utils/company_currency_utils.dart';
-import '../../widgets/date_field.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 
 /// Danh sách + thêm / sửa khung giờ tính công (V38). Chỉ dùng khi công ty đã bật (đã lưu) và người dùng có TIME_BAND_MANAGE.
 class TimeBandSection extends StatefulWidget {

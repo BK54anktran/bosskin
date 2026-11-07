@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../models/timeclock.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Máy chấm công (V59): máy, lượt quẹt, mã chưa gán.
 class TimeclockRepository {

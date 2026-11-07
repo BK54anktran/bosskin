@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/company_currency_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/piece.dart';
 import '../../../data/repositories/piece_repository.dart';
-import '../../widgets/date_field.dart';
-import '../../widgets/searchable_select_field.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/searchable_select_field.dart';
 
 /// Ghi / sửa một bản ghi sản lượng. Trả true khi đã lưu.
 class PieceEntryDialog extends StatefulWidget {

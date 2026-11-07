@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/services/notification_service.dart';
-import '../../../data/services/profile_service.dart';
-import '../../widgets/collapsible_card.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/notification_service.dart';
+import 'package:bosskin_core/data/services/profile_service.dart';
+import 'package:bosskin_core/presentation/widgets/collapsible_card.dart';
 
 /// Cài đặt thông báo của tài khoản (lưu ở máy chủ, dùng chung mọi thiết bị): nhắc ca, nhắc check-in / check-out,
 /// và — với quản lý trực tiếp — báo nhân viên đi trễ / về sớm / vắng mặt.

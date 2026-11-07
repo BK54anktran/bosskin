@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/work_location_utils.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/app_dropdown.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import '../../widgets/location_picker_field.dart';
 
 /// Người dùng được tạo địa điểm ngay từ ô chọn địa điểm (cần quyền quản lý địa điểm).

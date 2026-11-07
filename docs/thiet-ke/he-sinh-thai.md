@@ -65,7 +65,7 @@ Làm theo kiểu "bọc dần": mỗi giai đoạn chỉ di chuyển / thêm, kh
 - Nhánh: tất cả ở `dev`; không đưa lên `release` / `main` cho tới khi chủ dự án thử trên `dev` và đồng ý (quy tắc 1b, 1c).
 - Tiêu chí dừng: bất kỳ bước nào làm CI đỏ hoặc ảnh đối chiếu khác → quay lại commit trước, không vá chồng.
 
-## Giai đoạn 1 — Tách `packages/bosskin_core` (FE, không đổi hành vi)
+## Giai đoạn 1 — Tách `packages/bosskin_core` (FE, không đổi hành vi) — **ĐÃ LÀM 07/11/2026 trên `dev`** (63 file; xem `tools/frontend/split_core.py`; analyze = đường cơ sở, 48 test xanh, build web + ảnh đối chiếu đạt)
 1. Chốt danh sách file vào lõi (xem "Phân loại"); các file lẫn (vừa chung vừa Nhân sự) chia đôi trước: ví dụ `nav_menu`/`nav_access` → khung chung + mục Nhân sự, `permission_labels` → nhãn chung + nhãn nhóm quyền Nhân sự.
 2. Tạo `packages/bosskin_core/pubspec.yaml` (phụ thuộc: flutter, riverpod, go_router, dio, secure_storage, shared_preferences, intl, flutter_localizations, firebase_*…), `frontend/pubspec.yaml` thêm `bosskin_core: path: ../packages/bosskin_core`.
 3. Di chuyển bằng script (`git mv`, giữ lịch sử), viết lại import: `package:bosskin/...` → `package:bosskin_core/...`, import tương đối băng qua ranh giới → import package. Script chạy lại được (idempotent) và có chế độ `--check`.

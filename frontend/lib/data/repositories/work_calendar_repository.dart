@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/work_calendar.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Ngày lễ theo năm (/holidays) và lịch làm việc tuần (/work-calendars) — bước J.
 class WorkCalendarRepository {

@@ -1,5 +1,5 @@
 import '../models/work_location.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Địa điểm làm việc (V35): danh mục + gán vào phân ca.
 class WorkLocationRepository {

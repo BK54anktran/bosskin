@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/shift_registration_utils.dart';
 import '../../../data/repositories/shift_registration_repository.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/status_badge.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 /// Đăng ký lịch làm việc của nhân viên (V23): chọn đợt đang mở, bật từng ngày rồi chọn ca có sẵn,
 /// giờ tuỳ chỉnh hoặc "rảnh cả ngày"; tối đa 2 khung / ngày. Gửi rồi vẫn sửa được tới khi đợt đóng.

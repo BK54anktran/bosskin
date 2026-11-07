@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/config/server_config.dart';
-import '../../../l10n/app_localizations.dart';
+import 'package:bosskin_core/core/config/server_config.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 /// Địa chỉ nhận dữ liệu của máy loại chung (V60), kèm mã bí mật: chỉ hiện đúng một lần (khi tạo máy / tạo lại mã).
 class TimeclockTokenDialog extends StatelessWidget {

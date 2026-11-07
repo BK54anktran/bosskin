@@ -1,6 +1,6 @@
 import 'dart:ui' show Locale;
 
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 import '../localization/language_service.dart';
 

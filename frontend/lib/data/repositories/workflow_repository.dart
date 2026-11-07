@@ -5,7 +5,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../models/employee_document.dart';
 import '../models/workflow.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 import 'document_repository.dart';
 
 /// Quy trình tự tạo (V52): /workflows/templates, /workflows/requests, /workflows/files.

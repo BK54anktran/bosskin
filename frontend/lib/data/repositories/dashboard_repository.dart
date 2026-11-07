@@ -1,5 +1,5 @@
 import '../models/dashboard.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 class DashboardRepository {
   final _api = ApiService.instance;

@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/text_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 import '../../../data/models/labor_contract.dart';
 import '../../../data/repositories/contract_repository.dart';
-import '../../../data/services/auth_service.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../widgets/date_field.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
 import '../../widgets/manager_dropdown.dart';
 import 'allowance_editor.dart';
 import 'contract_shared.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 final _iso = DateFormat('yyyy-MM-dd');
 final _dmy = DateFormat('dd/MM/yyyy');

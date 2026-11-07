@@ -6,7 +6,7 @@ import re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 java = (ROOT / "backend/src/main/java/com/bosskin/core/CompanyFeatures.java").read_text(encoding="utf-8")
-dart = (ROOT / "frontend/lib/core/utils/company_feature_utils.dart").read_text(encoding="utf-8")
+dart = (ROOT / "packages/bosskin_core/lib/core/utils/company_feature_utils.dart").read_text(encoding="utf-8")
 routes = (ROOT / "backend/src/main/java/com/bosskin/core/FeatureRoutes.java").read_text(encoding="utf-8")
 
 # Java: f(ATT_SELF, "ATTENDANCE", CompanyModules.X|null, REQ...)
@@ -31,7 +31,7 @@ if jf != df:
     errors += [f"  khác nhóm / 'cần': {a[0]}" for a, b in zip(jf, df) if a[0] == b[0] and a != b]
 
 for lang in ("vi", "en"):
-    arb = (ROOT / f"frontend/lib/l10n/app_{lang}.arb").read_text(encoding="utf-8")
+    arb = (ROOT / f"packages/bosskin_core/lib/l10n/app_{lang}.arb").read_text(encoding="utf-8")
     for code, group, _ in jf:
         key = "feature" + "".join(w.capitalize() for w in code.split("_"))
         if f'"{key}"' not in arb:

@@ -1,14 +1,14 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/work_calendar.dart';
-import '../../widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import '../../widgets/holiday_widgets.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 /// Tab "Ngày lễ mẫu" ở trang system admin (bước J): danh sách ngày lễ mặc định theo năm cho mọi công ty.
 /// Công ty chưa tự chỉnh năm nào thì dùng danh sách này; đã chỉnh thì giữ bản riêng.

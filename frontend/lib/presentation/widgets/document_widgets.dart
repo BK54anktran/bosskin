@@ -2,18 +2,18 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/error_utils.dart';
-import '../../core/utils/file_picker_utils.dart';
-import '../../core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_picker_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
 import '../../data/models/employee_document.dart';
 import '../../data/models/labor_contract.dart';
 import '../../data/repositories/document_repository.dart';
-import 'app_dropdown.dart';
-import 'date_field.dart';
-import 'status_badge.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 
 /// Bước N — phần dùng chung giữa hộp tài liệu của NV (HR), màn Tài liệu nhân sự và thẻ "Tài liệu của tôi".
 

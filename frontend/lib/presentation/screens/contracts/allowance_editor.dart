@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 import '../../../data/models/labor_contract.dart';
 
 /// Sửa danh sách phụ cấp của hợp đồng / phụ lục. Mã → biến lương ALLOWANCE_<mã>.

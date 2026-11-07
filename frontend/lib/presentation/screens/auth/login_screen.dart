@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../core/config/server_config.dart';
-import '../../../core/constants/app_constants.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/config/server_config.dart';
+import 'package:bosskin_core/core/constants/app_constants.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:dio/dio.dart';
-import '../../../data/services/api_service.dart';
-import '../../../data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
 import 'two_factor_screen.dart';
 
 class LoginScreen extends StatefulWidget {

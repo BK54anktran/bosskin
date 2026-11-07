@@ -1,12 +1,12 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 
 /// Tab "Quản trị viên" ở trang system admin: thêm tài khoản (mật khẩu sinh tự động), khoá, đặt lại mật khẩu / 2FA.
 class SystemAdminsTab extends StatefulWidget {

@@ -1,11 +1,11 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/services/api_service.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Bước C — mục "Xác thực 2 lớp" ở màn Hồ sơ: bật (quét QR + nhập mã), tắt (mật khẩu + mã).
 class TwoFactorCard extends StatefulWidget {

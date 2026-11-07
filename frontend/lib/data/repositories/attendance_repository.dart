@@ -8,7 +8,7 @@ import '../models/employee.dart';
 import '../models/attendance_period.dart';
 export '../models/attendance_period.dart';
 export '../models/attendance.dart' show DayViewRow, TimesheetRow;
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 class AttendanceRepository {
   final _api = ApiService.instance;

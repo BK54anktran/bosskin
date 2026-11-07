@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../data/models/department_model.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../data/models/employee.dart';
 import '../../../data/models/job_history.dart';
 import '../../../data/models/salary_grade.dart';
 import '../../../data/repositories/job_history_repository.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../data/services/position_service.dart';
-import '../../widgets/app_dropdown.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/position_service.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import '../../widgets/department_picker_field.dart';
-import '../../widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import '../../widgets/manager_dropdown.dart';
-import '../../widgets/status_badge.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 const jobChangeTypes = ['TRANSFER', 'PROMOTION', 'SALARY_CHANGE', 'MANAGER_CHANGE', 'OTHER'];
 

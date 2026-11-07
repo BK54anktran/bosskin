@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
 
-import '../../core/config/server_config.dart';
+import 'package:bosskin_core/core/config/server_config.dart';
 import '../models/employee_document.dart';
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Bước N — /document-types, /employee-documents: tài liệu nhân sự.
 class DocumentRepository {

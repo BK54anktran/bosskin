@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/repositories/team_approval_repository.dart';
 import '../../../data/services/team_approval_service.dart';
-import '../../widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import '../attendance/attendance_shared.dart' show attRequestTypeLabel;
 
 /// Bước K — quản lý trực tiếp duyệt bước 1 đơn nghỉ / sửa công / đổi ca của cấp dưới.

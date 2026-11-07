@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../../core/utils/dialog_utils.dart';
-import '../../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../../data/repositories/attendance_repository.dart';
-import '../../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 /// Khoá / mở lại kỳ công theo năm (A12). Mở bằng [showPeriodLockDialog].
 /// Kỳ tính theo ngày chốt công trong cài đặt công ty — backend trả sẵn from/to.

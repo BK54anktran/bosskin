@@ -3,8 +3,8 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:bosskin/core/localization/language_service.dart';
-import 'package:bosskin/core/utils/default_text_utils.dart';
+import 'package:bosskin_core/core/localization/language_service.dart';
+import 'package:bosskin_core/core/utils/default_text_utils.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

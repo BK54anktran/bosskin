@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import '../../core/navigation/nav_menu.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/navigation/navigator_keys.dart';
-import '../../core/theme/app_theme.dart';
-import '../../data/services/auth_service.dart';
-import '../../data/services/company_feature_service.dart';
+import 'package:bosskin_core/core/navigation/navigator_keys.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/company_feature_service.dart';
 import '../../data/services/team_approval_service.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({super.key});

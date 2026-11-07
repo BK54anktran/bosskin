@@ -1,4 +1,4 @@
-import '../services/api_service.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Mẫu ca xoay vòng (Mốc 2b).
 class ShiftRotation {

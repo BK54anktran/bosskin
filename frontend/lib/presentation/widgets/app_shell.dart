@@ -1,21 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'notification_tile.dart';
+import 'package:bosskin_core/presentation/widgets/notification_tile.dart';
 import '../../core/navigation/nav_access.dart';
 import '../../core/navigation/nav_menu.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/constants/app_constants.dart';
-import '../../core/localization/language_service.dart';
-import '../../core/theme/app_theme.dart';
-import '../../data/services/auth_service.dart';
-import '../../data/services/notification_service.dart';
-import '../../data/services/company_feature_service.dart';
+import 'package:bosskin_core/core/constants/app_constants.dart';
+import 'package:bosskin_core/core/localization/language_service.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/notification_service.dart';
+import 'package:bosskin_core/data/services/company_feature_service.dart';
 import '../../data/services/team_approval_service.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'app_drawer.dart';
-import '../../core/navigation/navigator_keys.dart';
+import 'package:bosskin_core/core/navigation/navigator_keys.dart';
 
 class AppShell extends StatefulWidget {
   final Widget child;

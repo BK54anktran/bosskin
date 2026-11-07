@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/dialog_utils.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/workflow_utils.dart';
 import '../../../data/models/workflow.dart';
 import '../../../data/repositories/workflow_repository.dart';
 import '../../widgets/document_widgets.dart' show downloadDocument;
-import '../../widgets/status_badge.dart';
+import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'workflow_form_dialog.dart';
 
 /// Chi tiết một đơn: nội dung, tệp, đường đi, lịch sử và các nút xử lý. Trả true khi đơn đã đổi.

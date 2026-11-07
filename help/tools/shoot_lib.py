@@ -32,7 +32,7 @@ RED = (229, 57, 53)
 
 def _load_en_map():
     """Nhãn tiếng Việt → tiếng Anh: giá trị trùng nhau trong app_vi.arb / app_en.arb, thêm en_labels.json (viết tay, ưu tiên)."""
-    arb = os.path.join(HERE, '..', '..', 'frontend', 'lib', 'l10n')
+    arb = os.path.join(HERE, '..', '..', 'packages', 'bosskin_core', 'lib', 'l10n')
     vi = json.load(open(os.path.join(arb, 'app_vi.arb'), encoding='utf-8-sig'))
     en = json.load(open(os.path.join(arb, 'app_en.arb'), encoding='utf-8-sig'))
     m = {}

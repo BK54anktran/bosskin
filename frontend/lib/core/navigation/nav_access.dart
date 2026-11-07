@@ -1,7 +1,7 @@
-import '../../data/services/auth_service.dart';
-import '../../data/services/company_feature_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/company_feature_service.dart';
 import '../../data/services/team_approval_service.dart';
-import '../constants/app_constants.dart';
+import 'package:bosskin_core/core/constants/app_constants.dart';
 
 /// F8 — Một nơi duy nhất quyết định ai được vào màn nào.
 /// Router (chặn URL), menu bên trái, drawer và thanh dưới đều gọi [canAccessRoute];

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/kpi.dart';
 import '../../../data/repositories/kpi_repository.dart';
-import '../../../data/services/auth_service.dart';
-import '../../widgets/empty_state.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import 'kpi_assign_tab.dart';
 import 'kpi_entries_tab.dart';
 import 'kpi_sets_tab.dart';

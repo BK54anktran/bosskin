@@ -1,15 +1,15 @@
-import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/dialog_utils.dart';
-import '../../../../core/utils/error_utils.dart';
-import '../../../../data/models/department_model.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/dialog_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../../data/repositories/attendance_repository.dart';
-import '../../../../data/services/department_service.dart';
+import 'package:bosskin_core/data/services/department_service.dart';
 import '../../../widgets/department_picker_field.dart';
-import '../../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 /// Duyệt công cả phòng × cả kỳ một lần (bước A sau thử nghiệm nội bộ).
 /// Backend `/attendances/approve-bulk` tự bỏ qua dòng đã duyệt, kỳ đã khoá, công của chính mình.

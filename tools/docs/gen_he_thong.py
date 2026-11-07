@@ -23,6 +23,7 @@ from collections import defaultdict
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 JAVA = os.path.join(ROOT, 'backend/src/main/java/com/bosskin')
 DART = os.path.join(ROOT, 'frontend/lib')
+DART_CORE = os.path.join(ROOT, 'packages/bosskin_core/lib')   # phần dùng chung (tách 11/2026)
 MIG = os.path.join(ROOT, 'backend/src/main/resources/db/migration')
 OUT = os.path.join(ROOT, 'docs/he-thong')
 HEAD = '<!-- Tự sinh bởi tools/docs/gen_he_thong.py — không sửa tay; sửa code rồi chạy lại. -->\n\n'
@@ -264,7 +265,7 @@ def gen_perm(ctrls):
     codes = {p[0] for p in perms}
     used_be, used_fe = defaultdict(set), defaultdict(set)
     lit = re.compile(r'"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"')
-    for base, store, ext in ((JAVA, used_be, '.java'), (DART, used_fe, '.dart')):
+    for base, store, ext in ((JAVA, used_be, '.java'), (DART, used_fe, '.dart'), (DART_CORE, used_fe, '.dart')):
         for d, _, fs in os.walk(base):
             for f in fs:
                 if f.endswith(ext):
@@ -289,7 +290,7 @@ def gen_perm(ctrls):
     # Kiểm tra chéo: chỉ xét chuỗi xuất hiện trong ngữ cảnh quyền
     ctx = re.compile(r'(?:requirePermission|requireAnyPermission|hasPermission|can|permissions?\.contains|hasAny)\s*\([^;]*?["\']([A-Z][A-Z0-9_]+)["\']')
     missing = set()
-    for base, ext in ((JAVA, '.java'), (DART, '.dart')):
+    for base, ext in ((JAVA, '.java'), (DART, '.dart'), (DART_CORE, '.dart')):
         for d, _, fs in os.walk(base):
             for f in fs:
                 if f.endswith(ext):

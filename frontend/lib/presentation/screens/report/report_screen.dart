@@ -1,18 +1,18 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import '../../../data/services/auth_service.dart';
-import '../../../data/services/company_feature_service.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/data/services/company_feature_service.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/error_utils.dart';
-import '../../../core/utils/file_saver_utils.dart';
-import '../../../data/models/department_model.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../data/repositories/report_repository.dart';
-import '../../../data/services/department_service.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../widgets/app_dropdown.dart';
-import '../../../core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/data/services/department_service.dart';
+import 'package:bosskin_core/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
+import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 // ── Filter types và values ────────────────────────────────────────────────────
 
