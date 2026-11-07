@@ -38,7 +38,12 @@ public class UniversalExcelController {
     private final ExcelHistoryRepository historyRepo;
     private final S3Service s3Service;
     private final com.bosskin.service.DeptScopeService deptScopeService;
-    private final com.bosskin.aipack.AiPackImportService aiPackImport;
+    /** Định dạng nhập khác .xlsx do module cài (JSON gói AI…); không có bean nào thì chỉ nhận .xlsx. */
+    private final java.util.List<com.bosskin.service.ExcelAltImport> altImports;
+
+    private com.bosskin.service.ExcelAltImport altImportOf(byte[] bytes) {
+        return altImports.stream().filter(a -> a.accepts(bytes)).findFirst().orElse(null);
+    }
 
     @GetMapping("/search")
     public ResponseEntity<List<ExcelEntityDescriptor.PickItem>> search(
@@ -98,10 +103,11 @@ public class UniversalExcelController {
         if (!user.can("excel.import")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        if (com.bosskin.aipack.AiPackImportService.looksLikeJson(file.getBytes())) {
-            com.bosskin.core.CompanyFeatures.require(user, com.bosskin.core.CompanyFeatures.AI_PACK);
-            return ResponseEntity.ok(aiPackImport.preview(user, new String(file.getBytes(), StandardCharsets.UTF_8),
-                formulaEffectiveDate, LocaleContextHolder.getLocale()).diffs());
+        com.bosskin.service.ExcelAltImport alt = altImportOf(file.getBytes());
+        if (alt != null) {
+            alt.require(user);
+            return ResponseEntity.ok(alt.previewDiffs(user, new String(file.getBytes(), StandardCharsets.UTF_8),
+                formulaEffectiveDate, LocaleContextHolder.getLocale()));
         }
         Map<String, List<UniversalImportDiff>> diffs =
                 universalExcelService.previewImport(user.getCompanyId(), user.getId(), file.getBytes(),
@@ -117,9 +123,10 @@ public class UniversalExcelController {
         if (!user.can("excel.import")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        if (com.bosskin.aipack.AiPackImportService.looksLikeJson(file.getBytes())) {
-            com.bosskin.core.CompanyFeatures.require(user, com.bosskin.core.CompanyFeatures.AI_PACK);
-            return aiPackImport.applyAsFile(user, new String(file.getBytes(), StandardCharsets.UTF_8),
+        com.bosskin.service.ExcelAltImport alt = altImportOf(file.getBytes());
+        if (alt != null) {
+            alt.require(user);
+            return alt.applyImport(user, new String(file.getBytes(), StandardCharsets.UTF_8),
                 formulaEffectiveDate, LocaleContextHolder.getLocale());
         }
         return universalExcelService.importAll(

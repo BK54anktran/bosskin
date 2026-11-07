@@ -140,6 +140,24 @@ public final class CompanyFeatures {
         return FeatureModules.all().stream().flatMap(m -> m.excelBundles().stream()).distinct().toList();
     }
 
+    /** Loại dữ liệu Excel của mọi module (cùng mã trùng nhau → ném lỗi lúc nạp để khỏi im lặng sai). */
+    public static java.util.Map<String, FeatureModule.ExcelType> excelTypes() {
+        return ExcelTypesHolder.ALL;
+    }
+
+    private static final class ExcelTypesHolder {
+        static final java.util.Map<String, FeatureModule.ExcelType> ALL = load();
+
+        private static java.util.Map<String, FeatureModule.ExcelType> load() {
+            java.util.Map<String, FeatureModule.ExcelType> out = new java.util.LinkedHashMap<>();
+            for (FeatureModule m : FeatureModules.all())
+                for (FeatureModule.ExcelType t : m.excelTypes())
+                    if (out.putIfAbsent(t.type(), t) != null)
+                        throw new IllegalStateException("Loại dữ liệu Excel trùng giữa các module: " + t.type());
+            return java.util.Collections.unmodifiableMap(out);
+        }
+    }
+
     private static final org.springframework.util.AntPathMatcher PATHS = new org.springframework.util.AntPathMatcher();
 
     /** Module sở hữu đường dẫn API này (theo {@link FeatureModule#apiPrefixes()}); null = phần nền hoặc chưa module nào nhận. */

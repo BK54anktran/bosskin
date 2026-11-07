@@ -18,6 +18,7 @@ import java.math.RoundingMode;
 public class CompanySettingService {
 
     private final CompanyRepository companyRepository;
+    private final RegionalSettingService regionalSettingService;
     private static final java.util.Set<Integer> ALLOWED_ROUNDING = java.util.Set.of(1, 5, 15, 30, 60);
 
     public CompanySettingDTO.Response getByCompanyId(Long companyId) {
@@ -45,10 +46,9 @@ public class CompanySettingService {
         }
         c.setLeaveHoursPerDay(req.getLeaves().getHoursPerDay().setScale(2, RoundingMode.HALF_UP));
         if (req.getRegional() != null) {
-            if (req.getRegional().getCurrencyCode() != null)
-                c.setCurrencyCode(com.bosskin.core.CompanyCurrency.normalize(req.getRegional().getCurrencyCode()));
-            if (req.getRegional().getTimezone() != null)
-                c.setTimezone(com.bosskin.core.CompanyZone.normalize(req.getRegional().getTimezone()));
+            // Khu vực & tiền tệ thuộc lõi (RegionalSettingService) — một nơi chuẩn hoá cho mọi module
+            regionalSettingService.apply(c, new com.bosskin.dto.RegionalDTO(
+                req.getRegional().getCurrencyCode(), req.getRegional().getTimezone()));
         }
         if (req.getPayroll() != null) {
             if (req.getPayroll().getStandardWorkDays() != null && req.getPayroll().getStandardWorkDays() > 0) {
@@ -230,8 +230,8 @@ public class CompanySettingService {
                 .hoursPerDay(c.getLeaveHoursPerDay())
                 .build())
             .regional(CompanySettingDTO.RegionalSetting.builder()
-                .currencyCode(c.getCurrencyCode())
-                .timezone(c.getTimezone())
+                .currencyCode(RegionalSettingService.of(c).getCurrencyCode())
+                .timezone(RegionalSettingService.of(c).getTimezone())
                 .build())
             .payroll(CompanySettingDTO.PayrollSetting.builder()
                 .standardWorkDays(c.getStandardWorkDays())

@@ -1,5 +1,6 @@
 package com.bosskin.hrm;
 
+import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.CompanyFeatures.Feature;
 import com.bosskin.core.CompanyModules;
 import com.bosskin.core.FeatureModule;
@@ -182,5 +183,53 @@ public class HrmFeatureModule implements FeatureModule {
     @Override
     public List<String> legacyModulesOf(Set<String> disabled) {
         return CompanyModules.ALL.stream().filter(m -> !disabled.contains(baseOf(m))).toList();
+    }
+
+    /**
+     * Loại dữ liệu Excel / gói AI của nhân sự: quyền xuất / nhập, tính năng, công tắc riêng của công ty. Trước đây nằm cứng ở
+     * {@code ExcelModulePermissions} (hrm); khung Excel chung ở lõi chỉ gộp bảng của các module.
+     */
+    @Override
+    public List<ExcelType> excelTypes() {
+        return List.of(
+            new ExcelType("employee", "EMPLOYEE_VIEW", "EMPLOYEE_CREATE", null),
+            new ExcelType("department", "DEPARTMENT_VIEW", "DEPARTMENT_MANAGE", null),
+            new ExcelType("position", "DEPARTMENT_VIEW", "POSITION_MANAGE", null),
+            new ExcelType("shift", "SHIFT_VIEW", "SHIFT_MANAGE", CompanyFeatures.SHIFT_BASIC),
+            new ExcelType("shift_assignment", "SHIFT_VIEW", "SHIFT_MANAGE", CompanyFeatures.SHIFT_BASIC),
+            new ExcelType("shift_rotation", "SHIFT_VIEW", "SHIFT_MANAGE", CompanyFeatures.SHIFT_ROTATION),
+            new ExcelType("dependent", "EMPLOYEE_VIEW", "EMPLOYEE_UPDATE", CompanyFeatures.PAY_DEPENDENT),
+            new ExcelType("job_history", "EMPLOYEE_VIEW", "EMPLOYEE_UPDATE", CompanyFeatures.HR_JOBHISTORY),
+            new ExcelType("labor_contract", "CONTRACT_VIEW", "CONTRACT_EDIT", CompanyFeatures.HR_CONTRACT),
+            new ExcelType("contract_allowance", "CONTRACT_VIEW", "CONTRACT_EDIT", CompanyFeatures.HR_CONTRACT),
+            new ExcelType("holiday", "CALENDAR_VIEW", "CALENDAR_MANAGE", CompanyFeatures.CAL_HOLIDAY),
+            new ExcelType("piece_product", "PIECE_MANAGE", "PIECE_MANAGE", CompanyFeatures.PIECE, CompanyFeatures.PIECE),
+            new ExcelType("piece_price", "PIECE_MANAGE", "PIECE_MANAGE", CompanyFeatures.PIECE, CompanyFeatures.PIECE),
+            new ExcelType("piece_entry", "PIECE_VIEW", "PIECE_EDIT", CompanyFeatures.PIECE, CompanyFeatures.PIECE),
+            new ExcelType("kpi_set", "KPI_MANAGE", "KPI_MANAGE", CompanyFeatures.KPI, CompanyFeatures.KPI),
+            new ExcelType("kpi_assignment", "KPI_MANAGE", "KPI_MANAGE", CompanyFeatures.KPI, CompanyFeatures.KPI),
+            new ExcelType("kpi_target", "KPI_MANAGE", "KPI_MANAGE", CompanyFeatures.KPI, CompanyFeatures.KPI),
+            new ExcelType("workflow_template", "WORKFLOW_MANAGE", "WORKFLOW_MANAGE", CompanyFeatures.WORKFLOW, CompanyFeatures.WORKFLOW),
+            new ExcelType("role", "ROLE_MANAGE", "ROLE_MANAGE", null),
+            new ExcelType("user_role", "USER_MANAGE", "USER_MANAGE", null),
+            new ExcelType("kpi_entry", "KPI_VIEW", "KPI_VIEW", CompanyFeatures.KPI, CompanyFeatures.KPI),
+            new ExcelType("shift_registration_round", "SHIFT_REGISTRATION_MANAGE", "SHIFT_REGISTRATION_MANAGE", CompanyFeatures.SHIFT_REGISTRATION, CompanyFeatures.SHIFT_REGISTRATION),
+            new ExcelType("timeclock_code", "EMPLOYEE_VIEW", "EMPLOYEE_UPDATE", CompanyFeatures.TIMECLOCK),
+            new ExcelType("document_type", "EMPLOYEE_DOCUMENT_VIEW", "EMPLOYEE_DOCUMENT_EDIT", CompanyFeatures.HR_DOCUMENT),
+            new ExcelType("leave_accrual_rule", "LEAVE_ACCRUAL_VIEW", "LEAVE_ACCRUAL_MANAGE", CompanyFeatures.LEAVE_ACCRUAL),
+            new ExcelType("company_setting", "COMPANY_SETTING_MANAGE", "COMPANY_SETTING_MANAGE", null),
+            new ExcelType("timeclock_device", "TIMECLOCK_VIEW", "TIMECLOCK_MANAGE", CompanyFeatures.TIMECLOCK),
+            new ExcelType("work_calendar", "CALENDAR_VIEW", "CALENDAR_MANAGE", CompanyFeatures.CAL_WORKCAL),
+            new ExcelType("salary_grade_band_rate", "TIME_BAND_MANAGE", "TIME_BAND_MANAGE", CompanyFeatures.TIME_BAND, CompanyFeatures.TIME_BAND),
+            new ExcelType("time_band", "TIME_BAND_MANAGE", "TIME_BAND_MANAGE", CompanyFeatures.TIME_BAND, CompanyFeatures.TIME_BAND),
+            new ExcelType("work_location", "WORK_LOCATION_VIEW", "WORK_LOCATION_MANAGE", CompanyFeatures.SHIFT_LOCATION, CompanyFeatures.SHIFT_LOCATION),
+            new ExcelType("attendance", "ATTENDANCE_VIEW", "ATTENDANCE_MANAGE", CompanyFeatures.ATT_SHEET),
+            new ExcelType("leave_type", "LEAVE_TYPE_VIEW", "LEAVE_TYPE_MANAGE", CompanyFeatures.LEAVE_BASIC),
+            new ExcelType("leave_grant", "LEAVE_VIEW", "LEAVE_GRANT_MANUAL", CompanyFeatures.LEAVE_BALANCE),
+            new ExcelType("payroll", "PAYROLL_VIEW", null, CompanyFeatures.PAY_BASIC),
+            new ExcelType("salary_grade", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_BASIC),
+            new ExcelType("salary_formula", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA),
+            new ExcelType("formula_variable", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA)
+        );
     }
 }

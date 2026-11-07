@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @RequiredArgsConstructor
-public class AiPackImportService {
+public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
 
     static final int MAX_JSON_CHARS = 1_000_000;
     /** Số dòng tối đa mỗi loại trong một lần nhập từ AI (chặn AI tạo hàng loạt dữ liệu rác). */
@@ -92,6 +92,22 @@ public class AiPackImportService {
                 "rows", p.rows().values().stream().mapToInt(List::size).sum()))
             .save();
         return res;
+    }
+
+    // ─── Điểm mở rộng của đường nhập Excel chung (core/service/ExcelAltImport) ───
+
+    @Override public boolean accepts(byte[] bytes) { return looksLikeJson(bytes); }
+
+    @Override public void require(User user) {
+        com.bosskin.core.CompanyFeatures.require(user, com.bosskin.core.CompanyFeatures.AI_PACK);
+    }
+
+    @Override public Map<String, List<UniversalImportDiff>> previewDiffs(User user, String text, String formulaEffectiveDate, Locale locale) {
+        return preview(user, text, formulaEffectiveDate, locale).diffs();
+    }
+
+    @Override public ResponseEntity<byte[]> applyImport(User user, String text, String formulaEffectiveDate, Locale locale) {
+        return applyAsFile(user, text, formulaEffectiveDate, locale);
     }
 
     /** File tải lên là JSON của gói AI (bắt đầu bằng "{") chứ không phải .xlsx. */
