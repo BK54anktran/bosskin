@@ -8534,4 +8534,26 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get departmentAttendanceSettings =>
       'Đặt riêng chấm công cho phòng ban';
+
+  @override
+  String get appModulesTitle => 'Module';
+
+  @override
+  String get appModuleHrm => 'Nhân sự';
+
+  @override
+  String get appModuleSales => 'Bán hàng';
+
+  @override
+  String get appModuleWarehouse => 'Kho';
+
+  @override
+  String get appModuleAccounting => 'Kế toán';
+
+  @override
+  String get moduleNotActivated =>
+      'Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật.';
+
+  @override
+  String get auditActCompanyAppModules => 'Đổi module công ty';
 }

@@ -15743,6 +15743,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đặt riêng chấm công cho phòng ban'**
   String get departmentAttendanceSettings;
+
+  /// No description provided for @appModulesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Module'**
+  String get appModulesTitle;
+
+  /// No description provided for @appModuleHrm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân sự'**
+  String get appModuleHrm;
+
+  /// No description provided for @appModuleSales.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bán hàng'**
+  String get appModuleSales;
+
+  /// No description provided for @appModuleWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho'**
+  String get appModuleWarehouse;
+
+  /// No description provided for @appModuleAccounting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kế toán'**
+  String get appModuleAccounting;
+
+  /// No description provided for @moduleNotActivated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật.'**
+  String get moduleNotActivated;
+
+  /// No description provided for @auditActCompanyAppModules.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi module công ty'**
+  String get auditActCompanyAppModules;
 }
 
 class _AppLocalizationsDelegate

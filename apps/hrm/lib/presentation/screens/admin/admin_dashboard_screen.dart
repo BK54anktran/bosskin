@@ -368,6 +368,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final features = <String>{
       ...((company['features'] as List?)?.map((e) => e.toString()) ?? companyFeatureCatalog.map((f) => f.code))
     };
+    // V74: module bật (thiếu trường = chỉ HRM) và danh sách module hệ thống có
+    final appModules = <String>{...((company['appModules'] as List?)?.map((e) => e.toString()) ?? const ['HRM'])};
+    final availableModules = ((company['availableModules'] as List?)?.map((e) => e.toString()).toList()) ?? const ['HRM'];
     // V57: đang sử dụng / dùng thử + ngày hết hạn dùng thử
     String plan = company['plan'] as String? ?? 'ACTIVE';
     DateTime? trialExpires = DateTime.tryParse(company['trialExpiresAt'] as String? ?? '');
@@ -436,15 +439,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                       ],
                     ]),
                     const SizedBox(height: 16),
+                    Text(s.appModulesTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    for (final m in availableModules)
+                      CheckboxListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: appModules.contains(m),
+                        title: Text(appModuleLabel(s, m)),
+                        onChanged: (v) => setS(() => v == true ? appModules.add(m) : appModules.remove(m)),
+                      ),
+                    if (appModules.contains('HRM')) ...[
+                    const SizedBox(height: 16),
                     Text(s.companyFeaturesTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
-                    Text(s.companyFeaturesHelper, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.6))),
+                    Text(s.companyFeaturesHelper, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                     for (final g in companyFeatureGroups) ...[
                       Padding(
                         padding: const EdgeInsets.only(top: 12, bottom: 2),
                         child: Text(companyFeatureGroupLabel(s, g).toUpperCase(),
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6,
-                                color: Colors.white.withValues(alpha: 0.55))),
+                                color: AppTheme.textMuted)),
                       ),
                       for (final f in companyFeaturesOfGroup(g))
                         CheckboxListTile(
@@ -459,6 +474,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                               : null,
                           onChanged: (v) => setS(() => toggleCompanyFeature(features, f.code, v == true)),
                         ),
+                    ],
                     ],
                   ],
                 ),
@@ -484,6 +500,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     'plan': plan,
                     if (plan == 'TRIAL' && trialExpires != null) 'trialExpiresAt': DateFormat('yyyy-MM-dd').format(trialExpires!),
                     'features': companyFeatureCatalog.map((f) => f.code).where(features.contains).toList(),
+                    'appModules': availableModules.where(appModules.contains).toList(),
                   });
                   if (ctx.mounted) Navigator.pop(ctx);
                   _loadCompanies();

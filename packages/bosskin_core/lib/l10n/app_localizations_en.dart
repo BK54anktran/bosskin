@@ -8553,4 +8553,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get departmentAttendanceSettings =>
       'Set attendance separately for this department';
+
+  @override
+  String get appModulesTitle => 'Modules';
+
+  @override
+  String get appModuleHrm => 'HR';
+
+  @override
+  String get appModuleSales => 'Sales';
+
+  @override
+  String get appModuleWarehouse => 'Warehouse';
+
+  @override
+  String get appModuleAccounting => 'Accounting';
+
+  @override
+  String get moduleNotActivated =>
+      'This module is not activated for your company. Contact BossKin to enable it.';
+
+  @override
+  String get auditActCompanyAppModules => 'Change company modules';
 }

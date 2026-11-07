@@ -14,6 +14,8 @@ import 'package:bosskin_core/core/theme/theme_controller.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/device_service.dart';
 import 'package:bosskin_core/data/services/notification_service.dart';
+import 'package:bosskin_core/core/utils/company_feature_utils.dart';
+import 'package:bosskin_core/presentation/widgets/module_not_activated.dart';
 import 'presentation/screens/auth/force_change_password_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/dashboard/dashboard_screen.dart';
@@ -115,6 +117,14 @@ final _router = GoRouter(
     }
     if (mustChange) return AppRoutes.changePassword;
 
+    // V74: công ty chưa được bật module Nhân sự → chỉ vào được màn "chưa kích hoạt"
+    final noHrm = user != null && !user.isSystemAdmin && !user.hasAppModule('HRM');
+    if (path == AppRoutes.moduleDisabled) {
+      if (user == null) return AppRoutes.login;
+      return noHrm ? null : _firstAccessibleRoute(user);
+    }
+    if (noHrm && !path.startsWith('/admin') && path != AppRoutes.login) return AppRoutes.moduleDisabled;
+
     final isAdminPath = path.startsWith('/admin');
     final isAdminLogin = path == AppRoutes.adminLogin;
     final isLoginPage = path == AppRoutes.login;
@@ -147,6 +157,16 @@ final _router = GoRouter(
     GoRoute(
       path: AppRoutes.changePassword,
       builder: (_, __) => const ForceChangePasswordScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.moduleDisabled,
+      builder: (ctx, __) => ModuleNotActivated(
+        moduleLabel: appModuleLabel(AppLocalizations.of(ctx), 'HRM'),
+        onLogout: () async {
+          await AuthService.instance.logout();
+          if (ctx.mounted) ctx.go(AppRoutes.login);
+        },
+      ),
     ),
     // Admin routes (outside shell)
     GoRoute(

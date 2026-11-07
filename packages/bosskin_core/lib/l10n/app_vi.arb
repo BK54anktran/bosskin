@@ -2903,4 +2903,11 @@
   ,"excelModuleBandRate": "Đơn giá theo khung giờ"
   ,"departmentUseCompany": "Theo phòng cha / công ty"
   ,"departmentAttendanceSettings": "Đặt riêng chấm công cho phòng ban"
+  ,"appModulesTitle": "Module"
+  ,"appModuleHrm": "Nhân sự"
+  ,"appModuleSales": "Bán hàng"
+  ,"appModuleWarehouse": "Kho"
+  ,"appModuleAccounting": "Kế toán"
+  ,"moduleNotActivated": "Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật."
+  ,"auditActCompanyAppModules": "Đổi module công ty"
 }

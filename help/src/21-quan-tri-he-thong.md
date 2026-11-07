@@ -28,6 +28,9 @@ Gói bị tắt: menu ẩn với mọi người trong công ty (kể cả admin)
 (tích Chấm công tự tích Ca làm). Nhân viên, phòng ban, phân quyền, cài đặt công ty luôn có. Mỗi lần đổi ghi nhật ký `COMPANY_MODULES`.
 Người đang đăng nhập thấy thay đổi sau khi đăng nhập lại (hoặc khi phiên tự làm mới, tối đa 30 phút).
 
+**Module:** ở đầu phần tính năng trong hộp sửa công ty có khối *Module* — mỗi module (hiện chỉ *Nhân sự*; sau này Bán hàng, Kho, Kế toán…) một ô tích. Công ty mới và công ty cũ chưa chọn gì chỉ có *Nhân sự*.
+Bỏ tích một module là tắt cả module đó cùng mọi tính năng của nó; công tắc từng tính năng được giữ nguyên nên bật lại module không phải chọn lại. Công ty bị tắt module Nhân sự: người trong công ty đăng nhập sẽ thấy màn "Công ty chưa kích hoạt module này" (có nút Đăng xuất). Mỗi lần đổi ghi nhật ký `COMPANY_APP_MODULES`.
+
 **Đang sử dụng / Dùng thử:** hộp sửa công ty có ô *Trạng thái sử dụng*. Công ty *Dùng thử* có thêm ô *Hết hạn dùng thử* (còn dùng được hết ngày đó);
 qua ngày đó mọi người trong công ty không đăng nhập được (báo "đã hết thời gian dùng thử"), dữ liệu vẫn giữ, bạn vẫn **đăng nhập thay** vào xem được.
 Chuyển sang *Đang sử dụng* để mở lại, hoặc đổi ngày hết hạn để gia hạn. Thẻ công ty hiện dòng "Dùng thử đến …" (đỏ khi đã quá hạn).
