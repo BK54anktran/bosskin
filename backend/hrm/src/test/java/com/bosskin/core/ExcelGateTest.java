@@ -47,4 +47,13 @@ class ExcelGateTest {
         assertThat(CompanyFeatures.excelAccessible(Set.of("HRM"), CompanyFeatures.DATA_EXCEL::equals)).isFalse();
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/excel/meta")).isNull();   // do FeatureRouteInterceptor + excelAccessible chặn
     }
+
+    @Test
+    @DisplayName("Loại của module có cổng bị đóng khi cổng tắt, kể cả khi công ty còn module khác dùng Excel; kiểm bảng đăng ký không ném lỗi")
+    void typeFollowsOwningModuleGate() {
+        assertThat(CompanyFeatures.excelGateOf("employee")).isEqualTo(CompanyFeatures.DATA_EXCEL);
+        assertThat(CompanyFeatures.excelGateOf("payroll")).isEqualTo(CompanyFeatures.DATA_EXCEL);
+        assertThat(CompanyFeatures.excelGateOf("no_such_type")).isNull();
+        CompanyFeatures.checkModuleRegistry();
+    }
 }

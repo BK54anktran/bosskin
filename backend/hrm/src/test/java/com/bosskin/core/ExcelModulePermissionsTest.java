@@ -45,6 +45,12 @@ class ExcelModulePermissionsTest {
         User payBasicOff = user(Company.builder().disabledFeatures(CompanyFeatures.PAY_BASIC).build(), "PAYROLL_VIEW");
         assertThat(ExcelModulePermissions.canExport(payBasicOff, "salary_grade")).isFalse(); // tính năng tắt
 
+        // cổng Excel của nhân sự (DATA_EXCEL) tắt → mọi loại của nhân sự đóng, kể cả loại lõi không có tính năng riêng
+        User gateOff = user(Company.builder().disabledFeatures(CompanyFeatures.DATA_EXCEL).build(), "EMPLOYEE_VIEW", "PAYROLL_VIEW");
+        assertThat(ExcelModulePermissions.canExport(gateOff, "employee")).isFalse();
+        assertThat(ExcelModulePermissions.canExport(gateOff, "payroll")).isFalse();
+        assertThat(ExcelModulePermissions.exportableTypes(gateOff)).isEmpty();
+
         // KPI: có quyền + tính năng bật nhưng công tắc công ty KPI mặc định TẮT → không xuất được
         assertThat(ExcelModulePermissions.canExport(allowed, "kpi_set")).isFalse();
     }

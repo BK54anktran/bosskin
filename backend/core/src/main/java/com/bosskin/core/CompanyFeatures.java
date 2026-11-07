@@ -145,16 +145,34 @@ public final class CompanyFeatures {
         return ExcelTypesHolder.ALL;
     }
 
-    private static final class ExcelTypesHolder {
-        static final java.util.Map<String, FeatureModule.ExcelType> ALL = load();
+    /** Tính năng cổng Excel của module sở hữu loại dữ liệu này (null = module không có cổng, hoặc loại chưa khai báo). */
+    public static String excelGateOf(String type) {
+        return ExcelTypesHolder.GATES.get(type);
+    }
 
-        private static java.util.Map<String, FeatureModule.ExcelType> load() {
-            java.util.Map<String, FeatureModule.ExcelType> out = new java.util.LinkedHashMap<>();
-            for (FeatureModule m : FeatureModules.all())
-                for (FeatureModule.ExcelType t : m.excelTypes())
-                    if (out.putIfAbsent(t.type(), t) != null)
+    private static final class ExcelTypesHolder {
+        static final java.util.Map<String, FeatureModule.ExcelType> ALL;
+        /** Loại dữ liệu → tính năng cổng của module sở hữu (chỉ các loại có cổng). */
+        static final java.util.Map<String, String> GATES;
+        /** Mã các module có ít nhất một loại dữ liệu Excel. */
+        static final Set<String> OWNERS;
+
+        static {
+            java.util.Map<String, FeatureModule.ExcelType> all = new java.util.LinkedHashMap<>();
+            java.util.Map<String, String> gates = new java.util.HashMap<>();
+            Set<String> owners = new HashSet<>();
+            for (FeatureModule m : FeatureModules.all()) {
+                String gate = m.excelGateFeature();
+                for (FeatureModule.ExcelType t : m.excelTypes()) {
+                    if (all.putIfAbsent(t.type(), t) != null)
                         throw new IllegalStateException("Loại dữ liệu Excel trùng giữa các module: " + t.type());
-            return java.util.Collections.unmodifiableMap(out);
+                    owners.add(m.id());
+                    if (gate != null) gates.put(t.type(), gate);
+                }
+            }
+            ALL = java.util.Collections.unmodifiableMap(all);
+            GATES = java.util.Collections.unmodifiableMap(gates);
+            OWNERS = java.util.Collections.unmodifiableSet(owners);
         }
     }
 
@@ -166,12 +184,17 @@ public final class CompanyFeatures {
      * ({@link FeatureModule#excelGateFeature()}) còn bật hoặc không có.
      */
     public static boolean excelAccessible(Set<String> enabledModules, java.util.function.Predicate<String> featureDisabled) {
-        return excelAccessible(FeatureModules.all(), enabledModules, featureDisabled);
+        return excelAccessible(FeatureModules.all(), m -> ExcelTypesHolder.OWNERS.contains(m.id()), enabledModules, featureDisabled);
     }
 
     static boolean excelAccessible(List<FeatureModule> modules, Set<String> enabledModules, java.util.function.Predicate<String> featureDisabled) {
+        return excelAccessible(modules, m -> !m.excelTypes().isEmpty(), enabledModules, featureDisabled);
+    }
+
+    private static boolean excelAccessible(List<FeatureModule> modules, java.util.function.Predicate<FeatureModule> hasTypes,
+                                           Set<String> enabledModules, java.util.function.Predicate<String> featureDisabled) {
         for (FeatureModule m : modules) {
-            if (!enabledModules.contains(m.id()) || m.excelTypes().isEmpty()) continue;
+            if (!enabledModules.contains(m.id()) || !hasTypes.test(m)) continue;
             String gate = m.excelGateFeature();
             if (gate == null || !featureDisabled.test(gate)) return true;
         }
@@ -235,6 +258,12 @@ public final class CompanyFeatures {
                 if (!a.equals(b) && a.substring(0, a.indexOf(':')).equals(b.substring(0, b.indexOf(':')))
                         && !seen.get(a).equals(seen.get(b)) && overlaps(a, b))
                     throw new IllegalStateException("Tiền tố của hai module giao nhau: " + a + " (" + seen.get(a) + ") ~ " + b + " (" + seen.get(b) + ")");
+    }
+
+    /** Kiểm lúc khởi động: tiền tố đường dẫn / quyền không giao nhau, mã loại Excel không trùng giữa các module (lỗi sớm, không đợi request đầu). */
+    public static void checkModuleRegistry() {
+        checkModulePrefixes();
+        excelTypes();
     }
 
     private static void claim(java.util.Map<String, String> seen, String key, String module) {
