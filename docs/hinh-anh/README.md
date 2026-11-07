@@ -162,3 +162,8 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-07 | cong-tac-module | Sửa công ty (system admin) | phone 390×844 | Khối Module, điện thoại | [fix_m.webp](2026-11-07-cong-tac-module/fix_m.webp) |
 | 2026-11-07 | cong-tac-module | Công ty chưa kích hoạt module | desktop 1280×800 | Màn hiện khi công ty tắt module Nhân sự, desktop | [nomod_1280x800.webp](2026-11-07-cong-tac-module/nomod_1280x800.webp) |
 | 2026-11-07 | cong-tac-module | Công ty chưa kích hoạt module | phone 390×844 | Màn hiện khi công ty tắt module Nhân sự, điện thoại | [nomod_390x844.webp](2026-11-07-cong-tac-module/nomod_390x844.webp) |
+| 2026-11-07 | app-kho-ban-khung | Đăng nhập app Kho | desktop 1280×800 | Màn đăng nhập dùng chung, desktop | [login_d.webp](2026-11-07-app-kho-ban-khung/login_d.webp) |
+| 2026-11-07 | app-kho-ban-khung | Đăng nhập app Kho | phone 390×844 | Màn đăng nhập dùng chung, điện thoại | [login_m.webp](2026-11-07-app-kho-ban-khung/login_m.webp) |
+| 2026-11-07 | app-kho-ban-khung | Màn chính app Kho | desktop 1280×800 | Công ty đã bật module Kho, desktop | [home_1280x800.webp](2026-11-07-app-kho-ban-khung/home_1280x800.webp) |
+| 2026-11-07 | app-kho-ban-khung | Màn chính app Kho | phone 390×844 | Công ty đã bật module Kho, điện thoại | [home_390x844.webp](2026-11-07-app-kho-ban-khung/home_390x844.webp) |
+| 2026-11-07 | app-kho-ban-khung | App Kho chưa kích hoạt | desktop 1280×800 | Công ty chưa bật module Kho, desktop | [nomod_1280x800.webp](2026-11-07-app-kho-ban-khung/nomod_1280x800.webp) |
