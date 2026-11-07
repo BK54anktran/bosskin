@@ -119,10 +119,10 @@
 Phần FE dùng chung đã tách ra gói `packages/bosskin_core/` (07/11/2026, giai đoạn 1 của `docs/thiet-ke/he-sinh-thai.md`): `core/{config,constants,localization,map,navigation,theme}`,
 `core/utils` (error, dialog, text, locale, time_input, company_*, file_*, maps_link, permission_labels…), `data/services` (api, auth, company_feature, device, notification, profile, department, position),
 `data/models` (app_user, role, department*), `data/repositories` (upload, geo, notification, company_setting), một số widget chung và **toàn bộ `l10n/`** (arb + `AppLocalizations`; `flutter gen-l10n` chạy trong gói).
-Import trong app: `package:bosskin_core/<đường dẫn cũ trong lib>`. File mới dùng chung nhiều app → vào gói; đặc thù nhân sự → ở `frontend/lib`. Gói **không được** import ngược `frontend/` (CI analyze từng gói).
+Import trong app: `package:bosskin_core/<đường dẫn cũ trong lib>`. File mới dùng chung nhiều app → vào gói; đặc thù nhân sự → ở `apps/hrm/lib`. Gói **không được** import ngược `apps/hrm/` (CI analyze từng gói).
 Chuỗi l10n, `error_utils.dart`, `company_feature_utils.dart` nay nằm ở `packages/bosskin_core/lib/…` (các script `tools/ci/check_*.py` đã trỏ theo).
 ```
-frontend/lib/
+apps/hrm/lib/
   data/models/              # Dart model classes (fromJson)
   data/repositories/        # Dio HTTP calls
   core/utils/               # Hàm dùng chung (format, error, dialog, ...)
@@ -138,7 +138,7 @@ backend/src/main/java/com/bosskin/
   security/                 # JWT + UserDetails
 backend/src/main/resources/db/migration/
   V{n}__description.sql     # Flyway migrations — luôn tăng số version
-frontend/lib/l10n/
+apps/hrm/lib/l10n/
   app_vi.arb                # Chuỗi tiếng Việt
   app_en.arb                # Chuỗi tiếng Anh
 ```
@@ -254,7 +254,7 @@ payroll.delete      — xóa
   - `error.permission.denied`
   - `error.payroll.already_generated`
   - `error.employee.not_found`
-- Frontend dịch mã lỗi trong `frontend/lib/core/utils/error_utils.dart` (`_viMessages` / `_enMessages`);
+- Frontend dịch mã lỗi trong `apps/hrm/lib/core/utils/error_utils.dart` (`_viMessages` / `_enMessages`);
   thêm mã lỗi mới ở backend → thêm bản dịch vi + en ở đó (quy tắc 2). Backend không dịch (đã bỏ MessageTranslator).
 - Mã lỗi có tham số: `"error.import.email_in_use|" + email` → bản dịch dùng `{0}`, `{1}`…
   Không nối tham số bằng `:`. Lỗi từng dòng import: `RowResult.error/warn` tự bỏ tiền tố `400 BAD_REQUEST "…"` của
@@ -653,7 +653,7 @@ V73 tự xoá dữ liệu theo thời hạn lưu (`companies.deactivated_at` đ�
 - Phạm vi phòng ban gửi lên (vai trò, người dùng): `DeptScopeService.requireValidScopeIds` — chỉ phòng của công ty hoặc -1/-2/-3.
   Danh sách người dùng: `UserRepository.findForListing` + `UserPermDeptScopeRepository.findScopesMaps` (theo lô).
 - Chưa làm (chờ chốt): job dọn phiên / nhật ký / file tạm (D12), chia tỷ lệ bậc lương giữa kỳ (L17), phân trang báo cáo (D10).
-- Test FE: `frontend/test/` (`flutter test`, CI frontend-build) — `AuthService.debugSetUser`, `debugLookupServerKey` chỉ cho test.
+- Test FE: `apps/hrm/test/` (`flutter test`, CI frontend-build) — `AuthService.debugSetUser`, `debugLookupServerKey` chỉ cho test.
   Mã lỗi backend mới phải có bản dịch vi + en: `tools/ci/check_error_keys.py` (CI backend) và `error_translations_test.dart`.
 - Diễn tập sao lưu / khôi phục: `tools/ops/backup_restore_drill.sh` (runbook mục 5). Kịch bản nghiệm thu: `docs/uat-kich-ban.md`.
 

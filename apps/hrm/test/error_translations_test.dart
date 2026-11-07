@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// Mọi mã lỗi backend ném ra ("error.module.reason") phải có bản dịch vi + en (CLAUDE.md, quy tắc đa ngôn ngữ).
 void main() {
   test('mã lỗi backend đều có bản dịch vi và en', () {
-    final root = Directory('../backend/src/main/java');
+    final root = Directory('../../backend/src/main/java');
     if (!root.existsSync()) {
-      markTestSkipped('không có mã backend cạnh frontend');
+      markTestSkipped('không có mã backend cạnh apps/hrm');
       return;
     }
     final re = RegExp(r'"(error\.[a-z0-9_]+(?:\.[a-z0-9_]+)+)(?=[|"])');

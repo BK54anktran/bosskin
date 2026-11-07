@@ -43,7 +43,7 @@ từ `docker-compose.yml` ở gốc repo (api + web, ổ `bosskin-data` cho `/da
 | Ứng dụng | Thư mục build | Cổng | Ghi chú |
 |---|---|---|---|
 | API | `backend/` (`backend/Dockerfile`) | 8080 | Profile `prod`, health `GET /actuator/health`, chạy user thường, dữ liệu file ở `/data` |
-| Web | `frontend/` (`frontend/Dockerfile`, Nginx) | 8080 (và 3000 — cổng Vibe Host tự chọn) | Biến môi trường **`API_HOST`** = địa chỉ công khai của API (vd `https://api.<tên-miền>`), đọc lúc chạy qua `env.js` — không cần build lại khi đổi. Image tải gói web CI build sẵn (release `web-latest` ở `bosskin-releases`); build từ mã nguồn (chạy từ gốc repo vì có gói `packages/bosskin_core`): `docker build -f frontend/Dockerfile.build .` |
+| Web | `apps/hrm/` (`apps/hrm/Dockerfile`, Nginx) | 8080 (và 3000 — cổng Vibe Host tự chọn) | Biến môi trường **`API_HOST`** = địa chỉ công khai của API (vd `https://api.<tên-miền>`), đọc lúc chạy qua `env.js` — không cần build lại khi đổi. Image tải gói web CI build sẵn (release `web-latest` ở `bosskin-releases`); build từ mã nguồn (chạy từ gốc repo vì có gói `packages/bosskin_core`): `docker build -f apps/hrm/Dockerfile.build .` |
 
 Biến môi trường của API (bí mật đặt ở mục biến môi trường của Vibe Host, không commit):
 
@@ -61,7 +61,7 @@ Biến môi trường của API (bí mật đặt ở mục biến môi trườn
 Đang chạy (11/10/2026): API `https://api.bosskin.io.vn`, bản web `https://app.bosskin.io.vn`, trang giới thiệu + trợ giúp `https://bosskin.io.vn`
 (website `landing/`, xem `landing/README.md`). Tên miền gắn ở trang quản lý Vibe Host; đổi tên miền → sửa `API_HOST` (web), `CORS_ALLOWED_ORIGINS` (API),
 `appUrl` trong `landing/site-config.js`; tên miền trang giới thiệu còn ở `SITE` (`help/tools/build_help.py`, sinh canonical + `sitemap.xml`),
-canonical / `og:url` của `landing/index.html` và `landing/robots.txt`. Sơ đồ trang gửi ở Google Search Console (xem `landing/README.md`). Bản web `app.bosskin.io.vn` có `<meta name="robots" content="noindex, nofollow">` (`frontend/web/index.html`) để Google không lập chỉ mục màn đăng nhập, kèm `frontend/web/robots.txt` chỉ `Allow: /` (chú thích viết tiếng Anh không dấu vì nginx trả `text/plain` không kèm bảng mã; không Disallow, vì chặn thu thập thì Google không đọc được `noindex`; không có file này nginx trả `index.html` cho `/robots.txt` và Search Console báo lỗi cú pháp); trang chuyên đề SEO (vd. `/cham-cong-bang-gps/`) dựng bởi `tools/landing/build_topics.py`.
+canonical / `og:url` của `landing/index.html` và `landing/robots.txt`. Sơ đồ trang gửi ở Google Search Console (xem `landing/README.md`). Bản web `app.bosskin.io.vn` có `<meta name="robots" content="noindex, nofollow">` (`apps/hrm/web/index.html`) để Google không lập chỉ mục màn đăng nhập, kèm `apps/hrm/web/robots.txt` chỉ `Allow: /` (chú thích viết tiếng Anh không dấu vì nginx trả `text/plain` không kèm bảng mã; không Disallow, vì chặn thu thập thì Google không đọc được `noindex`; không có file này nginx trả `index.html` cho `/robots.txt` và Search Console báo lỗi cú pháp); trang chuyên đề SEO (vd. `/cham-cong-bang-gps/`) dựng bởi `tools/landing/build_topics.py`.
 
 Thông báo đẩy trên **bản web** (FCM Web Push): đặt cho website Web 5 biến `FIREBASE_WEB_API_KEY`, `FIREBASE_WEB_APP_ID`, `FIREBASE_WEB_SENDER_ID`,
 `FIREBASE_WEB_PROJECT_ID`, `FIREBASE_WEB_VAPID_KEY` (Firebase Console → Project settings: mục Your apps → Web app; tab Cloud Messaging → Web Push
@@ -73,10 +73,10 @@ việc hiện thông báo về phía trang: Safari coi lần đẩy không hiệ
 
 Lưu ý khi tạo trên Vibe Host:
 - **Cập nhật API:** push `main` → chờ workflow **API jar** (`.github/workflows/api-jar.yml`, ~3 phút) cập nhật file `bosskin-api.jar` ở release `api-latest` (cả repo mã nguồn lẫn `bosskin-releases`; Dockerfile đọc bản ở `bosskin-releases`) → bấm triển khai lại. `backend/Dockerfile` chỉ tải file đó về (không chạy Maven): Vibe Host chờ bước build ~5 phút, build Maven từ đầu thường vượt mốc và báo `fetch failed` (11/10/2026, sau khi thêm biến S3). Build từ mã nguồn tại chỗ: `backend/Dockerfile.build`.
-- **Cập nhật bản web:** cùng cách — push `main` → chờ workflow **Frontend build** chạy xong bước "Đăng gói web lên release web-latest" (file `bosskin-web.tar.gz`, có trước bước build APK) → bấm triển khai lại website Web. `frontend/Dockerfile` chỉ tải gói đó về và chạy Nginx: cài Flutter + build web trên máy build của Vibe Host vượt mốc ~5 phút (`fetch failed` 3 lần liên tiếp, 12/10/2026).
+- **Cập nhật bản web:** cùng cách — push `main` → chờ workflow **Frontend build** chạy xong bước "Đăng gói web lên release web-latest" (file `bosskin-web.tar.gz`, có trước bước build APK) → bấm triển khai lại website Web. `apps/hrm/Dockerfile` chỉ tải gói đó về và chạy Nginx: cài Flutter + build web trên máy build của Vibe Host vượt mốc ~5 phút (`fetch failed` 3 lần liên tiếp, 12/10/2026).
 - **Triển khai khi workflow chưa xong** → bước tải gói báo `invalid response status 404` (release đang được thay). Sau một lượt lỗi, Vibe Host
   chặn triển khai lại cùng mã nguồn (`SAME_ERROR_UNFIXED`) — cần một commit mới trên `main` (13/10/2026). Luôn chờ cả hai workflow xong rồi mới triển khai.
-- **Cache bản web:** `frontend/web/flutter_bootstrap.js` nạp assets qua `v<số build>/assets/…` (nginx bỏ tiền tố), `/assets/` để `no-cache` —
+- **Cache bản web:** `apps/hrm/web/flutter_bootstrap.js` nạp assets qua `v<số build>/assets/…` (nginx bỏ tiền tố), `/assets/` để `no-cache` —
   font icon rút gọn trùng tên giữa các bản, trước đây cache 7 ngày làm icon mới không hiện sau khi triển khai (14/10/2026).
 - **Repo mã nguồn có thể private** (22/10/2026): Dockerfile không tải từ repo mã nguồn mà từ repo công khai **`BK54anktran/bosskin-releases`** (các release `api-latest`, `web-latest`, `help-latest`, `app-latest`).
   CI (`api-jar.yml`, `frontend-build.yml`, `site-check.yml`) chép file sang đó bằng secret **`RELEASES_TOKEN`** (fine-grained, Contents: Read and write, chỉ trên `bosskin-releases`; hết hạn thì tạo lại và cập nhật secret —

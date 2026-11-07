@@ -132,7 +132,7 @@ flutter run
 
 ### APK đã build sẵn
 
-File APK release mới nhất tại: `frontend/output/app-release.apk` (28MB)  
+File APK release mới nhất tại: `apps/hrm/output/app-release.apk` (28MB)  
 Cài trực tiếp lên điện thoại — không cần Google Play.
 
 ### Build lại APK
@@ -234,7 +234,7 @@ flutter-bosskin/
 │   └── src/main/resources/
 │       ├── application.yml
 │       └── db/migration/     # Flyway SQL migrations
-├── frontend/                 # Flutter Web
+├── apps/hrm/                 # Flutter Web
 │   ├── lib/
 │   │   ├── core/             # Constants, theme, routes
 │   │   ├── data/services/    # AuthService, API calls

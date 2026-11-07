@@ -149,7 +149,7 @@ Xem CLAUDE.md, mục *Chạy & quản lý server dev*: `dev\runner.cmd`, `dev\st
 
 ## 10. Phát hành web và app Android (Bước B)
 
-Workflow **Frontend build** (`.github/workflows/frontend-build.yml`) chạy cho mỗi push đụng `frontend/**`
+Workflow **Frontend build** (`.github/workflows/frontend-build.yml`) chạy cho mỗi push đụng `apps/hrm/**`
 (hoặc chạy tay), gồm job **check** (`flutter analyze` — lỗi mới chặn, chuỗi tiếng Việt viết cứng, `flutter test`) rồi **web**.
 Job **apk** (khoảng 8 phút) **không chạy theo push**: chỉ chạy tay — GitHub → Actions → Frontend build → *Run workflow* → tích ô **apk**
 (APK lỗi không chặn gói web; triển khai web chỉ cần job web xanh).
@@ -176,10 +176,10 @@ Số build = số lần chạy workflow (versionCode luôn tăng, cài đè đư
    `ANDROID_KEYSTORE_BASE64` (dán nội dung bước 2), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (= `bosskin`),
    `ANDROID_KEY_PASSWORD`.
 4. Cất file `.jks` + hai mật khẩu ở **hai nơi an toàn** (trình quản lý mật khẩu + bản sao ngoại tuyến).
-   **Không** đưa file vào git (đã chặn trong `frontend/android/.gitignore`).
+   **Không** đưa file vào git (đã chặn trong `apps/hrm/android/.gitignore`).
 
 Chưa có secrets → APK vẫn build nhưng ký bằng khoá debug (chỉ để thử nội bộ, workflow báo cảnh báo).
-Build máy cá nhân: tạo `frontend/android/key.properties` (`storeFile=`, `storePassword=`, `keyAlias=`, `keyPassword=`)
+Build máy cá nhân: tạo `apps/hrm/android/key.properties` (`storeFile=`, `storePassword=`, `keyAlias=`, `keyPassword=`)
 rồi `flutter build apk --release --dart-define=API_HOST=...`.
 
 ## 11. Xác thực 2 lớp (2FA, Bước C)

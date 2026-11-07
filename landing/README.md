@@ -26,14 +26,14 @@ Số liệu trên trang lấy từ hệ thống thật: duyệt công 300 NV × 
 ## File cài Android trên trang (nút "Tải cho Android", 11/10/2026)
 
 - Nút ở mục **Cài đặt** tải `apkUrl` trong `site-config.js` = file `bosskin.apk` của release **`app-latest`** ở repo công khai `BK54anktran/bosskin-releases` (CI chép sang từ repo mã nguồn). `apkUrl` trống → nút
-  chuyển sang hướng dẫn thêm lối tắt trình duyệt. iPhone luôn là hướng dẫn "Thêm vào MH chính" (Apple không cho trang web tự cài; bảng chia sẻ mở từ JavaScript `navigator.share` KHÔNG có mục này — thử trên iPhone thật 23/10/2026): nút "Mở BossKin" mở app kèm `?cai-dat=1` → thanh "Xem hướng dẫn" → hướng dẫn từng bước của thư viện add-to-homescreen (tự lưu ở `frontend/web/add-to-homescreen/`, xem README ở đó).
+  chuyển sang hướng dẫn thêm lối tắt trình duyệt. iPhone luôn là hướng dẫn "Thêm vào MH chính" (Apple không cho trang web tự cài; bảng chia sẻ mở từ JavaScript `navigator.share` KHÔNG có mục này — thử trên iPhone thật 23/10/2026): nút "Mở BossKin" mở app kèm `?cai-dat=1` → thanh "Xem hướng dẫn" → hướng dẫn từng bước của thư viện add-to-homescreen (tự lưu ở `apps/hrm/web/add-to-homescreen/`, xem README ở đó).
 - **Tạm ẩn file cài (23/10/2026):** `apkUrl` đang để trống vì app còn sửa nhiều, không để người dùng tải file liên tục — cần mở lại thì điền lại URL ghi trong chú thích ở `site-config.js`.
-  Khi trống, nút Android mở hộp "Cài BossKin trên Android" → nút **Cài đặt** mở `app.bosskin.io.vn/login?cai-dat=1`; `frontend/web/index.html` bắt `beforeinstallprompt` và hiện thanh
+  Khi trống, nút Android mở hộp "Cài BossKin trên Android" → nút **Cài đặt** mở `app.bosskin.io.vn/login?cai-dat=1`; `apps/hrm/web/index.html` bắt `beforeinstallprompt` và hiện thanh
   "Cài đặt" một chạm (Chrome tự hỏi xác nhận). Chỉ hiện khi có `?cai-dat` và chưa chạy dạng ứng dụng; trình duyệt không hỗ trợ (Firefox…) dùng hướng dẫn thủ công trong hộp thoại.
-- **Khoá ký phát hành** nằm trên máy dev, KHÔNG có trong repo: `frontend/android/app/release.jks` + `frontend/android/key.properties`
+- **Khoá ký phát hành** nằm trên máy dev, KHÔNG có trong repo: `apps/hrm/android/app/release.jks` + `apps/hrm/android/key.properties`
   (mật khẩu). Mất hai file này thì mọi người dùng phải gỡ app cài lại mới cập nhật được → sao lưu ra nơi an toàn.
   Bản sao của khoá nằm ở GitHub Secrets `ANDROID_KEYSTORE_BASE64` / `_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (đưa lên bằng API, 11/10/2026).
-- Ra bản mới: tăng `version` trong `frontend/pubspec.yaml`, push `main`, rồi chạy tay workflow **Frontend build** (Run workflow, tích ô **apk**) — build, ký và thay `bosskin.apk` ở release `app-latest`
+- Ra bản mới: tăng `version` trong `apps/hrm/pubspec.yaml`, push `main`, rồi chạy tay workflow **Frontend build** (Run workflow, tích ô **apk**) — build, ký và thay `bosskin.apk` ở release `app-latest`
   (số build = số lần chạy workflow nên Android luôn coi là bản mới hơn). Build tay trên máy dev vẫn được: `flutter build apk --release --dart-define=API_HOST=https://api.bosskin.io.vn`.
 
 ## Đa ngôn ngữ vi / en (17/10/2026)
@@ -104,7 +104,7 @@ Bản dọc 9:16 cho Reels / TikTok / Shorts (cùng giọng, nhạc, cảnh; kh�
   dựng bài, upload, rồi hẹn giờ đăng qua Metricool (brand BossKin: Trang Facebook + TikTok `bosskin_hrm`). Không cần bật máy tính.
 - Chạy hoàn toàn trên cloud: `video/tts_edge.py "<lời>" vo.mp3` lồng tiếng chỉ bằng thư viện chuẩn Python (không cần pip edge-tts).
   Bộ dựng đóng gói sẵn ở `https://bosskin.io.vn/social/kit.tar.gz` (giải nén ra đúng cấu trúc repo). Sửa script/ảnh thì đóng gói lại:
-  `tar czf landing/social/kit.tar.gz landing/video/{make_post.py,make_reel_vertical.py,make_reel.py,script_reel.json,tts_edge.py,shots} frontend/assets/images/bosskin_icons/round_512x512.png`
+  `tar czf landing/social/kit.tar.gz landing/video/{make_post.py,make_reel_vertical.py,make_reel.py,script_reel.json,tts_edge.py,shots} apps/hrm/assets/images/bosskin_icons/round_512x512.png`
 
 ## SEO (25/10/2026)
 - `<title>` / mô tả meta nhắm cụm "chấm công bằng GPS"; JSON-LD ở `<head>`: `Organization` + `SoftwareApplication` (viết tay trong `index.html`) và `FAQPage` **sinh tự động** từ mục Hỏi đáp

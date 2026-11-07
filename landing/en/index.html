@@ -975,7 +975,7 @@
     tg.addEventListener('click', function () { var o = top.classList.toggle('open'); tg.setAttribute('aria-expanded', o); tg.textContent = o ? '✕' : '☰'; });
     document.querySelectorAll('nav.links a').forEach(function (a) { a.addEventListener('click', function () { top.classList.remove('open'); tg.setAttribute('aria-expanded', 'false'); tg.textContent = '☰'; }); });
     document.querySelectorAll('.js-app').forEach(function (a) { if (cfg.appUrl) a.href = cfg.appUrl; else a.hidden = true; });
-    // Nút cài một chạm của Android: mở app kèm ?cai-dat=1 → app hiện thanh "Cài đặt" (frontend/web/index.html)
+    // Nút cài một chạm của Android: mở app kèm ?cai-dat=1 → app hiện thanh "Cài đặt" (apps/hrm/web/index.html)
     document.querySelectorAll('.js-app-install').forEach(function (a) { if (cfg.appUrl) a.href = cfg.appUrl + (cfg.appUrl.indexOf('?') < 0 ? '?' : '&') + 'cai-dat=1'; });
     document.querySelectorAll('.js-app-row').forEach(function (r) { r.hidden = !cfg.appUrl; });
     // Có apkUrl → nút Android tải file cài; không có → hướng dẫn thêm lối tắt trình duyệt

@@ -27,7 +27,7 @@ services:
     mem_limit: 1g                   # Spring Boot cần ≥ 1 GB; 512 MB dễ hết bộ nhớ
 
   web:
-    build: ./frontend
+    build: ./apps/hrm
     restart: unless-stopped
     environment:
       API_HOST: ${API_HOST}         # địa chỉ công khai của api, vd https://api.ten-mien.vn (ghi vào env.js lúc khởi động)
