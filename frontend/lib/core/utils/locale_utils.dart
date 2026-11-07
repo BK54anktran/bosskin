@@ -2,8 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 
-import '../../data/models/attendance.dart';
-import '../../data/models/payroll.dart';
 
 /// Mã ngôn ngữ đang dùng ("vi" / "en") — truyền cho DateFormat để ngày, thứ theo ngôn ngữ người dùng, không cố định tiếng Việt.
 String localeCode(BuildContext context) => Localizations.localeOf(context).languageCode;
@@ -21,17 +19,3 @@ String monthShort(BuildContext context, int month) =>
 /// "Thứ Năm, 15/10/2026" / "Thursday, 15/10/2026".
 String fullDayLabel(BuildContext context, DateTime date) =>
     DateFormat('EEEE, dd/MM/yyyy', localeCode(context)).format(date);
-
-String attendanceStatusLabel(AppLocalizations s, AttendanceStatus st) => switch (st) {
-      AttendanceStatus.present => s.present,
-      AttendanceStatus.absent => s.absent,
-      AttendanceStatus.late => s.late,
-      AttendanceStatus.leave => s.leave,
-      AttendanceStatus.halfDay => s.xlFilterHalfDay,
-    };
-
-String payrollStatusLabel(AppLocalizations s, PayrollStatus st) => switch (st) {
-      PayrollStatus.draft => s.payrollStatusDraft,
-      PayrollStatus.approved => s.approved,
-      PayrollStatus.paid => s.payrollStatusPaid,
-    };

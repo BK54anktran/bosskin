@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../core/utils/locale_utils.dart';
+import '../../../core/utils/status_label_utils.dart';
 import '../../../core/utils/company_currency_utils.dart';
 import '../../../core/utils/text_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';

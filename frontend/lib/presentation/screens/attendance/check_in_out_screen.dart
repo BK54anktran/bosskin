@@ -16,7 +16,7 @@ import '../../../data/models/attendance.dart';
 import '../../../data/repositories/attendance_repository.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/notification_service.dart';
-import '../../../core/utils/locale_utils.dart';
+import '../../../core/utils/status_label_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import '../../../core/utils/company_currency_utils.dart';
 import '../../widgets/attendance_location_chip.dart';
