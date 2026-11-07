@@ -96,14 +96,6 @@ class EmployeeRepository {
   /// Cho nhân viên đã nghỉ đi làm lại.
   Future<void> reinstate(int id) => _api.post<void>('/employees/$id/reinstate', (_) {}, const {});
 
-  Future<Map<String, dynamic>> syncMissingUsers(String initialPassword) async {
-    return _api.post(
-      '/users/sync-from-employees',
-      (data) => Map<String, dynamic>.from(data as Map),
-      {'initialPassword': initialPassword},
-    );
-  }
-
   Future<({Uint8List bytes, String filename})> exportExcel() async {
     final res = await _dio.get<List<int>>(
       '/employees/export',

@@ -1778,31 +1778,6 @@ abstract class AppLocalizations {
   /// **'Thêm nhân viên'**
   String get addEmployee;
 
-  /// No description provided for @syncEmployeeAccounts.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đồng bộ tài khoản'**
-  String get syncEmployeeAccounts;
-
-  /// No description provided for @syncEmployeeAccountsDesc.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hệ thống sẽ tạo tài khoản cho các nhân viên chưa có user, hoặc nối lại tài khoản cùng email nếu có.'**
-  String get syncEmployeeAccountsDesc;
-
-  /// No description provided for @sync.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đồng bộ'**
-  String get sync;
-
-  /// No description provided for @syncEmployeeAccountsSuccess.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã tạo {created} tài khoản, nối {linked} tài khoản, bỏ qua {skipped} nhân viên.'**
-  String syncEmployeeAccountsSuccess(
-      Object created, Object linked, Object skipped);
-
   /// No description provided for @initialPassword.
   ///
   /// In vi, this message translates to:

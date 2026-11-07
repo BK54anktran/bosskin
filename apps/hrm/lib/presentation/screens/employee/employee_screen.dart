@@ -4,7 +4,6 @@ import '../../../core/utils/status_label_utils.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import 'package:bosskin_core/core/utils/text_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
-import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart' show isStrongPassword;
 import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
@@ -47,7 +46,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
   List<DepartmentFlat> _departments = [];
   bool _loading = true;
   String? _error;
-  bool _syncing = false;
 
   int _page = 0;
   int _pageSize = 20;
@@ -222,112 +220,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     }
   }
 
-  Future<void> _syncUserAccounts() async {
-    final s = AppLocalizations.of(context);
-    final passwordCtrl = TextEditingController();
-    final confirmCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final confirmed = await showInstantDialog<bool>(
-      context,
-      (dialogContext) => AlertDialog(
-        title: Text(s.syncEmployeeAccounts),
-        content: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: SizedBox(
-              width: 420,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(s.syncEmployeeAccountsDesc),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: passwordCtrl,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: s.initialPassword,
-                      hintText: s.passwordPolicyHint,
-                    ),
-                    validator: (v) {
-                      if (v == null || !isStrongPassword(v.trim())) {
-                        return s.passwordPolicyHint;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: confirmCtrl,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: s.confirmPasswordLabel,
-                    ),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return s.requiredField;
-                      if (v != passwordCtrl.text) return s.passwordMismatch;
-                      return null;
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(s.cancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState?.validate() ?? false) {
-                Navigator.pop(dialogContext, true);
-              }
-            },
-            child: Text(s.sync),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) {
-      passwordCtrl.dispose();
-      confirmCtrl.dispose();
-      return;
-    }
-
-    setState(() => _syncing = true);
-    try {
-      final res = await _repo.syncMissingUsers(passwordCtrl.text.trim());
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              s.syncEmployeeAccountsSuccess(
-                res['createdCount'] ?? 0,
-                res['linkedCount'] ?? 0,
-                res['skippedCount'] ?? 0,
-              ),
-            ),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-      await _load(reset: true);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(serverMsg(e)), backgroundColor: Colors.red),
-        );
-      }
-    } finally {
-      passwordCtrl.dispose();
-      confirmCtrl.dispose();
-      if (mounted) setState(() => _syncing = false);
-    }
-  }
-
   Future<void> _openJobHistory(Employee emp) async {
     final changed = await showDialog<bool>(
       context: context,
@@ -372,20 +264,6 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 runSpacing: 8,
                 alignment: WrapAlignment.end,
                 children: [
-                  PermissionGuard(
-                    permission: 'USER_MANAGE',
-                    child: OutlinedButton.icon(
-                      onPressed: _syncing ? null : _syncUserAccounts,
-                      icon: _syncing
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.sync, size: 18),
-                      label: Text(s.syncEmployeeAccounts),
-                    ),
-                  ),
                   PermissionGuard(
                     permission: 'EMPLOYEE_CREATE',
                     child: FilledButton.icon(

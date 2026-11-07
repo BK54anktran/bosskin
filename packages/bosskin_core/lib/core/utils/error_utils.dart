@@ -142,7 +142,6 @@ const _viMessages = <String, String>{
   'error.permission.self_only': 'Chỉ được xem dữ liệu của chính mình',
   'error.role.not_in_company': 'Vai trò không thuộc công ty này',
   'error.role.invalid': 'Vai trò không hợp lệ: {0}',
-  'error.user.sync_requires_company_scope': 'Đồng bộ hàng loạt cần quyền quản lý người dùng ở phạm vi toàn công ty',
   'error.user.email_password_required': 'Email và mật khẩu là bắt buộc',
   'error.position.code_duplicate': 'Mã chức vụ đã tồn tại',
   // Import Excel (từng dòng) và upload
@@ -297,7 +296,6 @@ const _enMessages = <String, String>{
   'error.permission.self_only': 'You can only view your own data',
   'error.role.not_in_company': 'The role does not belong to this company',
   'error.role.invalid': 'Invalid role: {0}',
-  'error.user.sync_requires_company_scope': 'Bulk sync requires company-wide user management',
   'error.user.email_password_required': 'Email and password are required',
   'error.position.code_duplicate': 'Position code already exists',
   // Excel import (per row) and upload

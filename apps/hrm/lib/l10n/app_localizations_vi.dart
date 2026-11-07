@@ -892,22 +892,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addEmployee => 'Thêm nhân viên';
 
   @override
-  String get syncEmployeeAccounts => 'Đồng bộ tài khoản';
-
-  @override
-  String get syncEmployeeAccountsDesc =>
-      'Hệ thống sẽ tạo tài khoản cho các nhân viên chưa có user, hoặc nối lại tài khoản cùng email nếu có.';
-
-  @override
-  String get sync => 'Đồng bộ';
-
-  @override
-  String syncEmployeeAccountsSuccess(
-      Object created, Object linked, Object skipped) {
-    return 'Đã tạo $created tài khoản, nối $linked tài khoản, bỏ qua $skipped nhân viên.';
-  }
-
-  @override
   String get initialPassword => 'Mật khẩu khởi tạo *';
 
   @override
