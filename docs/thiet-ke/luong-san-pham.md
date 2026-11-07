@@ -37,12 +37,12 @@ Không ghi `piece_entries` cho ngày tương lai; không ghi cho nhân viên đ�
 
 | Quyền | Việc | Ghi chú |
 |---|---|---|
-| `PIECE_SELF` | ghi + xem + sửa/xoá bản ghi **chưa duyệt** của chính mình | vai trò mặc định "Nhân viên"; miễn "phải có VIEW" (`NO_VIEW_REQUIRED`); gỡ khỏi vai trò = nhân viên không tự ghi |
+| `PIECE_SELF` | ghi + xem + sửa/xoá bản ghi **chưa duyệt** của chính mình | vai trò mặc định "Nhân viên"; miễn "phải có VIEW" (`noViewRequiredPermissions()`); gỡ khỏi vai trò = nhân viên không tự ghi |
 | `PIECE_VIEW` | xem sản lượng của người khác | phạm vi phòng ban như `*_VIEW` |
 | `PIECE_EDIT` | ghi hộ, sửa số lượng, duyệt / từ chối | kéo theo `PIECE_VIEW`; không tự duyệt bản của mình (`error.piece.cannot_review_own`) |
 | `PIECE_MANAGE` | danh mục + đơn giá, bật / tắt công ty | kéo theo `PIECE_VIEW`; cấp sẵn cho vai trò Admin |
 
-Quyền mới nằm trong migration V68: `INSERT permissions` + cấp sẵn cho vai trò Admin và "Nhân viên" của công ty đã có (như `V65__kpi.sql` dòng 109–120); thêm `PIECE_SELF` vào `CompanyService.DEFAULT_EMPLOYEE_PERMISSIONS` và `PermissionConsistencyService.NO_VIEW_REQUIRED`.
+Quyền mới nằm trong migration V68: `INSERT permissions` + cấp sẵn cho vai trò Admin và "Nhân viên" của công ty đã có (như `V65__kpi.sql` dòng 109–120); thêm `PIECE_SELF` vào `FeatureModule.defaultEmployeePermissions()` và `noViewRequiredPermissions()` (hiện ở `HrmFeatureModule`).
 
 Tính năng công ty `PIECE` (nhóm `HR` như KPI, cần `PAY_FORMULA`; nhánh `startsWith("PIECE_")` trong `CompanyFeatures`): `CompanyFeatures` + `FeatureRoutes` `/api/v1/piece/**` + `company_feature_utils.dart` + nhãn vi/en (CI `check_features.py`). Công tắc tắt → mọi API `/piece/**` 403 `error.piece.disabled`.
 
@@ -64,7 +64,7 @@ Tính năng công ty `PIECE` (nhóm `HR` như KPI, cần `PAY_FORMULA`; nhánh `
 - Tiền công thức chọn cộng ở đâu (cùng lương cơ bản hay thay thế) — công ty tự quyết bằng công thức. Hệ thống **không** tự cộng `PIECE_PAY` vào GROSS khi công ty chưa đặt công thức.
 - Lương tối thiểu vùng / BHXH: không đổi cơ chế; BHXH tính theo lương đóng BH ở hợp đồng. Công ty tự đảm bảo tối thiểu bằng công thức với biến có sẵn (`INSURANCE_FLOOR` = lương tối thiểu vùng; so với `PIECE_PAY` chỉ đúng khi làm đủ công chuẩn — dùng kèm `STANDARD_WORK_DAYS` và số công thực tế) — ghi trong trang trợ giúp.
 
-Thông báo kết quả duyệt / từ chối cho nhân viên: `EmployeeNotifier.notify` (loại `PIECE`, thêm vào `User.NOTIF_CATEGORIES` + `availableNotifications` + `notification_settings_tab.dart` + l10n như các module đơn khác).
+Thông báo kết quả duyệt / từ chối cho nhân viên: `EmployeeNotifier.notify` (loại `PIECE`, thêm vào `notificationCategories()` của module + `availableNotifications` + `notification_settings_tab.dart` + l10n như các module đơn khác).
 
 ## 6. Giao diện (chờ duyệt ảnh trước khi code — quy tắc 7)
 

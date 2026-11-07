@@ -158,6 +158,26 @@ public final class CompanyFeatures {
         }
     }
 
+    /** Quyền cấp sẵn cho vai trò mặc định "Nhân viên" (gộp mọi module). */
+    public static Set<String> defaultEmployeePermissions() {
+        return FeatureModules.all().stream().flatMap(m -> m.defaultEmployeePermissions().stream()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Quyền {@code *_VIEW} của vai trò mặc định chỉ có phạm vi "chỉ mình tôi". */
+    public static Set<String> defaultSelfOnlyViewPermissions() {
+        return FeatureModules.all().stream().flatMap(m -> m.defaultSelfOnlyViewPermissions().stream()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Quyền miễn "phải có quyền Xem của nhóm". */
+    public static Set<String> noViewRequiredPermissions() {
+        return FeatureModules.all().stream().flatMap(m -> m.noViewRequiredPermissions().stream()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Mã loại thông báo có công tắc (gộp mọi module, giữ thứ tự, bỏ trùng). */
+    public static List<String> notificationCategories() {
+        return FeatureModules.all().stream().flatMap(m -> m.notificationCategories().stream()).distinct().toList();
+    }
+
     private static final org.springframework.util.AntPathMatcher PATHS = new org.springframework.util.AntPathMatcher();
 
     /** Module sở hữu đường dẫn API này (theo {@link FeatureModule#apiPrefixes()}); null = phần nền hoặc chưa module nào nhận. */

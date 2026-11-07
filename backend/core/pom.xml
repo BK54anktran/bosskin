@@ -95,13 +95,6 @@
       <version>${mapstruct.version}</version>
     </dependency>
 
-    <!-- Máy chấm công kiểu MQTT (V62): client Eclipse Paho -->
-    <dependency>
-      <groupId>org.eclipse.paho</groupId>
-      <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
-      <version>1.2.5</version>
-    </dependency>
-
     <!-- Test -->
     <dependency>
       <groupId>io.moquette</groupId>

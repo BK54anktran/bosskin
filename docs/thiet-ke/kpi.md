@@ -67,7 +67,7 @@ Gọi S = tập "các tháng tính" của bộ KPI. Khi tính phiếu lương th
 
 ## Quyền hệ thống
 `KPI_SELF` (xem bản ghi của mình; cấp cho vai trò mặc định "Nhân viên"), `KPI_VIEW` (xem theo phạm vi phòng ban), `KPI_MANAGE` (dựng bộ KPI, chốt kỳ, đặt vai trò; chỉ Admin theo mặc định), tính năng `KPI` (nhóm HR; không bắt buộc `PAY_FORMULA`).
-**Bẫy đã gặp ở Quy trình**: `PermissionConsistencyService` tự thêm quyền `*_VIEW` của nhóm khi vai trò có bất kỳ quyền nào khác trong nhóm — nếu không xử lý, cấp `KPI_SELF` cho "Nhân viên" sẽ kéo theo `KPI_VIEW` (ai cũng xem KPI của mọi người). Phải thêm `KPI_SELF` vào `NO_VIEW_REQUIRED` (cùng cách `WORKFLOW_SUBMIT`), kèm test: vai trò "Nhân viên" sinh sẵn **không** có `KPI_VIEW`. Việc **ghi** do vai trò trong từng bộ quyết định (cộng `KPI_MANAGE`). Nhật ký `KPI_SET_*`, `KPI_ENTRY_*`, `KPI_LOCK`, `KPI_UNLOCK`.
+**Bẫy đã gặp ở Quy trình**: `PermissionConsistencyService` tự thêm quyền `*_VIEW` của nhóm khi vai trò có bất kỳ quyền nào khác trong nhóm — nếu không xử lý, cấp `KPI_SELF` cho "Nhân viên" sẽ kéo theo `KPI_VIEW` (ai cũng xem KPI của mọi người). Phải thêm `KPI_SELF` vào `noViewRequiredPermissions()` của module (cùng cách `WORKFLOW_SUBMIT`), kèm test: vai trò "Nhân viên" sinh sẵn **không** có `KPI_VIEW`. Việc **ghi** do vai trò trong từng bộ quyết định (cộng `KPI_MANAGE`). Nhật ký `KPI_SET_*`, `KPI_ENTRY_*`, `KPI_LOCK`, `KPI_UNLOCK`.
 
 ## Quy trình tự tạo: chọn vai trò xem / gửi
 - Hiện tại mọi người có `WORKFLOW_SUBMIT` thấy mọi mẫu đang bật và gửi được. Thêm cho từng mẫu hai danh sách vai trò, **cả hai đều chỉ HẠN CHẾ thêm, không bao giờ cấp thêm quyền**:

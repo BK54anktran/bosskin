@@ -141,7 +141,7 @@ public class ProfileDTO {
         private Integer absentMinutes;           // số phút chờ sau giờ vào ca (5–120); null = giữ nguyên
         private Boolean missedCheckoutAlert;     // quản lý: báo nhân viên quên check-out; null = giữ nguyên
         private Integer missedCheckoutMinutes;   // số phút chờ sau giờ ra ca (5–120); null = giữ nguyên
-        private java.util.Map<String, Boolean> categories; // bật / tắt theo loại (User.NOTIF_CATEGORIES); null hoặc thiếu mã = giữ nguyên
+        private java.util.Map<String, Boolean> categories; // bật / tắt theo loại (User.notifCategories()); null hoặc thiếu mã = giữ nguyên
     }
 
     /** Gửi thông báo thử tới thiết bị đang gắn với tài khoản. Tiêu đề / nội dung do app gửi lên (đã dịch theo ngôn ngữ người dùng). */

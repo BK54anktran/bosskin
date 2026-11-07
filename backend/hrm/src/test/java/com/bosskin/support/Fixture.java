@@ -32,7 +32,7 @@ public class Fixture {
     public static final String PASSWORD = "Test@12345";
 
     /** Quyền của vai trò mẫu. Giữ ở đây để test đọc được "ai có quyền gì". */
-    public static final List<String> PERMS_NHAN_VIEN = List.copyOf(CompanyService.DEFAULT_EMPLOYEE_PERMISSIONS);
+    public static final List<String> PERMS_NHAN_VIEN = List.copyOf(CompanyService.defaultEmployeePermissions());
     public static final List<String> PERMS_QUAN_LY_CONG = List.of(
         "ATTENDANCE_VIEW", "ATTENDANCE_MANAGE", "ATTENDANCE_APPROVE", "ATTENDANCE_REQUEST_APPROVE",
         "SHIFT_VIEW", "SHIFT_MANAGE", "SHIFT_SWAP_APPROVE", "EMPLOYEE_VIEW", "DEPARTMENT_VIEW",

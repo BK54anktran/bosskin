@@ -21,8 +21,8 @@ public class PermissionConsistencyService {
 
     private final PermissionRepository permissionRepository;
 
-    /** Quyền dùng cho chính mình, không cần (và không kéo theo) quyền xem của nhóm — vd. gửi đơn quy trình không có nghĩa là xem mọi đơn. */
-    private static final Set<String> NO_VIEW_REQUIRED = Set.of("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF");
+    /** Quyền dùng cho chính mình, không cần (và không kéo theo) quyền xem của nhóm — do từng module khai báo ({@code FeatureModule.noViewRequiredPermissions}). */
+    private static Set<String> noViewRequired() { return com.bosskin.core.CompanyFeatures.noViewRequiredPermissions(); }
 
     public Set<String> normalizePermissionCodes(Collection<String> requestedCodes) {
         if (requestedCodes == null || requestedCodes.isEmpty()) {
@@ -59,7 +59,7 @@ public class PermissionConsistencyService {
         Set<String> modulesNeedingView = new LinkedHashSet<>();
         for (String code : selected) {
             Permission p = byCode.get(code);
-            if (p != null && !code.endsWith("_VIEW") && !NO_VIEW_REQUIRED.contains(code)) {
+            if (p != null && !code.endsWith("_VIEW") && !noViewRequired().contains(code)) {
                 modulesNeedingView.add(p.getModule());
             }
         }
@@ -76,7 +76,7 @@ public class PermissionConsistencyService {
 
         return selected.stream()
             .filter(code -> {
-                if (code.endsWith("_VIEW") || NO_VIEW_REQUIRED.contains(code)) {
+                if (code.endsWith("_VIEW") || noViewRequired().contains(code)) {
                     return true;
                 }
                 Permission p = byCode.get(code);

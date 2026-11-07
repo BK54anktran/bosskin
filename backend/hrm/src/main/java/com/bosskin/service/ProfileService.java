@@ -292,7 +292,7 @@ public class ProfileService {
                 .manager(u.getEmployeeId() != null && employeeRepository.existsByManagerIdAndStatusNot(
                         u.getEmployeeId(), com.bosskin.entity.Employee.Status.INACTIVE))
                 .available(availableNotifications(u))
-                .categories(User.NOTIF_CATEGORIES.stream().collect(java.util.stream.Collectors.toMap(
+                .categories(User.notifCategories().stream().collect(java.util.stream.Collectors.toMap(
                         c -> c, u::wantsNotification, (a, b) -> a, java.util.LinkedHashMap::new)))
                 .build();
     }

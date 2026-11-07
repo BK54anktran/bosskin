@@ -47,9 +47,10 @@ public class CompanyService {
         return toResponse(getOrThrow(id));
     }
 
-    /** ATTENDANCE_VIEW / LEAVE_VIEW là quyền tiên quyết của module, giới hạn phạm vi "chỉ mình tôi". */
-    public static final java.util.Set<String> DEFAULT_EMPLOYEE_PERMISSIONS = java.util.Set.of(
-        "ATTENDANCE_VIEW", "ATTENDANCE_SELF", "LEAVE_VIEW", "LEAVE_REQUEST_CREATE", "SHIFT_REGISTRATION_SELF", "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF");
+    /** Quyền cấp sẵn cho vai trò mặc định "Nhân viên": do từng module khai báo ({@code FeatureModule.defaultEmployeePermissions}). */
+    public static java.util.Set<String> defaultEmployeePermissions() {
+        return com.bosskin.core.CompanyFeatures.defaultEmployeePermissions();
+    }
 
     /** Số ngày dùng thử mặc định (đăng ký tự động từ trang giới thiệu, hoặc chuyển công ty sang dùng thử mà chưa có ngày). */
     public static final int TRIAL_DAYS = 30;
@@ -112,13 +113,15 @@ public class CompanyService {
         employeeRole.setName(com.bosskin.i18n.AppText.msgIn(seedLocale, "default.role.employee.name"));
         employeeRole.setDescription(com.bosskin.i18n.AppText.msgIn(seedLocale, "default.role.employee.desc"));
         employeeRole.setDefault(true);
+        java.util.Set<String> defaultPerms = defaultEmployeePermissions();
         employeeRole.setPermissions(new HashSet<>(allPermissions.stream()
-            .filter(p -> DEFAULT_EMPLOYEE_PERMISSIONS.contains(p.getCode()))
+            .filter(p -> defaultPerms.contains(p.getCode()))
             .toList()));
         employeeRole = roleRepository.save(employeeRole);
-        rolePermDeptScopeRepository.replaceAll(employeeRole.getId(), java.util.Map.of(
-            "ATTENDANCE_VIEW", java.util.List.of(DeptScopeService.SCOPE_SELF_ONLY),
-            "LEAVE_VIEW", java.util.List.of(DeptScopeService.SCOPE_SELF_ONLY)));
+        java.util.Map<String, java.util.List<Long>> selfOnly = new java.util.HashMap<>();
+        for (String viewCode : com.bosskin.core.CompanyFeatures.defaultSelfOnlyViewPermissions())
+            selfOnly.put(viewCode, java.util.List.of(DeptScopeService.SCOPE_SELF_ONLY));
+        rolePermDeptScopeRepository.replaceAll(employeeRole.getId(), selfOnly);
 
         // 3. Tạo user admin đầu tiên
         User admin = User.builder()
