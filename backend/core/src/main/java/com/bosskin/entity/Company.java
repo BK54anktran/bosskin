@@ -200,8 +200,28 @@ public class Company extends BaseEntity {
     @Column(name = "disabled_features", length = 1000)
     private String disabledFeatures;
 
-    public java.util.Set<String> disabledFeatureSet() {
+    /** V74: module BẬT (cách nhau dấu phẩy); NULL = mặc định (chỉ module khai báo defaultEnabled — hiện là HRM). */
+    @Column(name = "enabled_modules", length = 200)
+    private String enabledModules;
+
+    /** Module đang bật (V74). */
+    public java.util.Set<String> enabledModuleSet() {
+        return com.bosskin.core.CompanyFeatures.enabledModuleIds(enabledModules);
+    }
+
+    /** Công tắc từng tính năng do system admin đặt (không tính module) — màn sửa công ty hiện và lưu đúng cái này. */
+    public java.util.Set<String> ownDisabledFeatureSet() {
         return com.bosskin.core.CompanyFeatures.parse(disabledFeatures);
+    }
+
+    /** Tính năng TẮT hiệu lực = tắt riêng + mọi tính năng của module đang tắt. Mọi chỗ kiểm quyền / route / menu dùng tập này. */
+    public java.util.Set<String> disabledFeatureSet() {
+        java.util.Set<String> own = com.bosskin.core.CompanyFeatures.parse(disabledFeatures);
+        java.util.Set<String> byModule = com.bosskin.core.CompanyFeatures.featuresOfDisabledModules(enabledModuleSet());
+        if (byModule.isEmpty()) return own;
+        java.util.Set<String> all = new java.util.HashSet<>(own);
+        all.addAll(byModule);
+        return java.util.Collections.unmodifiableSet(all);
     }
 
     /**

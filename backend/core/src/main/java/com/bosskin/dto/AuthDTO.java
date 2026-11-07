@@ -53,6 +53,8 @@ public class AuthDTO {
         private java.util.List<String> modules;
         /** V26: tính năng công ty đang bật (core/CompanyFeatures) — FE ẩn menu / tab / nút của tính năng tắt. */
         private java.util.List<String> features;
+        /** V74: module BẬT của công ty (HRM, SALES…); app kiểm để báo "công ty chưa kích hoạt module này". */
+        private java.util.List<String> appModules;
         private String      fullName;
         private String      avatar;
         private Long        employeeId;

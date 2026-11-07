@@ -21,6 +21,8 @@ public class UpdateCompanyRequest {
     private java.time.LocalDate trialExpiresAt;
     /** V26: tính năng BẬT (core/CompanyFeatures.ALL); không gửi = giữ nguyên. Ưu tiên hơn {@code modules}. */
     private java.util.List<String> features;
+    /** V74: module BẬT (mã module, vd. HRM, SALES); không gửi = giữ nguyên. */
+    private java.util.List<String> appModules;
     /** V24 (tương thích): gói chức năng BẬT; chỉ dùng khi không gửi {@code features}. */
     private java.util.List<String> modules;
 }

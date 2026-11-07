@@ -56,6 +56,59 @@ public final class CompanyFeatures {
 
     private CompanyFeatures() {}
 
+    // ===== Công tắc cấp module (V74) =====
+
+    /** Thông tin một module cho màn system admin. */
+    public record ModuleInfo(String id, boolean defaultEnabled, List<String> features) {}
+
+    /** Mọi module tìm thấy, theo thứ tự gộp. */
+    public static List<ModuleInfo> modules() { return modulesOf(FeatureModules.all()); }
+
+    static List<ModuleInfo> modulesOf(List<FeatureModule> modules) {
+        return modules.stream().map(m -> new ModuleInfo(m.id(), m.defaultEnabled(),
+            m.features().stream().map(Feature::code).toList())).toList();
+    }
+
+    /** Chuỗi lưu DB → tập module BẬT. NULL / rỗng = các module bật mặc định; mã lạ bị bỏ. */
+    public static Set<String> enabledModuleIds(String stored) { return enabledModuleIds(stored, modules()); }
+
+    static Set<String> enabledModuleIds(String stored, List<ModuleInfo> modules) {
+        if (stored == null || stored.isBlank()) {
+            return modules.stream().filter(ModuleInfo::defaultEnabled).map(ModuleInfo::id)
+                .collect(Collectors.toUnmodifiableSet());
+        }
+        Set<String> known = modules.stream().map(ModuleInfo::id).collect(Collectors.toSet());
+        return Arrays.stream(stored.split(",")).map(String::trim).filter(known::contains)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Danh sách module BẬT gửi lên → chuỗi lưu DB (theo thứ tự module). Mã lạ → 400 error.company.module_invalid|mã. */
+    public static String formatModules(Collection<String> enabled) { return formatModules(enabled, modules()); }
+
+    static String formatModules(Collection<String> enabled, List<ModuleInfo> modules) {
+        Set<String> known = modules.stream().map(ModuleInfo::id).collect(Collectors.toSet());
+        Set<String> on = new HashSet<>();
+        for (String m : enabled) {
+            String k = m == null ? "" : m.trim().toUpperCase();
+            if (!known.contains(k)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.module_invalid|" + m);
+            }
+            on.add(k);
+        }
+        String s = modules.stream().map(ModuleInfo::id).filter(on::contains).collect(Collectors.joining(","));
+        return s.isEmpty() ? "-" : s;   // "-" = chủ ý không bật module nào (khác NULL = mặc định)
+    }
+
+    /** Mọi tính năng của các module KHÔNG nằm trong tập bật (coi như tắt hết). */
+    public static Set<String> featuresOfDisabledModules(Set<String> enabledModules) {
+        return featuresOfDisabledModules(enabledModules, modules());
+    }
+
+    static Set<String> featuresOfDisabledModules(Set<String> enabledModules, List<ModuleInfo> modules) {
+        return modules.stream().filter(m -> !enabledModules.contains(m.id()))
+            .flatMap(m -> m.features().stream()).collect(Collectors.toUnmodifiableSet());
+    }
+
     public static boolean exists(String code) { return code != null && BY_CODE.containsKey(code); }
 
     /** Tính năng gốc của gói cũ (ATTENDANCE → ATT_SHEET…); null nếu không phải gói cũ. */

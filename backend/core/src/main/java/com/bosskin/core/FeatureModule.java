@@ -15,6 +15,12 @@ import java.util.Set;
  */
 public interface FeatureModule {
 
+    /** Mã module (công tắc cấp module ở màn system admin): "HRM", "SALES", "WAREHOUSE"... Duy nhất, chữ hoa. */
+    String id();
+
+    /** Công ty chưa chọn gì (enabled_modules NULL, công ty mới) có module này bật không. Chỉ HRM mặc định bật. */
+    default boolean defaultEnabled() { return false; }
+
     /** Thứ tự gộp giữa các module (nhỏ trước). */
     default int order() { return 100; }
 

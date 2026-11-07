@@ -131,6 +131,12 @@ public class CompanyService {
             .build();
         userRepository.save(admin);
 
+        // 3b. Module bật cho công ty (V74): theo yêu cầu, không có thì chỉ module bật mặc định (HRM)
+        company.setEnabledModules(com.bosskin.core.CompanyFeatures.formatModules(
+            req.getAppModules() != null ? req.getAppModules()
+                : com.bosskin.core.CompanyFeatures.enabledModuleIds(null)));
+        companyRepository.save(company);
+
         // 4. Dữ liệu mặc định do các module khác cấp (vd. nhân sự: loại tài liệu mặc định)
         for (com.bosskin.core.CompanyCreatedHook hook : companyCreatedHooks) {
             hook.onCompanyCreated(company.getId(), seedLocale);
@@ -188,8 +194,20 @@ public class CompanyService {
                     .detail(com.bosskin.audit.AuditService.map("before", before, "after", after)).save();
             }
         }
+        if (req.getAppModules() != null) {
+            java.util.Set<String> before = company.enabledModuleSet();
+            company.setEnabledModules(com.bosskin.core.CompanyFeatures.formatModules(req.getAppModules()));
+            java.util.Set<String> after = company.enabledModuleSet();
+            if (!after.equals(before)) {
+                java.util.List<String> turnedOn = after.stream().filter(m -> !before.contains(m)).sorted().toList();
+                java.util.List<String> turnedOff = before.stream().filter(m -> !after.contains(m)).sorted().toList();
+                audit.log("COMPANY_APP_MODULES").company(id).entity("COMPANY", id)
+                    .summary(company.getCode() + ": +" + turnedOn + " / -" + turnedOff)
+                    .detail(com.bosskin.audit.AuditService.map("turnedOn", turnedOn, "turnedOff", turnedOff)).save();
+            }
+        }
         if (req.getFeatures() != null || req.getModules() != null) {
-            java.util.Set<String> before = company.disabledFeatureSet();
+            java.util.Set<String> before = company.ownDisabledFeatureSet();
             java.util.Set<String> disabled = req.getFeatures() != null
                 ? com.bosskin.core.CompanyFeatures.disabledFromEnabled(req.getFeatures())
                 : com.bosskin.core.CompanyFeatures.disabledFromModules(req.getModules());
@@ -244,8 +262,11 @@ public class CompanyService {
             .active(c.isActive()).plan(c.getPlan()).trialExpiresAt(c.getTrialExpiresAt())
             .requireAdmin2fa(c.isRequireAdmin2fa())
             .selfAttendanceEnabled(c.isSelfAttendanceEnabled())
-            .modules(com.bosskin.core.CompanyFeatures.modulesOf(c.disabledFeatureSet()))
-            .features(com.bosskin.core.CompanyFeatures.enabledOf(c.disabledFeatureSet()))
+            // Màn system admin hiện và lưu công tắc từng tính năng (không tính module) để bật lại module thì tính năng giữ nguyên
+            .modules(com.bosskin.core.CompanyFeatures.modulesOf(c.ownDisabledFeatureSet()))
+            .features(com.bosskin.core.CompanyFeatures.enabledOf(c.ownDisabledFeatureSet()))
+            .appModules(new java.util.ArrayList<>(c.enabledModuleSet()))
+            .availableModules(com.bosskin.core.CompanyFeatures.modules().stream().map(com.bosskin.core.CompanyFeatures.ModuleInfo::id).toList())
             .employeeCount(empCount)
             .adminEmail(adminEmail)
             .createdAt(c.getCreatedAt())

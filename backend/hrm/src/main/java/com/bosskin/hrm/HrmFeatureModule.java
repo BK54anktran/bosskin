@@ -128,6 +128,11 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/excel/**", DATA_EXCEL),
         FeatureRoutes.any("/api/v1/ai-pack/**", AI_PACK));
 
+    @Override public String id() { return "HRM"; }
+
+    /** Nhân sự là module gốc: công ty mới và công ty chưa chọn gì đều có. */
+    @Override public boolean defaultEnabled() { return true; }
+
     @Override public int order() { return 100; }
 
     @Override public List<Feature> features() { return FEATURES; }

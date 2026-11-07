@@ -27,6 +27,9 @@ public class CompanyResponse {
     private java.util.List<String> modules;
     /** V26: tính năng đang bật. */
     private java.util.List<String> features;
+    /** V74: module BẬT (HRM, SALES…) và danh sách module hệ thống có — cho màn system admin. */
+    private java.util.List<String> appModules;
+    private java.util.List<String> availableModules;
     private long   employeeCount;
     private String adminEmail;
     private LocalDateTime createdAt;
