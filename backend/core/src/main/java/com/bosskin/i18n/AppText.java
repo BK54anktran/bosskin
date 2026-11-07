@@ -21,7 +21,10 @@ public class AppText {
 
     public AppText() {
         instance = this;
-        source.setBasename("messages");
+        // Bộ chung "messages" trước, rồi bộ riêng của từng module (FeatureModule.messageBundles) — module mới không phải sửa file chung
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of("messages"));
+        names.addAll(com.bosskin.core.CompanyFeatures.messageBundles());
+        source.setBasenames(names.toArray(new String[0]));
         source.setDefaultEncoding("UTF-8");
         source.setUseCodeAsDefaultMessage(true);
         source.setFallbackToSystemLocale(false);
