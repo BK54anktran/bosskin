@@ -17,7 +17,7 @@ import 'package:bosskin_core/data/services/notification_service.dart';
 import 'package:bosskin_core/core/utils/company_feature_utils.dart';
 import 'package:bosskin_core/presentation/widgets/module_not_activated.dart';
 import 'presentation/screens/auth/force_change_password_screen.dart';
-import 'presentation/screens/auth/login_screen.dart';
+import 'package:bosskin_core/presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/dashboard/dashboard_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
 import 'presentation/screens/notifications/notifications_screen.dart';

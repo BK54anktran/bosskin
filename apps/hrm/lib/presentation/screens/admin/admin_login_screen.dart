@@ -4,7 +4,7 @@ import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
-import '../auth/two_factor_screen.dart';
+import 'package:bosskin_core/presentation/screens/auth/two_factor_screen.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
