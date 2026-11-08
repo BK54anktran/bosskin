@@ -1,0 +1,264 @@
+package com.bosskin.demo;
+
+import com.bosskin.core.DemoDataProvider;
+import com.bosskin.core.DemoSeedContext;
+import com.bosskin.core.PasswordPolicy;
+import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.EmployeeDTO;
+import com.bosskin.dto.LeaveDTO;
+import com.bosskin.dto.ShiftDTO;
+import com.bosskin.entity.*;
+import com.bosskin.repository.*;
+import com.bosskin.service.DepartmentService;
+import com.bosskin.service.EmployeeService;
+import com.bosskin.service.JobHistoryService;
+import com.bosskin.service.LeaveService;
+import com.bosskin.service.WorkShiftService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.*;
+
+/**
+ * Dữ liệu mẫu của nhân sự (giai đoạn 1): phòng ban, chức vụ, bậc lương, ca làm, loại phép (danh mục) + nhân viên và phân ca (dòng gốc).
+ * Mọi mã danh mục có tiền tố {@code M_} để không trùng mã khách tự tạo; nhân viên mẫu có mã {@code <MÃ CÔNG TY>M001…}
+ * (không lấy từ bộ đếm) và tài khoản BỊ KHOÁ với mật khẩu ngẫu nhiên — không ai đăng nhập được bằng tài khoản mẫu.
+ */
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class HrmDemoDataProvider implements DemoDataProvider {
+    private static final String PREFIX = "M_";
+
+    private final PlatformTransactionManager txm;
+    private final JdbcTemplate jdbc;
+    private final DepartmentService departmentService;
+    private final PositionRepository positionRepository;
+    private final SalaryGradeRepository salaryGradeRepository;
+    private final CompanyRepository companyRepository;
+    private final WorkShiftService workShiftService;
+    private final EmployeeService employeeService;
+    private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
+    private final JobHistoryService jobHistoryService;
+    private final LeaveService leaveService;
+
+    @Override public String module() { return "HRM"; }
+
+    /** Tài khoản của nhân viên mẫu trỏ tới nhân viên bằng cột số (không có khoá ngoại) nên phải khai báo để xoá theo. */
+    @Override
+    public Map<String, String> extraRoots(Map<String, List<Long>> ownerIds) {
+        List<Long> emp = ownerIds.get("employees");
+        if (emp == null || emp.isEmpty()) return Map.of();
+        StringBuilder sb = new StringBuilder();
+        for (Long id : emp) { if (sb.length() > 0) sb.append(','); sb.append(id.longValue()); }
+        return Map.of("users", "`employee_id` IN (" + sb + ")");
+    }
+
+    @Override
+    public void seed(DemoSeedContext ctx) {
+        boolean vi = !"en".equals(ctx.locale().getLanguage());
+        Set<String> off = companyRepository.findById(ctx.companyId()).orElseThrow().disabledFeatureSet();
+        TransactionTemplate tx = new TransactionTemplate(txm);
+
+        Map<String, Long> dept = new LinkedHashMap<>();
+        Map<String, Long> pos = new LinkedHashMap<>();
+        Map<String, Long> grade = new LinkedHashMap<>();
+        Map<String, Long> shift = new LinkedHashMap<>();
+        List<Long> employeeIds = new ArrayList<>();
+        Set<Long> created = new HashSet<>(); // id các dòng danh mục THỰC SỰ tạo lần này (mục đã có thì dùng lại, không tính)
+
+        // 1. danh mục nền: phòng ban, chức vụ, bậc lương
+        section(ctx, "base", () -> tx.executeWithoutResult(st -> {
+            String[][] d = vi
+                ? new String[][]{{"KD", "Kinh doanh"}, {"KT", "Kế toán"}, {"SX", "Sản xuất"}}
+                : new String[][]{{"KD", "Sales"}, {"KT", "Accounting"}, {"SX", "Production"}};
+            for (String[] x : d) {
+                Long had = idByCode("departments", ctx, PREFIX + x[0]);
+                if (had != null) { dept.put(x[0], had); ctx.skip("departments " + PREFIX + x[0], "exists"); continue; }
+                DepartmentDTO.CreateRequest r = new DepartmentDTO.CreateRequest();
+                r.setCode(PREFIX + x[0]);
+                r.setName(x[1]);
+                Long id = departmentService.create(ctx.companyId(), r).getId();
+                dept.put(x[0], id);
+                created.add(id);
+                ctx.mark("departments", id, DemoSeedContext.CATALOG);
+            }
+            Company company = companyRepository.getReferenceById(ctx.companyId());
+            String[][] p = vi
+                ? new String[][]{{"TP", "Trưởng phòng"}, {"NV", "Nhân viên"}}
+                : new String[][]{{"TP", "Manager"}, {"NV", "Staff"}};
+            for (String[] x : p) {
+                Long had = idByCode("positions", ctx, PREFIX + x[0]);
+                if (had != null) { pos.put(x[0], had); ctx.skip("positions " + PREFIX + x[0], "exists"); continue; }
+                Position e = positionRepository.save(Position.builder().company(company).code(PREFIX + x[0]).name(x[1]).build());
+                pos.put(x[0], e.getId());
+                created.add(e.getId());
+                ctx.mark("positions", e.getId(), DemoSeedContext.CATALOG);
+            }
+            Object[][] g = vi
+                ? new Object[][]{{"NGAY", "Lương ngày", SalaryGrade.PayType.DAILY, 300_000}, {"THANG", "Lương tháng", SalaryGrade.PayType.MONTHLY, 9_000_000}}
+                : new Object[][]{{"NGAY", "Daily wage", SalaryGrade.PayType.DAILY, 300_000}, {"THANG", "Monthly salary", SalaryGrade.PayType.MONTHLY, 9_000_000}};
+            for (Object[] x : g) {
+                Long had = idByCode("salary_grades", ctx, PREFIX + x[0]);
+                if (had != null) { grade.put((String) x[0], had); ctx.skip("salary_grades " + PREFIX + x[0], "exists"); continue; }
+                SalaryGrade e = salaryGradeRepository.save(SalaryGrade.builder().company(company).code(PREFIX + x[0]).name((String) x[1])
+                    .payType((SalaryGrade.PayType) x[2]).baseRate(BigDecimal.valueOf(((Number) x[3]).longValue())).build());
+                grade.put((String) x[0], e.getId());
+                created.add(e.getId());
+                ctx.mark("salary_grades", e.getId(), DemoSeedContext.CATALOG);
+            }
+            ctx.count("departments", (int) dept.values().stream().filter(created::contains).count());
+            ctx.count("positions", (int) pos.values().stream().filter(created::contains).count());
+            ctx.count("salaryGrades", (int) grade.values().stream().filter(created::contains).count());
+        }));
+        if (dept.isEmpty()) { ctx.skip("HRM", "base_failed"); return; }
+
+        // 2. ca làm (không gắn phòng ban: dùng được ở mọi phòng ban, nên xoá được mà không phải gỡ liên kết)
+        if (off.contains("SHIFT_BASIC")) ctx.skip("shifts", "feature_off");
+        else section(ctx, "shifts", () -> tx.executeWithoutResult(st -> {
+            Object[][] s = vi
+                ? new Object[][]{{"HC", "Ca hành chính", "08:00", "17:00", "12:00", "13:00", "#1976D2"},
+                                 {"SANG", "Ca sáng", "06:00", "14:00", "10:00", "10:30", "#43A047"},
+                                 {"CHIEU", "Ca chiều", "14:00", "22:00", "18:00", "18:30", "#F57C00"}}
+                : new Object[][]{{"HC", "Office hours", "08:00", "17:00", "12:00", "13:00", "#1976D2"},
+                                 {"SANG", "Morning shift", "06:00", "14:00", "10:00", "10:30", "#43A047"},
+                                 {"CHIEU", "Afternoon shift", "14:00", "22:00", "18:00", "18:30", "#F57C00"}};
+            for (Object[] x : s) {
+                Long had = idByCode("work_shifts", ctx, PREFIX + x[0]);
+                if (had != null) { shift.put((String) x[0], had); ctx.skip("work_shifts " + PREFIX + x[0], "exists"); continue; }
+                ShiftDTO.ShiftRequest r = new ShiftDTO.ShiftRequest();
+                r.setCode(PREFIX + x[0]);
+                r.setName((String) x[1]);
+                r.setStartTime(LocalTime.parse((String) x[2]));
+                r.setEndTime(LocalTime.parse((String) x[3]));
+                r.setBreakStart(LocalTime.parse((String) x[4]));
+                r.setBreakEnd(LocalTime.parse((String) x[5]));
+                r.setColor((String) x[6]);
+                Long id = workShiftService.createShift(ctx.companyId(), r).getId();
+                shift.put((String) x[0], id);
+                created.add(id);
+                ctx.mark("work_shifts", id, DemoSeedContext.CATALOG);
+            }
+            ctx.count("shifts", (int) shift.values().stream().filter(created::contains).count());
+        }));
+
+        // 3. loại phép
+        if (off.contains("LEAVE_BASIC")) ctx.skip("leaveTypes", "feature_off");
+        else section(ctx, "leaveTypes", () -> tx.executeWithoutResult(st -> {
+            Object[][] t = vi
+                ? new Object[][]{{"PN", "Phép năm", true}, {"KL", "Nghỉ không lương", false}}
+                : new Object[][]{{"PN", "Annual leave", true}, {"KL", "Unpaid leave", false}};
+            for (Object[] x : t) {
+                if (idByCode("leave_types", ctx, PREFIX + x[0]) != null) { ctx.skip("leave_types " + PREFIX + x[0], "exists"); continue; }
+                LeaveDTO.LeaveTypeUpsert r = new LeaveDTO.LeaveTypeUpsert();
+                r.setCode(PREFIX + x[0]);
+                r.setName((String) x[1]);
+                r.setUnit(LeaveType.Unit.DAY);
+                r.setDeductPerDay(BigDecimal.ONE);
+                r.setPaid((Boolean) x[2]);
+                r.setActive(true);
+                Long id = leaveService.createType(ctx.companyId(), r).getId();
+                ctx.mark("leave_types", id, DemoSeedContext.CATALOG);
+            }
+            ctx.count("leaveTypes", t.length);
+        }));
+
+        // 4. nhân viên mẫu (dòng gốc OWNER) — tài khoản đi kèm bị khoá, mã không lấy từ bộ đếm
+        section(ctx, "employees", () -> {
+            Integer before = jdbc.query("SELECT last_seq FROM employee_code_counters WHERE company_id = ?",
+                rs -> rs.next() ? rs.getInt(1) : null, ctx.companyId());
+            try {
+                tx.executeWithoutResult(st -> createEmployees(ctx, vi, dept, pos, grade, employeeIds));
+            } finally {
+                if (before != null) jdbc.update("UPDATE employee_code_counters SET last_seq = ? WHERE company_id = ?", before, ctx.companyId());
+                else jdbc.update("DELETE FROM employee_code_counters WHERE company_id = ?", ctx.companyId());
+            }
+        });
+
+        // 5. phân ca: 14 ngày trước tới 7 ngày tới, ngày làm việc (T2–T6), luân phiên ca theo nhân viên
+        if (employeeIds.isEmpty() || shift.isEmpty()) { ctx.skip("shiftAssignments", "no_employees_or_shifts"); return; }
+        section(ctx, "shiftAssignments", () -> {
+            List<Long> shiftIds = new ArrayList<>(shift.values());
+            int made = 0;
+            for (int i = 0; i < employeeIds.size(); i++) {
+                for (LocalDate d = ctx.today().minusDays(14); !d.isAfter(ctx.today().plusDays(7)); d = d.plusDays(1)) {
+                    if (d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY) continue;
+                    ShiftDTO.AssignRequest r = new ShiftDTO.AssignRequest();
+                    r.setEmployeeId(employeeIds.get(i));
+                    r.setShiftId(i % 4 == 3 ? shiftIds.get(1 + (i / 4) % 2) : shiftIds.get(0));
+                    r.setWorkDate(d);
+                    try {
+                        tx.executeWithoutResult(st -> workShiftService.assign(ctx.companyId(), r, ctx.adminUserId()));
+                        made++;
+                    } catch (ResponseStatusException e) {
+                        // ngày lễ, kỳ khoá…: bỏ ngày đó
+                    }
+                }
+            }
+            ctx.count("shiftAssignments", made);
+        });
+    }
+
+    private void createEmployees(DemoSeedContext ctx, boolean vi, Map<String, Long> dept, Map<String, Long> pos, Map<String, Long> grade, List<Long> out) {
+        String domain = companyRepository.findById(ctx.companyId()).orElseThrow().getDomain();
+        String[][] people = vi
+            ? new String[][]{
+                {"Nguyễn Văn An", "KD", "TP", "THANG"}, {"Trần Thị Bình", "KD", "NV", "THANG"}, {"Lê Hoàng Cường", "KD", "NV", "THANG"},
+                {"Phạm Thu Dung", "KT", "TP", "THANG"}, {"Võ Minh Em", "KT", "NV", "THANG"},
+                {"Đặng Quốc Phong", "SX", "TP", "THANG"}, {"Bùi Văn Giang", "SX", "NV", "NGAY"}, {"Hoàng Thị Hà", "SX", "NV", "NGAY"}}
+            : new String[][]{
+                {"Alex Nguyen", "KD", "TP", "THANG"}, {"Binh Tran", "KD", "NV", "THANG"}, {"Chris Le", "KD", "NV", "THANG"},
+                {"Dana Pham", "KT", "TP", "THANG"}, {"Emma Vo", "KT", "NV", "THANG"},
+                {"Frank Dang", "SX", "TP", "THANG"}, {"Grace Bui", "SX", "NV", "NGAY"}, {"Helen Hoang", "SX", "NV", "NGAY"}};
+        int n = 0;
+        for (String[] p : people) {
+            n++;
+            String email = "demo.nv" + String.format("%02d", n) + "@" + domain;
+            EmployeeDTO.CreateRequest r = new EmployeeDTO.CreateRequest();
+            r.setFullName(p[0]);
+            r.setEmail(email);
+            r.setPassword(PasswordPolicy.generate(16));
+            r.setGender(n % 2 == 0 ? Employee.Gender.FEMALE : Employee.Gender.MALE);
+            r.setJoinDate(ctx.today().minusDays(200L + n * 10L));
+            r.setDepartmentId(dept.get(p[1]));
+            r.setPositionId(pos.get(p[2]));
+            Long id = employeeService.create(r, ctx.companyId(), ctx.adminUserId()).getId();
+            Employee e = employeeRepository.findById(id).orElseThrow();
+            e.setEmployeeCode(ctx.companyCode() + "M" + String.format("%03d", n));
+            JobHistoryService.Snapshot before = JobHistoryService.Snapshot.of(e);
+            e.setSalaryGrade(salaryGradeRepository.getReferenceById(grade.get(p[3])));
+            employeeRepository.save(e);
+            jobHistoryService.recordIfChanged(e, before, ctx.adminUserId());
+            userRepository.findByEmail(email).ifPresent(u -> { u.setEnabled(false); userRepository.save(u); });
+            ctx.mark("employees", id, DemoSeedContext.OWNER);
+            out.add(id);
+        }
+        ctx.count("employees", n);
+    }
+
+    /** Mã đã có (khách tự tạo hoặc dòng mẫu đã được giữ lại lần xoá trước): dùng lại dòng đó, không tạo trùng, không đánh dấu. */
+    private Long idByCode(String table, DemoSeedContext ctx, String code) {
+        List<Long> ids = jdbc.queryForList("SELECT id FROM `" + table + "` WHERE company_id = ? AND UPPER(code) = ? AND " + ("work_shifts".equals(table) ? "active = 1" : "deleted = 0") + " ORDER BY id DESC LIMIT 1",
+            Long.class, ctx.companyId(), code.toUpperCase());
+        return ids.isEmpty() ? null : ids.get(0);
+    }
+
+    private void section(DemoSeedContext ctx, String name, Runnable body) {
+        try {
+            body.run();
+        } catch (RuntimeException e) {
+            log.warn("Dữ liệu mẫu nhân sự: phần {} lỗi: {}", name, e.getClass().getSimpleName() + (e instanceof ResponseStatusException r ? " " + r.getReason() : ""));
+            ctx.skip(name, "error");
+        }
+    }
+}

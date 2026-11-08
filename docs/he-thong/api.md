@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-59 controller, 442 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+60 controller, 446 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -12,6 +12,7 @@
 | [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
 | [AuthController](#authcontroller) | `/` | 10 |
 | [CompanyController](#companycontroller) | `/admin/companies` | 6 |
+| [DemoDataController](#demodatacontroller) | `/api/v1/demo-data` | 4 |
 | [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
@@ -130,6 +131,17 @@
 | PUT | `/admin/companies/{id}` | SYSTEM_ADMIN | `update` |
 | PATCH | `/admin/companies/{id}/toggle-active` | SYSTEM_ADMIN | `toggleActive` |
 | POST | `/admin/companies/{id}/impersonate` | SYSTEM_ADMIN | `impersonate` |
+
+## DemoDataController
+
+`backend/core/src/main/java/com/bosskin/controller/DemoDataController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `status` |
+| POST | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `seed` |
+| GET | `/api/v1/demo-data/clear-preview` | COMPANY_SETTING_MANAGE | `clearPreview` |
+| DELETE | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `clear` |
 
 ## DepartmentController
 
