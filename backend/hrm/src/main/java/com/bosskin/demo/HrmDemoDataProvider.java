@@ -3,16 +3,21 @@ package com.bosskin.demo;
 import com.bosskin.core.DemoDataProvider;
 import com.bosskin.core.DemoSeedContext;
 import com.bosskin.core.PasswordPolicy;
+import com.bosskin.dto.ContractDTO;
+import com.bosskin.dto.DependentDTO;
 import com.bosskin.dto.DepartmentDTO;
 import com.bosskin.dto.EmployeeDTO;
 import com.bosskin.dto.LeaveDTO;
 import com.bosskin.dto.ShiftDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
+import com.bosskin.service.ContractService;
+import com.bosskin.service.DependentService;
 import com.bosskin.service.DepartmentService;
 import com.bosskin.service.EmployeeService;
 import com.bosskin.service.JobHistoryService;
 import com.bosskin.service.LeaveService;
+import com.bosskin.service.PayrollService;
 import com.bosskin.service.WorkShiftService;
 import com.bosskin.controller.AttendanceController;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +58,10 @@ public class HrmDemoDataProvider implements DemoDataProvider {
     private final UserRepository userRepository;
     private final JobHistoryService jobHistoryService;
     private final LeaveService leaveService;
+    private final ContractService contractService;
+    private final DependentService dependentService;
+    private final PayrollService payrollService;
+    private final SalaryFormulaRepository salaryFormulaRepository;
     private final AttendanceRepository attendanceRepository;
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final AttendanceController attendanceController;
@@ -190,13 +199,13 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             }
         });
 
-        // 5. phân ca: 14 ngày trước tới 7 ngày tới, ngày làm việc (T2–T6), luân phiên ca theo nhân viên
+        // 5. phân ca: từ đầu tháng trước tới 7 ngày tới, ngày làm việc (T2–T6), luân phiên ca theo nhân viên
         if (employeeIds.isEmpty() || shift.isEmpty()) { ctx.skip("shiftAssignments", "no_employees_or_shifts"); return; }
         section(ctx, "shiftAssignments", () -> {
             List<Long> shiftIds = new ArrayList<>(shift.values());
             int made = 0;
             for (int i = 0; i < employeeIds.size(); i++) {
-                for (LocalDate d = ctx.today().minusDays(14); !d.isAfter(ctx.today().plusDays(7)); d = d.plusDays(1)) {
+                for (LocalDate d = startOf(ctx); !d.isAfter(ctx.today().plusDays(7)); d = d.plusDays(1)) {
                     if (d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY) continue;
                     ShiftDTO.AssignRequest r = new ShiftDTO.AssignRequest();
                     r.setEmployeeId(employeeIds.get(i));
@@ -220,12 +229,107 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             section(ctx, "attendanceApprove", () -> {
                 User admin = userRepository.findById(ctx.adminUserId()).orElseThrow();
                 Map<String, Object> body = new HashMap<>();
-                body.put("from", ctx.today().minusDays(14).toString());
+                body.put("from", startOf(ctx).toString());
                 body.put("to", ctx.today().minusDays(8).toString());
                 Object res = tx.execute(st -> attendanceController.approveBulk(admin, body).getBody());
                 ctx.count("attendanceApproved", res instanceof Map<?, ?> m && m.get("approved") instanceof Number n ? n.intValue() : 0);
             });
         }
+
+        // 6b. hợp đồng lao động (có phụ cấp; một hợp đồng sắp hết hạn để hiện cảnh báo, một hợp đồng thử việc ở dạng nháp) + người phụ thuộc
+        if (employeeIds.isEmpty()) { /* không có nhân viên */ }
+        else {
+            User adminUser = userRepository.findById(ctx.adminUserId()).orElseThrow();
+            if (off.contains("HR_CONTRACT")) ctx.skip("contracts", "feature_off");
+            else {
+                int made = 0;
+                for (int i = 0; i < employeeIds.size(); i++) {
+                    final int idx = i;
+                    ContractDTO.Upsert r = new ContractDTO.Upsert();
+                    r.setEmployeeId(employeeIds.get(i));
+                    r.setContractNo(PREFIX + "HD-" + String.format("%03d", i + 1));
+                    boolean expiring = i == 1, probation = i == 7;
+                    r.setContractType(expiring ? "FIXED_TERM" : probation ? "PROBATION" : "INDEFINITE");
+                    r.setStatus(probation ? "DRAFT" : "ACTIVE");
+                    r.setSignDate(ctx.today().minusDays(210L + i * 10L));
+                    r.setStartDate(ctx.today().minusDays(200L + (i + 1) * 10L));
+                    if (expiring) r.setEndDate(ctx.today().plusDays(20));
+                    if (probation) r.setEndDate(ctx.today().plusDays(45));
+                    r.setBaseSalary(BigDecimal.valueOf(i >= 6 ? 7_800_000 : 9_000_000));
+                    r.setPositionTitle(i % 3 == 0 ? (vi ? "Trưởng phòng" : "Manager") : (vi ? "Nhân viên" : "Staff"));
+                    ContractDTO.Allowance al = new ContractDTO.Allowance();
+                    al.setCode("AN_TRUA");
+                    al.setName(vi ? "Phụ cấp ăn trưa" : "Lunch allowance");
+                    al.setAmount(BigDecimal.valueOf(730_000));
+                    al.setInsurable(false);
+                    al.setTaxable(false);
+                    r.setAllowances(List.of(al));
+                    try {
+                        tx.executeWithoutResult(st -> contractService.create(ctx.companyId(), adminUser, r));
+                        made++;
+                    } catch (RuntimeException e) {
+                        log.warn("Dữ liệu mẫu: hợp đồng {} lỗi: {}", idx, e.getClass().getSimpleName() + (e instanceof ResponseStatusException rs ? " " + rs.getReason() : ""));
+                        ctx.skip("contract", "error");
+                    }
+                }
+                ctx.count("contracts", made);
+            }
+            // người phụ thuộc: hai con của nhân viên đầu tiên, mẹ của nhân viên thứ tư
+            int deps = 0;
+            Object[][] dp = {
+                {employeeIds.get(0), vi ? "Nguyễn Gia Bảo" : "Leo Nguyen", EmployeeDependent.Relationship.CHILD, 2018},
+                {employeeIds.get(0), vi ? "Nguyễn Bảo Châu" : "Mia Nguyen", EmployeeDependent.Relationship.CHILD, 2021},
+                {employeeIds.size() > 3 ? employeeIds.get(3) : employeeIds.get(0), vi ? "Phạm Thị Lan" : "Lan Pham", EmployeeDependent.Relationship.PARENT, 1958}};
+            for (Object[] x : dp) {
+                DependentDTO.Upsert r = new DependentDTO.Upsert();
+                r.setEmployeeId((Long) x[0]);
+                r.setFullName((String) x[1]);
+                r.setRelationship((EmployeeDependent.Relationship) x[2]);
+                r.setDateOfBirth(LocalDate.of((Integer) x[3], 5, 12));
+                r.setDeductionFrom(ctx.today().minusMonths(6).withDayOfMonth(1));
+                r.setRegistrationStatus(EmployeeDependent.RegistrationStatus.REGISTERED);
+                try {
+                    tx.executeWithoutResult(st -> dependentService.create(ctx.companyId(), ctx.adminUserId(), r));
+                    deps++;
+                } catch (RuntimeException e) {
+                    log.warn("Dữ liệu mẫu: người phụ thuộc lỗi {}", e.getClass().getSimpleName() + (e instanceof ResponseStatusException rs ? " " + rs.getReason() : ""));
+                    ctx.skip("dependent", "error");
+                }
+            }
+            ctx.count("dependents", deps);
+        }
+
+        // 6c. công thức lương cho hai bậc mẫu + phiếu lương NHÁP của tháng trước (tính từ công đã duyệt + hợp đồng)
+        if (off.contains("PAY_BASIC") || off.contains("PAY_FORMULA") || grade.isEmpty() || employeeIds.isEmpty()) ctx.skip("payroll", "feature_off_or_missing");
+        else section(ctx, "payroll", () -> {
+            tx.executeWithoutResult(st -> {
+                for (Map.Entry<String, Long> g : grade.entrySet()) {
+                    if (!created.contains(g.getValue())) continue; // bậc đã có của khách: không gắn công thức
+                    boolean monthly = "THANG".equals(g.getKey());
+                    SalaryFormula f = salaryFormulaRepository.save(SalaryFormula.builder()
+                        .salaryGrade(salaryGradeRepository.getReferenceById(g.getValue()))
+                        .name(monthly ? (vi ? "Lương tháng (mẫu)" : "Monthly salary (sample)") : (vi ? "Lương ngày (mẫu)" : "Daily wage (sample)"))
+                        .effectiveDate(ctx.today().minusDays(300))
+                        .expressionGross(monthly ? "ROUND(CONTRACT_SALARY / STANDARD_WORK_DAYS * (PRESENT_DAYS + PAID_LEAVE_DAYS))"
+                                                 : "ROUND(BASE_RATE * (PRESENT_DAYS + PAID_LEAVE_DAYS))")
+                        .expressionNet("GROSS - TOTAL_INSURANCE - PIT")
+                        .build());
+                    ctx.mark("salary_formulas", f.getId(), DemoSeedContext.CATALOG);
+                }
+            });
+            int made = 0;
+            for (Long emp : employeeIds) {
+                try {
+                    tx.executeWithoutResult(st -> payrollService.generatePayroll(emp, startOf(ctx).getYear(), startOf(ctx).getMonthValue()));
+                    made++;
+                } catch (RuntimeException e) {
+                    log.warn("Dữ liệu mẫu: phiếu lương lỗi {}", e.getClass().getSimpleName() + (e instanceof ResponseStatusException rs ? " " + rs.getReason() : ""));
+                    ctx.skip("payroll", "error");
+                    break;
+                }
+            }
+            ctx.count("payrolls", made);
+        });
 
         // 7. số dư phép + đơn nghỉ (đã duyệt, chờ duyệt, bị từ chối)
         Long annual = idByCode("leave_types", ctx, PREFIX + "PN");
@@ -274,6 +378,11 @@ public class HrmDemoDataProvider implements DemoDataProvider {
         ctx.count("leaveRequests", requests);
     }
 
+    /** Đầu tháng trước: dữ liệu mẫu phủ cả tháng trước (công đã duyệt, phiếu lương nháp) lẫn tháng này. */
+    private static LocalDate startOf(DemoSeedContext ctx) {
+        return ctx.today().withDayOfMonth(1).minusMonths(1);
+    }
+
     /** Ngày làm việc (T2–T6) gần {@code from + offset} nhất, đi lùi nếu rơi vào cuối tuần. */
     private static LocalDate weekday(LocalDate from, int offset) {
         LocalDate d = from.plusDays(offset);
@@ -285,7 +394,7 @@ public class HrmDemoDataProvider implements DemoDataProvider {
     private void createAttendance(DemoSeedContext ctx, List<Long> employeeIds) {
         int made = 0;
         Set<Long> mine = new HashSet<>(employeeIds);
-        for (ShiftAssignment sa : shiftAssignmentRepository.findByCompanyAndDateRange(ctx.companyId(), ctx.today().minusDays(14), ctx.today().minusDays(1))) {
+        for (ShiftAssignment sa : shiftAssignmentRepository.findByCompanyAndDateRange(ctx.companyId(), startOf(ctx), ctx.today().minusDays(1))) {
             if (sa.getEmployee() == null || !mine.contains(sa.getEmployee().getId())) continue;
             Employee emp = sa.getEmployee();
             Long empId = emp.getId();
