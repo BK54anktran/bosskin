@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V74 – company app modules**, 78 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V75 – demo data**, 80 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -16,7 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
 
@@ -1186,6 +1186,34 @@ Duy nhất: (effective_from)
 | `ip` | varchar(64) | có | ∅ |  |
 | `request_id` | varchar(64) | có | ∅ |  |
 | `created_at` | datetime(6) |  | ∅ |  |
+
+### demo_data_marks
+
+Duy nhất: (table_name, row_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `table_name` | varchar(64) |  | ∅ |  |
+| `row_id` | bigint |  | ∅ |  |
+| `kind` | varchar(10) |  | ∅ |  |
+| `marked_at` | datetime(6) |  | ∅ |  |
+
+### demo_data_runs
+
+Duy nhất: (company_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `status` | varchar(10) |  | ∅ |  |
+| `by_user_id` | bigint | có | ∅ |  |
+| `started_at` | datetime(6) |  | ∅ |  |
+| `finished_at` | datetime(6) | có | ∅ |  |
+| `summary_json` | text | có | ∅ |  |
+| `error_code` | varchar(100) | có | ∅ |  |
 
 ### department_shifts
 

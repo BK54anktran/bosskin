@@ -40,7 +40,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `COMPANY_SETTING_VIEW` | Xem cài đặt chung công ty |  |  | company_settings_screen, nav_access, permission_labels |
-| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 4 | permission_labels |
+| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 8 | permission_labels |
 
 ## CONTRACT
 
@@ -141,8 +141,8 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `SHIFT_VIEW` | Xem ca làm |  | 28 | nav_access, permission_labels, report_screen, roles_screen, shift_rotation_tab,  |
-| `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 26 | nav_access, permission_labels, shift_assign_tab, shift_screen |
+| `SHIFT_VIEW` | Xem ca làm |  | 27 | nav_access, permission_labels, report_screen, roles_screen, shift_rotation_tab,  |
+| `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 25 | nav_access, permission_labels, shift_assign_tab, shift_screen |
 | `SHIFT_SWAP_APPROVE` | Duyệt yêu cầu đổi ca / nhường ca | `SHIFT_VIEW` | 1 | nav_access, permission_labels, shift_swap_screen |
 | `SHIFT_REGISTRATION_SELF` | Tự đăng ký lịch làm việc (khi công ty bật) |  | 3 | nav_access, permission_labels |
 | `SHIFT_REGISTRATION_MANAGE` | Tạo / mở / đóng đợt đăng ký lịch, duyệt đăng ký thành phân ca | `SHIFT_VIEW` | 10 | permission_labels, shift_screen |
@@ -161,7 +161,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `USER_MANAGE` | Quản lý tài khoản người dùng |  | 12 | employee_screen, permission_labels, roles_screen |
+| `USER_MANAGE` | Quản lý tài khoản người dùng |  | 11 | employee_screen, permission_labels, roles_screen |
 
 ## WORKFLOW
 
