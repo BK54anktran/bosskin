@@ -27,7 +27,7 @@ public interface DemoSeedContext {
     void skip(String section, String reason);
     /** Cộng số dòng đã tạo, hiện ở kết quả. */
     void count(String what, int n);
-    /** Mã công ty (tiền tố mã nhân viên). */
+    /** Mã công ty (module dùng làm tiền tố cho mã mẫu của mình). */
     String companyCode();
     /** Công ty vừa lập (sinh khi tạo công ty): được bật công tắc tính năng để thấy đủ màn. Công ty đã có: giữ nguyên công tắc. */
     boolean newCompany();
