@@ -9,6 +9,9 @@ import lombok.Setter;
 @Getter @Setter
 public class CreateCompanyRequest {
 
+    /** Tạo kèm dữ liệu mẫu (chạy nền sau khi công ty lập xong; bật công tắc tính năng của công ty mới để thấy đủ màn). Không gửi = không tạo. */
+    private Boolean sampleData;
+
     @NotBlank
     private String name;
 

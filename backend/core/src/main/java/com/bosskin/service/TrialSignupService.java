@@ -197,6 +197,7 @@ public class TrialSignupService {
         req.setAdminFullName(s.getFullName());
         req.setLanguage(s.getLanguage());
         req.setPlan(Company.Plan.TRIAL);
+        req.setSampleData(true); // dùng thử: có sẵn dữ liệu mẫu, người dùng không phải nhìn màn hình trống
         LocalDate expires = com.bosskin.core.CompanyZone.today().plusDays(CompanyService.TRIAL_DAYS);
         req.setTrialExpiresAt(expires);
         req.setSignupEmail(s.getEmail());

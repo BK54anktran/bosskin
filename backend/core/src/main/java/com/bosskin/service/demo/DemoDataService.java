@@ -77,7 +77,7 @@ public class DemoDataService {
     // ── sinh ───────────────────────────────────────────────────────────
 
     /** Nhận lượt chạy (409 nếu đang chạy hoặc đã có dữ liệu mẫu) rồi sinh nền. Trả về ngay. */
-    public void startSeed(long companyId, Long byUserId, Locale locale) {
+    public void startSeed(long companyId, Long byUserId, Locale locale, boolean newCompany) {
         if (providers.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.unavailable");
         if (marksCount(companyId) > 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.already_present");
         LocalDateTime now = LocalDateTime.now();
@@ -91,10 +91,10 @@ public class DemoDataService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.running");
             }
         }
-        executor.submit(() -> runSeed(companyId, locale));
+        executor.submit(() -> runSeed(companyId, locale, newCompany));
     }
 
-    private void runSeed(long companyId, Locale locale) {
+    private void runSeed(long companyId, Locale locale, boolean newCompany) {
         Map<String, Object> summary = new LinkedHashMap<>();
         Map<String, Integer> counts = new LinkedHashMap<>();
         List<String> skipped = new ArrayList<>();
@@ -106,7 +106,7 @@ public class DemoDataService {
             Long admin = jdbc.queryForObject(
                 "SELECT MIN(id) FROM users WHERE company_id = ?", Long.class, companyId);
             if (admin == null) throw new IllegalStateException("no_admin");
-            DemoSeedContext ctx = new Ctx(companyId, admin, locale, LocalDate.now(zone), company.getCode(), counts, skipped);
+            DemoSeedContext ctx = new Ctx(companyId, admin, locale, LocalDate.now(zone), company.getCode(), newCompany, counts, skipped);
             for (DemoDataProvider p : providers) {
                 try {
                     p.seed(ctx);
@@ -135,11 +135,12 @@ public class DemoDataService {
         private final Locale locale;
         private final LocalDate today;
         private final String code;
+        private final boolean newCompany;
         private final Map<String, Integer> counts;
         private final List<String> skipped;
 
-        Ctx(long companyId, long admin, Locale locale, LocalDate today, String code, Map<String, Integer> counts, List<String> skipped) {
-            this.companyId = companyId; this.admin = admin; this.locale = locale; this.today = today; this.code = code;
+        Ctx(long companyId, long admin, Locale locale, LocalDate today, String code, boolean newCompany, Map<String, Integer> counts, List<String> skipped) {
+            this.companyId = companyId; this.admin = admin; this.locale = locale; this.today = today; this.code = code; this.newCompany = newCompany;
             this.counts = counts; this.skipped = skipped;
         }
         @Override public long companyId() { return companyId; }
@@ -147,9 +148,22 @@ public class DemoDataService {
         @Override public Locale locale() { return locale; }
         @Override public LocalDate today() { return today; }
         @Override public String companyCode() { return code; }
+        @Override public boolean newCompany() { return newCompany; }
         @Override public void mark(String table, Long id, String kind) {
             jdbc.update("INSERT INTO demo_data_marks (company_id, table_name, row_id, kind, marked_at) VALUES (?, ?, ?, ?, ?)",
                 companyId, table, id, kind, LocalDateTime.now());
+        }
+        @Override public void markChildren(String table, Long id) {
+            for (Map<String, Object> ref : jdbc.queryForList(
+                "SELECT TABLE_NAME t, COLUMN_NAME c FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = ? AND REFERENCED_COLUMN_NAME = 'id'", table)) {
+                String t = (String) ref.get("t");
+                Integer hasId = jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'id' AND COLUMN_KEY = 'PRI'", Integer.class, t);
+                if (hasId == null || hasId == 0) continue;
+                for (Long childId : jdbc.queryForList("SELECT id FROM `" + t + "` WHERE `" + ref.get("c") + "` = ?", Long.class, id)) {
+                    jdbc.update("INSERT IGNORE INTO demo_data_marks (company_id, table_name, row_id, kind, marked_at) VALUES (?, ?, ?, 'DERIVED', ?)",
+                        companyId, t, childId, LocalDateTime.now());
+                }
+            }
         }
         @Override public void skip(String section, String reason) { skipped.add(section + ": " + reason); }
         @Override public void count(String what, int n) { counts.merge(what, n, Integer::sum); }
@@ -245,14 +259,23 @@ public class DemoDataService {
         // 2. danh mục: chỉ xoá khi chưa ai tham chiếu và chưa bị sửa; mỗi dòng một giao dịch riêng
         TransactionTemplate each = new TransactionTemplate(txm);
         each.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        Map<String, List<Long>> derived = derivedMarks(companyId);
         for (Map<String, Object> m : catalogMarks(companyId)) {
             String table = (String) m.get("t");
             long id = ((Number) m.get("r")).longValue();
             String why = catalogKeepReason(m);
-            if (why == null) why = referencedBy(table, id);
+            if (why == null) why = referencedBy(table, id, derived);
             if (why != null) { kept.add(table + "#" + id + ": " + why); continue; }
             try {
-                Integer n = each.execute(st -> jdbc.update("DELETE FROM `" + table + "` WHERE id = ?", id));
+                Integer n = each.execute(st -> {
+                    // dòng con do chính bộ sinh tạo kèm (đánh dấu DERIVED) xoá trước
+                    for (Map<String, Object> ref : refsTo(table)) {
+                        List<Long> ids = derived.get((String) ref.get("t"));
+                        if (ids == null || ids.isEmpty()) continue;
+                        jdbc.update("DELETE FROM `" + ref.get("t") + "` WHERE `" + ref.get("c") + "` = ? AND id IN (" + ForeignKeyGraph.join(ids) + ")", id);
+                    }
+                    return jdbc.update("DELETE FROM `" + table + "` WHERE id = ?", id);
+                });
                 if (n != null && n > 0) deleted.merge(table, (long) n, Long::sum);
             } catch (DataAccessException e) {
                 kept.add(table + "#" + id + ": in_use");
@@ -264,12 +287,25 @@ public class DemoDataService {
         return new ClearResult(deleted, kept);
     }
 
-    /** Có dòng nào khác đang tham chiếu tới dòng này qua khoá ngoại không (kể cả loại CASCADE / SET NULL sẽ âm thầm xoá / sửa)? */
-    private String referencedBy(String table, long id) {
-        List<Map<String, Object>> refs = jdbc.queryForList(
+    private List<Map<String, Object>> refsTo(String table) {
+        return jdbc.queryForList(
             "SELECT TABLE_NAME t, COLUMN_NAME c FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = ? AND REFERENCED_COLUMN_NAME = 'id'", table);
-        for (Map<String, Object> r : refs) {
-            Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM `" + r.get("t") + "` WHERE `" + r.get("c") + "` = ?", Integer.class, id);
+    }
+
+    private Map<String, List<Long>> derivedMarks(long companyId) {
+        Map<String, List<Long>> out = new LinkedHashMap<>();
+        for (Map<String, Object> m : jdbc.queryForList("SELECT table_name t, row_id r FROM demo_data_marks WHERE company_id = ? AND kind = 'DERIVED'", companyId)) {
+            out.computeIfAbsent((String) m.get("t"), k -> new ArrayList<>()).add(((Number) m.get("r")).longValue());
+        }
+        return out;
+    }
+
+    /** Có dòng nào KHÁC (không phải dòng con do bộ sinh tạo kèm) đang tham chiếu tới dòng này qua khoá ngoại không? */
+    private String referencedBy(String table, long id, Map<String, List<Long>> derived) {
+        for (Map<String, Object> r : refsTo(table)) {
+            List<Long> own = derived.get((String) r.get("t"));
+            String except = own == null || own.isEmpty() ? "" : " AND id NOT IN (" + ForeignKeyGraph.join(own) + ")";
+            Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM `" + r.get("t") + "` WHERE `" + r.get("c") + "` = ?" + except, Integer.class, id);
             if (n != null && n > 0) return "in_use";
         }
         return null;

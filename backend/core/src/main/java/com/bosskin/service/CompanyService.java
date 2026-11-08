@@ -38,6 +38,7 @@ public class CompanyService {
     private final java.util.List<com.bosskin.core.CompanyCreatedHook> companyCreatedHooks;
     private final com.bosskin.audit.AuditService audit;
     private final java.util.List<com.bosskin.core.CompanyResponseExtras> responseExtras;
+    private final org.springframework.beans.factory.ObjectProvider<com.bosskin.service.demo.DemoDataService> demoData;
 
     public List<CompanyResponse> findAll() {
         return companyRepository.findAll().stream().map(this::toResponse).toList();
@@ -143,6 +144,22 @@ public class CompanyService {
         // 4. Dữ liệu mặc định do các module khác cấp (vd. nhân sự: loại tài liệu mặc định)
         for (com.bosskin.core.CompanyCreatedHook hook : companyCreatedHooks) {
             hook.onCompanyCreated(company.getId(), seedLocale);
+        }
+
+        // 5. Dữ liệu mẫu (tuỳ chọn): chạy nền SAU khi giao dịch tạo công ty đã commit; lỗi ở đây không bao giờ làm hỏng việc tạo công ty
+        if (Boolean.TRUE.equals(req.getSampleData())) {
+            final Long newId = company.getId();
+            final java.util.Locale loc = seedLocale;
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override public void afterCommit() {
+                        try {
+                            demoData.getObject().startSeed(newId, null, loc, true);
+                        } catch (RuntimeException e) {
+                            org.slf4j.LoggerFactory.getLogger(CompanyService.class).warn("Không bắt đầu được dữ liệu mẫu cho công ty mới: {}", e.getClass().getSimpleName());
+                        }
+                    }
+                });
         }
 
         return toResponse(company);

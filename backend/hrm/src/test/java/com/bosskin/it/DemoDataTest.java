@@ -15,6 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DemoDataTest extends IntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
+    @Autowired com.bosskin.service.CompanyService companyService;
 
     private void awaitDone(String token) throws InterruptedException {
         for (int i = 0; i < 120; i++) {
@@ -99,5 +100,38 @@ class DemoDataTest extends IntegrationTest {
         api.delete(a.adminToken, "/api/v1/demo-data").expectOk();
         assertThat(count("SELECT COUNT(*) FROM employees WHERE company_id = ? AND deleted = 0", b.id)).isEqualTo(8);
         assertThat(api.get(null, "/api/v1/demo-data").status()).isIn(401, 403);
+    }
+
+    @Test
+    @DisplayName("Tạo công ty với sampleData=true: tự có đủ dữ liệu (kể cả KPI, lương sản phẩm, địa điểm, khung giờ, quy trình, máy chấm công); xoá sạch, không còn dấu")
+    void sampleDataOnCreate() throws Exception {
+        String code = "S" + Long.toString(System.nanoTime() % 1_000_000_000L, 36).toUpperCase();
+        var req = new com.bosskin.dto.CreateCompanyRequest();
+        req.setName("Cong ty mau " + code);
+        req.setCode(code);
+        req.setDomain(code.toLowerCase() + ".test");
+        req.setAdminEmail("admin@" + code.toLowerCase() + ".test");
+        req.setAdminPassword("Demo2026pass");
+        req.setAdminPasswordChosen(true);
+        req.setAdminFullName("Admin");
+        req.setSampleData(true);
+        long id = companyService.create(req).getId();
+        String token = api.token(req.getAdminEmail(), "Demo2026pass");
+        awaitDone(token);
+
+        JsonNode st = api.get(token, "/api/v1/demo-data").expectOk().body();
+        assertThat(st.path("status").asText()).isEqualTo("DONE");
+        JsonNode created = st.path("summary").path("created");
+        for (String k : new String[]{"employees", "contracts", "attendanceApproved", "payrolls", "leaveRequests", "workLocations", "timeBands",
+            "kpiSets", "kpiEntries", "pieceProducts", "pieceEntries", "workflowTemplates", "timeclockDevices"}) {
+            assertThat(created.path(k).asInt()).as("đã tạo " + k).isPositive();
+        }
+        assertThat(st.path("summary").path("skipped")).as("không phần nào bị bỏ qua").isEmpty();
+
+        JsonNode res = api.delete(token, "/api/v1/demo-data").expectOk().body();
+        assertThat(res.path("kept")).isEmpty();
+        for (String t : new String[]{"employees", "kpi_sets", "piece_products", "work_locations", "time_bands", "workflow_templates", "timeclock_devices", "demo_data_marks"}) {
+            assertThat(count("SELECT COUNT(*) FROM `" + t + "` WHERE company_id = ?", id)).as(t).isZero();
+        }
     }
 }
