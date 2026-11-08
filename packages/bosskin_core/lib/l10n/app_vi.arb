@@ -135,5 +135,31 @@
   "appModuleSales": "Bán hàng",
   "appModuleWarehouse": "Kho",
   "appModuleAccounting": "Kế toán",
-  "moduleNotActivated": "Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật."
+  "moduleNotActivated": "Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật.",
+  "demoDataTitle": "Dữ liệu mẫu",
+  "demoDataNone": "Chưa có dữ liệu mẫu",
+  "demoDataPresent": "Đang có dữ liệu mẫu",
+  "demoDataRunning": "Đang tạo dữ liệu mẫu…",
+  "demoDataFailed": "Không tạo được dữ liệu mẫu",
+  "demoDataAdd": "Thêm dữ liệu mẫu",
+  "demoDataClear": "Xóa dữ liệu mẫu",
+  "demoDataClearTitle": "Xóa dữ liệu mẫu?",
+  "demoDataClearBody": "Sẽ xóa {count} dòng dữ liệu mẫu. Dữ liệu bạn tự nhập được giữ nguyên.",
+  "@demoDataClearBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoDataClearKept": "{count} mục được giữ lại vì đang được sử dụng.",
+  "@demoDataClearKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoDataClearConfirm": "Xóa",
+  "demoDataCleared": "Đã xóa dữ liệu mẫu"
 }

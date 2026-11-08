@@ -91,3 +91,12 @@ The first time you add / edit / delete a day in a given year, that year's templa
 
 Effects: leave requests do not count holidays, the shift grid and attendance sheet colour holidays, and payroll gets `HOLIDAY_DAYS` (paid holidays) and
 `HOLIDAY_OT_HOURS` (hours worked on holidays).
+
+## Sample data
+
+At the bottom of the **General** tab there is a **Sample data** card (requires permission to manage company settings). Trial companies are created with sample data: a few departments, shifts, 8 sample employees with attendance, leave, contracts, draft payslips and (if the company has the features enabled) KPI, output, locations, time bands, request templates and a time clock — so you can see every screen before entering real data.
+
+- **Add sample data**: creates the sample set (runs in the background for a few tens of seconds). Only available when there is no sample data yet.
+- **Delete sample data**: deletes the sample employees and everything attached to them. The confirmation shows how many rows will be deleted. Data you entered yourself is kept; sample departments, shifts, etc. that you have used or edited are also kept.
+
+Sample employees have locked accounts and cannot sign in.

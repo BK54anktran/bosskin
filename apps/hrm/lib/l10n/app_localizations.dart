@@ -704,6 +704,78 @@ abstract class AppLocalizations {
   /// **'Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật.'**
   String get moduleNotActivated;
 
+  /// No description provided for @demoDataTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu mẫu'**
+  String get demoDataTitle;
+
+  /// No description provided for @demoDataNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu mẫu'**
+  String get demoDataNone;
+
+  /// No description provided for @demoDataPresent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang có dữ liệu mẫu'**
+  String get demoDataPresent;
+
+  /// No description provided for @demoDataRunning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạo dữ liệu mẫu…'**
+  String get demoDataRunning;
+
+  /// No description provided for @demoDataFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tạo được dữ liệu mẫu'**
+  String get demoDataFailed;
+
+  /// No description provided for @demoDataAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm dữ liệu mẫu'**
+  String get demoDataAdd;
+
+  /// No description provided for @demoDataClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa dữ liệu mẫu'**
+  String get demoDataClear;
+
+  /// No description provided for @demoDataClearTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa dữ liệu mẫu?'**
+  String get demoDataClearTitle;
+
+  /// No description provided for @demoDataClearBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ xóa {count} dòng dữ liệu mẫu. Dữ liệu bạn tự nhập được giữ nguyên.'**
+  String demoDataClearBody(int count);
+
+  /// No description provided for @demoDataClearKept.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} mục được giữ lại vì đang được sử dụng.'**
+  String demoDataClearKept(int count);
+
+  /// No description provided for @demoDataClearConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa'**
+  String get demoDataClearConfirm;
+
+  /// No description provided for @demoDataCleared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa dữ liệu mẫu'**
+  String get demoDataCleared;
+
   /// No description provided for @menu.
   ///
   /// In vi, this message translates to:
@@ -15754,6 +15826,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không thể check-out'**
   String get uiNotifCheckOutFailed;
+
+  /// No description provided for @createCompanySampleData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo dữ liệu mẫu'**
+  String get createCompanySampleData;
 }
 
 class _AppLocalizationsDelegate

@@ -90,3 +90,12 @@ Lần đầu bạn thêm / sửa / xoá một ngày của năm nào, mẫu năm 
 
 Ảnh hưởng: đơn nghỉ không tính ngày lễ, lưới phân ca và bảng công tô màu ngày lễ, lương có `HOLIDAY_DAYS` (lễ hưởng lương) và
 `HOLIDAY_OT_HOURS` (giờ làm ngày lễ).
+
+## Dữ liệu mẫu
+
+Ở cuối tab **Chung** có thẻ **Dữ liệu mẫu** (cần quyền quản lý cài đặt công ty). Công ty dùng thử được tạo sẵn dữ liệu mẫu: vài phòng ban, ca làm, 8 nhân viên mẫu cùng công, nghỉ phép, hợp đồng, phiếu lương nháp và (nếu công ty được bật tính năng) KPI, sản lượng, địa điểm, khung giờ, mẫu đơn, máy chấm công — để bạn xem được các màn hình trước khi nhập dữ liệu thật.
+
+- **Thêm dữ liệu mẫu**: tạo bộ dữ liệu mẫu (chạy nền vài chục giây). Chỉ thêm được khi chưa có dữ liệu mẫu.
+- **Xóa dữ liệu mẫu**: xóa nhân viên mẫu và mọi thứ gắn với họ. Hộp xác nhận cho biết số dòng sẽ xóa. Dữ liệu bạn tự nhập được giữ nguyên; phòng ban, ca… mẫu mà bạn đã dùng hoặc đã sửa cũng được giữ lại.
+
+Nhân viên mẫu có tài khoản bị khóa, không đăng nhập được.
