@@ -4075,5 +4075,7 @@
   "uiNotifGpsRequiredCheckOut": "Your company requires GPS — tap to check out when the app opens",
   "uiNotifCheckInFailed": "Unable to check in",
   "uiNotifCheckOutFailed": "Unable to check out",
-  "createCompanySampleData": "Create sample data"
+  "createCompanySampleData": "Create sample data",
+  "auditActDemoDataSeed": "Add sample data",
+  "auditActDemoDataClear": "Delete sample data"
 }

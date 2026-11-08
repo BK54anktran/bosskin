@@ -69,14 +69,18 @@ public class HrmDemoDataProvider implements DemoDataProvider {
 
     @Override public String module() { return "HRM"; }
 
-    /** Tài khoản của nhân viên mẫu trỏ tới nhân viên bằng cột số (không có khoá ngoại) nên phải khai báo để xoá theo. */
+    /** Danh mục còn được dữ liệu khác dùng qua cột số KHÔNG có khoá ngoại: phạm vi phòng ban của vai trò / tài khoản, ca trong mẫu xoay ca. */
     @Override
-    public Map<String, String> extraRoots(Map<String, List<Long>> ownerIds) {
-        List<Long> emp = ownerIds.get("employees");
-        if (emp == null || emp.isEmpty()) return Map.of();
-        StringBuilder sb = new StringBuilder();
-        for (Long id : emp) { if (sb.length() > 0) sb.append(','); sb.append(id.longValue()); }
-        return Map.of("users", "`employee_id` IN (" + sb + ")");
+    public boolean inUse(String table, long id) {
+        if ("departments".equals(table)) {
+            Integer n = jdbc.queryForObject("SELECT (SELECT COUNT(*) FROM role_permission_dept_scopes WHERE department_id = ?) + (SELECT COUNT(*) FROM user_permission_dept_scopes WHERE department_id = ?)", Integer.class, id, id);
+            return n != null && n > 0;
+        }
+        if ("work_shifts".equals(table)) {
+            Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM shift_rotations WHERE pattern REGEXP ?", Integer.class, "(^|[,+])" + id + "($|[,+])");
+            return n != null && n > 0;
+        }
+        return false;
     }
 
     @Override
@@ -232,6 +236,7 @@ public class HrmDemoDataProvider implements DemoDataProvider {
                 Map<String, Object> body = new HashMap<>();
                 body.put("from", startOf(ctx).toString());
                 body.put("to", ctx.today().minusDays(8).toString());
+                body.put("employeeIds", employeeIds);
                 Object res = tx.execute(st -> attendanceController.approveBulk(admin, body).getBody());
                 ctx.count("attendanceApproved", res instanceof Map<?, ?> m && m.get("approved") instanceof Number n ? n.intValue() : 0);
             });
@@ -355,26 +360,32 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             {employeeIds.get(4), weekday(ctx.today(), -2), "reject", vi ? "Nghỉ cá nhân" : "Personal leave"},
             {employeeIds.get(6), weekday(ctx.today(), 6), "pending", vi ? "Du lịch" : "Travel"}};
         for (Object[] x : plan) {
-            LeaveDTO.CreateLeaveRequest r = new LeaveDTO.CreateLeaveRequest();
-            r.setEmployeeId((Long) x[0]);
-            r.setLeaveTypeId(annual);
-            r.setMode(LeaveRequest.Mode.DAY_RANGE);
-            r.setFromDate((LocalDate) x[1]);
-            r.setToDate((LocalDate) x[1]);
-            r.setReason((String) x[3]);
-            try {
-                Long id = tx.execute(st -> leaveService.createRequest(admin, r).getId());
-                LeaveDTO.ProcessLeaveRequest note = new LeaveDTO.ProcessLeaveRequest();
-                if ("approve".equals(x[2])) tx.executeWithoutResult(st -> leaveService.approveRequest(id, admin, note));
-                else if ("reject".equals(x[2])) {
-                    note.setAdminNote(vi ? "Trùng lịch cao điểm" : "Peak period");
-                    tx.executeWithoutResult(st -> leaveService.rejectRequest(id, admin, note));
+            // ngày rơi vào ngày lễ / ngoài lịch ca bị từ chối: thử lùi từng ngày (tối đa 6 lần)
+            LocalDate day = (LocalDate) x[1];
+            boolean done = false;
+            for (int attempt = 0; attempt < 6 && !done; attempt++, day = weekday(day, -1)) {
+                LeaveDTO.CreateLeaveRequest r = new LeaveDTO.CreateLeaveRequest();
+                r.setEmployeeId((Long) x[0]);
+                r.setLeaveTypeId(annual);
+                r.setMode(LeaveRequest.Mode.DAY_RANGE);
+                r.setFromDate(day);
+                r.setToDate(day);
+                r.setReason((String) x[3]);
+                try {
+                    Long id = tx.execute(st -> leaveService.createRequest(admin, r).getId());
+                    LeaveDTO.ProcessLeaveRequest note = new LeaveDTO.ProcessLeaveRequest();
+                    if ("approve".equals(x[2])) tx.executeWithoutResult(st -> leaveService.approveRequest(id, admin, note));
+                    else if ("reject".equals(x[2])) {
+                        note.setAdminNote(vi ? "Trùng lịch cao điểm" : "Peak period");
+                        tx.executeWithoutResult(st -> leaveService.rejectRequest(id, admin, note));
+                    }
+                    requests++;
+                    done = true;
+                } catch (RuntimeException e) {
+                    log.debug("Dữ liệu mẫu: đơn nghỉ ngày {} lỗi {}", day, e.getClass().getSimpleName() + (e instanceof ResponseStatusException rs ? " " + rs.getReason() : ""));
                 }
-                requests++;
-            } catch (RuntimeException e) {
-                log.warn("Dữ liệu mẫu: đơn nghỉ lỗi {}", e.getClass().getSimpleName() + (e instanceof ResponseStatusException rs ? " " + rs.getReason() : ""));
-                ctx.skip("leaveRequest", "error");
             }
+            if (!done) ctx.skip("leaveRequest", "no_valid_day");
         }
         ctx.count("leaveRequests", requests);
     }
@@ -447,7 +458,7 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             e.setSalaryGrade(salaryGradeRepository.getReferenceById(grade.get(p[3])));
             employeeRepository.save(e);
             jobHistoryService.recordIfChanged(e, before, ctx.adminUserId());
-            userRepository.findByEmail(email).ifPresent(u -> { u.setEnabled(false); userRepository.save(u); });
+            userRepository.findByEmail(email).ifPresent(u -> { u.setEnabled(false); userRepository.save(u); ctx.mark("users", u.getId(), DemoSeedContext.OWNER); });
             ctx.mark("employees", id, DemoSeedContext.OWNER);
             out.add(id);
         }

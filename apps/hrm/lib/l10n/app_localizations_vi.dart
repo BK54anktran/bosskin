@@ -8583,4 +8583,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get createCompanySampleData => 'Tạo dữ liệu mẫu';
+
+  @override
+  String get auditActDemoDataSeed => 'Thêm dữ liệu mẫu';
+
+  @override
+  String get auditActDemoDataClear => 'Xóa dữ liệu mẫu';
 }

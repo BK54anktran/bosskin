@@ -96,7 +96,7 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
             });
             if (!locIds.isEmpty()) {
                 int n = 0;
-                for (Long assignment : jdbc.queryForList("SELECT sa.id FROM shift_assignments sa JOIN employees e ON e.id = sa.employee_id WHERE e.company_id = ? AND sa.work_date >= ? ORDER BY sa.id LIMIT 30", Long.class, ctx.companyId(), ctx.today())) {
+                for (Long assignment : jdbc.queryForList("SELECT sa.id FROM shift_assignments sa JOIN employees e ON e.id = sa.employee_id WHERE e.company_id = ? AND e.id IN (" + com.bosskin.core.db.ForeignKeyGraph.join(emps) + ") AND sa.work_date >= ? ORDER BY sa.id LIMIT 30", Long.class, ctx.companyId(), ctx.today())) {
                     try { tx.executeWithoutResult(st -> workShiftService.setLocation(assignment, ctx.companyId(), locIds.get(0))); n++; } catch (RuntimeException e) { break; }
                 }
                 ctx.count("shiftLocations", n);
@@ -248,7 +248,7 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
         }
         // sản lượng cũ hơn 7 ngày được duyệt; 7 ngày gần nhất để chờ duyệt
         PieceDTO.BulkApproveRequest b = new PieceDTO.BulkApproveRequest();
-        b.setFrom(start); b.setTo(ctx.today().minusDays(8));
+        b.setFrom(start); b.setTo(ctx.today().minusDays(8)); b.setEmployeeIds(List.of(worker));
         try { tx.execute(st -> pieceService.approveBulk(admin, b)); } catch (RuntimeException ex) { log.warn("Dữ liệu mẫu: duyệt sản lượng lỗi {}", describe(ex)); }
         ctx.count("pieceProducts", prod.size());
         ctx.count("pieceEntries", n);

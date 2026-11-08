@@ -1089,9 +1089,13 @@ public class AttendanceController {
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && scope.size() == 1) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
+        // tuỳ chọn: chỉ duyệt các nhân viên này (bộ sinh dữ liệu mẫu chỉ được duyệt công của nhân viên mẫu)
+        Set<Long> onlyEmployees = body.get("employeeIds") instanceof List<?> ids
+            ? ids.stream().filter(x -> x instanceof Number).map(x -> ((Number) x).longValue()).collect(java.util.stream.Collectors.toSet()) : null;
         Long selfEmpId = user.getEmployeeId();
         java.util.function.Predicate<Employee> inScope = e -> e.getDepartment() != null
             && (departmentId == null || departmentId.equals(e.getDepartment().getId()))
+            && (onlyEmployees == null || onlyEmployees.contains(e.getId()))
             && (scope.isEmpty() || scope.contains(e.getDepartment().getId()))
             && (selfEmpId == null || !selfEmpId.equals(e.getId()));
 

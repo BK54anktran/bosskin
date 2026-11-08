@@ -22,6 +22,14 @@ Khung core + V75 + API; hrm: 3 phòng ban, 2 chức vụ, 2 bậc lương, 3 ca,
 - **`DemoSeedContext.markChildren`**: ngay sau khi tạo dòng danh mục có dòng con do dịch vụ tạo kèm (phiên bản bộ KPI, đơn giá sản phẩm) đánh dấu các dòng con `DERIVED`; khi xoá, danh mục chỉ bị giữ lại nếu có dòng KHÁC (của khách) tham chiếu, dòng DERIVED xoá trước.
 - Thử trên MySQL + backend thật: tạo công ty với `sampleData:true` → trong vài chục giây có đủ mọi mục trên, `skipped` rỗng; xoá → không còn dòng nào của công ty trong các bảng đó, `kept` rỗng, công tắc đã bật vẫn giữ.
 
+## Sửa sau rà soát advisor (08/11/2026)
+- Chỉ duyệt công / sản lượng của NHÂN VIÊN MẪU (`approveBulk` nhận thêm `employeeIds`); địa điểm chỉ gắn vào ca của nhân viên mẫu — công ty đã có dữ liệu bấm "Thêm" không bị duyệt nhầm hay gắn nhầm dữ liệu thật.
+- `ForeignKeyGraph`: khoá ngoại `ON DELETE SET NULL` và khoá trỏ về chính bảng (quản lý trực tiếp, quản lý phòng ban, quản lý trong lịch sử công tác) được GỠ liên kết (đặt NULL), không xoá dòng con của khách; thứ tự xoá tính lại theo đường dài nhất trong đồ thị.
+- Tài khoản mẫu đánh dấu `OWNER` từng dòng (bỏ `extraRoots`); danh mục còn được dùng qua cột số không có khoá ngoại (phạm vi phòng ban của vai trò / tài khoản, ca trong mẫu xoay ca) thì được giữ (`DemoDataProvider.inUse`).
+- Lượt chạy: nhận bằng giao dịch riêng, thêm trạng thái `CLEARING` (xoá cũng giữ lượt, không chạy chồng với thêm), lượt treo > 30 phút coi là hỏng, khởi động lại thì lượt dở dang đánh dấu `FAILED` (`error.demo.interrupted`); công ty không tồn tại / đã bị dọn theo thời hạn lưu → 404.
+- Ghi nhật ký `DEMO_DATA_SEED` / `DEMO_DATA_CLEAR` (nhãn ở màn Nhật ký). Đơn nghỉ mẫu thử lùi ngày khi gặp ngày lễ; `DemoDataTest` không còn đòi `skipped` rỗng.
+- Còn lại (đã biết): việc nền nhắc hợp đồng sắp hết hạn có thể gửi thông báo cho quản trị về hợp đồng mẫu `M_HD-002`; nhật ký `EMPLOYEE_*` / `CONTRACT_*` của dòng mẫu vẫn còn sau khi xoá; bộ đếm mã nhân viên được khôi phục sau khi sinh (chạy cùng lúc với người tạo nhân viên thật có thể để lại khoảng trống số).
+
 ## Chưa làm
 - Ghi chú: việc sinh công gọi hàm duyệt hàng loạt của controller chấm công (chưa tách thành service dùng chung — tách khi có chỗ khác cần).
 - Giai đoạn 2 còn: quá trình công tác nhiều mốc (hiện chỉ mốc vào làm + mốc bậc lương), quản lý trực tiếp, lịch làm việc, ngày lễ, phiếu lương đã duyệt / đã trả.

@@ -14,6 +14,7 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class AdminDemoDataController {
     private final DemoDataService service;
+    private final com.bosskin.audit.AuditService audit;
 
     @GetMapping
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
@@ -27,6 +28,7 @@ public class AdminDemoDataController {
                                                        @RequestHeader(value = "Accept-Language", required = false) String lang) {
         Locale locale = lang != null && lang.toLowerCase().startsWith("en") ? Locale.ENGLISH : Locale.forLanguageTag("vi");
         service.startSeed(companyId, null, locale, false);
+        audit.log("DEMO_DATA_SEED").company(companyId).summary("start").save();
         return ResponseEntity.accepted().body(service.status(companyId));
     }
 
@@ -39,6 +41,8 @@ public class AdminDemoDataController {
     @DeleteMapping
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     public ResponseEntity<DemoDataService.ClearResult> clear(@PathVariable long companyId) {
-        return ResponseEntity.ok(service.clear(companyId));
+        DemoDataService.ClearResult res = service.clear(companyId);
+        audit.log("DEMO_DATA_CLEAR").company(companyId).summary(res.deleted().values().stream().mapToLong(Long::longValue).sum() + " rows, kept " + res.kept().size()).save();
+        return ResponseEntity.ok(res);
     }
 }

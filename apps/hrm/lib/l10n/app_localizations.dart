@@ -15838,6 +15838,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tạo dữ liệu mẫu'**
   String get createCompanySampleData;
+
+  /// No description provided for @auditActDemoDataSeed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm dữ liệu mẫu'**
+  String get auditActDemoDataSeed;
+
+  /// No description provided for @auditActDemoDataClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa dữ liệu mẫu'**
+  String get auditActDemoDataClear;
 }
 
 class _AppLocalizationsDelegate
