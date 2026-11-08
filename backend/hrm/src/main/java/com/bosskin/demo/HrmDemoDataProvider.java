@@ -41,6 +41,7 @@ import java.util.*;
  * (không lấy từ bộ đếm) và tài khoản BỊ KHOÁ với mật khẩu ngẫu nhiên — không ai đăng nhập được bằng tài khoản mẫu.
  */
 @Component
+@org.springframework.core.annotation.Order(10)
 @RequiredArgsConstructor
 @Slf4j
 public class HrmDemoDataProvider implements DemoDataProvider {
@@ -120,8 +121,8 @@ public class HrmDemoDataProvider implements DemoDataProvider {
                 ctx.mark("positions", e.getId(), DemoSeedContext.CATALOG);
             }
             Object[][] g = vi
-                ? new Object[][]{{"NGAY", "Lương ngày", SalaryGrade.PayType.DAILY, 300_000}, {"THANG", "Lương tháng", SalaryGrade.PayType.MONTHLY, 9_000_000}}
-                : new Object[][]{{"NGAY", "Daily wage", SalaryGrade.PayType.DAILY, 300_000}, {"THANG", "Monthly salary", SalaryGrade.PayType.MONTHLY, 9_000_000}};
+                ? new Object[][]{{"NGAY", "Lương ngày", SalaryGrade.PayType.DAILY, 300_000}, {"THANG", "Lương tháng", SalaryGrade.PayType.MONTHLY, 9_000_000}, {"SP", "Lương sản phẩm", SalaryGrade.PayType.PIECE, 0}}
+                : new Object[][]{{"NGAY", "Daily wage", SalaryGrade.PayType.DAILY, 300_000}, {"THANG", "Monthly salary", SalaryGrade.PayType.MONTHLY, 9_000_000}, {"SP", "Piece rate", SalaryGrade.PayType.PIECE, 0}};
             for (Object[] x : g) {
                 Long had = idByCode("salary_grades", ctx, PREFIX + x[0]);
                 if (had != null) { grade.put((String) x[0], had); ctx.skip("salary_grades " + PREFIX + x[0], "exists"); continue; }
@@ -305,20 +306,20 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             tx.executeWithoutResult(st -> {
                 for (Map.Entry<String, Long> g : grade.entrySet()) {
                     if (!created.contains(g.getValue())) continue; // bậc đã có của khách: không gắn công thức
-                    boolean monthly = "THANG".equals(g.getKey());
+                    boolean monthly = "THANG".equals(g.getKey()), piece = "SP".equals(g.getKey());
                     SalaryFormula f = salaryFormulaRepository.save(SalaryFormula.builder()
                         .salaryGrade(salaryGradeRepository.getReferenceById(g.getValue()))
-                        .name(monthly ? (vi ? "Lương tháng (mẫu)" : "Monthly salary (sample)") : (vi ? "Lương ngày (mẫu)" : "Daily wage (sample)"))
+                        .name(monthly ? (vi ? "Lương tháng (mẫu)" : "Monthly salary (sample)") : piece ? (vi ? "Lương sản phẩm (mẫu)" : "Piece rate (sample)") : (vi ? "Lương ngày (mẫu)" : "Daily wage (sample)"))
                         .effectiveDate(ctx.today().minusDays(300))
                         .expressionGross(monthly ? "ROUND(CONTRACT_SALARY / STANDARD_WORK_DAYS * (PRESENT_DAYS + PAID_LEAVE_DAYS))"
-                                                 : "ROUND(BASE_RATE * (PRESENT_DAYS + PAID_LEAVE_DAYS))")
+                                                 : piece ? "ROUND(PIECE_PAY)" : "ROUND(BASE_RATE * (PRESENT_DAYS + PAID_LEAVE_DAYS))")
                         .expressionNet("GROSS - TOTAL_INSURANCE - PIT")
                         .build());
                     ctx.mark("salary_formulas", f.getId(), DemoSeedContext.CATALOG);
                 }
             });
             int made = 0;
-            for (Long emp : employeeIds) {
+            for (Long emp : employeeIds.subList(0, Math.max(0, employeeIds.size() - 1))) { // nhân viên cuối là lương sản phẩm: phiếu của họ do công thức sản phẩm tạo sau
                 try {
                     tx.executeWithoutResult(st -> payrollService.generatePayroll(emp, startOf(ctx).getYear(), startOf(ctx).getMonthValue()));
                     made++;
@@ -422,11 +423,11 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             ? new String[][]{
                 {"Nguyễn Văn An", "KD", "TP", "THANG"}, {"Trần Thị Bình", "KD", "NV", "THANG"}, {"Lê Hoàng Cường", "KD", "NV", "THANG"},
                 {"Phạm Thu Dung", "KT", "TP", "THANG"}, {"Võ Minh Em", "KT", "NV", "THANG"},
-                {"Đặng Quốc Phong", "SX", "TP", "THANG"}, {"Bùi Văn Giang", "SX", "NV", "NGAY"}, {"Hoàng Thị Hà", "SX", "NV", "NGAY"}}
+                {"Đặng Quốc Phong", "SX", "TP", "THANG"}, {"Bùi Văn Giang", "SX", "NV", "NGAY"}, {"Hoàng Thị Hà", "SX", "NV", "SP"}}
             : new String[][]{
                 {"Alex Nguyen", "KD", "TP", "THANG"}, {"Binh Tran", "KD", "NV", "THANG"}, {"Chris Le", "KD", "NV", "THANG"},
                 {"Dana Pham", "KT", "TP", "THANG"}, {"Emma Vo", "KT", "NV", "THANG"},
-                {"Frank Dang", "SX", "TP", "THANG"}, {"Grace Bui", "SX", "NV", "NGAY"}, {"Helen Hoang", "SX", "NV", "NGAY"}};
+                {"Frank Dang", "SX", "TP", "THANG"}, {"Grace Bui", "SX", "NV", "NGAY"}, {"Helen Hoang", "SX", "NV", "SP"}};
         int n = 0;
         for (String[] p : people) {
             n++;
@@ -449,6 +450,16 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             userRepository.findByEmail(email).ifPresent(u -> { u.setEnabled(false); userRepository.save(u); });
             ctx.mark("employees", id, DemoSeedContext.OWNER);
             out.add(id);
+        }
+        // quản lý trực tiếp (hiện ở sơ đồ tổ chức): nhân viên → trưởng phòng của phòng đó
+        int[][] boss = {{1, 0}, {2, 0}, {4, 3}, {6, 5}, {7, 5}};
+        for (int[] b : boss) {
+            if (b[0] >= out.size() || b[1] >= out.size()) continue;
+            Employee e = employeeRepository.findById(out.get(b[0])).orElseThrow();
+            JobHistoryService.Snapshot before = JobHistoryService.Snapshot.of(e);
+            e.setManager(jobHistoryService.resolveManager(e, out.get(b[1]), ctx.companyId()));
+            employeeRepository.save(e);
+            jobHistoryService.recordIfChanged(e, before, ctx.adminUserId());
         }
         ctx.count("employees", n);
     }

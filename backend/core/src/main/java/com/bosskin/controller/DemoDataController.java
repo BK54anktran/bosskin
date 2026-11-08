@@ -37,7 +37,7 @@ public class DemoDataController {
                                                        @RequestHeader(value = "Accept-Language", required = false) String lang) {
         check(user);
         Locale locale = lang != null && lang.toLowerCase().startsWith("en") ? Locale.ENGLISH : Locale.forLanguageTag("vi");
-        service.startSeed(user.getCompanyId(), user.getId(), locale);
+        service.startSeed(user.getCompanyId(), user.getId(), locale, false);
         return ResponseEntity.accepted().body(service.status(user.getCompanyId()));
     }
 
