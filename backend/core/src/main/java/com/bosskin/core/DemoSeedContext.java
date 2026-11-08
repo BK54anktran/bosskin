@@ -20,7 +20,7 @@ public interface DemoSeedContext {
     void mark(String table, Long id, String kind);
     /**
      * Đánh dấu {@code DERIVED} mọi dòng ĐANG tham chiếu tới dòng này (gọi ngay sau khi tạo, khi chỉ có dòng con do chính dịch vụ tạo kèm —
-     * vd. phiên bản của bộ KPI, đơn giá của sản phẩm). Khi xoá danh mục, các dòng con này được xoá theo; dòng con của khách thì giữ danh mục lại.
+     * vd. phiên bản của một bộ chỉ tiêu, đơn giá của một mặt hàng). Khi xoá danh mục, các dòng con này được xoá theo; dòng con của khách thì giữ danh mục lại.
      */
     void markChildren(String table, Long id);
     /** Bỏ qua một phần và báo lại lý do (tính năng đang tắt, mã đã có…). */
