@@ -14,6 +14,7 @@ import com.bosskin.service.EmployeeService;
 import com.bosskin.service.JobHistoryService;
 import com.bosskin.service.LeaveService;
 import com.bosskin.service.WorkShiftService;
+import com.bosskin.controller.AttendanceController;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.*;
 
@@ -51,6 +53,9 @@ public class HrmDemoDataProvider implements DemoDataProvider {
     private final UserRepository userRepository;
     private final JobHistoryService jobHistoryService;
     private final LeaveService leaveService;
+    private final AttendanceRepository attendanceRepository;
+    private final ShiftAssignmentRepository shiftAssignmentRepository;
+    private final AttendanceController attendanceController;
 
     @Override public String module() { return "HRM"; }
 
@@ -207,6 +212,99 @@ public class HrmDemoDataProvider implements DemoDataProvider {
             }
             ctx.count("shiftAssignments", made);
         });
+
+        // 6. công thô (như nhân viên tự chấm) cho các ca đã qua; công cũ hơn 7 ngày được duyệt bằng đúng hàm duyệt hàng loạt của chấm công
+        if (off.contains("ATT_SHEET")) { ctx.skip("attendance", "feature_off"); }
+        else {
+            section(ctx, "attendance", () -> tx.executeWithoutResult(st -> createAttendance(ctx, employeeIds)));
+            section(ctx, "attendanceApprove", () -> {
+                User admin = userRepository.findById(ctx.adminUserId()).orElseThrow();
+                Map<String, Object> body = new HashMap<>();
+                body.put("from", ctx.today().minusDays(14).toString());
+                body.put("to", ctx.today().minusDays(8).toString());
+                Object res = tx.execute(st -> attendanceController.approveBulk(admin, body).getBody());
+                ctx.count("attendanceApproved", res instanceof Map<?, ?> m && m.get("approved") instanceof Number n ? n.intValue() : 0);
+            });
+        }
+
+        // 7. số dư phép + đơn nghỉ (đã duyệt, chờ duyệt, bị từ chối)
+        Long annual = idByCode("leave_types", ctx, PREFIX + "PN");
+        if (off.contains("LEAVE_BASIC") || annual == null || employeeIds.size() < 4) { ctx.skip("leave", "feature_off_or_missing"); return; }
+        User admin = userRepository.findById(ctx.adminUserId()).orElseThrow();
+        int grants = 0;
+        for (Long emp : employeeIds) {
+            LeaveDTO.ManualGrantRequest g = new LeaveDTO.ManualGrantRequest();
+            g.setEmployeeId(emp);
+            g.setLeaveTypeId(annual);
+            g.setGrantDays(BigDecimal.valueOf(12));
+            g.setGrantedAt(ctx.today().minusDays(180));
+            g.setNote(vi ? "Phép năm (dữ liệu mẫu)" : "Annual leave (sample data)");
+            try { tx.executeWithoutResult(st -> leaveService.createManualGrant(admin, g)); grants++; }
+            catch (RuntimeException e) { ctx.skip("leaveGrant", "error"); break; }
+        }
+        ctx.count("leaveGrants", grants);
+        int requests = 0;
+        Object[][] plan = {
+            {employeeIds.get(1), weekday(ctx.today(), -3), "approve", vi ? "Việc gia đình" : "Family matter"},
+            {employeeIds.get(2), weekday(ctx.today(), 5), "pending", vi ? "Đi khám sức khoẻ" : "Medical check-up"},
+            {employeeIds.get(4), weekday(ctx.today(), -2), "reject", vi ? "Nghỉ cá nhân" : "Personal leave"},
+            {employeeIds.get(6), weekday(ctx.today(), 6), "pending", vi ? "Du lịch" : "Travel"}};
+        for (Object[] x : plan) {
+            LeaveDTO.CreateLeaveRequest r = new LeaveDTO.CreateLeaveRequest();
+            r.setEmployeeId((Long) x[0]);
+            r.setLeaveTypeId(annual);
+            r.setMode(LeaveRequest.Mode.DAY_RANGE);
+            r.setFromDate((LocalDate) x[1]);
+            r.setToDate((LocalDate) x[1]);
+            r.setReason((String) x[3]);
+            try {
+                Long id = tx.execute(st -> leaveService.createRequest(admin, r).getId());
+                LeaveDTO.ProcessLeaveRequest note = new LeaveDTO.ProcessLeaveRequest();
+                if ("approve".equals(x[2])) tx.executeWithoutResult(st -> leaveService.approveRequest(id, admin, note));
+                else if ("reject".equals(x[2])) {
+                    note.setAdminNote(vi ? "Trùng lịch cao điểm" : "Peak period");
+                    tx.executeWithoutResult(st -> leaveService.rejectRequest(id, admin, note));
+                }
+                requests++;
+            } catch (RuntimeException e) {
+                log.warn("Dữ liệu mẫu: đơn nghỉ lỗi {}", e.getClass().getSimpleName() + (e instanceof ResponseStatusException rs ? " " + rs.getReason() : ""));
+                ctx.skip("leaveRequest", "error");
+            }
+        }
+        ctx.count("leaveRequests", requests);
+    }
+
+    /** Ngày làm việc (T2–T6) gần {@code from + offset} nhất, đi lùi nếu rơi vào cuối tuần. */
+    private static LocalDate weekday(LocalDate from, int offset) {
+        LocalDate d = from.plusDays(offset);
+        while (d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY) d = d.minusDays(1);
+        return d;
+    }
+
+    /** Công thô cho mọi ca đã qua (chưa duyệt): vào đúng giờ hoặc muộn vài phút, ra đúng giờ hoặc sớm / muộn; một vài ngày không có công (vắng). */
+    private void createAttendance(DemoSeedContext ctx, List<Long> employeeIds) {
+        int made = 0;
+        Set<Long> mine = new HashSet<>(employeeIds);
+        for (ShiftAssignment sa : shiftAssignmentRepository.findByCompanyAndDateRange(ctx.companyId(), ctx.today().minusDays(14), ctx.today().minusDays(1))) {
+            if (sa.getEmployee() == null || !mine.contains(sa.getEmployee().getId())) continue;
+            Employee emp = sa.getEmployee();
+            Long empId = emp.getId();
+            {
+                if (sa.getShift() == null || sa.getShift().getStartTime() == null || sa.getShift().getEndTime() == null) continue;
+                int h = (int) ((empId * 31 + sa.getWorkDate().toEpochDay() * 17) % 100);
+                if (h < 6) continue; // vắng
+                LocalDate d = sa.getWorkDate();
+                LocalDateTime in = d.atTime(sa.getShift().getStartTime()).plusMinutes(h % 12 - 3);
+                LocalDateTime start = d.atTime(sa.getShift().getStartTime());
+                LocalDateTime end = d.atTime(sa.getShift().getEndTime());
+                if (!end.isAfter(start)) end = end.plusDays(1);
+                LocalDateTime out = end.plusMinutes((h * 7) % 40 - 10);
+                attendanceRepository.save(Attendance.builder().employee(emp).shiftAssignment(sa).date(d)
+                    .checkIn(in).checkOut(out).status(h % 12 > 6 ? Attendance.Status.LATE : Attendance.Status.PRESENT).build());
+                made++;
+            }
+        }
+        ctx.count("attendance", made);
     }
 
     private void createEmployees(DemoSeedContext ctx, boolean vi, Map<String, Long> dept, Map<String, Long> pos, Map<String, Long> grade, List<Long> out) {
