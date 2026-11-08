@@ -79,19 +79,42 @@ public class DemoDataService {
     /** Nhận lượt chạy (409 nếu đang chạy hoặc đã có dữ liệu mẫu) rồi sinh nền. Trả về ngay. */
     public void startSeed(long companyId, Long byUserId, Locale locale, boolean newCompany) {
         if (providers.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.unavailable");
+        Company company = companyRepository.findById(companyId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
+        if (company.getPurgedAt() != null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found");
         if (marksCount(companyId) > 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.already_present");
-        LocalDateTime now = LocalDateTime.now();
-        int claimed = jdbc.update(
-            "UPDATE demo_data_runs SET status = 'RUNNING', by_user_id = ?, started_at = ?, finished_at = NULL, summary_json = NULL, error_code = NULL " +
-                "WHERE company_id = ? AND status <> 'RUNNING'", byUserId, now, companyId);
-        if (claimed == 0) {
-            try {
-                jdbc.update("INSERT INTO demo_data_runs (company_id, status, by_user_id, started_at) VALUES (?, 'RUNNING', ?, ?)", companyId, byUserId, now);
-            } catch (DataAccessException dup) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.running");
-            }
-        }
+        claim(companyId, byUserId, "RUNNING");
         executor.submit(() -> runSeed(companyId, locale, newCompany));
+    }
+
+    /** Nhận lượt (RUNNING hoặc CLEARING) bằng một câu UPDATE có điều kiện, trong giao dịch riêng (không phụ thuộc giao dịch của nơi gọi). Lượt treo quá 30 phút coi là đã hỏng. */
+    private void claim(long companyId, Long byUserId, String status) {
+        TransactionTemplate own = new TransactionTemplate(txm);
+        own.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        Boolean ok = own.execute(st -> {
+            LocalDateTime now = LocalDateTime.now();
+            int claimed = jdbc.update(
+                "UPDATE demo_data_runs SET status = ?, by_user_id = ?, started_at = ?, finished_at = NULL, summary_json = NULL, error_code = NULL " +
+                    "WHERE company_id = ? AND (status NOT IN ('RUNNING', 'CLEARING') OR started_at < ?)", status, byUserId, now, companyId, now.minusMinutes(30));
+            if (claimed > 0) return true;
+            try {
+                jdbc.update("INSERT INTO demo_data_runs (company_id, status, by_user_id, started_at) VALUES (?, ?, ?, ?)", companyId, status, byUserId, now);
+                return true;
+            } catch (DataAccessException dup) {
+                return false;
+            }
+        });
+        if (!Boolean.TRUE.equals(ok)) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.running");
+    }
+
+    /** Khởi động lại giữa lúc đang sinh / xoá thì dòng lượt chạy còn kẹt: đánh dấu hỏng để lần sau thêm / xoá được. */
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    public void recoverInterruptedRuns() {
+        try {
+            int n = jdbc.update("UPDATE demo_data_runs SET status = 'FAILED', error_code = 'error.demo.interrupted', finished_at = ? WHERE status IN ('RUNNING', 'CLEARING')", LocalDateTime.now());
+            if (n > 0) log.warn("Dữ liệu mẫu: {} lượt chạy dở dang trước khi khởi động lại đã được đánh dấu hỏng", n);
+        } catch (RuntimeException e) {
+            log.warn("Không khôi phục được lượt dữ liệu mẫu dở dang: {}", e.getClass().getSimpleName());
+        }
     }
 
     private void runSeed(long companyId, Locale locale, boolean newCompany) {
@@ -224,7 +247,7 @@ public class DemoDataService {
         long id = ((Number) mark.get("r")).longValue();
         Integer has = jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'updated_at'", Integer.class, table);
         if (has != null && has > 0) {
-            Integer edited = jdbc.queryForObject("SELECT COUNT(*) FROM `" + table + "` WHERE id = ? AND updated_at > DATE_ADD(?, INTERVAL 10 SECOND)",
+            Integer edited = jdbc.queryForObject("SELECT COUNT(*) FROM `" + table + "` WHERE id = ? AND updated_at > DATE_ADD(?, INTERVAL 60 SECOND)",
                 Integer.class, id, mark.get("m"));
             if (edited != null && edited > 0) return "edited";
         }
@@ -232,17 +255,25 @@ public class DemoDataService {
     }
 
     public ClearResult clear(long companyId) {
-        if (jdbc.queryForObject("SELECT COUNT(*) FROM demo_data_runs WHERE company_id = ? AND status = 'RUNNING'", Integer.class, companyId) > 0)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.demo.running");
+        claim(companyId, null, "CLEARING"); // chặn thêm / xoá chạy cùng lúc
+        try {
+            return doClear(companyId);
+        } catch (RuntimeException e) {
+            jdbc.update("UPDATE demo_data_runs SET status = 'FAILED', error_code = 'error.demo.clear_failed', finished_at = ? WHERE company_id = ?", LocalDateTime.now(), companyId);
+            throw e;
+        }
+    }
+
+    private ClearResult doClear(long companyId) {
         Map<String, Long> deleted = new LinkedHashMap<>();
         List<String> kept = new ArrayList<>();
         TransactionTemplate tx = new TransactionTemplate(txm);
         // 1. dòng gốc (OWNER) và mọi thứ treo dưới chúng — một giao dịch, kiểm tra khoá ngoại BẬT: lỗi thì huỷ hết
         ForeignKeyGraph.Plan plan = ownerPlan(companyId);
         tx.executeWithoutResult(st -> {
-            // dòng của NGƯỜI KHÁC chỉ trỏ tới dòng bị xoá (vd. nhân viên thật có quản lý là nhân viên mẫu): gỡ liên kết, không xoá
-            for (ForeignKeyGraph.SelfRef ref : plan.selfRefs()) {
-                List<Long> gone = plan.idsByTable().getOrDefault(ref.table(), List.of());
+            // dòng của NGƯỜI KHÁC chỉ trỏ tới dòng bị xoá (quản lý trực tiếp, quản lý phòng ban…): gỡ liên kết, không xoá
+            for (ForeignKeyGraph.NullRef ref : plan.nullRefs()) {
+                List<Long> gone = plan.idsByTable().getOrDefault(ref.refTable(), List.of());
                 for (List<Long> part : ForeignKeyGraph.chunks(gone)) {
                     String in = ForeignKeyGraph.join(part);
                     jdbc.update("UPDATE `" + ref.table() + "` SET `" + ref.column() + "` = NULL WHERE `" + ref.column() + "` IN (" + in + ")");
@@ -302,6 +333,7 @@ public class DemoDataService {
 
     /** Có dòng nào KHÁC (không phải dòng con do bộ sinh tạo kèm) đang tham chiếu tới dòng này qua khoá ngoại không? */
     private String referencedBy(String table, long id, Map<String, List<Long>> derived) {
+        for (DemoDataProvider p : providers) if (p.inUse(table, id)) return "in_use"; // tham chiếu bằng cột số không có khoá ngoại
         for (Map<String, Object> r : refsTo(table)) {
             List<Long> own = derived.get((String) r.get("t"));
             String except = own == null || own.isEmpty() ? "" : " AND id NOT IN (" + ForeignKeyGraph.join(own) + ")";

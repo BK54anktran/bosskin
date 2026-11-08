@@ -18,5 +18,8 @@ public interface DemoDataProvider {
      * Tham chiếu KHÔNG có khoá ngoại: với các dòng gốc {@code OWNER} đã đánh dấu ({@code ownerIds}: bảng → danh sách id),
      * trả về thêm "bảng → điều kiện SQL" cho những dòng cũng phải xoá theo (vd. tài khoản trỏ tới nhân viên bằng cột số).
      */
+    /** Dòng danh mục này còn được dữ liệu khác dùng qua cột số KHÔNG có khoá ngoại không (vd. phạm vi phòng ban của vai trò)? Có thì giữ lại khi xoá mẫu. */
+    default boolean inUse(String table, long id) { return false; }
+
     default Map<String, String> extraRoots(Map<String, List<Long>> ownerIds) { return Map.of(); }
 }

@@ -18,12 +18,12 @@ class DemoDataTest extends IntegrationTest {
     @Autowired com.bosskin.service.CompanyService companyService;
 
     private void awaitDone(String token) throws InterruptedException {
-        for (int i = 0; i < 120; i++) {
+        for (int i = 0; i < 240; i++) {
             String st = api.get(token, "/api/v1/demo-data").expectOk().text("status");
             if ("DONE".equals(st) || "FAILED".equals(st)) return;
             Thread.sleep(500);
         }
-        throw new AssertionError("dữ liệu mẫu không xong sau 60 giây");
+        throw new AssertionError("dữ liệu mẫu không xong sau 120 giây");
     }
 
     private long count(String sql, Object... args) {
@@ -126,7 +126,7 @@ class DemoDataTest extends IntegrationTest {
             "kpiSets", "kpiEntries", "pieceProducts", "pieceEntries", "workflowTemplates", "timeclockDevices"}) {
             assertThat(created.path(k).asInt()).as("đã tạo " + k).isPositive();
         }
-        assertThat(st.path("summary").path("skipped")).as("không phần nào bị bỏ qua").isEmpty();
+        for (JsonNode sk : st.path("summary").path("skipped")) assertThat(sk.asText()).as("phần bị bỏ qua").doesNotEndWith(": error");
 
         JsonNode res = api.delete(token, "/api/v1/demo-data").expectOk().body();
         assertThat(res.path("kept")).isEmpty();

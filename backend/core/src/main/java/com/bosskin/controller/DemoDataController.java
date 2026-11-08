@@ -20,6 +20,7 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class DemoDataController {
     private final DemoDataService service;
+    private final com.bosskin.audit.AuditService audit;
 
     private static void check(User user) {
         if (user == null || user.getCompanyId() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -38,6 +39,7 @@ public class DemoDataController {
         check(user);
         Locale locale = lang != null && lang.toLowerCase().startsWith("en") ? Locale.ENGLISH : Locale.forLanguageTag("vi");
         service.startSeed(user.getCompanyId(), user.getId(), locale, false);
+        audit.log("DEMO_DATA_SEED").summary("start").save();
         return ResponseEntity.accepted().body(service.status(user.getCompanyId()));
     }
 
@@ -50,6 +52,8 @@ public class DemoDataController {
     @DeleteMapping
     public ResponseEntity<DemoDataService.ClearResult> clear(@AuthenticationPrincipal User user) {
         check(user);
-        return ResponseEntity.ok(service.clear(user.getCompanyId()));
+        DemoDataService.ClearResult res = service.clear(user.getCompanyId());
+        audit.log("DEMO_DATA_CLEAR").summary(res.deleted().values().stream().mapToLong(Long::longValue).sum() + " rows, kept " + res.kept().size()).save();
+        return ResponseEntity.ok(res);
     }
 }

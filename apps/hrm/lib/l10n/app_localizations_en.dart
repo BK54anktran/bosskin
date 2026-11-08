@@ -8599,4 +8599,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createCompanySampleData => 'Create sample data';
+
+  @override
+  String get auditActDemoDataSeed => 'Add sample data';
+
+  @override
+  String get auditActDemoDataClear => 'Delete sample data';
 }

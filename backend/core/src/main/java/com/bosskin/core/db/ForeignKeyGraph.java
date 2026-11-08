@@ -23,8 +23,9 @@ public final class ForeignKeyGraph {
     public record Action(String table, String column, List<Long> ids, int depth) {
         public boolean byId() { return column == null; }
     }
-    public record SelfRef(String table, String column) {}
-    public record Plan(List<Action> actions, List<SelfRef> selfRefs, Map<String, List<Long>> idsByTable) {}
+    /** Khoá ngoại phải GỠ liên kết (đặt NULL) chứ không xoá dòng con: kiểu {@code ON DELETE SET NULL} và khoá trỏ về chính bảng đó. */
+    public record NullRef(String table, String column, String refTable) {}
+    public record Plan(List<Action> actions, List<NullRef> nullRefs, Map<String, List<Long>> idsByTable) {}
 
     public static Plan plan(JdbcTemplate jdbc, Map<String, String> roots) {
         Set<String> baseTables = new HashSet<>(jdbc.queryForList(
@@ -32,8 +33,9 @@ public final class ForeignKeyGraph {
         Set<String> withId = new HashSet<>(jdbc.queryForList(
             "SELECT TABLE_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = 'id' AND COLUMN_KEY = 'PRI'", String.class));
         List<Map<String, Object>> fks = jdbc.queryForList(
-            "SELECT TABLE_NAME t, COLUMN_NAME c, REFERENCED_TABLE_NAME r FROM information_schema.KEY_COLUMN_USAGE " +
-                "WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL AND REFERENCED_COLUMN_NAME = 'id' ORDER BY TABLE_NAME, COLUMN_NAME");
+            "SELECT k.TABLE_NAME t, k.COLUMN_NAME c, k.REFERENCED_TABLE_NAME r, rc.DELETE_RULE dr FROM information_schema.KEY_COLUMN_USAGE k " +
+                "JOIN information_schema.REFERENTIAL_CONSTRAINTS rc ON rc.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND rc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND rc.TABLE_NAME = k.TABLE_NAME " +
+                "WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME IS NOT NULL AND k.REFERENCED_COLUMN_NAME = 'id' ORDER BY k.TABLE_NAME, k.COLUMN_NAME");
 
         Map<String, Set<Long>> ids = new LinkedHashMap<>();
         Map<String, Integer> depth = new HashMap<>();
@@ -48,8 +50,8 @@ public final class ForeignKeyGraph {
             pending.computeIfAbsent(e.getKey(), k -> new LinkedHashSet<>()).addAll(found);
             queue.add(e.getKey());
         }
-        List<SelfRef> selfRefs = new ArrayList<>();
-        Set<String> selfSeen = new HashSet<>();
+        List<NullRef> nullRefs = new ArrayList<>();
+        Set<String> nullSeen = new HashSet<>();
         int guard = 0;
         while (!queue.isEmpty() && guard++ < 20_000) {
             String r = queue.poll();
@@ -59,7 +61,8 @@ public final class ForeignKeyGraph {
                 if (!r.equals(fk.get("r"))) continue;
                 String t = (String) fk.get("t"), c = (String) fk.get("c");
                 if (SKIP.contains(t) || !baseTables.contains(t)) continue;
-                if (t.equals(r)) { if (selfSeen.add(t + "." + c)) selfRefs.add(new SelfRef(t, c)); continue; }
+                // gỡ liên kết thay vì xoá: tự tham chiếu (vd. quản lý trực tiếp) và khoá ON DELETE SET NULL (vd. quản lý phòng ban, quản lý trong lịch sử công tác)
+                if (t.equals(r) || "SET NULL".equals(fk.get("dr"))) { if (nullSeen.add(t + "." + c + "<-" + r)) nullRefs.add(new NullRef(t, c, r)); continue; }
                 int d = depth.getOrDefault(r, 0) + 1;
                 if (withId.contains(t)) {
                     Set<Long> have = ids.computeIfAbsent(t, k -> new LinkedHashSet<>());
@@ -80,6 +83,23 @@ public final class ForeignKeyGraph {
                 }
             }
         }
+        // thứ tự xoá: độ sâu của bảng = đường dài nhất từ một bảng gốc tới nó trong đồ thị khoá ngoại (chỉ các bảng có dòng bị xoá)
+        Set<String> inPlan = new HashSet<>(ids.keySet());
+        for (String key : keylessSeen.keySet()) inPlan.add(key.split("\0")[0]);
+        for (int pass = 0; pass < 50; pass++) {
+            boolean moved = false;
+            for (Map<String, Object> fk : fks) {
+                String t = (String) fk.get("t"), r = (String) fk.get("r");
+                if (t.equals(r) || "SET NULL".equals(fk.get("dr")) || !inPlan.contains(t) || !inPlan.contains(r)) continue;
+                int want = depth.getOrDefault(r, 0) + 1;
+                if (depth.getOrDefault(t, 0) < want) { depth.put(t, want); moved = true; }
+                for (String key : keylessSeen.keySet()) {
+                    String[] tc = key.split("\0");
+                    if (tc[0].equals(t) && tc[1].equals(fk.get("c")) && depth.getOrDefault(key, 0) < want) { depth.put(key, want); moved = true; }
+                }
+            }
+            if (!moved) break;
+        }
         List<Action> actions = new ArrayList<>();
         for (Map.Entry<String, Set<Long>> e : ids.entrySet()) actions.add(new Action(e.getKey(), null, new ArrayList<>(e.getValue()), depth.getOrDefault(e.getKey(), 0)));
         for (Map.Entry<String, Set<Long>> e : keylessSeen.entrySet()) {
@@ -89,7 +109,7 @@ public final class ForeignKeyGraph {
         actions.sort(Comparator.comparingInt(Action::depth).reversed().thenComparing(Action::table));
         Map<String, List<Long>> byTable = new LinkedHashMap<>();
         for (Map.Entry<String, Set<Long>> e : ids.entrySet()) byTable.put(e.getKey(), new ArrayList<>(e.getValue()));
-        return new Plan(actions, selfRefs, byTable);
+        return new Plan(actions, nullRefs, byTable);
     }
 
     public static List<List<Long>> chunks(Collection<Long> all) {
