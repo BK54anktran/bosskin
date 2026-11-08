@@ -53,6 +53,8 @@ FE hiện dải cảnh báo, mọi thao tác ghi nhật ký kèm danh tính qu�
 
 ## Cấu trúc backend (`com.bosskin`)
 
+Backend là Maven nhiều module (08/11/2026): `backend/core` (dùng chung: tài khoản, công ty, phòng ban, phân quyền, công tắc module, khung Excel, thông báo, tải tệp, dùng thử / tự xoá dữ liệu), `backend/hrm` (nhân sự: nhân viên, chấm công, lương…; chứa main class, cấu hình, migration), `backend/warehouse` (khung module Kho), `backend/app` (chỉ lắp ráp thành một jar). Mọi module dùng chung gói `com.bosskin`; `core` không được phụ thuộc `hrm` (trình biên dịch Maven chặn). Core gọi sang module chỉ qua điểm mở rộng (interface trong `core/`, module cài là bean). Chi tiết: CLAUDE.md và `docs/thiet-ke/tach-hrm.md`. Bảng dưới liệt kê theo gói, không theo module.
+
 | Gói | Vai trò |
 |---|---|
 | `controller` | REST, kiểm quyền, map DTO. 39 controller + `audit/AuditLogController` — danh sách ở [api.md](api.md) |
