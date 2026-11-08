@@ -330,4 +330,44 @@ class CoreLocalizationsVi extends CoreLocalizations {
   @override
   String get moduleNotActivated =>
       'Công ty chưa kích hoạt module này. Liên hệ quản trị BossKin để bật.';
+
+  @override
+  String get demoDataTitle => 'Dữ liệu mẫu';
+
+  @override
+  String get demoDataNone => 'Chưa có dữ liệu mẫu';
+
+  @override
+  String get demoDataPresent => 'Đang có dữ liệu mẫu';
+
+  @override
+  String get demoDataRunning => 'Đang tạo dữ liệu mẫu…';
+
+  @override
+  String get demoDataFailed => 'Không tạo được dữ liệu mẫu';
+
+  @override
+  String get demoDataAdd => 'Thêm dữ liệu mẫu';
+
+  @override
+  String get demoDataClear => 'Xóa dữ liệu mẫu';
+
+  @override
+  String get demoDataClearTitle => 'Xóa dữ liệu mẫu?';
+
+  @override
+  String demoDataClearBody(int count) {
+    return 'Sẽ xóa $count dòng dữ liệu mẫu. Dữ liệu bạn tự nhập được giữ nguyên.';
+  }
+
+  @override
+  String demoDataClearKept(int count) {
+    return '$count mục được giữ lại vì đang được sử dụng.';
+  }
+
+  @override
+  String get demoDataClearConfirm => 'Xóa';
+
+  @override
+  String get demoDataCleared => 'Đã xóa dữ liệu mẫu';
 }

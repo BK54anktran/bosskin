@@ -12,6 +12,7 @@ import 'package:bosskin_core/presentation/widgets/collapsible_card.dart';
 import '../../widgets/location_picker_field.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/demo_data_panel.dart';
 import 'work_calendar_tab.dart';
 
 /// Cài đặt công ty: tab "Chung" (quyền COMPANY_SETTING_VIEW) và "Lịch làm việc" (CALENDAR_VIEW, bước J).
@@ -870,6 +871,11 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ],
                     ],
                   ),
+                  if (AuthService.instance.currentUser?.can('COMPANY_SETTING_MANAGE') ?? false)
+                    CollapsibleCard(
+                      title: s.demoDataTitle,
+                      children: const [DemoDataPanel()],
+                    ),
                       ],
                     ),
                   ),

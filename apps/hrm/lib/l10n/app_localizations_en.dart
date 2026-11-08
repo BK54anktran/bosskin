@@ -333,6 +333,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'This module is not activated for your company. Contact BossKin to enable it.';
 
   @override
+  String get demoDataTitle => 'Sample data';
+
+  @override
+  String get demoDataNone => 'No sample data';
+
+  @override
+  String get demoDataPresent => 'Sample data is present';
+
+  @override
+  String get demoDataRunning => 'Creating sample data…';
+
+  @override
+  String get demoDataFailed => 'Could not create sample data';
+
+  @override
+  String get demoDataAdd => 'Add sample data';
+
+  @override
+  String get demoDataClear => 'Delete sample data';
+
+  @override
+  String get demoDataClearTitle => 'Delete sample data?';
+
+  @override
+  String demoDataClearBody(int count) {
+    return 'This will delete $count rows of sample data. Data you entered yourself is kept.';
+  }
+
+  @override
+  String demoDataClearKept(int count) {
+    return '$count items are kept because they are in use.';
+  }
+
+  @override
+  String get demoDataClearConfirm => 'Delete';
+
+  @override
+  String get demoDataCleared => 'Sample data deleted';
+
+  @override
   String get menu => 'Menu';
 
   @override
@@ -8559,4 +8599,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiNotifCheckOutFailed => 'Unable to check out';
+
+  @override
+  String get createCompanySampleData => 'Create sample data';
 }

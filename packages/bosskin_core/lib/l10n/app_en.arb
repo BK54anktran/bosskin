@@ -135,5 +135,31 @@
   "appModuleSales": "Sales",
   "appModuleWarehouse": "Warehouse",
   "appModuleAccounting": "Accounting",
-  "moduleNotActivated": "This module is not activated for your company. Contact BossKin to enable it."
+  "moduleNotActivated": "This module is not activated for your company. Contact BossKin to enable it.",
+  "demoDataTitle": "Sample data",
+  "demoDataNone": "No sample data",
+  "demoDataPresent": "Sample data is present",
+  "demoDataRunning": "Creating sample data…",
+  "demoDataFailed": "Could not create sample data",
+  "demoDataAdd": "Add sample data",
+  "demoDataClear": "Delete sample data",
+  "demoDataClearTitle": "Delete sample data?",
+  "demoDataClearBody": "This will delete {count} rows of sample data. Data you entered yourself is kept.",
+  "@demoDataClearBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoDataClearKept": "{count} items are kept because they are in use.",
+  "@demoDataClearKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoDataClearConfirm": "Delete",
+  "demoDataCleared": "Sample data deleted"
 }

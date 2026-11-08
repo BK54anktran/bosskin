@@ -23,6 +23,8 @@ import 'system_admins_tab.dart';
 import 'tax_policies_tab.dart';
 import 'holiday_templates_tab.dart';
 import 'server_logs_tab.dart';
+import 'package:bosskin_core/presentation/widgets/demo_data_panel.dart';
+import 'package:bosskin_core/data/repositories/demo_data_repository.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -234,6 +236,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final adminPassCtrl = TextEditingController();
     // Ngôn ngữ của dữ liệu mặc định tạo sẵn (tên vai trò, loại tài liệu) — mặc định theo ngôn ngữ app đang dùng
     String seedLang = LanguageService.instance.isEnglish ? 'en' : 'vi';
+    bool sampleData = false;
     bool isLoading = false;
 
     showInstantDialog(
@@ -307,6 +310,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                       ],
                       onChanged: (v) => setS(() => seedLang = v ?? 'vi'),
                     ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: sampleData,
+                      onChanged: (v) => setS(() => sampleData = v == true),
+                      title: Text(s.createCompanySampleData),
+                    ),
                   ],
                 ),
               ),
@@ -328,6 +338,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     'adminEmail': adminEmailCtrl.text.trim(),
                     'adminPassword': adminPassCtrl.text,
                     'language': seedLang,
+                    if (sampleData) 'sampleData': true,
                     'domain': normalizeEmailDomain(domainCtrl.text),
                     if (phoneCtrl.text.isNotEmpty) 'phone': phoneCtrl.text.trim(),
                     if (emailCtrl.text.isNotEmpty) 'companyEmail': emailCtrl.text.trim(),
@@ -523,6 +534,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
         ),
       ),
       barrierDismissible: false,
+    );
+  }
+
+  void _showDemoDataDialog(int id) {
+    final s = AppLocalizations.of(context);
+    showInstantDialog(
+      context,
+      (ctx) => AlertDialog(
+        title: Text(s.demoDataTitle),
+        content: SizedBox(
+          width: 420,
+          child: DemoDataPanel(repository: DemoDataRepository(dio: _dio, basePath: '/companies/$id/demo-data')),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.cancel))],
+      ),
     );
   }
 
@@ -1067,6 +1093,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               onToggleRequire2fa: _toggleRequire2fa,
               onEdit: _showEditCompanyDialog,
               onImpersonate: _impersonateCompany,
+              onDemoData: _showDemoDataDialog,
             ),
           );
         }),
@@ -1099,9 +1126,10 @@ class _CompanyCard extends StatelessWidget {
   final Future<void> Function(int id) onImpersonate;
   final Future<void> Function(int id, bool current) onToggleRequire2fa;
   final void Function(Map<String, dynamic> company) onEdit;
+  final void Function(int id) onDemoData;
 
   const _CompanyCard({required this.company, required this.onToggleActive, required this.onImpersonate,
-      required this.onToggleRequire2fa, required this.onEdit});
+      required this.onToggleRequire2fa, required this.onEdit, required this.onDemoData});
 
   @override
   Widget build(BuildContext context) {
@@ -1206,6 +1234,13 @@ class _CompanyCard extends StatelessWidget {
               child: IconButton(
                 onPressed: () => onEdit(company),
                 icon: Icon(Icons.edit_outlined, size: 18, color: AppTheme.textMuted),
+              ),
+            ),
+            Tooltip(
+              message: s.demoDataTitle,
+              child: IconButton(
+                onPressed: () => onDemoData(company['id'] as int),
+                icon: Icon(Icons.dataset_outlined, size: 18, color: AppTheme.textMuted),
               ),
             ),
             Tooltip(

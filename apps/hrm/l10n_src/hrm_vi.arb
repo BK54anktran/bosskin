@@ -4102,5 +4102,6 @@
   "uiNotifGpsRequiredCheckIn": "Công ty yêu cầu GPS — nhấn để check-in ngay khi mở app",
   "uiNotifGpsRequiredCheckOut": "Công ty yêu cầu GPS — nhấn để check-out ngay khi mở app",
   "uiNotifCheckInFailed": "Không thể check-in",
-  "uiNotifCheckOutFailed": "Không thể check-out"
+  "uiNotifCheckOutFailed": "Không thể check-out",
+  "createCompanySampleData": "Tạo dữ liệu mẫu"
 }

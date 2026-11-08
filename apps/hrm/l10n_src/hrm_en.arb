@@ -4074,5 +4074,6 @@
   "uiNotifGpsRequiredCheckIn": "Your company requires GPS — tap to check in when the app opens",
   "uiNotifGpsRequiredCheckOut": "Your company requires GPS — tap to check out when the app opens",
   "uiNotifCheckInFailed": "Unable to check in",
-  "uiNotifCheckOutFailed": "Unable to check out"
+  "uiNotifCheckOutFailed": "Unable to check out",
+  "createCompanySampleData": "Create sample data"
 }
