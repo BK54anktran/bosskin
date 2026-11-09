@@ -21,8 +21,18 @@ class FormulaConsistencyTest extends IntegrationTest {
     @Autowired EmployeeRepository employeeRepository;
     @Autowired SalaryGradeRepository gradeRepository;
 
-    // biểu đồ 90 ngày của Tổng quan tính theo ngày THẬT của máy → chọn ngày trong quá khứ; 08/2026 có 21 ngày làm việc theo lịch (không lễ), khác 22 cố định
-    private static final LocalDate DAY = LocalDate.of(2026, 8, 10);
+    @Autowired com.bosskin.service.WorkCalendarService workCalendarService;
+
+    /**
+     * Biểu đồ 90 ngày của Tổng quan tính theo ngày THẬT của máy (CompanyZone.today()), không theo clock giả của test
+     * → ngày công phải luôn nằm trong 89 ngày gần nhất: ngày làm việc đầu tiên (T2–T6, không lễ) từ mùng 10 của tháng trước (cách ~20–60 ngày).
+     */
+    private LocalDate recentWorkday(Long companyId) {
+        LocalDate d = com.bosskin.core.CompanyZone.today().minusMonths(1).withDayOfMonth(10);
+        var cal = workCalendarService.view(companyId, d, d.plusDays(14));
+        while (d.getDayOfWeek().getValue() > 5 || cal.isOff(null, d)) d = d.plusDays(1);
+        return d;
+    }
 
     private Map<String, Object> variable(String name, String expression) {
         return new HashMap<>(Map.of("name", name, "label", name, "expression", expression));
@@ -77,12 +87,18 @@ class FormulaConsistencyTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Tổng quan ước tính chi phí bậc lương tháng theo CÙNG công chuẩn với phiếu lương (08/2026 theo lịch = 21 ngày, không phải 22 cố định)")
+    @DisplayName("Tổng quan ước tính chi phí bậc lương tháng theo CÙNG công chuẩn với phiếu lương (công chuẩn của kỳ tính theo lịch, không phải 22 cố định)")
     void dashboardUsesPayrollStandardDays() {
         var c = fixture.standardCompany();
         var company = companyRepository.findById(c.id).orElseThrow();
         com.bosskin.core.HrmCompany.update(company, s -> s.setStandardDaysFromCalendar(true));
         companyRepository.save(company);
+        final LocalDate DAY = recentWorkday(c.id);
+        // công chuẩn kỳ lương chứa DAY theo lịch làm việc của công ty (cùng hàm với phiếu lương)
+        var period = com.bosskin.core.PayrollPeriod.containing(DAY, com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
+        double stdDays = com.bosskin.service.WorkCalendarService.standardDaysOf(company,
+            workCalendarService.view(c.id, period.from(), period.to()), null, period.from(), period.to(), false).doubleValue();
+        assertThat(stdDays).as("công chuẩn theo lịch của kỳ").isGreaterThan(0);
 
         long gradeId = api.post(c.adminToken, "/api/v1/salary-grades", new HashMap<>(Map.of(
             "code", "THANG21", "name", "Lương tháng", "payType", "MONTHLY", "baseRate", 21000000))).expectOk().id();
@@ -98,7 +114,7 @@ class FormulaConsistencyTest extends IntegrationTest {
         api.post(c.tokenOf(e), "/api/v1/attendances/self/check-out", Map.of()).expectOk();
         api.post(c.adminToken, "/api/v1/attendances/approve", Map.of("employeeId", e.id(), "date", DAY.toString(), "shiftAssignmentId", sa)).expectOk();
 
-        var dash = api.get(c.adminToken, "/api/v1/dashboard/analytics?year=2026").expectOk().body();
+        var dash = api.get(c.adminToken, "/api/v1/dashboard/analytics?year=" + DAY.getYear()).expectOk().body();
         double hours = 0, cost = -1;
         for (var day : dash.path("attendanceTrend")) {
             if (!day.path("date").asText().equals(DAY.toString())) continue;
@@ -107,7 +123,7 @@ class FormulaConsistencyTest extends IntegrationTest {
             }
         }
         assertThat(hours).as("giờ công đã duyệt của bậc lương tháng").isGreaterThan(0);
-        assertThat(cost).isEqualTo(Math.round(21000000.0 / 21 / 8 * hours));
-        assertThat(cost).as("không còn dùng 22 ngày cố định").isNotEqualTo(Math.round(21000000.0 / 22 / 8 * hours));
+        assertThat(cost).isEqualTo(Math.round(21000000.0 / stdDays / 8 * hours));
+        if (stdDays != 22) assertThat(cost).as("không còn dùng 22 ngày cố định").isNotEqualTo(Math.round(21000000.0 / 22 / 8 * hours));
     }
 }
