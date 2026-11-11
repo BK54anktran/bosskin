@@ -29,7 +29,7 @@ public class MapTileController {
     @GetMapping(value = "/{z}/{x}/{y}.png", produces = MediaType.IMAGE_PNG_VALUE)
     public ResponseEntity<byte[]> tile(@PathVariable int z, @PathVariable int x, @PathVariable int y,
                                        Authentication auth, HttpServletRequest request) {
-        String clientKey = auth != null ? "u:" + auth.getName() : "ip:" + request.getRemoteAddr();
+        String clientKey = auth != null ? "u:" + auth.getName() : "ip:" + com.bosskin.util.ClientIp.of(request);
         MapTileService.TileResult r = mapTileService.getTile(z, x, y, clientKey);
         return switch (r.status()) {
             case OK -> ResponseEntity.ok()

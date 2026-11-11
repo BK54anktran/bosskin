@@ -618,6 +618,9 @@ public class LeaveService {
      */
     @Transactional
     public Map<String, Integer> runAccrualForCompany(Long companyId, LocalDate date) {
+        // Khoá dòng công ty ngay đầu giao dịch: nhiều bản API (hoặc job + nút "Chạy") cùng chạy thì nối tiếp nhau,
+        // bản sau đọc lại các quỹ đã cộng (đọc sau khoá nên thấy dữ liệu đã commit) và bỏ qua → không cộng đôi.
+        companyRepository.lockById(companyId);
         Company company = companyRepository.findById(companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
         BigDecimal hoursPerDay = com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay() != null && com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay().compareTo(BigDecimal.ZERO) > 0

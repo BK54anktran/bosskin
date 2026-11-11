@@ -50,6 +50,7 @@ public class RetentionService {
     private final NotifyService notify;
     private final AuditService audit;
     private final Clock clock;
+    private final JobClaimService jobClaims;
 
     @Value("${app.retention.enabled:false}") private boolean enabled;
     @Value("${app.retention.dry-run:true}") private boolean dryRun;
@@ -138,6 +139,8 @@ public class RetentionService {
     @Scheduled(cron = "${app.retention.cron:0 40 3 * * *}", zone = "Asia/Ho_Chi_Minh")
     public void scheduled() {
         if (!enabled) return;
+        // Nhiều bản API: chỉ một bản chạy lượt của ngày (xoá cứng, không để hai bản cùng xoá / cùng báo)
+        if (!jobClaims.tryClaim("retention", LocalDate.now(clock).toString())) return;
         RunResult r = run(dryRun);
         if (r.dryRun()) {
             if (!r.candidates().isEmpty()) log.info("Thời hạn lưu (chạy thử): {} công ty sẽ bị xoá: {}", r.candidates().size(),

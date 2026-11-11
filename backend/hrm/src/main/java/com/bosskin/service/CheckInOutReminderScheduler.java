@@ -36,7 +36,7 @@ public class CheckInOutReminderScheduler {
      * Nhắc check-in trước giờ vào ca và nhắc check-out sau giờ ra ca (O2).
      * So theo KHOẢNG thời gian tuyệt đối thay vì so khớp đúng phút — vòng chạy trễ hay
      * bị bỏ lỡ một phút vẫn gửi được; ca qua đêm tính giờ ra ca vào ngày hôm sau.
-     * Mỗi phân ca chỉ nhắc một lần nhờ checkIn/OutNotifSentAt.
+     * Mỗi phân ca chỉ nhắc một lần nhờ checkIn/OutNotifSentAt, chiếm bằng UPDATE có điều kiện (an toàn khi chạy nhiều bản API).
      */
     @Scheduled(fixedDelay = 60_000)
     @Transactional
@@ -67,16 +67,16 @@ public class CheckInOutReminderScheduler {
 
                     if (sa.getCheckInNotifSentAt() == null
                             && !now.isBefore(start.minusMinutes(minutes)) && now.isBefore(start)) {
-                        pushDevices(user, name, startT, day, true);
-                        sa.setCheckInNotifSentAt(now);
-                        shiftAssignmentRepository.save(sa);
+                        if (shiftAssignmentRepository.claimCheckInNotif(sa.getId(), now) == 1) { // bản API khác đã nhắc thì bỏ qua
+                            pushDevices(user, name, startT, day, true);
+                        }
                     }
                     LocalDateTime remindOut = end.plusMinutes(minutes);
                     if (sa.getCheckOutNotifSentAt() == null
                             && !now.isBefore(remindOut) && now.isBefore(remindOut.plusMinutes(CHECK_OUT_GRACE_MINUTES))) {
-                        pushDevices(user, name, endT, day, false);
-                        sa.setCheckOutNotifSentAt(now);
-                        shiftAssignmentRepository.save(sa);
+                        if (shiftAssignmentRepository.claimCheckOutNotif(sa.getId(), now) == 1) {
+                            pushDevices(user, name, endT, day, false);
+                        }
                     }
                 }
             }

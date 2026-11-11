@@ -40,6 +40,36 @@ public interface ShiftAssignmentRepository extends JpaRepository<ShiftAssignment
         @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at
     );
 
+    /**
+     * Chiếm lượt nhắc trước giờ vào ca (cột {@code reminder_sent_at}) — chỉ MỘT bản API chiếm được (trả 1).
+     * Chạy trong giao dịch riêng, commit ngay để bản khác thấy dấu ngay cả khi giao dịch ngoài còn dài.
+     */
+    @Modifying
+    @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    @Query("UPDATE ShiftAssignment a SET a.reminderSentAt = :at WHERE a.id = :id AND a.reminderSentAt IS NULL")
+    int claimShiftReminder(
+        @org.springframework.data.repository.query.Param("id") Long id,
+        @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at
+    );
+
+    /** Như {@link #claimShiftReminder} cho nhắc check-in ({@code check_in_notif_sent_at}). */
+    @Modifying
+    @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    @Query("UPDATE ShiftAssignment a SET a.checkInNotifSentAt = :at WHERE a.id = :id AND a.checkInNotifSentAt IS NULL")
+    int claimCheckInNotif(
+        @org.springframework.data.repository.query.Param("id") Long id,
+        @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at
+    );
+
+    /** Như {@link #claimShiftReminder} cho nhắc check-out ({@code check_out_notif_sent_at}). */
+    @Modifying
+    @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    @Query("UPDATE ShiftAssignment a SET a.checkOutNotifSentAt = :at WHERE a.id = :id AND a.checkOutNotifSentAt IS NULL")
+    int claimCheckOutNotif(
+        @org.springframework.data.repository.query.Param("id") Long id,
+        @org.springframework.data.repository.query.Param("at") java.time.LocalDateTime at
+    );
+
     /** Như {@link #claimAbsentAlert} nhưng cho báo quên check-out (V42), cột đánh dấu riêng. */
     @Modifying
     @org.springframework.transaction.annotation.Transactional

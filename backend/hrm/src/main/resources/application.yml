@@ -45,6 +45,8 @@ spring:
 
 server:
   port: 8080
+  # Sau proxy / cân bằng tải: none (mặc định) | native (Tomcat đọc X-Forwarded-* từ proxy nội bộ) | framework. Prod đặt native, xem application-prod.yml
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
   error:
     # Lỗi nghiệp vụ trả mã lỗi qua ApiExceptionHandler; trang lỗi mặc định không lộ chi tiết
     include-message: never
