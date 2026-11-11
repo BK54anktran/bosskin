@@ -68,6 +68,7 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
     private final EmployeeNotifier employeeNotifier;
     private final AuditService audit;
     private final Clock clock;
+    private final com.bosskin.service.JobClaimService jobClaims;
 
     private LocalDate today() {
         return LocalDate.now(clock);
@@ -300,7 +301,9 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
     // ── Cảnh báo hằng ngày ───────────────────────────────────────────────────
 
     /** 07:35 VN: báo đẩy cho tài khoản có EMPLOYEE_DOCUMENT_VIEW khi tài liệu còn đúng N / 7 / 0 ngày. */
+    // Phải ghi được (hộp thư thông báo): lớp này mặc định readOnly nên cần @Transactional riêng, như ContractService.dailyJob
     @Scheduled(cron = "0 35 7 * * *", zone = "Asia/Ho_Chi_Minh")
+    @Transactional
     public void dailyJob() {
         for (Long companyId : repository.findCompaniesWithExpiring(today().plusDays(180))) {
             try {
@@ -321,6 +324,8 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
             .filter(d -> marks.contains(ChronoUnit.DAYS.between(t, d.getExpiresOn())))
             .toList();
         if (due.isEmpty()) return;
+        // Nhiều bản API cùng chạy dailyJob: mỗi (công ty, ngày) chỉ một bản gửi
+        if (!jobClaims.tryClaim("document-expiring", companyId + ":" + t)) return;
         for (User u : userRepository.findByCompanyId(companyId)) {
             if (!u.isEnabled() || !u.hasPermission(VIEW)) continue;
             String body = due.size() == 1

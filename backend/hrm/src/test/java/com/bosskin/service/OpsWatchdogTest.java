@@ -32,7 +32,8 @@ class OpsWatchdogTest {
     private final HealthEndpoint endpoint = org.mockito.Mockito.mock(HealthEndpoint.class);
     { org.mockito.Mockito.when(endpoint.health()).thenAnswer(i -> current.get()); }
     private final OpsWatchdog dog = new OpsWatchdog(endpoint, (TimeclockDeviceRepository) null,
-        new AlertService(new NotifyService(List.of(discord), new MockEnvironment(), false), new AlertThrottle(), true, "test"), true);
+        new AlertService(new NotifyService(List.of(discord), new MockEnvironment(), false), new AlertThrottle(), true, "test"),
+        org.mockito.Mockito.mock(com.bosskin.service.JobClaimService.class), true);
 
     @Test
     void downOnlyAnnouncedAfterTwoConsecutiveChecksAndRecoveryIsReported() {

@@ -9,7 +9,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Tạo system admin đầu tiên khi DB chưa có ai, từ biến môi trường
@@ -44,11 +43,18 @@ public class SystemAdminBootstrap implements ApplicationRunner {
     @Value("${app.bootstrap.add-sysadmin-password:}")
     private String addPassword;
 
+    /**
+     * Không bọc giao dịch ngoài: nhiều bản API khởi động cùng lúc có thể cùng thấy "chưa có" rồi cùng tạo —
+     * bản thua trùng email (khoá unique) chỉ ghi log và chạy tiếp, không làm bản đó thoát khi khởi động.
+     */
     @Override
-    @Transactional
     public void run(ApplicationArguments args) {
-        createFirst();
-        addExtra();
+        try {
+            createFirst();
+            addExtra();
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            log.info("System admin đã được bản API khác tạo cùng lúc, bỏ qua");
+        }
     }
 
     private void addExtra() {

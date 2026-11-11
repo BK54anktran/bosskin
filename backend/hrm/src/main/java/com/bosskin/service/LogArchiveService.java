@@ -26,6 +26,12 @@ public class LogArchiveService {
     private String activeFile;
     @Value("${app.alerts.env-label:dev}")
     private String env;
+    /**
+     * Chạy nhiều bản API: mỗi bản có thư mục log riêng, tên tệp xoay vòng giống nhau → phải thêm mã bản vào khoá S3
+     * (không thì chỉ log của bản lên trước được lưu). Trống = một bản, giữ khoá cũ {@code system-logs/<env>/<tệp>}.
+     */
+    @Value("${app.instance-id:}")
+    private String instanceId;
 
     @Scheduled(initialDelay = 120_000, fixedDelay = 30 * 60_000)
     public void archive() {
@@ -34,7 +40,7 @@ public class LogArchiveService {
             String active = Path.of(activeFile).getFileName().toString();
             for (String name : logTailService.files()) {
                 if (name.equals(active)) continue; // file đang ghi: chỉ lưu sau khi xoay vòng
-                String key = "system-logs/" + env + "/" + name;
+                String key = "system-logs/" + env + "/" + (instanceId == null || instanceId.isBlank() ? "" : instanceId.trim().replaceAll("[^A-Za-z0-9._-]", "_") + "/") + name;
                 if (s3Service.exists(key)) continue;
                 Path p = logTailService.resolve(name);
                 if (p == null) continue;

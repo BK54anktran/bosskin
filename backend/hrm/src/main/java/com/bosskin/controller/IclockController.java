@@ -97,8 +97,6 @@ public class IclockController {
     }
 
     private static String clientIp(HttpServletRequest req) {
-        String xff = req.getHeader("X-Forwarded-For");
-        if (xff != null && !xff.isBlank()) return xff.split(",")[0].trim();
-        return req.getRemoteAddr();
+        return com.bosskin.util.ClientIp.of(req);
     }
 }

@@ -43,8 +43,8 @@ public class TrialRequestController {
 
     @PostMapping("/api/v1/public/trial-requests")
     public ResponseEntity<Map<String, Object>> submit(@RequestBody TrialRequestDTO.SubmitRequest body, HttpServletRequest req) {
-        if (service.submit(body, req.getRemoteAddr())) {
-            signupService.start(body, req.getRemoteAddr());   // V57: email xác nhận kích hoạt (nếu bật đăng ký tự động)
+        if (service.submit(body, com.bosskin.util.ClientIp.of(req))) {
+            signupService.start(body, com.bosskin.util.ClientIp.of(req));   // V57: email xác nhận kích hoạt (nếu bật đăng ký tự động)
             signupService.thank(body);                         // không bật tự động: thư cảm ơn "đã nhận, sẽ liên hệ"
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("received", true));

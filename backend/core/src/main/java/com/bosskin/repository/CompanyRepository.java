@@ -17,6 +17,11 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     /** Công ty bị vô hiệu hoá trước {@code cutoff} và chưa bị xoá dữ liệu. */
     @org.springframework.data.jpa.repository.Query("SELECT c FROM Company c WHERE c.active = false AND c.deactivatedAt < :cutoff AND c.purgedAt IS NULL ORDER BY c.deactivatedAt")
     java.util.List<Company> findDeactivatedBefore(@org.springframework.data.repository.query.Param("cutoff") java.time.LocalDateTime cutoff);
+    /** Khoá dòng công ty tới hết giao dịch (nối tiếp việc không được chạy chồng, vd. cộng phép tự động). Phải là câu truy vấn ĐẦU TIÊN của giao dịch. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("SELECT c.id FROM Company c WHERE c.id = :id")
+    java.util.List<Long> lockById(@org.springframework.data.repository.query.Param("id") Long id);
+
     boolean existsByCode(String code);
     boolean existsByIdAndActiveTrue(Long id);
 

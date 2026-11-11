@@ -5,14 +5,11 @@ import com.bosskin.entity.SystemAdmin;
 import com.bosskin.entity.User;
 import com.bosskin.security.SysAdminImpersonateUser;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -106,12 +103,8 @@ public class AuditService {
         return null;
     }
 
-    /** IP máy gọi của request hiện tại (ưu tiên X-Forwarded-For); null khi không ở trong request. */
+    /** IP máy gọi của request hiện tại (xem {@link com.bosskin.util.ClientIp}); null khi không ở trong request. */
     public static String clientIp() {
-        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
-        HttpServletRequest req = attrs.getRequest();
-        String fwd = req.getHeader("X-Forwarded-For");
-        String ip = fwd != null && !fwd.isBlank() ? fwd.split(",")[0].trim() : req.getRemoteAddr();
-        return ip != null && ip.length() > 64 ? ip.substring(0, 64) : ip;
+        return com.bosskin.util.ClientIp.current();
     }
 }

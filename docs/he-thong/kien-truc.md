@@ -85,16 +85,25 @@ Menu và route ẩn theo quyền của người dùng (lấy từ `/auth/login` 
 
 ## Việc chạy nền
 
-| Lịch (giờ VN) | Lớp | Việc |
-|---|---|---|
-| 00:05 hằng ngày | `JobHistoryService` | Áp các mốc quá trình công tác đến ngày hiệu lực (chuyển phòng, chức vụ, quản lý) |
-| 00:15 hằng ngày | `LeaveAccrualScheduler` | Cộng phép tự động theo quy tắc |
-| 07:30 hằng ngày | `ContractService` | Báo hợp đồng còn 0 / 7 / N ngày hết hạn cho người có `CONTRACT_VIEW` |
-| 07:35 hằng ngày | `DocumentService` | Báo tài liệu nhân sự sắp hết hạn |
-| mỗi phút | `ShiftReminderScheduler` | Nhắc ca sắp bắt đầu (theo phút nhắc người dùng chọn) |
-| mỗi phút | `CheckInOutReminderScheduler` | Nhắc check-in / check-out |
+| Lịch (giờ VN) | Lớp | Việc | Khi chạy nhiều bản API |
+|---|---|---|---|
+| mỗi phút | `ShiftReminderScheduler` | Nhắc ca sắp bắt đầu (theo phút nhắc người dùng chọn) | Chiếm lượt: `UPDATE shift_assignments SET reminder_sent_at … WHERE id = ? AND reminder_sent_at IS NULL`, chỉ bản được 1 dòng mới gửi |
+| mỗi phút | `CheckInOutReminderScheduler` | Nhắc check-in / check-out | Chiếm lượt như trên, cột `check_in_notif_sent_at` / `check_out_notif_sent_at` (hai loại độc lập) |
+| mỗi 5 phút | `ManagerAttendanceAlertScheduler` | Báo quản lý khi nhân viên vắng / quên check-out | Chiếm lượt `absent_alert_sent_at` / `missed_checkout_alert_sent_at` |
+| mỗi 5 phút | `ShiftRegistrationService.autoClose` | Tự đóng đợt đăng ký lịch quá hạn chót | Idempotent (đặt `CLOSED`) |
+| mỗi 30 giây | `ConnectorScheduler` (`pollDue`, `streamTick`) | Gọi vào / giữ kết nối máy chấm công | Chiếm lượt trong CSDL (`claimPull`, `stream_owner` + `stream_lease_until`) |
+| mỗi 60 giây | `OpsWatchdog` | Sức khoẻ của chính bản đó; máy chấm công mất / có lại kết nối | Sức khoẻ: theo từng bản (cố ý). Máy chấm công: chiếm lượt `job_run_claims` theo (máy, lần đồng bộ cuối) → báo một lần |
+| mỗi 30 phút | `LogArchiveService` | Đưa log đã xoay vòng lên S3 | Mỗi bản có log riêng → khoá S3 thêm `APP_INSTANCE_ID` khi đặt (không thì ghi đè nhau) |
+| 00:05 hằng ngày | `JobHistoryService.applyDue` | Áp các mốc quá trình công tác đến ngày hiệu lực | Idempotent (đồng bộ trạng thái, cờ `applied`) — cố ý không chiếm lượt để một bản chết không làm mất cả ngày |
+| 00:15 hằng ngày | `LeaveAccrualScheduler` | Cộng phép tự động theo quy tắc | `LeaveService.runAccrualForCompany` khoá dòng công ty (`CompanyRepository.lockById`) rồi mới kiểm quỹ đã cộng → không cộng đôi, kể cả với nút "Chạy" thủ công |
+| 03:20 hằng ngày | `PushService.purgeOld`, `ConnectorScheduler.purgeSyncLogs` | Dọn thông báo / nhật ký đồng bộ cũ | Idempotent (DELETE theo thời gian) |
+| 03:40 hằng ngày | `RetentionService` | Xoá dữ liệu theo thời hạn lưu (mặc định TẮT) | Chiếm lượt `job_run_claims` (`retention`, ngày) → một bản chạy lượt của ngày |
+| 03:50 hằng ngày | `JobClaimService.purgeOld` | Dọn dòng chiếm lượt quá 60 ngày | Idempotent |
+| 07:30 hằng ngày | `ContractService.dailyJob` | Đồng bộ lương HĐ + báo hợp đồng còn 0 / 7 / N ngày hết hạn | Đồng bộ lương: idempotent. Báo: chiếm lượt `job_run_claims` (`contract-expiring`, công ty:ngày) |
+| 07:35 hằng ngày | `DocumentService.dailyJob` | Báo tài liệu nhân sự sắp hết hạn | Chiếm lượt `job_run_claims` (`document-expiring`, công ty:ngày) |
+| 10:00 hằng ngày | `TrialReminderService` | Nhắc lịch dùng thử | Chiếm lượt `trial_reminders` (`INSERT IGNORE`) |
 
-Chạy trong chính tiến trình app. Khi tăng lên nhiều máy EB, mỗi máy sẽ chạy các việc này — cần khoá phân tán (ShedLock) trước khi scale ngang.
+Chạy trong chính tiến trình app. **Nhiều bản API (cân bằng tải) đã an toàn** theo cột cuối — chiếm lượt trong CSDL, không cần ShedLock (không thêm phụ thuộc). Điều kiện triển khai (cùng `JWT_SECRET`, tài liệu ở S3, số kết nối MySQL, header `X-Forwarded-For`) và phần còn giới hạn theo từng bản (đếm đăng nhập sai, chống spam…) ở `docs/runbook.md` mục "Chạy nhiều bản API". Việc nền mới có thể chạy hai lần mà sai → chiếm lượt bằng `JobClaimService.tryClaim(việc, khoá)` hoặc `UPDATE … WHERE cột IS NULL`.
 
 ## Thông báo, file, bản đồ
 

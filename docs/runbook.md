@@ -53,7 +53,10 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `REQUIRE_SYSADMIN_2FA` | Không | Mặc định `true`: system admin phải cài 2FA ở lần đăng nhập đầu. Chỉ đặt `false` khi khẩn cấp (mục 11) |
 | `JWT_EXPIRATION_MS` | Không | Mặc định 1800000 (30 phút) |
 | `LOG_LEVEL_APP` | Không | Mặc định `INFO` ở prod |
-| `DB_POOL_SIZE` | Không | Mặc định 10 |
+| `DB_POOL_SIZE` | Không | Mặc định 10 (`spring.datasource.hikari.maximum-pool-size`). Chạy N bản API thì MySQL phải chịu ≥ N × giá trị này kết nối (xem mục "Chạy nhiều bản API") |
+| `FORWARD_HEADERS_STRATEGY` | Không | `none` \| `native` \| `framework` (`server.forward-headers-strategy`). Mặc định giữ như cũ: prod `native`, dev `none` |
+| `TRUST_FORWARDED_FOR`, `TRUSTED_PROXY_HOPS` | Không | Có tin `X-Forwarded-For` để lấy IP máy gọi không (`core/util/ClientIp`, MỘT hàm cho giới hạn tần suất, nhật ký, máy chấm công). Mặc định prod `true` (giữ hành vi cũ: nhật ký / máy chấm công đã đọc header này), dev `false`. `TRUSTED_PROXY_HOPS` (mặc định 1) = số lớp proxy của mình; lấy IP ở vị trí đó tính từ PHẢI của header. Chỉ bật khi ingress thật sự nối IP vào header — client tự khai được phần bên trái |
+| `APP_INSTANCE_ID` | Không | Tên bản API (vd. `api-1`). Đặt khi chạy nhiều bản: thêm vào khoá S3 lưu log (`system-logs/<env>/<id>/<tệp>`) để log các bản không ghi đè nhau. Trống = một bản, khoá cũ |
 | `PORT` | Không | Đặt sẵn 5000 trong `.ebextensions` |
 
 ## 3. Deploy
@@ -236,6 +239,21 @@ rồi `flutter build apk --release --dart-define=API_HOST=...`.
 - Khung: `NotifyService` + `AlertService` (`service/notify/`). Lỗi 500: `ApiExceptionHandler.handleOther`; việc nền lỗi: `config/SchedulingAlertConfig` (bộ lập lịch có error handler); sức khoẻ + máy chấm công: `service/OpsWatchdog` (60 giây, chỉ báo khi **đổi trạng thái**, lượt chạy đầu sau khởi động không báo dồn máy vốn đã offline).
 - Nội dung tin chỉ gồm loại lỗi, vị trí trong code, đường dẫn (không query), mã request — **không** có thông điệp lỗi hay dữ liệu khách. Tra chi tiết theo mã request ở log (`get_runtime_logs`).
 - Hạn chế: không phát hiện được "cả ứng dụng chết" (watchdog chạy trong chính app) — cần giám sát ngoài (UptimeRobot / Better Stack) gọi `https://api.bosskin.io.vn/actuator/health` và bắn webhook Discord kênh vận hành. Log runtime của Vibe Host chỉ giữ rất ít dòng nên lỗi cũ không tra lại được; muốn lưu lâu cần bảng lỗi hoặc dịch vụ log ngoài (chưa làm).
+
+## Chạy nhiều bản API (cân bằng tải, 11/2026)
+
+Mặc định chỉ chạy 1 bản. Chạy N bản sau cân bằng tải thì **bắt buộc**:
+
+1. **Cùng `JWT_SECRET`** (đăng nhập stateless; cũng là khoá giải mã mật khẩu gọi vào máy chấm công và ký link tài liệu) và cùng `DB_URL`.
+2. **Tài liệu nhân sự ở S3**: `DOCUMENTS_STORAGE=s3` + `AWS_S3_BUCKET` (+ khoá). `local` ghi vào đĩa của TỪNG bản nên bản kia không thấy file. Hiện chưa xác nhận prod đang để `s3` hay `local` — kiểm trước khi nhân bản (biến môi trường trên Vibe Host).
+3. **MySQL đủ kết nối**: mỗi bản giữ tối đa `DB_POOL_SIZE` (mặc định 10) kết nối + vài kết nối cho việc nền → `max_connections` ≥ N × `DB_POOL_SIZE` + dự phòng; hoặc hạ `DB_POOL_SIZE` (9 bản × 10 = 90 đã gần mức mặc định 151 của MySQL).
+4. **Proxy đặt `X-Forwarded-For`** (nối IP máy gọi vào cuối) và `FORWARD_HEADERS_STRATEGY` / `TRUST_FORWARDED_FOR` khớp (xem bảng biến). Không đặt đúng thì mọi người cùng một IP (IP của proxy) → giới hạn tần suất / khoá đăng nhập của một người ảnh hưởng tất cả. Cổng `/iclock/**` và `/api/v1/public/timeclock/push` của máy chấm công cũng đi qua cân bằng tải: máy chỉ cần tới được một bản bất kỳ.
+5. Tuỳ chọn: `APP_INSTANCE_ID` khác nhau cho mỗi bản (khoá log S3, xem bảng biến); `ALERT_ENV_LABEL` giống nhau.
+6. **Triển khai**: migration Flyway tự khoá nên bản khởi động trước chạy, bản sau đợi; nên cuốn chiếu từng bản (bản mới và cũ cùng chạy một lúc được vì migration chỉ THÊM, quy tắc ở CLAUDE.md).
+
+**Việc nền đã an toàn khi chạy trùng** (mỗi lượt chỉ một bản làm, hoặc làm hai lần cũng không sai): nhắc ca / check-in / check-out (`UPDATE … WHERE *_sent_at IS NULL`), báo vắng / quên check-out, nhắc dùng thử, máy chấm công (`claimPull`, `stream_owner`), cộng phép (khoá dòng công ty), cảnh báo hợp đồng / tài liệu hết hạn, báo máy chấm công mất kết nối, xoá dữ liệu theo thời hạn lưu — dùng bảng `job_run_claims` (V76, `JobClaimService.tryClaim(việc, khoá)` = `INSERT IGNORE`; dọn dòng cũ 60 ngày). Thêm việc nền mới có thể làm hai lần → chiếm lượt theo mẫu trên. Kết luận từng việc nền: bảng "Việc chạy nền" ở `docs/he-thong/kien-truc.md`.
+
+**Còn giới hạn theo từng bản (bộ nhớ, chưa chuyển sang CSDL / Redis — chưa làm đợt này)**: đếm đăng nhập sai và khoá tạm (`LoginAttemptService`), chống spam form dùng thử (`TrialRequestService`), giới hạn cảnh báo (`AlertThrottle`), giới hạn link bản đồ (`MapLinkService`), ô bản đồ (`MapTileService`: giới hạn tần suất + bộ nhớ đệm). Với N bản, mức giới hạn lỏng đi khoảng N lần (mỗi bản đếm riêng; cân bằng tải kiểu "dính" theo IP thì gần như không đổi). Cảnh báo lỗi 500 / việc nền lỗi gửi từ bản gặp lỗi (có thể trùng nếu nhiều bản cùng lỗi); `OpsWatchdog` báo sức khoẻ của chính bản đó.
 
 ## Thêm một app web vào hệ sinh thái (ví dụ app Kho, 07/11/2026)
 

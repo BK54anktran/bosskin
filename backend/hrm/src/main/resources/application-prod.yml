@@ -4,7 +4,14 @@
 server:
   port: ${PORT:5000}
   # Sau nginx/ALB: tin X-Forwarded-* để log đúng IP và scheme
-  forward-headers-strategy: native
+  # Đổi được bằng FORWARD_HEADERS_STRATEGY (none | native | framework); mặc định giữ native như trước
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:native}
+
+app:
+  client-ip:
+    # Prod giữ hành vi cũ: nhật ký + máy chấm công đã đọc X-Forwarded-For. Đặt TRUST_FORWARDED_FOR=false nếu ingress không nối IP thật vào header.
+    trust-forwarded-for: ${TRUST_FORWARDED_FOR:true}
+    trusted-hops: ${TRUSTED_PROXY_HOPS:1}
 
 spring:
   datasource:

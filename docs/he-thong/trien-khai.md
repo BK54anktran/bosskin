@@ -57,6 +57,7 @@ Biến môi trường của API (bí mật đặt ở mục biến môi trườn
 | `DOCUMENTS_STORAGE` | `local` nếu không có kho S3 — cần gắn **ổ lưu trữ bền** vào `/data`, nếu không file mất khi deploy lại |
 | `AWS_S3_ENDPOINT`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY`, `AWS_SECRET_KEY`, `AWS_REGION` | Kho tương thích S3 (MinIO / object storage) cho ảnh đại diện, file Excel lịch sử. Không có thì tải ảnh lên báo lỗi |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Nên có (thông báo đẩy) |
+| `FORWARD_HEADERS_STRATEGY`, `TRUST_FORWARDED_FOR`, `TRUSTED_PROXY_HOPS`, `APP_INSTANCE_ID` | Không — chỉ khi chạy nhiều bản API / sau cân bằng tải (IP máy gọi, tên bản): xem `docs/runbook.md` mục "Chạy nhiều bản API" |
 
 Đang chạy (11/10/2026): API `https://api.bosskin.io.vn`, bản web `https://app.bosskin.io.vn`, trang giới thiệu + trợ giúp `https://bosskin.io.vn`
 (website `landing/hrm/`, xem `landing/hrm/README.md`). Tên miền gắn ở trang quản lý Vibe Host; đổi tên miền → sửa `API_HOST` (web), `CORS_ALLOWED_ORIGINS` (API),
@@ -106,7 +107,7 @@ Bảng dưới viết cho AWS; trên Vibe Host: sức khoẻ = healthcheck của
 | Sức khoẻ | `GET /actuator/health`; cảnh báo SNS (CPU / dung lượng RDS, EB không ổn) |
 | Log | CloudWatch (30 ngày); tra theo mã request `rid` người dùng gửi kèm lỗi |
 | Sao lưu | RDS tự sao lưu 7 ngày + snapshot tay trước migration; diễn tập khôi phục `tools/ops/backup_restore_drill.sh` (runbook mục 5) |
-| Việc chạy nền | 6 job trong app (nhắc ca, nhắc chấm công, cộng phép, áp quá trình công tác, báo HĐ / tài liệu hết hạn) — [kiến trúc](kien-truc.md#việc-chạy-nền) |
+| Việc chạy nền | Các job trong app (nhắc ca, nhắc chấm công, cộng phép, áp quá trình công tác, báo HĐ / tài liệu hết hạn…); an toàn khi chạy nhiều bản API — [kiến trúc](kien-truc.md#việc-chạy-nền) |
 | Thông số luật | Thuế TNCN / BH / lương tối thiểu vùng / ngày lễ mẫu: quản trị hệ thống cập nhật ở `/admin` (runbook mục 13) |
 | Khách hàng mới | Tạo công ty ở `/admin`, chuyển dữ liệu theo [chuyen-du-lieu.md](../chuyen-du-lieu.md), nghiệm thu theo [uat-kich-ban.md](../uat-kich-ban.md) |
 | Tài khoản | Đặt lại mật khẩu, gỡ 2FA, xuất mật khẩu tạm: runbook mục 11, 14 |

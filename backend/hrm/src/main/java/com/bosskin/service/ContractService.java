@@ -54,6 +54,7 @@ public class ContractService {
     private final PushService pushService;
     private final AuditService audit;
     private final Clock clock;
+    private final com.bosskin.service.JobClaimService jobClaims;
 
     private LocalDate today() {
         return LocalDate.now(clock);
@@ -393,6 +394,8 @@ public class ContractService {
             .filter(c -> c.getEmployee().getStatus() != Employee.Status.INACTIVE)
             .toList();
         if (due.isEmpty()) return;
+        // Nhiều bản API cùng chạy dailyJob: mỗi (công ty, ngày) chỉ một bản gửi
+        if (!jobClaims.tryClaim("contract-expiring", companyId + ":" + t)) return;
         for (User u : userRepository.findByCompanyId(companyId)) {
             if (!u.isEnabled() || !u.hasPermission("CONTRACT_VIEW")) continue;
             String body = due.size() == 1

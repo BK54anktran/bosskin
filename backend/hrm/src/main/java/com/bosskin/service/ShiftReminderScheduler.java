@@ -26,6 +26,7 @@ public class ShiftReminderScheduler {
     private final ShiftPushService shiftPushService;
     private final PushService pushService;
     private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
+    private final java.time.Clock clock;
 
     @Scheduled(fixedDelay = 60_000)
     @Transactional
@@ -39,7 +40,7 @@ public class ShiftReminderScheduler {
             // V32: giờ nhắc theo múi giờ của công ty người nhận
             java.time.ZoneId zone = com.bosskin.core.CompanyZone.parseOrDefault(
                 user.getCompany() != null ? user.getCompany().getTimezone() : null);
-            java.time.Clock zoneClock = java.time.Clock.system(zone);
+            java.time.Clock zoneClock = clock.withZone(zone); // bean Clock: prod = đồng hồ hệ thống, test = đồng hồ giả
             com.bosskin.core.CompanyZone.set(zone); // FcmService tính số phút còn lại theo cùng múi giờ
             LocalDate today = LocalDate.now(zoneClock);
             LocalTime nowMinute = LocalTime.now(zoneClock).truncatedTo(ChronoUnit.MINUTES);
@@ -58,6 +59,9 @@ public class ShiftReminderScheduler {
                     : sa.getSnapshotStartTime();
                 if (effectiveStart == null) continue;
 
+                // Nhiều bản API: chỉ bản chiếm được dấu "đã nhắc" mới gửi (giao dịch riêng, xem claimShiftReminder)
+                if (shiftAssignmentRepository.claimShiftReminder(sa.getId(), com.bosskin.core.CompanyZone.now()) != 1) continue;
+
                 String shiftName = sa.getSnapshotName() != null
                     ? sa.getSnapshotName()
                     : com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(user.getLanguage()), "shift.customName");
@@ -68,8 +72,6 @@ public class ShiftReminderScheduler {
                 for (String token : pushService.tokensOf(user.getId())) {
                     shiftPushService.sendShiftReminder(token, user.getId(), user.getLanguage(), shiftName, effectiveStart, today, minutes);
                 }
-                sa.setReminderSentAt(com.bosskin.core.CompanyZone.now());
-                shiftAssignmentRepository.save(sa);
             }
         }
         } finally {

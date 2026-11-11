@@ -41,12 +41,16 @@ public class OpsWatchdog {
     /** id máy → (đang mất kết nối từ lúc). Chỉ giữ máy đã báo mất kết nối. */
     private final Map<Long, LocalDateTime> offline = new HashMap<>();
     private boolean devicesPrimed;
+    /** id máy → mốc "lần đồng bộ thành công cuối" lúc bắt đầu mất kết nối: khoá chung giữa các bản API để báo mất / có lại kết nối đúng một lần. */
+    private final Map<Long, String> offlineKey = new HashMap<>();
+    private final JobClaimService jobClaims;
 
-    public OpsWatchdog(HealthEndpoint health, TimeclockDeviceRepository devices, AlertService alerts,
+    public OpsWatchdog(HealthEndpoint health, TimeclockDeviceRepository devices, AlertService alerts, JobClaimService jobClaims,
                        @Value("${app.alerts.watchdog-enabled:true}") boolean enabled) {
         this.health = health;
         this.devices = devices;
         this.alerts = alerts;
+        this.jobClaims = jobClaims;
         this.enabled = enabled;
     }
 
@@ -107,14 +111,20 @@ public class OpsWatchdog {
             boolean wasBad = offline.containsKey(d.getId());
             if (bad && !wasBad) {
                 offline.put(d.getId(), now);
-                // lượt chạy đầu sau khi khởi động chỉ ghi nhớ trạng thái, không báo dồn các máy vốn đã mất kết nối từ trước
-                if (devicesPrimed) alerts.timeclockChanged(false, d.getCompany().getName(), d.getName(), status, 0);
+                String key = String.valueOf(d.getLastSyncOkAt());
+                offlineKey.put(d.getId(), key);
+                // lượt chạy đầu sau khi khởi động chỉ ghi nhớ trạng thái, không báo dồn các máy vốn đã mất kết nối từ trước.
+                // Nhiều bản API cùng quan sát một máy: chỉ bản chiếm được khoá (máy, lần đồng bộ OK cuối) mới báo.
+                if (devicesPrimed && jobClaims.tryClaim("timeclock-offline", d.getId() + ":down:" + key)) alerts.timeclockChanged(false, d.getCompany().getName(), d.getName(), status, 0);
             } else if (!bad && wasBad && "ONLINE".equals(status)) {
                 LocalDateTime since = offline.remove(d.getId());
+                String key = offlineKey.remove(d.getId());
+                if (key != null && !jobClaims.tryClaim("timeclock-offline", d.getId() + ":up:" + key)) continue;
                 alerts.timeclockChanged(true, d.getCompany().getName(), d.getName(), status, Duration.between(since, now).toMinutes());
             }
         }
-        offline.keySet().removeIf(id -> !seen.containsKey(id));   // máy bị tắt / xoá thì quên
+        offline.keySet().removeIf(id -> !seen.containsKey(id));
+        offlineKey.keySet().removeIf(id -> !seen.containsKey(id));   // máy bị tắt / xoá thì quên
         devicesPrimed = true;
     }
 }
