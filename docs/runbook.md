@@ -257,6 +257,21 @@ Mặc định chỉ chạy 1 bản. Chạy N bản sau cân bằng tải thì **
 
 **Còn theo từng bản (bộ nhớ, cố ý không chuyển)**: giới hạn ô bản đồ + bộ nhớ đệm trên đĩa (`MapTileService`, tần suất quá cao để ghi CSDL từng ô; với N bản giới hạn lỏng đi ~N lần, chỉ tốn thêm băng thông), giới hạn cảnh báo (`AlertThrottle`; nhiều bản cùng lỗi có thể báo trùng). Cảnh báo lỗi 500 / việc nền lỗi gửi từ bản gặp lỗi; `OpsWatchdog` báo sức khoẻ của chính bản đó.
 
+### Bộ cân bằng tải nginx (`infra/lb/`, chuẩn bị sẵn — CHƯA triển khai)
+
+Vibe Host mỗi project là một container và chọn project theo tên miền (Host), không có số bản (replica) cho một website. Muốn nhiều bản API: tạo thêm project API (cùng repo, cùng biến môi trường), rồi đặt một project nginx nhỏ phía trước. Mã đã dựng và thử sẵn ở `infra/lb/` (Dockerfile + `lb-gen.sh` + `lb-watch.sh`).
+
+- **Hiện tại (1 bản API): không đổi gì.** `api.bosskin.io.vn` vẫn trỏ thẳng vào project BossKin API; project nginx chưa tạo. Bộ cân bằng tải này chỉ dùng khi có bản thứ hai.
+- **Khi cần mở rộng:**
+  1. Tạo project API thứ hai (nguồn như project API hiện có; **cùng** `JWT_SECRET`, `DB_*`, `DOCUMENTS_STORAGE=s3` + S3, `ALERT_ENV_LABEL`; đặt `APP_INSTANCE_ID` khác nhau). Chờ `/actuator/health` = 200.
+  2. Tạo project nginx: nguồn là repo này, Dockerfile `infra/lb/Dockerfile`, thư mục gốc `infra/lb`, biến `UPSTREAMS=<url-api-1>,<url-api-2>` (tên miền `….tinhgon.xyz` của hai project, cách nhau dấu phẩy; có thể chỉ một địa chỉ — chạy như proxy trong suốt). Cổng container 8080. Kiểm: `https://<url-nginx>/lb-status` liệt kê các bản đang nhận tải, `/lb-health` luôn 200.
+  3. Đổi tên miền `api.bosskin.io.vn` từ project API sang project nginx (gỡ ở API, gắn vào nginx). Đặt `TRUSTED_PROXY_HOPS=2` cho cả hai bản API (nginx nối IP khách, ingress Vibe Host nối IP của nginx) rồi kiểm theo mục "Chạy nhiều bản API".
+  4. Thêm bản thứ ba: tạo project, thêm địa chỉ vào `UPSTREAMS`, triển khai lại project nginx.
+  5. Quay về một bản: gắn lại `api.bosskin.io.vn` vào project API gốc, `TRUSTED_PROXY_HOPS=1`.
+- **Cách chạy:** `lb-watch.sh` gọi `GET <HEALTH_PATH>` (mặc định `/actuator/health`) từng bản mỗi `CHECK_INTERVAL` (5) giây; bản nào không trả `"UP"` bị loại khỏi vòng chia tải và đưa lại khi sống lại (nginx reload, không gián đoạn). Tất cả đều hỏng → vẫn dùng đủ danh sách. Chia khách ngẫu nhiên đều theo `request_id`; mỗi bản có Host riêng (ingress cần). Khi kết nối tới bản vừa chết (502) mà chưa kịp loại: GET/HEAD/OPTIONS tự thử bản kế; **POST/PUT/DELETE không thử lại** (tránh làm hai lần) nên có thể trả 502 trong tối đa ~5 giây.
+- **Đã thử** (Docker local, hai backend giả): một bản = proxy trong suốt (đúng Host, `X-Forwarded-For` nối IP khách); hai bản chia 10/10; bản chết bị loại sau ≤ 5 giây và đưa lại khi sống; GET qua bản chết vẫn 200. **Chưa thử** trên Vibe Host thật (TLS tới `…tinhgon.xyz`, ingress, độ trễ) — thử trên project nginx tạm trước khi chuyển tên miền.
+- Hạn chế: bản thân nginx là một điểm đơn (giá rẻ 0,25 CPU / 64 MB); WebSocket chưa cấu hình (API hiện không dùng); tải tệp lớn tối đa 20 MB (`client_max_body_size`).
+
 ## Thêm một app web vào hệ sinh thái (ví dụ app Kho, 07/11/2026)
 
 Mỗi app web có CODE riêng (`apps/<tên>`), gói web riêng do CI đăng, project Vibe Host riêng và subdomain riêng; tất cả dùng CHUNG một API (`api.bosskin.io.vn`) và một tài khoản. Quy tắc triển khai vẫn như mục 3: từ `main`, CI xanh, buổi tối (từ 18:00), khi chủ dự án yêu cầu.
