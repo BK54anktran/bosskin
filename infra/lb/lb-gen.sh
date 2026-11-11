@@ -49,6 +49,7 @@ CONF
     include /etc/nginx/lb-proxy.conf;
     proxy_set_header Host $h;
     proxy_ssl_name $h;
+    add_header X-LB-Upstream $h always;
 $( [ "$N" -gt 1 ] && echo "    proxy_intercept_errors off;
     error_page 502 = @b${i}_retry;" )
   }
@@ -63,6 +64,7 @@ CONF
     include /etc/nginx/lb-proxy.conf;
     proxy_set_header Host $nxt_host;
     proxy_ssl_name $nxt_host;
+    add_header X-LB-Upstream $nxt_host always;
   }
 CONF
     fi
