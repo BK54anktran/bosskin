@@ -38,8 +38,8 @@ public class TrialRequestService {
     private final AuditService audit;
     private final NotifyService notify;
     private final Clock clock;
-    /** IP → mốc gửi trong 1 giờ gần nhất (bộ nhớ của một instance, như LoginAttemptService). */
-    private final Map<String, Deque<Instant>> byIp = new ConcurrentHashMap<>();
+    /** Giới hạn theo IP dùng chung giữa các bản API (bảng rate_limit_hits). */
+    private final RateLimiter rateLimiter;
 
     /** Phiên bản chính sách bảo vệ dữ liệu đang đăng; ghi cùng thời điểm đồng ý để làm bằng chứng (V71). Đổi khi đăng bản mới. */
     @Value("${app.trial-request.policy-version:0.1}")
@@ -91,13 +91,8 @@ public class TrialRequestService {
     }
 
     private void rateLimit(String ip) {
-        String key = ip == null ? "?" : ip;
-        Instant now = clock.instant();
-        Deque<Instant> q = byIp.computeIfAbsent(key, k -> new ArrayDeque<>());
-        synchronized (q) {
-            while (!q.isEmpty() && q.peekFirst().isBefore(now.minusSeconds(WINDOW_SECONDS))) q.pollFirst();
-            if (q.size() >= maxPerIpHour) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "error.trial.too_many");
-            q.addLast(now);
+        if (!rateLimiter.tryAcquire("trial:" + (ip == null ? "?" : ip), maxPerIpHour, WINDOW_SECONDS)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "error.trial.too_many");
         }
     }
 

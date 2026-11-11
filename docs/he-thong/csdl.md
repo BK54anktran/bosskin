@@ -2,13 +2,13 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V76 – job run claims**, 81 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V77 – shared rate limits**, 83 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
 ## Mục lục
 
-- **Công ty & tài khoản**: [`companies`](#companies), [`fcm_notification_logs`](#fcm_notification_logs), [`fcm_tokens`](#fcm_tokens), [`login_events`](#login_events), [`permissions`](#permissions), [`role_permission_dept_scopes`](#role_permission_dept_scopes), [`role_permissions`](#role_permissions), [`roles`](#roles), [`system_admins`](#system_admins), [`trial_reminders`](#trial_reminders), [`trial_requests`](#trial_requests), [`trial_signups`](#trial_signups), [`user_notifications`](#user_notifications), [`user_permission_dept_scopes`](#user_permission_dept_scopes), [`user_permissions`](#user_permissions), [`user_roles`](#user_roles), [`user_sessions`](#user_sessions), [`users`](#users)
+- **Công ty & tài khoản**: [`companies`](#companies), [`fcm_notification_logs`](#fcm_notification_logs), [`fcm_tokens`](#fcm_tokens), [`login_attempts`](#login_attempts), [`login_events`](#login_events), [`permissions`](#permissions), [`role_permission_dept_scopes`](#role_permission_dept_scopes), [`role_permissions`](#role_permissions), [`roles`](#roles), [`system_admins`](#system_admins), [`trial_reminders`](#trial_reminders), [`trial_requests`](#trial_requests), [`trial_signups`](#trial_signups), [`user_notifications`](#user_notifications), [`user_permission_dept_scopes`](#user_permission_dept_scopes), [`user_permissions`](#user_permissions), [`user_roles`](#user_roles), [`user_sessions`](#user_sessions), [`users`](#users)
 - **Tổ chức & nhân viên**: [`departments`](#departments), [`document_types`](#document_types), [`employee_code_counters`](#employee_code_counters), [`employee_dependents`](#employee_dependents), [`employee_documents`](#employee_documents), [`employee_job_histories`](#employee_job_histories), [`employee_locations`](#employee_locations), [`employees`](#employees), [`positions`](#positions), [`profile_edit_requests`](#profile_edit_requests)
 - **Hợp đồng**: [`contract_allowances`](#contract_allowances), [`contract_appendices`](#contract_appendices), [`labor_contracts`](#labor_contracts)
 - **Ca làm**: [`shift_assignments`](#shift_assignments), [`shift_registration_round_departments`](#shift_registration_round_departments), [`shift_registration_rounds`](#shift_registration_rounds), [`shift_registrations`](#shift_registrations), [`shift_rotations`](#shift_rotations), [`shift_swap_requests`](#shift_swap_requests), [`work_shifts`](#work_shifts)
@@ -16,7 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
 
@@ -114,6 +114,15 @@ Duy nhất: (token) · (user_id)
 | `token` | varchar(512) |  | ∅ |  |
 | `created_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
 | `updated_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
+
+### login_attempts
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `email_key` | varchar(190) |  | ∅ | 🔑 |
+| `failures` | int |  | 0 |  |
+| `window_start` | datetime(6) |  | ∅ |  |
+| `locked_until` | datetime(6) | có | ∅ |  |
 
 ### login_events
 
@@ -1394,6 +1403,14 @@ Duy nhất: (company_id, code_key)
 | `code_key` | varchar(20) | có | ∅ |  |
 | `created_at` | datetime(6) |  | ∅ |  |
 | `updated_at` | datetime(6) |  | ∅ |  |
+
+### rate_limit_hits
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `bucket` | varchar(160) |  | ∅ |  |
+| `hit_at` | datetime(6) |  | ∅ |  |
 
 ### time_bands
 

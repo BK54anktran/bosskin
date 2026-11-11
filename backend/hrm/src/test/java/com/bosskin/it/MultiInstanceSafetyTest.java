@@ -46,6 +46,8 @@ class MultiInstanceSafetyTest extends IntegrationTest {
     @Autowired DocumentService documentService;
     @Autowired JobClaimService jobClaims;
     @Autowired JdbcTemplate jdbc;
+    @Autowired com.bosskin.security.LoginAttemptService loginAttempts;
+    @Autowired com.bosskin.service.RateLimiter rateLimiter;
 
     /** Chạy {@code job} đồng thời ở {@link #INSTANCES} luồng, cùng xuất phát; trả kết quả từng luồng. */
     private <T> List<T> concurrently(Callable<T> job) throws Exception {
@@ -205,6 +207,37 @@ class MultiInstanceSafetyTest extends IntegrationTest {
         documentService.dailyJob();
         concurrently(() -> { documentService.dailyJob(); return null; });
         assertThat(companyInbox(c, "DOCUMENT_EXPIRING")).isEqualTo(first);
+    }
+
+    @Test
+    @DisplayName("Chống dò mật khẩu: lượt sai từ nhiều bản cùng lúc đều được đếm và khoá hiệu lực ở mọi bản; đăng nhập đúng / gỡ khoá xoá bộ đếm")
+    void loginAttemptsSharedAcrossInstances() throws Exception {
+        String email = "multi-" + UUID.randomUUID() + "@x.test";
+        concurrently(() -> { loginAttempts.recordFailure(email); return null; });          // 4 lượt sai đồng thời
+        assertThat(jdbc.queryForObject("SELECT failures FROM login_attempts WHERE email_key = ?", Integer.class, email)).isEqualTo(INSTANCES);
+        loginAttempts.checkNotLocked(email);                                                 // 4 < 5: chưa khoá
+        loginAttempts.recordFailure(email);                                                  // lượt thứ 5
+        org.junit.jupiter.api.Assertions.assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> loginAttempts.checkNotLocked(email));
+        assertThat(loginAttempts.unlock(email, "admin@x.test")).isTrue();
+        loginAttempts.checkNotLocked(email);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM login_attempts WHERE email_key = ?", Integer.class, email)).isZero();
+
+        loginAttempts.recordFailure(email);
+        loginAttempts.recordSuccess(email);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM login_attempts WHERE email_key = ?", Integer.class, email)).isZero();
+    }
+
+    @Test
+    @DisplayName("Giới hạn tần suất dùng chung: vượt ngưỡng thì từ chối, không vượt quá ngưỡng cộng số bản đang chạy khi tranh nhau")
+    void rateLimiterShared() throws Exception {
+        String bucket = "test:" + UUID.randomUUID();
+        for (int i = 0; i < 3; i++) assertThat(rateLimiter.tryAcquire(bucket, 3, 60)).isTrue();
+        assertThat(rateLimiter.tryAcquire(bucket, 3, 60)).isFalse();
+        String b2 = "test:" + UUID.randomUUID();
+        long granted = concurrently(() -> rateLimiter.tryAcquire(b2, 2, 60)).stream().filter(x -> x).count();
+        assertThat(granted).isBetween(2L, (long) INSTANCES);
+        assertThat(rateLimiter.tryAcquire(b2, 2, 60)).isFalse();
     }
 
     private int companyInbox(Fixture.TestCompany c, String type) {

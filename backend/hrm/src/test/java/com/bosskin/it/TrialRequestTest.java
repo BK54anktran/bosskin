@@ -23,13 +23,14 @@ class TrialRequestTest extends IntegrationTest {
     @Autowired TrialRequestService service;
     @Autowired TrialRequestRepository repository;
     @Autowired AuditLogRepository auditLogRepository;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private static final String URL = "/api/v1/public/trial-requests";
 
     @BeforeEach @AfterEach
     void resetLimiter() {
         ReflectionTestUtils.setField(service, "maxPerIpHour", 1000);
-        ((Map<?, ?>) ReflectionTestUtils.getField(service, "byIp")).clear();
+        jdbc.update("DELETE FROM rate_limit_hits WHERE bucket LIKE 'trial:%'");
     }
 
     private String sysToken() {
@@ -102,7 +103,7 @@ class TrialRequestTest extends IntegrationTest {
         assertThat(repository.findAll().stream().filter(t -> t.getPhone().equals(p2)).count()).isEqualTo(1);
 
         ReflectionTestUtils.setField(service, "maxPerIpHour", 2);
-        ((Map<?, ?>) ReflectionTestUtils.getField(service, "byIp")).clear();
+        jdbc.update("DELETE FROM rate_limit_hits WHERE bucket LIKE 'trial:%'");
         api.post(null, URL, form(phone())).expectOk();
         api.post(null, URL, form(phone())).expectOk();
         var blocked = api.post(null, URL, form(phone()));
