@@ -20,6 +20,15 @@ start_api() {  # $1 = id, $2 = cổng
   env $(api_env "$1") nohup java -jar "$JAR" --server.port="$2" > "$WORK/api$1.log" 2>&1 &
   echo $! > "$WORK/api$1.pid"
 }
+stop_api() {  # $1 = id bản; Git Bash trên Windows cần taskkill cho tiến trình Java
+  local f="$WORK/api$1.pid"; [ -f "$f" ] || return 0
+  local p; p=$(cat "$f")
+  if command -v taskkill >/dev/null 2>&1; then
+    local w; w=$(ps -W 2>/dev/null | awk -v p="$p" '$1==p {print $4}')
+    [ -n "$w" ] && taskkill //F //PID "$w" >/dev/null 2>&1
+  fi
+  kill "$p" 2>/dev/null; kill -9 "$p" 2>/dev/null; rm -f "$f"; return 0
+}
 wait_health() { for _ in $(seq 1 90); do curl -fs "http://localhost:$1/actuator/health" 2>/dev/null | grep -q UP && return 0; sleep 2; done; echo "API cổng $1 không lên"; return 1; }
 
 case "${1:-}" in
@@ -31,10 +40,15 @@ up)
   start_api 1 8081; wait_health 8081 || exit 1       # bản 1 chạy migration trước
   start_api 2 8082; wait_health 8082 || exit 1
   docker build -q -t bosskin-lb "$ROOT/infra/lb" >/dev/null
-  docker run -d --name lb-local-lb --network host -e UPSTREAMS="127.0.0.1:8081,127.0.0.1:8082" -e UPSTREAM_SCHEME=http \
+  # Không dùng --network host (Docker Desktop trên Windows/macOS không hỗ trợ): xuất cổng 8080 và gọi bản API qua host.docker.internal
+  docker run -d --name lb-local-lb -p 8080:8080 --add-host host.docker.internal:host-gateway \
+    -e UPSTREAMS="host.docker.internal:8081,host.docker.internal:8082" -e UPSTREAM_SCHEME=http \
     -e LB_PORT=8080 -e CHECK_INTERVAL=2 bosskin-lb >/dev/null
   for _ in $(seq 1 20); do curl -fs $LB/lb-health >/dev/null 2>&1 && break; sleep 1; done
-  sleep 4; echo "Sẵn sàng: LB $LB  |  API1 :8081  API2 :8082  |  $(curl -s $LB/lb-status)"
+  for _ in $(seq 1 15); do curl -s $LB/lb-status 2>/dev/null | grep -q 8082 && break; sleep 1; done
+  ST=$(curl -s $LB/lb-status 2>/dev/null)
+  [ -n "$ST" ] || { echo "nginx chưa nối được tới hai bản API (xem: docker logs lb-local-lb)"; exit 1; }
+  echo "Sẵn sàng: LB $LB  |  API1 :8081  API2 :8082  |  $ST"
   ;;
 test)
   FAIL=0
@@ -63,7 +77,7 @@ test)
   done
 
   echo "4) Tắt bản 2: nginx loại sau vài giây, mọi yêu cầu sang bản 1"
-  kill "$(cat "$WORK/api2.pid")" 2>/dev/null; sleep 8
+  stop_api 2; sleep 8
   echo "     $(curl -s $LB/lb-status)"
   BAD=0; for _ in $(seq 1 15); do C=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" $LB/admin/companies); [ "$C" = 200 ] || BAD=1; done
   [ $BAD = 0 ] && ok "15/15 yêu cầu qua nginx đều 200 khi chỉ còn bản 1" || bad "có yêu cầu lỗi khi chỉ còn bản 1"
@@ -78,7 +92,7 @@ test)
   [ $FAIL = 0 ] && echo "TẤT CẢ ĐẠT" || { echo "CÓ LỖI"; exit 1; }
   ;;
 down)
-  for i in 1 2; do [ -f "$WORK/api$i.pid" ] && kill "$(cat "$WORK/api$i.pid")" 2>/dev/null; done
+  stop_api 1; stop_api 2
   docker rm -f lb-local-mysql lb-local-lb >/dev/null 2>&1; echo "đã dọn"
   ;;
 *) echo "Dùng: $0 up | test | down"; exit 1;;

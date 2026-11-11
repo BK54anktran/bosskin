@@ -9,6 +9,14 @@ PORT=${LB_PORT:-8080}
 SCHEME=${UPSTREAM_SCHEME:-https}
 RESOLVER=${LB_RESOLVER:-$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)}
 N=$#
+
+# proxy_pass có biến chỉ hỏi DNS (resolver), bỏ qua /etc/hosts. Tên nào có trong /etc/hosts (vd. host.docker.internal do
+# `docker run --add-host`) thì dùng thẳng IP đó làm đích; Host / SNI vẫn là tên gốc. Tên công khai (….tinhgon.xyz) đi qua DNS như thường.
+target_of() {
+  _h=${1%%:*}; _p=""; case "$1" in *:*) _p=":${1#*:}";; esac
+  _ip=$(awk -v h="$_h" '$1 !~ /^#/ { for (i = 2; i <= NF; i++) if ($i == h) { print $1; exit } }' /etc/hosts 2>/dev/null)
+  if [ -n "$_ip" ]; then echo "${_ip}${_p}"; else echo "$1"; fi
+}
 [ "$N" -ge 1 ] || { echo "lb-gen: không có bản API nào" >&2; exit 1; }
 
 {
@@ -44,7 +52,7 @@ CONF
     cat <<CONF
 
   location @b$i {
-    set \$up_host $h;
+    set \$up_host $(target_of "$h");
     proxy_pass ${SCHEME}://\$up_host;
     include /etc/nginx/lb-proxy.conf;
     proxy_set_header Host $h;
@@ -59,7 +67,7 @@ CONF
 
   location @b${i}_retry {
     if (\$request_method !~ ^(GET|HEAD|OPTIONS)\$) { return 502; }
-    set \$up_host $nxt_host;
+    set \$up_host $(target_of "$nxt_host");
     proxy_pass ${SCHEME}://\$up_host;
     include /etc/nginx/lb-proxy.conf;
     proxy_set_header Host $nxt_host;
