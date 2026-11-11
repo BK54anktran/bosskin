@@ -101,7 +101,7 @@ Menu và route ẩn theo quyền của người dùng (lấy từ `/auth/login` 
 | 07:35 hằng ngày | `DocumentService.dailyJob` | Báo tài liệu nhân sự sắp hết hạn | Chiếm lượt `job_run_claims` (`document-expiring`, công ty:ngày) |
 | 10:00 hằng ngày | `TrialReminderService` | Nhắc lịch dùng thử | Chiếm lượt `trial_reminders` (`INSERT IGNORE`) |
 
-Chạy trong chính tiến trình app. **Nhiều bản API (cân bằng tải) đã an toàn** theo cột cuối — chiếm lượt trong CSDL, không cần ShedLock (không thêm phụ thuộc). Điều kiện triển khai (cùng `JWT_SECRET`, tài liệu ở S3, số kết nối MySQL, header `X-Forwarded-For`) và phần còn giới hạn theo từng bản (đếm đăng nhập sai, chống spam…) ở `docs/runbook.md` mục "Chạy nhiều bản API". Việc nền mới có thể chạy hai lần mà sai → chiếm lượt bằng `JobClaimService.tryClaim(việc, khoá)` hoặc `UPDATE … WHERE cột IS NULL`.
+Chạy trong chính tiến trình app. **Nhiều bản API (cân bằng tải) đã an toàn** theo cột cuối — chiếm lượt trong CSDL, không cần ShedLock (không thêm phụ thuộc). Điều kiện triển khai (cùng `JWT_SECRET`, tài liệu ở S3, số kết nối MySQL, header `X-Forwarded-For`) và bộ đếm chống lạm dụng cũng dùng chung qua CSDL (V77), phần còn theo từng bản (ô bản đồ, `AlertThrottle`) ở `docs/runbook.md` mục "Chạy nhiều bản API". Việc nền mới có thể chạy hai lần mà sai → chiếm lượt bằng `JobClaimService.tryClaim(việc, khoá)` hoặc `UPDATE … WHERE cột IS NULL`.
 
 ## Thông báo, file, bản đồ
 

@@ -29,9 +29,15 @@ class TrialRequestNotifyTest {
     @BeforeEach
     void setUp() {
         service = new TrialRequestService(store, mock(TrialSignupService.class), mock(AuditService.class), notify,
-            Clock.fixed(Instant.parse("2026-10-26T03:00:00Z"), ZoneOffset.UTC));
+            Clock.fixed(Instant.parse("2026-10-26T03:00:00Z"), ZoneOffset.UTC), allowAll());
         ReflectionTestUtils.setField(service, "maxPerIpHour", 5);
         ReflectionTestUtils.setField(service, "adminUrl", "https://app.example/admin");
+    }
+
+    private static com.bosskin.service.RateLimiter allowAll() {
+        var rl = mock(com.bosskin.service.RateLimiter.class);
+        org.mockito.Mockito.when(rl.tryAcquire(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong())).thenReturn(true);
+        return rl;
     }
 
     private static TrialRequestDTO.SubmitRequest valid() {

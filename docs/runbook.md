@@ -253,7 +253,9 @@ Mặc định chỉ chạy 1 bản. Chạy N bản sau cân bằng tải thì **
 
 **Việc nền đã an toàn khi chạy trùng** (mỗi lượt chỉ một bản làm, hoặc làm hai lần cũng không sai): nhắc ca / check-in / check-out (`UPDATE … WHERE *_sent_at IS NULL`), báo vắng / quên check-out, nhắc dùng thử, máy chấm công (`claimPull`, `stream_owner`), cộng phép (khoá dòng công ty), cảnh báo hợp đồng / tài liệu hết hạn, báo máy chấm công mất kết nối, xoá dữ liệu theo thời hạn lưu — dùng bảng `job_run_claims` (V76, `JobClaimService.tryClaim(việc, khoá)` = `INSERT IGNORE`; dọn dòng cũ 60 ngày). Thêm việc nền mới có thể làm hai lần → chiếm lượt theo mẫu trên. Kết luận từng việc nền: bảng "Việc chạy nền" ở `docs/he-thong/kien-truc.md`.
 
-**Còn giới hạn theo từng bản (bộ nhớ, chưa chuyển sang CSDL / Redis — chưa làm đợt này)**: đếm đăng nhập sai và khoá tạm (`LoginAttemptService`), chống spam form dùng thử (`TrialRequestService`), giới hạn cảnh báo (`AlertThrottle`), giới hạn link bản đồ (`MapLinkService`), ô bản đồ (`MapTileService`: giới hạn tần suất + bộ nhớ đệm). Với N bản, mức giới hạn lỏng đi khoảng N lần (mỗi bản đếm riêng; cân bằng tải kiểu "dính" theo IP thì gần như không đổi). Cảnh báo lỗi 500 / việc nền lỗi gửi từ bản gặp lỗi (có thể trùng nếu nhiều bản cùng lỗi); `OpsWatchdog` báo sức khoẻ của chính bản đó.
+**Bộ đếm chống lạm dụng đã dùng chung qua CSDL (V77)**: đếm đăng nhập sai và khoá tạm (`LoginAttemptService` → `login_attempts`, cập nhật nguyên tử, mỗi bản đều thấy khoá), chống spam form dùng thử và giới hạn link bản đồ (`RateLimiter` → `rate_limit_hits`, cửa sổ trượt; khi hai bản tranh nhau có thể vượt ngưỡng tối đa bằng số bản đang chạy). Dòng cũ được dọn lúc 03:55 / 03:58.
+
+**Còn theo từng bản (bộ nhớ, cố ý không chuyển)**: giới hạn ô bản đồ + bộ nhớ đệm trên đĩa (`MapTileService`, tần suất quá cao để ghi CSDL từng ô; với N bản giới hạn lỏng đi ~N lần, chỉ tốn thêm băng thông), giới hạn cảnh báo (`AlertThrottle`; nhiều bản cùng lỗi có thể báo trùng). Cảnh báo lỗi 500 / việc nền lỗi gửi từ bản gặp lỗi; `OpsWatchdog` báo sức khoẻ của chính bản đó.
 
 ## Thêm một app web vào hệ sinh thái (ví dụ app Kho, 07/11/2026)
 

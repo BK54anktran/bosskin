@@ -29,7 +29,11 @@ public class MapLinkService {
     private static final int MAX_PER_MINUTE = 20;
     private final HttpClient http = HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(5)).build();
-    private final ConcurrentHashMap<Long, Deque<Long>> calls = new ConcurrentHashMap<>();
+    private final com.bosskin.service.RateLimiter rateLimiter;
+
+    public MapLinkService(com.bosskin.service.RateLimiter rateLimiter) {
+        this.rateLimiter = rateLimiter;
+    }
 
     public LatLng resolve(Long userId, String input) {
         if (input == null || input.isBlank() || input.length() > 2000) {
@@ -67,12 +71,8 @@ public class MapLinkService {
     }
 
     private void rateLimit(Long userId) {
-        long now = System.currentTimeMillis();
-        Deque<Long> q = calls.computeIfAbsent(userId == null ? 0L : userId, k -> new ArrayDeque<>());
-        synchronized (q) {
-            while (!q.isEmpty() && now - q.peekFirst() > 60_000) q.pollFirst();
-            if (q.size() >= MAX_PER_MINUTE) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "error.geo.rate_limited");
-            q.addLast(now);
+        if (!rateLimiter.tryAcquire("maplink:" + (userId == null ? 0L : userId), MAX_PER_MINUTE, 60)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "error.geo.rate_limited");
         }
     }
 }
