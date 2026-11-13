@@ -34,7 +34,7 @@ Nhật ký: `BILLING_ITEM_CREATE|UPDATE`, `BILLING_SUBSCRIPTION_SET`, `PAYMENT_R
 `BillingReminderService` (mỗi giờ 10h–20h giờ VN, `BILLING_REMINDER_CRON`): phiếu ĐÃ GỬI còn **3 ngày / đúng hạn / quá hạn 1, 7, 14 ngày**; gói còn **7 ngày / hết kỳ hôm nay** (nhắc lập phiếu kỳ tiếp theo, không tự tạo). Gửi cho đội BossKin qua chủ đề `billing-due` (Discord, webhook riêng `NOTIFY_DISCORD_WEBHOOK_BILLING_DUE`), không gửi khách. Mỗi mốc đúng một lần nhờ `JobClaimService` (an toàn nhiều bản API); chạy mỗi giờ để sự cố lúc 10h không làm mất mốc.
 
 ## Chưa làm
-Giao diện Flutter (tab "Đề nghị thanh toán & gói" ở /admin: Phiếu / Gói công ty / Bảng giá) — chờ chủ dự án duyệt ảnh; seed bảng giá (admin tự nhập giá); thu tiền nhiều lần; tự tạo phiếu kỳ sau; nhắc khách qua email; xuất Excel; dòng giữ chứng từ trong chính sách bảo vệ dữ liệu.
+Giao diện Flutter đã làm xong (13/11/2026, tab "Đề nghị thanh toán" ở /admin, ảnh ở `docs/hinh-anh/2026-11-13-de-nghi-thanh-toan/`). Chưa làm: seed bảng giá (admin tự nhập giá); thu tiền nhiều lần; tự tạo phiếu kỳ sau; nhắc khách qua email; xuất Excel; dòng giữ chứng từ trong chính sách bảo vệ dữ liệu.
 
 ## Test
 `PaymentRequestTest` (tích hợp: quyền, vòng đời, thu → công ty, đánh số song song, giữ phiếu khi xoá công ty, in an toàn, nhắc idempotent, lọc), `BillingMathTest`, `VnMoneyWordsTest`.

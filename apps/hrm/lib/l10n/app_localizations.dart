@@ -15844,6 +15844,522 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xóa dữ liệu mẫu'**
   String get auditActDemoDataClear;
+
+  /// No description provided for @adminTabBilling.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề nghị thanh toán'**
+  String get adminTabBilling;
+
+  /// No description provided for @billingViewRequests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu'**
+  String get billingViewRequests;
+
+  /// No description provided for @billingViewPlans.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói công ty'**
+  String get billingViewPlans;
+
+  /// No description provided for @billingViewPrices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng giá'**
+  String get billingViewPrices;
+
+  /// No description provided for @billingSumOutstanding.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần thu'**
+  String get billingSumOutstanding;
+
+  /// No description provided for @billingSumOverdue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn'**
+  String get billingSumOverdue;
+
+  /// No description provided for @billingSumPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thu'**
+  String get billingSumPaid;
+
+  /// No description provided for @billingSumDraft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp'**
+  String get billingSumDraft;
+
+  /// No description provided for @billingCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} phiếu'**
+  String billingCount(int n);
+
+  /// No description provided for @billingStatusDraft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp'**
+  String get billingStatusDraft;
+
+  /// No description provided for @billingStatusSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi'**
+  String get billingStatusSent;
+
+  /// No description provided for @billingStatusPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thu'**
+  String get billingStatusPaid;
+
+  /// No description provided for @billingStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get billingStatusCancelled;
+
+  /// No description provided for @billingNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập phiếu'**
+  String get billingNew;
+
+  /// No description provided for @billingSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo khách, số phiếu…'**
+  String get billingSearchHint;
+
+  /// No description provided for @billingEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có phiếu nào'**
+  String get billingEmpty;
+
+  /// No description provided for @billingPeriodLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ {from} – {to}'**
+  String billingPeriodLine(String from, String to);
+
+  /// No description provided for @billingDueOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn {date}'**
+  String billingDueOn(String date);
+
+  /// No description provided for @billingDueInDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'còn {n} ngày'**
+  String billingDueInDays(int n);
+
+  /// No description provided for @billingOverdueDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'quá {n} ngày'**
+  String billingOverdueDays(int n);
+
+  /// No description provided for @billingCustomer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách hàng'**
+  String get billingCustomer;
+
+  /// No description provided for @billingCompanyOutside.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách ngoài BossKin'**
+  String get billingCompanyOutside;
+
+  /// No description provided for @billingCompanyPick.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty trên BossKin'**
+  String get billingCompanyPick;
+
+  /// No description provided for @billingCustomerName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên khách hàng'**
+  String get billingCustomerName;
+
+  /// No description provided for @billingTaxCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã số thuế'**
+  String get billingTaxCode;
+
+  /// No description provided for @billingAddress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ'**
+  String get billingAddress;
+
+  /// No description provided for @billingIssueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày lập'**
+  String get billingIssueDate;
+
+  /// No description provided for @billingDueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn thanh toán'**
+  String get billingDueDate;
+
+  /// No description provided for @billingPeriodFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ từ'**
+  String get billingPeriodFrom;
+
+  /// No description provided for @billingPeriodTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ đến'**
+  String get billingPeriodTo;
+
+  /// No description provided for @billingTaxPercent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuế GTGT'**
+  String get billingTaxPercent;
+
+  /// No description provided for @billingLines.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ'**
+  String get billingLines;
+
+  /// No description provided for @billingAddLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm dòng'**
+  String get billingAddLine;
+
+  /// No description provided for @billingLineItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục'**
+  String get billingLineItem;
+
+  /// No description provided for @billingLineCustom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác (nhập tay)'**
+  String get billingLineCustom;
+
+  /// No description provided for @billingLineName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung'**
+  String get billingLineName;
+
+  /// No description provided for @billingLineSeats.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số người'**
+  String get billingLineSeats;
+
+  /// No description provided for @billingLineUnitPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá'**
+  String get billingLineUnitPrice;
+
+  /// No description provided for @billingLineMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tháng'**
+  String get billingLineMonths;
+
+  /// No description provided for @billingLineAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành tiền'**
+  String get billingLineAmount;
+
+  /// No description provided for @billingSubtotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền dịch vụ (trước thuế)'**
+  String get billingSubtotal;
+
+  /// No description provided for @billingTax.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuế GTGT {p}%'**
+  String billingTax(int p);
+
+  /// No description provided for @billingTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng thanh toán'**
+  String get billingTotal;
+
+  /// No description provided for @billingInWords.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng chữ'**
+  String get billingInWords;
+
+  /// No description provided for @billingNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get billingNote;
+
+  /// No description provided for @billingEinvoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số hoá đơn điện tử'**
+  String get billingEinvoice;
+
+  /// No description provided for @billingSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get billingSend;
+
+  /// No description provided for @billingPay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhận thu'**
+  String get billingPay;
+
+  /// No description provided for @billingCancelRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ phiếu'**
+  String get billingCancelRequest;
+
+  /// No description provided for @billingPrint.
+  ///
+  /// In vi, this message translates to:
+  /// **'In / Lưu PDF'**
+  String get billingPrint;
+
+  /// No description provided for @billingEditRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa phiếu'**
+  String get billingEditRequest;
+
+  /// No description provided for @billingDeleteRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nháp'**
+  String get billingDeleteRequest;
+
+  /// No description provided for @billingConfirmSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi phiếu và cấp số? Gửi rồi không sửa được nữa.'**
+  String get billingConfirmSend;
+
+  /// No description provided for @billingConfirmDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá phiếu nháp này?'**
+  String get billingConfirmDelete;
+
+  /// No description provided for @billingConfirmCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ phiếu này?'**
+  String get billingConfirmCancel;
+
+  /// No description provided for @billingCancelReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do huỷ'**
+  String get billingCancelReason;
+
+  /// No description provided for @billingPaidAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày thu'**
+  String get billingPaidAt;
+
+  /// No description provided for @billingPaidAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền thu'**
+  String get billingPaidAmount;
+
+  /// No description provided for @billingPayMethod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình thức'**
+  String get billingPayMethod;
+
+  /// No description provided for @billingMethodTransfer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển khoản'**
+  String get billingMethodTransfer;
+
+  /// No description provided for @billingMethodCash.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền mặt'**
+  String get billingMethodCash;
+
+  /// No description provided for @billingMethodEwallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví điện tử'**
+  String get billingMethodEwallet;
+
+  /// No description provided for @billingMethodOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get billingMethodOther;
+
+  /// No description provided for @billingPayNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú thanh toán'**
+  String get billingPayNote;
+
+  /// No description provided for @billingPaidOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thu ngày {date}'**
+  String billingPaidOn(String date);
+
+  /// No description provided for @billingSavedNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu'**
+  String get billingSavedNote;
+
+  /// No description provided for @billingPlanSeats.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} người'**
+  String billingPlanSeats(int n);
+
+  /// No description provided for @billingPlanMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} / tháng'**
+  String billingPlanMonthly(String amount);
+
+  /// No description provided for @billingPlanNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa khai gói'**
+  String get billingPlanNone;
+
+  /// No description provided for @billingPlanEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khai báo gói'**
+  String get billingPlanEdit;
+
+  /// No description provided for @billingPlanTrialUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng thử đến {date}'**
+  String billingPlanTrialUntil(String date);
+
+  /// No description provided for @billingPlanActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang sử dụng'**
+  String get billingPlanActive;
+
+  /// No description provided for @billingPlanEndsIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {n} ngày'**
+  String billingPlanEndsIn(int n);
+
+  /// No description provided for @billingPlanEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá kỳ {n} ngày'**
+  String billingPlanEnded(int n);
+
+  /// No description provided for @billingPlanSeatsField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số người'**
+  String get billingPlanSeatsField;
+
+  /// No description provided for @billingPlanItems.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ trong gói'**
+  String get billingPlanItems;
+
+  /// No description provided for @billingPlanMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tháng'**
+  String get billingPlanMonths;
+
+  /// No description provided for @billingPlanSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm công ty…'**
+  String get billingPlanSearchHint;
+
+  /// No description provided for @billingPriceAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mục giá'**
+  String get billingPriceAdd;
+
+  /// No description provided for @billingPriceEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa mục giá'**
+  String get billingPriceEdit;
+
+  /// No description provided for @billingPriceCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã'**
+  String get billingPriceCode;
+
+  /// No description provided for @billingPriceName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên mục'**
+  String get billingPriceName;
+
+  /// No description provided for @billingPriceUnit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá (đ / người / tháng)'**
+  String get billingPriceUnit;
+
+  /// No description provided for @billingPriceActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get billingPriceActive;
+
+  /// No description provided for @billingPriceEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục giá'**
+  String get billingPriceEmpty;
+
+  /// No description provided for @billingPriceInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng dùng'**
+  String get billingPriceInactive;
 }
 
 class _AppLocalizationsDelegate

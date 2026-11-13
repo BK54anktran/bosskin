@@ -8605,4 +8605,287 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActDemoDataClear => 'Delete sample data';
+
+  @override
+  String get adminTabBilling => 'Payment requests';
+
+  @override
+  String get billingViewRequests => 'Requests';
+
+  @override
+  String get billingViewPlans => 'Company plans';
+
+  @override
+  String get billingViewPrices => 'Price list';
+
+  @override
+  String get billingSumOutstanding => 'To collect';
+
+  @override
+  String get billingSumOverdue => 'Overdue';
+
+  @override
+  String get billingSumPaid => 'Collected';
+
+  @override
+  String get billingSumDraft => 'Drafts';
+
+  @override
+  String billingCount(int n) {
+    return '$n requests';
+  }
+
+  @override
+  String get billingStatusDraft => 'Draft';
+
+  @override
+  String get billingStatusSent => 'Sent';
+
+  @override
+  String get billingStatusPaid => 'Paid';
+
+  @override
+  String get billingStatusCancelled => 'Cancelled';
+
+  @override
+  String get billingNew => 'New request';
+
+  @override
+  String get billingSearchHint => 'Search by customer or number…';
+
+  @override
+  String get billingEmpty => 'No payment requests yet';
+
+  @override
+  String billingPeriodLine(String from, String to) {
+    return 'Period $from – $to';
+  }
+
+  @override
+  String billingDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String billingDueInDays(int n) {
+    return '$n days left';
+  }
+
+  @override
+  String billingOverdueDays(int n) {
+    return '$n days overdue';
+  }
+
+  @override
+  String get billingCustomer => 'Customer';
+
+  @override
+  String get billingCompanyOutside => 'Customer outside BossKin';
+
+  @override
+  String get billingCompanyPick => 'Company on BossKin';
+
+  @override
+  String get billingCustomerName => 'Customer name';
+
+  @override
+  String get billingTaxCode => 'Tax code';
+
+  @override
+  String get billingAddress => 'Address';
+
+  @override
+  String get billingIssueDate => 'Issue date';
+
+  @override
+  String get billingDueDate => 'Due date';
+
+  @override
+  String get billingPeriodFrom => 'Period from';
+
+  @override
+  String get billingPeriodTo => 'Period to';
+
+  @override
+  String get billingTaxPercent => 'VAT';
+
+  @override
+  String get billingLines => 'Services';
+
+  @override
+  String get billingAddLine => 'Add line';
+
+  @override
+  String get billingLineItem => 'Item';
+
+  @override
+  String get billingLineCustom => 'Other (type in)';
+
+  @override
+  String get billingLineName => 'Description';
+
+  @override
+  String get billingLineSeats => 'People';
+
+  @override
+  String get billingLineUnitPrice => 'Unit price';
+
+  @override
+  String get billingLineMonths => 'Months';
+
+  @override
+  String get billingLineAmount => 'Amount';
+
+  @override
+  String get billingSubtotal => 'Service fee (before tax)';
+
+  @override
+  String billingTax(int p) {
+    return 'VAT $p%';
+  }
+
+  @override
+  String get billingTotal => 'Total due';
+
+  @override
+  String get billingInWords => 'In words';
+
+  @override
+  String get billingNote => 'Note';
+
+  @override
+  String get billingEinvoice => 'E-invoice number';
+
+  @override
+  String get billingSend => 'Send';
+
+  @override
+  String get billingPay => 'Record payment';
+
+  @override
+  String get billingCancelRequest => 'Cancel request';
+
+  @override
+  String get billingPrint => 'Print / Save PDF';
+
+  @override
+  String get billingEditRequest => 'Edit request';
+
+  @override
+  String get billingDeleteRequest => 'Delete draft';
+
+  @override
+  String get billingConfirmSend =>
+      'Send the request and assign its number? It cannot be edited afterwards.';
+
+  @override
+  String get billingConfirmDelete => 'Delete this draft?';
+
+  @override
+  String get billingConfirmCancel => 'Cancel this request?';
+
+  @override
+  String get billingCancelReason => 'Reason';
+
+  @override
+  String get billingPaidAt => 'Payment date';
+
+  @override
+  String get billingPaidAmount => 'Amount received';
+
+  @override
+  String get billingPayMethod => 'Method';
+
+  @override
+  String get billingMethodTransfer => 'Bank transfer';
+
+  @override
+  String get billingMethodCash => 'Cash';
+
+  @override
+  String get billingMethodEwallet => 'E-wallet';
+
+  @override
+  String get billingMethodOther => 'Other';
+
+  @override
+  String get billingPayNote => 'Payment note';
+
+  @override
+  String billingPaidOn(String date) {
+    return 'Paid on $date';
+  }
+
+  @override
+  String get billingSavedNote => 'Saved';
+
+  @override
+  String billingPlanSeats(int n) {
+    return '$n people';
+  }
+
+  @override
+  String billingPlanMonthly(String amount) {
+    return '$amount / month';
+  }
+
+  @override
+  String get billingPlanNone => 'No plan yet';
+
+  @override
+  String get billingPlanEdit => 'Set plan';
+
+  @override
+  String billingPlanTrialUntil(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
+  String get billingPlanActive => 'In use';
+
+  @override
+  String billingPlanEndsIn(int n) {
+    return '$n days left';
+  }
+
+  @override
+  String billingPlanEnded(int n) {
+    return 'Ended $n days ago';
+  }
+
+  @override
+  String get billingPlanSeatsField => 'People';
+
+  @override
+  String get billingPlanItems => 'Services in the plan';
+
+  @override
+  String get billingPlanMonths => 'Months';
+
+  @override
+  String get billingPlanSearchHint => 'Search company…';
+
+  @override
+  String get billingPriceAdd => 'Add price item';
+
+  @override
+  String get billingPriceEdit => 'Edit price item';
+
+  @override
+  String get billingPriceCode => 'Code';
+
+  @override
+  String get billingPriceName => 'Item name';
+
+  @override
+  String get billingPriceUnit => 'Unit price (VND / person / month)';
+
+  @override
+  String get billingPriceActive => 'Active';
+
+  @override
+  String get billingPriceEmpty => 'No price items yet';
+
+  @override
+  String get billingPriceInactive => 'Inactive';
 }

@@ -8586,4 +8586,287 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActDemoDataClear => 'Xóa dữ liệu mẫu';
+
+  @override
+  String get adminTabBilling => 'Đề nghị thanh toán';
+
+  @override
+  String get billingViewRequests => 'Phiếu';
+
+  @override
+  String get billingViewPlans => 'Gói công ty';
+
+  @override
+  String get billingViewPrices => 'Bảng giá';
+
+  @override
+  String get billingSumOutstanding => 'Cần thu';
+
+  @override
+  String get billingSumOverdue => 'Quá hạn';
+
+  @override
+  String get billingSumPaid => 'Đã thu';
+
+  @override
+  String get billingSumDraft => 'Nháp';
+
+  @override
+  String billingCount(int n) {
+    return '$n phiếu';
+  }
+
+  @override
+  String get billingStatusDraft => 'Nháp';
+
+  @override
+  String get billingStatusSent => 'Đã gửi';
+
+  @override
+  String get billingStatusPaid => 'Đã thu';
+
+  @override
+  String get billingStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get billingNew => 'Lập phiếu';
+
+  @override
+  String get billingSearchHint => 'Tìm theo khách, số phiếu…';
+
+  @override
+  String get billingEmpty => 'Chưa có phiếu nào';
+
+  @override
+  String billingPeriodLine(String from, String to) {
+    return 'Kỳ $from – $to';
+  }
+
+  @override
+  String billingDueOn(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String billingDueInDays(int n) {
+    return 'còn $n ngày';
+  }
+
+  @override
+  String billingOverdueDays(int n) {
+    return 'quá $n ngày';
+  }
+
+  @override
+  String get billingCustomer => 'Khách hàng';
+
+  @override
+  String get billingCompanyOutside => 'Khách ngoài BossKin';
+
+  @override
+  String get billingCompanyPick => 'Công ty trên BossKin';
+
+  @override
+  String get billingCustomerName => 'Tên khách hàng';
+
+  @override
+  String get billingTaxCode => 'Mã số thuế';
+
+  @override
+  String get billingAddress => 'Địa chỉ';
+
+  @override
+  String get billingIssueDate => 'Ngày lập';
+
+  @override
+  String get billingDueDate => 'Hạn thanh toán';
+
+  @override
+  String get billingPeriodFrom => 'Kỳ từ';
+
+  @override
+  String get billingPeriodTo => 'Kỳ đến';
+
+  @override
+  String get billingTaxPercent => 'Thuế GTGT';
+
+  @override
+  String get billingLines => 'Dịch vụ';
+
+  @override
+  String get billingAddLine => 'Thêm dòng';
+
+  @override
+  String get billingLineItem => 'Mục';
+
+  @override
+  String get billingLineCustom => 'Khác (nhập tay)';
+
+  @override
+  String get billingLineName => 'Nội dung';
+
+  @override
+  String get billingLineSeats => 'Số người';
+
+  @override
+  String get billingLineUnitPrice => 'Đơn giá';
+
+  @override
+  String get billingLineMonths => 'Số tháng';
+
+  @override
+  String get billingLineAmount => 'Thành tiền';
+
+  @override
+  String get billingSubtotal => 'Tiền dịch vụ (trước thuế)';
+
+  @override
+  String billingTax(int p) {
+    return 'Thuế GTGT $p%';
+  }
+
+  @override
+  String get billingTotal => 'Tổng thanh toán';
+
+  @override
+  String get billingInWords => 'Bằng chữ';
+
+  @override
+  String get billingNote => 'Ghi chú';
+
+  @override
+  String get billingEinvoice => 'Số hoá đơn điện tử';
+
+  @override
+  String get billingSend => 'Gửi';
+
+  @override
+  String get billingPay => 'Ghi nhận thu';
+
+  @override
+  String get billingCancelRequest => 'Huỷ phiếu';
+
+  @override
+  String get billingPrint => 'In / Lưu PDF';
+
+  @override
+  String get billingEditRequest => 'Sửa phiếu';
+
+  @override
+  String get billingDeleteRequest => 'Xoá nháp';
+
+  @override
+  String get billingConfirmSend =>
+      'Gửi phiếu và cấp số? Gửi rồi không sửa được nữa.';
+
+  @override
+  String get billingConfirmDelete => 'Xoá phiếu nháp này?';
+
+  @override
+  String get billingConfirmCancel => 'Huỷ phiếu này?';
+
+  @override
+  String get billingCancelReason => 'Lý do huỷ';
+
+  @override
+  String get billingPaidAt => 'Ngày thu';
+
+  @override
+  String get billingPaidAmount => 'Số tiền thu';
+
+  @override
+  String get billingPayMethod => 'Hình thức';
+
+  @override
+  String get billingMethodTransfer => 'Chuyển khoản';
+
+  @override
+  String get billingMethodCash => 'Tiền mặt';
+
+  @override
+  String get billingMethodEwallet => 'Ví điện tử';
+
+  @override
+  String get billingMethodOther => 'Khác';
+
+  @override
+  String get billingPayNote => 'Ghi chú thanh toán';
+
+  @override
+  String billingPaidOn(String date) {
+    return 'Đã thu ngày $date';
+  }
+
+  @override
+  String get billingSavedNote => 'Đã lưu';
+
+  @override
+  String billingPlanSeats(int n) {
+    return '$n người';
+  }
+
+  @override
+  String billingPlanMonthly(String amount) {
+    return '$amount / tháng';
+  }
+
+  @override
+  String get billingPlanNone => 'Chưa khai gói';
+
+  @override
+  String get billingPlanEdit => 'Khai báo gói';
+
+  @override
+  String billingPlanTrialUntil(String date) {
+    return 'Dùng thử đến $date';
+  }
+
+  @override
+  String get billingPlanActive => 'Đang sử dụng';
+
+  @override
+  String billingPlanEndsIn(int n) {
+    return 'Còn $n ngày';
+  }
+
+  @override
+  String billingPlanEnded(int n) {
+    return 'Quá kỳ $n ngày';
+  }
+
+  @override
+  String get billingPlanSeatsField => 'Số người';
+
+  @override
+  String get billingPlanItems => 'Dịch vụ trong gói';
+
+  @override
+  String get billingPlanMonths => 'Số tháng';
+
+  @override
+  String get billingPlanSearchHint => 'Tìm công ty…';
+
+  @override
+  String get billingPriceAdd => 'Thêm mục giá';
+
+  @override
+  String get billingPriceEdit => 'Sửa mục giá';
+
+  @override
+  String get billingPriceCode => 'Mã';
+
+  @override
+  String get billingPriceName => 'Tên mục';
+
+  @override
+  String get billingPriceUnit => 'Đơn giá (đ / người / tháng)';
+
+  @override
+  String get billingPriceActive => 'Đang dùng';
+
+  @override
+  String get billingPriceEmpty => 'Chưa có mục giá';
+
+  @override
+  String get billingPriceInactive => 'Ngừng dùng';
 }

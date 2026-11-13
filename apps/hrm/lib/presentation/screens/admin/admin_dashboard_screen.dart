@@ -19,6 +19,7 @@ import 'package:bosskin_core/core/config/server_config.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import 'package:bosskin_core/presentation/widgets/date_field.dart';
 import 'trial_requests_tab.dart';
+import 'billing/billing_tab.dart';
 import 'system_admins_tab.dart';
 import 'tax_policies_tab.dart';
 import 'holiday_templates_tab.dart';
@@ -60,7 +61,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final now = companyNow();
     _selectedYear  = now.year;
     _selectedMonth = now.month;
-    _tabCtrl = TabController(length: 7, vsync: this);
+    _tabCtrl = TabController(length: 8, vsync: this);
     _dio = Dio(BaseOptions(
       baseUrl: ServerConfig.adminUrl,
       connectTimeout: const Duration(seconds: 30),
@@ -636,6 +637,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               ),
               text: s.adminTabTrialRequests,
             ),
+            Tab(icon: const Icon(Icons.request_quote_outlined, size: 18), text: s.adminTabBilling),
             Tab(icon: const Icon(Icons.admin_panel_settings_outlined, size: 18), text: s.adminTabSystemAdmins),
             Tab(icon: const Icon(Icons.receipt_long_outlined, size: 18), text: s.adminTabTaxPolicies),
             Tab(icon: const Icon(Icons.event_outlined, size: 18), text: s.adminTabHolidays),
@@ -663,6 +665,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           _buildOverviewTab(),
           _buildCompaniesTab(),
           TrialRequestsTab(dio: _dio, onChanged: _loadNewTrials),
+          BillingTab(dio: _dio),
           SystemAdminsTab(dio: _dio),
           TaxPoliciesTab(dio: _dio),
           HolidayTemplatesTab(dio: _dio),
