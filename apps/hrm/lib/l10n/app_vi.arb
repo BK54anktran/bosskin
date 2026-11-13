@@ -4267,5 +4267,178 @@
   "uiNotifCheckOutFailed": "Không thể check-out",
   "createCompanySampleData": "Tạo dữ liệu mẫu",
   "auditActDemoDataSeed": "Thêm dữ liệu mẫu",
-  "auditActDemoDataClear": "Xóa dữ liệu mẫu"
+  "auditActDemoDataClear": "Xóa dữ liệu mẫu",
+  "adminTabBilling": "Đề nghị thanh toán",
+  "billingViewRequests": "Phiếu",
+  "billingViewPlans": "Gói công ty",
+  "billingViewPrices": "Bảng giá",
+  "billingSumOutstanding": "Cần thu",
+  "billingSumOverdue": "Quá hạn",
+  "billingSumPaid": "Đã thu",
+  "billingSumDraft": "Nháp",
+  "billingCount": "{n} phiếu",
+  "@billingCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "billingStatusDraft": "Nháp",
+  "billingStatusSent": "Đã gửi",
+  "billingStatusPaid": "Đã thu",
+  "billingStatusCancelled": "Đã huỷ",
+  "billingNew": "Lập phiếu",
+  "billingSearchHint": "Tìm theo khách, số phiếu…",
+  "billingEmpty": "Chưa có phiếu nào",
+  "billingPeriodLine": "Kỳ {from} – {to}",
+  "@billingPeriodLine": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDueOn": "Hạn {date}",
+  "@billingDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingDueInDays": "còn {n} ngày",
+  "@billingDueInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "billingOverdueDays": "quá {n} ngày",
+  "@billingOverdueDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "billingCustomer": "Khách hàng",
+  "billingCompanyOutside": "Khách ngoài BossKin",
+  "billingCompanyPick": "Công ty trên BossKin",
+  "billingCustomerName": "Tên khách hàng",
+  "billingTaxCode": "Mã số thuế",
+  "billingAddress": "Địa chỉ",
+  "billingIssueDate": "Ngày lập",
+  "billingDueDate": "Hạn thanh toán",
+  "billingPeriodFrom": "Kỳ từ",
+  "billingPeriodTo": "Kỳ đến",
+  "billingTaxPercent": "Thuế GTGT",
+  "billingLines": "Dịch vụ",
+  "billingAddLine": "Thêm dòng",
+  "billingLineItem": "Mục",
+  "billingLineCustom": "Khác (nhập tay)",
+  "billingLineName": "Nội dung",
+  "billingLineSeats": "Số người",
+  "billingLineUnitPrice": "Đơn giá",
+  "billingLineMonths": "Số tháng",
+  "billingLineAmount": "Thành tiền",
+  "billingSubtotal": "Tiền dịch vụ (trước thuế)",
+  "billingTax": "Thuế GTGT {p}%",
+  "@billingTax": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  },
+  "billingTotal": "Tổng thanh toán",
+  "billingInWords": "Bằng chữ",
+  "billingNote": "Ghi chú",
+  "billingEinvoice": "Số hoá đơn điện tử",
+  "billingSend": "Gửi",
+  "billingPay": "Ghi nhận thu",
+  "billingCancelRequest": "Huỷ phiếu",
+  "billingPrint": "In / Lưu PDF",
+  "billingEditRequest": "Sửa phiếu",
+  "billingDeleteRequest": "Xoá nháp",
+  "billingConfirmSend": "Gửi phiếu và cấp số? Gửi rồi không sửa được nữa.",
+  "billingConfirmDelete": "Xoá phiếu nháp này?",
+  "billingConfirmCancel": "Huỷ phiếu này?",
+  "billingCancelReason": "Lý do huỷ",
+  "billingPaidAt": "Ngày thu",
+  "billingPaidAmount": "Số tiền thu",
+  "billingPayMethod": "Hình thức",
+  "billingMethodTransfer": "Chuyển khoản",
+  "billingMethodCash": "Tiền mặt",
+  "billingMethodEwallet": "Ví điện tử",
+  "billingMethodOther": "Khác",
+  "billingPayNote": "Ghi chú thanh toán",
+  "billingPaidOn": "Đã thu ngày {date}",
+  "@billingPaidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingSavedNote": "Đã lưu",
+  "billingPlanSeats": "{n} người",
+  "@billingPlanSeats": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "billingPlanMonthly": "{amount} / tháng",
+  "@billingPlanMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPlanNone": "Chưa khai gói",
+  "billingPlanEdit": "Khai báo gói",
+  "billingPlanTrialUntil": "Dùng thử đến {date}",
+  "@billingPlanTrialUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billingPlanActive": "Đang sử dụng",
+  "billingPlanEndsIn": "Còn {n} ngày",
+  "@billingPlanEndsIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "billingPlanEnded": "Quá kỳ {n} ngày",
+  "@billingPlanEnded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "billingPlanSeatsField": "Số người",
+  "billingPlanItems": "Dịch vụ trong gói",
+  "billingPlanMonths": "Số tháng",
+  "billingPlanSearchHint": "Tìm công ty…",
+  "billingPriceAdd": "Thêm mục giá",
+  "billingPriceEdit": "Sửa mục giá",
+  "billingPriceCode": "Mã",
+  "billingPriceName": "Tên mục",
+  "billingPriceUnit": "Đơn giá (đ / người / tháng)",
+  "billingPriceActive": "Đang dùng",
+  "billingPriceEmpty": "Chưa có mục giá",
+  "billingPriceInactive": "Ngừng dùng"
 }
