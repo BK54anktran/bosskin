@@ -14,6 +14,12 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public class MutableClock extends Clock {
 
+    /**
+     * Thử trước tương lai: {@code -Dit.clock.plusDays=60} đẩy "hôm nay" của nghiệp vụ lên 60 ngày khi test không tự đặt giờ —
+     * để tìm test viết cứng ngày sẽ hỏng khi thời gian trôi. Mặc định 0 (giờ thật).
+     */
+    private static final java.time.Duration SHIFT = java.time.Duration.ofDays(Long.getLong("it.clock.plusDays", 0L));
+
     private final AtomicReference<Instant> fixed = new AtomicReference<>();
 
     public void set(LocalDateTime vietnamTime) {
@@ -28,6 +34,6 @@ public class MutableClock extends Clock {
     @Override public Clock withZone(ZoneId zone) { return Clock.fixed(instant(), zone); }
     @Override public Instant instant() {
         Instant f = fixed.get();
-        return f != null ? f : Instant.now();
+        return f != null ? f : Instant.now().plus(SHIFT);
     }
 }
