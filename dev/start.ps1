@@ -5,7 +5,7 @@
     .\dev\start.ps1 frontend      # chỉ frontend (http://localhost:3000)
     .\dev\start.ps1 landing       # chỉ trang giới thiệu (http://localhost:8099, landing\)
   Backend: đóng gói (mvn package -DskipTests) rồi chạy jar app\target\bosskin-1.0.0.jar từ backend\ (đọc backend\.env). Cần MySQL ở localhost:3306.
-  Frontend: flutter run -d web-server (bản debug, có ô đổi server), API_HOST=http://localhost:8080.
+  Frontend: flutter run -d web-server --release (bản release: tải vài tệp nên mở nhanh; không hot reload, sửa Dart thì dừng + bật lại; dựng lần đầu 3–6 phút), API_HOST=http://localhost:8080.
 #>
 param([ValidateSet('all','backend','frontend','landing')][string]$Target = 'all',
       [switch]$ResetDb)   # -ResetDb: xoá sạch DB dev và migrate lại (dùng qua dev\reset-db.cmd)
@@ -36,7 +36,7 @@ function Start-Frontend {
   $owner = Get-PortOwner 3000
   if ($owner) { throw "Cổng 3000 đang bị tiến trình $owner chiếm. Dừng nó hoặc chạy .\dev\stop.ps1 -Force" }
   $log = Join-Path $LogDir 'frontend.log'; $err = Join-Path $LogDir 'frontend.err.log'
-  $flutterArgs = 'run -d web-server --web-port=3000 --web-hostname=localhost --dart-define=API_HOST=http://localhost:8080'
+  $flutterArgs = 'run -d web-server --release --web-port=3000 --web-hostname=localhost --dart-define=API_HOST=http://localhost:8080'
   if (Get-Command flutter -ErrorAction SilentlyContinue) {
     $mode = 'windows'
     $p = Start-Detached "flutter $flutterArgs" $Services.frontend.Dir $log $err
@@ -48,9 +48,9 @@ function Start-Frontend {
   } else { throw 'Không tìm thấy flutter (Windows PATH hay WSL)' }
   Set-Content (Get-PidFile 'frontend') $p.Id
   Set-Content (Join-Path $RunDir 'frontend.mode') $mode
-  Write-Host "frontend: đang biên dịch (PID $($p.Id)), log: dev\logs\frontend.log"
-  if (Wait-Port 3000 300 $p.Id) { Write-Host 'frontend: SẴN SÀNG  http://localhost:3000' }
-  else { Write-Warning 'frontend: KHÔNG khởi động được (thoát sớm hoặc quá 5 phút)'; Show-LogTail 'frontend' }
+  Write-Host "frontend: đang biên dịch bản release (PID $($p.Id), lần đầu 3–6 phút), log: dev\logs\frontend.log"
+  if (Wait-Port 3000 600 $p.Id) { Write-Host 'frontend: SẴN SÀNG  http://localhost:3000' }
+  else { Write-Warning 'frontend: KHÔNG khởi động được (thoát sớm hoặc quá 10 phút)'; Show-LogTail 'frontend' }
 }
 
 function Start-Landing {

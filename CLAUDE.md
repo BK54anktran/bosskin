@@ -102,7 +102,7 @@
   Runner còn sống nếu `dev/run/runner.alive` được cập nhật trong vài giây. Runner KHÔNG có lệnh reset-db.
 - Runner chưa bật: nhờ chủ dự án bật; chỉ khi họ đồng ý mới dùng điều khiển máy tính (double-click `.cmd` trong File Explorer).
   Kiểm tra trang bằng built-in browser (`http://localhost:3000`).
-  Backend cổng 8080 (đọc `backend/.env`, cần MySQL localhost:3306), frontend web debug cổng 3000.
+  Backend cổng 8080 (đọc `backend/.env`, cần MySQL localhost:3306), frontend web cổng 3000 (từ 13/11/2026 `dev\start` chạy bản `--release`: mở nhanh, không hot reload, sửa Dart thì dừng + bật lại frontend, dựng lần đầu 3–6 phút).
 - Claude khởi động bằng cách chạy `dev\start.cmd` trên máy Windows của chủ dự án (điều khiển máy tính),
   theo dõi qua `dev/logs/*.log` (đọc được từ thư mục repo), báo URL khi sẵn sàng, tự xử lý lỗi khởi động
   (đọc log → sửa code/config → khởi động lại), và dừng bằng `dev\stop.cmd` khi xong hoặc khi được yêu cầu.
