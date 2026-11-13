@@ -38,6 +38,12 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
           AND c.trialExpiresAt IN :dates""")
     java.util.List<Company> findTrialExpiringOn(@org.springframework.data.repository.query.Param("dates") java.util.Collection<java.time.LocalDate> dates);
 
+    /** V79: công ty đang sử dụng có ngày sử dụng đến rơi vào một trong các ngày (nhắc sắp đến hạn). */
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT c FROM Company c WHERE c.active = true AND c.purgedAt IS NULL AND c.plan = com.bosskin.entity.Company.Plan.ACTIVE
+          AND c.activeUntil IN :dates""")
+    java.util.List<Company> findActiveUntilOn(@org.springframework.data.repository.query.Param("dates") java.util.Collection<java.time.LocalDate> dates);
+
     boolean existsBySignupEmailIgnoreCase(String signupEmail);
     java.util.Optional<Company> findBySignupEmailIgnoreCase(String signupEmail);
 

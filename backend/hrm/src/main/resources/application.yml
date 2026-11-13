@@ -90,6 +90,9 @@ app:
     # Nhắc lịch dùng thử (mốc 20 / 10 / 3 / 1 ngày): chạy 10:00 giờ VN; reminder-cron để đổi giờ khi thử, reminder-catchup=false tắt chạy bù lúc khởi động
     reminder-cron: ${TRIAL_REMINDER_CRON:0 0 10 * * *}
     reminder-catchup: ${TRIAL_REMINDER_CATCHUP:true}
+  active:
+    # Nhắc công ty đang sử dụng còn 3 ngày đến hạn (active_until): 10:05 giờ VN
+    reminder-cron: ${ACTIVE_REMINDER_CRON:0 5 10 * * *}
   mail:
     from: ${SMTP_FROM:}
   # Kênh thông báo cho quản trị viên (khung dùng chung: email, Discord, sau này kênh khác). Xem NotifyService.
