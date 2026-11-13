@@ -158,6 +158,7 @@ class PaymentRequestTest extends IntegrationTest {
         // thu: sai số tiền / ngày tương lai bị từ chối
         assertThat(api.post(t, B + "/requests/" + id + "/pay", Map.of("paidAmount", 1)).status()).isEqualTo(409);
         assertThat(api.post(t, B + "/requests/" + id + "/pay", Map.of("paidAt", LocalDate.now().plusDays(3).toString())).status()).isEqualTo(400);
+        assertThat(api.post(t, B + "/requests/" + id + "/pay", Map.of("paidAt", LocalDate.now().minusDays(2).toString())).status()).isEqualTo(400);   // trước ngày lập phiếu
         var paid = api.post(t, B + "/requests/" + id + "/pay", Map.of("paymentMethod", "Chuyển khoản", "paymentNote", "VCB")).expectOk();
         assertThat(paid.text("status")).isEqualTo("PAID");
         assertThat(paid.body().get("paidAmount").asLong()).isEqualTo(496_800);
@@ -197,6 +198,10 @@ class PaymentRequestTest extends IntegrationTest {
         late.put("dueDate", "2026-11-01");
         assertThat(api.post(t, B + "/requests", late).status()).isEqualTo(400);
         Map<String, Object> many = req("A", null, 1, 1000, 1, 0);
+        // tổng quá lớn không đọc thành chữ được → 400 chứ không phải 500
+        Map<String, Object> huge = req("A", null, 100_000, 100_000_000L, 120, 10);
+        huge.put("lines", Collections.nCopies(30, Map.of("name", "d", "seats", 100_000, "unitPrice", 100_000_000L, "months", 120)));
+        assertThat(api.post(t, B + "/requests", huge).status()).isEqualTo(400);
         many.put("lines", Collections.nCopies(31, Map.of("name", "d", "seats", 1, "unitPrice", 1, "months", 1)));
         assertThat(api.post(t, B + "/requests", many).status()).isEqualTo(400);
     }

@@ -41,4 +41,11 @@ class BillingMathTest {
         assertThatThrownBy(() -> BillingMath.lineAmount(BillingMath.MAX_SEATS + 1, 1000, 1)).hasMessageContaining("line_invalid");
         assertThatThrownBy(() -> BillingMath.lineAmount(1, BillingMath.MAX_UNIT_PRICE + 1, 1)).hasMessageContaining("line_invalid");
     }
+
+    @Test
+    void totalMustBeReadableInWords() {
+        long big = BillingMath.lineAmount(BillingMath.MAX_SEATS, BillingMath.MAX_UNIT_PRICE, BillingMath.MAX_MONTHS);   // 1,2e18
+        assertThatThrownBy(() -> BillingMath.totals(List.of(big), 0)).hasMessageContaining("line_invalid");
+        assertThat(BillingMath.totals(List.of(VnMoneyWords.MAX), 0).total()).isEqualTo(VnMoneyWords.MAX);
+    }
 }
