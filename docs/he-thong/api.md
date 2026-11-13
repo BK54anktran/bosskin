@@ -2,12 +2,13 @@
 
 # Danh sách API
 
-61 controller, 450 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+62 controller, 468 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
 | [AuditLogController](#auditlogcontroller) | `/` | 2 |
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
+| [AdminBillingController](#adminbillingcontroller) | `/admin/billing` | 18 |
 | [AccountController](#accountcontroller) | `/api/v1/profile` | 1 |
 | [AdminDemoDataController](#admindemodatacontroller) | `/admin/companies/{companyId}/demo-data` | 4 |
 | [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
@@ -85,6 +86,31 @@
 |---|---|---|---|
 | GET | `/api/v1/login-events` | AUDIT_VIEW | `companyEvents` |
 | GET | `/admin/login-events` | SYSTEM_ADMIN | `systemEvents` |
+
+## AdminBillingController
+
+`backend/core/src/main/java/com/bosskin/billing/AdminBillingController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/billing/items` | SYSTEM_ADMIN | `items` |
+| POST | `/admin/billing/items` | SYSTEM_ADMIN | `createItem` |
+| PUT | `/admin/billing/items/{id}` | SYSTEM_ADMIN | `updateItem` |
+| GET | `/admin/billing/subscriptions` | SYSTEM_ADMIN | `subscriptions` |
+| GET | `/admin/billing/subscriptions/{companyId}` | SYSTEM_ADMIN | `subscription` |
+| PUT | `/admin/billing/subscriptions/{companyId}` | SYSTEM_ADMIN | `putSubscription` |
+| GET | `/admin/billing/summary` | SYSTEM_ADMIN | `summary` |
+| GET | `/admin/billing/requests` | SYSTEM_ADMIN | `requests` |
+| GET | `/admin/billing/requests/{id}` | SYSTEM_ADMIN | `request` |
+| POST | `/admin/billing/requests` | SYSTEM_ADMIN | `create` |
+| POST | `/admin/billing/requests/from-subscription/{companyId}` | SYSTEM_ADMIN | `fromSubscription` |
+| PUT | `/admin/billing/requests/{id}` | SYSTEM_ADMIN | `update` |
+| DELETE | `/admin/billing/requests/{id}` | SYSTEM_ADMIN | `delete` |
+| POST | `/admin/billing/requests/{id}/send` | SYSTEM_ADMIN | `send` |
+| POST | `/admin/billing/requests/{id}/pay` | SYSTEM_ADMIN | `pay` |
+| POST | `/admin/billing/requests/{id}/cancel` | SYSTEM_ADMIN | `cancel` |
+| PATCH | `/admin/billing/requests/{id}/note` | SYSTEM_ADMIN | `note` |
+| GET | `/admin/billing/requests/{id}/print` | SYSTEM_ADMIN | `print` |
 
 ## AccountController
 
