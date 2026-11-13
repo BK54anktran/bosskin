@@ -63,6 +63,20 @@ public abstract class IntegrationTest {
         clock.reset();
     }
 
+    @Autowired
+    private org.springframework.context.ApplicationContext testContext;
+
+    /**
+     * Một lượt chạy có NHIỀU Spring context (lớp test có @TestPropertySource / @Import riêng). Vài lớp tiện ích giữ bean ở biến
+     * static (bean của context tạo SAU CÙNG); test của context khác sẽ tra dữ liệu qua phiên JPA của context kia →
+     * thực thể rời phiên, {@code LazyInitializationException} tuỳ thứ tự chạy. Gắn lại về context của test đang chạy.
+     */
+    @org.junit.jupiter.api.BeforeEach
+    void rebindStaticHolders() {
+        new com.bosskin.core.UserEmployees(testContext.getBean(com.bosskin.repository.EmployeeRepository.class));
+        new com.bosskin.core.HrmCompany(testContext.getBean(com.bosskin.repository.HrmCompanySettingsRepository.class));
+    }
+
     @org.springframework.boot.test.context.TestConfiguration
     static class TestClockConfig {
         @org.springframework.context.annotation.Bean
