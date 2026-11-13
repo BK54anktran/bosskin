@@ -4411,5 +4411,6 @@
   "billingPriceUnit": "Unit price (VND / person / month)",
   "billingPriceActive": "Active",
   "billingPriceEmpty": "No price items yet",
-  "billingPriceInactive": "Inactive"
+  "billingPriceInactive": "Inactive",
+  "companyActiveUntil": "Active until"
 }
