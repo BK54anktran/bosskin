@@ -8,10 +8,10 @@
    (`Co-Authored-By`, `Claude-Session`...). Production (khi có) vẫn phải hỏi trước.
    Push từ thư mục repo trên máy chủ dự án (D:\bosskin): git ở đó đã có token qua
    `credential.helper store --file=.git/.git-credentials` (file trong `.git`, không commit).
-1b. **Hai nhánh: `dev` và `main` (chủ dự án đặt 24/10/2026).** `dev` song song với `main`, chủ dự án chạy `dev` ở máy local để thử.
-   Mọi thay đổi **luôn vào `dev` trước**, chủ dự án thử xong đồng ý mới gộp `dev` → `main` (không đẩy thẳng lên `main`; riêng sửa lỗi khẩn do chủ dự án yêu cầu rõ thì vẫn vào `dev` trước rồi gộp ngay).
-   "Triển khai trên dev" = đẩy lên nhánh `dev` (CI chạy theo `dev`), **không** redeploy Vibe Host (API / Web / Home chỉ lấy từ `main`, theo quy tắc 2b, 2c). Khi chủ dự án nói gộp / lên main: `git checkout main && git merge --no-ff dev` rồi đẩy.
-   Chung migration: số `V{n}` của `dev` và `main` phải nối tiếp nhau — gộp xong phải kiểm tra không trùng số.
+1b. **Nhánh làm việc `dev` (chủ dự án đặt 24/10/2026; sửa 13/11/2026).** `dev` song song với `main`, chủ dự án chạy `dev` ở máy local để thử.
+   Mọi thay đổi **luôn vào `dev` trước**; muốn lên `main` thì **luôn qua `release` trước** theo quy tắc 1c (không đẩy thẳng lên `main`, không gộp nguyên `dev` vào `release` / `main`; sửa lỗi khẩn do chủ dự án yêu cầu rõ cũng vào `dev` trước, rồi cherry-pick qua `release` → `main` đúng các commit đó).
+   "Triển khai trên dev" = đẩy lên nhánh `dev` (CI chạy theo `dev`), **không** redeploy Vibe Host (API / Web / Home chỉ lấy từ `main`, theo quy tắc 2b, 2c).
+   Chung migration: số `V{n}` của `dev`, `release` và `main` phải nối tiếp nhau — chọn commit xong phải kiểm tra không trùng số.
 1c. **Nhánh `release` (chủ dự án đặt 27/10/2026): `dev` → `release` → `main`, chọn từng chức năng.** `release` là chặng giữa `dev` và `main`. Khi chủ dự án nói "lên chức năng X", **chỉ lấy đúng chức năng X** từ `dev` sang `release`
    (chọn đúng các commit của chức năng đó — `git cherry-pick`, không merge cả `dev`), cho chủ dự án thử trên `release`, rồi mới đưa đúng các commit đó từ `release` sang `main`. Không gộp toàn bộ `dev` vào `release` / `main`.
    Chức năng lẫn commit khác (migration, l10n, tài liệu sinh tự động…): kiểm tra phụ thuộc trước khi chọn, nêu rõ cho chủ dự án những gì kéo theo; số migration `V{n}` phải nối tiếp nhau giữa các nhánh; tài liệu sinh lại (`docs/he-thong/*`) sinh lại trên nhánh đích sau khi chọn. Triển khai (quy tắc 2b, 2c) vẫn chỉ từ `main`.
