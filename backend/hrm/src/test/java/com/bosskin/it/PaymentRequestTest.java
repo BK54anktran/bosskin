@@ -253,6 +253,36 @@ class PaymentRequestTest extends IntegrationTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE company_id = ? AND action = 'COMPANY_PLAN'", Long.class, c.id)).isEqualTo(1L);
         var s = api.get(t, B + "/subscriptions/" + c.id).expectOk();
         assertThat(s.text("periodTo")).isEqualTo("2026-12-21");          // kéo dài đúng kỳ của phiếu
+        assertThat(jdbc.queryForObject("SELECT active_until FROM companies WHERE id = ?", java.sql.Date.class, c.id).toString()).isEqualTo("2026-12-21");
+    }
+
+    @Test
+    @DisplayName("Công ty đang sử dụng: ngày sử dụng đến sửa tay được (và xoá được); thu phiếu có kỳ muộn hơn thì kéo dài, kỳ sớm hơn không lùi ngày đã có; dùng thử không giữ ngày này")
+    void activeUntilFollowsPayments() {
+        String t = sys();
+        var c = fixture.newCompany();
+        api.put(t, "/admin/companies/" + c.id, Map.of("plan", "ACTIVE", "activeUntil", "2027-01-31", "activeUntilSet", true)).expectOk();
+        assertThat(jdbc.queryForObject("SELECT active_until FROM companies WHERE id = ?", java.sql.Date.class, c.id).toString()).isEqualTo("2027-01-31");
+        assertThat(api.get(t, "/admin/companies/" + c.id).expectOk().text("activeUntil")).isEqualTo("2027-01-31");
+
+        Prices p = prices(t);
+        plan(t, c.id, p, 3, "2026-11-01", "2026-12-01");                 // phiếu kỳ 01/11 – 01/12 (sớm hơn 31/01/2027)
+        long early = api.post(t, B + "/requests/from-subscription/" + c.id, Map.of("months", 1)).expectOk().id();
+        api.post(t, B + "/requests/" + early + "/send", Map.of()).expectOk();
+        api.post(t, B + "/requests/" + early + "/pay", Map.of()).expectOk();
+        assertThat(jdbc.queryForObject("SELECT active_until FROM companies WHERE id = ?", java.sql.Date.class, c.id).toString()).isEqualTo("2027-01-31");
+
+        plan(t, c.id, p, 3, "2027-02-01", "2027-02-01");                 // phiếu kỳ 01/02 – 01/03 (muộn hơn)
+        long late = api.post(t, B + "/requests/from-subscription/" + c.id, Map.of("months", 1)).expectOk().id();
+        api.post(t, B + "/requests/" + late + "/send", Map.of()).expectOk();
+        api.post(t, B + "/requests/" + late + "/pay", Map.of()).expectOk();
+        assertThat(jdbc.queryForObject("SELECT active_until FROM companies WHERE id = ?", java.sql.Date.class, c.id).toString()).isEqualTo("2027-03-01");
+
+        api.put(t, "/admin/companies/" + c.id, Map.of("plan", "ACTIVE", "activeUntilSet", true)).expectOk();   // gửi null = xoá ngày
+        assertThat(jdbc.queryForObject("SELECT active_until FROM companies WHERE id = ?", java.sql.Date.class, c.id)).isNull();
+
+        api.put(t, "/admin/companies/" + c.id, Map.of("plan", "TRIAL")).expectOk();                           // chuyển dùng thử → bỏ ngày sử dụng đến
+        assertThat(jdbc.queryForObject("SELECT active_until FROM companies WHERE id = ?", java.sql.Date.class, c.id)).isNull();
     }
 
     @Test

@@ -333,9 +333,16 @@ public class BillingService {
         if (r.getCompanyRefId() == null) return;
         Company c = companies.findById(r.getCompanyRefId()).orElse(null);
         if (c == null || c.getPurgedAt() != null) return;
-        if (c.getPlan() == Company.Plan.TRIAL) {
+        java.time.LocalDate until = c.getActiveUntil();
+        boolean extend = r.getPeriodTo() != null && (c.getPlan() == Company.Plan.TRIAL || until == null || r.getPeriodTo().isAfter(until));
+        if (c.getPlan() == Company.Plan.TRIAL || extend) {
             UpdateCompanyRequest up = new UpdateCompanyRequest();
             up.setPlan(Company.Plan.ACTIVE);
+            if (r.getPeriodTo() != null) {                 // ngày sử dụng đến = hết kỳ của phiếu (không lùi ngày đã có)
+                boolean keep = c.getPlan() == Company.Plan.ACTIVE && until != null && !r.getPeriodTo().isAfter(until);
+                up.setActiveUntilSet(true);
+                up.setActiveUntil(keep ? until : r.getPeriodTo());
+            }
             companyService.update(c.getId(), up);        // ghi nhật ký COMPANY_PLAN như khi đổi tay
         }
         subscriptions.findByCompanyId(c.getId()).ifPresent(s -> {

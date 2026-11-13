@@ -38,3 +38,7 @@ Giao diện Flutter đã làm xong (13/11/2026, tab "Đề nghị thanh toán" �
 
 ## Test
 `PaymentRequestTest` (tích hợp: quyền, vòng đời, thu → công ty, đánh số song song, giữ phiếu khi xoá công ty, in an toàn, nhắc idempotent, lọc), `BillingMathTest`, `VnMoneyWordsTest`.
+
+
+## Ngày sử dụng đến (V79, 13/11/2026)
+Công ty "Đang sử dụng" có `companies.active_until` (chỉ theo dõi, hết ngày không khoá). System admin sửa ở hộp Sửa công ty; ghi nhận thu phiếu có kỳ thì đặt bằng ngày hết kỳ của phiếu (không lùi ngày đã có). Công ty dùng thử được thu phiếu → thành "Đang sử dụng" + ngày này. Chuyển về dùng thử thì xoá ngày.

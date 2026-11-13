@@ -197,17 +197,19 @@ public class CompanyService {
         if (req.getAddress()      != null) company.setAddress(req.getAddress());
         if (req.getPhone()        != null) company.setPhone(req.getPhone());
         if (req.getCompanyEmail() != null) company.setEmail(req.getCompanyEmail());
-        if (req.getPlan() != null || req.getTrialExpiresAt() != null) {
-            String before = company.getPlan() + (company.getTrialExpiresAt() == null ? "" : " " + company.getTrialExpiresAt());
+        if (req.getPlan() != null || req.getTrialExpiresAt() != null || req.isActiveUntilSet()) {
+            String before = planLabel(company);
             if (req.getPlan() == Company.Plan.ACTIVE) {
                 company.setPlan(Company.Plan.ACTIVE);
                 company.setTrialExpiresAt(null);
             } else if (req.getPlan() == Company.Plan.TRIAL || company.getPlan() == Company.Plan.TRIAL) {
                 company.setPlan(Company.Plan.TRIAL);
+                company.setActiveUntil(null);
                 if (req.getTrialExpiresAt() != null) company.setTrialExpiresAt(req.getTrialExpiresAt());
                 else if (company.getTrialExpiresAt() == null) company.setTrialExpiresAt(com.bosskin.core.CompanyZone.today().plusDays(TRIAL_DAYS));
             }
-            String after = company.getPlan() + (company.getTrialExpiresAt() == null ? "" : " " + company.getTrialExpiresAt());
+            if (req.isActiveUntilSet() && company.getPlan() == Company.Plan.ACTIVE) company.setActiveUntil(req.getActiveUntil());
+            String after = planLabel(company);
             if (!after.equals(before)) {
                 audit.log("COMPANY_PLAN").company(id).entity("COMPANY", id)
                     .summary(company.getCode() + ": " + before + " → " + after)
@@ -285,7 +287,7 @@ public class CompanyService {
             .id(c.getId()).name(c.getName()).code(c.getCode())
             .domain(c.getDomain()).currencyCode(c.getCurrencyCode()).timezone(c.getTimezone()).address(c.getAddress())
             .phone(c.getPhone()).email(c.getEmail())
-            .active(c.isActive()).plan(c.getPlan()).trialExpiresAt(c.getTrialExpiresAt())
+            .active(c.isActive()).plan(c.getPlan()).trialExpiresAt(c.getTrialExpiresAt()).activeUntil(c.getActiveUntil())
             .requireAdmin2fa(c.isRequireAdmin2fa())
             .extras(responseExtras(c.getId()))
             // Màn system admin hiện và lưu công tắc từng tính năng (không tính module) để bật lại module thì tính năng giữ nguyên
@@ -297,5 +299,11 @@ public class CompanyService {
             .adminEmail(adminEmail)
             .createdAt(c.getCreatedAt())
             .build();
+    }
+
+    /** Nhãn gói + ngày (cho nhật ký COMPANY_PLAN): TRIAL dùng trial_expires_at, ACTIVE dùng active_until. */
+    private static String planLabel(Company c) {
+        java.time.LocalDate d = c.getPlan() == Company.Plan.TRIAL ? c.getTrialExpiresAt() : c.getActiveUntil();
+        return c.getPlan() + (d == null ? "" : " " + d);
     }
 }

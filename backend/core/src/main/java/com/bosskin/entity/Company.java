@@ -56,6 +56,10 @@ public class Company extends BaseEntity {
     @Column(name = "trial_expires_at")
     private java.time.LocalDate trialExpiresAt;
 
+    /** V79: ngày sử dụng đến của công ty ACTIVE (chỉ theo dõi, không khoá khi hết). */
+    @Column(name = "active_until")
+    private java.time.LocalDate activeUntil;
+
     /** V57: email khách đăng ký dùng thử (unique). */
     @Column(name = "signup_email", length = 150)
     private String signupEmail;
