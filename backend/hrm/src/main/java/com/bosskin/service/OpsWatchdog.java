@@ -111,7 +111,11 @@ public class OpsWatchdog {
             boolean wasBad = offline.containsKey(d.getId());
             if (bad && !wasBad) {
                 offline.put(d.getId(), now);
-                String key = String.valueOf(d.getLastSyncOkAt());
+                // Khoá phải giống nhau ở mọi bản API và khác nhau giữa các lần mất kết nối: lần đồng bộ OK cuối, không có (máy đẩy lên)
+                // thì lần cuối thấy máy; chưa từng thấy thì theo giờ. Khoá cố định "null" khiến lần mất kết nối sau không báo được nữa.
+                String key = d.getLastSyncOkAt() != null ? String.valueOf(d.getLastSyncOkAt())
+                    : d.getLastSeenAt() != null ? "seen@" + d.getLastSeenAt()
+                    : "never@" + now.truncatedTo(java.time.temporal.ChronoUnit.HOURS);
                 offlineKey.put(d.getId(), key);
                 // lượt chạy đầu sau khi khởi động chỉ ghi nhớ trạng thái, không báo dồn các máy vốn đã mất kết nối từ trước.
                 // Nhiều bản API cùng quan sát một máy: chỉ bản chiếm được khoá (máy, lần đồng bộ OK cuối) mới báo.

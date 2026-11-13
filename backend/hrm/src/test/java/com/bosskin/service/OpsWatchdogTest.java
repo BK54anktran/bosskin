@@ -61,4 +61,34 @@ class OpsWatchdogTest {
         dog.checkHealth();
         assertEquals(0, discord.got.size());
     }
+
+    /** Máy chưa từng đồng bộ thành công: khoá chiếm lượt không được là "null" cố định (lần mất kết nối sau sẽ không báo được). */
+    @Test
+    void deviceWithoutSyncMarkUsesLastSeenAsClaimKey() {
+        TimeclockDeviceRepository repo = org.mockito.Mockito.mock(TimeclockDeviceRepository.class);
+        com.bosskin.service.JobClaimService claims = org.mockito.Mockito.mock(com.bosskin.service.JobClaimService.class);
+        org.mockito.Mockito.when(claims.tryClaim(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
+        OpsWatchdog d = new OpsWatchdog(endpoint, repo,
+            new AlertService(new NotifyService(List.of(discord), new MockEnvironment(), false), new AlertThrottle(), true, "test"), claims, true);
+
+        com.bosskin.entity.Company company = new com.bosskin.entity.Company();
+        company.setName("Cty");
+        com.bosskin.entity.TimeclockDevice dev = new com.bosskin.entity.TimeclockDevice();
+        dev.setId(7L);
+        dev.setName("May 1");
+        dev.setCompany(company);
+        dev.setActive(true);
+        dev.setVendor(com.bosskin.entity.TimeclockDevice.VENDOR_ZK_ADMS);
+        dev.setLastSeenAt(TimeclockPullService.sysNow());           // đang ONLINE, chưa có lastSyncOkAt
+        org.mockito.Mockito.when(repo.findAllActiveWithCompany()).thenReturn(List.of(dev));
+
+        d.checkTimeclocks();                                         // lượt đầu: chỉ ghi nhớ
+        dev.setLastSeenAt(TimeclockPullService.sysNow().minusDays(1)); // mất kết nối
+        d.checkTimeclocks();
+
+        org.mockito.ArgumentCaptor<String> key = org.mockito.ArgumentCaptor.forClass(String.class);
+        org.mockito.Mockito.verify(claims).tryClaim(org.mockito.ArgumentMatchers.eq("timeclock-offline"), key.capture());
+        org.junit.jupiter.api.Assertions.assertTrue(key.getValue().startsWith("7:down:seen@"), key.getValue());
+        assertEquals(1, discord.got.size());
+    }
 }

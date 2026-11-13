@@ -15,7 +15,9 @@ import java.util.List;
  * đọc khi cấu hình bật ({@code app.client-ip.trust-forwarded-for}, biến {@code TRUST_FORWARDED_FOR}); lúc đó lấy phần tử
  * thứ {@code trusted-hops} tính TỪ PHẢI (proxy của mình luôn nối IP nó thấy vào cuối danh sách, phần bên trái là do client
  * hoặc proxy ngoài khai nên không tin). Một lớp proxy (mặc định) = phần tử cuối. Tắt (mặc định) = {@code getRemoteAddr()}.
- * Khi {@code server.forward-headers-strategy=native} Tomcat đã tự thay {@code getRemoteAddr()} bằng IP thật từ proxy nội bộ.
+ * Khi {@code server.forward-headers-strategy} là {@code native}, máy chủ web đã tự thay
+ * {@code getRemoteAddr()} bằng IP thật và để lại trong header phần client tự khai — lúc đó KHÔNG đọc header nữa
+ * ({@code ClientIpConfig} tắt việc tự đọc dù {@code TRUST_FORWARDED_FOR} bật). Chỉ một trong hai nơi xử lý header. {@code framework} lấy phần tử đầu (giả được), không dùng ở prod.
  */
 public final class ClientIp {
 

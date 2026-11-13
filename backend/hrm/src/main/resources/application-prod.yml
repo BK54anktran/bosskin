@@ -9,8 +9,9 @@ server:
 
 app:
   client-ip:
-    # Prod giữ hành vi cũ: nhật ký + máy chấm công đã đọc X-Forwarded-For. Đặt TRUST_FORWARDED_FOR=false nếu ingress không nối IP thật vào header.
-    trust-forwarded-for: ${TRUST_FORWARDED_FOR:true}
+    # Chỉ có tác dụng khi FORWARD_HEADERS_STRATEGY=none (app tự đọc X-Forwarded-For). Với native máy chủ web
+    # đã lấy IP thật ra getRemoteAddr nên app không đọc lại header (đọc lại = lấy phần client tự khai, giả được). Không dùng framework (lấy phần tử đầu của header = client tự khai).
+    trust-forwarded-for: ${TRUST_FORWARDED_FOR:false}
     trusted-hops: ${TRUSTED_PROXY_HOPS:1}
 
 spring:
