@@ -4440,5 +4440,6 @@
   "billingPriceUnit": "Đơn giá (đ / người / tháng)",
   "billingPriceActive": "Đang dùng",
   "billingPriceEmpty": "Chưa có mục giá",
-  "billingPriceInactive": "Ngừng dùng"
+  "billingPriceInactive": "Ngừng dùng",
+  "companyActiveUntil": "Sử dụng đến"
 }

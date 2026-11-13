@@ -8872,4 +8872,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get billingPriceInactive => 'Ngừng dùng';
+
+  @override
+  String get companyActiveUntil => 'Sử dụng đến';
 }

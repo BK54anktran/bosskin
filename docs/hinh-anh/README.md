@@ -179,3 +179,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-13 | de-nghi-thanh-toan | Admin: Đề nghị thanh toán | phone 390×844 | Danh sách phiếu, chi tiết, form lập phiếu, ghi nhận thu, gói công ty, bảng giá | [phone-m4.webp](2026-11-13-de-nghi-thanh-toan/phone-m4.webp) |
 | 2026-11-13 | de-nghi-thanh-toan | Admin: Đề nghị thanh toán | phone 390×844 | Danh sách phiếu, chi tiết, form lập phiếu, ghi nhận thu, gói công ty, bảng giá | [phone-m2.webp](2026-11-13-de-nghi-thanh-toan/phone-m2.webp) |
 | 2026-11-13 | de-nghi-thanh-toan | Admin: Đề nghị thanh toán | phone 390×844 | Danh sách phiếu, chi tiết, form lập phiếu, ghi nhận thu, gói công ty, bảng giá | [phone-m3.webp](2026-11-13-de-nghi-thanh-toan/phone-m3.webp) |
+| 2026-11-13 | ngay-su-dung-den | Admin: Sửa công ty | desktop 1280×800 | Ô Sử dụng đến khi trạng thái Đang sử dụng | [desktop-c2.webp](2026-11-13-ngay-su-dung-den/desktop-c2.webp) |
+| 2026-11-13 | ngay-su-dung-den | Admin: Sửa công ty | phone 390×844 | Ô Sử dụng đến khi trạng thái Đang sử dụng | [phone-c3.webp](2026-11-13-ngay-su-dung-den/phone-c3.webp) |

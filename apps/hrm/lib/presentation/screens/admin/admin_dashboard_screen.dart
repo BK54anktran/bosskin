@@ -388,6 +388,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     // V57: đang sử dụng / dùng thử + ngày hết hạn dùng thử
     String plan = company['plan'] as String? ?? 'ACTIVE';
     DateTime? trialExpires = DateTime.tryParse(company['trialExpiresAt'] as String? ?? '');
+    DateTime? activeUntil = DateTime.tryParse(company['activeUntil'] as String? ?? '');
     bool isLoading = false;
 
     showInstantDialog(
@@ -448,6 +449,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                             label: s.companyTrialExpiresAt,
                             value: trialExpires,
                             onChanged: (d) => setS(() => trialExpires = d),
+                          ),
+                        ),
+                      ] else ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: DateField(
+                            label: s.companyActiveUntil,
+                            value: activeUntil,
+                            onChanged: (d) => setS(() => activeUntil = d),
                           ),
                         ),
                       ],
@@ -513,6 +523,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     'address': addressCtrl.text.trim(),
                     'plan': plan,
                     if (plan == 'TRIAL' && trialExpires != null) 'trialExpiresAt': DateFormat('yyyy-MM-dd').format(trialExpires!),
+                    if (plan == 'ACTIVE') ...{
+                      'activeUntilSet': true,
+                      'activeUntil': activeUntil == null ? null : DateFormat('yyyy-MM-dd').format(activeUntil!),
+                    },
                     'features': companyFeatureCatalog.map((f) => f.code).where(features.contains).toList(),
                     'appModules': availableModules.where(appModules.contains).toList(),
                   });

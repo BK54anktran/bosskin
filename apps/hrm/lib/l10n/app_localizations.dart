@@ -16366,6 +16366,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngừng dùng'**
   String get billingPriceInactive;
+
+  /// No description provided for @companyActiveUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sử dụng đến'**
+  String get companyActiveUntil;
 }
 
 class _AppLocalizationsDelegate

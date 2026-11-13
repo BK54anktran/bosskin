@@ -8891,4 +8891,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billingPriceInactive => 'Inactive';
+
+  @override
+  String get companyActiveUntil => 'Active until';
 }
