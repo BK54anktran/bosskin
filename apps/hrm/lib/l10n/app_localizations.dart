@@ -15671,6 +15671,12 @@ abstract class AppLocalizations {
   /// **'Đợt đăng ký lịch'**
   String get excelModuleShiftRound;
 
+  /// No description provided for @excelModuleTimeclockCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chấm công'**
+  String get excelModuleTimeclockCode;
+
   /// No description provided for @excelModuleTimeBand.
   ///
   /// In vi, this message translates to:

@@ -8514,6 +8514,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleShiftRound => 'Shift registration rounds';
 
   @override
+  String get excelModuleTimeclockCode => 'Time clock codes';
+
+  @override
   String get excelModuleTimeBand => 'Pay time bands';
 
   @override

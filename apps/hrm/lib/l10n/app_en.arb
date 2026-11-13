@@ -4200,6 +4200,7 @@
   "excelModuleUserRole": "Account roles",
   "excelModuleKpiEntry": "KPI entries",
   "excelModuleShiftRound": "Shift registration rounds",
+  "excelModuleTimeclockCode": "Time clock codes",
   "excelModuleTimeBand": "Pay time bands",
   "excelModuleLeaveAccrual": "Leave accrual rules",
   "excelModuleCompanySetting": "Company settings",

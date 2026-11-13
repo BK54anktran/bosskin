@@ -4228,6 +4228,7 @@
   "excelModuleUserRole": "Vai trò của tài khoản",
   "excelModuleKpiEntry": "Bản ghi KPI",
   "excelModuleShiftRound": "Đợt đăng ký lịch",
+  "excelModuleTimeclockCode": "Mã chấm công",
   "excelModuleTimeBand": "Khung giờ tính công",
   "excelModuleLeaveAccrual": "Quy tắc cộng phép",
   "excelModuleCompanySetting": "Cài đặt công ty",

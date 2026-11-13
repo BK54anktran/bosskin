@@ -232,6 +232,7 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("user_role", "USER_MANAGE", "USER_MANAGE", null),
             new ExcelType("kpi_entry", "KPI_VIEW", "KPI_VIEW", CompanyFeatures.KPI, CompanyFeatures.KPI),
             new ExcelType("shift_registration_round", "SHIFT_REGISTRATION_MANAGE", "SHIFT_REGISTRATION_MANAGE", CompanyFeatures.SHIFT_REGISTRATION, CompanyFeatures.SHIFT_REGISTRATION),
+            new ExcelType("timeclock_code", "EMPLOYEE_VIEW", "EMPLOYEE_UPDATE", CompanyFeatures.TIMECLOCK),
             new ExcelType("document_type", "EMPLOYEE_DOCUMENT_VIEW", "EMPLOYEE_DOCUMENT_EDIT", CompanyFeatures.HR_DOCUMENT),
             new ExcelType("leave_accrual_rule", "LEAVE_ACCRUAL_VIEW", "LEAVE_ACCRUAL_MANAGE", CompanyFeatures.LEAVE_ACCRUAL),
             new ExcelType("company_setting", "COMPANY_SETTING_MANAGE", "COMPANY_SETTING_MANAGE", null),

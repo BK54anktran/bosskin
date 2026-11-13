@@ -1527,6 +1527,50 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Mã chấm công của nhân viên: gán, nhập lại không đổi, trùng mã trong file bị từ chối, '-' xoá mã")
+    void timeclockCodes() throws Exception {
+        var c = fixture.standardCompany();
+        var a = c.emp(2);
+        var b = c.emp(3);
+        var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("timeclock_code")))))
+            .andReturn().getResponse();
+        assertThat(r0.getStatus()).isEqualTo(200);
+        byte[] all = r0.getContentAsByteArray();
+        assertThat(diffs(preview(c, "/api/v1/excel/preview-import", all))).as("nhập lại nguyên file").isEmpty();
+
+        byte[] assign = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Time Clock Codes");
+            assertThat(sh).as("sheet mã chấm công").isNotNull();
+            set(rowWhere(sh, col(sh, 0, "Employee Code (*)"), a.code()), col(sh, 0, "Time Clock Code"), "A-101");
+            set(rowWhere(sh, col(sh, 0, "Employee Code (*)"), a.code()), col(sh, 0, "Command"), "MERGE");
+        });
+        noProblems(preview(c, "/api/v1/excel/preview-import", assign));
+        doImport(c, "/api/v1/excel/import", assign);
+        assertThat(one("SELECT timeclock_code FROM employees WHERE id = ?", a.id())).isEqualTo("A-101");
+
+        byte[] dup = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Time Clock Codes");
+            for (var e : List.of(a, b)) {
+                Row row = rowWhere(sh, col(sh, 0, "Employee Code (*)"), e.code());
+                set(row, col(sh, 0, "Time Clock Code"), "B-202");
+                set(row, col(sh, 0, "Command"), "MERGE");
+            }
+        });
+        assertThat(preview(c, "/api/v1/excel/preview-import", dup).toString()).contains("error.timeclock.code_duplicate");
+
+        byte[] clear = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Time Clock Codes");
+            Row row = rowWhere(sh, col(sh, 0, "Employee Code (*)"), a.code());
+            set(row, col(sh, 0, "Time Clock Code"), "-");
+            set(row, col(sh, 0, "Command"), "MERGE");
+        });
+        doImport(c, "/api/v1/excel/import", clear);
+        assertThat(one("SELECT COUNT(*) FROM employees WHERE id = ? AND timeclock_code IS NULL", a.id())).isEqualTo("1");
+    }
+
+    @Test
     @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
     void timeBands() throws Exception {
         var c = fixture.standardCompany();

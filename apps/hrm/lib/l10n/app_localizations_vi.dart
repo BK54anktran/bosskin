@@ -8494,6 +8494,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModuleShiftRound => 'Đợt đăng ký lịch';
 
   @override
+  String get excelModuleTimeclockCode => 'Mã chấm công';
+
+  @override
   String get excelModuleTimeBand => 'Khung giờ tính công';
 
   @override

@@ -14,10 +14,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ExcelModulePermissionsTest {
 
     @Test
-    @DisplayName("Bảng loại dữ liệu: đủ 37 loại, đúng quyền xuất / nhập, tính năng, công tắc như trước khi chuyển lên lõi")
+    @DisplayName("Bảng loại dữ liệu: đủ 38 loại, đúng quyền xuất / nhập, tính năng, công tắc như trước khi chuyển lên lõi")
     void table() {
         var types = CompanyFeatures.excelTypes();
-        assertThat(types).hasSize(37);
+        assertThat(types).hasSize(38);
         assertThat(ExcelModulePermissions.exportPermission("employee")).isEqualTo("EMPLOYEE_VIEW");
         assertThat(ExcelModulePermissions.exportPermission("payroll")).isEqualTo("PAYROLL_VIEW");
         assertThat(types.get("payroll").importPerm()).isNull();                       // bảng lương chỉ xuất
