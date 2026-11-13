@@ -28,7 +28,10 @@ public class CompanyPurgeService {
 
     /** Bảng không bao giờ xoá theo công ty. */
     static final Set<String> SKIP = Set.of("companies", "flyway_schema_history", "permissions", "tax_policies", "system_admins",
-        "trial_signups", "trial_requests");
+        "trial_signups", "trial_requests",
+        // Chứng từ kế toán (đề nghị thanh toán) giữ lại khi công ty bị xoá dữ liệu; company_ref_id không phải khoá ngoại nên các bảng này vốn không bị quét,
+        // khai báo ở đây để ý đồ rõ ràng và không bị thêm khoá ngoại sau này kéo vào việc xoá
+        "payment_requests", "payment_request_lines", "payment_request_counters", "billing_items");
 
     public record Result(int tables, long rows, int files, Map<String, Long> perTable) {}
 

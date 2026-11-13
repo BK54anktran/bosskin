@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V77 – shared rate limits**, 83 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V78 – payment requests**, 88 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -16,7 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`billing_items`](#billing_items), [`billing_subscriptions`](#billing_subscriptions), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`payment_request_counters`](#payment_request_counters), [`payment_request_lines`](#payment_request_lines), [`payment_requests`](#payment_requests), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
 
@@ -1196,6 +1196,37 @@ Duy nhất: (effective_from)
 | `request_id` | varchar(64) | có | ∅ |  |
 | `created_at` | datetime(6) |  | ∅ |  |
 
+### billing_items
+
+Duy nhất: (code)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `code` | varchar(30) |  | ∅ |  |
+| `name` | varchar(150) |  | ∅ |  |
+| `unit_price` | bigint |  | 0 |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `sort_order` | int |  | 0 |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
+### billing_subscriptions
+
+Duy nhất: (company_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
+| `seats` | int |  | 1 |  |
+| `period_from` | date | có | ∅ |  |
+| `period_to` | date | có | ∅ |  |
+| `items_json` | text |  | ∅ |  |
+| `note` | varchar(500) | có | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
 ### demo_data_marks
 
 Duy nhất: (table_name, row_id)
@@ -1350,6 +1381,60 @@ Duy nhất: (set_id, employee_id, period_year, period_month, indicator_code)
 | `period_month` | int |  | ∅ |  |
 | `indicator_code` | varchar(20) |  | ∅ |  |
 | `target` | decimal(20,4) |  | ∅ |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
+### payment_request_counters
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `year` | int |  | ∅ | 🔑 |
+| `last_seq` | int |  | 0 |  |
+
+### payment_request_lines
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `request_id` | bigint |  | ∅ | ↗ [payment_requests](#payment_requests).id (cascade) |
+| `line_no` | int |  | ∅ |  |
+| `item_code` | varchar(30) | có | ∅ |  |
+| `name` | varchar(150) |  | ∅ |  |
+| `seats` | int |  | 1 |  |
+| `unit_price` | bigint |  | 0 |  |
+| `months` | int |  | 1 |  |
+| `amount` | bigint |  | 0 |  |
+
+### payment_requests
+
+Duy nhất: (number)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `number` | varchar(20) | có | ∅ |  |
+| `company_ref_id` | bigint | có | ∅ |  |
+| `customer_name` | varchar(200) |  | ∅ |  |
+| `customer_tax_code` | varchar(30) | có | ∅ |  |
+| `customer_address` | varchar(300) | có | ∅ |  |
+| `issue_date` | date |  | ∅ |  |
+| `due_date` | date | có | ∅ |  |
+| `period_from` | date | có | ∅ |  |
+| `period_to` | date | có | ∅ |  |
+| `subtotal` | bigint |  | 0 |  |
+| `tax_percent` | int |  | 0 |  |
+| `tax_amount` | bigint |  | 0 |  |
+| `total` | bigint |  | 0 |  |
+| `status` | varchar(12) |  | DRAFT |  |
+| `sent_at` | datetime(6) | có | ∅ |  |
+| `paid_at` | date | có | ∅ |  |
+| `paid_amount` | bigint | có | ∅ |  |
+| `payment_method` | varchar(30) | có | ∅ |  |
+| `payment_note` | varchar(300) | có | ∅ |  |
+| `einvoice_no` | varchar(40) | có | ∅ |  |
+| `note` | varchar(500) | có | ∅ |  |
+| `created_by` | bigint | có | ∅ |  |
+| `deleted` | tinyint(1) |  | 0 |  |
 | `created_at` | datetime(6) |  | ∅ |  |
 | `updated_at` | datetime(6) |  | ∅ |  |
 
