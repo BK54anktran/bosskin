@@ -38,6 +38,7 @@ public class AuthService {
     private final JwtUtil                     jwtUtil;
     private final PasswordEncoder             passwordEncoder;
     private final com.bosskin.security.LoginAttemptService loginAttemptService;
+    private final org.springframework.transaction.PlatformTransactionManager txManager;
     private final com.bosskin.audit.LoginEventService loginEvents;
     private final TwoFactorService twoFactorService;
     private final com.bosskin.core.AccountDirectory accountDirectory;
@@ -47,14 +48,42 @@ public class AuthService {
     private boolean requireSysadmin2fa;
 
     // ── Company user login ──────────────────────────────────────────────
-    @Transactional
     public AuthDTO.LoginResponse login(AuthDTO.LoginRequest req) {
+        return countingFailures(() -> doLogin(req));
+    }
+
+    /**
+     * Lượt sai (mật khẩu / mã 2FA) được ghi SAU khi giao dịch đăng nhập kết thúc và đã trả kết nối CSDL.
+     * Ghi ngay trong giao dịch thì mỗi lượt sai giữ hai kết nối cùng lúc (bộ đếm ghi ở giao dịch riêng) —
+     * nhiều lượt sai dồn dập bằng cỡ pool sẽ chờ nhau, làm nghẽn cả các yêu cầu khác.
+     */
+    private <T> T countingFailures(java.util.function.Supplier<T> body) {
+        try {
+            return new org.springframework.transaction.support.TransactionTemplate(txManager).execute(s -> body.get());
+        } catch (FailedAttempt e) {
+            loginAttemptService.recordFailure(e.key, e.attemptReason);
+            throw e;
+        }
+    }
+
+    /** Sai mật khẩu / mã 2FA: với client vẫn là lỗi 401 như cũ; mang thêm khoá bộ đếm để ghi sau giao dịch. */
+    private static final class FailedAttempt extends ResponseStatusException {
+        private final String key;
+        private final String attemptReason;
+
+        FailedAttempt(String errorKey, String key, String attemptReason) {
+            super(HttpStatus.UNAUTHORIZED, errorKey);
+            this.key = key;
+            this.attemptReason = attemptReason;
+        }
+    }
+
+    private AuthDTO.LoginResponse doLogin(AuthDTO.LoginRequest req) {
         loginAttemptService.checkNotLocked(req.getEmail());
         User user = userRepository.findByEmail(req.getEmail()).orElse(null);
 
         if (user == null || !passwordEncoder.matches(req.getPassword(), user.getPassword())) {
-            loginAttemptService.recordFailure(req.getEmail());
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.auth.bad_credentials");
+            throw new FailedAttempt("error.auth.bad_credentials", req.getEmail(), "bad_credentials");
         }
         // Có 2FA thì chưa xoá bộ đếm: đúng mật khẩu chưa phải đăng nhập xong; bộ đếm chỉ xoá khi nhập đúng mã (verifyCompany),
         // nếu không kẻ biết mật khẩu có thể đăng nhập lại để reset và dò mã 2FA không giới hạn.
@@ -321,14 +350,16 @@ public class AuthService {
     }
 
     /** Nhập mã 2FA (hoặc mã dự phòng); sai nhiều lần bị khoá như sai mật khẩu. */
-    @Transactional
     public AuthDTO.LoginResponse verifyCompany(AuthDTO.TwoFactorRequest req) {
+        return countingFailures(() -> doVerifyCompany(req));
+    }
+
+    private AuthDTO.LoginResponse doVerifyCompany(AuthDTO.TwoFactorRequest req) {
         var c = requireChallenge(req, "COMPANY", "VERIFY");
         loginAttemptService.checkNotLocked(c.getSubject());
         User user = challengeUser(c);
         if (!twoFactorService.check(user, req.getCode())) {
-            loginAttemptService.recordFailure(c.getSubject(), "2fa_invalid_code");
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.invalid_code");
+            throw new FailedAttempt("error.2fa.invalid_code", c.getSubject(), "2fa_invalid_code");
         }
         loginAttemptService.recordSuccess(c.getSubject());
         userRepository.save(user);
@@ -354,15 +385,17 @@ public class AuthService {
         return res;
     }
 
-    @Transactional
     public AuthDTO.LoginResponse verifySystem(AuthDTO.TwoFactorRequest req) {
+        return countingFailures(() -> doVerifySystem(req));
+    }
+
+    private AuthDTO.LoginResponse doVerifySystem(AuthDTO.TwoFactorRequest req) {
         var c = requireChallenge(req, "SYSTEM", "VERIFY");
         String key = "system:" + c.getSubject();
         loginAttemptService.checkNotLocked(key);
         SystemAdmin admin = challengeAdmin(c);
         if (!twoFactorService.check(admin, req.getCode())) {
-            loginAttemptService.recordFailure(key, "2fa_invalid_code");
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.2fa.invalid_code");
+            throw new FailedAttempt("error.2fa.invalid_code", key, "2fa_invalid_code");
         }
         loginAttemptService.recordSuccess(key);
         systemAdminRepository.save(admin);
