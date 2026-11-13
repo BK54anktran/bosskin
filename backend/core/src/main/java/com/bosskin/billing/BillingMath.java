@@ -44,7 +44,9 @@ public final class BillingMath {
         long sub = 0;
         for (long a : lineAmounts) sub = Math.addExact(sub, a);
         long tax = tax(sub, taxPercent);
-        return new Totals(sub, tax, sub + tax);
+        long total = Math.addExact(sub, tax);
+        if (total > VnMoneyWords.MAX) throw bad("error.billing.line_invalid");   // không đọc thành chữ được → coi như dòng vượt giới hạn
+        return new Totals(sub, tax, total);
     }
 
     private static ResponseStatusException bad(String key) {

@@ -51,6 +51,7 @@ public class BillingService {
     private final AuditService audit;
     private final ObjectMapper json;
     private final Clock clock;
+    private final PaymentRequestPrinter printer;
 
     private LocalDate today() { return LocalDate.now(clock); }
 
@@ -66,7 +67,11 @@ public class BillingService {
         if (items.existsByCode(code)) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.billing.item_code_duplicate|" + code);
         BillingItem it = BillingItem.builder().code(code).build();
         applyItem(it, req);
-        it = items.save(it);
+        try {
+            it = items.saveAndFlush(it);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {      // hai yêu cầu cùng mã cùng lúc lọt qua existsByCode
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.billing.item_code_duplicate|" + code);
+        }
         audit.log("BILLING_ITEM_CREATE").entity("BILLING_ITEM", it.getId()).summary(code + " · " + it.getUnitPrice()).save();
         return toItem(it);
     }
@@ -144,7 +149,11 @@ public class BillingService {
         s.setPeriodTo(req.getPeriodTo());
         s.setItemsJson(writeItems(plan));
         s.setNote(cut(req.getNote(), 500));
-        s = subscriptions.save(s);
+        try {
+            s = subscriptions.saveAndFlush(s);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {      // hai lần khai gói đầu tiên cùng lúc
+            throw conflict("error.billing.subscription_invalid");
+        }
         audit.log("BILLING_SUBSCRIPTION_SET").entity("COMPANY", companyId)
             .summary(c.getCode() + " · " + seats + " · " + req.getPeriodFrom() + " → " + req.getPeriodTo()).save();
         return toSubscription(c, s);
@@ -176,8 +185,10 @@ public class BillingService {
         return toResponse(r, companyNames(List.of(r)));
     }
 
-    public PaymentRequest getEntity(Long id) {
-        return requests.findByIdAndDeletedFalse(id).orElseThrow(() -> notFound("error.billing.request_not_found"));
+    /** Trang in HTML của phiếu — dựng trong giao dịch chỉ-đọc (không phụ thuộc open-in-view khi duyệt các dòng). */
+    public String printHtml(Long id) {
+        PaymentRequest r = requests.findByIdAndDeletedFalse(id).orElseThrow(() -> notFound("error.billing.request_not_found"));
+        return printer.render(r);
     }
 
     public BillingDTO.Summary summary() {
@@ -280,7 +291,7 @@ public class BillingService {
         if (r.getStatus() == PaymentRequest.Status.PAID || r.getStatus() == PaymentRequest.Status.CANCELLED) throw conflict("error.billing.request_already_final");
         if (r.getStatus() != PaymentRequest.Status.SENT) throw conflict("error.billing.request_not_sent");
         LocalDate paidAt = req.getPaidAt() != null ? req.getPaidAt() : today();
-        if (paidAt.isAfter(today())) throw bad("error.billing.paid_date_invalid");
+        if (paidAt.isAfter(today()) || paidAt.isBefore(r.getIssueDate())) throw bad("error.billing.paid_date_invalid");
         long amount = req.getPaidAmount() != null ? req.getPaidAmount() : r.getTotal();
         if (amount != r.getTotal()) throw conflict("error.billing.paid_amount_mismatch");
         r.setStatus(PaymentRequest.Status.PAID);

@@ -25,7 +25,6 @@ import java.util.Map;
 public class AdminBillingController {
 
     private final BillingService service;
-    private final PaymentRequestPrinter printer;
 
     // ── bảng giá ─────────────────────────────────────────────────────
     @GetMapping("/items")
@@ -112,7 +111,7 @@ public class AdminBillingController {
     /** Trang in (HTML). Web tải bằng Dio (có token) rồi mở bản blob để In / Lưu PDF; không cache. */
     @GetMapping("/requests/{id}/print")
     public ResponseEntity<byte[]> print(@PathVariable Long id) {
-        String html = printer.render(service.getEntity(id));
+        String html = service.printHtml(id);
         return ResponseEntity.ok()
             .contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8))
             .cacheControl(CacheControl.noStore())

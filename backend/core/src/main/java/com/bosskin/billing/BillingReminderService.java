@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.text.NumberFormat;
 import java.time.Clock;
@@ -63,8 +62,7 @@ public class BillingReminderService {
         run(LocalDate.now(clock));
     }
 
-    /** @return số thông báo đã gửi. */
-    @Transactional(readOnly = true)
+    /** @return số thông báo đã gửi (chỉ đọc các trường đơn giản; chiếm lượt chạy trong giao dịch riêng của JobClaimService). */
     public int run(LocalDate today) {
         int sent = 0;
         Locale vi = AppText.localeOf(null);
