@@ -441,7 +441,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration version hiện tại
-Cao nhất: **V78** (`V78__payment_requests.sql`; danh sách dưới đây ghi theo thứ tự thêm vào) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
+Cao nhất: **V79** (`V79__company_active_until.sql`; danh sách dưới đây ghi theo thứ tự thêm vào) — V1 là baseline gộp V1–V117 cũ; V6 gắn thiết bị, V7 bắt đổi mật khẩu, V8 sổ phép, V9 nhật ký,
 V10 index chấm công, V11 xác thực 2 lớp, V12 yêu cầu dùng thử, V13 thuế/BH theo ngày hiệu lực (`tax_policies`), V14 ngày lễ + lịch làm việc,
 V15 quá trình công tác + quản lý trực tiếp + chế độ duyệt, V16 hợp đồng lao động + phụ lục + phụ cấp,
 V17 MST / sổ BHXH / người phụ thuộc / BH công ty đóng / quyền xem dữ liệu nhạy cảm, V18 tài liệu nhân sự,
@@ -495,7 +495,8 @@ V74 công tắc cấp module cho từng công ty (`companies.enabled_modules`: d
 V76 chiếm lượt việc nền khi chạy nhiều bản API (`job_run_claims`: khoá (`job_key`, `run_key`), `INSERT IGNORE` qua `core/service/JobClaimService.tryClaim`, dọn dòng quá 60 ngày; xem mục "Chạy nhiều bản API")
 V77 bộ đếm đăng nhập sai + giới hạn tần suất dùng chung (`login_attempts`, `rate_limit_hits`; xem mục "Chạy nhiều bản API")
 V78 đề nghị thanh toán + gói dịch vụ cho system admin (`billing_items`, `billing_subscriptions`, `payment_requests` + `_lines` + `_counters`; xem mục "Đề nghị thanh toán & gói")
-→ Migration tiếp theo phải là **V79** (`main` đã tới V77; V78 mới ở `dev`)
+V79 ngày sử dụng đến của công ty "Đang sử dụng" (`companies.active_until`; chỉ để theo dõi, hết ngày KHÔNG khoá công ty; system admin sửa ở hộp Sửa công ty (`UpdateCompanyRequest.activeUntil` + cờ `activeUntilSet`, gửi null = xoá); ghi nhận thu phiếu Đề nghị thanh toán có kỳ → đặt bằng ngày hết kỳ của phiếu, không lùi ngày đã có, công ty dùng thử thì thành "Đang sử dụng" + ngày này; chuyển về dùng thử thì xoá; nhật ký `COMPANY_PLAN`; test `PaymentRequestTest.activeUntilFollowsPayments`)
+→ Migration tiếp theo phải là **V80** (`main` đã tới V77; V78, V79 mới ở `dev`)
 
 ## Chạy nhiều bản API (11/2026 — nhánh `dev`; điều kiện triển khai ở `docs/runbook.md`, kết luận từng việc nền ở `docs/he-thong/kien-truc.md`)
 - Backend chạy được nhiều bản sau cân bằng tải. **Việc nền / @Scheduled mới phải an toàn khi hai bản chạy cùng lúc**: ưu tiên (1) thao tác idempotent; (2) dấu "đã làm" ngay trên dữ liệu nghiệp vụ, chiếm bằng `UPDATE … SET cột = :at WHERE id = :id AND cột IS NULL` trong giao dịch riêng (`REQUIRES_NEW`), chỉ gửi khi cập nhật được 1 dòng (mẫu: `ShiftAssignmentRepository.claimShiftReminder|claimCheckInNotif|claimCheckOutNotif|claimAbsentAlert`); (3) không có cột sẵn thì `JobClaimService.tryClaim("tên-việc", "khoá-lượt")` (khoá gồm ngày / công ty). Việc đồng bộ trạng thái cần chạy lại khi bản chiếm bị chết thì KHÔNG chiếm lượt, để idempotent. Không thêm ShedLock (không cần phụ thuộc + bảng riêng).

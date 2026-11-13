@@ -20,6 +20,7 @@ public class CompanyResponse {
     /** V57 */
     private com.bosskin.entity.Company.Plan plan;
     private java.time.LocalDate trialExpiresAt;
+    private java.time.LocalDate activeUntil;
     /** Bước C: bắt buộc 2FA với quản trị công ty. */
     private boolean requireAdmin2fa;
     /** Trường bổ sung do module trả (vd. nhân sự: selfAttendanceEnabled) — đưa ra JSON phẳng. */

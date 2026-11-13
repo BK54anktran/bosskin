@@ -19,6 +19,9 @@ public class UpdateCompanyRequest {
     private com.bosskin.entity.Company.Plan plan;
     /** V57: ngày hết hạn dùng thử (còn dùng được hết ngày đó); chỉ có nghĩa khi TRIAL. Gửi plan=TRIAL mà không có ngày → giữ ngày cũ. */
     private java.time.LocalDate trialExpiresAt;
+    /** V79: ngày sử dụng đến (chỉ có nghĩa khi ACTIVE); chỉ ghi khi {@link #activeUntilSet} = true (null = xoá ngày). */
+    private java.time.LocalDate activeUntil;
+    private boolean activeUntilSet;
     /** V26: tính năng BẬT (core/CompanyFeatures.ALL); không gửi = giữ nguyên. Ưu tiên hơn {@code modules}. */
     private java.util.List<String> features;
     /** V74: module BẬT (mã module, vd. HRM, SALES); không gửi = giữ nguyên. */
