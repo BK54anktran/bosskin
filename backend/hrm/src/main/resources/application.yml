@@ -103,6 +103,7 @@ app:
       webhook-url: ${NOTIFY_DISCORD_WEBHOOK_URL:}                   # BÍ MẬT — chỉ để ở biến môi trường, không commit
       webhooks:                                                     # webhook RIÊNG theo chủ đề (kênh Discord khác); trống = dùng webhook mặc định ở trên
         trial-expiring: ${NOTIFY_DISCORD_WEBHOOK_TRIAL_EXPIRING:}   # nhắc lịch dùng thử cho đội
+        billing-due: ${NOTIFY_DISCORD_WEBHOOK_BILLING_DUE:}         # nhắc thu tiền / gói sắp hết kỳ cho đội
         # Hai kênh cảnh báo vận hành (cùng một biến cho nhiều chủ đề): "Lỗi hệ thống" và "Lỗi vận hành"
         system-error: ${NOTIFY_DISCORD_WEBHOOK_SYSTEM:}
         job-failed: ${NOTIFY_DISCORD_WEBHOOK_SYSTEM:}
@@ -110,10 +111,19 @@ app:
         timeclock-offline: ${NOTIFY_DISCORD_WEBHOOK_OPS:}
     routes:
       trial-expiring: ${NOTIFY_ROUTES_TRIAL_EXPIRING:discord}       # chỉ Discord (không gửi email cho đội)
+      billing-due: ${NOTIFY_ROUTES_BILLING_DUE:discord}
       system-error: ${NOTIFY_ROUTES_SYSTEM_ERROR:discord}
       job-failed: ${NOTIFY_ROUTES_JOB_FAILED:discord}
       ops-health: ${NOTIFY_ROUTES_OPS_HEALTH:discord}
       timeclock-offline: ${NOTIFY_ROUTES_TIMECLOCK_OFFLINE:discord}
+  # Đề nghị thanh toán (system admin, V78): thông tin in trên phiếu + giờ nhắc thu tiền
+  billing:
+    issuer-name: ${BILLING_ISSUER_NAME:BossKin}
+    issuer-tax-code: ${BILLING_ISSUER_TAX_CODE:}                    # trống = không in
+    issuer-address: ${BILLING_ISSUER_ADDRESS:}                      # trống = không in
+    website: ${BILLING_WEBSITE:bosskin.io.vn}
+    payment-info: ${BILLING_PAYMENT_INFO:}                          # chủ tài khoản / số tài khoản / ngân hàng; nhiều dòng; trống = không in mục "Thông tin thanh toán"
+    reminder-cron: ${BILLING_REMINDER_CRON:0 5 10-20 * * *}         # mỗi giờ từ 10h đến 20h giờ VN (mỗi mốc chỉ nhắc một lần nhờ job_run_claims)
   alerts:
     enabled: ${ALERTS_ENABLED:true}                                  # tắt hết cảnh báo vận hành (lỗi 500, việc nền, sức khoẻ, máy chấm công)
     env-label: ${ALERT_ENV_LABEL:dev}                                # nhãn đầu tiêu đề tin: prod / dev

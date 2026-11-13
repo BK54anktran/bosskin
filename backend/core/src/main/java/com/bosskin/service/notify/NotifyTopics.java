@@ -27,4 +27,7 @@ public final class NotifyTopics {
 
     /** Máy chấm công mất kết nối / kết nối lại (kênh "Lỗi vận hành"). */
     public static final String TIMECLOCK_OFFLINE = "timeclock-offline";
+
+    /** Đề nghị thanh toán đến hạn / quá hạn và gói sắp hết kỳ (BillingReminderService; webhook riêng NOTIFY_DISCORD_WEBHOOK_BILLING_DUE). */
+    public static final String BILLING_DUE = "billing-due";
 }
