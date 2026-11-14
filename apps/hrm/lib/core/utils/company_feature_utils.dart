@@ -48,11 +48,12 @@ const List<CompanyFeatureDef> companyFeatureCatalog = [
   CompanyFeatureDef('RPT_PAYROLL', 'REPORT', ['PAY_BASIC']),
   CompanyFeatureDef('RPT_INSURANCE', 'REPORT', ['PAY_DEPENDENT']),
   CompanyFeatureDef('DATA_EXCEL', 'REPORT'),
+  CompanyFeatureDef('REMEMBER_LOGIN', 'ACCOUNT'),
   CompanyFeatureDef('AI_PACK', 'REPORT', ['DATA_EXCEL']),
 ];
 
 /// Nhóm hiển thị, theo thứ tự.
-const List<String> companyFeatureGroups = ['ATTENDANCE', 'SHIFT', 'CALENDAR', 'LEAVE', 'PAYROLL', 'HR', 'REPORT'];
+const List<String> companyFeatureGroups = ['ATTENDANCE', 'SHIFT', 'CALENDAR', 'LEAVE', 'PAYROLL', 'HR', 'REPORT', 'ACCOUNT'];
 
 final Map<String, CompanyFeatureDef> _byCode = {for (final f in companyFeatureCatalog) f.code: f};
 
@@ -69,6 +70,7 @@ String companyFeatureGroupLabel(AppLocalizations s, String group) => switch (gro
       'PAYROLL' => s.featureGroupPayroll,
       'HR' => s.featureGroupHr,
       'REPORT' => s.featureGroupReport,
+      'ACCOUNT' => s.featureGroupAccount,
       _ => group,
     };
 
@@ -108,6 +110,7 @@ String companyFeatureLabel(AppLocalizations s, String code) => switch (code) {
       'HR_MANAGER_APPROVAL' => s.featureHrManagerApproval,
       'WORKFLOW' => s.featureWorkflow,
       'KPI' => s.featureKpi,
+      'REMEMBER_LOGIN' => s.featureRememberLogin,
       'PIECE' => s.featurePiece,
       'RPT_OVERVIEW' => s.featureRptOverview,
       'RPT_PAYROLL' => s.featureRptPayroll,

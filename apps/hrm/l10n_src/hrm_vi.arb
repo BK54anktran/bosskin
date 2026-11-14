@@ -4283,5 +4283,18 @@
   "billingColNumber": "Số phiếu",
   "billingColPeriod": "Kỳ sử dụng",
   "adminNavCustomers": "Khách hàng",
-  "adminNavSystem": "Hệ thống"
+  "adminNavSystem": "Hệ thống",
+  "rememberLoginTitle": "Ghi nhớ đăng nhập",
+  "rememberLoginDesc": "Không phải nhập lại mật khẩu khi lâu không mở ứng dụng.",
+  "rememberLoginOff": "Tắt",
+  "rememberLoginDays30": "30 ngày",
+  "rememberLoginDays90": "90 ngày",
+  "rememberLoginForever": "Vĩnh viễn",
+  "rememberLoginConfirmDesc": "Nhập mật khẩu hiện tại để đổi mức ghi nhớ đăng nhập.",
+  "companyLoginTitle": "Đăng nhập",
+  "companyRememberLoginSwitch": "Cho phép tài khoản chọn ghi nhớ đăng nhập lâu",
+  "auditActRememberLoginSet": "Đổi ghi nhớ đăng nhập",
+  "auditActCompanyLoginPolicy": "Đổi chính sách đăng nhập",
+  "featureGroupAccount": "Tài khoản & bảo mật",
+  "featureRememberLogin": "Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)"
 }

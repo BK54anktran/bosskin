@@ -1,3 +1,4 @@
+import 'login_policy_section.dart';
 import 'package:flutter/material.dart';
 import 'time_band_section.dart';
 
@@ -871,6 +872,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ],
                     ],
                   ),
+                  if (AuthService.instance.currentUser?.can('COMPANY_SETTING_MANAGE') ?? false)
+                    const LoginPolicySection(),
                   if (AuthService.instance.currentUser?.can('COMPANY_SETTING_MANAGE') ?? false)
                     CollapsibleCard(
                       title: s.demoDataTitle,

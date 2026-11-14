@@ -4255,5 +4255,18 @@
   "billingColNumber": "Number",
   "billingColPeriod": "Usage period",
   "adminNavCustomers": "Customers",
-  "adminNavSystem": "System"
+  "adminNavSystem": "System",
+  "rememberLoginTitle": "Stay signed in",
+  "rememberLoginDesc": "Skip the password prompt when you haven't opened the app for a while.",
+  "rememberLoginOff": "Off",
+  "rememberLoginDays30": "30 days",
+  "rememberLoginDays90": "90 days",
+  "rememberLoginForever": "Forever",
+  "rememberLoginConfirmDesc": "Enter your current password to change how long you stay signed in.",
+  "companyLoginTitle": "Sign-in",
+  "companyRememberLoginSwitch": "Let accounts choose to stay signed in longer",
+  "auditActRememberLoginSet": "Changed stay-signed-in setting",
+  "auditActCompanyLoginPolicy": "Changed sign-in policy",
+  "featureGroupAccount": "Account & security",
+  "featureRememberLogin": "Stay signed in longer (accounts choose 30 / 90 days / forever)"
 }

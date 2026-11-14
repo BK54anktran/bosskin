@@ -68,6 +68,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(RPT_PAYROLL, "REPORT", CompanyModules.REPORT, PAY_BASIC),
         f(RPT_INSURANCE, "REPORT", CompanyModules.REPORT, PAY_DEPENDENT),
         f(DATA_EXCEL, "REPORT", null),
+        f(REMEMBER_LOGIN, "ACCOUNT", null),
         f(AI_PACK, "REPORT", null, DATA_EXCEL));
 
     private static final List<FeatureRoutes.Route> ROUTES = List.of(
@@ -127,7 +128,10 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/reports/insured-employees", RPT_INSURANCE),
         FeatureRoutes.any("/api/v1/reports/dependents", RPT_INSURANCE),
         FeatureRoutes.any("/api/v1/reports/**", RPT_OVERVIEW),
-        FeatureRoutes.any("/api/v1/ai-pack/**", AI_PACK));
+        FeatureRoutes.any("/api/v1/ai-pack/**", AI_PACK),
+        // Tài khoản & bảo mật
+        FeatureRoutes.any("/api/v1/company/login-policy", REMEMBER_LOGIN),
+        FeatureRoutes.any("/api/v1/profile/remember-login", REMEMBER_LOGIN));
 
     @Override public String id() { return "HRM"; }
 

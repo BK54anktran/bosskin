@@ -8887,4 +8887,47 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get adminNavSystem => 'Hệ thống';
+
+  @override
+  String get rememberLoginTitle => 'Ghi nhớ đăng nhập';
+
+  @override
+  String get rememberLoginDesc =>
+      'Không phải nhập lại mật khẩu khi lâu không mở ứng dụng.';
+
+  @override
+  String get rememberLoginOff => 'Tắt';
+
+  @override
+  String get rememberLoginDays30 => '30 ngày';
+
+  @override
+  String get rememberLoginDays90 => '90 ngày';
+
+  @override
+  String get rememberLoginForever => 'Vĩnh viễn';
+
+  @override
+  String get rememberLoginConfirmDesc =>
+      'Nhập mật khẩu hiện tại để đổi mức ghi nhớ đăng nhập.';
+
+  @override
+  String get companyLoginTitle => 'Đăng nhập';
+
+  @override
+  String get companyRememberLoginSwitch =>
+      'Cho phép tài khoản chọn ghi nhớ đăng nhập lâu';
+
+  @override
+  String get auditActRememberLoginSet => 'Đổi ghi nhớ đăng nhập';
+
+  @override
+  String get auditActCompanyLoginPolicy => 'Đổi chính sách đăng nhập';
+
+  @override
+  String get featureGroupAccount => 'Tài khoản & bảo mật';
+
+  @override
+  String get featureRememberLogin =>
+      'Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)';
 }
