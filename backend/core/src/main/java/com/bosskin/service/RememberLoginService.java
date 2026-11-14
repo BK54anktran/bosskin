@@ -39,24 +39,29 @@ public class RememberLoginService {
     /** Thời hạn refresh token áp cho tài khoản: mặc định, hoặc theo lựa chọn khi công ty bật. */
     public long refreshTtlMs(User user) {
         Integer d = user.getRememberLoginDays();
-        if (d == null || !CHOICES.contains(d) || user.getCompany() == null || !user.getCompany().isRememberLoginEnabled()) {
+        if (d == null || !CHOICES.contains(d) || user.getCompany() == null || !allowed(user.getCompany())) {
             return defaultRefreshMs;
         }
         return Math.max(defaultRefreshMs, d * DAY_MS);
+    }
+
+    /** Công ty bật công tắc VÀ system admin chưa tắt tính năng cho công ty đó. */
+    private static boolean allowed(Company c) {
+        return c.isRememberLoginEnabled() && !c.disabledFeatureSet().contains(com.bosskin.core.CompanyFeatures.REMEMBER_LOGIN);
     }
 
     @Transactional(readOnly = true)
     public State get(User user) {
         Company c = companyOf(user);
         User account = load(user);
-        return new State(c.isRememberLoginEnabled(), account.getRememberLoginDays());
+        return new State(allowed(c), account.getRememberLoginDays());
     }
 
     /** {@code days} null / 0 = tắt (về mặc định). Phải nhập lại mật khẩu hiện tại. */
     @Transactional
     public State set(User user, Integer days, String password) {
         Company c = companyOf(user);
-        if (!c.isRememberLoginEnabled()) {
+        if (!allowed(c)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.remember_login.disabled");
         }
         Integer value = (days == null || days == 0) ? null : days;

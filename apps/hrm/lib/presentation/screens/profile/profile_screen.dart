@@ -15,6 +15,7 @@ import 'my_dependents_card.dart';
 import 'my_documents_card.dart';
 import 'appearance_card.dart';
 import 'two_factor_card.dart';
+import 'remember_login_card.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 
@@ -374,6 +375,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 16),
               const AppearanceCard(),
               const TwoFactorCard(),
+              const RememberLoginCard(),
               const SizedBox(height: 16),
               _buildPasswordCard(s),
             ],
@@ -531,6 +533,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (AuthService.instance.currentUser?.hasFeature('HR_DOCUMENT') ?? true) const MyDocumentsCard(),
               const AppearanceCard(),
               const TwoFactorCard(),
+              const RememberLoginCard(),
               const SizedBox(height: 16),
               _buildPasswordCard(s),
             ],

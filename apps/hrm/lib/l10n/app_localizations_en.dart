@@ -8906,4 +8906,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminNavSystem => 'System';
+
+  @override
+  String get rememberLoginTitle => 'Stay signed in';
+
+  @override
+  String get rememberLoginDesc =>
+      'Skip the password prompt when you haven\'t opened the app for a while.';
+
+  @override
+  String get rememberLoginOff => 'Off';
+
+  @override
+  String get rememberLoginDays30 => '30 days';
+
+  @override
+  String get rememberLoginDays90 => '90 days';
+
+  @override
+  String get rememberLoginForever => 'Forever';
+
+  @override
+  String get rememberLoginConfirmDesc =>
+      'Enter your current password to change how long you stay signed in.';
+
+  @override
+  String get companyLoginTitle => 'Sign-in';
+
+  @override
+  String get companyRememberLoginSwitch =>
+      'Let accounts choose to stay signed in longer';
+
+  @override
+  String get auditActRememberLoginSet => 'Changed stay-signed-in setting';
+
+  @override
+  String get auditActCompanyLoginPolicy => 'Changed sign-in policy';
+
+  @override
+  String get featureGroupAccount => 'Account & security';
+
+  @override
+  String get featureRememberLogin =>
+      'Stay signed in longer (accounts choose 30 / 90 days / forever)';
 }

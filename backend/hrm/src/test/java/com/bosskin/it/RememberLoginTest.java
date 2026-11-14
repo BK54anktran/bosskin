@@ -91,4 +91,26 @@ class RememberLoginTest extends IntegrationTest {
 
         assertThat(api.post(null, "/api/v1/auth/refresh", Map.of("refreshToken", refresh)).ok()).isFalse();
     }
+
+    @Test
+    @DisplayName("System admin tắt tính năng cho công ty: API bị chặn, lựa chọn cũ không còn tác dụng")
+    void systemAdminSwitch() {
+        var c = fixture.standardCompany();
+        api.put(c.adminToken, "/api/v1/company/login-policy", Map.of("rememberLoginEnabled", true)).expectOk();
+        var e = c.emp(6);
+        String token = c.tokenOf(e);
+        api.put(token, "/api/v1/profile/remember-login", Map.of("days", 90, "password", Fixture.PASSWORD)).expectOk();
+
+        String sys = api.post(null, "/admin/auth/login",
+            Map.of("email", "sysadmin@test.local", "password", "Test-SysAdmin-123")).expectOk().text("accessToken");
+        var off = new java.util.ArrayList<>(com.bosskin.core.CompanyFeatures.ALL);
+        off.remove("REMEMBER_LOGIN");
+        api.put(sys, "/admin/companies/" + c.id, Map.of("features", off)).expectOk();
+
+        var res = api.get(token, "/api/v1/profile/remember-login");
+        assertThat(res.status()).isEqualTo(403);
+        assertThat(res.raw()).contains("error.company.feature_disabled");
+        assertThat(api.get(c.adminToken, "/api/v1/company/login-policy").status()).isEqualTo(403);
+        assertThat(refreshDays(api.login(e.email(), Fixture.PASSWORD).expectOk().text("refreshToken"))).isEqualTo(7);
+    }
 }
