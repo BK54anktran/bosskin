@@ -32,6 +32,7 @@ public class AuthService {
     private final SystemAdminRepository       systemAdminRepository;
     private final com.bosskin.repository.FcmTokenRepository fcmTokenRepository;
     private final UserSessionRepository       userSessionRepository;
+    private final RememberLoginService        rememberLogin;
     private final UserPermDeptScopeRepository deptScopeRepo;
     private final CompanyRepository           companyRepository;
     private final java.time.Clock             clock;
@@ -125,10 +126,11 @@ public class AuthService {
         String jti = jwtUtil.newJti();
 
         String accessToken  = jwtUtil.generateToken(user, deviceId);
-        String refreshToken = jwtUtil.generateRefreshToken(user, deviceId, jti);
+        long ttlMs = rememberLogin.refreshTtlMs(user);
+        String refreshToken = jwtUtil.generateRefreshToken(user, deviceId, jti, ttlMs);
 
         LocalDateTime expiresAt = LocalDateTime.ofInstant(
-            Instant.now().plusMillis(jwtUtil.getRefreshExpirationMs()), ZoneId.systemDefault());
+            Instant.now().plusMillis(ttlMs), ZoneId.systemDefault());
 
         userSessionRepository.save(UserSession.builder()
             .user(user)
@@ -204,15 +206,21 @@ public class AuthService {
         if (!user.isEnabled() || user.isDeleted()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.auth.account_disabled");
         }
+        // Công ty tắt ghi nhớ / người dùng đổi về mặc định: token cấp lúc đang bật dài hạn cũng phải hết hạn theo mức hiện tại.
+        long ttlMs = rememberLogin.refreshTtlMs(user);
+        if (session.getCreatedAt() != null
+                && session.getCreatedAt().plus(java.time.Duration.ofMillis(ttlMs)).isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "error.auth.refresh_token_expired");
+        }
 
         requireCompanyUsable(user.getCompanyId());
 
         String newJti          = jwtUtil.newJti();
         String newAccessToken  = jwtUtil.generateToken(user, deviceId);
-        String newRefreshToken = jwtUtil.generateRefreshToken(user, deviceId, newJti);
+        String newRefreshToken = jwtUtil.generateRefreshToken(user, deviceId, newJti, ttlMs);
 
         LocalDateTime expiresAt = LocalDateTime.ofInstant(
-            Instant.now().plusMillis(jwtUtil.getRefreshExpirationMs()), ZoneId.systemDefault());
+            Instant.now().plusMillis(ttlMs), ZoneId.systemDefault());
 
         userSessionRepository.save(UserSession.builder()
             .user(user)

@@ -97,6 +97,10 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
     @Builder.Default
     private boolean mustChangePassword = false;
 
+    /** V80: số ngày ghi nhớ đăng nhập do tài khoản chọn (30 / 90 / 36500 = vĩnh viễn); NULL = mặc định. Chỉ có tác dụng khi công ty bật. */
+    @Column(name = "remember_login_days")
+    private Integer rememberLoginDays;
+
     /** Bước C — 2FA (TOTP). */
     @Column(name = "totp_secret", length = 64)
     private String totpSecret;

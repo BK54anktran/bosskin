@@ -40,7 +40,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `COMPANY_SETTING_VIEW` | Xem cài đặt chung công ty |  |  | company_settings_screen, nav_access, permission_labels |
-| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 8 | company_settings_screen, permission_labels |
+| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 10 | company_settings_screen, permission_labels |
 
 ## CONTRACT
 

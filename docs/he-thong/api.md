@@ -2,20 +2,21 @@
 
 # Danh sách API
 
-62 controller, 468 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+63 controller, 472 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
 | [AuditLogController](#auditlogcontroller) | `/` | 2 |
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
 | [AdminBillingController](#adminbillingcontroller) | `/admin/billing` | 18 |
-| [AccountController](#accountcontroller) | `/api/v1/profile` | 1 |
+| [AccountController](#accountcontroller) | `/api/v1/profile` | 3 |
 | [AdminDemoDataController](#admindemodatacontroller) | `/admin/companies/{companyId}/demo-data` | 4 |
 | [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
 | [AuthController](#authcontroller) | `/` | 10 |
 | [CompanyController](#companycontroller) | `/admin/companies` | 6 |
 | [DemoDataController](#demodatacontroller) | `/api/v1/demo-data` | 4 |
 | [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
+| [LoginPolicyController](#loginpolicycontroller) | `/api/v1/company/login-policy` | 2 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
@@ -118,6 +119,8 @@
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
+| GET | `/api/v1/profile/remember-login` | — | `getRememberLogin` |
+| PUT | `/api/v1/profile/remember-login` | — | `setRememberLogin` |
 | PATCH | `/api/v1/profile/password` | — | `changePassword` |
 
 ## AdminDemoDataController
@@ -197,6 +200,15 @@
 | POST | `/api/v1/departments` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `create` |
 | PUT | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `update` |
 | DELETE | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `delete` |
+
+## LoginPolicyController
+
+`backend/core/src/main/java/com/bosskin/controller/LoginPolicyController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/company/login-policy` | COMPANY_SETTING_MANAGE | `get` |
+| PUT | `/api/v1/company/login-policy` | COMPANY_SETTING_MANAGE | `update` |
 
 ## NotificationController
 
