@@ -8847,7 +8847,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get billingPlanMonths => 'Số tháng';
 
   @override
-  String get billingPlanSearchHint => 'Tìm công ty…';
+  String get billingPlanSearchHint => 'Tìm theo tên hoặc mã công ty…';
 
   @override
   String get billingPriceAdd => 'Thêm mục giá';
@@ -8875,4 +8875,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get companyActiveUntil => 'Sử dụng đến';
+
+  @override
+  String get billingColNumber => 'Số phiếu';
+
+  @override
+  String get billingColPeriod => 'Kỳ sử dụng';
 }

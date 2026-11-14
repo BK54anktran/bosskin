@@ -10,6 +10,7 @@ import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'billing_table.dart';
 import 'billing_utils.dart';
 import 'request_detail_dialog.dart';
 
@@ -56,7 +57,7 @@ class _PlansViewState extends State<PlansView> {
     final rows = widget.plans.where((p) => q.isEmpty || '${p['companyName']} ${p['companyCode']}'.toLowerCase().contains(q)).toList();
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
         child: Align(
           alignment: Alignment.centerLeft,
           child: SizedBox(
@@ -68,12 +69,18 @@ class _PlansViewState extends State<PlansView> {
       Expanded(
         child: rows.isEmpty
             ? EmptyState(icon: Icons.business_outlined, message: s.billingPlanNone)
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                itemCount: rows.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, i) => _PlanCard(plan: rows[i], onEdit: () => _edit(rows[i]), onCreate: () => _createRequest(rows[i])),
-              ),
+            : LayoutBuilder(builder: (context, box) {
+                const gap = 12.0;
+                final cols = box.maxWidth >= 1300 ? 3 : box.maxWidth >= billingWideBreakpoint ? 2 : 1;
+                final w = (box.maxWidth - 48 - gap * (cols - 1)) / cols;
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  child: Wrap(spacing: gap, runSpacing: gap, children: [
+                    for (final r in rows)
+                      SizedBox(width: w, child: _PlanCard(plan: r, onEdit: () => _edit(r), onCreate: () => _createRequest(r))),
+                  ]),
+                );
+              }),
       ),
     ]);
   }

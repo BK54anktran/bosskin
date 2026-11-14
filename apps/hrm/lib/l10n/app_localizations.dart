@@ -16316,7 +16316,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingPlanSearchHint.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm công ty…'**
+  /// **'Tìm theo tên hoặc mã công ty…'**
   String get billingPlanSearchHint;
 
   /// No description provided for @billingPriceAdd.
@@ -16372,6 +16372,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sử dụng đến'**
   String get companyActiveUntil;
+
+  /// No description provided for @billingColNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số phiếu'**
+  String get billingColNumber;
+
+  /// No description provided for @billingColPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ sử dụng'**
+  String get billingColPeriod;
 }
 
 class _AppLocalizationsDelegate

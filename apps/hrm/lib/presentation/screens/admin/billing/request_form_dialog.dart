@@ -4,6 +4,7 @@ import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/searchable_select_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -154,13 +155,13 @@ class _RequestFormDialogState extends State<RequestFormDialog> {
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const SizedBox(height: 8),
-            AppDropdown<int?>(
-              value: _companyId,
+            SearchableSelectField<int?>(
               label: s.billingCompanyPick,
-              items: [
-                DropdownMenuItem<int?>(value: null, child: Text(s.billingCompanyOutside)),
-                for (final p in widget.plans)
-                  DropdownMenuItem<int?>(value: (p['companyId'] as num).toInt(), child: Text('${p['companyName']} (${p['companyCode']})', overflow: TextOverflow.ellipsis)),
+              value: _companyId,
+              clearable: false,
+              options: [
+                (id: null, label: s.billingCompanyOutside),
+                for (final p in widget.plans) (id: (p['companyId'] as num).toInt(), label: '${p['companyName']} (${p['companyCode']})'),
               ],
               onChanged: _pickCompany,
             ),

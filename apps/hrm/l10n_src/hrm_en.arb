@@ -4242,7 +4242,7 @@
   "billingPlanSeatsField": "People",
   "billingPlanItems": "Services in the plan",
   "billingPlanMonths": "Months",
-  "billingPlanSearchHint": "Search company…",
+  "billingPlanSearchHint": "Search by company name or code…",
   "billingPriceAdd": "Add price item",
   "billingPriceEdit": "Edit price item",
   "billingPriceCode": "Code",
@@ -4251,5 +4251,7 @@
   "billingPriceActive": "Active",
   "billingPriceEmpty": "No price items yet",
   "billingPriceInactive": "Inactive",
-  "companyActiveUntil": "Active until"
+  "companyActiveUntil": "Active until",
+  "billingColNumber": "Number",
+  "billingColPeriod": "Usage period"
 }

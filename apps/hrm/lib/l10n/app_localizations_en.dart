@@ -8866,7 +8866,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billingPlanMonths => 'Months';
 
   @override
-  String get billingPlanSearchHint => 'Search company…';
+  String get billingPlanSearchHint => 'Search by company name or code…';
 
   @override
   String get billingPriceAdd => 'Add price item';
@@ -8894,4 +8894,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companyActiveUntil => 'Active until';
+
+  @override
+  String get billingColNumber => 'Number';
+
+  @override
+  String get billingColPeriod => 'Usage period';
 }

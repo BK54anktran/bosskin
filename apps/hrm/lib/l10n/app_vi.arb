@@ -4432,7 +4432,7 @@
   "billingPlanSeatsField": "Số người",
   "billingPlanItems": "Dịch vụ trong gói",
   "billingPlanMonths": "Số tháng",
-  "billingPlanSearchHint": "Tìm công ty…",
+  "billingPlanSearchHint": "Tìm theo tên hoặc mã công ty…",
   "billingPriceAdd": "Thêm mục giá",
   "billingPriceEdit": "Sửa mục giá",
   "billingPriceCode": "Mã",
@@ -4441,5 +4441,7 @@
   "billingPriceActive": "Đang dùng",
   "billingPriceEmpty": "Chưa có mục giá",
   "billingPriceInactive": "Ngừng dùng",
-  "companyActiveUntil": "Sử dụng đến"
+  "companyActiveUntil": "Sử dụng đến",
+  "billingColNumber": "Số phiếu",
+  "billingColPeriod": "Kỳ sử dụng"
 }
