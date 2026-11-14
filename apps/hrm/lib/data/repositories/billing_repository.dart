@@ -21,9 +21,10 @@ class BillingRepository {
   // ── phiếu ──────────────────────────────────────────────────────────
   Future<Map<String, dynamic>> getSummary() async => (await dio.get('/billing/summary')).data as Map<String, dynamic>;
 
-  Future<Map<String, dynamic>> getRequests({String? status, String? q, int page = 0, int size = 20}) async {
+  Future<Map<String, dynamic>> getRequests({String? status, String? q, int page = 0, int size = 20, String? sort, bool asc = true}) async {
     final r = await dio.get('/billing/requests', queryParameters: {
       'page': page, 'size': size,
+      if (sort != null) ...{'sort': sort, 'dir': asc ? 'asc' : 'desc'},
       if (status != null) 'status': status,
       if (q != null && q.isNotEmpty) 'q': q,
     });

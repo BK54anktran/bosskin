@@ -1,5 +1,6 @@
 import 'package:bosskin/data/repositories/billing_repository.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import 'package:dio/dio.dart';
@@ -18,7 +19,8 @@ class BillingTab extends StatefulWidget {
   State<BillingTab> createState() => _BillingTabState();
 }
 
-class _BillingTabState extends State<BillingTab> {
+class _BillingTabState extends State<BillingTab> with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 3, vsync: this);
   late final BillingRepository _repo = BillingRepository(widget.dio);
   int _view = 0;
   Map<String, dynamic> _summary = {};
@@ -31,6 +33,12 @@ class _BillingTabState extends State<BillingTab> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -55,20 +63,23 @@ class _BillingTabState extends State<BillingTab> {
     final s = AppLocalizations.of(context);
     if (_error != null) return EmptyState(icon: Icons.error_outline, message: _error!, actionLabel: s.retry, onAction: _load);
     return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: SegmentedButton<int>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: 0, label: Text(s.billingViewRequests)),
-              ButtonSegment(value: 1, label: Text(s.billingViewPlans)),
-              ButtonSegment(value: 2, label: Text(s.billingViewPrices)),
-            ],
-            selected: {_view},
-            onSelectionChanged: (v) => setState(() => _view = v.first),
-          ),
+      Container(
+        decoration: BoxDecoration(color: AppTheme.background, border: Border(bottom: BorderSide(color: AppTheme.border))),
+        child: TabBar(
+          controller: _tabs,
+          onTap: (i) => setState(() => _view = i),
+          labelColor: AppTheme.primary,
+          unselectedLabelColor: AppTheme.textSecondary,
+          indicatorColor: AppTheme.primary,
+          indicatorWeight: 3,
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          tabs: [
+            Tab(text: s.billingViewRequests),
+            Tab(text: s.billingViewPlans),
+            Tab(text: s.billingViewPrices),
+          ],
         ),
       ),
       Expanded(
