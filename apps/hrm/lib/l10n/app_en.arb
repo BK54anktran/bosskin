@@ -4415,5 +4415,7 @@
   "billingPriceInactive": "Inactive",
   "companyActiveUntil": "Active until",
   "billingColNumber": "Number",
-  "billingColPeriod": "Usage period"
+  "billingColPeriod": "Usage period",
+  "adminNavCustomers": "Customers",
+  "adminNavSystem": "System"
 }

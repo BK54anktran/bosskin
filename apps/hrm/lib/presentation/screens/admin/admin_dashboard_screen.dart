@@ -35,9 +35,10 @@ class AdminDashboardScreen extends StatefulWidget {
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
 }
 
-class _AdminDashboardScreenState extends State<AdminDashboardScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabCtrl;
+class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+  // Mục đang mở ở menu dọc; chỉ dựng mục đã từng mở (không gọi API cả 8 mục cùng lúc).
+  int _section = 0;
+  final Set<int> _visited = {0};
   late final Dio _dio;
 
   // Companies tab
@@ -61,7 +62,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final now = companyNow();
     _selectedYear  = now.year;
     _selectedMonth = now.month;
-    _tabCtrl = TabController(length: 8, vsync: this);
     _dio = Dio(BaseOptions(
       baseUrl: ServerConfig.adminUrl,
       connectTimeout: const Duration(seconds: 30),
@@ -94,7 +94,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
 
   @override
   void dispose() {
-    _tabCtrl.dispose();
     super.dispose();
   }
 
@@ -617,6 +616,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   Widget build(BuildContext context) {
     final user = AuthService.instance.currentUser;
     final s = AppLocalizations.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 900;
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
@@ -632,32 +632,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             child: const Icon(Icons.shield_outlined, size: 18, color: Colors.white),
           ),
           const SizedBox(width: 10),
-          Text(s.appName, style: const TextStyle(fontWeight: FontWeight.w700)),
+          if (wide) Text(s.appName, style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
-        bottom: TabBar(
-          controller: _tabCtrl,
-          indicatorColor: const Color(0xFF818CF8),
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white54,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-          tabs: [
-            Tab(icon: const Icon(Icons.bar_chart_outlined, size: 18), text: s.adminTabOverview),
-            Tab(icon: const Icon(Icons.business_outlined, size: 18), text: s.adminTabCompanies),
-            Tab(
-              icon: Badge(
-                isLabelVisible: _newTrials > 0,
-                label: Text('$_newTrials'),
-                child: const Icon(Icons.mark_email_unread_outlined, size: 18),
-              ),
-              text: s.adminTabTrialRequests,
-            ),
-            Tab(icon: const Icon(Icons.request_quote_outlined, size: 18), text: s.adminTabBilling),
-            Tab(icon: const Icon(Icons.admin_panel_settings_outlined, size: 18), text: s.adminTabSystemAdmins),
-            Tab(icon: const Icon(Icons.receipt_long_outlined, size: 18), text: s.adminTabTaxPolicies),
-            Tab(icon: const Icon(Icons.event_outlined, size: 18), text: s.adminTabHolidays),
-            Tab(icon: const Icon(Icons.description_outlined, size: 18), text: s.adminTabLogs),
-          ],
-        ),
         actions: [
           if (user != null)
             Padding(
@@ -665,28 +641,128 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               child: Row(children: [
                 const Icon(Icons.person_outline, size: 18, color: Colors.white70),
                 const SizedBox(width: 6),
-                Text(user.fullName ?? user.email,
-                    style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: wide ? 260 : 110),
+                  child: Text(user.fullName ?? user.email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                ),
                 const SizedBox(width: 12),
               ]),
             ),
           IconButton(icon: const Icon(Icons.logout), tooltip: s.logout, onPressed: _logout),
         ],
       ),
-      body: TabBarView(
-        controller: _tabCtrl,
-        children: [
-          _buildOverviewTab(),
-          _buildCompaniesTab(),
-          TrialRequestsTab(dio: _dio, onChanged: _loadNewTrials),
-          BillingTab(dio: _dio),
-          SystemAdminsTab(dio: _dio),
-          TaxPoliciesTab(dio: _dio),
-          HolidayTemplatesTab(dio: _dio),
-          ServerLogsTab(dio: _dio),
-        ],
-      ),
+      drawer: wide ? null : Drawer(child: SafeArea(child: _buildNav(inDrawer: true))),
+      body: wide
+          ? Row(children: [
+              SizedBox(
+                width: 232,
+                child: Material(color: AppTheme.surface, child: _buildNav(inDrawer: false)),
+              ),
+              VerticalDivider(width: 1, color: AppTheme.border),
+              Expanded(child: _buildSections()),
+            ])
+          : _buildSections(),
     );
+  }
+
+  List<Widget> _sectionBuilders() => [
+        _buildOverviewTab(),
+        _buildCompaniesTab(),
+        TrialRequestsTab(dio: _dio, onChanged: _loadNewTrials),
+        BillingTab(dio: _dio),
+        SystemAdminsTab(dio: _dio),
+        TaxPoliciesTab(dio: _dio),
+        HolidayTemplatesTab(dio: _dio),
+        ServerLogsTab(dio: _dio),
+      ];
+
+  Widget _buildSections() {
+    final all = _sectionBuilders();
+    return IndexedStack(
+      index: _section,
+      children: [
+        for (var i = 0; i < all.length; i++)
+          _visited.contains(i) ? all[i] : const SizedBox.shrink(),
+      ],
+    );
+  }
+
+  void _openSection(int i, {required bool inDrawer}) {
+    if (inDrawer) Navigator.pop(context);
+    setState(() {
+      _section = i;
+      _visited.add(i);
+    });
+  }
+
+  Widget _buildNav({required bool inDrawer}) {
+    final s = AppLocalizations.of(context);
+    final groups = <(String?, List<(int, IconData, String)>)>[
+      (null, [(0, Icons.bar_chart_outlined, s.adminTabOverview)]),
+      (s.adminNavCustomers, [
+        (1, Icons.business_outlined, s.adminTabCompanies),
+        (2, Icons.mark_email_unread_outlined, s.adminTabTrialRequests),
+        (3, Icons.request_quote_outlined, s.adminTabBilling),
+      ]),
+      (s.adminNavSystem, [
+        (4, Icons.admin_panel_settings_outlined, s.adminTabSystemAdmins),
+        (5, Icons.receipt_long_outlined, s.adminTabTaxPolicies),
+        (6, Icons.event_outlined, s.adminTabHolidays),
+        (7, Icons.description_outlined, s.adminTabLogs),
+      ]),
+    ];
+    final children = <Widget>[];
+    for (final g in groups) {
+      if (g.$1 != null) {
+        children.add(Padding(
+          padding: const EdgeInsets.fromLTRB(12, 16, 8, 4),
+          child: Text(g.$1!.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 11,
+                  letterSpacing: 0.6,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textSecondary)),
+        ));
+      }
+      for (final e in g.$2) {
+        final active = e.$1 == _section;
+        final color = AppTheme.primary;
+        Widget icon = Icon(e.$2, size: 20, color: active ? color : AppTheme.textSecondary);
+        if (e.$1 == 2 && _newTrials > 0) {
+          icon = Badge(label: Text('$_newTrials'), child: icon);
+        }
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 1),
+          child: Material(
+            color: active ? color.withValues(alpha: 0.1) : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            child: ListTile(
+              dense: true,
+              visualDensity: const VisualDensity(vertical: -2),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              minLeadingWidth: 20,
+              horizontalTitleGap: 12,
+              leading: icon,
+              title: Text(e.$3,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: inDrawer ? 14 : 13,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                      color: active ? color : AppTheme.textPrimary)),
+              onTap: () => _openSection(e.$1, inDrawer: inDrawer),
+            ),
+          ),
+        ));
+      }
+    }
+    return ListView(padding: const EdgeInsets.fromLTRB(6, 6, 6, 12), children: children);
   }
 
   // ── Overview Tab ──────────────────────────────────────────────────────────
