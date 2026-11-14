@@ -192,3 +192,8 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-14 | admin-menu-doc | Admin - menu dọc (desktop) | desktop 1280×800 | Menu dọc chia mục thay thanh tab ngang | [d5.webp](2026-11-14-admin-menu-doc/d5.webp) |
 | 2026-11-14 | admin-menu-doc | Admin - menu dọc (điện thoại) | phone 390×844 | Menu mở bằng nút ☰ | [m1.webp](2026-11-14-admin-menu-doc/m1.webp) |
 | 2026-11-14 | admin-menu-doc | Admin - menu dọc (điện thoại) | phone 390×844 | Menu mở bằng nút ☰ | [m7.webp](2026-11-14-admin-menu-doc/m7.webp) |
+| 2026-11-14 | ghi-nho-dang-nhap | Admin — sửa công ty (tính năng) | desktop 1280×800 | Nhóm Tài khoản & bảo mật | [a4.webp](2026-11-14-ghi-nho-dang-nhap/a4.webp) |
+| 2026-11-14 | ghi-nho-dang-nhap | Cài đặt công ty — Đăng nhập | desktop 1280×800 | Công tắc công ty | [c1.webp](2026-11-14-ghi-nho-dang-nhap/c1.webp) |
+| 2026-11-14 | ghi-nho-dang-nhap | Hồ sơ — Ghi nhớ đăng nhập | desktop 1280×800 | Thẻ chọn mức + hộp xác nhận mật khẩu (desktop, điện thoại) | [p1.webp](2026-11-14-ghi-nho-dang-nhap/p1.webp) |
+| 2026-11-14 | ghi-nho-dang-nhap | Hồ sơ — Ghi nhớ đăng nhập | desktop 1280×800 | Thẻ chọn mức + hộp xác nhận mật khẩu (desktop, điện thoại) | [p2.webp](2026-11-14-ghi-nho-dang-nhap/p2.webp) |
+| 2026-11-14 | ghi-nho-dang-nhap | Hồ sơ — Ghi nhớ đăng nhập | phone 390×844 | Thẻ chọn mức + hộp xác nhận mật khẩu (desktop, điện thoại) | [m2.webp](2026-11-14-ghi-nho-dang-nhap/m2.webp) |

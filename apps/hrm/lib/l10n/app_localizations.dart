@@ -16396,6 +16396,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hệ thống'**
   String get adminNavSystem;
+
+  /// No description provided for @rememberLoginTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhớ đăng nhập'**
+  String get rememberLoginTitle;
+
+  /// No description provided for @rememberLoginDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không phải nhập lại mật khẩu khi lâu không mở ứng dụng.'**
+  String get rememberLoginDesc;
+
+  /// No description provided for @rememberLoginOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt'**
+  String get rememberLoginOff;
+
+  /// No description provided for @rememberLoginDays30.
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày'**
+  String get rememberLoginDays30;
+
+  /// No description provided for @rememberLoginDays90.
+  ///
+  /// In vi, this message translates to:
+  /// **'90 ngày'**
+  String get rememberLoginDays90;
+
+  /// No description provided for @rememberLoginForever.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vĩnh viễn'**
+  String get rememberLoginForever;
+
+  /// No description provided for @rememberLoginConfirmDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mật khẩu hiện tại để đổi mức ghi nhớ đăng nhập.'**
+  String get rememberLoginConfirmDesc;
+
+  /// No description provided for @companyLoginTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get companyLoginTitle;
+
+  /// No description provided for @companyRememberLoginSwitch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép tài khoản chọn ghi nhớ đăng nhập lâu'**
+  String get companyRememberLoginSwitch;
+
+  /// No description provided for @auditActRememberLoginSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ghi nhớ đăng nhập'**
+  String get auditActRememberLoginSet;
+
+  /// No description provided for @auditActCompanyLoginPolicy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi chính sách đăng nhập'**
+  String get auditActCompanyLoginPolicy;
+
+  /// No description provided for @featureGroupAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản & bảo mật'**
+  String get featureGroupAccount;
+
+  /// No description provided for @featureRememberLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)'**
+  String get featureRememberLogin;
 }
 
 class _AppLocalizationsDelegate
