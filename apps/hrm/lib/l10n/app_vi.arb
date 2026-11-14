@@ -4443,5 +4443,7 @@
   "billingPriceInactive": "Ngừng dùng",
   "companyActiveUntil": "Sử dụng đến",
   "billingColNumber": "Số phiếu",
-  "billingColPeriod": "Kỳ sử dụng"
+  "billingColPeriod": "Kỳ sử dụng",
+  "adminNavCustomers": "Khách hàng",
+  "adminNavSystem": "Hệ thống"
 }

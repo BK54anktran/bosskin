@@ -8900,4 +8900,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billingColPeriod => 'Usage period';
+
+  @override
+  String get adminNavCustomers => 'Customers';
+
+  @override
+  String get adminNavSystem => 'System';
 }
