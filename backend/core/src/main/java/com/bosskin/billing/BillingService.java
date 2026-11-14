@@ -171,13 +171,26 @@ public class BillingService {
     }
 
     // ══ Phiếu ══════════════════════════════════════════════════════════
+    /** Cột cho phép sắp xếp danh sách phiếu (khoá gửi lên → thuộc tính thực thể). Khoá lạ bị bỏ qua, về thứ tự mặc định (mới nhất trước). */
+    private static final Map<String, String> SORTABLE = Map.of(
+        "number", "number", "customer", "customerName", "period", "periodFrom", "due", "dueDate", "status", "status", "total", "total");
+
     public Page<BillingDTO.RequestResponse> search(PaymentRequest.Status status, Long companyId, String q, LocalDate from, LocalDate to,
-                                                   int page, int size) {
+                                                   int page, int size, String sort, String dir) {
         String like = q == null || q.isBlank() ? null : "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
+        String column = sort == null ? null : SORTABLE.get(sort);
+        Sort order = column == null
+            ? Sort.by(Sort.Direction.DESC, "id")
+            : Sort.by("asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC, column).and(Sort.by(Sort.Direction.DESC, "id"));
         Page<PaymentRequest> p = requests.search(status, companyId, from, to, like,
-            PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100), Sort.by(Sort.Direction.DESC, "id")));
+            PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100), order));
         Map<Long, String> names = companyNames(p.getContent());
         return p.map(r -> toResponse(r, names));
+    }
+
+    public Page<BillingDTO.RequestResponse> search(PaymentRequest.Status status, Long companyId, String q, LocalDate from, LocalDate to,
+                                                   int page, int size) {
+        return search(status, companyId, q, from, to, page, size, null, "desc");
     }
 
     public BillingDTO.RequestResponse get(Long id) {
