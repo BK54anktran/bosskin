@@ -119,7 +119,7 @@ public class PaymentRequestPrinter {
         return data.isEmpty() ? "" : "<img class=\"logo\" src=\"" + data + "\" alt=\"\">";
     }
 
-    private static final String CSS = "@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;background:#e8ecf2;font:13px/1.5 'Be Vietnam Pro',Arial,Helvetica,sans-serif;color:#0f172a}"
+    private static final String CSS = "@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#e8ecf2;font:13px/1.5 'Be Vietnam Pro',Arial,Helvetica,sans-serif;color:#0f172a}"
         + ".page{width:210mm;min-height:297mm;margin:8mm auto;background:#fff;padding:14mm;position:relative;display:flex;flex-direction:column}"
         + ".printbtn{position:absolute;right:10mm;top:6mm;padding:6px 12px;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff;border-radius:6px;cursor:pointer}"
         + ".top{display:flex;gap:12px;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-top:6mm}.logo{width:54px;height:54px;object-fit:contain}"
@@ -130,5 +130,5 @@ public class PaymentRequestPrinter {
         + ".tot{margin:10px 0 0 auto;width:96mm;border-collapse:collapse}.tot td{padding:5px 8px;border-bottom:1px solid #cbd5e1}.grand td{font-weight:700;background:#f1f5f9;font-size:14px}"
         + ".words{margin-top:10px;padding:0 4px}.paid{color:#047857;font-weight:600;margin-top:8px}.stamp{position:absolute;right:20mm;top:60mm;border:3px solid #b91c1c;color:#b91c1c;padding:6px 18px;font-size:22px;font-weight:700;transform:rotate(-12deg);opacity:.85}"
         + ".foot{margin-top:auto;padding-top:18mm}.foot span{display:block;color:#475569;font-size:12px;border-top:1px solid #cbd5e1;padding-top:6px}"
-        + "@media print{body{background:#fff}.page{margin:0;width:auto;min-height:255mm;padding:0}.printbtn{display:none}}";
+        + "@media print{body{background:#fff}.page{margin:0;width:auto;min-height:295mm;padding:14mm}.printbtn{display:none}}";
 }
