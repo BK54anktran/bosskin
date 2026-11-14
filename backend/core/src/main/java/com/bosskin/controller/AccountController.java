@@ -7,7 +7,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +24,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountController {
 
     private final AccountService accountService;
+    private final com.bosskin.service.RememberLoginService rememberLogin;
+
+    public record RememberLoginRequest(Integer days, String password) {}
+
+    /** Ghi nhớ đăng nhập lâu của chính tài khoản (V80): {available = công ty có bật, days = lựa chọn hiện tại}. */
+    @GetMapping("/remember-login")
+    public ResponseEntity<com.bosskin.service.RememberLoginService.State> getRememberLogin(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(rememberLogin.get(user));
+    }
+
+    @PutMapping("/remember-login")
+    public ResponseEntity<com.bosskin.service.RememberLoginService.State> setRememberLogin(
+            @AuthenticationPrincipal User user, @RequestBody RememberLoginRequest req) {
+        return ResponseEntity.ok(rememberLogin.set(user, req.days(), req.password()));
+    }
 
     @PatchMapping("/password")
     public ResponseEntity<Void> changePassword(@AuthenticationPrincipal User user, @Valid @RequestBody ChangePasswordRequest req) {

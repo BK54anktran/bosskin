@@ -21,6 +21,11 @@ public class Company extends BaseEntity {
     @Column(name = "domain", length = 100)
     private String domain;
 
+    /** V80: công ty cho phép tài khoản tự chọn "ghi nhớ đăng nhập lâu" (30 ngày / 90 ngày / vĩnh viễn). */
+    @Column(name = "remember_login_enabled", nullable = false)
+    @Builder.Default
+    private boolean rememberLoginEnabled = false;
+
     /** V32: mã tiền tệ ISO 4217 của công ty (xem CompanyCurrency). */
     @Column(name = "currency_code", nullable = false, length = 3)
     @Builder.Default

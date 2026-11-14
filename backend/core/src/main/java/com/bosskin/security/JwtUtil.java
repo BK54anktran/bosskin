@@ -63,12 +63,17 @@ public class JwtUtil {
     }
 
     public String generateRefreshToken(User user, String deviceId, String jti) {
+        return generateRefreshToken(user, deviceId, jti, refreshExpiration);
+    }
+
+    /** {@code ttlMs}: thời hạn refresh token (ghi nhớ đăng nhập lâu — xem RememberLoginService). */
+    public String generateRefreshToken(User user, String deviceId, String jti, long ttlMs) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("type",      "REFRESH");
         claims.put("companyId", user.getCompany().getId());
         claims.put("jti",       jti);
         if (deviceId != null) claims.put("deviceId", deviceId);
-        return buildToken(claims, user.getEmail(), refreshExpiration);
+        return buildToken(claims, user.getEmail(), ttlMs);
     }
 
     public String newJti() { return UUID.randomUUID().toString(); }
