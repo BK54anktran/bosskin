@@ -16384,6 +16384,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Kỳ sử dụng'**
   String get billingColPeriod;
+
+  /// No description provided for @adminNavCustomers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách hàng'**
+  String get adminNavCustomers;
+
+  /// No description provided for @adminNavSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống'**
+  String get adminNavSystem;
 }
 
 class _AppLocalizationsDelegate

@@ -8881,4 +8881,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get billingColPeriod => 'Kỳ sử dụng';
+
+  @override
+  String get adminNavCustomers => 'Khách hàng';
+
+  @override
+  String get adminNavSystem => 'Hệ thống';
 }
