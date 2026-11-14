@@ -384,4 +384,27 @@ class PaymentRequestTest extends IntegrationTest {
         assertThat(sum.body().get("overdueCount").asLong()).isGreaterThanOrEqualTo(1);
         assertThat(sum.body().get("outstandingTotal").asLong()).isGreaterThanOrEqualTo(1000);
     }
+
+    @Test
+    @DisplayName("Sắp xếp danh sách phiếu theo cột (tổng tiền, khách), cả hai chiều; khoá lạ bỏ qua, về thứ tự mặc định")
+    void sortByColumn() {
+        String t = sys();
+        var c = fixture.newCompany();
+        String mark = "Srt" + UUID.randomUUID().toString().substring(0, 8);
+        api.post(t, B + "/requests", req(mark + " B", c.id, 1, 5000, 1, 0)).expectOk();
+        api.post(t, B + "/requests", req(mark + " A", c.id, 1, 9000, 1, 0)).expectOk();
+        api.post(t, B + "/requests", req(mark + " C", c.id, 1, 1000, 1, 0)).expectOk();
+        String url = B + "/requests?companyId=" + c.id + "&q=" + mark.toLowerCase();
+
+        var up = api.get(t, url + "&sort=total&dir=asc").expectOk();
+        assertThat(up.body().at("/content/0/total").asLong()).isEqualTo(1000);
+        assertThat(up.body().at("/content/2/total").asLong()).isEqualTo(9000);
+        var down = api.get(t, url + "&sort=total&dir=desc").expectOk();
+        assertThat(down.body().at("/content/0/total").asLong()).isEqualTo(9000);
+        var byName = api.get(t, url + "&sort=customer&dir=asc").expectOk();
+        assertThat(byName.body().at("/content/0/customerName").asText()).endsWith(" A");
+        assertThat(byName.body().at("/content/2/customerName").asText()).endsWith(" C");
+        var bad = api.get(t, url + "&sort=password&dir=asc").expectOk();           // khoá không có trong danh sách: mặc định mới nhất trước
+        assertThat(bad.body().at("/content/0/customerName").asText()).endsWith(" C");
+    }
 }
