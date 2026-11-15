@@ -190,6 +190,17 @@ public class Attendance extends BaseEntity {
     @Column(name = "check_out_longitude")
     private Double checkOutLongitude;
 
+    /** V81: địa điểm làm việc đã lưu mà toạ độ lúc tự chấm vào / ra nằm trong bán kính (gần nhất nếu nhiều vòng chồng nhau); null = không rơi vào địa điểm nào. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "check_in_location_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private WorkLocation checkInLocation;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "check_out_location_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private WorkLocation checkOutLocation;
+
     /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
     @Column(name = "check_in_note", length = 255)
     private String checkInNote;

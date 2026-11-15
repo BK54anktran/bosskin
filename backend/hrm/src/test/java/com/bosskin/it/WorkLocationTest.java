@@ -401,4 +401,62 @@ class WorkLocationTest extends IntegrationTest {
         assertThat(res.status()).isEqualTo(400);
         assertThat(res.raw()).contains("error.work_location.too_many_employees");
     }
+
+    private long createWithCoords(Fixture.TestCompany c, String code, String name, double lat, double lng, int radius) {
+        Map<String, Object> b = location(code, name, "SITE");
+        b.put("latitude", lat);
+        b.put("longitude", lng);
+        b.put("radiusMeters", radius);
+        return api.post(c.adminToken, "/api/v1/work-locations", b).expectOk().id();
+    }
+
+    private JsonNode historyOf(String token) {
+        return api.get(token, "/api/v1/attendances/self/history?year=2026&month=11").expectOk().body().get(0);
+    }
+
+    @Test
+    @DisplayName("Chấm công tự do: vị trí nằm trong bán kính địa điểm đã lưu thì dòng công ghi địa điểm đó (gần nhất nếu chồng nhau); ngoài mọi vòng / địa điểm ngừng dùng / không toạ độ thì không ghi")
+    void savedLocationMark() {
+        var c = company(true);
+        createWithCoords(c, "HQ", "Trụ sở", 10.7769, 106.7009, 150);
+        createWithCoords(c, "CN2", "Chi nhánh 2", 10.7775, 106.7015, 300);   // vòng rộng hơn, chồng lên HQ
+        long off = createWithCoords(c, "OLD", "Điểm cũ", 10.9000, 106.9000, 200);
+        create(c, "NOGPS", "Không toạ độ", "HOME");
+        Map<String, Object> retire = location("OLD", "Điểm cũ", "SITE");
+        retire.put("latitude", 10.9000);
+        retire.put("longitude", 106.9000);
+        retire.put("active", false);
+        api.put(c.adminToken, "/api/v1/work-locations/" + off, retire).expectOk();
+
+        LocalDate day = LocalDate.of(2026, 11, 9);
+        for (int e : new int[] {6, 7, 8}) api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, e, "HC", day, null)).expectOk();
+        clock.set(day.atTime(8, 5));
+
+        // 6: đứng trong cả hai vòng, gần HQ hơn → HQ; ra ở ngoài mọi vòng → không ghi
+        String t6 = c.tokenOf(c.emp(6));
+        assertThat(api.post(t6, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7770, "longitude", 106.7010)).status()).isEqualTo(201);
+        clock.set(day.atTime(17, 2));
+        assertThat(api.post(t6, "/api/v1/attendances/self/check-out", Map.of("latitude", 10.8500, "longitude", 106.7500)).status()).isEqualTo(200);
+        JsonNode h6 = historyOf(t6);
+        assertThat(h6.path("checkInSavedLocationName").asText()).isEqualTo("Trụ sở");
+        assertThat(h6.path("checkInSavedLocationCode").asText()).isEqualTo("HQ");
+        assertThat(h6.path("checkOutSavedLocationName").isNull()).isTrue();
+
+        // 7: đứng gần tâm CN2 (ngoài vòng HQ) → CN2; ra tại điểm cũ đã ngừng dùng → không ghi
+        clock.set(day.atTime(8, 6));
+        String t7 = c.tokenOf(c.emp(7));
+        assertThat(api.post(t7, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7790, "longitude", 106.7030)).status()).isEqualTo(201);
+        clock.set(day.atTime(17, 3));
+        assertThat(api.post(t7, "/api/v1/attendances/self/check-out", Map.of("latitude", 10.9000, "longitude", 106.9000)).status()).isEqualTo(200);
+        JsonNode h7 = historyOf(t7);
+        assertThat(h7.path("checkInSavedLocationCode").asText()).isEqualTo("CN2");
+        assertThat(h7.path("checkOutSavedLocationName").isNull()).isTrue();
+
+        // Công ty tắt chức năng địa điểm: không đánh dấu dù vị trí khớp
+        setEnabled(c, false);
+        clock.set(day.atTime(8, 7));
+        String t8 = c.tokenOf(c.emp(8));
+        assertThat(api.post(t8, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7770, "longitude", 106.7010)).status()).isEqualTo(201);
+        assertThat(historyOf(t8).path("checkInSavedLocationName").isNull()).isTrue();
+    }
 }
