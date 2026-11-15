@@ -67,7 +67,7 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
                     if (!off.contains("KPI")) s.setKpiEnabled(true);
                     if (!off.contains("PIECE")) s.setPieceEnabled(true);
                     if (!off.contains("TIME_BAND")) s.setTimeBandEnabled(true);
-                    if (!off.contains("SHIFT_LOCATION")) s.setShiftLocationEnabled(true);
+                    if (!off.contains("SHIFT_LOCATION")) { s.setWorkLocationsEnabled(true); s.setShiftLocationEnabled(true); }
                     if (!off.contains("WORKFLOW")) s.setWorkflowEnabled(true);
                 });
             });

@@ -12,6 +12,7 @@ class CompanyFeatureService extends ChangeNotifier {
   final _repo = CompanySettingRepository();
   bool _shiftRegistration = false;
   bool _shiftLocation = false;
+  bool _workLocations = false;
   bool _timeBand = false;
   bool _punchNote = true;
   bool _workflow = true;
@@ -20,7 +21,10 @@ class CompanyFeatureService extends ChangeNotifier {
 
   bool get shiftRegistration => _shiftRegistration;
 
-  /// Công ty bật địa điểm làm việc ở Cài đặt (và tính năng SHIFT_LOCATION còn bật).
+  /// Công ty bật quản lý địa điểm làm việc ở Cài đặt (và tính năng SHIFT_LOCATION còn bật) — hiện menu + danh mục địa điểm.
+  bool get workLocations => _workLocations;
+
+  /// Công ty còn bật "gắn địa điểm vào ca" (cần cả quản lý địa điểm): chọn địa điểm khi xếp ca, hiện ở bảng công, báo cáo.
   bool get shiftLocation => _shiftLocation;
 
   /// Công ty bật khung giờ tính công ở Cài đặt (và tính năng TIME_BAND còn bật) — Bậc lương hiện đơn giá theo khung.
@@ -42,6 +46,7 @@ class CompanyFeatureService extends ChangeNotifier {
     final user = AuthService.instance.currentUser;
     bool enabled = false;
     bool locationEnabled = false;
+    bool locationsEnabled = false;
     bool bandEnabled = false;
     bool noteEnabled = _punchNote;
     bool workflowEnabled = _workflow;
@@ -52,7 +57,8 @@ class CompanyFeatureService extends ChangeNotifier {
         final data = await _repo.get();
         // V26: cài đặt bật nhưng tính năng đăng ký lịch của công ty tắt → coi như tắt
         enabled = (data['shiftRegistration'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_REGISTRATION');
-        locationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_LOCATION');
+        locationsEnabled = (data['workLocations'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_LOCATION');
+        locationEnabled = locationsEnabled && (data['shiftLocation'] as Map?)?['enabled'] == true;
         bandEnabled = (data['timeBand'] as Map?)?['enabled'] == true && user.hasFeature('TIME_BAND');
         noteEnabled = (data['attendance'] as Map?)?['punchNoteEnabled'] != false;
         workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false && user.hasFeature('WORKFLOW');
@@ -60,10 +66,11 @@ class CompanyFeatureService extends ChangeNotifier {
         pieceEnabled = (data['piece'] as Map?)?['enabled'] == true && user.hasFeature('PIECE');
       } catch (_) {}
     }
-    if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || bandEnabled != _timeBand || noteEnabled != _punchNote
+    if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || locationsEnabled != _workLocations || bandEnabled != _timeBand || noteEnabled != _punchNote
         || workflowEnabled != _workflow || kpiEnabled != _kpi || pieceEnabled != _piece) {
       _shiftRegistration = enabled;
       _shiftLocation = locationEnabled;
+      _workLocations = locationsEnabled;
       _timeBand = bandEnabled;
       _punchNote = noteEnabled;
       _workflow = workflowEnabled;

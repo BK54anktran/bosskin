@@ -104,6 +104,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _workflowEnabled = true;
   bool _kpiEnabled = false;
   bool _pieceEnabled = false;
+  bool _workLocationsEnabled = false;
   bool _shiftLocationEnabled = false;
   /// V38: khung giờ tính công — bật (đang chỉnh) / đã lưu trên máy chủ (mới quản lý được khung).
   bool _timeBandEnabled = false;
@@ -200,6 +201,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false;
         _kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true;
         _pieceEnabled = (data['piece'] as Map?)?['enabled'] == true;
+        _workLocationsEnabled = (data['workLocations'] as Map?)?['enabled'] == true;
         _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
         _timeBandEnabled = (data['timeBand'] as Map?)?['enabled'] == true;
         _timeBandSaved = _timeBandEnabled;
@@ -361,6 +363,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         'contract': {'expiryWarningDays': int.tryParse(_contractWarningCtrl.text.trim()) ?? 30},
         'shiftRegistration': {'enabled': _shiftRegistrationEnabled},
         if (_has('WORKFLOW')) 'workflow': {'enabled': _workflowEnabled},
+        'workLocations': {'enabled': _workLocationsEnabled},
         'shiftLocation': {'enabled': _shiftLocationEnabled},
         if (_canManageTimeBand) 'timeBand': {'enabled': _timeBandEnabled},
         if (_canManageKpi) 'kpi': {'enabled': _kpiEnabled},
@@ -750,13 +753,25 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           if (_has('SHIFT_LOCATION')) ...[
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            value: _shiftLocationEnabled,
-                            onChanged: (v) => setState(() => _shiftLocationEnabled = v),
+                            value: _workLocationsEnabled && _shiftLocationEnabled,
+                            onChanged: _workLocationsEnabled ? (v) => setState(() => _shiftLocationEnabled = v) : null,
                             title: Text(s.shiftLocationSettingEnabled),
                           ),
                           Text(s.shiftLocationSettingHelper,
                               style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                           ],
+                    ],
+                  ),
+                  if (_has('SHIFT_LOCATION'))
+                  CollapsibleCard(
+                    title: s.workLocationsManageTitle,
+                    children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _workLocationsEnabled,
+                            onChanged: (v) => setState(() => _workLocationsEnabled = v),
+                            title: Text(s.workLocationsSettingEnabled),
+                          ),
                     ],
                   ),
                   CollapsibleCard(

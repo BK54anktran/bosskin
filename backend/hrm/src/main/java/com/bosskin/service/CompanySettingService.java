@@ -167,6 +167,9 @@ public class CompanySettingService {
         if (req.getShiftLocation() != null) {
             com.bosskin.core.HrmCompany.update(c, s -> s.setShiftLocationEnabled(req.getShiftLocation().isEnabled()));
         }
+        if (req.getWorkLocations() != null) {
+            com.bosskin.core.HrmCompany.update(c, s -> s.setWorkLocationsEnabled(req.getWorkLocations().isEnabled()));
+        }
         if (req.getTimeBand() != null) {
             com.bosskin.core.HrmCompany.update(c, s -> s.setTimeBandEnabled(req.getTimeBand().isEnabled()));
         }
@@ -253,6 +256,9 @@ public class CompanySettingService {
                 .build())
             .shiftLocation(CompanySettingDTO.ShiftLocationSetting.builder()
                 .enabled(com.bosskin.core.HrmCompany.of(c).isShiftLocationEnabled())
+                .build())
+            .workLocations(CompanySettingDTO.WorkLocationsSetting.builder()
+                .enabled(com.bosskin.core.HrmCompany.of(c).isWorkLocationsEnabled())
                 .build())
             .timeBand(CompanySettingDTO.TimeBandSetting.builder()
                 .enabled(com.bosskin.core.HrmCompany.of(c).isTimeBandEnabled())

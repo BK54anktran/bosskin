@@ -117,7 +117,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
     public List<SheetImportResult.RowResult> importRows(Long companyId, Long userId,
                                                         List<RowWithCommand<Row>> rows, boolean dryRun) {
         Company company = companyRepo.findById(companyId).orElse(null);
-        boolean enabled = company != null && com.bosskin.core.HrmCompany.shiftLocationActive(company);
+        boolean enabled = company != null && com.bosskin.core.HrmCompany.workLocationsActive(company);
         Map<String, WorkLocation> existing = repo.findByCompanyIdOrderByNameAsc(companyId).stream()
             .collect(Collectors.toMap(l -> l.getCode().toUpperCase(Locale.ROOT), l -> l, (a, b) -> a));
 
