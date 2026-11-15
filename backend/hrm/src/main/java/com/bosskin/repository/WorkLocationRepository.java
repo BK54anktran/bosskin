@@ -1,7 +1,9 @@
 package com.bosskin.repository;
 
 import com.bosskin.entity.WorkLocation;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -15,6 +17,16 @@ public interface WorkLocationRepository extends JpaRepository<WorkLocation, Long
     List<WorkLocation> findByCompanyIdAndActiveTrueOrderByNameAsc(Long companyId);
 
     Optional<WorkLocation> findByIdAndCompanyId(Long id, Long companyId);
+
+    /** Khoá ghi dòng địa điểm (xoá): chờ các lần gán ca đang giữ khoá chia sẻ, và ngược lại — không còn ca trỏ tới địa điểm vừa xoá. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT l FROM WorkLocation l WHERE l.id = :id AND l.company.id = :companyId")
+    Optional<WorkLocation> findByIdAndCompanyIdForUpdate(@Param("id") Long id, @Param("companyId") Long companyId);
+
+    /** Khoá chia sẻ dòng địa điểm (gán vào ca): chặn xoá chen ngang cho tới hết giao dịch gán. */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("SELECT l FROM WorkLocation l WHERE l.id = :id AND l.company.id = :companyId")
+    Optional<WorkLocation> findByIdAndCompanyIdForShare(@Param("id") Long id, @Param("companyId") Long companyId);
 
     Optional<WorkLocation> findByCompanyIdAndCodeIgnoreCase(Long companyId, String code);
 

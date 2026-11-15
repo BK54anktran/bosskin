@@ -77,6 +77,8 @@ public class WorkShiftService {
 
     /** Số ca tối đa trong một ngày của một nhân viên (Mốc 2b: trước đây 2). Các ca không được chồng giờ. */
     public static final int MAX_SHIFTS_PER_DAY = 4;
+    /** Gán địa điểm hàng loạt: tối đa số nhân viên mỗi lần (mỗi nhân viên × ngày là một truy vấn trong một giao dịch). */
+    public static final int MAX_BULK_LOCATION_EMPLOYEES = 200;
 
     @Transactional
     public ShiftDTO.ShiftResponse createShift(Long companyId, ShiftDTO.ShiftRequest req) {
@@ -444,6 +446,9 @@ public class WorkShiftService {
         if (req.getEndDate().isBefore(req.getStartDate())
             || java.time.temporal.ChronoUnit.DAYS.between(req.getStartDate(), req.getEndDate()) > 92) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
+        }
+        if (req.getEmployeeIds().size() > MAX_BULK_LOCATION_EMPLOYEES) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.too_many_employees|" + MAX_BULK_LOCATION_EMPLOYEES);
         }
         periodLockService.requireOpen(companyId, req.getStartDate(), req.getEndDate());
         WorkLocation location = req.getWorkLocationId() != null
