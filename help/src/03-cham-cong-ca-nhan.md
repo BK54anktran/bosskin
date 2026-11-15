@@ -32,7 +32,9 @@ Những trường hợp không chấm được:
 
 > **Mẹo:** Trên điện thoại, bật *Thông báo check-in / check-out nhanh* ở **Thông báo → Cài đặt** để chấm ngay từ thông báo nhắc.
 
-Phần **Lịch sử chấm công** cuối trang hiện các ngày trong tháng kèm giờ vào / ra. Lượt chưa được quản lý duyệt hiện nhãn **Chờ duyệt**. Dưới giờ vào / ra có hai nhãn nhỏ **Check-in** / **Check-out** kèm biểu tượng ghim: bấm để xem vị trí lúc bạn chấm trên bản đồ nhỏ (chỉ bạn thấy trong lịch sử của mình).
+Ngay dưới dòng ngày tháng ở đầu trang có một dòng nhỏ cho biết **vị trí hiện tại** của bạn: tên địa điểm đã lưu nếu bạn đang đứng trong bán kính của địa điểm đó (khi công ty bật chức năng địa điểm), không thì là toạ độ.
+
+Phần **Lịch sử chấm công** cuối trang hiện các ngày trong tháng kèm giờ vào / ra. Lượt chưa được quản lý duyệt hiện nhãn **Chờ duyệt**. Dưới giờ vào / ra có hai nhãn nhỏ **Check-in** / **Check-out** kèm biểu tượng ghim: bấm để xem vị trí lúc bạn chấm trên bản đồ nhỏ (chỉ bạn thấy trong lịch sử của mình). Nếu lúc chấm bạn đang đứng trong bán kính của một địa điểm đã lưu, nhãn hiện thêm tên địa điểm đó (ví dụ **Check-in · Trụ sở**).
 
 ## Gửi yêu cầu chấm công (quên chấm, sửa giờ, tăng ca)
 

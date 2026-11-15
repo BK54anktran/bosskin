@@ -596,6 +596,8 @@ public class AttendanceExcelService {
             }
             cols.add(excelI18n.resolve("excel.col.attendance.checkInNote",   locale)); // chỉ đọc (V37)
             cols.add(excelI18n.resolve("excel.col.attendance.checkOutNote",  locale));
+            cols.add(excelI18n.resolve("excel.col.attendance.checkInSavedLocation",  locale)); // chỉ đọc (V81)
+            cols.add(excelI18n.resolve("excel.col.attendance.checkOutSavedLocation", locale));
             cols.add(excelI18n.resolve("excel.col.attendance.status",        locale));
             cols.add(excelI18n.resolve("excel.col.attendance.approveStatus", locale));
             cols.add(excelI18n.resolve("excel.col.attendance.delete",        locale));
@@ -677,6 +679,8 @@ public class AttendanceExcelService {
                 }
                 setCell(row, ci++, r.getCheckInNote() != null ? r.getCheckInNote() : "", cs);
                 setCell(row, ci++, r.getCheckOutNote() != null ? r.getCheckOutNote() : "", cs);
+                setCell(row, ci++, r.getCheckInSavedLocationName() != null ? r.getCheckInSavedLocationName() : "", cs);
+                setCell(row, ci++, r.getCheckOutSavedLocationName() != null ? r.getCheckOutSavedLocationName() : "", cs);
                 setCell(row, ci++, trangThai, cs);
                 setCell(row, ci++, r.isApproved() ? "true" : "false", cs);
                 setCell(row, ci++, "", cs); // Xóa — user điền "x" để xóa khi import
@@ -759,6 +763,8 @@ public class AttendanceExcelService {
             }
             cols.add(excelI18n.resolve("excel.col.attendance.checkInNote",   locale)); // chỉ đọc (V37)
             cols.add(excelI18n.resolve("excel.col.attendance.checkOutNote",  locale));
+            cols.add(excelI18n.resolve("excel.col.attendance.checkInSavedLocation",  locale)); // chỉ đọc (V81)
+            cols.add(excelI18n.resolve("excel.col.attendance.checkOutSavedLocation", locale));
             cols.add(excelI18n.resolve("excel.col.attendance.status",        locale));
             cols.add(excelI18n.resolve("excel.col.attendance.approveStatus", locale));
             cols.add(excelI18n.resolve("excel.col.attendance.delete",        locale));
@@ -855,6 +861,8 @@ public class AttendanceExcelService {
                     }
                     setCell(row, ci++, r.getCheckInNote() != null ? r.getCheckInNote() : "", cellStyle);
                     setCell(row, ci++, r.getCheckOutNote() != null ? r.getCheckOutNote() : "", cellStyle);
+                    setCell(row, ci++, r.getCheckInSavedLocationName() != null ? r.getCheckInSavedLocationName() : "", cellStyle);
+                    setCell(row, ci++, r.getCheckOutSavedLocationName() != null ? r.getCheckOutSavedLocationName() : "", cellStyle);
                     setCell(row, ci++, trangThai, cellStyle);
                     setCell(row, ci++, r.isApproved() ? "true" : "false", cellStyle);
                     setCell(row, ci++, "", cellStyle); // Xóa — user điền "x" để xóa khi import

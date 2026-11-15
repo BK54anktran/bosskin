@@ -147,6 +147,15 @@ class AttendanceRepository {
     );
   }
 
+  /// Tên địa điểm đã lưu mà vị trí này nằm trong bán kính (null = không rơi vào địa điểm nào).
+  Future<String?> getSelfPlaceName(double latitude, double longitude) async {
+    return _api.get(
+      '/attendances/self/place',
+      (data) => (data as Map<String, dynamic>)['name'] as String?,
+      queryParams: {'latitude': latitude, 'longitude': longitude},
+    );
+  }
+
   Future<List<Attendance>> getSelfHistory({
     required int year,
     required int month,

@@ -4458,5 +4458,8 @@
   "auditActRememberLoginSet": "Đổi ghi nhớ đăng nhập",
   "auditActCompanyLoginPolicy": "Đổi chính sách đăng nhập",
   "featureGroupAccount": "Tài khoản & bảo mật",
-  "featureRememberLogin": "Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)"
+  "featureRememberLogin": "Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)",
+  "punchDetailSavedLocation": "Địa điểm đã lưu",
+  "currentLocationLocating": "Đang xác định vị trí…",
+  "currentLocationUnavailable": "Không xác định được vị trí"
 }

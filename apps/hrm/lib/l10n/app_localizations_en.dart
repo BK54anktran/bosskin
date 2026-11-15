@@ -8949,4 +8949,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get featureRememberLogin =>
       'Stay signed in longer (accounts choose 30 / 90 days / forever)';
+
+  @override
+  String get punchDetailSavedLocation => 'Saved location';
+
+  @override
+  String get currentLocationLocating => 'Locating…';
+
+  @override
+  String get currentLocationUnavailable => 'Location unavailable';
 }

@@ -41,6 +41,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
   final _noteCtrl = TextEditingController();
 
   Position? _position;
+  String? _placeName; // địa điểm đã lưu mà vị trí hiện tại nằm trong bán kính
   bool _locating = false;
   String? _autoAction; // set khi mở từ notification → tự submit sau khi GPS load
 
@@ -90,16 +91,38 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
       if (fresh != null) _position = fresh;
       _locating = false;
     });
+    if (fresh != null) _resolvePlace();
     if (fresh != null) return fresh;
     final cached = _position;
     if (cached != null && DateTime.now().difference(cached.timestamp).inSeconds <= 60) return cached;
     return null;
   }
 
+  /// Ghi chú vị trí hiện tại dưới ngày: tên địa điểm đã lưu nếu đang đứng trong bán kính, không thì toạ độ.
+  String _locationNote(AppLocalizations s) {
+    final pos = _position;
+    if (pos == null) return _locating ? s.currentLocationLocating : s.currentLocationUnavailable;
+    if ((_placeName ?? '').isNotEmpty) return _placeName!;
+    return '${pos.latitude.toStringAsFixed(5)}, ${pos.longitude.toStringAsFixed(5)}';
+  }
+
+  /// Hỏi máy chủ vị trí hiện tại đang ở địa điểm đã lưu nào (cùng cách chọn gần nhất với lúc chấm công).
+  Future<void> _resolvePlace() async {
+    final pos = _position;
+    if (pos == null) return;
+    try {
+      final name = await _repo.getSelfPlaceName(pos.latitude, pos.longitude);
+      if (mounted && _position == pos) setState(() => _placeName = name);
+    } catch (_) {
+      if (mounted) setState(() => _placeName = null);
+    }
+  }
+
   Future<void> _loadLocation() async {
     setState(() => _locating = true);
     final pos = await _readPosition();
     if (mounted) setState(() { _position = pos ?? _position; _locating = false; });
+    if (pos != null) _resolvePlace();
     // Mở từ notification → tự submit (dù GPS thành công hay thất bại)
     if (mounted && _autoAction != null) {
       final action = _autoAction!;
@@ -280,7 +303,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                     workLocation: data?.workLocation,
                   ),
                   const SizedBox(height: 16),
-                  const _TodayCard(),
+                  _TodayCard(locationNote: _locationNote(s), located: _position != null),
                   const SizedBox(height: 16),
                   if (data?.employeeName != null)
                     _InfoPanel(
@@ -390,7 +413,9 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
 
 /// Ngày + đồng hồ giờ hiện tại theo múi giờ công ty (cập nhật mỗi giây, không theo giờ máy).
 class _TodayCard extends StatefulWidget {
-  const _TodayCard();
+  final String locationNote;
+  final bool located;
+  const _TodayCard({required this.locationNote, required this.located});
 
   @override
   State<_TodayCard> createState() => _TodayCardState();
@@ -440,12 +465,32 @@ class _TodayCardState extends State<_TodayCard> {
               color: AppTheme.primary, size: 18),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              DateFormat('EEEE, dd/MM/yyyy', localeTag).format(now),
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppTheme.primary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  DateFormat('EEEE, dd/MM/yyyy', localeTag).format(now),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(Icons.my_location, size: 12, color: widget.located ? AppTheme.primary : AppTheme.textSecondary),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        widget.locationNote,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 10),
@@ -798,13 +843,13 @@ class _HistorySection extends StatelessWidget {
                               children: [
                                 if (a.checkInLatitude != null && a.checkInLongitude != null)
                                   AttendanceLocationChip(
-                                    label: s.checkIn,
+                                    label: (a.checkInSavedLocation ?? '').isEmpty ? s.checkIn : '${s.checkIn} · ${a.checkInSavedLocation}',
                                     latitude: a.checkInLatitude!,
                                     longitude: a.checkInLongitude!,
                                   ),
                                 if (a.checkOutLatitude != null && a.checkOutLongitude != null)
                                   AttendanceLocationChip(
-                                    label: s.checkOut,
+                                    label: (a.checkOutSavedLocation ?? '').isEmpty ? s.checkOut : '${s.checkOut} · ${a.checkOutSavedLocation}',
                                     latitude: a.checkOutLatitude!,
                                     longitude: a.checkOutLongitude!,
                                     color: AppTheme.warning,

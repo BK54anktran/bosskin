@@ -16474,6 +16474,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)'**
   String get featureRememberLogin;
+
+  /// No description provided for @punchDetailSavedLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm đã lưu'**
+  String get punchDetailSavedLocation;
+
+  /// No description provided for @currentLocationLocating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xác định vị trí…'**
+  String get currentLocationLocating;
+
+  /// No description provided for @currentLocationUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không xác định được vị trí'**
+  String get currentLocationUnavailable;
 }
 
 class _AppLocalizationsDelegate

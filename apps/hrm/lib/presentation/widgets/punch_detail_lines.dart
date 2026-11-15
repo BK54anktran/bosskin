@@ -15,6 +15,7 @@ List<(String, String)> punchDetailLines(
   String? shiftStart,
   String? shiftEnd,
   String? workLocation,
+  String? savedLocation,
   required bool isIn,
   String? shown,
   int shownOffset = 0,
@@ -39,6 +40,7 @@ List<(String, String)> punchDetailLines(
     out.add((s.shift, '$shiftName$range'));
   }
   if (has(workLocation)) out.add((s.workLocationLabel, workLocation!));
+  if (has(savedLocation)) out.add((s.punchDetailSavedLocation, savedLocation!));
   if (has(shown)) out.add((isIn ? s.checkInTime : s.checkOutTime, t(shown!, shownOffset)));
   if (rounded && has(raw)) out.add((s.punchDetailRaw, raw!));
   if (has(override)) out.add((s.punchDetailManual, t(override!, overrideOffset)));
