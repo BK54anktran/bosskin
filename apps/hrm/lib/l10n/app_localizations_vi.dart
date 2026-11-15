@@ -5605,7 +5605,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shiftRegSettingHelper =>
-      'Bật: hiện menu \"Đăng ký lịch\" cho nhân viên và tab \"Đăng ký lịch\" ở Ca làm. Quản lý mở / đóng từng đợt (tuần, tháng hoặc khoảng ngày tuỳ chọn). Tắt: ẩn cả hai, dữ liệu cũ giữ nguyên.';
+      'Hiện menu \"Đăng ký lịch\" cho nhân viên.';
 
   @override
   String get shiftRegTabHelper =>
@@ -6362,11 +6362,17 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get workLocationsManageTitle => 'Quản lý địa điểm';
+
+  @override
+  String get workLocationsSettingEnabled => 'Hiện menu Địa điểm làm việc';
+
+  @override
   String get shiftLocationSettingEnabled => 'Gắn địa điểm làm việc vào ca';
 
   @override
   String get shiftLocationSettingHelper =>
-      'Bật: có tab \"Địa điểm\" ở Ca làm (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên.';
+      'Chọn địa điểm khi xếp ca. Cần bật Quản lý địa điểm.';
 
   @override
   String get featureShiftLocation => 'Địa điểm làm việc';

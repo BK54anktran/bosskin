@@ -317,7 +317,7 @@ public class WorkShiftController {
         if (user == null || !user.hasPermission("WORK_LOCATION_VIEW") || !user.hasPermission("WORK_LOCATION_ASSIGN")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        locationService.requireEnabled(user);
+        locationService.requireShiftEnabled(user);
     }
 
     private void requireShiftView(User user) {

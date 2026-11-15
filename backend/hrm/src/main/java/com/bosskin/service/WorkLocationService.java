@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 
 /**
  * Danh mục địa điểm làm việc (V35). Địa điểm đã dùng trong phân ca không xoá được (chỉ ngừng dùng) để báo cáo cũ luôn có tên.
- * Công ty tắt chức năng ({@code shiftLocationActive()}) → mọi API trả 403 {@code error.work_location.disabled}.
+ * Công ty tắt chức năng ({@code workLocationsActive()}) → mọi API trả 403 {@code error.work_location.disabled}.
  */
 @Service
 @RequiredArgsConstructor
@@ -36,6 +36,14 @@ public class WorkLocationService {
     public Long requireEnabled(com.bosskin.entity.User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
+        boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::workLocationsActive).orElse(false);
+        if (!enabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.work_location.disabled");
+        return companyId;
+    }
+
+    /** Như {@link #requireEnabled} và công ty còn bật "gắn địa điểm vào ca" (gán địa điểm khi xếp ca). */
+    public Long requireShiftEnabled(com.bosskin.entity.User user) {
+        Long companyId = requireEnabled(user);
         boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::shiftLocationActive).orElse(false);
         if (!enabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.work_location.disabled");
         return companyId;
@@ -112,7 +120,7 @@ public class WorkLocationService {
      */
     @Transactional(readOnly = true)
     public WorkLocation matchSaved(Company company, Double lat, Double lng) {
-        if (company == null || lat == null || lng == null || !com.bosskin.core.HrmCompany.shiftLocationActive(company)) return null;
+        if (company == null || lat == null || lng == null || !com.bosskin.core.HrmCompany.workLocationsActive(company)) return null;
         WorkLocation best = null;
         double bestDistance = Double.MAX_VALUE;
         for (WorkLocation l : repo.findByCompanyIdAndActiveTrueOrderByNameAsc(company.getId())) {

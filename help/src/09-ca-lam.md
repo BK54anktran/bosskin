@@ -67,7 +67,7 @@ Khi công ty bật **Đăng ký lịch làm việc** (Cài đặt công ty → C
 
 ## Địa điểm làm việc
 
-Khi công ty bật **Địa điểm làm việc** (Cài đặt công ty → Chung), menu **Địa điểm làm việc** (ngay dưới **Ca làm**, nhóm Ca & chấm công) hiện cho người có quyền xem địa điểm — dùng khi nhân viên làm ở nhiều nơi (nhà, kho, cửa hàng, địa điểm A / B / C…).
+Khi công ty bật **Quản lý địa điểm** (Cài đặt công ty → thẻ **Quản lý địa điểm**), menu **Địa điểm làm việc** (ngay dưới **Ca làm**, nhóm Ca & chấm công) hiện cho người có quyền xem địa điểm — dùng khi nhân viên làm ở nhiều nơi (nhà, kho, cửa hàng, địa điểm A / B / C…).
 
 1. Menu **Địa điểm làm việc** → **Thêm địa điểm**: nhập mã (duy nhất, vd. `KHO1`), tên, loại (văn phòng / cửa hàng, kho, công trình, làm tại nhà, khác), địa chỉ, màu; vị trí trên bản đồ + bán kính là tuỳ chọn — **có vị trí thì nhân viên chỉ chấm công vào / ra được trong bán kính đó** khi làm ca ở địa điểm này (thay vị trí công ty / phòng ban cho ca đó); để trống = không giới hạn.
 2. Xếp nhân viên vào địa điểm theo ba cách:
@@ -76,7 +76,7 @@ Khi công ty bật **Địa điểm làm việc** (Cài đặt công ty → Chun
    - **Hàng loạt**: nút **Gán địa điểm hàng loạt** (biểu tượng ghim) — chọn địa điểm, khoảng ngày, nhân viên; chỉ các ca đã xếp được gán, ngày chưa có ca bỏ qua.
    - Ở cả ba cách, danh sách chọn địa điểm có mục **＋ Thêm địa điểm** ở cuối (người có quyền tạo địa điểm): điền mã, tên… rồi lưu — địa điểm mới được chọn ngay, không cần quay lại menu **Địa điểm làm việc**.
 3. Trên lưới, thanh ca hiện thêm mã địa điểm (di chuột để xem tên đầy đủ); bảng công và chấm công theo ngày hiện biểu tượng ghim ở ô ca.
-4. Địa điểm đã dùng trong phân ca **không xoá được** — tắt *Đang dùng* để ngừng dùng (ca cũ vẫn giữ tên địa điểm). Ngừng dùng chỉ không cho gán địa điểm đó vào ca mới; **các ca đã gán vẫn chấm công theo vị trí của địa điểm đó** (muốn gỡ giới hạn cho ca nào thì đổi địa điểm hoặc bỏ địa điểm của ca đó).
+4. Muốn chọn địa điểm khi xếp ca, bật thêm **Gắn địa điểm làm việc vào ca** (thẻ **Ca & lịch làm việc**). Địa điểm đã dùng trong phân ca **không xoá được** — tắt *Đang dùng* để ngừng dùng (ca cũ vẫn giữ tên địa điểm). Ngừng dùng chỉ không cho gán địa điểm đó vào ca mới; **các ca đã gán vẫn chấm công theo vị trí của địa điểm đó** (muốn gỡ giới hạn cho ca nào thì đổi địa điểm hoặc bỏ địa điểm của ca đó).
 5. Báo cáo **Phân ca theo địa điểm** (màn Báo cáo, nhóm Chấm công): số nhân viên, số ca, giờ kế hoạch và giờ thực tế theo từng địa điểm kèm chi tiết từng ca.
 
 Quyền: **Xem địa điểm**, **Tạo / sửa / xoá địa điểm**, **Gán địa điểm khi xếp ca** (cần thêm quyền Quản lý ca làm). Xoay ca và duyệt đăng ký lịch tạo ca chưa có địa điểm — gán sau bằng cách trên. Excel: sheet *Địa điểm làm việc* và hai cột *Mã / Tên địa điểm* ở phân công ca (để trống = giữ nguyên, nhập `-` = bỏ địa điểm).
