@@ -30,7 +30,9 @@ Cases where you cannot clock in:
 
 > **Tip:** On a phone, turn on *Quick check-in / check-out notification* in **Notifications → Settings** to clock in straight from the reminder notification.
 
-The **Attendance history** section at the bottom lists the days of the month with check-in / out times. Entries not yet approved by a manager show a **Pending** label. Under the in / out times there are two small **Check-in** / **Check-out** labels with a pin icon: click one to see where you clocked on a small map (only you see this in your own history).
+Right under the date at the top of the page a small line shows your **current location**: the name of a saved location if you are standing inside its radius (when the company has work locations on), otherwise the coordinates.
+
+The **Attendance history** section at the bottom lists the days of the month with check-in / out times. Entries not yet approved by a manager show a **Pending** label. Under the in / out times there are two small **Check-in** / **Check-out** labels with a pin icon: click one to see where you clocked on a small map (only you see this in your own history). If you were inside the radius of a saved location when you clocked, the label also shows that location's name (for example **Check-in · Head office**).
 
 ## Send an attendance request (missed punch, time correction, overtime)
 

@@ -197,3 +197,8 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-14 | ghi-nho-dang-nhap | Hồ sơ — Ghi nhớ đăng nhập | desktop 1280×800 | Thẻ chọn mức + hộp xác nhận mật khẩu (desktop, điện thoại) | [p1.webp](2026-11-14-ghi-nho-dang-nhap/p1.webp) |
 | 2026-11-14 | ghi-nho-dang-nhap | Hồ sơ — Ghi nhớ đăng nhập | desktop 1280×800 | Thẻ chọn mức + hộp xác nhận mật khẩu (desktop, điện thoại) | [p2.webp](2026-11-14-ghi-nho-dang-nhap/p2.webp) |
 | 2026-11-14 | ghi-nho-dang-nhap | Hồ sơ — Ghi nhớ đăng nhập | phone 390×844 | Thẻ chọn mức + hộp xác nhận mật khẩu (desktop, điện thoại) | [m2.webp](2026-11-14-ghi-nho-dang-nhap/m2.webp) |
+| 2026-11-15 | dia-diem-da-luu | Chấm công — địa điểm đã lưu | desktop 1280×800 | Popup chi tiết lượt chấm của quản lý có dòng Địa điểm đã lưu | [t3.webp](2026-11-15-dia-diem-da-luu/t3.webp) |
+| 2026-11-15 | dia-diem-da-luu | Check-in — lịch sử + vị trí hiện tại | desktop 1280×800 | Chip địa điểm đã lưu ở lịch sử, note vị trí dưới ngày (desktop, điện thoại) | [k2.webp](2026-11-15-dia-diem-da-luu/k2.webp) |
+| 2026-11-15 | dia-diem-da-luu | Check-in — lịch sử + vị trí hiện tại | phone 390×844 | Chip địa điểm đã lưu ở lịch sử, note vị trí dưới ngày (desktop, điện thoại) | [m2.webp](2026-11-15-dia-diem-da-luu/m2.webp) |
+| 2026-11-15 | dia-diem-da-luu | Check-in — lịch sử + vị trí hiện tại | desktop 1280×800 | Chip địa điểm đã lưu ở lịch sử, note vị trí dưới ngày (desktop, điện thoại) | [h1.webp](2026-11-15-dia-diem-da-luu/h1.webp) |
+| 2026-11-15 | dia-diem-da-luu | Check-in — lịch sử + vị trí hiện tại | phone 390×844 | Chip địa điểm đã lưu ở lịch sử, note vị trí dưới ngày (desktop, điện thoại) | [h2.webp](2026-11-15-dia-diem-da-luu/h2.webp) |

@@ -8930,4 +8930,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get featureRememberLogin =>
       'Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)';
+
+  @override
+  String get punchDetailSavedLocation => 'Địa điểm đã lưu';
+
+  @override
+  String get currentLocationLocating => 'Đang xác định vị trí…';
+
+  @override
+  String get currentLocationUnavailable => 'Không xác định được vị trí';
 }
