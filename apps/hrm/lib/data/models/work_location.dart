@@ -38,7 +38,7 @@ class WorkLocation {
 
   factory WorkLocation.fromJson(Map<String, dynamic> m) => WorkLocation(
         id: (m['id'] as num).toInt(),
-        code: m['code'] as String,
+        code: (m['code'] as String?) ?? '',
         name: m['name'] as String,
         type: (m['type'] as String?) ?? 'OTHER',
         address: m['address'] as String?,
@@ -66,5 +66,6 @@ class WorkLocation {
       };
 
   /// "KHO · Kho trung tâm".
-  String get label => '$code · $name';
+  /// Địa điểm nhập trực tiếp tại ca không có mã → chỉ hiện tên.
+  String get label => code.isEmpty ? name : '$code · $name';
 }

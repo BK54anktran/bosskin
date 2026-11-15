@@ -142,13 +142,13 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `SHIFT_VIEW` | Xem ca làm |  | 27 | nav_access, permission_labels, report_screen, roles_screen, shift_rotation_tab,  |
-| `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 25 | nav_access, permission_labels, shift_assign_tab, shift_screen |
+| `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 26 | nav_access, permission_labels, shift_assign_tab, shift_screen |
 | `SHIFT_SWAP_APPROVE` | Duyệt yêu cầu đổi ca / nhường ca | `SHIFT_VIEW` | 1 | nav_access, permission_labels, shift_swap_screen |
 | `SHIFT_REGISTRATION_SELF` | Tự đăng ký lịch làm việc (khi công ty bật) |  | 3 | nav_access, permission_labels |
 | `SHIFT_REGISTRATION_MANAGE` | Tạo / mở / đóng đợt đăng ký lịch, duyệt đăng ký thành phân ca | `SHIFT_VIEW` | 10 | permission_labels, shift_screen |
-| `WORK_LOCATION_VIEW` | Xem danh mục địa điểm làm việc | `SHIFT_VIEW` | 9 | nav_access, permission_labels, report_screen, shift_screen |
+| `WORK_LOCATION_VIEW` | Xem danh mục địa điểm làm việc | `SHIFT_VIEW` | 10 | nav_access, permission_labels, report_screen, shift_screen |
 | `WORK_LOCATION_MANAGE` | Tạo / sửa / xoá địa điểm làm việc | `WORK_LOCATION_VIEW` | 3 | permission_labels, work_location_form_dialog, work_location_tab |
-| `WORK_LOCATION_ASSIGN` | Gán địa điểm làm việc khi xếp ca | `WORK_LOCATION_VIEW` | 4 | permission_labels, shift_screen |
+| `WORK_LOCATION_ASSIGN` | Gán địa điểm làm việc khi xếp ca | `WORK_LOCATION_VIEW` | 5 | permission_labels, shift_screen |
 
 ## TIMECLOCK
 

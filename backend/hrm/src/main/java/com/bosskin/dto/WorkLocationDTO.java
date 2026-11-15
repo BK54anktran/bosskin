@@ -39,10 +39,21 @@ public class WorkLocationDTO {
         private Boolean active;                      // null = giữ nguyên (tạo mới: bật)
     }
 
-    /** Gán / bỏ địa điểm cho một phân ca (workLocationId null = bỏ). */
+    /** V83: địa điểm nhập trực tiếp tại ca (tên + vị trí + bán kính), không đưa vào danh mục. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class DirectLocation {
+        @Size(max = 100) private String name;
+        private Double latitude;
+        private Double longitude;
+        /** 10–5000 m; trống = 100. */
+        private Integer radiusMeters;
+    }
+
+    /** Gán / bỏ địa điểm cho một phân ca (workLocationId null = bỏ; directLocation có giá trị = địa điểm nhập trực tiếp). */
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class SetLocationRequest {
         private Long workLocationId;
+        private DirectLocation directLocation;
     }
 
     /** Gán / bỏ địa điểm cho các phân ca đã có của nhiều nhân viên trong một khoảng ngày. */
@@ -53,5 +64,6 @@ public class WorkLocationDTO {
         @jakarta.validation.constraints.NotNull  private java.time.LocalDate endDate;
         private java.util.List<Integer> excludeWeekdays; // 1=Mon … 7=Sun
         private Long workLocationId;                     // null = bỏ địa điểm
+        private DirectLocation directLocation;           // V83: địa điểm nhập trực tiếp (ưu tiên hơn workLocationId)
     }
 }

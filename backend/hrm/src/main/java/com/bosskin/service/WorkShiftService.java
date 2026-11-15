@@ -757,8 +757,12 @@ public class WorkShiftService {
             .approved(a.isApproved())
             .workLocationId(a.getWorkLocation() != null ? a.getWorkLocation().getId() : null)
             .workLocationName(a.getWorkLocation() != null ? a.getWorkLocation().getName() : null)
-            .workLocationCode(a.getWorkLocation() != null ? a.getWorkLocation().getCode() : null)
+            .workLocationCode(a.getWorkLocation() != null ? a.getWorkLocation().displayCode() : null)
             .workLocationColor(a.getWorkLocation() != null ? a.getWorkLocation().getColor() : null)
+            .workLocationDirect(a.getWorkLocation() != null && a.getWorkLocation().isDirectEntry())
+            .workLocationLatitude(a.getWorkLocation() != null ? a.getWorkLocation().getLatitude() : null)
+            .workLocationLongitude(a.getWorkLocation() != null ? a.getWorkLocation().getLongitude() : null)
+            .workLocationRadiusMeters(a.getWorkLocation() != null ? a.getWorkLocation().getRadiusMeters() : null)
             .build();
     }
 }

@@ -2974,7 +2974,7 @@
   "workLocationsManageTitle": "Location management",
   "workLocationsSettingEnabled": "Show the Work locations menu",
   "shiftLocationSettingEnabled": "Assign work locations to shifts",
-  "shiftLocationSettingHelper": "Pick a location when assigning shifts. Requires Location management.",
+  "shiftLocationSettingHelper": "Pick or enter a location when assigning shifts.",
   "featureShiftLocation": "Work locations",
   "permUiWorkLocationView": "View work locations",
   "permUiWorkLocationManage": "Create / edit / delete locations",

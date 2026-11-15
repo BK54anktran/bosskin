@@ -66,6 +66,7 @@ public class ShiftDTO {
         private LocalTime          customBreakStart;
         private LocalTime          customBreakEnd;
         private Long               workLocationId;   // V35: địa điểm làm việc (tuỳ chọn)
+        private com.bosskin.dto.WorkLocationDTO.DirectLocation directLocation; // V83: địa điểm nhập trực tiếp
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
@@ -77,6 +78,7 @@ public class ShiftDTO {
         private List<Integer> excludeWeekdays; // 1=Mon … 7=Sun
         private String note;
         private Long workLocationId;           // V35: địa điểm làm việc (tuỳ chọn; trống = giữ địa điểm đang có)
+        private com.bosskin.dto.WorkLocationDTO.DirectLocation directLocation; // V83: địa điểm nhập trực tiếp
     }
 
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
@@ -101,5 +103,10 @@ public class ShiftDTO {
         private String workLocationName;
         private String workLocationCode;
         private String workLocationColor;
+        /** V83: địa điểm nhập trực tiếp tại ca (không thuộc danh mục) — kèm vị trí + bán kính để sửa lại. */
+        private boolean workLocationDirect;
+        private Double  workLocationLatitude;
+        private Double  workLocationLongitude;
+        private Integer workLocationRadiusMeters;
     }
 }

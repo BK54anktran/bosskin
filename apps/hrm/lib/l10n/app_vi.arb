@@ -3164,7 +3164,7 @@
   "workLocationsManageTitle": "Quản lý địa điểm",
   "workLocationsSettingEnabled": "Hiện menu Địa điểm làm việc",
   "shiftLocationSettingEnabled": "Gắn địa điểm làm việc vào ca",
-  "shiftLocationSettingHelper": "Chọn địa điểm khi xếp ca. Cần bật Quản lý địa điểm.",
+  "shiftLocationSettingHelper": "Chọn hoặc nhập địa điểm khi xếp ca.",
   "featureShiftLocation": "Địa điểm làm việc",
   "permUiWorkLocationView": "Xem danh mục địa điểm làm việc",
   "permUiWorkLocationManage": "Tạo / sửa / xoá địa điểm",

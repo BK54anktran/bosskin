@@ -6372,7 +6372,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shiftLocationSettingHelper =>
-      'Chọn địa điểm khi xếp ca. Cần bật Quản lý địa điểm.';
+      'Chọn hoặc nhập địa điểm khi xếp ca.';
 
   @override
   String get featureShiftLocation => 'Địa điểm làm việc';

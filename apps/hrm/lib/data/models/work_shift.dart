@@ -1,4 +1,5 @@
 import 'package:bosskin/l10n/app_localizations.dart';
+import 'work_location.dart';
 
 bool _parseBool(dynamic v, {bool defaultVal = false}) {
   if (v == null) return defaultVal;
@@ -109,6 +110,23 @@ class ShiftAssignment {
   final String? workLocationCode;
   final String? workLocationColor;
 
+  /// V83: địa điểm nhập trực tiếp tại ca (không thuộc danh mục) + vị trí / bán kính để chọn lại khi sửa.
+  final bool workLocationDirect;
+  final double? workLocationLatitude;
+  final double? workLocationLongitude;
+  final int? workLocationRadiusMeters;
+
+  /// Địa điểm nhập trực tiếp dưới dạng [WorkLocation] (không mã) cho ô chọn địa điểm; null khi không có.
+  WorkLocation? get directLocation => workLocationDirect && workLocationId != null
+      ? WorkLocation(
+          id: workLocationId!,
+          code: '',
+          name: workLocationName ?? '',
+          latitude: workLocationLatitude,
+          longitude: workLocationLongitude,
+          radiusMeters: workLocationRadiusMeters ?? 100)
+      : null;
+
   const ShiftAssignment({
     required this.id,
     required this.employeeId,
@@ -130,6 +148,10 @@ class ShiftAssignment {
     this.workLocationName,
     this.workLocationCode,
     this.workLocationColor,
+    this.workLocationDirect = false,
+    this.workLocationLatitude,
+    this.workLocationLongitude,
+    this.workLocationRadiusMeters,
   });
 
   factory ShiftAssignment.fromJson(Map<String, dynamic> m) => ShiftAssignment(
@@ -153,5 +175,9 @@ class ShiftAssignment {
         workLocationName: m['workLocationName'] as String?,
         workLocationCode: m['workLocationCode'] as String?,
         workLocationColor: m['workLocationColor'] as String?,
+        workLocationDirect: _parseBool(m['workLocationDirect']),
+        workLocationLatitude: (m['workLocationLatitude'] as num?)?.toDouble(),
+        workLocationLongitude: (m['workLocationLongitude'] as num?)?.toDouble(),
+        workLocationRadiusMeters: (m['workLocationRadiusMeters'] as num?)?.toInt(),
       );
 }

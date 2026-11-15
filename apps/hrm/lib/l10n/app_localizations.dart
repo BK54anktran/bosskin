@@ -11761,7 +11761,7 @@ abstract class AppLocalizations {
   /// No description provided for @shiftLocationSettingHelper.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn địa điểm khi xếp ca. Cần bật Quản lý địa điểm.'**
+  /// **'Chọn hoặc nhập địa điểm khi xếp ca.'**
   String get shiftLocationSettingHelper;
 
   /// No description provided for @featureShiftLocation.

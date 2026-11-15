@@ -206,3 +206,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-15 | dia-diem-menu | Địa điểm làm việc (điện thoại) | phone 390×844 | Màn Địa điểm làm việc trên điện thoại | [loc_m.webp](2026-11-15-dia-diem-menu/loc_m.webp) |
 | 2026-11-15 | dia-diem-cai-dat | Cài đặt công ty - Quản lý địa điểm (desktop) | desktop 1280×800 | Thẻ Quản lý địa điểm + công tắc gắn địa điểm vào ca | [cs4_d.webp](2026-11-15-dia-diem-cai-dat/cs4_d.webp) |
 | 2026-11-15 | dia-diem-cai-dat | Cài đặt công ty - Quản lý địa điểm (điện thoại) | phone 390×844 | Thẻ Quản lý địa điểm + công tắc gắn địa điểm vào ca | [cs4_m.webp](2026-11-15-dia-diem-cai-dat/cs4_m.webp) |
+| 2026-11-15 | dia-diem-nhap-truc-tiep | Hộp xếp ca - thêm địa điểm (desktop) | desktop 1280×800 | Nhập địa điểm trực tiếp tại ca: tên + vị trí + bán kính | [sh_d3.webp](2026-11-15-dia-diem-nhap-truc-tiep/sh_d3.webp) |
+| 2026-11-15 | dia-diem-nhap-truc-tiep | Hộp xếp ca - thêm địa điểm (điện thoại) | phone 390×844 | Nhập địa điểm trực tiếp tại ca | [sh_m2.webp](2026-11-15-dia-diem-nhap-truc-tiep/sh_m2.webp) |

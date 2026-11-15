@@ -10,6 +10,9 @@ import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 /// được chọn luôn và báo qua [onCreated] để nơi giữ danh sách tải lại.
 class WorkLocationDropdown extends StatefulWidget {
   final List<WorkLocation> locations;
+
+  /// Địa điểm hiện có ngoài danh mục (vd. địa điểm nhập trực tiếp của phân ca đang sửa) — vẫn hiện để chọn / giữ.
+  final List<WorkLocation> extra;
   final int? value;
   final ValueChanged<int?> onChanged;
   final String? label;
@@ -20,6 +23,7 @@ class WorkLocationDropdown extends StatefulWidget {
   const WorkLocationDropdown({
     super.key,
     required this.locations,
+    this.extra = const [],
     required this.value,
     required this.onChanged,
     this.label,
@@ -44,8 +48,10 @@ class _WorkLocationDropdownState extends State<WorkLocationDropdown> {
 
   List<WorkLocation> get _all => [
         ...widget.locations,
-        for (final c in _created)
+        for (final c in widget.extra)
           if (!widget.locations.any((l) => l.id == c.id)) c,
+        for (final c in _created)
+          if (!widget.locations.any((l) => l.id == c.id) && !widget.extra.any((l) => l.id == c.id)) c,
       ];
 
   Future<void> _onPick(int? v) async {

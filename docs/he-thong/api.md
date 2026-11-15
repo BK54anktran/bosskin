@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-63 controller, 473 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+63 controller, 474 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -67,7 +67,7 @@
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
-| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 20 |
+| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 21 |
 | [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 19 |
 
 ## AuditLogController
@@ -953,6 +953,7 @@
 | GET | `/api/v1/shifts/employees` | SHIFT_VIEW, SHIFT_MANAGE | `employeesInShiftScope` |
 | POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `assign` |
 | POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkAssign` |
+| POST | `/api/v1/shifts/locations/direct` | WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `directLocation` |
 | PATCH | `/api/v1/shifts/assignments/{id}/location` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `setLocation` |
 | POST | `/api/v1/shifts/assignments/location` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkSetLocation` |
 | DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignmentById` |

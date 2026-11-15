@@ -522,7 +522,7 @@ public class AttendanceController {
             .shiftName(data.shiftName())
             .shiftColor(data.shiftColor())
             .workLocationName(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getName() : null)
-            .workLocationCode(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getCode() : null)
+            .workLocationCode(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().displayCode() : null)
             .workLocationColor(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getColor() : null)
             .workLocationAddress(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getAddress() : null)
             .workLocationLatitude(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getLatitude() : null)
@@ -683,7 +683,7 @@ public class AttendanceController {
             .shiftName(data.shiftName())
             .shiftColor(data.shiftColor())
             .workLocationName(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getName() : null)
-            .workLocationCode(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getCode() : null)
+            .workLocationCode(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().displayCode() : null)
             .workLocationColor(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getColor() : null)
             .workLocationAddress(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getAddress() : null)
             .workLocationLatitude(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getLatitude() : null)
@@ -1746,7 +1746,7 @@ public class AttendanceController {
             .canCheckOut(isToday && enabled && canCheckOut)
             .allowedLocations(allowedLocations)
             .workLocation(currentLocation == null ? null : AttendanceDTO.WorkLocationInfo.builder()
-                .id(currentLocation.getId()).name(currentLocation.getName()).code(currentLocation.getCode())
+                .id(currentLocation.getId()).name(currentLocation.getName()).code(currentLocation.displayCode())
                 .address(currentLocation.getAddress()).color(currentLocation.getColor())
                 .latitude(currentLocation.getLatitude()).longitude(currentLocation.getLongitude())
                 .radiusMeters(currentLocation.getRadiusMeters()).geofenced(fence != null).build())
@@ -1759,7 +1759,7 @@ public class AttendanceController {
         WorkLocation l = locations.get(sw.id());
         if (l != null) {
             info.setWorkLocationName(l.getName());
-            info.setWorkLocationCode(l.getCode());
+            info.setWorkLocationCode(l.displayCode());
             info.setWorkLocationAddress(l.getAddress());
             info.setWorkLocationLatitude(l.getLatitude());
             info.setWorkLocationLongitude(l.getLongitude());

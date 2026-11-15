@@ -18,6 +18,20 @@ class WorkLocationRepository {
   Future<WorkLocation> update(int id, WorkLocation l) =>
       _api.put('/work-locations/$id', (d) => WorkLocation.fromJson(d as Map<String, dynamic>), l.toJson());
 
+  /// Địa điểm nhập trực tiếp tại ca (tên + vị trí + bán kính, không vào danh mục): trả địa điểm (id) để gắn vào phân ca.
+  Future<WorkLocation> resolveDirect({
+    required String name,
+    double? latitude,
+    double? longitude,
+    required int radiusMeters,
+  }) =>
+      _api.post('/shifts/locations/direct', (d) => WorkLocation.fromJson(d as Map<String, dynamic>), {
+        'name': name,
+        'latitude': latitude,
+        'longitude': longitude,
+        'radiusMeters': radiusMeters,
+      });
+
   Future<void> delete(int id) => _api.delete('/work-locations/$id');
 
   /// Gán / bỏ ([locationId] null) địa điểm cho một phân ca đã có.
