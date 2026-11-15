@@ -62,7 +62,7 @@ public class WorkLocationService {
         WorkLocation l = WorkLocation.builder().company(company).code(code).build();
         apply(l, req);
         l.setActive(req.getActive() == null || req.getActive());
-        WorkLocation saved = repo.save(l);
+        WorkLocation saved = saveUnique(l, code);
         audit.log("WORK_LOCATION_CREATE").entity("WORK_LOCATION", saved.getId())
             .summary(saved.getCode() + " · " + saved.getName()).save();
         return toResponse(saved, 0);
@@ -78,15 +78,25 @@ public class WorkLocationService {
         l.setCode(code);
         apply(l, req);
         if (req.getActive() != null) l.setActive(req.getActive());
-        WorkLocation saved = repo.save(l);
+        WorkLocation saved = saveUnique(l, code);
         audit.log("WORK_LOCATION_UPDATE").entity("WORK_LOCATION", saved.getId())
             .summary(saved.getCode() + " · " + saved.getName()).save();
         return toResponse(saved, repo.countAssignments(id));
     }
 
+    /** Hai yêu cầu cùng mã cùng lúc cùng lọt qua bước kiểm trùng: khoá duy nhất ở CSDL chặn bên sau → trả 409 như kiểm trùng thường. */
+    private WorkLocation saveUnique(WorkLocation l, String code) {
+        try {
+            return repo.saveAndFlush(l);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.work_location.code_duplicate|" + code);
+        }
+    }
+
     @Transactional
     public void delete(Long id, Long companyId) {
-        WorkLocation l = getOrThrow(id, companyId);
+        WorkLocation l = repo.findByIdAndCompanyIdForUpdate(id, companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.work_location.not_found"));
         long used = repo.countAssignments(id);
         if (used > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.work_location.in_use|" + used);
@@ -97,9 +107,11 @@ public class WorkLocationService {
     }
 
     /** Địa điểm đang dùng được (cùng công ty, chưa ngừng dùng) để gắn vào phân ca. */
-    @Transactional(readOnly = true)
+    @Transactional
     public WorkLocation requireAssignable(Long id, Long companyId) {
-        WorkLocation l = getOrThrow(id, companyId);
+        // Khoá chia sẻ tới hết giao dịch của người gọi: xoá địa điểm phải chờ, không xoá chen giữa lúc gán ca.
+        WorkLocation l = repo.findByIdAndCompanyIdForShare(id, companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.work_location.not_found"));
         if (!l.isActive()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.inactive|" + l.getCode());
         }

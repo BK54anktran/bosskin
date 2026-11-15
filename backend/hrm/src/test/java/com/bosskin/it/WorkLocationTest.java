@@ -334,4 +334,71 @@ class WorkLocationTest extends IntegrationTest {
         assertThat(far.status()).isEqualTo(400);
         assertThat(far.raw()).contains("error.attendance.out_of_company_range");
     }
+
+    private static <T> List<T> inParallel(List<java.util.concurrent.Callable<T>> jobs) throws Exception {
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(jobs.size());
+        var go = new java.util.concurrent.CountDownLatch(1);
+        try {
+            List<java.util.concurrent.Future<T>> fs = new java.util.ArrayList<>();
+            for (var job : jobs) fs.add(pool.submit(() -> { go.await(); return job.call(); }));
+            go.countDown();
+            List<T> out = new java.util.ArrayList<>();
+            for (var f : fs) out.add(f.get());
+            return out;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("Tạo hai địa điểm cùng mã cùng lúc: một 201, một 409 — không có 500")
+    void concurrentCreateSameCode() throws Exception {
+        var c = company(true);
+        List<Integer> results = inParallel(List.<java.util.concurrent.Callable<Integer>>of(
+            () -> api.post(c.adminToken, "/api/v1/work-locations", location("DUA", "Địa điểm A", "SITE")).status(),
+            () -> api.post(c.adminToken, "/api/v1/work-locations", location("DUA", "Địa điểm B", "SITE")).status()));
+        assertThat(results).containsExactlyInAnyOrder(201, 409);
+        assertThat(api.get(c.adminToken, "/api/v1/work-locations").expectOk().body().size()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Xoá địa điểm cùng lúc với gán ca: kết quả nhất quán, không có ca trỏ tới địa điểm đã xoá")
+    void deleteVersusAssign() throws Exception {
+        for (int round = 0; round < 5; round++) {
+            var c = company(true);
+            long loc = create(c, "RACE", "Địa điểm đua", "SITE");
+            List<Integer> results = inParallel(List.<java.util.concurrent.Callable<Integer>>of(
+                () -> api.delete(c.adminToken, "/api/v1/work-locations/" + loc).status(),
+                () -> api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 6, "HC", DAY, loc)).status()));
+            int del = results.get(0), asg = results.get(1);
+            JsonNode week = api.get(c.adminToken, "/api/v1/shifts/assignments?from=" + DAY + "&to=" + DAY).expectOk().body();
+            boolean listed = api.get(c.adminToken, "/api/v1/work-locations?includeInactive=true").expectOk().body().size() == 1;
+            if (del == 204) {
+                assertThat(asg).isIn(400, 404);
+                assertThat(listed).isFalse();
+                assertThat(week.size() == 0 || week.get(0).path("workLocationId").isNull()).isTrue();
+            } else {
+                assertThat(del).isEqualTo(409);
+                assertThat(asg).isEqualTo(201);
+                assertThat(listed).isTrue();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Gán địa điểm hàng loạt: quá 200 nhân viên bị chặn")
+    void bulkLocationEmployeeCap() {
+        var c = company(true);
+        long loc = create(c, "CAP", "Địa điểm", "SITE");
+        List<Long> ids = new java.util.ArrayList<>();
+        for (int i = 0; i < 21; i++) for (int e = 1; e <= 10; e++) ids.add(c.emp(e).id());
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("employeeIds", ids);
+        body.put("startDate", DAY.toString());
+        body.put("endDate", DAY.toString());
+        body.put("workLocationId", loc);
+        var res = api.post(c.adminToken, "/api/v1/shifts/assignments/location", body);
+        assertThat(res.status()).isEqualTo(400);
+        assertThat(res.raw()).contains("error.work_location.too_many_employees");
+    }
 }
