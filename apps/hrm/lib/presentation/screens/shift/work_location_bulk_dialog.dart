@@ -115,7 +115,7 @@ class _WorkLocationBulkDialogState extends State<WorkLocationBulkDialog> {
               locations: widget.locations,
               value: _locationId,
               onChanged: (v) => setState(() => _locationId = v),
-              onCreate: canCreateWorkLocation ? () => createWorkLocation(context) : null,
+              onCreate: workLocationCreator(context),
               onCreated: (_) => widget.onLocationsChanged?.call(),
             ),
             const SizedBox(height: 12),

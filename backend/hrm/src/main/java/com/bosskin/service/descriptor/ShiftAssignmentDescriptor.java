@@ -245,7 +245,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
 
         Map<String, WorkLocation> locationMap = locationRepo.findByCompanyIdOrderByNameAsc(companyId).stream()
             .collect(Collectors.toMap(l -> l.getCode().toUpperCase(Locale.ROOT), l -> l, (a, b) -> a));
-        boolean locationEnabled = companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.shiftLocationActive(c)).orElse(false);
+        boolean locationEnabled = companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.shiftLocationActive(c) && com.bosskin.core.HrmCompany.workLocationsActive(c)).orElse(false);
         boolean canAssignLocation = hasPermission(userId, "WORK_LOCATION_VIEW") && hasPermission(userId, "WORK_LOCATION_ASSIGN");
 
         List<SheetImportResult.RowResult> results = new ArrayList<>();
@@ -299,7 +299,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                 ShiftDTO.AssignRequest req;
 
                 if (shift != null) {
-                    req = new ShiftDTO.AssignRequest(emp.getId(), shift.getId(), date, nvl(row.note).isBlank() ? null : row.note.trim(), null, null, null, null, locationId);
+                    req = new ShiftDTO.AssignRequest(emp.getId(), shift.getId(), date, nvl(row.note).isBlank() ? null : row.note.trim(), null, null, null, null, locationId, null);
                 } else {
                     LocalTime[] custom = shiftExcelService.parseCustomTimePublic(code);
                     if (custom == null) {
@@ -307,7 +307,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                         continue;
                     }
                     req = new ShiftDTO.AssignRequest(emp.getId(), null, date, nvl(row.note).isBlank() ? null : row.note.trim(),
-                        custom[0], custom[1], custom[2], custom[3], locationId);
+                        custom[0], custom[1], custom[2], custom[3], locationId, null);
                 }
 
                 // Có ID và ca không đổi → không xoá / tạo lại: không đổi gì thì bỏ qua, chỉ đổi ghi chú / địa điểm thì sửa tại chỗ

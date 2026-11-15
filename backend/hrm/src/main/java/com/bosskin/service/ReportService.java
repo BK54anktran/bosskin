@@ -351,7 +351,7 @@ public class ReportService {
                 }).sum();
                 Row r = sum.createRow(row++);
                 setCell(r, 0, row - 1, num);
-                setCell(r, 1, loc != null ? loc.getCode() : "", data);
+                setCell(r, 1, loc != null ? java.util.Objects.toString(loc.displayCode(), "") : "", data);
                 setCell(r, 2, loc != null ? loc.getName() : i18n("excel.report.noLocation", locale), data);
                 setCell(r, 3, loc != null ? i18n("excel.enum.locationType." + loc.getType().name(), locale) : "", data);
                 setCell(r, 4, (int) people, num);
@@ -381,7 +381,7 @@ public class ReportService {
                 setCell(r, 1, a.getEmployee().getEmployeeCode(), data);
                 setCell(r, 2, a.getEmployee().getFullName(), data);
                 setCell(r, 3, a.getEmployee().getDepartment() != null ? a.getEmployee().getDepartment().getName() : "", data);
-                setCell(r, 4, a.getWorkLocation() != null ? a.getWorkLocation().getCode() : "", data);
+                setCell(r, 4, a.getWorkLocation() != null ? java.util.Objects.toString(a.getWorkLocation().displayCode(), "") : "", data);
                 setCell(r, 5, a.getWorkLocation() != null ? a.getWorkLocation().getName() : "", data);
                 setCell(r, 6, shiftName, data);
                 setCell(r, 7, a.effectiveStartTime() != null ? a.effectiveStartTime().toString() : "", data);

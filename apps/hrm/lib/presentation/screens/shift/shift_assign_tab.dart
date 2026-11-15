@@ -604,7 +604,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
     }
 
     if (widget.showLocations && a.workLocationName != null) {
-      tooltipText += '\n${AppLocalizations.of(context).workLocationLabel}: ${a.workLocationName} (${a.workLocationCode})';
+      tooltipText += '\n${AppLocalizations.of(context).workLocationLabel}: ${a.workLocationName}${a.workLocationCode == null ? '' : ' (${a.workLocationCode})'}';
     }
 
     const r = Radius.circular(3);
@@ -1233,7 +1233,7 @@ class _QuickFillPanel extends StatelessWidget {
                   height: 1.4),
             ),
           ),
-          if (locationEnabled && onLocationChanged != null && (locations.isNotEmpty || canCreateWorkLocation))
+          if (locationEnabled && onLocationChanged != null && (locations.isNotEmpty || workLocationCreator(context) != null))
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
               child: WorkLocationDropdown(
@@ -1241,7 +1241,7 @@ class _QuickFillPanel extends StatelessWidget {
                 value: locationId,
                 label: s.workLocationQuickFill,
                 onChanged: onLocationChanged!,
-                onCreate: canCreateWorkLocation ? () => createWorkLocation(context) : null,
+                onCreate: workLocationCreator(context),
                 onCreated: (_) => onLocationsChanged?.call(),
               ),
             ),
@@ -2054,12 +2054,16 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                       ],
 
                       // V35: địa điểm làm việc của ca sắp lưu; sửa ca có sẵn thì có nút "Chỉ đổi địa điểm"
-                      if (widget.canAssignLocation && (widget.locations.isNotEmpty || canCreateWorkLocation)) ...[
+                      if (widget.canAssignLocation && (widget.locations.isNotEmpty || workLocationCreator(context) != null)) ...[
                         WorkLocationDropdown(
                           locations: widget.locations,
+                          extra: [
+                            for (final a in widget.currentAssigns)
+                              if (a.workLocationDirect && a.workLocationId != null) a.directLocation!,
+                          ],
                           value: _locationId,
                           onChanged: (v) => setState(() => _locationId = v),
-                          onCreate: canCreateWorkLocation ? () => createWorkLocation(context) : null,
+                          onCreate: workLocationCreator(context),
                           onCreated: (_) => widget.onLocationsChanged?.call(),
                         ),
                         if (replaceId != null &&

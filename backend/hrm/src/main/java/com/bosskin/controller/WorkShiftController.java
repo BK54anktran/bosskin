@@ -240,6 +240,7 @@ public class WorkShiftController {
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);
         requireEmployeesInShiftScope(user, List.of(req.getEmployeeId()));
+        applyDirectLocation(user, req.getDirectLocation(), req::setWorkLocationId);
         requireLocationAssign(user, req.getWorkLocationId());
         return shiftService.assign(user.getCompany().getId(), req, user.getId());
     }
@@ -250,9 +251,20 @@ public class WorkShiftController {
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);
         requireEmployeesInShiftScope(user, req.getEmployeeIds());
+        applyDirectLocation(user, req.getDirectLocation(), req::setWorkLocationId);
         requireLocationAssign(user, req.getWorkLocationId());
         int count = shiftService.bulkAssign(user.getCompany().getId(), req, user.getId());
         return ResponseEntity.ok(Map.of("assigned", count));
+    }
+
+    /** V83: tạo / tìm lại địa điểm nhập trực tiếp tại ca (tên + vị trí + bán kính, không vào danh mục) → trả id để gắn vào phân ca. */
+    @PostMapping("/locations/direct")
+    public com.bosskin.dto.WorkLocationDTO.Response directLocation(
+            @RequestBody com.bosskin.dto.WorkLocationDTO.DirectLocation req,
+            @AuthenticationPrincipal User user) {
+        requireShiftManage(user);
+        requireLocationAssignPermission(user);
+        return locationService.resolveDirectResponse(user.getCompany().getId(), req);
     }
 
     /** V35: gán / bỏ địa điểm cho một phân ca đã có (SHIFT_MANAGE + WORK_LOCATION_ASSIGN, trong phạm vi SHIFT_VIEW). */
@@ -264,6 +276,7 @@ public class WorkShiftController {
         requireShiftManage(user);
         requireLocationAssignPermission(user);
         scopeGuard.require(user, shiftService.employeeOfAssignment(id, user.getCompany().getId()), "SHIFT_VIEW");
+        applyDirectLocation(user, req.getDirectLocation(), req::setWorkLocationId);
         return shiftService.setLocation(id, user.getCompany().getId(), req.getWorkLocationId());
     }
 
@@ -275,6 +288,7 @@ public class WorkShiftController {
         requireShiftManage(user);
         requireLocationAssignPermission(user);
         requireEmployeesInShiftScope(user, req.getEmployeeIds());
+        applyDirectLocation(user, req.getDirectLocation(), req::setWorkLocationId);
         int count = shiftService.bulkSetLocation(user.getCompany().getId(), req);
         return ResponseEntity.ok(Map.of("updated", count));
     }
@@ -309,6 +323,14 @@ public class WorkShiftController {
     }
 
     /** Gắn địa điểm vào phân ca cần WORK_LOCATION_ASSIGN (kèm WORK_LOCATION_VIEW) và công ty đang bật chức năng; locationId null = không gắn. */
+    /** V83: địa điểm nhập trực tiếp tại ca → dòng địa điểm ẩn (gộp theo tên + vị trí + bán kính), thay cho workLocationId. */
+    private void applyDirectLocation(User user, com.bosskin.dto.WorkLocationDTO.DirectLocation direct,
+                                     java.util.function.Consumer<Long> setId) {
+        if (direct == null) return;
+        requireLocationAssignPermission(user);
+        setId.accept(locationService.resolveDirect(user.getCompany().getId(), direct));
+    }
+
     private void requireLocationAssign(User user, Long locationId) {
         if (locationId != null) requireLocationAssignPermission(user);
     }

@@ -753,8 +753,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           if (_has('SHIFT_LOCATION')) ...[
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            value: _workLocationsEnabled && _shiftLocationEnabled,
-                            onChanged: _workLocationsEnabled ? (v) => setState(() => _shiftLocationEnabled = v) : null,
+                            value: _shiftLocationEnabled,
+                            onChanged: (v) => setState(() => _shiftLocationEnabled = v),
                             title: Text(s.shiftLocationSettingEnabled),
                           ),
                           Text(s.shiftLocationSettingHelper,

@@ -6389,7 +6389,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shiftLocationSettingHelper =>
-      'Pick a location when assigning shifts. Requires Location management.';
+      'Pick or enter a location when assigning shifts.';
 
   @override
   String get featureShiftLocation => 'Work locations';

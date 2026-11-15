@@ -51,9 +51,19 @@ public class WorkLocation extends BaseEntity {
     @Column(length = 255)
     private String note;
 
+    /** V83: địa điểm nhập trực tiếp tại ca (không thuộc danh mục: ẩn khỏi danh sách, Excel, đánh dấu địa điểm đã lưu). */
+    @Column(name = "direct_entry", nullable = false)
+    @Builder.Default
+    private boolean directEntry = false;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean active = true;
+
+    /** Mã hiển thị: địa điểm nhập trực tiếp không có mã (mã nội bộ chỉ để gộp trùng). */
+    public String displayCode() {
+        return directEntry ? null : code;
+    }
 
     @Column(nullable = false)
     @Builder.Default

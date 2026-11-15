@@ -84,23 +84,51 @@ class WorkLocationTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Hai công tắc riêng: chỉ bật quản lý địa điểm → có danh mục nhưng không gán vào ca; bật cả hai → gán được; tắt quản lý → tắt luôn phần ca")
-    void splitSwitches() {
+    @DisplayName("Hai công tắc độc lập: tắt quản lý địa điểm mà bật gắn vào ca → nhập địa điểm trực tiếp tại ca (gộp trùng, không vào danh mục); tắt gắn vào ca → không gán được")
+    void directLocationAtShift() {
         var c = company(false);
+        setSwitches(c, false, true);
+        LocalDate d = LocalDate.now().plusDays(1);
+        Map<String, Object> direct = new LinkedHashMap<>();
+        direct.put("name", "Công trình A");
+        direct.put("latitude", 10.77);
+        direct.put("longitude", 106.70);
+        direct.put("radiusMeters", 150);
+        Map<String, Object> body = assignBody(c, 0, "HC", d, null);
+        body.put("directLocation", direct);
+        JsonNode first = api.post(c.adminToken, "/api/v1/shifts/assignments", body).expectOk().body();
+        assertThat(first.path("workLocationName").asText()).isEqualTo("Công trình A");
+        assertThat(first.path("workLocationDirect").asBoolean()).isTrue();
+        assertThat(first.path("workLocationCode").isNull()).isTrue();
+        assertThat(first.path("workLocationRadiusMeters").asInt()).isEqualTo(150);
+
+        // cùng tên + vị trí + bán kính ở ca khác → cùng một địa điểm (gộp trùng)
+        Map<String, Object> body2 = assignBody(c, 1, "HC", d, null);
+        body2.put("directLocation", direct);
+        JsonNode second = api.post(c.adminToken, "/api/v1/shifts/assignments", body2).expectOk().body();
+        assertThat(second.path("workLocationId").asLong()).isEqualTo(first.path("workLocationId").asLong());
+
+        // quản lý địa điểm tắt: API danh mục 403; bật lên thì danh mục KHÔNG có địa điểm nhập trực tiếp
+        assertThat(api.get(c.adminToken, "/api/v1/work-locations").status()).isEqualTo(403);
+        setSwitches(c, true, true);
+        assertThat(api.get(c.adminToken, "/api/v1/work-locations?includeInactive=true").expectOk().body().size()).isZero();
+
+        // tên trống / bán kính sai bị từ chối
+        Map<String, Object> bad = new LinkedHashMap<>(direct);
+        bad.put("name", "  ");
+        Map<String, Object> b3 = assignBody(c, 2, "HC", d, null);
+        b3.put("directLocation", bad);
+        assertThat(api.post(c.adminToken, "/api/v1/shifts/assignments", b3).status()).isEqualTo(400);
+        bad.put("name", "X");
+        bad.put("radiusMeters", 5);
+        assertThat(api.post(c.adminToken, "/api/v1/shifts/assignments", b3).raw()).contains("error.work_location.radius_invalid");
+
+        // tắt gắn địa điểm vào ca → không gán được dù còn quản lý địa điểm
         setSwitches(c, true, false);
         long kho = create(c, "KHO", "Kho", "WAREHOUSE");
-        LocalDate d = LocalDate.now().plusDays(1);
-        var denied = api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 0, "HC", d, kho));
+        var denied = api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 3, "HC", d, kho));
         assertThat(denied.status()).isEqualTo(403);
         assertThat(denied.raw()).contains("error.work_location.disabled");
-
-        setSwitches(c, true, true);
-        api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 0, "HC", d.plusDays(1), kho)).expectOk();
-
-        setSwitches(c, false, true);
-        assertThat(api.get(c.adminToken, "/api/v1/work-locations").status()).isEqualTo(403);
-        var off = api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 1, "HC", d.plusDays(2), kho));
-        assertThat(off.status()).isEqualTo(403);
     }
 
     @Test

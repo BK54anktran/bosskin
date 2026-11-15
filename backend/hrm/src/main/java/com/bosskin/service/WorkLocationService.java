@@ -41,9 +41,10 @@ public class WorkLocationService {
         return companyId;
     }
 
-    /** Như {@link #requireEnabled} và công ty còn bật "gắn địa điểm vào ca" (gán địa điểm khi xếp ca). */
+    /** Công ty còn bật "gắn địa điểm vào ca" (gán địa điểm khi xếp ca) — không cần bật quản lý địa điểm. */
     public Long requireShiftEnabled(com.bosskin.entity.User user) {
-        Long companyId = requireEnabled(user);
+        if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        Long companyId = user.getCompany().getId();
         boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::shiftLocationActive).orElse(false);
         if (!enabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.work_location.disabled");
         return companyId;
@@ -52,8 +53,8 @@ public class WorkLocationService {
     @Transactional(readOnly = true)
     public List<WorkLocationDTO.Response> list(Long companyId, boolean includeInactive) {
         List<WorkLocation> all = includeInactive
-            ? repo.findByCompanyIdOrderByNameAsc(companyId)
-            : repo.findByCompanyIdAndActiveTrueOrderByNameAsc(companyId);
+            ? repo.findByCompanyIdAndDirectEntryFalseOrderByNameAsc(companyId)
+            : repo.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(companyId);
         Map<Long, Long> counts = new LinkedHashMap<>();
         for (Object[] row : repo.countAssignmentsByLocation(companyId)) counts.put((Long) row[0], (Long) row[1]);
         return all.stream().map(l -> toResponse(l, counts.getOrDefault(l.getId(), 0L))).toList();
@@ -104,6 +105,7 @@ public class WorkLocationService {
     @Transactional
     public void delete(Long id, Long companyId) {
         WorkLocation l = repo.findByIdAndCompanyIdForUpdate(id, companyId)
+            .filter(x -> !x.isDirectEntry())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.work_location.not_found"));
         long used = repo.countAssignments(id);
         if (used > 0) {
@@ -123,7 +125,7 @@ public class WorkLocationService {
         if (company == null || lat == null || lng == null || !com.bosskin.core.HrmCompany.workLocationsActive(company)) return null;
         WorkLocation best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (WorkLocation l : repo.findByCompanyIdAndActiveTrueOrderByNameAsc(company.getId())) {
+        for (WorkLocation l : repo.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(company.getId())) {
             if (l.getLatitude() == null || l.getLongitude() == null) continue;
             double d = com.bosskin.util.Geo.haversineMeters(lat, lng, l.getLatitude(), l.getLongitude());
             if (d <= l.getRadiusMeters() && d < bestDistance) {
@@ -146,8 +148,66 @@ public class WorkLocationService {
         return l;
     }
 
+    /**
+     * V83: địa điểm nhập trực tiếp tại ca — tìm lại dòng cùng tên + vị trí + bán kính của công ty, chưa có thì tạo dòng ẩn
+     * (không vào danh mục). Trả id để gắn vào phân ca như địa điểm thường; trả null khi không gửi gì.
+     */
+    @Transactional
+    public Long resolveDirect(Long companyId, WorkLocationDTO.DirectLocation d) {
+        if (d == null) return null;
+        String name = d.getName() == null ? "" : d.getName().trim();
+        if (name.isEmpty() || name.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.name_required");
+        Double lat = d.getLatitude(), lng = d.getLongitude();
+        if ((lat == null) != (lng == null) || (lat != null && (lat < -90 || lat > 90 || lng < -180 || lng > 180))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.coordinates_invalid");
+        }
+        int radius = d.getRadiusMeters() == null ? 100 : d.getRadiusMeters();
+        if (radius < 10 || radius > 5000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.radius_invalid");
+        String code = directCode(name, lat, lng, radius);
+        var existing = repo.findByCompanyIdAndCodeIgnoreCase(companyId, code);
+        if (existing.isPresent()) return existing.get().getId();
+        Company company = companyRepo.findById(companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
+        WorkLocation l = WorkLocation.builder().company(company).code(code).name(name).type(WorkLocation.Type.OTHER)
+            .latitude(lat).longitude(lng).radiusMeters(radius).directEntry(true).build();
+        try {
+            return repo.saveAndFlush(l).getId();
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // hai yêu cầu cùng giá trị cùng lúc: dòng của bên kia đã có
+            return repo.findByCompanyIdAndCodeIgnoreCase(companyId, code).map(WorkLocation::getId).orElseThrow(() -> e);
+        }
+    }
+
+    /** Như {@link #resolveDirect} nhưng trả đủ thông tin địa điểm (không có mã) cho màn hình. */
+    @Transactional
+    public WorkLocationDTO.Response resolveDirectResponse(Long companyId, WorkLocationDTO.DirectLocation d) {
+        Long id = resolveDirect(companyId, d);
+        if (id == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.name_required");
+        WorkLocation l = repo.findByIdAndCompanyId(id, companyId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.work_location.not_found"));
+        return WorkLocationDTO.Response.builder()
+            .id(l.getId()).code(l.displayCode()).name(l.getName()).type(l.getType().name())
+            .latitude(l.getLatitude()).longitude(l.getLongitude()).radiusMeters(l.getRadiusMeters())
+            .active(true).assignmentCount(0).build();
+    }
+
+    /** Mã nội bộ của địa điểm nhập trực tiếp: "D" + băm (tên không phân biệt hoa thường, vị trí, bán kính) — chỉ để gộp trùng. */
+    static String directCode(String name, Double lat, Double lng, int radius) {
+        String key = name.toLowerCase(Locale.ROOT) + "|" + (lat == null ? "" : String.format(Locale.ROOT, "%.6f", lat))
+            + "|" + (lng == null ? "" : String.format(Locale.ROOT, "%.6f", lng)) + "|" + radius;
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(key.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder("D");
+            for (int i = 0; i < 8; i++) sb.append(String.format("%02X", h[i]));
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     public WorkLocation getOrThrow(Long id, Long companyId) {
         return repo.findByIdAndCompanyId(id, companyId)
+            .filter(l -> !l.isDirectEntry())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.work_location.not_found"));
     }
 
