@@ -391,7 +391,7 @@ class WorkLocationTest extends IntegrationTest {
         var c = company(true);
         long loc = create(c, "CAP", "Địa điểm", "SITE");
         List<Long> ids = new java.util.ArrayList<>();
-        for (int i = 0; i < 21; i++) for (int e = 1; e <= 10; e++) ids.add(c.emp(e).id());
+        for (int i = 0; i < 21; i++) for (int e = 0; e < 10; e++) ids.add(c.emp(e).id());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("employeeIds", ids);
         body.put("startDate", DAY.toString());
