@@ -7,6 +7,7 @@ class HrmRoutes {
   static const String payroll = '/payroll';
   static const String selfPayroll = '/payroll/self';
   static const String shifts = '/shifts';
+  static const String workLocations = '/work-locations';
   static const String shiftSwaps = '/shift-swaps';
   static const String shiftRegistration = '/shift-registration';
   static const String leaves = '/leaves';

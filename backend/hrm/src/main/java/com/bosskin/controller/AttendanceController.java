@@ -1493,7 +1493,7 @@ public class AttendanceController {
     }
 
     /**
-     * Vị trí hiện tại của nhân viên so với các địa điểm đã lưu (V81): trả tên / mã địa điểm đang đứng trong bán kính (gần nhất nếu chồng vòng),
+     * Vị trí hiện tại so với các địa điểm đã lưu (V81): trả tên / mã địa điểm đang đứng trong bán kính (gần nhất nếu chồng vòng),
      * không khớp hoặc công ty tắt chức năng địa điểm → name = null. Chỉ để hiển thị ở màn Check-in, không ghi gì.
      */
     @GetMapping("/self/place")
@@ -1502,8 +1502,8 @@ public class AttendanceController {
             @RequestParam double latitude,
             @RequestParam double longitude) {
         requirePermission(user, "ATTENDANCE_SELF");
-        var employee = getSelfEmployee(user);
-        WorkLocation l = workLocationService.matchSaved(employee.getCompany(), latitude, longitude);
+        // Chỉ để hiển thị: tài khoản chưa gắn nhân viên (vd. admin công ty) vẫn xem được mình đang đứng ở địa điểm nào
+        WorkLocation l = workLocationService.matchSaved(getSelfCompany(user), latitude, longitude);
         Map<String, Object> out = new java.util.LinkedHashMap<>();
         out.put("name", l != null ? l.getName() : null);
         out.put("code", l != null ? l.getCode() : null);

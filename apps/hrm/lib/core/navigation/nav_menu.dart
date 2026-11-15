@@ -59,6 +59,7 @@ List<NavGroup> navGroups(AppLocalizations s) => [
       ]),
       NavGroup('time', s.navGroupTime, [
         NavEntry(s.shifts, Icons.calendar_month_outlined, HrmRoutes.shifts),
+        NavEntry(s.workLocationsTitle, Icons.place_outlined, HrmRoutes.workLocations),
         NavEntry(s.attendance, Icons.access_time_outlined, HrmRoutes.attendance),
         NavEntry(s.pieceTitle, Icons.precision_manufacturing_outlined, HrmRoutes.piece),
         NavEntry(s.timeclockTitle, Icons.fingerprint, HrmRoutes.timeclock),

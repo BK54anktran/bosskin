@@ -23,7 +23,6 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'shift_assign_tab.dart';
 import 'shift_registration_tab.dart';
 import 'shift_rotation_tab.dart';
-import 'work_location_tab.dart';
 import '../../../data/models/work_location.dart';
 import '../../../data/repositories/work_location_repository.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
@@ -72,7 +71,7 @@ class _ShiftScreenState extends State<ShiftScreen>
   /// V26: tab "Xoay ca" thuộc tính năng SHIFT_ROTATION.
   bool get _showRotation => AuthService.instance.currentUser?.hasFeature('SHIFT_ROTATION') ?? true;
 
-  /// V35: tab "Địa điểm" khi công ty bật chức năng (Cài đặt) và có quyền xem danh mục địa điểm.
+  /// V35: chọn địa điểm khi xếp ca — khi công ty bật chức năng (Cài đặt) và có quyền xem danh mục địa điểm.
   bool get _showLocations {
     final u = AuthService.instance.currentUser;
     return CompanyFeatureService.instance.shiftLocation &&
@@ -80,7 +79,7 @@ class _ShiftScreenState extends State<ShiftScreen>
         (u?.can('SHIFT_VIEW') ?? false);
   }
 
-  int get _tabCount => 2 + (_showRotation ? 1 : 0) + (_showRegistration ? 1 : 0) + (_showLocations ? 1 : 0);
+  int get _tabCount => 2 + (_showRotation ? 1 : 0) + (_showRegistration ? 1 : 0);
 
   /// Địa điểm đang dùng — cho ô chọn địa điểm khi xếp ca và hiển thị trên lưới.
   Future<void> _loadLocations() async {
@@ -356,7 +355,6 @@ class _ShiftScreenState extends State<ShiftScreen>
                   Tab(text: s.shiftListTab),
                   if (_showRotation) Tab(text: s.rotationTab),
                   if (_showRegistration) Tab(text: s.shiftRegTab),
-                  if (_showLocations) Tab(text: s.workLocationsTab),
                 ],
                 onTap: (_) => setState(() {}),
               ),
@@ -484,11 +482,6 @@ class _ShiftScreenState extends State<ShiftScreen>
                   departments: _allDepartments,
                   onApproved: _assignTabKey.reload,
                 ),
-              if (_showLocations)
-                WorkLocationTab(onChanged: () {
-                  _loadLocations();
-                  _assignTabKey.reload();
-                }),
             ],
           ),
         ),

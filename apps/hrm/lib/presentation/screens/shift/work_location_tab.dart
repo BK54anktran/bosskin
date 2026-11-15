@@ -15,11 +15,9 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'work_location_form_dialog.dart';
 
-/// Tab "Địa điểm" của màn Ca làm (V35): danh mục nhà / kho / cửa hàng / công trình… để gắn vào phân ca.
+/// Màn "Địa điểm làm việc" (menu Ca & chấm công, V35): danh mục nhà / kho / cửa hàng / công trình… để gắn vào phân ca.
 class WorkLocationTab extends StatefulWidget {
-  /// Gọi sau khi danh mục đổi (màn Ca làm tải lại địa điểm cho lưới).
-  final VoidCallback? onChanged;
-  const WorkLocationTab({this.onChanged, super.key});
+  const WorkLocationTab({super.key});
 
   @override
   State<WorkLocationTab> createState() => _WorkLocationTabState();
@@ -75,7 +73,6 @@ class _WorkLocationTabState extends State<WorkLocationTab> {
     final saved = await showInstantDialog<WorkLocation>(context, (_) => WorkLocationFormDialog(location: l));
     if (saved != null) {
       await _load();
-      widget.onChanged?.call();
     }
   }
 
@@ -86,7 +83,6 @@ class _WorkLocationTabState extends State<WorkLocationTab> {
     try {
       await _repo.delete(l.id);
       await _load();
-      widget.onChanged?.call();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)

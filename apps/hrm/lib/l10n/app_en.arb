@@ -3094,7 +3094,7 @@
   "noShiftMaxCountedHours": "Max counted hours per punch",
   "noShiftMaxCountedHint": "Later check-outs still count at most this many hours (e.g. 8: checking out after 11 hours still counts 8). Empty = no limit.",
   "noShiftLimitInvalid": "Session hours 1–48, counted hours 1–24",
-  "workLocationsTab": "Locations",
+  "workLocationsTitle": "Work locations",
   "workLocationLabel": "Work location",
   "workLocationNone": "No location",
   "workLocationCreate": "Add location",

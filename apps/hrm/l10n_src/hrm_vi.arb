@@ -2960,7 +2960,7 @@
   "noShiftMaxCountedHours": "Giờ tối đa được tính công mỗi lượt",
   "noShiftMaxCountedHint": "Chấm ra muộn hơn vẫn chỉ tính tối đa số giờ này (vd. 8 giờ, ra sau 11 giờ vẫn tính 8). Để trống = không giới hạn.",
   "noShiftLimitInvalid": "Giờ tối đa phiên 1–48, giờ tính công 1–24",
-  "workLocationsTab": "Địa điểm",
+  "workLocationsTitle": "Địa điểm làm việc",
   "workLocationLabel": "Địa điểm làm việc",
   "workLocationNone": "Không gắn địa điểm",
   "workLocationCreate": "Thêm địa điểm",
