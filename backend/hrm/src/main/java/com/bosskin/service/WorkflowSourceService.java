@@ -41,7 +41,7 @@ public class WorkflowSourceService {
             case "LEAVE_TYPE" -> leaveTypes.findByCompanyIdAndDeletedFalseOrderByNameAsc(companyId).stream()
                 .filter(t -> t.isActive()).forEach(t -> out.put(t.getId(), t.getName()));
             case "WORK_SHIFT" -> shifts.findByCompanyIdAndActiveTrue(companyId).forEach(s -> out.put(s.getId(), s.getName()));
-            case "WORK_LOCATION" -> locations.findByCompanyIdAndActiveTrueOrderByNameAsc(companyId).forEach(l -> out.put(l.getId(), l.getName()));
+            case "WORK_LOCATION" -> locations.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(companyId).forEach(l -> out.put(l.getId(), l.getName()));
             default -> { }
         }
         return sortByName(out);

@@ -89,6 +89,7 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/reports/work-locations", SHIFT_LOCATION),
         FeatureRoutes.any("/api/v1/shifts/assignments/location", SHIFT_LOCATION),
         FeatureRoutes.any("/api/v1/shifts/assignments/*/location", SHIFT_LOCATION),
+        FeatureRoutes.any("/api/v1/shifts/locations/direct", SHIFT_LOCATION),
         FeatureRoutes.any("/api/v1/shifts/**", SHIFT_BASIC),
         // Lịch & ngày lễ (xem lịch hiệu lực /work-calendars/view luôn đọc được: lưới ca, bảng công dùng để tô ngày nghỉ)
         FeatureRoutes.any("/api/v1/work-calendars/view", null),

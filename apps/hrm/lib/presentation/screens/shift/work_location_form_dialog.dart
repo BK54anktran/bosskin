@@ -9,9 +9,20 @@ import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import '../../widgets/location_picker_field.dart';
+import '../../../data/services/company_feature_service.dart';
+import 'direct_location_dialog.dart';
 
 /// Người dùng được tạo địa điểm ngay từ ô chọn địa điểm (cần quyền quản lý địa điểm).
 bool get canCreateWorkLocation => AuthService.instance.currentUser?.can('WORK_LOCATION_MANAGE') ?? false;
+
+/// Hàm cho mục "Thêm địa điểm" ở ô chọn địa điểm: bật Quản lý địa điểm → tạo địa điểm vào danh mục (cần quyền quản lý);
+/// tắt → nhập địa điểm trực tiếp tại ca (V83, không vào danh mục). null = không có mục này.
+Future<WorkLocation?> Function()? workLocationCreator(BuildContext context) {
+  if (CompanyFeatureService.instance.workLocations) {
+    return canCreateWorkLocation ? () => createWorkLocation(context) : null;
+  }
+  return () => showInstantDialog<WorkLocation>(context, (_) => const DirectLocationDialog());
+}
 
 /// Mở hộp tạo địa điểm từ ô chọn địa điểm; trả địa điểm vừa tạo (null khi huỷ).
 Future<WorkLocation?> createWorkLocation(BuildContext context) =>

@@ -83,7 +83,8 @@ class _ShiftScreenState extends State<ShiftScreen>
 
   /// Địa điểm đang dùng — cho ô chọn địa điểm khi xếp ca và hiển thị trên lưới.
   Future<void> _loadLocations() async {
-    if (!_showLocations) {
+    // Danh mục chỉ có khi công ty bật Quản lý địa điểm; tắt thì địa điểm nhập trực tiếp tại ca (V83)
+    if (!_showLocations || !CompanyFeatureService.instance.workLocations) {
       if (_locations.isNotEmpty && mounted) setState(() => _locations = []);
       return;
     }

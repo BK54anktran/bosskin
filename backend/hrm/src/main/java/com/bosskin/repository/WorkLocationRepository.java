@@ -16,6 +16,11 @@ public interface WorkLocationRepository extends JpaRepository<WorkLocation, Long
 
     List<WorkLocation> findByCompanyIdAndActiveTrueOrderByNameAsc(Long companyId);
 
+    /** Danh mục địa điểm (không gồm địa điểm nhập trực tiếp tại ca). */
+    List<WorkLocation> findByCompanyIdAndDirectEntryFalseOrderByNameAsc(Long companyId);
+
+    List<WorkLocation> findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(Long companyId);
+
     Optional<WorkLocation> findByIdAndCompanyId(Long id, Long companyId);
 
     /** Khoá ghi dòng địa điểm (xoá): chờ các lần gán ca đang giữ khoá chia sẻ, và ngược lại — không còn ca trỏ tới địa điểm vừa xoá. */

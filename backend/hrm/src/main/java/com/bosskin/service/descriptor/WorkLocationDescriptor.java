@@ -85,7 +85,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
     public List<Row> loadForExport(Long companyId, Long userId, Map<String, String> filters) {
         String search = filters.getOrDefault("search", "").trim().toLowerCase();
         String status = filters.getOrDefault("status", "").trim().toLowerCase();
-        return repo.findByCompanyIdOrderByNameAsc(companyId).stream()
+        return repo.findByCompanyIdAndDirectEntryFalseOrderByNameAsc(companyId).stream()
             .filter(l -> search.isEmpty() || l.getName().toLowerCase().contains(search)
                 || l.getCode().toLowerCase().contains(search))
             .filter(l -> !"active".equals(status) || l.isActive())
@@ -118,7 +118,7 @@ public class WorkLocationDescriptor implements ExcelEntityDescriptor<WorkLocatio
                                                         List<RowWithCommand<Row>> rows, boolean dryRun) {
         Company company = companyRepo.findById(companyId).orElse(null);
         boolean enabled = company != null && com.bosskin.core.HrmCompany.workLocationsActive(company);
-        Map<String, WorkLocation> existing = repo.findByCompanyIdOrderByNameAsc(companyId).stream()
+        Map<String, WorkLocation> existing = repo.findByCompanyIdAndDirectEntryFalseOrderByNameAsc(companyId).stream()
             .collect(Collectors.toMap(l -> l.getCode().toUpperCase(Locale.ROOT), l -> l, (a, b) -> a));
 
         List<SheetImportResult.RowResult> results = new ArrayList<>();

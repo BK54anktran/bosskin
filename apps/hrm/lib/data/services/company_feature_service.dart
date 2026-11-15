@@ -58,7 +58,7 @@ class CompanyFeatureService extends ChangeNotifier {
         // V26: cài đặt bật nhưng tính năng đăng ký lịch của công ty tắt → coi như tắt
         enabled = (data['shiftRegistration'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_REGISTRATION');
         locationsEnabled = (data['workLocations'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_LOCATION');
-        locationEnabled = locationsEnabled && (data['shiftLocation'] as Map?)?['enabled'] == true;
+        locationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_LOCATION');
         bandEnabled = (data['timeBand'] as Map?)?['enabled'] == true && user.hasFeature('TIME_BAND');
         noteEnabled = (data['attendance'] as Map?)?['punchNoteEnabled'] != false;
         workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false && user.hasFeature('WORKFLOW');
