@@ -76,7 +76,7 @@ Khi công ty bật **Địa điểm làm việc** (Cài đặt công ty → Chun
    - **Hàng loạt**: nút **Gán địa điểm hàng loạt** (biểu tượng ghim) — chọn địa điểm, khoảng ngày, nhân viên; chỉ các ca đã xếp được gán, ngày chưa có ca bỏ qua.
    - Ở cả ba cách, danh sách chọn địa điểm có mục **＋ Thêm địa điểm** ở cuối (người có quyền tạo địa điểm): điền mã, tên… rồi lưu — địa điểm mới được chọn ngay, không cần quay lại tab **Địa điểm**.
 3. Trên lưới, thanh ca hiện thêm mã địa điểm (di chuột để xem tên đầy đủ); bảng công và chấm công theo ngày hiện biểu tượng ghim ở ô ca.
-4. Địa điểm đã dùng trong phân ca **không xoá được** — tắt *Đang dùng* để ngừng dùng (ca cũ vẫn giữ tên địa điểm).
+4. Địa điểm đã dùng trong phân ca **không xoá được** — tắt *Đang dùng* để ngừng dùng (ca cũ vẫn giữ tên địa điểm). Ngừng dùng chỉ không cho gán địa điểm đó vào ca mới; **các ca đã gán vẫn chấm công theo vị trí của địa điểm đó** (muốn gỡ giới hạn cho ca nào thì đổi địa điểm hoặc bỏ địa điểm của ca đó).
 5. Báo cáo **Phân ca theo địa điểm** (màn Báo cáo, nhóm Chấm công): số nhân viên, số ca, giờ kế hoạch và giờ thực tế theo từng địa điểm kèm chi tiết từng ca.
 
 Quyền: **Xem địa điểm**, **Tạo / sửa / xoá địa điểm**, **Gán địa điểm khi xếp ca** (cần thêm quyền Quản lý ca làm). Xoay ca và duyệt đăng ký lịch tạo ca chưa có địa điểm — gán sau bằng cách trên. Excel: sheet *Địa điểm làm việc* và hai cột *Mã / Tên địa điểm* ở phân công ca (để trống = giữ nguyên, nhập `-` = bỏ địa điểm).
