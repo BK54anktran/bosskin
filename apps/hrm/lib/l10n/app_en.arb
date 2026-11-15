@@ -4430,5 +4430,8 @@
   "auditActRememberLoginSet": "Changed stay-signed-in setting",
   "auditActCompanyLoginPolicy": "Changed sign-in policy",
   "featureGroupAccount": "Account & security",
-  "featureRememberLogin": "Stay signed in longer (accounts choose 30 / 90 days / forever)"
+  "featureRememberLogin": "Stay signed in longer (accounts choose 30 / 90 days / forever)",
+  "punchDetailSavedLocation": "Saved location",
+  "currentLocationLocating": "Locating…",
+  "currentLocationUnavailable": "Location unavailable"
 }

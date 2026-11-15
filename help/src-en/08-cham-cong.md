@@ -18,6 +18,8 @@ If your company allows check-in notes, the screen also has a **Notes** tab (next
 
 Filter by **department**; you only see employees within your assigned scope. Holidays and calendar days off are shaded.
 
+> **Saved location:** when an employee clocks in themselves and the position is inside the radius of a saved location (the nearest one if two circles overlap), the punch detail popup gets a **Saved location** line and the exported Excel file gets two read-only columns **Saved location (in / out)**; if the company turns off "Show punch location to managers", managers do not see it.
+
 > **Work location:** the pin icon next to the shift name (when the company enabled work locations) is clickable — it opens Google Maps at the location (or searches by address if it has no coordinates); hover to see the location name.
 
 > **Punch notes:** if an employee typed a note when checking in / out, the in / out cell shows a small note icon in its corner — hover (or tap on a phone) to read it. *Check-in note* / *Check-out note* columns are also in the exported Excel file (reference only; re-importing changes nothing).
