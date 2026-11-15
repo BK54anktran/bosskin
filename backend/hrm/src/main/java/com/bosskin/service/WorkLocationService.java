@@ -106,6 +106,26 @@ public class WorkLocationService {
             .summary(l.getCode() + " · " + l.getName()).save();
     }
 
+    /**
+     * "Địa điểm đã lưu" mà một vị trí chấm công rơi vào (V81): chỉ khi công ty đang bật chức năng địa điểm; xét địa điểm đang dùng có toạ độ,
+     * vị trí phải nằm trong bán kính của địa điểm, nhiều địa điểm cùng khớp thì lấy địa điểm có tâm gần nhất. Không khớp / thiếu toạ độ → null.
+     */
+    @Transactional(readOnly = true)
+    public WorkLocation matchSaved(Company company, Double lat, Double lng) {
+        if (company == null || lat == null || lng == null || !com.bosskin.core.HrmCompany.shiftLocationActive(company)) return null;
+        WorkLocation best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (WorkLocation l : repo.findByCompanyIdAndActiveTrueOrderByNameAsc(company.getId())) {
+            if (l.getLatitude() == null || l.getLongitude() == null) continue;
+            double d = com.bosskin.util.Geo.haversineMeters(lat, lng, l.getLatitude(), l.getLongitude());
+            if (d <= l.getRadiusMeters() && d < bestDistance) {
+                best = l;
+                bestDistance = d;
+            }
+        }
+        return best;
+    }
+
     /** Địa điểm đang dùng được (cùng công ty, chưa ngừng dùng) để gắn vào phân ca. */
     @Transactional
     public WorkLocation requireAssignable(Long id, Long companyId) {

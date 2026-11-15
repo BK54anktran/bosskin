@@ -78,6 +78,7 @@ public class AttendanceController {
     private final EmployeeLocationRepository employeeLocationRepository;
     private final AttendanceExcelService attendanceExcelService;
     private final AttendanceCalculationService calc;
+    private final com.bosskin.service.WorkLocationService workLocationService;
     private final com.bosskin.service.TimeBandService timeBandService;
     private final java.time.Clock clock;
     private final org.springframework.transaction.PlatformTransactionManager transactionManager;
@@ -396,6 +397,10 @@ public class AttendanceController {
         r.setCheckInLongitude(null);
         r.setCheckOutLatitude(null);
         r.setCheckOutLongitude(null);
+        r.setCheckInSavedLocationName(null);
+        r.setCheckInSavedLocationCode(null);
+        r.setCheckOutSavedLocationName(null);
+        r.setCheckOutSavedLocationCode(null);
     }
 
     private static void clearPunchLocation(AttendanceDTO.DayViewRow r) {
@@ -403,6 +408,10 @@ public class AttendanceController {
         r.setCheckInLongitude(null);
         r.setCheckOutLatitude(null);
         r.setCheckOutLongitude(null);
+        r.setCheckInSavedLocationName(null);
+        r.setCheckInSavedLocationCode(null);
+        r.setCheckOutSavedLocationName(null);
+        r.setCheckOutSavedLocationCode(null);
     }
 
     /** Bước J: ngày nghỉ theo lịch tuần của phòng + ngày lễ (thay cho T7/CN cố định). */
@@ -524,6 +533,10 @@ public class AttendanceController {
             .checkInLongitude(att == null ? null : att.getCheckInLongitude())
             .checkOutLatitude(att == null ? null : att.getCheckOutLatitude())
             .checkOutLongitude(att == null ? null : att.getCheckOutLongitude())
+            .checkInSavedLocationName(att == null || att.getCheckInLocation() == null ? null : att.getCheckInLocation().getName())
+            .checkInSavedLocationCode(att == null || att.getCheckInLocation() == null ? null : att.getCheckInLocation().getCode())
+            .checkOutSavedLocationName(att == null || att.getCheckOutLocation() == null ? null : att.getCheckOutLocation().getName())
+            .checkOutSavedLocationCode(att == null || att.getCheckOutLocation() == null ? null : att.getCheckOutLocation().getCode())
             .shiftStart(data.shiftStart())
             .shiftEnd(data.shiftEnd())
             .breakMinutes(data.breakMinutes())
@@ -681,6 +694,10 @@ public class AttendanceController {
             .checkInLongitude(att == null ? null : att.getCheckInLongitude())
             .checkOutLatitude(att == null ? null : att.getCheckOutLatitude())
             .checkOutLongitude(att == null ? null : att.getCheckOutLongitude())
+            .checkInSavedLocationName(att == null || att.getCheckInLocation() == null ? null : att.getCheckInLocation().getName())
+            .checkInSavedLocationCode(att == null || att.getCheckInLocation() == null ? null : att.getCheckInLocation().getCode())
+            .checkOutSavedLocationName(att == null || att.getCheckOutLocation() == null ? null : att.getCheckOutLocation().getName())
+            .checkOutSavedLocationCode(att == null || att.getCheckOutLocation() == null ? null : att.getCheckOutLocation().getCode())
             .shiftStart(data.shiftStart())
             .shiftEnd(data.shiftEnd())
             .breakMinutes(data.breakMinutes())
@@ -1540,6 +1557,7 @@ public class AttendanceController {
         target.attendance().setStatus(status);
         target.attendance().setCheckInLatitude(lat);
         target.attendance().setCheckInLongitude(lng);
+        target.attendance().setCheckInLocation(workLocationService.matchSaved(employee.getCompany(), lat, lng));
         target.attendance().setCheckInNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
         if (status == Attendance.Status.LATE && target.shiftStart() != null) {
@@ -1569,6 +1587,7 @@ public class AttendanceController {
         target.attendance().setCheckOut(checkOut);
         target.attendance().setCheckOutLatitude(lat);
         target.attendance().setCheckOutLongitude(lng);
+        target.attendance().setCheckOutLocation(workLocationService.matchSaved(employee.getCompany(), lat, lng));
         target.attendance().setCheckOutNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
         notifyIfEarlyLeave(employee, target, checkOut);
@@ -2303,13 +2322,7 @@ public class AttendanceController {
 
     /** Haversine formula — trả về khoảng cách mét giữa 2 điểm GPS. */
     private static double haversineMeters(double lat1, double lon1, double lat2, double lon2) {
-        final double R = 6371000;
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return com.bosskin.util.Geo.haversineMeters(lat1, lon1, lat2, lon2);
     }
 
     /** Ghép giờ đã làm tròn / hiệu lực với ngày thật của mốc gốc (cùng ngày công hoặc lệch +N); thiếu mốc gốc thì coi là cùng ngày công. */

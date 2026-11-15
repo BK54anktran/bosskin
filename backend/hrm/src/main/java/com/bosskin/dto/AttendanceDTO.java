@@ -33,6 +33,11 @@ public class AttendanceDTO {
         private Double checkInLongitude;
         private Double checkOutLatitude;
         private Double checkOutLongitude;
+        /** V81: tên / mã địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào). */
+        private String checkInSavedLocationName;
+        private String checkInSavedLocationCode;
+        private String checkOutSavedLocationName;
+        private String checkOutSavedLocationCode;
         /** Ghi chú lúc chấm vào / ra (V37). */
         private String checkInNote;
         private String checkOutNote;
@@ -43,6 +48,14 @@ public class AttendanceDTO {
             r.checkInLongitude = a.getCheckInLongitude();
             r.checkOutLatitude = a.getCheckOutLatitude();
             r.checkOutLongitude = a.getCheckOutLongitude();
+            if (a.getCheckInLocation() != null) {
+                r.checkInSavedLocationName = a.getCheckInLocation().getName();
+                r.checkInSavedLocationCode = a.getCheckInLocation().getCode();
+            }
+            if (a.getCheckOutLocation() != null) {
+                r.checkOutSavedLocationName = a.getCheckOutLocation().getName();
+                r.checkOutSavedLocationCode = a.getCheckOutLocation().getCode();
+            }
             return r;
         }
 
@@ -143,6 +156,11 @@ public class AttendanceDTO {
         private Double checkInLongitude;
         private Double checkOutLatitude;
         private Double checkOutLongitude;
+        /** V81: tên / mã địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào). */
+        private String checkInSavedLocationName;
+        private String checkInSavedLocationCode;
+        private String checkOutSavedLocationName;
+        private String checkOutSavedLocationCode;
 
         // Actual attendance
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
@@ -251,6 +269,11 @@ public class AttendanceDTO {
         private Double checkInLongitude;
         private Double checkOutLatitude;
         private Double checkOutLongitude;
+        /** V81: tên / mã địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào). */
+        private String checkInSavedLocationName;
+        private String checkInSavedLocationCode;
+        private String checkOutSavedLocationName;
+        private String checkOutSavedLocationCode;
 
         // Actual attendance
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm")
