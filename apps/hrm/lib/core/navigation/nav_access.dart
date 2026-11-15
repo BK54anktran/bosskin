@@ -18,6 +18,7 @@ const Map<String, List<String>> routeAnyOf = {
   HrmRoutes.documents: ['EMPLOYEE_DOCUMENT_VIEW'],
   AppRoutes.departments: ['DEPARTMENT_VIEW'],
   HrmRoutes.shifts: ['SHIFT_VIEW', 'SHIFT_MANAGE'],
+  HrmRoutes.workLocations: ['WORK_LOCATION_VIEW'],
   HrmRoutes.shiftSwaps: ['ATTENDANCE_SELF', 'SHIFT_SWAP_APPROVE'],
   HrmRoutes.shiftRegistration: ['SHIFT_REGISTRATION_SELF'],
   HrmRoutes.attendance: ['ATTENDANCE_VIEW'],
@@ -55,6 +56,7 @@ const Map<String, String> routeFeature = {
   HrmRoutes.checkInOut: 'ATT_SELF',
   HrmRoutes.attendanceRequests: 'ATT_REQUEST',
   HrmRoutes.shifts: 'SHIFT_BASIC',
+  HrmRoutes.workLocations: 'SHIFT_LOCATION',
   HrmRoutes.shiftSwaps: 'SHIFT_SWAP',
   HrmRoutes.shiftRegistration: 'SHIFT_REGISTRATION',
   HrmRoutes.leaves: 'LEAVE_BASIC',
@@ -98,6 +100,8 @@ bool showInMenu(AuthUser? user, String route) {
   if (route == HrmRoutes.shiftRegistration && !CompanyFeatureService.instance.shiftRegistration) return false;
   // V55: công ty tắt quy trình tự tạo → ẩn cả hai menu
   if ((route == HrmRoutes.workflows || route == HrmRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
+  // V35: công ty tắt chức năng địa điểm làm việc → ẩn menu
+  if (route == HrmRoutes.workLocations && !CompanyFeatureService.instance.shiftLocation) return false;
   // V65: công ty tắt KPI → ẩn menu
   if (route == HrmRoutes.kpi && !CompanyFeatureService.instance.kpi) return false;
   // V68: công ty tắt lương theo sản phẩm → ẩn menu

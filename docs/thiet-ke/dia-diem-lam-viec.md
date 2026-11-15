@@ -30,7 +30,7 @@ lưu tên các vị trí; báo cáo có thông tin địa điểm.
 ## Quyền (module SHIFT)
 | Mã | Việc | Cần |
 |---|---|---|
-| `WORK_LOCATION_VIEW` | Xem danh mục, tab Địa điểm, báo cáo địa điểm | `SHIFT_VIEW` |
+| `WORK_LOCATION_VIEW` | Xem danh mục, menu Địa điểm làm việc, báo cáo địa điểm | `SHIFT_VIEW` |
 | `WORK_LOCATION_MANAGE` | Tạo / sửa / ngừng dùng / xoá địa điểm | `WORK_LOCATION_VIEW` |
 | `WORK_LOCATION_ASSIGN` | Gắn / đổi địa điểm khi xếp ca (đơn lẻ, xếp nhanh, hàng loạt, Excel) | `WORK_LOCATION_VIEW` + `SHIFT_MANAGE` (kiểm ở controller) + phạm vi phòng ban của `SHIFT_VIEW` |
 Admin của công ty có sẵn đủ ba quyền (migration + công ty mới). Mọi người xem được ca của mình thì thấy tên địa điểm của ca đó (nằm trong dữ liệu ca) mà không cần `WORK_LOCATION_VIEW`.

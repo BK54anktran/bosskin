@@ -6247,7 +6247,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noShiftLimitInvalid => 'Session hours 1–48, counted hours 1–24';
 
   @override
-  String get workLocationsTab => 'Locations';
+  String get workLocationsTitle => 'Work locations';
 
   @override
   String get workLocationLabel => 'Work location';

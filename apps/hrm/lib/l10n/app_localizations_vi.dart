@@ -6230,7 +6230,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noShiftLimitInvalid => 'Giờ tối đa phiên 1–48, giờ tính công 1–24';
 
   @override
-  String get workLocationsTab => 'Địa điểm';
+  String get workLocationsTitle => 'Địa điểm làm việc';
 
   @override
   String get workLocationLabel => 'Địa điểm làm việc';
