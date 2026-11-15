@@ -11506,11 +11506,11 @@ abstract class AppLocalizations {
   /// **'Giờ tối đa phiên 1–48, giờ tính công 1–24'**
   String get noShiftLimitInvalid;
 
-  /// No description provided for @workLocationsTab.
+  /// No description provided for @workLocationsTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Địa điểm'**
-  String get workLocationsTab;
+  /// **'Địa điểm làm việc'**
+  String get workLocationsTitle;
 
   /// No description provided for @workLocationLabel.
   ///

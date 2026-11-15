@@ -49,6 +49,7 @@ import 'presentation/screens/employee/org_chart_screen.dart';
 import 'presentation/screens/contracts/contracts_screen.dart';
 import 'presentation/screens/documents/documents_screen.dart';
 import 'presentation/screens/timeclock/timeclock_screen.dart';
+import 'presentation/screens/shift/work_location_tab.dart';
 import 'presentation/screens/team_approvals/team_approvals_screen.dart';
 import 'presentation/screens/workflows/workflow_requests_screen.dart';
 import 'presentation/screens/workflows/workflow_templates_screen.dart';
@@ -204,6 +205,10 @@ final _router = GoRouter(
         GoRoute(
           path: HrmRoutes.contracts,
           pageBuilder: (_, __) => const NoTransitionPage(child: ContractsScreen()),
+        ),
+        GoRoute(
+          path: HrmRoutes.workLocations,
+          pageBuilder: (_, __) => const NoTransitionPage(child: WorkLocationTab()),
         ),
         GoRoute(
           path: HrmRoutes.timeclock,

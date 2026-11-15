@@ -248,6 +248,7 @@ class _AppShellState extends State<AppShell>
       HrmRoutes.shiftRegistration => s.shiftRegMenu,
       AppRoutes.departments => s.departments,
       HrmRoutes.shifts => s.shifts,
+      HrmRoutes.workLocations => s.workLocationsTitle,
       AppRoutes.roles => s.roles,
       HrmRoutes.attendance => s.attendance,
       HrmRoutes.timeclock => s.timeclockTitle,

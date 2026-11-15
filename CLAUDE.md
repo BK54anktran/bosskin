@@ -770,7 +770,7 @@ V81 địa điểm đã lưu của lượt chấm (`attendances.check_in_locatio
 - Báo cáo `GET /reports/work-locations` (`ReportService.reportWorkLocations`, SHIFT_VIEW + WORK_LOCATION_VIEW, theo phạm vi); dòng bảng công / theo ngày trả `workLocationName/Code/Color`. Nhật ký `WORK_LOCATION_CREATE|UPDATE|DELETE`, `SHIFT_LOCATION_SET`, `SHIFT_LOCATION_BULK_SET`.
 - Excel: descriptor `WorkLocationDescriptor` (`@Order(35)`, loại `work_location`) + cột Mã / Tên địa điểm ở `ShiftAssignmentDescriptor` (trống = giữ, `-` = bỏ). Nhập phân ca mà ca không đổi → sửa ghi chú / địa điểm tại chỗ
   (`WorkShiftService.updateAssignmentMeta`), nhập lại nguyên file = không đổi. Bảng ngang không mang địa điểm.
-- FE: `data/models/work_location.dart`, `data/repositories/work_location_repository.dart`, `core/utils/work_location_utils.dart`, `widgets/work_location_dropdown.dart`; màn Ca làm: `shift/work_location_tab.dart`, `work_location_form_dialog.dart`,
+- FE: `data/models/work_location.dart`, `data/repositories/work_location_repository.dart`, `core/utils/work_location_utils.dart`, `widgets/work_location_dropdown.dart`; màn riêng `/work-locations` (menu "Địa điểm làm việc" nhóm Ca & chấm công, 15/11/2026 — trước là tab của Ca làm): `shift/work_location_tab.dart`, `work_location_form_dialog.dart`,
   `work_location_bulk_dialog.dart`, ô địa điểm trong `shift_assign_tab.dart` (hộp chọn ca, bảng Xếp nhanh, nút gán hàng loạt); `CompanyFeatureService.shiftLocation`. Test: `WorkLocationTest`, `ExcelRoundTripTest.workLocations`.
 
 ## Khung giờ tính công (V38, 20/10/2026)
