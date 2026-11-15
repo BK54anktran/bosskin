@@ -31,7 +31,13 @@ class WorkLocationTest extends IntegrationTest {
 
     private void setEnabled(Fixture.TestCompany c, boolean enabled) {
         Company co = companyRepository.findById(c.id).orElseThrow();
-        com.bosskin.core.HrmCompany.update(co, s -> s.setShiftLocationEnabled(enabled));
+        com.bosskin.core.HrmCompany.update(co, s -> { s.setWorkLocationsEnabled(enabled); s.setShiftLocationEnabled(enabled); });
+        companyRepository.save(co);
+    }
+
+    private void setSwitches(Fixture.TestCompany c, boolean locations, boolean shift) {
+        Company co = companyRepository.findById(c.id).orElseThrow();
+        com.bosskin.core.HrmCompany.update(co, s -> { s.setWorkLocationsEnabled(locations); s.setShiftLocationEnabled(shift); });
         companyRepository.save(co);
     }
 
@@ -66,14 +72,35 @@ class WorkLocationTest extends IntegrationTest {
         assertThat(api.post(c.adminToken, "/api/v1/work-locations", location("KHO", "Kho", "WAREHOUSE")).status()).isEqualTo(403);
 
         JsonNode settings = api.get(c.adminToken, "/api/v1/company-settings").expectOk().body();
+        assertThat(settings.path("workLocations").path("enabled").asBoolean()).isFalse();
         assertThat(settings.path("shiftLocation").path("enabled").asBoolean()).isFalse();
 
-        // Bật qua cài đặt công ty (admin có COMPANY_SETTING_MANAGE)
-        ((com.fasterxml.jackson.databind.node.ObjectNode) settings).set("shiftLocation",
+        // Bật quản lý địa điểm qua cài đặt công ty (admin có COMPANY_SETTING_MANAGE)
+        ((com.fasterxml.jackson.databind.node.ObjectNode) settings).set("workLocations",
             new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(Map.of("enabled", true)));
         JsonNode after = api.put(c.adminToken, "/api/v1/company-settings", settings).expectOk().body();
-        assertThat(after.path("shiftLocation").path("enabled").asBoolean()).isTrue();
+        assertThat(after.path("workLocations").path("enabled").asBoolean()).isTrue();
         assertThat(api.get(c.adminToken, "/api/v1/work-locations").status()).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("Hai công tắc riêng: chỉ bật quản lý địa điểm → có danh mục nhưng không gán vào ca; bật cả hai → gán được; tắt quản lý → tắt luôn phần ca")
+    void splitSwitches() {
+        var c = company(false);
+        setSwitches(c, true, false);
+        long kho = create(c, "KHO", "Kho", "WAREHOUSE");
+        LocalDate d = LocalDate.now().plusDays(1);
+        var denied = api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 0, "HC", d, kho));
+        assertThat(denied.status()).isEqualTo(403);
+        assertThat(denied.raw()).contains("error.work_location.disabled");
+
+        setSwitches(c, true, true);
+        api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 0, "HC", d.plusDays(1), kho)).expectOk();
+
+        setSwitches(c, false, true);
+        assertThat(api.get(c.adminToken, "/api/v1/work-locations").status()).isEqualTo(403);
+        var off = api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 1, "HC", d.plusDays(2), kho));
+        assertThat(off.status()).isEqualTo(403);
     }
 
     @Test

@@ -5618,7 +5618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shiftRegSettingHelper =>
-      'On: show \"Schedule registration\" for employees and the \"Registration\" tab in Shifts. Managers open / close each round (a week, a month or any range). Off: hide both; existing data is kept.';
+      'Shows the \"Shift registration\" menu for employees.';
 
   @override
   String get shiftRegTabHelper =>
@@ -6379,11 +6379,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shiftLocationSettingEnabled => 'Assign a work location to shifts';
+  String get workLocationsManageTitle => 'Location management';
+
+  @override
+  String get workLocationsSettingEnabled => 'Show the Work locations menu';
+
+  @override
+  String get shiftLocationSettingEnabled => 'Assign work locations to shifts';
 
   @override
   String get shiftLocationSettingHelper =>
-      'On: adds a \"Locations\" tab in Shifts (home, warehouse, store, site A / B / C…), a location picker when assigning shifts, and location info in timesheets and reports. Off: hides them; existing data is kept.';
+      'Pick a location when assigning shifts. Requires Location management.';
 
   @override
   String get featureShiftLocation => 'Work locations';

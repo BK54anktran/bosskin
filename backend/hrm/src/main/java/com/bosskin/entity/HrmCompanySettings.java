@@ -136,7 +136,11 @@ public class HrmCompanySettings {
     @Column(name = "piece_enabled", nullable = false)
     private boolean pieceEnabled = false;
 
-    /** V35: gắn địa điểm làm việc vào phân ca (ẩn menu / tab và chặn API khi tắt). */
+    /** V82: quản lý địa điểm làm việc (menu + danh mục địa điểm, đánh dấu địa điểm đã lưu lúc chấm công). */
+    @Column(name = "work_locations_enabled", nullable = false)
+    private boolean workLocationsEnabled = false;
+
+    /** V35: gắn địa điểm làm việc vào phân ca (chỉ có hiệu lực khi đã bật quản lý địa điểm). */
     @Column(name = "shift_location_enabled", nullable = false)
     private boolean shiftLocationEnabled = false;
 

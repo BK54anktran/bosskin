@@ -88,6 +88,12 @@ public class CompanySettingDTO {
         private boolean enabled;
     }
 
+    /** V82: quản lý địa điểm làm việc (menu + danh mục). */
+    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class WorkLocationsSetting {
+        private boolean enabled;
+    }
+
     /** V35: địa điểm làm việc trong phân ca. */
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class ShiftLocationSetting {
@@ -125,6 +131,7 @@ public class CompanySettingDTO {
         private ContractSetting contract;
         private ShiftRegistrationSetting shiftRegistration;
         private ShiftLocationSetting shiftLocation;
+        private WorkLocationsSetting workLocations;
         private TimeBandSetting timeBand;
         private WorkflowSetting workflow;
         private KpiSetting kpi;
@@ -207,6 +214,8 @@ public class CompanySettingDTO {
         private ShiftRegistrationSetting shiftRegistration;
         /** V35. Không gửi = giữ nguyên. */
         private ShiftLocationSetting shiftLocation;
+        /** V82. Không gửi = giữ nguyên. */
+        private WorkLocationsSetting workLocations;
         /** V38. Không gửi = giữ nguyên; gửi = cần quyền TIME_BAND_MANAGE. */
         private TimeBandSetting timeBand;
         /** V55. Không gửi = giữ nguyên. */

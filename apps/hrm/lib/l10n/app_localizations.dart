@@ -10393,7 +10393,7 @@ abstract class AppLocalizations {
   /// No description provided for @shiftRegSettingHelper.
   ///
   /// In vi, this message translates to:
-  /// **'Bật: hiện menu \"Đăng ký lịch\" cho nhân viên và tab \"Đăng ký lịch\" ở Ca làm. Quản lý mở / đóng từng đợt (tuần, tháng hoặc khoảng ngày tuỳ chọn). Tắt: ẩn cả hai, dữ liệu cũ giữ nguyên.'**
+  /// **'Hiện menu \"Đăng ký lịch\" cho nhân viên.'**
   String get shiftRegSettingHelper;
 
   /// No description provided for @shiftRegTabHelper.
@@ -11740,6 +11740,18 @@ abstract class AppLocalizations {
   /// **'Đã cập nhật địa điểm cho {count} ca'**
   String workLocationBulkDone(Object count);
 
+  /// No description provided for @workLocationsManageTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý địa điểm'**
+  String get workLocationsManageTitle;
+
+  /// No description provided for @workLocationsSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện menu Địa điểm làm việc'**
+  String get workLocationsSettingEnabled;
+
   /// No description provided for @shiftLocationSettingEnabled.
   ///
   /// In vi, this message translates to:
@@ -11749,7 +11761,7 @@ abstract class AppLocalizations {
   /// No description provided for @shiftLocationSettingHelper.
   ///
   /// In vi, this message translates to:
-  /// **'Bật: có tab \"Địa điểm\" ở Ca làm (nhà, kho, cửa hàng, địa điểm A / B / C…), chọn địa điểm khi xếp ca, hiện trong bảng công và báo cáo. Tắt: ẩn các mục này, dữ liệu cũ giữ nguyên.'**
+  /// **'Chọn địa điểm khi xếp ca. Cần bật Quản lý địa điểm.'**
   String get shiftLocationSettingHelper;
 
   /// No description provided for @featureShiftLocation.

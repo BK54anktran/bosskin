@@ -101,7 +101,7 @@ bool showInMenu(AuthUser? user, String route) {
   // V55: công ty tắt quy trình tự tạo → ẩn cả hai menu
   if ((route == HrmRoutes.workflows || route == HrmRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
   // V35: công ty tắt chức năng địa điểm làm việc → ẩn menu
-  if (route == HrmRoutes.workLocations && !CompanyFeatureService.instance.shiftLocation) return false;
+  if (route == HrmRoutes.workLocations && !CompanyFeatureService.instance.workLocations) return false;
   // V65: công ty tắt KPI → ẩn menu
   if (route == HrmRoutes.kpi && !CompanyFeatureService.instance.kpi) return false;
   // V68: công ty tắt lương theo sản phẩm → ẩn menu

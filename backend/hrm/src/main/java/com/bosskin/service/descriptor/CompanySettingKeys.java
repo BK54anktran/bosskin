@@ -115,6 +115,7 @@ public final class CompanySettingKeys {
         add("approval.mode", Kind.TEXT, r -> r.getApproval().getMode(), (u, v) -> u.getApproval().setMode(v.trim()), null, false, false);
         // Công tắc tính năng
         add("shiftRegistration.enabled", Kind.BOOL, r -> r.getShiftRegistration().isEnabled(), (u, v) -> u.getShiftRegistration().setEnabled(b(v)), null, true, false);
+        add("workLocations.enabled", Kind.BOOL, r -> r.getWorkLocations().isEnabled(), (u, v) -> u.getWorkLocations().setEnabled(b(v)), null, true, false);
         add("shiftLocation.enabled", Kind.BOOL, r -> r.getShiftLocation().isEnabled(), (u, v) -> u.getShiftLocation().setEnabled(b(v)), null, true, false);
         add("workflow.enabled", Kind.BOOL, r -> r.getWorkflow().isEnabled(), (u, v) -> u.getWorkflow().setEnabled(b(v)), null, true, false);
         add("timeBand.enabled", Kind.BOOL, r -> r.getTimeBand().isEnabled(), (u, v) -> u.getTimeBand().setEnabled(b(v)), "TIME_BAND_MANAGE", false, false);
@@ -155,6 +156,7 @@ public final class CompanySettingKeys {
         u.setContract(new CompanySettingDTO.ContractUpsert(r.getContract().getExpiryWarningDays()));
         u.setShiftRegistration(new CompanySettingDTO.ShiftRegistrationSetting(r.getShiftRegistration().isEnabled()));
         u.setShiftLocation(new CompanySettingDTO.ShiftLocationSetting(r.getShiftLocation().isEnabled()));
+        u.setWorkLocations(new CompanySettingDTO.WorkLocationsSetting(r.getWorkLocations().isEnabled()));
         u.setTimeBand(new CompanySettingDTO.TimeBandSetting(r.getTimeBand().isEnabled()));
         u.setWorkflow(new CompanySettingDTO.WorkflowSetting(r.getWorkflow().isEnabled()));
         u.setKpi(new CompanySettingDTO.KpiSetting(r.getKpi().isEnabled()));
