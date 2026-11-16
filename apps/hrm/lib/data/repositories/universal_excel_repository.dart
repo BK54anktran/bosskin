@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:bosskin/data/models/employee_document.dart' show DocumentLink;
 
 import 'package:dio/dio.dart';
 
@@ -309,6 +310,12 @@ class UniversalExcelRepository {
         .map((e) => ExcelHistoryEntry.fromJson(e as Map<String, dynamic>))
         .toList();
     return (items: items, total: (data['total'] as num).toInt());
+  }
+
+  /// Link ký tạm để tải thẳng từ kho (S3); lỗi (vd. kho không phải S3) thì nơi gọi dùng [downloadHistoryFile].
+  Future<DocumentLink> historyLink(int id) async {
+    final res = await _api.dio.get<Map<String, dynamic>>('/excel/history/$id/link');
+    return DocumentLink.fromJson(res.data!);
   }
 
   /// Tải lại file qua backend (tránh CORS/auth issue khi download trực tiếp S3).

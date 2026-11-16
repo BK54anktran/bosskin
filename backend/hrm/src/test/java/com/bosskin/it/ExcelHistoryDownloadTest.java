@@ -59,6 +59,9 @@ class ExcelHistoryDownloadTest extends IntegrationTest {
         // người tạo
         assertThat(api.download(c.adminToken, dl)).isEqualTo(FILE);
 
+        // link ký: chỉ khi kho tệp là S3; test chạy kho local nên 409 và app quay về /download
+        assertThat(api.get(c.adminToken, "/api/v1/excel/history/" + hid + "/link").status()).isEqualTo(409);
+
         // đủ quyền: xuất excel + xem nhân viên (cả công ty) + dữ liệu nhạy cảm
         long full = roleWith(c, "Xuất đủ", List.of("EXCEL_EXPORT", "EMPLOYEE_VIEW", "EMPLOYEE_SENSITIVE_VIEW"), null);
         String tFull = loginAs(c, 4, full);
