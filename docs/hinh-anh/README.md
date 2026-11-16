@@ -229,3 +229,11 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-17 | man-dang-nhap | Đăng nhập | phone 780×1688 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lg_m.webp](2026-11-17-man-dang-nhap/lg_m.webp) |
 | 2026-11-17 | man-dang-nhap | Đăng nhập | desktop 2560×1600 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lgdark_d.webp](2026-11-17-man-dang-nhap/lgdark_d.webp) |
 | 2026-11-17 | man-dang-nhap | Đăng nhập | phone 780×1688 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lgdark_m.webp](2026-11-17-man-dang-nhap/lgdark_m.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Bảng công | desktop 1280×800 | Nút Tải PDF ở thanh công cụ (desktop) và menu ⋮ (điện thoại) khi xem theo tháng | [at2.webp](2026-11-16-tai-pdf-cac-man/at2.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Bảng công | phone 390×844 | Nút Tải PDF ở thanh công cụ (desktop) và menu ⋮ (điện thoại) khi xem theo tháng | [at_m2.webp](2026-11-16-tai-pdf-cac-man/at_m2.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương của tôi | desktop 1280×800 | Nút Tải PDF trong hộp chi tiết phiếu lương | [sp_d2.webp](2026-11-16-tai-pdf-cac-man/sp_d2.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương của tôi | phone 390×844 | Nút Tải PDF trong hộp chi tiết phiếu lương | [sp_m.webp](2026-11-16-tai-pdf-cac-man/sp_m.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương (HR) | desktop 1280×800 | Nút Tải PDF cạnh Xuất phiếu lương | [hr_pay_d.webp](2026-11-16-tai-pdf-cac-man/hr_pay_d.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương (HR) | phone 390×844 | Nút Tải PDF cạnh Xuất phiếu lương | [hr_pay_m.webp](2026-11-16-tai-pdf-cac-man/hr_pay_m.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Hợp đồng lao động | desktop 1280×800 | Nút Tải PDF trong hộp chi tiết hợp đồng | [ct_d.webp](2026-11-16-tai-pdf-cac-man/ct_d.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Hợp đồng lao động | phone 390×844 | Nút Tải PDF trong hộp chi tiết hợp đồng | [ct_m.webp](2026-11-16-tai-pdf-cac-man/ct_m.webp) |

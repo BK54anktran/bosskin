@@ -125,6 +125,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 }
                 if (mounted) setState(() => _exporting = false);
               }
+              Future<void> onExportPdf() async {
+                await _activeTimesheetKey?.exportPdf();
+              }
               Future<void> onImport() async {
                 setState(() => _importing = true);
                 if (_view == AttView.day) {
@@ -161,6 +164,18 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         label: Text(s.exportExcel),
                       ),
                     ),
+                    if (_view != AttView.day)
+                      PermissionGuard(
+                        permission: 'ATTENDANCE_VIEW',
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: OutlinedButton.icon(
+                            onPressed: onExportPdf,
+                            icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                            label: Text(s.downloadPdf),
+                          ),
+                        ),
+                      ),
                     if (canManage) ...[
                       const SizedBox(width: 8),
                       OutlinedButton.icon(
@@ -180,6 +195,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           ActionMenuItem(icon: Icons.lock_clock_outlined, label: s.periodLockButton,
               onTap: () => showPeriodLockDialog(context)),
         ActionMenuItem(icon: Icons.upload_outlined, label: s.exportExcel, onTap: onExport, loading: _exporting),
+        if (_view != AttView.day)
+          ActionMenuItem(icon: Icons.picture_as_pdf_outlined, label: s.downloadPdf, onTap: onExportPdf),
         if (canManage)
           ActionMenuItem(icon: Icons.download_outlined, label: s.importExcel, onTap: onImport, loading: _importing),
       ]);

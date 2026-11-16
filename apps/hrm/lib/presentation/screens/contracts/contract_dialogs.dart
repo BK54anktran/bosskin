@@ -9,6 +9,7 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/core/utils/text_utils.dart';
 import '../../../data/models/labor_contract.dart';
 import '../../../data/repositories/contract_repository.dart';
+import '../../widgets/document_widgets.dart' show downloadDocument;
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import 'package:bosskin_core/presentation/widgets/date_field.dart';
@@ -229,6 +230,10 @@ class _ContractDetailDialogState extends State<ContractDetailDialog> {
         if (canEdit && c.isDraft)
           TextButton(onPressed: _busy ? null : _activate, child: Text(s.contractActivate)),
         if (canEdit) TextButton(onPressed: _busy ? null : _edit, child: Text(s.edit)),
+        TextButton(
+          onPressed: () => downloadDocument(context, () => widget.repo.pdfLink(_c.id)),
+          child: Text(s.downloadPdf),
+        ),
         FilledButton(onPressed: () => Navigator.pop(context, _changed), child: Text(s.close)),
       ],
     );

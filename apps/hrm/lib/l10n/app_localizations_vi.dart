@@ -8786,7 +8786,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get billingPrint => 'In';
 
   @override
-  String get billingDownloadPdf => 'Tải PDF';
+  String get downloadPdf => 'Tải PDF';
 
   @override
   String get billingEditRequest => 'Sửa phiếu';

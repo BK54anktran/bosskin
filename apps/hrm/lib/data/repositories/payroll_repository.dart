@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../models/employee_document.dart' show DocumentLink;
 import '../models/payroll.dart';
 import 'package:bosskin_core/data/services/api_service.dart';
 
@@ -168,5 +169,16 @@ class PayrollRepository {
           .toList(),
       queryParams: params,
     );
+  }
+
+  /// Link tải phiếu lương PDF (người có quyền xem lương; PDF được đệm ở kho tệp, tải bằng [DocumentRepository.fetchLink]).
+  Future<DocumentLink> payslipPdfLink(int id) async => _pdfLink('/payrolls/$id/pdf-link');
+
+  /// Link tải phiếu lương PDF của chính mình (chỉ phiếu đã duyệt / chi trả).
+  Future<DocumentLink> selfPayslipPdfLink(int id) async => _pdfLink('/payrolls/self/$id/pdf-link');
+
+  Future<DocumentLink> _pdfLink(String path) async {
+    final r = await _api.dio.get(path);
+    return DocumentLink.fromJson(Map<String, dynamic>.from(r.data as Map));
   }
 }
