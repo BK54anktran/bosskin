@@ -2,7 +2,6 @@ package com.bosskin.service;
 
 import com.bosskin.dto.ContractDTO;
 import com.bosskin.i18n.AppText;
-import com.bosskin.print.PrintAssets;
 import com.bosskin.print.PrintFormat;
 import com.bosskin.print.PrintPage;
 import com.bosskin.print.PrintPage.Align;
@@ -27,11 +26,10 @@ import static com.bosskin.print.PrintPage.line;
 @Component
 public class ContractPrinter {
 
-    public PrintPage page(ContractDTO.Response c, Locale locale, String currency, LocalDate printedOn) {
+    public PrintPage page(ContractDTO.Response c, Locale locale, String companyName, String currency, LocalDate printedOn) {
         PrintPage page = PrintPage.create(locale, t(locale, "contract.print.title") + " " + c.getContractNo() + " - " + c.getEmployeeName())
-            .logo(PrintAssets.logoDataUri())
             .title(t(locale, "contract.print.title"))
-            .subtitle(t(locale, "contract.print.no") + ": " + c.getContractNo())
+            .subtitle((companyName == null || companyName.isBlank() ? "" : companyName + " · ") + t(locale, "contract.print.no") + ": " + c.getContractNo())
             .meta(line(t(locale, "contract.print.status") + ": ", Span.b(t(locale, "contract.print.status." + c.getDisplayStatus()))));
 
         @SuppressWarnings("unchecked")
@@ -94,7 +92,7 @@ public class ContractPrinter {
             }
             page.section(t(locale, "contract.print.appendices")).table(ap);
         }
-        return page.footer(t(locale, "contract.print.footer", PrintFormat.date(printedOn)));
+        return page.footer(t(locale, "contract.print.footer", PrintFormat.date(printedOn)) + " " + t(locale, "print.poweredBy"));
     }
 
     private static String yn(Locale locale, boolean v) { return t(locale, v ? "contract.print.yes" : "contract.print.no.value"); }
