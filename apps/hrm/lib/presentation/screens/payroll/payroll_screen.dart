@@ -12,6 +12,7 @@ import '../../../data/models/payroll.dart';
 import '../../../data/models/salary_formula.dart';
 import '../../../data/repositories/employee_repository.dart';
 import '../../../data/repositories/payroll_repository.dart';
+import '../../widgets/document_widgets.dart' show downloadDocument;
 import '../../../data/repositories/salary_formula_repository.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
@@ -1717,6 +1718,14 @@ class _PayslipDialogState extends State<_PayslipDialog> {
                         ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.download_outlined, size: 16),
                     label: Text(s.exportPayslips),
+                    style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        textStyle: const TextStyle(fontSize: 12)),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => downloadDocument(context, () => _repo.payslipPdfLink(p.id)),
+                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                    label: Text(s.downloadPdf),
                     style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         textStyle: const TextStyle(fontSize: 12)),

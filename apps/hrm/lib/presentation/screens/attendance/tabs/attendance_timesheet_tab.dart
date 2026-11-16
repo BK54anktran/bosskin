@@ -9,6 +9,7 @@ import '../../../../data/models/attendance.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../../data/models/employee.dart';
 import '../../../../data/repositories/attendance_repository.dart';
+import '../../../widgets/document_widgets.dart' show downloadDocument;
 import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
 import '../../../../data/repositories/leave_repository.dart';
 import 'package:bosskin_core/core/utils/locale_utils.dart';
@@ -31,6 +32,7 @@ import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 class AttendanceTimesheetTabKey extends GlobalKey<_AttendanceTimesheetTabState> {
   const AttendanceTimesheetTabKey() : super.constructor();
   Future<void> exportExcel() => currentState?._exportExcel() ?? Future.value();
+  Future<void> exportPdf() => currentState?._exportPdf() ?? Future.value();
   Future<void> importExcel() => currentState?._importExcel() ?? Future.value();
   Future<void> reload() => currentState?._loadTimesheet() ?? Future.value();
 }
@@ -562,6 +564,16 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
     if (picked == null || !mounted) return;
     setState(() => _month = picked);
     _loadTimesheet();
+  }
+
+  Future<void> _exportPdf() async {
+    if (_selected == null) return;
+    final range = _currentRange;
+    final fmt = DateFormat('yyyy-MM-dd');
+    await downloadDocument(
+        context,
+        () => _repo.timesheetPdfLink(
+            employeeId: _selected!.id, from: fmt.format(range.start), to: fmt.format(range.end)));
   }
 
   Future<void> _exportExcel() async {

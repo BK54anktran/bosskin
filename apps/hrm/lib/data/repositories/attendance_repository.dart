@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 import '../models/attendance.dart';
+import '../models/employee_document.dart' show DocumentLink;
 import '../models/punch_note.dart';
 import '../models/employee.dart';
 import '../models/attendance_period.dart';
@@ -408,6 +409,12 @@ class AttendanceRepository {
     final match = RegExp(r'filename="([^"]+)"').firstMatch(disposition);
     final filename = match?.group(1) ?? 'cham_cong_$from-$to.xlsx';
     return (bytes: Uint8List.fromList(res.data ?? const <int>[]), filename: filename);
+  }
+
+  /// Link tải bảng công PDF của một nhân viên trong khoảng ngày (PDF được đệm ở kho tệp).
+  Future<DocumentLink> timesheetPdfLink({required int employeeId, required String from, required String to}) async {
+    final r = await _api.dio.get('/attendances/timesheet-pdf-link', queryParameters: {'employeeId': employeeId, 'from': from, 'to': to});
+    return DocumentLink.fromJson(Map<String, dynamic>.from(r.data as Map));
   }
 
   Future<({Uint8List bytes, String filename})> exportDayView({

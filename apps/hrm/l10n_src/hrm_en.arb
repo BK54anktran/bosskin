@@ -4184,7 +4184,7 @@
   "billingPay": "Record payment",
   "billingCancelRequest": "Cancel request",
   "billingPrint": "Print",
-  "billingDownloadPdf": "Download PDF",
+  "downloadPdf": "Download PDF",
   "billingEditRequest": "Edit request",
   "billingDeleteRequest": "Delete draft",
   "billingConfirmSend": "Send the request and assign its number? It cannot be edited afterwards.",
