@@ -26,7 +26,7 @@ class ExcelModulePermissionsTest {
         assertThat(ExcelModulePermissions.featureOf("kpi_entry")).isEqualTo(CompanyFeatures.KPI);
         assertThat(ExcelModulePermissions.featureOf("employee")).isNull();            // lõi, luôn có
         assertThat(types.get("kpi_set").switchFeature()).isEqualTo(CompanyFeatures.KPI);
-        assertThat(types.get("work_location").switchFeature()).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(types.get("work_location").switchFeature()).isEqualTo(CompanyFeatures.WORK_LOCATION);
         assertThat(types.get("holiday").switchFeature()).isNull();
         assertThat(ExcelModulePermissions.exportPermission("no_such_type")).isNull(); // chưa khai báo = đóng
     }

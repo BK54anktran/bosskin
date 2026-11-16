@@ -60,8 +60,10 @@ void main() {
 
   test('tính năng SHIFT_LOCATION cần SHIFT_BASIC; tắt Ca làm cơ bản thì tắt theo', () {
     expect(companyFeatureRequires('SHIFT_LOCATION'), ['SHIFT_BASIC']);
+    expect(companyFeatureRequires('WORK_LOCATION'), ['SHIFT_BASIC']);
     final m = {for (final f in companyFeatureCatalog) f.code};
     toggleCompanyFeature(m, 'SHIFT_BASIC', false);
     expect(m.contains('SHIFT_LOCATION'), isFalse);
+    expect(m.contains('WORK_LOCATION'), isFalse);
   });
 }

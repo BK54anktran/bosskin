@@ -741,7 +741,7 @@
 | GET | `/api/v1/reports/new-hires` | EMPLOYEE_VIEW, REPORT_VIEW | `newHires` |
 | GET | `/api/v1/reports/resigned` | EMPLOYEE_VIEW, REPORT_VIEW | `resigned` |
 | GET | `/api/v1/reports/attendance-summary` | ATTENDANCE_VIEW, REPORT_VIEW | `attendanceSummary` |
-| GET | `/api/v1/reports/work-locations` | SHIFT_VIEW, WORK_LOCATION_VIEW, REPORT_VIEW | `workLocations` |
+| GET | `/api/v1/reports/work-locations` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, REPORT_VIEW | `workLocations` |
 | GET | `/api/v1/reports/overtime-summary` | ATTENDANCE_VIEW, REPORT_VIEW | `overtimeSummary` |
 | GET | `/api/v1/reports/insured-employees` | EMPLOYEE_VIEW, REPORT_VIEW | `insuredEmployees` |
 | GET | `/api/v1/reports/dependents` | EMPLOYEE_VIEW, REPORT_VIEW | `dependents` |
@@ -951,11 +951,11 @@
 | GET | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `assignments` |
 | GET | `/api/v1/shifts/assignments/employee/{empId}` | SHIFT_VIEW, SHIFT_MANAGE | `assignmentsByEmployee` |
 | GET | `/api/v1/shifts/employees` | SHIFT_VIEW, SHIFT_MANAGE | `employeesInShiftScope` |
-| POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `assign` |
-| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkAssign` |
-| POST | `/api/v1/shifts/locations/direct` | WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `directLocation` |
-| PATCH | `/api/v1/shifts/assignments/{id}/location` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `setLocation` |
-| POST | `/api/v1/shifts/assignments/location` | SHIFT_VIEW, WORK_LOCATION_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkSetLocation` |
+| POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `assign` |
+| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkAssign` |
+| POST | `/api/v1/shifts/locations/direct` | WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `directLocation` |
+| PATCH | `/api/v1/shifts/assignments/{id}/location` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `setLocation` |
+| POST | `/api/v1/shifts/assignments/location` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkSetLocation` |
 | DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignmentById` |
 | DELETE | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignment` |
 

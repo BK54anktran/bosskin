@@ -56,7 +56,7 @@ const Map<String, String> routeFeature = {
   HrmRoutes.checkInOut: 'ATT_SELF',
   HrmRoutes.attendanceRequests: 'ATT_REQUEST',
   HrmRoutes.shifts: 'SHIFT_BASIC',
-  HrmRoutes.workLocations: 'SHIFT_LOCATION',
+  HrmRoutes.workLocations: 'WORK_LOCATION',
   HrmRoutes.shiftSwaps: 'SHIFT_SWAP',
   HrmRoutes.shiftRegistration: 'SHIFT_REGISTRATION',
   HrmRoutes.leaves: 'LEAVE_BASIC',

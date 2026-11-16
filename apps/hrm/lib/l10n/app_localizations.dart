@@ -11764,10 +11764,16 @@ abstract class AppLocalizations {
   /// **'Chọn hoặc nhập địa điểm khi xếp ca.'**
   String get shiftLocationSettingHelper;
 
+  /// No description provided for @featureWorkLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý địa điểm'**
+  String get featureWorkLocation;
+
   /// No description provided for @featureShiftLocation.
   ///
   /// In vi, this message translates to:
-  /// **'Địa điểm làm việc'**
+  /// **'Gắn địa điểm vào ca'**
   String get featureShiftLocation;
 
   /// No description provided for @permUiWorkLocationView.
