@@ -279,8 +279,12 @@ public class PayrollExcelService {
         "excel.col.payroll.status"
     );
 
+    /**
+     * Phiếu lương người dùng được phép xem: theo id (chỉ phiếu thuộc phạm vi phòng ban) hoặc cả tháng. Dùng chung cho xuất Excel và PDF
+     * nên hai đường luôn cùng phạm vi; không có phiếu nào → 404 {@code error.payroll.not_found}.
+     */
     @Transactional(readOnly = true)
-    public ResponseEntity<byte[]> exportPayslips(Long companyId, Long userId, int year, int month, Collection<Long> payrollIds) {
+    public List<Payroll> scopedPayslips(Long companyId, Long userId, int year, int month, Collection<Long> payrollIds) {
         Set<Long> scopeIds = deptScopeService.resolvedScopes(userId, "PAYROLL_VIEW");
 
         List<Payroll> payrolls;
@@ -306,6 +310,12 @@ public class PayrollExcelService {
         if (payrolls.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.payroll.not_found");
         }
+        return payrolls;
+    }
+
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> exportPayslips(Long companyId, Long userId, int year, int month, Collection<Long> payrollIds) {
+        List<Payroll> payrolls = scopedPayslips(companyId, userId, year, month, payrollIds);
 
         java.util.Locale locale = LocaleContextHolder.getLocale();
         List<String> headers = PAYSLIP_HEADER_KEYS.stream()

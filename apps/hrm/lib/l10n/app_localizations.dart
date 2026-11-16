@@ -7617,6 +7617,12 @@ abstract class AppLocalizations {
   /// **'Đánh dấu đã trả lương'**
   String get auditActPayrollPay;
 
+  /// No description provided for @auditActPayrollPdf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải phiếu lương PDF'**
+  String get auditActPayrollPdf;
+
   /// No description provided for @auditActPayrollDelete.
   ///
   /// In vi, this message translates to:

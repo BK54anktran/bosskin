@@ -1777,6 +1777,7 @@
   "auditActPayrollRecalculate": "Payroll recalculated",
   "auditActPayrollApprove": "Payroll approved",
   "auditActPayrollPay": "Payroll paid",
+  "auditActPayrollPdf": "Payslip PDF downloaded",
   "auditActPayrollDelete": "Draft payroll deleted",
   "auditActRoleCreate": "Role created",
   "auditActRoleUpdate": "Role edited",
