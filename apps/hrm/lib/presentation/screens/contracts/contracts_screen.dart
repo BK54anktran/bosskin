@@ -217,10 +217,13 @@ class _ContractsScreenState extends State<ContractsScreen> {
               onChanged: (v) => setState(() { _filter = v; _page = 0; }),
             ),
           ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.download_outlined, size: 18),
-            label: Text(s.exportExcel),
-            onPressed: _busy ? null : _export,
+          PermissionGuard(
+            permission: 'CONTRACT_VIEW',
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.upload_outlined, size: 18),
+              label: Text(s.exportExcel),
+              onPressed: _busy ? null : _export,
+            ),
           ),
           PermissionGuard(
             permission: 'CONTRACT_EDIT',

@@ -4982,6 +4982,24 @@ abstract class AppLocalizations {
   /// **'Bảng lương'**
   String get excelModulePayroll;
 
+  /// No description provided for @excelModuleLeaveRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nghỉ phép'**
+  String get excelModuleLeaveRequest;
+
+  /// No description provided for @excelModuleAttendanceRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn sửa công'**
+  String get excelModuleAttendanceRequest;
+
+  /// No description provided for @excelModuleTimeclockPunch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượt quẹt máy chấm công'**
+  String get excelModuleTimeclockPunch;
+
   /// No description provided for @excelModuleAttendance.
   ///
   /// In vi, this message translates to:
@@ -10995,6 +11013,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'AI & tiện ích'**
   String get featureGroupUtility;
+
+  /// No description provided for @excelGroupCore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân sự & hệ thống'**
+  String get excelGroupCore;
+
+  /// No description provided for @excelGroupKpiFlow.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI & quy trình'**
+  String get excelGroupKpiFlow;
 
   /// No description provided for @featureGroupReport.
   ///

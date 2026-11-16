@@ -17,6 +17,8 @@ import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
 import '../../widgets/universal_import_preview_dialog.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 
 /// Màn hình Export / Import tổng hợp kiểu Matrixify.
 /// Route: /excel
@@ -86,6 +88,9 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     _TypeEntry('salary_formula',    s.excelModuleSalaryFormula,     Icons.functions_outlined),
     _TypeEntry('formula_variable',  s.excelModuleFormulaVariable,   Icons.data_object_outlined),
     _TypeEntry('payroll',           s.excelModulePayroll,           Icons.payments_outlined),
+    _TypeEntry('leave_request', s.excelModuleLeaveRequest, Icons.event_busy_outlined),
+    _TypeEntry('attendance_request', s.excelModuleAttendanceRequest, Icons.edit_calendar_outlined),
+    _TypeEntry('timeclock_punch', s.excelModuleTimeclockPunch, Icons.touch_app_outlined),
     _TypeEntry('leave_accrual_rule', s.excelModuleLeaveAccrual,    Icons.update_outlined),
     _TypeEntry('leave_type',        s.excelModuleLeaveType,         Icons.event_available_outlined),
     _TypeEntry('leave_grant',       s.excelModuleLeaveGrant,        Icons.beach_access_outlined),
@@ -245,6 +250,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
                       setState(() => _selectedTypes.contains(type)
                           ? _selectedTypes.remove(type)
                           : _selectedTypes.add(type)),
+                  onToggleMany: (keys, select) => setState(() => select ? _selectedTypes.addAll(keys) : _selectedTypes.removeAll(keys)),
                   onExport: () => _export(s),
                   s: s,
                 ),
@@ -286,6 +292,7 @@ class _ExportCard extends StatelessWidget {
   final bool exporting;
   final bool metaLoading;
   final void Function(String) onToggle;
+  final void Function(List<String> keys, bool select) onToggleMany;
   final VoidCallback onExport;
   final AppLocalizations s;
 
@@ -295,6 +302,7 @@ class _ExportCard extends StatelessWidget {
     required this.exporting,
     required this.metaLoading,
     required this.onToggle,
+    required this.onToggleMany,
     required this.onExport,
     required this.s,
   });
@@ -357,33 +365,7 @@ class _ExportCard extends StatelessWidget {
             style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: allTypes.map((t) {
-              final selected = selectedTypes.contains(t.key);
-              return MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: FilterChip(
-                  avatar: Icon(t.icon,
-                      size: 16,
-                      color: selected
-                          ? Colors.white
-                          : AppTheme.textSecondary),
-                  label: Text(t.label),
-                  selected: selected,
-                  onSelected: (_) => onToggle(t.key),
-                  selectedColor: AppTheme.primary,
-                  labelStyle: TextStyle(
-                      color: selected
-                          ? Colors.white
-                          : AppTheme.textPrimary),
-                  checkmarkColor: Colors.white,
-                  showCheckmark: false,
-                ),
-              );
-            }).toList(),
-          ),
+          _TypePicker(allTypes: allTypes, selectedTypes: selectedTypes, onToggle: onToggle, onToggleMany: onToggleMany, s: s),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(12),
@@ -1148,10 +1130,152 @@ class _HistoryTileState extends State<_HistoryTile> {
 
 // ── Type entry ────────────────────────────────────────────────────────────────
 
+
+/// Chọn loại dữ liệu theo nhóm: tiêu đề nhóm gấp / mở, đếm đã chọn, chọn cả nhóm, ô tìm kiếm không dấu.
+class _TypePicker extends StatefulWidget {
+  final List<_TypeEntry> allTypes;
+  final Set<String> selectedTypes;
+  final void Function(String) onToggle;
+  final void Function(List<String> keys, bool select) onToggleMany;
+  final AppLocalizations s;
+
+  const _TypePicker({
+    required this.allTypes,
+    required this.selectedTypes,
+    required this.onToggle,
+    required this.onToggleMany,
+    required this.s,
+  });
+
+  @override
+  State<_TypePicker> createState() => _TypePickerState();
+}
+
+class _TypePickerState extends State<_TypePicker> {
+  final _searchCtrl = TextEditingController();
+  Set<String>? _open;
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.s;
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final q = foldSearchText(_searchCtrl.text.trim());
+    final order = _typeGroup.keys.toList();
+    int rank(_TypeEntry t) { final i = order.indexOf(t.key); return i < 0 ? order.length : i; }
+    final sorted = [...widget.allTypes]..sort((a, b) => rank(a).compareTo(rank(b)));
+    final groups = [
+      for (final g in _groupOrder) (g, [for (final t in sorted) if (t.group == g) t]),
+    ].where((e) => e.$2.isNotEmpty).toList();
+    // Desktop mở hết; điện thoại chỉ mở nhóm đầu
+    if (_open == null && groups.isNotEmpty) {
+      _open = narrow ? {groups.first.$1} : {for (final e in groups) e.$1};
+    }
+    final openSet = _open ?? <String>{};
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SearchTextField(controller: _searchCtrl, hint: s.search, onChanged: (_) => setState(() {}), onClear: () => setState(() {})),
+      for (final (g, types) in groups)
+        Builder(builder: (_) {
+          final shown = q.isEmpty ? types : types.where((t) => foldSearchText(t.label).contains(q)).toList();
+          if (shown.isEmpty) return const SizedBox.shrink();
+          final open = q.isNotEmpty || openSet.contains(g);
+          final keys = [for (final t in types) t.key];
+          final on = keys.where(widget.selectedTypes.contains).length;
+          final allOn = on == keys.length;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            InkWell(
+              onTap: q.isNotEmpty ? null : () => setState(() { _open ??= <String>{}; open ? _open!.remove(g) : _open!.add(g); }),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 14, bottom: 6),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(_groupLabel(s, g).toUpperCase(),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppTheme.textMuted)),
+                  ),
+                  if (on > 0) Text('$on/${keys.length}', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  const SizedBox(width: 4),
+                  Checkbox(
+                    visualDensity: VisualDensity.compact,
+                    value: allOn ? true : (on == 0 ? false : null),
+                    tristate: true,
+                    onChanged: (_) => widget.onToggleMany(keys, !allOn),
+                  ),
+                  Icon(open ? Icons.expand_less : Icons.expand_more, size: 18, color: AppTheme.textMuted),
+                ]),
+              ),
+            ),
+            if (open)
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final t in shown)
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: FilterChip(
+                        avatar: Icon(t.icon, size: 16,
+                            color: widget.selectedTypes.contains(t.key) ? Colors.white : AppTheme.textSecondary),
+                        label: Text(t.label),
+                        selected: widget.selectedTypes.contains(t.key),
+                        onSelected: (_) => widget.onToggle(t.key),
+                        selectedColor: AppTheme.primary,
+                        labelStyle: TextStyle(
+                            color: widget.selectedTypes.contains(t.key) ? Colors.white : AppTheme.textPrimary),
+                        checkmarkColor: Colors.white,
+                        showCheckmark: false,
+                      ),
+                    ),
+                ],
+              ),
+          ]);
+        }),
+    ]);
+  }
+}
+
 class _TypeEntry {
   final String key;
   final String label;
   final IconData icon;
   const _TypeEntry(this.key, this.label, this.icon);
+
+  /// Nhóm hiển thị của loại dữ liệu (không có trong bảng thì vào nhóm "Nhân sự & hệ thống").
+  String get group => _typeGroup[key] ?? 'CORE';
 }
+
+/// Nhóm hiển thị theo thứ tự; khoá nhóm khớp nhóm tính năng ở hộp "Sửa công ty" (riêng CORE và KPIFLOW dành cho Excel).
+const List<String> _groupOrder = ['CORE', 'ATTENDANCE', 'SHIFT', 'LEAVE', 'PAYROLL', 'CONTRACT', 'KPIFLOW'];
+
+/// Loại dữ liệu → nhóm, theo thứ tự hiển thị trong nhóm.
+const Map<String, String> _typeGroup = {
+  'employee': 'CORE', 'department': 'CORE', 'position': 'CORE', 'job_history': 'CORE', 'dependent': 'CORE',
+  'role': 'CORE', 'user_role': 'CORE', 'company_setting': 'CORE',
+  'attendance': 'ATTENDANCE', 'attendance_request': 'ATTENDANCE', 'timeclock_device': 'ATTENDANCE', 'timeclock_code': 'ATTENDANCE',
+  'timeclock_punch': 'ATTENDANCE',
+  'shift': 'SHIFT', 'shift_assignment': 'SHIFT', 'shift_rotation': 'SHIFT', 'shift_registration_round': 'SHIFT',
+  'work_location': 'SHIFT', 'work_calendar': 'SHIFT', 'holiday': 'SHIFT',
+  'leave_type': 'LEAVE', 'leave_request': 'LEAVE', 'leave_grant': 'LEAVE', 'leave_accrual_rule': 'LEAVE',
+  'salary_grade': 'PAYROLL', 'salary_formula': 'PAYROLL', 'formula_variable': 'PAYROLL', 'payroll': 'PAYROLL',
+  'time_band': 'PAYROLL', 'salary_grade_band_rate': 'PAYROLL', 'piece_product': 'PAYROLL', 'piece_price': 'PAYROLL',
+  'piece_entry': 'PAYROLL',
+  'labor_contract': 'CONTRACT', 'contract_allowance': 'CONTRACT', 'document_type': 'CONTRACT',
+  'kpi_set': 'KPIFLOW', 'kpi_assignment': 'KPIFLOW', 'kpi_target': 'KPIFLOW', 'kpi_entry': 'KPIFLOW',
+  'workflow_template': 'KPIFLOW',
+};
+
+String _groupLabel(AppLocalizations s, String g) => switch (g) {
+      'CORE' => s.excelGroupCore,
+      'ATTENDANCE' => s.featureGroupAttendance,
+      'SHIFT' => s.featureGroupShift,
+      'LEAVE' => s.featureGroupLeave,
+      'PAYROLL' => s.featureGroupPayroll,
+      'CONTRACT' => s.featureGroupContract,
+      'KPIFLOW' => s.excelGroupKpiFlow,
+      _ => g,
+    };
 
