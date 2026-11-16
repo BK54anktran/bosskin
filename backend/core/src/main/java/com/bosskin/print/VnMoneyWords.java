@@ -1,4 +1,4 @@
-package com.bosskin.billing;
+package com.bosskin.print;
 
 import java.util.ArrayList;
 import java.util.List;
