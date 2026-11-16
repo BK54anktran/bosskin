@@ -24,8 +24,8 @@ const List<CompanyFeatureDef> companyFeatureCatalog = [
   CompanyFeatureDef('SHIFT_REMINDER', 'SHIFT', ['SHIFT_BASIC']),
   CompanyFeatureDef('WORK_LOCATION', 'SHIFT', ['SHIFT_BASIC']),
   CompanyFeatureDef('SHIFT_LOCATION', 'SHIFT', ['SHIFT_BASIC']),
-  CompanyFeatureDef('CAL_WORKCAL', 'CALENDAR'),
-  CompanyFeatureDef('CAL_HOLIDAY', 'CALENDAR'),
+  CompanyFeatureDef('CAL_WORKCAL', 'SHIFT'),
+  CompanyFeatureDef('CAL_HOLIDAY', 'SHIFT'),
   CompanyFeatureDef('LEAVE_BASIC', 'LEAVE'),
   CompanyFeatureDef('LEAVE_BALANCE', 'LEAVE', ['LEAVE_BASIC']),
   CompanyFeatureDef('LEAVE_ACCRUAL', 'LEAVE', ['LEAVE_BALANCE']),
@@ -36,25 +36,25 @@ const List<CompanyFeatureDef> companyFeatureCatalog = [
   CompanyFeatureDef('PAY_EMPLOYER_COST', 'PAYROLL', ['PAY_TAX_INS']),
   CompanyFeatureDef('TIME_BAND', 'PAYROLL', ['PAY_FORMULA', 'ATT_SHEET']),
   CompanyFeatureDef('PIECE', 'PAYROLL', ['PAY_FORMULA']),
-  CompanyFeatureDef('HR_CONTRACT', 'HR'),
-  CompanyFeatureDef('HR_CONTRACT_ALERT', 'HR', ['HR_CONTRACT']),
-  CompanyFeatureDef('HR_DOCUMENT', 'HR'),
-  CompanyFeatureDef('HR_DOCUMENT_ALERT', 'HR', ['HR_DOCUMENT']),
-  CompanyFeatureDef('HR_ORGCHART', 'HR'),
-  CompanyFeatureDef('HR_JOBHISTORY', 'HR'),
-  CompanyFeatureDef('HR_MANAGER_APPROVAL', 'HR', []),
-  CompanyFeatureDef('WORKFLOW', 'HR'),
-  CompanyFeatureDef('KPI', 'HR'),
+  CompanyFeatureDef('HR_CONTRACT', 'CONTRACT'),
+  CompanyFeatureDef('HR_CONTRACT_ALERT', 'CONTRACT', ['HR_CONTRACT']),
+  CompanyFeatureDef('HR_DOCUMENT', 'CONTRACT'),
+  CompanyFeatureDef('HR_DOCUMENT_ALERT', 'CONTRACT', ['HR_DOCUMENT']),
+  CompanyFeatureDef('HR_ORGCHART', 'ORG'),
+  CompanyFeatureDef('HR_JOBHISTORY', 'ORG'),
+  CompanyFeatureDef('KPI', 'ORG'),
+  CompanyFeatureDef('WORKFLOW', 'FLOW'),
+  CompanyFeatureDef('HR_MANAGER_APPROVAL', 'FLOW', []),
   CompanyFeatureDef('RPT_OVERVIEW', 'REPORT'),
   CompanyFeatureDef('RPT_PAYROLL', 'REPORT', ['PAY_BASIC']),
   CompanyFeatureDef('RPT_INSURANCE', 'REPORT', ['PAY_DEPENDENT']),
   CompanyFeatureDef('DATA_EXCEL', 'REPORT'),
-  CompanyFeatureDef('REMEMBER_LOGIN', 'ACCOUNT'),
-  CompanyFeatureDef('AI_PACK', 'REPORT', ['DATA_EXCEL']),
+  CompanyFeatureDef('AI_PACK', 'UTILITY', ['DATA_EXCEL']),
+  CompanyFeatureDef('REMEMBER_LOGIN', 'UTILITY'),
 ];
 
 /// Nhóm hiển thị, theo thứ tự.
-const List<String> companyFeatureGroups = ['ATTENDANCE', 'SHIFT', 'CALENDAR', 'LEAVE', 'PAYROLL', 'HR', 'REPORT', 'ACCOUNT'];
+const List<String> companyFeatureGroups = ['ATTENDANCE', 'SHIFT', 'LEAVE', 'PAYROLL', 'CONTRACT', 'ORG', 'FLOW', 'REPORT', 'UTILITY'];
 
 final Map<String, CompanyFeatureDef> _byCode = {for (final f in companyFeatureCatalog) f.code: f};
 
@@ -66,12 +66,13 @@ List<String> companyFeatureRequires(String code) => _byCode[code]?.requires ?? c
 String companyFeatureGroupLabel(AppLocalizations s, String group) => switch (group) {
       'ATTENDANCE' => s.featureGroupAttendance,
       'SHIFT' => s.featureGroupShift,
-      'CALENDAR' => s.featureGroupCalendar,
       'LEAVE' => s.featureGroupLeave,
       'PAYROLL' => s.featureGroupPayroll,
-      'HR' => s.featureGroupHr,
+      'CONTRACT' => s.featureGroupContract,
+      'ORG' => s.featureGroupOrg,
+      'FLOW' => s.featureGroupFlow,
       'REPORT' => s.featureGroupReport,
-      'ACCOUNT' => s.featureGroupAccount,
+      'UTILITY' => s.featureGroupUtility,
       _ => group,
     };
 

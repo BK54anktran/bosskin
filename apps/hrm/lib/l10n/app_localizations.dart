@@ -10957,14 +10957,8 @@ abstract class AppLocalizations {
   /// No description provided for @featureGroupShift.
   ///
   /// In vi, this message translates to:
-  /// **'Ca làm'**
+  /// **'Ca làm & lịch'**
   String get featureGroupShift;
-
-  /// No description provided for @featureGroupCalendar.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch & ngày lễ'**
-  String get featureGroupCalendar;
 
   /// No description provided for @featureGroupLeave.
   ///
@@ -10978,11 +10972,29 @@ abstract class AppLocalizations {
   /// **'Tính lương'**
   String get featureGroupPayroll;
 
-  /// No description provided for @featureGroupHr.
+  /// No description provided for @featureGroupContract.
   ///
   /// In vi, this message translates to:
-  /// **'Nhân sự mở rộng'**
-  String get featureGroupHr;
+  /// **'Hợp đồng & tài liệu'**
+  String get featureGroupContract;
+
+  /// No description provided for @featureGroupOrg.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổ chức & hiệu suất'**
+  String get featureGroupOrg;
+
+  /// No description provided for @featureGroupFlow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy trình & phê duyệt'**
+  String get featureGroupFlow;
+
+  /// No description provided for @featureGroupUtility.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI & tiện ích'**
+  String get featureGroupUtility;
 
   /// No description provided for @featureGroupReport.
   ///
@@ -16480,12 +16492,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đổi chính sách đăng nhập'**
   String get auditActCompanyLoginPolicy;
-
-  /// No description provided for @featureGroupAccount.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tài khoản & bảo mật'**
-  String get featureGroupAccount;
 
   /// No description provided for @featureRememberLogin.
   ///
