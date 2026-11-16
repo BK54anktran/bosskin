@@ -1,4 +1,5 @@
 import 'package:bosskin/data/repositories/billing_repository.dart';
+import 'package:bosskin/data/repositories/document_repository.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
@@ -177,9 +178,9 @@ class _RequestDetailDialogState extends State<RequestDetailDialog> {
 
   Future<void> _downloadPdf() async {
     try {
-      final bytes = await widget.repo.pdf(widget.id);
-      await saveFileToDevice(
-          bytes, '${_r?['number'] ?? 'de-nghi-thanh-toan-nhap'}.pdf');
+      final link = await widget.repo.pdfLink(widget.id);
+      final bytes = await DocumentRepository().fetchLink(link);
+      await saveFileToDevice(bytes, link.fileName);
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context)

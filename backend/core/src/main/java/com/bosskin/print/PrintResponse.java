@@ -28,10 +28,16 @@ public final class PrintResponse {
      */
     public static ResponseEntity<byte[]> pdf(PrintFile f) { return pdf(f.bytes(), f.filename()); }
 
-    public static ResponseEntity<byte[]> pdf(byte[] pdf, String filename) {
+    /** Tên tệp an toàn: chỉ chữ, số, gạch ngang / dưới / chấm; luôn có đuôi .pdf. */
+    public static String pdfFilename(String filename) {
         String safe = (filename == null ? "" : filename).replaceAll("[^A-Za-z0-9._-]", "-").replaceAll("^[.-]+", "");
         if (safe.isBlank()) safe = "document";
         if (!safe.toLowerCase().endsWith(".pdf")) safe += ".pdf";
+        return safe;
+    }
+
+    public static ResponseEntity<byte[]> pdf(byte[] pdf, String filename) {
+        String safe = pdfFilename(filename);
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
             .cacheControl(CacheControl.noStore())

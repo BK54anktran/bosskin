@@ -54,6 +54,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Nên có | Nội dung JSON hoặc base64. Không đặt → tắt push |
 | `AWS_S3_BUCKET`, `AWS_REGION` | Nên có | Trên EB dùng IAM role của instance, không cần `AWS_ACCESS_KEY` |
 | `DOCUMENTS_STORAGE`, `DOCUMENTS_LOCAL_DIR`, `DOCUMENTS_LINK_TTL_SECONDS` | Không | Tài liệu nhân sự (bước N): `s3` / `local`, trống = `s3` khi có bucket. Object trên S3 không công khai, chỉ cấp presigned GET (mặc định 300 giây). Bản web tải file qua presigned URL nên bucket cần CORS cho phép `GET` từ origin của app. `local` chỉ dùng cho dev (mặc định `~/.bosskin/documents`) |
+| `APP_PRINT_CACHE_DAYS` | Không | Bộ nhớ đệm PDF (phiếu thanh toán, phiếu lương, hợp đồng, bảng công): tệp đệm lưu cùng kho với tài liệu (`documents/<công ty>/print/…`) và bị dọn hằng ngày 04:10 giờ VN khi quá số ngày này (mặc định 30). Dùng chung `DOCUMENTS_STORAGE` / bucket ở trên (S3: bản web tải PDF bằng presigned URL nên bucket cần CORS `GET`; local: link trỏ về chính backend). Tệp tên theo mã băm nội dung nên đổi dữ liệu là ra tệp mới, không cần xoá tay |
 | `REQUIRE_SYSADMIN_2FA` | Không | Mặc định `true`: system admin phải cài 2FA ở lần đăng nhập đầu. Chỉ đặt `false` khi khẩn cấp (mục 11) |
 | `JWT_EXPIRATION_MS` | Không | Mặc định 1800000 (30 phút) |
 | `LOG_LEVEL_APP` | Không | Mặc định `INFO` ở prod |

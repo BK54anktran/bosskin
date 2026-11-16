@@ -1,7 +1,9 @@
 package com.bosskin.service;
 
-import com.bosskin.core.CompanyZone;
+import com.bosskin.dto.StorageLinkDTO;
+import com.bosskin.print.PrintCacheService;
 import com.bosskin.print.PrintFile;
+import com.bosskin.print.PrintPage;
 import com.bosskin.print.PrintPdf;
 import com.bosskin.repository.CompanyRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,13 +19,25 @@ public class ContractPdfService {
     private final ContractService contractService;
     private final ContractPrinter printer;
     private final CompanyRepository companyRepository;
+    private final PrintCacheService cache;
 
     @Transactional(readOnly = true)
     public PrintFile forUser(Long companyId, Long userId, Long contractId) {
         var c = contractService.get(companyId, userId, contractId);
-        var company = companyRepository.findById(companyId).orElse(null);
-        byte[] pdf = PrintPdf.render(printer.page(c, LocaleContextHolder.getLocale(), company == null ? null : company.getName(),
-            company == null ? null : company.getCurrencyCode(), CompanyZone.today()));
-        return new PrintFile(pdf, "hop-dong-" + c.getContractNo());
+        return new PrintFile(PrintPdf.render(page(companyId, c)), name(c));
     }
+
+    @Transactional(readOnly = true)
+    public StorageLinkDTO linkForUser(Long companyId, Long userId, Long contractId) {
+        var c = contractService.get(companyId, userId, contractId);
+        return cache.pdfLink(companyId, "contract", page(companyId, c), name(c));
+    }
+
+    private PrintPage page(Long companyId, com.bosskin.dto.ContractDTO.Response c) {
+        var company = companyRepository.findById(companyId).orElse(null);
+        return printer.page(c, LocaleContextHolder.getLocale(), company == null ? null : company.getName(),
+            company == null ? null : company.getCurrencyCode());
+    }
+
+    private static String name(com.bosskin.dto.ContractDTO.Response c) { return "hop-dong-" + c.getContractNo(); }
 }

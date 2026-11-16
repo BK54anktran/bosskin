@@ -47,7 +47,7 @@ public class PaymentRequestPrinter {
 
     public byte[] renderPdf(PaymentRequest r) { return PrintPdf.render(page(r)); }
 
-    private PrintPage page(PaymentRequest r) {
+    public PrintPage page(PaymentRequest r) {
         String title = t("billing.print.title");
         String number = r.getNumber() != null ? r.getNumber() : null;
         PrintPage page = PrintPage.create(VI, title + (number == null ? "" : " " + number))

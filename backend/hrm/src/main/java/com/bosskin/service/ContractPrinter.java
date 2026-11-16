@@ -11,7 +11,6 @@ import com.bosskin.print.PrintPage.Span;
 import com.bosskin.print.PrintPage.Width;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -26,7 +25,7 @@ import static com.bosskin.print.PrintPage.line;
 @Component
 public class ContractPrinter {
 
-    public PrintPage page(ContractDTO.Response c, Locale locale, String companyName, String currency, LocalDate printedOn) {
+    public PrintPage page(ContractDTO.Response c, Locale locale, String companyName, String currency) {
         PrintPage page = PrintPage.create(locale, t(locale, "contract.print.title") + " " + c.getContractNo() + " - " + c.getEmployeeName())
             .title(t(locale, "contract.print.title"))
             .subtitle((companyName == null || companyName.isBlank() ? "" : companyName + " · ") + t(locale, "contract.print.no") + ": " + c.getContractNo())
@@ -92,7 +91,7 @@ public class ContractPrinter {
             }
             page.section(t(locale, "contract.print.appendices")).table(ap);
         }
-        return page.footer(t(locale, "contract.print.footer", PrintFormat.date(printedOn)) + " " + t(locale, "print.poweredBy"));
+        return page.footer(t(locale, "contract.print.footer") + " " + t(locale, "print.poweredBy"));
     }
 
     private static String yn(Locale locale, boolean v) { return t(locale, v ? "contract.print.yes" : "contract.print.no.value"); }

@@ -35,7 +35,7 @@ public class TimesheetPrinter {
     private final ExcelI18n excelI18n;
 
     public PrintPage page(String companyName, String employeeName, String employeeCode, String departmentName, LocalDate from, LocalDate to,
-                          List<TimesheetRow> rows, boolean dayNightMode, boolean otEnabled, Locale locale, LocalDate printedOn) {
+                          List<TimesheetRow> rows, boolean dayNightMode, boolean otEnabled, Locale locale) {
         String period = PrintFormat.date(from) + " – " + PrintFormat.date(to);
         PrintPage page = PrintPage.create(locale, t(locale, "timesheet.print.title") + " " + employeeCode + " " + period)
             .title(t(locale, "timesheet.print.title"))
@@ -111,7 +111,7 @@ public class TimesheetPrinter {
             line(t(locale, "timesheet.print.totalOt") + ": ", Span.b(hoursOrZero(totalOt)))
         };
         page.section(t(locale, "timesheet.print.summary")).block(BlockStyle.NORMAL, sum);
-        return page.footer(t(locale, "timesheet.print.footer", PrintFormat.date(printedOn)) + " " + t(locale, "print.poweredBy"));
+        return page.footer(t(locale, "timesheet.print.footer") + " " + t(locale, "print.poweredBy"));
     }
 
     private String label(String prefix, String key, Locale locale) {
