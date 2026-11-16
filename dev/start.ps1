@@ -23,7 +23,8 @@ function Start-Backend {
   $mvn = if (Get-Command mvn -ErrorAction SilentlyContinue) { 'mvn' } else { '.\mvnw.cmd' }
   $log = Join-Path $LogDir 'backend.log'; $err = Join-Path $LogDir 'backend.err.log'
   # Backend là Maven nhiều module (core, hrm, warehouse, app): spring-boot:run ở thư mục gốc không có main class → đóng gói rồi chạy jar lắp ráp của module app
-  $p = Start-Detached "$mvn -q -DskipTests package && java -jar app\target\bosskin-1.0.0.jar" $Services.backend.Dir $log $err
+  # Xoá jar lắp ráp cũ trước khi đóng gói: module app không có mã nguồn nên Maven coi jar cũ là "còn mới" và KHÔNG dựng lại (md5 jar giữ nguyên dù core / hrm đã đổi) → backend chạy bản cũ, API mới trả 404 (16/11/2026)
+  $p = Start-Detached "del /q app\target\bosskin-1.0.0.jar 2>nul & $mvn -q -DskipTests package && java -jar app\target\bosskin-1.0.0.jar" $Services.backend.Dir $log $err
   Remove-Item Env:BOSSKIN_DEV_RESET_DB, Env:SPRING_FLYWAY_CLEAN_DISABLED -ErrorAction SilentlyContinue
   Set-Content (Get-PidFile 'backend') $p.Id
   Write-Host "backend: đang khởi động (PID $($p.Id)), log: dev\logs\backend.log"
