@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -32,7 +31,7 @@ import static com.bosskin.print.PrintPage.line;
 @Component
 public class PayslipPrinter {
 
-    public PrintPage page(Payroll p, Locale locale, boolean forHr, LocalDate printedOn) {
+    public PrintPage page(Payroll p, Locale locale, boolean forHr) {
         Employee emp = p.getEmployee();
         String cur = emp.getCompany() != null ? emp.getCompany().getCurrencyCode() : null;
         PrintPage page = PrintPage.create(locale, t(locale, "payslip.print.title") + " " + p.getMonth() + "/" + p.getYear() + " - " + emp.getFullName())
@@ -129,7 +128,7 @@ public class PayslipPrinter {
             List<Span>[] arr = ref.toArray(new List[0]);
             page.block(BlockStyle.NORMAL, arr);
         }
-        return page.footer(t(locale, "payslip.print.footer", PrintFormat.date(printedOn)) + " " + AppText.msgIn(locale, "print.poweredBy"));
+        return page.footer(t(locale, "payslip.print.footer") + " " + AppText.msgIn(locale, "print.poweredBy"));
     }
 
     /** Phiếu thuộc về công ty: đầu phiếu ghi tên công ty (không logo / thông tin BossKin — chỉ một dòng ngắn ở chân trang). */

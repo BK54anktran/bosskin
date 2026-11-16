@@ -52,22 +52,22 @@ class PayslipPrinterTest {
 
     @Test
     void vietnamesePayslipHasAllSections() throws Exception {
-        String txt = text(PrintPdf.render(printer.page(payroll(Payroll.Status.PAID, "VND"), Locale.forLanguageTag("vi"), false, LocalDate.of(2026, 11, 16))));
+        String txt = text(PrintPdf.render(printer.page(payroll(Payroll.Status.PAID, "VND"), Locale.forLanguageTag("vi"), false)));
         assertThat(txt).contains("PHIẾU LƯƠNG", "TH00001", "Nguyễn Văn <An>", "Kỹ thuật", "Thưởng dự án", "Tạm ứng", "THỰC LĨNH", "9.000.000 đ",
-            "Đã chi trả", "Công ty Hoa Sen", "Tạo bởi BossKin", "Chín triệu đồng", "Giảm trừ gia cảnh", "2 người phụ thuộc", "In ngày 16/11/2026");
+            "Đã chi trả", "Công ty Hoa Sen", "Tạo bởi BossKin", "Chín triệu đồng", "Giảm trừ gia cảnh", "2 người phụ thuộc");
         assertThat(txt).contains("Khấu trừ theo công thức");              // 10.500.000 − 9.000.000 − 300.000 = 1.200.000
         assertThat(txt).doesNotContain("BH công ty đóng");                // bản của nhân viên không có chi phí công ty
     }
 
     @Test
     void hrVersionShowsEmployerInsuranceAndDraftStamp() throws Exception {
-        String txt = text(PrintPdf.render(printer.page(payroll(Payroll.Status.DRAFT, "VND"), Locale.forLanguageTag("vi"), true, LocalDate.of(2026, 11, 16))));
+        String txt = text(PrintPdf.render(printer.page(payroll(Payroll.Status.DRAFT, "VND"), Locale.forLanguageTag("vi"), true)));
         assertThat(txt).contains("BH công ty đóng", "Bản nháp (chưa duyệt)");
     }
 
     @Test
     void englishAndForeignCurrency() throws Exception {
-        String txt = text(PrintPdf.render(printer.page(payroll(Payroll.Status.APPROVED, "USD"), Locale.forLanguageTag("en"), false, LocalDate.of(2026, 11, 16))));
+        String txt = text(PrintPdf.render(printer.page(payroll(Payroll.Status.APPROVED, "USD"), Locale.forLanguageTag("en"), false)));
         assertThat(txt).contains("PAYSLIP", "NET PAY", "9,000,000.00 $", "Approved");
         assertThat(txt).doesNotContain("Chín triệu");                      // số chữ chỉ cho tiếng Việt + VND
     }

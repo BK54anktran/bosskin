@@ -188,6 +188,22 @@ public final class PrintPage {
     /** XHTML + CSS riêng cho bộ dựng PDF ({@link PrintPdf}): cùng nội dung, bố cục bằng bảng thay vì flex, không nút In. */
     String renderForPdf() { return build(true); }
 
+    /**
+     * Mã băm (SHA-256, hex) của nội dung bản PDF + phiên bản bộ dựng ({@link PrintPdf#VERSION}): hai phiếu cùng mã băm cho ra cùng tệp PDF,
+     * nên dùng làm khoá bộ nhớ đệm ({@link PrintCacheService}); nội dung đổi hoặc nâng cấp bộ dựng thì mã băm đổi, tệp cũ tự bị bỏ qua.
+     * Vì thế đừng đưa thông tin thay đổi theo lần in (giờ in, ngày in…) vào phiếu.
+     */
+    public String fingerprint() {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            md.update(PrintPdf.VERSION.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            md.update((byte) 0);
+            return java.util.HexFormat.of().formatHex(md.digest(renderForPdf().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private String build(boolean pdf) {
         StringBuilder h = new StringBuilder(4096 + body.length());
         h.append("<!DOCTYPE html><html lang=\"").append(e(locale.getLanguage())).append("\"><head><meta charset=\"utf-8\"/>")

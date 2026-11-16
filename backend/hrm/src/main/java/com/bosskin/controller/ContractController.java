@@ -173,6 +173,13 @@ public class ContractController {
         return com.bosskin.print.PrintResponse.pdf(pdfService.forUser(user.getCompanyId(), user.getId(), id));
     }
 
+    /** Link tải bản tóm tắt hợp đồng PDF từ kho tệp (đệm theo nội dung); quyền + phạm vi như {@code /{id}/pdf}. */
+    @GetMapping("/{id}/pdf-link")
+    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> pdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        require(user, "CONTRACT_VIEW");
+        return ResponseEntity.ok(pdfService.linkForUser(user.getCompanyId(), user.getId(), id));
+    }
+
     @PostMapping
     public ResponseEntity<ContractDTO.Response> create(@AuthenticationPrincipal User user,
                                                        @Valid @RequestBody ContractDTO.Upsert req) {

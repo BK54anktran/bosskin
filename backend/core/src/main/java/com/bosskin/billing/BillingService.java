@@ -54,6 +54,7 @@ public class BillingService {
     private final ObjectMapper json;
     private final Clock clock;
     private final PaymentRequestPrinter printer;
+    private final com.bosskin.print.PrintCacheService printCache;
 
     private LocalDate today() { return LocalDate.now(clock); }
 
@@ -207,6 +208,12 @@ public class BillingService {
     }
 
     /** Tệp PDF tải về của phiếu: tên tệp = số phiếu (nháp chưa có số thì "de-nghi-thanh-toan-nhap"). */
+    /** Link tải PDF phiếu từ kho tệp (đệm theo nội dung; phiếu của BossKin không thuộc công ty nào nên dùng công ty số 0). */
+    public com.bosskin.dto.StorageLinkDTO printPdfLink(Long id) {
+        PaymentRequest r = requests.findByIdAndDeletedFalse(id).orElseThrow(() -> notFound("error.billing.request_not_found"));
+        return printCache.pdfLink(0L, "billing", printer.page(r), r.getNumber() != null ? r.getNumber() : "de-nghi-thanh-toan-nhap");
+    }
+
     public PrintFile printPdf(Long id) {
         PaymentRequest r = requests.findByIdAndDeletedFalse(id).orElseThrow(() -> notFound("error.billing.request_not_found"));
         return new PrintFile(printer.renderPdf(r), r.getNumber() != null ? r.getNumber() : "de-nghi-thanh-toan-nhap");

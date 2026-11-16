@@ -43,6 +43,9 @@ class DocumentPdfTest extends IntegrationTest {
         String txt = text(api.download(c.adminToken, "/api/v1/contracts/" + id + "/pdf", "vi"));
         assertThat(txt).contains("TÓM TẮT HỢP ĐỒNG LAO ĐỘNG", "HD-PDF-1", "Ăn trưa");
         assertThat(api.get(c.tokenOf(e), "/api/v1/contracts/" + id + "/pdf").status()).isEqualTo(403);
+        var link = api.get(c.adminToken, "/api/v1/contracts/" + id + "/pdf-link").expectOk();
+        assertThat(text(api.download(null, link.text("url"), "vi"))).contains("HD-PDF-1");
+        assertThat(api.get(c.tokenOf(e), "/api/v1/contracts/" + id + "/pdf-link").status()).isEqualTo(403);
         assertThat(api.get(fixture.newCompany().adminToken, "/api/v1/contracts/" + id + "/pdf").status()).isIn(403, 404);
     }
 
@@ -60,6 +63,9 @@ class DocumentPdfTest extends IntegrationTest {
         assertThat(self).contains("BẢNG CÔNG CÁ NHÂN", e.code());
 
         assertThat(api.get(c.tokenOf(e), "/api/v1/attendances/timesheet-pdf?employeeId=" + other.id() + "&from=" + from + "&to=" + to).status()).isEqualTo(403);
+        var link = api.get(c.tokenOf(e), "/api/v1/attendances/self/timesheet-pdf-link?from=" + from + "&to=" + to).expectOk();
+        assertThat(text(api.download(null, link.text("url"), "vi"))).contains("BẢNG CÔNG CÁ NHÂN");
+        assertThat(api.get(c.tokenOf(e), "/api/v1/attendances/timesheet-pdf-link?employeeId=" + other.id() + "&from=" + from + "&to=" + to).status()).isEqualTo(403);
         assertThatThrownBy(() -> api.download(c.adminToken, "/api/v1/attendances/timesheet-pdf?employeeId=" + e.id() + "&from=2026-01-01&to=2026-12-31", "vi"))
             .hasMessageContaining("→ 400");
     }

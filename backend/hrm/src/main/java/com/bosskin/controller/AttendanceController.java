@@ -90,6 +90,7 @@ public class AttendanceController {
     private final com.bosskin.service.WorkCalendarService workCalendarService;
     private final AttendancePunchService punch;
     private final com.bosskin.service.TimesheetPrinter timesheetPrinter;
+    private final com.bosskin.print.PrintCacheService printCache;
     private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
 
     private static final ZoneId ATTENDANCE_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -2125,19 +2126,59 @@ public class AttendanceController {
         return timesheetPdfResponse(getSelfEmployee(user), from, to);
     }
 
-    private ResponseEntity<byte[]> timesheetPdfResponse(Employee employee, LocalDate from, LocalDate to) {
+    /** Link tải bảng công PDF từ kho tệp (đệm theo nội dung): quyền + phạm vi như {@link #timesheetPdf}. */
+    @GetMapping("/timesheet-pdf-link")
+    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> timesheetPdfLink(
+            @AuthenticationPrincipal User user,
+            @RequestParam Long employeeId,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate to) {
+        requirePermission(user, "ATTENDANCE_VIEW");
+        var employee = employeeRepository.findByIdAndCompanyId(employeeId, user.getCompany().getId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        Set<Long> scopeIds = deptScopeService.resolvedScopes(user.getId(), "ATTENDANCE_VIEW");
+        if (scopeIds.contains(-1L)) {
+            if (!employeeId.equals(getSelfEmployee(user).getId()))
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        } else {
+            requireViewScope(user, employee.getDepartment().getId());
+        }
+        return ResponseEntity.ok(timesheetLink(employee, from, to));
+    }
+
+    /** Link tải bảng công PDF CỦA MÌNH từ kho tệp. */
+    @GetMapping("/self/timesheet-pdf-link")
+    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> selfTimesheetPdfLink(
+            @AuthenticationPrincipal User user,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate to) {
+        requirePermission(user, "ATTENDANCE_SELF");
+        return ResponseEntity.ok(timesheetLink(getSelfEmployee(user), from, to));
+    }
+
+    private com.bosskin.print.PrintPage timesheetPage(Employee employee, LocalDate from, LocalDate to) {
         if (from == null || to == null || to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 92)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.pdf_range_invalid|93");
         var company = employee.getCompany();
         List<AttendanceDTO.TimesheetRow> rows = timesheetRowsFor(employee, from, to);
         if (!com.bosskin.core.HrmCompany.of(company).isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
-        var page = timesheetPrinter.page(company.getName(), employee.getFullName(), employee.getEmployeeCode(),
+        return timesheetPrinter.page(company.getName(), employee.getFullName(), employee.getEmployeeCode(),
             employee.getDepartment() != null ? employee.getDepartment().getName() : null, from, to, rows,
             com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
-            LocaleContextHolder.getLocale(), com.bosskin.core.CompanyZone.today());
-        return com.bosskin.print.PrintResponse.pdf(com.bosskin.print.PrintPdf.render(page),
-            "bang-cong-" + employee.getEmployeeCode() + "-" + from.format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy"))
-                + "-" + to.format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy")));
+            LocaleContextHolder.getLocale());
+    }
+
+    private static String timesheetFileName(Employee employee, LocalDate from, LocalDate to) {
+        var f = java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy");
+        return "bang-cong-" + employee.getEmployeeCode() + "-" + from.format(f) + "-" + to.format(f);
+    }
+
+    private ResponseEntity<byte[]> timesheetPdfResponse(Employee employee, LocalDate from, LocalDate to) {
+        return com.bosskin.print.PrintResponse.pdf(com.bosskin.print.PrintPdf.render(timesheetPage(employee, from, to)), timesheetFileName(employee, from, to));
+    }
+
+    private com.bosskin.dto.StorageLinkDTO timesheetLink(Employee employee, LocalDate from, LocalDate to) {
+        return printCache.pdfLink(employee.getCompany().getId(), "timesheet", timesheetPage(employee, from, to), timesheetFileName(employee, from, to));
     }
 
     /** Các dòng bảng công của một NV (giống màn hình / file xuất) — dùng khi xuất và khi so sánh lúc nhập lại. */
