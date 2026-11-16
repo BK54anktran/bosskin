@@ -79,6 +79,8 @@ Khi kỳ đã khoá: không sửa / xoá / duyệt công, không phân ca, khôn
 **Xuất Excel** tải bảng công đang xem (theo tháng của cả phòng, theo tháng của một nhân viên, hoặc theo ngày). **Nhập Excel** cho phép
 sửa giờ hàng loạt hoặc nhập giờ chấm từ máy chấm công cũ: luôn có bước **xem trước** từng dòng (tạo mới / cập nhật / lỗi) trước khi xác nhận.
 
+**Tải PDF** (khi xem theo tháng, tuần hoặc khoảng thời gian, đã chọn một nhân viên) tải bảng công cá nhân dạng PDF, tối đa 93 ngày. Chỉ hiện khi công ty bật tính năng Tải PDF.
+
 Cách sửa nhanh nhất là **xuất → sửa → nhập lại chính file đó**:
 
 1. Xuất bảng công đang xem.

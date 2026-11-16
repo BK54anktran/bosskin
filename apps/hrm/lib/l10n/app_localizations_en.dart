@@ -8980,6 +8980,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActCompanyLoginPolicy => 'Changed sign-in policy';
 
   @override
+  String get featurePdfExport =>
+      'PDF download (payslips, contracts, timesheets)';
+
+  @override
   String get featureRememberLogin =>
       'Stay signed in longer (accounts choose 30 / 90 days / forever)';
 

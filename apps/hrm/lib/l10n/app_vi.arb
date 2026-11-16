@@ -4469,6 +4469,7 @@
   "companyRememberLoginSwitch": "Cho phép tài khoản chọn ghi nhớ đăng nhập lâu",
   "auditActRememberLoginSet": "Đổi ghi nhớ đăng nhập",
   "auditActCompanyLoginPolicy": "Đổi chính sách đăng nhập",
+  "featurePdfExport": "Tải PDF (phiếu lương, hợp đồng, bảng công)",
   "featureRememberLogin": "Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)",
   "punchDetailSavedLocation": "Địa điểm đã lưu",
   "currentLocationLocating": "Đang xác định vị trí…",

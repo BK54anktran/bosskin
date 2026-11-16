@@ -260,6 +260,7 @@ class _SelfPayslipDialog extends StatelessWidget {
                   color: p.netSalary < 0 ? AppTheme.error : AppTheme.secondary),
               if (AuthService.instance.currentUser?.hasFeature('PAY_TAX_INS') ?? true) PayslipTaxInfo(payroll: p),
               const SizedBox(height: 16),
+              if (AuthService.instance.currentUser?.hasFeature('PDF_EXPORT') ?? true)
               Center(
                 child: OutlinedButton.icon(
                   onPressed: () => downloadDocument(context, () => PayrollRepository().selfPayslipPdfLink(p.id)),

@@ -75,6 +75,8 @@ While a period is locked: attendance cannot be edited, deleted or approved, shif
 **Export Excel** downloads the timesheet you are viewing (a whole department by month, one employee by month, or by day). **Import Excel** lets you
 bulk-edit times or import punches from an old time clock: there is always a row-by-row **preview** (create / update / error) before you confirm.
 
+**Download PDF** (when viewing by month, week or date range with one employee selected) downloads that person's timesheet as a PDF, up to 93 days. Shown only when the company has the PDF download feature on.
+
 The fastest way to edit is **export → edit → re-import the same file**:
 
 1. Export the timesheet you are viewing.
