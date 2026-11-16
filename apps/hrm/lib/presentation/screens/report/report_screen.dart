@@ -132,6 +132,8 @@ class _ReportScreenState extends State<ReportScreen> {
         u.can('SHIFT_VIEW');
   }
 
+  bool _hasFeature(String code) => AuthService.instance.currentUser?.hasFeature(code) ?? true;
+
   bool get _canViewYearly {
     final u = AuthService.instance.currentUser;
     if (u == null) return false;
@@ -179,10 +181,12 @@ class _ReportScreenState extends State<ReportScreen> {
                         Icons.person_add_outlined, [_FT.dateRange, _FT.department]),
                     item('resigned', s.reportResigned, s.reportResignedDesc,
                         Icons.person_remove_outlined, [_FT.dateRange, _FT.department]),
-                    item('insured_employees', s.reportInsured, s.reportInsuredDesc,
-                        Icons.health_and_safety_outlined, [_FT.department]),
-                    item('dependents', s.reportDependents, s.reportDependentsDesc,
-                        Icons.family_restroom_outlined, [_FT.department]),
+                    if (_hasFeature('RPT_INSURANCE'))
+                      item('insured_employees', s.reportInsured, s.reportInsuredDesc,
+                          Icons.health_and_safety_outlined, [_FT.department]),
+                    if (_hasFeature('RPT_INSURANCE'))
+                      item('dependents', s.reportDependents, s.reportDependentsDesc,
+                          Icons.family_restroom_outlined, [_FT.department]),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -214,16 +218,18 @@ class _ReportScreenState extends State<ReportScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                _ReportGroup(
-                  title: s.reportGroupPayroll,
-                  color: const Color(0xFF7C3AED),
-                  icon: Icons.payments_outlined,
-                  reports: [
-                    item('payroll_summary', s.reportPayrollSummary, s.reportPayrollSummaryDesc,
-                        Icons.summarize_outlined, [_FT.year, _FT.month, _FT.department]),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                if (_hasFeature('RPT_PAYROLL')) ...[
+                  _ReportGroup(
+                    title: s.reportGroupPayroll,
+                    color: const Color(0xFF7C3AED),
+                    icon: Icons.payments_outlined,
+                    reports: [
+                      item('payroll_summary', s.reportPayrollSummary, s.reportPayrollSummaryDesc,
+                          Icons.summarize_outlined, [_FT.year, _FT.month, _FT.department]),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 _ReportGroup(
                   title: s.reportGroupLeave,
                   color: const Color(0xFFF59E0B),

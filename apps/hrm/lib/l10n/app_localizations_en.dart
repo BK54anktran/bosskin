@@ -5948,10 +5948,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureGroupAttendance => 'Attendance';
 
   @override
-  String get featureGroupShift => 'Shifts';
-
-  @override
-  String get featureGroupCalendar => 'Calendar & holidays';
+  String get featureGroupShift => 'Shifts & schedule';
 
   @override
   String get featureGroupLeave => 'Leave';
@@ -5960,7 +5957,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureGroupPayroll => 'Payroll';
 
   @override
-  String get featureGroupHr => 'Extended HR';
+  String get featureGroupContract => 'Contracts & documents';
+
+  @override
+  String get featureGroupOrg => 'Organization & performance';
+
+  @override
+  String get featureGroupFlow => 'Workflows & approvals';
+
+  @override
+  String get featureGroupUtility => 'AI & utilities';
 
   @override
   String get featureGroupReport => 'Reports & data';
@@ -8951,9 +8957,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActCompanyLoginPolicy => 'Changed sign-in policy';
-
-  @override
-  String get featureGroupAccount => 'Account & security';
 
   @override
   String get featureRememberLogin =>

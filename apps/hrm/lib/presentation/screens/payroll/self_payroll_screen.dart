@@ -257,7 +257,7 @@ class _SelfPayslipDialog extends StatelessWidget {
               _Row(s.netSalary, _fmt2(p.netSalary),
                   bold: true, large: true,
                   color: p.netSalary < 0 ? AppTheme.error : AppTheme.secondary),
-              PayslipTaxInfo(payroll: p),
+              if (AuthService.instance.currentUser?.hasFeature('PAY_TAX_INS') ?? true) PayslipTaxInfo(payroll: p),
               const SizedBox(height: 16),
               TextButton(onPressed: () => Navigator.pop(context), child: Text(s.close)),
             ],
