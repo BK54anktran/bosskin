@@ -155,5 +155,27 @@
       <artifactId>firebase-admin</artifactId>
       <version>9.3.0</version>
     </dependency>
+    <!-- openhtmltopdf (PDFBox) — dựng PDF từ HTML của khung in chung (com.bosskin.print); font Be Vietnam Pro nhúng ở resources/print/fonts -->
+    <dependency>
+      <groupId>com.openhtmltopdf</groupId>
+      <artifactId>openhtmltopdf-pdfbox</artifactId>
+      <version>1.0.10</version>
+    </dependency>
+    <!-- openhtmltopdf 1.0.10 kéo PDFBox 2.0.24 (cũ); ghim bản 2.0 mới nhất đã vá lỗi — chỉ dùng để TẠO PDF, không đọc PDF của người dùng -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>2.0.37</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>fontbox</artifactId>
+      <version>2.0.37</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>xmpbox</artifactId>
+      <version>2.0.37</version>
+    </dependency>
   </dependencies>
 </project>

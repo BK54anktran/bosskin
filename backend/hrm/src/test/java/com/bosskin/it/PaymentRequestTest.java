@@ -322,6 +322,23 @@ class PaymentRequestTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("PDF tải về: đúng nội dung (số tiền, bằng chữ, tên khách giữ nguyên như chữ), không có nút In")
+    void pdfDownload() throws Exception {
+        String t = sys();
+        long id = api.post(t, B + "/requests", req("<b>Anh</b> & \"Chị\"", null, 10, 23_000, 1, 10)).expectOk().id();
+        api.post(t, B + "/requests/" + id + "/send", Map.of()).expectOk();
+        byte[] pdf = api.download(t, B + "/requests/" + id + "/pdf", "vi");
+        assertThat(new String(pdf, 0, 5, java.nio.charset.StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+        try (var d = org.apache.pdfbox.pdmodel.PDDocument.load(pdf)) {
+            String txt = new org.apache.pdfbox.text.PDFTextStripper().getText(d);
+            assertThat(txt).contains("ĐỀ NGHỊ THANH TOÁN", "253.000", "Hai trăm năm mươi ba nghìn đồng", "<b>Anh</b> & \"Chị\"");
+            assertThat(txt).doesNotContain("In / Lưu PDF");
+        }
+        assertThat(api.get(t, B + "/requests/999999999/pdf").status()).isEqualTo(404);
+        assertThat(api.get(null, B + "/requests/" + id + "/pdf").status()).isIn(401, 403);
+    }
+
+    @Test
     @DisplayName("Nhắc thu tiền: mỗi (phiếu, mốc) chỉ một lượt dù chạy nhiều lần / nhiều luồng cùng lúc; mốc khác thì nhắc tiếp")
     void remindersAreIdempotent() throws Exception {
         String t = sys();

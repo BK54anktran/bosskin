@@ -3,6 +3,7 @@ package com.bosskin.billing;
 import com.bosskin.i18n.AppText;
 import com.bosskin.print.PrintAssets;
 import com.bosskin.print.PrintFormat;
+import com.bosskin.print.PrintPdf;
 import com.bosskin.print.PrintPage;
 import com.bosskin.print.PrintPage.Align;
 import com.bosskin.print.PrintPage.BlockStyle;
@@ -42,7 +43,11 @@ public class PaymentRequestPrinter {
     @Value("${app.billing.payment-info:}")
     private String paymentInfo;
 
-    public String render(PaymentRequest r) {
+    public String render(PaymentRequest r) { return page(r).render(); }
+
+    public byte[] renderPdf(PaymentRequest r) { return PrintPdf.render(page(r)); }
+
+    private PrintPage page(PaymentRequest r) {
         String title = t("billing.print.title");
         String number = r.getNumber() != null ? r.getNumber() : null;
         PrintPage page = PrintPage.create(VI, title + (number == null ? "" : " " + number))
@@ -100,7 +105,7 @@ public class PaymentRequestPrinter {
         if (!paymentInfo.isBlank() && r.getStatus() != PaymentRequest.Status.PAID) {
             page.section(t("billing.print.payment")).block(BlockStyle.PRE, line(paymentInfo));
         }
-        return page.footer(AppText.msgIn(VI, "billing.print.footer", phone, website)).render();
+        return page.footer(AppText.msgIn(VI, "billing.print.footer", phone, website));
     }
 
     @SuppressWarnings("unchecked")

@@ -2,13 +2,13 @@
 
 # Danh sách API
 
-63 controller, 474 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+63 controller, 475 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
 | [AuditLogController](#auditlogcontroller) | `/` | 2 |
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
-| [AdminBillingController](#adminbillingcontroller) | `/admin/billing` | 18 |
+| [AdminBillingController](#adminbillingcontroller) | `/admin/billing` | 19 |
 | [AccountController](#accountcontroller) | `/api/v1/profile` | 3 |
 | [AdminDemoDataController](#admindemodatacontroller) | `/admin/companies/{companyId}/demo-data` | 4 |
 | [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
@@ -112,6 +112,7 @@
 | POST | `/admin/billing/requests/{id}/cancel` | SYSTEM_ADMIN | `cancel` |
 | PATCH | `/admin/billing/requests/{id}/note` | SYSTEM_ADMIN | `note` |
 | GET | `/admin/billing/requests/{id}/print` | SYSTEM_ADMIN | `print` |
+| GET | `/admin/billing/requests/{id}/pdf` | SYSTEM_ADMIN | `pdf` |
 
 ## AccountController
 

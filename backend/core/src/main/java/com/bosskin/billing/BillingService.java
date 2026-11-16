@@ -205,6 +205,14 @@ public class BillingService {
         return printer.render(r);
     }
 
+    /** Tệp PDF tải về của phiếu: tên tệp = số phiếu (nháp chưa có số thì "de-nghi-thanh-toan-nhap"). */
+    public record PdfFile(byte[] bytes, String filename) {}
+
+    public PdfFile printPdf(Long id) {
+        PaymentRequest r = requests.findByIdAndDeletedFalse(id).orElseThrow(() -> notFound("error.billing.request_not_found"));
+        return new PdfFile(printer.renderPdf(r), r.getNumber() != null ? r.getNumber() : "de-nghi-thanh-toan-nhap");
+    }
+
     public BillingDTO.Summary summary() {
         long dc = 0, sc = 0, pc = 0, cc = 0, outstanding = 0, paidTotal = 0;
         for (Object[] row : requests.summarize()) {
