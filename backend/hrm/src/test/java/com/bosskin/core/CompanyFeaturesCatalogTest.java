@@ -101,4 +101,16 @@ class CompanyFeaturesCatalogTest {
         assertThat(CompanyFeatures.featureOfPermission("EMPLOYEE_VIEW")).isNull();
         assertThat(CompanyFeatures.featureOfPermission("CALENDAR_VIEW")).isNull();
     }
+
+    @Test
+    @DisplayName("Đóng theo 'cần': tắt tính năng cha thì con (kể cả gián tiếp) cũng tắt; tắt con không ảnh hưởng cha")
+    void closeOverRequires() {
+        Set<String> off = CompanyFeatures.closeOverRequires(Set.of("SHIFT_BASIC"));
+        assertThat(off).contains("SHIFT_BASIC", "WORK_LOCATION", "SHIFT_LOCATION", "SHIFT_ROTATION");
+        assertThat(off).doesNotContain("ATT_SHEET", "PAY_BASIC");
+        Set<String> pay = CompanyFeatures.closeOverRequires(Set.of("PAY_TAX_INS"));
+        assertThat(pay).contains("PAY_DEPENDENT", "PAY_EMPLOYER_COST", "RPT_INSURANCE").doesNotContain("PAY_BASIC", "PAY_FORMULA");
+        assertThat(CompanyFeatures.closeOverRequires(Set.of("WORK_LOCATION"))).containsExactly("WORK_LOCATION");
+        assertThat(CompanyFeatures.closeOverRequires(Set.of())).isEmpty();
+    }
 }

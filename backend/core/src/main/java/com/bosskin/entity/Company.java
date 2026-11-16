@@ -111,10 +111,10 @@ public class Company extends BaseEntity {
     public java.util.Set<String> disabledFeatureSet() {
         java.util.Set<String> own = com.bosskin.core.CompanyFeatures.parse(disabledFeatures);
         java.util.Set<String> byModule = com.bosskin.core.CompanyFeatures.featuresOfDisabledModules(enabledModuleSet());
-        if (byModule.isEmpty()) return own;
         java.util.Set<String> all = new java.util.HashSet<>(own);
         all.addAll(byModule);
-        return java.util.Collections.unmodifiableSet(all);
+        // Tính năng cần một tính năng đang tắt thì cũng tắt (dữ liệu cũ / mã thêm sau có thể lệch)
+        return java.util.Collections.unmodifiableSet(com.bosskin.core.CompanyFeatures.closeOverRequires(all));
     }
 
     /** V26: tính năng còn bật cho công ty này. */

@@ -54,6 +54,7 @@ public class SetupController {
         if (!user.hasPermission("EXCEL_IMPORT")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
+        CompanyFeatures.require(user, CompanyFeatures.DATA_EXCEL);
         Long companyId = user.getCompanyId();
         long departments = departmentRepository.findByCompanyIdOrderByLevelAscNameAsc(companyId).stream()
             .filter(d -> !d.isUnassigned()).count();
