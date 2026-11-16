@@ -27,7 +27,7 @@ Chỉ system admin (`/admin/**`). Mẫu in dựa trên `docs/in-an/de-nghi-thanh
 ## API `/admin/billing` (SYSTEM_ADMIN)
 `GET|POST /items`, `PUT /items/{id}` · `GET /subscriptions`, `GET|PUT /subscriptions/{companyId}` · `GET /summary` ·
 `GET|POST /requests` (`?status&companyId&q&from&to&page&size`), `GET|PUT|DELETE /requests/{id}`, `POST /requests/from-subscription/{companyId}` (mặc định thuế 10 %, hạn = lập + 7 ngày, kỳ bắt đầu = `period_to` của gói) ·
-`POST /requests/{id}/send|pay|cancel`, `PATCH /requests/{id}/note` · `GET /requests/{id}/print` (HTML một trang A4, mọi dữ liệu động đã thoát ký tự HTML, `Cache-Control: no-store`; web tải bằng token rồi mở bản blob để In / Lưu PDF — không thêm thư viện PDF). Từ 16/11/2026 phiếu dựng bằng khung in dùng chung `com.bosskin.print.PrintPage` (lõi); `PaymentRequestPrinter` chỉ chọn nội dung, bố cục / CSS / thoát ký tự nằm ở khung.
+`POST /requests/{id}/send|pay|cancel`, `PATCH /requests/{id}/note` · `GET /requests/{id}/pdf` (PDF A4 tải về, dựng ở máy chủ: openhtmltopdf + font Be Vietnam Pro nhúng) · `GET /requests/{id}/print` (HTML một trang A4, mọi dữ liệu động đã thoát ký tự HTML, `Cache-Control: no-store`; web tải bằng token rồi mở bản blob để In / Lưu PDF — không thêm thư viện PDF). Từ 16/11/2026 phiếu dựng bằng khung in dùng chung `com.bosskin.print.PrintPage` (lõi); `PaymentRequestPrinter` chỉ chọn nội dung, bố cục / CSS / thoát ký tự nằm ở khung.
 Nhật ký: `BILLING_ITEM_CREATE|UPDATE`, `BILLING_SUBSCRIPTION_SET`, `PAYMENT_REQUEST_CREATE|UPDATE|DELETE|SEND|PAY|CANCEL|NOTE`. Mã lỗi `error.billing.*` (vi + en ở `error_utils.dart`).
 
 ## Nhắc thu tiền

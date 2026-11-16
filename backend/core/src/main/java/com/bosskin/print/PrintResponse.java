@@ -21,4 +21,20 @@ public final class PrintResponse {
             .header("X-Content-Type-Options", "nosniff")
             .body(html.getBytes(StandardCharsets.UTF_8));
     }
+
+    /**
+     * Tệp PDF tải về (Content-Disposition: attachment). {@code filename} chỉ giữ chữ, số, gạch ngang / dưới / chấm (còn lại thành "-")
+     * để không chèn được header; luôn có đuôi .pdf.
+     */
+    public static ResponseEntity<byte[]> pdf(byte[] pdf, String filename) {
+        String safe = (filename == null ? "" : filename).replaceAll("[^A-Za-z0-9._-]", "-").replaceAll("^[.-]+", "");
+        if (safe.isBlank()) safe = "document";
+        if (!safe.toLowerCase().endsWith(".pdf")) safe += ".pdf";
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_PDF)
+            .cacheControl(CacheControl.noStore())
+            .header("X-Content-Type-Options", "nosniff")
+            .header("Content-Disposition", "attachment; filename=\"" + safe + "\"")
+            .body(pdf);
+    }
 }
