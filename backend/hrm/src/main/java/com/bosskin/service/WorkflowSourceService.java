@@ -30,6 +30,7 @@ public class WorkflowSourceService {
     private final WorkLocationRepository locations;
     private final EmployeeRepository employeeRepository;
     private final DeptScopeService deptScopeService;
+    private final CompanyRepository companyRepository;
 
     /** id → tên, theo tên tăng dần; nguồn lạ → rỗng. */
     public Map<Long, String> load(Long companyId, String source) {
@@ -41,7 +42,12 @@ public class WorkflowSourceService {
             case "LEAVE_TYPE" -> leaveTypes.findByCompanyIdAndDeletedFalseOrderByNameAsc(companyId).stream()
                 .filter(t -> t.isActive()).forEach(t -> out.put(t.getId(), t.getName()));
             case "WORK_SHIFT" -> shifts.findByCompanyIdAndActiveTrue(companyId).forEach(s -> out.put(s.getId(), s.getName()));
-            case "WORK_LOCATION" -> locations.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(companyId).forEach(l -> out.put(l.getId(), l.getName()));
+            case "WORK_LOCATION" -> {
+                // Công ty tắt "Quản lý địa điểm" thì danh mục không còn dùng được
+                if (companyRepository.findById(companyId).map(com.bosskin.core.HrmCompany::workLocationsActive).orElse(false)) {
+                    locations.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(companyId).forEach(l -> out.put(l.getId(), l.getName()));
+                }
+            }
             default -> { }
         }
         return sortByName(out);
