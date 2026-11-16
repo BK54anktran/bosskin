@@ -10,6 +10,7 @@ import '../../../data/repositories/payroll_repository.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin/core/utils/payroll_text_utils.dart';
+import '../../widgets/document_widgets.dart' show downloadDocument;
 import '../../widgets/payslip_tax_info.dart';
 
 NumberFormat get _currFmt2 => moneyNumberFormat();
@@ -259,6 +260,13 @@ class _SelfPayslipDialog extends StatelessWidget {
                   color: p.netSalary < 0 ? AppTheme.error : AppTheme.secondary),
               if (AuthService.instance.currentUser?.hasFeature('PAY_TAX_INS') ?? true) PayslipTaxInfo(payroll: p),
               const SizedBox(height: 16),
+              Center(
+                child: OutlinedButton.icon(
+                  onPressed: () => downloadDocument(context, () => PayrollRepository().selfPayslipPdfLink(p.id)),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                  label: Text(s.downloadPdf),
+                ),
+              ),
               TextButton(onPressed: () => Navigator.pop(context), child: Text(s.close)),
             ],
           ),

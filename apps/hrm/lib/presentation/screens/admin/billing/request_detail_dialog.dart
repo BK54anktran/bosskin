@@ -361,7 +361,7 @@ class _RequestDetailDialogState extends State<RequestDetailDialog> {
                     child: Text(s.close)),
               OutlinedButton(onPressed: _print, child: Text(s.billingPrint)),
               OutlinedButton(
-                  onPressed: _downloadPdf, child: Text(s.billingDownloadPdf)),
+                  onPressed: _downloadPdf, child: Text(s.downloadPdf)),
               if (isDraft)
                 OutlinedButton(
                     onPressed: _busy ? null : _edit,

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/labor_contract.dart';
+import '../models/employee_document.dart' show DocumentLink;
 import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Bước L — /contracts: hợp đồng, phụ lục, cần gia hạn, xuất / nhập Excel.
@@ -50,4 +51,10 @@ class ContractRepository {
 
   Future<void> importExcel(List<int> bytes, String filename) => _api.dio.post('/contracts/import',
       data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: filename)}));
+
+  /// Link tải bản tóm tắt hợp đồng PDF (PDF được đệm ở kho tệp).
+  Future<DocumentLink> pdfLink(int id) async {
+    final r = await _api.dio.get('/contracts/$id/pdf-link');
+    return DocumentLink.fromJson(Map<String, dynamic>.from(r.data as Map));
+  }
 }

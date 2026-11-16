@@ -225,3 +225,11 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-16 | checkin-khong-co-vi-tri | Check-in / Check-out | phone 390×844 | Thông báo khi không lấy được vị trí (câu mới) | [checkin-khong-co-vi-tri-phone.webp](2026-11-16-checkin-khong-co-vi-tri/checkin-khong-co-vi-tri-phone.webp) |
 | 2026-11-16 | de-nghi-thanh-toan-tai-pdf | Admin > Đề nghị thanh toán > chi tiết phiếu | desktop 1280×800 | Nút Tải PDF cạnh nút In (desktop 1280×800 và điện thoại 390×844) | [adm2_1280.webp](2026-11-16-de-nghi-thanh-toan-tai-pdf/adm2_1280.webp) |
 | 2026-11-16 | de-nghi-thanh-toan-tai-pdf | Admin > Đề nghị thanh toán > chi tiết phiếu | phone 390×844 | Nút Tải PDF cạnh nút In (desktop 1280×800 và điện thoại 390×844) | [adm2_390.webp](2026-11-16-de-nghi-thanh-toan-tai-pdf/adm2_390.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Bảng công | desktop 1280×800 | Nút Tải PDF ở thanh công cụ (desktop) và menu ⋮ (điện thoại) khi xem theo tháng | [at2.webp](2026-11-16-tai-pdf-cac-man/at2.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Bảng công | phone 390×844 | Nút Tải PDF ở thanh công cụ (desktop) và menu ⋮ (điện thoại) khi xem theo tháng | [at_m2.webp](2026-11-16-tai-pdf-cac-man/at_m2.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương của tôi | desktop 1280×800 | Nút Tải PDF trong hộp chi tiết phiếu lương | [sp_d2.webp](2026-11-16-tai-pdf-cac-man/sp_d2.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương của tôi | phone 390×844 | Nút Tải PDF trong hộp chi tiết phiếu lương | [sp_m.webp](2026-11-16-tai-pdf-cac-man/sp_m.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương (HR) | desktop 1280×800 | Nút Tải PDF cạnh Xuất phiếu lương | [hr_pay_d.webp](2026-11-16-tai-pdf-cac-man/hr_pay_d.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Phiếu lương (HR) | phone 390×844 | Nút Tải PDF cạnh Xuất phiếu lương | [hr_pay_m.webp](2026-11-16-tai-pdf-cac-man/hr_pay_m.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Hợp đồng lao động | desktop 1280×800 | Nút Tải PDF trong hộp chi tiết hợp đồng | [ct_d.webp](2026-11-16-tai-pdf-cac-man/ct_d.webp) |
+| 2026-11-16 | tai-pdf-cac-man | Hợp đồng lao động | phone 390×844 | Nút Tải PDF trong hộp chi tiết hợp đồng | [ct_m.webp](2026-11-16-tai-pdf-cac-man/ct_m.webp) |
