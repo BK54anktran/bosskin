@@ -48,4 +48,10 @@ class BillingRepository {
     final r = await dio.get('/billing/requests/$id/print', options: Options(responseType: ResponseType.bytes, headers: {'Accept': 'text/html'}));
     return Uint8List.fromList((r.data as List).cast<int>());
   }
+
+  /// Tệp PDF của phiếu (dựng ở máy chủ), để tải về luôn.
+  Future<Uint8List> pdf(int id) async {
+    final r = await dio.get('/billing/requests/$id/pdf', options: Options(responseType: ResponseType.bytes, headers: {'Accept': 'application/pdf'}));
+    return Uint8List.fromList((r.data as List).cast<int>());
+  }
 }

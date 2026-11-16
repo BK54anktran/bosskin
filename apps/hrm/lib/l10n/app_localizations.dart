@@ -16214,8 +16214,14 @@ abstract class AppLocalizations {
   /// No description provided for @billingPrint.
   ///
   /// In vi, this message translates to:
-  /// **'In / Lưu PDF'**
+  /// **'In'**
   String get billingPrint;
+
+  /// No description provided for @billingDownloadPdf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải PDF'**
+  String get billingDownloadPdf;
 
   /// No description provided for @billingEditRequest.
   ///

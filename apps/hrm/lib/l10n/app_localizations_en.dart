@@ -8802,7 +8802,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billingCancelRequest => 'Cancel request';
 
   @override
-  String get billingPrint => 'Print / Save PDF';
+  String get billingPrint => 'Print';
+
+  @override
+  String get billingDownloadPdf => 'Download PDF';
 
   @override
   String get billingEditRequest => 'Edit request';

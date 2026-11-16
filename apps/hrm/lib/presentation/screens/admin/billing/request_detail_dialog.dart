@@ -2,6 +2,7 @@ import 'package:bosskin/data/repositories/billing_repository.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
 import 'package:bosskin_core/core/utils/html_viewer_utils.dart';
 import 'package:bosskin_core/core/utils/text_utils.dart' show formatMoney;
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
@@ -167,6 +168,18 @@ class _RequestDetailDialogState extends State<RequestDetailDialog> {
       final bytes = await widget.repo.printHtml(widget.id);
       await openHtmlInNewTab(
           bytes, 'de-nghi-thanh-toan-${_r?['number'] ?? widget.id}.html');
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(serverMsg(e))));
+    }
+  }
+
+  Future<void> _downloadPdf() async {
+    try {
+      final bytes = await widget.repo.pdf(widget.id);
+      await saveFileToDevice(
+          bytes, '${_r?['number'] ?? 'de-nghi-thanh-toan-nhap'}.pdf');
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context)
@@ -346,6 +359,8 @@ class _RequestDetailDialogState extends State<RequestDetailDialog> {
                     onPressed: () => Navigator.pop(context),
                     child: Text(s.close)),
               OutlinedButton(onPressed: _print, child: Text(s.billingPrint)),
+              OutlinedButton(
+                  onPressed: _downloadPdf, child: Text(s.billingDownloadPdf)),
               if (isDraft)
                 OutlinedButton(
                     onPressed: _busy ? null : _edit,
