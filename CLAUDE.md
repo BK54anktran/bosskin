@@ -106,6 +106,7 @@
 - Claude khởi động bằng cách chạy `dev\start.cmd` trên máy Windows của chủ dự án (điều khiển máy tính),
   theo dõi qua `dev/logs/*.log` (đọc được từ thư mục repo), báo URL khi sẵn sàng, tự xử lý lỗi khởi động
   (đọc log → sửa code/config → khởi động lại), và dừng bằng `dev\stop.cmd` khi xong hoặc khi được yêu cầu.
+- **Jar lắp ráp cũ (phát hiện 16/11/2026):** `mvn package` KHÔNG dựng lại `backend/app/target/bosskin-1.0.0.jar` khi chỉ core / hrm đổi (module app không có mã nguồn, jar cũ coi như còn mới → md5 giữ nguyên, backend chạy bản cũ, endpoint mới trả 404 rỗng). `dev/start.ps1` nay xoá jar này trước khi đóng gói; chạy tay thì dùng `mvn -DskipTests clean package -pl app -am` hoặc xoá jar trước.
 - Trước khi khởi động lại sau khi sửa code backend: `dev\stop.cmd backend` rồi `dev\start.cmd backend`.
   Frontend chạy nền nên không có hot reload: sửa Dart xong thì `dev\stop.cmd frontend` rồi `dev\start.cmd frontend`.
 
