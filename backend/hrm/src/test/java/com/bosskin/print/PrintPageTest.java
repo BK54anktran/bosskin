@@ -46,7 +46,7 @@ class PrintPageTest {
         String html = page().title("Tiêu đề").subtitle("Phụ đề").meta(line("Số: ", Span.b("DN-1"))).section("Mục")
             .block(BlockStyle.PAID, line("a"), line("b")).table(t).totals(List.of(Total.grand("Tổng", "1.000")))
             .words("Bằng chữ", "Một nghìn đồng").footer("Chân").render();
-        assertThat(html).contains("<h1>Tiêu đề</h1>", "<p>Phụ đề</p>", "Số: <b>DN-1</b>", "<h2>Mục</h2>", "<div class=\"kv paid\">a<br>b</div>",
+        assertThat(html).contains("<h1>Tiêu đề</h1>", "<p>Phụ đề</p>", "Số: <b>DN-1</b>", "<h2>Mục</h2>", "<div class=\"kv paid\">a<br/>b</div>",
             "<th class=\"w1\">STT</th>", "<th>Tên</th>", "<th class=\"w3\">Tiền</th>", "<td class=\"c\">1</td>", "<td>A</td>",
             "<td class=\"r\"><b>1.000</b></td>", "<tr class=\"grand\">", "Bằng chữ: <b>Một nghìn đồng</b>", "<div class=\"foot\"><span>Chân</span></div>");
         assertThat(html.indexOf("<h1>")).isLessThan(html.indexOf("<h2>"));
