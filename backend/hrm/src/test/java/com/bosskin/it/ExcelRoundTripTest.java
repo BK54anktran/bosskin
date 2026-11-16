@@ -659,7 +659,7 @@ class ExcelRoundTripTest extends IntegrationTest {
         var c = fixture.standardCompany();
         // Xuất chung mặc định lấy phân ca của tháng hiện tại → xếp ca vào ngày 1 của tháng này
         LocalDate day = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).withDayOfMonth(1);
-        jdbc.update("UPDATE companies SET shift_location_enabled = 1 WHERE id = ?", c.id);
+        jdbc.update("UPDATE companies SET work_locations_enabled = 1, shift_location_enabled = 1 WHERE id = ?", c.id);
         long a = api.post(c.adminToken, "/api/v1/work-locations", Map.of("code", "KHOA", "name", "Kho A", "type", "WAREHOUSE")).expectOk().id();
         api.post(c.adminToken, "/api/v1/work-locations", Map.of("code", "KHOB", "name", "Kho B", "type", "WAREHOUSE")).expectOk();
         long assignId = api.post(c.adminToken, "/api/v1/shifts/assignments", Map.of("employeeId", c.emp(6).id(),
