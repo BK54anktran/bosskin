@@ -2,10 +2,13 @@ package com.bosskin.print;
 
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FontStyle;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import org.apache.pdfbox.io.MemoryUsageSetting;
+import org.apache.pdfbox.multipdf.PDFMergerUtility;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 
 /**
  * Tạo tệp PDF từ phiếu in của khung in chung — dùng chung cho mọi module (API trả {@link PrintResponse#pdf}).
@@ -34,6 +37,21 @@ public final class PrintPdf {
             return out.toByteArray();
         } catch (IOException | RuntimeException ex) {
             throw new IllegalStateException("pdf_render_failed", ex);
+        }
+    }
+
+    /** Nhiều phiếu trong MỘT tệp PDF (mỗi phiếu bắt đầu ở trang mới); danh sách rỗng → {@link IllegalArgumentException}. */
+    public static byte[] renderAll(List<PrintPage> pages) {
+        if (pages.isEmpty()) throw new IllegalArgumentException("no pages");
+        if (pages.size() == 1) return render(pages.get(0));
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream(64 * 1024 * pages.size())) {
+            PDFMergerUtility merger = new PDFMergerUtility();
+            merger.setDestinationStream(out);
+            for (PrintPage p : pages) merger.addSource(new java.io.ByteArrayInputStream(render(p)));
+            merger.mergeDocuments(MemoryUsageSetting.setupMainMemoryOnly());
+            return out.toByteArray();
+        } catch (IOException ex) {
+            throw new IllegalStateException("pdf_merge_failed", ex);
         }
     }
 

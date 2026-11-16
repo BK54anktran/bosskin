@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-63 controller, 475 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+63 controller, 481 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -32,11 +32,11 @@
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
 | [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
-| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 28 |
+| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 30 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
 | [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
-| [ContractController](#contractcontroller) | `/api/v1/contracts` | 15 |
+| [ContractController](#contractcontroller) | `/api/v1/contracts` | 16 |
 | [DashboardController](#dashboardcontroller) | `/api/v1/dashboard` | 5 |
 | [DependentController](#dependentcontroller) | `/api/v1/dependents` | 5 |
 | [DocumentController](#documentcontroller) | `/` | 18 |
@@ -50,7 +50,7 @@
 | [KpiController](#kpicontroller) | `/api/v1/kpi` | 19 |
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
-| [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 10 |
+| [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 13 |
 | [PieceController](#piececontroller) | `/api/v1/piece` | 14 |
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 11 |
 | [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
@@ -413,6 +413,8 @@
 | POST | `/api/v1/attendances/self/check-out` | ATTENDANCE_SELF | `selfCheckOut` |
 | POST | `/api/v1/attendances/check-out` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `checkOut` |
 | GET | `/api/v1/attendances/export-timesheet` | ATTENDANCE_VIEW | `exportTimesheetExcel` |
+| GET | `/api/v1/attendances/timesheet-pdf` | ATTENDANCE_VIEW | `timesheetPdf` |
+| GET | `/api/v1/attendances/self/timesheet-pdf` | ATTENDANCE_SELF | `selfTimesheetPdf` |
 | GET | `/api/v1/attendances/export-day-view` | ATTENDANCE_VIEW | `exportDayView` |
 | GET | `/api/v1/attendances/export` | ATTENDANCE_VIEW | `exportExcel` |
 | POST | `/api/v1/attendances/preview-import` | ATTENDANCE_VIEW | `previewImport` |
@@ -467,6 +469,7 @@
 | POST | `/api/v1/contracts/preview-import` | CONTRACT_VIEW, CONTRACT_EDIT | `previewImport` |
 | POST | `/api/v1/contracts/import` | CONTRACT_VIEW, CONTRACT_EDIT | `importExcel` |
 | GET | `/api/v1/contracts/{id}` | CONTRACT_VIEW | `get` |
+| GET | `/api/v1/contracts/{id}/pdf` | CONTRACT_VIEW | `pdf` |
 | POST | `/api/v1/contracts` | CONTRACT_VIEW, CONTRACT_EDIT | `create` |
 | PUT | `/api/v1/contracts/{id}` | CONTRACT_VIEW, CONTRACT_EDIT | `update` |
 | POST | `/api/v1/contracts/{id}/activate` | CONTRACT_VIEW, CONTRACT_EDIT | `activate` |
@@ -684,6 +687,8 @@
 |---|---|---|---|
 | GET | `/api/v1/payrolls` | PAYROLL_VIEW | `getByMonth` |
 | GET | `/api/v1/payrolls/export-payslips` | PAYROLL_VIEW | `exportPayslips` |
+| GET | `/api/v1/payrolls/payslips-pdf` | PAYROLL_VIEW | `payslipsPdf` |
+| GET | `/api/v1/payrolls/{id}/pdf` | PAYROLL_VIEW | `payslipPdf` |
 | POST | `/api/v1/payrolls/generate` | PAYROLL_CREATE, PAYROLL_VIEW | `generate` |
 | PATCH | `/api/v1/payrolls/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `patchDraft` |
 | POST | `/api/v1/payrolls/{id}/approve` | PAYROLL_APPROVE, PAYROLL_VIEW | `approve` |
@@ -692,6 +697,7 @@
 | POST | `/api/v1/payrolls/{id}/recalculate` | PAYROLL_CREATE, PAYROLL_VIEW | `recalculate` |
 | GET | `/api/v1/payrolls/by-employee/{employeeId}` | PAYROLL_VIEW | `getByEmployee` |
 | GET | `/api/v1/payrolls/self` | ATTENDANCE_SELF | `getSelf` |
+| GET | `/api/v1/payrolls/self/{id}/pdf` | ATTENDANCE_SELF | `selfPayslipPdf` |
 
 ## PieceController
 

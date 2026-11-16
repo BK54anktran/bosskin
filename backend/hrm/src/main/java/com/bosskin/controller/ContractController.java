@@ -51,6 +51,7 @@ import java.util.Map;
 public class ContractController {
 
     private final ContractService service;
+    private final com.bosskin.service.ContractPdfService pdfService;
     private final ExcelI18n excelI18n;
 
     private static final List<ExcelColumn<ContractDTO.Response>> EXPORT_COLUMNS = List.of(
@@ -163,6 +164,13 @@ public class ContractController {
     public ResponseEntity<ContractDTO.Response> get(@AuthenticationPrincipal User user, @PathVariable Long id) {
         require(user, "CONTRACT_VIEW");
         return ResponseEntity.ok(service.get(user.getCompanyId(), user.getId(), id));
+    }
+
+    /** Bản tóm tắt hợp đồng dạng PDF (quyền xem hợp đồng + phạm vi phòng ban, như xem chi tiết). */
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> pdf(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        require(user, "CONTRACT_VIEW");
+        return com.bosskin.print.PrintResponse.pdf(pdfService.forUser(user.getCompanyId(), user.getId(), id));
     }
 
     @PostMapping

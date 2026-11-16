@@ -1777,6 +1777,7 @@
   "auditActPayrollRecalculate": "Tính lại lương",
   "auditActPayrollApprove": "Duyệt lương",
   "auditActPayrollPay": "Đánh dấu đã trả lương",
+  "auditActPayrollPdf": "Tải phiếu lương PDF",
   "auditActPayrollDelete": "Xoá bảng lương nháp",
   "auditActRoleCreate": "Tạo vai trò",
   "auditActRoleUpdate": "Sửa vai trò",

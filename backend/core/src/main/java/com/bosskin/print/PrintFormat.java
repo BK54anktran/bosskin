@@ -1,5 +1,8 @@
 package com.bosskin.print;
 
+import com.bosskin.core.CompanyCurrency;
+
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -18,4 +21,15 @@ public final class PrintFormat {
 
     /** dd/MM/yyyy; null → chuỗi rỗng. */
     public static String date(LocalDate d) { return d == null ? "" : DATE.format(d); }
+
+    /** Số có đúng số lẻ của tiền tệ + ký hiệu (VND: "1.234.567 đ", USD: "1,234.50 $"); null → "0". Khớp {@code company_currency_utils.dart}. */
+    public static String money(Locale locale, BigDecimal value, String currencyCode) {
+        CompanyCurrency.Info c = CompanyCurrency.catalog().getOrDefault(currencyCode == null ? CompanyCurrency.DEFAULT : currencyCode,
+            CompanyCurrency.catalog().get(CompanyCurrency.DEFAULT));
+        NumberFormat f = NumberFormat.getNumberInstance(locale);
+        f.setMinimumFractionDigits(c.decimals());
+        f.setMaximumFractionDigits(c.decimals());
+        String suffix = "VND".equals(c.code()) ? "đ" : c.symbol();
+        return f.format(value == null ? BigDecimal.ZERO : value) + " " + suffix;
+    }
 }

@@ -26,6 +26,8 @@ public final class PrintResponse {
      * Tệp PDF tải về (Content-Disposition: attachment). {@code filename} chỉ giữ chữ, số, gạch ngang / dưới / chấm (còn lại thành "-")
      * để không chèn được header; luôn có đuôi .pdf.
      */
+    public static ResponseEntity<byte[]> pdf(PrintFile f) { return pdf(f.bytes(), f.filename()); }
+
     public static ResponseEntity<byte[]> pdf(byte[] pdf, String filename) {
         String safe = (filename == null ? "" : filename).replaceAll("[^A-Za-z0-9._-]", "-").replaceAll("^[.-]+", "");
         if (safe.isBlank()) safe = "document";

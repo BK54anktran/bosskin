@@ -32,6 +32,7 @@ public class PayrollController {
 
     private final PayrollService          payrollService;
     private final PayrollExcelService     payrollExcelService;
+    private final com.bosskin.service.PayslipPdfService payslipPdfService;
     private final PayrollRepository       payrollRepository;
     private final EmployeeRepository      employeeRepository;
     private final DeptScopeService        deptScopeService;
@@ -89,6 +90,29 @@ public class PayrollController {
         return payrollExcelService.exportPayslips(
             user.getCompany().getId(), user.getId(), year, month, ids
         );
+    }
+
+    /** Phiếu lương dạng PDF của nhiều người (theo id hoặc cả tháng), mỗi người một trang; chỉ phiếu trong phạm vi phòng ban được xem. */
+    @GetMapping("/payslips-pdf")
+    public ResponseEntity<byte[]> payslipsPdf(
+        @AuthenticationPrincipal User user,
+        @RequestParam int year,
+        @RequestParam int month,
+        @RequestParam(required = false) List<Long> ids
+    ) {
+        requirePermission(user, "PAYROLL_VIEW");
+        var f = payslipPdfService.forHrMany(user, year, month, ids);
+        audit.log("PAYROLL_PDF").summary(f.filename()).detail(com.bosskin.audit.AuditService.map("year", year, "month", month, "count", ids == null ? null : ids.size())).save();
+        return com.bosskin.print.PrintResponse.pdf(f);
+    }
+
+    /** Phiếu lương PDF của một người (quyền xem lương + phạm vi phòng ban). */
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> payslipPdf(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        requirePermission(user, "PAYROLL_VIEW");
+        var f = payslipPdfService.forHr(user, id);
+        audit.log("PAYROLL_PDF").entity("PAYROLL", id).summary(f.filename()).save();
+        return com.bosskin.print.PrintResponse.pdf(f);
     }
 
     @PostMapping("/generate")
@@ -264,6 +288,17 @@ public class PayrollController {
             .filter(p -> p.getStatus() != Payroll.Status.DRAFT)
             .map(PayrollDTO.Response::from).toList();
         return ResponseEntity.ok(result);
+    }
+
+    /** Nhân viên tải phiếu lương CỦA MÌNH (đã duyệt / chi trả) dạng PDF. */
+    @GetMapping("/self/{id}/pdf")
+    public ResponseEntity<byte[]> selfPayslipPdf(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        requirePermission(user, "ATTENDANCE_SELF");
+        com.bosskin.core.CompanyModules.requireEnabled(user, com.bosskin.core.CompanyModules.PAYROLL);
+        if (user.getEmployeeId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.user.employee_not_linked");
+        }
+        return com.bosskin.print.PrintResponse.pdf(payslipPdfService.forSelf(user, id));
     }
 
     private void requirePermission(User user, String perm) {

@@ -89,6 +89,7 @@ public class AttendanceController {
     private final com.bosskin.audit.AuditService audit;
     private final com.bosskin.service.WorkCalendarService workCalendarService;
     private final AttendancePunchService punch;
+    private final com.bosskin.service.TimesheetPrinter timesheetPrinter;
     private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
 
     private static final ZoneId ATTENDANCE_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -2092,6 +2093,51 @@ public class AttendanceController {
             user.getCompany().getId(), user.getId(),
             employee.getFullName(), employee.getEmployeeCode(), from, to, rows,
             com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(), LocaleContextHolder.getLocale());
+    }
+
+    /** Bảng công một nhân viên dạng PDF (quyền xem công + phạm vi phòng ban, như xuất Excel bảng công). */
+    @GetMapping("/timesheet-pdf")
+    public ResponseEntity<byte[]> timesheetPdf(
+            @AuthenticationPrincipal User user,
+            @RequestParam Long employeeId,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate to) {
+        requirePermission(user, "ATTENDANCE_VIEW");
+        var employee = employeeRepository.findByIdAndCompanyId(employeeId, user.getCompany().getId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        Set<Long> scopeIds = deptScopeService.resolvedScopes(user.getId(), "ATTENDANCE_VIEW");
+        if (scopeIds.contains(-1L)) {
+            if (!employeeId.equals(getSelfEmployee(user).getId()))
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        } else {
+            requireViewScope(user, employee.getDepartment().getId());
+        }
+        return timesheetPdfResponse(employee, from, to);
+    }
+
+    /** Nhân viên tải bảng công CỦA MÌNH dạng PDF. */
+    @GetMapping("/self/timesheet-pdf")
+    public ResponseEntity<byte[]> selfTimesheetPdf(
+            @AuthenticationPrincipal User user,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate to) {
+        requirePermission(user, "ATTENDANCE_SELF");
+        return timesheetPdfResponse(getSelfEmployee(user), from, to);
+    }
+
+    private ResponseEntity<byte[]> timesheetPdfResponse(Employee employee, LocalDate from, LocalDate to) {
+        if (from == null || to == null || to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 92)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.pdf_range_invalid|93");
+        var company = employee.getCompany();
+        List<AttendanceDTO.TimesheetRow> rows = timesheetRowsFor(employee, from, to);
+        if (!com.bosskin.core.HrmCompany.of(company).isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
+        var page = timesheetPrinter.page(employee.getFullName(), employee.getEmployeeCode(),
+            employee.getDepartment() != null ? employee.getDepartment().getName() : null, from, to, rows,
+            com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
+            LocaleContextHolder.getLocale(), com.bosskin.core.CompanyZone.today());
+        return com.bosskin.print.PrintResponse.pdf(com.bosskin.print.PrintPdf.render(page),
+            "bang-cong-" + employee.getEmployeeCode() + "-" + from.format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy"))
+                + "-" + to.format(java.time.format.DateTimeFormatter.ofPattern("ddMMyyyy")));
     }
 
     /** Các dòng bảng công của một NV (giống màn hình / file xuất) — dùng khi xuất và khi so sánh lúc nhập lại. */
