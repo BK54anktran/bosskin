@@ -16535,6 +16535,12 @@ abstract class AppLocalizations {
   /// **'Đổi chính sách đăng nhập'**
   String get auditActCompanyLoginPolicy;
 
+  /// No description provided for @featurePdfExport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải PDF (phiếu lương, hợp đồng, bảng công)'**
+  String get featurePdfExport;
+
   /// No description provided for @featureRememberLogin.
   ///
   /// In vi, this message translates to:

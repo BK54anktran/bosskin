@@ -4279,6 +4279,7 @@
   "companyRememberLoginSwitch": "Let accounts choose to stay signed in longer",
   "auditActRememberLoginSet": "Changed stay-signed-in setting",
   "auditActCompanyLoginPolicy": "Changed sign-in policy",
+  "featurePdfExport": "PDF download (payslips, contracts, timesheets)",
   "featureRememberLogin": "Stay signed in longer (accounts choose 30 / 90 days / forever)",
   "punchDetailSavedLocation": "Saved location",
   "currentLocationLocating": "Locating…",

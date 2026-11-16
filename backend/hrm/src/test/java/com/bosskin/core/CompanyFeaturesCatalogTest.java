@@ -26,7 +26,7 @@ class CompanyFeaturesCatalogTest {
         for (String m : CompanyModules.ALL) {
             assertThat(CompanyFeatures.baseOf(m)).as("gói %s có tính năng gốc", m).isNotNull();
         }
-        assertThat(CompanyFeatures.ALL).hasSize(42);
+        assertThat(CompanyFeatures.ALL).hasSize(43);
     }
 
     @Test

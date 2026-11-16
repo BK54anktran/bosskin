@@ -81,5 +81,6 @@ The monthly payslip list shows base salary, gross pay, net pay, days worked and 
 - **View details** — every line item. A draft payslip can have bonuses / deductions entered manually and then be **recalculated**.
 - Select several payslips (checkbox on the right) to **approve** or **mark as paid** in bulk.
 - **Export payslips** to Excel (includes the employer insurance contribution and total cost columns).
+- **Download PDF** in the payslip details: downloads that person's payslip as a PDF (shown only when the company has the PDF download feature on).
 
 > **Important:** No one can approve, edit or pay their own payslip; someone else must do it. Employees only see a payslip once it has been approved.

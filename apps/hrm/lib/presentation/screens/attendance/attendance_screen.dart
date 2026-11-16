@@ -164,7 +164,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         label: Text(s.exportExcel),
                       ),
                     ),
-                    if (_view != AttView.day)
+                    if (_view != AttView.day && (AuthService.instance.currentUser?.hasFeature('PDF_EXPORT') ?? true))
                       PermissionGuard(
                         permission: 'ATTENDANCE_VIEW',
                         child: Padding(
@@ -195,7 +195,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           ActionMenuItem(icon: Icons.lock_clock_outlined, label: s.periodLockButton,
               onTap: () => showPeriodLockDialog(context)),
         ActionMenuItem(icon: Icons.upload_outlined, label: s.exportExcel, onTap: onExport, loading: _exporting),
-        if (_view != AttView.day)
+        if (_view != AttView.day && (AuthService.instance.currentUser?.hasFeature('PDF_EXPORT') ?? true))
           ActionMenuItem(icon: Icons.picture_as_pdf_outlined, label: s.downloadPdf, onTap: onExportPdf),
         if (canManage)
           ActionMenuItem(icon: Icons.download_outlined, label: s.importExcel, onTap: onImport, loading: _importing),

@@ -70,9 +70,20 @@ public class HrmFeatureModule implements FeatureModule {
         f(RPT_INSURANCE, "REPORT", CompanyModules.REPORT, PAY_DEPENDENT),
         f(DATA_EXCEL, "REPORT", null),
         f(AI_PACK, "UTILITY", null, DATA_EXCEL),
-        f(REMEMBER_LOGIN, "UTILITY", null));
+        f(REMEMBER_LOGIN, "UTILITY", null),
+        f(PDF_EXPORT, "UTILITY", null));
 
     private static final List<FeatureRoutes.Route> ROUTES = List.of(
+        // Tải PDF (phiếu lương, hợp đồng, bảng công): đứng ĐẦU bảng vì khớp theo thứ tự, mục cụ thể trước mục chung.
+        // Quyền gốc (PAYROLL_VIEW, CONTRACT_VIEW, ATTENDANCE_*) vẫn do tính năng gốc quyết: tắt tính năng đó thì quyền bị bỏ.
+        FeatureRoutes.any("/api/v1/payrolls/**/pdf", PDF_EXPORT),
+        FeatureRoutes.any("/api/v1/payrolls/**/pdf-link", PDF_EXPORT),
+        FeatureRoutes.any("/api/v1/payrolls/payslips-pdf", PDF_EXPORT),
+        FeatureRoutes.any("/api/v1/payrolls/payslips-pdf-link", PDF_EXPORT),
+        FeatureRoutes.any("/api/v1/contracts/**/pdf", PDF_EXPORT),
+        FeatureRoutes.any("/api/v1/contracts/**/pdf-link", PDF_EXPORT),
+        FeatureRoutes.any("/api/v1/attendances/**/timesheet-pdf", PDF_EXPORT),
+        FeatureRoutes.any("/api/v1/attendances/**/timesheet-pdf-link", PDF_EXPORT),
         // Chấm công
         FeatureRoutes.any("/api/v1/attendances/recalculate-bands", TIME_BAND),
         FeatureRoutes.any("/api/v1/attendances/self/**", ATT_SELF),
