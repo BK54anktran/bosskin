@@ -441,6 +441,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           Text(s.currencyHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                     ],
                   ),
+                  if (_has('ATT_SHEET'))
                   CollapsibleCard(
                     title: s.companyGroupWorkTime,
                     children: [
@@ -503,6 +504,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ],
                     ],
                   ),
+                  if (_has('ATT_SELF'))
                   CollapsibleCard(
                     title: s.companyGroupPunchMode,
                     children: [
@@ -552,6 +554,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ],
                     ],
                   ),
+                  if (_has('ATT_SELF'))
                   CollapsibleCard(
                     title: s.companyGroupLocationDevice,
                     children: [
@@ -592,6 +595,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ],
                     ],
                   ),
+                  if (_has('ATT_SHEET'))
                   CollapsibleCard(
                     title: s.companySettingAttendanceWindowTitle,
                     children: [
@@ -700,42 +704,6 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ),
                     ],
                   ),
-                  if (_has('WORKFLOW'))
-                  CollapsibleCard(
-                    title: s.wfTitle,
-                    children: [
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _workflowEnabled,
-                        onChanged: (v) => setState(() => _workflowEnabled = v),
-                        title: Text(s.wfSettingEnabled),
-                      ),
-                    ],
-                  ),
-                  if (_canManageKpi)
-                  CollapsibleCard(
-                    title: s.kpiTitle,
-                    children: [
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _kpiEnabled,
-                        onChanged: (v) => setState(() => _kpiEnabled = v),
-                        title: Text(s.kpiSettingEnabled),
-                      ),
-                    ],
-                  ),
-                  if (_canManagePiece)
-                  CollapsibleCard(
-                    title: s.pieceTitle,
-                    children: [
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _pieceEnabled,
-                        onChanged: (v) => setState(() => _pieceEnabled = v),
-                        title: Text(s.pieceSettingEnabled),
-                      ),
-                    ],
-                  ),
                   if (_has('SHIFT_REGISTRATION') || _has('SHIFT_LOCATION'))
                   CollapsibleCard(
                     title: s.companyGroupShiftSchedule,
@@ -774,6 +742,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ),
                     ],
                   ),
+                  if (_has('LEAVE_BASIC'))
                   CollapsibleCard(
                     title: s.companySettingLeaveTitle,
                     children: [
@@ -783,6 +752,91 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: InputDecoration(labelText: s.leaveHoursPerDay),
                           ),
+                    ],
+                  ),
+                  if (_has('PAY_BASIC'))
+                  CollapsibleCard(
+                    title: s.payrollSettings,
+                    children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _standardDaysFromCalendar,
+                            onChanged: (v) => setState(() => _standardDaysFromCalendar = v),
+                            title: Text(s.standardDaysFromCalendar),
+                            subtitle: Text(s.standardDaysFromCalendarHint, style: const TextStyle(fontSize: 12)),
+                          ),
+                          if (!_standardDaysFromCalendar) ...[
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              controller: _standardWorkDaysCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: s.standardWorkDaysLabel,
+                                suffixText: s.daysSuffix,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _cutoffDayCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: s.payrollCutoffDayLabel,
+                              suffixText: s.daysSuffix,
+                              helperText: s.uiPayrollCutoffDayHelper,
+                            ),
+                          ),
+                          if (_has('PAY_TAX_INS')) ...[
+                          const SizedBox(height: 12),
+                          AppDropdown<int>(
+                            value: _minWageRegion,
+                            label: s.minWageRegionLabel,
+                            items: [
+                              for (var r = 1; r <= 4; r++)
+                                DropdownMenuItem(value: r, child: Text(s.minWageRegionOption(r))),
+                            ],
+                            onChanged: (v) => setState(() => _minWageRegion = v ?? 1),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(s.minWageRegionHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          ],
+                          if (_has('PAY_EMPLOYER_COST')) ...[
+                          const SizedBox(height: 16),
+                          Text(s.employerInsuranceTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          Row(children: [
+                            for (final (ctrl, label) in [
+                              (_employerSocialCtrl, s.employerSocialPercent),
+                              (_employerHealthCtrl, s.employerHealthPercent),
+                              (_employerUnemploymentCtrl, s.employerUnemploymentPercent),
+                            ]) ...[
+                              Expanded(
+                                child: TextFormField(
+                                  controller: ctrl,
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  decoration: InputDecoration(labelText: label, suffixText: '%'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                          ]),
+                          const SizedBox(height: 4),
+                          Text(s.employerInsuranceHelper,
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          ],
+                    ],
+                  ),
+                  if (_canManagePiece)
+                  CollapsibleCard(
+                    title: s.pieceTitle,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _pieceEnabled,
+                        onChanged: (v) => setState(() => _pieceEnabled = v),
+                        title: Text(s.pieceSettingEnabled),
+                      ),
                     ],
                   ),
                   if (_has('HR_MANAGER_APPROVAL') || _has('HR_CONTRACT_ALERT'))
@@ -817,74 +871,28 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ],
                     ],
                   ),
+                  if (_has('WORKFLOW'))
                   CollapsibleCard(
-                    title: s.payrollSettings,
+                    title: s.wfTitle,
                     children: [
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _standardDaysFromCalendar,
-                            onChanged: (v) => setState(() => _standardDaysFromCalendar = v),
-                            title: Text(s.standardDaysFromCalendar),
-                            subtitle: Text(s.standardDaysFromCalendarHint, style: const TextStyle(fontSize: 12)),
-                          ),
-                          if (!_standardDaysFromCalendar) ...[
-                            const SizedBox(height: 8),
-                            TextFormField(
-                              controller: _standardWorkDaysCtrl,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: s.standardWorkDaysLabel,
-                                suffixText: s.daysSuffix,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            controller: _cutoffDayCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText: s.payrollCutoffDayLabel,
-                              suffixText: s.daysSuffix,
-                              helperText: s.uiPayrollCutoffDayHelper,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          AppDropdown<int>(
-                            value: _minWageRegion,
-                            label: s.minWageRegionLabel,
-                            items: [
-                              for (var r = 1; r <= 4; r++)
-                                DropdownMenuItem(value: r, child: Text(s.minWageRegionOption(r))),
-                            ],
-                            onChanged: (v) => setState(() => _minWageRegion = v ?? 1),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(s.minWageRegionHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                          if (_has('PAY_EMPLOYER_COST')) ...[
-                          const SizedBox(height: 16),
-                          Text(s.employerInsuranceTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 8),
-                          Row(children: [
-                            for (final (ctrl, label) in [
-                              (_employerSocialCtrl, s.employerSocialPercent),
-                              (_employerHealthCtrl, s.employerHealthPercent),
-                              (_employerUnemploymentCtrl, s.employerUnemploymentPercent),
-                            ]) ...[
-                              Expanded(
-                                child: TextFormField(
-                                  controller: ctrl,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  decoration: InputDecoration(labelText: label, suffixText: '%'),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
-                          ]),
-                          const SizedBox(height: 4),
-                          Text(s.employerInsuranceHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                          ],
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _workflowEnabled,
+                        onChanged: (v) => setState(() => _workflowEnabled = v),
+                        title: Text(s.wfSettingEnabled),
+                      ),
+                    ],
+                  ),
+                  if (_canManageKpi)
+                  CollapsibleCard(
+                    title: s.kpiTitle,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _kpiEnabled,
+                        onChanged: (v) => setState(() => _kpiEnabled = v),
+                        title: Text(s.kpiSettingEnabled),
+                      ),
                     ],
                   ),
                   if (AuthService.instance.currentUser?.can('COMPANY_SETTING_MANAGE') ?? false)
