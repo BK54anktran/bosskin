@@ -3,7 +3,6 @@ package com.bosskin.service;
 import com.bosskin.entity.Employee;
 import com.bosskin.entity.Payroll;
 import com.bosskin.i18n.AppText;
-import com.bosskin.print.PrintAssets;
 import com.bosskin.print.PrintFormat;
 import com.bosskin.print.PrintPage;
 import com.bosskin.print.PrintPage.Align;
@@ -37,9 +36,8 @@ public class PayslipPrinter {
         Employee emp = p.getEmployee();
         String cur = emp.getCompany() != null ? emp.getCompany().getCurrencyCode() : null;
         PrintPage page = PrintPage.create(locale, t(locale, "payslip.print.title") + " " + p.getMonth() + "/" + p.getYear() + " - " + emp.getFullName())
-            .logo(PrintAssets.logoDataUri())
             .title(t(locale, "payslip.print.title"))
-            .subtitle(period(p, locale))
+            .subtitle(companyLine(emp) + period(p, locale))
             .meta(line(t(locale, "payslip.print.code") + ": ", Span.b(nz(emp.getEmployeeCode()))))
             .meta(line(t(locale, "payslip.print.status." + p.getStatus().name())));
         if (p.getStatus() == Payroll.Status.DRAFT) page.stamp(t(locale, "payslip.print.status.DRAFT"));
@@ -131,7 +129,12 @@ public class PayslipPrinter {
             List<Span>[] arr = ref.toArray(new List[0]);
             page.block(BlockStyle.NORMAL, arr);
         }
-        return page.footer(t(locale, "payslip.print.footer", PrintFormat.date(printedOn)));
+        return page.footer(t(locale, "payslip.print.footer", PrintFormat.date(printedOn)) + " " + AppText.msgIn(locale, "print.poweredBy"));
+    }
+
+    /** Phiếu thuộc về công ty: đầu phiếu ghi tên công ty (không logo / thông tin BossKin — chỉ một dòng ngắn ở chân trang). */
+    private static String companyLine(Employee emp) {
+        return emp.getCompany() != null && emp.getCompany().getName() != null ? emp.getCompany().getName() + " · " : "";
     }
 
     private PrintPage.Table amountTable(Locale locale) {

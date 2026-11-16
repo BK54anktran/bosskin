@@ -55,7 +55,7 @@ class TimesheetPrinterTest {
 
     @Test
     void monthlyTimesheetHasRowsAndSummary() throws Exception {
-        byte[] pdf = PrintPdf.render(printer().page("Phạm Văn <B>", "TH00002", "Sản xuất", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30),
+        byte[] pdf = PrintPdf.render(printer().page("Công ty XYZ", "Phạm Văn <B>", "TH00002", "Sản xuất", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30),
             rows(30), false, true, Locale.forLanguageTag("vi"), LocalDate.of(2026, 11, 30)));
         String txt = text(pdf);
         assertThat(txt).contains("BẢNG CÔNG CÁ NHÂN", "TH00002", "Phạm Văn <B>", "01/11/2026 – 30/11/2026", "07:55", "17:05", "08:00-17:00",
@@ -65,7 +65,7 @@ class TimesheetPrinterTest {
 
     @Test
     void englishLabels() throws Exception {
-        String txt = text(PrintPdf.render(printer().page("A B", "X1", null, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 3),
+        String txt = text(PrintPdf.render(printer().page("XYZ Ltd", "A B", "X1", null, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 3),
             rows(3), true, true, Locale.forLanguageTag("en"), LocalDate.of(2026, 11, 3))));
         assertThat(txt).contains("PERSONAL TIMESHEET", "Total hours worked", "Night");
     }
