@@ -2565,6 +2565,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModulePayroll => 'Payroll';
 
   @override
+  String get excelModuleLeaveRequest => 'Leave requests';
+
+  @override
+  String get excelModuleAttendanceRequest => 'Attendance requests';
+
+  @override
+  String get excelModuleTimeclockPunch => 'Time clock punches';
+
+  @override
   String get excelModuleAttendance => 'Attendance';
 
   @override
@@ -5967,6 +5976,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureGroupUtility => 'AI & utilities';
+
+  @override
+  String get excelGroupCore => 'People & system';
+
+  @override
+  String get excelGroupKpiFlow => 'KPI & workflows';
 
   @override
   String get featureGroupReport => 'Reports & data';

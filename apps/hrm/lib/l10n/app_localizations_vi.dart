@@ -2565,6 +2565,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModulePayroll => 'Bảng lương';
 
   @override
+  String get excelModuleLeaveRequest => 'Đơn nghỉ phép';
+
+  @override
+  String get excelModuleAttendanceRequest => 'Đơn sửa công';
+
+  @override
+  String get excelModuleTimeclockPunch => 'Lượt quẹt máy chấm công';
+
+  @override
   String get excelModuleAttendance => 'Chấm công';
 
   @override
@@ -5949,6 +5958,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get featureGroupUtility => 'AI & tiện ích';
+
+  @override
+  String get excelGroupCore => 'Nhân sự & hệ thống';
+
+  @override
+  String get excelGroupKpiFlow => 'KPI & quy trình';
 
   @override
   String get featureGroupReport => 'Báo cáo & dữ liệu';

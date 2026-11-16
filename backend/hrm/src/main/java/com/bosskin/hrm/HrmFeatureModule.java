@@ -252,6 +252,9 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("leave_type", "LEAVE_TYPE_VIEW", "LEAVE_TYPE_MANAGE", CompanyFeatures.LEAVE_BASIC),
             new ExcelType("leave_grant", "LEAVE_VIEW", "LEAVE_GRANT_MANUAL", CompanyFeatures.LEAVE_BALANCE),
             new ExcelType("payroll", "PAYROLL_VIEW", null, CompanyFeatures.PAY_BASIC),
+            new ExcelType("leave_request", "LEAVE_VIEW", null, CompanyFeatures.LEAVE_BASIC),
+            new ExcelType("attendance_request", "ATTENDANCE_VIEW", null, CompanyFeatures.ATT_REQUEST),
+            new ExcelType("timeclock_punch", "TIMECLOCK_VIEW", null, CompanyFeatures.TIMECLOCK),
             new ExcelType("salary_grade", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_BASIC),
             new ExcelType("salary_formula", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA),
             new ExcelType("formula_variable", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA)

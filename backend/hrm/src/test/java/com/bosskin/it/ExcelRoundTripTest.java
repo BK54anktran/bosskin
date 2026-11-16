@@ -1898,4 +1898,35 @@ class ExcelRoundTripTest extends IntegrationTest {
         doImport(c, "/api/v1/excel/import", del);
         assertThat(one("SELECT COUNT(*) FROM salary_grade_band_rates r JOIN salary_grades g ON g.id = r.salary_grade_id WHERE g.company_id = ?", c.id)).isEqualTo("0");
     }
+
+    @Test
+    @DisplayName("Xuất đơn nghỉ phép / đơn sửa công / lượt quẹt máy chấm công: có trong meta, xuất được, đơn nghỉ vừa tạo nằm trong file")
+    void requestExports() throws Exception {
+        var c = fixture.standardCompany();
+        var staff = c.emp(7);
+        c.grantLeaveDays(staff, "PN", 5);
+        api.post(c.tokenOf(staff), "/api/v1/leaves/requests", Map.of("leaveTypeId", c.leaveTypes.get("PN"), "mode", "DAY_RANGE",
+            "fromDate", "2026-11-10", "toDate", "2026-11-10", "reason", "Việc riêng")).expectOk();
+
+        JsonNode meta = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body();
+        for (String t : List.of("leave_request", "attendance_request", "timeclock_punch")) {
+            assertThat(meta.has(t)).as("meta có loại " + t).isTrue();
+        }
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "vi")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("types", List.of("leave_request", "attendance_request", "timeclock_punch")))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).isEqualTo(200);
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(r.getContentAsByteArray()))) {
+            assertThat(wb.getNumberOfSheets()).isGreaterThanOrEqualTo(3);
+            var sheet = wb.getSheet("Đơn nghỉ phép");
+            assertThat(sheet).as("sheet đơn nghỉ phép").isNotNull();
+            boolean found = false;
+            for (var row : sheet) {
+                for (var cell : row) if (cell.toString().equals(staff.code())) found = true;
+            }
+            assertThat(found).as("mã nhân viên tạo đơn nằm trong file").isTrue();
+        }
+    }
 }
