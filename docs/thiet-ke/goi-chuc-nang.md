@@ -96,7 +96,7 @@ ATT_OT / ATT_POLICY (là cài đặt trong ATT_SHEET), LEAVE_HOURLY (gộp LEAVE
 - Chặn API tập trung: `FeatureRoutes` (đường dẫn → tính năng) + `FeatureRouteInterceptor` → 403 `error.company.feature_disabled`; không rải kiểm tra vào từng endpoint.
 - Quyền: `User.getPermissions()` bỏ mã quyền gắn riêng với tính năng tắt; quyền chung thuộc tính năng gốc của gói.
 - Tương thích: đăng nhập / làm mới token trả cả `features` và `modules` (app đã cài chỉ đọc `modules`); `PUT /admin/companies/{id}` nhận `features` hoặc `modules`.
-- App: `AuthUser.hasFeature`, `routeFeature` (nav_access), hộp "Sửa công ty" chia nhóm có tự bật / tắt theo "cần", Cài đặt công ty ẩn mục của tính năng tắt,
+- App: `AuthUser.hasFeature`, `routeFeature` (nav_access), hộp "Sửa công ty" chia 9 nhóm (Chấm công, Ca làm & lịch, Nghỉ phép, Tính lương, Hợp đồng & tài liệu, Tổ chức & hiệu suất, Quy trình & phê duyệt, Báo cáo & dữ liệu, AI & tiện ích; 16/11/2026, nhóm chỉ để hiển thị, không lưu DB) gấp / mở có đếm x/y và ô tìm kiếm không dấu, tự bật / tắt theo "cần", Cài đặt công ty ẩn mục của tính năng tắt,
   app tự lấy lại tính năng khi mở và khi API trả 403 `feature_disabled`. Menu đã tự ẩn tiêu đề nhóm khi mọi mục con ẩn.
 - Thay đổi hành vi so với V24 (đã chấp nhận): báo cáo bảo hiểm / người phụ thuộc (`RPT_INSURANCE`) nay cần `PAY_DEPENDENT`; công ty đã tắt gói Tính lương nên tự tắt hai báo cáo đó.
 

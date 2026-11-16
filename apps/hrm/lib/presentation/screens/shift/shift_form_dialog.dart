@@ -1,5 +1,6 @@
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
 
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
@@ -290,7 +291,9 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
                   ),
                   const SizedBox(height: 16),
 
-                  SegmentedButton<bool>(
+                  // Ca đặc biệt (linh hoạt) cần tính năng SHIFT_ADVANCED; ca đang là linh hoạt vẫn hiện để sửa
+                  if (_flexible || (AuthService.instance.currentUser?.hasFeature('SHIFT_ADVANCED') ?? true))
+                    SegmentedButton<bool>(
                     segments: [
                       ButtonSegment(value: false, label: Text(s.shiftTypeFixed), icon: const Icon(Icons.schedule, size: 16)),
                       ButtonSegment(value: true, label: Text(s.shiftTypeFlexible), icon: const Icon(Icons.timelapse, size: 16)),

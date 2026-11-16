@@ -8,6 +8,8 @@ import 'package:bosskin_core/core/utils/company_identity_utils.dart';
 import 'package:bosskin_core/core/utils/app_module_utils.dart';
 import 'package:bosskin/core/utils/company_feature_utils.dart';
 import 'package:flutter/material.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
@@ -389,6 +391,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     DateTime? trialExpires = DateTime.tryParse(company['trialExpiresAt'] as String? ?? '');
     DateTime? activeUntil = DateTime.tryParse(company['activeUntil'] as String? ?? '');
     bool isLoading = false;
+    // Danh sách tính năng: nhóm đang mở + từ khoá tìm (rỗng = chỉ theo nhóm mở)
+    final openFeatureGroups = <String>{};
+    final featureSearchCtrl = TextEditingController();
 
     showInstantDialog(
       context,
@@ -477,26 +482,62 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Text(s.companyFeaturesTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
                     Text(s.companyFeaturesHelper, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    const SizedBox(height: 8),
+                    SearchTextField(
+                      controller: featureSearchCtrl,
+                      hint: s.search,
+                      onChanged: (_) => setS(() {}),
+                      onClear: () => setS(() {}),
+                    ),
                     for (final g in companyFeatureGroups) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12, bottom: 2),
-                        child: Text(companyFeatureGroupLabel(s, g).toUpperCase(),
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6,
-                                color: AppTheme.textMuted)),
-                      ),
-                      for (final f in companyFeaturesOfGroup(g))
-                        CheckboxListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          value: features.contains(f.code),
-                          title: Text(companyFeatureLabel(s, f.code)),
-                          subtitle: f.requires.isNotEmpty
-                              ? Text(s.companyFeatureNeeds(f.requires.map((r) => companyFeatureLabel(s, r)).join(', ')),
-                                  style: const TextStyle(fontSize: 11))
-                              : null,
-                          onChanged: (v) => setS(() => toggleCompanyFeature(features, f.code, v == true)),
-                        ),
+                      Builder(builder: (_) {
+                        final q = foldSearchText(featureSearchCtrl.text.trim());
+                        final all = companyFeaturesOfGroup(g);
+                        final shown = q.isEmpty
+                            ? all
+                            : all.where((f) => foldSearchText(companyFeatureLabel(s, f.code)).contains(q)).toList();
+                        if (shown.isEmpty) return const SizedBox.shrink();
+                        final open = q.isNotEmpty || openFeatureGroups.contains(g);
+                        final on = all.where((f) => features.contains(f.code)).length;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            InkWell(
+                              onTap: q.isNotEmpty
+                                  ? null
+                                  : () => setS(() => open ? openFeatureGroups.remove(g) : openFeatureGroups.add(g)),
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 10, bottom: 4),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(companyFeatureGroupLabel(s, g).toUpperCase(),
+                                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6,
+                                              color: AppTheme.textMuted)),
+                                    ),
+                                    Text('$on/${all.length}', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                                    Icon(open ? Icons.expand_less : Icons.expand_more, size: 18, color: AppTheme.textMuted),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            if (open)
+                              for (final f in shown)
+                                CheckboxListTile(
+                                  dense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  value: features.contains(f.code),
+                                  title: Text(companyFeatureLabel(s, f.code)),
+                                  subtitle: f.requires.isNotEmpty
+                                      ? Text(s.companyFeatureNeeds(f.requires.map((r) => companyFeatureLabel(s, r)).join(', ')),
+                                          style: const TextStyle(fontSize: 11))
+                                      : null,
+                                  onChanged: (v) => setS(() => toggleCompanyFeature(features, f.code, v == true)),
+                                ),
+                          ],
+                        );
+                      }),
                     ],
                     ],
                   ],

@@ -5930,10 +5930,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureGroupAttendance => 'Chấm công';
 
   @override
-  String get featureGroupShift => 'Ca làm';
-
-  @override
-  String get featureGroupCalendar => 'Lịch & ngày lễ';
+  String get featureGroupShift => 'Ca làm & lịch';
 
   @override
   String get featureGroupLeave => 'Nghỉ phép';
@@ -5942,7 +5939,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featureGroupPayroll => 'Tính lương';
 
   @override
-  String get featureGroupHr => 'Nhân sự mở rộng';
+  String get featureGroupContract => 'Hợp đồng & tài liệu';
+
+  @override
+  String get featureGroupOrg => 'Tổ chức & hiệu suất';
+
+  @override
+  String get featureGroupFlow => 'Quy trình & phê duyệt';
+
+  @override
+  String get featureGroupUtility => 'AI & tiện ích';
 
   @override
   String get featureGroupReport => 'Báo cáo & dữ liệu';
@@ -8932,9 +8938,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActCompanyLoginPolicy => 'Đổi chính sách đăng nhập';
-
-  @override
-  String get featureGroupAccount => 'Tài khoản & bảo mật';
 
   @override
   String get featureRememberLogin =>
