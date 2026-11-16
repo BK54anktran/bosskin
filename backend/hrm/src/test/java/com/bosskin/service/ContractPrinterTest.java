@@ -36,9 +36,9 @@ class ContractPrinterTest {
 
     @Test
     void vietnameseSummaryHasTermsAllowancesAppendices() throws Exception {
-        String txt = text(PrintPdf.render(printer.page(contract("Ghi chú"), Locale.forLanguageTag("vi"), "VND", LocalDate.of(2026, 11, 16))));
+        String txt = text(PrintPdf.render(printer.page(contract("Ghi chú"), Locale.forLanguageTag("vi"), "Công ty ABC", "VND", LocalDate.of(2026, 11, 16))));
         assertThat(txt).contains("TÓM TẮT HỢP ĐỒNG LAO ĐỘNG", "HD-<01>", "Hiệu lực", "Lê Thị Hoa", "Xác định thời hạn", "05/01/2026", "31/01/2027",
-            "16.500.000 đ", "Ăn trưa", "730.000 đ", "PL-01", "Tăng lương định kỳ", "không thay thế bản hợp đồng đã ký");
+            "16.500.000 đ", "Ăn trưa", "730.000 đ", "PL-01", "Tăng lương định kỳ", "không thay thế bản hợp đồng đã ký", "Công ty ABC", "Tạo bởi BossKin");
     }
 
     @Test
@@ -48,7 +48,7 @@ class ContractPrinterTest {
         c.setContractType("INDEFINITE");
         c.setAllowances(List.of());
         c.setAppendices(List.of());
-        String txt = text(PrintPdf.render(printer.page(c, Locale.forLanguageTag("en"), "USD", LocalDate.of(2026, 11, 16))));
+        String txt = text(PrintPdf.render(printer.page(c, Locale.forLanguageTag("en"), "ABC Co", "USD", LocalDate.of(2026, 11, 16))));
         assertThat(txt).contains("LABOR CONTRACT SUMMARY", "Indefinite term", "No end date", "16,500,000.00 $", "None");
     }
 }

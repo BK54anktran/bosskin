@@ -2131,7 +2131,7 @@ public class AttendanceController {
         var company = employee.getCompany();
         List<AttendanceDTO.TimesheetRow> rows = timesheetRowsFor(employee, from, to);
         if (!com.bosskin.core.HrmCompany.of(company).isShowPunchLocation()) rows.forEach(AttendanceController::clearPunchLocation);
-        var page = timesheetPrinter.page(employee.getFullName(), employee.getEmployeeCode(),
+        var page = timesheetPrinter.page(company.getName(), employee.getFullName(), employee.getEmployeeCode(),
             employee.getDepartment() != null ? employee.getDepartment().getName() : null, from, to, rows,
             com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
             LocaleContextHolder.getLocale(), com.bosskin.core.CompanyZone.today());

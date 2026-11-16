@@ -2,7 +2,6 @@ package com.bosskin.service;
 
 import com.bosskin.dto.AttendanceDTO.TimesheetRow;
 import com.bosskin.i18n.AppText;
-import com.bosskin.print.PrintAssets;
 import com.bosskin.print.PrintFormat;
 import com.bosskin.print.PrintPage;
 import com.bosskin.print.PrintPage.Align;
@@ -35,13 +34,12 @@ public class TimesheetPrinter {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
     private final ExcelI18n excelI18n;
 
-    public PrintPage page(String employeeName, String employeeCode, String departmentName, LocalDate from, LocalDate to,
+    public PrintPage page(String companyName, String employeeName, String employeeCode, String departmentName, LocalDate from, LocalDate to,
                           List<TimesheetRow> rows, boolean dayNightMode, boolean otEnabled, Locale locale, LocalDate printedOn) {
         String period = PrintFormat.date(from) + " – " + PrintFormat.date(to);
         PrintPage page = PrintPage.create(locale, t(locale, "timesheet.print.title") + " " + employeeCode + " " + period)
-            .logo(PrintAssets.logoDataUri())
             .title(t(locale, "timesheet.print.title"))
-            .subtitle(t(locale, "timesheet.print.period") + ": " + period)
+            .subtitle((companyName == null || companyName.isBlank() ? "" : companyName + " · ") + t(locale, "timesheet.print.period") + ": " + period)
             .meta(line(t(locale, "timesheet.print.code") + ": ", Span.b(nz(employeeCode))))
             .compact();
         @SuppressWarnings("unchecked")
@@ -113,7 +111,7 @@ public class TimesheetPrinter {
             line(t(locale, "timesheet.print.totalOt") + ": ", Span.b(hoursOrZero(totalOt)))
         };
         page.section(t(locale, "timesheet.print.summary")).block(BlockStyle.NORMAL, sum);
-        return page.footer(t(locale, "timesheet.print.footer", PrintFormat.date(printedOn)));
+        return page.footer(t(locale, "timesheet.print.footer", PrintFormat.date(printedOn)) + " " + t(locale, "print.poweredBy"));
     }
 
     private String label(String prefix, String key, Locale locale) {

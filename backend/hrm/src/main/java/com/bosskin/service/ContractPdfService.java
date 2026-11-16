@@ -21,8 +21,9 @@ public class ContractPdfService {
     @Transactional(readOnly = true)
     public PrintFile forUser(Long companyId, Long userId, Long contractId) {
         var c = contractService.get(companyId, userId, contractId);
-        String currency = companyRepository.findById(companyId).map(co -> co.getCurrencyCode()).orElse(null);
-        byte[] pdf = PrintPdf.render(printer.page(c, LocaleContextHolder.getLocale(), currency, CompanyZone.today()));
+        var company = companyRepository.findById(companyId).orElse(null);
+        byte[] pdf = PrintPdf.render(printer.page(c, LocaleContextHolder.getLocale(), company == null ? null : company.getName(),
+            company == null ? null : company.getCurrencyCode(), CompanyZone.today()));
         return new PrintFile(pdf, "hop-dong-" + c.getContractNo());
     }
 }
