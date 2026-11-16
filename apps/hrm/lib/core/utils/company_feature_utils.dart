@@ -42,7 +42,7 @@ const List<CompanyFeatureDef> companyFeatureCatalog = [
   CompanyFeatureDef('HR_DOCUMENT_ALERT', 'HR', ['HR_DOCUMENT']),
   CompanyFeatureDef('HR_ORGCHART', 'HR'),
   CompanyFeatureDef('HR_JOBHISTORY', 'HR'),
-  CompanyFeatureDef('HR_MANAGER_APPROVAL', 'HR', ['HR_ORGCHART']),
+  CompanyFeatureDef('HR_MANAGER_APPROVAL', 'HR', []),
   CompanyFeatureDef('WORKFLOW', 'HR'),
   CompanyFeatureDef('KPI', 'HR'),
   CompanyFeatureDef('RPT_OVERVIEW', 'REPORT'),

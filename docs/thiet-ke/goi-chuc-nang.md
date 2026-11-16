@@ -68,7 +68,7 @@ Ràng buộc kiểm lúc LƯU (không phải cạnh phụ thuộc, hết vòng):
 | HR_DOCUMENT_ALERT | Cảnh báo tài liệu hết hạn / thiếu | HR_DOCUMENT | Job 07:35 bỏ qua; thẻ Tổng quan ẩn |
 | HR_ORGCHART | Sơ đồ tổ chức + quản lý trực tiếp | — | Ẩn sơ đồ + ô quản lý; liên kết quản lý giữ |
 | HR_JOBHISTORY | Quá trình công tác, mốc tương lai | — | Ẩn hộp; job 00:05 `applyDue` bỏ qua (mốc tương lai không tự áp) |
-| HR_MANAGER_APPROVAL | Duyệt 2 cấp (quản lý → HR), màn duyệt của quản lý | HR_ORGCHART | Chế độ MANAGER_THEN_HR bị bỏ qua (về PERMISSION); ẩn màn; đơn chờ quản lý: HR duyệt thẳng |
+| HR_MANAGER_APPROVAL | Duyệt 2 cấp (quản lý → HR), màn duyệt của quản lý | — | Chế độ MANAGER_THEN_HR bị bỏ qua (về PERMISSION); ẩn màn; đơn chờ quản lý: HR duyệt thẳng |
 | WORKFLOW | Quy trình tự tạo (V52): mẫu đơn công ty tự dựng + chuỗi duyệt, gửi / duyệt đơn có tệp đính kèm | — | Ẩn menu Quy trình + Mẫu đơn & quy trình; API `/workflows/**` 403; đơn đã gửi giữ nguyên |
 
 ### 7. Báo cáo & dữ liệu

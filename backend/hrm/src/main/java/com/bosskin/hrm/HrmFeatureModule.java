@@ -62,7 +62,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(HR_DOCUMENT_ALERT, "HR", CompanyModules.DOCUMENT, HR_DOCUMENT),
         f(HR_ORGCHART, "HR", null),
         f(HR_JOBHISTORY, "HR", null),
-        f(HR_MANAGER_APPROVAL, "HR", null, HR_ORGCHART),
+        f(HR_MANAGER_APPROVAL, "HR", null),
         f(WORKFLOW, "HR", null),
         f(KPI, "HR", null),
         f(RPT_OVERVIEW, "REPORT", CompanyModules.REPORT),
