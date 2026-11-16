@@ -6375,7 +6375,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chọn hoặc nhập địa điểm khi xếp ca.';
 
   @override
-  String get featureShiftLocation => 'Địa điểm làm việc';
+  String get featureWorkLocation => 'Quản lý địa điểm';
+
+  @override
+  String get featureShiftLocation => 'Gắn địa điểm vào ca';
 
   @override
   String get permUiWorkLocationView => 'Xem danh mục địa điểm làm việc';

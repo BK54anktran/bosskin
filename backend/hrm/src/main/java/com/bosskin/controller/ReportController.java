@@ -23,6 +23,7 @@ public class ReportController {
 
     private final ReportService reportService;
     private final com.bosskin.service.DeptScopeService deptScopeService;
+    private final com.bosskin.service.WorkLocationService workLocationService;
 
     private void checkPermission(User user) {
         if (!user.can("REPORT_VIEW")) {
@@ -109,9 +110,10 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "SHIFT_VIEW", deptId);
-        if (!user.can("WORK_LOCATION_VIEW")) {
+        if (!user.can("WORK_LOCATION_VIEW") && !user.can("WORK_LOCATION_ASSIGN")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
+        workLocationService.requireShiftEnabled(user);
         java.time.LocalDate f = parseDate(from), t = parseDate(to);
         if (t.isBefore(f) || java.time.temporal.ChronoUnit.DAYS.between(f, t) > 92) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");

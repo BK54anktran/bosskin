@@ -10,7 +10,7 @@ lưu tên các vị trí; báo cáo có thông tin địa điểm.
 | Bắt buộc chọn địa điểm? | Không (NULL = chưa gắn) | Công ty bật chức năng nhưng ca cũ / xoay ca / đăng ký lịch chưa có địa điểm |
 | Địa điểm có giới hạn chấm công theo GPS? | **Có, khi địa điểm có toạ độ** (V36: `radius_meters`, mặc định 100 m): ca gắn địa điểm đó thì chấm vào / ra phải trong vòng tròn, **thay** vị trí nhân viên / phòng ban / công ty cho ca đó và áp cả khi công ty không bật "kiểm tra vị trí". Không có toạ độ = ca đó chấm ở đâu cũng được (31/10/2026: không rơi về vị trí phòng ban / công ty dù công ty bật "kiểm tra vị trí"; trước đó rơi về quy tắc cũ) | Yêu cầu chủ dự án 20/10: "vòng xanh theo vị trí ca, cho phép check-in / out" |
 | Xoá địa điểm đã dùng | Chặn (`error.work_location.in_use`), chỉ **ngừng dùng** (`active = 0`) | Báo cáo cũ luôn có tên; không cần snapshot tên vào phân ca |
-| Hai lớp bật / tắt | Tính năng `SHIFT_LOCATION` (system admin, theo gói) **và** công tắc công ty ở Cài đặt (`companies.shift_location_enabled`, mặc định tắt) | Cùng cách với Đăng ký lịch (V23) |
+| Hai lớp bật / tắt | Hai tính năng ĐỘC LẬP (system admin, V84): `WORK_LOCATION` (quản lý địa điểm) và `SHIFT_LOCATION` (gắn vào ca) **và** hai công tắc công ty ở Cài đặt (`work_locations_enabled`, `shift_location_enabled`, mặc định tắt; V82). Tắt danh mục mà bật gắn vào ca → nhập địa điểm trực tiếp tại ca (V83) | Cùng cách với Đăng ký lịch (V23) |
 | Đổi ca / nhường ca | Địa điểm **đi theo ca** (người nhận làm ở địa điểm của ca) | Đổi ca là đổi cả nơi làm; đơn giản, không thêm bước |
 | Xoay ca, duyệt đăng ký lịch | Sinh ca **không** kèm địa điểm; gán sau (hàng loạt / xếp nhanh) | Mẫu xoay ca chưa có khái niệm địa điểm; mở rộng sau nếu cần |
 

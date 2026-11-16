@@ -762,7 +762,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ],
                     ],
                   ),
-                  if (_has('SHIFT_LOCATION'))
+                  if (_has('WORK_LOCATION'))
                   CollapsibleCard(
                     title: s.workLocationsManageTitle,
                     children: [

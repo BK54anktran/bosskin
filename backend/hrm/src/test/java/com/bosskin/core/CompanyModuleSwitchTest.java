@@ -51,12 +51,12 @@ class CompanyModuleSwitchTest {
     }
 
     @Test
-    @DisplayName("Module thật: chỉ HRM, mặc định bật, có đủ 41 tính năng")
+    @DisplayName("Module thật: chỉ HRM, mặc định bật, có đủ 42 tính năng")
     void realModules() {
         assertThat(CompanyFeatures.modules()).extracting(CompanyFeatures.ModuleInfo::id).contains("HRM");
         CompanyFeatures.ModuleInfo hrm = CompanyFeatures.modules().stream().filter(m -> m.id().equals("HRM")).findFirst().orElseThrow();
         assertThat(hrm.defaultEnabled()).isTrue();
-        assertThat(hrm.features()).hasSize(41);
+        assertThat(hrm.features()).hasSize(42);
         assertThat(CompanyFeatures.enabledModuleIds(null)).contains("HRM");
     }
 }

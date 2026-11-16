@@ -67,7 +67,8 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
                     if (!off.contains("KPI")) s.setKpiEnabled(true);
                     if (!off.contains("PIECE")) s.setPieceEnabled(true);
                     if (!off.contains("TIME_BAND")) s.setTimeBandEnabled(true);
-                    if (!off.contains("SHIFT_LOCATION")) { s.setWorkLocationsEnabled(true); s.setShiftLocationEnabled(true); }
+                    if (!off.contains("WORK_LOCATION")) s.setWorkLocationsEnabled(true);
+                    if (!off.contains("SHIFT_LOCATION")) s.setShiftLocationEnabled(true);
                     if (!off.contains("WORKFLOW")) s.setWorkflowEnabled(true);
                 });
             });
@@ -77,7 +78,7 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
         LocalDate start = ctx.today().withDayOfMonth(1).minusMonths(1);
 
         // địa điểm làm việc + gắn vào vài ca đã phân
-        if (off.contains("SHIFT_LOCATION") || !HrmCompany.shiftLocationActive(company)) ctx.skip("workLocations", "feature_off");
+        if (off.contains("WORK_LOCATION") || !HrmCompany.workLocationsActive(company)) ctx.skip("workLocations", "feature_off");
         else section(ctx, "workLocations", () -> {
             List<Long> locIds = new ArrayList<>();
             Object[][] locs = vi
@@ -94,7 +95,7 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
                     ctx.mark("work_locations", id, DemoSeedContext.CATALOG);
                 }
             });
-            if (!locIds.isEmpty()) {
+            if (!locIds.isEmpty() && HrmCompany.shiftLocationActive(company)) {
                 int n = 0;
                 for (Long assignment : jdbc.queryForList("SELECT sa.id FROM shift_assignments sa JOIN employees e ON e.id = sa.employee_id WHERE e.company_id = ? AND e.id IN (" + com.bosskin.core.db.ForeignKeyGraph.join(emps) + ") AND sa.work_date >= ? ORDER BY sa.id LIMIT 30", Long.class, ctx.companyId(), ctx.today())) {
                     try { tx.executeWithoutResult(st -> workShiftService.setLocation(assignment, ctx.companyId(), locIds.get(0))); n++; } catch (RuntimeException e) { break; }
