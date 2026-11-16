@@ -1,18 +1,16 @@
 package com.bosskin.billing;
 
 import com.bosskin.entity.SystemAdmin;
+import com.bosskin.print.PrintResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -113,11 +111,6 @@ public class AdminBillingController {
     /** Trang in (HTML). Web tải bằng Dio (có token) rồi mở bản blob để In / Lưu PDF; không cache. */
     @GetMapping("/requests/{id}/print")
     public ResponseEntity<byte[]> print(@PathVariable Long id) {
-        String html = service.printHtml(id);
-        return ResponseEntity.ok()
-            .contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8))
-            .cacheControl(CacheControl.noStore())
-            .header("X-Content-Type-Options", "nosniff")
-            .body(html.getBytes(StandardCharsets.UTF_8));
+        return PrintResponse.html(service.printHtml(id));
     }
 }
