@@ -115,6 +115,29 @@ public class PayrollController {
         return com.bosskin.print.PrintResponse.pdf(f);
     }
 
+    /** Link tải phiếu lương PDF nhiều người từ kho tệp (đệm theo nội dung); quyền + phạm vi như {@code /payslips-pdf}. */
+    @GetMapping("/payslips-pdf-link")
+    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> payslipsPdfLink(
+        @AuthenticationPrincipal User user,
+        @RequestParam int year,
+        @RequestParam int month,
+        @RequestParam(required = false) List<Long> ids
+    ) {
+        requirePermission(user, "PAYROLL_VIEW");
+        var link = payslipPdfService.linkForHrMany(user, year, month, ids);
+        audit.log("PAYROLL_PDF").summary(link.getFileName()).detail(com.bosskin.audit.AuditService.map("year", year, "month", month, "count", ids == null ? null : ids.size())).save();
+        return ResponseEntity.ok(link);
+    }
+
+    /** Link tải phiếu lương PDF một người từ kho tệp; quyền + phạm vi như {@code /{id}/pdf}. */
+    @GetMapping("/{id}/pdf-link")
+    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> payslipPdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        requirePermission(user, "PAYROLL_VIEW");
+        var link = payslipPdfService.linkForHr(user, id);
+        audit.log("PAYROLL_PDF").entity("PAYROLL", id).summary(link.getFileName()).save();
+        return ResponseEntity.ok(link);
+    }
+
     @PostMapping("/generate")
     public ResponseEntity<PayrollDTO.Response> generate(
         @AuthenticationPrincipal User user,
@@ -299,6 +322,17 @@ public class PayrollController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.user.employee_not_linked");
         }
         return com.bosskin.print.PrintResponse.pdf(payslipPdfService.forSelf(user, id));
+    }
+
+    /** Link tải phiếu lương PDF CỦA MÌNH từ kho tệp (chỉ phiếu đã duyệt / chi trả). */
+    @GetMapping("/self/{id}/pdf-link")
+    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> selfPayslipPdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        requirePermission(user, "ATTENDANCE_SELF");
+        com.bosskin.core.CompanyModules.requireEnabled(user, com.bosskin.core.CompanyModules.PAYROLL);
+        if (user.getEmployeeId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.user.employee_not_linked");
+        }
+        return ResponseEntity.ok(payslipPdfService.linkForSelf(user, id));
     }
 
     private void requirePermission(User user, String perm) {

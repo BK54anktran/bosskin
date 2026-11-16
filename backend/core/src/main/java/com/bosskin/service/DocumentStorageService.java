@@ -150,6 +150,91 @@ public class DocumentStorageService {
         return key;
     }
 
+    /** Khoá có tồn tại trong kho không (S3: HEAD; LOCAL: tệp). Lỗi mạng / quyền coi như không có — người gọi sẽ ghi lại. */
+    public boolean exists(String key) {
+        checkKey(key);
+        if (mode == Mode.S3) {
+            try {
+                s3Client.headObject(software.amazon.awssdk.services.s3.model.HeadObjectRequest.builder().bucket(s3Props.getBucket()).key(key).build());
+                return true;
+            } catch (software.amazon.awssdk.services.s3.model.NoSuchKeyException e) {
+                return false;
+            } catch (RuntimeException e) {
+                log.warn("HEAD {} lỗi: {}", key, e.getClass().getSimpleName());
+                return false;
+            }
+        }
+        return Files.isRegularFile(localDir.resolve(key));
+    }
+
+    /** Lưu file theo KHOÁ CHO TRƯỚC (bộ nhớ đệm phiếu in dùng khoá theo mã băm nội dung); khoá phải nằm dưới {@code documents/}. */
+    public void storeAt(String key, byte[] bytes, String contentType) {
+        checkKey(key);
+        if (mode == Mode.S3) {
+            s3Client.putObject(PutObjectRequest.builder().bucket(s3Props.getBucket()).key(key)
+                .contentType(contentType).contentLength((long) bytes.length).build(), RequestBody.fromBytes(bytes));
+        } else {
+            try {
+                Path p = localDir.resolve(key);
+                Files.createDirectories(p.getParent());
+                Files.write(p, bytes);
+            } catch (IOException e) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.s3.upload_failed");
+            }
+        }
+    }
+
+    /**
+     * Dọn bộ nhớ đệm phiếu in: xoá tệp dưới {@code documents/<số>/print/} chưa đổi quá {@code maxAge} (khoá theo mã băm nên tệp cũ chỉ là bản đã bị thay).
+     * Chỉ đụng thư mục {@code print/}, không bao giờ động tới tệp của các module khác. Trả số tệp đã xoá.
+     */
+    public int purgePrintCache(Duration maxAge) {
+        Instant cutoff = clock.instant().minus(maxAge);
+        int deleted = 0;
+        if (mode == Mode.S3) {
+            try {
+                String token = null;
+                do {
+                    var resp = s3Client.listObjectsV2(software.amazon.awssdk.services.s3.model.ListObjectsV2Request.builder()
+                        .bucket(s3Props.getBucket()).prefix("documents/").continuationToken(token).build());
+                    var old = resp.contents().stream()
+                        .filter(o -> o.key().matches("documents/\\d+/print/.+") && o.lastModified() != null && o.lastModified().isBefore(cutoff))
+                        .map(o -> software.amazon.awssdk.services.s3.model.ObjectIdentifier.builder().key(o.key()).build()).toList();
+                    if (!old.isEmpty()) {
+                        s3Client.deleteObjects(software.amazon.awssdk.services.s3.model.DeleteObjectsRequest.builder().bucket(s3Props.getBucket())
+                            .delete(software.amazon.awssdk.services.s3.model.Delete.builder().objects(old).build()).build());
+                        deleted += old.size();
+                    }
+                    token = Boolean.TRUE.equals(resp.isTruncated()) ? resp.nextContinuationToken() : null;
+                } while (token != null);
+            } catch (RuntimeException e) {
+                log.warn("Dọn bộ nhớ đệm phiếu in (S3) lỗi: {}", e.getClass().getSimpleName());
+            }
+            return deleted;
+        }
+        Path root = localDir.resolve("documents");
+        if (!Files.isDirectory(root)) return 0;
+        try (var walk = Files.walk(root)) {
+            for (Path p : (Iterable<Path>) walk.filter(Files::isRegularFile)::iterator) {
+                String rel = root.relativize(p).toString().replace('\\', '/');
+                if (!rel.matches("\\d+/print/.+")) continue;
+                try {
+                    if (Files.getLastModifiedTime(p).toInstant().isBefore(cutoff) && Files.deleteIfExists(p)) deleted++;
+                } catch (IOException e) {
+                    log.warn("Không xoá được tệp đệm {}", p.getFileName());
+                }
+            }
+        } catch (IOException e) {
+            log.warn("Dọn bộ nhớ đệm phiếu in (local) lỗi: {}", e.getClass().getSimpleName());
+        }
+        return deleted;
+    }
+
+    private static void checkKey(String key) {
+        if (key == null || !key.startsWith("documents/") || key.contains("..") || key.contains("\\"))
+            throw new IllegalArgumentException("invalid storage key");
+    }
+
     /** Link ký tạm để xem / tải. */
     public StorageLinkDTO link(String key, String fileName, String contentType) {
         Instant expires = clock.instant().plus(ttl);

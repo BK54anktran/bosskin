@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../models/employee_document.dart' show DocumentLink;
+
 /// Gọi `/admin/billing/**` (system admin): bảng giá, gói công ty, đề nghị thanh toán. [dio] là Dio của trang admin (baseUrl /admin, token system admin).
 class BillingRepository {
   final Dio dio;
@@ -49,9 +51,9 @@ class BillingRepository {
     return Uint8List.fromList((r.data as List).cast<int>());
   }
 
-  /// Tệp PDF của phiếu (dựng ở máy chủ), để tải về luôn.
-  Future<Uint8List> pdf(int id) async {
-    final r = await dio.get('/billing/requests/$id/pdf', options: Options(responseType: ResponseType.bytes, headers: {'Accept': 'application/pdf, application/json'}));
-    return Uint8List.fromList((r.data as List).cast<int>());
+  /// Link tải PDF của phiếu từ kho tệp (máy chủ chỉ dựng PDF khi nội dung phiếu đổi); tải tệp bằng [DocumentRepository.fetchLink].
+  Future<DocumentLink> pdfLink(int id) async {
+    final r = await dio.get('/billing/requests/$id/pdf-link');
+    return DocumentLink.fromJson(Map<String, dynamic>.from(r.data as Map));
   }
 }

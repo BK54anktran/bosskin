@@ -119,4 +119,10 @@ public class AdminBillingController {
     public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
         return PrintResponse.pdf(service.printPdf(id));
     }
+
+    /** Link tải PDF từ kho tệp (đã đệm theo nội dung): trình duyệt tải thẳng, máy chủ không dựng lại PDF khi phiếu không đổi. */
+    @GetMapping("/requests/{id}/pdf-link")
+    public com.bosskin.dto.StorageLinkDTO pdfLink(@PathVariable Long id) {
+        return service.printPdfLink(id);
+    }
 }

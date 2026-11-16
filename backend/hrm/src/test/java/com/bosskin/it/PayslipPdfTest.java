@@ -46,6 +46,13 @@ class PayslipPdfTest extends IntegrationTest {
         String txt = text(pdf);
         assertThat(txt).contains("PHIẾU LƯƠNG", "THỰC LĨNH").contains(employeeRepository.findById(e.id()).orElseThrow().getFullName());
         assertThat(api.get(c.tokenOf(e), "/api/v1/payrolls/" + p.getId() + "/pdf").status()).isEqualTo(403);
+        // link tải từ kho tệp (đệm theo nội dung): cùng nội dung, lần hai trả link tới cùng tệp; tải bằng link không cần token
+        var l1 = api.get(c.adminToken, "/api/v1/payrolls/" + p.getId() + "/pdf-link").expectOk();
+        var l2 = api.get(c.adminToken, "/api/v1/payrolls/" + p.getId() + "/pdf-link").expectOk();
+        assertThat(l1.text("fileName")).endsWith(".pdf");
+        assertThat(text(api.download(null, l1.text("url"), "vi"))).contains("PHIẾU LƯƠNG", "THỰC LĨNH");
+        assertThat(text(api.download(null, l2.text("url"), "vi"))).contains("PHIẾU LƯƠNG");
+        assertThat(api.get(c.tokenOf(e), "/api/v1/payrolls/" + p.getId() + "/pdf-link").status()).isEqualTo(403);
         var other = fixture.newCompany();
         assertThat(api.get(other.adminToken, "/api/v1/payrolls/" + p.getId() + "/pdf").status()).isEqualTo(404);
     }

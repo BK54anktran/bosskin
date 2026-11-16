@@ -335,6 +335,12 @@ class PaymentRequestTest extends IntegrationTest {
             assertThat(txt).doesNotContain("In / Lưu PDF");
         }
         assertThat(api.get(t, B + "/requests/999999999/pdf").status()).isEqualTo(404);
+        var link = api.get(t, B + "/requests/" + id + "/pdf-link").expectOk();
+        assertThat(link.text("fileName")).endsWith(".pdf");
+        try (var d = org.apache.pdfbox.pdmodel.PDDocument.load(api.download(null, link.text("url"), "vi"))) {
+            assertThat(new org.apache.pdfbox.text.PDFTextStripper().getText(d)).contains("253.000");
+        }
+        assertThat(api.get(null, B + "/requests/" + id + "/pdf-link").status()).isIn(401, 403);
         assertThat(api.get(null, B + "/requests/" + id + "/pdf").status()).isIn(401, 403);
     }
 
