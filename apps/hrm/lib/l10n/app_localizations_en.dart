@@ -4048,6 +4048,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActPayrollPay => 'Payroll paid';
 
   @override
+  String get auditActPayrollPdf => 'Payslip PDF downloaded';
+
+  @override
   String get auditActPayrollDelete => 'Draft payroll deleted';
 
   @override

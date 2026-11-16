@@ -4045,6 +4045,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActPayrollPay => 'Đánh dấu đã trả lương';
 
   @override
+  String get auditActPayrollPdf => 'Tải phiếu lương PDF';
+
+  @override
   String get auditActPayrollDelete => 'Xoá bảng lương nháp';
 
   @override

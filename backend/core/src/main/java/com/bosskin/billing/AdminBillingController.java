@@ -117,7 +117,6 @@ public class AdminBillingController {
     /** Tệp PDF tải về luôn (không qua hộp thoại in): cùng nội dung với trang in, dựng ở máy chủ. */
     @GetMapping("/requests/{id}/pdf")
     public ResponseEntity<byte[]> pdf(@PathVariable Long id) {
-        BillingService.PdfFile f = service.printPdf(id);
-        return PrintResponse.pdf(f.bytes(), f.filename());
+        return PrintResponse.pdf(service.printPdf(id));
     }
 }

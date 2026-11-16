@@ -93,6 +93,7 @@ public final class PrintPage {
     private String stamp;
     private final StringBuilder body = new StringBuilder(2048);
     private String footer;
+    private boolean compact;
 
     private PrintPage(Locale locale, String windowTitle) {
         this.locale = locale;
@@ -175,6 +176,9 @@ public final class PrintPage {
         return this;
     }
 
+    /** Bảng nhiều cột (bảng công…): chữ 8pt, đệm ô nhỏ để vừa khổ A4 dọc. */
+    public PrintPage compact() { this.compact = true; return this; }
+
     /** Dòng chân trang cuối giấy (kèm đường kẻ). */
     public PrintPage footer(String text) { this.footer = text; return this; }
 
@@ -188,7 +192,7 @@ public final class PrintPage {
         StringBuilder h = new StringBuilder(4096 + body.length());
         h.append("<!DOCTYPE html><html lang=\"").append(e(locale.getLanguage())).append("\"><head><meta charset=\"utf-8\"/>")
             .append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/><title>").append(e(windowTitle))
-            .append("</title><style>").append(pdf ? PDF_CSS : CSS).append("</style></head><body><div class=\"page\">");
+            .append("</title><style>").append(pdf ? PDF_CSS : CSS).append("</style></head><body><div class=\"page").append(compact ? " compact" : "").append("\">");
         if (!pdf) h.append("<button class=\"printbtn\" onclick=\"window.print()\">").append(e(AppText.msgIn(locale, "print.button"))).append("</button>");
         h.append("<div class=\"top\">");
         if (!logoDataUri.isEmpty()) {
@@ -237,6 +241,7 @@ public final class PrintPage {
         + ".tot{margin:10px 0 0 auto;width:96mm;border-collapse:collapse}.tot td{padding:5px 8px;border-bottom:1px solid #cbd5e1}.grand td{font-weight:700;background:#f1f5f9;font-size:14px}"
         + ".words{margin-top:10px;padding:0 4px}.paid{color:#047857;font-weight:600;margin-top:8px}.stamp{position:absolute;right:20mm;top:60mm;border:3px solid #b91c1c;color:#b91c1c;padding:6px 18px;font-size:22px;font-weight:700;transform:rotate(-12deg);opacity:.85}"
         + ".foot{margin-top:auto;padding-top:18mm}.foot span{display:block;color:#475569;font-size:12px;border-top:1px solid #cbd5e1;padding-top:6px}"
+        + ".compact .items th,.compact .items td{padding:3px 4px;font-size:8px}"
         + "@media print{body{background:#fff}.page{margin:0;width:auto;min-height:295mm;padding:14mm}.printbtn{display:none}}";
 
     /** Bộ dựng PDF không có flexbox / transform: đầu phiếu dùng bảng, con dấu không xoay, chân trang cố định ở lề dưới mỗi trang. */
@@ -251,5 +256,6 @@ public final class PrintPage {
         + ".tot{margin:10px 0 0 auto;width:96mm;border-collapse:collapse}.tot td{padding:5px 8px;border-bottom:1px solid #cbd5e1}.grand td{font-weight:bold;background:#f1f5f9;font-size:11pt}"
         + ".words{margin-top:10px;padding:0 4px}.paid{color:#047857;font-weight:bold;margin-top:8px}"
         + ".stampw{text-align:right;margin-top:8px}.stamp{display:inline-block;border:3px solid #b91c1c;color:#b91c1c;padding:4px 16px;font-size:16pt;font-weight:bold}"
+        + ".compact .items th,.compact .items td{padding:3px 4px;font-size:7.5pt}"
         + ".foot{position:fixed;bottom:0;left:0;right:0}.foot span{display:block;color:#475569;font-size:9pt;border-top:1px solid #cbd5e1;padding-top:6px}";
 }
