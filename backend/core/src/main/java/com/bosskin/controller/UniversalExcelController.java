@@ -37,6 +37,7 @@ public class UniversalExcelController {
     private final UniversalExcelService universalExcelService;
     private final ExcelHistoryRepository historyRepo;
     private final S3Service s3Service;
+    private final com.bosskin.service.DocumentStorageService storage;
     private final com.bosskin.service.DeptScopeService deptScopeService;
     /** Định dạng nhập khác .xlsx do module cài (JSON gói AI…); không có bean nào thì chỉ nhận .xlsx. */
     private final java.util.List<com.bosskin.service.ExcelAltImport> altImports;
@@ -163,10 +164,24 @@ public class UniversalExcelController {
         return universalExcelService.importAll(user.getCompanyId(), user.getId(), file, LocaleContextHolder.getLocale(), allowed);
     }
 
-    @GetMapping("/history/{id}/download")
-    public ResponseEntity<byte[]> downloadHistory(
-            @PathVariable Long id,
-            @AuthenticationPrincipal User user) {
+    /**
+     * Link ký tạm (5 phút) để trình duyệt tải thẳng file đã xuất từ S3, server không phải chuyển tiếp file.
+     * Cùng điều kiện quyền với {@code /download}; kho không phải S3 (local / chưa cấu hình) → 409, app tải qua {@code /download}.
+     */
+    @GetMapping("/history/{id}/link")
+    public com.bosskin.dto.StorageLinkDTO historyLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        ExcelHistory entry = requireDownloadable(id, user);
+        if (storage.mode() != com.bosskin.service.DocumentStorageService.Mode.S3) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.excel.link_unavailable");
+        }
+        String key = s3Service.keyFromUrl(entry.getFileUrl());
+        if (!key.startsWith("excel-history/") || key.contains("..")) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.excel.history_no_file");
+        }
+        return storage.link(key, entry.getFilename(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    }
+
+    private ExcelHistory requireDownloadable(Long id, User user) {
         if (!user.can("excel.export") && !user.can("excel.import")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
@@ -179,6 +194,14 @@ public class UniversalExcelController {
         if (entry.getFileUrl() == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.excel.history_no_file");
         }
+        return entry;
+    }
+
+    @GetMapping("/history/{id}/download")
+    public ResponseEntity<byte[]> downloadHistory(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user) {
+        ExcelHistory entry = requireDownloadable(id, user);
         byte[] bytes = s3Service.downloadAsBytes(s3Service.keyFromUrl(entry.getFileUrl()));
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType(
