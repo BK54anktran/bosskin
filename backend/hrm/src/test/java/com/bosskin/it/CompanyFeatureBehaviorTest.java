@@ -200,4 +200,16 @@ class CompanyFeatureBehaviorTest extends IntegrationTest {
         assertThat(off.getEmployerHealthIns()).isEqualByComparingTo("0");
         assertThat(off.getNetSalary()).isEqualByComparingTo(off.getGrossSalary());
     }
+
+    @Test
+    @DisplayName("Tắt Quỹ phép (LEAVE_BALANCE): đơn nghỉ không kiểm / trừ số dư; bật lại thì chưa cấp quỹ lại bị từ chối")
+    void leaveBalanceOff_noBalanceCheck() {
+        var c = fixture.standardCompany();
+        var staff = c.emp(7);
+        // Chưa cấp quỹ phép: khi còn tính năng thì thiếu số dư
+        var before = api.post(c.tokenOf(staff), "/api/v1/leaves/requests", dayLeave(c.leaveTypes.get("PN"), "2026-11-10"));
+        assertThat(before.status()).isEqualTo(400);
+        setFeaturesOff(c, "LEAVE_BALANCE", "LEAVE_ACCRUAL");
+        api.post(c.tokenOf(staff), "/api/v1/leaves/requests", dayLeave(c.leaveTypes.get("PN"), "2026-11-11")).expectOk();
+    }
 }
