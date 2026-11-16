@@ -219,7 +219,7 @@ public class LeaveService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.leave.within_break");
             }
         }
-        if (type.isRequiresBalance()) { // L8: loại không trừ quỹ thì không kiểm/trừ số dư
+        if (usesBalance(type, emp)) { // L8: loại không trừ quỹ thì không kiểm/trừ số dư
             List<LeaveGrant> usable = leaveGrantRepository.findUsableGrantsForType(emp.getId(), type.getId(), req.getFromDate());
             BigDecimal available = usable.stream()
                 .map(g -> isHourType ? availableHours(g, hpdReq) : availableDays(g, hpdReq))
@@ -242,7 +242,7 @@ public class LeaveService {
             .reason(req.getReason())
             .build();
         request = leaveRequestRepository.save(request);
-        if (type.isRequiresBalance()) {
+        if (usesBalance(type, emp)) {
             deductWithLedger(request, emp, isHourType, requestedAmount, hpdReq);
         }
         notifyManager(emp, req);
@@ -761,13 +761,13 @@ public class LeaveService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.leave.within_break");
         }
 
-        List<LeaveGrant> usable = type.isRequiresBalance()
+        List<LeaveGrant> usable = usesBalance(type, emp)
             ? leaveGrantRepository.findUsableGrantsForType(emp.getId(), type.getId(), req.getFromDate())
             : List.of();
         BigDecimal available = usable.stream()
             .map(g -> isHourType ? availableHours(g, hpd) : availableDays(g, hpd))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (type.isRequiresBalance() && available.compareTo(totalAmount) < 0) {
+        if (usesBalance(type, emp) && available.compareTo(totalAmount) < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.leave.insufficient_balance");
         }
 
@@ -787,7 +787,7 @@ public class LeaveService {
         parent = leaveRequestRepository.save(parent);
 
         // Trừ tổng phép 1 lần cho toàn group, ghi sổ theo đơn cha (L13)
-        if (type.isRequiresBalance()) {
+        if (usesBalance(type, emp)) {
             deductWithLedger(parent, emp, isHourType, totalAmount, hpd);
         }
 
@@ -1171,6 +1171,11 @@ public class LeaveService {
         g.setUsedHours(h.max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP));
     }
 
+    /** Loại phép trừ quỹ khi công ty còn tính năng Quỹ phép (LEAVE_BALANCE); tắt tính năng thì mọi loại coi như không trừ quỹ. */
+    private boolean usesBalance(LeaveType type, Employee emp) {
+        return type.isRequiresBalance() && (emp.getCompany() == null || emp.getCompany().hasFeature(com.bosskin.core.CompanyFeatures.LEAVE_BALANCE));
+    }
+
     /** Hoàn lại phép khi request bị hủy/từ chối. */
     private void refundBalance(LeaveRequest request, BigDecimal hpd) {
         if (request.getLeaveType() != null && !request.getLeaveType().isRequiresBalance()) return; // L8
@@ -1179,6 +1184,8 @@ public class LeaveService {
         BigDecimal amount = request.getRequestedAmount();
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) return;
         if (refundFromLedger(request, amount, isHour, hpd)) return;
+        // Đơn cũ chưa có sổ: nếu công ty đã tắt Quỹ phép thì đơn đó không bị trừ (hoặc không còn quản lý quỹ) → không hoàn
+        if (request.getLeaveType() != null && request.getEmployee() != null && !usesBalance(request.getLeaveType(), request.getEmployee())) return;
 
         // Lấy các grant đã trừ (ngược chiều deduct: DESC)
         List<LeaveGrant> grants = leaveGrantRepository.findUsableGrantsForRefund(
