@@ -428,31 +428,6 @@ class AttendanceRepository {
     return (bytes: Uint8List.fromList(res.data ?? const <int>[]), filename: filename);
   }
 
-  Future<({Uint8List bytes, String filename})> exportExcel({
-    required String from,
-    required String to,
-    List<int>? departmentIds,
-  }) async {
-    final params = <String, dynamic>{
-      'from': from,
-      'to': to,
-      if (departmentIds != null && departmentIds.isNotEmpty)
-        'departmentIds': departmentIds,
-    };
-    final res = await _api.dio.get<List<int>>(
-      '/attendances/export',
-      queryParameters: params,
-      options: Options(responseType: ResponseType.bytes),
-    );
-    final disposition = res.headers.value('content-disposition') ?? '';
-    final match = RegExp(r'filename="([^"]+)"').firstMatch(disposition);
-    final filename = match?.group(1) ?? 'cham_cong_$from-$to.xlsx';
-    return (
-      bytes: Uint8List.fromList(res.data ?? const <int>[]),
-      filename: filename,
-    );
-  }
-
   Future<List<Map<String, dynamic>>> previewImport(
       Uint8List bytes, String filename) async {
     final form = FormData.fromMap({

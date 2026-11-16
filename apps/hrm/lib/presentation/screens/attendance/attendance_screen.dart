@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
@@ -150,12 +151,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       ),
                       const SizedBox(width: 8),
                     ],
-                    OutlinedButton.icon(
-                      onPressed: _exporting ? null : onExport,
-                      icon: _exporting
-                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.upload_outlined, size: 16),
-                      label: Text(s.exportExcel),
+                    PermissionGuard(
+                      permission: 'ATTENDANCE_VIEW',
+                      child: OutlinedButton.icon(
+                        onPressed: _exporting ? null : onExport,
+                        icon: _exporting
+                            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.upload_outlined, size: 16),
+                        label: Text(s.exportExcel),
+                      ),
                     ),
                     if (canManage) ...[
                       const SizedBox(width: 8),

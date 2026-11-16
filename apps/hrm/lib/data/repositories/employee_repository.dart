@@ -96,17 +96,6 @@ class EmployeeRepository {
   /// Cho nhân viên đã nghỉ đi làm lại.
   Future<void> reinstate(int id) => _api.post<void>('/employees/$id/reinstate', (_) {}, const {});
 
-  Future<({Uint8List bytes, String filename})> exportExcel() async {
-    final res = await _dio.get<List<int>>(
-      '/employees/export',
-      options: Options(responseType: ResponseType.bytes),
-    );
-    final disposition = res.headers.value('content-disposition') ?? '';
-    final match = RegExp(r'filename="([^"]+)"').firstMatch(disposition);
-    final filename = match?.group(1) ?? 'danh_sach_nhan_vien.xlsx';
-    return (bytes: Uint8List.fromList(res.data!), filename: filename);
-  }
-
   Future<List<EmployeeImportDiff>> previewImport(
       Uint8List bytes, String filename) async {
     final formData = FormData.fromMap({

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
 import 'package:intl/intl.dart';
 
 import 'package:bosskin_core/core/theme/app_theme.dart';
@@ -380,10 +381,13 @@ class _WorkCalendarTabState extends State<WorkCalendarTab> {
                 icon: const Icon(Icons.add, size: 16),
                 label: Text(s.holidayAdd),
               ),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _export,
-              icon: const Icon(Icons.upload_outlined, size: 16),
-              label: Text(s.exportExcel),
+            PermissionGuard(
+              permission: 'CALENDAR_VIEW',
+              child: OutlinedButton.icon(
+                onPressed: _busy ? null : _export,
+                icon: const Icon(Icons.upload_outlined, size: 16),
+                label: Text(s.exportExcel),
+              ),
             ),
             if (_canManage)
               OutlinedButton.icon(
