@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:bosskin/data/repositories/document_repository.dart';
 
 import 'package:flutter/material.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
@@ -206,7 +207,12 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
 
   Future<void> _downloadHistoryFile(int id, String filename) async {
     try {
-      final bytes = await _repo.downloadHistoryFile(id);
+      Uint8List bytes;
+      try {
+        bytes = await DocumentRepository().fetchLink(await _repo.historyLink(id));
+      } catch (_) {
+        bytes = await _repo.downloadHistoryFile(id); // kho không phải S3 / link lỗi: tải qua backend
+      }
       await saveFileToDevice(bytes, filename);
     } catch (e) {
       if (mounted) _showError(serverMsg(e));
