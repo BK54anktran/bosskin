@@ -51,5 +51,7 @@ In the contract details click **Terminate**, enter the last working day and the 
 **Export Excel** creates a 2-sheet file (contracts + allowances). Edit it, then **Import Excel**, review each row in the preview and confirm. If the allowances sheet is missing,
 existing allowances are kept as they are.
 
+**Download PDF** in the contract details downloads a summary of the contract (details, terms, allowances, appendices) — it is not a legal contract template. Shown only when the company has the PDF download feature on.
+
 No contracts to export yet? Click **Download template**: the file has a contracts sheet, an allowances sheet (headers only) and a **Guide** sheet describing
 each column with examples (dates as `yyyy-mm-dd`, contract types, statuses, etc.).

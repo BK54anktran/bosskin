@@ -83,5 +83,6 @@ Danh sách phiếu theo tháng hiện lương cơ bản, tổng lương gộp, t
 - **Xem chi tiết** — đầy đủ từng khoản. Phiếu nháp có thể nhập thưởng / khoản trừ tay rồi **tính lại**.
 - Chọn nhiều phiếu (ô vuông bên phải) để **duyệt** hoặc **đánh dấu đã trả** hàng loạt.
 - **Xuất phiếu lương** ra Excel (có cột BH công ty đóng và tổng chi phí).
+- **Tải PDF** ở hộp chi tiết phiếu: tải phiếu lương của người đó dạng PDF (chỉ hiện khi công ty bật tính năng Tải PDF).
 
 > **Quan trọng:** Không ai tự duyệt, sửa hay trả phiếu lương của chính mình — người khác phải làm. Nhân viên chỉ thấy phiếu từ khi đã duyệt.

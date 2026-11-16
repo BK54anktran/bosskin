@@ -22,4 +22,4 @@ The detailed payslip includes:
 
 ![Payslip details](img:payslip)
 
-You only see payslips that accounting has **approved**. If you see wrong figures, tell accounting before payday.
+Tap **Download PDF** at the bottom of the payslip to get it as a PDF (when the company has this feature on). You only see payslips that accounting has **approved**. If you see wrong figures, tell accounting before payday.

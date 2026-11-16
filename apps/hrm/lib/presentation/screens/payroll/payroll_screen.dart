@@ -1722,6 +1722,7 @@ class _PayslipDialogState extends State<_PayslipDialog> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         textStyle: const TextStyle(fontSize: 12)),
                   ),
+                  if (AuthService.instance.currentUser?.hasFeature('PDF_EXPORT') ?? true)
                   OutlinedButton.icon(
                     onPressed: () => downloadDocument(context, () => _repo.payslipPdfLink(p.id)),
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),

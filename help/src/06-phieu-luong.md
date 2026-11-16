@@ -22,4 +22,4 @@ Phiếu chi tiết gồm:
 
 ![Chi tiết phiếu lương](img:payslip)
 
-Bạn chỉ thấy phiếu đã được kế toán **duyệt**. Thấy sai số liệu, hãy báo kế toán trước ngày trả lương.
+Bấm **Tải PDF** ở cuối phiếu để tải phiếu dạng PDF (khi công ty bật tính năng này). Bạn chỉ thấy phiếu đã được kế toán **duyệt**. Thấy sai số liệu, hãy báo kế toán trước ngày trả lương.

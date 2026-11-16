@@ -230,6 +230,7 @@ class _ContractDetailDialogState extends State<ContractDetailDialog> {
         if (canEdit && c.isDraft)
           TextButton(onPressed: _busy ? null : _activate, child: Text(s.contractActivate)),
         if (canEdit) TextButton(onPressed: _busy ? null : _edit, child: Text(s.edit)),
+        if (AuthService.instance.currentUser?.hasFeature('PDF_EXPORT') ?? true)
         TextButton(
           onPressed: () => downloadDocument(context, () => widget.repo.pdfLink(_c.id)),
           child: Text(s.downloadPdf),

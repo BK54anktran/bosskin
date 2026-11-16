@@ -8961,6 +8961,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActCompanyLoginPolicy => 'Đổi chính sách đăng nhập';
 
   @override
+  String get featurePdfExport => 'Tải PDF (phiếu lương, hợp đồng, bảng công)';
+
+  @override
   String get featureRememberLogin =>
       'Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)';
 
