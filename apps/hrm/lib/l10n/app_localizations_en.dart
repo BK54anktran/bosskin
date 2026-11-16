@@ -6392,7 +6392,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick or enter a location when assigning shifts.';
 
   @override
-  String get featureShiftLocation => 'Work locations';
+  String get featureWorkLocation => 'Location management';
+
+  @override
+  String get featureShiftLocation => 'Assign locations to shifts';
 
   @override
   String get permUiWorkLocationView => 'View work locations';

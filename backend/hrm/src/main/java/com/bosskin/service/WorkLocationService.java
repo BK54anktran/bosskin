@@ -165,7 +165,11 @@ public class WorkLocationService {
         if (radius < 10 || radius > 5000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.radius_invalid");
         String code = directCode(name, lat, lng, radius);
         var existing = repo.findByCompanyIdAndCodeIgnoreCase(companyId, code);
-        if (existing.isPresent()) return existing.get().getId();
+        if (existing.isPresent()) {
+            // mã nội bộ trùng mã của một địa điểm danh mục (cực hiếm): không gắn nhầm địa điểm danh mục
+            if (!existing.get().isDirectEntry()) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.work_location.code_duplicate|" + code);
+            return existing.get().getId();
+        }
         Company company = companyRepo.findById(companyId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.company.not_found"));
         WorkLocation l = WorkLocation.builder().company(company).code(code).name(name).type(WorkLocation.Type.OTHER)

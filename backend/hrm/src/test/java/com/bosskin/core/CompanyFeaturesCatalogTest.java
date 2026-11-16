@@ -26,7 +26,7 @@ class CompanyFeaturesCatalogTest {
         for (String m : CompanyModules.ALL) {
             assertThat(CompanyFeatures.baseOf(m)).as("gói %s có tính năng gốc", m).isNotNull();
         }
-        assertThat(CompanyFeatures.ALL).hasSize(41);
+        assertThat(CompanyFeatures.ALL).hasSize(42);
     }
 
     @Test
@@ -38,7 +38,9 @@ class CompanyFeaturesCatalogTest {
         assertThat(FeatureRoutes.featureOf("POST", "/api/v1/attendances/self/check-in")).isEqualTo(CompanyFeatures.ATT_SELF);
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/attendances/timesheet")).isEqualTo(CompanyFeatures.ATT_SHEET);
         assertThat(FeatureRoutes.featureOf("GET", "/api/v1/leaves/accrual-rules")).isEqualTo(CompanyFeatures.LEAVE_ACCRUAL);
-        assertThat(FeatureRoutes.featureOf("GET", "/api/v1/work-locations")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(FeatureRoutes.featureOf("GET", "/api/v1/work-locations")).isEqualTo(CompanyFeatures.WORK_LOCATION);
+        assertThat(FeatureRoutes.featureOf("POST", "/api/v1/shifts/locations/direct")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
+        assertThat(CompanyFeatures.featureOfPermission("WORK_LOCATION_VIEW")).isEqualTo(CompanyFeatures.WORK_LOCATION);
         assertThat(FeatureRoutes.featureOf("PATCH", "/api/v1/shifts/assignments/5/location")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
         assertThat(FeatureRoutes.featureOf("POST", "/api/v1/shifts/assignments/location")).isEqualTo(CompanyFeatures.SHIFT_LOCATION);
         assertThat(FeatureRoutes.featureOf("POST", "/api/v1/shifts/assignments")).isEqualTo(CompanyFeatures.SHIFT_BASIC);
@@ -68,7 +70,7 @@ class CompanyFeaturesCatalogTest {
             .hasMessageContaining("error.company.feature_invalid|ABC");
 
         // tự chấm công không có ca cơ bản và không bật chấm-không-ca
-        List<String> noShift = all.stream().filter(c -> !c.startsWith("SHIFT_") && !c.equals(CompanyFeatures.ATT_NOSHIFT)
+        List<String> noShift = all.stream().filter(c -> !c.startsWith("SHIFT_") && !c.equals(CompanyFeatures.WORK_LOCATION) && !c.equals(CompanyFeatures.ATT_NOSHIFT)
             && !c.equals(CompanyFeatures.HR_MANAGER_APPROVAL) && !c.equals(CompanyFeatures.RPT_PAYROLL)
             && !c.equals(CompanyFeatures.RPT_INSURANCE)).toList();
         assertThat(noShift).contains(CompanyFeatures.ATT_SELF);

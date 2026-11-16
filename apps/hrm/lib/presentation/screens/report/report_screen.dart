@@ -128,7 +128,7 @@ class _ReportScreenState extends State<ReportScreen> {
     final u = AuthService.instance.currentUser;
     return u != null &&
         CompanyFeatureService.instance.shiftLocation &&
-        u.can('WORK_LOCATION_VIEW') &&
+        (u.can('WORK_LOCATION_VIEW') || u.can('WORK_LOCATION_ASSIGN')) &&
         u.can('SHIFT_VIEW');
   }
 

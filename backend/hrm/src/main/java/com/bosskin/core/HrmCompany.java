@@ -80,7 +80,7 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras, Compa
 
     /** V82: quản lý địa điểm (menu + danh mục): công tắc công ty + tính năng SHIFT_LOCATION đều bật. */
     public static boolean workLocationsActive(Company c) {
-        return of(c).isWorkLocationsEnabled() && c.hasFeature(CompanyFeatures.SHIFT_LOCATION);
+        return of(c).isWorkLocationsEnabled() && c.hasFeature(CompanyFeatures.WORK_LOCATION);
     }
 
     /** Gắn địa điểm vào ca (vùng chấm công, hiển thị, báo cáo): độc lập với quản lý địa điểm — tắt danh mục thì nhập địa điểm trực tiếp tại ca. */
@@ -108,7 +108,8 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras, Compa
         if (!s.isPieceEnabled()) off.add(CompanyFeatures.PIECE);
         if (!s.isWorkflowEnabled()) off.add(CompanyFeatures.WORKFLOW);
         if (!s.isTimeBandEnabled()) off.add(CompanyFeatures.TIME_BAND);
-        if (!s.isWorkLocationsEnabled() && !s.isShiftLocationEnabled()) off.add(CompanyFeatures.SHIFT_LOCATION);
+        if (!s.isWorkLocationsEnabled()) off.add(CompanyFeatures.WORK_LOCATION);
+        if (!s.isShiftLocationEnabled()) off.add(CompanyFeatures.SHIFT_LOCATION);
         if (!s.isShiftRegistrationEnabled()) off.add(CompanyFeatures.SHIFT_REGISTRATION);
         return off;
     }

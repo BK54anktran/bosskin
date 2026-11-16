@@ -41,7 +41,8 @@ Ràng buộc kiểm lúc LƯU (không phải cạnh phụ thuộc, hết vòng):
 | SHIFT_SWAP | Đổi / nhường ca + duyệt | SHIFT_BASIC | Ẩn màn Đổi ca, API 403; đơn chờ giữ, không xử lý |
 | SHIFT_REGISTRATION | Đăng ký lịch làm việc theo đợt | SHIFT_BASIC | Đã có công tắc công ty (V23); thêm chặn theo gói; đợt đang mở: job tự đóng bỏ qua |
 | SHIFT_REMINDER | Nhắc ca / nhắc chấm công qua thông báo đẩy | SHIFT_BASIC | 2 job FCM bỏ qua công ty; cài đặt nhắc của NV ẩn |
-| SHIFT_LOCATION | Địa điểm làm việc gắn vào phân ca (V35): danh mục nhà / kho / cửa hàng…, gán khi xếp ca, báo cáo theo địa điểm | SHIFT_BASIC | Ẩn tab Địa điểm + ô chọn địa điểm; API `/work-locations`, gán địa điểm, báo cáo 403; địa điểm đã gắn giữ nguyên. Ngoài tính năng còn công tắc công ty ở Cài đặt (`companies.shift_location_enabled`, mặc định tắt) |
+| SHIFT_LOCATION | Gắn địa điểm vào phân ca (V35; từ V84 tách riêng): gán / nhập trực tiếp địa điểm khi xếp ca, vùng chấm công của ca, báo cáo theo địa điểm | SHIFT_BASIC | Ẩn ô chọn địa điểm; API gán địa điểm, `/shifts/locations/direct`, báo cáo 403; địa điểm đã gắn giữ nguyên. Ngoài tính năng còn công tắc công ty ở Cài đặt (`companies.shift_location_enabled`, mặc định tắt) |
+| WORK_LOCATION | Quản lý địa điểm (V84): danh mục nhà / kho / cửa hàng…, menu Địa điểm làm việc, đánh dấu địa điểm đã lưu lúc chấm công, Excel `work_location` | SHIFT_BASIC | Ẩn menu + thẻ cài đặt; API `/work-locations` 403. Ngoài tính năng còn công tắc công ty (`companies.work_locations_enabled`, mặc định tắt). Độc lập với SHIFT_LOCATION |
 
 ### 3. Lịch & ngày lễ
 | CAL_WORKCAL | Lịch làm việc theo phòng ban (F / H / O) | — | Dùng lịch mặc định `FFFFFOO`; ẩn tab; công chuẩn lương tính theo lịch mặc định |

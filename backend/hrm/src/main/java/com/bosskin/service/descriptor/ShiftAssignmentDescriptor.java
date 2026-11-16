@@ -179,7 +179,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                 r.breakEnd   = fmt(a.getCustomBreakEnd());
             }
             if (showLocation && a.getWorkLocation() != null) {
-                r.locationCode = a.getWorkLocation().getCode();
+                r.locationCode = java.util.Objects.toString(a.getWorkLocation().displayCode(), "");
                 r.locationName = a.getWorkLocation().getName();
             } else {
                 r.locationCode = "";
@@ -243,10 +243,11 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
         Map<String, WorkShift> shiftMap = shiftRepo.findByCompanyIdAndActiveTrue(companyId)
             .stream().collect(Collectors.toMap(WorkShift::getCode, s -> s, (a, b) -> a));
 
-        Map<String, WorkLocation> locationMap = locationRepo.findByCompanyIdOrderByNameAsc(companyId).stream()
+        Map<String, WorkLocation> locationMap = locationRepo.findByCompanyIdAndDirectEntryFalseOrderByNameAsc(companyId).stream()
             .collect(Collectors.toMap(l -> l.getCode().toUpperCase(Locale.ROOT), l -> l, (a, b) -> a));
         boolean locationEnabled = companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.shiftLocationActive(c) && com.bosskin.core.HrmCompany.workLocationsActive(c)).orElse(false);
-        boolean canAssignLocation = hasPermission(userId, "WORK_LOCATION_VIEW") && hasPermission(userId, "WORK_LOCATION_ASSIGN");
+        boolean shiftLocationOn = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::shiftLocationActive).orElse(false);
+        boolean canAssignLocation = hasPermission(userId, "WORK_LOCATION_ASSIGN");
 
         List<SheetImportResult.RowResult> results = new ArrayList<>();
         for (RowWithCommand<Row> rw : rows) {
@@ -292,7 +293,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
                     continue;
                 }
 
-                Long locationId = resolveLocation(row, assignId, locationMap, locationEnabled, canAssignLocation);
+                Long locationId = resolveLocation(row, assignId, locationMap, locationEnabled, canAssignLocation, shiftLocationOn);
 
                 String code = row.shiftCode.trim();
                 WorkShift shift = shiftMap.get(code);
@@ -346,7 +347,7 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
      * khi giá trị thực sự đổi).
      */
     private Long resolveLocation(Row row, Long assignId, Map<String, WorkLocation> locationMap,
-                                 boolean enabled, boolean canAssign) {
+                                 boolean enabled, boolean canAssign, boolean shiftOn) {
         Long current = assignId == null ? null : assignRepo.findById(assignId)
             .map(a -> a.getWorkLocation() != null ? a.getWorkLocation().getId() : null).orElse(null);
         String raw = nvl(row.locationCode).trim();
@@ -359,7 +360,8 @@ public class ShiftAssignmentDescriptor implements ExcelEntityDescriptor<ShiftAss
         }
         Long targetId = target != null ? target.getId() : null;
         if (Objects.equals(targetId, current)) return current;
-        if (!enabled) throw new org.springframework.web.server.ResponseStatusException(
+        // bỏ địa điểm ("-") chỉ cần bật "Gắn địa điểm vào ca"; gán theo mã danh mục cần thêm "Quản lý địa điểm"
+        if (target == null ? !shiftOn : !enabled) throw new org.springframework.web.server.ResponseStatusException(
             org.springframework.http.HttpStatus.FORBIDDEN, "error.work_location.disabled");
         if (!canAssign) throw new org.springframework.web.server.ResponseStatusException(
             org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");

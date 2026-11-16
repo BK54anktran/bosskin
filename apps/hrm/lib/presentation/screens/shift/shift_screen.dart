@@ -74,9 +74,7 @@ class _ShiftScreenState extends State<ShiftScreen>
   /// V35: chọn địa điểm khi xếp ca — khi công ty bật chức năng (Cài đặt) và có quyền xem danh mục địa điểm.
   bool get _showLocations {
     final u = AuthService.instance.currentUser;
-    return CompanyFeatureService.instance.shiftLocation &&
-        (u?.can('WORK_LOCATION_VIEW') ?? false) &&
-        (u?.can('SHIFT_VIEW') ?? false);
+    return CompanyFeatureService.instance.shiftLocation && (u?.can('SHIFT_VIEW') ?? false);
   }
 
   int get _tabCount => 2 + (_showRotation ? 1 : 0) + (_showRegistration ? 1 : 0);
@@ -84,7 +82,8 @@ class _ShiftScreenState extends State<ShiftScreen>
   /// Địa điểm đang dùng — cho ô chọn địa điểm khi xếp ca và hiển thị trên lưới.
   Future<void> _loadLocations() async {
     // Danh mục chỉ có khi công ty bật Quản lý địa điểm; tắt thì địa điểm nhập trực tiếp tại ca (V83)
-    if (!_showLocations || !CompanyFeatureService.instance.workLocations) {
+    final canViewCatalog = AuthService.instance.currentUser?.can('WORK_LOCATION_VIEW') ?? false;
+    if (!_showLocations || !CompanyFeatureService.instance.workLocations || !canViewCatalog) {
       if (_locations.isNotEmpty && mounted) setState(() => _locations = []);
       return;
     }

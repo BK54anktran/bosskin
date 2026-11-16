@@ -42,6 +42,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(SHIFT_SWAP, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_REGISTRATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_REMINDER, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
+        f(WORK_LOCATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_LOCATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(CAL_WORKCAL, "CALENDAR", null),
         f(CAL_HOLIDAY, "CALENDAR", null),
@@ -54,6 +55,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(PAY_DEPENDENT, "PAYROLL", CompanyModules.PAYROLL, PAY_TAX_INS),
         f(PAY_EMPLOYER_COST, "PAYROLL", CompanyModules.PAYROLL, PAY_TAX_INS),
         f(TIME_BAND, "PAYROLL", CompanyModules.PAYROLL, PAY_FORMULA, ATT_SHEET),
+        f(PIECE, "PAYROLL", null, PAY_FORMULA),
         f(HR_CONTRACT, "HR", CompanyModules.CONTRACT),
         f(HR_CONTRACT_ALERT, "HR", CompanyModules.CONTRACT, HR_CONTRACT),
         f(HR_DOCUMENT, "HR", CompanyModules.DOCUMENT),
@@ -63,7 +65,6 @@ public class HrmFeatureModule implements FeatureModule {
         f(HR_MANAGER_APPROVAL, "HR", null, HR_ORGCHART),
         f(WORKFLOW, "HR", null),
         f(KPI, "HR", null),
-        f(PIECE, "ATTENDANCE", null, PAY_FORMULA),
         f(RPT_OVERVIEW, "REPORT", CompanyModules.REPORT),
         f(RPT_PAYROLL, "REPORT", CompanyModules.REPORT, PAY_BASIC),
         f(RPT_INSURANCE, "REPORT", CompanyModules.REPORT, PAY_DEPENDENT),
@@ -85,7 +86,7 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/shift-swaps/**", SHIFT_SWAP),
         FeatureRoutes.any("/api/v1/shift-registration-rounds/**", SHIFT_REGISTRATION),
         FeatureRoutes.any("/api/v1/shift-registrations/**", SHIFT_REGISTRATION),
-        FeatureRoutes.any("/api/v1/work-locations/**", SHIFT_LOCATION),
+        FeatureRoutes.any("/api/v1/work-locations/**", WORK_LOCATION),
         FeatureRoutes.any("/api/v1/reports/work-locations", SHIFT_LOCATION),
         FeatureRoutes.any("/api/v1/shifts/assignments/location", SHIFT_LOCATION),
         FeatureRoutes.any("/api/v1/shifts/assignments/*/location", SHIFT_LOCATION),
@@ -153,7 +154,8 @@ public class HrmFeatureModule implements FeatureModule {
     public String featureOfPermission(String code) {
         if (code.startsWith("EMPLOYEE_DOCUMENT_")) return HR_DOCUMENT;
         if (code.startsWith("SHIFT_REGISTRATION_")) return SHIFT_REGISTRATION;
-        if (code.startsWith("WORK_LOCATION_")) return SHIFT_LOCATION;
+        if (code.equals("WORK_LOCATION_ASSIGN")) return SHIFT_LOCATION;
+        if (code.startsWith("WORK_LOCATION_")) return WORK_LOCATION;
         if (code.startsWith("WORKFLOW_")) return WORKFLOW;
         if (code.startsWith("KPI_")) return KPI;
         if (code.startsWith("PIECE_")) return PIECE;
@@ -245,7 +247,7 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("work_calendar", "CALENDAR_VIEW", "CALENDAR_MANAGE", CompanyFeatures.CAL_WORKCAL),
             new ExcelType("salary_grade_band_rate", "TIME_BAND_MANAGE", "TIME_BAND_MANAGE", CompanyFeatures.TIME_BAND, CompanyFeatures.TIME_BAND),
             new ExcelType("time_band", "TIME_BAND_MANAGE", "TIME_BAND_MANAGE", CompanyFeatures.TIME_BAND, CompanyFeatures.TIME_BAND),
-            new ExcelType("work_location", "WORK_LOCATION_VIEW", "WORK_LOCATION_MANAGE", CompanyFeatures.SHIFT_LOCATION, CompanyFeatures.SHIFT_LOCATION),
+            new ExcelType("work_location", "WORK_LOCATION_VIEW", "WORK_LOCATION_MANAGE", CompanyFeatures.WORK_LOCATION, CompanyFeatures.WORK_LOCATION),
             new ExcelType("attendance", "ATTENDANCE_VIEW", "ATTENDANCE_MANAGE", CompanyFeatures.ATT_SHEET),
             new ExcelType("leave_type", "LEAVE_TYPE_VIEW", "LEAVE_TYPE_MANAGE", CompanyFeatures.LEAVE_BASIC),
             new ExcelType("leave_grant", "LEAVE_VIEW", "LEAVE_GRANT_MANUAL", CompanyFeatures.LEAVE_BALANCE),
