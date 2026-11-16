@@ -1,4 +1,4 @@
-package com.bosskin.billing;
+package com.bosskin.print;
 
 import org.junit.jupiter.api.Test;
 

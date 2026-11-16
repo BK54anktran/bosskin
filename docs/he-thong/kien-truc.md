@@ -67,6 +67,7 @@ Backend là Maven nhiều module (08/11/2026): `backend/core` (dùng chung: tài
 | `config` | Security, S3, FCM, đồng hồ (`Clock` để test giờ), bootstrap system admin |
 | `audit` | Nhật ký thao tác |
 | `i18n` | Thông điệp, tên cột Excel (`excel_vi/en.properties`) |
+| `print` | Khung in dùng chung (lõi): `PrintPage` dựng phiếu A4 HTML, `PrintResponse`, `PrintFormat`, `PrintAssets` (logo), `VnMoneyWords` (số tiền bằng chữ) — xem CLAUDE.md mục "Khung in dùng chung" |
 
 Múi giờ: JVM đặt `Asia/Ho_Chi_Minh` lúc khởi động; dùng `Clock` tiêm vào để test.
 
