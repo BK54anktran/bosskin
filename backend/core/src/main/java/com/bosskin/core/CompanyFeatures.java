@@ -296,6 +296,25 @@ public final class CompanyFeatures {
         return s.isEmpty() ? null : s;
     }
 
+    /**
+     * Đóng tập tính năng tắt theo quan hệ "cần": tính năng nào có tính năng cần đang tắt thì coi như tắt (lặp tới khi hết thay đổi).
+     * Việc kiểm khi ghi ({@link #disabledFromEnabled}) chỉ chặn dữ liệu mới; hàm này giữ đúng cả với dữ liệu cũ / mã thêm sau.
+     */
+    public static Set<String> closeOverRequires(Set<String> disabled) {
+        Set<String> out = new HashSet<>(disabled);
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Feature x : CATALOG) {
+                if (out.contains(x.code())) continue;
+                for (String need : x.requires()) {
+                    if (out.contains(need)) { out.add(x.code()); changed = true; break; }
+                }
+            }
+        }
+        return out;
+    }
+
     /** Bỏ các quyền thuộc tính năng đang tắt. */
     public static Set<String> filter(Set<String> permissionCodes, Set<String> disabled) {
         if (disabled.isEmpty()) return permissionCodes;
