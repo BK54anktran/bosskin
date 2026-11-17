@@ -29,4 +29,9 @@ public interface StorageFolderRepository extends JpaRepository<StorageFolder, Lo
 
     @Query("SELECT COUNT(f) FROM StorageFile f WHERE f.folderId = :folderId AND f.deletedAt IS NULL")
     long liveFiles(@Param("folderId") Long folderId);
+
+    /** Tệp đã xoá (còn dòng trong sổ) vẫn giữ khoá ngoại tới thư mục → gỡ liên kết trước khi xoá thư mục. */
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("UPDATE StorageFile f SET f.folderId = NULL WHERE f.folderId = :folderId AND f.deletedAt IS NOT NULL")
+    int detachDeletedFiles(@Param("folderId") Long folderId);
 }
