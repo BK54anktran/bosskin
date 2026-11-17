@@ -244,14 +244,14 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildLogo(CoreLocalizations s) {
     return Row(
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: AppTheme.primary,
-            borderRadius: BorderRadius.circular(12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset(
+            'assets/images/logo.png',
+            package: 'bosskin_core',
+            width: 48,
+            height: 48,
           ),
-          child: const Icon(Icons.business, color: Colors.white, size: 28),
         ),
         const SizedBox(width: 12),
         Text(
