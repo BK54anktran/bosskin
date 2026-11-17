@@ -40,6 +40,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   String? _error;
   final Map<int, bool> _selected = {};   // id → xoá được; giữ nguyên khi chuyển trang, xoá khi đổi thư mục / tìm kiếm
   bool _selectMode = false;
+  final Set<int> _collapsedFolders = {};   // thư mục tự tạo đang thu gọn (mặc định mở hết)
   List<Map<String, dynamic>> _folders = [];   // thư mục người dùng tự tạo (phẳng)
   int? _folderId;
   bool _busy = false;
@@ -338,10 +339,25 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     final out = <Widget>[];
     for (final f in _folders.where((x) => (x['parentId'] as num?)?.toInt() == parentId)) {
       final id = (f['id'] as num).toInt();
+      final hasChildren = _folders.any((x) => (x['parentId'] as num?)?.toInt() == id);
+      final collapsed = _collapsedFolders.contains(id);
       out.add(ListTile(
         dense: true,
-        contentPadding: EdgeInsets.only(left: 16.0 + depth * 18, right: 4),
-        leading: const Icon(Icons.folder_outlined, size: 20),
+        contentPadding: EdgeInsets.only(left: 4.0 + depth * 18, right: 4),
+        leading: Row(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(
+            width: 28,
+            child: hasChildren
+                ? IconButton(
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(collapsed ? Icons.chevron_right : Icons.expand_more, size: 20),
+                    onPressed: () => setState(() => collapsed ? _collapsedFolders.remove(id) : _collapsedFolders.add(id)),
+                  )
+                : null,
+          ),
+          const Icon(Icons.folder_outlined, size: 20),
+        ]),
         title: Text('${f['name']} (${f['files']})', overflow: TextOverflow.ellipsis),
         selected: _folderId == id,
         onTap: () => _selectFolder(id),
@@ -360,7 +376,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
           ],
         ),
       ));
-      out.addAll(_userFolderNodes(s, id, depth + 1));
+      if (!collapsed) out.addAll(_userFolderNodes(s, id, depth + 1));
     }
     return out;
   }
