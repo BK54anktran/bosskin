@@ -84,6 +84,8 @@
    (workflow job `apk`, ký khoá, `android/`, `file_picker`/`share_plus` bản di động…) trừ khi chủ dự án **nói rõ đến "app"** (APK / Android / iOS / app di động) trong lần đó.
    Áp cho cả các app mới của hệ sinh thái (Bán hàng, Kho, Kế toán…): chỉ web. Thay đổi chạm code dùng chung vẫn phải giữ cho bản di động còn biên dịch được (không xoá nhánh `_io`/`_stub`), nhưng không cần dựng APK để kiểm.
 
+10. **Trả lời ngắn gọn, tiết kiệm token (chủ dự án đặt 17/11/2026).** Mỗi phiên luôn áp dụng skill `caveman` (`.claude/skills/caveman`) mà không cần gõ `/caveman`: câu trả lời trong chat vào thẳng việc, bỏ lời chào / nhắc lại / lời kết, vẫn dùng tiếng Việt. Vẫn viết đầy đủ khi: cảnh báo bảo mật, việc không hoàn tác được (xin xác nhận bằng câu đủ ý), báo kết quả cuối việc (ảnh bằng chứng + số liệu theo quy tắc 7), câu hỏi / lựa chọn cho chủ dự án, và mọi thứ ghi ra ngoài chat (commit, code, tài liệu). Chủ dự án nói "stop caveman" hoặc "normal mode" thì tắt.
+
 ## Chạy & quản lý server dev (khi chủ dự án yêu cầu)
 - Script ở `dev/` (Windows PowerShell): `dev\start.cmd [backend|frontend]`, `dev\status.cmd`, `dev\stop.cmd [-Force]`,
   `dev\reset-db.cmd` (xoá sạch DB dev, migrate lại, tạo system admin từ `BOOTSTRAP_SYSADMIN_*` trong `backend/.env`),
