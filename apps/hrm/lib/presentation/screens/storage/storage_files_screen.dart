@@ -334,6 +334,23 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     }
   }
 
+  Widget _folderMenu(AppLocalizations s, Map<String, dynamic> f, int id, {double size = 24}) {
+    return PopupMenuButton<String>(
+      tooltip: '',
+      icon: Icon(Icons.more_vert, size: size),
+      onSelected: (v) {
+        if (v == 'add') _createFolder(s, id);
+        if (v == 'rename') _renameFolder(s, f);
+        if (v == 'delete') _deleteFolder(s, f);
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'add', child: Text(s.storageAddSubfolder)),
+        PopupMenuItem(value: 'rename', child: Text(s.storageRename)),
+        PopupMenuItem(value: 'delete', child: Text(s.storageDeleteFolder)),
+      ],
+    );
+  }
+
   /// Số tệp của thư mục kể cả mọi thư mục con (chỉ để hiển thị; tổng dung lượng vẫn cộng từng thư mục một lần).
   int _subtreeFiles(int id) {
     var n = 0;
@@ -372,20 +389,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
         title: Text('${f['name']} (${_subtreeFiles(id)})', overflow: TextOverflow.ellipsis),
         selected: _folderId == id,
         onTap: () => _selectFolder(id),
-        trailing: PopupMenuButton<String>(
-          tooltip: '',
-          icon: const Icon(Icons.more_vert, size: 18),
-          onSelected: (v) {
-            if (v == 'add') _createFolder(s, id);
-            if (v == 'rename') _renameFolder(s, f);
-            if (v == 'delete') _deleteFolder(s, f);
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'add', child: Text(s.storageAddSubfolder)),
-            PopupMenuItem(value: 'rename', child: Text(s.storageRename)),
-            PopupMenuItem(value: 'delete', child: Text(s.storageDeleteFolder)),
-          ],
-        ),
+        trailing: _folderMenu(s, f, id, size: 18),
       ));
       if (!collapsed) out.addAll(_userFolderNodes(s, id, depth + 1));
     }
@@ -476,6 +480,11 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     );
   }
 
+  /// Thư mục con của thư mục đang xem (hiện đầu danh sách); ẩn khi đang tìm kiếm.
+  List<Map<String, dynamic>> get _subFolders => _folderId == null || _searchCtrl.text.trim().isNotEmpty
+      ? const []
+      : _folders.where((x) => (x['parentId'] as num?)?.toInt() == _folderId).toList();
+
   Widget _fileList(AppLocalizations s) {
     return Column(children: [
       Padding(
@@ -504,14 +513,26 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
       Expanded(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _items.isEmpty
+            : (_items.isEmpty && _subFolders.isEmpty)
                 ? EmptyState(icon: Icons.folder_off_outlined, message: _error ?? s.storageFilesEmpty)
                 : ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _items.length,
+                    itemCount: _subFolders.length + _items.length,
                     separatorBuilder: (_, __) => Divider(height: 1, color: AppTheme.border),
                     itemBuilder: (_, i) {
-                      final f = _items[i];
+                      if (i < _subFolders.length) {
+                        final d = _subFolders[i];
+                        final did = (d['id'] as num).toInt();
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          onTap: () => _selectFolder(did),
+                          leading: const Icon(Icons.folder_outlined),
+                          title: Text(d['name'] as String, overflow: TextOverflow.ellipsis),
+                          subtitle: Text('${_subtreeFiles(did)} ${s.adminStorageFilesUnit}', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          trailing: _folderMenu(s, d, did),
+                        );
+                      }
+                      final f = _items[i - _subFolders.length];
                       final date = (f['createdAt'] as String?)?.substring(0, 10) ?? '';
                       final by = f['createdBy'] as String?;
                       return ListTile(
