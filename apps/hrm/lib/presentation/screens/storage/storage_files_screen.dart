@@ -189,6 +189,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
         _selected.remove((single['id'] as num).toInt());
       }
       await _loadTree();
+      await _loadFolders();   // số tệp của thư mục tự tạo (cây bên trái) cũng đổi
       await _loadFiles();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
@@ -215,7 +216,8 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     final allOnPage = _items.isNotEmpty && _items.every((f) => _selected.containsKey((f['id'] as num).toInt()));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Checkbox(
           value: allOnPage,
           onChanged: _items.isEmpty ? null : (v) => setState(() { for (final f in _items) { _toggle(f, v == true); } }),
@@ -237,8 +239,9 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
             ),
         ],
         TextButton(onPressed: _exitSelect, child: Text(s.cancel)),
+        ]))),
         _sortMenu(s),
-      ])),
+      ]),
     );
   }
 
