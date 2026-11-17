@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-63 controller, 489 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+64 controller, 502 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -22,6 +22,7 @@
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [RegionalSettingController](#regionalsettingcontroller) | `/api/v1/company/regional` | 2 |
 | [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
+| [StorageController](#storagecontroller) | `/` | 13 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
@@ -267,6 +268,26 @@
 | PUT | `/api/v1/roles/{id}/permissions` | ROLE_MANAGE | `updatePermissions` |
 | DELETE | `/api/v1/roles/{id}` | ROLE_MANAGE | `delete` |
 
+## StorageController
+
+`backend/core/src/main/java/com/bosskin/controller/StorageController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/storage/summary` | SYSTEM_ADMIN | `adminSummary` |
+| POST | `/admin/storage/scan` | SYSTEM_ADMIN | `adminScan` |
+| GET | `/admin/storage/scan` | SYSTEM_ADMIN | `adminScanStatus` |
+| GET | `/api/v1/storage/tree` | — | `tree` |
+| GET | `/api/v1/storage/files` | — | `files` |
+| GET | `/api/v1/storage/folders` | — | `folders` |
+| POST | `/api/v1/storage/folders` | — | `createFolder` |
+| PATCH | `/api/v1/storage/folders/{id}` | — | `renameFolder` |
+| DELETE | `/api/v1/storage/folders/{id}` | — | `deleteFolder` |
+| POST | `/api/v1/storage/folders/{id}/upload` | — | `upload` |
+| POST | `/api/v1/storage/files/zip` | — | `zip` |
+| POST | `/api/v1/storage/files/delete` | — | `deleteFiles` |
+| GET | `/api/v1/storage/files/{id}/link` | — | `link` |
+
 ## SystemAdminController
 
 `backend/core/src/main/java/com/bosskin/controller/SystemAdminController.java`
@@ -328,9 +349,9 @@
 | POST | `/api/v1/excel/import` | EXCEL_IMPORT | `importAll` |
 | POST | `/api/v1/excel/rows/preview` | EXCEL_IMPORT | `previewRows` |
 | POST | `/api/v1/excel/rows/import` | EXCEL_IMPORT | `importRows` |
-| GET | `/api/v1/excel/history/{id}/link` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `historyLink` |
-| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `downloadHistory` |
-| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT, EMPLOYEE_SENSITIVE_VIEW | `history` |
+| GET | `/api/v1/excel/history/{id}/link` | EXCEL_EXPORT, EXCEL_IMPORT | `historyLink` |
+| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT | `downloadHistory` |
+| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT | `history` |
 
 ## UploadController
 

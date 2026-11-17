@@ -39,6 +39,7 @@ public class UniversalExcelController {
     private final S3Service s3Service;
     private final com.bosskin.service.DocumentStorageService storage;
     private final com.bosskin.service.DeptScopeService deptScopeService;
+    private final com.bosskin.service.ExcelHistoryAccess historyAccess;
     /** Định dạng nhập khác .xlsx do module cài (JSON gói AI…); không có bean nào thì chỉ nhận .xlsx. */
     private final java.util.List<com.bosskin.service.ExcelAltImport> altImports;
 
@@ -212,24 +213,7 @@ public class UniversalExcelController {
         return ResponseEntity.ok().headers(headers).body(bytes);
     }
 
-    /**
-     * Người tạo luôn tải lại được. Người khác cùng công ty tải được file XUẤT khi có đủ quyền: quyền xuất của MỌI loại dữ liệu trong file,
-     * được xem cả công ty (không bị giới hạn phòng ban) ở từng loại, và với dữ liệu nhân viên phải có quyền xem dữ liệu nhạy cảm
-     * (file có thể do người xem được CCCD / tài khoản ngân hàng xuất). Nhập / báo cáo: chỉ người tạo.
-     */
-    private boolean canDownloadHistory(User user, ExcelHistory entry) {
-        if (!user.getCompanyId().equals(entry.getCompanyId())) return false;
-        if (user.getId() != null && user.getId().equals(entry.getUserId())) return true;
-        if (entry.getType() != ExcelHistory.HistoryType.EXPORT || entry.getModule() == null || !user.can("excel.export")) return false;
-        for (String type : entry.getModule().split(",")) {
-            type = type.trim();
-            String perm = ExcelModulePermissions.exportPermission(type);
-            if (perm == null || !ExcelModulePermissions.canExport(user, type)) return false;
-            if (!deptScopeService.resolvedScopes(user.getId(), perm).isEmpty()) return false;
-            if ("employee".equals(type) && !user.hasPermission(com.bosskin.core.SensitiveData.PERMISSION)) return false;
-        }
-        return true;
-    }
+    private boolean canDownloadHistory(User user, ExcelHistory entry) { return historyAccess.canDownload(user, entry); }
 
     public record HistoryPageResponse(List<HistoryResponse> items, long total) {}
 

@@ -67,3 +67,7 @@ cũ vẫn tính theo chính sách cũ.
 Danh sách ngày lễ mẫu theo năm cho mọi công ty chưa tự chỉnh. Cập nhật ngày nghỉ bù / hoán đổi theo thông báo chính thức hằng năm.
 
 ![Ngày lễ mẫu](img:admin-tab-6)
+
+## Lưu trữ
+
+Tab **Lưu trữ** cho biết dung lượng tệp của từng công ty (tài liệu, KPI, quy trình, lịch sử Excel, ảnh và tệp tải lên). Bấm **Quét lại kho** để đối chiếu với kho tệp thực tế: tệp có từ trước được thêm vào, kích thước lệch được sửa; việc quét không xoá hay đổi tệp nào.

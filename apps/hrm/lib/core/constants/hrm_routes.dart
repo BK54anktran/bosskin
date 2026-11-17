@@ -18,6 +18,7 @@ class HrmRoutes {
   static const String workflowTemplates = '/workflow-templates';
   static const String contracts = '/contracts';
   static const String documents = '/documents';
+  static const String storageFiles = '/storage-files';
   static const String timeclock = '/timeclock';
   static const String kpi = '/kpi';
   static const String piece = '/piece';

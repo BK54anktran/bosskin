@@ -7617,6 +7617,180 @@ abstract class AppLocalizations {
   /// **'Đánh dấu đã trả lương'**
   String get auditActPayrollPay;
 
+  /// No description provided for @auditActStorageFileDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải file lưu trữ'**
+  String get auditActStorageFileDownload;
+
+  /// No description provided for @storageFilesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý file'**
+  String get storageFilesTitle;
+
+  /// No description provided for @storageFilesSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tên file'**
+  String get storageFilesSearchHint;
+
+  /// No description provided for @storageFilesAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả file'**
+  String get storageFilesAll;
+
+  /// No description provided for @storageFilesFolders.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư mục'**
+  String get storageFilesFolders;
+
+  /// No description provided for @storageFilesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có file'**
+  String get storageFilesEmpty;
+
+  /// No description provided for @storageFilesDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải về'**
+  String get storageFilesDownload;
+
+  /// No description provided for @auditActStorageFileDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá file lưu trữ'**
+  String get auditActStorageFileDelete;
+
+  /// No description provided for @storageFilesDownloadZip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải đã chọn'**
+  String get storageFilesDownloadZip;
+
+  /// No description provided for @storageFilesDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get storageFilesDelete;
+
+  /// No description provided for @storageFilesSelected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn'**
+  String get storageFilesSelected;
+
+  /// No description provided for @storageFilesSelectAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả'**
+  String get storageFilesSelectAll;
+
+  /// No description provided for @storageFilesDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá file đã chọn?'**
+  String get storageFilesDeleteTitle;
+
+  /// No description provided for @storageFilesDeleteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'File bị xoá hẳn khỏi kho lưu trữ, không thể khôi phục. Tài liệu nhân sự bị xoá sẽ biến mất khỏi hồ sơ nhân viên.'**
+  String get storageFilesDeleteBody;
+
+  /// No description provided for @storageFilesDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá'**
+  String get storageFilesDeleted;
+
+  /// No description provided for @storageFilesSkipped.
+  ///
+  /// In vi, this message translates to:
+  /// **'bỏ qua'**
+  String get storageFilesSkipped;
+
+  /// No description provided for @auditActStorageFolderCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo thư mục file'**
+  String get auditActStorageFolderCreate;
+
+  /// No description provided for @auditActStorageFolderRename.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên thư mục file'**
+  String get auditActStorageFolderRename;
+
+  /// No description provided for @auditActStorageFolderDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá thư mục file'**
+  String get auditActStorageFolderDelete;
+
+  /// No description provided for @auditActStorageFileUpload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải file lên kho'**
+  String get auditActStorageFileUpload;
+
+  /// No description provided for @storageMyFiles.
+  ///
+  /// In vi, this message translates to:
+  /// **'File của công ty'**
+  String get storageMyFiles;
+
+  /// No description provided for @storageNewFolder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư mục mới'**
+  String get storageNewFolder;
+
+  /// No description provided for @storageFolderName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên thư mục'**
+  String get storageFolderName;
+
+  /// No description provided for @storageRename.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên'**
+  String get storageRename;
+
+  /// No description provided for @storageAddSubfolder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm thư mục con'**
+  String get storageAddSubfolder;
+
+  /// No description provided for @storageDeleteFolder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá thư mục'**
+  String get storageDeleteFolder;
+
+  /// No description provided for @storageDeleteFolderTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá thư mục?'**
+  String get storageDeleteFolderTitle;
+
+  /// No description provided for @storageUpload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải lên'**
+  String get storageUpload;
+
+  /// No description provided for @storageUploaded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tải lên'**
+  String get storageUploaded;
+
   /// No description provided for @auditActPayrollPdf.
   ///
   /// In vi, this message translates to:
@@ -15485,6 +15659,84 @@ abstract class AppLocalizations {
   /// **'Mã request hoặc chữ cần tìm'**
   String get adminLogsSearchHint;
 
+  /// No description provided for @adminTabStorage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ'**
+  String get adminTabStorage;
+
+  /// No description provided for @adminStorageTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng dung lượng'**
+  String get adminStorageTotal;
+
+  /// No description provided for @adminStorageFilesUnit.
+  ///
+  /// In vi, this message translates to:
+  /// **'tệp'**
+  String get adminStorageFilesUnit;
+
+  /// No description provided for @adminStorageScan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét lại kho'**
+  String get adminStorageScan;
+
+  /// No description provided for @adminStorageScanning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang quét…'**
+  String get adminStorageScanning;
+
+  /// No description provided for @adminStorageLastScan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét lần cuối'**
+  String get adminStorageLastScan;
+
+  /// No description provided for @adminStorageEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu lưu trữ'**
+  String get adminStorageEmpty;
+
+  /// No description provided for @storageCategoryDocument.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu'**
+  String get storageCategoryDocument;
+
+  /// No description provided for @storageCategoryKpi.
+  ///
+  /// In vi, this message translates to:
+  /// **'KPI'**
+  String get storageCategoryKpi;
+
+  /// No description provided for @storageCategoryWorkflow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy trình'**
+  String get storageCategoryWorkflow;
+
+  /// No description provided for @storageCategoryExcelHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử Excel'**
+  String get storageCategoryExcelHistory;
+
+  /// No description provided for @storageCategoryUpload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh & tệp tải lên'**
+  String get storageCategoryUpload;
+
+  /// No description provided for @storageCategoryOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get storageCategoryOther;
+
   /// No description provided for @adminLogsEmpty.
   ///
   /// In vi, this message translates to:
@@ -16534,6 +16786,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đổi chính sách đăng nhập'**
   String get auditActCompanyLoginPolicy;
+
+  /// No description provided for @featureFileStorage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý lưu trữ (dung lượng tệp của công ty)'**
+  String get featureFileStorage;
 
   /// No description provided for @featurePdfExport.
   ///

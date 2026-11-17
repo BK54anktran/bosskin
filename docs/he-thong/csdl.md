@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V85 – work location assign rule**, 88 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V87 – storage folders**, 90 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -16,7 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`billing_items`](#billing_items), [`billing_subscriptions`](#billing_subscriptions), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`payment_request_counters`](#payment_request_counters), [`payment_request_lines`](#payment_request_lines), [`payment_requests`](#payment_requests), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`billing_items`](#billing_items), [`billing_subscriptions`](#billing_subscriptions), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`payment_request_counters`](#payment_request_counters), [`payment_request_lines`](#payment_request_lines), [`payment_requests`](#payment_requests), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`storage_files`](#storage_files), [`storage_folders`](#storage_folders), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
 
@@ -1502,6 +1502,35 @@ Duy nhất: (company_id, code_key)
 | `id` | bigint |  | ∅ | 🔑 tự tăng |
 | `bucket` | varchar(160) |  | ∅ |  |
 | `hit_at` | datetime(6) |  | ∅ |  |
+
+### storage_files
+
+Duy nhất: (storage_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `storage_key` | varchar(500) |  | ∅ |  |
+| `category` | varchar(30) |  | ∅ |  |
+| `file_name` | varchar(255) | có | ∅ |  |
+| `content_type` | varchar(100) | có | ∅ |  |
+| `size_bytes` | bigint |  | 0 |  |
+| `created_by` | bigint | có | ∅ |  |
+| `created_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
+| `deleted_at` | datetime(6) | có | ∅ |  |
+| `folder_id` | bigint | có | ∅ | ↗ [storage_folders](#storage_folders).id |
+
+### storage_folders
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `parent_id` | bigint | có | ∅ | ↗ [storage_folders](#storage_folders).id |
+| `name` | varchar(100) |  | ∅ |  |
+| `created_by` | bigint | có | ∅ |  |
+| `created_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
 
 ### time_bands
 

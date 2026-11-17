@@ -43,3 +43,7 @@ Future<({Uint8List bytes, String filename})?> _pick(String accept) async {
 
   return completer.future;
 }
+
+/// Chọn file để tải lên kho lưu trữ: PDF, ảnh, Word, Excel.
+Future<({Uint8List bytes, String filename})?> pickOfficeFile() =>
+    _pick('application/pdf,image/jpeg,image/png,image/webp,.doc,.docx,.xls,.xlsx');

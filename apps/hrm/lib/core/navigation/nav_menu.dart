@@ -74,6 +74,7 @@ List<NavGroup> navGroups(AppLocalizations s) => [
         NavEntry(s.companySettings, Icons.tune_outlined, AppRoutes.companySettings),
         NavEntry(s.wfTemplatesTitle, Icons.schema_outlined, HrmRoutes.workflowTemplates),
         NavEntry(s.roles, Icons.admin_panel_settings_outlined, AppRoutes.roles),
+        NavEntry(s.storageFilesTitle, Icons.folder_open_outlined, HrmRoutes.storageFiles),
         NavEntry(s.auditLogTitle, Icons.history_outlined, AppRoutes.auditLogs),
       ]),
     ];

@@ -35,3 +35,11 @@ Danh mục của công ty (mặc định có CCCD, sơ yếu lý lịch, bằng 
 
 Tải tài liệu lên cho một nhân viên: vào **Nhân viên** → nút 📁 trên dòng người đó → **Tải lên tài liệu** (PDF, ảnh, Word ≤ 10 MB;
 có thể gắn với hợp đồng của người đó).
+
+## Quản lý file
+
+Menu **Quản lý file** (nhóm Hệ thống; khi công ty được bật tính năng này) cho biết tổng dung lượng file ở đầu màn hình và liệt kê các file lưu trữ theo cây thư mục: mỗi loại (Tài liệu, KPI, Quy trình, Lịch sử Excel, Ảnh & tệp tải lên) là một thư mục, bên trong chia theo tháng. Gõ vào ô tìm để lọc theo tên file; bấm biểu tượng tải xuống để lấy file.
+
+Bạn chỉ thấy loại file mà bạn có quyền xem: tài liệu, KPI và quy trình cần được xem cả công ty (không bị giới hạn phòng ban); lịch sử Excel gồm file do bạn xuất, và file của người khác nếu bạn có đủ quyền xuất những dữ liệu đó (giống màn Xuất / Nhập Excel). Tích chọn nhiều file để **Tải đã chọn** (gói thành một file nén, tối đa 100 file / 50 MB) hoặc **Xoá**. Xoá là xoá hẳn khỏi kho, không khôi phục được; tài liệu nhân sự bị xoá cũng biến mất khỏi hồ sơ nhân viên. File KPI, quy trình, ảnh và tệp tải lên không xoá được ở đây. Mỗi lần tải hoặc xoá đều được ghi vào Nhật ký thao tác.
+
+Người có quyền quản lý cài đặt công ty còn có mục **File của công ty** ở cuối cây thư mục: tạo thư mục (bấm biểu tượng thư mục mới; lồng tối đa 5 cấp), đổi tên hoặc xoá thư mục bằng nút ⋮ bên cạnh, và **Tải lên** file vào thư mục đang chọn (PDF, ảnh, Word, Excel, tối đa 20 MB mỗi file). Chỉ xoá được thư mục đã trống. Các thư mục theo loại ở trên (Tài liệu, KPI, Quy trình, Lịch sử Excel…) là cố định, không đổi tên hay tải lên được.

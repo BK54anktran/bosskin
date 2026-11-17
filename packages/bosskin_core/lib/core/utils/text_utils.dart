@@ -35,3 +35,16 @@ NumberFormat get _moneyFmt => moneyNumberFormat();
 
 /// Số tiền có phân cách nghìn: 12000000 → "12.000.000"; null → "—".
 String formatMoney(num? v) => v == null ? '—' : _moneyFmt.format(v);
+
+/// Dung lượng tệp dễ đọc: 512 B, 12,3 KB, 4,5 MB, 1,2 GB (dấu thập phân theo ngôn ngữ).
+String formatFileSize(num bytes) {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  double v = bytes.toDouble();
+  var i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  final text = i == 0 ? v.toStringAsFixed(0) : NumberFormat('#,##0.#', moneyLocale()).format(v);
+  return '$text ${units[i]}';
+}
