@@ -71,7 +71,8 @@ public class HrmFeatureModule implements FeatureModule {
         f(DATA_EXCEL, "REPORT", null),
         f(AI_PACK, "UTILITY", null, DATA_EXCEL),
         f(REMEMBER_LOGIN, "UTILITY", null),
-        f(PDF_EXPORT, "UTILITY", null));
+        f(PDF_EXPORT, "UTILITY", null),
+        f(FILE_STORAGE, "UTILITY", null));
 
     private static final List<FeatureRoutes.Route> ROUTES = List.of(
         // Tải PDF (phiếu lương, hợp đồng, bảng công): đứng ĐẦU bảng vì khớp theo thứ tự, mục cụ thể trước mục chung.
@@ -144,7 +145,9 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/ai-pack/**", AI_PACK),
         // Tài khoản & bảo mật
         FeatureRoutes.any("/api/v1/company/login-policy", REMEMBER_LOGIN),
-        FeatureRoutes.any("/api/v1/profile/remember-login", REMEMBER_LOGIN));
+        FeatureRoutes.any("/api/v1/profile/remember-login", REMEMBER_LOGIN),
+        // Lưu trữ tệp: công ty xem dung lượng của mình
+        FeatureRoutes.any("/api/v1/storage/**", FILE_STORAGE));
 
     @Override public String id() { return "HRM"; }
 

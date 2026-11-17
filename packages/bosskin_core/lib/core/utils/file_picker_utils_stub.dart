@@ -21,3 +21,6 @@ Future<({Uint8List bytes, String filename})?> pickDocumentFile() async {
   final bytes = await picked.readAsBytes();
   return (bytes: bytes, filename: picked.name.isNotEmpty ? picked.name : 'document.jpg');
 }
+
+/// Chọn file để tải lên kho lưu trữ. Bản không có file picker chỉ chọn được ảnh.
+Future<({Uint8List bytes, String filename})?> pickOfficeFile() => pickDocumentFile();

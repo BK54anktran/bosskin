@@ -16,6 +16,7 @@ import java.util.Map;
 public class UploadController {
 
     private final S3Service s3Service;
+    private final com.bosskin.service.StorageRegistry registry;
 
     /** Upload ảnh (avatar, hình đính kèm). Folder mặc định: "images" */
     @PostMapping("/image")
@@ -24,6 +25,7 @@ public class UploadController {
             @RequestParam MultipartFile file,
             @RequestParam(defaultValue = "images") String folder) {
         String url = s3Service.uploadImage(file, companyFolder(user, folder));
+        register(user, url, file);
         return ResponseEntity.ok(Map.of("url", url));
     }
 
@@ -34,7 +36,16 @@ public class UploadController {
             @RequestParam MultipartFile file,
             @RequestParam(defaultValue = "documents") String folder) {
         String url = s3Service.uploadDocument(file, companyFolder(user, folder));
+        register(user, url, file);
         return ResponseEntity.ok(Map.of("url", url));
+    }
+
+    /** Ghi sổ tệp lưu trữ (kích thước) cho tệp vừa tải lên; lỗi ghi sổ không làm hỏng việc tải lên. */
+    private void register(User user, String url, MultipartFile file) {
+        try {
+            registry.record(user.getCompanyId(), s3Service.keyFromUrl(url), com.bosskin.service.StorageRegistry.UPLOAD,
+                file.getSize(), file.getOriginalFilename(), file.getContentType(), user.getId());
+        } catch (RuntimeException ignored) { }
     }
 
     /**

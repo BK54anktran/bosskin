@@ -4045,6 +4045,94 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActPayrollPay => 'Đánh dấu đã trả lương';
 
   @override
+  String get auditActStorageFileDownload => 'Tải file lưu trữ';
+
+  @override
+  String get storageFilesTitle => 'Quản lý file';
+
+  @override
+  String get storageFilesSearchHint => 'Tìm theo tên file';
+
+  @override
+  String get storageFilesAll => 'Tất cả file';
+
+  @override
+  String get storageFilesFolders => 'Thư mục';
+
+  @override
+  String get storageFilesEmpty => 'Không có file';
+
+  @override
+  String get storageFilesDownload => 'Tải về';
+
+  @override
+  String get auditActStorageFileDelete => 'Xoá file lưu trữ';
+
+  @override
+  String get storageFilesDownloadZip => 'Tải đã chọn';
+
+  @override
+  String get storageFilesDelete => 'Xoá';
+
+  @override
+  String get storageFilesSelected => 'Đã chọn';
+
+  @override
+  String get storageFilesSelectAll => 'Chọn tất cả';
+
+  @override
+  String get storageFilesDeleteTitle => 'Xoá file đã chọn?';
+
+  @override
+  String get storageFilesDeleteBody =>
+      'File bị xoá hẳn khỏi kho lưu trữ, không thể khôi phục. Tài liệu nhân sự bị xoá sẽ biến mất khỏi hồ sơ nhân viên.';
+
+  @override
+  String get storageFilesDeleted => 'Đã xoá';
+
+  @override
+  String get storageFilesSkipped => 'bỏ qua';
+
+  @override
+  String get auditActStorageFolderCreate => 'Tạo thư mục file';
+
+  @override
+  String get auditActStorageFolderRename => 'Đổi tên thư mục file';
+
+  @override
+  String get auditActStorageFolderDelete => 'Xoá thư mục file';
+
+  @override
+  String get auditActStorageFileUpload => 'Tải file lên kho';
+
+  @override
+  String get storageMyFiles => 'File của công ty';
+
+  @override
+  String get storageNewFolder => 'Thư mục mới';
+
+  @override
+  String get storageFolderName => 'Tên thư mục';
+
+  @override
+  String get storageRename => 'Đổi tên';
+
+  @override
+  String get storageAddSubfolder => 'Thêm thư mục con';
+
+  @override
+  String get storageDeleteFolder => 'Xoá thư mục';
+
+  @override
+  String get storageDeleteFolderTitle => 'Xoá thư mục?';
+
+  @override
+  String get storageUpload => 'Tải lên';
+
+  @override
+  String get storageUploaded => 'Đã tải lên';
+
+  @override
   String get auditActPayrollPdf => 'Tải phiếu lương PDF';
 
   @override
@@ -8393,6 +8481,45 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminLogsSearchHint => 'Mã request hoặc chữ cần tìm';
 
   @override
+  String get adminTabStorage => 'Lưu trữ';
+
+  @override
+  String get adminStorageTotal => 'Tổng dung lượng';
+
+  @override
+  String get adminStorageFilesUnit => 'tệp';
+
+  @override
+  String get adminStorageScan => 'Quét lại kho';
+
+  @override
+  String get adminStorageScanning => 'Đang quét…';
+
+  @override
+  String get adminStorageLastScan => 'Quét lần cuối';
+
+  @override
+  String get adminStorageEmpty => 'Chưa có dữ liệu lưu trữ';
+
+  @override
+  String get storageCategoryDocument => 'Tài liệu';
+
+  @override
+  String get storageCategoryKpi => 'KPI';
+
+  @override
+  String get storageCategoryWorkflow => 'Quy trình';
+
+  @override
+  String get storageCategoryExcelHistory => 'Lịch sử Excel';
+
+  @override
+  String get storageCategoryUpload => 'Ảnh & tệp tải lên';
+
+  @override
+  String get storageCategoryOther => 'Khác';
+
+  @override
   String get adminLogsEmpty => 'Không có bản ghi khớp';
 
   @override
@@ -8959,6 +9086,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActCompanyLoginPolicy => 'Đổi chính sách đăng nhập';
+
+  @override
+  String get featureFileStorage =>
+      'Quản lý lưu trữ (dung lượng tệp của công ty)';
 
   @override
   String get featurePdfExport => 'Tải PDF (phiếu lương, hợp đồng, bảng công)';

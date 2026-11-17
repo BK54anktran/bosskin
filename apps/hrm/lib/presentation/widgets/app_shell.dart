@@ -266,6 +266,7 @@ class _AppShellState extends State<AppShell>
       HrmRoutes.orgChart => s.orgChartTitle,
       HrmRoutes.contracts => s.contractsTitle,
       HrmRoutes.documents => s.docScreenTitle,
+      HrmRoutes.storageFiles => s.storageFilesTitle,
       HrmRoutes.teamApprovals => s.teamApprovalsTitle,
       HrmRoutes.workflows => s.wfTitle,
       HrmRoutes.workflowTemplates => s.wfTemplatesTitle,

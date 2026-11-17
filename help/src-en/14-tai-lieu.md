@@ -35,3 +35,11 @@ The company's catalog (by default: CCCD, résumé, degrees, certificates, signed
 
 To upload a document for an employee: go to **Employees**, click 📁 on that person's row, then **Upload document** (PDF, image or Word, up to 10 MB;
 it can be linked to that person's contract).
+
+## File manager
+
+The **File manager** menu (System group; when the feature is on for your company) shows the total file size at the top and lists stored files as a folder tree: each type (Documents, KPI, Workflows, Excel history, Images & uploads) is a folder, split by month inside. Type in the search box to filter by file name; tap the download icon to get a file.
+
+You only see the types you may view: documents, KPI and workflows need company-wide viewing (not limited to departments); Excel history includes files you exported, plus other people's files if you have full export permission for that data (same as the Export / Import Excel screen). Tick several files to **Download selected** (packed into one archive, up to 100 files / 50 MB) or **Delete**. Deleting removes the file from storage permanently; deleted employee documents also disappear from the employee's record. KPI files, workflow files, images and uploads cannot be deleted here. Every download or deletion is recorded in the activity log.
+
+People with the company-settings permission also get **Company files** at the bottom of the folder tree: create folders (tap the new-folder icon; up to 5 levels), rename or delete a folder with the ⋮ button next to it, and **Upload** files into the selected folder (PDF, images, Word, Excel, up to 20 MB each). A folder can only be deleted when empty. The folders by type above (Documents, KPI, Workflows, Excel history…) are fixed and cannot be renamed or uploaded to.

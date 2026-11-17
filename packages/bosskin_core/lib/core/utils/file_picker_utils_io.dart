@@ -27,3 +27,16 @@ Future<({Uint8List bytes, String filename})?> pickDocumentFile() async {
   if (f == null || bytes == null) return null;
   return (bytes: bytes, filename: f.name);
 }
+
+/// Chọn file để tải lên kho lưu trữ: PDF, ảnh, Word, Excel.
+Future<({Uint8List bytes, String filename})?> pickOfficeFile() async {
+  final res = await FilePicker.platform.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx'],
+    withData: true,
+  );
+  final f = res?.files.single;
+  final bytes = f?.bytes;
+  if (f == null || bytes == null) return null;
+  return (bytes: bytes, filename: f.name);
+}

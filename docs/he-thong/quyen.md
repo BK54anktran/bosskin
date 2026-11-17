@@ -9,9 +9,9 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 24 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
+| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 26 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
 | `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 14 | attendance_screen, attendance_shared, nav_access, permission_labels |
-| `ATTENDANCE_SELF` | Tự check-in/check-out | `ATTENDANCE_VIEW` | 16 | app_shell, nav_access, permission_labels, shift_swap_screen |
+| `ATTENDANCE_SELF` | Tự check-in/check-out | `ATTENDANCE_VIEW` | 20 | app_shell, nav_access, permission_labels, shift_swap_screen |
 | `ATTENDANCE_REQUEST_APPROVE` | Duyệt yêu cầu chấm công | `ATTENDANCE_VIEW` | 8 | attendance_requests_screen, audit_log_screen, nav_access, permission_labels |
 | `ATTENDANCE_APPROVE` | Duyệt / bỏ duyệt bảng công | `ATTENDANCE_VIEW` | 5 | attendance_screen, attendance_shared, audit_log_screen, permission_labels |
 | `ATTENDANCE_PERIOD_LOCK` | Khoá / mở lại kỳ công | `ATTENDANCE_VIEW` | 2 | attendance_screen, permission_labels |
@@ -40,13 +40,13 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `COMPANY_SETTING_VIEW` | Xem cài đặt chung công ty |  |  | company_settings_screen, nav_access, permission_labels |
-| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 10 | company_settings_screen, permission_labels |
+| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 10 | company_settings_screen, nav_access, permission_labels, storage_files_screen |
 
 ## CONTRACT
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `CONTRACT_VIEW` | Xem hợp đồng lao động |  | 15 | contract_dialogs, employee_documents_dialog, nav_access, permission_labels |
+| `CONTRACT_VIEW` | Xem hợp đồng lao động |  | 17 | contract_dialogs, contracts_screen, employee_documents_dialog, nav_access, permi |
 | `CONTRACT_EDIT` | Tạo / sửa hợp đồng lao động và phụ lục | `CONTRACT_VIEW` | 10 | contract_dialogs, contracts_screen, permission_labels |
 | `CONTRACT_DELETE` | Xoá hợp đồng lao động | `CONTRACT_VIEW` | 1 | audit_log_screen, contract_dialogs, permission_labels |
 
@@ -72,7 +72,7 @@
 | `EMPLOYEE_CREATE` | Thêm nhân viên mới | `EMPLOYEE_VIEW` | 3 | employee_screen, permission_labels |
 | `EMPLOYEE_UPDATE` | Cập nhật thông tin nhân viên | `EMPLOYEE_VIEW` | 11 | auth_service, dependents_dialog, edit_requests_screen, employee_screen, job_hist |
 | `EMPLOYEE_DELETE` | Xóa/vô hiệu hóa nhân viên | `EMPLOYEE_VIEW` | 3 | employee_screen, permission_labels |
-| `EMPLOYEE_SENSITIVE_VIEW` | Xem dữ liệu nhạy cảm của nhân viên (CCCD, tài khoản NH, MST, sổ BHXH) | `EMPLOYEE_VIEW` | 2 | permission_labels |
+| `EMPLOYEE_SENSITIVE_VIEW` | Xem dữ liệu nhạy cảm của nhân viên (CCCD, tài khoản NH, MST, sổ BHXH) | `EMPLOYEE_VIEW` |  | permission_labels |
 | `EMPLOYEE_DOCUMENT_VIEW` | Xem tài liệu nhân sự của nhân viên | `EMPLOYEE_VIEW` | 13 | employee_screen, nav_access, permission_labels |
 | `EMPLOYEE_DOCUMENT_EDIT` | Tải lên / sửa / xoá / duyệt tài liệu nhân sự, cấu hình loại tài liệu | `EMPLOYEE_DOCUMENT_VIEW` | 8 | documents_screen, employee_documents_dialog, permission_labels |
 
@@ -80,8 +80,8 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `EXCEL_EXPORT` | Xuất Excel tổng hợp (theo quyền từng module) |  | 5 | nav_access, permission_labels |
-| `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 15 | excel_import_export_screen, nav_access, permission_labels |
+| `EXCEL_EXPORT` | Xuất Excel tổng hợp (theo quyền từng module) |  | 6 | nav_access, permission_labels |
+| `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 16 | excel_import_export_screen, nav_access, permission_labels |
 
 ## KPI
 
@@ -109,7 +109,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `PAYROLL_VIEW` | Xem bảng lương |  | 27 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
+| `PAYROLL_VIEW` | Xem bảng lương |  | 31 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
 | `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 18 | employee_screen, payroll_screen, permission_labels, salary_formula_tab, salary_g |
 | `PAYROLL_APPROVE` | Phê duyệt bảng lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `PAYROLL_PAY` | Đánh dấu đã thanh toán lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
