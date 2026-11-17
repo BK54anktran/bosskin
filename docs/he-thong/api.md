@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-64 controller, 502 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+64 controller, 503 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -22,7 +22,7 @@
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [RegionalSettingController](#regionalsettingcontroller) | `/api/v1/company/regional` | 2 |
 | [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
-| [StorageController](#storagecontroller) | `/` | 13 |
+| [StorageController](#storagecontroller) | `/` | 14 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
@@ -286,6 +286,7 @@
 | POST | `/api/v1/storage/folders/{id}/upload` | — | `upload` |
 | POST | `/api/v1/storage/files/zip` | — | `zip` |
 | POST | `/api/v1/storage/files/delete` | — | `deleteFiles` |
+| PATCH | `/api/v1/storage/files/{id}` | — | `renameFile` |
 | GET | `/api/v1/storage/files/{id}/link` | — | `link` |
 
 ## SystemAdminController

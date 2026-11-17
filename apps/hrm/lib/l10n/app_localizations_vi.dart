@@ -4081,6 +4081,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get storageFilesSelectAll => 'Chọn tất cả';
 
   @override
+  String get storageSelectMode => 'Chọn nhiều';
+
+  @override
   String get storageFilesDeleteTitle => 'Xoá file đã chọn?';
 
   @override
@@ -4098,6 +4101,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActStorageFolderRename => 'Đổi tên thư mục file';
+
+  @override
+  String get auditActStorageFileRename => 'Đổi tên file';
+
+  @override
+  String get storageFileName => 'Tên file';
+
+  @override
+  String get storageFileDeleteTitle => 'Xoá file?';
 
   @override
   String get auditActStorageFolderDelete => 'Xoá thư mục file';

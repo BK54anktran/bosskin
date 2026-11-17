@@ -123,6 +123,14 @@ public class StorageController {
         return fileService.delete(user, req.ids());
     }
 
+    public record RenameRequest(String name) {}
+
+    /** Đổi tên tệp trong "File của công ty" (giữ nguyên đuôi tệp). */
+    @PatchMapping("/api/v1/storage/files/{id}")
+    public com.bosskin.service.StorageFileService.Item renameFile(@AuthenticationPrincipal User user, @PathVariable Long id, @RequestBody RenameRequest req) {
+        return fileService.rename(user, id, req.name());
+    }
+
     /** Link tải ký tạm (5 phút) cho một tệp; kiểm quyền theo loại của tệp và ghi nhật ký. */
     @GetMapping("/api/v1/storage/files/{id}/link")
     public com.bosskin.dto.StorageLinkDTO link(@AuthenticationPrincipal User user, @PathVariable Long id) {
