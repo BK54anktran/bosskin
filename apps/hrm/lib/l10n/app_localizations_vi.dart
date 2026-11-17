@@ -4048,7 +4048,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActStorageFileDownload => 'Tải file lưu trữ';
 
   @override
-  String get storageFilesTitle => 'Quản lý file';
+  String get storageFilesTitle => 'Quản lý dữ liệu';
 
   @override
   String get storageFilesSearchHint => 'Tìm theo tên file';
@@ -7879,7 +7879,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)';
 
   @override
-  String get permModuleStorage => 'Quản lý file';
+  String get permModuleStorage => 'Quản lý dữ liệu';
 
   @override
   String get permUiStorageView => 'Xem file của công ty';

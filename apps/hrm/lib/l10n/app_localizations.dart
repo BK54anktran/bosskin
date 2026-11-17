@@ -7626,7 +7626,7 @@ abstract class AppLocalizations {
   /// No description provided for @storageFilesTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Quản lý file'**
+  /// **'Quản lý dữ liệu'**
   String get storageFilesTitle;
 
   /// No description provided for @storageFilesSearchHint.
@@ -14588,7 +14588,7 @@ abstract class AppLocalizations {
   /// No description provided for @permModuleStorage.
   ///
   /// In vi, this message translates to:
-  /// **'Quản lý file'**
+  /// **'Quản lý dữ liệu'**
   String get permModuleStorage;
 
   /// No description provided for @permUiStorageView.

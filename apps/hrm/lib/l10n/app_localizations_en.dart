@@ -4051,7 +4051,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActStorageFileDownload => 'Storage file downloaded';
 
   @override
-  String get storageFilesTitle => 'File manager';
+  String get storageFilesTitle => 'Data management';
 
   @override
   String get storageFilesSearchHint => 'Search by file name';
@@ -7899,7 +7899,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add / edit / disable time clocks, assign unmapped codes to employees, reprocess punches (needs company-wide view)';
 
   @override
-  String get permModuleStorage => 'File manager';
+  String get permModuleStorage => 'Data management';
 
   @override
   String get permUiStorageView => 'View company files';
