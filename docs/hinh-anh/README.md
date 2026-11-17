@@ -242,3 +242,7 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Chọn nhiều tệp để tải zip hoặc xoá; hộp xác nhận xoá | [sel_m.webp](2026-11-17-quan-ly-file/sel_m.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Thư mục tự tạo và tải tệp lên (thư mục gốc cố định) | [uf_d.webp](2026-11-17-quan-ly-file/uf_d.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Thư mục tự tạo và tải tệp lên (thư mục gốc cố định) | [uf_m.webp](2026-11-17-quan-ly-file/uf_m.webp) |
+| 2026-11-17 | man-dang-nhap | Đăng nhập | desktop 2560×1600 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lg_d.webp](2026-11-17-man-dang-nhap/lg_d.webp) |
+| 2026-11-17 | man-dang-nhap | Đăng nhập | phone 780×1688 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lg_m.webp](2026-11-17-man-dang-nhap/lg_m.webp) |
+| 2026-11-17 | man-dang-nhap | Đăng nhập | desktop 2560×1600 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lgdark_d.webp](2026-11-17-man-dang-nhap/lgdark_d.webp) |
+| 2026-11-17 | man-dang-nhap | Đăng nhập | phone 780×1688 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lgdark_m.webp](2026-11-17-man-dang-nhap/lgdark_m.webp) |
