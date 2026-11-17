@@ -68,9 +68,10 @@ public class StorageController {
     public com.bosskin.service.StorageFileService.ItemPage files(@AuthenticationPrincipal User user,
             @RequestParam(required = false) String category, @RequestParam(required = false) Long folderId,
             @RequestParam(required = false) String month,
-            @RequestParam(required = false) String keyword, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String keyword, @RequestParam(required = false) String sort, @RequestParam(required = false) String dir,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return fileService.list(user, category, folderId, month, keyword, page, size);
+        return fileService.list(user, category, folderId, month, keyword, sort, dir, page, size);
     }
 
     public record IdsRequest(List<Long> ids) {}
