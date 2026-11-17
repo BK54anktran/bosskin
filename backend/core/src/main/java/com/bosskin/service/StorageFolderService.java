@@ -40,13 +40,16 @@ public class StorageFolderService {
     private final DocumentStorageService storage;
     private final AuditService audit;
 
-    private static void requireManage(User user) {
-        if (!user.can("COMPANY_SETTING_MANAGE")) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+    /** Quyền riêng của khu vực "File của công ty": STORAGE_VIEW (xem / tải), STORAGE_UPLOAD (tạo thư mục, tải lên), STORAGE_MANAGE (đổi tên, xoá). */
+    public static final String VIEW = "STORAGE_VIEW", UPLOAD = "STORAGE_UPLOAD", MANAGE = "STORAGE_MANAGE";
+
+    private static void require(User user, String permission) {
+        if (!user.can(permission)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
     }
 
     @Transactional(readOnly = true)
     public List<FolderNode> list(User user) {
-        requireManage(user);
+        require(user, VIEW);
         Map<Long, StorageFolderRepository.Count> counts = new HashMap<>();
         repo.counts(user.getCompanyId()).forEach(c -> counts.put(c.getFolderId(), c));
         List<FolderNode> out = new ArrayList<>();
@@ -90,7 +93,7 @@ public class StorageFolderService {
 
     @Transactional
     public FolderNode create(User user, String name, Long parentId) {
-        requireManage(user);
+        require(user, UPLOAD);
         String n = cleanName(name);
         if (parentId != null) {
             get(user, parentId);
@@ -106,7 +109,7 @@ public class StorageFolderService {
 
     @Transactional
     public FolderNode rename(User user, Long id, String name) {
-        requireManage(user);
+        require(user, MANAGE);
         StorageFolder f = get(user, id);
         String n = cleanName(name);
         requireNameFree(user, f.getParentId(), n, f.getId());
@@ -120,7 +123,7 @@ public class StorageFolderService {
     /** Chỉ xoá thư mục TRỐNG (không còn tệp, không còn thư mục con); muốn xoá thì xoá tệp trước. */
     @Transactional
     public void delete(User user, Long id) {
-        requireManage(user);
+        require(user, MANAGE);
         StorageFolder f = get(user, id);
         if (repo.existsByParentId(f.getId()) || repo.liveFiles(f.getId()) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.storage.folder_not_empty");
@@ -132,7 +135,7 @@ public class StorageFolderService {
 
     /** Tải một hoặc nhiều tệp vào thư mục; tệp không hợp lệ bị bỏ qua và báo lại. */
     public UploadResult upload(User user, Long folderId, List<MultipartFile> files) {
-        requireManage(user);
+        require(user, UPLOAD);
         get(user, folderId);
         if (files == null || files.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.storage.no_files");
         if (files.size() > MAX_UPLOAD_FILES) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.storage.too_many_files|" + MAX_UPLOAD_FILES);

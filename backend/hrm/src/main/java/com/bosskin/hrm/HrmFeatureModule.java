@@ -175,6 +175,7 @@ public class HrmFeatureModule implements FeatureModule {
         if (code.startsWith("PIECE_")) return PIECE;
         if (code.startsWith("TIME_BAND_")) return TIME_BAND;
         if (code.startsWith("TIMECLOCK_")) return TIMECLOCK;
+        if (code.startsWith("STORAGE_")) return FILE_STORAGE;
         if (code.equals("SHIFT_SWAP_APPROVE")) return SHIFT_SWAP;
         if (code.equals("ATTENDANCE_REQUEST_APPROVE")) return ATT_REQUEST;
         if (code.startsWith("LEAVE_ACCRUAL_")) return LEAVE_ACCRUAL;

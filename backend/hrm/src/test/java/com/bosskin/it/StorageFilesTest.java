@@ -236,4 +236,38 @@ class StorageFilesTest extends IntegrationTest {
             throw new IllegalStateException(ex);
         }
     }
+
+    @Test
+    void storagePermissions() {
+        var c = fixture.standardCompany();
+        String admin = c.adminToken;
+        long folder = api.post(admin, "/api/v1/storage/folders", Map.of("name", "Chung")).expectOk().id();
+        api.uploadField(admin, "/api/v1/storage/folders/" + folder + "/upload", "files", "a.pdf", "application/pdf", PDF).expectOk();
+        long fileId = api.get(admin, "/api/v1/storage/files?folderId=" + folder).expectOk().body().path("items").get(0).path("id").asLong();
+
+        var e = c.emp(1);
+        String t = c.tokenOf(e);
+        // không quyền
+        assertThat(api.get(t, "/api/v1/storage/folders").status()).isEqualTo(403);
+
+        // chỉ Xem: xem được, không tạo / đổi tên / xoá
+        api.put(admin, "/api/v1/users/" + e.userId() + "/permissions", Map.of("permissionCodes", List.of("STORAGE_VIEW"))).expectOk();
+        t = c.tokenOf(e);
+        assertThat(api.get(t, "/api/v1/storage/folders").status()).isEqualTo(200);
+        assertThat(api.get(t, "/api/v1/storage/files?folderId=" + folder).expectOk().body().path("total").asInt()).isEqualTo(1);
+        assertThat(api.post(t, "/api/v1/storage/folders", Map.of("name", "X")).status()).isEqualTo(403);
+        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "b.pdf")).status()).isEqualTo(403);
+        assertThat(api.call(HttpMethod.DELETE, t, "/api/v1/storage/folders/" + folder, null).status()).isEqualTo(403);
+
+        // Xem + Tải lên: tạo được thư mục, vẫn không đổi tên / xoá
+        api.put(admin, "/api/v1/users/" + e.userId() + "/permissions", Map.of("permissionCodes", List.of("STORAGE_VIEW", "STORAGE_UPLOAD"))).expectOk();
+        t = c.tokenOf(e);
+        assertThat(api.post(t, "/api/v1/storage/folders", Map.of("name", "Của tôi")).status()).isEqualTo(200);
+        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "b.pdf")).status()).isEqualTo(403);
+
+        // Xem + Quản lý: đổi tên được
+        api.put(admin, "/api/v1/users/" + e.userId() + "/permissions", Map.of("permissionCodes", List.of("STORAGE_VIEW", "STORAGE_MANAGE"))).expectOk();
+        t = c.tokenOf(e);
+        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "b.pdf")).status()).isEqualTo(200);
+    }
 }

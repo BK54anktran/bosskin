@@ -53,6 +53,7 @@ public class StorageFileService {
             if (a != null) return a;
         }
         if (StorageRegistry.EXCEL_HISTORY.equals(category)) return Access.OWN;   // chỉ làm mặc định; tệp lịch sử Excel xét từng tệp ở visibleExcelIds / canView
+        if (StorageRegistry.FOLDER.equals(category)) return user.can(StorageFolderService.VIEW) ? Access.ALL : Access.NONE;
         return user.can("COMPANY_SETTING_MANAGE") ? Access.ALL : Access.NONE;
     }
 
@@ -138,7 +139,8 @@ public class StorageFileService {
         }
         return switch (f.getCategory()) {
             case StorageRegistry.EXCEL_HISTORY -> f.getCreatedBy() != null && f.getCreatedBy().equals(user.getId());   // xem được tệp người khác nhưng chỉ xoá tệp của chính mình
-            case StorageRegistry.OTHER, StorageRegistry.FOLDER -> user.can("COMPANY_SETTING_MANAGE");
+            case StorageRegistry.FOLDER -> user.can(StorageFolderService.MANAGE);
+            case StorageRegistry.OTHER -> user.can("COMPANY_SETTING_MANAGE");
             default -> false;
         };
     }
@@ -155,9 +157,9 @@ public class StorageFileService {
         return org.springframework.data.domain.Sort.by(d, prop).and(org.springframework.data.domain.Sort.by(d, "id"));
     }
 
-    /** Đổi tên được không: chỉ tệp trong "File của công ty" (tệp của module khác gắn với bản ghi nghiệp vụ nên không đổi tên ở đây), cần quyền cài đặt công ty. */
+    /** Đổi tên được không: chỉ tệp trong "File của công ty" (tệp của module khác gắn với bản ghi nghiệp vụ nên không đổi tên ở đây), cần quyền STORAGE_MANAGE. */
     boolean canRename(User user, StorageFile f) {
-        return StorageRegistry.FOLDER.equals(f.getCategory()) && canView(user, f) && user.can("COMPANY_SETTING_MANAGE");
+        return StorageRegistry.FOLDER.equals(f.getCategory()) && canView(user, f) && user.can(StorageFolderService.MANAGE);
     }
 
     /** Đổi tên hiển thị của tệp (khoá trong kho giữ nguyên); phải giữ nguyên đuôi tệp. */

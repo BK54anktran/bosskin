@@ -16,7 +16,7 @@ const Map<String, List<String>> routeAnyOf = {
   HrmRoutes.orgChart: ['EMPLOYEE_VIEW'],
   HrmRoutes.contracts: ['CONTRACT_VIEW'],
   HrmRoutes.documents: ['EMPLOYEE_DOCUMENT_VIEW'],
-  HrmRoutes.storageFiles: ['COMPANY_SETTING_MANAGE', 'EMPLOYEE_DOCUMENT_VIEW', 'KPI_VIEW', 'WORKFLOW_VIEW'],
+  HrmRoutes.storageFiles: ['STORAGE_VIEW', 'COMPANY_SETTING_MANAGE', 'EMPLOYEE_DOCUMENT_VIEW', 'KPI_VIEW', 'WORKFLOW_VIEW'],
   AppRoutes.departments: ['DEPARTMENT_VIEW'],
   HrmRoutes.shifts: ['SHIFT_VIEW', 'SHIFT_MANAGE'],
   HrmRoutes.workLocations: ['WORK_LOCATION_VIEW'],
