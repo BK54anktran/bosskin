@@ -40,6 +40,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   String? _error;
   final Map<int, bool> _selected = {};   // id → xoá được; giữ nguyên khi chuyển trang, xoá khi đổi thư mục / tìm kiếm
   bool _selectMode = false;
+  final ScrollController _crumbCtrl = ScrollController();   // đường dẫn điện thoại: cuộn ngang, luôn thấy cấp cuối
   BuildContext? _sheetCtx;                  // hộp chọn thư mục trên điện thoại (đang mở)
   final ValueNotifier<int> _treeRev = ValueNotifier(0);   // báo hộp chọn thư mục vẽ lại khi mở / thu gọn
   String _sort = 'date', _dir = 'desc';   // date | name | size
@@ -64,6 +65,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _crumbCtrl.dispose();
     super.dispose();
   }
 
@@ -516,10 +518,16 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
           : MouseRegion(cursor: SystemMouseCursors.click, child: InkWell(onTap: parts[i].$2, child: text)));
     }
     if (compact) {
-      // điện thoại: một dòng, cuộn ngang, luôn thấy cấp cuối (thư mục đang xem)
+      // điện thoại: một dòng canh trái, dài quá thì cuộn ngang tới cấp cuối (thư mục đang xem)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_crumbCtrl.hasClients) _crumbCtrl.jumpTo(_crumbCtrl.position.maxScrollExtent);
+      });
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-        child: SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true, child: Row(children: [for (final c in children) Padding(padding: const EdgeInsets.only(right: 4), child: c)])),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: SingleChildScrollView(controller: _crumbCtrl, scrollDirection: Axis.horizontal, child: Row(children: [for (final c in children) Padding(padding: const EdgeInsets.only(right: 4), child: c)])),
+        ),
       );
     }
     return Padding(
