@@ -222,7 +222,7 @@ public class WorkflowRequestService {
         if (fileName.length() > 255) fileName = fileName.substring(fileName.length() - 255);
         String key;
         try {
-            key = storage.store(user.getCompanyId(), file.getBytes(), fileName, contentType);
+            key = storage.store(user.getCompanyId(), file.getBytes(), fileName, contentType, HrmStorageCategoryResolver.WORKFLOW, user.getId());
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.s3.upload_failed");
         }

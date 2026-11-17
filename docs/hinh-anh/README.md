@@ -237,3 +237,12 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-16 | tai-pdf-cac-man | Phiếu lương (HR) | phone 390×844 | Nút Tải PDF cạnh Xuất phiếu lương | [hr_pay_m.webp](2026-11-16-tai-pdf-cac-man/hr_pay_m.webp) |
 | 2026-11-16 | tai-pdf-cac-man | Hợp đồng lao động | desktop 1280×800 | Nút Tải PDF trong hộp chi tiết hợp đồng | [ct_d.webp](2026-11-16-tai-pdf-cac-man/ct_d.webp) |
 | 2026-11-16 | tai-pdf-cac-man | Hợp đồng lao động | phone 390×844 | Nút Tải PDF trong hộp chi tiết hợp đồng | [ct_m.webp](2026-11-16-tai-pdf-cac-man/ct_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản trị → Lưu trữ | desktop 1280×800 | Tab Lưu trữ của system admin: dung lượng theo công ty và loại tệp (desktop + điện thoại) | [st_d.webp](2026-11-17-quan-ly-file/st_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản trị → Lưu trữ | phone 390×844 | Tab Lưu trữ của system admin: dung lượng theo công ty và loại tệp (desktop + điện thoại) | [st_m.webp](2026-11-17-quan-ly-file/st_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Cây thư mục theo loại, tổng dung lượng ở đầu màn, tìm kiếm và tải về | [t_d.webp](2026-11-17-quan-ly-file/t_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Cây thư mục theo loại, tổng dung lượng ở đầu màn, tìm kiếm và tải về | [t_m.webp](2026-11-17-quan-ly-file/t_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Chọn nhiều tệp để tải zip hoặc xoá; hộp xác nhận xoá | [sel_d.webp](2026-11-17-quan-ly-file/sel_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Chọn nhiều tệp để tải zip hoặc xoá; hộp xác nhận xoá | [del_d.webp](2026-11-17-quan-ly-file/del_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Chọn nhiều tệp để tải zip hoặc xoá; hộp xác nhận xoá | [sel_m.webp](2026-11-17-quan-ly-file/sel_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Thư mục tự tạo và tải tệp lên (thư mục gốc cố định) | [uf_d.webp](2026-11-17-quan-ly-file/uf_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Thư mục tự tạo và tải tệp lên (thư mục gốc cố định) | [uf_m.webp](2026-11-17-quan-ly-file/uf_m.webp) |

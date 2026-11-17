@@ -64,4 +64,21 @@ public interface ExcelHistoryRepository extends JpaRepository<ExcelHistory, Long
         @Param("dateFrom")  LocalDate dateFrom,
         @Param("dateTo")    LocalDate dateTo,
         Pageable pageable);
+
+    /** Gỡ liên kết tệp khỏi các dòng lịch sử (tệp đã bị xoá khỏi kho): dòng lịch sử còn, chỉ không còn tệp để tải lại. */
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("UPDATE ExcelHistory h SET h.fileUrl = NULL WHERE h.companyId = :companyId AND h.fileUrl LIKE CONCAT('%', :key)")
+    int clearFile(@Param("companyId") Long companyId, @Param("key") String key);
+
+    /** Dòng lịch sử còn tệp của một công ty (mới nhất trước) — để màn Quản lý file xét quyền từng tệp bằng {@link com.bosskin.service.ExcelHistoryAccess}. */
+    @Query("SELECT h FROM ExcelHistory h WHERE h.companyId = :companyId AND h.fileUrl IS NOT NULL ORDER BY h.id DESC")
+    List<ExcelHistory> withFile(@Param("companyId") Long companyId, Pageable pageable);
+
+    java.util.Optional<ExcelHistory> findFirstByCompanyIdAndFileUrlEndingWith(Long companyId, String keySuffix);
+
+    interface FileRef { Long getCompanyId(); String getFileUrl(); }
+
+    /** Tệp đã lưu của lịch sử Excel (khoá nằm trong URL) — để quét sổ tệp biết tệp {@code excel-history/} thuộc công ty nào. */
+    @Query("SELECT h.companyId AS companyId, h.fileUrl AS fileUrl FROM ExcelHistory h WHERE h.fileUrl IS NOT NULL")
+    List<FileRef> fileRefs();
 }

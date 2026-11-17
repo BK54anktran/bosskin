@@ -37,6 +37,11 @@ class ExcelHistoryDownloadTest extends IntegrationTest {
         return c.tokenOf(c.emp(emp));
     }
 
+    /** Số tệp người dùng thấy ở màn Quản lý file — phải khớp quy tắc tải lại của màn Xuất / Nhập Excel. */
+    private int fileManagerCount(String token) {
+        return api.get(token, "/api/v1/storage/files").expectOk().body().path("total").asInt();
+    }
+
     private boolean listed(String token, long historyId) {
         var r = api.get(token, "/api/v1/excel/history?type=EXPORT&size=100");
         if (!r.ok()) return false;
@@ -58,6 +63,7 @@ class ExcelHistoryDownloadTest extends IntegrationTest {
 
         // người tạo
         assertThat(api.download(c.adminToken, dl)).isEqualTo(FILE);
+        assertThat(fileManagerCount(c.adminToken)).isEqualTo(1);
 
         // link ký: chỉ khi kho tệp là S3; test chạy kho local nên 409 và app quay về /download
         assertThat(api.get(c.adminToken, "/api/v1/excel/history/" + hid + "/link").status()).isEqualTo(409);
@@ -67,6 +73,7 @@ class ExcelHistoryDownloadTest extends IntegrationTest {
         String tFull = loginAs(c, 4, full);
         assertThat(api.download(tFull, dl)).isEqualTo(FILE);
         assertThat(listed(tFull, hid)).isTrue();
+        assertThat(fileManagerCount(tFull)).isEqualTo(1);
 
         // bị giới hạn phòng ban ở quyền xem nhân viên → không tải được, không thấy trong lịch sử
         long kt = c.departments.get("KT");
@@ -74,19 +81,23 @@ class ExcelHistoryDownloadTest extends IntegrationTest {
         String tScoped = loginAs(c, 5, scoped);
         assertThat(api.get(tScoped, dl).status()).isEqualTo(403);
         assertThat(listed(tScoped, hid)).isFalse();
+        assertThat(fileManagerCount(tScoped)).isZero();
 
         // thiếu quyền xem dữ liệu nhạy cảm
         long noSens = roleWith(c, "Xuất không nhạy cảm", List.of("EXCEL_EXPORT", "EMPLOYEE_VIEW"), null);
         String tNoSens = loginAs(c, 6, noSens);
         assertThat(api.get(tNoSens, dl).status()).isEqualTo(403);
+        assertThat(fileManagerCount(tNoSens)).isZero();
 
         // có quyền xuất Excel nhưng không xem được nhân viên
         long noView = roleWith(c, "Chỉ xuất", List.of("EXCEL_EXPORT"), null);
         String tNoView = loginAs(c, 7, noView);
         assertThat(api.get(tNoView, dl).status()).isEqualTo(403);
+        assertThat(fileManagerCount(tNoView)).isZero();
 
         // nhân viên thường
         assertThat(api.get(c.tokenOf(c.emp(8)), dl).status()).isEqualTo(403);
+        assertThat(fileManagerCount(c.tokenOf(c.emp(8)))).isZero();
 
         // công ty khác (admin đủ quyền) không tải được
         var other = fixture.newCompany();

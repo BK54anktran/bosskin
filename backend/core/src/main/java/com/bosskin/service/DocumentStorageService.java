@@ -130,7 +130,86 @@ public class DocumentStorageService {
         return n[0];
     }
 
-    /** Lưu file, trả khoá. */
+    private StorageRegistry registry;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setRegistry(StorageRegistry registry) { this.registry = registry; }
+
+    /** Lưu file và ghi sổ tệp (kích thước, loại, người tạo) để thống kê dung lượng. {@code category}: xem {@link StorageRegistry}. */
+    public String store(Long companyId, byte[] bytes, String fileName, String contentType, String category, Long createdBy) {
+        return store(companyId, bytes, fileName, contentType, category, createdBy, null);
+    }
+
+    /** Như trên, kèm thư mục người dùng tự tạo chứa tệp. */
+    public String store(Long companyId, byte[] bytes, String fileName, String contentType, String category, Long createdBy, Long folderId) {
+        String key = store(companyId, bytes, fileName, contentType);
+        if (registry != null) registry.record(companyId, key, category, bytes.length, fileName, contentType, createdBy, folderId);
+        return key;
+    }
+
+    /** Đọc nội dung một tệp trong kho (dùng gói nhiều tệp thành zip). */
+    public byte[] read(String key) {
+        if (key == null || key.contains("..") || key.contains("\\")) throw new IllegalArgumentException("invalid storage key");
+        try {
+            if (mode == Mode.S3) {
+                return s3Client.getObjectAsBytes(software.amazon.awssdk.services.s3.model.GetObjectRequest.builder()
+                    .bucket(s3Props.getBucket()).key(key).build()).asByteArray();
+            }
+            return Files.readAllBytes(localDir.resolve(key));
+        } catch (IOException | RuntimeException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "error.storage.file_not_found");
+        }
+    }
+
+    /** Xoá HẲN một tệp khỏi kho (không hoàn tác; S3 có bật phiên bản thì còn bản cũ theo vòng đời của bucket). Không có tệp = coi như đã xoá. */
+    public void delete(String key) {
+        if (key == null || key.contains("..") || key.contains("\\")) throw new IllegalArgumentException("invalid storage key");
+        try {
+            if (mode == Mode.S3) {
+                s3Client.deleteObject(software.amazon.awssdk.services.s3.model.DeleteObjectRequest.builder()
+                    .bucket(s3Props.getBucket()).key(key).build());
+            } else {
+                Files.deleteIfExists(localDir.resolve(key));
+            }
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.storage.delete_failed");
+        }
+    }
+
+    /** Một tệp trong kho (để quét đối chiếu sổ tệp). */
+    public record Entry(String key, long size) {}
+
+    /** Liệt kê tệp dưới tiền tố (S3: ListObjectsV2 theo trang; LOCAL: duyệt thư mục). Không đọc nội dung. */
+    public java.util.List<Entry> list(String prefix) {
+        java.util.List<Entry> out = new java.util.ArrayList<>();
+        if (mode == Mode.S3) {
+            String token = null;
+            do {
+                var req = software.amazon.awssdk.services.s3.model.ListObjectsV2Request.builder()
+                    .bucket(s3Props.getBucket()).prefix(prefix).continuationToken(token).build();
+                var res = s3Client.listObjectsV2(req);
+                for (var o : res.contents()) {
+                    if (!o.key().endsWith("/")) out.add(new Entry(o.key(), o.size() == null ? 0 : o.size()));
+                }
+                token = Boolean.TRUE.equals(res.isTruncated()) ? res.nextContinuationToken() : null;
+            } while (token != null);
+        } else {
+            Path root = localDir.resolve(prefix);
+            if (Files.isDirectory(root)) {
+                try (var walk = Files.walk(root)) {
+                    walk.filter(Files::isRegularFile).forEach(f -> {
+                        try { out.add(new Entry(localDir.relativize(f).toString().replace('\\', '/'), Files.size(f))); }
+                        catch (IOException ignored) { }
+                    });
+                } catch (IOException e) {
+                    log.warn("Liệt kê kho local lỗi: {}", e.getClass().getSimpleName());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Lưu file, trả khoá (không ghi sổ tệp — dùng bản có {@code category} khi tệp thuộc một công ty). */
     public String store(Long companyId, byte[] bytes, String fileName, String contentType) {
         String ext = fileName != null && fileName.contains(".") ? fileName.substring(fileName.lastIndexOf('.')).toLowerCase() : "";
         if (!ext.matches("\\.[a-z0-9]{1,8}")) ext = "";

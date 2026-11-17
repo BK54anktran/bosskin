@@ -385,7 +385,7 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
             .build();
         validateDates(d);
         try {
-            d.setFileKey(storage.store(companyId, file.getBytes(), fileName, contentType));
+            d.setFileKey(storage.store(companyId, file.getBytes(), fileName, contentType, StorageRegistry.DOCUMENT, user.getId()));
         } catch (IOException ex) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.s3.upload_failed");
         }

@@ -4048,6 +4048,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActPayrollPay => 'Payroll paid';
 
   @override
+  String get auditActStorageFileDownload => 'Storage file downloaded';
+
+  @override
+  String get storageFilesTitle => 'File manager';
+
+  @override
+  String get storageFilesSearchHint => 'Search by file name';
+
+  @override
+  String get storageFilesAll => 'All files';
+
+  @override
+  String get storageFilesFolders => 'Folders';
+
+  @override
+  String get storageFilesEmpty => 'No files';
+
+  @override
+  String get storageFilesDownload => 'Download';
+
+  @override
+  String get auditActStorageFileDelete => 'Storage file deleted';
+
+  @override
+  String get storageFilesDownloadZip => 'Download selected';
+
+  @override
+  String get storageFilesDelete => 'Delete';
+
+  @override
+  String get storageFilesSelected => 'Selected';
+
+  @override
+  String get storageFilesSelectAll => 'Select all';
+
+  @override
+  String get storageFilesDeleteTitle => 'Delete the selected files?';
+
+  @override
+  String get storageFilesDeleteBody =>
+      'The files are permanently removed from storage and cannot be restored. Deleted employee documents disappear from the employee\'s record.';
+
+  @override
+  String get storageFilesDeleted => 'Deleted';
+
+  @override
+  String get storageFilesSkipped => 'skipped';
+
+  @override
+  String get auditActStorageFolderCreate => 'File folder created';
+
+  @override
+  String get auditActStorageFolderRename => 'File folder renamed';
+
+  @override
+  String get auditActStorageFolderDelete => 'File folder deleted';
+
+  @override
+  String get auditActStorageFileUpload => 'File uploaded to storage';
+
+  @override
+  String get storageMyFiles => 'Company files';
+
+  @override
+  String get storageNewFolder => 'New folder';
+
+  @override
+  String get storageFolderName => 'Folder name';
+
+  @override
+  String get storageRename => 'Rename';
+
+  @override
+  String get storageAddSubfolder => 'Add subfolder';
+
+  @override
+  String get storageDeleteFolder => 'Delete folder';
+
+  @override
+  String get storageDeleteFolderTitle => 'Delete folder?';
+
+  @override
+  String get storageUpload => 'Upload';
+
+  @override
+  String get storageUploaded => 'Uploaded';
+
+  @override
   String get auditActPayrollPdf => 'Payslip PDF downloaded';
 
   @override
@@ -8413,6 +8501,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminLogsSearchHint => 'Request ID or text to find';
 
   @override
+  String get adminTabStorage => 'Storage';
+
+  @override
+  String get adminStorageTotal => 'Total size';
+
+  @override
+  String get adminStorageFilesUnit => 'files';
+
+  @override
+  String get adminStorageScan => 'Rescan storage';
+
+  @override
+  String get adminStorageScanning => 'Scanning…';
+
+  @override
+  String get adminStorageLastScan => 'Last scan';
+
+  @override
+  String get adminStorageEmpty => 'No storage data yet';
+
+  @override
+  String get storageCategoryDocument => 'Documents';
+
+  @override
+  String get storageCategoryKpi => 'KPI';
+
+  @override
+  String get storageCategoryWorkflow => 'Workflows';
+
+  @override
+  String get storageCategoryExcelHistory => 'Excel history';
+
+  @override
+  String get storageCategoryUpload => 'Images & uploads';
+
+  @override
+  String get storageCategoryOther => 'Other';
+
+  @override
   String get adminLogsEmpty => 'No matching entries';
 
   @override
@@ -8978,6 +9105,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActCompanyLoginPolicy => 'Changed sign-in policy';
+
+  @override
+  String get featureFileStorage => 'File storage (company file usage)';
 
   @override
   String get featurePdfExport =>

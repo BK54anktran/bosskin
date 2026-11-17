@@ -1,0 +1,492 @@
+import 'package:bosskin/core/utils/storage_utils.dart';
+import 'package:bosskin/data/models/employee_document.dart';
+import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin/presentation/widgets/document_widgets.dart';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_picker_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/core/utils/text_utils.dart';
+import 'package:bosskin_core/data/services/api_service.dart';
+import 'package:bosskin_core/presentation/widgets/empty_state.dart';
+import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
+import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
+
+/// Quản lý file của công ty: cây thư mục (loại → tháng), tìm theo tên, tải về bằng link ký. Quyền theo từng loại do máy chủ quyết.
+class StorageFilesScreen extends StatefulWidget {
+  const StorageFilesScreen({super.key});
+
+  @override
+  State<StorageFilesScreen> createState() => _StorageFilesScreenState();
+}
+
+class _StorageFilesScreenState extends State<StorageFilesScreen> {
+  final _api = ApiService.instance;
+  final _searchCtrl = TextEditingController();
+  List<Map<String, dynamic>> _tree = [];
+  List<Map<String, dynamic>> _items = [];
+  String? _category;
+  String? _month;
+  int _page = 0;
+  int _size = 20;
+  int _total = 0;
+  bool _loading = true;
+  String? _error;
+  final Set<int> _selected = {};
+  List<Map<String, dynamic>> _folders = [];   // thư mục người dùng tự tạo (phẳng)
+  int? _folderId;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTree();
+    _loadFolders();
+    _loadFiles();
+  }
+
+  bool get _canManage => AuthService.instance.currentUser?.can('COMPANY_SETTING_MANAGE') ?? false;
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadTree() async {
+    try {
+      final r = await _api.dio.get<List<dynamic>>('/storage/tree');
+      if (mounted) setState(() => _tree = (r.data ?? const []).cast<Map<String, dynamic>>());
+    } catch (e) {
+      if (mounted) setState(() => _error = serverMsg(e));
+    }
+  }
+
+  Future<void> _loadFolders() async {
+    if (!_canManage) return;
+    try {
+      final r = await _api.dio.get<List<dynamic>>('/storage/folders');
+      if (mounted) setState(() => _folders = (r.data ?? const []).cast<Map<String, dynamic>>());
+    } catch (e) {
+      if (mounted) setState(() => _error = serverMsg(e));
+    }
+  }
+
+  Future<void> _loadFiles() async {
+    setState(() => _loading = true);
+    try {
+      final r = await _api.dio.get<Map<String, dynamic>>('/storage/files', queryParameters: {
+        if (_category != null) 'category': _category,
+        if (_folderId != null) 'folderId': _folderId,
+        if (_month != null) 'month': _month,
+        if (_searchCtrl.text.trim().isNotEmpty) 'keyword': _searchCtrl.text.trim(),
+        'page': _page,
+        'size': _size,
+      });
+      if (!mounted) return;
+      setState(() {
+        _items = (r.data!['items'] as List).cast<Map<String, dynamic>>();
+        _total = (r.data!['total'] as num).toInt();
+        _selected.clear();
+        _error = null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = serverMsg(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _select(String? category, String? month) {
+    setState(() { _category = category; _month = month; _folderId = null; _page = 0; });
+    _loadFiles();
+  }
+
+  void _selectFolder(int id) {
+    setState(() { _category = null; _month = null; _folderId = id; _page = 0; });
+    _loadFiles();
+  }
+
+  Future<DocumentLink> _link(int id) async {
+    final r = await _api.dio.get<Map<String, dynamic>>('/storage/files/$id/link');
+    return DocumentLink.fromJson(r.data!);
+  }
+
+  List<int> get _selectedIds => _selected.toList();
+  bool get _anyDeletable => _items.any((f) => _selected.contains((f['id'] as num).toInt()) && f['deletable'] == true);
+
+  Future<void> _downloadSelected() async {
+    final s = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final r = await _api.dio.post<List<int>>('/storage/files/zip',
+          data: {'ids': _selectedIds}, options: Options(responseType: ResponseType.bytes));
+      await saveFileToDevice(Uint8List.fromList(r.data ?? const []), 'files.zip');
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(await _errText(e, s)), backgroundColor: AppTheme.error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Lỗi trả về dạng byte (responseType bytes) → đọc lại mã lỗi trong thân.
+  Future<String> _errText(Object e, AppLocalizations s) async {
+    if (e is DioException && e.response?.data is List<int>) {
+      try {
+        final txt = String.fromCharCodes(e.response!.data as List<int>);
+        final m = RegExp(r'"message"\s*:\s*"([^"]+)"').firstMatch(txt);
+        if (m != null) return serverKeyMsg(m.group(1)!);
+      } catch (_) {}
+    }
+    return serverMsg(e);
+  }
+
+  Future<void> _deleteSelected() async {
+    final s = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.storageFilesDeleteTitle),
+        content: Text(s.storageFilesDeleteBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
+          FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.error),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.storageFilesDelete)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _busy = true);
+    try {
+      final r = await _api.dio.post<Map<String, dynamic>>('/storage/files/delete', data: {'ids': _selectedIds});
+      final skipped = (r.data!['skipped'] as List).length;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('${s.storageFilesDeleted}: ${r.data!['deleted']}${skipped > 0 ? ' · ${s.storageFilesSkipped}: $skipped' : ''}')));
+      }
+      await _loadTree();
+      await _loadFiles();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _selectionBar(AppLocalizations s) {
+    final allOnPage = _items.isNotEmpty && _items.every((f) => _selected.contains((f['id'] as num).toInt()));
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Checkbox(
+          value: allOnPage,
+          onChanged: _items.isEmpty ? null : (v) => setState(() {
+            for (final f in _items) {
+              final id = (f['id'] as num).toInt();
+              v == true ? _selected.add(id) : _selected.remove(id);
+            }
+          }),
+        ),
+        if (_selected.isEmpty)
+          Text(s.storageFilesSelectAll, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13))
+        else ...[
+          Text('${s.storageFilesSelected}: ${_selected.length}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _downloadSelected,
+            icon: const Icon(Icons.download_outlined, size: 16),
+            label: Text(s.storageFilesDownloadZip),
+          ),
+          if (_anyDeletable)
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _deleteSelected,
+              style: OutlinedButton.styleFrom(foregroundColor: AppTheme.error),
+              icon: const Icon(Icons.delete_outline, size: 16),
+              label: Text(s.storageFilesDelete),
+            ),
+        ],
+      ])),
+    );
+  }
+
+  Future<String?> _askName(AppLocalizations s, {String? initial}) {
+    final ctrl = TextEditingController(text: initial);
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(initial == null ? s.storageNewFolder : s.storageRename),
+        content: TextField(controller: ctrl, autofocus: true, maxLength: 100, decoration: InputDecoration(labelText: s.storageFolderName),
+            onSubmitted: (v) => Navigator.pop(ctx, v)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(s.save)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _folderAction(Future<void> Function() call) async {
+    try {
+      await call();
+      await _loadFolders();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
+    }
+  }
+
+  Future<void> _createFolder(AppLocalizations s, int? parentId) async {
+    final name = await _askName(s);
+    if (name == null || name.trim().isEmpty) return;
+    await _folderAction(() async {
+      final r = await _api.dio.post<Map<String, dynamic>>('/storage/folders', data: {'name': name, if (parentId != null) 'parentId': parentId});
+      await _loadFolders();
+      if (mounted) _selectFolder((r.data!['id'] as num).toInt());
+    });
+  }
+
+  Future<void> _renameFolder(AppLocalizations s, Map<String, dynamic> f) async {
+    final name = await _askName(s, initial: f['name'] as String);
+    if (name == null || name.trim().isEmpty || name.trim() == f['name']) return;
+    await _folderAction(() => _api.dio.patch('/storage/folders/${f['id']}', data: {'name': name}));
+  }
+
+  Future<void> _deleteFolder(AppLocalizations s, Map<String, dynamic> f) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.storageDeleteFolderTitle),
+        content: Text(f['name'] as String),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
+          FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.error),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(s.storageFilesDelete)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _folderAction(() async {
+      await _api.dio.delete('/storage/folders/${f['id']}');
+      if (_folderId == (f['id'] as num).toInt() && mounted) _select(null, null);
+    });
+  }
+
+  Future<void> _uploadToFolder(AppLocalizations s) async {
+    final id = _folderId;
+    if (id == null) return;
+    final picked = await pickOfficeFile();
+    if (picked == null) return;
+    setState(() => _busy = true);
+    try {
+      final form = FormData.fromMap({'files': MultipartFile.fromBytes(picked.bytes, filename: picked.filename)});
+      final r = await _api.dio.post<Map<String, dynamic>>('/storage/folders/$id/upload', data: form);
+      final skipped = (r.data!['skipped'] as List).cast<Map<String, dynamic>>();
+      if (mounted) {
+        final msg = skipped.isEmpty ? s.storageUploaded : serverKeyMsg(skipped.first['reason'] as String);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: skipped.isEmpty ? null : AppTheme.error));
+      }
+      await _loadFolders();
+      await _loadFiles();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Cây thư mục tự tạo: thụt lề theo cấp, menu ⋮ (thêm thư mục con / đổi tên / xoá). Thư mục theo loại ở trên là cố định, không có menu.
+  List<Widget> _userFolderNodes(AppLocalizations s, int? parentId, int depth) {
+    final out = <Widget>[];
+    for (final f in _folders.where((x) => (x['parentId'] as num?)?.toInt() == parentId)) {
+      final id = (f['id'] as num).toInt();
+      out.add(ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.only(left: 16.0 + depth * 18, right: 4),
+        leading: const Icon(Icons.folder_outlined, size: 20),
+        title: Text('${f['name']} (${f['files']})', overflow: TextOverflow.ellipsis),
+        selected: _folderId == id,
+        onTap: () => _selectFolder(id),
+        trailing: PopupMenuButton<String>(
+          tooltip: '',
+          icon: const Icon(Icons.more_vert, size: 18),
+          onSelected: (v) {
+            if (v == 'add') _createFolder(s, id);
+            if (v == 'rename') _renameFolder(s, f);
+            if (v == 'delete') _deleteFolder(s, f);
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'add', child: Text(s.storageAddSubfolder)),
+            PopupMenuItem(value: 'rename', child: Text(s.storageRename)),
+            PopupMenuItem(value: 'delete', child: Text(s.storageDeleteFolder)),
+          ],
+        ),
+      ));
+      out.addAll(_userFolderNodes(s, id, depth + 1));
+    }
+    return out;
+  }
+
+  String _monthLabel(String m) => m.length == 7 ? '${m.substring(5)}/${m.substring(0, 4)}' : m;
+
+  Widget _folderTree(AppLocalizations s) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ListTile(
+        dense: true,
+        leading: const Icon(Icons.folder_open_outlined, size: 20),
+        title: Text(s.storageFilesAll),
+        selected: _category == null && _folderId == null,
+        onTap: () => _select(null, null),
+      ),
+      for (final f in _tree)
+        ExpansionTile(
+          key: PageStorageKey('folder-${f['category']}'),
+          dense: true,
+          leading: const Icon(Icons.folder_outlined, size: 20),
+          title: Text('${storageCategoryLabel(s, f['category'] as String)} (${f['files']})',
+              style: TextStyle(fontWeight: _category == f['category'] && _month == null ? FontWeight.w700 : FontWeight.w500)),
+          initiallyExpanded: _category == f['category'],
+          onExpansionChanged: (open) { if (open) _select(f['category'] as String, null); },
+          children: [
+            for (final m in (f['months'] as List).cast<Map<String, dynamic>>())
+              ListTile(
+                dense: true,
+                contentPadding: const EdgeInsets.only(left: 56, right: 16),
+                title: Text('${_monthLabel(m['month'] as String)} (${m['files']})'),
+                selected: _category == f['category'] && _month == m['month'],
+                onTap: () => _select(f['category'] as String, m['month'] as String),
+              ),
+          ],
+        ),
+      if (_canManage) ...[
+        Divider(height: 1, color: AppTheme.border),
+        Padding(
+          padding: const EdgeInsets.only(left: 16, right: 4),
+          child: Row(children: [
+            Expanded(child: Text(s.storageMyFiles, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary))),
+            IconButton(tooltip: s.storageNewFolder, icon: const Icon(Icons.create_new_folder_outlined, size: 20), onPressed: () => _createFolder(s, null)),
+          ]),
+        ),
+        ..._userFolderNodes(s, null, 0),
+      ],
+    ]);
+  }
+
+  Widget _fileList(AppLocalizations s) {
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Row(children: [
+          Expanded(
+            child: SearchTextField(
+              controller: _searchCtrl,
+              hint: s.storageFilesSearchHint,
+              onChanged: (_) { _page = 0; _loadFiles(); },
+              onClear: () { _page = 0; _loadFiles(); },
+            ),
+          ),
+          if (_folderId != null) ...[
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              onPressed: _busy ? null : () => _uploadToFolder(s),
+              icon: const Icon(Icons.upload_outlined, size: 18),
+              label: Text(s.storageUpload),
+            ),
+          ],
+        ]),
+      ),
+      _selectionBar(s),
+      Expanded(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _items.isEmpty
+                ? EmptyState(icon: Icons.folder_off_outlined, message: _error ?? s.storageFilesEmpty)
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: _items.length,
+                    separatorBuilder: (_, __) => Divider(height: 1, color: AppTheme.border),
+                    itemBuilder: (_, i) {
+                      final f = _items[i];
+                      final date = (f['createdAt'] as String?)?.substring(0, 10) ?? '';
+                      final by = f['createdBy'] as String?;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Checkbox(
+                            value: _selected.contains((f['id'] as num).toInt()),
+                            onChanged: (v) => setState(() => v == true ? _selected.add((f['id'] as num).toInt()) : _selected.remove((f['id'] as num).toInt())),
+                          ),
+                          const Icon(Icons.insert_drive_file_outlined),
+                        ]),
+                        title: Text(f['fileName'] as String, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(
+                            '${formatFileSize(f['sizeBytes'] as num)} · ${storageCategoryLabel(s, f['category'] as String)} · $date${by != null ? ' · $by' : ''}',
+                            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                        trailing: IconButton(
+                          tooltip: s.storageFilesDownload,
+                          icon: const Icon(Icons.download_outlined),
+                          onPressed: () => downloadDocument(context, () => _link((f['id'] as num).toInt())),
+                        ),
+                      );
+                    },
+                  ),
+      ),
+      PaginationBar(
+        total: _total,
+        page: _page,
+        pageSize: _size,
+        onPageSizeChanged: (v) { _size = v; _page = 0; _loadFiles(); },
+        onPrev: _page > 0 ? () { _page--; _loadFiles(); } : null,
+        onNext: (_page + 1) * _size < _total ? () { _page++; _loadFiles(); } : null,
+      ),
+    ]);
+  }
+
+  Widget _totalBar(AppLocalizations s) {
+    final files = _tree.fold<num>(0, (a, f) => a + (f['files'] as num)) + _folders.fold<num>(0, (a, f) => a + (f['files'] as num));
+    final bytes = _tree.fold<num>(0, (a, f) => a + (f['bytes'] as num)) + _folders.fold<num>(0, (a, f) => a + (f['bytes'] as num));
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.border))),
+      child: Text('${s.adminStorageTotal}: ${storageUsageText(s, bytes, files)}',
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    return Column(children: [
+      _totalBar(s),
+      Expanded(child: _body(s)),
+    ]);
+  }
+
+  Widget _body(AppLocalizations s) {
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth >= 800) {
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: 280, child: SingleChildScrollView(child: _folderTree(s))),
+          VerticalDivider(width: 1, color: AppTheme.border),
+          Expanded(child: _fileList(s)),
+        ]);
+      }
+      return Column(children: [
+        ExpansionTile(
+          leading: const Icon(Icons.folder_outlined),
+          title: Text(s.storageFilesFolders),
+          children: [ConstrainedBox(constraints: const BoxConstraints(maxHeight: 260), child: SingleChildScrollView(child: _folderTree(s)))],
+        ),
+        Expanded(child: _fileList(s)),
+      ]);
+    });
+  }
+}

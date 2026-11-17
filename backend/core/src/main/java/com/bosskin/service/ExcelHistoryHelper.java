@@ -21,6 +21,7 @@ public class ExcelHistoryHelper {
     private final ExcelHistoryRepository historyRepo;
     private final S3Service s3Service;
     private final S3Properties s3Properties;
+    private final StorageRegistry registry;
 
     /**
      * Lưu lịch sử file Excel (export/import/report) vào DB và upload S3 nếu có config.
@@ -36,6 +37,7 @@ public class ExcelHistoryHelper {
         if (bytes != null && bytes.length > 0 && isS3Configured()) {
             try {
                 fileUrl = s3Service.uploadRaw(bytes, "excel-history", filename, EXCEL_CONTENT_TYPE);
+                registry.record(companyId, s3Service.keyFromUrl(fileUrl), StorageRegistry.EXCEL_HISTORY, bytes.length, filename, EXCEL_CONTENT_TYPE, userId);
             } catch (Exception e) {
                 log.warn("ExcelHistory S3 upload failed for '{}': {}", filename, e.getMessage(), e);
             }

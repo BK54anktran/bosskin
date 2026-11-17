@@ -26,6 +26,7 @@ import 'system_admins_tab.dart';
 import 'tax_policies_tab.dart';
 import 'holiday_templates_tab.dart';
 import 'server_logs_tab.dart';
+import 'storage_tab.dart';
 import 'package:bosskin_core/presentation/widgets/demo_data_panel.dart';
 import 'package:bosskin_core/data/repositories/demo_data_repository.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
@@ -718,6 +719,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         TaxPoliciesTab(dio: _dio),
         HolidayTemplatesTab(dio: _dio),
         ServerLogsTab(dio: _dio),
+        StorageTab(dio: _dio),
       ];
 
   Widget _buildSections() {
@@ -753,6 +755,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         (5, Icons.receipt_long_outlined, s.adminTabTaxPolicies),
         (6, Icons.event_outlined, s.adminTabHolidays),
         (7, Icons.description_outlined, s.adminTabLogs),
+        (8, Icons.cloud_outlined, s.adminTabStorage),
       ]),
     ];
     final children = <Widget>[];

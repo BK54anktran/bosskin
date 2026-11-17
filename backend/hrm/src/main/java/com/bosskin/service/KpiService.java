@@ -869,7 +869,7 @@ public class KpiService {
         if (fileName.length() > 255) fileName = fileName.substring(fileName.length() - 255);
         String key;
         try {
-            key = storage.store(companyId, file.getBytes(), fileName, contentType);
+            key = storage.store(companyId, file.getBytes(), fileName, contentType, HrmStorageCategoryResolver.KPI, user.getId());
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "error.s3.upload_failed");
         }

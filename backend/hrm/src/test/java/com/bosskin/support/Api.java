@@ -146,6 +146,21 @@ public class Api {
         }
     }
 
+    /** Gửi một file multipart với TÊN FIELD tuỳ ý (vd. "files" của màn Quản lý file). */
+    public Res uploadField(String token, String url, String field, String filename, String contentType, byte[] bytes) {
+        try {
+            var req = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(url)
+                .file(new org.springframework.mock.web.MockMultipartFile(field, filename, contentType, bytes))
+                .accept(MediaType.APPLICATION_JSON);
+            if (token != null) req.header("Authorization", "Bearer " + token);
+            MockHttpServletResponse r = mvc.perform(req).andReturn().getResponse();
+            String raw = r.getContentAsString(StandardCharsets.UTF_8);
+            return new Res(r.getStatus(), raw.isBlank() ? json.nullNode() : safeParse(raw), raw);
+        } catch (Exception e) {
+            throw new IllegalStateException("UPLOAD " + url + " lỗi: " + e.getMessage(), e);
+        }
+    }
+
     /** GET không đăng nhập, trả mã trạng thái + byte (link tải ký tạm). */
     public java.util.Map.Entry<Integer, byte[]> rawGet(String url) {
         try {

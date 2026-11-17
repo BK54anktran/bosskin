@@ -66,3 +66,7 @@ payroll periods are still computed with the old policy.
 The template holiday list by year for every company that has not customised its own. Update compensatory / swapped days according to the official yearly announcement.
 
 ![Holiday template](img:admin-tab-6)
+
+## Storage
+
+The **Storage** tab shows each company's file usage (documents, KPI, workflows, Excel history, images and uploads). Tap **Rescan storage** to reconcile with the actual file store: older files are added and wrong sizes are fixed; scanning never deletes or changes any file.

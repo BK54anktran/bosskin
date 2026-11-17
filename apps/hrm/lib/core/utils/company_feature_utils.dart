@@ -52,6 +52,7 @@ const List<CompanyFeatureDef> companyFeatureCatalog = [
   CompanyFeatureDef('AI_PACK', 'UTILITY', ['DATA_EXCEL']),
   CompanyFeatureDef('REMEMBER_LOGIN', 'UTILITY'),
   CompanyFeatureDef('PDF_EXPORT', 'UTILITY'),
+  CompanyFeatureDef('FILE_STORAGE', 'UTILITY'),
 ];
 
 /// Nhóm hiển thị, theo thứ tự.
@@ -122,6 +123,7 @@ String companyFeatureLabel(AppLocalizations s, String code) => switch (code) {
       'DATA_EXCEL' => s.featureDataExcel,
       'AI_PACK' => s.featureAiPack,
       'PDF_EXPORT' => s.featurePdfExport,
+      'FILE_STORAGE' => s.featureFileStorage,
       _ => code,
     };
 
