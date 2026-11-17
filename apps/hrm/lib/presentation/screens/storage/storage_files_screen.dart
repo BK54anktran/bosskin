@@ -334,6 +334,17 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     }
   }
 
+  /// Số tệp của thư mục kể cả mọi thư mục con (chỉ để hiển thị; tổng dung lượng vẫn cộng từng thư mục một lần).
+  int _subtreeFiles(int id) {
+    var n = 0;
+    for (final x in _folders) {
+      final xid = (x['id'] as num).toInt();
+      if (xid == id) n += (x['files'] as num).toInt();
+      if ((x['parentId'] as num?)?.toInt() == id) n += _subtreeFiles(xid);
+    }
+    return n;
+  }
+
   /// Cây thư mục tự tạo: thụt lề theo cấp, menu ⋮ (thêm thư mục con / đổi tên / xoá). Thư mục theo loại ở trên là cố định, không có menu.
   List<Widget> _userFolderNodes(AppLocalizations s, int? parentId, int depth) {
     final out = <Widget>[];
@@ -358,7 +369,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
           ),
           const Icon(Icons.folder_outlined, size: 20),
         ]),
-        title: Text('${f['name']} (${f['files']})', overflow: TextOverflow.ellipsis),
+        title: Text('${f['name']} (${_subtreeFiles(id)})', overflow: TextOverflow.ellipsis),
         selected: _folderId == id,
         onTap: () => _selectFolder(id),
         trailing: PopupMenuButton<String>(
