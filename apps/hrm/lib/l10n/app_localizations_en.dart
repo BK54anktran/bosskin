@@ -7899,6 +7899,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add / edit / disable time clocks, assign unmapped codes to employees, reprocess punches (needs company-wide view)';
 
   @override
+  String get permModuleStorage => 'File manager';
+
+  @override
+  String get permUiStorageView => 'View company files';
+
+  @override
+  String get permDescStorageView =>
+      'View and download files in Company files (File manager)';
+
+  @override
+  String get permUiStorageUpload => 'Upload files';
+
+  @override
+  String get permDescStorageUpload =>
+      'Create folders and upload files to Company files';
+
+  @override
+  String get permUiStorageManage => 'Rename and delete files';
+
+  @override
+  String get permDescStorageManage =>
+      'Rename and delete files and folders in Company files';
+
+  @override
   String get auditActTimeclockDeviceCreate => 'Add time clock';
 
   @override

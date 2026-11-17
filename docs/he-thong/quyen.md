@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-66 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+69 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -40,7 +40,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `COMPANY_SETTING_VIEW` | Xem cài đặt chung công ty |  |  | company_settings_screen, nav_access, permission_labels |
-| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 10 | company_settings_screen, nav_access, permission_labels, storage_files_screen |
+| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 10 | company_settings_screen, nav_access, permission_labels |
 
 ## CONTRACT
 
@@ -149,6 +149,14 @@
 | `WORK_LOCATION_VIEW` | Xem danh mục địa điểm làm việc | `SHIFT_VIEW` | 5 | nav_access, permission_labels, report_screen, shift_screen |
 | `WORK_LOCATION_MANAGE` | Tạo / sửa / xoá địa điểm làm việc | `WORK_LOCATION_VIEW` | 3 | permission_labels, work_location_form_dialog, work_location_tab |
 | `WORK_LOCATION_ASSIGN` | Gán địa điểm làm việc khi xếp ca | `SHIFT_VIEW` | 6 | permission_labels, report_screen, shift_screen |
+
+## STORAGE
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `STORAGE_VIEW` | Xem và tải file trong mục File của công ty |  |  | nav_access, permission_labels, storage_files_screen |
+| `STORAGE_UPLOAD` | Tạo thư mục và tải file lên mục File của công ty | `STORAGE_VIEW` |  | permission_labels, storage_files_screen |
+| `STORAGE_MANAGE` | Đổi tên và xoá file, thư mục trong mục File của công ty | `STORAGE_VIEW` |  | permission_labels, storage_files_screen |
 
 ## TIMECLOCK
 

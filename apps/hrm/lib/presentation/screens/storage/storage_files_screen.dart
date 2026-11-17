@@ -40,6 +40,8 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   String? _error;
   final Map<int, bool> _selected = {};   // id → xoá được; giữ nguyên khi chuyển trang, xoá khi đổi thư mục / tìm kiếm
   bool _selectMode = false;
+  BuildContext? _sheetCtx;                  // hộp chọn thư mục trên điện thoại (đang mở)
+  final ValueNotifier<int> _treeRev = ValueNotifier(0);   // báo hộp chọn thư mục vẽ lại khi mở / thu gọn
   String _sort = 'date', _dir = 'desc';   // date | name | size
   final Set<int> _collapsedFolders = {};   // thư mục tự tạo đang thu gọn (mặc định mở hết)
   List<Map<String, dynamic>> _folders = [];   // thư mục người dùng tự tạo (phẳng)
@@ -54,7 +56,10 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     _loadFiles();
   }
 
-  bool get _canManage => AuthService.instance.currentUser?.can('COMPANY_SETTING_MANAGE') ?? false;
+  bool _can(String code) => AuthService.instance.currentUser?.can(code) ?? false;
+  bool get _canViewFolders => _can('STORAGE_VIEW');
+  bool get _canUpload => _can('STORAGE_UPLOAD');
+  bool get _canManageFolders => _can('STORAGE_MANAGE');
 
   @override
   void dispose() {
@@ -72,7 +77,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   }
 
   Future<void> _loadFolders() async {
-    if (!_canManage) return;
+    if (!_canViewFolders) return;
     try {
       final r = await _api.dio.get<List<dynamic>>('/storage/folders');
       if (mounted) setState(() => _folders = (r.data ?? const []).cast<Map<String, dynamic>>());
@@ -111,6 +116,30 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     setState(() { _category = category; _month = month; _folderId = null; _page = 0; _selected.clear(); });
     _loadFiles();
   }
+
+  void _closeSheet() {
+    final c = _sheetCtx;
+    _sheetCtx = null;
+    if (c != null && c.mounted && Navigator.canPop(c)) Navigator.pop(c);
+  }
+
+  void _openTreeSheet(AppLocalizations s) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) {
+        _sheetCtx = ctx;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.75),
+          child: SingleChildScrollView(child: ValueListenableBuilder<int>(valueListenable: _treeRev, builder: (_, __, ___) => _folderTree(s))),
+        );
+      },
+    ).whenComplete(() => _sheetCtx = null);
+  }
+
+  /// Gốc của khu vực "File của công ty": mọi tệp tự tải lên (kể cả trong thư mục con) + thư mục cấp 1.
+  void _selectCompany() => _select('FOLDER', null);
 
   void _selectFolder(int id) {
     setState(() { _category = null; _month = null; _folderId = id; _page = 0; _selected.clear(); });
@@ -343,18 +372,20 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   }
 
   Widget _folderMenu(AppLocalizations s, Map<String, dynamic> f, int id, {double size = 24}) {
+    if (!_canUpload && !_canManageFolders) return const SizedBox.shrink();
     return PopupMenuButton<String>(
       tooltip: '',
       icon: Icon(Icons.more_vert, size: size),
       onSelected: (v) {
+        _closeSheet();
         if (v == 'add') _createFolder(s, id);
         if (v == 'rename') _renameFolder(s, f);
         if (v == 'delete') _deleteFolder(s, f);
       },
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'add', child: Text(s.storageAddSubfolder)),
-        PopupMenuItem(value: 'rename', child: Text(s.storageRename)),
-        PopupMenuItem(value: 'delete', child: Text(s.storageDeleteFolder)),
+        if (_canUpload) PopupMenuItem(value: 'add', child: Text(s.storageAddSubfolder)),
+        if (_canManageFolders) PopupMenuItem(value: 'rename', child: Text(s.storageRename)),
+        if (_canManageFolders) PopupMenuItem(value: 'delete', child: Text(s.storageDeleteFolder)),
       ],
     );
   }
@@ -388,7 +419,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
                     padding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(collapsed ? Icons.chevron_right : Icons.expand_more, size: 20),
-                    onPressed: () => setState(() => collapsed ? _collapsedFolders.remove(id) : _collapsedFolders.add(id)),
+                    onPressed: () { setState(() => collapsed ? _collapsedFolders.remove(id) : _collapsedFolders.add(id)); _treeRev.value++; },
                   )
                 : null,
           ),
@@ -396,7 +427,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
         ]),
         title: Text('${f['name']} (${_subtreeFiles(id)})', overflow: TextOverflow.ellipsis),
         selected: _folderId == id,
-        onTap: () => _selectFolder(id),
+        onTap: () { _selectFolder(id); _closeSheet(); },
         trailing: _folderMenu(s, f, id, size: 18),
       ));
       if (!collapsed) out.addAll(_userFolderNodes(s, id, depth + 1));
@@ -413,8 +444,9 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
         leading: const Icon(Icons.folder_open_outlined, size: 20),
         title: Text(s.storageFilesAll),
         selected: _category == null && _folderId == null,
-        onTap: () => _select(null, null),
+        onTap: () { _select(null, null); _closeSheet(); },
       ),
+      if (_tree.isNotEmpty) Divider(height: 1, color: AppTheme.border),
       for (final f in _tree)
         ExpansionTile(
           key: PageStorageKey('folder-${f['category']}'),
@@ -431,18 +463,19 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
                 contentPadding: const EdgeInsets.only(left: 56, right: 16),
                 title: Text('${_monthLabel(m['month'] as String)} (${m['files']})'),
                 selected: _category == f['category'] && _month == m['month'],
-                onTap: () => _select(f['category'] as String, m['month'] as String),
+                onTap: () { _select(f['category'] as String, m['month'] as String); _closeSheet(); },
               ),
           ],
         ),
-      if (_canManage) ...[
+      if (_canViewFolders) ...[
         Divider(height: 1, color: AppTheme.border),
-        Padding(
-          padding: const EdgeInsets.only(left: 16, right: 4),
-          child: Row(children: [
-            Expanded(child: Text(s.storageMyFiles, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary))),
-            IconButton(tooltip: s.storageNewFolder, icon: const Icon(Icons.create_new_folder_outlined, size: 20), onPressed: () => _createFolder(s, null)),
-          ]),
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.folder_shared_outlined, size: 20),
+          title: Text(s.storageMyFiles, style: const TextStyle(fontWeight: FontWeight.w600)),
+          selected: _category == 'FOLDER' && _folderId == null,
+          onTap: () { _selectCompany(); _closeSheet(); },
+          trailing: _canUpload ? IconButton(tooltip: s.storageNewFolder, icon: const Icon(Icons.create_new_folder_outlined, size: 20), onPressed: () { _closeSheet(); _createFolder(s, null); }) : null,
         ),
         ..._userFolderNodes(s, null, 0),
       ],
@@ -450,7 +483,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   }
 
   /// Đường dẫn thư mục đang xem (bấm vào từng cấp để quay lại).
-  Widget _breadcrumb(AppLocalizations s) {
+  Widget _breadcrumb(AppLocalizations s, {bool compact = false}) {
     final parts = <(String, VoidCallback?)>[(s.storageFilesAll, () => _select(null, null))];
     if (_folderId != null) {
       final chain = <Map<String, dynamic>>[];
@@ -461,7 +494,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
         chain.insert(0, f);
         cur = (f['parentId'] as num?)?.toInt();
       }
-      parts.add((s.storageMyFiles, () => _select(null, null)));
+      parts.add((s.storageMyFiles, _selectCompany));
       for (final f in chain) {
         final id = (f['id'] as num).toInt();
         parts.add((f['name'] as String, () => _selectFolder(id)));
@@ -481,6 +514,13 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
       children.add(last || parts[i].$2 == null
           ? text
           : MouseRegion(cursor: SystemMouseCursors.click, child: InkWell(onTap: parts[i].$2, child: text)));
+    }
+    if (compact) {
+      // điện thoại: một dòng, cuộn ngang, luôn thấy cấp cuối (thư mục đang xem)
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+        child: SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true, child: Row(children: [for (final c in children) Padding(padding: const EdgeInsets.only(right: 4), child: c)])),
+      );
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -529,16 +569,17 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   }
 
   /// Thư mục con của thư mục đang xem (hiện đầu danh sách); ẩn khi đang tìm kiếm.
-  List<Map<String, dynamic>> get _subFolders => _folderId == null || _searchCtrl.text.trim().isNotEmpty
+  List<Map<String, dynamic>> get _subFolders => (_folderId == null && _category != 'FOLDER') || _searchCtrl.text.trim().isNotEmpty
       ? const []
       : (_folders.where((x) => (x['parentId'] as num?)?.toInt() == _folderId).toList()
         ..sort((a, b) => (_sort == 'name' && _dir == 'desc' ? -1 : 1) * (a['name'] as String).toLowerCase().compareTo((b['name'] as String).toLowerCase())));
 
-  Widget _fileList(AppLocalizations s) {
+  Widget _fileList(AppLocalizations s, {bool compact = false}) {
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        padding: EdgeInsets.fromLTRB(compact ? 8 : 16, compact ? 8 : 12, compact ? 8 : 16, compact ? 4 : 8),
         child: Row(children: [
+          if (compact) IconButton(tooltip: s.storageFilesFolders, icon: const Icon(Icons.folder_outlined), onPressed: () => _openTreeSheet(s)),
           Expanded(
             child: SearchTextField(
               controller: _searchCtrl,
@@ -547,17 +588,20 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
               onClear: () { _page = 0; _selected.clear(); _loadFiles(); },
             ),
           ),
-          if (_folderId != null) ...[
+          if (_folderId != null && _canUpload) ...[
             const SizedBox(width: 8),
-            FilledButton.icon(
-              onPressed: _busy ? null : () => _uploadToFolder(s),
-              icon: const Icon(Icons.upload_outlined, size: 18),
-              label: Text(s.storageUpload),
-            ),
+            if (compact)
+              IconButton.filled(tooltip: s.storageUpload, onPressed: _busy ? null : () => _uploadToFolder(s), icon: const Icon(Icons.upload_outlined, size: 20))
+            else
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _uploadToFolder(s),
+                icon: const Icon(Icons.upload_outlined, size: 18),
+                label: Text(s.storageUpload),
+              ),
           ],
         ]),
       ),
-      _breadcrumb(s),
+      _breadcrumb(s, compact: compact),
       _selectionBar(s),
       Expanded(
         child: _loading
@@ -658,14 +702,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
           Expanded(child: _fileList(s)),
         ]);
       }
-      return Column(children: [
-        ExpansionTile(
-          leading: const Icon(Icons.folder_outlined),
-          title: Text(s.storageFilesFolders),
-          children: [ConstrainedBox(constraints: const BoxConstraints(maxHeight: 260), child: SingleChildScrollView(child: _folderTree(s)))],
-        ),
-        Expanded(child: _fileList(s)),
-      ]);
+      return _fileList(s, compact: true);
     });
   }
 }
