@@ -144,6 +144,7 @@ class _AppShellState extends State<AppShell>
       backgroundColor: AppTheme.surface,
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        titleSpacing: 0,
         leading: Builder(
           builder: (ctx) => IconButton(
             icon: const Icon(Icons.menu),
@@ -159,7 +160,13 @@ class _AppShellState extends State<AppShell>
                 : () => Scaffold.of(ctx).openDrawer(),
           ),
         ),
-        title: Text(_titleFor(widget.location, s)),
+        title: Row(children: [
+          Text(s.appName, style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.primary)),
+          const SizedBox(width: 10),
+          Container(width: 1, height: 18, color: AppTheme.border),
+          const SizedBox(width: 10),
+          Flexible(child: Text(_titleFor(widget.location, s), overflow: TextOverflow.ellipsis)),
+        ]),
         actions: [
           const _NotificationBell(),
           const SizedBox(width: 4),

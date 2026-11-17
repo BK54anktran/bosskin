@@ -277,3 +277,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-17 | quan-ly-file | Phân quyền | phone 390×844 | Nhóm quyền Quản lý file: Xem / Tải lên / Đổi tên và xoá | [p3m.webp](2026-11-17-quan-ly-file/p3m.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Đường dẫn canh trái, cuộn ngang khi dài | [bc3.webp](2026-11-17-quan-ly-file/bc3.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Đường dẫn canh trái, cuộn ngang khi dài | [bc4.webp](2026-11-17-quan-ly-file/bc4.webp) |
+| 2026-11-17 | thanh-tren-quan-ly-du-lieu | Thanh trên + Quản lý dữ liệu | desktop 1280×800 | Chữ BossKin ở thanh trên, menu Quản lý dữ liệu (desktop, điện thoại) | [s_d.webp](2026-11-17-thanh-tren-quan-ly-du-lieu/s_d.webp) |
+| 2026-11-17 | thanh-tren-quan-ly-du-lieu | Thanh trên + Quản lý dữ liệu | phone 390×844 | Chữ BossKin ở thanh trên, menu Quản lý dữ liệu (desktop, điện thoại) | [s_m.webp](2026-11-17-thanh-tren-quan-ly-du-lieu/s_m.webp) |
