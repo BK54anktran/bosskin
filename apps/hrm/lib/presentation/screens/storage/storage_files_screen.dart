@@ -40,6 +40,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   String? _error;
   final Map<int, bool> _selected = {};   // id → xoá được; giữ nguyên khi chuyển trang, xoá khi đổi thư mục / tìm kiếm
   bool _selectMode = false;
+  String _sort = 'date', _dir = 'desc';   // date | name | size
   final Set<int> _collapsedFolders = {};   // thư mục tự tạo đang thu gọn (mặc định mở hết)
   List<Map<String, dynamic>> _folders = [];   // thư mục người dùng tự tạo (phẳng)
   int? _folderId;
@@ -88,6 +89,8 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
         if (_folderId != null) 'folderId': _folderId,
         if (_month != null) 'month': _month,
         if (_searchCtrl.text.trim().isNotEmpty) 'keyword': _searchCtrl.text.trim(),
+        'sort': _sort,
+        'dir': _dir,
         'page': _page,
         'size': _size,
       });
@@ -198,14 +201,15 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     if (!_selectMode) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
+        child: Row(children: [
+          OutlinedButton.icon(
             onPressed: _items.isEmpty ? null : () => setState(() => _selectMode = true),
             icon: const Icon(Icons.checklist, size: 16),
             label: Text(s.storageSelectMode),
           ),
-        ),
+          const Spacer(),
+          _sortMenu(s),
+        ]),
       );
     }
     final allOnPage = _items.isNotEmpty && _items.every((f) => _selected.containsKey((f['id'] as num).toInt()));
@@ -233,6 +237,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
             ),
         ],
         TextButton(onPressed: _exitSelect, child: Text(s.cancel)),
+        _sortMenu(s),
       ])),
     );
   }
@@ -480,10 +485,51 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     );
   }
 
+  String _sortLabel(AppLocalizations s) => switch ('$_sort:$_dir') {
+        'date:asc' => s.storageSortOldest,
+        'name:asc' => s.storageSortNameAsc,
+        'name:desc' => s.storageSortNameDesc,
+        'size:desc' => s.storageSortSizeDesc,
+        'size:asc' => s.storageSortSizeAsc,
+        _ => s.storageSortNewest,
+      };
+
+  Widget _sortMenu(AppLocalizations s) {
+    return PopupMenuButton<String>(
+      tooltip: s.storageSort,
+      onSelected: (v) {
+        final p = v.split(':');
+        setState(() { _sort = p[0]; _dir = p[1]; _page = 0; });
+        _loadFiles();
+      },
+      itemBuilder: (_) => [
+        for (final o in [
+          ('date:desc', s.storageSortNewest),
+          ('date:asc', s.storageSortOldest),
+          ('name:asc', s.storageSortNameAsc),
+          ('name:desc', s.storageSortNameDesc),
+          ('size:desc', s.storageSortSizeDesc),
+          ('size:asc', s.storageSortSizeAsc),
+        ])
+          CheckedPopupMenuItem(value: o.$1, checked: o.$1 == '$_sort:$_dir', child: Text(o.$2)),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.sort, size: 18, color: AppTheme.textSecondary),
+          const SizedBox(width: 4),
+          Text(_sortLabel(s), style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+          Icon(Icons.arrow_drop_down, size: 18, color: AppTheme.textSecondary),
+        ]),
+      ),
+    );
+  }
+
   /// Thư mục con của thư mục đang xem (hiện đầu danh sách); ẩn khi đang tìm kiếm.
   List<Map<String, dynamic>> get _subFolders => _folderId == null || _searchCtrl.text.trim().isNotEmpty
       ? const []
-      : _folders.where((x) => (x['parentId'] as num?)?.toInt() == _folderId).toList();
+      : (_folders.where((x) => (x['parentId'] as num?)?.toInt() == _folderId).toList()
+        ..sort((a, b) => (_sort == 'name' && _dir == 'desc' ? -1 : 1) * (a['name'] as String).toLowerCase().compareTo((b['name'] as String).toLowerCase())));
 
   Widget _fileList(AppLocalizations s) {
     return Column(children: [

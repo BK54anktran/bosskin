@@ -4084,6 +4084,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get storageSelectMode => 'Chọn nhiều';
 
   @override
+  String get storageSort => 'Sắp xếp';
+
+  @override
+  String get storageSortNewest => 'Mới nhất';
+
+  @override
+  String get storageSortOldest => 'Cũ nhất';
+
+  @override
+  String get storageSortNameAsc => 'Tên A → Z';
+
+  @override
+  String get storageSortNameDesc => 'Tên Z → A';
+
+  @override
+  String get storageSortSizeDesc => 'Lớn nhất';
+
+  @override
+  String get storageSortSizeAsc => 'Nhỏ nhất';
+
+  @override
   String get storageFilesDeleteTitle => 'Xoá file đã chọn?';
 
   @override

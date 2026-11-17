@@ -257,3 +257,6 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Số tệp thư mục cha tính cả thư mục con | [cnt.webp](2026-11-17-quan-ly-file/cnt.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Thư mục con hiện đầu danh sách khi vào thư mục | [sf_d.webp](2026-11-17-quan-ly-file/sf_d.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Thư mục con hiện đầu danh sách khi vào thư mục | [sf_m.webp](2026-11-17-quan-ly-file/sf_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Nút Sắp xếp: menu 6 kiểu, đã chọn Tên A→Z, bản điện thoại | [s2.webp](2026-11-17-quan-ly-file/s2.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Nút Sắp xếp: menu 6 kiểu, đã chọn Tên A→Z, bản điện thoại | [s4.webp](2026-11-17-quan-ly-file/s4.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Nút Sắp xếp: menu 6 kiểu, đã chọn Tên A→Z, bản điện thoại | [s3.webp](2026-11-17-quan-ly-file/s3.webp) |
