@@ -4084,6 +4084,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageFilesSelectAll => 'Select all';
 
   @override
+  String get storageSelectMode => 'Select multiple';
+
+  @override
   String get storageFilesDeleteTitle => 'Delete the selected files?';
 
   @override
@@ -4101,6 +4104,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActStorageFolderRename => 'File folder renamed';
+
+  @override
+  String get auditActStorageFileRename => 'File renamed';
+
+  @override
+  String get storageFileName => 'File name';
+
+  @override
+  String get storageFileDeleteTitle => 'Delete file?';
 
   @override
   String get auditActStorageFolderDelete => 'File folder deleted';

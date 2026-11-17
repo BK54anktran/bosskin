@@ -7689,6 +7689,12 @@ abstract class AppLocalizations {
   /// **'Chọn tất cả'**
   String get storageFilesSelectAll;
 
+  /// No description provided for @storageSelectMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhiều'**
+  String get storageSelectMode;
+
   /// No description provided for @storageFilesDeleteTitle.
   ///
   /// In vi, this message translates to:
@@ -7724,6 +7730,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đổi tên thư mục file'**
   String get auditActStorageFolderRename;
+
+  /// No description provided for @auditActStorageFileRename.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên file'**
+  String get auditActStorageFileRename;
+
+  /// No description provided for @storageFileName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên file'**
+  String get storageFileName;
+
+  /// No description provided for @storageFileDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá file?'**
+  String get storageFileDeleteTitle;
 
   /// No description provided for @auditActStorageFolderDelete.
   ///

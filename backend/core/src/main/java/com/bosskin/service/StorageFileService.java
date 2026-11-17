@@ -28,7 +28,7 @@ public class StorageFileService {
 
     public record Month(String month, long files, long bytes) {}
     public record Folder(String category, long files, long bytes, List<Month> months) {}
-    public record Item(Long id, String fileName, String category, long sizeBytes, String createdAt, String createdBy, boolean deletable) {}
+    public record Item(Long id, String fileName, String category, long sizeBytes, String createdAt, String createdBy, boolean deletable, boolean renamable) {}
     public record Skipped(Long id, String reason) {}
     public record DeleteResult(int deleted, List<Skipped> skipped) {}
     public record ZipFile(String fileName, byte[] bytes) {}
@@ -115,7 +115,7 @@ public class StorageFileService {
         Map<Long, String> names = new HashMap<>();
         if (!ids.isEmpty()) userRepo.findAllById(ids).forEach(u -> names.put(u.getId(), u.getEmail()));
         List<Item> items = p.getContent().stream().map(f -> new Item(f.getId(), displayName(f), f.getCategory(), f.getSizeBytes(),
-            f.getCreatedAt() == null ? null : f.getCreatedAt().toString(), f.getCreatedBy() == null ? null : names.get(f.getCreatedBy()), canDelete(user, f))).toList();
+            f.getCreatedAt() == null ? null : f.getCreatedAt().toString(), f.getCreatedBy() == null ? null : names.get(f.getCreatedBy()), canDelete(user, f), canRename(user, f))).toList();
         return new ItemPage(items, p.getTotalElements());
     }
 
@@ -141,6 +141,33 @@ public class StorageFileService {
             case StorageRegistry.OTHER, StorageRegistry.FOLDER -> user.can("COMPANY_SETTING_MANAGE");
             default -> false;
         };
+    }
+
+    /** Đổi tên được không: chỉ tệp trong "File của công ty" (tệp của module khác gắn với bản ghi nghiệp vụ nên không đổi tên ở đây), cần quyền cài đặt công ty. */
+    boolean canRename(User user, StorageFile f) {
+        return StorageRegistry.FOLDER.equals(f.getCategory()) && canView(user, f) && user.can("COMPANY_SETTING_MANAGE");
+    }
+
+    /** Đổi tên hiển thị của tệp (khoá trong kho giữ nguyên); phải giữ nguyên đuôi tệp. */
+    @org.springframework.transaction.annotation.Transactional
+    public Item rename(User user, Long id, String nameIn) {
+        StorageFile f = requireFile(user, id);
+        if (!canRename(user, f)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.storage.cannot_rename");
+        String n = nameIn == null ? "" : nameIn.trim().replaceAll("\\s+", " ");
+        if (n.isEmpty() || n.length() > 255 || n.equals(".") || n.equals("..") || n.matches(".*[/\\\\\\p{Cntrl}].*")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.storage.file_name_invalid");
+        }
+        String old = displayName(f);
+        if (!extOf(n).equalsIgnoreCase(extOf(old))) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.storage.rename_ext");
+        f.setFileName(n);
+        repo.save(f);
+        audit.log("STORAGE_FILE_RENAME").entity("StorageFile", f.getId()).summary(old + " → " + n).save();
+        return new Item(f.getId(), n, f.getCategory(), f.getSizeBytes(), f.getCreatedAt() == null ? null : f.getCreatedAt().toString(), null, canDelete(user, f), true);
+    }
+
+    private static String extOf(String name) {
+        int i = name.lastIndexOf('.');
+        return i < 0 ? "" : name.substring(i);
     }
 
     private StorageFile requireFile(User user, Long id) {

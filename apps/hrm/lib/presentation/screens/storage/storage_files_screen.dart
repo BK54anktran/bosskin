@@ -38,7 +38,8 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   int _total = 0;
   bool _loading = true;
   String? _error;
-  final Set<int> _selected = {};
+  final Map<int, bool> _selected = {};   // id → xoá được; giữ nguyên khi chuyển trang, xoá khi đổi thư mục / tìm kiếm
+  bool _selectMode = false;
   List<Map<String, dynamic>> _folders = [];   // thư mục người dùng tự tạo (phẳng)
   int? _folderId;
   bool _busy = false;
@@ -93,7 +94,6 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
       setState(() {
         _items = (r.data!['items'] as List).cast<Map<String, dynamic>>();
         _total = (r.data!['total'] as num).toInt();
-        _selected.clear();
         _error = null;
       });
     } catch (e) {
@@ -104,12 +104,12 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   }
 
   void _select(String? category, String? month) {
-    setState(() { _category = category; _month = month; _folderId = null; _page = 0; });
+    setState(() { _category = category; _month = month; _folderId = null; _page = 0; _selected.clear(); });
     _loadFiles();
   }
 
   void _selectFolder(int id) {
-    setState(() { _category = null; _month = null; _folderId = id; _page = 0; });
+    setState(() { _category = null; _month = null; _folderId = id; _page = 0; _selected.clear(); });
     _loadFiles();
   }
 
@@ -118,8 +118,15 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     return DocumentLink.fromJson(r.data!);
   }
 
-  List<int> get _selectedIds => _selected.toList();
-  bool get _anyDeletable => _items.any((f) => _selected.contains((f['id'] as num).toInt()) && f['deletable'] == true);
+  List<int> get _selectedIds => _selected.keys.toList();
+  bool get _anyDeletable => _selected.values.any((d) => d);
+
+  void _toggle(Map<String, dynamic> f, bool on) {
+    final id = (f['id'] as num).toInt();
+    on ? _selected[id] = f['deletable'] == true : _selected.remove(id);
+  }
+
+  void _exitSelect() => setState(() { _selectMode = false; _selected.clear(); });
 
   Future<void> _downloadSelected() async {
     final s = AppLocalizations.of(context);
@@ -147,13 +154,13 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     return serverMsg(e);
   }
 
-  Future<void> _deleteSelected() async {
+  Future<void> _deleteSelected({Map<String, dynamic>? single}) async {
     final s = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(s.storageFilesDeleteTitle),
-        content: Text(s.storageFilesDeleteBody),
+        title: Text(single == null ? s.storageFilesDeleteTitle : s.storageFileDeleteTitle),
+        content: Text(single == null ? s.storageFilesDeleteBody : '${single['fileName']}\n\n${s.storageFilesDeleteBody}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
           FilledButton(
@@ -166,11 +173,16 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     if (ok != true) return;
     setState(() => _busy = true);
     try {
-      final r = await _api.dio.post<Map<String, dynamic>>('/storage/files/delete', data: {'ids': _selectedIds});
+      final r = await _api.dio.post<Map<String, dynamic>>('/storage/files/delete', data: {'ids': single == null ? _selectedIds : [(single['id'] as num).toInt()]});
       final skipped = (r.data!['skipped'] as List).length;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text('${s.storageFilesDeleted}: ${r.data!['deleted']}${skipped > 0 ? ' · ${s.storageFilesSkipped}: $skipped' : ''}')));
+      }
+      if (single == null) {
+        if (mounted) setState(() { _selected.clear(); _selectMode = false; });
+      } else {
+        _selected.remove((single['id'] as num).toInt());
       }
       await _loadTree();
       await _loadFiles();
@@ -182,22 +194,29 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   }
 
   Widget _selectionBar(AppLocalizations s) {
-    final allOnPage = _items.isNotEmpty && _items.every((f) => _selected.contains((f['id'] as num).toInt()));
+    if (!_selectMode) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: _items.isEmpty ? null : () => setState(() => _selectMode = true),
+            icon: const Icon(Icons.checklist, size: 16),
+            label: Text(s.storageSelectMode),
+          ),
+        ),
+      );
+    }
+    final allOnPage = _items.isNotEmpty && _items.every((f) => _selected.containsKey((f['id'] as num).toInt()));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Checkbox(
           value: allOnPage,
-          onChanged: _items.isEmpty ? null : (v) => setState(() {
-            for (final f in _items) {
-              final id = (f['id'] as num).toInt();
-              v == true ? _selected.add(id) : _selected.remove(id);
-            }
-          }),
+          onChanged: _items.isEmpty ? null : (v) => setState(() { for (final f in _items) { _toggle(f, v == true); } }),
         ),
-        if (_selected.isEmpty)
-          Text(s.storageFilesSelectAll, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13))
-        else ...[
+        Text(s.storageFilesSelectAll, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+        if (_selected.isNotEmpty) ...[
           Text('${s.storageFilesSelected}: ${_selected.length}', style: const TextStyle(fontWeight: FontWeight.w600)),
           OutlinedButton.icon(
             onPressed: _busy ? null : _downloadSelected,
@@ -212,17 +231,18 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
               label: Text(s.storageFilesDelete),
             ),
         ],
+        TextButton(onPressed: _exitSelect, child: Text(s.cancel)),
       ])),
     );
   }
 
-  Future<String?> _askName(AppLocalizations s, {String? initial}) {
+  Future<String?> _askName(AppLocalizations s, {String? initial, bool file = false}) {
     final ctrl = TextEditingController(text: initial);
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(initial == null ? s.storageNewFolder : s.storageRename),
-        content: TextField(controller: ctrl, autofocus: true, maxLength: 100, decoration: InputDecoration(labelText: s.storageFolderName),
+        content: TextField(controller: ctrl, autofocus: true, maxLength: file ? 255 : 100, decoration: InputDecoration(labelText: file ? s.storageFileName : s.storageFolderName),
             onSubmitted: (v) => Navigator.pop(ctx, v)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.cancel)),
@@ -255,6 +275,17 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     final name = await _askName(s, initial: f['name'] as String);
     if (name == null || name.trim().isEmpty || name.trim() == f['name']) return;
     await _folderAction(() => _api.dio.patch('/storage/folders/${f['id']}', data: {'name': name}));
+  }
+
+  Future<void> _renameFile(AppLocalizations s, Map<String, dynamic> f) async {
+    final name = await _askName(s, initial: f['fileName'] as String, file: true);
+    if (name == null || name.trim().isEmpty || name.trim() == f['fileName']) return;
+    try {
+      await _api.dio.patch('/storage/files/${f['id']}', data: {'name': name});
+      await _loadFiles();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
+    }
   }
 
   Future<void> _deleteFolder(AppLocalizations s, Map<String, dynamic> f) async {
@@ -379,6 +410,45 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
     ]);
   }
 
+  /// Đường dẫn thư mục đang xem (bấm vào từng cấp để quay lại).
+  Widget _breadcrumb(AppLocalizations s) {
+    final parts = <(String, VoidCallback?)>[(s.storageFilesAll, () => _select(null, null))];
+    if (_folderId != null) {
+      final chain = <Map<String, dynamic>>[];
+      int? cur = _folderId;
+      while (cur != null && chain.length < 10) {
+        final f = _folders.where((x) => (x['id'] as num).toInt() == cur).firstOrNull;
+        if (f == null) break;
+        chain.insert(0, f);
+        cur = (f['parentId'] as num?)?.toInt();
+      }
+      parts.add((s.storageMyFiles, () => _select(null, null)));
+      for (final f in chain) {
+        final id = (f['id'] as num).toInt();
+        parts.add((f['name'] as String, () => _selectFolder(id)));
+      }
+    } else if (_category != null) {
+      final cat = _category!;
+      parts.add((storageCategoryLabel(s, cat), () => _select(cat, null)));
+      if (_month != null) parts.add((_monthLabel(_month!), null));
+    }
+    if (parts.length == 1) return const SizedBox.shrink();
+    final children = <Widget>[];
+    for (var i = 0; i < parts.length; i++) {
+      final last = i == parts.length - 1;
+      if (i > 0) children.add(Icon(Icons.chevron_right, size: 16, color: AppTheme.textMuted));
+      final text = Text(parts[i].$1,
+          style: TextStyle(fontSize: 13, fontWeight: last ? FontWeight.w700 : FontWeight.w500, color: last ? AppTheme.textPrimary : AppTheme.primary));
+      children.add(last || parts[i].$2 == null
+          ? text
+          : MouseRegion(cursor: SystemMouseCursors.click, child: InkWell(onTap: parts[i].$2, child: text)));
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Align(alignment: Alignment.centerLeft, child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, runSpacing: 4, children: children)),
+    );
+  }
+
   Widget _fileList(AppLocalizations s) {
     return Column(children: [
       Padding(
@@ -388,8 +458,8 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
             child: SearchTextField(
               controller: _searchCtrl,
               hint: s.storageFilesSearchHint,
-              onChanged: (_) { _page = 0; _loadFiles(); },
-              onClear: () { _page = 0; _loadFiles(); },
+              onChanged: (_) { _page = 0; _selected.clear(); _loadFiles(); },
+              onClear: () { _page = 0; _selected.clear(); _loadFiles(); },
             ),
           ),
           if (_folderId != null) ...[
@@ -402,6 +472,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
           ],
         ]),
       ),
+      _breadcrumb(s),
       _selectionBar(s),
       Expanded(
         child: _loading
@@ -418,21 +489,32 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
                       final by = f['createdBy'] as String?;
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
+                        onTap: _selectMode ? () => setState(() => _toggle(f, !_selected.containsKey((f['id'] as num).toInt()))) : null,
                         leading: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Checkbox(
-                            value: _selected.contains((f['id'] as num).toInt()),
-                            onChanged: (v) => setState(() => v == true ? _selected.add((f['id'] as num).toInt()) : _selected.remove((f['id'] as num).toInt())),
-                          ),
+                          if (_selectMode)
+                            Checkbox(
+                              value: _selected.containsKey((f['id'] as num).toInt()),
+                              onChanged: (v) => setState(() => _toggle(f, v == true)),
+                            ),
                           const Icon(Icons.insert_drive_file_outlined),
                         ]),
                         title: Text(f['fileName'] as String, overflow: TextOverflow.ellipsis),
                         subtitle: Text(
                             '${formatFileSize(f['sizeBytes'] as num)} · ${storageCategoryLabel(s, f['category'] as String)} · $date${by != null ? ' · $by' : ''}',
                             style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                        trailing: IconButton(
-                          tooltip: s.storageFilesDownload,
-                          icon: const Icon(Icons.download_outlined),
-                          onPressed: () => downloadDocument(context, () => _link((f['id'] as num).toInt())),
+                        trailing: PopupMenuButton<String>(
+                          tooltip: '',
+                          icon: const Icon(Icons.more_vert),
+                          onSelected: (v) {
+                            if (v == 'download') downloadDocument(context, () => _link((f['id'] as num).toInt()));
+                            if (v == 'rename') _renameFile(s, f);
+                            if (v == 'delete') _deleteSelected(single: f);
+                          },
+                          itemBuilder: (_) => [
+                            PopupMenuItem(value: 'download', child: Text(s.storageFilesDownload)),
+                            if (f['renamable'] == true) PopupMenuItem(value: 'rename', child: Text(s.storageRename)),
+                            if (f['deletable'] == true) PopupMenuItem(value: 'delete', child: Text(s.storageFilesDelete)),
+                          ],
                         ),
                       );
                     },
