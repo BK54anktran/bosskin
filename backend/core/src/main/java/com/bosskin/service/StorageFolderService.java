@@ -125,6 +125,7 @@ public class StorageFolderService {
         if (repo.existsByParentId(f.getId()) || repo.liveFiles(f.getId()) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.storage.folder_not_empty");
         }
+        repo.detachDeletedFiles(f.getId());
         repo.delete(f);
         audit.log("STORAGE_FOLDER_DELETE").entity("StorageFolder", f.getId()).summary(f.getName()).save();
     }
