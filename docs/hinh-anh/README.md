@@ -263,3 +263,11 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Nút Sắp xếp giữ bên phải ở chế độ chọn nhiều; số tệp thư mục cập nhật ngay sau khi xoá | [r_d.webp](2026-11-17-quan-ly-file/r_d.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Nút Sắp xếp giữ bên phải ở chế độ chọn nhiều; số tệp thư mục cập nhật ngay sau khi xoá | [r_m.webp](2026-11-17-quan-ly-file/r_m.webp) |
 | 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Nút Sắp xếp giữ bên phải ở chế độ chọn nhiều; số tệp thư mục cập nhật ngay sau khi xoá | [d3.webp](2026-11-17-quan-ly-file/d3.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Vách ngăn cây thư mục; mục File của công ty chỉ hiện phần công ty (desktop + điện thoại) | [c_d.webp](2026-11-17-quan-ly-file/c_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Vách ngăn cây thư mục; mục File của công ty chỉ hiện phần công ty (desktop + điện thoại) | [c_m.webp](2026-11-17-quan-ly-file/c_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Bản gọn: hộp chọn thư mục, đường dẫn một dòng, nút tải lên, chọn nhiều | [m1.webp](2026-11-17-quan-ly-file/m1.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Bản gọn: hộp chọn thư mục, đường dẫn một dòng, nút tải lên, chọn nhiều | [m2.webp](2026-11-17-quan-ly-file/m2.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Bản gọn: hộp chọn thư mục, đường dẫn một dòng, nút tải lên, chọn nhiều | [m3.webp](2026-11-17-quan-ly-file/m3.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Bản gọn: hộp chọn thư mục, đường dẫn một dòng, nút tải lên, chọn nhiều | [m4.webp](2026-11-17-quan-ly-file/m4.webp) |
+| 2026-11-17 | quan-ly-file | Phân quyền | desktop 1280×800 | Nhóm quyền Quản lý file: Xem / Tải lên / Đổi tên và xoá | [p3.webp](2026-11-17-quan-ly-file/p3.webp) |
+| 2026-11-17 | quan-ly-file | Phân quyền | phone 390×844 | Nhóm quyền Quản lý file: Xem / Tải lên / Đổi tên và xoá | [p3m.webp](2026-11-17-quan-ly-file/p3m.webp) |

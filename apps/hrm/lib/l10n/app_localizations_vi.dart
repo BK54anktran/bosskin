@@ -7879,6 +7879,30 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)';
 
   @override
+  String get permModuleStorage => 'Quản lý file';
+
+  @override
+  String get permUiStorageView => 'Xem file của công ty';
+
+  @override
+  String get permDescStorageView =>
+      'Xem và tải các file trong mục File của công ty (Quản lý file)';
+
+  @override
+  String get permUiStorageUpload => 'Tải file lên';
+
+  @override
+  String get permDescStorageUpload =>
+      'Tạo thư mục và tải file lên mục File của công ty';
+
+  @override
+  String get permUiStorageManage => 'Đổi tên và xoá file';
+
+  @override
+  String get permDescStorageManage =>
+      'Đổi tên, xoá file và thư mục trong mục File của công ty';
+
+  @override
   String get auditActTimeclockDeviceCreate => 'Thêm máy chấm công';
 
   @override

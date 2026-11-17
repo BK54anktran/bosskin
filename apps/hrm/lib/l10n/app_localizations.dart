@@ -14585,6 +14585,48 @@ abstract class AppLocalizations {
   /// **'Thêm / sửa / tắt máy chấm công, gán mã chưa ánh xạ cho nhân viên, xử lý lại lượt quẹt (cần quyền xem cả công ty)'**
   String get permDescTimeclockManage;
 
+  /// No description provided for @permModuleStorage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý file'**
+  String get permModuleStorage;
+
+  /// No description provided for @permUiStorageView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem file của công ty'**
+  String get permUiStorageView;
+
+  /// No description provided for @permDescStorageView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem và tải các file trong mục File của công ty (Quản lý file)'**
+  String get permDescStorageView;
+
+  /// No description provided for @permUiStorageUpload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải file lên'**
+  String get permUiStorageUpload;
+
+  /// No description provided for @permDescStorageUpload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo thư mục và tải file lên mục File của công ty'**
+  String get permDescStorageUpload;
+
+  /// No description provided for @permUiStorageManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên và xoá file'**
+  String get permUiStorageManage;
+
+  /// No description provided for @permDescStorageManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên, xoá file và thư mục trong mục File của công ty'**
+  String get permDescStorageManage;
+
   /// No description provided for @auditActTimeclockDeviceCreate.
   ///
   /// In vi, this message translates to:
