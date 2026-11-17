@@ -246,3 +246,9 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-17 | man-dang-nhap | Đăng nhập | phone 780×1688 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lg_m.webp](2026-11-17-man-dang-nhap/lg_m.webp) |
 | 2026-11-17 | man-dang-nhap | Đăng nhập | desktop 2560×1600 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lgdark_d.webp](2026-11-17-man-dang-nhap/lgdark_d.webp) |
 | 2026-11-17 | man-dang-nhap | Đăng nhập | phone 780×1688 | Logo BossKin thật ở màn đăng nhập, giao diện sáng + tối, desktop và điện thoại | [lgdark_m.webp](2026-11-17-man-dang-nhap/lgdark_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Đường dẫn thư mục, nút Chọn nhiều, menu ba chấm Tải về / Đổi tên / Xoá | [bc_d.webp](2026-11-17-quan-ly-file/bc_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Đường dẫn thư mục, nút Chọn nhiều, menu ba chấm Tải về / Đổi tên / Xoá | [bc_m.webp](2026-11-17-quan-ly-file/bc_m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Đường dẫn thư mục, nút Chọn nhiều, menu ba chấm Tải về / Đổi tên / Xoá | [a_d.webp](2026-11-17-quan-ly-file/a_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Đường dẫn thư mục, nút Chọn nhiều, menu ba chấm Tải về / Đổi tên / Xoá | [d_d.webp](2026-11-17-quan-ly-file/d_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | desktop 1280×800 | Đường dẫn thư mục, nút Chọn nhiều, menu ba chấm Tải về / Đổi tên / Xoá | [e_d.webp](2026-11-17-quan-ly-file/e_d.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file | phone 390×844 | Đường dẫn thư mục, nút Chọn nhiều, menu ba chấm Tải về / Đổi tên / Xoá | [f_m.webp](2026-11-17-quan-ly-file/f_m.webp) |

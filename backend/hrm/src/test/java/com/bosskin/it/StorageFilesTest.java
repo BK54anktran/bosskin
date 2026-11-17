@@ -195,6 +195,12 @@ class StorageFilesTest extends IntegrationTest {
         assertThat(items.path("items").get(0).path("category").asText()).isEqualTo("FOLDER");
         assertThat(items.path("items").get(0).path("deletable").asBoolean()).isTrue();
         long fileId = items.path("items").get(0).path("id").asLong();
+        assertThat(items.path("items").get(0).path("renamable").asBoolean()).isTrue();
+        // đổi tên tệp: giữ đuôi, tên hợp lệ
+        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "bao-gia-q1.pdf")).expectOk().body().path("fileName").asText()).isEqualTo("bao-gia-q1.pdf");
+        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "bao-gia.exe")).status()).isEqualTo(400);
+        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "a/b.pdf")).status()).isEqualTo(400);
+        assertThat(api.get(t, "/api/v1/storage/files?folderId=" + child).expectOk().body().path("items").get(0).path("fileName").asText()).isEqualTo("bao-gia-q1.pdf");
         // thư mục theo loại (cây cố định) không chứa tệp tự tải lên
         assertThat(api.get(t, "/api/v1/storage/tree").expectOk().body().toString()).doesNotContain("FOLDER");
 
@@ -206,6 +212,7 @@ class StorageFilesTest extends IntegrationTest {
         String plain = c.tokenOf(c.emp(1));
         assertThat(api.post(plain, "/api/v1/storage/folders", Map.of("name", "Lén")).status()).isEqualTo(403);
         assertThat(api.get(plain, "/api/v1/storage/folders").status()).isEqualTo(403);
+        assertThat(api.patch(plain, "/api/v1/storage/files/" + fileId, Map.of("name", "x.pdf")).status()).isEqualTo(403);
         assertThat(api.uploadField(plain, "/api/v1/storage/folders/" + child + "/upload", "files", "x.pdf", "application/pdf", PDF).status()).isEqualTo(403);
         assertThat(api.get(plain, "/api/v1/storage/files?folderId=" + child).expectOk().body().path("total").asInt()).isZero();
 
