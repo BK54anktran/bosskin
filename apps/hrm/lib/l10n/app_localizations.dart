@@ -7695,6 +7695,48 @@ abstract class AppLocalizations {
   /// **'Chọn nhiều'**
   String get storageSelectMode;
 
+  /// No description provided for @storageSort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp'**
+  String get storageSort;
+
+  /// No description provided for @storageSortNewest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất'**
+  String get storageSortNewest;
+
+  /// No description provided for @storageSortOldest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cũ nhất'**
+  String get storageSortOldest;
+
+  /// No description provided for @storageSortNameAsc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên A → Z'**
+  String get storageSortNameAsc;
+
+  /// No description provided for @storageSortNameDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên Z → A'**
+  String get storageSortNameDesc;
+
+  /// No description provided for @storageSortSizeDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn nhất'**
+  String get storageSortSizeDesc;
+
+  /// No description provided for @storageSortSizeAsc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhỏ nhất'**
+  String get storageSortSizeAsc;
+
   /// No description provided for @storageFilesDeleteTitle.
   ///
   /// In vi, this message translates to:

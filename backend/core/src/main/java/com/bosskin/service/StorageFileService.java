@@ -105,11 +105,11 @@ public class StorageFileService {
     }
 
     @Transactional(readOnly = true)
-    public ItemPage list(User user, String category, Long folderId, String month, String keyword, int page, int size) {
+    public ItemPage list(User user, String category, Long folderId, String month, String keyword, String sort, String dir, int page, int size) {
         Scope sc = scopeOf(user);
         String kw = keyword == null || keyword.isBlank() ? null : keyword.trim();
         Page<StorageFile> p = repo.search(user.getCompanyId(), sc.open(), sc.own(), uid(user), sc.ids(),
-            blank(category), folderId, blank(month), kw, PageRequest.of(Math.max(0, page), Math.max(1, Math.min(size, 100))));
+            blank(category), folderId, blank(month), kw, PageRequest.of(Math.max(0, page), Math.max(1, Math.min(size, 100)), sortOf(sort, dir)));
         Set<Long> ids = new HashSet<>();
         p.forEach(f -> { if (f.getCreatedBy() != null) ids.add(f.getCreatedBy()); });
         Map<Long, String> names = new HashMap<>();
@@ -141,6 +141,18 @@ public class StorageFileService {
             case StorageRegistry.OTHER, StorageRegistry.FOLDER -> user.can("COMPANY_SETTING_MANAGE");
             default -> false;
         };
+    }
+
+    /** Sắp xếp danh sách: chỉ nhận khoá trong danh sách cho phép (name | date | size), hướng asc | desc; luôn kèm id để thứ tự ổn định. */
+    static org.springframework.data.domain.Sort sortOf(String sort, String dir) {
+        String prop = switch (sort == null ? "" : sort) {
+            case "name" -> "fileName";
+            case "size" -> "sizeBytes";
+            default -> "createdAt";
+        };
+        org.springframework.data.domain.Sort.Direction d = "asc".equalsIgnoreCase(dir)
+            ? org.springframework.data.domain.Sort.Direction.ASC : org.springframework.data.domain.Sort.Direction.DESC;
+        return org.springframework.data.domain.Sort.by(d, prop).and(org.springframework.data.domain.Sort.by(d, "id"));
     }
 
     /** Đổi tên được không: chỉ tệp trong "File của công ty" (tệp của module khác gắn với bản ghi nghiệp vụ nên không đổi tên ở đây), cần quyền cài đặt công ty. */

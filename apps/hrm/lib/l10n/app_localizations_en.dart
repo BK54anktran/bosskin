@@ -4087,6 +4087,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageSelectMode => 'Select multiple';
 
   @override
+  String get storageSort => 'Sort';
+
+  @override
+  String get storageSortNewest => 'Newest';
+
+  @override
+  String get storageSortOldest => 'Oldest';
+
+  @override
+  String get storageSortNameAsc => 'Name A → Z';
+
+  @override
+  String get storageSortNameDesc => 'Name Z → A';
+
+  @override
+  String get storageSortSizeDesc => 'Largest';
+
+  @override
+  String get storageSortSizeAsc => 'Smallest';
+
+  @override
   String get storageFilesDeleteTitle => 'Delete the selected files?';
 
   @override

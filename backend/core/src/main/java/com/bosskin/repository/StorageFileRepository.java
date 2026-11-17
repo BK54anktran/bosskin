@@ -59,7 +59,6 @@ public interface StorageFileRepository extends JpaRepository<StorageFile, Long> 
           AND (:folderId IS NULL OR f.folderId = :folderId)
           AND (:month IS NULL OR FUNCTION('DATE_FORMAT', f.createdAt, '%Y-%m') = :month)
           AND (:kw IS NULL OR LOWER(COALESCE(f.fileName, f.storageKey)) LIKE LOWER(CONCAT('%', :kw, '%')))
-        ORDER BY f.createdAt DESC, f.id DESC
         """)
     org.springframework.data.domain.Page<StorageFile> search(@Param("companyId") Long companyId, @Param("open") Collection<String> open,
         @Param("own") Collection<String> own, @Param("uid") Long uid, @Param("ids") Collection<Long> ids, @Param("category") String category, @Param("folderId") Long folderId, @Param("month") String month,
