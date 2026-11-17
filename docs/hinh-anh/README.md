@@ -275,3 +275,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Bản gọn: hộp chọn thư mục, đường dẫn một dòng, nút tải lên, chọn nhiều | [m4.webp](2026-11-17-quan-ly-file/m4.webp) |
 | 2026-11-17 | quan-ly-file | Phân quyền | desktop 1280×800 | Nhóm quyền Quản lý file: Xem / Tải lên / Đổi tên và xoá | [p3.webp](2026-11-17-quan-ly-file/p3.webp) |
 | 2026-11-17 | quan-ly-file | Phân quyền | phone 390×844 | Nhóm quyền Quản lý file: Xem / Tải lên / Đổi tên và xoá | [p3m.webp](2026-11-17-quan-ly-file/p3m.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Đường dẫn canh trái, cuộn ngang khi dài | [bc3.webp](2026-11-17-quan-ly-file/bc3.webp) |
+| 2026-11-17 | quan-ly-file | Quản lý file (điện thoại) | phone 390×844 | Đường dẫn canh trái, cuộn ngang khi dài | [bc4.webp](2026-11-17-quan-ly-file/bc4.webp) |
