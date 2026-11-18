@@ -1123,7 +1123,7 @@
   "dashboardAnalyticsSalaryTrend": "Monthly payroll",
   "dashboardAnalyticsAttendanceTrend": "Attendance trend (90 days)",
   "dashboardAnalyticsTopLate": "Most late arrivals",
-  "dashboardAnalyticsOverall": "Year overview",
+  "dashboardAnalyticsOverall": "Summary",
   "dashboardAnalyticsLateDays": "late days",
   "dashboardAnalyticsNoData": "No analytics data yet",
   "dashboardAnalyticsDailyTimeline": "Daily hours & cost trend",

@@ -5363,7 +5363,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardAnalyticsOverall.
   ///
   /// In vi, this message translates to:
-  /// **'Tổng kết năm'**
+  /// **'Tổng kết'**
   String get dashboardAnalyticsOverall;
 
   /// No description provided for @dashboardAnalyticsLateDays.

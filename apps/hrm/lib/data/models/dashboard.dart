@@ -87,11 +87,13 @@ class DashboardRecentPayroll {
 // ── Analytics models ─────────────────────────────────────────────────────────
 
 class DashboardMonthlySalaryStat {
+  final int year;
   final int month;
   final double totalNetSalary;
   final int employeeCount;
 
   const DashboardMonthlySalaryStat({
+    required this.year,
     required this.month,
     required this.totalNetSalary,
     required this.employeeCount,
@@ -99,6 +101,7 @@ class DashboardMonthlySalaryStat {
 
   factory DashboardMonthlySalaryStat.fromJson(Map<String, dynamic> j) =>
       DashboardMonthlySalaryStat(
+        year: (j['year'] as num?)?.toInt() ?? 0,
         month: (j['month'] as num).toInt(),
         totalNetSalary: (j['totalNetSalary'] as num?)?.toDouble() ?? 0,
         employeeCount: (j['employeeCount'] as num).toInt(),
@@ -196,14 +199,16 @@ class DashboardTopLateEmployee {
 }
 
 class DashboardAnalyticsData {
-  final int year;
+  final DateTime from;
+  final DateTime to;
   final List<DashboardMonthlySalaryStat> salaryTrend;
   final List<DashboardDailyAttendanceStat> attendanceTrend;
   final List<DashboardTopLateEmployee> topLate;
   final DashboardRangeStats overallStats;
 
   const DashboardAnalyticsData({
-    required this.year,
+    required this.from,
+    required this.to,
     required this.salaryTrend,
     required this.attendanceTrend,
     required this.topLate,
@@ -212,7 +217,8 @@ class DashboardAnalyticsData {
 
   factory DashboardAnalyticsData.fromJson(Map<String, dynamic> j) =>
       DashboardAnalyticsData(
-        year: (j['year'] as num).toInt(),
+        from: DateTime.parse(j['from'] as String),
+        to: DateTime.parse(j['to'] as String),
         salaryTrend: (j['salaryTrend'] as List)
             .map((e) => DashboardMonthlySalaryStat.fromJson(e))
             .toList(),

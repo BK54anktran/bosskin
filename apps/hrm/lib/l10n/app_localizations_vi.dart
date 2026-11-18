@@ -2767,7 +2767,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dashboardAnalyticsTopLate => 'Đi muộn nhiều nhất';
 
   @override
-  String get dashboardAnalyticsOverall => 'Tổng kết năm';
+  String get dashboardAnalyticsOverall => 'Tổng kết';
 
   @override
   String get dashboardAnalyticsLateDays => 'ngày muộn';

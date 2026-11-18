@@ -335,33 +335,38 @@ public class DashboardService {
 
     /** Một giao dịch đọc cho cả lượt: ước tính chi phí theo ngày gọi công thức lương hàng trăm lần, không mở giao dịch riêng cho từng lần. */
     @Transactional(readOnly = true)
-    public DashboardDTO.AnalyticsResponse getAnalytics(User user, Long departmentId, int year) {
+    public DashboardDTO.AnalyticsResponse getAnalytics(User user, Long departmentId, LocalDate from, LocalDate to) {
         Long companyId = user.getCompanyId();
         if (companyId == null) throw new org.springframework.web.server.ResponseStatusException(
             org.springframework.http.HttpStatus.BAD_REQUEST, "error.company.not_found");
         Company company = companyRepository.findById(companyId)
             .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.NOT_FOUND, "error.company.not_found"));
-        LocalDate yearStart = LocalDate.of(year, 1, 1);
-        LocalDate yearEnd   = LocalDate.of(year, 12, 31);
+        final LocalDate rangeFrom = from, rangeTo = to;
 
-        // Salary trend 12 thang — chỉ khi có quyền xem lương (S7)
+        // Chi lương theo tháng: các tháng chạm khoảng — chỉ khi có quyền xem lương (S7)
         final boolean canSeeSalary = canSeeSalary(user, departmentId);
         List<DashboardDTO.MonthlySalaryStat> salaryTrend = new ArrayList<>();
-        List<Object[]> salaryTrendRows = !canSeeSalary ? List.of() : departmentId != null
-            ? payrollRepository.findMonthlySalaryTrendByDept(companyId, year, departmentId)
-            : payrollRepository.findMonthlySalaryTrend(companyId, year);
-        for (Object[] row : salaryTrendRows) {
-            salaryTrend.add(DashboardDTO.MonthlySalaryStat.builder()
-                .month(((Number) row[0]).intValue())
-                .totalNetSalary(row[1] != null ? (BigDecimal) row[1] : BigDecimal.ZERO)
-                .employeeCount(((Number) row[2]).longValue())
-                .build());
+        YearMonth firstMonth = YearMonth.from(rangeFrom), lastMonth = YearMonth.from(rangeTo);
+        for (int y = firstMonth.getYear(); canSeeSalary && y <= lastMonth.getYear(); y++) {
+            List<Object[]> salaryTrendRows = departmentId != null
+                ? payrollRepository.findMonthlySalaryTrendByDept(companyId, y, departmentId)
+                : payrollRepository.findMonthlySalaryTrend(companyId, y);
+            for (Object[] row : salaryTrendRows) {
+                YearMonth ym = YearMonth.of(y, ((Number) row[0]).intValue());
+                if (ym.isBefore(firstMonth) || ym.isAfter(lastMonth)) continue;
+                salaryTrend.add(DashboardDTO.MonthlySalaryStat.builder()
+                    .year(y)
+                    .month(ym.getMonthValue())
+                    .totalNetSalary(row[1] != null ? (BigDecimal) row[1] : BigDecimal.ZERO)
+                    .employeeCount(((Number) row[2]).longValue())
+                    .build());
+            }
         }
 
-        // Attendance trend 90 ngay gan nhat
-        LocalDate trendFrom = com.bosskin.core.CompanyZone.today().minusDays(89);
-        LocalDate trendTo   = com.bosskin.core.CompanyZone.today();
+        // Công theo ngày trong khoảng được chọn
+        LocalDate trendFrom = rangeFrom;
+        LocalDate trendTo   = rangeTo;
 
         Map<LocalDate, List<Attendance>> attendanceByDate = (departmentId != null
             ? attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, trendFrom, trendTo, departmentId)
@@ -427,9 +432,9 @@ public class DashboardService {
             if (canSeeSalary) payrollService.endDayCostScope();
         }
 
-        // Top 10 nhan vien di muon trong nam
+        // Top 10 nhan vien di muon trong khoang
         List<DashboardDTO.TopLateEmployee> topLate = new ArrayList<>();
-        for (Object[] row : attendanceRepository.findTopLateEmployees(companyId, yearStart, yearEnd, departmentId, PageRequest.of(0, 10))) {
+        for (Object[] row : attendanceRepository.findTopLateEmployees(companyId, rangeFrom, rangeTo, departmentId, PageRequest.of(0, 10))) {
             topLate.add(DashboardDTO.TopLateEmployee.builder()
                 .employeeId(((Number) row[0]).longValue())
                 .employeeCode((String) row[1])
@@ -439,10 +444,10 @@ public class DashboardService {
                 .build());
         }
 
-        // Overall stats cho nam
+        // Tổng hợp cho khoảng
         List<Attendance> yearAtts = departmentId != null
-            ? attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, yearStart, yearEnd, departmentId)
-            : attendanceRepository.findByCompanyAndDateRange(companyId, yearStart, yearEnd);
+            ? attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, rangeFrom, rangeTo, departmentId)
+            : attendanceRepository.findByCompanyAndDateRange(companyId, rangeFrom, rangeTo);
 
         long totalEmployees = headcount(companyId, departmentId);
 
@@ -466,7 +471,8 @@ public class DashboardService {
         }
 
         return DashboardDTO.AnalyticsResponse.builder()
-            .year(year)
+            .from(rangeFrom)
+            .to(rangeTo)
             .salaryTrend(salaryTrend)
             .attendanceTrend(attendanceTrend)
             .topLate(topLate)

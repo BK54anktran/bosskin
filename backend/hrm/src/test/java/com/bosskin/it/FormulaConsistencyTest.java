@@ -114,7 +114,7 @@ class FormulaConsistencyTest extends IntegrationTest {
         api.post(c.tokenOf(e), "/api/v1/attendances/self/check-out", Map.of()).expectOk();
         api.post(c.adminToken, "/api/v1/attendances/approve", Map.of("employeeId", e.id(), "date", DAY.toString(), "shiftAssignmentId", sa)).expectOk();
 
-        var dash = api.get(c.adminToken, "/api/v1/dashboard/analytics?year=" + DAY.getYear()).expectOk().body();
+        var dash = api.get(c.adminToken, "/api/v1/dashboard/analytics?from=" + DAY + "&to=" + DAY).expectOk().body();
         double hours = 0, cost = -1;
         for (var day : dash.path("attendanceTrend")) {
             if (!day.path("date").asText().equals(DAY.toString())) continue;
@@ -150,7 +150,7 @@ class FormulaConsistencyTest extends IntegrationTest {
         api.post(c.tokenOf(e), "/api/v1/attendances/self/check-out", Map.of()).expectOk();
         api.post(c.adminToken, "/api/v1/attendances/approve", Map.of("employeeId", e.id(), "date", DAY.toString(), "shiftAssignmentId", sa)).expectOk();
 
-        var dash = api.get(c.adminToken, "/api/v1/dashboard/analytics?year=" + DAY.getYear()).expectOk().body();
+        var dash = api.get(c.adminToken, "/api/v1/dashboard/analytics?from=" + DAY + "&to=" + DAY).expectOk().body();
         double cost = -1;
         for (var day : dash.path("attendanceTrend")) {
             if (!day.path("date").asText().equals(DAY.toString())) continue;
@@ -159,5 +159,20 @@ class FormulaConsistencyTest extends IntegrationTest {
             }
         }
         assertThat(cost).as("6.000.000 / 30 cho một ngày có mặt, không cộng khoản cố định 1.000.000").isEqualTo(200_000d);
+    }
+
+    @Test
+    @DisplayName("Tổng quan → Phân tích theo khoảng ngày: trả đúng khoảng đã chọn, quá 93 ngày / ngược ngày bị từ chối")
+    void analyticsRange() {
+        var c = fixture.newCompany();
+        var ok = api.get(c.adminToken, "/api/v1/dashboard/analytics?from=2026-11-01&to=2026-11-07").expectOk().body();
+        assertThat(ok.path("from").asText()).isEqualTo("2026-11-01");
+        assertThat(ok.path("to").asText()).isEqualTo("2026-11-07");
+        var tooLong = api.get(c.adminToken, "/api/v1/dashboard/analytics?from=2026-01-01&to=2026-12-31");
+        assertThat(tooLong.status()).isEqualTo(400);
+        assertThat(tooLong.raw()).contains("error.dashboard.range_too_long|93");
+        var reversed = api.get(c.adminToken, "/api/v1/dashboard/analytics?from=2026-11-07&to=2026-11-01");
+        assertThat(reversed.status()).isEqualTo(400);
+        assertThat(reversed.raw()).contains("error.dashboard.invalid_range");
     }
 }

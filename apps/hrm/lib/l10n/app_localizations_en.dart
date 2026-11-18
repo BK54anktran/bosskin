@@ -2766,7 +2766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardAnalyticsTopLate => 'Most late arrivals';
 
   @override
-  String get dashboardAnalyticsOverall => 'Year overview';
+  String get dashboardAnalyticsOverall => 'Summary';
 
   @override
   String get dashboardAnalyticsLateDays => 'late days';

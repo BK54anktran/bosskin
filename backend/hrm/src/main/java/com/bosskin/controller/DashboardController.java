@@ -35,17 +35,31 @@ public class DashboardController {
         return ResponseEntity.ok(dashboardService.getDashboard(user, dashboardService.scopedDepartment(user, departmentId), date));
     }
 
+    /** Giới hạn khoảng phân tích (ngày): chi phí theo ngày chạy công thức lương cho từng nhân viên × ngày nên phải chặn trên. */
+    static final int MAX_ANALYTICS_DAYS = 93;
+
     @GetMapping("/analytics")
     public ResponseEntity<DashboardDTO.AnalyticsResponse> getAnalytics(
         @AuthenticationPrincipal User user,
         @RequestParam(required = false) Long departmentId,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
         @RequestParam(required = false) Integer year
     ) {
         if (!user.can("dashboard.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(dashboardService.getAnalytics(user, dashboardService.scopedDepartment(user, departmentId),
-            year != null ? year : com.bosskin.core.CompanyZone.today().getYear()));
+        // Không gửi khoảng ngày: 30 ngày gần nhất (app cũ gửi `year` vẫn chạy, lấy 30 ngày cuối của năm đó)
+        LocalDate today = com.bosskin.core.CompanyZone.today();
+        if (to == null) to = year != null && year < today.getYear() ? LocalDate.of(year, 12, 31) : today;
+        if (from == null) from = to.minusDays(29);
+        if (from.isAfter(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.dashboard.invalid_range");
+        }
+        if (java.time.temporal.ChronoUnit.DAYS.between(from, to) + 1 > MAX_ANALYTICS_DAYS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.dashboard.range_too_long|" + MAX_ANALYTICS_DAYS);
+        }
+        return ResponseEntity.ok(dashboardService.getAnalytics(user, dashboardService.scopedDepartment(user, departmentId), from, to));
     }
 
     @GetMapping("/kpi")
