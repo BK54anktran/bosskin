@@ -50,6 +50,8 @@ public class DashboardService {
     private final DeptScopeService deptScopeService;
     private final DocumentService documentService;
     private final WorkCalendarService workCalendarService;
+    private final PayrollService payrollService;
+    private final JobHistoryService jobHistoryService;
 
     @Transactional(readOnly = true)
     public DashboardDTO.Response getDashboard(User user, Long departmentId, LocalDate date) {
@@ -331,6 +333,8 @@ public class DashboardService {
             org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.department_scope");
     }
 
+    /** Một giao dịch đọc cho cả lượt: ước tính chi phí theo ngày gọi công thức lương hàng trăm lần, không mở giao dịch riêng cho từng lần. */
+    @Transactional(readOnly = true)
     public DashboardDTO.AnalyticsResponse getAnalytics(User user, Long departmentId, int year) {
         Long companyId = user.getCompanyId();
         if (companyId == null) throw new org.springframework.web.server.ResponseStatusException(
@@ -374,46 +378,53 @@ public class DashboardService {
                            .add(sa.getWorkDate());
         }
 
+        // Chi phí theo ngày chạy ĐÚNG công thức lương: nền của từng (nhân viên, kỳ) tính một lần cho cả lượt
+        Map<String, BigDecimal> dayCostBaselines = new java.util.HashMap<>();
         List<DashboardDTO.DailyAttendanceStat> attendanceTrend = new ArrayList<>();
         List<LocalDate> dates = attendanceByDate.keySet().stream()
             .sorted(Comparator.naturalOrder())
             .toList();
-        for (LocalDate date : dates) {
-            List<Attendance> dayAttendances = attendanceByDate.getOrDefault(date, List.of());
-            List<DashboardDTO.DailyAttendanceGradeBreakdown> gradeBreakdown = buildGradeBreakdown(dayAttendances, company);
-            BigDecimal estimated = gradeBreakdown.stream()
-                .map(DashboardDTO.DailyAttendanceGradeBreakdown::getEstimatedCost)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .setScale(0, RoundingMode.HALF_UP);
-            // Đếm theo NGƯỜI trong ngày: đi muộn nếu có lượt muộn; vắng chỉ khi cả ngày không có lượt nào có mặt
-            java.util.Set<Long> dayPresent = new java.util.HashSet<>(), dayLate = new java.util.HashSet<>(), dayAbsent = new java.util.HashSet<>();
-            for (Attendance a : dayAttendances) {
-                Long empId = a.getEmployee().getId();
-                if (calcSvc.isActuallyPresent(a)) {
-                    if (calcSvc.isLate(a)) dayLate.add(empId); else dayPresent.add(empId);
-                } else {
-                    java.util.Set<LocalDate> sd = trendShiftDates.getOrDefault(empId, java.util.Set.of());
-                    if (calcSvc.isAbsent(a, sd.contains(a.getDate()))) dayAbsent.add(empId);
+        if (canSeeSalary) payrollService.beginDayCostScope();
+        try {
+            for (LocalDate date : dates) {
+                List<Attendance> dayAttendances = attendanceByDate.getOrDefault(date, List.of());
+                List<DashboardDTO.DailyAttendanceGradeBreakdown> gradeBreakdown = buildGradeBreakdown(dayAttendances, company, canSeeSalary, dayCostBaselines);
+                BigDecimal estimated = gradeBreakdown.stream()
+                    .map(DashboardDTO.DailyAttendanceGradeBreakdown::getEstimatedCost)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add)
+                    .setScale(0, RoundingMode.HALF_UP);
+                // Đếm theo NGƯỜI trong ngày: đi muộn nếu có lượt muộn; vắng chỉ khi cả ngày không có lượt nào có mặt
+                java.util.Set<Long> dayPresent = new java.util.HashSet<>(), dayLate = new java.util.HashSet<>(), dayAbsent = new java.util.HashSet<>();
+                for (Attendance a : dayAttendances) {
+                    Long empId = a.getEmployee().getId();
+                    if (calcSvc.isActuallyPresent(a)) {
+                        if (calcSvc.isLate(a)) dayLate.add(empId); else dayPresent.add(empId);
+                    } else {
+                        java.util.Set<LocalDate> sd = trendShiftDates.getOrDefault(empId, java.util.Set.of());
+                        if (calcSvc.isAbsent(a, sd.contains(a.getDate()))) dayAbsent.add(empId);
+                    }
                 }
+                dayPresent.removeAll(dayLate);
+                dayAbsent.removeAll(dayLate);
+                dayAbsent.removeAll(dayPresent);
+                long present = dayPresent.size();
+                long late = dayLate.size();
+                long absent = dayAbsent.size();
+                double totalHours = gradeBreakdown.stream()
+                    .mapToDouble(DashboardDTO.DailyAttendanceGradeBreakdown::getTotalHours)
+                    .sum();
+                attendanceTrend.add(DashboardDTO.DailyAttendanceStat.builder()
+                    .date(date)
+                    .present(present)
+                    .late(late)
+                    .absent(absent)
+                    .totalHours(totalHours)
+                    .estimatedCost(canSeeSalary ? estimated : null)
+                    .gradeBreakdown(canSeeSalary ? gradeBreakdown : List.of())
+                    .build());
             }
-            dayPresent.removeAll(dayLate);
-            dayAbsent.removeAll(dayLate);
-            dayAbsent.removeAll(dayPresent);
-            long present = dayPresent.size();
-            long late = dayLate.size();
-            long absent = dayAbsent.size();
-            double totalHours = gradeBreakdown.stream()
-                .mapToDouble(DashboardDTO.DailyAttendanceGradeBreakdown::getTotalHours)
-                .sum();
-            attendanceTrend.add(DashboardDTO.DailyAttendanceStat.builder()
-                .date(date)
-                .present(present)
-                .late(late)
-                .absent(absent)
-                .totalHours(totalHours)
-                .estimatedCost(canSeeSalary ? estimated : null)
-                .gradeBreakdown(canSeeSalary ? gradeBreakdown : List.of())
-                .build());
+        } finally {
+            if (canSeeSalary) payrollService.endDayCostScope();
         }
 
         // Top 10 nhan vien di muon trong nam
@@ -642,7 +653,8 @@ public class DashboardService {
             .build();
     }
 
-    private List<DashboardDTO.DailyAttendanceGradeBreakdown> buildGradeBreakdown(List<Attendance> attendances, Company company) {
+    private List<DashboardDTO.DailyAttendanceGradeBreakdown> buildGradeBreakdown(
+            List<Attendance> attendances, Company company, boolean withCost, Map<String, BigDecimal> baselines) {
         if (attendances == null || attendances.isEmpty()) {
             return List.of();
         }
@@ -652,25 +664,44 @@ public class DashboardService {
             ? com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay()
             : BigDecimal.valueOf(8);
 
-        Map<Long, GradeAcc> byGrade = new java.util.LinkedHashMap<>();
-        Map<String, BigDecimal> standardDaysCache = new java.util.HashMap<>();
+        // Gộp theo nhân viên trong ngày (một ngày có thể có nhiều lượt chấm)
+        Map<Long, List<Attendance>> byEmployee = new java.util.LinkedHashMap<>();
         for (Attendance attendance : attendances) {
             if (attendance == null || attendance.getEmployee() == null) continue;
-            SalaryGrade grade = attendance.getEmployee().getSalaryGrade();
-            if (grade == null || grade.getBaseRate() == null || grade.getBaseRate().compareTo(BigDecimal.ZERO) <= 0) continue;
+            byEmployee.computeIfAbsent(attendance.getEmployee().getId(), k -> new ArrayList<>()).add(attendance);
+        }
 
-            double actualHours = resolveActualHours(attendance);
+        Map<Long, GradeAcc> byGrade = new java.util.LinkedHashMap<>();
+        Map<String, BigDecimal> standardDaysCache = new java.util.HashMap<>();
+        for (List<Attendance> rows : byEmployee.values()) {
+            Attendance first = rows.get(0);
+            double actualHours = rows.stream().mapToDouble(this::resolveActualHours).sum();
             if (actualHours <= 0d) continue;
+            LocalDate day = first.getDate();
 
-            BigDecimal standardDays = grade.getPayType() == SalaryGrade.PayType.MONTHLY
-                ? standardDaysOf(company, attendance, standardDaysCache) : BigDecimal.ONE;
-            BigDecimal hourlyRate = hourlyRateOf(grade, standardDays, hoursPerDay);
-            BigDecimal estimated = hourlyRate.multiply(BigDecimal.valueOf(actualHours));
+            // Bậc theo mốc công tác ở cuối kỳ lương chứa ngày — cùng cách phiếu lương chọn bậc / công thức
+            com.bosskin.core.PayrollPeriod period = com.bosskin.core.PayrollPeriod.containing(day,
+                com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
+            SalaryGrade grade = jobHistoryService.effectiveOn(first.getEmployee(), period.to()).salaryGrade();
+            if (grade == null) continue;
+
+            BigDecimal estimated = BigDecimal.ZERO;
+            if (withCost) {
+                try {
+                    estimated = payrollService.dayGross(first.getEmployee().getId(), day, baselines);
+                } catch (org.springframework.web.server.ResponseStatusException ex) {
+                    // Chưa cấu hình công thức / thiếu đơn giá… → quay về ước tính theo giờ công như trước
+                    estimated = grade.getBaseRate() == null || grade.getBaseRate().signum() <= 0 ? BigDecimal.ZERO
+                        : hourlyRateOf(grade, grade.getPayType() == SalaryGrade.PayType.MONTHLY
+                            ? standardDaysOf(company, first, standardDaysCache) : BigDecimal.ONE, hoursPerDay)
+                            .multiply(BigDecimal.valueOf(actualHours));
+                }
+            }
 
             GradeAcc acc = byGrade.computeIfAbsent(grade.getId(), k -> new GradeAcc(grade));
             acc.totalHours = acc.totalHours.add(BigDecimal.valueOf(actualHours));
             acc.estimatedCost = acc.estimatedCost.add(estimated);
-            acc.employeeIds.add(attendance.getEmployee().getId());
+            acc.employeeIds.add(first.getEmployee().getId());
         }
 
         return byGrade.values().stream()
