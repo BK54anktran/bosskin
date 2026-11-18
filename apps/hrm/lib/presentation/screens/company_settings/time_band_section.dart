@@ -9,6 +9,7 @@ import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import 'package:bosskin_core/presentation/widgets/date_field.dart';
 import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 /// Danh sách + thêm / sửa khung giờ tính công (V38). Chỉ dùng khi công ty đã bật (đã lưu) và người dùng có TIME_BAND_MANAGE.
 class TimeBandSection extends StatefulWidget {
@@ -304,7 +305,7 @@ class _TimeBandDialogState extends State<_TimeBandDialog> {
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(labelText: s.timeBandCode, helperText: s.timeBandCodeHint, helperMaxLines: 2),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: FormSpacing.field),
               TextFormField(
                 controller: _nameCtrl,
                 maxLength: 100,

@@ -39,7 +39,7 @@ const labels = (page) => page.evaluate(() => Array.from(document.querySelectorAl
     else if (step === 'labels') console.log(JSON.stringify(await labels(page)));
     else if (step.startsWith('fill:')) { const [l, v] = step.slice(5).split('=');
       const ok = await page.evaluate(([l]) => { const e = Array.from(document.querySelectorAll('input,textarea')).find(i => (i.getAttribute('aria-label') || '').trim() === l); if (!e) return false; e.focus(); return true; }, [l]);
-      if (ok) { await page.keyboard.press('Control+A'); await page.keyboard.type(v); } console.log('fill', l, ok); await page.waitForTimeout(500); }
+      if (ok) { await page.keyboard.press('Control+A'); await page.keyboard.type(v, { delay: 25 }); } console.log('fill', l, ok); await page.waitForTimeout(500); }
     else if (step.startsWith('goto:')) { await page.evaluate(p => { history.pushState(null, '', p); window.dispatchEvent(new PopStateEvent('popstate', { state: null })); }, step.slice(5)); await page.waitForTimeout(4000); }
     else if (step.startsWith('wait:')) await page.waitForTimeout(+step.slice(5));
     else if (step.startsWith('click:')) { const [x, y] = step.slice(6).split(',').map(Number); await page.mouse.click(x, y); await page.waitForTimeout(1200); }

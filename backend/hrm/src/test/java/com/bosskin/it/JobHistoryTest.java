@@ -273,4 +273,40 @@ class JobHistoryTest extends IntegrationTest {
         assertThat(hire.path("departmentDeleted").asBoolean()).isTrue();
         assertThat(rows.get(0).path("departmentDeleted").asBoolean()).isFalse();
     }
+
+    @Test
+    @DisplayName("Đổi bậc lương ở form có ngày áp dụng: ghi đúng ngày; sau hôm nay / trước ngày vào làm / sớm hơn mốc mới nhất đều bị từ chối")
+    void formEdit_effectiveFrom() {
+        clock.set(NOW);
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        c.createSalaryGrade("MOI", "MONTHLY", 5_000_000);
+        long grade = c.salaryGrades.get("MOI");
+        String url = "/api/v1/employees/" + e.id();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("salaryGradeId", grade);
+        body.put("effectiveFrom", "2026-10-05");
+        api.put(c.adminToken, url, body).expectOk();
+        JsonNode rows = api.get(c.adminToken, url + "/job-histories").expectOk().body();
+        assertThat(rows.get(0).path("effectiveFrom").asText()).isEqualTo("2026-10-05");
+        assertThat(rows.get(0).path("changeType").asText()).isEqualTo("SALARY_CHANGE");
+
+        // đổi lại bậc cũ với ngày sớm hơn mốc mới nhất (05/10) → từ chối
+        body.put("salaryGradeId", c.salaryGrades.get("NGAY300"));
+        body.put("effectiveFrom", "2026-10-01");
+        var early = api.put(c.adminToken, url, body);
+        assertThat(early.status()).isEqualTo(400);
+        assertThat(early.raw()).contains("error.job_history.date_before_latest|2026-10-05");
+        // sau hôm nay
+        body.put("effectiveFrom", "2026-10-20");
+        assertThat(api.put(c.adminToken, url, body).raw()).contains("error.job_history.date_future");
+        // trước ngày vào làm (2025-01-01)
+        body.put("effectiveFrom", "2024-12-31");
+        assertThat(api.put(c.adminToken, url, body).raw()).contains("error.job_history.before_join_date");
+        // không gửi ngày → hôm nay như cũ
+        body.remove("effectiveFrom");
+        api.put(c.adminToken, url, body).expectOk();
+        rows = api.get(c.adminToken, url + "/job-histories").expectOk().body();
+        assertThat(rows.get(0).path("effectiveFrom").asText()).isEqualTo("2026-10-10");
+    }
 }

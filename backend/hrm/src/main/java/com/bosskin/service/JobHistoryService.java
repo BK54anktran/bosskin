@@ -227,13 +227,37 @@ public class JobHistoryService {
      */
     @Transactional
     public void recordIfChanged(Employee e, Snapshot before, Long userId) {
+        recordIfChanged(e, before, userId, null);
+    }
+
+    /**
+     * Như trên nhưng người sửa chọn được ngày áp dụng ({@code effectiveFrom}, null = hôm nay). Chỉ nhận ngày từ ngày vào làm
+     * tới hôm nay và không sớm hơn mốc mới nhất đã có (chen vào giữa lịch sử thì dùng màn Quá trình công tác); ngày tương lai
+     * thì thêm mốc ở màn đó vì hồ sơ đổi ngay. Chỉ kiểm khi thật sự có thay đổi. Trùng ngày với mốc cũ thì mốc tạo sau thắng.
+     */
+    @Transactional
+    public void recordIfChanged(Employee e, Snapshot before, Long userId, LocalDate effectiveFrom) {
         Snapshot after = Snapshot.of(e);
         if (after.equals(before)) return;
+        if (effectiveFrom != null) {
+            if (effectiveFrom.isBefore(e.getJoinDate())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.job_history.before_join_date");
+            }
+            if (effectiveFrom.isAfter(today())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.job_history.date_future");
+            }
+            LocalDate latest = repository.findByEmployee(e.getId()).stream()
+                .map(EmployeeJobHistory::getEffectiveFrom).findFirst().orElse(null);
+            if (latest != null && effectiveFrom.isBefore(latest)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.job_history.date_before_latest|" + latest);
+            }
+        }
         ChangeType type = !Objects.equals(before.departmentId(), after.departmentId()) ? ChangeType.TRANSFER
             : !Objects.equals(before.positionId(), after.positionId()) ? ChangeType.PROMOTION
             : !Objects.equals(before.salaryGradeId(), after.salaryGradeId()) ? ChangeType.SALARY_CHANGE
             : ChangeType.MANAGER_CHANGE;
-        LocalDate from = today().isBefore(e.getJoinDate()) ? e.getJoinDate() : today();
+        LocalDate from = effectiveFrom != null ? effectiveFrom
+            : (today().isBefore(e.getJoinDate()) ? e.getJoinDate() : today());
         repository.save(EmployeeJobHistory.builder()
             .companyId(e.getCompany().getId()).employee(e).effectiveFrom(from).changeType(type)
             .department(e.getDepartment()).position(e.getPosition()).salaryGrade(e.getSalaryGrade())

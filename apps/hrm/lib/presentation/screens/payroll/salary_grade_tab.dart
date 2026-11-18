@@ -502,10 +502,10 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
               Text(s.timeBandRatesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
               Text(s.timeBandRatesHelper, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
               for (final r in _bandRates)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: TextFormField(
                     controller: _bandRateCtrls[r.bandId],
                     decoration: InputDecoration(
