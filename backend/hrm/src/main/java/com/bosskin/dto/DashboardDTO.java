@@ -92,15 +92,17 @@ public class DashboardDTO {
 
     @Getter @Builder
     public static class AnalyticsResponse {
-        private int year;
-        private List<MonthlySalaryStat> salaryTrend;      // 12 tháng
-        private List<DailyAttendanceStat> attendanceTrend; // N ngày gần nhất
-        private List<TopLateEmployee> topLate;            // top 10 muộn
-        private RangeStats overallStats;                  // tổng hợp năm
+        private LocalDate from;                           // khoảng phân tích (cả hai đầu đều tính)
+        private LocalDate to;
+        private List<MonthlySalaryStat> salaryTrend;      // các tháng chạm khoảng
+        private List<DailyAttendanceStat> attendanceTrend; // từng ngày trong khoảng
+        private List<TopLateEmployee> topLate;            // top 10 muộn trong khoảng
+        private RangeStats overallStats;                  // tổng hợp khoảng
     }
 
     @Getter @Builder
     public static class MonthlySalaryStat {
+        private int year;
         private int month;
         private BigDecimal totalNetSalary;
         private long employeeCount;

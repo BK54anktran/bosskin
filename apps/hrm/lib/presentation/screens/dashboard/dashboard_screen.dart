@@ -54,7 +54,6 @@ class _DashboardScreenState extends State<DashboardScreen>
   DashboardAnalyticsData? _analyticsData;
   bool _analyticsLoading = false;
   String? _analyticsError;
-  int _analyticsYear = companyNow().year;
 
   // Shared
   List<DepartmentFlat> _departments = [];
@@ -159,6 +158,18 @@ class _DashboardScreenState extends State<DashboardScreen>
     _AttendancePeriod.custom => (_rangeFrom, _rangeTo),
   };
 
+  /// Mốc thời gian (7 ngày / tháng / khoảng tuỳ chọn) dùng chung cho tab Chấm công và Phân tích:
+  /// đổi mốc thì bỏ dữ liệu cũ của cả hai tab, tải lại tab đang mở, tab kia tải khi mở tới.
+  void _reloadPeriodTabs() {
+    setState(() { _attendanceData = null; _analyticsData = null; });
+    final tab = _DashTab.values[_tabCtrl.index];
+    if (tab == _DashTab.analytics) {
+      _loadAnalytics();
+    } else {
+      _loadAttendance();
+    }
+  }
+
   Future<void> _loadAttendance() async {
     setState(() { _attendanceLoading = true; _attendanceError = null; });
     try {
@@ -175,7 +186,8 @@ class _DashboardScreenState extends State<DashboardScreen>
   Future<void> _loadAnalytics() async {
     setState(() { _analyticsLoading = true; _analyticsError = null; });
     try {
-      final data = await _repo.getAnalytics(departmentId: _deptId, year: _analyticsYear);
+      final (from, to) = _currentAttendanceRange();
+      final data = await _repo.getAnalytics(from: from, to: to, departmentId: _deptId);
       if (mounted) setState(() => _analyticsData = data);
     } catch (e) {
       if (mounted) setState(() => _analyticsError = e.toString());
@@ -222,8 +234,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       builder: (ctx) => _MonthPickerDialog(initialYear: _month.year, initialMonth: _month.month, s: s),
     );
     if (result != null) {
-      setState(() { _month = result; _attendanceData = null; });
-      _loadAttendance();
+      setState(() { _month = result; });
+      _reloadPeriodTabs();
     }
   }
 
@@ -235,8 +247,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       lastDate: _rangeTo,
     );
     if (picked != null && picked != _rangeFrom) {
-      setState(() { _rangeFrom = picked; _attendanceData = null; });
-      _loadAttendance();
+      setState(() { _rangeFrom = picked; });
+      _reloadPeriodTabs();
     }
   }
 
@@ -248,24 +260,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       lastDate: companyNow(),
     );
     if (picked != null && picked != _rangeTo) {
-      setState(() { _rangeTo = picked; _attendanceData = null; });
-      _loadAttendance();
-    }
-  }
-
-  Future<void> _pickAnalyticsYear() async {
-    final picked = await showDialog<int>(
-      context: context,
-      builder: (ctx) => _YearPickerDialog(
-        initialYear: _analyticsYear,
-        minYear: 2020,
-        maxYear: companyNow().year,
-        s: AppLocalizations.of(context),
-      ),
-    );
-    if (picked != null && picked != _analyticsYear) {
-      setState(() { _analyticsYear = picked; _analyticsData = null; });
-      _loadAnalytics();
+      setState(() { _rangeTo = picked; });
+      _reloadPeriodTabs();
     }
   }
 
@@ -307,9 +303,6 @@ class _DashboardScreenState extends State<DashboardScreen>
             if (tab == _DashTab.overview) {
               final isToday = DateUtils.isSameDay(_date, companyNow());
               return _datePill(isToday ? s.today : DateFormat('dd/MM/yyyy').format(_date), _pickDate);
-            }
-            if (tab == _DashTab.analytics) {
-              return _datePill(_analyticsYear.toString(), _pickAnalyticsYear);
             }
             return null;
           }
@@ -411,8 +404,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                     cutoffDay: _cutoffDay,
                     s: s,
                     onPeriodChanged: (p) {
-                      setState(() { _attendancePeriod = p; _attendanceData = null; });
-                      _loadAttendance();
+                      setState(() { _attendancePeriod = p; });
+                      _reloadPeriodTabs();
                     },
                     onPickMonth: _pickMonth,
                     onPickRangeFrom: _pickRangeFrom,
@@ -428,13 +421,35 @@ class _DashboardScreenState extends State<DashboardScreen>
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                  child: _analyticsLoading
-                      ? const _LoadingBody()
-                      : _analyticsError != null
-                          ? _ErrorBody(message: s.dashboardErrorLoad, onRetry: _loadAnalytics)
-                          : _analyticsData == null
-                              ? _AutoLoad(onLoad: _loadAnalytics)
-                              : _AnalyticsBody(data: _analyticsData!, s: s),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _PeriodBar(
+                        period: _attendancePeriod,
+                        rangeFrom: _rangeFrom,
+                        rangeTo: _rangeTo,
+                        month: _month,
+                        cutoffDay: _cutoffDay,
+                        s: s,
+                        onPeriodChanged: (p) {
+                          setState(() { _attendancePeriod = p; });
+                          _reloadPeriodTabs();
+                        },
+                        onPickMonth: _pickMonth,
+                        onPickRangeFrom: _pickRangeFrom,
+                        onPickRangeTo: _pickRangeTo,
+                      ),
+                      const SizedBox(height: 16),
+                      if (_analyticsLoading)
+                        const _LoadingBody()
+                      else if (_analyticsError != null)
+                        _ErrorBody(message: _analyticsError!, onRetry: _loadAnalytics)
+                      else if (_analyticsData == null)
+                        _AutoLoad(onLoad: _loadAnalytics)
+                      else
+                        _AnalyticsBody(data: _analyticsData!, s: s),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -852,6 +867,53 @@ class _AttendanceBody extends StatelessWidget {
     required this.onAutoLoad,
   });
 
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _PeriodBar(
+          period: period, rangeFrom: rangeFrom, rangeTo: rangeTo, month: month, cutoffDay: cutoffDay, s: s,
+          onPeriodChanged: onPeriodChanged, onPickMonth: onPickMonth,
+          onPickRangeFrom: onPickRangeFrom, onPickRangeTo: onPickRangeTo,
+        ),
+        const SizedBox(height: 16),
+        // Content
+        if (loading && data == null)
+          const _LoadingBody()
+        else if (error != null && data == null)
+          _ErrorBody(message: s.dashboardErrorLoad, onRetry: onRetry)
+        else if (data == null)
+          _AutoLoad(onLoad: onAutoLoad)
+        else
+          _RangeBody(data: data!, s: s),
+      ],
+    );
+  }
+}
+
+/// Thanh chọn mốc thời gian dùng chung cho tab Chấm công và Phân tích: 7 ngày qua · tháng · khoảng tuỳ chọn.
+class _PeriodBar extends StatelessWidget {
+  final _AttendancePeriod period;
+  final DateTime rangeFrom, rangeTo, month;
+  final int cutoffDay;
+  final AppLocalizations s;
+  final ValueChanged<_AttendancePeriod> onPeriodChanged;
+  final VoidCallback onPickMonth, onPickRangeFrom, onPickRangeTo;
+
+  const _PeriodBar({
+    required this.period,
+    required this.rangeFrom,
+    required this.rangeTo,
+    required this.month,
+    required this.cutoffDay,
+    required this.s,
+    required this.onPeriodChanged,
+    required this.onPickMonth,
+    required this.onPickRangeFrom,
+    required this.onPickRangeTo,
+  });
+
   String _monthLabel() {
     if (cutoffDay <= 1) return DateFormat('MM/yyyy').format(month);
     final prev = DateTime(month.year, month.month - 1);
@@ -906,38 +968,22 @@ class _AttendanceBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        // Period selector
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _pill(s.dashboardAttendancePeriodWeek, period == _AttendancePeriod.week,
-                () => onPeriodChanged(_AttendancePeriod.week)),
-            _pill(_monthLabel(), period == _AttendancePeriod.month,
-                period == _AttendancePeriod.month ? onPickMonth : () => onPeriodChanged(_AttendancePeriod.month)),
-            _pill(s.dashboardAttendancePeriodCustom, period == _AttendancePeriod.custom,
-                () => onPeriodChanged(_AttendancePeriod.custom)),
-            if (period == _AttendancePeriod.custom) ...[
-              _datePill(DateFormat('dd/MM/yyyy').format(rangeFrom), onPickRangeFrom),
-              Text('→', style: TextStyle(color: AppTheme.textSecondary)),
-              _datePill(DateFormat('dd/MM/yyyy').format(rangeTo), onPickRangeTo),
-            ],
-          ],
-        ),
-        const SizedBox(height: 16),
-        // Content
-        if (loading && data == null)
-          const _LoadingBody()
-        else if (error != null && data == null)
-          _ErrorBody(message: s.dashboardErrorLoad, onRetry: onRetry)
-        else if (data == null)
-          _AutoLoad(onLoad: onAutoLoad)
-        else
-          _RangeBody(data: data!, s: s),
+        _pill(s.dashboardAttendancePeriodWeek, period == _AttendancePeriod.week,
+            () => onPeriodChanged(_AttendancePeriod.week)),
+        _pill(_monthLabel(), period == _AttendancePeriod.month,
+            period == _AttendancePeriod.month ? onPickMonth : () => onPeriodChanged(_AttendancePeriod.month)),
+        _pill(s.dashboardAttendancePeriodCustom, period == _AttendancePeriod.custom,
+            () => onPeriodChanged(_AttendancePeriod.custom)),
+        if (period == _AttendancePeriod.custom) ...[
+          _datePill(DateFormat('dd/MM/yyyy').format(rangeFrom), onPickRangeFrom),
+          Text('→', style: TextStyle(color: AppTheme.textSecondary)),
+          _datePill(DateFormat('dd/MM/yyyy').format(rangeTo), onPickRangeTo),
+        ],
       ],
     );
   }
@@ -1642,64 +1688,6 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
   }
 }
 
-class _YearPickerDialog extends StatefulWidget {
-  final int initialYear, minYear, maxYear;
-  final AppLocalizations s;
-  const _YearPickerDialog({required this.initialYear, required this.minYear, required this.maxYear, required this.s});
-  @override
-  State<_YearPickerDialog> createState() => _YearPickerDialogState();
-}
-
-class _YearPickerDialogState extends State<_YearPickerDialog> {
-  late int _year;
-  @override
-  void initState() { super.initState(); _year = widget.initialYear; }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.s.year),
-      content: SizedBox(
-        width: 280,
-        child: GridView.builder(
-          shrinkWrap: true,
-          itemCount: widget.maxYear - widget.minYear + 1,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4, childAspectRatio: 1.6, mainAxisSpacing: 8, crossAxisSpacing: 8),
-          itemBuilder: (_, i) {
-            final y = widget.maxYear - i;
-            final isSelected = y == _year;
-            return InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => setState(() => _year = y),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isSelected ? AppTheme.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Center(
-                  child: Text(y.toString(),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                        color: isSelected ? Colors.white : AppTheme.textPrimary,
-                      )),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(widget.s.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, _year), child: Text(widget.s.apply)),
-      ],
-    );
-  }
-}
-
-// ── Analytics body ────────────────────────────────────────────────────────────
-
 class _AnalyticsBody extends StatelessWidget {
   final DashboardAnalyticsData data;
   final AppLocalizations s;
@@ -1710,7 +1698,7 @@ class _AnalyticsBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _OverallStatsGrid(stats: data.overallStats, year: data.year, s: s),
+        _OverallStatsGrid(stats: data.overallStats, from: data.from, to: data.to, s: s),
         const SizedBox(height: 20),
         _SalaryTrendChart(trend: data.salaryTrend, s: s),
         const SizedBox(height: 20),
@@ -1724,9 +1712,9 @@ class _AnalyticsBody extends StatelessWidget {
 
 class _OverallStatsGrid extends StatelessWidget {
   final DashboardRangeStats stats;
-  final int year;
+  final DateTime from, to;
   final AppLocalizations s;
-  const _OverallStatsGrid({required this.stats, required this.year, required this.s});
+  const _OverallStatsGrid({required this.stats, required this.from, required this.to, required this.s});
 
   @override
   Widget build(BuildContext context) {
@@ -1739,7 +1727,7 @@ class _OverallStatsGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${s.dashboardAnalyticsOverall} $year',
+        Text('${s.dashboardAnalyticsOverall} ${DateFormat('dd/MM/yyyy').format(from)} → ${DateFormat('dd/MM/yyyy').format(to)}',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
         const SizedBox(height: 10),
         _StatsGridRaw(items: items),
@@ -1760,7 +1748,9 @@ class _SalaryTrendChart extends StatelessWidget {
     final maxY = trend.map((e) => e.totalNetSalary).fold(0.0, (a, b) => a > b ? a : b);
     if (maxY == 0) return const SizedBox.shrink();
 
-    final spots = trend.map((e) => FlSpot(e.month.toDouble(), e.totalNetSalary)).toList();
+    // Các tháng chạm khoảng đã chọn; một tháng thì đệm hai bên để điểm không dính mép
+    final n = trend.length;
+    final spots = [for (var i = 0; i < n; i++) FlSpot(i.toDouble(), trend[i].totalNetSalary)];
 
     return Card(
       child: Padding(
@@ -1774,7 +1764,7 @@ class _SalaryTrendChart extends StatelessWidget {
             SizedBox(
               height: 200,
               child: LineChart(LineChartData(
-                minX: 1, maxX: 12, minY: 0, maxY: maxY * 1.2,
+                minX: n == 1 ? -0.5 : 0, maxX: n == 1 ? 0.5 : (n - 1).toDouble(), minY: 0, maxY: maxY * 1.2,
                 gridData: FlGridData(
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (_) => FlLine(color: AppTheme.surfaceAlt, strokeWidth: 1),
@@ -1784,11 +1774,9 @@ class _SalaryTrendChart extends StatelessWidget {
                   bottomTitles: AxisTitles(sideTitles: SideTitles(
                     showTitles: true, reservedSize: 24, interval: 1,
                     getTitlesWidget: (v, _) {
-                      final month = v.toInt();
-                      if (month < 1 || month > 12) return const SizedBox.shrink();
-                      // Điện thoại: 12 nhãn "Tháng N" chồng chữ → chỉ hiện số tháng
-                      final narrow = MediaQuery.of(context).size.width < 600;
-                      return Text(narrow ? '$month' : DateFormat.MMM(localeCode(context)).format(DateTime(2000, month)),
+                      final i = v.round();
+                      if ((v - i).abs() > 0.01 || i < 0 || i >= n) return const SizedBox.shrink();
+                      return Text(DateFormat('MM/yyyy').format(DateTime(trend[i].year == 0 ? DateTime.now().year : trend[i].year, trend[i].month)),
                           style: TextStyle(fontSize: 10, color: AppTheme.textSecondary));
                     },
                   )),
@@ -1847,7 +1835,7 @@ class _DailyTimelineChartState extends State<_DailyTimelineChart> {
     final maxHours = trend.map((d) => d.totalHours).fold(0.0, (a, b) => a > b ? a : b);
     final maxCost  = trend.map((d) => d.estimatedCost).fold(0.0, (a, b) => a > b ? a : b);
     if (maxHours == 0 && maxCost == 0) return const SizedBox.shrink();
-    final display = trend.length > 30 ? trend.sublist(trend.length - 30) : trend;
+    final display = trend;
     final scale = maxCost > 0 && maxHours > 0 ? maxCost / maxHours : 1.0;
 
     final hoursSpots = display.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value.totalHours)).toList();
