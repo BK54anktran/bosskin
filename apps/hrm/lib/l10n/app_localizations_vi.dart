@@ -4939,6 +4939,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobHistoryDepartmentDeleted => 'đã xoá';
 
   @override
+  String get empGradeEffectiveFrom => 'Áp dụng từ ngày';
+
+  @override
   String get jobHistoryHint =>
       'Mỗi mốc là phòng ban, chức vụ, bậc lương và quản lý áp dụng từ ngày hiệu lực. Mốc ngày tương lai tự áp dụng khi tới ngày; bảng lương dùng mốc hiệu lực ở cuối kỳ.';
 

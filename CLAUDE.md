@@ -186,8 +186,16 @@ apps/hrm/lib/l10n/
   - `StatusBadge` — chip trạng thái
   - `EmptyState` — màn hình rỗng
   - `DepartmentPickerField` — chọn phòng ban
+  - `FormColumn` / `FormSpacing` — cột ô nhập tự chèn khoảng cách chuẩn (xem mục 1b)
 - Nếu logic UI lặp lại ≥ 2 màn hình → tách thành widget mới trong `presentation/widgets/`
 - Không viết widget local bên trong file screen nếu widget đó có thể tái sử dụng
+
+### 1b. Khoảng cách trong form — BẮT BUỘC (chủ dự án đặt 18/11/2026, sau khi ô nhập dính sát đường kẻ ở form nhân viên và hộp "Sửa công ty")
+- Ô nhập viền có nhãn nổi: nhãn nhô lên trên khung ~8 px, chữ phụ (`helperText`) nằm dưới khung. Vì vậy **khoảng cách giữa hai ô nhập liên tiếp, hoặc giữa tiêu đề / đường kẻ / chữ mô tả và ô nhập đứng ngay dưới, phải ≥ 12 px** (chuẩn `FormSpacing.field` = 16). Giữa hai mục của form: `FormSpacing.section` (28).
+- Dựng form / hộp thoại nhập liệu bằng `FormColumn` (`packages/bosskin_core/lib/presentation/widgets/form_column.dart`) hoặc dùng `FormSpacing.field` cho `SizedBox`; **không** viết `SizedBox(height: 4|8|10)` ngay trước một ô nhập. Hàm dựng mục (`_section`) phải chừa khoảng sau đường kẻ.
+- Ô đầu tiên trong vùng cuộn (`SingleChildScrollView` của hộp thoại) cần đệm trên `FormSpacing.labelRoom` (8) để nhãn không bị cắt — `FormColumn` đã tự chừa.
+- CI `tools/ci/check_form_spacing.py` (job frontend-build) chặn `SizedBox(height < 12)` hoặc `Divider` đứng ngay trước ô nhập; baseline `tools/ci/form_spacing_baseline.json` hiện 0. Chỗ cố ý khác thì thêm `// form-spacing: ok` cuối dòng ô nhập.
+- Làm / sửa màn có form: chụp ảnh desktop + điện thoại (quy tắc 7) và tự xem có ô nào dính sát nhãn / đường kẻ / chữ phụ không trước khi gửi.
 
 ### 2. Hàm dùng chung
 - Format tiền, ngày, giờ, số → đặt trong `core/utils/`

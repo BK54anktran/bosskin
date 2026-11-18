@@ -9220,6 +9220,12 @@ abstract class AppLocalizations {
   /// **'đã xoá'**
   String get jobHistoryDepartmentDeleted;
 
+  /// No description provided for @empGradeEffectiveFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng từ ngày'**
+  String get empGradeEffectiveFrom;
+
   /// No description provided for @jobHistoryHint.
   ///
   /// In vi, this message translates to:

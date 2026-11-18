@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'billing_utils.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 /// Một dòng dịch vụ đang nhập.
 class _Line {
@@ -154,7 +155,7 @@ class _RequestFormDialogState extends State<RequestFormDialog> {
         width: 640,
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SizedBox(height: 8),
+            const SizedBox(height: FormSpacing.field),
             SearchableSelectField<int?>(
               label: s.billingCompanyPick,
               value: _companyId,
@@ -191,7 +192,7 @@ class _RequestFormDialogState extends State<RequestFormDialog> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(onPressed: () => setState(() => _lines.add(_Line())), icon: const Icon(Icons.add, size: 18), label: Text(s.billingAddLine)),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FormSpacing.field),
             AppDropdown<int>(
               value: _taxPercent,
               label: s.billingTaxPercent,

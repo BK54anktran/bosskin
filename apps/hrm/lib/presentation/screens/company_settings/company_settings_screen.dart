@@ -15,6 +15,7 @@ import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import 'package:bosskin_core/presentation/widgets/demo_data_panel.dart';
 import 'work_calendar_tab.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 /// Cài đặt công ty: tab "Chung" (quyền COMPANY_SETTING_VIEW) và "Lịch làm việc" (CALENDAR_VIEW, bước J).
 /// Múi giờ thường dùng (IANA); múi giờ đang lưu mà không có trong danh sách vẫn hiện.
@@ -746,7 +747,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                   CollapsibleCard(
                     title: s.companySettingLeaveTitle,
                     children: [
-                          const SizedBox(height: 8),
+                          const SizedBox(height: FormSpacing.field),
                           TextFormField(
                             controller: _hoursPerDayCtrl,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -766,7 +767,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             subtitle: Text(s.standardDaysFromCalendarHint, style: const TextStyle(fontSize: 12)),
                           ),
                           if (!_standardDaysFromCalendar) ...[
-                            const SizedBox(height: 8),
+                            const SizedBox(height: FormSpacing.field),
                             TextFormField(
                               controller: _standardWorkDaysCtrl,
                               keyboardType: TextInputType.number,
@@ -844,7 +845,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                     title: s.approvalModeTitle,
                     children: [
                           if (_has('HR_MANAGER_APPROVAL')) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: FormSpacing.field),
                           AppDropdown<String>(
                             value: _approvalMode,
                             label: s.approvalModeLabel,

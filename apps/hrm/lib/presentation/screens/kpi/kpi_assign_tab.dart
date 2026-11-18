@@ -19,6 +19,7 @@ import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../data/models/employee.dart';
 import '../../../data/repositories/employee_repository.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 /// Áp dụng bộ KPI cho nhân viên (khoảng ngày) và đặt mục tiêu từng người ở một tháng tính (quyền KPI_MANAGE).
 class KpiAssignTab extends StatefulWidget {
@@ -259,7 +260,7 @@ class _AssignDialogState extends State<_AssignDialog> {
             departments: _depts, value: _deptId, label: s.departmentShort, allowAll: true,
             onChanged: (v) => setState(() => _deptId = v),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: FormSpacing.field),
           SearchTextField(controller: _searchCtrl, hint: s.kpiSearchEmployee, onChanged: (_) => setState(() {}), onClear: () => setState(() => _searchCtrl.clear())),
           const SizedBox(height: 4),
           if (_employees == null)

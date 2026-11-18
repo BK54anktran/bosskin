@@ -7,6 +7,7 @@ import '../../data/models/work_calendar.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 /// Ngày lễ dùng chung cho tab "Lịch làm việc" (công ty) và tab "Ngày lễ mẫu" (system admin).
 
@@ -182,7 +183,7 @@ class _HolidayFormDialogState extends State<HolidayFormDialog> {
             maxLength: 150,
             decoration: InputDecoration(labelText: s.holidayName, errorText: _nameError),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: FormSpacing.field),
           AppDropdown<String>(
             value: _type,
             label: s.holidayType,

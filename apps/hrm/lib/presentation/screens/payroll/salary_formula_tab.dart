@@ -17,6 +17,7 @@ import '../../widgets/department_picker_field.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 final _dateFmt = DateFormat('dd/MM/yyyy');
 
@@ -1347,7 +1348,7 @@ class _CustomVarDialogState extends State<_CustomVarDialog> {
               textCapitalization: TextCapitalization.characters,
               onChanged: (_) => setState(() => _validated = false),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: _labelCtrl,
               decoration: InputDecoration(labelText: s.varDescLabel),
@@ -1371,7 +1372,7 @@ class _CustomVarDialogState extends State<_CustomVarDialog> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: _exprCtrl,
               focusNode: _exprFocus,
@@ -1574,7 +1575,7 @@ class _DeductionVarDialogState extends State<_DeductionVarDialog> {
               textCapitalization: TextCapitalization.characters,
               onChanged: (_) => setState(() => _error = null),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: widget.labelCtrl,
               decoration: InputDecoration(
@@ -1600,7 +1601,7 @@ class _DeductionVarDialogState extends State<_DeductionVarDialog> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: widget.exprCtrl,
               focusNode: _exprFocus,
@@ -1942,7 +1943,7 @@ class _PrivateVarDialogState extends State<_PrivateVarDialog> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: widget.exprCtrl,
               focusNode: _exprFocus,

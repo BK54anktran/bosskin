@@ -20,6 +20,7 @@ import 'package:bosskin_core/core/localization/language_service.dart';
 import 'package:bosskin_core/core/config/server_config.dart';
 import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import 'package:bosskin_core/presentation/widgets/date_field.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 import 'trial_requests_tab.dart';
 import 'billing/billing_tab.dart';
 import 'system_admins_tab.dart';
@@ -256,22 +257,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             child: Form(
               key: formKey,
               child: SingleChildScrollView(
+                padding: const EdgeInsets.only(top: FormSpacing.labelRoom),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _SectionLabel(s.companyInfoSection),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: FormSpacing.field),
                     _DialogField(ctrl: nameCtrl, label: s.companyName,
                         validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     // V22: mã công ty là tiền tố mã NV, không đổi được sau khi tạo
                     _DialogField(ctrl: codeCtrl, label: s.companyCode, hint: s.companyCodeHint,
                         helper: s.companyCodeRule,
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? s.requiredField
                             : (!isValidCompanyCode(v) ? s.companyCodeInvalid : null)),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     Row(children: [
                       Expanded(child: _DialogField(ctrl: phoneCtrl, label: s.phoneNumber)),
                       const SizedBox(width: 10),
@@ -282,7 +284,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               ? s.requiredField
                               : (!isValidEmailDomain(normalizeEmailDomain(v)) ? s.emailDomainInvalid : null))),
                     ]),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     _DialogField(ctrl: emailCtrl, label: s.contactEmail,
                         keyboardType: TextInputType.emailAddress),
                     const SizedBox(height: 20),
@@ -290,7 +292,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     const SizedBox(height: 4),
                     Text(s.accountUsedToLoginSystem,
                         style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     _DialogField(ctrl: adminEmailCtrl, label: s.adminEmailLabel,
                         keyboardType: TextInputType.emailAddress,
                         validator: (v) {
@@ -300,10 +302,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           }
                           return null;
                         }),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     _DialogField(ctrl: adminPassCtrl, label: s.passwordLabel, obscureText: true,
                         validator: (v) => (v == null || !isStrongPassword(v)) ? s.passwordPolicyHint : null),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     DropdownButtonFormField<String>(
                       initialValue: seedLang,
                       decoration: InputDecoration(labelText: s.language),
@@ -410,31 +412,32 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             child: Form(
               key: formKey,
               child: SingleChildScrollView(
+                padding: const EdgeInsets.only(top: FormSpacing.labelRoom),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _DialogField(ctrl: nameCtrl, label: s.companyName,
                         validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     _DialogField(ctrl: codeCtrl, label: s.companyCode, readOnly: true,
                         helper: s.companyCodeLocked),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     _DialogField(ctrl: domainCtrl, label: '${s.emailDomain} *', hint: s.emailDomainExample,
                         helper: s.emailDomainChangeRule,
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? s.requiredField
                             : (!isValidEmailDomain(normalizeEmailDomain(v)) ? s.emailDomainInvalid : null)),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     Row(children: [
                       Expanded(child: _DialogField(ctrl: phoneCtrl, label: s.phoneNumber)),
                       const SizedBox(width: 10),
                       Expanded(child: _DialogField(ctrl: emailCtrl, label: s.contactEmail,
                           keyboardType: TextInputType.emailAddress)),
                     ]),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     _DialogField(ctrl: addressCtrl, label: s.address),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: FormSpacing.field),
                     Row(children: [
                       Expanded(
                         child: AppDropdown<String>(
@@ -483,7 +486,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Text(s.companyFeaturesTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 2),
                     Text(s.companyFeaturesHelper, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: FormSpacing.field),
                     SearchTextField(
                       controller: featureSearchCtrl,
                       hint: s.search,
@@ -1348,7 +1351,7 @@ class _CompanyCard extends StatelessWidget {
               ]);
             }),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: FormSpacing.field),
           Row(children: [
             Expanded(
               child: MouseRegion(
