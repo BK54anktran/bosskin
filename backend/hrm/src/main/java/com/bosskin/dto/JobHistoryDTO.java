@@ -18,6 +18,8 @@ public class JobHistoryDTO {
         private EmployeeJobHistory.ChangeType changeType;
         private Long departmentId;
         private String departmentName;
+        /** Phòng ban của mốc này đã bị xoá (tên vẫn là tên lúc còn dùng). */
+        private boolean departmentDeleted;
         private Long positionId;
         private String positionName;
         private Long salaryGradeId;

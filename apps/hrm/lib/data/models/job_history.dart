@@ -5,6 +5,7 @@ class JobHistory {
   final String changeType; // HIRE | TRANSFER | PROMOTION | SALARY_CHANGE | MANAGER_CHANGE | OTHER
   final int departmentId;
   final String? departmentName;
+  final bool departmentDeleted;
   final int? positionId;
   final String? positionName;
   final int? salaryGradeId;
@@ -23,6 +24,7 @@ class JobHistory {
     required this.changeType,
     required this.departmentId,
     this.departmentName,
+    this.departmentDeleted = false,
     this.positionId,
     this.positionName,
     this.salaryGradeId,
@@ -45,6 +47,7 @@ class JobHistory {
         changeType: (j['changeType'] ?? 'OTHER').toString(),
         departmentId: (j['departmentId'] as num).toInt(),
         departmentName: j['departmentName'] as String?,
+        departmentDeleted: j['departmentDeleted'] == true,
         positionId: (j['positionId'] as num?)?.toInt(),
         positionName: j['positionName'] as String?,
         salaryGradeId: (j['salaryGradeId'] as num?)?.toInt(),

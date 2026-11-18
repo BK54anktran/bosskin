@@ -2431,6 +2431,7 @@
   "jobChangeOther": "Khác",
   "jobHistoryTitle": "Quá trình công tác",
   "jobHistoryAdd": "Thêm mốc",
+  "jobHistoryDepartmentDeleted": "đã xoá",
   "jobHistoryHint": "Mỗi mốc là phòng ban, chức vụ, bậc lương và quản lý áp dụng từ ngày hiệu lực. Mốc ngày tương lai tự áp dụng khi tới ngày; bảng lương dùng mốc hiệu lực ở cuối kỳ.",
   "jobHistoryDeleteConfirm": "Xoá mốc chưa tới ngày này?",
   "jobHistoryCurrent": "Hiện tại",

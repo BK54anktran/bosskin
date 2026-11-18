@@ -4940,6 +4940,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobHistoryAdd => 'Add change';
 
   @override
+  String get jobHistoryDepartmentDeleted => 'deleted';
+
+  @override
   String get jobHistoryHint =>
       'Each entry is the department, position, salary grade and manager from its effective date. Future entries apply automatically on their date; payroll uses the entry effective at the end of the period.';
 
