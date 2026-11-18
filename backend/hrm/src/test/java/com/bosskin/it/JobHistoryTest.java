@@ -241,4 +241,36 @@ class JobHistoryTest extends IntegrationTest {
         assertThat(r.path("status").asText()).isEqualTo("APPROVED");
         assertThat(r.path("managerApprovedAt").isNull()).isFalse();
     }
+
+    @Test
+    @DisplayName("Xoá phòng ban từng có nhân viên: được, lịch sử vẫn hiện tên + cờ đã xoá; còn lịch chuyển sắp tới thì không xoá được")
+    void departmentInJobHistory_deleteRules() {
+        clock.set(NOW);
+        var c = fixture.standardCompany();
+        long tmp = c.createDepartment("TMP", "Phòng tạm", null);
+        var e = c.createEmployee("Nhân viên tạm", "TMP");
+        long kt = c.departments.get("KT");
+        api.put(c.adminToken, "/api/v1/employees/" + e.id(), Map.of("departmentId", kt)).expectOk();
+
+        // có lịch chuyển sang phòng tạm trong tương lai → chặn xoá
+        Map<String, Object> future = new LinkedHashMap<>();
+        future.put("effectiveFrom", NOW.toLocalDate().plusDays(30).toString());
+        future.put("changeType", "TRANSFER");
+        future.put("departmentId", tmp);
+        long futureId = api.post(c.adminToken, "/api/v1/employees/" + e.id() + "/job-histories", future).expectOk().id();
+        var blocked = api.delete(c.adminToken, "/api/v1/departments/" + tmp);
+        assertThat(blocked.status()).isEqualTo(409);
+        assertThat(blocked.raw()).contains("error.department.in_use");
+
+        // bỏ lịch tương lai → xoá được (chỉ còn mốc đã qua trỏ tới phòng)
+        api.delete(c.adminToken, "/api/v1/employees/job-histories/" + futureId).expectOk();
+        assertThat(api.delete(c.adminToken, "/api/v1/departments/" + tmp).status()).isIn(200, 204);
+
+        // lịch sử vẫn đọc được: mốc cũ giữ tên phòng và đánh dấu đã xoá
+        JsonNode rows = api.get(c.adminToken, "/api/v1/employees/" + e.id() + "/job-histories").expectOk().body();
+        JsonNode hire = rows.get(rows.size() - 1);
+        assertThat(hire.path("departmentName").asText()).isEqualTo("Phòng tạm");
+        assertThat(hire.path("departmentDeleted").asBoolean()).isTrue();
+        assertThat(rows.get(0).path("departmentDeleted").asBoolean()).isFalse();
+    }
 }

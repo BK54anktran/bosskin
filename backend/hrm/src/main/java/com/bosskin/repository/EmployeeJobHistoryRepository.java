@@ -19,6 +19,11 @@ public interface EmployeeJobHistoryRepository extends JpaRepository<EmployeeJobH
     @Query("SELECT COUNT(h) FROM EmployeeJobHistory h WHERE h.position.id = :positionId AND h.deleted = false AND h.employee.deleted = false")
     long countUsingPosition(@Param("positionId") Long positionId);
 
+    /** Số mốc công tác (của NV chưa xoá) trỏ tới phòng ban và có hiệu lực SAU ngày {@code after} (lịch chuyển sắp tới). */
+    @Query("SELECT COUNT(h) FROM EmployeeJobHistory h WHERE h.department.id = :departmentId AND h.effectiveFrom > :after "
+        + "AND h.deleted = false AND h.employee.deleted = false")
+    long countUsingDepartmentAfter(@Param("departmentId") Long departmentId, @Param("after") java.time.LocalDate after);
+
     /** Toàn bộ quá trình của một nhân viên, mới nhất trước. */
     @Query("SELECT h FROM EmployeeJobHistory h WHERE h.employee.id = :employeeId AND h.deleted = false "
         + "ORDER BY h.effectiveFrom DESC, h.id DESC")

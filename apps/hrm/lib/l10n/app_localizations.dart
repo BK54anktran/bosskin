@@ -9214,6 +9214,12 @@ abstract class AppLocalizations {
   /// **'Thêm mốc'**
   String get jobHistoryAdd;
 
+  /// No description provided for @jobHistoryDepartmentDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã xoá'**
+  String get jobHistoryDepartmentDeleted;
+
   /// No description provided for @jobHistoryHint.
   ///
   /// In vi, this message translates to:

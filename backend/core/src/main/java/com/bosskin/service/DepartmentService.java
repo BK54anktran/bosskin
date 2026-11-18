@@ -24,6 +24,7 @@ public class DepartmentService {
     private final com.bosskin.core.DepartmentMembers members;
     private final com.bosskin.core.DepartmentExtension extension;
     private final PositionRepository   positionRepo;
+    private final List<com.bosskin.core.DepartmentUsage> departmentUsages;
     private final DeptScopeService     deptScopeService;
 
     @Transactional(readOnly = true)
@@ -253,6 +254,8 @@ public class DepartmentService {
             if (inDept > 0)
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "error.import.department_has_employees|" + code + "|" + inDept);
+            if (departmentUsages.stream().anyMatch(u -> u.inUse(dept.getId())))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "error.import.department_in_use|" + code);
             deletedCodes.add(code);
             deleteIds.add(dept.getId());
             saved.remove(code);
@@ -465,6 +468,9 @@ public class DepartmentService {
 
         if (members.countIn(id) > 0)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.department.has_employees");
+
+        if (departmentUsages.stream().anyMatch(u -> u.inUse(id)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.department.in_use");
 
         departmentRepo.delete(dept);
     }

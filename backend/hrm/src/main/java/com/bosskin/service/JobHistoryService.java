@@ -320,7 +320,7 @@ public class JobHistoryService {
     private JobHistoryDTO.Response toResponse(EmployeeJobHistory h, boolean current, String createdByName) {
         return JobHistoryDTO.Response.builder()
             .id(h.getId()).effectiveFrom(h.getEffectiveFrom()).changeType(h.getChangeType())
-            .departmentId(h.getDepartment().getId()).departmentName(h.getDepartment().getName())
+            .departmentId(deptId(h.getDepartment())).departmentName(deptName(h.getDepartment())).departmentDeleted(deptDeleted(h.getDepartment()))
             .positionId(h.getPosition() != null ? h.getPosition().getId() : null)
             .positionName(h.getPosition() != null ? h.getPosition().getName() : null)
             .salaryGradeId(h.getSalaryGrade() != null ? h.getSalaryGrade().getId() : null)
@@ -331,6 +331,36 @@ public class JobHistoryService {
             .note(h.getNote()).applied(h.isApplied()).current(current)
             .createdByName(createdByName).createdAt(h.getCreatedAt())
             .build();
+    }
+
+    /** Tên phòng ban của mốc; phòng đã xoá mềm thì entity không nạp được → lấy tên bằng SQL thuần (không mất tên khỏi lịch sử). */
+    public String deptName(Department d) {
+        if (d == null) return null;
+        try {
+            return d.getName();
+        } catch (jakarta.persistence.EntityNotFoundException ex) {
+            return departmentRepository.findNameIncludingDeleted(deptId(d)).orElse(null);
+        }
+    }
+
+    /** Mã phòng ban của mốc mà không nạp entity (phòng đã xoá mềm thì proxy ném lỗi khi gọi getId). */
+    public static Long deptId(Department d) {
+        if (d == null) return null;
+        if (d instanceof org.hibernate.proxy.HibernateProxy p) {
+            return (Long) p.getHibernateLazyInitializer().getIdentifier();
+        }
+        return d.getId();
+    }
+
+    /** Phòng ban của mốc đã bị xoá (xoá mềm). */
+    public boolean deptDeleted(Department d) {
+        if (d == null) return false;
+        try {
+            d.getName();
+            return false;
+        } catch (jakarta.persistence.EntityNotFoundException ex) {
+            return true;
+        }
     }
 
     /** Mã phòng của nhân viên; chưa có phòng → 0 (không thuộc phạm vi nào, tránh NPE khi lọc theo phạm vi). */
