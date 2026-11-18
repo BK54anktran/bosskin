@@ -11,6 +11,7 @@ import '../../../data/models/work_shift.dart';
 import 'package:bosskin_core/data/services/api_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 class ShiftFormDialog extends StatefulWidget {
   final WorkShift? shift;
@@ -305,7 +306,7 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
                     const SizedBox(height: 8),
                     Text(s.shiftFlexibleHint,
                         style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: FormSpacing.field),
                     TextFormField(
                       controller: _requiredHours,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),

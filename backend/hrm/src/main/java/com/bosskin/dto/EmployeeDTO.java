@@ -172,6 +172,8 @@ public class EmployeeDTO {
         private Long departmentId;
         private Long positionId;
         private Long salaryGradeId;
+        /** Ngày áp dụng khi đổi phòng / chức vụ / bậc lương / quản lý (null = hôm nay); từ ngày vào làm tới hôm nay. */
+        private LocalDate effectiveFrom;
         private Employee.Status status;
         private String address;
         private String identityCard;

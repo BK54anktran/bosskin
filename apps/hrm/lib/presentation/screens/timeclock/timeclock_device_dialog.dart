@@ -425,7 +425,7 @@ class _TimeclockDeviceDialogState extends State<TimeclockDeviceDialog> {
                   title: Text(s.timeclockDeviceActive),
                 ),
                 if (pullTemplate) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 12),
                   TextFormField(
                     initialValue: '${_pull.intervalSeconds}',
                     keyboardType: TextInputType.number,

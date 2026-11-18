@@ -274,8 +274,8 @@ public class EmployeeService {
             e.setManager(req.getManagerId() == null ? null : jobHistoryService.resolveManager(e, req.getManagerId(), companyId));
         }
         e = employeeRepository.save(e);
-        // Bước K: đổi phòng / chức vụ / bậc / quản lý → ghi mốc lịch sử công tác hiệu lực hôm nay
-        jobHistoryService.recordIfChanged(e, before, userId);
+        // Bước K: đổi phòng / chức vụ / bậc / quản lý → ghi mốc lịch sử công tác (hôm nay hoặc ngày áp dụng người sửa chọn)
+        jobHistoryService.recordIfChanged(e, before, userId, req.getEffectiveFrom());
         return toResponse(e);
     }
 

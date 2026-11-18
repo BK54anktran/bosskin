@@ -20,6 +20,7 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 class LeavesScreen extends StatefulWidget {
   const LeavesScreen({super.key});
@@ -1305,7 +1306,7 @@ class _CreateLeaveRequestDialogState extends State<_CreateLeaveRequestDialog> {
                     ),
                   ]),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                   controller: _reasonCtrl,
                   decoration: InputDecoration(labelText: s.reason),
@@ -1482,13 +1483,13 @@ class _ManualGrantDialogState extends State<_ManualGrantDialog> {
                     ),
                   ),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                   controller: _expireCtrl,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(labelText: s.leaveExpireAfterDays),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                   controller: _noteCtrl,
                   decoration: InputDecoration(labelText: s.note),
@@ -1583,13 +1584,13 @@ class _LeaveTypeDialogState extends State<_LeaveTypeDialog> {
                   decoration: InputDecoration(labelText: s.leaveTypeCode),
                   validator: (v) =>
                       (v ?? '').trim().isEmpty ? s.requiredField : null),
-              const SizedBox(height: 8),
+              const SizedBox(height: FormSpacing.field),
               TextFormField(
                   controller: _nameCtrl,
                   decoration: InputDecoration(labelText: s.leaveTypeName),
                   validator: (v) =>
                       (v ?? '').trim().isEmpty ? s.requiredField : null),
-              const SizedBox(height: 8),
+              const SizedBox(height: FormSpacing.field),
               DropdownButtonFormField<String>(
                 initialValue: _unit,
                 items: [
@@ -1600,7 +1601,7 @@ class _LeaveTypeDialogState extends State<_LeaveTypeDialog> {
                 decoration: InputDecoration(labelText: s.leaveUnit),
               ),
               if (_unit == 'DAY') ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                   controller: _deductPerDayCtrl,
                   keyboardType:
@@ -1738,7 +1739,7 @@ class _AccrualRuleDialogState extends State<_AccrualRuleDialog> {
                     decoration: InputDecoration(labelText: s.leaveRuleName),
                     validator: (v) =>
                         (v ?? '').trim().isEmpty ? s.requiredField : null),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 DepartmentPickerField(
                   departments: widget.departments,
                   value: _departmentId,
@@ -1780,7 +1781,7 @@ class _AccrualRuleDialogState extends State<_AccrualRuleDialog> {
                     ),
                   ),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 DropdownButtonFormField<String>(
                   initialValue: _freq,
                   items: [
@@ -1807,12 +1808,12 @@ class _AccrualRuleDialogState extends State<_AccrualRuleDialog> {
                             decoration: InputDecoration(
                                 labelText: s.leaveMonthOfYear))),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                     controller: _tenureCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(labelText: s.leaveMinTenure)),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                     controller: _expireCtrl,
                     keyboardType: TextInputType.number,

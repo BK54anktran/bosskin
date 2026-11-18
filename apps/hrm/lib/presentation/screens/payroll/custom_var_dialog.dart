@@ -7,6 +7,7 @@ import '../../../data/models/formula_variable.dart';
 import '../../../data/repositories/formula_variable_repository.dart';
 import 'salary_formula_tab.dart' show buildGroupedGlobalChips, buildSystemVarChips;
 import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 class CustomVarDialog extends StatefulWidget {
   final FormulaVariableRepository repo;
@@ -166,7 +167,7 @@ class _CustomVarDialogState extends State<CustomVarDialog> {
               textCapitalization: TextCapitalization.characters,
               onChanged: (_) => setState(() => _validated = false),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: _labelCtrl,
               decoration: InputDecoration(labelText: s.varDescLabel),
@@ -231,7 +232,7 @@ class _CustomVarDialogState extends State<CustomVarDialog> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: _exprCtrl,
               focusNode: _exprFocus,

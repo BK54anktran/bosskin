@@ -25,6 +25,7 @@ import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin/core/utils/payroll_text_utils.dart';
 import 'salary_formula_tab.dart' show FormulaEditorDialog;
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 NumberFormat get _currFmt => moneyNumberFormat();
 String _fmt(double v) => '${_currFmt.format(v)}${currencySuffix()}';
@@ -1436,20 +1437,20 @@ class _EditDraftDialogState extends State<_EditDraftDialog> {
                   InputDecoration(labelText: s.allowance, suffixText: currencySuffix()),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: _bonusCtrl,
               decoration: InputDecoration(labelText: s.bonus, suffixText: currencySuffix()),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: _deductCtrl,
               decoration: InputDecoration(
                   labelText: s.otherDeductions, suffixText: currencySuffix()),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: _noteCtrl,
               decoration: InputDecoration(labelText: s.note),

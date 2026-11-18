@@ -59,6 +59,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
   Gender _gender = Gender.male;
   DateTime? _dob;
   DateTime _joinDate = companyNow();
+  DateTime _gradeEffective = companyNow();
   int? _deptId;
   int? _positionId;
   int? _gradeId;
@@ -184,6 +185,20 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
     }
   }
 
+  /// Sửa hồ sơ và đổi bậc lương so với bậc đang lưu → hỏi ngày áp dụng.
+  bool get _gradeChanged => _isEdit && _gradeId != widget.employee!.salaryGradeId;
+
+  Future<void> _pickGradeEffective() async {
+    final now = companyNow();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _gradeEffective.isAfter(now) ? now : _gradeEffective,
+      firstDate: _joinDate,
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _gradeEffective = picked);
+  }
+
   Future<void> _pickDate(bool isDob) async {
     final now = companyNow();
     final picked = await showDatePicker(
@@ -233,6 +248,8 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
     };
     if (!_isEdit) {
       data['password'] = _password.text;
+    } else if (_gradeChanged) {
+      data['effectiveFrom'] = DateFormat('yyyy-MM-dd').format(_gradeEffective);
     }
     try {
       if (_isEdit) {
@@ -440,6 +457,11 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                   keyboardType: TextInputType.number,
                 )),
               ]),
+              if (_gradeChanged)
+                _row([
+                  _field(_datePicker(s.empGradeEffectiveFrom, _gradeEffective, _pickGradeEffective)),
+                  if (MediaQuery.sizeOf(context).width >= 600) const SizedBox.shrink(),
+                ]),
             ]),
             const SizedBox(height: 28),
             _section(s.additionalInfo, [
@@ -539,6 +561,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
               style:
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           const Divider(height: 16),
+          const SizedBox(height: 10), // nhãn nổi của ô nhập nhô lên trên khung — chừa chỗ để không chạm đường kẻ
           ...children,
         ],
       );
