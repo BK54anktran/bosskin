@@ -32,12 +32,12 @@ class DashboardRepository {
   }
 
   Future<DashboardAnalyticsData> getAnalytics({
+    required DateTime from,
+    required DateTime to,
     int? departmentId,
-    int? year,
   }) async {
-    final params = <String, String>{};
+    final params = <String, String>{'from': _fmt(from), 'to': _fmt(to)};
     if (departmentId != null) params['departmentId'] = departmentId.toString();
-    if (year != null) params['year'] = year.toString();
     return _api.get(
       '/dashboard/analytics${_buildQuery(params)}',
       (data) => DashboardAnalyticsData.fromJson(data as Map<String, dynamic>),

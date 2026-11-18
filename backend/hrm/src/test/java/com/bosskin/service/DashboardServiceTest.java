@@ -47,6 +47,8 @@ class DashboardServiceTest {
     @Mock private com.bosskin.service.ContractService contractService;
     @Mock private com.bosskin.service.DocumentService documentService;
     @Mock private com.bosskin.service.DeptScopeService deptScopeService;
+    @Mock private PayrollService payrollService;
+    @Mock private JobHistoryService jobHistoryService;
 
     @InjectMocks private DashboardService service;
 
@@ -125,7 +127,13 @@ class DashboardServiceTest {
             .thenReturn(List.of());
         when(employeeRepository.countByCompanyId(10L)).thenReturn(2L);
 
-        var response = service.getAnalytics(user, null, 2026);
+        // Bậc theo mốc công tác = bậc hiện tại; chưa cấu hình công thức → quay về ước tính theo giờ công
+        when(jobHistoryService.effectiveOn(any(Employee.class), any(LocalDate.class))).thenAnswer(inv ->
+            new JobHistoryService.Effective(department, ((Employee) inv.getArgument(0)).getSalaryGrade()));
+        when(payrollService.dayGross(any(), any(), any())).thenThrow(
+            new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "error.payroll.formula_not_configured"));
+
+        var response = service.getAnalytics(user, null, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30));
 
         assertEquals(1, response.getAttendanceTrend().size());
         assertEquals(16500000d, response.getAttendanceTrend().get(0).getEstimatedCost().doubleValue());
