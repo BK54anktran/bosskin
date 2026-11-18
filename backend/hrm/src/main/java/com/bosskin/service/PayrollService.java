@@ -218,7 +218,7 @@ public class PayrollService {
 
         // Bước J: công chuẩn / ngày lễ theo lịch tuần của phòng + danh sách ngày lễ
         WorkCalendarService.CalendarView calendar = workCalendarService.view(employee.getCompany().getId(), period.from(), period.to());
-        Long effectiveDeptId = effective.department() != null ? effective.department().getId() : null;
+        Long effectiveDeptId = JobHistoryService.deptId(effective.department());
         Map<String, BigDecimal> vars = buildFormulaVariables(attendances, baseSalary, employee, period, calendar,
             effectiveDeptId, periodType == Payroll.PeriodType.CUSTOM);
         putBandVars(vars, attendances, employee, grade);
@@ -348,8 +348,8 @@ public class PayrollService {
             .salaryGradeId(grade != null ? grade.getId() : null)
             .salaryGradeCode(grade != null ? grade.getCode() : null)
             .salaryGradeName(grade != null ? grade.getName() : null)
-            .departmentId(effective.department() != null ? effective.department().getId() : null)
-            .departmentName(effective.department() != null ? effective.department().getName() : null)
+            .departmentId(JobHistoryService.deptId(effective.department()))
+            .departmentName(jobHistoryService.deptName(effective.department()))
             .standardWorkDays(vars.get("STANDARD_WORK_DAYS"))
             .familyDeduction(vars.get("FAMILY_DEDUCTION"))
             .insuranceBase(vars.get("INSURANCE_BASE"))

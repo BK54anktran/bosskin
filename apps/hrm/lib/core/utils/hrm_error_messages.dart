@@ -4,6 +4,7 @@
 
 const hrmErrorMessagesVi = <String, String>{
   'error.import.department_has_employees': 'Không xoá được phòng ban "{0}": còn {1} nhân viên',
+  'error.import.department_in_use': 'Không xoá được phòng ban "{0}": còn trong lịch chuyển công tác sắp tới của nhân viên',
   'error.import.position_has_employees': 'Có {0} nhân viên đang giữ chức vụ này',
   'error.shift.import_shift_not_found': 'Không tìm thấy ca: {0}',
   'error.department.rounding_invalid': 'Số phút làm tròn phải là 1, 5, 15, 30 hoặc 60',
@@ -187,6 +188,7 @@ const hrmErrorMessagesVi = <String, String>{
   'error.request.already_processed': 'Yêu cầu này đã được xử lý',
   'error.profile.nothing_to_change': 'Vui lòng điền ít nhất một thông tin muốn thay đổi',
   'error.department.has_employees': 'Phòng ban còn nhân viên, không xoá được',
+  'error.department.in_use': 'Phòng ban còn trong lịch chuyển công tác sắp tới của nhân viên, không xoá được',
   'error.shift.not_found': 'Không tìm thấy ca làm',
   'error.shift.overlap_same_day': 'Trùng ca {0} trong ngày',
   'error.shift_registration.already_decided': 'Đăng ký này đã được duyệt / từ chối',
@@ -494,6 +496,7 @@ const hrmErrorMessagesVi = <String, String>{
 
 const hrmErrorMessagesEn = <String, String>{
   'error.import.department_has_employees': 'Cannot delete department "{0}": it still has {1} employees',
+  'error.import.department_in_use': 'Cannot delete department "{0}": it is still in an employee\'s upcoming job change',
   'error.import.position_has_employees': '{0} employees currently hold this position',
   'error.shift.import_shift_not_found': 'Shift not found: {0}',
   'error.department.rounding_invalid': 'Rounding minutes must be 1, 5, 15, 30 or 60',
@@ -677,6 +680,7 @@ const hrmErrorMessagesEn = <String, String>{
   'error.request.already_processed': 'This request has already been processed',
   'error.profile.nothing_to_change': 'Please fill in at least one field to change',
   'error.department.has_employees': 'The department still has employees',
+  'error.department.in_use': 'The department is still in an employee\'s upcoming job change and cannot be deleted',
   'error.shift.not_found': 'Shift not found',
   'error.shift.overlap_same_day': 'Overlaps shift {0} on the same day',
   'error.shift_registration.already_decided': 'This registration has already been decided',

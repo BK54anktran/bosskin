@@ -154,7 +154,7 @@ class _JobHistoryDialogState extends State<JobHistoryDialog> {
                                 itemBuilder: (_, i) {
                                   final h = _items[i];
                                   final lines = [
-                                    h.departmentName ?? '',
+                                    '${h.departmentName ?? ''}${h.departmentDeleted ? ' (${s.jobHistoryDepartmentDeleted})' : ''}',
                                     if (h.positionName != null) h.positionName!,
                                     if (h.salaryGradeCode != null) '${s.salaryGrade}: ${h.salaryGradeCode}',
                                     if (h.managerName != null) s.orgChartManagerOf(h.managerName!),

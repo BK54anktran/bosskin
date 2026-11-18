@@ -25,6 +25,10 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
     boolean existsByCodeAndCompanyIdAndIdNot(String code, Long companyId, Long id);
     long countByParentIdAndCompanyId(Long parentId, Long companyId);
 
+    /** Tên phòng ban kể cả đã xoá mềm (SQL thuần nên không dính bộ lọc xoá mềm của entity) — để lịch sử còn hiện được tên. */
+    @Query(value = "SELECT name FROM departments WHERE id = :id", nativeQuery = true)
+    Optional<String> findNameIncludingDeleted(@Param("id") Long id);
+
     /** Soft-delete trực tiếp bằng SQL — bypass Hibernate cache, dùng khi xóa nhiều record cùng lúc. */
     @Modifying
     @Query("UPDATE Department d SET d.deleted = true WHERE d.id IN :ids")
