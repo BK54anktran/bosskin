@@ -126,4 +126,38 @@ class FormulaConsistencyTest extends IntegrationTest {
         assertThat(cost).isEqualTo(Math.round(21000000.0 / stdDays / 8 * hours));
         if (stdDays != 22) assertThat(cost).as("không còn dùng 22 ngày cố định").isNotEqualTo(Math.round(21000000.0 / 22 / 8 * hours));
     }
+
+    @Test
+    @DisplayName("Tổng quan: chi phí theo ngày chạy ĐÚNG công thức lương của bậc (lương theo ngày công), phần cố định theo kỳ không bị tính lặp mỗi ngày")
+    void dashboardCostFollowsPayrollFormula() {
+        var c = fixture.standardCompany();
+        final LocalDate DAY = recentWorkday(c.id);
+        long gradeId = api.post(c.adminToken, "/api/v1/salary-grades", new HashMap<>(Map.of(
+            "code", "THANG30", "name", "Lương tháng 30", "payType", "MONTHLY", "baseRate", 6000000))).expectOk().id();
+        // công thức chia 30, cộng thêm khoản cố định 1.000.000 / kỳ — khoản cố định không được vào chi phí của từng ngày
+        api.post(c.adminToken, "/api/v1/salary-formulas", new HashMap<>(Map.of(
+            "salaryGradeId", gradeId, "name", "Theo ngày công", "effectiveDate", "2026-01-01",
+            "expressionGross", "PRESENT_DAYS * (BASE_RATE / 30) + 1000000", "expressionNet", "GROSS"))).expectOk();
+        var e = c.emp(6);
+        var emp = employeeRepository.findById(e.id()).orElseThrow();
+        emp.setSalaryGrade(gradeRepository.findById(gradeId).orElseThrow());
+        employeeRepository.save(emp);
+
+        long sa = c.assign(e, "HC", DAY);
+        clock.set(DAY.atTime(7, 55));
+        api.post(c.tokenOf(e), "/api/v1/attendances/self/check-in", Map.of()).expectOk();
+        clock.set(DAY.atTime(17, 5));
+        api.post(c.tokenOf(e), "/api/v1/attendances/self/check-out", Map.of()).expectOk();
+        api.post(c.adminToken, "/api/v1/attendances/approve", Map.of("employeeId", e.id(), "date", DAY.toString(), "shiftAssignmentId", sa)).expectOk();
+
+        var dash = api.get(c.adminToken, "/api/v1/dashboard/analytics?year=" + DAY.getYear()).expectOk().body();
+        double cost = -1;
+        for (var day : dash.path("attendanceTrend")) {
+            if (!day.path("date").asText().equals(DAY.toString())) continue;
+            for (var g : day.path("gradeBreakdown")) {
+                if (g.path("salaryGradeId").asLong() == gradeId) cost = g.path("estimatedCost").asDouble();
+            }
+        }
+        assertThat(cost).as("6.000.000 / 30 cho một ngày có mặt, không cộng khoản cố định 1.000.000").isEqualTo(200_000d);
+    }
 }

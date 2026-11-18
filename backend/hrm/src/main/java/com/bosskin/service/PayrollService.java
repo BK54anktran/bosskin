@@ -59,6 +59,19 @@ public class PayrollService {
     private final KpiPayrollService          kpiPayrollService;
     private final PiecePayrollService        piecePayrollService;
 
+    /** Bộ nhớ tạm của MỘT lượt ước tính theo ngày ({@link #dayGross}): phần phụ thuộc kỳ + nhân viên (công thức, lịch, hợp đồng…) chỉ truy vấn một lần. */
+    private static final ThreadLocal<Map<String, Object>> DAY_MEMO = new ThreadLocal<>();
+
+    @SuppressWarnings("unchecked")
+    private <T> T memo(String key, java.util.function.Supplier<T> supplier) {
+        Map<String, Object> m = DAY_MEMO.get();
+        if (m == null) return supplier.get();
+        if (m.containsKey(key)) return (T) m.get(key);
+        T v = supplier.get();
+        m.put(key, v);
+        return v;
+    }
+
     @Transactional
     public Payroll generatePayroll(Long employeeId, int year, int month) {
         return generatePayroll(employeeId, year, month, null);
@@ -114,6 +127,42 @@ public class PayrollService {
         }
     }
 
+    /**
+     * Tổng lương gộp (GROSS) do công của MỘT ngày tạo ra, tính bằng đúng công thức lương của bậc (cùng đường tính với phiếu lương):
+     * chạy công thức trên KỲ LƯƠNG chứa ngày đó (công chuẩn, lịch, hợp đồng… như phiếu tháng) nhưng chỉ với công của ngày, rồi
+     * trừ phần "nền" của cùng kỳ khi không có công nào (phụ cấp / thưởng / lương sản phẩm… cố định theo kỳ) để không bị tính lặp mỗi ngày.
+     * Không ghi dữ liệu. {@code baselineCache} (khoá nhân viên|đầu kỳ) dùng chung trong một lượt để mỗi kỳ chỉ tính nền một lần.
+     * Lỗi cấu hình (chưa có công thức, thiếu đơn giá khung giờ…) ném ra như khi tạo phiếu — nơi gọi quyết định cách xử lý.
+     */
+    @Transactional(readOnly = true)
+    public BigDecimal dayGross(Long employeeId, java.time.LocalDate day, Map<String, BigDecimal> baselineCache) {
+        Employee employee = employeeRepository.findById(employeeId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        PayrollPeriod period = PayrollPeriod.containing(day,
+            com.bosskin.core.HrmCompany.of(employee.getCompany()).getPayrollCutoffDay());
+        int year = period.to().getYear(), month = period.to().getMonthValue();
+        String key = employeeId + "|" + period.from();
+        BigDecimal baseline = baselineCache.get(key);
+        if (baseline == null) {
+            baseline = computePayroll(employeeId, period, year, month, Payroll.PeriodType.MONTHLY, null, null,
+                ManualAdjustments.NONE, a -> false).getGrossSalary();
+            baselineCache.put(key, baseline);
+        }
+        BigDecimal withDay = computePayroll(employeeId, period, year, month, Payroll.PeriodType.MONTHLY, null, null,
+            ManualAdjustments.NONE, a -> day.equals(a.getDate())).getGrossSalary();
+        BigDecimal diff = withDay.subtract(baseline);
+        return diff.signum() < 0 ? BigDecimal.ZERO : diff;
+    }
+
+    /** Mở bộ nhớ tạm cho một lượt gọi {@link #dayGross} liên tiếp (phải gọi {@link #endDayCostScope()} trong finally). */
+    public void beginDayCostScope() {
+        DAY_MEMO.set(new java.util.HashMap<>());
+    }
+
+    public void endDayCostScope() {
+        DAY_MEMO.remove();
+    }
+
     /** Khoản chỉnh tay trên bảng lương nháp: phụ cấp, thưởng cộng vào GROSS; khấu trừ khác trừ sau NET. */
     public record ManualAdjustments(BigDecimal allowance, BigDecimal bonus, BigDecimal otherDeductions) {
         static final ManualAdjustments NONE = new ManualAdjustments(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
@@ -131,23 +180,32 @@ public class PayrollService {
     private Payroll computePayroll(Long employeeId, PayrollPeriod explicitPeriod, int year, int month,
                                    Payroll.PeriodType periodType, Long formulaId, SalaryFormula inlineFormula,
                                    ManualAdjustments manual) {
+        return computePayroll(employeeId, explicitPeriod, year, month, periodType, formulaId, inlineFormula, manual, null);
+    }
+
+    /** Như trên; {@code attendanceFilter} (null = mọi công đã duyệt trong kỳ) chỉ giữ lại công thoả điều kiện — dùng để ước tính chi phí theo ngày. */
+    private Payroll computePayroll(Long employeeId, PayrollPeriod explicitPeriod, int year, int month,
+                                   Payroll.PeriodType periodType, Long formulaId, SalaryFormula inlineFormula,
+                                   ManualAdjustments manual, java.util.function.Predicate<Attendance> attendanceFilter) {
         Employee employee = employeeRepository.findById(employeeId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
 
         PayrollPeriod period = explicitPeriod != null ? explicitPeriod
             : PayrollPeriod.of(year, month, com.bosskin.core.HrmCompany.of(employee.getCompany()).getPayrollCutoffDay());
         // Bước I: thông số thuế / BH theo chính sách hiệu lực ở ngày cuối kỳ; PIT_VN dùng biểu của chính sách đó
-        TaxPolicy policy = taxPolicyService.forDate(period.to());
-        return formulaEngine.withPitBrackets(taxPolicyService.bracketsOf(policy),
-            () -> computePayroll(employee, period, policy, year, month, periodType, formulaId, inlineFormula, manual));
+        TaxPolicy policy = memo("tax|" + period.to(), () -> taxPolicyService.forDate(period.to()));
+        return formulaEngine.withPitBrackets(memo("brk|" + period.to(), () -> taxPolicyService.bracketsOf(policy)),
+            () -> computePayroll(employee, period, policy, year, month, periodType, formulaId, inlineFormula, manual, attendanceFilter));
     }
 
     private Payroll computePayroll(Employee employee, PayrollPeriod period, TaxPolicy policy, int year, int month,
                                    Payroll.PeriodType periodType,
-                                   Long formulaId, SalaryFormula inlineFormula, ManualAdjustments manual) {
+                                   Long formulaId, SalaryFormula inlineFormula, ManualAdjustments manual,
+                                   java.util.function.Predicate<Attendance> attendanceFilter) {
         Long employeeId = employee.getId();
         // Bước K: phòng ban / bậc lương theo mốc công tác hiệu lực ở ngày cuối kỳ (NV chuyển giữa kỳ vẫn đúng)
-        JobHistoryService.Effective effective = jobHistoryService.effectiveOn(employee, period.to());
+        JobHistoryService.Effective effective = memo("eff|" + employeeId + "|" + period.to(),
+            () -> jobHistoryService.effectiveOn(employee, period.to()));
         SalaryGrade grade = effective.salaryGrade();
 
         BigDecimal baseSalary;
@@ -161,7 +219,9 @@ public class PayrollService {
             baseSalary = salaryHistory.getBaseSalary();
         }
 
-        List<Attendance> attendances = attendanceRepository.findApprovedByEmployeeAndDateRange(employeeId, period.from(), period.to());
+        List<Attendance> attendances = memo("att|" + employeeId + "|" + period.from() + "|" + period.to(),
+            () -> attendanceRepository.findApprovedByEmployeeAndDateRange(employeeId, period.from(), period.to()));
+        if (attendanceFilter != null) attendances = attendances.stream().filter(attendanceFilter).toList();
 
         long presentDays = attendances.stream()
             .filter(a -> a.getStatus() == Attendance.Status.PRESENT || a.getStatus() == Attendance.Status.LATE)
@@ -189,14 +249,14 @@ public class PayrollService {
             if (formulaId != null) {
                 formulaOpt = salaryFormulaRepository.findById(formulaId);
             } else if (grade != null) {
-                formulaOpt = salaryFormulaRepository
-                    .findTopBySalaryGradeIdAndEffectiveDateLessThanEqualOrderByEffectiveDateDesc(
-                        grade.getId(), period.from());
-                if (formulaOpt.isEmpty()) {
-                    formulaOpt = salaryFormulaRepository
-                        .findTopBySalaryGradeIdOrderByEffectiveDateDesc(
-                            grade.getId());
-                }
+                final SalaryGrade gradeF = grade;
+                formulaOpt = memo("frm|" + gradeF.getId() + "|" + period.from(), () -> {
+                    Optional<SalaryFormula> f = salaryFormulaRepository
+                        .findTopBySalaryGradeIdAndEffectiveDateLessThanEqualOrderByEffectiveDateDesc(
+                            gradeF.getId(), period.from());
+                    return f.isPresent() ? f : salaryFormulaRepository
+                        .findTopBySalaryGradeIdOrderByEffectiveDateDesc(gradeF.getId());
+                });
             } else {
                 formulaOpt = Optional.empty();
             }
@@ -217,24 +277,30 @@ public class PayrollService {
         Map<String, Payroll.DeductionEntry> displayEntries   = new java.util.LinkedHashMap<>();
 
         // Bước J: công chuẩn / ngày lễ theo lịch tuần của phòng + danh sách ngày lễ
-        WorkCalendarService.CalendarView calendar = workCalendarService.view(employee.getCompany().getId(), period.from(), period.to());
+        WorkCalendarService.CalendarView calendar = memo("cal|" + employee.getCompany().getId() + "|" + period.from() + "|" + period.to(),
+            () -> workCalendarService.view(employee.getCompany().getId(), period.from(), period.to()));
         Long effectiveDeptId = JobHistoryService.deptId(effective.department());
         Map<String, BigDecimal> vars = buildFormulaVariables(attendances, baseSalary, employee, period, calendar,
             effectiveDeptId, periodType == Payroll.PeriodType.CUSTOM);
         putBandVars(vars, attendances, employee, grade);
-        KpiPayrollService.Result kpi = kpiPayrollService.variables(employee, period, year, month, periodType);
+        KpiPayrollService.Result kpi = memo("kpi|" + employeeId + "|" + period.from() + "|" + period.to(),
+            () -> kpiPayrollService.variables(employee, period, year, month, periodType));
         vars.putAll(kpi.vars());
-        PiecePayrollService.Result piece = piecePayrollService.variables(employee, grade, period, calendar, effectiveDeptId);
+        final SalaryGrade gradeP = grade;
+        PiecePayrollService.Result piece = memo("pc|" + employeeId + "|" + period.from() + "|" + period.to(),
+            () -> piecePayrollService.variables(employee, gradeP, period, calendar, effectiveDeptId));
         vars.putAll(piece.vars());
-        putContractVars(vars, contractService.payTerms(employee, period, calendar, effectiveDeptId), baseSalary);
+        putContractVars(vars, memo("ct|" + employeeId + "|" + period.from() + "|" + period.to(),
+            () -> contractService.payTerms(employee, period, calendar, effectiveDeptId)), baseSalary);
         // Bước M: số người phụ thuộc được giảm trừ trong tháng của kỳ
         // V26: tính năng người phụ thuộc tắt → coi như không có người phụ thuộc
         int dependents = employee.getCompany().hasFeature(com.bosskin.core.CompanyFeatures.PAY_DEPENDENT)
-            ? dependentService.countDeductible(employeeId, java.time.YearMonth.of(year, month)) : 0;
+            ? memo("dep|" + employeeId + "|" + year + "-" + month,
+                () -> dependentService.countDeductible(employeeId, java.time.YearMonth.of(year, month))) : 0;
         putTaxPolicyVars(vars, policy, employee, dependents);
 
-        List<FormulaVariable> globalVarList = formulaVariableRepository
-            .findByCompanyIdOrderByName(employee.getCompany().getId());
+        List<FormulaVariable> globalVarList = memo("gv|" + employee.getCompany().getId(),
+            () -> formulaVariableRepository.findByCompanyIdOrderByName(employee.getCompany().getId()));
         Map<String, String> globalVarExprs = globalVarList.stream()
             .collect(java.util.stream.Collectors.toMap(
                 FormulaVariable::getName, FormulaVariable::getExpression));
@@ -665,8 +731,9 @@ public class PayrollService {
         BigDecimal bandPay = BigDecimal.ZERO, bandOtPay = BigDecimal.ZERO;
         Long companyId = employee.getCompany().getId();
         boolean on = com.bosskin.core.HrmCompany.timeBandActive(employee.getCompany());
-        List<com.bosskin.entity.TimeBand> bands = timeBandService.allBands(companyId);
-        Map<Long, BigDecimal> rates = on ? timeBandService.ratesOfGrade(grade != null ? grade.getId() : null) : Map.of();
+        List<com.bosskin.entity.TimeBand> bands = memo("bands|" + companyId, () -> timeBandService.allBands(companyId));
+        final Long gradeIdB = grade != null ? grade.getId() : null;
+        Map<Long, BigDecimal> rates = on ? memo("brates|" + gradeIdB, () -> timeBandService.ratesOfGrade(gradeIdB)) : Map.of();
         Map<String, long[]> minutes = new java.util.HashMap<>();
         if (on) {
             for (Attendance a : attendances) {
