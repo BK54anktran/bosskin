@@ -19,6 +19,8 @@ public class FaceDTO {
     public static class Status {
         private final boolean enabled;
         private final boolean enrolled;
+        /** Công ty bắt buộc dùng khuôn mặt khi chấm công. */
+        private final boolean required;
         private final String modelVersion;
         private final LocalDateTime enrolledAt;
     }

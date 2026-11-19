@@ -20,6 +20,7 @@ Trình duyệt tự báo embedding nên người có kỹ thuật gửi được
 Migration `V89__face_punch.sql` (số kế tiếp sau V88; kiểm lại trước khi commit):
 - `companies.face_punch_enabled` tinyint(1) NOT NULL DEFAULT 0 (mặc định TẮT).
 - `companies.face_match_threshold` decimal(4,3) NOT NULL DEFAULT 0.500 (khoảng cách Euclid tối đa coi là khớp, 0.3–0.8).
+- `companies.face_required` tinyint(1) NOT NULL DEFAULT 0 (V90): bắt buộc có mẫu mới tự chấm công được; chưa đăng ký → 403 `error.face.required`, app dẫn sang đăng ký. Mặc định không bắt buộc (bật ngày đầu khi chưa ai đăng ký thì không ai chấm được — nên cho đăng ký trước).
 - `companies.face_on_mismatch` varchar(10) NOT NULL DEFAULT 'FLAG' (`FLAG` = cho chấm, gắn cờ chờ duyệt; `BLOCK` = chặn).
 - Bảng `employee_face_templates`: `id`, `company_id`, `employee_id` (unique theo công ty), `template` (embedding mã hoá `SecretBox`), `model_version`, `consent_at`, `consent_version`, `created_by`, `created_at`. Xoá cứng khi nhân viên / quản lý xoá mẫu, khi nghỉ việc, khi công ty bị xoá (`company_id` nên `CompanyPurgeService` tự xoá).
 - `attendances.face_result` varchar(10) NULL (`MATCH` | `MISMATCH` | `NO_TEMPLATE` | NULL = không áp dụng), `face_distance` decimal(5,3) NULL — cho cả lượt vào và ra: dùng hai cột `check_in_face_result` / `check_out_face_result` + hai cột khoảng cách.
@@ -42,7 +43,7 @@ Migration `V89__face_punch.sql` (số kế tiếp sau V88; kiểm lại trước
 - `DELETE /api/v1/face/me`, `DELETE /api/v1/face/{employeeId}` (FACE_MANAGE).
 - Chấm công: `/attendances/self/check-in|out` nhận thêm `faceEmbedding[128]` + `faceModelVersion`. Máy chủ so khoảng cách với mẫu:
   - Công tắc tắt → bỏ qua trường này.
-  - Chưa có mẫu → `NO_TEMPLATE`, vẫn cho chấm (không chặn người chưa đăng ký) và hiện nhắc đăng ký; công ty muốn bắt buộc thì bật `face_required` (đợt sau).
+  - Chưa có mẫu → `NO_TEMPLATE`, vẫn cho chấm và hiện nhắc đăng ký; công ty bật `face_required` thì 403 `error.face.required`.
   - `MATCH` → ghi `MATCH` + khoảng cách. `MISMATCH` → `FLAG`: ghi kết quả, cho chấm; `BLOCK`: 403 `error.face.mismatch`.
   - Khác `modelVersion` với mẫu → 409 `error.face.model_changed` (đăng ký lại).
 - Dòng bảng công / theo ngày của quản lý trả `checkInFaceResult` / `checkOutFaceResult`; popup chi tiết lượt chấm hiện thêm dòng "Khuôn mặt: khớp / không khớp / chưa đăng ký".
