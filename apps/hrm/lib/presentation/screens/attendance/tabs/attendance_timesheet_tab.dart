@@ -1346,7 +1346,8 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
     if (flags.isEmpty) {
       return Container(width: width, height: attRowHeight,
           decoration: BoxDecoration(color: bg,
-              border: Border(bottom: BorderSide(color: attGridLineLight, width: 0.9))));
+              border: Border(bottom: BorderSide(color: attGridLineLight, width: 0.9),
+              right: BorderSide(color: attGridLineLight, width: 0.8))));
     }
     final chips = flags.map((f) {
       final (label, color) = switch (f) {
@@ -1367,7 +1368,8 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
       width: width, height: attRowHeight, alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(color: bg,
-          border: Border(bottom: BorderSide(color: attGridLineLight, width: 0.9))),
+          border: Border(bottom: BorderSide(color: attGridLineLight, width: 0.9),
+              right: BorderSide(color: attGridLineLight, width: 0.8))),
       child: SingleChildScrollView(scrollDirection: Axis.horizontal,
           child: Row(mainAxisSize: MainAxisSize.min, children: chips)),
     );
@@ -1379,7 +1381,8 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
       width: width, height: attRowHeight, alignment: Alignment.centerLeft,
       padding: const EdgeInsets.only(left: 8),
       decoration: BoxDecoration(color: bg,
-          border: Border(bottom: BorderSide(color: attGridLineLight, width: 0.9))),
+          border: Border(bottom: BorderSide(color: attGridLineLight, width: 0.9),
+              right: BorderSide(color: attGridLineLight, width: 0.8))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (row.approved) ...[
           Tooltip(
