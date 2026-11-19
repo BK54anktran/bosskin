@@ -157,6 +157,14 @@ class AttendanceRepository {
     );
   }
 
+  /// IP mạng của máy đang dùng (điền nhanh danh sách IP được phép).
+  Future<String?> getMyIp() async {
+    return _api.get(
+      '/attendances/my-ip',
+      (data) => (data as Map<String, dynamic>)['ip'] as String?,
+    );
+  }
+
   Future<List<Attendance>> getSelfHistory({
     required int year,
     required int month,
