@@ -47,6 +47,10 @@ public class HrmDepartmentSettings {
     @Column(name = "rounding_work_minutes")
     private Integer roundingWorkMinutes;
 
+    /** V92: danh sách IP / CIDR được phép của phòng, mỗi mục một dòng; NULL = lấy của phòng cha → công ty. */
+    @Column(name = "allowed_ips")
+    private String allowedIps;
+
     /** Bước J: lịch làm việc tuần riêng của phòng; null = theo phòng cha → lịch mặc định công ty. */
     @Column(name = "work_calendar_id")
     private Long workCalendarId;

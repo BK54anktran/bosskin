@@ -221,6 +221,16 @@ public class Attendance extends BaseEntity {
     @Column(name = "check_out_face_distance", precision = 5, scale = 3)
     private java.math.BigDecimal checkOutFaceDistance;
 
+    /** V92: IP máy gọi lúc tự chấm + kết quả so với danh sách IP được phép (MATCH | MISMATCH; NULL = không áp dụng). Chỉ gắn cờ, không chặn. */
+    @Column(name = "check_in_ip", length = 45)
+    private String checkInIp;
+    @Column(name = "check_in_ip_result", length = 10)
+    private String checkInIpResult;
+    @Column(name = "check_out_ip", length = 45)
+    private String checkOutIp;
+    @Column(name = "check_out_ip_result", length = 10)
+    private String checkOutIpResult;
+
     @Column(name = "check_out_note", length = 255)
     private String checkOutNote;
 

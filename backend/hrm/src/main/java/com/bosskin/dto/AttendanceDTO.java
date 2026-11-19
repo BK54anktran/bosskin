@@ -44,6 +44,11 @@ public class AttendanceDTO {
         /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
         private String checkInFaceResult;
         private String checkOutFaceResult;
+        /** V92: IP máy gọi lúc tự chấm + kết quả so với danh sách IP được phép (MATCH | MISMATCH; null = không áp dụng). */
+        private String checkInIp;
+        private String checkInIpResult;
+        private String checkOutIp;
+        private String checkOutIpResult;
         /** V91: lượt chấm có ảnh chụp (xem bằng GET /face/photos/{id}); khoá tệp không bao giờ trả ra. */
         private boolean checkInHasPhoto;
         private boolean checkOutHasPhoto;
@@ -85,6 +90,10 @@ public class AttendanceDTO {
                 .checkOutNote(a.getCheckOutNote())
                 .checkInFaceResult(a.getCheckInFaceResult())
                 .checkOutFaceResult(a.getCheckOutFaceResult())
+                .checkInIp(a.getCheckInIp())
+                .checkInIpResult(a.getCheckInIpResult())
+                .checkOutIp(a.getCheckOutIp())
+                .checkOutIpResult(a.getCheckOutIpResult())
                 .checkInHasPhoto(a.getCheckInPhotoKey() != null)
                 .checkOutHasPhoto(a.getCheckOutPhotoKey() != null)
                 .build();
@@ -164,6 +173,11 @@ public class AttendanceDTO {
         /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
         private String checkInFaceResult;
         private String checkOutFaceResult;
+        /** V92: IP máy gọi lúc tự chấm + kết quả so với danh sách IP được phép (MATCH | MISMATCH; null = không áp dụng). */
+        private String checkInIp;
+        private String checkInIpResult;
+        private String checkOutIp;
+        private String checkOutIpResult;
         /** V91: lượt chấm có ảnh chụp (xem bằng GET /face/photos/{id}); khoá tệp không bao giờ trả ra. */
         private boolean checkInHasPhoto;
         private boolean checkOutHasPhoto;
@@ -283,6 +297,11 @@ public class AttendanceDTO {
         /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
         private String checkInFaceResult;
         private String checkOutFaceResult;
+        /** V92: IP máy gọi lúc tự chấm + kết quả so với danh sách IP được phép (MATCH | MISMATCH; null = không áp dụng). */
+        private String checkInIp;
+        private String checkInIpResult;
+        private String checkOutIp;
+        private String checkOutIpResult;
         /** V91: lượt chấm có ảnh chụp (xem bằng GET /face/photos/{id}); khoá tệp không bao giờ trả ra. */
         private boolean checkInHasPhoto;
         private boolean checkOutHasPhoto;

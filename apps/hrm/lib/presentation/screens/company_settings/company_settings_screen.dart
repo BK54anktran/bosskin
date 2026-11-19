@@ -112,6 +112,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _timeBandSaved = false;
 
   bool _locationCheckEnabled = false;
+  bool _ipCheckEnabled = false;
+  final _allowedIpsCtrl = TextEditingController();
   bool _deviceBindingEnabled = false;
   bool _checkInWithoutShift = false;
   bool _showPunchLocation = true;
@@ -160,6 +162,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
     _employerUnemploymentCtrl.dispose();
     _checkInBeforeCtrl.dispose();
     _checkInAfterCtrl.dispose();
+    _allowedIpsCtrl.dispose();
     _checkOutBeforeCtrl.dispose();
     _checkOutAfterCtrl.dispose();
     _checkInToleranceCtrl.dispose();
@@ -215,6 +218,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _contractWarningCtrl.text =
             (((data['contract'] as Map?)?['expiryWarningDays'] as num?)?.toInt() ?? 30).toString();
         _locationCheckEnabled = attendance['locationCheckEnabled'] == true;
+        _ipCheckEnabled = attendance['ipCheckEnabled'] == true;
+        _allowedIpsCtrl.text = (attendance['allowedIps'] as String?) ?? '';
         _deviceBindingEnabled = attendance['deviceBindingEnabled'] == true;
         _checkInWithoutShift = attendance['checkInWithoutShift'] == true;
         _showPunchLocation = attendance['showPunchLocation'] != false;
@@ -337,6 +342,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'dayStartTime': _formatTime(_dayStart),
           'dayEndTime': _formatTime(_dayEnd),
           'locationCheckEnabled': _locationCheckEnabled,
+          'ipCheckEnabled': _ipCheckEnabled,
+          'allowedIps': _allowedIpsCtrl.text.trim(),
           'deviceBindingEnabled': _deviceBindingEnabled,
           'checkInWithoutShift': _checkInWithoutShift,
           'showPunchLocation': _showPunchLocation,
@@ -647,6 +654,23 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             onChanged: (v) => setState(() => _locationCheckEnabled = v),
                             title: Text(s.locationCheckEnabled),
                           ),
+                          if (_has('ATT_GEOFENCE'))
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _ipCheckEnabled,
+                            onChanged: (v) => setState(() => _ipCheckEnabled = v),
+                            title: Text(s.ipCheckEnabled),
+                          ),
+                          if (_ipCheckEnabled && _has('ATT_GEOFENCE')) ...[
+                            const SizedBox(height: FormSpacing.field),
+                            TextFormField(
+                              controller: _allowedIpsCtrl,
+                              minLines: 2,
+                              maxLines: 5,
+                              decoration: InputDecoration(labelText: s.allowedIpsLabel),
+                            ),
+                            const SizedBox(height: FormSpacing.field),
+                          ],
                           if (_has('ATT_DEVICE'))
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,

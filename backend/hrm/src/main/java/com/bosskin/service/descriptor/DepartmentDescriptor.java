@@ -46,6 +46,7 @@ public class DepartmentDescriptor implements ExcelEntityDescriptor<DepartmentDTO
             ExcelColumn.ofI18n("excel.col.department.roundingCheckIn", r -> r.extra("roundingCheckInMinutes"), (r, v) -> r.putExtra("roundingCheckInMinutes", v)),
             ExcelColumn.ofI18n("excel.col.department.roundingCheckOut", r -> r.extra("roundingCheckOutMinutes"), (r, v) -> r.putExtra("roundingCheckOutMinutes", v)),
             ExcelColumn.ofI18n("excel.col.department.roundingWork", r -> r.extra("roundingWorkMinutes"), (r, v) -> r.putExtra("roundingWorkMinutes", v)),
+            ExcelColumn.ofI18n("excel.col.department.allowedIps", r -> r.extra("allowedIps"), (r, v) -> r.putExtra("allowedIps", v)),
             ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", r -> null)
         );
     }
@@ -116,6 +117,7 @@ public class DepartmentDescriptor implements ExcelEntityDescriptor<DepartmentDTO
                 r.putExtra("roundingCheckInMinutes", flat.getExtras() != null && flat.getExtras().get("roundingCheckInMinutes") != null ? String.valueOf(flat.getExtras().get("roundingCheckInMinutes")) : "");
                 r.putExtra("roundingCheckOutMinutes", flat.getExtras() != null && flat.getExtras().get("roundingCheckOutMinutes") != null ? String.valueOf(flat.getExtras().get("roundingCheckOutMinutes")) : "");
                 r.putExtra("roundingWorkMinutes", flat.getExtras() != null && flat.getExtras().get("roundingWorkMinutes") != null ? String.valueOf(flat.getExtras().get("roundingWorkMinutes")) : "");
+                r.putExtra("allowedIps", flat.getExtras() != null && flat.getExtras().get("allowedIps") != null ? String.valueOf(flat.getExtras().get("allowedIps")).replace("\n", ", ") : "");
                 return r;
             }).collect(Collectors.toList());
     }

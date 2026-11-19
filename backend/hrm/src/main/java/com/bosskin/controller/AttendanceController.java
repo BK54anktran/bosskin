@@ -80,6 +80,7 @@ public class AttendanceController {
     private final AttendanceCalculationService calc;
     private final com.bosskin.service.WorkLocationService workLocationService;
     private final com.bosskin.service.FaceService faceService;
+    private final com.bosskin.service.IpCheckService ipCheckService;
     private final com.bosskin.service.PunchPhotoService punchPhotoService;
     private final com.bosskin.service.TimeBandService timeBandService;
     private final java.time.Clock clock;
@@ -535,6 +536,10 @@ public class AttendanceController {
             .checkOutNote(att == null ? null : att.getCheckOutNote())
             .checkInFaceResult(att == null ? null : att.getCheckInFaceResult())
             .checkOutFaceResult(att == null ? null : att.getCheckOutFaceResult())
+            .checkInIp(att == null ? null : att.getCheckInIp())
+            .checkInIpResult(att == null ? null : att.getCheckInIpResult())
+            .checkOutIp(att == null ? null : att.getCheckOutIp())
+            .checkOutIpResult(att == null ? null : att.getCheckOutIpResult())
             .checkInHasPhoto(att != null && att.getCheckInPhotoKey() != null)
             .checkOutHasPhoto(att != null && att.getCheckOutPhotoKey() != null)
             .checkInLatitude(att == null ? null : att.getCheckInLatitude())
@@ -700,6 +705,10 @@ public class AttendanceController {
             .checkOutNote(att == null ? null : att.getCheckOutNote())
             .checkInFaceResult(att == null ? null : att.getCheckInFaceResult())
             .checkOutFaceResult(att == null ? null : att.getCheckOutFaceResult())
+            .checkInIp(att == null ? null : att.getCheckInIp())
+            .checkInIpResult(att == null ? null : att.getCheckInIpResult())
+            .checkOutIp(att == null ? null : att.getCheckOutIp())
+            .checkOutIpResult(att == null ? null : att.getCheckOutIpResult())
             .checkInHasPhoto(att != null && att.getCheckInPhotoKey() != null)
             .checkOutHasPhoto(att != null && att.getCheckOutPhotoKey() != null)
             .checkInLatitude(att == null ? null : att.getCheckInLatitude())
@@ -1605,6 +1614,11 @@ public class AttendanceController {
             target.attendance().setCheckInFaceResult(faceIn.result().name());
             target.attendance().setCheckInFaceDistance(faceIn.distance() == null ? null : java.math.BigDecimal.valueOf(faceIn.distance()));
         }
+        var ipIn = ipCheckService.check(employee, com.bosskin.util.ClientIp.current());
+        if (ipIn != null) {
+            target.attendance().setCheckInIp(ipIn.ip());
+            target.attendance().setCheckInIpResult(ipIn.result());
+        }
         target.attendance().setCheckInPhotoKey(punchPhotoService.save(employee, user, stringOrNull(body, "facePhoto"), true));
         target.attendance().setCheckIn(now);
         target.attendance().setStatus(status);
@@ -1641,6 +1655,11 @@ public class AttendanceController {
         if (faceOut != null) {
             target.attendance().setCheckOutFaceResult(faceOut.result().name());
             target.attendance().setCheckOutFaceDistance(faceOut.distance() == null ? null : java.math.BigDecimal.valueOf(faceOut.distance()));
+        }
+        var ipOut = ipCheckService.check(employee, com.bosskin.util.ClientIp.current());
+        if (ipOut != null) {
+            target.attendance().setCheckOutIp(ipOut.ip());
+            target.attendance().setCheckOutIpResult(ipOut.result());
         }
         target.attendance().setCheckOutPhotoKey(punchPhotoService.save(employee, user, stringOrNull(body, "facePhoto"), false));
         target.attendance().setCheckOut(checkOut);

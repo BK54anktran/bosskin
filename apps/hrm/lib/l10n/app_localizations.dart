@@ -17206,6 +17206,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem ảnh chấm công'**
   String get punchPhotoView;
+
+  /// No description provided for @punchDetailIp.
+  ///
+  /// In vi, this message translates to:
+  /// **'IP mạng'**
+  String get punchDetailIp;
+
+  /// No description provided for @punchDetailIpInside.
+  ///
+  /// In vi, this message translates to:
+  /// **'đúng mạng công ty'**
+  String get punchDetailIpInside;
+
+  /// No description provided for @punchDetailIpOutside.
+  ///
+  /// In vi, this message translates to:
+  /// **'ngoài mạng công ty'**
+  String get punchDetailIpOutside;
+
+  /// No description provided for @ipCheckEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)'**
+  String get ipCheckEnabled;
+
+  /// No description provided for @allowedIpsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'IP mạng được phép (mỗi dòng một mục)'**
+  String get allowedIpsLabel;
 }
 
 class _AppLocalizationsDelegate
