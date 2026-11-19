@@ -17228,7 +17228,7 @@ abstract class AppLocalizations {
   /// No description provided for @ipCheckEnabled.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)'**
+  /// **'Kiểm tra IP mạng khi chấm công'**
   String get ipCheckEnabled;
 
   /// No description provided for @allowedIpsLabel.
@@ -17248,6 +17248,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Kiểm tra IP mạng'**
   String get featureAttIp;
+
+  /// No description provided for @ipCheckEnforced.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chặn chấm công khi sai IP'**
+  String get ipCheckEnforced;
 }
 
 class _AppLocalizationsDelegate

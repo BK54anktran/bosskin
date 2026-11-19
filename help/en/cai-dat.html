@@ -322,7 +322,7 @@ footer.site a{color:rgba(255,255,255,.72);text-decoration:none}footer.site a:hov
 </tr>
 <tr>
 <td>Network IP check on check-in (flag only)</td>
-<td>List IPs or ranges (e.g. <code>203.0.113.0/24</code>, one per line) of the company network; <strong>Add current IP</strong> fills in the IP of the device you are using. Check-ins from outside the list are still accepted, but managers see an "outside company network" flag in the punch details. A department can have its own list (edit department); empty means inherit from the parent, then the company. An individual employee can also have their own list in the employee form (highest priority)</td>
+<td>List IPs or ranges (e.g. <code>203.0.113.0/24</code>, one per line) of the company network; <strong>Add current IP</strong> fills in the IP of the device you are using. By default check-ins from outside the list are still accepted and managers see an "outside company network" flag in the punch details; turn on <strong>Block check-in when IP does not match</strong> to reject them (employees submit an attendance request for a manager to approve). A department can have its own list (edit department); empty means inherit from the parent, then the company. An individual employee can also have their own list in the employee form (highest priority)</td>
 </tr>
 <tr>
 <td>Max hours per punch (no shift)</td>

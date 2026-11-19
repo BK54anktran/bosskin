@@ -51,6 +51,11 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras, Compa
         return of(c).isLocationCheckEnabled() && c.hasFeature(CompanyFeatures.ATT_GEOFENCE);
     }
 
+    /** V94: chặn chấm công khi sai IP (chỉ khi kiểm tra IP đang hoạt động). */
+    public static boolean ipCheckEnforced(Company c) {
+        return ipCheckActive(c) && of(c).isIpCheckEnforced();
+    }
+
     /** V92: kiểm tra IP mạng khi chấm công (gắn cờ) — công tắc công ty + tính năng vị trí chấm công của công ty còn bật. */
     public static boolean ipCheckActive(Company c) {
         return of(c).isIpCheckEnabled() && c.hasFeature(CompanyFeatures.ATT_IP);
