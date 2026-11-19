@@ -42,13 +42,13 @@ public class PunchPhotoService {
      * Lưu ảnh gửi kèm lượt chấm; trả khoá tệp hoặc null (công ty không bật / không gửi ảnh). Ảnh sai định dạng / quá lớn → 400.
      * Lỗi kho tệp (S3) không chặn chấm công: ghi log, bỏ ảnh.
      */
-    public String save(Employee employee, User user, String photoBase64) {
+    public String save(Employee employee, User user, String photoBase64, boolean in) {
         Company company = employee.getCompany();
         if (photoBase64 == null || !active(company)) return null;
         byte[] jpeg = PunchPhotoCodec.decode(photoBase64);
         if (jpeg == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.punch_photo.invalid");
         try {
-            return storage.store(company.getId(), jpeg, "punch-" + employee.getEmployeeCode() + ".jpg", "image/jpeg",
+            return storage.store(company.getId(), jpeg, com.bosskin.service.StorageNames.build("punch", employee.getEmployeeCode(), com.bosskin.core.CompanyZone.now(), in ? "in" : "out", "jpg"), "image/jpeg",
                 CATEGORY, user == null ? null : user.getId());
         } catch (RuntimeException e) {
             log.warn("Không lưu được ảnh chấm công của nhân viên {}: {}", employee.getId(), e.getClass().getSimpleName());
