@@ -5,8 +5,17 @@
 # và tải về lúc build image. Lý do: Vibe Host chỉ chờ bước build ~5 phút, build Maven từ đầu thường vượt mốc đó (fetch failed).
 # File nằm ở repo công khai bosskin-releases (CI chép sang bằng secret RELEASES_TOKEN) để repo mã nguồn để private được.
 # Quy trình: push main → chờ workflow "API jar" xanh → triển khai lại. Muốn build từ mã nguồn tại chỗ: Dockerfile.build.
+#
+# Chống jar cũ (19/11/2026): link jar luôn giống nhau nên Docker dùng lại layer `ADD` cũ (nhật ký build ghi CACHED) → image chứa jar cũ.
+# Stage `ctx` băm toàn bộ mã nguồn backend/ thành /stamp; stage chạy chép /stamp TRƯỚC `ADD`, nên mã backend đổi → layer ADD dựng lại, tải jar mới.
+FROM eclipse-temurin:17-jre-alpine AS ctx
+WORKDIR /ctx
+COPY . .
+RUN find . -type f -not -path './target/*' | sort | xargs sha256sum | sha256sum | cut -c1-64 > /stamp
+
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
+COPY --from=ctx /stamp /app/build-stamp
 ARG JAR_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/api-latest/bosskin-api.jar
 ADD ${JAR_URL} /app/app.jar
 # Chạy bằng user thường; thư mục dữ liệu cho tài liệu nhân sự (DOCUMENTS_STORAGE=local) và cache ô bản đồ
