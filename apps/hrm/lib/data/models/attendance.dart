@@ -36,6 +36,11 @@ class Attendance {
   /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
   final String? checkInFaceResult;
   final String? checkOutFaceResult;
+  /// V92: IP máy gọi lúc tự chấm + kết quả so với danh sách IP được phép (MATCH | MISMATCH; null = không áp dụng).
+  final String? checkInIp;
+  final String? checkInIpResult;
+  final String? checkOutIp;
+  final String? checkOutIpResult;
   /// V91: lượt chấm có ảnh chụp (xem bằng quyền FACE_MANAGE).
   final bool checkInHasPhoto;
   final bool checkOutHasPhoto;
@@ -68,6 +73,10 @@ class Attendance {
     this.checkOutNote,
     this.checkInFaceResult,
     this.checkOutFaceResult,
+    this.checkInIp,
+    this.checkInIpResult,
+    this.checkOutIp,
+    this.checkOutIpResult,
     this.checkInHasPhoto = false,
     this.checkOutHasPhoto = false,
     this.checkInSavedLocation,
@@ -104,6 +113,10 @@ class Attendance {
         checkOutNote: j['checkOutNote'] as String?,
         checkInFaceResult: j['checkInFaceResult'] as String?,
         checkOutFaceResult: j['checkOutFaceResult'] as String?,
+        checkInIp: j['checkInIp'] as String?,
+        checkInIpResult: j['checkInIpResult'] as String?,
+        checkOutIp: j['checkOutIp'] as String?,
+        checkOutIpResult: j['checkOutIpResult'] as String?,
         checkInHasPhoto: j['checkInHasPhoto'] == true,
         checkOutHasPhoto: j['checkOutHasPhoto'] == true,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
@@ -141,6 +154,11 @@ class TimesheetRow {
   /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
   final String? checkInFaceResult;
   final String? checkOutFaceResult;
+  /// V92: IP máy gọi lúc tự chấm + kết quả so với danh sách IP được phép (MATCH | MISMATCH; null = không áp dụng).
+  final String? checkInIp;
+  final String? checkInIpResult;
+  final String? checkOutIp;
+  final String? checkOutIpResult;
   /// V91: lượt chấm có ảnh chụp (xem bằng quyền FACE_MANAGE).
   final bool checkInHasPhoto;
   final bool checkOutHasPhoto;
@@ -231,6 +249,10 @@ class TimesheetRow {
     this.checkOutNote,
     this.checkInFaceResult,
     this.checkOutFaceResult,
+    this.checkInIp,
+    this.checkInIpResult,
+    this.checkOutIp,
+    this.checkOutIpResult,
     this.checkInHasPhoto = false,
     this.checkOutHasPhoto = false,
     this.checkInSavedLocation,
@@ -307,6 +329,10 @@ class TimesheetRow {
         checkOutNote: j['checkOutNote'] as String?,
         checkInFaceResult: j['checkInFaceResult'] as String?,
         checkOutFaceResult: j['checkOutFaceResult'] as String?,
+        checkInIp: j['checkInIp'] as String?,
+        checkInIpResult: j['checkInIpResult'] as String?,
+        checkOutIp: j['checkOutIp'] as String?,
+        checkOutIpResult: j['checkOutIpResult'] as String?,
         checkInHasPhoto: j['checkInHasPhoto'] == true,
         checkOutHasPhoto: j['checkOutHasPhoto'] == true,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
@@ -398,6 +424,11 @@ class DayViewRow {
   /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
   final String? checkInFaceResult;
   final String? checkOutFaceResult;
+  /// V92: IP máy gọi lúc tự chấm + kết quả so với danh sách IP được phép (MATCH | MISMATCH; null = không áp dụng).
+  final String? checkInIp;
+  final String? checkInIpResult;
+  final String? checkOutIp;
+  final String? checkOutIpResult;
   /// V91: lượt chấm có ảnh chụp (xem bằng quyền FACE_MANAGE).
   final bool checkInHasPhoto;
   final bool checkOutHasPhoto;
@@ -497,6 +528,10 @@ class DayViewRow {
     this.checkOutNote,
     this.checkInFaceResult,
     this.checkOutFaceResult,
+    this.checkInIp,
+    this.checkInIpResult,
+    this.checkOutIp,
+    this.checkOutIpResult,
     this.checkInHasPhoto = false,
     this.checkOutHasPhoto = false,
     this.checkInSavedLocation,
@@ -581,6 +616,10 @@ class DayViewRow {
         checkOutNote: j['checkOutNote'] as String?,
         checkInFaceResult: j['checkInFaceResult'] as String?,
         checkOutFaceResult: j['checkOutFaceResult'] as String?,
+        checkInIp: j['checkInIp'] as String?,
+        checkInIpResult: j['checkInIpResult'] as String?,
+        checkOutIp: j['checkOutIp'] as String?,
+        checkOutIpResult: j['checkOutIpResult'] as String?,
         checkInHasPhoto: j['checkInHasPhoto'] == true,
         checkOutHasPhoto: j['checkOutHasPhoto'] == true,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,

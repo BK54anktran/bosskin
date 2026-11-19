@@ -9326,4 +9326,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get punchPhotoView => 'View punch photo';
+
+  @override
+  String get punchDetailIp => 'Network IP';
+
+  @override
+  String get punchDetailIpInside => 'company network';
+
+  @override
+  String get punchDetailIpOutside => 'outside company network';
+
+  @override
+  String get ipCheckEnabled => 'Check network IP on check-in (flag only)';
+
+  @override
+  String get allowedIpsLabel => 'Allowed network IPs (one per line)';
 }

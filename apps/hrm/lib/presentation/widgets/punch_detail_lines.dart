@@ -17,6 +17,8 @@ List<(String, String)> punchDetailLines(
   String? workLocation,
   String? savedLocation,
   String? faceResult,
+  String? ip,
+  String? ipResult,
   required bool isIn,
   String? shown,
   int shownOffset = 0,
@@ -47,6 +49,7 @@ List<(String, String)> punchDetailLines(
     'MISMATCH' => s.faceResultMismatch,
     _ => s.faceResultNoTemplate,
   }));
+  if (has(ip)) out.add((s.punchDetailIp, ipResult == 'MISMATCH' ? '$ip · ${s.punchDetailIpOutside}' : ipResult == 'MATCH' ? '$ip · ${s.punchDetailIpInside}' : ip!));
   if (has(shown)) out.add((isIn ? s.checkInTime : s.checkOutTime, t(shown!, shownOffset)));
   if (rounded && has(raw)) out.add((s.punchDetailRaw, raw!));
   if (has(override)) out.add((s.punchDetailManual, t(override!, overrideOffset)));

@@ -111,6 +111,16 @@ public class CompanySettingService {
                 });
             }
         }
+        var ipReq = req.getAttendance();
+        if (ipReq.getIpCheckEnabled() != null || ipReq.getAllowedIps() != null) {
+            final String ips;
+            try { ips = ipReq.getAllowedIps() == null ? null : com.bosskin.core.IpRules.normalize(ipReq.getAllowedIps()); }
+            catch (IllegalArgumentException e) { throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, e.getMessage()); }
+            com.bosskin.core.HrmCompany.update(c, s -> {
+                if (ipReq.getIpCheckEnabled() != null) s.setIpCheckEnabled(ipReq.getIpCheckEnabled());
+                if (ipReq.getAllowedIps() != null) s.setAllowedIps(ips);
+            });
+        }
         if (req.getAttendance().getCheckInWithoutShift() != null) {
             com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInWithoutShift(req.getAttendance().getCheckInWithoutShift()));
         }
@@ -241,6 +251,8 @@ public class CompanySettingService {
                 .punchPhotoDays(com.bosskin.core.HrmCompany.of(c).getPunchPhotoDays())
                 .faceMatchThreshold(com.bosskin.core.HrmCompany.of(c).getFaceMatchThreshold().doubleValue())
                 .faceOnMismatch(com.bosskin.core.HrmCompany.of(c).getFaceOnMismatch())
+                .ipCheckEnabled(com.bosskin.core.HrmCompany.of(c).isIpCheckEnabled())
+                .allowedIps(com.bosskin.core.HrmCompany.of(c).getAllowedIps())
                 .noShiftMaxSessionHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() / 60.0)
                 .noShiftMaxCountedHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() / 60.0)
                 .checkInLatitude(com.bosskin.core.HrmCompany.of(c).getCheckInLatitude())

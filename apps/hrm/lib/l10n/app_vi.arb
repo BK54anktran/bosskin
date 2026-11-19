@@ -4587,5 +4587,10 @@
   "faceSettingPhoto": "Lưu ảnh lúc chấm công bằng khuôn mặt",
   "faceSettingPhotoDays": "Số ngày giữ ảnh chấm công",
   "punchPhotoError": "Không tải được ảnh chấm công",
-  "punchPhotoView": "Xem ảnh chấm công"
+  "punchPhotoView": "Xem ảnh chấm công",
+  "punchDetailIp": "IP mạng",
+  "punchDetailIpInside": "đúng mạng công ty",
+  "punchDetailIpOutside": "ngoài mạng công ty",
+  "ipCheckEnabled": "Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)",
+  "allowedIpsLabel": "IP mạng được phép (mỗi dòng một mục)"
 }

@@ -4397,5 +4397,10 @@
   "faceSettingPhoto": "Store a photo when punching by face",
   "faceSettingPhotoDays": "Days to keep punch photos",
   "punchPhotoError": "Cannot load the punch photo",
-  "punchPhotoView": "View punch photo"
+  "punchPhotoView": "View punch photo",
+  "punchDetailIp": "Network IP",
+  "punchDetailIpInside": "company network",
+  "punchDetailIpOutside": "outside company network",
+  "ipCheckEnabled": "Check network IP on check-in (flag only)",
+  "allowedIpsLabel": "Allowed network IPs (one per line)"
 }

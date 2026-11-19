@@ -46,6 +46,7 @@ public class HrmDepartmentExtension implements DepartmentExtension {
         m.put("roundingCheckInMinutes", s.getRoundingCheckInMinutes());
         m.put("roundingCheckOutMinutes", s.getRoundingCheckOutMinutes());
         m.put("roundingWorkMinutes", s.getRoundingWorkMinutes());
+        m.put("allowedIps", s.getAllowedIps());
         return m;
     }
 
@@ -66,6 +67,7 @@ public class HrmDepartmentExtension implements DepartmentExtension {
         validateRounding(integer(req.get("roundingCheckInMinutes")));
         validateRounding(integer(req.get("roundingCheckOutMinutes")));
         validateRounding(integer(req.get("roundingWorkMinutes")));
+        if (req.get("allowedIps") instanceof String ips) normalizeIps(ips);
     }
 
     @Override
@@ -81,11 +83,14 @@ public class HrmDepartmentExtension implements DepartmentExtension {
             s.setRoundingCheckInMinutes(validateRounding(integer(req.get("roundingCheckInMinutes"))));
             s.setRoundingCheckOutMinutes(validateRounding(integer(req.get("roundingCheckOutMinutes"))));
             s.setRoundingWorkMinutes(validateRounding(integer(req.get("roundingWorkMinutes"))));
+            if (req.get("allowedIps") instanceof String ips) s.setAllowedIps(normalizeIps(ips));
         } else {
             s.setCheckInLatitude(dbl(req.get("checkInLatitude")));
             s.setCheckInLongitude(dbl(req.get("checkInLongitude")));
             Integer radius = integer(req.get("checkInRadiusMeters"));
             if (radius != null) s.setCheckInRadiusMeters(radius);
+            // V92: có khoá allowedIps (kể cả rỗng) = ghi đè danh sách IP của phòng; thiếu khoá = giữ nguyên
+            if (req.containsKey("allowedIps")) s.setAllowedIps(req.get("allowedIps") instanceof String ips ? normalizeIps(ips) : null);
             if (Boolean.TRUE.equals(req.get("attendanceSettingsSet"))) {
                 // true = ghi đè cả 5 giá trị chấm công (null = bỏ, dùng của phòng cha / công ty)
                 s.setCheckInToleranceMinutes(validateTolerance(integer(req.get("checkInToleranceMinutes"))));
@@ -128,7 +133,8 @@ public class HrmDepartmentExtension implements DepartmentExtension {
             in("excel.col.department.checkOutTolerance", "checkOutToleranceMinutes"),
             in("excel.col.department.roundingCheckIn", "roundingCheckInMinutes"),
             in("excel.col.department.roundingCheckOut", "roundingCheckOutMinutes"),
-            in("excel.col.department.roundingWork", "roundingWorkMinutes"));
+            in("excel.col.department.roundingWork", "roundingWorkMinutes"),
+            in("excel.col.department.allowedIps", "allowedIps"));
     }
 
     @Override
@@ -141,12 +147,15 @@ public class HrmDepartmentExtension implements DepartmentExtension {
             out("excel.col.department.checkOutTolerance", "checkOutToleranceMinutes"),
             out("excel.col.department.roundingCheckIn", "roundingCheckInMinutes"),
             out("excel.col.department.roundingCheckOut", "roundingCheckOutMinutes"),
-            out("excel.col.department.roundingWork", "roundingWorkMinutes"));
+            out("excel.col.department.roundingWork", "roundingWorkMinutes"),
+            out("excel.col.department.allowedIps", "allowedIps"));
     }
 
     // ── Xem trước / áp dụng nhập ────────────────────────────────────────────
 
     private static String str(Object val) { return val == null ? "" : val.toString(); }
+
+    private static String ipText(String ips) { return ips == null ? "" : ips.replace("\n", ", "); }
 
     private static void addChange(List<DepartmentDTO.FieldChange> list, String field, String oldVal, String newVal) {
         String o = oldVal == null ? "" : oldVal.trim();
@@ -192,6 +201,8 @@ public class HrmDepartmentExtension implements DepartmentExtension {
             str(cellValue(row.get("roundingCheckOutMinutes"), dept.getRoundingCheckOutMinutes(), true)));
         addChange(changes, com.bosskin.i18n.AppText.msg("import.field.roundingWork"), str(dept.getRoundingWorkMinutes()),
             str(cellValue(row.get("roundingWorkMinutes"), dept.getRoundingWorkMinutes(), true)));
+        addChange(changes, com.bosskin.i18n.AppText.msg("import.field.allowedIps"), ipText(dept.getAllowedIps()),
+            ipText(ipCell(row.get("allowedIps"), dept.getAllowedIps())));
         return new ImportPreview(display(null, null, null), changes);
     }
 
@@ -213,6 +224,7 @@ public class HrmDepartmentExtension implements DepartmentExtension {
         dept.setRoundingCheckInMinutes(cellValue(row.get("roundingCheckInMinutes"), dept.getRoundingCheckInMinutes(), true));
         dept.setRoundingCheckOutMinutes(cellValue(row.get("roundingCheckOutMinutes"), dept.getRoundingCheckOutMinutes(), true));
         dept.setRoundingWorkMinutes(cellValue(row.get("roundingWorkMinutes"), dept.getRoundingWorkMinutes(), true));
+        dept.setAllowedIps(ipCell(row.get("allowedIps"), dept.getAllowedIps()));
         repo.save(dept);
     }
 
@@ -228,6 +240,19 @@ public class HrmDepartmentExtension implements DepartmentExtension {
                 rounding ? "error.department.rounding_invalid" : "error.department.tolerance_invalid");
         }
         return rounding ? validateRounding(n) : validateTolerance(n);
+    }
+
+    /** Danh sách IP của phòng: kiểm + chuẩn hoá (rỗng → null); sai → 400 với mã {@code error.ip.*}. */
+    private static String normalizeIps(String raw) {
+        try { return com.bosskin.core.IpRules.normalize(raw); }
+        catch (IllegalArgumentException e) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage()); }
+    }
+
+    /** Ô IP của file: trống = giữ nguyên, "-" = xoá (dùng của phòng cha / công ty), còn lại = danh sách đã kiểm. */
+    private static String ipCell(String cell, String current) {
+        if (cell == null || cell.isBlank()) return current;
+        if ("-".equals(cell.trim())) return null;
+        return normalizeIps(cell);
     }
 
     private Integer validateRounding(Integer value) {
