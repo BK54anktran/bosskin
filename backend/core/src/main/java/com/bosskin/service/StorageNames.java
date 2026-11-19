@@ -5,11 +5,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Quy ước TÊN HIỂN THỊ của tệp do hệ thống tự sinh (ảnh chấm công, ảnh đại diện…), ghi ở sổ tệp {@code storage_files.file_name} và dùng làm tên khi tải về:
+ * Quy ước TÊN HIỂN THỊ của tệp do hệ thống tự sinh (ảnh đính kèm lượt ghi, ảnh đại diện…), ghi ở sổ tệp {@code storage_files.file_name} và dùng làm tên khi tải về:
  * <pre>&lt;loại&gt;_&lt;đối tượng&gt;_&lt;yyyyMMdd-HHmmss&gt;[_&lt;chi tiết&gt;].&lt;đuôi&gt;</pre>
  * Ví dụ {@code punch_TEST00007_20261119-173045_in.jpg}, {@code avatar_12_20261119-173045.png}. Chỉ chữ / số ASCII, '-' và '_' (không dấu cách, không dấu tiếng Việt)
  * nên sắp theo tên thì gom theo loại rồi theo đối tượng rồi theo thời gian. Khoá lưu trong kho vẫn là UUID (không đổi). Tệp do NGƯỜI DÙNG tải lên
- * (tài liệu, KPI, quy trình, thư mục công ty) giữ tên gốc của người dùng.
+ * (tài liệu, chứng từ, thư mục công ty) giữ tên gốc của người dùng.
  */
 public final class StorageNames {
 
@@ -17,7 +17,7 @@ public final class StorageNames {
 
     private StorageNames() {}
 
-    /** @param kind loại (chữ thường), @param subject mã đối tượng (mã nhân viên…), @param detail chi tiết tuỳ chọn (in / out…), @param ext đuôi không có dấu chấm */
+    /** @param kind loại (chữ thường), @param subject mã đối tượng (mã người hoặc bản ghi sở hữu…), @param detail chi tiết tuỳ chọn (in / out…), @param ext đuôi không có dấu chấm */
     public static String build(String kind, String subject, LocalDateTime at, String detail, String ext) {
         StringBuilder sb = new StringBuilder(clean(kind, "file").toLowerCase(Locale.ROOT))
             .append('_').append(clean(subject, "na"))
