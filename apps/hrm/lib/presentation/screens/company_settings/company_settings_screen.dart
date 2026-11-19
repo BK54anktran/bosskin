@@ -118,6 +118,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _punchNoteEnabled = true;
   bool _facePunchEnabled = false;
   bool _faceRequired = false;
+  bool _punchPhotoEnabled = false;
+  final _punchPhotoDaysCtrl = TextEditingController(text: '90');
   double _faceThreshold = 0.5;
   String _faceOnMismatch = 'FLAG';
   final _noShiftSessionCtrl = TextEditingController();
@@ -219,6 +221,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _punchNoteEnabled = attendance['punchNoteEnabled'] != false;
         _facePunchEnabled = attendance['facePunchEnabled'] == true;
         _faceRequired = attendance['faceRequired'] == true;
+        _punchPhotoEnabled = attendance['punchPhotoEnabled'] == true;
+        _punchPhotoDaysCtrl.text = ((attendance['punchPhotoDays'] as num?)?.toInt() ?? 90).toString();
         _faceThreshold = ((attendance['faceMatchThreshold'] as num?)?.toDouble() ?? 0.5).clamp(0.3, 0.8).toDouble();
         _faceOnMismatch = attendance['faceOnMismatch'] == 'BLOCK' ? 'BLOCK' : 'FLAG';
         _noShiftSessionCtrl.text = _hoursText(attendance['noShiftMaxSessionHours']);
@@ -339,6 +343,8 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'punchNoteEnabled': _punchNoteEnabled,
           'facePunchEnabled': _facePunchEnabled,
           'faceRequired': _faceRequired,
+          'punchPhotoEnabled': _punchPhotoEnabled,
+          if (int.tryParse(_punchPhotoDaysCtrl.text.trim()) != null) 'punchPhotoDays': int.parse(_punchPhotoDaysCtrl.text.trim()),
           'faceMatchThreshold': double.parse(_faceThreshold.toStringAsFixed(2)),
           'faceOnMismatch': _faceOnMismatch,
           'noShiftLimitsSet': true,
@@ -584,7 +590,19 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           onChanged: (v) => setState(() => _faceRequired = v),
                           title: Text(s.faceSettingRequired),
                         ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: _punchPhotoEnabled,
+                          onChanged: (v) => setState(() => _punchPhotoEnabled = v),
+                          title: Text(s.faceSettingPhoto),
+                        ),
                         FormColumn(children: [
+                          if (_punchPhotoEnabled)
+                            TextField(
+                              controller: _punchPhotoDaysCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(labelText: s.faceSettingPhotoDays),
+                            ),
                           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Row(children: [
                               Text(s.faceSettingThreshold, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),

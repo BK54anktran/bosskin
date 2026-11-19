@@ -4553,5 +4553,9 @@
   "faceSettingOnMismatch": "When the face does not match",
   "faceOnMismatchFlag": "Allow and flag",
   "faceOnMismatchBlock": "Block punch",
-  "faceCapture": "Capture"
+  "faceCapture": "Capture",
+  "faceSettingPhoto": "Store a photo when punching by face",
+  "faceSettingPhotoDays": "Days to keep punch photos",
+  "punchPhotoError": "Cannot load the punch photo",
+  "punchPhotoView": "View punch photo"
 }

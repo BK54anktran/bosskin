@@ -1,3 +1,4 @@
+import 'package:bosskin_core/core/config/server_config.dart';
 import 'package:bosskin_core/data/services/api_service.dart';
 
 /// Trạng thái khuôn mặt chấm công của chính mình (V89). Không bao giờ có vector.
@@ -8,14 +9,18 @@ class FaceStatus {
 
   /// Công ty bắt buộc dùng khuôn mặt khi chấm công.
   final bool required;
+
+  /// Công ty lưu ảnh chụp lúc chấm công: app gửi kèm ảnh khi chấm.
+  final bool photoEnabled;
   final DateTime? enrolledAt;
 
-  const FaceStatus({required this.enabled, required this.enrolled, required this.required, this.enrolledAt});
+  const FaceStatus({required this.enabled, required this.enrolled, required this.required, this.photoEnabled = false, this.enrolledAt});
 
   factory FaceStatus.fromJson(Map<String, dynamic> j) => FaceStatus(
         enabled: j['enabled'] == true,
         enrolled: j['enrolled'] == true,
         required: j['required'] == true,
+        photoEnabled: j['photoEnabled'] == true,
         enrolledAt: j['enrolledAt'] == null ? null : DateTime.tryParse(j['enrolledAt'] as String),
       );
 }
@@ -33,4 +38,11 @@ class FaceRepository {
       );
 
   Future<void> deleteMine() => _api.delete('/face/me');
+
+  /// Đường dẫn ký (hết hạn sau ~5 phút) tới ảnh chụp lúc chấm vào / ra của một dòng công (cần quyền FACE_MANAGE).
+  Future<String> photoUrl(int attendanceId, {required bool isIn}) async {
+    final link = await _api.get('/face/photos/$attendanceId', (d) => (d as Map<String, dynamic>)['url'] as String,
+        queryParams: {'type': isIn ? 'in' : 'out'});
+    return link.startsWith('/') ? '${ServerConfig.host}$link' : link;
+  }
 }

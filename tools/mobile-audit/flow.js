@@ -14,6 +14,7 @@ const labels = (page) => page.evaluate(() => Array.from(document.querySelectorAl
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean)] });
   const ctx = await b.newContext({ viewport: { width: VW, height: VH }, locale: 'vi-VN', permissions: (process.env.PERMS || '').split(',').filter(Boolean) });
   await ctx.route(/\/v\d+\/(assets|canvaskit|icons|fonts)\//, r => r.continue({ url: r.request().url().replace(/\/v\d+\//, '/') }));
+  ctx.on('page', p => p.waitForTimeout(2500).then(async () => { console.log('thẻ mới:', p.url().replace(/\?.*$/, '?…')); await p.screenshot({ path: `${OUT}/the-moi.png` }); }).catch(() => {}));
   const page = await ctx.newPage();
   if (process.env.LOG_CONSOLE) page.on('console', m => console.log('console:', m.text().slice(0, 300)));
   await page.goto('http://127.0.0.1:3000/', { waitUntil: 'load' });

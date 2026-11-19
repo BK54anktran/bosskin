@@ -36,6 +36,9 @@ class Attendance {
   /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
   final String? checkInFaceResult;
   final String? checkOutFaceResult;
+  /// V91: lượt chấm có ảnh chụp (xem bằng quyền FACE_MANAGE).
+  final bool checkInHasPhoto;
+  final bool checkOutHasPhoto;
   /// V81: tên địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào).
   final String? checkInSavedLocation;
   final String? checkOutSavedLocation;
@@ -65,6 +68,8 @@ class Attendance {
     this.checkOutNote,
     this.checkInFaceResult,
     this.checkOutFaceResult,
+    this.checkInHasPhoto = false,
+    this.checkOutHasPhoto = false,
     this.checkInSavedLocation,
     this.checkOutSavedLocation,
   });
@@ -99,6 +104,8 @@ class Attendance {
         checkOutNote: j['checkOutNote'] as String?,
         checkInFaceResult: j['checkInFaceResult'] as String?,
         checkOutFaceResult: j['checkOutFaceResult'] as String?,
+        checkInHasPhoto: j['checkInHasPhoto'] == true,
+        checkOutHasPhoto: j['checkOutHasPhoto'] == true,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
         checkOutSavedLocation: j['checkOutSavedLocationName'] as String?,
       );
@@ -134,6 +141,9 @@ class TimesheetRow {
   /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
   final String? checkInFaceResult;
   final String? checkOutFaceResult;
+  /// V91: lượt chấm có ảnh chụp (xem bằng quyền FACE_MANAGE).
+  final bool checkInHasPhoto;
+  final bool checkOutHasPhoto;
   /// V81: tên địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào).
   final String? checkInSavedLocation;
   final String? checkOutSavedLocation;
@@ -221,6 +231,8 @@ class TimesheetRow {
     this.checkOutNote,
     this.checkInFaceResult,
     this.checkOutFaceResult,
+    this.checkInHasPhoto = false,
+    this.checkOutHasPhoto = false,
     this.checkInSavedLocation,
     this.checkOutSavedLocation,
     this.checkInLatitude,
@@ -295,6 +307,8 @@ class TimesheetRow {
         checkOutNote: j['checkOutNote'] as String?,
         checkInFaceResult: j['checkInFaceResult'] as String?,
         checkOutFaceResult: j['checkOutFaceResult'] as String?,
+        checkInHasPhoto: j['checkInHasPhoto'] == true,
+        checkOutHasPhoto: j['checkOutHasPhoto'] == true,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
         checkOutSavedLocation: j['checkOutSavedLocationName'] as String?,
         checkInLatitude: (j['checkInLatitude'] as num?)?.toDouble(),
@@ -384,6 +398,9 @@ class DayViewRow {
   /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
   final String? checkInFaceResult;
   final String? checkOutFaceResult;
+  /// V91: lượt chấm có ảnh chụp (xem bằng quyền FACE_MANAGE).
+  final bool checkInHasPhoto;
+  final bool checkOutHasPhoto;
   /// V81: tên địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào).
   final String? checkInSavedLocation;
   final String? checkOutSavedLocation;
@@ -480,6 +497,8 @@ class DayViewRow {
     this.checkOutNote,
     this.checkInFaceResult,
     this.checkOutFaceResult,
+    this.checkInHasPhoto = false,
+    this.checkOutHasPhoto = false,
     this.checkInSavedLocation,
     this.checkOutSavedLocation,
     this.checkInLatitude,
@@ -562,6 +581,8 @@ class DayViewRow {
         checkOutNote: j['checkOutNote'] as String?,
         checkInFaceResult: j['checkInFaceResult'] as String?,
         checkOutFaceResult: j['checkOutFaceResult'] as String?,
+        checkInHasPhoto: j['checkInHasPhoto'] == true,
+        checkOutHasPhoto: j['checkOutHasPhoto'] == true,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
         checkOutSavedLocation: j['checkOutSavedLocationName'] as String?,
         checkInLatitude: (j['checkInLatitude'] as num?)?.toDouble(),

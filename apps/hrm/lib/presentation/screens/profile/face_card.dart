@@ -52,11 +52,11 @@ class _FaceCardState extends State<FaceCard> {
       _snack(s.faceNotSupported, error: true);
       return;
     }
-    final emb = await showFaceCaptureDialog(context, mode: FaceCaptureMode.enroll);
-    if (emb == null || !mounted) return;
+    final cap = await showFaceCaptureDialog(context, mode: FaceCaptureMode.enroll);
+    if (cap == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      final st = await _repo.enroll(emb, faceModelVersion);
+      final st = await _repo.enroll(cap.embedding, faceModelVersion);
       if (!mounted) return;
       setState(() => _status = st);
       _snack(s.faceEnrollSuccess);
