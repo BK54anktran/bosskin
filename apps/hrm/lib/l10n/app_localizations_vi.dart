@@ -9312,10 +9312,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get punchDetailIp => 'IP mạng';
 
   @override
-  String get punchDetailIpInside => 'đúng mạng công ty';
+  String get punchDetailIpInside => 'trong mạng';
 
   @override
-  String get punchDetailIpOutside => 'ngoài mạng công ty';
+  String get punchDetailIpOutside => 'ngoài mạng';
 
   @override
   String get ipCheckEnabled => 'Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)';

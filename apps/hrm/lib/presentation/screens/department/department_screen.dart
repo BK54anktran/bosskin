@@ -721,7 +721,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                   onChanged: (v) => setState(() => _roundWork = v),
                 ),
                 ],
-                ...[
+                if (AuthService.instance.currentUser?.hasFeature('ATT_IP') ?? true) ...[
                   const SizedBox(height: FormSpacing.field),
                   AllowedIpsField(controller: _allowedIps),
                 ],

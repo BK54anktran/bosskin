@@ -9331,10 +9331,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get punchDetailIp => 'Network IP';
 
   @override
-  String get punchDetailIpInside => 'company network';
+  String get punchDetailIpInside => 'in network';
 
   @override
-  String get punchDetailIpOutside => 'outside company network';
+  String get punchDetailIpOutside => 'off network';
 
   @override
   String get ipCheckEnabled => 'Check network IP on check-in (flag only)';

@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V91 – punch photo**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V92 – ip check**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -96,6 +96,8 @@ Duy nhất: (code) · (domain) · (signup_email)
 | `face_required` | tinyint(1) |  | 0 |  |
 | `punch_photo_enabled` | tinyint(1) |  | 0 |  |
 | `punch_photo_days` | int |  | 90 |  |
+| `ip_check_enabled` | tinyint(1) |  | 0 |  |
+| `allowed_ips` | text | có | ∅ |  |
 
 ### fcm_notification_logs
 
@@ -382,6 +384,7 @@ Duy nhất: (company_id, code_key)
 | `code_key` | varchar(20) | có | ∅ |  |
 | `work_calendar_id` | bigint | có | ∅ | ↗ [work_calendars](#work_calendars).id (set null) |
 | `is_unassigned` | tinyint(1) |  | 0 |  |
+| `allowed_ips` | text | có | ∅ |  |
 
 ### document_types
 
@@ -904,6 +907,10 @@ Duy nhất: (employee_id, date, slot_key)
 | `check_out_face_distance` | decimal(5,3) | có | ∅ |  |
 | `check_in_photo_key` | varchar(255) | có | ∅ |  |
 | `check_out_photo_key` | varchar(255) | có | ∅ |  |
+| `check_in_ip` | varchar(45) | có | ∅ |  |
+| `check_in_ip_result` | varchar(10) | có | ∅ |  |
+| `check_out_ip` | varchar(45) | có | ∅ |  |
+| `check_out_ip_result` | varchar(10) | có | ∅ |  |
 
 ## Nghỉ phép
 
