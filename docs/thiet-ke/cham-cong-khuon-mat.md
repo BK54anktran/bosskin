@@ -1,6 +1,6 @@
 # Chấm công bằng khuôn mặt (web) — thiết kế mức 2, cách A
 
-Trạng thái: **bản nháp, chờ chủ dự án duyệt giao diện** (quy tắc 7). Nhánh `dev`. Chỉ làm bản web (quy tắc 9).
+Trạng thái: **bản nháp, chờ chủ dự án duyệt giao diện** (quy tắc 7). Nhánh làm việc `feature/cham-cong-khuon-mat` (tách từ `dev`, chủ dự án đặt 19/11/2026; không đẩy thẳng `dev`). Chỉ làm bản web (quy tắc 9).
 
 ## Quyết định (chủ dự án chốt)
 - Mức 2 = so khớp khuôn mặt. **Cách A:** trình duyệt tính vector đặc trưng (embedding), máy chủ chỉ lưu và so khớp. Máy chủ không chạy mô hình nhận diện.
@@ -23,6 +23,13 @@ Migration `V89__face_punch.sql` (số kế tiếp sau V88; kiểm lại trước
 - `companies.face_on_mismatch` varchar(10) NOT NULL DEFAULT 'FLAG' (`FLAG` = cho chấm, gắn cờ chờ duyệt; `BLOCK` = chặn).
 - Bảng `employee_face_templates`: `id`, `company_id`, `employee_id` (unique theo công ty), `template` (embedding mã hoá `SecretBox`), `model_version`, `consent_at`, `consent_version`, `created_by`, `created_at`. Xoá cứng khi nhân viên / quản lý xoá mẫu, khi nghỉ việc, khi công ty bị xoá (`company_id` nên `CompanyPurgeService` tự xoá).
 - `attendances.face_result` varchar(10) NULL (`MATCH` | `MISMATCH` | `NO_TEMPLATE` | NULL = không áp dụng), `face_distance` decimal(5,3) NULL — cho cả lượt vào và ra: dùng hai cột `check_in_face_result` / `check_out_face_result` + hai cột khoảng cách.
+
+## Mã hoá & khoá
+- Cột `template` mã hoá bằng `SecretBox` (AES-256-GCM), nhãn mục đích `face`. `SecretBox` mặc định lấy khoá từ `JWT_SECRET` nên đổi `JWT_SECRET` là mất mẫu: **mẫu khuôn mặt dùng khoá riêng `FACE_SECRET`** (biến môi trường, ≥ 32 ký tự, không trùng `JWT_SECRET`). Thiếu `FACE_SECRET` thì tính năng không bật được (`error.face.not_configured`).
+- Xoay khoá: cột `key_id` ở bảng mẫu; khoá mới có `key_id` mới, giữ khoá cũ (`FACE_SECRET_OLD`) để đọc rồi mã hoá lại dần lúc người dùng chấm công thành công. Không bắt đăng ký lại.
+- Sao lưu `FACE_SECRET` tách khỏi sao lưu DB. Mất khoá = mọi người đăng ký lại.
+- So khớp cần giải mã tạm trong bộ nhớ; vector không bao giờ trả ra API, không ghi log / nhật ký, không vào Excel / gói AI.
+- Ghi mục dữ liệu sinh trắc vào `docs/he-thong/bao-mat.md` và `docs/runbook.md` (biến `FACE_SECRET`, cách xoay khoá).
 
 ## Quyền
 - `FACE_SELF` (tự đăng ký + xoá mẫu của mình; vai trò mặc định "Nhân viên"; miễn "phải có Xem").
