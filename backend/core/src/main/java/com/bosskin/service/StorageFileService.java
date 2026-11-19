@@ -138,7 +138,8 @@ public class StorageFileService {
             if (d != null) return d;
         }
         return switch (f.getCategory()) {
-            case StorageRegistry.EXCEL_HISTORY -> f.getCreatedBy() != null && f.getCreatedBy().equals(user.getId());   // xem được tệp người khác nhưng chỉ xoá tệp của chính mình
+            // xem được tệp người khác nhưng chỉ xoá tệp của chính mình; tệp KHÔNG xác định được người tạo (quét kho thêm vào sổ) do quản trị công ty xoá
+            case StorageRegistry.EXCEL_HISTORY -> f.getCreatedBy() == null ? user.can("COMPANY_SETTING_MANAGE") : f.getCreatedBy().equals(user.getId());
             case StorageRegistry.FOLDER -> user.can(StorageFolderService.MANAGE);
             case StorageRegistry.OTHER -> user.can("COMPANY_SETTING_MANAGE");
             default -> false;
