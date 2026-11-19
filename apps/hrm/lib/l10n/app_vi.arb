@@ -1159,6 +1159,7 @@
   "dashboardRisksMissingCheckout": "Chưa chấm ra",
   "dashboardRisksProbationEnding": "Sắp hết thử việc",
   "dashboardRisksNoSalaryGrade": "Chưa có bậc lương",
+  "dashboardRisksNoContract": "Chưa có hợp đồng",
   "dashboardRisksNoWarnings": "Không có cảnh báo",
   "dashboardRisksTimeThisMonth": "{n}× tháng này",
   "@dashboardRisksTimeThisMonth": {

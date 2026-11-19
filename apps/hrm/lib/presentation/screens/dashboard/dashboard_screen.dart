@@ -760,6 +760,14 @@ class _RiskPanel extends StatelessWidget {
                   items: riskData!.contractExpiring.take(3).map((r) =>
                       '${r.employeeName} (${r.contractNo}) — ${r.daysLeft >= 0 ? s.contractDaysLeft(r.daysLeft) : s.contractOverdue(-r.daysLeft)}').toList(),
                 ),
+              if (riskData!.noContract.isNotEmpty)
+                _RiskSection(
+                  icon: Icons.description_outlined,
+                  color: AppTheme.warning,
+                  title: s.dashboardRisksNoContract,
+                  count: riskData!.noContract.length,
+                  items: riskData!.noContract.take(3).map((r) => r.employeeName).toList(),
+                ),
               if (riskData!.documentExpiring.isNotEmpty)
                 _RiskSection(
                   icon: Icons.folder_shared_outlined,

@@ -441,6 +441,8 @@ class DashboardRiskData {
   final List<DashboardMissingCheckoutRisk> missingCheckout;
   final List<DashboardProbationEndingRisk> probationEnding;
   final List<DashboardNoSalaryGradeRisk> noSalaryGrade;
+  /// Nhân viên đang làm chưa có hợp đồng hiệu lực (chỉ có khi có quyền CONTRACT_VIEW).
+  final List<DashboardNoSalaryGradeRisk> noContract;
   /// Bước L: hợp đồng cần gia hạn (chỉ có khi có quyền CONTRACT_VIEW).
   final List<DashboardContractExpiringRisk> contractExpiring;
   /// Bước N: tài liệu nhân sự sắp / đã hết hạn (chỉ có khi có quyền EMPLOYEE_DOCUMENT_VIEW).
@@ -452,6 +454,7 @@ class DashboardRiskData {
     required this.missingCheckout,
     required this.probationEnding,
     required this.noSalaryGrade,
+    this.noContract = const [],
     this.contractExpiring = const [],
     this.documentExpiring = const [],
     required this.totalWarnings,
@@ -468,6 +471,9 @@ class DashboardRiskData {
             .map((e) => DashboardProbationEndingRisk.fromJson(e as Map<String, dynamic>))
             .toList(),
         noSalaryGrade: (j['noSalaryGrade'] as List? ?? const [])
+            .map((e) => DashboardNoSalaryGradeRisk.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        noContract: (j['noContract'] as List? ?? const [])
             .map((e) => DashboardNoSalaryGradeRisk.fromJson(e as Map<String, dynamic>))
             .toList(),
         contractExpiring: (j['contractExpiring'] as List? ?? const [])
