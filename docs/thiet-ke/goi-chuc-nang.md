@@ -26,6 +26,7 @@ CORE_SETTING, CORE_DASHBOARD (thẻ cơ bản), CORE_AUDIT, CORE_SECURITY (mật
 | ATT_SHEET | Bảng công, sửa tay, duyệt (từng dòng + hàng loạt), khoá kỳ, tăng ca (cài `otEnabled`), dung sai / làm tròn | — | API chấm công 403; UI ẩn Chấm công; dữ liệu công cũ giữ, không xem được; lương không còn công mới |
 | ATT_SELF | Tự check-in / out (web + app) | ATT_SHEET | API `/self/*` 403; ẩn Check-in; nhắc chấm công (job) bỏ qua |
 | ATT_GEOFENCE | Kiểm tra vị trí GPS, vị trí theo phòng / NV | ATT_SELF | Không kiểm vị trí (ai cũng chấm được) — cài đặt bị bỏ qua, ẩn mục cài đặt |
+| ATT_IP | Kiểm tra IP mạng khi chấm công (chỉ gắn cờ; danh sách IP theo công ty / phòng ban) | ATT_SELF | Không ghi IP / cờ, ẩn công tắc và ô IP ở Cài đặt, hộp phòng ban |
 | ATT_DEVICE | Gắn thiết bị chống chấm hộ | ATT_SELF | Không kiểm thiết bị; ẩn mục gắn / gỡ |
 | ATT_NOSHIFT | Chấm khi không được xếp ca (V25) | ATT_SELF | Ngày không ca không chấm được; công không ca đã có giữ nguyên |
 | ATT_REQUEST | Yêu cầu chấm công / sửa giờ / tăng ca + duyệt | ATT_SHEET | API yêu cầu 403; đơn chờ duyệt giữ, không xử lý được `?` |
