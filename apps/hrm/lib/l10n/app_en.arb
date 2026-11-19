@@ -4563,8 +4563,9 @@
   "punchDetailIp": "Network IP",
   "punchDetailIpInside": "in network",
   "punchDetailIpOutside": "off network",
-  "ipCheckEnabled": "Check network IP on check-in (flag only)",
+  "ipCheckEnabled": "Check network IP on check-in",
   "allowedIpsLabel": "Allowed network IPs (one per line)",
   "ipAddCurrent": "Add current IP",
-  "featureAttIp": "Network IP check"
+  "featureAttIp": "Network IP check",
+  "ipCheckEnforced": "Block check-in when IP does not match"
 }

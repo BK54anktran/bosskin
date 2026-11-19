@@ -9318,7 +9318,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get punchDetailIpOutside => 'ngoài mạng';
 
   @override
-  String get ipCheckEnabled => 'Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)';
+  String get ipCheckEnabled => 'Kiểm tra IP mạng khi chấm công';
 
   @override
   String get allowedIpsLabel => 'IP mạng được phép (mỗi dòng một mục)';
@@ -9328,4 +9328,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get featureAttIp => 'Kiểm tra IP mạng';
+
+  @override
+  String get ipCheckEnforced => 'Chặn chấm công khi sai IP';
 }

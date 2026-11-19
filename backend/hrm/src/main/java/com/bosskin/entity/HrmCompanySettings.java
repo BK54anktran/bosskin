@@ -93,6 +93,10 @@ public class HrmCompanySettings {
     @Column(name = "ip_check_enabled", nullable = false)
     private boolean ipCheckEnabled = false;
 
+    /** V94: bật = chấm công từ IP ngoài danh sách bị từ chối (tắt = chỉ gắn cờ). */
+    @Column(name = "ip_check_enforced", nullable = false)
+    private boolean ipCheckEnforced = false;
+
     /** V92: danh sách IP / CIDR được phép của công ty, mỗi mục một dòng (NULL = chưa khai báo). */
     @Column(name = "allowed_ips")
     private String allowedIps;

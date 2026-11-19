@@ -115,4 +115,26 @@ class IpCheckTest extends IntegrationTest {
         String left = jdbc.queryForObject("SELECT allowed_ips FROM employees WHERE id = ?", String.class, e.id());
         assertThat(left).isNull();
     }
+
+    @Test
+    @DisplayName("Bật chặn: sai IP bị từ chối 403 và không tạo lượt chấm; đúng IP vẫn chấm được; tắt chặn = chỉ gắn cờ")
+    void enforceBlocksMismatch() {
+        var c = fixture.standardCompany();
+        company(c, true, "10.9.9.0/24");
+        jdbc.update("UPDATE companies SET ip_check_enforced = 1 WHERE id = ?", c.id);
+        var e = c.emp(6);
+        c.assign(e, "HC", DAY);
+        clock.set(DAY.atTime(8, 0));
+        var blocked = api.post(c.tokenOf(e), "/api/v1/attendances/self/check-in", Map.of());
+        assertThat(blocked.status()).isEqualTo(403);
+        assertThat(blocked.raw()).contains("error.attendance.out_of_network");
+        assertThat(attendanceRepository.findByEmployeeIdAndDate(e.id(), DAY)).isEmpty();
+
+        jdbc.update("UPDATE companies SET allowed_ips = ? WHERE id = ?", LOCAL, c.id);
+        assertThat(api.post(c.tokenOf(e), "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
+
+        var c2 = fixture.standardCompany();
+        company(c2, true, "10.9.9.0/24");
+        assertThat(punch(c2, 6).getCheckInIpResult()).isEqualTo("MISMATCH");
+    }
 }

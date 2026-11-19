@@ -9337,7 +9337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get punchDetailIpOutside => 'off network';
 
   @override
-  String get ipCheckEnabled => 'Check network IP on check-in (flag only)';
+  String get ipCheckEnabled => 'Check network IP on check-in';
 
   @override
   String get allowedIpsLabel => 'Allowed network IPs (one per line)';
@@ -9347,4 +9347,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureAttIp => 'Network IP check';
+
+  @override
+  String get ipCheckEnforced => 'Block check-in when IP does not match';
 }

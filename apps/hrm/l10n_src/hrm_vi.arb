@@ -4429,8 +4429,9 @@
   "punchDetailIp": "IP mạng",
   "punchDetailIpInside": "trong mạng",
   "punchDetailIpOutside": "ngoài mạng",
-  "ipCheckEnabled": "Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)",
+  "ipCheckEnabled": "Kiểm tra IP mạng khi chấm công",
   "allowedIpsLabel": "IP mạng được phép (mỗi dòng một mục)",
   "ipAddCurrent": "Thêm IP hiện tại",
-  "featureAttIp": "Kiểm tra IP mạng"
+  "featureAttIp": "Kiểm tra IP mạng",
+  "ipCheckEnforced": "Chặn chấm công khi sai IP"
 }

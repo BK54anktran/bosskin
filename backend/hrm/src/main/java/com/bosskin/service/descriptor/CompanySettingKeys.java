@@ -90,6 +90,7 @@ public final class CompanySettingKeys {
         add("attendance.punchPhotoDays", Kind.INT, r -> r.getAttendance().getPunchPhotoDays(), (u, v) -> u.getAttendance().setPunchPhotoDays(i(v)), null, false, false);
         add("attendance.faceMatchThreshold", Kind.DECIMAL, r -> r.getAttendance().getFaceMatchThreshold(), (u, v) -> u.getAttendance().setFaceMatchThreshold(dbl(v)), null, false, false);
         add("attendance.faceOnMismatch", Kind.TEXT, r -> r.getAttendance().getFaceOnMismatch(), (u, v) -> u.getAttendance().setFaceOnMismatch(v.trim().toUpperCase()), null, false, false);
+        add("attendance.ipCheckEnforced", Kind.BOOL, r -> r.getAttendance().isIpCheckEnforced(), (u, v) -> u.getAttendance().setIpCheckEnforced(b(v)), null, false, false);
         add("attendance.ipCheckEnabled", Kind.BOOL, r -> r.getAttendance().isIpCheckEnabled(), (u, v) -> u.getAttendance().setIpCheckEnabled(b(v)), null, false, false);
         add("attendance.allowedIps", Kind.TEXT, r -> r.getAttendance().getAllowedIps(), (u, v) -> u.getAttendance().setAllowedIps(v.trim().equals("-") ? "" : v), null, false, true);
         add("attendance.noShiftMaxSessionHours", Kind.DECIMAL, r -> r.getAttendance().getNoShiftMaxSessionHours(), (u, v) -> u.getAttendance().setNoShiftMaxSessionHours(dbl(v)), null, true, true);
@@ -141,7 +142,7 @@ public final class CompanySettingKeys {
         au.setCheckInWithoutShift(a.isCheckInWithoutShift()); au.setShowPunchLocation(a.isShowPunchLocation());
         au.setPunchNoteEnabled(a.isPunchNoteEnabled());
         au.setFacePunchEnabled(a.isFacePunchEnabled()); au.setFaceRequired(a.isFaceRequired()); au.setPunchPhotoEnabled(a.isPunchPhotoEnabled()); au.setPunchPhotoDays(a.getPunchPhotoDays()); au.setFaceMatchThreshold(a.getFaceMatchThreshold()); au.setFaceOnMismatch(a.getFaceOnMismatch());
-        au.setIpCheckEnabled(a.isIpCheckEnabled()); au.setAllowedIps(a.getAllowedIps());
+        au.setIpCheckEnabled(a.isIpCheckEnabled()); au.setIpCheckEnforced(a.isIpCheckEnforced()); au.setAllowedIps(a.getAllowedIps());
         au.setNoShiftLimitsSet(true);
         au.setNoShiftMaxSessionHours(a.getNoShiftMaxSessionHours()); au.setNoShiftMaxCountedHours(a.getNoShiftMaxCountedHours());
         au.setCheckInLatitude(a.getCheckInLatitude()); au.setCheckInLongitude(a.getCheckInLongitude());
