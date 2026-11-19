@@ -5,6 +5,7 @@ import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/data/services/api_service.dart';
 import 'package:bosskin_core/l10n/core_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 /// Số ngày "vĩnh viễn" khớp `RememberLoginService.FOREVER_DAYS` ở backend.
 const rememberForeverDays = 36500;
@@ -110,7 +111,7 @@ class _RememberLoginCardState extends State<RememberLoginCard> {
   Widget build(BuildContext context) {
     if (!_available) return const SizedBox.shrink();
     final s = AppLocalizations.of(context);
-    return Card(
+    return SpacedCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
