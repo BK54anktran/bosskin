@@ -1,4 +1,6 @@
 import 'package:bosskin/l10n/app_localizations.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
+import '../../widgets/allowed_ips_field.dart';
 import 'package:flutter/material.dart';
 import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart' show isStrongPassword;
 import 'package:bosskin_core/core/utils/error_utils.dart';
@@ -52,6 +54,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
   // Bước M — thuế / bảo hiểm
   late final TextEditingController _taxCode;
   late final TextEditingController _timeclockCode;
+  late final TextEditingController _allowedIps;
   late final TextEditingController _socialInsuranceNo;
   late final TextEditingController _healthInsurancePlace;
   DateTime? _insuranceJoinDate;
@@ -99,6 +102,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
     _bankName = TextEditingController(text: e?.bankName ?? '');
     _taxCode = TextEditingController(text: e?.taxCode ?? '');
     _timeclockCode = TextEditingController(text: e?.timeclockCode ?? '');
+    _allowedIps = TextEditingController(text: e?.allowedIps ?? '');
     _socialInsuranceNo = TextEditingController(text: e?.socialInsuranceNo ?? '');
     _healthInsurancePlace = TextEditingController(text: e?.healthInsurancePlace ?? '');
     _insuranceJoinDate = e?.insuranceJoinDate;
@@ -151,6 +155,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
       _contractSalary,
       _taxCode,
       _timeclockCode,
+      _allowedIps,
       _socialInsuranceNo,
       _healthInsurancePlace,
     ]) {
@@ -238,6 +243,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
       'taxCode': _taxCode.text.trim(),
       // Chuỗi rỗng = xoá mã trên máy chấm công
       'timeclockCode': _timeclockCode.text.trim(),
+      'allowedIps': _allowedIps.text.trim(),
       'socialInsuranceNo': _socialInsuranceNo.text.trim(),
       'healthInsurancePlace': _healthInsurancePlace.text.trim(),
       'insuranceJoinDate':
@@ -482,6 +488,10 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                   decoration: InputDecoration(labelText: s.empTimeclockCode, counterText: ''),
                 )),
               ]),
+              if (AuthService.instance.currentUser?.hasFeature('ATT_IP') ?? true) ...[
+                const SizedBox(height: FormSpacing.field),
+                AllowedIpsField(controller: _allowedIps, showCurrent: false),
+              ],
             ]),
             const SizedBox(height: 28),
             _section(s.taxInsuranceInfo, [

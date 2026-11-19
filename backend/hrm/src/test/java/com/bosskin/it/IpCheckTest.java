@@ -99,4 +99,20 @@ class IpCheckTest extends IntegrationTest {
         var cur = api.get(c.adminToken, "/api/v1/company-settings").expectOk();
         assertThat(cur.raw()).contains("ipCheckEnabled").contains("allowedIps");
     }
+
+    @Test
+    @DisplayName("Danh sách IP riêng của nhân viên ghi đè phòng ban và công ty; sai định dạng bị từ chối; chuỗi rỗng = xoá")
+    void employeeListOverrides() {
+        var c = fixture.standardCompany();
+        company(c, true, "10.9.9.0/24");
+        var e = c.emp(6);
+        var bad = api.put(c.adminToken, "/api/v1/employees/" + e.id(), Map.of("allowedIps", "not-an-ip"));
+        assertThat(bad.status()).isEqualTo(400);
+        api.put(c.adminToken, "/api/v1/employees/" + e.id(), Map.of("allowedIps", LOCAL)).expectOk();
+        assertThat(punch(c, 6).getCheckInIpResult()).isEqualTo("MATCH");
+        assertThat(api.get(c.adminToken, "/api/v1/employees/" + e.id()).expectOk().raw()).contains("allowedIps");
+        api.put(c.adminToken, "/api/v1/employees/" + e.id(), Map.of("allowedIps", "")).expectOk();
+        String left = jdbc.queryForObject("SELECT allowed_ips FROM employees WHERE id = ?", String.class, e.id());
+        assertThat(left).isNull();
+    }
 }
