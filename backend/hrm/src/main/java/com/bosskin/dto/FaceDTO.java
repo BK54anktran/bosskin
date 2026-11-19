@@ -21,6 +21,8 @@ public class FaceDTO {
         private final boolean enrolled;
         /** Công ty bắt buộc dùng khuôn mặt khi chấm công. */
         private final boolean required;
+        /** Công ty lưu ảnh chụp lúc chấm công (V91): app gửi kèm ảnh khi chấm. */
+        private final boolean photoEnabled;
         private final String modelVersion;
         private final LocalDateTime enrolledAt;
     }

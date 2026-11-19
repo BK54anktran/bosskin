@@ -69,6 +69,14 @@ public class HrmCompanySettings {
     @Column(name = "face_punch_enabled", nullable = false)
     private boolean facePunchEnabled = false;
 
+    /** V91: lưu ảnh chụp lúc chấm công khuôn mặt (mặc định tắt). */
+    @Column(name = "punch_photo_enabled", nullable = false)
+    private boolean punchPhotoEnabled = false;
+
+    /** V91: số ngày giữ ảnh chấm công, quá hạn tự xoá (7–365). */
+    @Column(name = "punch_photo_days", nullable = false)
+    private int punchPhotoDays = 90;
+
     /** V90: bắt buộc có mẫu khuôn mặt mới tự chấm công được (mặc định không). */
     @Column(name = "face_required", nullable = false)
     private boolean faceRequired = false;

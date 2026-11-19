@@ -93,6 +93,14 @@ public class CompanySettingService {
         }
         {
             var at = req.getAttendance();
+            if (at.getPunchPhotoEnabled() != null || at.getPunchPhotoDays() != null) {
+                if (at.getPunchPhotoDays() != null && (at.getPunchPhotoDays() < 7 || at.getPunchPhotoDays() > 365))
+                    throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "error.punch_photo.days_invalid");
+                com.bosskin.core.HrmCompany.update(c, s -> {
+                    if (at.getPunchPhotoEnabled() != null) s.setPunchPhotoEnabled(at.getPunchPhotoEnabled());
+                    if (at.getPunchPhotoDays() != null) s.setPunchPhotoDays(at.getPunchPhotoDays());
+                });
+            }
             if (at.getFacePunchEnabled() != null || at.getFaceRequired() != null || at.getFaceMatchThreshold() != null || at.getFaceOnMismatch() != null) {
                 faceService.validateSettings(at.getFacePunchEnabled(), at.getFaceMatchThreshold(), at.getFaceOnMismatch());
                 com.bosskin.core.HrmCompany.update(c, s -> {
@@ -229,6 +237,8 @@ public class CompanySettingService {
                 .punchNoteEnabled(com.bosskin.core.HrmCompany.of(c).isPunchNoteEnabled())
                 .facePunchEnabled(com.bosskin.core.HrmCompany.of(c).isFacePunchEnabled())
                 .faceRequired(com.bosskin.core.HrmCompany.of(c).isFaceRequired())
+                .punchPhotoEnabled(com.bosskin.core.HrmCompany.of(c).isPunchPhotoEnabled())
+                .punchPhotoDays(com.bosskin.core.HrmCompany.of(c).getPunchPhotoDays())
                 .faceMatchThreshold(com.bosskin.core.HrmCompany.of(c).getFaceMatchThreshold().doubleValue())
                 .faceOnMismatch(com.bosskin.core.HrmCompany.of(c).getFaceOnMismatch())
                 .noShiftMaxSessionHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() / 60.0)

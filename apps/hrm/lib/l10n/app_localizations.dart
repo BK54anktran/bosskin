@@ -17164,6 +17164,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chặn chấm công'**
   String get faceOnMismatchBlock;
+
+  /// No description provided for @faceCapture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp'**
+  String get faceCapture;
 }
 
 class _AppLocalizationsDelegate

@@ -10,7 +10,7 @@ enum FaceCaptureMode {
   /// Đăng ký mẫu: cần tích đồng ý, người dùng bấm "Đăng ký" khi đã nhận diện được.
   enroll,
 
-  /// Chấm công: tự lấy vector khi nhận diện ổn định rồi đóng hộp.
+  /// Chấm công: bấm "Chụp" khi vòng đã xanh đủ lâu thì lấy vector rồi đóng hộp.
   punch,
 }
 
@@ -33,7 +33,7 @@ class _FaceCaptureDialog extends StatefulWidget {
 
 class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
   static const _minFaceSize = 0.25; // khuôn mặt chiếm ≥ 25% bề rộng khung hình
-  static const _stableFrames = 2;
+  static const _holdMs = 1200; // thấy khuôn mặt liên tục ngần này mili giây mới cho bấm chụp
 
   late final FaceCameraController _cam = createFaceCameraController();
   Timer? _timer;
@@ -42,11 +42,12 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
   bool _done = false;
   bool _ticking = false; // một lần nhận diện mất ~0,5 giây: tick đến khi lần trước chưa xong thì bỏ qua (không tính là "không thấy mặt")
   bool _consent = false;
-  int _good = 0;
+  DateTime? _greenSince; // lúc bắt đầu thấy khuôn mặt liên tục (null = chưa thấy)
   FaceFrame? _last;
 
   bool get _enroll => widget.mode == FaceCaptureMode.enroll;
-  bool get _stable => _good >= _stableFrames && _last != null;
+  bool get _detected => _greenSince != null && _last != null;
+  bool get _stable => _detected && DateTime.now().difference(_greenSince!).inMilliseconds >= _holdMs;
 
   @override
   void initState() {
@@ -74,14 +75,13 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
       final ok = f != null && f.size >= _minFaceSize;
       setState(() {
         if (ok) {
-          _good++;
+          _greenSince ??= DateTime.now();
           _last = f;
         } else {
-          _good = 0;
+          _greenSince = null;
           _last = null;
         }
       });
-      if (!_enroll && _stable) _finish();
     } finally {
       _ticking = false;
     }
@@ -104,7 +104,7 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
     if (_error == 'model') return s.faceModelError;
     if (_error != null) return s.faceCameraError;
     if (!_ready) return s.faceLoading;
-    return _stable ? s.faceDetected : s.faceLookStraight;
+    return _detected ? s.faceDetected : s.faceLookStraight;
   }
 
   @override
@@ -134,7 +134,7 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
                         decoration: BoxDecoration(
                           shape: BoxShape.rectangle,
                           borderRadius: BorderRadius.circular(100),
-                          border: Border.all(color: _stable ? AppTheme.secondary : Colors.white70, width: 3),
+                          border: Border.all(color: _detected ? AppTheme.secondary : Colors.white70, width: 3),
                         ),
                       ),
                     Positioned(
@@ -176,11 +176,10 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
-        if (_enroll)
-          FilledButton(
-            onPressed: _consent && _stable ? _finish : null,
-            child: Text(s.faceEnrollAction),
-          ),
+        FilledButton(
+          onPressed: (!_enroll || _consent) && _stable ? _finish : null,
+          child: Text(_enroll ? s.faceEnrollAction : s.faceCapture),
+        ),
       ],
     );
   }

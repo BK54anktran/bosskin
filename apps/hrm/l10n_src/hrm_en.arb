@@ -4390,5 +4390,6 @@
   "faceSettingLoose": "Loose",
   "faceSettingOnMismatch": "When the face does not match",
   "faceOnMismatchFlag": "Allow and flag",
-  "faceOnMismatchBlock": "Block punch"
+  "faceOnMismatchBlock": "Block punch",
+  "faceCapture": "Capture"
 }
