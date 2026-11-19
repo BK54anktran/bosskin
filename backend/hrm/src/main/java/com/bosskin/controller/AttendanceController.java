@@ -1605,7 +1605,7 @@ public class AttendanceController {
             target.attendance().setCheckInFaceResult(faceIn.result().name());
             target.attendance().setCheckInFaceDistance(faceIn.distance() == null ? null : java.math.BigDecimal.valueOf(faceIn.distance()));
         }
-        target.attendance().setCheckInPhotoKey(punchPhotoService.save(employee, user, stringOrNull(body, "facePhoto")));
+        target.attendance().setCheckInPhotoKey(punchPhotoService.save(employee, user, stringOrNull(body, "facePhoto"), true));
         target.attendance().setCheckIn(now);
         target.attendance().setStatus(status);
         target.attendance().setCheckInLatitude(lat);
@@ -1642,7 +1642,7 @@ public class AttendanceController {
             target.attendance().setCheckOutFaceResult(faceOut.result().name());
             target.attendance().setCheckOutFaceDistance(faceOut.distance() == null ? null : java.math.BigDecimal.valueOf(faceOut.distance()));
         }
-        target.attendance().setCheckOutPhotoKey(punchPhotoService.save(employee, user, stringOrNull(body, "facePhoto")));
+        target.attendance().setCheckOutPhotoKey(punchPhotoService.save(employee, user, stringOrNull(body, "facePhoto"), false));
         target.attendance().setCheckOut(checkOut);
         target.attendance().setCheckOutLatitude(lat);
         target.attendance().setCheckOutLongitude(lng);
