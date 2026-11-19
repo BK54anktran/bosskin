@@ -45,3 +45,19 @@ jobs:
         run: |
           ls -la build/ios/iphoneos
           du -sh build/ios/iphoneos/Runner.app
+
+      # IPA KHÔNG ký: không cài thẳng lên iPhone được. Dùng để kiểm tra, hoặc ký lại bằng Apple ID miễn phí
+      # (Sideloadly / AltStore — chứng chỉ sống 7 ngày, chỉ máy của chính người cài).
+      - name: Đóng gói IPA không ký
+        run: |
+          rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R build/ios/iphoneos/Runner.app "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry bosskin-unsigned.ipa Payload)
+          ls -la "$RUNNER_TEMP/ipa/bosskin-unsigned.ipa"
+
+      - name: Lưu IPA không ký làm artifact (7 ngày)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bosskin-ios-unsigned-${{ github.run_number }}
+          path: ${{ runner.temp }}/ipa/bosskin-unsigned.ipa
+          retention-days: 7
