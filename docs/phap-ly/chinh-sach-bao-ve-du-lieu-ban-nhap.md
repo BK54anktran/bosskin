@@ -46,6 +46,7 @@ Trần Ngọc Anh, cá nhân (gọi là "BossKin", "chúng tôi") vận hành ph
 | Giấy tờ và tài chính: số CCCD, số tài khoản và tên ngân hàng, mã số thuế, số sổ BHXH, nơi đăng ký BHYT, người phụ thuộc (họ tên, quan hệ, mã số thuế, CCCD) | Tính lương, bảo hiểm, thuế thu nhập cá nhân |
 | Hợp đồng lao động, phụ lục, phụ cấp; tệp tài liệu nhân sự (ví dụ bản scan giấy tờ) | Quản lý hợp đồng và hồ sơ |
 | Chấm công: giờ vào ra, ca làm, ghi chú khi chấm, **toạ độ vị trí lúc chấm công**, dữ liệu từ máy chấm công | Tính công, kiểm tra chấm công đúng địa điểm |
+| Chấm công bằng khuôn mặt (chỉ khi doanh nghiệp bật và bạn đồng ý): **mẫu khuôn mặt** (dãy số đặc trưng tính ngay trên trình duyệt của bạn, không phải ảnh), kết quả so khớp mỗi lần chấm và, nếu doanh nghiệp bật lưu ảnh, **ảnh chụp lúc chấm công** | Xác minh người chấm công đúng là nhân viên |
 | Nghỉ phép, đổi ca, đơn từ và quy trình phê duyệt | Quản lý phép, ca làm, phê duyệt |
 | Lương, thưởng, khấu trừ, phiếu lương | Tính và chi trả lương |
 | Mã thiết bị nhận thông báo và nội dung thông báo | Gửi nhắc ca, kết quả duyệt đơn |
@@ -57,7 +58,18 @@ Chúng tôi không dùng dữ liệu cho mục đích khác ngoài các bảng t
 
 ## 3. Dữ liệu nhạy cảm
 
-Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ chặt: số CCCD, số tài khoản ngân hàng, mã số thuế, số sổ BHXH, dữ liệu tài chính và **dữ liệu vị trí**. Chúng tôi chỉ xử lý các dữ liệu này để thực hiện mục đích ghi ở mục 2.B và áp dụng các biện pháp ở mục 7.
+Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ chặt: số CCCD, số tài khoản ngân hàng, mã số thuế, số sổ BHXH, dữ liệu tài chính, **dữ liệu vị trí** và **dữ liệu sinh trắc học (mẫu khuôn mặt, ảnh khuôn mặt)**. Chúng tôi chỉ xử lý các dữ liệu này để thực hiện mục đích ghi ở mục 2.B và áp dụng các biện pháp ở mục 7.
+
+**Dữ liệu khuôn mặt:**
+
+- Chỉ được xử lý khi doanh nghiệp bật chức năng chấm công bằng khuôn mặt **và** bạn tích đồng ý rõ ràng trước khi đăng ký. Hệ thống ghi lại thời điểm và phiên bản chính sách bạn đồng ý.
+- Bạn có thể xoá mẫu khuôn mặt của mình bất cứ lúc nào ở mục *Thông tin cá nhân*; đây cũng là cách rút lại sự đồng ý.
+- Mẫu khuôn mặt là dãy số tính ngay trên trình duyệt của bạn. Ảnh khuôn mặt không được gửi lên máy chủ, trừ khi doanh nghiệp bật lưu ảnh chấm công: khi đó ảnh chụp lúc bạn bấm nút Chụp được lưu riêng tư và tự xoá sau số ngày doanh nghiệp đặt (mục 5).
+- Dữ liệu khuôn mặt không được gửi cho bất kỳ bên thứ ba nào và không dùng vào mục đích nào khác ngoài xác minh chấm công.
+- Kết quả "không khớp" chỉ để quản lý xem lại; hệ thống không tự động xử phạt dựa trên kết quả đó và nhận diện có thể sai.
+- Nếu doanh nghiệp yêu cầu bắt buộc dùng khuôn mặt, doanh nghiệp chịu trách nhiệm về căn cứ xử lý và thông báo cho bạn; hãy hỏi bộ phận nhân sự của doanh nghiệp nếu bạn không muốn dùng.
+
+<!-- Căn cứ: dữ liệu sinh trắc học thuộc nhóm dữ liệu cá nhân nhạy cảm (Luật 91/2025, NĐ 356/2025 — số điều chưa xác minh); đồng ý rõ ràng ghi ở employee_face_templates.consent_at / consent_version (V89). Mức rủi ro pháp lý do chủ dự án tự chịu (quyết định 03/11/2026), tài liệu này không phải tư vấn pháp lý. -->
 
 <!-- Căn cứ: Điều 2 khoản 3 Luật 91/2025; NĐ 356/2025 (danh mục nhạy cảm, số điều chưa xác minh). -->
 
@@ -66,7 +78,7 @@ Trong mục 2.B có dữ liệu cá nhân nhạy cảm hoặc cần bảo vệ c
 | Bên nhận | Dữ liệu | Lý do |
 |---|---|---|
 | Nhà cung cấp máy chủ và cơ sở dữ liệu: VibeHost (vibehost.vn), vận hành và hỗ trợ tại Việt Nam | Toàn bộ dữ liệu ở mục 2 | Lưu trữ và chạy hệ thống |
-| Nhà cung cấp kho lưu trữ tệp: VNG Cloud / GreenNode (VINADATA JSC), vùng Hà Nội, Việt Nam | Ảnh, tệp tài liệu nhân sự, tệp Excel lịch sử, nhật ký hệ thống | Lưu tệp |
+| Nhà cung cấp kho lưu trữ tệp: VNG Cloud / GreenNode (VINADATA JSC), vùng Hà Nội, Việt Nam | Ảnh, ảnh chụp lúc chấm công (nếu doanh nghiệp bật), tệp tài liệu nhân sự, tệp Excel lịch sử, nhật ký hệ thống | Lưu tệp |
 | Google (Gmail, qua giao thức SMTP), nước ngoài | Email, họ tên, nội dung thư xác nhận và nhắc dùng thử; thông tin đăng ký dùng thử gửi tới hộp thư của đội BossKin | Gửi email |
 | Google (Firebase Cloud Messaging), nước ngoài | Mã thiết bị, tiêu đề và nội dung thông báo (có thể gồm tên nhân viên, giờ ca) | Gửi thông báo đẩy tới điện thoại |
 | Discord, nước ngoài | Họ tên, tên công ty, số điện thoại, email, quy mô và nội dung cần tư vấn của người đăng ký dùng thử; tên công ty khi nhắc hết hạn dùng thử | Báo cho đội BossKin khi có đăng ký mới hoặc dùng thử sắp hết hạn |
@@ -89,6 +101,8 @@ Cơ sở dữ liệu và máy chủ ứng dụng của BossKin chạy trên hạ
 - Dữ liệu của công ty dùng thử sau khi hết hạn mà không chuyển sang gói trả phí: 90 ngày kể từ ngày hết hạn, sau đó xoá hoặc ẩn danh.
 - Yêu cầu dùng thử không phát triển thành khách hàng: 6 tháng, sau đó xoá.
 - Nhật ký đăng nhập, nhật ký thao tác và nhật ký hệ thống: tối thiểu 12 tháng.
+- Mẫu khuôn mặt: đến khi bạn hoặc quản lý xoá, hoặc khi nhân viên nghỉ việc hoặc công ty bị xoá dữ liệu thì tự xoá.
+- Ảnh chụp lúc chấm công (nếu doanh nghiệp bật): số ngày doanh nghiệp đặt, từ 7 đến 365 ngày (mặc định 90), quá hạn tự xoá hẳn khỏi kho lưu trữ.
 
 <!-- Căn cứ: Điều 20 khoản 1-2 Luật 91/2025; Điều 14 khoản 1 điểm b (xoá khi hoàn thành mục đích); Điều 16, 20 NĐ 333/2026 (lưu nhật ký tối thiểu 12 tháng). Hiện code chưa có cơ chế tự xoá theo thời hạn: cần làm hoặc ghi đúng thực tế. -->
 
@@ -107,6 +121,7 @@ Chúng tôi áp dụng các biện pháp sau (đều có trong hệ thống):
 - Phân quyền theo vai trò và phạm vi phòng ban; dữ liệu nhạy cảm của nhân viên (CCCD, số tài khoản, mã số thuế, số sổ BHXH) bị che với người không có quyền xem.
 - Tệp tài liệu nhân sự để ở chế độ riêng tư, chỉ mở bằng liên kết tạm thời hết hạn sau vài phút.
 - Ghi nhật ký các thao tác nhạy cảm.
+- Mẫu khuôn mặt được mã hoá bằng khoá riêng, không hiển thị trên giao diện, không ghi vào nhật ký, không xuất ra Excel; ảnh chụp lúc chấm công để ở chế độ riêng tư, chỉ người có quyền riêng và đúng phạm vi phòng ban mới xem được, mỗi lần xem được ghi nhật ký.
 
 
 <!-- Căn cứ: Luật 116/2025 (Điều 40-41, biện pháp bảo vệ, ứng phó sự cố). Không viết cam kết mà hệ thống không làm. -->
