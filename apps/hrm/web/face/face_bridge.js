@@ -52,6 +52,19 @@
       if (s) s.getTracks().forEach(function (t) { t.stop(); });
       video.srcObject = null;
     },
+    /* Chụp khung hình hiện tại thành JPEG nhỏ (tối đa 320 px bề rộng, chất lượng 0,7) → chuỗi base64 (không có tiền tố data URL), '' khi chưa có hình. */
+    snapshot: function (video) {
+      var w = video.videoWidth, h = video.videoHeight;
+      if (!w || !h) return '';
+      var scale = Math.min(1, 320 / w);
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * scale);
+      c.height = Math.round(h * scale);
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      var url = c.toDataURL('image/jpeg', 0.7);
+      var i = url.indexOf(',');
+      return i < 0 ? '' : url.substring(i + 1);
+    },
     /* Trả chuỗi JSON: {"found":false} hoặc {"found":true,"size":<tỉ lệ rộng khuôn mặt/khung hình>,"embedding":[128 số]} */
     detect: function (video) {
       if (video.readyState < 2) return Promise.resolve('{"found":false}');

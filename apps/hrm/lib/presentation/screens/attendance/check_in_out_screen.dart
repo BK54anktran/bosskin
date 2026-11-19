@@ -191,9 +191,9 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
 
   /// V89: bước nhận diện khuôn mặt trước khi chấm công. `abort` = dừng chấm công (hủy / chưa đủ điều kiện);
   /// `emb` null = không có bước này (công ty không bật, hoặc chưa đăng ký mà không bắt buộc).
-  Future<({bool abort, List<double>? emb})> _faceStep() async {
-    const none = (abort: false, emb: null);
-    const stop = (abort: true, emb: null);
+  Future<({bool abort, List<double>? emb, String? photo})> _faceStep() async {
+    const none = (abort: false, emb: null, photo: null);
+    const stop = (abort: true, emb: null, photo: null);
     final u = AuthService.instance.currentUser;
     if (u == null || !u.hasFeature('FACE_PUNCH') || !u.can('FACE_SELF')) return none;
     final s = AppLocalizations.of(context);
@@ -224,10 +224,10 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
         ),
       );
       if (go != true || !mounted) return stop;
-      final emb = await showFaceCaptureDialog(context, mode: FaceCaptureMode.enroll);
-      if (emb == null || !mounted) return stop;
+      final cap = await showFaceCaptureDialog(context, mode: FaceCaptureMode.enroll, wantPhoto: st.photoEnabled);
+      if (cap == null || !mounted) return stop;
       try {
-        await _faceRepo.enroll(emb, faceModelVersion);
+        await _faceRepo.enroll(cap.embedding, faceModelVersion);
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -236,10 +236,10 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
         }
         return stop;
       }
-      return (abort: false, emb: emb); // vừa đăng ký xong: dùng luôn khuôn mặt đó cho lượt chấm này
+      return (abort: false, emb: cap.embedding, photo: cap.photo); // vừa đăng ký xong: dùng luôn khuôn mặt đó cho lượt chấm này
     }
-    final emb = await showFaceCaptureDialog(context, mode: FaceCaptureMode.punch);
-    return emb == null ? stop : (abort: false, emb: emb);
+    final cap = await showFaceCaptureDialog(context, mode: FaceCaptureMode.punch, wantPhoto: st.photoEnabled);
+    return cap == null ? stop : (abort: false, emb: cap.embedding, photo: cap.photo);
   }
 
   Future<void> _doCheckIn() async {
@@ -253,7 +253,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
             lat: pos?.latitude, lng: pos?.longitude,
             isMocked: pos?.isMocked, accuracy: pos?.accuracy,
             note: _noteCtrl.text,
-            faceEmbedding: face.emb, faceModelVersion: face.emb == null ? null : faceModelVersion);
+            faceEmbedding: face.emb, faceModelVersion: face.emb == null ? null : faceModelVersion, facePhoto: face.photo);
       },
       s.checkInSuccess,
     );
@@ -270,7 +270,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
             lat: pos?.latitude, lng: pos?.longitude,
             isMocked: pos?.isMocked, accuracy: pos?.accuracy,
             note: _noteCtrl.text,
-            faceEmbedding: face.emb, faceModelVersion: face.emb == null ? null : faceModelVersion);
+            faceEmbedding: face.emb, faceModelVersion: face.emb == null ? null : faceModelVersion, facePhoto: face.photo);
       },
       s.checkOutSuccess,
     );

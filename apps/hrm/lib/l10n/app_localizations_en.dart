@@ -9308,4 +9308,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faceCapture => 'Capture';
+
+  @override
+  String get faceSettingPhoto => 'Store a photo when punching by face';
+
+  @override
+  String get faceSettingPhotoDays => 'Days to keep punch photos';
+
+  @override
+  String get punchPhotoError => 'Cannot load the punch photo';
+
+  @override
+  String get punchPhotoView => 'View punch photo';
 }

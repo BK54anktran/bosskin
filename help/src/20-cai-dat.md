@@ -108,6 +108,7 @@ Nhóm **Khuôn mặt** ở tab Chung (hiện khi system admin bật tính năng 
 |---|---|
 | Chấm công bằng khuôn mặt | Bật: nhân viên đăng ký khuôn mặt ở *Thông tin cá nhân*, camera mở khi Check-in / Check-out. Mặc định tắt |
 | Bắt buộc dùng khuôn mặt khi chấm công | Bật: chưa đăng ký thì không tự chấm công được. Nên để nhân viên đăng ký xong rồi mới bật |
+| Lưu ảnh lúc chấm công | Bật: ảnh chụp lúc nhân viên bấm Chụp được lưu ở kho tệp riêng tư; quản lý có quyền *Quản lý khuôn mặt* bấm mũi tên cạnh kết quả khuôn mặt trong chi tiết lượt chấm để xem. Số ngày giữ 7 – 365 (mặc định 90), quá hạn ảnh tự xoá |
 | Ngưỡng khớp | 0,30 – 0,80, càng nhỏ càng chặt (mặc định 0,50) |
 | Khi khuôn mặt không khớp | *Cho chấm công và gắn cờ* hoặc *Chặn chấm công*. Kết quả khớp / không khớp hiện trong chi tiết lượt chấm ở Chấm công |
 

@@ -31,6 +31,9 @@ abstract class FaceCameraController {
   /// Nhận diện một khung hình; null = chưa thấy khuôn mặt.
   Future<FaceFrame?> detect();
 
+  /// Chụp khung hình hiện tại thành JPEG nhỏ (base64, không có tiền tố data URL); null khi chưa có hình.
+  String? snapshot();
+
   /// Khung xem trước camera (đã gắn sẵn video).
   Widget view();
 

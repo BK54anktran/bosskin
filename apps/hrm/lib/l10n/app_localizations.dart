@@ -17170,6 +17170,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chụp'**
   String get faceCapture;
+
+  /// No description provided for @faceSettingPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ảnh lúc chấm công bằng khuôn mặt'**
+  String get faceSettingPhoto;
+
+  /// No description provided for @faceSettingPhotoDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số ngày giữ ảnh chấm công'**
+  String get faceSettingPhotoDays;
+
+  /// No description provided for @punchPhotoError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được ảnh chấm công'**
+  String get punchPhotoError;
+
+  /// No description provided for @punchPhotoView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem ảnh chấm công'**
+  String get punchPhotoView;
 }
 
 class _AppLocalizationsDelegate

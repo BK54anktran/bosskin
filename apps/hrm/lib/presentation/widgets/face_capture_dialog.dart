@@ -14,18 +14,26 @@ enum FaceCaptureMode {
   punch,
 }
 
-/// Mở camera nhận diện khuôn mặt; trả vector 128 chiều hoặc null khi hủy. Chỉ bản web.
-Future<List<double>?> showFaceCaptureDialog(BuildContext context, {required FaceCaptureMode mode}) {
-  return showDialog<List<double>>(
+/// Kết quả bấm chụp: vector 128 chiều + ảnh JPEG nhỏ (base64) khi người gọi yêu cầu lưu ảnh.
+class FaceCapture {
+  final List<double> embedding;
+  final String? photo;
+  const FaceCapture(this.embedding, this.photo);
+}
+
+/// Mở camera nhận diện khuôn mặt; trả kết quả hoặc null khi hủy. Chỉ bản web. [wantPhoto]: chụp kèm ảnh (công ty bật lưu ảnh chấm công).
+Future<FaceCapture?> showFaceCaptureDialog(BuildContext context, {required FaceCaptureMode mode, bool wantPhoto = false}) {
+  return showDialog<FaceCapture>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _FaceCaptureDialog(mode: mode),
+    builder: (_) => _FaceCaptureDialog(mode: mode, wantPhoto: wantPhoto),
   );
 }
 
 class _FaceCaptureDialog extends StatefulWidget {
   final FaceCaptureMode mode;
-  const _FaceCaptureDialog({required this.mode});
+  final bool wantPhoto;
+  const _FaceCaptureDialog({required this.mode, required this.wantPhoto});
 
   @override
   State<_FaceCaptureDialog> createState() => _FaceCaptureDialogState();
@@ -90,7 +98,7 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
   void _finish() {
     if (_done || _last == null) return;
     _done = true;
-    Navigator.pop(context, _last!.embedding);
+    Navigator.pop(context, FaceCapture(_last!.embedding, widget.wantPhoto ? _cam.snapshot() : null));
   }
 
   @override

@@ -9289,4 +9289,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get faceCapture => 'Chụp';
+
+  @override
+  String get faceSettingPhoto => 'Lưu ảnh lúc chấm công bằng khuôn mặt';
+
+  @override
+  String get faceSettingPhotoDays => 'Số ngày giữ ảnh chấm công';
+
+  @override
+  String get punchPhotoError => 'Không tải được ảnh chấm công';
+
+  @override
+  String get punchPhotoView => 'Xem ảnh chấm công';
 }

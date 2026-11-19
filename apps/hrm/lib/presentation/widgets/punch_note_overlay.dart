@@ -20,6 +20,9 @@ class PunchNoteOverlay extends StatelessWidget {
   final List<(String, String)> lines;
   final bool forceShow;
 
+  /// Ảnh chụp lúc chấm (V91), null = không có ảnh để xem.
+  final Future<String> Function()? photo;
+
   /// Tắt khi dòng đang ở chế độ sửa giờ (ô là ô nhập, không bắt chạm).
   final bool enabled;
 
@@ -32,6 +35,7 @@ class PunchNoteOverlay extends StatelessWidget {
     this.locationLabel,
     this.lines = const [],
     this.forceShow = false,
+    this.photo,
     this.enabled = true,
   });
 
@@ -39,7 +43,7 @@ class PunchNoteOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = (note ?? '').trim();
     final hasLocation = latitude != null && longitude != null;
-    if (!enabled || (text.isEmpty && !hasLocation && !forceShow)) return child;
+    if (!enabled || (text.isEmpty && !hasLocation && !forceShow && photo == null)) return child;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
@@ -51,6 +55,7 @@ class PunchNoteOverlay extends StatelessWidget {
           lat: latitude,
           lng: longitude,
           lines: lines,
+          photo: photo,
         ),
         child: Stack(
           children: [
