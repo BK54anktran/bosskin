@@ -31,6 +31,7 @@ class Employee {
   final String? taxCode;
   /// Mã (PIN) trên máy chấm công (V59).
   final String? timeclockCode;
+  final String? allowedIps;
   final String? socialInsuranceNo;
   final String? healthInsurancePlace;
   final DateTime? insuranceJoinDate;
@@ -68,6 +69,7 @@ class Employee {
     this.contractSalary,
     this.taxCode,
     this.timeclockCode,
+    this.allowedIps,
     this.socialInsuranceNo,
     this.healthInsurancePlace,
     this.insuranceJoinDate,
@@ -104,6 +106,7 @@ class Employee {
         contractSalary: (j['contractSalary'] as num?)?.toDouble(),
         taxCode: j['taxCode'] as String?,
         timeclockCode: j['timeclockCode'] as String?,
+        allowedIps: j['allowedIps'] as String?,
         socialInsuranceNo: j['socialInsuranceNo'] as String?,
         healthInsurancePlace: j['healthInsurancePlace'] as String?,
         insuranceJoinDate: j['insuranceJoinDate'] != null ? DateTime.tryParse(j['insuranceJoinDate']) : null,

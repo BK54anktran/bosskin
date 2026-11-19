@@ -33,8 +33,9 @@ public class IpCheckService {
         return new Outcome(clientIp.trim(), IpRules.matches(clientIp, list) ? MATCH : MISMATCH);
     }
 
-    /** Danh sách áp cho nhân viên: phòng ban (lên phòng cha) rồi công ty; null nếu không nơi nào khai báo. */
+    /** Danh sách áp cho nhân viên: riêng của nhân viên → phòng ban (lên phòng cha) rồi công ty; null nếu không nơi nào khai báo. */
     String allowedList(Employee employee) {
+        if (employee.getAllowedIps() != null && !employee.getAllowedIps().isBlank()) return employee.getAllowedIps();
         Department dept = employee.getDepartment();
         while (dept != null) {
             var st = deptSettings.findById(dept.getId()).orElse(null);

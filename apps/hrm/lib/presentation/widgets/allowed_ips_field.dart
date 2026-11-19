@@ -6,7 +6,9 @@ import '../../data/repositories/attendance_repository.dart';
 /// Ô nhập danh sách IP mạng được phép (mỗi dòng một mục) + nút thêm IP của máy đang dùng.
 class AllowedIpsField extends StatelessWidget {
   final TextEditingController controller;
-  const AllowedIpsField({super.key, required this.controller});
+  /// Hiện nút thêm IP của máy đang dùng (chỉ hợp lý ở cài đặt công ty / phòng ban).
+  final bool showCurrent;
+  const AllowedIpsField({super.key, required this.controller, this.showCurrent = true});
 
   Future<void> _addCurrent(BuildContext context) async {
     try {
@@ -38,6 +40,7 @@ class AllowedIpsField extends StatelessWidget {
           maxLines: 5,
           decoration: InputDecoration(labelText: s.allowedIpsLabel),
         ),
+        if (showCurrent)
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
