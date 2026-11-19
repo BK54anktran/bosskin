@@ -94,6 +94,10 @@ jobs:
         working-directory: .
         run: python3 tools/ci/check_form_spacing.py
 
+      - name: Khoảng cách giữa các khối (Card phải đặt lề, dùng SpacedCard)
+        working-directory: .
+        run: python3 tools/ci/check_card_spacing.py
+
       - name: Lõi không biết nhân sự (baseline chỉ được giảm)
         working-directory: .
         run: python3 tools/ci/check_core_purity.py

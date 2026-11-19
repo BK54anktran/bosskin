@@ -6,6 +6,7 @@ import 'package:bosskin_core/core/theme/app_theme.dart';
 import '../../../data/models/dependent.dart';
 import '../../../data/repositories/dependent_repository.dart';
 import '../employee/dependents_dialog.dart' show dependentRelationshipLabel, dependentStatusLabel;
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 /// Bước M — nhân viên xem người phụ thuộc của mình ở Hồ sơ (chỉ xem; nhờ HR thêm / sửa). Không có thì ẩn.
 class MyDependentsCard extends StatefulWidget {
@@ -38,10 +39,8 @@ class _MyDependentsCardState extends State<MyDependentsCard> {
     if (_items.isEmpty) return const SizedBox.shrink();
     final s = AppLocalizations.of(context);
     final monthFmt = DateFormat('MM/yyyy');
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Card(
-        child: Padding(
+    return SpacedCard(
+      child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.dependentsTitle,
@@ -61,7 +60,6 @@ class _MyDependentsCardState extends State<MyDependentsCard> {
               ),
           ]),
         ),
-      ),
     );
   }
 }

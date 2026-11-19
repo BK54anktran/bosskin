@@ -19,6 +19,7 @@ import 'face_card.dart';
 import 'remember_login_card.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 
 class ProfileScreen extends StatefulWidget {
@@ -373,11 +374,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(user?.email ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 ],
               ),
-              const SizedBox(height: 16),
               const AppearanceCard(),
               const TwoFactorCard(),
               const RememberLoginCard(),
-              const SizedBox(height: 16),
               _buildPasswordCard(s),
             ],
           ),
@@ -443,7 +442,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
               _InfoCard(
                 title: _isAdmin
                     ? s.editInfoAdminTitle
@@ -528,7 +526,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ],
               ),
-              const SizedBox(height: 16),
               // V26: thẻ của tính năng công ty đã tắt không hiện (khỏi gọi API bị chặn mỗi lần mở Hồ sơ)
               if (AuthService.instance.currentUser?.hasFeature('PAY_DEPENDENT') ?? true) const MyDependentsCard(),
               if (AuthService.instance.currentUser?.hasFeature('HR_DOCUMENT') ?? true) const MyDocumentsCard(),
@@ -536,7 +533,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const AppearanceCard(),
               const TwoFactorCard(),
               const RememberLoginCard(),
-              const SizedBox(height: 16),
               _buildPasswordCard(s),
             ],
           ),
@@ -622,7 +618,7 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return SpacedCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(

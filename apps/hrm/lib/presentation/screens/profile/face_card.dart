@@ -8,6 +8,7 @@ import 'package:bosskin_core/data/services/auth_service.dart';
 import '../../../core/utils/face_camera_utils.dart';
 import '../../../data/repositories/face_repository.dart';
 import '../../widgets/face_capture_dialog.dart';
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 /// Mục "Khuôn mặt chấm công" ở màn Hồ sơ (V89): đăng ký / đăng ký lại / xoá mẫu của chính mình.
 /// Chỉ hiện khi công ty bật tính năng + công tắc, tài khoản có quyền FACE_SELF và đang chạy bản web (cách A).
@@ -99,7 +100,7 @@ class _FaceCardState extends State<FaceCard> {
     if (st == null || !st.enabled) return const SizedBox.shrink();
     final s = AppLocalizations.of(context);
     final date = st.enrolledAt == null ? '' : DateFormat('dd/MM/yyyy').format(st.enrolledAt!);
-    return Card(
+    return SpacedCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
