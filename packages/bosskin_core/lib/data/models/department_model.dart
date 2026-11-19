@@ -18,6 +18,7 @@ class DepartmentNode {
   final int? roundingCheckInMinutes;
   final int? roundingCheckOutMinutes;
   final int? roundingWorkMinutes;
+  final String? allowedIps;
 
   const DepartmentNode({
     required this.id,
@@ -39,6 +40,7 @@ class DepartmentNode {
     this.roundingCheckInMinutes,
     this.roundingCheckOutMinutes,
     this.roundingWorkMinutes,
+    this.allowedIps,
   });
 
   factory DepartmentNode.fromJson(Map<String, dynamic> j) => DepartmentNode(
@@ -63,6 +65,7 @@ class DepartmentNode {
         roundingCheckInMinutes: (j['roundingCheckInMinutes'] as num?)?.toInt(),
         roundingCheckOutMinutes: (j['roundingCheckOutMinutes'] as num?)?.toInt(),
         roundingWorkMinutes: (j['roundingWorkMinutes'] as num?)?.toInt(),
+        allowedIps: j['allowedIps'] as String?,
       );
 }
 

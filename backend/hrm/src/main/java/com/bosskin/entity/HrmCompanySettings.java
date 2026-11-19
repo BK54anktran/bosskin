@@ -89,6 +89,14 @@ public class HrmCompanySettings {
     @Column(name = "face_on_mismatch", nullable = false, length = 10)
     private String faceOnMismatch = "FLAG";
 
+    /** V92: kiểm tra IP mạng khi tự chấm công, chỉ gắn cờ (mặc định tắt). */
+    @Column(name = "ip_check_enabled", nullable = false)
+    private boolean ipCheckEnabled = false;
+
+    /** V92: danh sách IP / CIDR được phép của công ty, mỗi mục một dòng (NULL = chưa khai báo). */
+    @Column(name = "allowed_ips")
+    private String allowedIps;
+
     /** V34: quá số phút này từ lúc chấm vào không theo ca thì không chấm ra được nữa (NULL = 24 giờ). */
     @Column(name = "no_shift_max_session_minutes")
     private Integer noShiftMaxSessionMinutes;

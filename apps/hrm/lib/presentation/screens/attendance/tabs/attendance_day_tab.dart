@@ -1011,9 +1011,9 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     ));
     // Check-in
     cells.add(PunchNoteOverlay(note: slot.checkInNote, latitude: slot.checkInLatitude, longitude: slot.checkInLongitude, locationLabel: s.checkIn,
-      forceShow: slot.overrideCheckIn != null || slot.checkInFaceResult != null, photo: slot.checkInHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: true) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
+      forceShow: slot.overrideCheckIn != null || slot.checkInFaceResult != null || slot.checkInIpResult != null, photo: slot.checkInHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: true) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
       lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
-        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkInSavedLocation, faceResult: slot.checkInFaceResult, isIn: true,
+        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkInSavedLocation, faceResult: slot.checkInFaceResult, ip: slot.checkInIp, ipResult: slot.checkInIpResult, isIn: true,
         shown: slot.checkIn, shownOffset: slot.checkInDayOffset, rounded: slot.checkInRounded, raw: slot.checkInRaw,
         override: slot.overrideCheckIn, overrideOffset: slot.overrideCheckInDayOffset, overrideNote: slot.overrideNote,
         status: slot.status, approved: slot.approved, approvedBy: slot.approvedByName),
@@ -1025,9 +1025,9 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     )));
     // Check-out
     cells.add(PunchNoteOverlay(note: slot.checkOutNote, latitude: slot.checkOutLatitude, longitude: slot.checkOutLongitude, locationLabel: s.checkOut,
-      forceShow: slot.overrideCheckOut != null || slot.checkOutFaceResult != null, photo: slot.checkOutHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: false) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
+      forceShow: slot.overrideCheckOut != null || slot.checkOutFaceResult != null || slot.checkOutIpResult != null, photo: slot.checkOutHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: false) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
       lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
-        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkOutSavedLocation, faceResult: slot.checkOutFaceResult, isIn: false,
+        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkOutSavedLocation, faceResult: slot.checkOutFaceResult, ip: slot.checkOutIp, ipResult: slot.checkOutIpResult, isIn: false,
         shown: slot.checkOut, shownOffset: slot.checkOutDayOffset, rounded: slot.checkOutRounded, raw: slot.checkOutRaw,
         override: slot.overrideCheckOut, overrideOffset: slot.overrideCheckOutDayOffset, overrideNote: slot.overrideNote,
         status: slot.status, approved: slot.approved, approvedBy: slot.approvedByName),

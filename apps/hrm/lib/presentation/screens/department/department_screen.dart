@@ -8,6 +8,7 @@ import 'package:bosskin_core/data/services/department_service.dart';
 import 'package:bosskin_core/data/services/position_service.dart';
 import '../../widgets/department_picker_field.dart';
 import '../../widgets/location_picker_field.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 
@@ -524,6 +525,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
   double? _checkInLng;
   int _checkInRadius = 100;
   late final TextEditingController _checkInTol;
+  late final TextEditingController _allowedIps;
   late final TextEditingController _checkOutTol;
   int? _roundIn;
   int? _roundOut;
@@ -541,6 +543,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
     _checkInLat = n?.checkInLatitude;
     _checkInLng = n?.checkInLongitude;
     _checkInRadius = n?.checkInRadiusMeters ?? 100;
+    _allowedIps = TextEditingController(text: n?.allowedIps ?? '');
     _checkInTol = TextEditingController(text: n?.checkInToleranceMinutes?.toString() ?? '');
     _checkOutTol = TextEditingController(text: n?.checkOutToleranceMinutes?.toString() ?? '');
     _roundIn = n?.roundingCheckInMinutes;
@@ -555,6 +558,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
     _name.dispose();
     _code.dispose();
     _desc.dispose();
+    _allowedIps.dispose();
     _checkInTol.dispose();
     _checkOutTol.dispose();
     super.dispose();
@@ -584,6 +588,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
       'roundingCheckOutMinutes': _customAtt ? _roundOut : null,
       'roundingWorkMinutes': _customAtt ? _roundWork : null,
       'attendanceSettingsSet': true,
+      'allowedIps': _allowedIps.text.trim(),
     };
     try {
       if (widget.node == null) {
@@ -714,6 +719,15 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                       .toList(),
                   onChanged: (v) => setState(() => _roundWork = v),
                 ),
+                ],
+                ...[
+                  const SizedBox(height: FormSpacing.field),
+                  TextFormField(
+                    controller: _allowedIps,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration: InputDecoration(labelText: s.allowedIpsLabel),
+                  ),
                 ],
                 const SizedBox(height: 16),
                 Align(

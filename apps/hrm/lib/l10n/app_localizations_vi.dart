@@ -9307,4 +9307,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get punchPhotoView => 'Xem ảnh chấm công';
+
+  @override
+  String get punchDetailIp => 'IP mạng';
+
+  @override
+  String get punchDetailIpInside => 'đúng mạng công ty';
+
+  @override
+  String get punchDetailIpOutside => 'ngoài mạng công ty';
+
+  @override
+  String get ipCheckEnabled => 'Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)';
+
+  @override
+  String get allowedIpsLabel => 'IP mạng được phép (mỗi dòng một mục)';
 }
