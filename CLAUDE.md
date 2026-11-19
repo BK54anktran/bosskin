@@ -197,6 +197,15 @@ apps/hrm/lib/l10n/
 - CI `tools/ci/check_form_spacing.py` (job frontend-build) chặn `SizedBox(height < 12)` hoặc `Divider` đứng ngay trước ô nhập; baseline `tools/ci/form_spacing_baseline.json` hiện 0. Chỗ cố ý khác thì thêm `// form-spacing: ok` cuối dòng ô nhập.
 - Làm / sửa màn có form: chụp ảnh desktop + điện thoại (quy tắc 7) và tự xem có ô nào dính sát nhãn / đường kẻ / chữ phụ không trước khi gửi.
 
+### 1c. Khoảng cách giữa các khối (thẻ) xếp dọc — BẮT BUỘC (chủ dự án đặt 19/11/2026, sau khi Hồ sơ và Tổng quan có khoảng cách giữa các thẻ lệch nhau: chỗ 16, chỗ 24, chỗ 34)
+- `Card` mặc định có lề 4 dp mỗi phía, lại mỗi chỗ tự thêm `SizedBox` / `Padding(bottom)` kiểu riêng → khoảng cách giữa các khối lệch nhau. **Chuẩn: mọi khối xếp dọc cách nhau đúng `CardSpacing.gap` = 16 dp**
+  (`packages/bosskin_core/lib/presentation/widgets/spaced_card.dart`).
+- Thẻ xếp dọc dùng `SpacedCard(child: …)` (lề 0, có sẵn 16 dp phía dưới; thẻ rỗng trả `SizedBox.shrink()` thì không chiếm chỗ) — **không** viết `Padding(bottom: 16)` quanh `Card`, không rải `SizedBox(height: 16|20|24)` giữa các thẻ. Phải tự dựng (lưới, cột khác) thì dùng `Card(margin: EdgeInsets.zero, …)` và `CardSpacing.gap` làm khoảng cách.
+- Khối có thể tự ẩn (biểu đồ chưa có dữ liệu, thẻ chờ tải…): đừng đặt `SizedBox` ngoài khối đó — khoảng cách còn lại sẽ gấp đôi. Đưa khoảng cách vào chính khối (`SpacedCard`) hoặc chỉ thêm khoảng cách khi khối hiển thị.
+- CI `tools/ci/check_card_spacing.py` (job frontend-build) chặn `Card(` không có `margin:`; baseline `tools/ci/card_spacing_baseline.json` (code cũ, giảm thì chạy `--update`). Chỗ cố ý: `// card-spacing: ok` cuối dòng `Card(`.
+- Làm / sửa màn có nhiều khối: chụp điện thoại + desktop (quy tắc 7) và tự xem khoảng cách giữa các khối có đều không trước khi gửi.
+- Đã chuẩn hoá: Hồ sơ cá nhân (`screens/profile`), Tổng quan (`screens/dashboard`, tab Tổng quan). Còn lại theo baseline.
+
 ### 2. Hàm dùng chung
 - Format tiền, ngày, giờ, số → đặt trong `core/utils/`
 - Các utils hiện có: `error_utils.dart`, `dialog_utils.dart`, `text_utils.dart`, `attendance_message_utils.dart`, `locale_utils.dart`, `time_input_utils.dart` (`normalizeTimeInput`: ô nhập giờ gõ nhanh `7`, `17`, `705`, `750` → `07:00`…, cùng quy tắc `TimeText` backend — ô giờ mới dùng hàm này khi rời ô và trước khi gửi)

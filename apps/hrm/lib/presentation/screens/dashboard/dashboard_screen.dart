@@ -12,6 +12,7 @@ import '../../../data/repositories/dashboard_repository.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
 import '../../widgets/department_picker_field.dart';
 import '../../widgets/setup_progress_card.dart';
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -499,17 +500,22 @@ class _OverviewBody extends StatelessWidget {
       children: [
         const SetupProgressCard(),
         _KpiStrip(kpiData: kpiData, loading: kpiLoading, s: s),
-        const SizedBox(height: 16),
+        const SizedBox(height: CardSpacing.gap),
         _StatsGrid(stats: data.todayStats, s: s),
-        const SizedBox(height: 24),
+        const SizedBox(height: CardSpacing.gap),
         LayoutBuilder(builder: (context, constraints) {
           final wide = constraints.maxWidth > 700;
+          // Biểu đồ tròn tự ẩn khi chưa có dữ liệu chấm công: bỏ luôn khoảng cách đi kèm (không thì hai khối cách nhau gấp đôi)
+          final t = data.todayStats;
+          final showDonut = t.present + t.onLeave + t.absent > 0;
           final right = Column(
             children: [
-              _DayDonutChart(stats: data.todayStats, s: s),
-              const SizedBox(height: 16),
+              if (showDonut) ...[
+                _DayDonutChart(stats: t, s: s),
+                const SizedBox(height: CardSpacing.gap),
+              ],
               _RiskPanel(riskData: riskData, loading: riskLoading, s: s),
-              const SizedBox(height: 16),
+              const SizedBox(height: CardSpacing.gap),
               _RecentPayrollCard(payroll: data.recentPayroll, s: s),
             ],
           );
@@ -525,7 +531,7 @@ class _OverviewBody extends StatelessWidget {
           }
           return Column(children: [
             _AttendanceTodayCard(rows: data.todayAttendance, s: s),
-            const SizedBox(height: 20),
+            const SizedBox(height: CardSpacing.gap),
             right,
           ]);
         }),
@@ -640,7 +646,7 @@ class _KpiCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: BoxConstraints(minWidth: minWidth),
-      child: Card(
+      child: Card(margin: EdgeInsets.zero, 
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
@@ -685,7 +691,7 @@ class _RiskPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1090,7 +1096,7 @@ class _DayDonutChart extends StatelessWidget {
       ),
     ];
 
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -1179,7 +1185,7 @@ class _RangeDailyLineChart extends StatelessWidget {
           ],
         );
 
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(
@@ -1285,10 +1291,10 @@ class _RangeBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _StatsGridRaw(items: items),
-        const SizedBox(height: 24),
+        const SizedBox(height: CardSpacing.gap),
         _RangeDailyLineChart(trend: data.dailyTrend, s: s),
-        const SizedBox(height: 20),
-        Card(
+        const SizedBox(height: CardSpacing.gap),
+        Card(margin: EdgeInsets.zero, 
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -1423,11 +1429,11 @@ class _StatsGridRaw extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       final isNarrow = constraints.maxWidth < 500;
       final crossCount = isNarrow ? 2 : 4;
-      final cardWidth = (constraints.maxWidth - 12 * (crossCount - 1)) / crossCount;
+      final cardWidth = (constraints.maxWidth - CardSpacing.gap * (crossCount - 1)) / crossCount;
       const cardHeight = 88.0;
       return GridView.count(
         crossAxisCount: crossCount,
-        crossAxisSpacing: 12, mainAxisSpacing: 12,
+        crossAxisSpacing: CardSpacing.gap, mainAxisSpacing: CardSpacing.gap,
         shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
         childAspectRatio: cardWidth / cardHeight,
         children: items.map(_buildCard).toList(),
@@ -1435,7 +1441,7 @@ class _StatsGridRaw extends StatelessWidget {
     });
   }
 
-  Widget _buildCard(_StatItem item) => Card(
+  Widget _buildCard(_StatItem item) => Card(margin: EdgeInsets.zero, 
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
@@ -1485,7 +1491,7 @@ class _AttendanceTodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -1584,7 +1590,7 @@ class _RecentPayrollCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currencyFmt = moneyCurrencyFormat();
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -1707,11 +1713,11 @@ class _AnalyticsBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _OverallStatsGrid(stats: data.overallStats, from: data.from, to: data.to, s: s),
-        const SizedBox(height: 20),
+        const SizedBox(height: CardSpacing.gap),
         _SalaryTrendChart(trend: data.salaryTrend, s: s),
-        const SizedBox(height: 20),
+        const SizedBox(height: CardSpacing.gap),
         _DailyTimelineChart(trend: data.attendanceTrend, s: s),
-        const SizedBox(height: 20),
+        const SizedBox(height: CardSpacing.gap),
         _TopLateCard(rows: data.topLate, s: s),
       ],
     );
@@ -1760,7 +1766,7 @@ class _SalaryTrendChart extends StatelessWidget {
     final n = trend.length;
     final spots = [for (var i = 0; i < n; i++) FlSpot(i.toDouble(), trend[i].totalNetSalary)];
 
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(
@@ -1868,7 +1874,7 @@ class _DailyTimelineChartState extends State<_DailyTimelineChart> {
     final fmtCompact  = moneyCompactFormat();
     final fmtCurrency = moneyCurrencyFormat();
 
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(
@@ -2145,7 +2151,7 @@ class _TopLateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (rows.isEmpty) return const SizedBox.shrink();
     final maxDays = rows.first.lateDays;
-    return Card(
+    return Card(margin: EdgeInsets.zero, 
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(

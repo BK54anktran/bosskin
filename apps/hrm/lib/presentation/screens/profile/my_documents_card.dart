@@ -7,6 +7,7 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../data/models/employee_document.dart';
 import '../../../data/repositories/document_repository.dart';
 import '../../widgets/document_widgets.dart';
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 /// Bước N — "Tài liệu của tôi" ở Hồ sơ: xem / tải tài liệu của mình, gửi bổ sung (chờ HR duyệt),
 /// rút bản còn chờ duyệt. Không tải được (vd. tài khoản không gắn NV) thì ẩn.
@@ -69,10 +70,8 @@ class _MyDocumentsCardState extends State<MyDocumentsCard> {
   Widget build(BuildContext context) {
     if (!_available) return const SizedBox.shrink();
     final s = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Card(
-        child: Padding(
+    return SpacedCard(
+      child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -101,7 +100,6 @@ class _MyDocumentsCardState extends State<MyDocumentsCard> {
                 ),
           ]),
         ),
-      ),
     );
   }
 }

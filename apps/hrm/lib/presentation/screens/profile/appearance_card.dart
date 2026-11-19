@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/theme/theme_controller.dart';
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 /// Bước F — mục "Giao diện" ở Hồ sơ: theo hệ thống / sáng / tối (lưu trên máy này).
 class AppearanceCard extends StatelessWidget {
@@ -11,10 +12,8 @@ class AppearanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Card(
-        child: Padding(
+    return SpacedCard(
+      child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -40,7 +39,6 @@ class AppearanceCard extends StatelessWidget {
             ),
           ]),
         ),
-      ),
     );
   }
 }

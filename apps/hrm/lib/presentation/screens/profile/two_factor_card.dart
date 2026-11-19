@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/data/services/api_service.dart';
+import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 
 /// Bước C — mục "Xác thực 2 lớp" ở màn Hồ sơ: bật (quét QR + nhập mã), tắt (mật khẩu + mã).
 class TwoFactorCard extends StatefulWidget {
@@ -102,7 +103,7 @@ class _TwoFactorCardState extends State<TwoFactorCard> {
     final enabled = st['enabled'] == true;
     final required = st['required'] == true;
     final left = (st['recoveryCodesLeft'] as num?)?.toInt() ?? 0;
-    return Card(
+    return SpacedCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

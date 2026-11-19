@@ -1,0 +1,18 @@
+{
+  "apps/hrm/lib/presentation/screens/admin/admin_dashboard_screen.dart": 1,
+  "apps/hrm/lib/presentation/screens/admin/billing/plans_view.dart": 1,
+  "apps/hrm/lib/presentation/screens/admin/billing/prices_view.dart": 1,
+  "apps/hrm/lib/presentation/screens/admin/billing/requests_view.dart": 1,
+  "apps/hrm/lib/presentation/screens/admin/holiday_templates_tab.dart": 1,
+  "apps/hrm/lib/presentation/screens/admin/server_logs_tab.dart": 1,
+  "apps/hrm/lib/presentation/screens/admin/trial_requests_tab.dart": 1,
+  "apps/hrm/lib/presentation/screens/company_settings/work_calendar_tab.dart": 2,
+  "apps/hrm/lib/presentation/screens/employee/employee_locations_screen.dart": 1,
+  "apps/hrm/lib/presentation/screens/employee/employee_screen.dart": 1,
+  "apps/hrm/lib/presentation/screens/excel/excel_import_export_screen.dart": 3,
+  "apps/hrm/lib/presentation/screens/leaves/leaves_screen.dart": 1,
+  "apps/hrm/lib/presentation/screens/report/report_screen.dart": 1,
+  "apps/hrm/lib/presentation/screens/roles/roles_screen.dart": 2,
+  "packages/bosskin_core/lib/presentation/screens/auth/force_change_password_screen.dart": 1,
+  "packages/bosskin_core/lib/presentation/widgets/collapsible_card.dart": 1
+}
