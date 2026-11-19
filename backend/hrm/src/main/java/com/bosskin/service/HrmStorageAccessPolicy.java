@@ -26,6 +26,7 @@ public class HrmStorageAccessPolicy implements StorageAccessPolicy {
             case StorageRegistry.DOCUMENT -> "EMPLOYEE_DOCUMENT_VIEW";
             case HrmStorageCategoryResolver.KPI -> "KPI_VIEW";
             case HrmStorageCategoryResolver.WORKFLOW -> "WORKFLOW_VIEW";
+            case PunchPhotoService.CATEGORY -> "FACE_MANAGE";
             default -> null;
         };
         if (perm == null) return null;
@@ -36,14 +37,14 @@ public class HrmStorageAccessPolicy implements StorageAccessPolicy {
 
     /**
      * Chỉ tài liệu nhân sự xoá được từ màn quản lý file (cần quyền SỬA tài liệu, xem cả công ty): bản ghi tài liệu được đánh dấu xoá cùng lúc.
-     * Tệp KPI và quy trình là chứng từ của bản ghi / đơn đã có nên không xoá ở đây.
+     * Tệp KPI và quy trình là chứng từ của bản ghi / đơn đã có nên không xoá ở đây; ảnh chấm công tự xoá theo số ngày giữ (PunchPhotoCleanup).
      */
     @Override
     public Boolean canDelete(User user, com.bosskin.entity.StorageFile file) {
         return switch (file.getCategory()) {
             case StorageRegistry.DOCUMENT -> user.can("EMPLOYEE_DOCUMENT_EDIT")
                 && (user.getId() == null || deptScopeService.resolvedScopes(user.getId(), "EMPLOYEE_DOCUMENT_EDIT").isEmpty());
-            case HrmStorageCategoryResolver.KPI, HrmStorageCategoryResolver.WORKFLOW -> false;
+            case HrmStorageCategoryResolver.KPI, HrmStorageCategoryResolver.WORKFLOW, PunchPhotoService.CATEGORY -> false;
             default -> null;
         };
     }

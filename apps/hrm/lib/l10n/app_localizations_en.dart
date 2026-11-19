@@ -9305,4 +9305,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faceOnMismatchBlock => 'Block punch';
+
+  @override
+  String get faceCapture => 'Capture';
 }

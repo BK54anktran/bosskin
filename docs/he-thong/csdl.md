@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V90 – face required**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V91 – punch photo**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -94,6 +94,8 @@ Duy nhất: (code) · (domain) · (signup_email)
 | `face_match_threshold` | decimal(4,3) |  | 0.500 |  |
 | `face_on_mismatch` | varchar(10) |  | FLAG |  |
 | `face_required` | tinyint(1) |  | 0 |  |
+| `punch_photo_enabled` | tinyint(1) |  | 0 |  |
+| `punch_photo_days` | int |  | 90 |  |
 
 ### fcm_notification_logs
 
@@ -900,6 +902,8 @@ Duy nhất: (employee_id, date, slot_key)
 | `check_in_face_distance` | decimal(5,3) | có | ∅ |  |
 | `check_out_face_result` | varchar(12) | có | ∅ |  |
 | `check_out_face_distance` | decimal(5,3) | có | ∅ |  |
+| `check_in_photo_key` | varchar(255) | có | ∅ |  |
+| `check_out_photo_key` | varchar(255) | có | ∅ |  |
 
 ## Nghỉ phép
 

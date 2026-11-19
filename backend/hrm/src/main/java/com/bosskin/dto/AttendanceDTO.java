@@ -44,6 +44,9 @@ public class AttendanceDTO {
         /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
         private String checkInFaceResult;
         private String checkOutFaceResult;
+        /** V91: lượt chấm có ảnh chụp (xem bằng GET /face/photos/{id}); khoá tệp không bao giờ trả ra. */
+        private boolean checkInHasPhoto;
+        private boolean checkOutHasPhoto;
 
         public static Response fromSelf(Attendance a) {
             Response r = from(a);
@@ -82,6 +85,8 @@ public class AttendanceDTO {
                 .checkOutNote(a.getCheckOutNote())
                 .checkInFaceResult(a.getCheckInFaceResult())
                 .checkOutFaceResult(a.getCheckOutFaceResult())
+                .checkInHasPhoto(a.getCheckInPhotoKey() != null)
+                .checkOutHasPhoto(a.getCheckOutPhotoKey() != null)
                 .build();
         }
     }
@@ -159,6 +164,9 @@ public class AttendanceDTO {
         /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
         private String checkInFaceResult;
         private String checkOutFaceResult;
+        /** V91: lượt chấm có ảnh chụp (xem bằng GET /face/photos/{id}); khoá tệp không bao giờ trả ra. */
+        private boolean checkInHasPhoto;
+        private boolean checkOutHasPhoto;
         /** Toạ độ lúc nhân viên tự chấm vào / ra (null = chấm tay / không có vị trí). */
         private Double checkInLatitude;
         private Double checkInLongitude;
@@ -275,6 +283,9 @@ public class AttendanceDTO {
         /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
         private String checkInFaceResult;
         private String checkOutFaceResult;
+        /** V91: lượt chấm có ảnh chụp (xem bằng GET /face/photos/{id}); khoá tệp không bao giờ trả ra. */
+        private boolean checkInHasPhoto;
+        private boolean checkOutHasPhoto;
         /** Toạ độ lúc nhân viên tự chấm vào / ra (null = chấm tay / không có vị trí). */
         private Double checkInLatitude;
         private Double checkInLongitude;

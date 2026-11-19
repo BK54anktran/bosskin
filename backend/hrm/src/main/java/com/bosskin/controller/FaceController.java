@@ -68,5 +68,13 @@ public class FaceController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Link ký (5 phút) tới ảnh chụp lúc chấm công (V91). Cần FACE_MANAGE + xem được nhân viên đó. */
+    @GetMapping("/photos/{attendanceId}")
+    public com.bosskin.dto.StorageLinkDTO photo(@AuthenticationPrincipal User user, @PathVariable Long attendanceId,
+                                                @RequestParam(defaultValue = "in") String type) {
+        return punchPhotoService.link(user, attendanceId, !"out".equals(type));
+    }
+
     private final DeptScopeService deptScope;
+    private final com.bosskin.service.PunchPhotoService punchPhotoService;
 }

@@ -30,6 +30,11 @@ public class HrmStorageCategoryResolver implements StorageCategoryResolver {
                 .setParameter("keys", keys).getResultList();
             for (String k : found) out.put(k, s[1]);
         }
+        for (String col : new String[]{"check_in_photo_key", "check_out_photo_key"}) {
+            List<String> found = em.createNativeQuery("SELECT " + col + " FROM attendances WHERE " + col + " IN (:keys)")
+                .setParameter("keys", keys).getResultList();
+            for (String k : found) out.put(k, PunchPhotoService.CATEGORY);
+        }
         return out;
     }
 }
