@@ -15,9 +15,9 @@ class ModuleExtensionPointsTest {
     void sameValuesAsBefore() {
         assertThat(CompanyService.defaultEmployeePermissions()).containsExactlyInAnyOrder(
             "ATTENDANCE_VIEW", "ATTENDANCE_SELF", "LEAVE_VIEW", "LEAVE_REQUEST_CREATE", "SHIFT_REGISTRATION_SELF",
-            "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF");
+            "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "FACE_SELF");
         assertThat(CompanyFeatures.defaultSelfOnlyViewPermissions()).containsExactlyInAnyOrder("ATTENDANCE_VIEW", "LEAVE_VIEW");
-        assertThat(CompanyFeatures.noViewRequiredPermissions()).containsExactlyInAnyOrder("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF");
+        assertThat(CompanyFeatures.noViewRequiredPermissions()).containsExactlyInAnyOrder("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "FACE_SELF", "FACE_MANAGE");
         assertThat(User.notifCategories()).containsExactly("REQUEST_RESULT", "PAYROLL", "SHIFT_CHANGED", "SHIFT_REGISTRATION",
             "TEAM_APPROVAL", "CONTRACT_EXPIRING", "DOCUMENT_EXPIRING", "PROFILE_EDIT", "WORKFLOW", "PIECE");
     }
