@@ -13,6 +13,7 @@ import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import '../../../../data/models/attendance.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../../data/repositories/attendance_repository.dart';
+import '../../../../data/repositories/face_repository.dart';
 import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
 import '../../../../data/repositories/leave_repository.dart';
 import 'package:bosskin_core/core/utils/locale_utils.dart';
@@ -54,6 +55,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
   @override
   bool get wantKeepAlive => true;
   final _repo = AttendanceRepository();
+  final _faceRepo = FaceRepository();
   final _leaveRepo = LeaveRepository();
   final _settingRepo = CompanySettingRepository();
 
@@ -1009,7 +1011,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     ));
     // Check-in
     cells.add(PunchNoteOverlay(note: slot.checkInNote, latitude: slot.checkInLatitude, longitude: slot.checkInLongitude, locationLabel: s.checkIn,
-      forceShow: slot.overrideCheckIn != null || slot.checkInFaceResult != null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
+      forceShow: slot.overrideCheckIn != null || slot.checkInFaceResult != null, photo: slot.checkInHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: true) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
       lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
         shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkInSavedLocation, faceResult: slot.checkInFaceResult, isIn: true,
         shown: slot.checkIn, shownOffset: slot.checkInDayOffset, rounded: slot.checkInRounded, raw: slot.checkInRaw,
@@ -1023,7 +1025,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     )));
     // Check-out
     cells.add(PunchNoteOverlay(note: slot.checkOutNote, latitude: slot.checkOutLatitude, longitude: slot.checkOutLongitude, locationLabel: s.checkOut,
-      forceShow: slot.overrideCheckOut != null || slot.checkOutFaceResult != null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
+      forceShow: slot.overrideCheckOut != null || slot.checkOutFaceResult != null, photo: slot.checkOutHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: false) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
       lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
         shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkOutSavedLocation, faceResult: slot.checkOutFaceResult, isIn: false,
         shown: slot.checkOut, shownOffset: slot.checkOutDayOffset, rounded: slot.checkOutRounded, raw: slot.checkOutRaw,

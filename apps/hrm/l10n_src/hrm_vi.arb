@@ -4419,5 +4419,9 @@
   "faceSettingOnMismatch": "Khi khuôn mặt không khớp",
   "faceOnMismatchFlag": "Cho chấm công và gắn cờ",
   "faceOnMismatchBlock": "Chặn chấm công",
-  "faceCapture": "Chụp"
+  "faceCapture": "Chụp",
+  "faceSettingPhoto": "Lưu ảnh lúc chấm công bằng khuôn mặt",
+  "faceSettingPhotoDays": "Số ngày giữ ảnh chấm công",
+  "punchPhotoError": "Không tải được ảnh chấm công",
+  "punchPhotoView": "Xem ảnh chấm công"
 }

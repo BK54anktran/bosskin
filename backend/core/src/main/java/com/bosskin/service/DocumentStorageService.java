@@ -314,13 +314,20 @@ public class DocumentStorageService {
             throw new IllegalArgumentException("invalid storage key");
     }
 
+    /** Ảnh JPEG / PNG / WebP / GIF mở thẳng trong thẻ trình duyệt (không tải về); SVG và loại khác luôn tải về. */
+    public static boolean showInline(String contentType) {
+        if (contentType == null) return false;
+        String t = contentType.toLowerCase();
+        return t.equals("image/jpeg") || t.equals("image/png") || t.equals("image/webp") || t.equals("image/gif");
+    }
+
     /** Link ký tạm để xem / tải. */
     public StorageLinkDTO link(String key, String fileName, String contentType) {
         Instant expires = clock.instant().plus(ttl);
         if (mode == Mode.S3) {
             GetObjectRequest get = GetObjectRequest.builder().bucket(s3Props.getBucket()).key(key)
                 .responseContentType(contentType)
-                .responseContentDisposition("attachment; filename*=UTF-8''" + encode(fileName))
+                .responseContentDisposition((showInline(contentType) ? "inline" : "attachment") + "; filename*=UTF-8''" + encode(fileName))
                 .build();
             String url = presigner.presignGetObject(GetObjectPresignRequest.builder()
                 .signatureDuration(ttl).getObjectRequest(get).build()).url().toString();

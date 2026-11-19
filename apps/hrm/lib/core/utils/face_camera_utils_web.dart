@@ -17,6 +17,7 @@ extension type _Bridge._(JSObject _) implements JSObject {
   external JSPromise<JSAny?> start(web.HTMLVideoElement video);
   external void stop(web.HTMLVideoElement video);
   external JSPromise<JSString> detect(web.HTMLVideoElement video);
+  external JSString snapshot(web.HTMLVideoElement video);
 }
 
 int _viewSeq = 0;
@@ -75,6 +76,16 @@ class _WebFaceCamera implements FaceCameraController {
       return null;
     } finally {
       _busy = false;
+    }
+  }
+
+  @override
+  String? snapshot() {
+    try {
+      final s = _b.snapshot(_video).toDart;
+      return s.isEmpty ? null : s;
+    } catch (_) {
+      return null;
     }
   }
 

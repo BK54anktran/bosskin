@@ -109,6 +109,7 @@ The **Face** group on the General tab (shown when the system admin enables the f
 |---|---|
 | Face punch | On: employees enrol their face in *My profile* and the camera opens at Check-in / Check-out. Off by default |
 | Require face when punching | On: employees who have not enrolled cannot punch themselves. Let everyone enrol first, then turn it on |
+| Store a photo when punching by face | On: the photo taken when the employee presses Capture is stored in the private file store; managers with the face-management permission press the arrow next to the face result in the punch details to view it. Keep for 7 – 365 days (default 90); older photos are deleted automatically |
 | Match threshold | 0.30 – 0.80, lower is stricter (default 0.50) |
 | When the face does not match | *Allow and flag* or *Block punch*. The match / no-match result shows in the punch details under Attendance |
 

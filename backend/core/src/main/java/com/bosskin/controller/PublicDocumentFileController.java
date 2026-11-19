@@ -28,7 +28,8 @@ public class PublicDocumentFileController {
         return ResponseEntity.ok()
             .contentType(MediaType.parseMediaType(f.contentType()))
             .header(HttpHeaders.CONTENT_DISPOSITION,
-                ContentDisposition.attachment().filename(f.fileName(), StandardCharsets.UTF_8).build().toString())
+                (DocumentStorageService.showInline(f.contentType()) ? ContentDisposition.inline() : ContentDisposition.attachment())
+                    .filename(f.fileName(), StandardCharsets.UTF_8).build().toString())
             .header(HttpHeaders.CACHE_CONTROL, "no-store")
             .body(f.bytes());
     }
