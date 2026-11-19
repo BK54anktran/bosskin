@@ -1,0 +1,247 @@
+name: Deploy TestFlight
+
+# Build app Flutter iOS (apps/hrm), ký bằng chứng chỉ Apple Distribution + Provisioning Profile (App Store) lấy từ GitHub Secrets,
+# rồi đẩy tự động lên App Store Connect (TestFlight) bằng API Key. Hướng dẫn tạo secrets: docs/runbook.md mục "iOS / TestFlight".
+#
+# Secrets (Settings → Secrets and variables → Actions → Secrets):
+#   IOS_DISTRIBUTION_CERT_BASE64      chứng chỉ Apple Distribution xuất ra .p12, mã hoá base64
+#   IOS_DISTRIBUTION_CERT_PASSWORD    mật khẩu của tệp .p12
+#   IOS_PROVISIONING_PROFILE_BASE64   Provisioning Profile loại App Store (.mobileprovision) cho com.bosskin.app, mã hoá base64
+#   IOS_TEAM_ID                       Team ID (10 ký tự) của tài khoản Apple Developer
+#   APP_STORE_CONNECT_API_KEY_ID      Key ID của API Key App Store Connect
+#   APP_STORE_CONNECT_ISSUER_ID       Issuer ID (UUID) của App Store Connect
+#   APP_STORE_CONNECT_API_KEY_CONTENT nội dung tệp AuthKey_XXXX.p8 (dán nguyên văn, hoặc mã hoá base64)
+# Biến repo (Variables): API_HOST (địa chỉ API production, dùng chung với bản web), IOS_BUNDLE_ID (mặc định com.bosskin.app).
+#
+# Thiếu secret: push main → bỏ qua kèm cảnh báo (không làm đỏ CI); chạy tay → báo lỗi nêu rõ secret còn thiếu.
+# Số build = số lần chạy workflow (luôn tăng, TestFlight yêu cầu); tên phiên bản theo pubspec.
+on:
+  push:
+    branches: [main]
+    # Chỉ khi mã app / gói dùng chung đổi — thay đổi backend, tài liệu không sinh thêm bản TestFlight
+    paths:
+      - 'apps/hrm/**'
+      - 'packages/**'
+      - '.github/workflows/deploy_testflight.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Không huỷ lượt đang chạy: huỷ giữa chừng lúc upload có thể để lại bản dở trên App Store Connect
+concurrency:
+  group: deploy-testflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Kiểm tra đủ secrets
+        id: check
+        env:
+          IOS_DISTRIBUTION_CERT_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_BASE64 }}
+          IOS_DISTRIBUTION_CERT_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+        run: |
+          missing=""
+          if [ -z "${{ vars.API_HOST }}" ]; then missing=" vars.API_HOST"; fi
+          for n in IOS_DISTRIBUTION_CERT_BASE64 IOS_DISTRIBUTION_CERT_PASSWORD IOS_PROVISIONING_PROFILE_BASE64 IOS_TEAM_ID \
+                   APP_STORE_CONNECT_API_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_API_KEY_CONTENT; do
+            if [ -z "${!n}" ]; then missing="$missing $n"; fi
+          done
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::error::Thiếu secrets:$missing — xem docs/runbook.md mục iOS / TestFlight."
+              exit 1
+            fi
+            echo "::warning::Chưa cấu hình iOS TestFlight (thiếu:$missing) — bỏ qua lượt này."
+          fi
+
+  testflight:
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/hrm
+    env:
+      BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.bosskin.app' }}
+      KEYCHAIN_NAME: build-signing.keychain-db
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      # ── Code signing ──────────────────────────────────────────────────────────────────────────────
+      - name: Tạo Keychain tạm, nhập chứng chỉ Distribution (.p12)
+        env:
+          CERT_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/$KEYCHAIN_NAME"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+
+          # Keychain riêng của lượt build: không đụng keychain login của runner, bị xoá ở bước dọn dẹp
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"      # không tự khoá trong 6 giờ
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          CERT_PATH="$RUNNER_TEMP/distribution.p12"
+          echo -n "$CERT_BASE64" | base64 --decode > "$CERT_PATH"
+          security import "$CERT_PATH" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          # Cho codesign dùng khoá riêng mà không hỏi mật khẩu
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" >/dev/null
+          rm -f "$CERT_PATH"
+
+          # Đưa keychain tạm lên đầu danh sách tìm kiếm (giữ login keychain phía sau)
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+
+          echo "Danh tính ký trong keychain:"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+      - name: Cài Provisioning Profile (.mobileprovision)
+        env:
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          PROFILE_FILE="$RUNNER_TEMP/profile.mobileprovision"
+          echo -n "$PROFILE_BASE64" | base64 --decode > "$PROFILE_FILE"
+
+          # Đọc nội dung profile: tên, UUID, Team ID, bundle id để kiểm tra khớp với secrets / dự án
+          security cms -D -i "$PROFILE_FILE" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")"
+          PROFILE_TEAM="$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' "$RUNNER_TEMP/profile.plist")"
+          PROFILE_APPID="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")"
+          PROFILE_EXPIRES="$(/usr/libexec/PlistBuddy -c 'Print :ExpirationDate' "$RUNNER_TEMP/profile.plist")"
+
+          if [ "$PROFILE_TEAM" != "$TEAM_ID" ]; then
+            echo "::error::Team ID của profile ($PROFILE_TEAM) khác secret IOS_TEAM_ID."; exit 1
+          fi
+          case "$PROFILE_APPID" in
+            "$TEAM_ID.$BUNDLE_ID"|"$TEAM_ID.*") ;;
+            *) echo "::error::Profile cấp cho '$PROFILE_APPID', không khớp bundle id $BUNDLE_ID."; exit 1 ;;
+          esac
+          if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$RUNNER_TEMP/profile.plist" >/dev/null 2>&1; then
+            echo "::error::Đây là profile Development / Ad Hoc (có danh sách thiết bị). TestFlight cần profile loại App Store."; exit 1
+          fi
+          echo "Profile: $PROFILE_NAME ($PROFILE_UUID), hết hạn $PROFILE_EXPIRES"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_FILE" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          rm -f "$PROFILE_FILE"
+          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+          echo "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+
+      - name: Cấu hình Xcode dùng đúng Provisioning Profile và Team ID
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          # 1) Target Runner: ký thủ công (Manual) bằng profile + Team ID. Ghi vào Release.xcconfig (cũng là cấu hình gốc của Profile)
+          #    nên chỉ ảnh hưởng target Runner, không đụng các thư viện (Pods) — thư viện không nhận profile.
+          cat >> ios/Flutter/Release.xcconfig <<EOF
+
+          // ---- do deploy_testflight.yml thêm lúc build, không commit ----
+          CODE_SIGN_STYLE = Manual
+          DEVELOPMENT_TEAM = $TEAM_ID
+          PROVISIONING_PROFILE_SPECIFIER = $PROFILE_NAME
+          CODE_SIGN_IDENTITY = Apple Distribution
+          CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Distribution
+          EOF
+          # Bundle id nằm trong project.pbxproj (com.bosskin.app); đổi theo biến repo IOS_BUNDLE_ID nếu khác
+          if [ "$BUNDLE_ID" != "com.bosskin.app" ]; then
+            sed -i '' "s/com\.bosskin\.app/$BUNDLE_ID/g" ios/Runner.xcodeproj/project.pbxproj
+          fi
+
+          # 2) ExportOptions.plist: điền Team ID, bundle id và tên profile
+          PLIST=ios/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Set :teamID $TEAM_ID" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :provisioningProfiles" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles dict" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:$BUNDLE_ID string $PROFILE_NAME" "$PLIST"
+          plutil -lint "$PLIST"
+          echo "--- Release.xcconfig"; cat ios/Flutter/Release.xcconfig
+
+      - name: Icon ứng dụng không được có kênh alpha (App Store Connect từ chối)
+        run: |
+          ICON="$(find ios/Runner/Assets.xcassets/AppIcon.appiconset -name 'Icon-App-1024x1024@1x.png' | head -1)"
+          if [ -n "$ICON" ] && [ "$(sips -g hasAlpha "$ICON" | awk '/hasAlpha/ {print $2}')" = "yes" ]; then
+            echo "Icon 1024 có alpha — bỏ kênh alpha"
+            sips -s format jpeg "$ICON" --out "$RUNNER_TEMP/icon.jpg" >/dev/null
+            sips -s format png "$RUNNER_TEMP/icon.jpg" --out "$ICON" >/dev/null
+          fi
+
+      # ── Build ─────────────────────────────────────────────────────────────────────────────────────
+      - name: Build IPA (flutter build ipa --release)
+        run: |
+          flutter build ipa --release \
+            --export-options-plist=ios/ExportOptions.plist \
+            --dart-define=API_HOST=${{ vars.API_HOST }} \
+            --build-number=${{ github.run_number }}
+          ls -la build/ios/ipa
+
+      - name: Lưu IPA làm artifact (giữ 7 ngày, để cài / kiểm tra lại)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bosskin-ios-${{ github.run_number }}
+          path: apps/hrm/build/ios/ipa/*.ipa
+          retention-days: 7
+
+      # ── Upload lên App Store Connect ──────────────────────────────────────────────────────────────
+      - name: Upload lên TestFlight (xcrun altool, API Key)
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+        run: |
+          set -euo pipefail
+          # altool tìm khoá ở ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8
+          KEY_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$KEY_DIR"
+          KEY_FILE="$KEY_DIR/AuthKey_${API_KEY_ID}.p8"
+          case "$API_KEY_CONTENT" in
+            *"BEGIN PRIVATE KEY"*) printf '%s\n' "$API_KEY_CONTENT" > "$KEY_FILE" ;;
+            *) echo -n "$API_KEY_CONTENT" | base64 --decode > "$KEY_FILE" ;;
+          esac
+          chmod 600 "$KEY_FILE"
+
+          IPA="$(ls build/ios/ipa/*.ipa | head -1)"
+          echo "Upload: $IPA"
+          xcrun altool --upload-app --type ios --file "$IPA" \
+            --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID" --verbose
+
+      # ── Dọn dẹp (luôn chạy, kể cả khi lỗi) ───────────────────────────────────────────────────────
+      - name: Xoá keychain, profile và khoá API
+        if: always()
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+        run: |
+          if [ -n "${KEYCHAIN_PATH:-}" ]; then security delete-keychain "$KEYCHAIN_PATH" || true; fi
+          if [ -n "${PROFILE_UUID:-}" ]; then rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"; fi
+          rm -f "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
