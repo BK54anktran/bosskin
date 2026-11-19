@@ -53,6 +53,7 @@ public class EmployeeService {
     private final WorkShiftService workShiftService;
     private final DepartmentService departmentService;
     private final com.bosskin.audit.AuditService audit;
+    private final FaceService faceService;
 
     public PageResponse<EmployeeDTO.Response> findAll(
         Long companyId, Long userId, int page, int size, String search,
@@ -310,6 +311,7 @@ public class EmployeeService {
         e.setLeaveDate(last);
         employeeRepository.save(e);
         employeeRepository.clearManager(e.getId());
+        faceService.deleteOnResign(e);
         lockAccount(e.getId());
         workShiftService.removeAssignmentsAfter(companyId, e.getId(), last);
         return toResponse(e);

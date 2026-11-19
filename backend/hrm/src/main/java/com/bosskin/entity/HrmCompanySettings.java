@@ -65,6 +65,18 @@ public class HrmCompanySettings {
     @Column(name = "punch_note_enabled", nullable = false)
     private boolean punchNoteEnabled = true;
 
+    /** V89: chấm công bằng khuôn mặt (mặc định tắt). */
+    @Column(name = "face_punch_enabled", nullable = false)
+    private boolean facePunchEnabled = false;
+
+    /** V89: khoảng cách Euclid tối đa coi là khớp (0,30–0,80). */
+    @Column(name = "face_match_threshold", nullable = false, precision = 4, scale = 3)
+    private java.math.BigDecimal faceMatchThreshold = new java.math.BigDecimal("0.500");
+
+    /** V89: FLAG = cho chấm nhưng gắn cờ; BLOCK = chặn. */
+    @Column(name = "face_on_mismatch", nullable = false, length = 10)
+    private String faceOnMismatch = "FLAG";
+
     /** V34: quá số phút này từ lúc chấm vào không theo ca thì không chấm ra được nữa (NULL = 24 giờ). */
     @Column(name = "no_shift_max_session_minutes")
     private Integer noShiftMaxSessionMinutes;

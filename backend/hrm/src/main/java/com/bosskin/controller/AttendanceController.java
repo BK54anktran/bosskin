@@ -79,6 +79,7 @@ public class AttendanceController {
     private final AttendanceExcelService attendanceExcelService;
     private final AttendanceCalculationService calc;
     private final com.bosskin.service.WorkLocationService workLocationService;
+    private final com.bosskin.service.FaceService faceService;
     private final com.bosskin.service.TimeBandService timeBandService;
     private final java.time.Clock clock;
     private final org.springframework.transaction.PlatformTransactionManager transactionManager;
@@ -531,6 +532,8 @@ public class AttendanceController {
             .workLocationLongitude(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getLongitude() : null)
             .checkInNote(att == null ? null : att.getCheckInNote())
             .checkOutNote(att == null ? null : att.getCheckOutNote())
+            .checkInFaceResult(att == null ? null : att.getCheckInFaceResult())
+            .checkOutFaceResult(att == null ? null : att.getCheckOutFaceResult())
             .checkInLatitude(att == null ? null : att.getCheckInLatitude())
             .checkInLongitude(att == null ? null : att.getCheckInLongitude())
             .checkOutLatitude(att == null ? null : att.getCheckOutLatitude())
@@ -692,6 +695,8 @@ public class AttendanceController {
             .workLocationLongitude(assignment != null && assignment.getWorkLocation() != null ? assignment.getWorkLocation().getLongitude() : null)
             .checkInNote(att == null ? null : att.getCheckInNote())
             .checkOutNote(att == null ? null : att.getCheckOutNote())
+            .checkInFaceResult(att == null ? null : att.getCheckInFaceResult())
+            .checkOutFaceResult(att == null ? null : att.getCheckOutFaceResult())
             .checkInLatitude(att == null ? null : att.getCheckInLatitude())
             .checkInLongitude(att == null ? null : att.getCheckInLongitude())
             .checkOutLatitude(att == null ? null : att.getCheckOutLatitude())
@@ -1554,6 +1559,23 @@ public class AttendanceController {
         return t;
     }
 
+    /** Vector khuôn mặt trình duyệt gửi kèm (V89); null khi không có hoặc không phải mảng số. Độ dài / giá trị do FaceMatcher kiểm. */
+    private static double[] embeddingOrNull(Map<String, Object> body) {
+        Object v = body == null ? null : body.get("faceEmbedding");
+        if (!(v instanceof java.util.List<?> l)) return null;
+        double[] out = new double[l.size()];
+        for (int i = 0; i < out.length; i++) {
+            if (!(l.get(i) instanceof Number n)) return new double[0];
+            out[i] = n.doubleValue();
+        }
+        return out;
+    }
+
+    private static String stringOrNull(Map<String, Object> body, String key) {
+        Object v = body == null ? null : body.get(key);
+        return v == null ? null : v.toString();
+    }
+
     @Transactional
     @PostMapping("/self/check-in")
     public ResponseEntity<AttendanceDTO.SelfTodayResponse> selfCheckIn(
@@ -1573,6 +1595,11 @@ public class AttendanceController {
         validateGpsSignal(employee, target.shiftAssignment(), body);
         requireBoundDevice(employee, deviceId);
         validateCheckInLocation(employee, target.shiftAssignment(), lat, lng);
+        var faceIn = faceService.check(employee, embeddingOrNull(body), stringOrNull(body, "faceModelVersion"));
+        if (faceIn != null) {
+            target.attendance().setCheckInFaceResult(faceIn.result().name());
+            target.attendance().setCheckInFaceDistance(faceIn.distance() == null ? null : java.math.BigDecimal.valueOf(faceIn.distance()));
+        }
         target.attendance().setCheckIn(now);
         target.attendance().setStatus(status);
         target.attendance().setCheckInLatitude(lat);
@@ -1604,6 +1631,11 @@ public class AttendanceController {
         validateGpsSignal(employee, target.shiftAssignment(), body);
         requireBoundDevice(employee, deviceId);
         validateCheckInLocation(employee, target.shiftAssignment(), lat, lng);
+        var faceOut = faceService.check(employee, embeddingOrNull(body), stringOrNull(body, "faceModelVersion"));
+        if (faceOut != null) {
+            target.attendance().setCheckOutFaceResult(faceOut.result().name());
+            target.attendance().setCheckOutFaceDistance(faceOut.distance() == null ? null : java.math.BigDecimal.valueOf(faceOut.distance()));
+        }
         target.attendance().setCheckOut(checkOut);
         target.attendance().setCheckOutLatitude(lat);
         target.attendance().setCheckOutLongitude(lng);

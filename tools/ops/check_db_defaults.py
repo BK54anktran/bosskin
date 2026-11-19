@@ -20,7 +20,7 @@ FIELD = re.compile(r'@Column\(name = "(\w+)"([^)]*)\)\s*private ([\w<>.]+) (\w+)
 def norm(v):
     if v is None:
         return 'NULL'
-    v = str(v).strip().strip("'")
+    v = str(v).strip().strip("'\"")
     v = {'true': '1', 'false': '0'}.get(v, v)
     v = re.sub(r'new java\.math\.BigDecimal\("([\d.]+)"\)', r'\1', v)
     v = re.sub(r'BigDecimal\.valueOf\((\d+)\)', r'\1', v)

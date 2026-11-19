@@ -41,6 +41,9 @@ public class AttendanceDTO {
         /** Ghi chú lúc chấm vào / ra (V37). */
         private String checkInNote;
         private String checkOutNote;
+        /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
+        private String checkInFaceResult;
+        private String checkOutFaceResult;
 
         public static Response fromSelf(Attendance a) {
             Response r = from(a);
@@ -77,6 +80,8 @@ public class AttendanceDTO {
                 .approved(a.isApproved())
                 .checkInNote(a.getCheckInNote())
                 .checkOutNote(a.getCheckOutNote())
+                .checkInFaceResult(a.getCheckInFaceResult())
+                .checkOutFaceResult(a.getCheckOutFaceResult())
                 .build();
         }
     }
@@ -151,6 +156,9 @@ public class AttendanceDTO {
         /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
         private String checkInNote;
         private String checkOutNote;
+        /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
+        private String checkInFaceResult;
+        private String checkOutFaceResult;
         /** Toạ độ lúc nhân viên tự chấm vào / ra (null = chấm tay / không có vị trí). */
         private Double checkInLatitude;
         private Double checkInLongitude;
@@ -264,6 +272,9 @@ public class AttendanceDTO {
         /** Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37). */
         private String checkInNote;
         private String checkOutNote;
+        /** Kết quả so khớp khuôn mặt (V89): MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng. */
+        private String checkInFaceResult;
+        private String checkOutFaceResult;
         /** Toạ độ lúc nhân viên tự chấm vào / ra (null = chấm tay / không có vị trí). */
         private Double checkInLatitude;
         private Double checkInLongitude;

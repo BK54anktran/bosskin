@@ -36,6 +36,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(ATT_NOSHIFT, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SELF),
         f(ATT_REQUEST, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SHEET),
         f(TIMECLOCK, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SHEET),
+        f(FACE_PUNCH, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SELF),
         f(SHIFT_BASIC, "SHIFT", CompanyModules.SHIFT),
         f(SHIFT_ADVANCED, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_ROTATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
@@ -90,6 +91,7 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/attendances/self/**", ATT_SELF),
         FeatureRoutes.any("/api/v1/attendance-requests/**", ATT_REQUEST),
         FeatureRoutes.any("/api/v1/timeclock/**", TIMECLOCK),
+        FeatureRoutes.any("/api/v1/face/**", FACE_PUNCH),
         FeatureRoutes.any("/api/v1/attendance-periods/**", ATT_SHEET),
         FeatureRoutes.any("/api/v1/attendances/**", ATT_SHEET),
         FeatureRoutes.any("/api/v1/employees/*/locations/**", ATT_GEOFENCE),
@@ -175,6 +177,7 @@ public class HrmFeatureModule implements FeatureModule {
         if (code.startsWith("PIECE_")) return PIECE;
         if (code.startsWith("TIME_BAND_")) return TIME_BAND;
         if (code.startsWith("TIMECLOCK_")) return TIMECLOCK;
+        if (code.startsWith("FACE_")) return FACE_PUNCH;
         if (code.startsWith("STORAGE_")) return FILE_STORAGE;
         if (code.equals("SHIFT_SWAP_APPROVE")) return SHIFT_SWAP;
         if (code.equals("ATTENDANCE_REQUEST_APPROVE")) return ATT_REQUEST;
@@ -284,14 +287,14 @@ public class HrmFeatureModule implements FeatureModule {
     @Override
     public Set<String> defaultEmployeePermissions() {
         return Set.of("ATTENDANCE_VIEW", "ATTENDANCE_SELF", "LEAVE_VIEW", "LEAVE_REQUEST_CREATE", "SHIFT_REGISTRATION_SELF",
-            "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF");
+            "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "FACE_SELF");
     }
 
     @Override
     public Set<String> defaultSelfOnlyViewPermissions() { return Set.of("ATTENDANCE_VIEW", "LEAVE_VIEW"); }
 
     @Override
-    public Set<String> noViewRequiredPermissions() { return Set.of("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF"); }
+    public Set<String> noViewRequiredPermissions() { return Set.of("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "FACE_SELF", "FACE_MANAGE"); }
 
     @Override
     public List<String> notificationCategories() {

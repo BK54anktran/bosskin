@@ -14,6 +14,9 @@ app:
   security:
     # Test nghiệp vụ đăng nhập system admin không cần 2FA; luồng 2FA có test riêng (TwoFactorTest)
     require-sysadmin-2fa: false
+  face:
+    # Khoá riêng mã hoá mẫu khuôn mặt (chỉ dùng cho test)
+    secret: test-only-face-secret-0123456789-abcdefghijklmnop
   jwt:
     # Chỉ dùng cho test
     secret: test-only-jwt-secret-0123456789-abcdefghijklmnopqrstuvwxyz
