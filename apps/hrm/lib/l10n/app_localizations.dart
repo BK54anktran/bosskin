@@ -17242,6 +17242,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm IP hiện tại'**
   String get ipAddCurrent;
+
+  /// No description provided for @featureAttIp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra IP mạng'**
+  String get featureAttIp;
 }
 
 class _AppLocalizationsDelegate

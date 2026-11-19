@@ -9344,4 +9344,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ipAddCurrent => 'Add current IP';
+
+  @override
+  String get featureAttIp => 'Network IP check';
 }

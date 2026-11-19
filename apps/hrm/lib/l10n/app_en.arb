@@ -4565,5 +4565,6 @@
   "punchDetailIpOutside": "outside company network",
   "ipCheckEnabled": "Check network IP on check-in (flag only)",
   "allowedIpsLabel": "Allowed network IPs (one per line)",
-  "ipAddCurrent": "Add current IP"
+  "ipAddCurrent": "Add current IP",
+  "featureAttIp": "Network IP check"
 }

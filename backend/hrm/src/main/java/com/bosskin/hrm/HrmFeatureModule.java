@@ -37,6 +37,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(ATT_REQUEST, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SHEET),
         f(TIMECLOCK, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SHEET),
         f(FACE_PUNCH, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SELF),
+        f(ATT_IP, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SELF),
         f(SHIFT_BASIC, "SHIFT", CompanyModules.SHIFT),
         f(SHIFT_ADVANCED, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_ROTATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
@@ -88,6 +89,7 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/attendances/**/timesheet-pdf-link", PDF_EXPORT),
         // Chấm công
         FeatureRoutes.any("/api/v1/attendances/recalculate-bands", TIME_BAND),
+        FeatureRoutes.any("/api/v1/attendances/my-ip", ATT_IP),
         FeatureRoutes.any("/api/v1/attendances/self/**", ATT_SELF),
         FeatureRoutes.any("/api/v1/attendance-requests/**", ATT_REQUEST),
         FeatureRoutes.any("/api/v1/timeclock/**", TIMECLOCK),
