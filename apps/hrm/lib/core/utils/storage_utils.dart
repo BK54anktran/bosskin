@@ -8,6 +8,8 @@ String storageCategoryLabel(AppLocalizations s, String category) => switch (cate
       'WORKFLOW' => s.storageCategoryWorkflow,
       'EXCEL_HISTORY' => s.storageCategoryExcelHistory,
       'UPLOAD' => s.storageCategoryUpload,
+      'AVATAR' => s.storageCategoryAvatar,
+      'ATT_PHOTO' => s.storageCategoryAttPhoto,
       'FOLDER' => s.storageMyFiles,
       _ => s.storageCategoryOther,
     };

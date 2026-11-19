@@ -15863,6 +15863,18 @@ abstract class AppLocalizations {
   /// **'Ảnh & tệp tải lên'**
   String get storageCategoryUpload;
 
+  /// No description provided for @storageCategoryAvatar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đại diện'**
+  String get storageCategoryAvatar;
+
+  /// No description provided for @storageCategoryAttPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh chấm công'**
+  String get storageCategoryAttPhoto;
+
   /// No description provided for @storageCategoryOther.
   ///
   /// In vi, this message translates to:
