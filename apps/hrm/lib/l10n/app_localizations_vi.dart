@@ -7868,6 +7868,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thực thi lại hành động đơn quy trình';
 
   @override
+  String get featureFacePunch => 'Chấm công bằng khuôn mặt';
+
+  @override
   String get featureTimeclock => 'Máy chấm công';
 
   @override

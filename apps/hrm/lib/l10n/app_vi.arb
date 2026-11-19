@@ -3805,6 +3805,7 @@
   "auditActWorkflowActionDone": "Thực thi hành động đơn quy trình",
   "auditActWorkflowActionFailed": "Hành động đơn quy trình lỗi",
   "auditActWorkflowActionRetry": "Thực thi lại hành động đơn quy trình",
+  "featureFacePunch": "Chấm công bằng khuôn mặt",
   "featureTimeclock": "Máy chấm công",
   "permModuleTimeclock": "Máy chấm công",
   "permUiTimeclockView": "Xem máy chấm công và lượt quẹt",

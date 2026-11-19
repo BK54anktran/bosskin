@@ -3615,6 +3615,7 @@
   "auditActWorkflowActionDone": "Workflow action executed",
   "auditActWorkflowActionFailed": "Workflow action failed",
   "auditActWorkflowActionRetry": "Workflow action retried",
+  "featureFacePunch": "Face punch",
   "featureTimeclock": "Time clock devices",
   "permModuleTimeclock": "Time clocks",
   "permUiTimeclockView": "View time clocks and punches",
