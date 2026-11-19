@@ -99,3 +99,16 @@ Lần đầu bạn thêm / sửa / xoá một ngày của năm nào, mẫu năm 
 - **Xóa dữ liệu mẫu**: xóa nhân viên mẫu và mọi thứ gắn với họ. Hộp xác nhận cho biết số dòng sẽ xóa. Dữ liệu bạn tự nhập được giữ nguyên; phòng ban, ca… mẫu mà bạn đã dùng hoặc đã sửa cũng được giữ lại.
 
 Nhân viên mẫu có tài khoản bị khóa, không đăng nhập được.
+
+## Khuôn mặt (chấm công)
+
+Nhóm **Khuôn mặt** ở tab Chung (hiện khi system admin bật tính năng cho công ty):
+
+| Mục | Ý nghĩa |
+|---|---|
+| Chấm công bằng khuôn mặt | Bật: nhân viên đăng ký khuôn mặt ở *Thông tin cá nhân*, camera mở khi Check-in / Check-out. Mặc định tắt |
+| Bắt buộc dùng khuôn mặt khi chấm công | Bật: chưa đăng ký thì không tự chấm công được. Nên để nhân viên đăng ký xong rồi mới bật |
+| Ngưỡng khớp | 0,30 – 0,80, càng nhỏ càng chặt (mặc định 0,50) |
+| Khi khuôn mặt không khớp | *Cho chấm công và gắn cờ* hoặc *Chặn chấm công*. Kết quả khớp / không khớp hiện trong chi tiết lượt chấm ở Chấm công |
+
+Mẫu khuôn mặt là dữ liệu sinh trắc học: lưu mã hoá, chỉ lưu khi nhân viên đồng ý, tự xoá khi nhân viên nghỉ việc.

@@ -55,3 +55,9 @@ Dùng khi quên chấm, chấm sai giờ hoặc cần đăng ký làm thêm gi�
 Yêu cầu nằm ở tab **Chờ duyệt** cho tới khi quản lý duyệt. Khi được duyệt, giờ trong bảng công đổi theo yêu cầu.
 
 > **Lưu ý:** Kỳ công đã **khoá** thì không gửi được yêu cầu cho ngày trong kỳ đó — liên hệ nhân sự.
+
+## Chấm công bằng khuôn mặt
+
+Khi công ty bật **Chấm công bằng khuôn mặt**, vào **Thông tin cá nhân → Khuôn mặt chấm công** và bấm **Đăng ký khuôn mặt** một lần: cho phép trình duyệt dùng camera, nhìn thẳng vào camera, tích ô đồng ý rồi bấm **Đăng ký**. Chỉ dùng được trên trình duyệt web.
+
+Sau đó mỗi lần bấm **Check-in** / **Check-out**, camera mở và tự nhận diện, bạn không phải bấm chụp. Ảnh không được lưu, trình duyệt chỉ gửi mã đặc trưng của khuôn mặt. Nếu khuôn mặt không khớp, công ty có thể chỉ gắn cờ để quản lý xem lại hoặc chặn chấm công. Nếu công ty bắt buộc dùng khuôn mặt mà bạn chưa đăng ký, app sẽ nhắc đăng ký trước. Bấm **Xoá mẫu** để xoá khuôn mặt đã đăng ký.

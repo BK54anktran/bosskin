@@ -33,6 +33,9 @@ class Attendance {
   /// Ghi chú nhân viên nhập lúc chấm vào / ra (V37).
   final String? checkInNote;
   final String? checkOutNote;
+  /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
+  final String? checkInFaceResult;
+  final String? checkOutFaceResult;
   /// V81: tên địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào).
   final String? checkInSavedLocation;
   final String? checkOutSavedLocation;
@@ -60,6 +63,8 @@ class Attendance {
     this.checkOutLongitude,
     this.checkInNote,
     this.checkOutNote,
+    this.checkInFaceResult,
+    this.checkOutFaceResult,
     this.checkInSavedLocation,
     this.checkOutSavedLocation,
   });
@@ -92,6 +97,8 @@ class Attendance {
         checkOutLongitude: (j['checkOutLongitude'] as num?)?.toDouble(),
         checkInNote: j['checkInNote'] as String?,
         checkOutNote: j['checkOutNote'] as String?,
+        checkInFaceResult: j['checkInFaceResult'] as String?,
+        checkOutFaceResult: j['checkOutFaceResult'] as String?,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
         checkOutSavedLocation: j['checkOutSavedLocationName'] as String?,
       );
@@ -124,6 +131,9 @@ class TimesheetRow {
   /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
   final String? checkInNote;
   final String? checkOutNote;
+  /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
+  final String? checkInFaceResult;
+  final String? checkOutFaceResult;
   /// V81: tên địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào).
   final String? checkInSavedLocation;
   final String? checkOutSavedLocation;
@@ -209,6 +219,8 @@ class TimesheetRow {
     this.workLocationLongitude,
     this.checkInNote,
     this.checkOutNote,
+    this.checkInFaceResult,
+    this.checkOutFaceResult,
     this.checkInSavedLocation,
     this.checkOutSavedLocation,
     this.checkInLatitude,
@@ -281,6 +293,8 @@ class TimesheetRow {
         workLocationLongitude: (j['workLocationLongitude'] as num?)?.toDouble(),
         checkInNote: j['checkInNote'] as String?,
         checkOutNote: j['checkOutNote'] as String?,
+        checkInFaceResult: j['checkInFaceResult'] as String?,
+        checkOutFaceResult: j['checkOutFaceResult'] as String?,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
         checkOutSavedLocation: j['checkOutSavedLocationName'] as String?,
         checkInLatitude: (j['checkInLatitude'] as num?)?.toDouble(),
@@ -367,6 +381,9 @@ class DayViewRow {
   /// Ghi chú nhân viên nhập lúc tự chấm vào / ra (V37).
   final String? checkInNote;
   final String? checkOutNote;
+  /// V89: kết quả so khớp khuôn mặt: MATCH | MISMATCH | NO_TEMPLATE; null = không áp dụng.
+  final String? checkInFaceResult;
+  final String? checkOutFaceResult;
   /// V81: tên địa điểm đã lưu mà vị trí lúc tự chấm vào / ra nằm trong bán kính (null = không rơi vào địa điểm nào).
   final String? checkInSavedLocation;
   final String? checkOutSavedLocation;
@@ -461,6 +478,8 @@ class DayViewRow {
     this.workLocationLongitude,
     this.checkInNote,
     this.checkOutNote,
+    this.checkInFaceResult,
+    this.checkOutFaceResult,
     this.checkInSavedLocation,
     this.checkOutSavedLocation,
     this.checkInLatitude,
@@ -541,6 +560,8 @@ class DayViewRow {
         workLocationLongitude: (j['workLocationLongitude'] as num?)?.toDouble(),
         checkInNote: j['checkInNote'] as String?,
         checkOutNote: j['checkOutNote'] as String?,
+        checkInFaceResult: j['checkInFaceResult'] as String?,
+        checkOutFaceResult: j['checkOutFaceResult'] as String?,
         checkInSavedLocation: j['checkInSavedLocationName'] as String?,
         checkOutSavedLocation: j['checkOutSavedLocationName'] as String?,
         checkInLatitude: (j['checkInLatitude'] as num?)?.toDouble(),

@@ -16,6 +16,7 @@ List<(String, String)> punchDetailLines(
   String? shiftEnd,
   String? workLocation,
   String? savedLocation,
+  String? faceResult,
   required bool isIn,
   String? shown,
   int shownOffset = 0,
@@ -41,6 +42,11 @@ List<(String, String)> punchDetailLines(
   }
   if (has(workLocation)) out.add((s.workLocationLabel, workLocation!));
   if (has(savedLocation)) out.add((s.punchDetailSavedLocation, savedLocation!));
+  if (has(faceResult)) out.add((s.faceResultLabel, switch (faceResult) {
+    'MATCH' => s.faceResultMatch,
+    'MISMATCH' => s.faceResultMismatch,
+    _ => s.faceResultNoTemplate,
+  }));
   if (has(shown)) out.add((isIn ? s.checkInTime : s.checkOutTime, t(shown!, shownOffset)));
   if (rounded && has(raw)) out.add((s.punchDetailRaw, raw!));
   if (has(override)) out.add((s.punchDetailManual, t(override!, overrideOffset)));
