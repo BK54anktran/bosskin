@@ -23,6 +23,8 @@ public class StorageRegistry {
     /** Mã loại tệp dùng chung; module có loại riêng tự khai báo mã (vd. nhân sự: {@code HrmStorageCategoryResolver}). Thêm loại mới → thêm nhãn ở màn Lưu trữ (FE) + {@code messages}. */
     public static final String DOCUMENT = "DOCUMENT", EXCEL_HISTORY = "EXCEL_HISTORY",
         UPLOAD = "UPLOAD", OTHER = "OTHER",
+        /** Ảnh đại diện: tệp tải lên qua {@code /upload/image?folder=avatars} (khoá {@code company-<id>/avatars/…}). */
+        AVATAR = "AVATAR",
         /** Tệp người dùng tải lên thư mục tự tạo ("File của công ty"). */
         FOLDER = "FOLDER";
 

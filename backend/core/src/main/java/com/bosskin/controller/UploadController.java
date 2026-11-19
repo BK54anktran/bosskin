@@ -25,7 +25,8 @@ public class UploadController {
             @RequestParam MultipartFile file,
             @RequestParam(defaultValue = "images") String folder) {
         String url = s3Service.uploadImage(file, companyFolder(user, folder));
-        register(user, url, file);
+        register(user, url, file, "avatars".equals(folder == null ? "" : folder.trim().toLowerCase())
+            ? com.bosskin.service.StorageRegistry.AVATAR : com.bosskin.service.StorageRegistry.UPLOAD);
         return ResponseEntity.ok(Map.of("url", url));
     }
 
@@ -36,16 +37,23 @@ public class UploadController {
             @RequestParam MultipartFile file,
             @RequestParam(defaultValue = "documents") String folder) {
         String url = s3Service.uploadDocument(file, companyFolder(user, folder));
-        register(user, url, file);
+        register(user, url, file, com.bosskin.service.StorageRegistry.UPLOAD);
         return ResponseEntity.ok(Map.of("url", url));
     }
 
     /** Ghi sổ tệp lưu trữ (kích thước) cho tệp vừa tải lên; lỗi ghi sổ không làm hỏng việc tải lên. */
-    private void register(User user, String url, MultipartFile file) {
+    private void register(User user, String url, MultipartFile file, String category) {
         try {
-            registry.record(user.getCompanyId(), s3Service.keyFromUrl(url), com.bosskin.service.StorageRegistry.UPLOAD,
-                file.getSize(), file.getOriginalFilename(), file.getContentType(), user.getId());
+            registry.record(user.getCompanyId(), s3Service.keyFromUrl(url), category,
+                file.getSize(), displayName(user, file, category), file.getContentType(), user.getId());
         } catch (RuntimeException ignored) { }
+    }
+
+    /** Ảnh đại diện đặt tên theo quy ước {@link com.bosskin.service.StorageNames}; tệp tải lên khác giữ tên gốc. */
+    private static String displayName(User user, MultipartFile file, String category) {
+        if (!com.bosskin.service.StorageRegistry.AVATAR.equals(category)) return file.getOriginalFilename();
+        return com.bosskin.service.StorageNames.build("avatar", user.getId() == null ? "admin" : String.valueOf(user.getId()),
+            com.bosskin.core.CompanyZone.now(), null, com.bosskin.service.StorageNames.extOf(file.getOriginalFilename(), "jpg"));
     }
 
     /**

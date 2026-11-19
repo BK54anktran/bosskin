@@ -123,6 +123,10 @@ public class StorageScanService {
                 boolean changed = false;
                 if (f.getSizeBytes() != e.size()) { f.setSizeBytes(e.size()); changed = true; c[1]++; }
                 if (f.getDeletedAt() != null) { f.setDeletedAt(null); changed = true; }
+                if (isAvatarKey(e.key()) && (StorageRegistry.UPLOAD.equals(f.getCategory()) || StorageRegistry.OTHER.equals(f.getCategory()))) {
+                    f.setCategory(StorageRegistry.AVATAR);   // avatar ghi sổ trước khi có loại riêng
+                    changed = true;
+                }
                 if (changed) repo.save(f);
                 continue;
             }
@@ -133,10 +137,16 @@ public class StorageScanService {
             }
             if (companyId == null || (!known.contains(companyId) && (unknown.contains(companyId) || !exists(companyId, known, unknown)))) { c[3]++; continue; }
             String cat = cats.getOrDefault(e.key(), prefix.startsWith("excel-history") ? StorageRegistry.EXCEL_HISTORY
+                : isAvatarKey(e.key()) ? StorageRegistry.AVATAR
                 : prefix.startsWith("company-") ? StorageRegistry.UPLOAD : StorageRegistry.OTHER);
             repo.save(StorageFile.builder().companyId(companyId).storageKey(e.key()).category(cat).sizeBytes(e.size()).createdAt(now).build());
             c[0]++;
         }
+    }
+
+    /** Khoá tệp ảnh đại diện: {@code company-<id>/avatars/…} (thư mục do {@code UploadController} đặt). */
+    static boolean isAvatarKey(String key) {
+        return key != null && key.startsWith("company-") && key.contains("/avatars/");
     }
 
     private boolean exists(Long companyId, Set<Long> known, Set<Long> unknown) {
