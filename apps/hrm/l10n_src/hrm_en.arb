@@ -997,6 +997,7 @@
   "dashboardRisksMissingCheckout": "Missing Checkout",
   "dashboardRisksProbationEnding": "Probation Ending",
   "dashboardRisksNoSalaryGrade": "No Salary Config",
+  "dashboardRisksNoContract": "No Contract",
   "dashboardRisksNoWarnings": "No active warnings",
   "dashboardRisksTimeThisMonth": "{n}× this month",
   "@dashboardRisksTimeThisMonth": {

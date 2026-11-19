@@ -167,6 +167,13 @@ class ContractTest extends IntegrationTest {
         assertThat(probation.get(0).path("employeeId").asLong()).isEqualTo(c.emp(6).id());
         assertThat(probation.get(0).path("daysLeft").asInt()).isEqualTo(20);
         assertThat(probation.get(0).path("probationEnd").asText()).isEqualTo("2026-10-30");
+
+        // "Chưa có hợp đồng": nhân viên đang làm không có hợp đồng ACTIVE (6–9 đã có; còn lại thì chưa)
+        JsonNode noContract = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body().path("noContract");
+        java.util.Set<Long> flagged = new java.util.HashSet<>();
+        for (JsonNode n : noContract) flagged.add(n.path("employeeId").asLong());
+        assertThat(flagged).doesNotContain(c.emp(6).id(), c.emp(7).id(), c.emp(8).id(), c.emp(9).id());
+        assertThat(flagged).contains(c.emp(1).id());
     }
 
     @Test

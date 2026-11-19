@@ -170,6 +170,8 @@ public class DashboardDTO {
         private List<MissingCheckoutRisk> missingCheckout;
         private List<ProbationEndingRisk> probationEnding;
         private List<NoSalaryGradeRisk> noSalaryGrade;
+        /** Nhân viên đang làm chưa có hợp đồng hiệu lực (chỉ khi có CONTRACT_VIEW). */
+        private List<NoContractRisk> noContract;
         /** Bước L: hợp đồng cần gia hạn (chỉ khi có CONTRACT_VIEW). */
         private List<ContractExpiringRisk> contractExpiring;
         /** Bước N: tài liệu nhân sự sắp / đã hết hạn (chỉ khi có EMPLOYEE_DOCUMENT_VIEW). */
@@ -230,6 +232,14 @@ public class DashboardDTO {
         private LocalDate joinDate;
         private LocalDate probationEnd;
         private int daysLeft;
+    }
+
+    @Getter @Builder
+    public static class NoContractRisk {
+        private Long employeeId;
+        private String employeeCode;
+        private String employeeName;
+        private String departmentName;
     }
 
     @Getter @Builder

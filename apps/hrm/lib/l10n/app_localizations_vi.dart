@@ -2877,6 +2877,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dashboardRisksNoSalaryGrade => 'Chưa có bậc lương';
 
   @override
+  String get dashboardRisksNoContract => 'Chưa có hợp đồng';
+
+  @override
   String get dashboardRisksNoWarnings => 'Không có cảnh báo';
 
   @override

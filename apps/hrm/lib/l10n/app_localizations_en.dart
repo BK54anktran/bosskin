@@ -2875,6 +2875,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardRisksNoSalaryGrade => 'No Salary Config';
 
   @override
+  String get dashboardRisksNoContract => 'No Contract';
+
+  @override
   String get dashboardRisksNoWarnings => 'No active warnings';
 
   @override
