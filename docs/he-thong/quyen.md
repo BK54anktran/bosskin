@@ -40,7 +40,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `COMPANY_SETTING_VIEW` | Xem cài đặt chung công ty |  |  | company_settings_screen, nav_access, permission_labels |
-| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 10 | company_settings_screen, nav_access, permission_labels |
+| `COMPANY_SETTING_MANAGE` | Quản lý cài đặt chung công ty |  | 11 | company_settings_screen, nav_access, permission_labels |
 
 ## CONTRACT
 
@@ -61,7 +61,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `DEPARTMENT_VIEW` | Xem cơ cấu phòng ban |  | 10 | department_service, nav_access, permission_labels, roles_screen |
-| `DEPARTMENT_MANAGE` | Tạo/sửa/xóa phòng ban | `DEPARTMENT_VIEW` | 8 | department_screen, permission_labels |
+| `DEPARTMENT_MANAGE` | Tạo/sửa/xóa phòng ban | `DEPARTMENT_VIEW` | 9 | department_screen, permission_labels |
 | `POSITION_MANAGE` | Tạo/sửa/xóa chức vụ | `DEPARTMENT_VIEW` | 3 | department_screen, permission_labels |
 
 ## EMPLOYEE

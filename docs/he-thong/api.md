@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 508 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+65 controller, 509 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -33,7 +33,7 @@
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
 | [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
-| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 32 |
+| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 33 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
 | [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
@@ -431,6 +431,7 @@
 | DELETE | `/api/v1/attendances/{id}` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `delete` |
 | POST | `/api/v1/attendances/check-in` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `checkIn` |
 | GET | `/api/v1/attendances/self/today` | ATTENDANCE_SELF | `getSelfToday` |
+| GET | `/api/v1/attendances/my-ip` | COMPANY_SETTING_MANAGE, DEPARTMENT_MANAGE | `myIp` |
 | GET | `/api/v1/attendances/self/place` | ATTENDANCE_SELF | `selfPlace` |
 | GET | `/api/v1/attendances/self/history` | ATTENDANCE_SELF | `getSelfHistory` |
 | PATCH | `/api/v1/attendances/self/setting` | ATTENDANCE_MANAGE | `updateSelfAttendanceSetting` |

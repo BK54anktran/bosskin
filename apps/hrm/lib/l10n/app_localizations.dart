@@ -17216,13 +17216,13 @@ abstract class AppLocalizations {
   /// No description provided for @punchDetailIpInside.
   ///
   /// In vi, this message translates to:
-  /// **'đúng mạng công ty'**
+  /// **'trong mạng'**
   String get punchDetailIpInside;
 
   /// No description provided for @punchDetailIpOutside.
   ///
   /// In vi, this message translates to:
-  /// **'ngoài mạng công ty'**
+  /// **'ngoài mạng'**
   String get punchDetailIpOutside;
 
   /// No description provided for @ipCheckEnabled.
