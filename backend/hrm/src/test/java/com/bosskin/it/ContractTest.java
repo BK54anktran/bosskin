@@ -147,6 +147,29 @@ class ContractTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Tổng quan: 'Sắp hết thử việc' chỉ theo hợp đồng thử việc đang hiệu lực, không đoán theo ngày vào làm")
+    void probationRiskFollowsContract() {
+        clock.set(NOW);
+        var c = fixture.standardCompany();
+        // Thử việc kết thúc sau 20 ngày → báo; thử việc kết thúc sau 60 ngày → chưa báo;
+        // hợp đồng xác định thời hạn sắp hết → không phải thử việc; thử việc đã quá hạn → không báo
+        api.post(c.adminToken, "/api/v1/contracts",
+            contract(c.emp(6), "HD-P1", "PROBATION", "ACTIVE", "2026-08-31", "2026-10-30", 8_000_000)).expectOk();
+        api.post(c.adminToken, "/api/v1/contracts",
+            contract(c.emp(7), "HD-P2", "PROBATION", "ACTIVE", "2026-10-01", "2026-12-09", 8_000_000)).expectOk();
+        api.post(c.adminToken, "/api/v1/contracts",
+            contract(c.emp(8), "HD-F1", "FIXED_TERM", "ACTIVE", "2025-10-31", "2026-10-30", 8_000_000)).expectOk();
+        api.post(c.adminToken, "/api/v1/contracts",
+            contract(c.emp(9), "HD-P3", "PROBATION", "ACTIVE", "2026-08-01", "2026-10-01", 8_000_000)).expectOk();
+
+        JsonNode probation = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body().path("probationEnding");
+        assertThat(probation.size()).isEqualTo(1);
+        assertThat(probation.get(0).path("employeeId").asLong()).isEqualTo(c.emp(6).id());
+        assertThat(probation.get(0).path("daysLeft").asInt()).isEqualTo(20);
+        assertThat(probation.get(0).path("probationEnd").asText()).isEqualTo("2026-10-30");
+    }
+
+    @Test
     @DisplayName("Xuất Excel rồi nhập lại không đổi gì; sửa lương trong file → xem trước báo UPDATE")
     void excelRoundTrip_noDrift() throws Exception {
         clock.set(NOW);

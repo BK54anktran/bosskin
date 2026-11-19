@@ -5,6 +5,7 @@ import com.bosskin.entity.Attendance;
 import com.bosskin.entity.AttendanceRequest;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Employee;
+import com.bosskin.entity.LaborContract;
 import com.bosskin.entity.SalaryGrade;
 import com.bosskin.entity.Payroll;
 import com.bosskin.entity.User;
@@ -13,6 +14,7 @@ import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.repository.AttendanceRequestRepository;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.repository.LaborContractRepository;
 import com.bosskin.repository.LeaveRequestRepository;
 import com.bosskin.repository.PayrollRepository;
 import com.bosskin.repository.ShiftAssignmentRepository;
@@ -39,6 +41,7 @@ import org.springframework.data.domain.PageRequest;
 public class DashboardService {
 
     private final EmployeeRepository employeeRepository;
+    private final LaborContractRepository laborContractRepository;
     private final AttendanceRepository attendanceRepository;
     private final AttendanceRequestRepository attendanceRequestRepository;
     private final LeaveRequestRepository leaveRequestRepository;
@@ -585,25 +588,20 @@ public class DashboardService {
                 .build());
         }
 
-        // 3. Probation ending within 30 days (default probation = 60 days from joinDate)
-        // probationEnd = joinDate + 60; want: today <= probationEnd <= today + 30
-        // → joinDate between (today - 60) and (today - 30)
+        // 3. Thử việc sắp hết: hợp đồng loại PROBATION đang hiệu lực, ngày kết thúc trong 30 ngày tới
         List<DashboardDTO.ProbationEndingRisk> probationEnding = new ArrayList<>();
-        for (Employee emp : employeeRepository.findActiveJoinedBetween(
-                companyId, today.minusDays(60), today.minusDays(30), departmentId)) {
-            LocalDate end = emp.getJoinDate().plusDays(60);
-            int daysLeft = (int) (end.toEpochDay() - today.toEpochDay());
-            if (daysLeft >= 0) {
-                probationEnding.add(DashboardDTO.ProbationEndingRisk.builder()
-                    .employeeId(emp.getId())
-                    .employeeCode(emp.getEmployeeCode())
-                    .employeeName(emp.getFullName())
-                    .departmentName(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
-                    .joinDate(emp.getJoinDate())
-                    .probationEnd(end)
-                    .daysLeft(daysLeft)
-                    .build());
-            }
+        for (LaborContract c : laborContractRepository.findActiveProbationEnding(
+                companyId, today, today.plusDays(30), departmentId)) {
+            Employee emp = c.getEmployee();
+            probationEnding.add(DashboardDTO.ProbationEndingRisk.builder()
+                .employeeId(emp.getId())
+                .employeeCode(emp.getEmployeeCode())
+                .employeeName(emp.getFullName())
+                .departmentName(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
+                .joinDate(emp.getJoinDate())
+                .probationEnd(c.getEndDate())
+                .daysLeft((int) (c.getEndDate().toEpochDay() - today.toEpochDay()))
+                .build());
         }
 
         // 4. Active employees without salary grade (payroll not configured)

@@ -42,6 +42,19 @@ public interface LaborContractRepository extends JpaRepository<LaborContract, Lo
         + "AND c.endDate IS NOT NULL AND c.endDate <= :until ORDER BY c.endDate, c.id")
     List<LaborContract> findActiveEndingBy(@Param("companyId") Long companyId, @Param("until") LocalDate until);
 
+    /** Hợp đồng thử việc đang hiệu lực của nhân viên còn làm, kết thúc trong [from, to] (lọc phòng ban nếu có). */
+    @Query("SELECT c FROM LaborContract c JOIN FETCH c.employee e JOIN FETCH e.department d "
+        + "WHERE c.companyId = :companyId AND c.deleted = false AND e.deleted = false "
+        + "AND e.status = com.bosskin.entity.Employee.Status.ACTIVE "
+        + "AND c.status = com.bosskin.entity.LaborContract.Status.ACTIVE "
+        + "AND c.contractType = com.bosskin.entity.LaborContract.Type.PROBATION "
+        + "AND c.endDate BETWEEN :from AND :to AND (:deptId IS NULL OR d.id = :deptId) "
+        + "ORDER BY c.endDate, c.id")
+    List<LaborContract> findActiveProbationEnding(@Param("companyId") Long companyId,
+                                                  @Param("from") LocalDate from,
+                                                  @Param("to") LocalDate to,
+                                                  @Param("deptId") Long deptId);
+
     @Query("SELECT DISTINCT c.companyId FROM LaborContract c WHERE c.deleted = false "
         + "AND c.status = com.bosskin.entity.LaborContract.Status.ACTIVE AND c.endDate IS NOT NULL")
     List<Long> findCompaniesWithEndingContracts();
