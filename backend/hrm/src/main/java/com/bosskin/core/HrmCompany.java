@@ -53,7 +53,7 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras, Compa
 
     /** V92: kiểm tra IP mạng khi chấm công (gắn cờ) — công tắc công ty + tính năng vị trí chấm công của công ty còn bật. */
     public static boolean ipCheckActive(Company c) {
-        return of(c).isIpCheckEnabled() && c.hasFeature(CompanyFeatures.ATT_GEOFENCE);
+        return of(c).isIpCheckEnabled() && c.hasFeature(CompanyFeatures.ATT_IP);
     }
 
     public static boolean deviceBindingActive(Company c) {

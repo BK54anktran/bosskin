@@ -655,14 +655,14 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             onChanged: (v) => setState(() => _locationCheckEnabled = v),
                             title: Text(s.locationCheckEnabled),
                           ),
-                          if (_has('ATT_GEOFENCE'))
+                          if (_has('ATT_IP'))
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             value: _ipCheckEnabled,
                             onChanged: (v) => setState(() => _ipCheckEnabled = v),
                             title: Text(s.ipCheckEnabled),
                           ),
-                          if (_ipCheckEnabled && _has('ATT_GEOFENCE')) ...[
+                          if (_ipCheckEnabled && _has('ATT_IP')) ...[
                             const SizedBox(height: FormSpacing.field),
                             AllowedIpsField(controller: _allowedIpsCtrl),
                             const SizedBox(height: FormSpacing.field),

@@ -9325,4 +9325,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ipAddCurrent => 'Thêm IP hiện tại';
+
+  @override
+  String get featureAttIp => 'Kiểm tra IP mạng';
 }
