@@ -39,11 +39,13 @@ class _FaceCaptureDialog extends StatefulWidget {
   State<_FaceCaptureDialog> createState() => _FaceCaptureDialogState();
 }
 
-class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
+class _FaceCaptureDialogState extends State<_FaceCaptureDialog> with SingleTickerProviderStateMixin {
   static const _minFaceSize = 0.25; // khuôn mặt chiếm ≥ 25% bề rộng khung hình
   static const _holdMs = 1200; // thấy khuôn mặt liên tục ngần này mili giây mới cho bấm chụp
 
   late final FaceCameraController _cam = createFaceCameraController();
+  // Đoạn sáng chạy quanh viền khung oval trong lúc đang quét (từ khi mở camera tới khi nút bấm được)
+  late final AnimationController _ring = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))..repeat();
   Timer? _timer;
   String? _error;
   bool _ready = false;
@@ -104,6 +106,7 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
   @override
   void dispose() {
     _timer?.cancel();
+    _ring.dispose();
     _cam.dispose();
     super.dispose();
   }
@@ -136,13 +139,15 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
                   children: [
                     if (_ready) Positioned.fill(child: _cam.view()),
                     if (_error == null)
-                      Container(
-                        width: 150,
-                        height: 200,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.rectangle,
-                          borderRadius: BorderRadius.circular(100),
-                          border: Border.all(color: _detected ? AppTheme.secondary : Colors.white70, width: 3),
+                      AnimatedBuilder(
+                        animation: _ring,
+                        builder: (_, __) => CustomPaint(
+                          size: const Size(150, 200),
+                          painter: _ScanRingPainter(
+                            progress: _ring.value,
+                            scanning: !_stable,
+                            detected: _detected,
+                          ),
                         ),
                       ),
                     Positioned(
@@ -191,4 +196,45 @@ class _FaceCaptureDialogState extends State<_FaceCaptureDialog> {
       ],
     );
   }
+}
+
+/// Viền khung oval: đang quét thì có một đoạn sáng chạy quanh viền (trắng khi chưa thấy mặt, xanh khi đã thấy); quét xong (nút bấm được) thì viền xanh liền.
+class _ScanRingPainter extends CustomPainter {
+  final double progress; // 0..1, vị trí đầu đoạn sáng trên chu vi
+  final bool scanning;
+  final bool detected;
+
+  _ScanRingPainter({required this.progress, required this.scanning, required this.detected});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(2);
+    final path = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(rect.width / 2)));
+    final base = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = scanning ? Colors.white54 : AppTheme.secondary;
+    canvas.drawPath(path, base);
+    if (!scanning) return;
+    final metric = path.computeMetrics().first;
+    final total = metric.length;
+    final seg = total * 0.28;
+    final start = progress * total;
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 5
+      ..color = detected ? AppTheme.secondary : Colors.white;
+    final end = start + seg;
+    if (end <= total) {
+      canvas.drawPath(metric.extractPath(start, end), arc);
+    } else {
+      canvas.drawPath(metric.extractPath(start, total), arc);
+      canvas.drawPath(metric.extractPath(0, end - total), arc);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScanRingPainter old) =>
+      old.progress != progress || old.scanning != scanning || old.detected != detected;
 }
