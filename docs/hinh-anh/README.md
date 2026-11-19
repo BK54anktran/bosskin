@@ -294,3 +294,4 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-19 | kiem-tra-ip | Popup chi tiết lượt chấm | desktop 1280×800 | Dòng IP mạng trong mạng / ngoài mạng | [ip-punch-desktop.webp](2026-11-19-kiem-tra-ip/ip-punch-desktop.webp) |
 | 2026-11-19 | kiem-tra-ip | Hộp sửa phòng ban | desktop 1280×800 | Ô IP riêng của phòng ban | [ip-dept-desktop.webp](2026-11-19-kiem-tra-ip/ip-dept-desktop.webp) |
 | 2026-11-19 | kiem-tra-ip | Hộp sửa phòng ban | phone 390×844 | Ô IP riêng của phòng ban | [ip-dept-phone.webp](2026-11-19-kiem-tra-ip/ip-dept-phone.webp) |
+| 2026-11-19 | kiem-tra-ip | Form nhân viên | desktop 1280×800 | Ô IP mạng được phép riêng của nhân viên | [ip6-emp-1280x800.webp](2026-11-19-kiem-tra-ip/ip6-emp-1280x800.webp) |

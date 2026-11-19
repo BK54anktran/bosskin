@@ -186,6 +186,7 @@ public class EmployeeService {
             .healthInsurancePlace(blankToNull(req.getHealthInsurancePlace()))
             .insuranceJoinDate(req.getInsuranceJoinDate())
             .timeclockCode(normalizeTimeclockCode(companyId, req.getTimeclockCode(), null))
+            .allowedIps(normalizeIps(req.getAllowedIps()))
             .build();
         employee = employeeRepository.save(employee);
         if (req.getManagerId() != null) {
@@ -235,6 +236,7 @@ public class EmployeeService {
             e.setSocialInsuranceNo(blankToNull(SensitiveData.incoming(e.getSocialInsuranceNo(), req.getSocialInsuranceNo())));
         if (req.getHealthInsurancePlace() != null) e.setHealthInsurancePlace(blankToNull(req.getHealthInsurancePlace()));
         if (req.getInsuranceJoinDate()    != null) e.setInsuranceJoinDate(req.getInsuranceJoinDate());
+        if (req.getAllowedIps()           != null) e.setAllowedIps(normalizeIps(req.getAllowedIps()));
         if (req.getTimeclockCode()        != null) e.setTimeclockCode(normalizeTimeclockCode(companyId, req.getTimeclockCode(), e.getId()));
         if (req.getDepartmentId() != null) {
             // Chuyển phòng ban: phòng đích cũng phải nằm trong phạm vi (không đẩy nhân viên ra ngoài tầm quản lý của mình)
@@ -405,6 +407,8 @@ public class EmployeeService {
             .socialInsuranceNo(SensitiveData.forViewer(e.getSocialInsuranceNo()))
             .healthInsurancePlace(e.getHealthInsurancePlace()).insuranceJoinDate(e.getInsuranceJoinDate())
             .timeclockCode(e.getTimeclockCode())
+            .allowedIps(e.getAllowedIps())
+            .allowedIps(e.getAllowedIps())
             .contractSalary(e.getContractSalary()).createdAt(e.getCreatedAt())
             .build();
     }
@@ -450,6 +454,16 @@ public class EmployeeService {
     }
 
     /** Mã trên máy chấm công (V59): rỗng → null; chỉ chữ, số, . _ -; không trùng nhân viên khác trong công ty. */
+    /** Chuẩn hoá danh sách IP riêng của nhân viên; trống = null; sai định dạng = 400 với mã lỗi. */
+    private static String normalizeIps(String raw) {
+        try {
+            return com.bosskin.core.IpRules.normalize(raw);
+        } catch (IllegalArgumentException ex) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, ex.getMessage());
+        }
+    }
+
     String normalizeTimeclockCode(Long companyId, String raw, Long selfId) {
         String code = blankToNull(raw == null ? null : raw.trim());
         if (code == null) return null;

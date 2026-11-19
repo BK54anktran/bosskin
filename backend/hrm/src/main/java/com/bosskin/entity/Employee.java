@@ -108,6 +108,10 @@ public class Employee extends BaseEntity {
     @Column(name = "timeclock_code", length = 32)
     private String timeclockCode;
 
+    /** Danh sách IP / dải IP được phép riêng của nhân viên (V93); NULL = theo phòng ban rồi công ty. */
+    @Column(name = "allowed_ips", columnDefinition = "TEXT")
+    private String allowedIps;
+
     @Column(name = "bank_account", length = 30)
     private String bankAccount;
 
