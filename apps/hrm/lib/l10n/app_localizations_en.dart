@@ -8606,6 +8606,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageCategoryUpload => 'Images & uploads';
 
   @override
+  String get storageCategoryAvatar => 'Profile photos';
+
+  @override
+  String get storageCategoryAttPhoto => 'Attendance photos';
+
+  @override
   String get storageCategoryOther => 'Other';
 
   @override

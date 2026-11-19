@@ -4218,6 +4218,8 @@
   "storageCategoryWorkflow": "Workflows",
   "storageCategoryExcelHistory": "Excel history",
   "storageCategoryUpload": "Images & uploads",
+  "storageCategoryAvatar": "Profile photos",
+  "storageCategoryAttPhoto": "Attendance photos",
   "storageCategoryOther": "Other",
   "adminLogsEmpty": "No matching entries",
   "aiPackTitle": "Create a pack for AI",

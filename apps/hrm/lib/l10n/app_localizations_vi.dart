@@ -8586,6 +8586,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get storageCategoryUpload => 'Ảnh & tệp tải lên';
 
   @override
+  String get storageCategoryAvatar => 'Ảnh đại diện';
+
+  @override
+  String get storageCategoryAttPhoto => 'Ảnh chấm công';
+
+  @override
   String get storageCategoryOther => 'Khác';
 
   @override
