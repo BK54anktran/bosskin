@@ -114,6 +114,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
 
   bool _locationCheckEnabled = false;
   bool _ipCheckEnabled = false;
+  bool _ipCheckEnforced = false;
   final _allowedIpsCtrl = TextEditingController();
   bool _deviceBindingEnabled = false;
   bool _checkInWithoutShift = false;
@@ -220,6 +221,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
             (((data['contract'] as Map?)?['expiryWarningDays'] as num?)?.toInt() ?? 30).toString();
         _locationCheckEnabled = attendance['locationCheckEnabled'] == true;
         _ipCheckEnabled = attendance['ipCheckEnabled'] == true;
+        _ipCheckEnforced = attendance['ipCheckEnforced'] == true;
         _allowedIpsCtrl.text = (attendance['allowedIps'] as String?) ?? '';
         _deviceBindingEnabled = attendance['deviceBindingEnabled'] == true;
         _checkInWithoutShift = attendance['checkInWithoutShift'] == true;
@@ -344,6 +346,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'dayEndTime': _formatTime(_dayEnd),
           'locationCheckEnabled': _locationCheckEnabled,
           'ipCheckEnabled': _ipCheckEnabled,
+          'ipCheckEnforced': _ipCheckEnforced,
           'allowedIps': _allowedIpsCtrl.text.trim(),
           'deviceBindingEnabled': _deviceBindingEnabled,
           'checkInWithoutShift': _checkInWithoutShift,
@@ -665,6 +668,12 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           if (_ipCheckEnabled && _has('ATT_IP')) ...[
                             const SizedBox(height: FormSpacing.field),
                             AllowedIpsField(controller: _allowedIpsCtrl),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              value: _ipCheckEnforced,
+                              onChanged: (v) => setState(() => _ipCheckEnforced = v),
+                              title: Text(s.ipCheckEnforced),
+                            ),
                             const SizedBox(height: FormSpacing.field),
                           ],
                           if (_has('ATT_DEVICE'))

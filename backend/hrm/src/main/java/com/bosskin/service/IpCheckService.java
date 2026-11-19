@@ -45,4 +45,12 @@ public class IpCheckService {
         String c = HrmCompany.of(employee.getCompany()).getAllowedIps();
         return c == null || c.isBlank() ? null : c;
     }
+
+    /** Công ty bật "chặn khi sai IP": lượt chấm từ IP ngoài danh sách bị từ chối (không có danh sách hoặc không đọc được IP = cho qua). */
+    public void enforce(Employee employee, Outcome outcome) {
+        if (outcome != null && MISMATCH.equals(outcome.result()) && HrmCompany.ipCheckEnforced(employee.getCompany())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.FORBIDDEN, "error.attendance.out_of_network");
+        }
+    }
 }

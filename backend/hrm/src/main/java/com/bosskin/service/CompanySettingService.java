@@ -112,12 +112,13 @@ public class CompanySettingService {
             }
         }
         var ipReq = req.getAttendance();
-        if (ipReq.getIpCheckEnabled() != null || ipReq.getAllowedIps() != null) {
+        if (ipReq.getIpCheckEnabled() != null || ipReq.getIpCheckEnforced() != null || ipReq.getAllowedIps() != null) {
             final String ips;
             try { ips = ipReq.getAllowedIps() == null ? null : com.bosskin.core.IpRules.normalize(ipReq.getAllowedIps()); }
             catch (IllegalArgumentException e) { throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, e.getMessage()); }
             com.bosskin.core.HrmCompany.update(c, s -> {
                 if (ipReq.getIpCheckEnabled() != null) s.setIpCheckEnabled(ipReq.getIpCheckEnabled());
+                if (ipReq.getIpCheckEnforced() != null) s.setIpCheckEnforced(ipReq.getIpCheckEnforced());
                 if (ipReq.getAllowedIps() != null) s.setAllowedIps(ips);
             });
         }
@@ -252,6 +253,7 @@ public class CompanySettingService {
                 .faceMatchThreshold(com.bosskin.core.HrmCompany.of(c).getFaceMatchThreshold().doubleValue())
                 .faceOnMismatch(com.bosskin.core.HrmCompany.of(c).getFaceOnMismatch())
                 .ipCheckEnabled(com.bosskin.core.HrmCompany.of(c).isIpCheckEnabled())
+                .ipCheckEnforced(com.bosskin.core.HrmCompany.of(c).isIpCheckEnforced())
                 .allowedIps(com.bosskin.core.HrmCompany.of(c).getAllowedIps())
                 .noShiftMaxSessionHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() / 60.0)
                 .noShiftMaxCountedHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() / 60.0)

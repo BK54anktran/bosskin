@@ -1626,6 +1626,7 @@ public class AttendanceController {
             target.attendance().setCheckInFaceDistance(faceIn.distance() == null ? null : java.math.BigDecimal.valueOf(faceIn.distance()));
         }
         var ipIn = ipCheckService.check(employee, com.bosskin.util.ClientIp.current());
+        ipCheckService.enforce(employee, ipIn);
         if (ipIn != null) {
             target.attendance().setCheckInIp(ipIn.ip());
             target.attendance().setCheckInIpResult(ipIn.result());
@@ -1668,6 +1669,7 @@ public class AttendanceController {
             target.attendance().setCheckOutFaceDistance(faceOut.distance() == null ? null : java.math.BigDecimal.valueOf(faceOut.distance()));
         }
         var ipOut = ipCheckService.check(employee, com.bosskin.util.ClientIp.current());
+        ipCheckService.enforce(employee, ipOut);
         if (ipOut != null) {
             target.attendance().setCheckOutIp(ipOut.ip());
             target.attendance().setCheckOutIpResult(ipOut.result());

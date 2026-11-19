@@ -31,6 +31,7 @@ public class CompanySettingDTO {
         private String faceOnMismatch;
         /** V92: kiểm tra IP mạng khi tự chấm công (chỉ gắn cờ) + danh sách IP / CIDR của công ty, mỗi mục một dòng. */
         private boolean ipCheckEnabled;
+        private boolean ipCheckEnforced;
         private String allowedIps;
         /** Giờ tối đa của một lượt chấm không theo ca; null = 24. */
         private Double noShiftMaxSessionHours;
@@ -169,6 +170,7 @@ public class CompanySettingDTO {
         private String faceOnMismatch;
         /** V92: null = giữ nguyên; allowedIps rỗng = xoá danh sách. */
         private Boolean ipCheckEnabled;
+        private Boolean ipCheckEnforced;
         private String allowedIps;
         /** Gửi kèm {@code noShiftLimitsSet=true} để ghi đè (kể cả null = bỏ giới hạn). */
         private Boolean noShiftLimitsSet;
