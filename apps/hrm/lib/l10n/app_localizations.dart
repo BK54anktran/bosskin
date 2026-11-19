@@ -17236,6 +17236,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'IP mạng được phép (mỗi dòng một mục)'**
   String get allowedIpsLabel;
+
+  /// No description provided for @ipAddCurrent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm IP hiện tại'**
+  String get ipAddCurrent;
 }
 
 class _AppLocalizationsDelegate

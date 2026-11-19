@@ -4430,5 +4430,6 @@
   "punchDetailIpInside": "đúng mạng công ty",
   "punchDetailIpOutside": "ngoài mạng công ty",
   "ipCheckEnabled": "Kiểm tra IP mạng khi chấm công (chỉ gắn cờ)",
-  "allowedIpsLabel": "IP mạng được phép (mỗi dòng một mục)"
+  "allowedIpsLabel": "IP mạng được phép (mỗi dòng một mục)",
+  "ipAddCurrent": "Thêm IP hiện tại"
 }

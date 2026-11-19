@@ -1,4 +1,5 @@
 import 'login_policy_section.dart';
+import '../../widgets/allowed_ips_field.dart';
 import 'package:flutter/material.dart';
 import 'time_band_section.dart';
 
@@ -663,12 +664,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                           ),
                           if (_ipCheckEnabled && _has('ATT_GEOFENCE')) ...[
                             const SizedBox(height: FormSpacing.field),
-                            TextFormField(
-                              controller: _allowedIpsCtrl,
-                              minLines: 2,
-                              maxLines: 5,
-                              decoration: InputDecoration(labelText: s.allowedIpsLabel),
-                            ),
+                            AllowedIpsField(controller: _allowedIpsCtrl),
                             const SizedBox(height: FormSpacing.field),
                           ],
                           if (_has('ATT_DEVICE'))

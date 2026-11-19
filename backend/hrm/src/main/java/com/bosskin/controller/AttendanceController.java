@@ -1513,6 +1513,17 @@ public class AttendanceController {
         return ResponseEntity.ok(buildSelfToday(user, date, locale));
     }
 
+    /** IP mạng của chính máy đang gọi, để quản trị điền nhanh vào danh sách IP được phép. Không ghi gì. */
+    @GetMapping("/my-ip")
+    public Map<String, Object> myIp(@AuthenticationPrincipal User user) {
+        if (!user.can("COMPANY_SETTING_MANAGE") && !user.can("DEPARTMENT_MANAGE")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
+        }
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("ip", com.bosskin.util.ClientIp.current());
+        return out;
+    }
+
     /**
      * Vị trí hiện tại so với các địa điểm đã lưu (V81): trả tên / mã địa điểm đang đứng trong bán kính (gần nhất nếu chồng vòng),
      * không khớp hoặc công ty tắt chức năng địa điểm → name = null. Chỉ để hiển thị ở màn Check-in, không ghi gì.

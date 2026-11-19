@@ -9341,4 +9341,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allowedIpsLabel => 'Allowed network IPs (one per line)';
+
+  @override
+  String get ipAddCurrent => 'Add current IP';
 }
