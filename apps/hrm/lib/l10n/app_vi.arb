@@ -4246,6 +4246,8 @@
   "storageCategoryWorkflow": "Quy trình",
   "storageCategoryExcelHistory": "Lịch sử Excel",
   "storageCategoryUpload": "Ảnh & tệp tải lên",
+  "storageCategoryAvatar": "Ảnh đại diện",
+  "storageCategoryAttPhoto": "Ảnh chấm công",
   "storageCategoryOther": "Khác",
   "adminLogsEmpty": "Không có bản ghi khớp",
   "aiPackTitle": "Tạo gói cho AI",
