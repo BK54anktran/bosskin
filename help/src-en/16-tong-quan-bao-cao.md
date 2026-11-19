@@ -10,7 +10,7 @@ summary: Today's figures, warnings, analytics; HR, attendance and payroll report
 Open **Dashboard**. Filter by department in the top-right corner; pick a date with the *Today* button.
 
 - **Overview** tab — new hires, resignations, attendance rate, latest period payroll, number present / on leave / absent, and today's attendance list. *Absent* counts only shifts that have **ended** without a check-in; shifts that have not started or are in progress are not counted.
-- **Risks & Warnings** — contracts that need renewing, documents about to expire, and anomalies that need handling.
+- **Risks & Warnings** — contracts that need renewing, probation ending (based on the active probation contract), employees without a contract, documents about to expire, and anomalies that need handling.
 - **Attendance** tab — late arrivals, early departures and overtime by day.
 - **Analytics** tab — monthly trend charts.
 

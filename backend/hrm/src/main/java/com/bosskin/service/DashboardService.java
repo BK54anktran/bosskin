@@ -644,13 +644,27 @@ public class DashboardService {
             }
         }
 
+        // 7. Nhân viên đang làm chưa có hợp đồng hiệu lực
+        List<DashboardDTO.NoContractRisk> noContract = new ArrayList<>();
+        if (user.hasPermission("CONTRACT_VIEW") && !user.isFeatureDisabled(com.bosskin.core.CompanyFeatures.HR_CONTRACT_ALERT)) {
+            for (Employee emp : employeeRepository.findActiveWithoutActiveContract(companyId, departmentId)) {
+                noContract.add(DashboardDTO.NoContractRisk.builder()
+                    .employeeId(emp.getId())
+                    .employeeCode(emp.getEmployeeCode())
+                    .employeeName(emp.getFullName())
+                    .departmentName(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
+                    .build());
+            }
+        }
+
         int total = repeatedLate.size() + missingCheckout.size() + probationEnding.size() + noSalaryGrade.size()
-            + contractExpiring.size() + documentExpiring.size();
+            + contractExpiring.size() + documentExpiring.size() + noContract.size();
         return DashboardDTO.RiskResponse.builder()
             .repeatedLate(repeatedLate)
             .missingCheckout(missingCheckout)
             .probationEnding(probationEnding)
             .noSalaryGrade(noSalaryGrade)
+            .noContract(noContract)
             .contractExpiring(contractExpiring)
             .documentExpiring(documentExpiring)
             .totalWarnings(total)

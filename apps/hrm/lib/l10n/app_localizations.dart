@@ -5576,6 +5576,12 @@ abstract class AppLocalizations {
   /// **'Chưa có bậc lương'**
   String get dashboardRisksNoSalaryGrade;
 
+  /// No description provided for @dashboardRisksNoContract.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hợp đồng'**
+  String get dashboardRisksNoContract;
+
   /// No description provided for @dashboardRisksNoWarnings.
   ///
   /// In vi, this message translates to:
