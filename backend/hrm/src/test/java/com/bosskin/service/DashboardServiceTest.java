@@ -37,6 +37,7 @@ import static org.mockito.Mockito.when;
 class DashboardServiceTest {
 
     @Mock private EmployeeRepository employeeRepository;
+    @Mock private com.bosskin.repository.LaborContractRepository laborContractRepository;
     @Mock private AttendanceRepository attendanceRepository;
     @Mock private AttendanceRequestRepository attendanceRequestRepository;
     @Mock private LeaveRequestRepository leaveRequestRepository;

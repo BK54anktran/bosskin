@@ -162,20 +162,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee> findActiveMissingSalaryGrade(@Param("companyId") Long companyId,
                                                 @Param("deptId") Long deptId);
 
-    @Query("""
-        SELECT e FROM Employee e
-        JOIN FETCH e.department d
-        WHERE e.company.id = :companyId
-          AND e.status = com.bosskin.entity.Employee.Status.ACTIVE
-          AND e.joinDate BETWEEN :from AND :to
-          AND (:deptId IS NULL OR d.id = :deptId)
-        ORDER BY e.joinDate
-        """)
-    List<Employee> findActiveJoinedBetween(@Param("companyId") Long companyId,
-                                           @Param("from") LocalDate from,
-                                           @Param("to") LocalDate to,
-                                           @Param("deptId") Long deptId);
-
     /** Bước K — gỡ quản lý trực tiếp của cấp dưới khi quản lý nghỉ / bị xoá. */
     @org.springframework.data.jpa.repository.Modifying
     @Query("UPDATE Employee e SET e.manager = null WHERE e.manager.id = :managerId")
