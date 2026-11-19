@@ -93,7 +93,7 @@ class CompanyFeaturesTest extends IntegrationTest {
             "ATT_NOSHIFT", "HR_MANAGER_APPROVAL")));
         assertThat(noShiftNoFree.raw()).contains("error.company.feature_requires_any|ATT_SELF|SHIFT_BASIC|ATT_NOSHIFT");
 
-        api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept("ATT_SELF", "ATT_GEOFENCE", "ATT_DEVICE", "ATT_NOSHIFT")))
+        api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept("ATT_SELF", "ATT_GEOFENCE", "ATT_DEVICE", "ATT_NOSHIFT", "FACE_PUNCH", "ATT_IP")))
             .expectOk();
         var self = api.get(c.tokenOf(c.emp(6)), "/api/v1/attendances/self/today");
         assertThat(self.status()).isEqualTo(403);
