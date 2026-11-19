@@ -1,0 +1,47 @@
+name: iOS build check
+
+# Chỉ kiểm tra app iOS có biên dịch được không — KHÔNG ký, KHÔNG cần tài khoản Apple Developer, KHÔNG đưa lên TestFlight
+# (muốn đưa lên TestFlight: deploy_testflight.yml). Chạy tay (Actions → iOS build check → Run workflow) hoặc khi chính tệp này đổi
+# trên nhánh dev. Runner macOS tính phút gấp 10 lần Linux nên không chạy theo mỗi lần push.
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/ios_build_check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/hrm
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Build iOS (không ký)
+        run: flutter build ios --release --no-codesign --dart-define=API_HOST=${{ vars.API_HOST }} --build-number=${{ github.run_number }}
+
+      - name: Kết quả
+        run: |
+          ls -la build/ios/iphoneos
+          du -sh build/ios/iphoneos/Runner.app
