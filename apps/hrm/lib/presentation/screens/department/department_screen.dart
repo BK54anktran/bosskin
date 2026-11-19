@@ -1,3 +1,4 @@
+import '../../widgets/allowed_ips_field.dart';
 import 'package:flutter/material.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
@@ -722,12 +723,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                 ],
                 ...[
                   const SizedBox(height: FormSpacing.field),
-                  TextFormField(
-                    controller: _allowedIps,
-                    minLines: 2,
-                    maxLines: 4,
-                    decoration: InputDecoration(labelText: s.allowedIpsLabel),
-                  ),
+                  AllowedIpsField(controller: _allowedIps),
                 ],
                 const SizedBox(height: 16),
                 Align(

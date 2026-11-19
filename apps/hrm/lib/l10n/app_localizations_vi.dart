@@ -9322,4 +9322,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get allowedIpsLabel => 'IP mạng được phép (mỗi dòng một mục)';
+
+  @override
+  String get ipAddCurrent => 'Thêm IP hiện tại';
 }
