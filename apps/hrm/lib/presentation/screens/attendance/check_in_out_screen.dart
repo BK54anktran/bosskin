@@ -15,6 +15,9 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import '../../../core/utils/attendance_message_utils.dart';
 import '../../../data/models/attendance.dart';
 import '../../../data/repositories/attendance_repository.dart';
+import '../../../data/repositories/face_repository.dart';
+import '../../../core/utils/face_camera_utils.dart';
+import '../../widgets/face_capture_dialog.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import '../../../core/utils/status_label_utils.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
@@ -31,6 +34,7 @@ class CheckInOutScreen extends StatefulWidget {
 
 class _CheckInOutScreenState extends State<CheckInOutScreen> {
   final _repo = AttendanceRepository();
+  final _faceRepo = FaceRepository();
 
   SelfTodayAttendance? _data;
   List<Attendance> _history = [];
@@ -185,15 +189,71 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
     }
   }
 
+  /// V89: bước nhận diện khuôn mặt trước khi chấm công. `abort` = dừng chấm công (hủy / chưa đủ điều kiện);
+  /// `emb` null = không có bước này (công ty không bật, hoặc chưa đăng ký mà không bắt buộc).
+  Future<({bool abort, List<double>? emb})> _faceStep() async {
+    const none = (abort: false, emb: null);
+    const stop = (abort: true, emb: null);
+    final u = AuthService.instance.currentUser;
+    if (u == null || !u.hasFeature('FACE_PUNCH') || !u.can('FACE_SELF')) return none;
+    final s = AppLocalizations.of(context);
+    FaceStatus st;
+    try {
+      st = await _faceRepo.getMine();
+    } catch (_) {
+      return none; // không lấy được trạng thái: để máy chủ quyết định
+    }
+    if (!mounted) return stop;
+    if (!st.enabled || (!st.enrolled && !st.required)) return none;
+    if (!faceCameraSupported()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(s.faceNotSupported), backgroundColor: AppTheme.error),
+      );
+      return stop;
+    }
+    if (!st.enrolled) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(s.faceRequiredTitle),
+          content: Text(s.faceRequiredEnrollFirst),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.faceEnrollAction)),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return stop;
+      final emb = await showFaceCaptureDialog(context, mode: FaceCaptureMode.enroll);
+      if (emb == null || !mounted) return stop;
+      try {
+        await _faceRepo.enroll(emb, faceModelVersion);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error),
+          );
+        }
+        return stop;
+      }
+      return (abort: false, emb: emb); // vừa đăng ký xong: dùng luôn khuôn mặt đó cho lượt chấm này
+    }
+    final emb = await showFaceCaptureDialog(context, mode: FaceCaptureMode.punch);
+    return emb == null ? stop : (abort: false, emb: emb);
+  }
+
   Future<void> _doCheckIn() async {
     final s = AppLocalizations.of(context);
+    final face = await _faceStep();
+    if (face.abort || !mounted) return;
     await _runAction(
       () async {
         final pos = await _positionAtTap();
         return _repo.selfCheckIn(
             lat: pos?.latitude, lng: pos?.longitude,
             isMocked: pos?.isMocked, accuracy: pos?.accuracy,
-            note: _noteCtrl.text);
+            note: _noteCtrl.text,
+            faceEmbedding: face.emb, faceModelVersion: face.emb == null ? null : faceModelVersion);
       },
       s.checkInSuccess,
     );
@@ -201,13 +261,16 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
 
   Future<void> _doCheckOut() async {
     final s = AppLocalizations.of(context);
+    final face = await _faceStep();
+    if (face.abort || !mounted) return;
     await _runAction(
       () async {
         final pos = await _positionAtTap();
         return _repo.selfCheckOut(
             lat: pos?.latitude, lng: pos?.longitude,
             isMocked: pos?.isMocked, accuracy: pos?.accuracy,
-            note: _noteCtrl.text);
+            note: _noteCtrl.text,
+            faceEmbedding: face.emb, faceModelVersion: face.emb == null ? null : faceModelVersion);
       },
       s.checkOutSuccess,
     );

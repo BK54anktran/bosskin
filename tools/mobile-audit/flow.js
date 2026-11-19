@@ -4,16 +4,18 @@ const { chromium } = require('playwright');
 // Bước: `goto:/đường-dẫn` (điều hướng trong app, KHÔNG tải lại trang vì tải lại hay mất phiên), `Nhãn` (bấm theo nhãn trợ năng),
 //   `fill:Nhãn ô=giá trị`, `wait:ms`, `scroll:px` (cuộn nội dung xuống), `hscroll:px` (cuộn bảng sang phải), `click:x,y` (bấm theo toạ độ khi mục không có nhãn trợ năng), `labels` (in các nhãn đang có), `shot:tên` (chụp $OUT/tên.png).
 // Biến: SIZE (mặc định 1280x800; điện thoại 390x844), OUT, USER_EMAIL, USER_PW.
+//   Camera giả (chấm công khuôn mặt): CHROME_ARGS="--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-video-capture=/đường/dẫn/mặt.y4m" PERMS=camera
 const OUT = process.env.OUT || '/tmp/shots';
 require('fs').mkdirSync(OUT, { recursive: true });
 const [VW, VH] = (process.env.SIZE || '1280x800').split('x').map(Number);
 const EMAIL = process.env.USER_EMAIL || 'admin@anphat.local', PW = process.env.USER_PW || 'AnPhat2026demo';
 const labels = (page) => page.evaluate(() => Array.from(document.querySelectorAll('flt-semantics')).map(e => (e.getAttribute('aria-label') || e.textContent || '').trim()).filter(x => x && x.length < 60));
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
-  const ctx = await b.newContext({ viewport: { width: VW, height: VH }, locale: 'vi-VN' });
+  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean)] });
+  const ctx = await b.newContext({ viewport: { width: VW, height: VH }, locale: 'vi-VN', permissions: (process.env.PERMS || '').split(',').filter(Boolean) });
   await ctx.route(/\/v\d+\/(assets|canvaskit|icons|fonts)\//, r => r.continue({ url: r.request().url().replace(/\/v\d+\//, '/') }));
   const page = await ctx.newPage();
+  if (process.env.LOG_CONSOLE) page.on('console', m => console.log('console:', m.text().slice(0, 300)));
   await page.goto('http://127.0.0.1:3000/', { waitUntil: 'load' });
   await page.waitForSelector('flt-glass-pane, flutter-view', { state: 'attached', timeout: 90000 });
   await page.waitForTimeout(3000);

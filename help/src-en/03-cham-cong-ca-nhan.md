@@ -51,3 +51,9 @@ Use this when you forgot to clock in, clocked at the wrong time, or need to regi
 The request stays in the **Pending** tab until a manager approves it. Once approved, the times in the timesheet change to match your request.
 
 > **Note:** If the period is **locked**, you cannot send requests for days in it — contact HR.
+
+## Face punch
+
+When the company turns on **Face punch**, open **My profile → Face punch** and press **Enrol face** once: allow the browser to use the camera, look straight at it, tick the consent box and press **Enrol**. It only works in the web browser.
+
+After that, each time you press **Check-in** / **Check-out** the camera opens and recognises you by itself, with no capture button. No photo is stored; the browser only sends a numeric face signature. If the face does not match, the company may only flag the punch for a manager to review or may block it. If the company requires face punching and you have not enrolled, the app asks you to enrol first. Press **Delete template** to remove your enrolled face.

@@ -4348,5 +4348,47 @@
   "featureRememberLogin": "Stay signed in longer (accounts choose 30 / 90 days / forever)",
   "punchDetailSavedLocation": "Saved location",
   "currentLocationLocating": "Locating…",
-  "currentLocationUnavailable": "Location unavailable"
+  "currentLocationUnavailable": "Location unavailable",
+  "faceCardTitle": "Face punch",
+  "faceStatusNotEnrolled": "Not enrolled",
+  "faceStatusEnrolled": "Enrolled · {date}",
+  "@faceStatusEnrolled": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "faceEnrollCard": "Enrol face",
+  "faceEnrollAction": "Enrol",
+  "faceReenroll": "Enrol again",
+  "faceDelete": "Delete template",
+  "faceDeleteTitle": "Delete face template",
+  "faceDeleteConfirm": "Delete your enrolled face template? You will need to enrol again if the company requires face punching.",
+  "faceDeleteSuccess": "Face template deleted",
+  "faceEnrollSuccess": "Face enrolled",
+  "faceEnrollTitle": "Enrol face",
+  "facePunchTitle": "Face recognition",
+  "faceLoading": "Loading…",
+  "faceLookStraight": "Look straight at the camera",
+  "faceDetected": "Face detected",
+  "faceCameraError": "Cannot open the camera",
+  "faceModelError": "Cannot load the recognition model",
+  "faceConsent": "I agree that BossKin stores my face template (biometric data) for punching in and out.",
+  "faceNotSupported": "Face punch is only available in the web browser",
+  "faceRequiredTitle": "Face enrolment required",
+  "faceRequiredEnrollFirst": "The company requires you to enrol your face before punching. Enrol now?",
+  "faceResultLabel": "Face",
+  "faceResultMatch": "Match",
+  "faceResultMismatch": "No match",
+  "faceResultNoTemplate": "Not enrolled",
+  "faceSettingsTitle": "Face",
+  "faceSettingEnabled": "Face punch",
+  "faceSettingRequired": "Require face when punching",
+  "faceSettingThreshold": "Match threshold",
+  "faceSettingStrict": "Strict",
+  "faceSettingLoose": "Loose",
+  "faceSettingOnMismatch": "When the face does not match",
+  "faceOnMismatchFlag": "Allow and flag",
+  "faceOnMismatchBlock": "Block punch"
 }

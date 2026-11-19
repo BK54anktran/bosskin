@@ -4538,5 +4538,47 @@
   "featureRememberLogin": "Ghi nhớ đăng nhập lâu (tài khoản tự chọn 30 / 90 ngày / vĩnh viễn)",
   "punchDetailSavedLocation": "Địa điểm đã lưu",
   "currentLocationLocating": "Đang xác định vị trí…",
-  "currentLocationUnavailable": "Không xác định được vị trí"
+  "currentLocationUnavailable": "Không xác định được vị trí",
+  "faceCardTitle": "Khuôn mặt chấm công",
+  "faceStatusNotEnrolled": "Chưa đăng ký",
+  "faceStatusEnrolled": "Đã đăng ký · {date}",
+  "@faceStatusEnrolled": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "faceEnrollCard": "Đăng ký khuôn mặt",
+  "faceEnrollAction": "Đăng ký",
+  "faceReenroll": "Đăng ký lại",
+  "faceDelete": "Xoá mẫu",
+  "faceDeleteTitle": "Xoá mẫu khuôn mặt",
+  "faceDeleteConfirm": "Xoá mẫu khuôn mặt đã đăng ký? Bạn cần đăng ký lại nếu công ty bắt buộc dùng khuôn mặt.",
+  "faceDeleteSuccess": "Đã xoá mẫu khuôn mặt",
+  "faceEnrollSuccess": "Đã đăng ký khuôn mặt",
+  "faceEnrollTitle": "Đăng ký khuôn mặt",
+  "facePunchTitle": "Nhận diện khuôn mặt",
+  "faceLoading": "Đang tải…",
+  "faceLookStraight": "Nhìn thẳng vào camera",
+  "faceDetected": "Đã nhận diện khuôn mặt",
+  "faceCameraError": "Không mở được camera",
+  "faceModelError": "Không tải được mô hình nhận diện",
+  "faceConsent": "Tôi đồng ý cho BossKin lưu mẫu khuôn mặt của tôi (dữ liệu sinh trắc học) để chấm công.",
+  "faceNotSupported": "Chấm công bằng khuôn mặt chỉ dùng được trên trình duyệt web",
+  "faceRequiredTitle": "Cần đăng ký khuôn mặt",
+  "faceRequiredEnrollFirst": "Công ty yêu cầu đăng ký khuôn mặt trước khi chấm công. Đăng ký ngay?",
+  "faceResultLabel": "Khuôn mặt",
+  "faceResultMatch": "Khớp",
+  "faceResultMismatch": "Không khớp",
+  "faceResultNoTemplate": "Chưa đăng ký",
+  "faceSettingsTitle": "Khuôn mặt",
+  "faceSettingEnabled": "Chấm công bằng khuôn mặt",
+  "faceSettingRequired": "Bắt buộc dùng khuôn mặt khi chấm công",
+  "faceSettingThreshold": "Ngưỡng khớp",
+  "faceSettingStrict": "Chặt",
+  "faceSettingLoose": "Lỏng",
+  "faceSettingOnMismatch": "Khi khuôn mặt không khớp",
+  "faceOnMismatchFlag": "Cho chấm công và gắn cờ",
+  "faceOnMismatchBlock": "Chặn chấm công"
 }
