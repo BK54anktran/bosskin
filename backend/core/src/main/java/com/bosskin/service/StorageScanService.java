@@ -123,6 +123,8 @@ public class StorageScanService {
                 boolean changed = false;
                 if (f.getSizeBytes() != e.size()) { f.setSizeBytes(e.size()); changed = true; c[1]++; }
                 if (f.getDeletedAt() != null) { f.setDeletedAt(null); changed = true; }
+                if (StorageRegistry.EXCEL_HISTORY.equals(f.getCategory()) && (f.getCreatedBy() == null || isBlank(f.getFileName()))
+                    && fillFromExcelHistory(f)) changed = true;
                 if (isAvatarKey(e.key()) && (StorageRegistry.UPLOAD.equals(f.getCategory()) || StorageRegistry.OTHER.equals(f.getCategory()))) {
                     f.setCategory(StorageRegistry.AVATAR);   // avatar ghi sổ trước khi có loại riêng
                     changed = true;
@@ -139,10 +141,27 @@ public class StorageScanService {
             String cat = cats.getOrDefault(e.key(), prefix.startsWith("excel-history") ? StorageRegistry.EXCEL_HISTORY
                 : isAvatarKey(e.key()) ? StorageRegistry.AVATAR
                 : prefix.startsWith("company-") ? StorageRegistry.UPLOAD : StorageRegistry.OTHER);
-            repo.save(StorageFile.builder().companyId(companyId).storageKey(e.key()).category(cat).sizeBytes(e.size()).createdAt(now).build());
+            StorageFile nf = StorageFile.builder().companyId(companyId).storageKey(e.key()).category(cat).sizeBytes(e.size()).createdAt(now).build();
+            if (StorageRegistry.EXCEL_HISTORY.equals(cat)) fillFromExcelHistory(nf);
+            repo.save(nf);
             c[0]++;
         }
     }
+
+    /**
+     * Tệp lịch sử Excel được quét thêm vào sổ chưa có tên hiển thị / người tạo: lấy từ dòng lịch sử Excel trỏ tới đúng khoá tệp.
+     * Chỉ điền chỗ còn trống; trả true nếu có đổi.
+     */
+    private boolean fillFromExcelHistory(StorageFile f) {
+        var h = excelRepo.findFirstByCompanyIdAndFileUrlEndingWith(f.getCompanyId(), f.getStorageKey()).orElse(null);
+        if (h == null) return false;
+        boolean changed = false;
+        if (isBlank(f.getFileName()) && !isBlank(h.getFilename())) { f.setFileName(h.getFilename()); changed = true; }
+        if (f.getCreatedBy() == null && h.getUserId() != null) { f.setCreatedBy(h.getUserId()); changed = true; }
+        return changed;
+    }
+
+    private static boolean isBlank(String s) { return s == null || s.isBlank(); }
 
     /** Khoá tệp ảnh đại diện: {@code company-<id>/avatars/…} (thư mục do {@code UploadController} đặt). */
     static boolean isAvatarKey(String key) {
