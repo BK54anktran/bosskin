@@ -19,6 +19,7 @@ public class CompanySettingService {
 
     private final CompanyRepository companyRepository;
     private final RegionalSettingService regionalSettingService;
+    private final FaceService faceService;
     private static final java.util.Set<Integer> ALLOWED_ROUNDING = java.util.Set.of(1, 5, 15, 30, 60);
 
     public CompanySettingDTO.Response getByCompanyId(Long companyId) {
@@ -89,6 +90,17 @@ public class CompanySettingService {
         }
         if (req.getAttendance().getPunchNoteEnabled() != null) {
             com.bosskin.core.HrmCompany.update(c, s -> s.setPunchNoteEnabled(req.getAttendance().getPunchNoteEnabled()));
+        }
+        {
+            var at = req.getAttendance();
+            if (at.getFacePunchEnabled() != null || at.getFaceMatchThreshold() != null || at.getFaceOnMismatch() != null) {
+                faceService.validateSettings(at.getFacePunchEnabled(), at.getFaceMatchThreshold(), at.getFaceOnMismatch());
+                com.bosskin.core.HrmCompany.update(c, s -> {
+                    if (at.getFacePunchEnabled() != null) s.setFacePunchEnabled(at.getFacePunchEnabled());
+                    if (at.getFaceMatchThreshold() != null) s.setFaceMatchThreshold(java.math.BigDecimal.valueOf(at.getFaceMatchThreshold()));
+                    if (at.getFaceOnMismatch() != null) s.setFaceOnMismatch(at.getFaceOnMismatch());
+                });
+            }
         }
         if (req.getAttendance().getCheckInWithoutShift() != null) {
             com.bosskin.core.HrmCompany.update(c, s -> s.setCheckInWithoutShift(req.getAttendance().getCheckInWithoutShift()));
@@ -214,6 +226,9 @@ public class CompanySettingService {
                 .checkInWithoutShift(com.bosskin.core.HrmCompany.of(c).isCheckInWithoutShift())
                 .showPunchLocation(com.bosskin.core.HrmCompany.of(c).isShowPunchLocation())
                 .punchNoteEnabled(com.bosskin.core.HrmCompany.of(c).isPunchNoteEnabled())
+                .facePunchEnabled(com.bosskin.core.HrmCompany.of(c).isFacePunchEnabled())
+                .faceMatchThreshold(com.bosskin.core.HrmCompany.of(c).getFaceMatchThreshold().doubleValue())
+                .faceOnMismatch(com.bosskin.core.HrmCompany.of(c).getFaceOnMismatch())
                 .noShiftMaxSessionHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxSessionMinutes() / 60.0)
                 .noShiftMaxCountedHours(com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() == null ? null : com.bosskin.core.HrmCompany.of(c).getNoShiftMaxCountedMinutes() / 60.0)
                 .checkInLatitude(com.bosskin.core.HrmCompany.of(c).getCheckInLatitude())

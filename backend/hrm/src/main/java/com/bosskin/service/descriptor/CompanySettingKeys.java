@@ -84,6 +84,9 @@ public final class CompanySettingKeys {
         add("attendance.checkInWithoutShift", Kind.BOOL, r -> r.getAttendance().isCheckInWithoutShift(), (u, v) -> u.getAttendance().setCheckInWithoutShift(b(v)), null, true, false);
         add("attendance.showPunchLocation", Kind.BOOL, r -> r.getAttendance().isShowPunchLocation(), (u, v) -> u.getAttendance().setShowPunchLocation(b(v)), null, true, false);
         add("attendance.punchNoteEnabled", Kind.BOOL, r -> r.getAttendance().isPunchNoteEnabled(), (u, v) -> u.getAttendance().setPunchNoteEnabled(b(v)), null, true, false);
+        add("attendance.facePunchEnabled", Kind.BOOL, r -> r.getAttendance().isFacePunchEnabled(), (u, v) -> u.getAttendance().setFacePunchEnabled(b(v)), null, false, false);
+        add("attendance.faceMatchThreshold", Kind.DECIMAL, r -> r.getAttendance().getFaceMatchThreshold(), (u, v) -> u.getAttendance().setFaceMatchThreshold(dbl(v)), null, false, false);
+        add("attendance.faceOnMismatch", Kind.TEXT, r -> r.getAttendance().getFaceOnMismatch(), (u, v) -> u.getAttendance().setFaceOnMismatch(v.trim().toUpperCase()), null, false, false);
         add("attendance.noShiftMaxSessionHours", Kind.DECIMAL, r -> r.getAttendance().getNoShiftMaxSessionHours(), (u, v) -> u.getAttendance().setNoShiftMaxSessionHours(dbl(v)), null, true, true);
         add("attendance.noShiftMaxCountedHours", Kind.DECIMAL, r -> r.getAttendance().getNoShiftMaxCountedHours(), (u, v) -> u.getAttendance().setNoShiftMaxCountedHours(dbl(v)), null, true, true);
         add("attendance.checkInLatitude", Kind.DECIMAL, r -> r.getAttendance().getCheckInLatitude(), (u, v) -> u.getAttendance().setCheckInLatitude(dbl(v)), null, true, true);
@@ -132,6 +135,7 @@ public final class CompanySettingKeys {
         au.setLocationCheckEnabled(a.isLocationCheckEnabled()); au.setDeviceBindingEnabled(a.isDeviceBindingEnabled());
         au.setCheckInWithoutShift(a.isCheckInWithoutShift()); au.setShowPunchLocation(a.isShowPunchLocation());
         au.setPunchNoteEnabled(a.isPunchNoteEnabled());
+        au.setFacePunchEnabled(a.isFacePunchEnabled()); au.setFaceMatchThreshold(a.getFaceMatchThreshold()); au.setFaceOnMismatch(a.getFaceOnMismatch());
         au.setNoShiftLimitsSet(true);
         au.setNoShiftMaxSessionHours(a.getNoShiftMaxSessionHours()); au.setNoShiftMaxCountedHours(a.getNoShiftMaxCountedHours());
         au.setCheckInLatitude(a.getCheckInLatitude()); au.setCheckInLongitude(a.getCheckInLongitude());

@@ -2,14 +2,14 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V88 – storage permissions**, 90 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V89 – face punch**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
 ## Mục lục
 
 - **Công ty & tài khoản**: [`companies`](#companies), [`fcm_notification_logs`](#fcm_notification_logs), [`fcm_tokens`](#fcm_tokens), [`login_attempts`](#login_attempts), [`login_events`](#login_events), [`permissions`](#permissions), [`role_permission_dept_scopes`](#role_permission_dept_scopes), [`role_permissions`](#role_permissions), [`roles`](#roles), [`system_admins`](#system_admins), [`trial_reminders`](#trial_reminders), [`trial_requests`](#trial_requests), [`trial_signups`](#trial_signups), [`user_notifications`](#user_notifications), [`user_permission_dept_scopes`](#user_permission_dept_scopes), [`user_permissions`](#user_permissions), [`user_roles`](#user_roles), [`user_sessions`](#user_sessions), [`users`](#users)
-- **Tổ chức & nhân viên**: [`departments`](#departments), [`document_types`](#document_types), [`employee_code_counters`](#employee_code_counters), [`employee_dependents`](#employee_dependents), [`employee_documents`](#employee_documents), [`employee_job_histories`](#employee_job_histories), [`employee_locations`](#employee_locations), [`employees`](#employees), [`positions`](#positions), [`profile_edit_requests`](#profile_edit_requests)
+- **Tổ chức & nhân viên**: [`departments`](#departments), [`document_types`](#document_types), [`employee_code_counters`](#employee_code_counters), [`employee_dependents`](#employee_dependents), [`employee_documents`](#employee_documents), [`employee_face_templates`](#employee_face_templates), [`employee_job_histories`](#employee_job_histories), [`employee_locations`](#employee_locations), [`employees`](#employees), [`positions`](#positions), [`profile_edit_requests`](#profile_edit_requests)
 - **Hợp đồng**: [`contract_allowances`](#contract_allowances), [`contract_appendices`](#contract_appendices), [`labor_contracts`](#labor_contracts)
 - **Ca làm**: [`shift_assignments`](#shift_assignments), [`shift_registration_round_departments`](#shift_registration_round_departments), [`shift_registration_rounds`](#shift_registration_rounds), [`shift_registrations`](#shift_registrations), [`shift_rotations`](#shift_rotations), [`shift_swap_requests`](#shift_swap_requests), [`work_shifts`](#work_shifts)
 - **Chấm công**: [`attendance_approve_leaves`](#attendance_approve_leaves), [`attendance_period_locks`](#attendance_period_locks), [`attendance_requests`](#attendance_requests), [`attendances`](#attendances)
@@ -90,6 +90,9 @@ Duy nhất: (code) · (domain) · (signup_email)
 | `active_until` | date | có | ∅ |  |
 | `remember_login_enabled` | tinyint(1) |  | 0 |  |
 | `work_locations_enabled` | tinyint(1) |  | 0 |  |
+| `face_punch_enabled` | tinyint(1) |  | 0 |  |
+| `face_match_threshold` | decimal(4,3) |  | 0.500 |  |
+| `face_on_mismatch` | varchar(10) |  | FLAG |  |
 
 ### fcm_notification_logs
 
@@ -445,6 +448,23 @@ Duy nhất: (company_id, code_key)
 | `note` | varchar(500) | có | ∅ |  |
 | `uploaded_by` | bigint | có | ∅ |  |
 | `deleted` | tinyint(1) |  | 0 |  |
+| `created_at` | datetime(6) |  | ∅ |  |
+| `updated_at` | datetime(6) |  | ∅ |  |
+
+### employee_face_templates
+
+Duy nhất: (employee_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `employee_id` | bigint |  | ∅ | ↗ [employees](#employees).id |
+| `template` | text |  | ∅ |  |
+| `key_id` | varchar(20) |  | ∅ |  |
+| `model_version` | varchar(40) |  | ∅ |  |
+| `consent_at` | datetime(6) |  | ∅ |  |
+| `consent_version` | varchar(20) |  | ∅ |  |
 | `created_at` | datetime(6) |  | ∅ |  |
 | `updated_at` | datetime(6) |  | ∅ |  |
 
@@ -875,6 +895,10 @@ Duy nhất: (employee_id, date, slot_key)
 | `snap_band_hours` | text | có | ∅ |  |
 | `check_in_location_id` | bigint | có | ∅ | ↗ [work_locations](#work_locations).id (set null) |
 | `check_out_location_id` | bigint | có | ∅ | ↗ [work_locations](#work_locations).id (set null) |
+| `check_in_face_result` | varchar(12) | có | ∅ |  |
+| `check_in_face_distance` | decimal(5,3) | có | ∅ |  |
+| `check_out_face_result` | varchar(12) | có | ∅ |  |
+| `check_out_face_distance` | decimal(5,3) | có | ∅ |  |
 
 ## Nghỉ phép
 

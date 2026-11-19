@@ -7888,6 +7888,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActWorkflowActionRetry => 'Workflow action retried';
 
   @override
+  String get featureFacePunch => 'Face punch';
+
+  @override
   String get featureTimeclock => 'Time clock devices';
 
   @override

@@ -14567,6 +14567,12 @@ abstract class AppLocalizations {
   /// **'Thực thi lại hành động đơn quy trình'**
   String get auditActWorkflowActionRetry;
 
+  /// No description provided for @featureFacePunch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công bằng khuôn mặt'**
+  String get featureFacePunch;
+
   /// No description provided for @featureTimeclock.
   ///
   /// In vi, this message translates to:
