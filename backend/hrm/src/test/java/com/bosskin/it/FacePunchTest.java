@@ -140,4 +140,19 @@ class FacePunchTest extends IntegrationTest {
         assertThat(api.post(ta, "/api/v1/attendances/self/check-in", Map.of("faceEmbedding", vec(5), "faceModelVersion", MODEL)).expectOk().raw())
             .doesNotContain("\"checkInFaceResult\":\"M");
     }
+
+    @Test
+    @DisplayName("Bắt buộc: chưa đăng ký khuôn mặt thì không tự chấm công được; đăng ký rồi thì chấm bình thường")
+    void requiredMode() {
+        var c = fixture.standardCompany();
+        settings(c.adminToken, Map.of("facePunchEnabled", true, "faceRequired", true));
+        var a = c.emp(6);
+        c.assign(a, "HC", DAY);
+        String ta = c.tokenOf(a);
+        assertThat(api.get(ta, "/api/v1/face/me").expectOk().body().path("required").asBoolean()).isTrue();
+        clock.set(DAY.atTime(8, 0));
+        assertThat(api.post(ta, "/api/v1/attendances/self/check-in", Map.of()).raw()).contains("error.face.required");
+        api.put(ta, "/api/v1/face/me", enroll(vec(1))).expectOk();
+        api.post(ta, "/api/v1/attendances/self/check-in", Map.of("faceEmbedding", near(vec(1)), "faceModelVersion", MODEL)).expectOk();
+    }
 }

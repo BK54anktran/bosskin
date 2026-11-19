@@ -74,7 +74,7 @@ public class FaceService {
     public FaceDTO.Status status(Employee employee) {
         boolean on = active(employee.getCompany());
         var t = repo.findByEmployeeIdAndCompanyId(employee.getId(), employee.getCompany().getId()).orElse(null);
-        return new FaceDTO.Status(on, t != null, t == null ? null : t.getModelVersion(), t == null ? null : t.getUpdatedAt());
+        return new FaceDTO.Status(on, t != null, on && HrmCompany.of(employee.getCompany()).isFaceRequired(), t == null ? null : t.getModelVersion(), t == null ? null : t.getUpdatedAt());
     }
 
     @Transactional
@@ -117,7 +117,7 @@ public class FaceService {
     public void deleteOnResign(Employee employee) { delete(employee, "resign"); }
 
     /**
-     * So khớp vector gửi kèm lượt chấm. Công tắc tắt → null (không áp dụng). Chưa có mẫu → NO_TEMPLATE (vẫn cho chấm).
+     * So khớp vector gửi kèm lượt chấm. Công tắc tắt → null (không áp dụng). Chưa có mẫu → NO_TEMPLATE (vẫn cho chấm), trừ khi công ty bật "bắt buộc" → 403 error.face.required.
      * Khác phiên bản mô hình → 409 model_changed. Không khớp: FLAG ghi kết quả; BLOCK → 403 error.face.mismatch.
      * Chấm công mà không gửi vector khi công ty bật = coi như không so được (NO_TEMPLATE nếu chưa đăng ký, 400 nếu đã đăng ký).
      */
@@ -126,7 +126,11 @@ public class FaceService {
         Company company = employee.getCompany();
         if (!active(company) || !configured()) return null;
         var t = repo.findByEmployeeIdAndCompanyId(employee.getId(), company.getId()).orElse(null);
-        if (t == null) return new Outcome(FaceMatcher.Result.NO_TEMPLATE, null);
+        if (t == null) {
+            if (HrmCompany.of(company).isFaceRequired())
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.face.required");
+            return new Outcome(FaceMatcher.Result.NO_TEMPLATE, null);
+        }
         if (embedding == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.face.embedding_required");
         if (!FaceMatcher.isValid(embedding))

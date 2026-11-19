@@ -69,6 +69,10 @@ public class HrmCompanySettings {
     @Column(name = "face_punch_enabled", nullable = false)
     private boolean facePunchEnabled = false;
 
+    /** V90: bắt buộc có mẫu khuôn mặt mới tự chấm công được (mặc định không). */
+    @Column(name = "face_required", nullable = false)
+    private boolean faceRequired = false;
+
     /** V89: khoảng cách Euclid tối đa coi là khớp (0,30–0,80). */
     @Column(name = "face_match_threshold", nullable = false, precision = 4, scale = 3)
     private java.math.BigDecimal faceMatchThreshold = new java.math.BigDecimal("0.500");
