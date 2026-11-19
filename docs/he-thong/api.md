@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 507 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+65 controller, 508 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -43,7 +43,7 @@
 | [DocumentController](#documentcontroller) | `/` | 18 |
 | [EmployeeController](#employeecontroller) | `/api/v1/employees` | 11 |
 | [EmployeeLocationController](#employeelocationcontroller) | `/api/v1/employees/{employeeId}/locations` | 4 |
-| [FaceController](#facecontroller) | `/api/v1/face` | 4 |
+| [FaceController](#facecontroller) | `/api/v1/face` | 5 |
 | [FormulaVariableController](#formulavariablecontroller) | `/api/v1/formula-variables` | 9 |
 | [GeoController](#geocontroller) | `/api/v1/geo` | 1 |
 | [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
@@ -595,6 +595,7 @@
 | PUT | `/api/v1/face/me` | FACE_SELF | `enroll` |
 | DELETE | `/api/v1/face/me` | FACE_SELF | `deleteMine` |
 | DELETE | `/api/v1/face/{employeeId}` | FACE_MANAGE, ATTENDANCE_VIEW | `deleteOf` |
+| GET | `/api/v1/face/photos/{attendanceId}` | — | `photo` |
 
 ## FormulaVariableController
 

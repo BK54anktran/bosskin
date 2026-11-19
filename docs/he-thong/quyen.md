@@ -87,7 +87,7 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `FACE_SELF` | Đăng ký và xoá mẫu khuôn mặt của chính mình để chấm công | `ATTENDANCE_SELF` | 3 |  |
+| `FACE_SELF` | Đăng ký và xoá mẫu khuôn mặt của chính mình để chấm công | `ATTENDANCE_SELF` | 3 | check_in_out_screen, face_card |
 | `FACE_MANAGE` | Xoá mẫu khuôn mặt của nhân viên khác và xem kết quả so khớp |  | 1 |  |
 
 ## KPI

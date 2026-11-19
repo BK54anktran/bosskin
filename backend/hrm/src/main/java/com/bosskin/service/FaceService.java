@@ -74,7 +74,8 @@ public class FaceService {
     public FaceDTO.Status status(Employee employee) {
         boolean on = active(employee.getCompany());
         var t = repo.findByEmployeeIdAndCompanyId(employee.getId(), employee.getCompany().getId()).orElse(null);
-        return new FaceDTO.Status(on, t != null, on && HrmCompany.of(employee.getCompany()).isFaceRequired(), t == null ? null : t.getModelVersion(), t == null ? null : t.getUpdatedAt());
+        return new FaceDTO.Status(on, t != null, on && HrmCompany.of(employee.getCompany()).isFaceRequired(),
+            on && HrmCompany.of(employee.getCompany()).isPunchPhotoEnabled(), t == null ? null : t.getModelVersion(), t == null ? null : t.getUpdatedAt());
     }
 
     @Transactional

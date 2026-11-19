@@ -9286,4 +9286,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get faceOnMismatchBlock => 'Chặn chấm công';
+
+  @override
+  String get faceCapture => 'Chụp';
 }

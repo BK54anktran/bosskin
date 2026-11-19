@@ -4418,5 +4418,6 @@
   "faceSettingLoose": "Lỏng",
   "faceSettingOnMismatch": "Khi khuôn mặt không khớp",
   "faceOnMismatchFlag": "Cho chấm công và gắn cờ",
-  "faceOnMismatchBlock": "Chặn chấm công"
+  "faceOnMismatchBlock": "Chặn chấm công",
+  "faceCapture": "Chụp"
 }
