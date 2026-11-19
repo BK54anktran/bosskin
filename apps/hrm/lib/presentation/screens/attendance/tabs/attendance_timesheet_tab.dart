@@ -9,6 +9,7 @@ import '../../../../data/models/attendance.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../../data/models/employee.dart';
 import '../../../../data/repositories/attendance_repository.dart';
+import '../../../../data/repositories/face_repository.dart';
 import '../../../widgets/document_widgets.dart' show downloadDocument;
 import 'package:bosskin_core/data/repositories/company_setting_repository.dart';
 import '../../../../data/repositories/leave_repository.dart';
@@ -56,6 +57,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
   @override
   bool get wantKeepAlive => true;
   final _repo = AttendanceRepository();
+  final _faceRepo = FaceRepository();
   final _leaveRepo = LeaveRepository();
   final _settingRepo = CompanySettingRepository();
 
@@ -1132,9 +1134,9 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         width: cw[idx++], bg: bg, isTime: false));
     // Check-in
     cells.add(PunchNoteOverlay(note: row.checkInNote, latitude: row.checkInLatitude, longitude: row.checkInLongitude, locationLabel: s.checkIn,
-        forceShow: row.overrideCheckIn != null, enabled: !_editingRows.contains(dateKey),
+        forceShow: row.overrideCheckIn != null || row.checkInFaceResult != null, photo: row.checkInHasPhoto && row.attendanceId != null ? () => _faceRepo.photoUrl(row.attendanceId!, isIn: true) : null, enabled: !_editingRows.contains(dateKey),
         lines: punchDetailLines(context, date: row.date,
-          shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, savedLocation: row.checkInSavedLocation, isIn: true,
+          shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, savedLocation: row.checkInSavedLocation, faceResult: row.checkInFaceResult, isIn: true,
           shown: row.checkIn, shownOffset: row.checkInDayOffset, rounded: row.checkInRounded, raw: row.checkInRaw,
           override: row.overrideCheckIn, overrideOffset: row.overrideCheckInDayOffset, overrideNote: row.overrideNote,
           status: row.status, approved: row.approved, approvedBy: row.approvedByName),
@@ -1146,9 +1148,9 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         roundedRawVal: row.checkInRaw)));
     // Check-out
     cells.add(PunchNoteOverlay(note: row.checkOutNote, latitude: row.checkOutLatitude, longitude: row.checkOutLongitude, locationLabel: s.checkOut,
-        forceShow: row.overrideCheckOut != null, enabled: !_editingRows.contains(dateKey),
+        forceShow: row.overrideCheckOut != null || row.checkOutFaceResult != null, photo: row.checkOutHasPhoto && row.attendanceId != null ? () => _faceRepo.photoUrl(row.attendanceId!, isIn: false) : null, enabled: !_editingRows.contains(dateKey),
         lines: punchDetailLines(context, date: row.date,
-          shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, savedLocation: row.checkOutSavedLocation, isIn: false,
+          shiftName: row.shiftName, shiftStart: row.shiftStart, shiftEnd: row.shiftEnd, workLocation: row.workLocationName, savedLocation: row.checkOutSavedLocation, faceResult: row.checkOutFaceResult, isIn: false,
           shown: row.checkOut, shownOffset: row.checkOutDayOffset, rounded: row.checkOutRounded, raw: row.checkOutRaw,
           override: row.overrideCheckOut, overrideOffset: row.overrideCheckOutDayOffset, overrideNote: row.overrideNote,
           status: row.status, approved: row.approved, approvedBy: row.approvedByName),

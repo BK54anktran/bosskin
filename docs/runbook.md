@@ -22,7 +22,7 @@ cách deploy, health check hay migration thì sửa file này trong cùng commit
 | `JWT_SECRET` | ✔ | ≥ 32 byte ngẫu nhiên: `openssl rand -base64 48`. Thiếu → app không khởi động |
 | `CORS_ALLOWED_ORIGINS` | ✔ (bản web) | `https://app.<tên-miền>,https://<tên-miền trang giới thiệu>` (nhiều giá trị cách dấu phẩy; trang giới thiệu gửi form dùng thử vào API) |
 | `TRIAL_MAX_PER_IP_HOUR` | Không | Số yêu cầu dùng thử tối đa mỗi IP mỗi giờ, mặc định 5 |
-| `TRIAL_POLICY_VERSION` | Không | Phiên bản chính sách bảo vệ dữ liệu đang đăng (mặc định `0.1`); lưu cùng thời điểm khách tích đồng ý ở form dùng thử (V71). Đổi khi đăng bản mới |
+| `TRIAL_POLICY_VERSION` | Không | Phiên bản chính sách bảo vệ dữ liệu đang đăng (mặc định `0.2`, bản 0.2 thêm dữ liệu khuôn mặt và ảnh chấm công); lưu cùng thời điểm khách tích đồng ý ở form dùng thử (V71). Đổi khi đăng bản mới |
 | `TRIAL_TERMS_VERSION` | Không | Phiên bản Điều khoản dịch vụ đang đăng (mặc định `0.1`); lưu cùng thời điểm khách tích đồng ý khi kích hoạt tài khoản dùng thử (V72, `trial_signups.terms_accepted_at` / `terms_version`). Đổi khi đăng bản mới; khớp `TERMS_VERSION` ở `tools/landing/build_policy.py` |
 | `RETENTION_ENABLED` | Không | `true` → bật việc tự xoá dữ liệu theo thời hạn lưu (V73, `RetentionService`, hằng ngày 03:40 giờ VN). **Xoá cứng, không hoàn tác** nên mặc định `false`. Xoá: công ty dùng thử hết hạn quá `RETENTION_TRIAL_GRACE_DAYS` (90) ngày, công ty bị vô hiệu hoá quá `RETENTION_DEACTIVATED_MONTHS` (6) tháng, yêu cầu dùng thử không thành khách (NEW / CONTACTED / REJECTED) quá `RETENTION_TRIAL_REQUEST_MONTHS` (6) tháng. Khuyến nghị: bật cùng `RETENTION_DRY_RUN=true`, xem `GET /admin/retention/preview` + log vài ngày rồi mới tắt dry-run, và sao lưu DB trước lần xoá thật đầu tiên |
 | `RETENTION_DRY_RUN` | Không | Mặc định `true`: bật việc xoá nhưng chỉ ghi log danh sách sẽ bị xoá. Đặt `false` để xoá thật |
@@ -238,6 +238,13 @@ rồi `flutter build apk --release --dart-define=API_HOST=...`.
 - Quên mật khẩu: biểu tượng chìa khoá cạnh người dùng (`POST /api/v1/users/{id}/reset-password`) → mật khẩu tạm 10 ký tự hiện một lần,
   thu hồi mọi phiên, bắt đổi khi đăng nhập. Không tự đặt lại cho chính mình (dùng Đổi mật khẩu ở Hồ sơ). Nhật ký `USER_RESET_PASSWORD`.
 - File mật khẩu tạm là dữ liệu nhạy cảm: phát xong thì xoá.
+
+## Chấm công bằng khuôn mặt (V89–V90, 19/11/2026 — nhánh `feature/cham-cong-khuon-mat`)
+- Khoá mã hoá mẫu khuôn mặt (dữ liệu sinh trắc học) là **biến riêng `FACE_SECRET`** (≥ 32 ký tự ngẫu nhiên, KHÔNG trùng `JWT_SECRET`; tạo: `openssl rand -base64 48`). Thiếu thì không bật được tính năng (409 `error.face.not_configured`). **Sao lưu `FACE_SECRET` tách khỏi sao lưu DB**: mất khoá = mọi người đăng ký lại.
+- Xoay khoá: đặt `FACE_SECRET` mới + `FACE_KEY_ID` mới (mặc định `1`), giữ khoá cũ ở `FACE_SECRET_OLD` + `FACE_KEY_ID_OLD` (mặc định `0`); mẫu cũ tự mã hoá lại bằng khoá mới khi nhân viên chấm công khớp. Khi mọi người đã chấm ít nhất một lần thì bỏ `FACE_SECRET_OLD`.
+- `FACE_MODEL_VERSION` (mặc định `faceapi-128-v1`) phải khớp `web/face/face_bridge.js`; đổi mô hình thì đổi cả hai và mọi người phải đăng ký lại (409 `error.face.model_changed`).
+- Ảnh chụp lúc chấm công (V91, công tắc công ty `punch_photo_enabled`, giữ `punch_photo_days` ngày, mặc định 90): lưu ở kho tệp riêng tư (S3 / thư mục local) loại `ATT_PHOTO`, tự xoá bởi `PunchPhotoCleanup` 03:50 giờ VN (đổi giờ: `APP_PUNCH_PHOTO_CLEANUP_CRON`). Xem ảnh cần quyền `FACE_MANAGE` + phạm vi phòng ban; link ký 5 phút mở ảnh thẳng trong thẻ trình duyệt (ảnh JPEG / PNG / WebP / GIF dùng `Content-Disposition: inline`). Bucket S3 phải cho phép CORS GET từ miền app như các tệp tài liệu.
+- Thư viện nhận diện face-api.js (MIT) và mô hình (~7 MB) tự host ở `apps/hrm/web/face/`, chỉ nạp khi mở camera; máy chủ chỉ lưu và so khớp vector, không chạy mô hình. Container Nginx của app không đặt `Permissions-Policy` chặn camera (trang giới thiệu `landing/hrm` có `camera=()` — chỉ áp cho trang đó).
 
 ## Cảnh báo Discord cho đội vận hành (29/10/2026)
 

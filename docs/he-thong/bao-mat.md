@@ -50,6 +50,11 @@ và đăng nhập thay. Mỗi dòng có người làm, thời điểm, đối t�
 - Chỉ `/actuator/health` công khai.
 - Quy trình khi lộ bí mật, đổi JWT, khoá tài khoản: [runbook](../runbook.md) mục 7 và 11.
 
+## Dữ liệu sinh trắc học (khuôn mặt, V89)
+- Mẫu khuôn mặt (vector 128 chiều tính ngay trên trình duyệt) lưu ở `employee_face_templates`, mã hoá AES-256-GCM bằng khoá riêng `FACE_SECRET` (nhãn `face`), kèm `key_id` để xoay khoá. Không bao giờ trả ra API, không ghi nhật ký / log, không vào Excel hay gói AI. Chỉ lưu khi nhân viên đồng ý (`consent_at`, `consent_version`); xoá khi nhân viên tự xoá, quản lý xoá, nghỉ việc hoặc công ty bị xoá.
+- Ảnh khuôn mặt không rời trình duyệt và không được lưu. So khớp cần giải mã tạm trong bộ nhớ máy chủ. Vì vector do trình duyệt tự báo nên người có kỹ thuật có thể gửi vector giả: giảm rủi ro bằng gắn thiết bị, kiểm tra vị trí và gắn cờ lượt không khớp; chưa có chống ảnh / video phát lại (liveness).
+- Nhật ký: `FACE_ENROLL`, `FACE_DELETE`, `FACE_MISMATCH` (không chứa vector). Giới hạn đăng ký 10 lần / giờ / nhân viên.
+
 ## Rà soát bảo mật 18/10/2026
 
 Rà toàn bộ repo; các lỗi đã sửa (kèm quy tắc để code mới giữ đúng):

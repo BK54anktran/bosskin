@@ -205,6 +205,22 @@ public class Attendance extends BaseEntity {
     @Column(name = "check_in_note", length = 255)
     private String checkInNote;
 
+    /** V91: khoá tệp ảnh chụp lúc chấm vào / ra (kho tệp riêng tư; NULL = không có / đã quá hạn bị xoá). */
+    @Column(name = "check_in_photo_key", length = 255)
+    private String checkInPhotoKey;
+    @Column(name = "check_out_photo_key", length = 255)
+    private String checkOutPhotoKey;
+
+    /** V89: kết quả so khớp khuôn mặt lúc chấm vào / ra (MATCH | MISMATCH | NO_TEMPLATE; NULL = không áp dụng). */
+    @Column(name = "check_in_face_result", length = 12)
+    private String checkInFaceResult;
+    @Column(name = "check_in_face_distance", precision = 5, scale = 3)
+    private java.math.BigDecimal checkInFaceDistance;
+    @Column(name = "check_out_face_result", length = 12)
+    private String checkOutFaceResult;
+    @Column(name = "check_out_face_distance", precision = 5, scale = 3)
+    private java.math.BigDecimal checkOutFaceDistance;
+
     @Column(name = "check_out_note", length = 255)
     private String checkOutNote;
 

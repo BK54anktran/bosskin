@@ -2,14 +2,14 @@
 
 # Danh mục quyền
 
-69 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+71 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 26 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
+| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 27 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
 | `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 14 | attendance_screen, attendance_shared, nav_access, permission_labels |
 | `ATTENDANCE_SELF` | Tự check-in/check-out | `ATTENDANCE_VIEW` | 20 | app_shell, nav_access, permission_labels, shift_swap_screen |
 | `ATTENDANCE_REQUEST_APPROVE` | Duyệt yêu cầu chấm công | `ATTENDANCE_VIEW` | 8 | attendance_requests_screen, audit_log_screen, nav_access, permission_labels |
@@ -82,6 +82,13 @@
 |---|---|---|---|---|
 | `EXCEL_EXPORT` | Xuất Excel tổng hợp (theo quyền từng module) |  | 6 | nav_access, permission_labels |
 | `EXCEL_IMPORT` | Nhập Excel tổng hợp (theo quyền từng module) |  | 16 | excel_import_export_screen, nav_access, permission_labels |
+
+## FACE
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `FACE_SELF` | Đăng ký và xoá mẫu khuôn mặt của chính mình để chấm công | `ATTENDANCE_SELF` | 3 | check_in_out_screen, face_card |
+| `FACE_MANAGE` | Xoá mẫu khuôn mặt của nhân viên khác và xem kết quả so khớp |  | 1 |  |
 
 ## KPI
 

@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.3.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -47,6 +47,8 @@ dependencies:
 
   # File picker & saver
   image_picker: ^1.1.2
+  # Cầu nối JS của chấm công khuôn mặt (bản web): HTMLVideoElement + dart:js_interop
+  web: ^1.1.0
   file_picker: ^8.1.6      # chọn file Excel / tài liệu trên Android, iOS (không cần quyền: dùng hộp chọn của hệ thống)
   share_plus: ^10.1.4      # xuất file trên Android, iOS: mở bảng chia sẻ để lưu / gửi
   http_parser: ^4.0.2

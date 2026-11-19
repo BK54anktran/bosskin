@@ -7888,6 +7888,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActWorkflowActionRetry => 'Workflow action retried';
 
   @override
+  String get featureFacePunch => 'Face punch';
+
+  @override
   String get featureTimeclock => 'Time clock devices';
 
   @override
@@ -9191,4 +9194,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentLocationUnavailable => 'Location unavailable';
+
+  @override
+  String get faceCardTitle => 'Face punch';
+
+  @override
+  String get faceStatusNotEnrolled => 'Not enrolled';
+
+  @override
+  String faceStatusEnrolled(String date) {
+    return 'Enrolled · $date';
+  }
+
+  @override
+  String get faceEnrollCard => 'Enrol face';
+
+  @override
+  String get faceEnrollAction => 'Enrol';
+
+  @override
+  String get faceReenroll => 'Enrol again';
+
+  @override
+  String get faceDelete => 'Delete template';
+
+  @override
+  String get faceDeleteTitle => 'Delete face template';
+
+  @override
+  String get faceDeleteConfirm =>
+      'Delete your enrolled face template? You will need to enrol again if the company requires face punching.';
+
+  @override
+  String get faceDeleteSuccess => 'Face template deleted';
+
+  @override
+  String get faceEnrollSuccess => 'Face enrolled';
+
+  @override
+  String get faceEnrollTitle => 'Enrol face';
+
+  @override
+  String get facePunchTitle => 'Face recognition';
+
+  @override
+  String get faceLoading => 'Loading…';
+
+  @override
+  String get faceLookStraight => 'Look straight at the camera';
+
+  @override
+  String get faceDetected => 'Face detected';
+
+  @override
+  String get faceCameraError => 'Cannot open the camera';
+
+  @override
+  String get faceModelError => 'Cannot load the recognition model';
+
+  @override
+  String get faceConsent =>
+      'I agree that BossKin stores my face template (biometric data) for punching in and out.';
+
+  @override
+  String get faceNotSupported =>
+      'Face punch is only available in the web browser';
+
+  @override
+  String get faceRequiredTitle => 'Face enrolment required';
+
+  @override
+  String get faceRequiredEnrollFirst =>
+      'The company requires you to enrol your face before punching. Enrol now?';
+
+  @override
+  String get faceResultLabel => 'Face';
+
+  @override
+  String get faceResultMatch => 'Match';
+
+  @override
+  String get faceResultMismatch => 'No match';
+
+  @override
+  String get faceResultNoTemplate => 'Not enrolled';
+
+  @override
+  String get faceSettingsTitle => 'Face';
+
+  @override
+  String get faceSettingEnabled => 'Face punch';
+
+  @override
+  String get faceSettingRequired => 'Require face when punching';
+
+  @override
+  String get faceSettingThreshold => 'Match threshold';
+
+  @override
+  String get faceSettingStrict => 'Strict';
+
+  @override
+  String get faceSettingLoose => 'Loose';
+
+  @override
+  String get faceSettingOnMismatch => 'When the face does not match';
+
+  @override
+  String get faceOnMismatchFlag => 'Allow and flag';
+
+  @override
+  String get faceOnMismatchBlock => 'Block punch';
+
+  @override
+  String get faceCapture => 'Capture';
+
+  @override
+  String get faceSettingPhoto => 'Store a photo when punching by face';
+
+  @override
+  String get faceSettingPhotoDays => 'Days to keep punch photos';
+
+  @override
+  String get punchPhotoError => 'Cannot load the punch photo';
+
+  @override
+  String get punchPhotoView => 'View punch photo';
 }

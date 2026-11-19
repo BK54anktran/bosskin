@@ -6,6 +6,7 @@ import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/map/app_tile_layer.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/maps_link_utils.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Chip nhỏ "📍 Check-in" / "📍 Check-out" ở lịch sử chấm công: bấm mở hộp bản đồ nhỏ đúng điểm chấm.
 class AttendanceLocationChip extends StatelessWidget {
@@ -57,6 +58,7 @@ Future<void> showPunchDetail(
   double? lng,
   Color color = AppTheme.primary,
   List<(String, String)> lines = const [],
+  Future<String> Function()? photo,
 }) {
   final s = AppLocalizations.of(context);
   final text = (note ?? '').trim();
@@ -84,7 +86,11 @@ Future<void> showPunchDetail(
                         child: Text(k, style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)),
                       ),
                       Expanded(
-                        child: Text(v, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+                        child: Row(children: [
+                          Flexible(child: Text(v, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))),
+                          // Mũi tên nhỏ ngay cạnh kết quả khuôn mặt: bấm để mở ảnh chụp lúc chấm (V91)
+                          if (photo != null && k == s.faceResultLabel) _PunchPhotoButton(urlLoader: photo),
+                        ]),
                       ),
                     ],
                   ),
@@ -159,4 +165,52 @@ Future<void> showPunchDetail(
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.close))],
     ),
   );
+}
+
+/// Nút mũi tên nhỏ cạnh kết quả khuôn mặt trong popup chi tiết (V91): bấm mới xin đường dẫn ký rồi mở ảnh ở thẻ mới của trình duyệt.
+class _PunchPhotoButton extends StatefulWidget {
+  final Future<String> Function() urlLoader;
+  const _PunchPhotoButton({required this.urlLoader});
+
+  @override
+  State<_PunchPhotoButton> createState() => _PunchPhotoButtonState();
+}
+
+class _PunchPhotoButtonState extends State<_PunchPhotoButton> {
+  bool _busy = false;
+
+  Future<void> _open() async {
+    final s = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final url = await widget.urlLoader();
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(s.punchPhotoError), backgroundColor: AppTheme.error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    return Tooltip(
+      message: s.punchPhotoView,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: _busy ? null : _open,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: _busy
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.open_in_new, size: 15, color: AppTheme.primary),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -170,7 +170,7 @@ class AttendanceRepository {
     );
   }
 
-  Future<SelfTodayAttendance> selfCheckIn({double? lat, double? lng, bool? isMocked, double? accuracy, String? note}) async {
+  Future<SelfTodayAttendance> selfCheckIn({double? lat, double? lng, bool? isMocked, double? accuracy, String? note, List<double>? faceEmbedding, String? faceModelVersion, String? facePhoto}) async {
     return _api.post(
       '/attendances/self/check-in',
       (data) => SelfTodayAttendance.fromJson(data as Map<String, dynamic>),
@@ -180,11 +180,14 @@ class AttendanceRepository {
         if (isMocked != null) 'isMocked': isMocked,
         if (accuracy != null) 'accuracy': accuracy,
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+        if (faceEmbedding != null) 'faceEmbedding': faceEmbedding,
+        if (faceModelVersion != null) 'faceModelVersion': faceModelVersion,
+        if (facePhoto != null) 'facePhoto': facePhoto,
       },
     );
   }
 
-  Future<SelfTodayAttendance> selfCheckOut({double? lat, double? lng, bool? isMocked, double? accuracy, String? note}) async {
+  Future<SelfTodayAttendance> selfCheckOut({double? lat, double? lng, bool? isMocked, double? accuracy, String? note, List<double>? faceEmbedding, String? faceModelVersion, String? facePhoto}) async {
     return _api.post(
       '/attendances/self/check-out',
       (data) => SelfTodayAttendance.fromJson(data as Map<String, dynamic>),
@@ -194,6 +197,9 @@ class AttendanceRepository {
         if (isMocked != null) 'isMocked': isMocked,
         if (accuracy != null) 'accuracy': accuracy,
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+        if (faceEmbedding != null) 'faceEmbedding': faceEmbedding,
+        if (faceModelVersion != null) 'faceModelVersion': faceModelVersion,
+        if (facePhoto != null) 'facePhoto': facePhoto,
       },
     );
   }

@@ -23,6 +23,12 @@ public class CompanySettingDTO {
         private boolean checkInWithoutShift;
         private boolean showPunchLocation;
         private boolean punchNoteEnabled;
+        private boolean facePunchEnabled;
+        private boolean faceRequired;
+        private boolean punchPhotoEnabled;
+        private int punchPhotoDays;
+        private Double faceMatchThreshold;
+        private String faceOnMismatch;
         /** Giờ tối đa của một lượt chấm không theo ca; null = 24. */
         private Double noShiftMaxSessionHours;
         /** Giờ tối đa được tính công của một lượt không theo ca; null = không giới hạn. */
@@ -152,6 +158,12 @@ public class CompanySettingDTO {
         private Boolean checkInWithoutShift;
         private Boolean showPunchLocation;
         private Boolean punchNoteEnabled;
+        private Boolean facePunchEnabled;
+        private Boolean faceRequired;
+        private Boolean punchPhotoEnabled;
+        private Integer punchPhotoDays;
+        private Double faceMatchThreshold;
+        private String faceOnMismatch;
         /** Gửi kèm {@code noShiftLimitsSet=true} để ghi đè (kể cả null = bỏ giới hạn). */
         private Boolean noShiftLimitsSet;
         private Double noShiftMaxSessionHours;

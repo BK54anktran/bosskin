@@ -7868,6 +7868,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thực thi lại hành động đơn quy trình';
 
   @override
+  String get featureFacePunch => 'Chấm công bằng khuôn mặt';
+
+  @override
   String get featureTimeclock => 'Máy chấm công';
 
   @override
@@ -9172,4 +9175,130 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get currentLocationUnavailable => 'Không xác định được vị trí';
+
+  @override
+  String get faceCardTitle => 'Khuôn mặt chấm công';
+
+  @override
+  String get faceStatusNotEnrolled => 'Chưa đăng ký';
+
+  @override
+  String faceStatusEnrolled(String date) {
+    return 'Đã đăng ký · $date';
+  }
+
+  @override
+  String get faceEnrollCard => 'Đăng ký khuôn mặt';
+
+  @override
+  String get faceEnrollAction => 'Đăng ký';
+
+  @override
+  String get faceReenroll => 'Đăng ký lại';
+
+  @override
+  String get faceDelete => 'Xoá mẫu';
+
+  @override
+  String get faceDeleteTitle => 'Xoá mẫu khuôn mặt';
+
+  @override
+  String get faceDeleteConfirm =>
+      'Xoá mẫu khuôn mặt đã đăng ký? Bạn cần đăng ký lại nếu công ty bắt buộc dùng khuôn mặt.';
+
+  @override
+  String get faceDeleteSuccess => 'Đã xoá mẫu khuôn mặt';
+
+  @override
+  String get faceEnrollSuccess => 'Đã đăng ký khuôn mặt';
+
+  @override
+  String get faceEnrollTitle => 'Đăng ký khuôn mặt';
+
+  @override
+  String get facePunchTitle => 'Nhận diện khuôn mặt';
+
+  @override
+  String get faceLoading => 'Đang tải…';
+
+  @override
+  String get faceLookStraight => 'Nhìn thẳng vào camera';
+
+  @override
+  String get faceDetected => 'Đã nhận diện khuôn mặt';
+
+  @override
+  String get faceCameraError => 'Không mở được camera';
+
+  @override
+  String get faceModelError => 'Không tải được mô hình nhận diện';
+
+  @override
+  String get faceConsent =>
+      'Tôi đồng ý cho BossKin lưu mẫu khuôn mặt của tôi (dữ liệu sinh trắc học) để chấm công.';
+
+  @override
+  String get faceNotSupported =>
+      'Chấm công bằng khuôn mặt chỉ dùng được trên trình duyệt web';
+
+  @override
+  String get faceRequiredTitle => 'Cần đăng ký khuôn mặt';
+
+  @override
+  String get faceRequiredEnrollFirst =>
+      'Công ty yêu cầu đăng ký khuôn mặt trước khi chấm công. Đăng ký ngay?';
+
+  @override
+  String get faceResultLabel => 'Khuôn mặt';
+
+  @override
+  String get faceResultMatch => 'Khớp';
+
+  @override
+  String get faceResultMismatch => 'Không khớp';
+
+  @override
+  String get faceResultNoTemplate => 'Chưa đăng ký';
+
+  @override
+  String get faceSettingsTitle => 'Khuôn mặt';
+
+  @override
+  String get faceSettingEnabled => 'Chấm công bằng khuôn mặt';
+
+  @override
+  String get faceSettingRequired => 'Bắt buộc dùng khuôn mặt khi chấm công';
+
+  @override
+  String get faceSettingThreshold => 'Ngưỡng khớp';
+
+  @override
+  String get faceSettingStrict => 'Chặt';
+
+  @override
+  String get faceSettingLoose => 'Lỏng';
+
+  @override
+  String get faceSettingOnMismatch => 'Khi khuôn mặt không khớp';
+
+  @override
+  String get faceOnMismatchFlag => 'Cho chấm công và gắn cờ';
+
+  @override
+  String get faceOnMismatchBlock => 'Chặn chấm công';
+
+  @override
+  String get faceCapture => 'Chụp';
+
+  @override
+  String get faceSettingPhoto => 'Lưu ảnh lúc chấm công bằng khuôn mặt';
+
+  @override
+  String get faceSettingPhotoDays => 'Số ngày giữ ảnh chấm công';
+
+  @override
+  String get punchPhotoError => 'Không tải được ảnh chấm công';
+
+  @override
+  String get punchPhotoView => 'Xem ảnh chấm công';
 }

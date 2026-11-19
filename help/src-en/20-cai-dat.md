@@ -100,3 +100,17 @@ At the bottom of the **General** tab there is a **Sample data** card (requires p
 - **Delete sample data**: deletes the sample employees and everything attached to them. The confirmation shows how many rows will be deleted. Data you entered yourself is kept; sample departments, shifts, etc. that you have used or edited are also kept.
 
 Sample employees have locked accounts and cannot sign in.
+
+## Face (punching)
+
+The **Face** group on the General tab (shown when the system admin enables the feature for the company):
+
+| Item | Meaning |
+|---|---|
+| Face punch | On: employees enrol their face in *My profile* and the camera opens at Check-in / Check-out. Off by default |
+| Require face when punching | On: employees who have not enrolled cannot punch themselves. Let everyone enrol first, then turn it on |
+| Store a photo when punching by face | On: the photo taken when the employee presses Capture is stored in the private file store; managers with the face-management permission press the arrow next to the face result in the punch details to view it. Keep for 7 – 365 days (default 90); older photos are deleted automatically |
+| Match threshold | 0.30 – 0.80, lower is stricter (default 0.50) |
+| When the face does not match | *Allow and flag* or *Block punch*. The match / no-match result shows in the punch details under Attendance |
+
+A face template is biometric data: stored encrypted, only with the employee's consent, and deleted automatically when the employee resigns.

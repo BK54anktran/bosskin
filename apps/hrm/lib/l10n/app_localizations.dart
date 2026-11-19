@@ -14567,6 +14567,12 @@ abstract class AppLocalizations {
   /// **'Thực thi lại hành động đơn quy trình'**
   String get auditActWorkflowActionRetry;
 
+  /// No description provided for @featureFacePunch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công bằng khuôn mặt'**
+  String get featureFacePunch;
+
   /// No description provided for @featureTimeclock.
   ///
   /// In vi, this message translates to:
@@ -16948,6 +16954,246 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không xác định được vị trí'**
   String get currentLocationUnavailable;
+
+  /// No description provided for @faceCardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khuôn mặt chấm công'**
+  String get faceCardTitle;
+
+  /// No description provided for @faceStatusNotEnrolled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đăng ký'**
+  String get faceStatusNotEnrolled;
+
+  /// No description provided for @faceStatusEnrolled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng ký · {date}'**
+  String faceStatusEnrolled(String date);
+
+  /// No description provided for @faceEnrollCard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký khuôn mặt'**
+  String get faceEnrollCard;
+
+  /// No description provided for @faceEnrollAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký'**
+  String get faceEnrollAction;
+
+  /// No description provided for @faceReenroll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký lại'**
+  String get faceReenroll;
+
+  /// No description provided for @faceDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá mẫu'**
+  String get faceDelete;
+
+  /// No description provided for @faceDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá mẫu khuôn mặt'**
+  String get faceDeleteTitle;
+
+  /// No description provided for @faceDeleteConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá mẫu khuôn mặt đã đăng ký? Bạn cần đăng ký lại nếu công ty bắt buộc dùng khuôn mặt.'**
+  String get faceDeleteConfirm;
+
+  /// No description provided for @faceDeleteSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá mẫu khuôn mặt'**
+  String get faceDeleteSuccess;
+
+  /// No description provided for @faceEnrollSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng ký khuôn mặt'**
+  String get faceEnrollSuccess;
+
+  /// No description provided for @faceEnrollTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký khuôn mặt'**
+  String get faceEnrollTitle;
+
+  /// No description provided for @facePunchTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận diện khuôn mặt'**
+  String get facePunchTitle;
+
+  /// No description provided for @faceLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải…'**
+  String get faceLoading;
+
+  /// No description provided for @faceLookStraight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhìn thẳng vào camera'**
+  String get faceLookStraight;
+
+  /// No description provided for @faceDetected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhận diện khuôn mặt'**
+  String get faceDetected;
+
+  /// No description provided for @faceCameraError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được camera'**
+  String get faceCameraError;
+
+  /// No description provided for @faceModelError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được mô hình nhận diện'**
+  String get faceModelError;
+
+  /// No description provided for @faceConsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đồng ý cho BossKin lưu mẫu khuôn mặt của tôi (dữ liệu sinh trắc học) để chấm công.'**
+  String get faceConsent;
+
+  /// No description provided for @faceNotSupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công bằng khuôn mặt chỉ dùng được trên trình duyệt web'**
+  String get faceNotSupported;
+
+  /// No description provided for @faceRequiredTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần đăng ký khuôn mặt'**
+  String get faceRequiredTitle;
+
+  /// No description provided for @faceRequiredEnrollFirst.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty yêu cầu đăng ký khuôn mặt trước khi chấm công. Đăng ký ngay?'**
+  String get faceRequiredEnrollFirst;
+
+  /// No description provided for @faceResultLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khuôn mặt'**
+  String get faceResultLabel;
+
+  /// No description provided for @faceResultMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khớp'**
+  String get faceResultMatch;
+
+  /// No description provided for @faceResultMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không khớp'**
+  String get faceResultMismatch;
+
+  /// No description provided for @faceResultNoTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đăng ký'**
+  String get faceResultNoTemplate;
+
+  /// No description provided for @faceSettingsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khuôn mặt'**
+  String get faceSettingsTitle;
+
+  /// No description provided for @faceSettingEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công bằng khuôn mặt'**
+  String get faceSettingEnabled;
+
+  /// No description provided for @faceSettingRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc dùng khuôn mặt khi chấm công'**
+  String get faceSettingRequired;
+
+  /// No description provided for @faceSettingThreshold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngưỡng khớp'**
+  String get faceSettingThreshold;
+
+  /// No description provided for @faceSettingStrict.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chặt'**
+  String get faceSettingStrict;
+
+  /// No description provided for @faceSettingLoose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỏng'**
+  String get faceSettingLoose;
+
+  /// No description provided for @faceSettingOnMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi khuôn mặt không khớp'**
+  String get faceSettingOnMismatch;
+
+  /// No description provided for @faceOnMismatchFlag.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho chấm công và gắn cờ'**
+  String get faceOnMismatchFlag;
+
+  /// No description provided for @faceOnMismatchBlock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chặn chấm công'**
+  String get faceOnMismatchBlock;
+
+  /// No description provided for @faceCapture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp'**
+  String get faceCapture;
+
+  /// No description provided for @faceSettingPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ảnh lúc chấm công bằng khuôn mặt'**
+  String get faceSettingPhoto;
+
+  /// No description provided for @faceSettingPhotoDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số ngày giữ ảnh chấm công'**
+  String get faceSettingPhotoDays;
+
+  /// No description provided for @punchPhotoError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được ảnh chấm công'**
+  String get punchPhotoError;
+
+  /// No description provided for @punchPhotoView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem ảnh chấm công'**
+  String get punchPhotoView;
 }
 
 class _AppLocalizationsDelegate
