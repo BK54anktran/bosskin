@@ -54,7 +54,7 @@ class TrialRequestTest extends IntegrationTest {
         var saved = repository.findAll().stream().filter(t -> t.getPhone().equals(p)).findFirst().orElseThrow();
         assertThat(saved.getStatus().name()).isEqualTo("NEW");
         assertThat(saved.getConsentAt()).isNotNull();   // V71: bằng chứng đồng ý
-        assertThat(saved.getConsentPolicyVersion()).isEqualTo("0.1");
+        assertThat(saved.getConsentPolicyVersion()).isEqualTo("0.2");
 
         String sys = sysToken();
         var list = api.get(sys, "/admin/trial-requests?status=NEW&q=" + p).expectOk().body();

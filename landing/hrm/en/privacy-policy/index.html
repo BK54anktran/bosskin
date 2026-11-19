@@ -353,7 +353,7 @@
 <article class="article">
   <p class="crumbs"><a href="/en/">BossKin</a> › Personal data protection policy</p>
   <h1>Personal data protection policy</h1>
-  <p class="updated">Last updated: 3 November 2026 · Version: 0.1</p>
+  <p class="updated">Last updated: 3 November 2026 · Version: 0.2</p>
 <p class="lead">This policy explains how BossKin collects, uses, shares and protects your personal data, and what rights you have.</p>
 
 <h2 id="who-we-are">1. Who we are</h2>
@@ -389,6 +389,7 @@
 <tr><td data-label="Data group">Documents and finance: national ID number, bank account and bank name, tax code, social insurance number, health-insurance registration place, dependants (name, relationship, tax code, ID number)</td><td data-label="Purpose">Payroll, insurance, personal income tax</td></tr>
 <tr><td data-label="Data group">Employment contracts, appendices, allowances; HR document files (for example scanned papers)</td><td data-label="Purpose">Contract and record management</td></tr>
 <tr><td data-label="Data group">Attendance: clock-in and clock-out times, shifts, notes at punch time, <strong>location coordinates at punch time</strong>, data from time clocks</td><td data-label="Purpose">Calculating hours and checking that punches are made at the right place</td></tr>
+<tr><td data-label="Data group">Face punch (only when the company turns it on and you consent): a <strong>face template</strong> (a numeric signature computed in your own browser, not a photo), the match result of each punch and, if the company turns on photo storage, a <strong>photo taken at punch time</strong></td><td data-label="Purpose">Verifying that the person punching is the employee</td></tr>
 <tr><td data-label="Data group">Leave, shift swaps, requests and approval workflows</td><td data-label="Purpose">Managing leave, shifts and approvals</td></tr>
 <tr><td data-label="Data group">Salary, bonuses, deductions, payslips</td><td data-label="Purpose">Calculating and paying salary</td></tr>
 <tr><td data-label="Data group">Device token for notifications and notification content</td><td data-label="Purpose">Sending shift reminders and approval results</td></tr>
@@ -397,14 +398,23 @@
 <p>We do not use the data for any purpose other than those in the tables above without asking you first.</p>
 
 <h2 id="sensitive-data">3. Sensitive data</h2>
-<p>Section 2.B includes sensitive or closely protected personal data: national ID number, bank account number, tax code, social insurance number, financial data and <strong>location data</strong>. We process this data only for the purposes in section 2.B and apply the measures in section 7.</p>
+<p>Section 2.B includes sensitive or closely protected personal data: national ID number, bank account number, tax code, social insurance number, financial data, <strong>location data</strong> and <strong>biometric data (face template, face photo)</strong>. We process this data only for the purposes in section 2.B and apply the measures in section 7.</p>
+<p><strong>Face data:</strong></p>
+<ul>
+  <li>It is processed only when the company turns on face punch <strong>and</strong> you tick a clear consent box before enrolling. The system records when you consented and which policy version applied.</li>
+  <li>You can delete your face template at any time under <em>My profile</em>; this is also how you withdraw consent.</li>
+  <li>The face template is a numeric signature computed in your own browser. Your face photo is not sent to the server, unless the company turns on punch photo storage: then the photo taken when you press Capture is stored privately and deleted automatically after the number of days the company sets (section 5).</li>
+  <li>Face data is not sent to any third party and is not used for anything other than verifying punches.</li>
+  <li>A "no match" result is only for a manager to review; the system does not penalise anyone automatically based on it, and recognition can be wrong.</li>
+  <li>If the company requires face punching, the company is responsible for its legal basis and for informing you; ask your company's HR if you do not want to use it.</li>
+</ul>
 
 <h2 id="recipients">4. Who receives your data</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Recipient</th><th>Data</th><th>Reason</th></tr></thead>
 <tbody>
 <tr><td data-label="Recipient">Server and database provider: VibeHost (vibehost.vn), operated and supported in Vietnam</td><td data-label="Data">All data in section 2</td><td data-label="Reason">Storing data and running the system</td></tr>
-<tr><td data-label="Recipient">File-storage provider: VNG Cloud / GreenNode (VINADATA JSC), Hanoi region, Vietnam</td><td data-label="Data">Photos, HR document files, Excel history files, system logs</td><td data-label="Reason">Storing files</td></tr>
+<tr><td data-label="Recipient">File-storage provider: VNG Cloud / GreenNode (VINADATA JSC), Hanoi region, Vietnam</td><td data-label="Data">Photos, punch photos (if the company turns it on), HR document files, Excel history files, system logs</td><td data-label="Reason">Storing files</td></tr>
 <tr><td data-label="Recipient">Google (Gmail, via SMTP), overseas</td><td data-label="Data">Email, name, content of confirmation and trial-reminder emails; trial sign-up details sent to the BossKin team's mailbox</td><td data-label="Reason">Sending email</td></tr>
 <tr><td data-label="Recipient">Google (Firebase Cloud Messaging), overseas</td><td data-label="Data">Device token, notification title and text (may include an employee's name or shift time)</td><td data-label="Reason">Sending push notifications to phones</td></tr>
 <tr><td data-label="Recipient">Discord, overseas</td><td data-label="Data">Name, company name, phone, email, size and needs of trial sign-ups; company name in trial-expiry reminders</td><td data-label="Reason">Alerting the BossKin team about new sign-ups or trials about to expire</td></tr>
@@ -422,6 +432,8 @@
   <li>Data of a trial company that expires without moving to a paid plan: 90 days after expiry, then deleted or anonymised.</li>
   <li>Trial requests that do not become customers: 6 months, then deleted.</li>
   <li>Sign-in logs, action logs and system logs: at least 12 months.</li>
+  <li>Face template: until you or a manager deletes it, or it is deleted automatically when the employee resigns or the company's data is deleted.</li>
+  <li>Punch photos (if the company turns it on): the number of days the company sets, from 7 to 365 (default 90); after that they are permanently deleted from storage.</li>
 </ul>
 
 <h2 id="cookies">6. Cookies and tracking tools</h2>
@@ -436,6 +448,7 @@
   <li>Access is controlled by role and department scope; employees' sensitive data (national ID, bank account, tax code, social insurance number) is masked for people without permission to view it.</li>
   <li>HR document files are kept private and opened only through a temporary link that expires after a few minutes.</li>
   <li>Sensitive actions are written to an action log.</li>
+  <li>Face templates are encrypted with a dedicated key, never shown in the interface, never written to logs and never exported to Excel; punch photos are kept private and can be viewed only by people with a dedicated permission within their department scope, and every view is logged.</li>
 </ul>
 
 <h2 id="your-rights">8. Your rights</h2>
