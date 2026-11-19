@@ -293,3 +293,8 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-19 | cham-cong-khuon-mat | Cài đặt công ty (thẻ Khuôn mặt) | phone 390×844 | Công tắc chấm công khuôn mặt, bắt buộc, lưu ảnh, số ngày giữ, ngưỡng khớp, cách xử lý khi không khớp | [cai-dat-khuon-mat-phone.webp](2026-11-19-cham-cong-khuon-mat/cai-dat-khuon-mat-phone.webp) |
 | 2026-11-19 | cham-cong-khuon-mat | Chấm công (chi tiết lượt chấm) | desktop 1280×800 | Dòng Khuôn mặt kèm mũi tên nhỏ để mở ảnh chấm công | [cham-cong-mui-ten-desktop.webp](2026-11-19-cham-cong-khuon-mat/cham-cong-mui-ten-desktop.webp) |
 | 2026-11-19 | cham-cong-khuon-mat | Chấm công (chi tiết lượt chấm) | phone 390×844 | Dòng Khuôn mặt kèm mũi tên nhỏ để mở ảnh chấm công | [cham-cong-mui-ten-phone.webp](2026-11-19-cham-cong-khuon-mat/cham-cong-mui-ten-phone.webp) |
+| 2026-11-19 | kiem-tra-ip | Cài đặt công ty - Vị trí & thiết bị | desktop 1280×800 | Công tắc kiểm tra IP, ô IP, nút Thêm IP hiện tại | [ip-settings-desktop.webp](2026-11-19-kiem-tra-ip/ip-settings-desktop.webp) |
+| 2026-11-19 | kiem-tra-ip | Cài đặt công ty - Vị trí & thiết bị | phone 390×844 | Công tắc kiểm tra IP, ô IP, nút Thêm IP hiện tại | [ip-settings-phone.webp](2026-11-19-kiem-tra-ip/ip-settings-phone.webp) |
+| 2026-11-19 | kiem-tra-ip | Popup chi tiết lượt chấm | desktop 1280×800 | Dòng IP mạng trong mạng / ngoài mạng | [ip-punch-desktop.webp](2026-11-19-kiem-tra-ip/ip-punch-desktop.webp) |
+| 2026-11-19 | kiem-tra-ip | Hộp sửa phòng ban | desktop 1280×800 | Ô IP riêng của phòng ban | [ip-dept-desktop.webp](2026-11-19-kiem-tra-ip/ip-dept-desktop.webp) |
+| 2026-11-19 | kiem-tra-ip | Hộp sửa phòng ban | phone 390×844 | Ô IP riêng của phòng ban | [ip-dept-phone.webp](2026-11-19-kiem-tra-ip/ip-dept-phone.webp) |
