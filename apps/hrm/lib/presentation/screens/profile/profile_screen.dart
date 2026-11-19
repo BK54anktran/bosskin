@@ -15,6 +15,7 @@ import 'my_dependents_card.dart';
 import 'my_documents_card.dart';
 import 'appearance_card.dart';
 import 'two_factor_card.dart';
+import 'face_card.dart';
 import 'remember_login_card.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
@@ -531,6 +532,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // V26: thẻ của tính năng công ty đã tắt không hiện (khỏi gọi API bị chặn mỗi lần mở Hồ sơ)
               if (AuthService.instance.currentUser?.hasFeature('PAY_DEPENDENT') ?? true) const MyDependentsCard(),
               if (AuthService.instance.currentUser?.hasFeature('HR_DOCUMENT') ?? true) const MyDocumentsCard(),
+              const FaceCard(),
               const AppearanceCard(),
               const TwoFactorCard(),
               const RememberLoginCard(),

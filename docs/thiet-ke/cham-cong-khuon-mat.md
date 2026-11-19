@@ -1,6 +1,6 @@
 # Chấm công bằng khuôn mặt (web) — thiết kế mức 2, cách A
 
-Trạng thái: **bản nháp, chờ chủ dự án duyệt giao diện** (quy tắc 7). Nhánh làm việc `feature/cham-cong-khuon-mat` (tách từ `dev`, chủ dự án đặt 19/11/2026; không đẩy thẳng `dev`). Chỉ làm bản web (quy tắc 9).
+Trạng thái: **backend + giao diện web đã làm (19/11/2026), ảnh minh hoạ đã duyệt; còn chờ duyệt ảnh app thật, chính sách bảo vệ dữ liệu, thử camera thật**. Nhánh làm việc `feature/cham-cong-khuon-mat` (tách từ `dev`, chủ dự án đặt 19/11/2026; không đẩy thẳng `dev`). Chỉ làm bản web (quy tắc 9).
 
 ## Quyết định (chủ dự án chốt)
 - Mức 2 = so khớp khuôn mặt. **Cách A:** trình duyệt tính vector đặc trưng (embedding), máy chủ chỉ lưu và so khớp. Máy chủ không chạy mô hình nhận diện.

@@ -116,6 +116,10 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _checkInWithoutShift = false;
   bool _showPunchLocation = true;
   bool _punchNoteEnabled = true;
+  bool _facePunchEnabled = false;
+  bool _faceRequired = false;
+  double _faceThreshold = 0.5;
+  String _faceOnMismatch = 'FLAG';
   final _noShiftSessionCtrl = TextEditingController();
   final _noShiftCountedCtrl = TextEditingController();
   static String _hoursText(Object? v) {
@@ -213,6 +217,10 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _checkInWithoutShift = attendance['checkInWithoutShift'] == true;
         _showPunchLocation = attendance['showPunchLocation'] != false;
         _punchNoteEnabled = attendance['punchNoteEnabled'] != false;
+        _facePunchEnabled = attendance['facePunchEnabled'] == true;
+        _faceRequired = attendance['faceRequired'] == true;
+        _faceThreshold = ((attendance['faceMatchThreshold'] as num?)?.toDouble() ?? 0.5).clamp(0.3, 0.8).toDouble();
+        _faceOnMismatch = attendance['faceOnMismatch'] == 'BLOCK' ? 'BLOCK' : 'FLAG';
         _noShiftSessionCtrl.text = _hoursText(attendance['noShiftMaxSessionHours']);
         _noShiftCountedCtrl.text = _hoursText(attendance['noShiftMaxCountedHours']);
         _checkInLat = (attendance['checkInLatitude'] as num?)?.toDouble();
@@ -329,6 +337,10 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'checkInWithoutShift': _checkInWithoutShift,
           'showPunchLocation': _showPunchLocation,
           'punchNoteEnabled': _punchNoteEnabled,
+          'facePunchEnabled': _facePunchEnabled,
+          'faceRequired': _faceRequired,
+          'faceMatchThreshold': double.parse(_faceThreshold.toStringAsFixed(2)),
+          'faceOnMismatch': _faceOnMismatch,
           'noShiftLimitsSet': true,
           'noShiftMaxSessionHours': double.tryParse(_noShiftSessionCtrl.text.trim().replaceAll(',', '.')),
           'noShiftMaxCountedHours': double.tryParse(_noShiftCountedCtrl.text.trim().replaceAll(',', '.')),
@@ -553,6 +565,57 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                               ),
                             ]),
                           ],
+                    ],
+                  ),
+                  if (_has('FACE_PUNCH'))
+                  CollapsibleCard(
+                    title: s.faceSettingsTitle,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _facePunchEnabled,
+                        onChanged: (v) => setState(() => _facePunchEnabled = v),
+                        title: Text(s.faceSettingEnabled),
+                      ),
+                      if (_facePunchEnabled) ...[
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: _faceRequired,
+                          onChanged: (v) => setState(() => _faceRequired = v),
+                          title: Text(s.faceSettingRequired),
+                        ),
+                        FormColumn(children: [
+                          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            Row(children: [
+                              Text(s.faceSettingThreshold, style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                              const Spacer(),
+                              Text(_faceThreshold.toStringAsFixed(2),
+                                  style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                            ]),
+                            Slider(
+                              value: _faceThreshold,
+                              min: 0.3,
+                              max: 0.8,
+                              divisions: 50,
+                              onChanged: (v) => setState(() => _faceThreshold = v),
+                            ),
+                            Row(children: [
+                              Text(s.faceSettingStrict, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                              const Spacer(),
+                              Text(s.faceSettingLoose, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                            ]),
+                          ]),
+                          AppDropdown<String>(
+                            value: _faceOnMismatch,
+                            label: s.faceSettingOnMismatch,
+                            items: [
+                              DropdownMenuItem(value: 'FLAG', child: Text(s.faceOnMismatchFlag)),
+                              DropdownMenuItem(value: 'BLOCK', child: Text(s.faceOnMismatchBlock)),
+                            ],
+                            onChanged: (v) => setState(() => _faceOnMismatch = v ?? 'FLAG'),
+                          ),
+                        ]),
+                      ],
                     ],
                   ),
                   if (_has('ATT_SELF'))

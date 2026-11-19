@@ -239,6 +239,12 @@ rồi `flutter build apk --release --dart-define=API_HOST=...`.
   thu hồi mọi phiên, bắt đổi khi đăng nhập. Không tự đặt lại cho chính mình (dùng Đổi mật khẩu ở Hồ sơ). Nhật ký `USER_RESET_PASSWORD`.
 - File mật khẩu tạm là dữ liệu nhạy cảm: phát xong thì xoá.
 
+## Chấm công bằng khuôn mặt (V89–V90, 19/11/2026 — nhánh `feature/cham-cong-khuon-mat`)
+- Khoá mã hoá mẫu khuôn mặt (dữ liệu sinh trắc học) là **biến riêng `FACE_SECRET`** (≥ 32 ký tự ngẫu nhiên, KHÔNG trùng `JWT_SECRET`; tạo: `openssl rand -base64 48`). Thiếu thì không bật được tính năng (409 `error.face.not_configured`). **Sao lưu `FACE_SECRET` tách khỏi sao lưu DB**: mất khoá = mọi người đăng ký lại.
+- Xoay khoá: đặt `FACE_SECRET` mới + `FACE_KEY_ID` mới (mặc định `1`), giữ khoá cũ ở `FACE_SECRET_OLD` + `FACE_KEY_ID_OLD` (mặc định `0`); mẫu cũ tự mã hoá lại bằng khoá mới khi nhân viên chấm công khớp. Khi mọi người đã chấm ít nhất một lần thì bỏ `FACE_SECRET_OLD`.
+- `FACE_MODEL_VERSION` (mặc định `faceapi-128-v1`) phải khớp `web/face/face_bridge.js`; đổi mô hình thì đổi cả hai và mọi người phải đăng ký lại (409 `error.face.model_changed`).
+- Thư viện nhận diện face-api.js (MIT) và mô hình (~7 MB) tự host ở `apps/hrm/web/face/`, chỉ nạp khi mở camera; máy chủ chỉ lưu và so khớp vector, không chạy mô hình. Container Nginx của app không đặt `Permissions-Policy` chặn camera (trang giới thiệu `landing/hrm` có `camera=()` — chỉ áp cho trang đó).
+
 ## Cảnh báo Discord cho đội vận hành (29/10/2026)
 
 - Khung: `NotifyService` + `AlertService` (`service/notify/`). Lỗi 500: `ApiExceptionHandler.handleOther`; việc nền lỗi: `config/SchedulingAlertConfig` (bộ lập lịch có error handler); sức khoẻ + máy chấm công: `service/OpsWatchdog` (60 giây, chỉ báo khi **đổi trạng thái**, lượt chạy đầu sau khởi động không báo dồn máy vốn đã offline).
