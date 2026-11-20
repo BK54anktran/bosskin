@@ -98,10 +98,6 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras, Compa
         return of(c).isShiftLocationEnabled() && c.hasFeature(CompanyFeatures.SHIFT_LOCATION);
     }
 
-    public static boolean timeBandActive(Company c) {
-        return of(c).isTimeBandEnabled() && c.hasFeature(CompanyFeatures.TIME_BAND);
-    }
-
     /** Chế độ duyệt hiệu lực: tính năng duyệt 2 cấp tắt → duyệt theo quyền như thường (tránh đơn kẹt chờ quản lý). */
     public static HrmCompanySettings.ApprovalMode effectiveApprovalMode(Company c) {
         return c.hasFeature(CompanyFeatures.HR_MANAGER_APPROVAL) ? of(c).getApprovalMode() : HrmCompanySettings.ApprovalMode.PERMISSION;
@@ -117,7 +113,6 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras, Compa
         if (!s.isKpiEnabled()) off.add(CompanyFeatures.KPI);
         if (!s.isPieceEnabled()) off.add(CompanyFeatures.PIECE);
         if (!s.isWorkflowEnabled()) off.add(CompanyFeatures.WORKFLOW);
-        if (!s.isTimeBandEnabled()) off.add(CompanyFeatures.TIME_BAND);
         if (!s.isWorkLocationsEnabled()) off.add(CompanyFeatures.WORK_LOCATION);
         if (!s.isShiftLocationEnabled()) off.add(CompanyFeatures.SHIFT_LOCATION);
         if (!s.isShiftRegistrationEnabled()) off.add(CompanyFeatures.SHIFT_REGISTRATION);

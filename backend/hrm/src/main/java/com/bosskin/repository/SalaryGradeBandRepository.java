@@ -9,6 +9,9 @@ import java.util.List;
 
 public interface SalaryGradeBandRepository extends JpaRepository<SalaryGradeBand, Long> {
 
-    @Query("SELECT b FROM SalaryGradeBand b JOIN FETCH b.timeBand WHERE b.salaryGrade.id = :gradeId ORDER BY b.startHour")
+    @Query("SELECT b FROM SalaryGradeBand b WHERE b.salaryGrade.id = :gradeId ORDER BY b.startHour, b.id")
     List<SalaryGradeBand> findByGrade(@Param("gradeId") Long gradeId);
+
+    @Query("SELECT b FROM SalaryGradeBand b JOIN FETCH b.salaryGrade g WHERE g.company.id = :companyId ORDER BY g.code, b.startHour, b.id")
+    List<SalaryGradeBand> findByCompany(@Param("companyId") Long companyId);
 }
