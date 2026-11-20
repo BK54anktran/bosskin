@@ -3082,6 +3082,7 @@
   "timeBandRecalcHelp": "Attendance approved BEFORE the time bands were defined (or edited) has no band hours, so payslips show 0. Pick a date range to re-approve those rows, then open the payslip and press \"Recalculate by formula\". Up to 93 days; locked periods and your own attendance are skipped.",
   "timeBandRecalcDone": "Recalculated {count} attendance rows (locked skipped: {locked}, failed: {failed})",
   "auditActAttendanceRecalcBands": "Recalculate time-band hours",
+  "auditActAttendanceHourBackfill": "Backfill hourly slots for approved attendance",
   "showPunchLocationEnabled": "Show check-in location to managers",
   "showPunchLocationHint": "Shows a 📍 pin on the check-in / check-out cells of the timesheet and daily view so managers can see where staff checked in. When off, the server does not return coordinates; employees still see their own location.",
   "punchDetailRaw": "Actual punch time",

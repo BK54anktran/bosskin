@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3852,7 +3853,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String rotationResultSummary(
-      String assigned, String cleared, String unchanged) {
+    String assigned,
+    String cleared,
+    String unchanged,
+  ) {
     return 'Đã xếp $assigned ngày, bỏ ca $cleared ngày nghỉ, giữ nguyên $unchanged ngày.';
   }
 
@@ -4283,8 +4287,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bulkApproveRunning => 'Đang duyệt… (có thể mất tới 1 phút)';
 
   @override
-  String bulkApproveResult(String approved, String already, String locked,
-      String failed, String notEnded, String incomplete) {
+  String bulkApproveResult(
+    String approved,
+    String already,
+    String locked,
+    String failed,
+    String notEnded,
+    String incomplete,
+  ) {
     return 'Đã duyệt $approved · đã duyệt trước $already · chưa hết ngày $notEnded · chấm thiếu giờ ra/vào $incomplete · kỳ khoá $locked · lỗi $failed';
   }
 
@@ -6718,6 +6728,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditActAttendanceRecalcBands => 'Tính lại giờ theo khung giờ';
 
   @override
+  String get auditActAttendanceHourBackfill => 'Bù ô giờ cho công đã duyệt';
+
+  @override
   String get showPunchLocationEnabled => 'Hiện vị trí lúc chấm cho quản lý';
 
   @override
@@ -7230,7 +7243,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String kpiIndicatorProgress(
-      String label, String actual, String target, String percent) {
+    String label,
+    String actual,
+    String target,
+    String percent,
+  ) {
     return '$label $actual / $target ($percent%)';
   }
 

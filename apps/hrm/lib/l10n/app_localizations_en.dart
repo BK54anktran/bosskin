@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3852,7 +3853,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String rotationResultSummary(
-      String assigned, String cleared, String unchanged) {
+    String assigned,
+    String cleared,
+    String unchanged,
+  ) {
     return 'Assigned $assigned days, cleared $cleared days off, $unchanged unchanged.';
   }
 
@@ -4286,8 +4290,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bulkApproveRunning => 'Approving… (may take up to a minute)';
 
   @override
-  String bulkApproveResult(String approved, String already, String locked,
-      String failed, String notEnded, String incomplete) {
+  String bulkApproveResult(
+    String approved,
+    String already,
+    String locked,
+    String failed,
+    String notEnded,
+    String incomplete,
+  ) {
     return 'Approved $approved · already approved $already · not ended yet $notEnded · missing check-in/out $incomplete · locked $locked · failed $failed';
   }
 
@@ -6735,6 +6745,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActAttendanceRecalcBands => 'Recalculate time-band hours';
 
   @override
+  String get auditActAttendanceHourBackfill =>
+      'Backfill hourly slots for approved attendance';
+
+  @override
   String get showPunchLocationEnabled => 'Show check-in location to managers';
 
   @override
@@ -7249,7 +7263,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kpiIndicatorProgress(
-      String label, String actual, String target, String percent) {
+    String label,
+    String actual,
+    String target,
+    String percent,
+  ) {
     return '$label $actual / $target ($percent%)';
   }
 
