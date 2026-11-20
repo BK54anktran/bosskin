@@ -700,10 +700,9 @@ class _RoundBoardState extends State<_RoundBoard> {
             ),
             const SizedBox(height: 4),
             SizedBox(
-              height: 26,
+              height: AppTheme.controlHeightOf(context),
               child: pending > 0
                   ? FilledButton(
-                      style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: const TextStyle(fontSize: 12)),
                       onPressed: _isBusy ? null : () => _approveDay(d),
                       child: Text(s.shiftRegApproveDay(pending)),
                     )
@@ -775,7 +774,7 @@ class _RoundBoardState extends State<_RoundBoard> {
                                     Text(e.name, style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
                                     Text(
                                       low ? '${e.code} • ${s.shiftRegDaysOf(e.days, round.minDays!)}' : '${e.code} • ${e.departmentName ?? ''}',
-                                      style: TextStyle(fontSize: 10, color: low ? AppTheme.error : AppTheme.textSecondary),
+                                      style: TextStyle(fontSize: 11, color: low ? AppTheme.error : AppTheme.textSecondary),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
@@ -927,7 +926,7 @@ class _HourChart extends StatelessWidget {
         const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [for (final h in ['6h', '9', '12', '15', '18', '21']) Text(h, style: TextStyle(fontSize: 10, color: AppTheme.textSecondary))],
+          children: [for (final h in ['6h', '9', '12', '15', '18', '21']) Text(h, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary))],
         ),
         const SizedBox(height: 8),
         Text(needed != null ? s.shiftRegChartNeedHelper(needed!) : s.shiftRegChartHelper,

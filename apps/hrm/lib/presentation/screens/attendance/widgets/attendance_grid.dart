@@ -278,7 +278,7 @@ class _HeadCell extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
         textAlign: TextAlign.center,
         maxLines: 2,
         softWrap: true,

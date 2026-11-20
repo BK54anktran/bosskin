@@ -486,7 +486,7 @@ class _RoleCard extends StatelessWidget {
                           Icon(Icons.lock_outline, size: 14, color: AppTheme.textSecondary),
                           const SizedBox(width: 4),
                           Text(s.roleSystemBadge,
-                              style: TextStyle(fontSize: 10, color: AppTheme.textSecondary)),
+                              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                         ],
                         if (role.isDefault) ...[
                           const SizedBox(width: 8),
@@ -500,7 +500,7 @@ class _RoleCard extends StatelessWidget {
                             child: Text(
                               s.defaultLabel,
                               style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   color: AppTheme.primary,
                                   fontWeight: FontWeight.w500),
                             ),
@@ -813,7 +813,7 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
                 Expanded(
                   child: Text(_permUiHint(s, perm.code)!,
                       style: const TextStyle(
-                          fontSize: 10, color: AppTheme.primary)),
+                          fontSize: 11, color: AppTheme.primary)),
                 ),
               ]),
           ],
@@ -1391,7 +1391,7 @@ class _UserCard extends StatelessWidget {
                               ? s.employeeStatusActive
                               : s.employeeStatusInactive,
                           style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: user.enabled
                                   ? AppTheme.success
                                   : AppTheme.textSecondary,
@@ -1424,7 +1424,7 @@ class _UserCard extends StatelessWidget {
                                   ),
                                   child: Text(r.name,
                                       style: const TextStyle(
-                                          fontSize: 10,
+                                          fontSize: 11,
                                           color: AppTheme.primary)),
                                 ))
                             .toList(),
@@ -1869,7 +1869,7 @@ class _UserRoleDialogState extends State<_UserRoleDialog>
                                                   child: Text(
                                                       _permUiHint(s, p.code)!,
                                                       style: const TextStyle(
-                                                          fontSize: 10,
+                                                          fontSize: 11,
                                                           color:
                                                               AppTheme.primary)),
                                                 ),

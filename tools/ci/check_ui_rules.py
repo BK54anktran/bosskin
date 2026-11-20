@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chặn hai lỗi giao diện Flutter hay lặp lại (apps/*/lib, packages/*/lib; bỏ qua l10n và app_theme.dart).
+"""Chặn các lỗi giao diện Flutter hay lặp lại (apps/*/lib, packages/*/lib; bỏ qua l10n và app_theme.dart).
 
 1. `hardcoded-color` — màu viết cứng. Màu nền / chữ / viền phải lấy từ `AppTheme` (background, surface, surfaceAlt, textPrimary,
    textSecondary, textMuted, border, tint(màu)) để giao diện tối đúng. Bị chặn: `Colors.grey` / `Colors.blueGrey`, nền "-50 / -100"
@@ -8,6 +8,10 @@
    `Colors.black` cho bóng / lớp phủ, `Colors.transparent`.
 2. `radio-in-wrap` — `RadioListTile` nằm trong 12 dòng sau một `Wrap(` (phép đoán thô, có thể báo nhầm — khi đó thêm `// ui: ok`): mục cuối rớt dòng lẻ trên điện thoại. Nhóm 2–4 lựa chọn dùng một hàng
    `SegmentedButton` / `AppDropdown` (CLAUDE.md, quy tắc 8).
+
+3. `font-off-scale` — `fontSize` là số ngoài thang chữ (11 / 12 / 13 / 14 / 15 / 16 / 18 / 22 / 24 / 28 / 36, CLAUDE.md quy tắc 1d).
+4. `button-size` — `minimumSize` / `fixedSize` / `maximumSize` tự đặt trong màn hình: kích thước nút do theme quyết định
+   (`AppTheme.controlHeight`); nút to có chủ ý (màn Check-in…) thì thêm `// ui: ok`.
 
 Chỗ cố ý (màu của dữ liệu như bảng màu địa điểm / biểu đồ, màu bắt buộc của thư viện…) thì thêm `// ui: ok` cuối dòng đó.
 Code cũ còn vi phạm ghi ở ui_rules_baseline.json (số vi phạm theo `quy-tắc|file`): CI fail khi một mục có NHIỀU vi phạm hơn baseline
@@ -35,7 +39,13 @@ COLOR_PATTERNS = [
 ]
 WRAP = re.compile(r'(?<![A-Za-z_])Wrap\(')
 RADIO_LOOKBACK = 12
+FONT = re.compile(r'fontSize:\s*([^,)\n]+)')
+NUM = re.compile(r'(?<![\w.])\d+(?:\.\d+)?(?![\w.])')
+FONT_SCALE = {'11', '12', '13', '14', '15', '16', '18', '22', '24', '28', '36'}
+BTN_SIZE = re.compile(r'\b(minimumSize|fixedSize|maximumSize):')
 MESSAGES = {
+    'font-off-scale': 'cỡ chữ ngoài thang 11 / 12 / 13 / 14 / 15 / 16 / 18 / 22 / 24 / 28 / 36 (quy tắc 1d)',
+    'button-size': 'minimumSize / fixedSize tự đặt — để theme quyết định kích thước nút (AppTheme.controlHeight)',
     'hardcoded-color': 'màu viết cứng — dùng AppTheme (background / surface / surfaceAlt / textPrimary / textSecondary / textMuted / border / tint)',
     'radio-in-wrap': 'RadioListTile trong Wrap — dùng SegmentedButton / AppDropdown một hàng',
 }
@@ -60,6 +70,11 @@ def scan():
                 continue
             if any(p.search(line) for p, _ in COLOR_PATTERNS):
                 found.setdefault(f'hardcoded-color|{rel}', []).append(i + 1)
+            fm = FONT.search(line)
+            if fm and any(n not in FONT_SCALE for n in NUM.findall(fm.group(1))):
+                found.setdefault(f'font-off-scale|{rel}', []).append(i + 1)
+            if BTN_SIZE.search(line):
+                found.setdefault(f'button-size|{rel}', []).append(i + 1)
             if 'RadioListTile' in line and WRAP.search('\n'.join(lines[max(0, i - RADIO_LOOKBACK):i + 1])):
                 found.setdefault(f'radio-in-wrap|{rel}', []).append(i + 1)
     return found

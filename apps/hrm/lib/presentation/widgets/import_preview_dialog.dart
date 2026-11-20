@@ -494,7 +494,7 @@ class _DeleteTile extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(s.importPreviewDeleteWarning,
                         style: const TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             color: Colors.orange,
                             fontWeight: FontWeight.w600)),
                   ]),

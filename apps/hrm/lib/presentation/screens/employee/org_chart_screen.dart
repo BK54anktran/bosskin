@@ -238,7 +238,7 @@ class _PersonTile extends StatelessWidget {
       title: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text(node.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
         Text(node.employeeCode, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-        if (node.departmentHead) StatusBadge(label: s.orgChartDepartmentHead, color: AppTheme.primary, fontSize: 10),
+        if (node.departmentHead) StatusBadge(label: s.orgChartDepartmentHead, color: AppTheme.primary, fontSize: 11),
       ]),
       subtitle: Text(subtitle),
       trailing: expanded == null ? null : Icon(expanded! ? Icons.expand_less : Icons.expand_more),

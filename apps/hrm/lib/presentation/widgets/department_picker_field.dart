@@ -147,7 +147,6 @@ class DepartmentMultiPickerField extends StatelessWidget {
         decoration: const InputDecoration(
           isDense: true,
           border: OutlineInputBorder(),
-          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         ),
         child: Row(children: [
           Expanded(

@@ -383,8 +383,6 @@ class _PayrollScreenState extends State<PayrollScreen> {
               prefixIcon: const Icon(Icons.search, size: 18),
               isDense: true,
               border: const OutlineInputBorder(),
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             ),
             onChanged: (v) => setState(() {
               _search = v;
@@ -1214,8 +1212,6 @@ class _GenerateDialogState extends State<_GenerateDialog> {
                   decoration: InputDecoration(
                     labelText: s.salaryFormula,
                     isDense: true,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                   ),
                   items: entry.formulas
                       .map((f) => DropdownMenuItem(
@@ -1745,9 +1741,6 @@ class _PayslipDialogState extends State<_PayslipDialog> {
                           ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.refresh, size: 16),
                       label: Text(s.payrollRecalculateTooltip),
-                      style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          textStyle: const TextStyle(fontSize: 12)),
                     ),
                   OutlinedButton.icon(
                     onPressed: _exporting ? null : _exportThis,
@@ -1755,18 +1748,12 @@ class _PayslipDialogState extends State<_PayslipDialog> {
                         ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.download_outlined, size: 16),
                     label: Text(s.exportPayslips),
-                    style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12)),
                   ),
                   if (AuthService.instance.currentUser?.hasFeature('PDF_EXPORT') ?? true)
                   OutlinedButton.icon(
                     onPressed: () => downloadDocument(context, () => _repo.payslipPdfLink(p.id)),
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
                     label: Text(s.downloadPdf),
-                    style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12)),
                   ),
                 ],
               ),

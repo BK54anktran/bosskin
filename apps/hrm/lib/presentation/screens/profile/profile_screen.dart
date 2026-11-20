@@ -489,7 +489,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             icon: const Icon(Icons.close, size: 18),
                             label: Text(s.cancel),
                             style: OutlinedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
+                              minimumSize: Size.fromHeight(AppTheme.controlHeightOf(context)), // ui: ok (nút tràn ngang, cao theo theme)
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -514,7 +514,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ? null
                                 : (_isAdmin ? _adminSave : _submitRequest),
                             style: ElevatedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
+                              minimumSize: Size.fromHeight(AppTheme.controlHeightOf(context)), // ui: ok (nút tràn ngang, cao theo theme)
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),

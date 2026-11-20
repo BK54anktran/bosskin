@@ -965,13 +965,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     borderData: FlBorderData(show: false),
                     titlesData: FlTitlesData(
                       leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 28,
-                          getTitlesWidget: (v, _) => Text(v.toInt().toString(), style: TextStyle(fontSize: 10, color: AppTheme.textMuted)))),
+                          getTitlesWidget: (v, _) => Text(v.toInt().toString(), style: TextStyle(fontSize: 11, color: AppTheme.textMuted)))),
                       bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 24,
                           getTitlesWidget: (v, _) {
                             final idx = v.toInt();
                             if (idx < 0 || idx >= growthData.length) return const SizedBox();
                             final d = growthData[idx] as Map<String, dynamic>;
-                            return Text(s.dashMonthShort('${d['month']}'), style: TextStyle(fontSize: 10, color: AppTheme.textMuted));
+                            return Text(s.dashMonthShort('${d['month']}'), style: TextStyle(fontSize: 11, color: AppTheme.textMuted));
                           })),
                       rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                       topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -1168,7 +1168,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.companyManagementTitle,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
               Text(s.companyManagementSubtitle,
                   style: TextStyle(color: AppTheme.textSecondary, fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
             ]),
@@ -1180,9 +1180,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             label: Text(s.createCompany),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primary, foregroundColor: Colors.white,
-              minimumSize: const Size(0, 40),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
           ),
         ]),
@@ -1358,13 +1355,8 @@ class _CompanyCard extends StatelessWidget {
                 cursor: SystemMouseCursors.click,
                 child: OutlinedButton(
                   onPressed: () => onToggleActive(company['id'] as int, isActive),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    side: BorderSide(color: isActive ? AppTheme.error.withValues(alpha: 0.5) : AppTheme.success.withValues(alpha: 0.5)),
-                    foregroundColor: isActive ? AppTheme.error : AppTheme.success,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: Text(isActive ? s.deactivate : s.activate, style: const TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(side: BorderSide(color: isActive ? AppTheme.error.withValues(alpha: 0.5) : AppTheme.success.withValues(alpha: 0.5)), foregroundColor: isActive ? AppTheme.error : AppTheme.success),
+                  child: Text(isActive ? s.deactivate : s.activate),
                 ),
               ),
             ),

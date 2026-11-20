@@ -458,7 +458,7 @@ class _TimeButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onTap,
       icon: const Icon(Icons.schedule, size: 16),
-      label: Text(value, style: const TextStyle(fontSize: 14)),
+      label: Text(value),
     );
   }
 }

@@ -406,7 +406,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
               ]),
               if (showActual)
                 DayOffsetText('($displayVal)', dayOffset: displayOffset,
-                    style: TextStyle(fontSize: 9, color: AppTheme.textSecondary)),
+                    style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
             ])
           : Row(mainAxisSize: MainAxisSize.min, children: [
               DayOffsetText(displayVal, dayOffset: displayOffset,
@@ -706,27 +706,19 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
                 if (canManageAttendance()) OutlinedButton.icon(
                   onPressed: _selectedEmployeeIds.isEmpty ? null : _dayBulkEnterEdit,
                   icon: const Icon(Icons.edit_outlined, size: 16), label: Text(s.bulkEdit),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.primary,
-                      side: const BorderSide(color: AppTheme.primary),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.primary, side: const BorderSide(color: AppTheme.primary)),
                 ),
                 const SizedBox(width: 8),
                 if (canApproveAttendance()) FilledButton.icon(
                   onPressed: _selectedEmployeeIds.isEmpty ? null : _dayBulkApprove,
                   icon: const Icon(Icons.check_circle_outline, size: 16), label: Text(s.bulkApprove),
-                  style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary),
                 ),
                 const SizedBox(width: 8),
                 if (canApproveAttendance()) OutlinedButton.icon(
                   onPressed: _selectedEmployeeIds.isEmpty ? null : _dayBulkUnapprove,
                   icon: const Icon(Icons.lock_open_outlined, size: 16), label: Text(s.bulkUnapprove),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.warning,
-                      side: const BorderSide(color: AppTheme.warning),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.warning, side: const BorderSide(color: AppTheme.warning)),
                 ),
               ],
               const SizedBox(width: 8),
@@ -750,16 +742,11 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
               else ...[
                 FilledButton.icon(onPressed: _saveDayAllEditSlots,
                     icon: const Icon(Icons.check, size: 16), label: Text(s.save),
-                    style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12))),
+                    style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary)),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(onPressed: () => _cancelDayEditSlot(),
                     icon: const Icon(Icons.close, size: 16), label: Text(s.cancel),
-                    style: OutlinedButton.styleFrom(foregroundColor: AppTheme.error,
-                        side: const BorderSide(color: AppTheme.error),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12))),
+                    style: OutlinedButton.styleFrom(foregroundColor: AppTheme.error, side: const BorderSide(color: AppTheme.error))),
               ],
             ]),
           ),
@@ -941,7 +928,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
           [first.employeeCode, if (first.departmentName.isNotEmpty) first.departmentName]
               .where((e) => e.isNotEmpty).join(' • '),
           maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
         ),
       ]),
     );
@@ -1121,14 +1108,14 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
             color: notApplied ? AppTheme.textSecondary.withValues(alpha: 0.1) : const Color(0xFF4CAF50).withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Text(l.leaveCode ?? '', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600,
+          child: Text(l.leaveCode ?? '', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
               color: notApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
               decoration: notApplied ? TextDecoration.lineThrough : null,
               decorationColor: AppTheme.textSecondary),
               overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
         ),
         if (l.leaveMode == 'HOUR_RANGE' && l.leaveFromTime != null && l.leaveToTime != null)
-          Text('${l.leaveFromTime}-${l.leaveToTime}', style: TextStyle(fontSize: 9,
+          Text('${l.leaveFromTime}-${l.leaveToTime}', style: TextStyle(fontSize: 11,
               color: notApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
               decoration: notApplied ? TextDecoration.lineThrough : null)),
       ]);
@@ -1227,7 +1214,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
       ]),
       if ((slot.shiftStart ?? '').isNotEmpty || (slot.shiftEnd ?? '').isNotEmpty)
         Text(_formatShiftRange(slot.shiftStart, slot.shiftEnd),
-            style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
             overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
     ]));
   }
@@ -1326,7 +1313,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: color.withValues(alpha: 0.4), width: 0.8)),
-        child: Text(label, style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w600)),
+        child: Text(label, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
       );
     }).toList();
     return _dayCell(width: width, bg: bg,

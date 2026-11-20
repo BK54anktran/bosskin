@@ -33,7 +33,6 @@ class ViewRangeDropdown<T> extends StatelessWidget {
               labelText: AppLocalizations.of(context).viewRange,
               isDense: true,
               border: const OutlineInputBorder(),
-              contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
               floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
             child: Row(

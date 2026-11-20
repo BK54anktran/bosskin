@@ -249,7 +249,7 @@ class _SummaryCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
         const SizedBox(height: 2),
-        Text(value, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color)),
+        Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
         if (sub != null) Text(sub!, style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
       ]),
     );

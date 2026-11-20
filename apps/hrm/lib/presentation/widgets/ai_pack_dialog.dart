@@ -35,8 +35,8 @@ class AiRiskNotice extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 3),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('• ', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.5)),
-              Expanded(child: Text(l, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.5))),
+              Text('• ', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+              Expanded(child: Text(l, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12))),
             ]),
           ),
       ]),
@@ -134,7 +134,7 @@ class _AiPackDialogState extends State<_AiPackDialog> {
                   if (built == null) ..._form(s) else ..._result(s, built),
                   if (_error != null) ...[
                     const SizedBox(height: 10),
-                    Text(_error!, style: TextStyle(color: AppTheme.error, fontSize: 12.5)),
+                    Text(_error!, style: TextStyle(color: AppTheme.error, fontSize: 12)),
                   ],
                 ]),
               ),
@@ -227,6 +227,6 @@ class _AiPackDialogState extends State<_AiPackDialog> {
           ),
         ]),
         const SizedBox(height: 12),
-        Text(s.aiPackAttachNote, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.5)),
+        Text(s.aiPackAttachNote, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
       ];
 }

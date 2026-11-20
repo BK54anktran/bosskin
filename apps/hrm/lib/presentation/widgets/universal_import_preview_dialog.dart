@@ -443,7 +443,7 @@ class _DiffTile extends StatelessWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${s.importPreviewRow} ${diff.rowNum}',
                 style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     color: color.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600)),
             const SizedBox(width: 8),
