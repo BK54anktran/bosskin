@@ -9263,6 +9263,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gradeBandTo => 'Đến giờ';
 
   @override
+  String get baseOtRate => 'Đơn giá OT cơ bản';
+
+  @override
+  String get gradeBandOtRate => 'Đơn giá OT';
+
+  @override
   String get gradeBandRate => 'Đơn giá / giờ';
 
   @override

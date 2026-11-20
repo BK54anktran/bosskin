@@ -4548,6 +4548,8 @@
   "gradeBandCode": "Band code",
   "gradeBandFrom": "From",
   "gradeBandTo": "To",
+  "baseOtRate": "Base OT rate",
+  "gradeBandOtRate": "OT rate",
   "gradeBandRate": "Rate / hour",
   "gradeBandAdd": "Add band",
   "excelModuleGradeBand": "Pay time bands of salary grade"

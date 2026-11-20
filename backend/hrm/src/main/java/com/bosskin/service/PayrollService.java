@@ -767,12 +767,16 @@ public class PayrollService {
             BigDecimal rate = gb != null ? gb.getRate() : BigDecimal.ZERO;
             vars.put(code, BigDecimal.valueOf(m[0]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
             vars.put(code + "_OT", BigDecimal.valueOf(m[1]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+            BigDecimal otRate = gb != null && gb.getOtRate() != null ? gb.getOtRate() : rate;
             vars.put(code + "_RATE", rate);
+            vars.put(code + "_OT_RATE", otRate);
             bandPay = bandPay.add(BigDecimal.valueOf(m[0]).multiply(rate).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
-            bandOtPay = bandOtPay.add(BigDecimal.valueOf(m[1]).multiply(rate).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+            bandOtPay = bandOtPay.add(BigDecimal.valueOf(m[1]).multiply(otRate).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
         }
         vars.put("BAND_PAY", bandPay);
         vars.put("BAND_OT_PAY", bandOtPay);
+        vars.put("BASE_OT_RATE", grade == null ? BigDecimal.ZERO
+            : grade.getBaseOtRate() != null ? grade.getBaseOtRate() : (grade.getBaseRate() != null ? grade.getBaseRate() : BigDecimal.ZERO));
         vars.put("BAND_OUTSIDE_HOURS", BigDecimal.valueOf(outside[0]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
         vars.put("BAND_OUTSIDE_OT_HOURS", BigDecimal.valueOf(outside[1]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
     }
