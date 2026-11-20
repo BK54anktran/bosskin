@@ -43,6 +43,10 @@ class AppTheme {
   static const double controlHeight = 40;
   static const double controlHeightCompact = 34;
 
+  /// Chiều cao chuẩn theo cỡ màn hình hiện tại (điện thoại < 600 dp dùng [controlHeightCompact]); cho nút / ô phải tự đặt bề ngang đầy đủ.
+  static double controlHeightOf(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 600 ? controlHeightCompact : controlHeight;
+
   static ButtonStyle _buttonStyle({
     required double height,
     required double fontSize,

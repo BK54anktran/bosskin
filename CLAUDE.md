@@ -219,7 +219,7 @@ apps/hrm/lib/l10n/
 - **Một nút chính (`FilledButton`) mỗi hộp thoại / khối;** nút phụ `OutlinedButton`, nút huỷ `TextButton`; các nút cùng hàng cùng loại cỡ. Nút chỉ có biểu tượng phải có `tooltip`.
 - **Thang cỡ chữ (dp) — chỉ dùng các mức này:** 11 chú thích / `helperText` / nhãn nhỏ; 12 chữ phụ, ô bảng dày; 13 nội dung và ô nhập trên điện thoại; 14 nội dung và ô nhập trên desktop; 15 chữ nút trên desktop; 16 tiêu đề thẻ / mục; 18 tiêu đề màn hình / hộp thoại; 22 trở lên chỉ cho số liệu lớn (thẻ Tổng quan). **Không thêm 9, 10, 10.5, 12.5 hay số lẻ khác** (code cũ còn nằm trong baseline). Chữ thường lấy từ `Theme.of(context).textTheme`; chỉ ghi `fontSize` khi cần đúng một mức ở trên.
 - Cỡ chữ hệ thống do người dùng chọn đã bị chặn ở `main.dart` (1.3 điện thoại / 1.4 rộng) — đừng tự nhân thêm hệ số. Vùng bấm tối thiểu 34 × 34 dp trên điện thoại.
-- Chưa có CI chặn (code cũ có ~360 chỗ `fontSize: 12`, ~150 chỗ `11`, 52 chỗ `10`…); quy tắc áp cho code MỚI và màn đang sửa. Muốn đồng bộ hẳn thì làm theo đợt riêng: đặt `textTheme` + theme nút cho desktop, rồi thêm kiểm tra vào `tools/ci/check_ui_rules.py` với baseline.
+- CI `tools/ci/check_ui_rules.py` (job frontend-build) chặn `fontSize` ngoài thang (11 / 12 / 13 / 14 / 15 / 16 / 18 / 22 / 24 / 28 / 36) và `minimumSize` / `fixedSize` / `maximumSize` tự đặt (hiện 0 vi phạm cũ về cỡ chữ; nút to có chủ ý thì thêm `// ui: ok`). Quét tràn + đo nút theo từng màn, cả hai cỡ: `tools/mobile-audit/scan.js` (`VW=390 VH=844` / `VW=1280 VH=800`).
 
 ### 2. Hàm dùng chung
 - Format tiền, ngày, giờ, số → đặt trong `core/utils/`

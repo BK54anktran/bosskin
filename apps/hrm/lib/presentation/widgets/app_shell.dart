@@ -352,7 +352,7 @@ class _NotificationBell extends StatelessWidget {
                       unread > 99 ? '99+' : '$unread',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
                       textAlign: TextAlign.center,
@@ -410,8 +410,7 @@ class _NotificationSheet extends StatelessWidget {
                 if (notifications.isNotEmpty)
                   TextButton(
                     onPressed: NotificationService.instance.markAllRead,
-                    child: Text(s.markAllAsRead,
-                        style: const TextStyle(fontSize: 13)),
+                    child: Text(s.markAllAsRead),
                   ),
                 IconButton(
                   icon: const Icon(Icons.settings_outlined, size: 20),

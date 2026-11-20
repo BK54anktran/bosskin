@@ -331,7 +331,7 @@ class _KpiEntriesTabState extends State<KpiEntriesTab> {
                 i.missingTarget
                     ? s.kpiIndicatorNoTarget(i.label)
                     : s.kpiIndicatorProgress(i.label, kpiNum(i.actual), kpiNum(i.target), kpiNum(i.completion.round())),
-                style: TextStyle(fontSize: 12.5, color: i.missingTarget ? AppTheme.warning : AppTheme.textSecondary),
+                style: TextStyle(fontSize: 12, color: i.missingTarget ? AppTheme.warning : AppTheme.textSecondary),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 2, bottom: 8),

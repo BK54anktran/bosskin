@@ -399,7 +399,7 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(s.auditImpersonated,
-                    style: const TextStyle(fontSize: 10, color: AppTheme.warning)),
+                    style: const TextStyle(fontSize: 11, color: AppTheme.warning)),
               ),
             ],
           ]),

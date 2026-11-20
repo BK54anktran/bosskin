@@ -227,7 +227,6 @@ class _VariablesTabState extends State<VariablesTab> {
                 prefixIcon: const Icon(Icons.search, size: 18),
                 isDense: true,
                 border: const OutlineInputBorder(),
-                contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               ),
               onChanged: (v) => setState(() { _search = v; _page = 0; }),
             );
@@ -239,7 +238,6 @@ class _VariablesTabState extends State<VariablesTab> {
                     decoration: InputDecoration(
                       labelText: s.payVarGroup,
                       border: const OutlineInputBorder(),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                     items: [
                       DropdownMenuItem(value: null, child: Text(s.all)),

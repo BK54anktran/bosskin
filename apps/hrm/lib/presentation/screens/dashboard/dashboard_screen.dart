@@ -666,11 +666,11 @@ class _KpiCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(value,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: color)),
                   Text(label,
                       style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                   if (sub.isNotEmpty)
-                    Text(sub, style: TextStyle(fontSize: 10, color: subColor)),
+                    Text(sub, style: TextStyle(fontSize: 11, color: subColor)),
                 ],
               ),
             ],
@@ -834,7 +834,7 @@ class _RiskSection extends StatelessWidget {
                   color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text('$count', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color)),
+                child: Text('$count', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
               ),
             ],
           ),
@@ -1216,14 +1216,14 @@ class _RangeDailyLineChart extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(DateFormat('dd/MM').format(trend[i].date),
-                              style: TextStyle(fontSize: 9, color: AppTheme.textSecondary)),
+                              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                         );
                       },
                     )),
                     leftTitles: AxisTitles(sideTitles: SideTitles(
                       showTitles: true, reservedSize: 28,
                       getTitlesWidget: (v, _) => Text(v.toInt().toString(),
-                          style: TextStyle(fontSize: 9, color: AppTheme.textSecondary)),
+                          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                     )),
                     topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                     rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -1791,13 +1791,13 @@ class _SalaryTrendChart extends StatelessWidget {
                       final i = v.round();
                       if ((v - i).abs() > 0.01 || i < 0 || i >= n) return const SizedBox.shrink();
                       return Text(DateFormat('MM/yyyy').format(DateTime(trend[i].year == 0 ? DateTime.now().year : trend[i].year, trend[i].month)),
-                          style: TextStyle(fontSize: 10, color: AppTheme.textSecondary));
+                          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary));
                     },
                   )),
                   leftTitles: AxisTitles(sideTitles: SideTitles(
                     showTitles: true, reservedSize: 44,
                     getTitlesWidget: (v, _) => Text(fmt.format(v),
-                        style: TextStyle(fontSize: 9, color: AppTheme.textSecondary)),
+                        style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                   )),
                   topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -1922,32 +1922,32 @@ class _DailyTimelineChartState extends State<_DailyTimelineChart> {
                             return Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(DateFormat(narrowChart ? 'dd/MM' : 'dd/MM/yyyy').format(display[i].date),
-                                  style: TextStyle(fontSize: 8, color: AppTheme.textSecondary)),
+                                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                             );
                           },
                         )),
                         leftTitles: AxisTitles(
                           axisNameWidget: Text(s.dashboardAnalyticsHours,
-                              style: const TextStyle(fontSize: 9, color: AppTheme.primary)),
+                              style: const TextStyle(fontSize: 11, color: AppTheme.primary)),
                           sideTitles: SideTitles(
                             showTitles: true, reservedSize: sideWidth,
                             getTitlesWidget: (v, meta) => SideTitleWidget(
                               axisSide: meta.axisSide, space: 2,
                               child: Text('${v.toInt()}h',
-                                  style: const TextStyle(fontSize: 9, color: AppTheme.primary)),
+                                  style: const TextStyle(fontSize: 11, color: AppTheme.primary)),
                             ),
                           ),
                         ),
                         rightTitles: AxisTitles(
                           axisNameWidget: Text(s.totalSalary,
-                              style: TextStyle(fontSize: 9, color: Colors.purple.shade400)),
+                              style: TextStyle(fontSize: 11, color: Colors.purple.shade400)),
                           sideTitles: SideTitles(
                             showTitles: true, reservedSize: sideWidth,
                             getTitlesWidget: (v, meta) => SideTitleWidget(
                               axisSide: meta.axisSide, space: 8,
                               child: Text(
                                 v.abs() < 0.001 ? '0 ${currencySymbol()}' : fmtCompact.format(v * scale),
-                                style: TextStyle(fontSize: 9, color: Colors.purple.shade400),
+                                style: TextStyle(fontSize: 11, color: Colors.purple.shade400),
                               ),
                             ),
                           ),
@@ -2027,7 +2027,7 @@ class _DailyTimelineHoverTooltip extends StatelessWidget {
   Widget build(BuildContext context) {
     final titleStyle  = TextStyle(color: AppTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w700, height: 1.25);
     final bodyStyle   = TextStyle(color: AppTheme.textPrimary, fontSize: 11, fontWeight: FontWeight.w600, height: 1.3);
-    const mutedStyle  = TextStyle(color: Color(0xFF6B7280), fontSize: 10, fontWeight: FontWeight.w500, height: 1.25);
+    const mutedStyle  = TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.w500, height: 1.25);
     const accentStyle = TextStyle(color: Color(0xFF7C3AED), fontSize: 11, fontWeight: FontWeight.w700, height: 1.3);
 
     return DecoratedBox(
@@ -2078,20 +2078,20 @@ class _DailyTimelineHoverTooltip extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(title.isNotEmpty ? title : 'N/A',
-                                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w500, height: 1.2),
+                                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 11, fontWeight: FontWeight.w500, height: 1.2),
                                     maxLines: 1, overflow: TextOverflow.ellipsis),
                               ),
                               SizedBox(
                                 width: 84,
                                 child: Text('${item.totalHours.toStringAsFixed(1)}h / $unit',
-                                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w500, height: 1.2),
+                                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 11, fontWeight: FontWeight.w500, height: 1.2),
                                     textAlign: TextAlign.right),
                               ),
                               const SizedBox(width: 8),
                               SizedBox(
                                 width: 92,
                                 child: Text(fmtCurrency.format(item.estimatedCost),
-                                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 10.5, fontWeight: FontWeight.w600, height: 1.2),
+                                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 11, fontWeight: FontWeight.w600, height: 1.2),
                                     textAlign: TextAlign.right),
                               ),
                             ],
