@@ -3272,6 +3272,7 @@
   "timeBandRecalcHelp": "Công đã duyệt TRƯỚC khi khai báo (hoặc sửa) khung giờ chưa có giờ theo khung nên phiếu lương ra 0. Chọn khoảng ngày để duyệt lại các dòng công đó, rồi vào phiếu lương bấm \"Tính lại theo công thức\". Tối đa 93 ngày; kỳ công đã khoá và công của chính bạn được bỏ qua.",
   "timeBandRecalcDone": "Đã tính lại {count} dòng công (khoá kỳ bỏ qua: {locked}, lỗi: {failed})",
   "auditActAttendanceRecalcBands": "Tính lại giờ theo khung giờ",
+  "auditActAttendanceHourBackfill": "Bù ô giờ cho công đã duyệt",
   "showPunchLocationEnabled": "Hiện vị trí lúc chấm cho quản lý",
   "showPunchLocationHint": "Hiện ghim 📍 ở ô giờ vào / ra của bảng công và chấm công theo ngày để quản lý xem điểm nhân viên đã chấm. Tắt thì máy chủ không trả toạ độ; nhân viên vẫn xem được vị trí của chính mình.",
   "punchDetailRaw": "Giờ chấm thực tế",
