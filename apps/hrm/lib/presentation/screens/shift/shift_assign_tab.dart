@@ -1109,14 +1109,17 @@ class _MonthNav extends StatelessWidget {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
           ),
-          InkWell(
-            onTap: onPick,
-            borderRadius: BorderRadius.circular(6),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Text(label,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 15)),
+          Flexible(
+            child: InkWell(
+              onTap: onPick,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15)),
+              ),
             ),
           ),
           IconButton(
