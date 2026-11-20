@@ -43,6 +43,9 @@ class AppTheme {
   static const double controlHeight = 40;
   static const double controlHeightCompact = 34;
 
+  /// Cạnh nút biểu tượng (`IconButton`) trên desktop; điện thoại dùng [controlHeightCompact].
+  static const double iconButtonSize = 36;
+
   /// Chiều cao chuẩn theo cỡ màn hình hiện tại (điện thoại < 600 dp dùng [controlHeightCompact]); cho nút / ô phải tự đặt bề ngang đầy đủ.
   static double controlHeightOf(BuildContext context) =>
       MediaQuery.sizeOf(context).width < 600 ? controlHeightCompact : controlHeight;
@@ -110,6 +113,14 @@ class AppTheme {
           backgroundColor: cardC, insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24)),
       dividerColor: borderC,
       visualDensity: VisualDensity.compact,
+      // Nút biểu tượng: desktop 36, điện thoại 34 ([compact]) — không để mật độ giao diện làm co còn 32.
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(iconButtonSize, iconButtonSize)),
+          visualDensity: VisualDensity.standard,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: _buttonStyle(
                 height: controlHeight, fontSize: 14, iconSize: 18, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8))
