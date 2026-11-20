@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V97 – salary grade bands inline**, 92 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V99 – salary grade base ot rate**, 92 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -1180,6 +1180,7 @@ Duy nhất: (salary_grade_id, code)
 | `rate` | decimal(15,2) |  | ∅ |  |
 | `code` | varchar(30) |  | ∅ |  |
 | `name` | varchar(100) |  | ∅ |  |
+| `ot_rate` | decimal(15,2) | có | ∅ |  |
 
 ### salary_grades
 
@@ -1199,6 +1200,7 @@ Duy nhất: (company_id, grade_key)
 | `deleted` | tinyint(1) |  | 0 |  |
 | `grade_key` | varchar(80) | có | ∅ |  |
 | `piece_coefficient` | decimal(8,4) |  | 1.0000 |  |
+| `base_ot_rate` | decimal(15,2) | có | ∅ |  |
 
 ### salary_histories
 

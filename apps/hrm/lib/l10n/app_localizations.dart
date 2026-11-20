@@ -17135,6 +17135,18 @@ abstract class AppLocalizations {
   /// **'Đến giờ'**
   String get gradeBandTo;
 
+  /// No description provided for @baseOtRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá OT cơ bản'**
+  String get baseOtRate;
+
+  /// No description provided for @gradeBandOtRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn giá OT'**
+  String get gradeBandOtRate;
+
   /// No description provided for @gradeBandRate.
   ///
   /// In vi, this message translates to:

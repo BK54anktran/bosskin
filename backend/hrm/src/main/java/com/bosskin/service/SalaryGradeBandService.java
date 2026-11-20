@@ -47,7 +47,8 @@ public class SalaryGradeBandService {
         repo.flush();
         for (SalaryGradeBandDTO.Band w : wanted) {
             repo.save(SalaryGradeBand.builder().salaryGrade(grade).code(w.getCode()).name(w.getName())
-                .startHour(w.getStartHour()).endHour(w.getEndHour()).rate(w.getRate().setScale(2, java.math.RoundingMode.HALF_UP)).build());
+                .startHour(w.getStartHour()).endHour(w.getEndHour()).rate(w.getRate().setScale(2, java.math.RoundingMode.HALF_UP))
+                .otRate(w.getOtRate() == null ? null : w.getOtRate().setScale(2, java.math.RoundingMode.HALF_UP)).build());
         }
         audit.log("GRADE_BANDS_SAVE").entity("SALARY_GRADE", grade.getId()).summary(grade.getCode() + " · " + wanted.size()).save();
         return list(gradeId, companyId);
@@ -88,9 +89,12 @@ public class SalaryGradeBandService {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.grade_band.overlap|" + code + "|" + o.getCode());
                 }
             }
+            if (w.getOtRate() != null && (w.getOtRate().signum() < 0 || w.getOtRate().compareTo(new BigDecimal("999999999999")) > 0)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.grade_band.rate_invalid");
+            }
             String name = w.getName() == null || w.getName().isBlank() ? code : w.getName().trim();
             if (name.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.grade_band.name_invalid");
-            out.add(SalaryGradeBandDTO.Band.builder().code(code).name(name).startHour(sh).endHour(eh).rate(w.getRate()).build());
+            out.add(SalaryGradeBandDTO.Band.builder().code(code).name(name).startHour(sh).endHour(eh).rate(w.getRate()).otRate(w.getOtRate()).build());
         }
         return out;
     }
@@ -105,7 +109,7 @@ public class SalaryGradeBandService {
     }
 
     private static List<String> derivedNames(String code) {
-        return List.of(code, code + "_OT", code + "_RATE");
+        return List.of(code, code + "_OT", code + "_RATE", code + "_OT_RATE");
     }
 
     // ── Biến công thức do khung sinh ra ──────────────────────────────────────
@@ -136,6 +140,7 @@ public class SalaryGradeBandService {
             out.put(b.getCode(), new String[]{text.apply("var.desc.band.hours", new Object[]{b.getName()})});
             out.put(b.getCode() + "_OT", new String[]{text.apply("var.desc.band.ot", new Object[]{b.getName()})});
             out.put(b.getCode() + "_RATE", new String[]{text.apply("var.desc.band.rate", new Object[]{b.getName()})});
+            out.put(b.getCode() + "_OT_RATE", new String[]{text.apply("var.desc.band.otRate", new Object[]{b.getName()})});
         }
         return out;
     }
@@ -163,6 +168,6 @@ public class SalaryGradeBandService {
 
     private static SalaryGradeBandDTO.Band toDto(SalaryGradeBand b) {
         return SalaryGradeBandDTO.Band.builder().code(b.getCode()).name(b.getName()).startHour(b.getStartHour())
-            .endHour(b.getEndHour()).rate(b.getRate()).build();
+            .endHour(b.getEndHour()).rate(b.getRate()).otRate(b.getOtRate()).build();
     }
 }

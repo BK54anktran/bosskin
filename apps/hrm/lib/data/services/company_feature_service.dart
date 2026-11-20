@@ -17,6 +17,7 @@ class CompanyFeatureService extends ChangeNotifier {
   bool _workflow = true;
   bool _kpi = false;
   bool _piece = false;
+  bool _ot = false;
 
   bool get shiftRegistration => _shiftRegistration;
 
@@ -36,6 +37,9 @@ class CompanyFeatureService extends ChangeNotifier {
   /// V65: công ty bật KPI (công tắc + tính năng KPI; mặc định tắt).
   bool get kpi => _kpi;
 
+  /// Công ty bật tăng ca (Cài đặt → Chấm công) — hộp Bậc lương hiện ô đơn giá OT của khung giờ.
+  bool get otEnabled => _ot;
+
   /// V68: công ty bật lương theo sản phẩm (công tắc + tính năng PIECE; mặc định tắt) — Bậc lương có loại "theo sản phẩm".
   bool get piece => _piece;
 
@@ -48,6 +52,7 @@ class CompanyFeatureService extends ChangeNotifier {
     bool workflowEnabled = _workflow;
     bool kpiEnabled = false;
     bool pieceEnabled = false;
+    bool otEnabled = false;
     if (user != null && !user.isSystemAdmin) {
       try {
         final data = await _repo.get();
@@ -59,10 +64,11 @@ class CompanyFeatureService extends ChangeNotifier {
         workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false && user.hasFeature('WORKFLOW');
         kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true && user.hasFeature('KPI');
         pieceEnabled = (data['piece'] as Map?)?['enabled'] == true && user.hasFeature('PIECE');
+        otEnabled = (data['attendance'] as Map?)?['otEnabled'] == true;
       } catch (_) {}
     }
     if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || locationsEnabled != _workLocations || noteEnabled != _punchNote
-        || workflowEnabled != _workflow || kpiEnabled != _kpi || pieceEnabled != _piece) {
+        || workflowEnabled != _workflow || kpiEnabled != _kpi || pieceEnabled != _piece || otEnabled != _ot) {
       _shiftRegistration = enabled;
       _shiftLocation = locationEnabled;
       _workLocations = locationsEnabled;
@@ -70,6 +76,7 @@ class CompanyFeatureService extends ChangeNotifier {
       _workflow = workflowEnabled;
       _kpi = kpiEnabled;
       _piece = pieceEnabled;
+      _ot = otEnabled;
       notifyListeners();
     }
   }

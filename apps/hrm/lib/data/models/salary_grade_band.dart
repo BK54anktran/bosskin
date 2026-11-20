@@ -6,14 +6,18 @@ class SalaryGradeBand {
   final int endHour;
   final double rate;
 
-  const SalaryGradeBand({required this.code, required this.startHour, required this.endHour, required this.rate});
+  /// Đơn giá giờ tăng ca của khung (chỉ khi công ty bật tăng ca); null = dùng đơn giá thường.
+  final double? otRate;
+
+  const SalaryGradeBand({required this.code, required this.startHour, required this.endHour, required this.rate, this.otRate});
 
   factory SalaryGradeBand.fromJson(Map<String, dynamic> j) => SalaryGradeBand(
         code: j['code'] as String? ?? '',
         startHour: (j['startHour'] as num).toInt(),
         endHour: (j['endHour'] as num).toInt(),
         rate: (j['rate'] as num?)?.toDouble() ?? 0,
+        otRate: (j['otRate'] as num?)?.toDouble(),
       );
 
-  Map<String, dynamic> toJson() => {'code': code, 'name': code, 'startHour': startHour, 'endHour': endHour, 'rate': rate};
+  Map<String, dynamic> toJson() => {'code': code, 'name': code, 'startHour': startHour, 'endHour': endHour, 'rate': rate, 'otRate': otRate};
 }

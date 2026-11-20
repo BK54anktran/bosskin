@@ -29,7 +29,7 @@ public class FormulaEngine {
             // Giờ theo khung giờ công (V38) — biến theo từng khung do công ty khai báo cộng thêm động
             "BAND_PAY", "BAND_OT_PAY", "BAND_OUTSIDE_HOURS", "BAND_OUTSIDE_OT_HOURS",
             // Cài đặt
-            "BASE_RATE", "STANDARD_WORK_DAYS", "HOURS_PER_DAY",
+            "BASE_RATE", "BASE_OT_RATE", "STANDARD_WORK_DAYS", "HOURS_PER_DAY",
             // Nghỉ phép theo loại (L1)
             "PAID_LEAVE_DAYS", "UNPAID_LEAVE_DAYS",
             // Ngày lễ (bước J)
@@ -145,6 +145,7 @@ public class FormulaEngine {
         put("HOLIDAY_DAYS",     new SystemVar("Số ngày lễ hưởng lương rơi vào ngày làm theo lịch", "Chấm công — ngày"));
         put("HOLIDAY_OT_HOURS", new SystemVar("Tổng giờ làm vào ngày lễ / nghỉ bù",              "Chấm công — giờ"));
         // Lương & Hợp đồng
+        put("BASE_OT_RATE",      new SystemVar("Đơn giá giờ tăng ca cơ bản của bậc lương theo giờ (chưa nhập = bằng đơn giá cơ bản)", "Cài đặt"));
         put("BASE_RATE",          new SystemVar("Đơn giá cơ bản từ bậc lương (1 ngày / 1 giờ / cả tháng tuỳ loại bậc)",   "Lương & Hợp đồng"));
         put("CONTRACT_SALARY",    new SystemVar("Lương cơ bản theo hợp đồng (bình quân theo công chuẩn nếu đổi lương giữa kỳ)", "Lương & Hợp đồng"));
         put("INSURANCE_SALARY",   new SystemVar("Lương đóng BH theo hợp đồng (chưa áp trần)", "Lương & Hợp đồng"));

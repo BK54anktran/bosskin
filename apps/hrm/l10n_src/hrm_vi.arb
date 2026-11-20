@@ -4414,6 +4414,8 @@
   "gradeBandCode": "Mã khung",
   "gradeBandFrom": "Từ giờ",
   "gradeBandTo": "Đến giờ",
+  "baseOtRate": "Đơn giá OT cơ bản",
+  "gradeBandOtRate": "Đơn giá OT",
   "gradeBandRate": "Đơn giá / giờ",
   "gradeBandAdd": "Thêm khung",
   "excelModuleGradeBand": "Khung giờ tính lương của bậc"

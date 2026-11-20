@@ -40,6 +40,7 @@ public class SalaryGradeBandDescriptor extends CatalogDescriptor<SalaryGradeBand
         private String startHour;
         private String endHour;
         private String rate;
+        private String otRate;
     }
 
     /** Khung hiện có của một bậc. */
@@ -56,7 +57,8 @@ public class SalaryGradeBandDescriptor extends CatalogDescriptor<SalaryGradeBand
             ExcelColumn.ofI18n("excel.col.gradeBand.bandName",  r -> r.getBandName(),  (r, v) -> r.setBandName(v)),
             ExcelColumn.ofI18n("excel.col.gradeBand.startHour", r -> r.getStartHour(), (r, v) -> r.setStartHour(v)),
             ExcelColumn.ofI18n("excel.col.gradeBand.endHour",   r -> r.getEndHour(),   (r, v) -> r.setEndHour(v)),
-            ExcelColumn.ofI18n("excel.col.gradeBand.rate",      r -> r.getRate(),      (r, v) -> r.setRate(v))
+            ExcelColumn.ofI18n("excel.col.gradeBand.rate",      r -> r.getRate(),      (r, v) -> r.setRate(v)),
+            ExcelColumn.ofI18n("excel.col.gradeBand.otRate",    r -> r.getOtRate(),    (r, v) -> r.setOtRate(v))
         );
     }
 
@@ -73,6 +75,7 @@ public class SalaryGradeBandDescriptor extends CatalogDescriptor<SalaryGradeBand
             r.setStartHour(String.valueOf(e.band().getStartHour()));
             r.setEndHour(String.valueOf(e.band().getEndHour()));
             r.setRate(e.band().getRate().stripTrailingZeros().toPlainString());
+            r.setOtRate(e.band().getOtRate() == null ? "" : e.band().getOtRate().stripTrailingZeros().toPlainString());
             out.add(r);
         }
         return out;
@@ -111,6 +114,8 @@ public class SalaryGradeBandDescriptor extends CatalogDescriptor<SalaryGradeBand
             .startHour(blank(d.getStartHour()) ? (old != null ? old.getStartHour() : null) : hour(d.getStartHour()))
             .endHour(blank(d.getEndHour()) ? (old != null ? old.getEndHour() : null) : hour(d.getEndHour()))
             .rate(blank(d.getRate()) ? (old != null ? old.getRate() : null) : rate(d.getRate()))
+            // đơn giá OT: ô trống = giữ, "-" = bỏ (dùng đơn giá thường)
+            .otRate(blank(d.getOtRate()) ? (old != null ? old.getOtRate() : null) : "-".equals(d.getOtRate().trim()) ? null : rate(d.getOtRate()))
             .build();
         List<SalaryGradeBandDTO.Band> all = new ArrayList<>();
         for (SalaryGradeBandDTO.Band b : service.list(grade.getId(), companyId)) if (!code(b.getCode()).equals(cand.getCode())) all.add(b);
@@ -123,6 +128,8 @@ public class SalaryGradeBandDescriptor extends CatalogDescriptor<SalaryGradeBand
             if (!old.getName().equals(now.getName())) parts.add("name: " + old.getName() + " → " + now.getName());
             if (old.getStartHour() != now.getStartHour()) parts.add("startHour: " + old.getStartHour() + " → " + now.getStartHour());
             if (old.getEndHour() != now.getEndHour()) parts.add("endHour: " + old.getEndHour() + " → " + now.getEndHour());
+            if (!java.util.Objects.equals(old.getOtRate() == null ? null : old.getOtRate().stripTrailingZeros(), now.getOtRate() == null ? null : now.getOtRate().stripTrailingZeros()))
+                parts.add("otRate: " + (old.getOtRate() == null ? "-" : old.getOtRate().stripTrailingZeros().toPlainString()) + " → " + (now.getOtRate() == null ? "-" : now.getOtRate().stripTrailingZeros().toPlainString()));
             if (old.getRate().compareTo(now.getRate()) != 0) parts.add("rate: " + old.getRate().stripTrailingZeros().toPlainString() + " → " + now.getRate().stripTrailingZeros().toPlainString());
             if (parts.isEmpty()) return "";
             diff = String.join("; ", parts);
