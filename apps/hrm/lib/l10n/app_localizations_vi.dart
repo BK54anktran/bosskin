@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3853,10 +3852,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String rotationResultSummary(
-    String assigned,
-    String cleared,
-    String unchanged,
-  ) {
+      String assigned, String cleared, String unchanged) {
     return 'Đã xếp $assigned ngày, bỏ ca $cleared ngày nghỉ, giữ nguyên $unchanged ngày.';
   }
 
@@ -4287,14 +4283,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bulkApproveRunning => 'Đang duyệt… (có thể mất tới 1 phút)';
 
   @override
-  String bulkApproveResult(
-    String approved,
-    String already,
-    String locked,
-    String failed,
-    String notEnded,
-    String incomplete,
-  ) {
+  String bulkApproveResult(String approved, String already, String locked,
+      String failed, String notEnded, String incomplete) {
     return 'Đã duyệt $approved · đã duyệt trước $already · chưa hết ngày $notEnded · chấm thiếu giờ ra/vào $incomplete · kỳ khoá $locked · lỗi $failed';
   }
 
@@ -6614,72 +6604,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ghi chú sẽ lưu cùng lần check-in / check-out này';
 
   @override
-  String get timeBandSettingEnabled => 'Chia giờ công theo khung giờ';
-
-  @override
-  String get timeBandSettingHelper =>
-      'Khai báo các khung giờ trong ngày (ví dụ 07:00–17:00, 17:00–22:00, 22:00–05:00) và đơn giá mỗi khung ở Bậc lương. Khi duyệt công, giờ làm được chia theo khung; công thức lương dùng biến theo tên khung. Công đã duyệt trước khi bật không có giờ theo khung.';
-
-  @override
-  String get timeBandSaveFirst => 'Lưu cài đặt để bắt đầu khai báo khung giờ.';
-
-  @override
-  String get timeBandAdd => 'Thêm khung giờ';
-
-  @override
-  String get timeBandEdit => 'Sửa khung giờ';
-
-  @override
-  String get timeBandCode => 'Tên biến';
-
-  @override
-  String get timeBandCodeHint =>
-      'Chữ HOA, số, _ (tối đa 30). Không đổi được sau khi tạo.';
-
-  @override
-  String get timeBandName => 'Tên khung';
-
-  @override
-  String get timeBandStart => 'Từ giờ';
-
-  @override
-  String get timeBandEnd => 'Đến giờ';
-
-  @override
-  String get timeBandOvernight => 'Qua nửa đêm';
-
-  @override
-  String get timeBandInactive => 'Ngừng dùng';
-
-  @override
-  String get timeBandActive => 'Đang dùng';
-
-  @override
-  String get timeBandEmpty => 'Chưa có khung giờ nào';
-
-  @override
-  String timeBandVarsLine(Object code) {
-    return 'Biến: $code, ${code}_OT, ${code}_RATE';
-  }
-
-  @override
-  String get timeBandRatesTitle => 'Đơn giá theo khung giờ';
-
-  @override
-  String get timeBandRatesHelper =>
-      'Đơn giá mỗi giờ làm trong từng khung (dùng với biến BAND_PAY hoặc <TÊN>_RATE). Để trống = chưa nhập giá.';
-
-  @override
-  String get featureTimeBand => 'Khung giờ tính công & đơn giá theo khung';
-
-  @override
-  String get permUiTimeBandManage => 'Quản lý khung giờ tính công';
-
-  @override
-  String get permDescTimeBandManage =>
-      'Bật chức năng và khai báo các khung giờ tính công (chỉ Admin)';
-
-  @override
   String get auditActTimeBandCreate => 'Tạo khung giờ tính công';
 
   @override
@@ -6707,22 +6631,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get payrollRangeHelper =>
       'Tối đa 93 ngày. Công chuẩn tính theo lịch làm việc; không được chồng ngày với phiếu khác của cùng nhân viên.';
-
-  @override
-  String get timeBandRecalcButton =>
-      'Tính lại giờ theo khung cho công đã duyệt';
-
-  @override
-  String get timeBandRecalcRun => 'Tính lại';
-
-  @override
-  String get timeBandRecalcHelp =>
-      'Công đã duyệt TRƯỚC khi khai báo (hoặc sửa) khung giờ chưa có giờ theo khung nên phiếu lương ra 0. Chọn khoảng ngày để duyệt lại các dòng công đó, rồi vào phiếu lương bấm \"Tính lại theo công thức\". Tối đa 93 ngày; kỳ công đã khoá và công của chính bạn được bỏ qua.';
-
-  @override
-  String timeBandRecalcDone(Object count, Object failed, Object locked) {
-    return 'Đã tính lại $count dòng công (khoá kỳ bỏ qua: $locked, lỗi: $failed)';
-  }
 
   @override
   String get auditActAttendanceRecalcBands => 'Tính lại giờ theo khung giờ';
@@ -7243,11 +7151,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String kpiIndicatorProgress(
-    String label,
-    String actual,
-    String target,
-    String percent,
-  ) {
+      String label, String actual, String target, String percent) {
     return '$label $actual / $target ($percent%)';
   }
 
@@ -8749,9 +8653,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get excelModuleTimeclockCode => 'Mã chấm công';
 
   @override
-  String get excelModuleTimeBand => 'Khung giờ tính công';
-
-  @override
   String get excelModuleLeaveAccrual => 'Quy tắc cộng phép';
 
   @override
@@ -8762,9 +8663,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleWorkCalendar => 'Lịch làm việc';
-
-  @override
-  String get excelModuleBandRate => 'Đơn giá theo khung giờ';
 
   @override
   String get departmentUseCompany => 'Theo phòng cha / công ty';
@@ -9348,4 +9246,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ipCheckEnforced => 'Chặn chấm công khi sai IP';
+
+  @override
+  String get auditActGradeBandsSave => 'Sửa khung giờ của bậc lương';
+
+  @override
+  String get gradeBandSwitch => 'Tính lương theo khung giờ';
+
+  @override
+  String get gradeBandCode => 'Mã khung';
+
+  @override
+  String get gradeBandFrom => 'Từ giờ';
+
+  @override
+  String get gradeBandTo => 'Đến giờ';
+
+  @override
+  String get gradeBandRate => 'Đơn giá / giờ';
+
+  @override
+  String get gradeBandAdd => 'Thêm khung';
+
+  @override
+  String get excelModuleGradeBand => 'Khung giờ tính lương của bậc';
 }

@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 512 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+65 controller, 506 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -33,7 +33,7 @@
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
 | [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
-| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 34 |
+| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 33 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
 | [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
@@ -57,6 +57,7 @@
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 11 |
 | [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
+| [SalaryGradeBandController](#salarygradebandcontroller) | `/` | 2 |
 | [SalaryGradeController](#salarygradecontroller) | `/api/v1/salary-grades` | 4 |
 | [SalaryHistoryController](#salaryhistorycontroller) | `/api/v1/salary-histories` | 4 |
 | [SetupController](#setupcontroller) | `/api/v1/setup` | 2 |
@@ -64,7 +65,6 @@
 | [ShiftRegistrationController](#shiftregistrationcontroller) | `/` | 13 |
 | [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
-| [TimeBandController](#timebandcontroller) | `/` | 7 |
 | [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 17 |
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
@@ -424,7 +424,6 @@
 | GET | `/api/v1/attendances/day-view` | ATTENDANCE_VIEW | `getDayView` |
 | POST | `/api/v1/attendances/approve` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `approve` |
 | POST | `/api/v1/attendances/approve-bulk` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `approveBulk` |
-| POST | `/api/v1/attendances/recalculate-bands` | ATTENDANCE_APPROVE, TIME_BAND_MANAGE, ATTENDANCE_VIEW | `recalculateBands` |
 | POST | `/api/v1/attendances/backfill-hour-minutes` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `backfillHourMinutes` |
 | PATCH | `/api/v1/attendances/{attendanceId}/override` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `override` |
 | POST | `/api/v1/attendances/override` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `createOverride` |
@@ -483,7 +482,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/company-settings` | PAYROLL_VIEW, COMPANY_SETTING_MANAGE | `get` |
-| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, PIECE_MANAGE, TIME_BAND_MANAGE | `update` |
+| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, PIECE_MANAGE | `update` |
 
 ## ContractController
 
@@ -814,6 +813,15 @@
 | PUT | `/api/v1/salary-formulas/{id}` | PAYROLL_CREATE | `update` |
 | DELETE | `/api/v1/salary-formulas/{id}` | PAYROLL_CREATE | `delete` |
 
+## SalaryGradeBandController
+
+`backend/hrm/src/main/java/com/bosskin/controller/SalaryGradeBandController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW | `list` |
+| PUT | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW, PAYROLL_CREATE | `save` |
+
 ## SalaryGradeController
 
 `backend/hrm/src/main/java/com/bosskin/controller/SalaryGradeController.java`
@@ -905,20 +913,6 @@
 | GET | `/api/v1/team-approvals/count` | — | `count` |
 | POST | `/api/v1/team-approvals/{kind}/{id}/approve` | — | `approve` |
 | POST | `/api/v1/team-approvals/{kind}/{id}/reject` | — | `reject` |
-
-## TimeBandController
-
-`backend/hrm/src/main/java/com/bosskin/controller/TimeBandController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/time-bands` | PAYROLL_VIEW, TIME_BAND_MANAGE | `list` |
-| POST | `/api/v1/time-bands` | TIME_BAND_MANAGE | `create` |
-| PUT | `/api/v1/time-bands/{id}` | TIME_BAND_MANAGE | `update` |
-| GET | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW | `gradeRates` |
-| PUT | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW, PAYROLL_CREATE | `saveGradeRates` |
-| GET | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW | `gradeBands` |
-| PUT | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW, PAYROLL_CREATE | `saveGradeBands` |
 
 ## TimeclockController
 

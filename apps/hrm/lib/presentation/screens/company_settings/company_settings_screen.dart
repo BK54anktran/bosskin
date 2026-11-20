@@ -1,7 +1,6 @@
 import 'login_policy_section.dart';
 import '../../widgets/allowed_ips_field.dart';
 import 'package:flutter/material.dart';
-import 'time_band_section.dart';
 
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
@@ -82,8 +81,6 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   final _cutoffDayCtrl = TextEditingController(text: '1');
   /// Bước L: báo trước hợp đồng hết hạn (ngày)
   /// V26: tính năng công ty đang bật (ẩn mục cài đặt của tính năng tắt).
-  bool get _canManageTimeBand =>
-      _has('TIME_BAND') && (AuthService.instance.currentUser?.can('TIME_BAND_MANAGE') ?? false);
 
   bool get _canManageKpi => _has('KPI') && (AuthService.instance.currentUser?.can('KPI_MANAGE') ?? false);
 
@@ -109,8 +106,6 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _workLocationsEnabled = false;
   bool _shiftLocationEnabled = false;
   /// V38: khung giờ tính công — bật (đang chỉnh) / đã lưu trên máy chủ (mới quản lý được khung).
-  bool _timeBandEnabled = false;
-  bool _timeBandSaved = false;
 
   bool _locationCheckEnabled = false;
   bool _ipCheckEnabled = false;
@@ -215,8 +210,6 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _pieceEnabled = (data['piece'] as Map?)?['enabled'] == true;
         _workLocationsEnabled = (data['workLocations'] as Map?)?['enabled'] == true;
         _shiftLocationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true;
-        _timeBandEnabled = (data['timeBand'] as Map?)?['enabled'] == true;
-        _timeBandSaved = _timeBandEnabled;
         _contractWarningCtrl.text =
             (((data['contract'] as Map?)?['expiryWarningDays'] as num?)?.toInt() ?? 30).toString();
         _locationCheckEnabled = attendance['locationCheckEnabled'] == true;
@@ -395,7 +388,6 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         if (_has('WORKFLOW')) 'workflow': {'enabled': _workflowEnabled},
         'workLocations': {'enabled': _workLocationsEnabled},
         'shiftLocation': {'enabled': _shiftLocationEnabled},
-        if (_canManageTimeBand) 'timeBand': {'enabled': _timeBandEnabled},
         if (_canManageKpi) 'kpi': {'enabled': _kpiEnabled},
         if (_canManagePiece) 'piece': {'enabled': _pieceEnabled},
       });
@@ -517,21 +509,6 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             onChanged: (v) => setState(() => _otEnabled = v),
                             title: Text(s.companySettingOtMode),
                           ),
-                          if (_canManageTimeBand) ...[
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            value: _timeBandEnabled,
-                            onChanged: (v) => setState(() => _timeBandEnabled = v),
-                            title: Text(s.timeBandSettingEnabled),
-                          ),
-                          Text(s.timeBandSettingHelper,
-                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                          if (_timeBandEnabled) ...[
-                            const SizedBox(height: 12),
-                            if (_timeBandSaved) const TimeBandSection() else Text(s.timeBandSaveFirst,
-                                style: const TextStyle(fontSize: 12, color: AppTheme.warning)),
-                          ],
-                          ],
                     ],
                   ),
                   if (_has('ATT_SELF'))

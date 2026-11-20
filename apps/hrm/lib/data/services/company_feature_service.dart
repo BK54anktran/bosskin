@@ -13,7 +13,6 @@ class CompanyFeatureService extends ChangeNotifier {
   bool _shiftRegistration = false;
   bool _shiftLocation = false;
   bool _workLocations = false;
-  bool _timeBand = false;
   bool _punchNote = true;
   bool _workflow = true;
   bool _kpi = false;
@@ -27,8 +26,6 @@ class CompanyFeatureService extends ChangeNotifier {
   /// Công ty còn bật "gắn địa điểm vào ca" (cần cả quản lý địa điểm): chọn địa điểm khi xếp ca, hiện ở bảng công, báo cáo.
   bool get shiftLocation => _shiftLocation;
 
-  /// Công ty bật khung giờ tính công ở Cài đặt (và tính năng TIME_BAND còn bật) — Bậc lương hiện đơn giá theo khung.
-  bool get timeBand => _timeBand;
 
   /// V50: công ty cho nhân viên ghi chú lúc chấm công (mặc định bật; lỗi mạng giữ như cũ).
   bool get punchNote => _punchNote;
@@ -47,7 +44,6 @@ class CompanyFeatureService extends ChangeNotifier {
     bool enabled = false;
     bool locationEnabled = false;
     bool locationsEnabled = false;
-    bool bandEnabled = false;
     bool noteEnabled = _punchNote;
     bool workflowEnabled = _workflow;
     bool kpiEnabled = false;
@@ -59,19 +55,17 @@ class CompanyFeatureService extends ChangeNotifier {
         enabled = (data['shiftRegistration'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_REGISTRATION');
         locationsEnabled = (data['workLocations'] as Map?)?['enabled'] == true && user.hasFeature('WORK_LOCATION');
         locationEnabled = (data['shiftLocation'] as Map?)?['enabled'] == true && user.hasFeature('SHIFT_LOCATION');
-        bandEnabled = (data['timeBand'] as Map?)?['enabled'] == true && user.hasFeature('TIME_BAND');
         noteEnabled = (data['attendance'] as Map?)?['punchNoteEnabled'] != false;
         workflowEnabled = (data['workflow'] as Map?)?['enabled'] != false && user.hasFeature('WORKFLOW');
         kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true && user.hasFeature('KPI');
         pieceEnabled = (data['piece'] as Map?)?['enabled'] == true && user.hasFeature('PIECE');
       } catch (_) {}
     }
-    if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || locationsEnabled != _workLocations || bandEnabled != _timeBand || noteEnabled != _punchNote
+    if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || locationsEnabled != _workLocations || noteEnabled != _punchNote
         || workflowEnabled != _workflow || kpiEnabled != _kpi || pieceEnabled != _piece) {
       _shiftRegistration = enabled;
       _shiftLocation = locationEnabled;
       _workLocations = locationsEnabled;
-      _timeBand = bandEnabled;
       _punchNote = noteEnabled;
       _workflow = workflowEnabled;
       _kpi = kpiEnabled;
