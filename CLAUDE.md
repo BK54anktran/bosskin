@@ -528,7 +528,8 @@ V84 tách TÍNH NĂNG của system admin thành hai: `WORK_LOCATION` = Quản l�
 V92 kiểm tra IP mạng khi chấm công (`companies.ip_check_enabled` / `allowed_ips`, `departments.allowed_ips`, `attendances.check_in|out_ip` + `_ip_result`; xem mục "Kiểm tra IP mạng")
 V93 danh sách IP riêng của nhân viên (`employees.allowed_ips`)
 V93 danh sách IP riêng của nhân viên (`employees.allowed_ips`), V94 chặn chấm công khi sai IP (`companies.ip_check_enforced`)
-→ Migration tiếp theo phải là **V95** (số `V{n}` của các nhánh phải nối tiếp nhau)
+V95 ô giờ khi duyệt công (`attendances.snap_hour_minutes`: JSON phút thường / OT theo TỪNG Ô 1 GIỜ trên trục phút tuyệt đối từ 00:00 ngày công, khoá `"<giờ>"` (25 = 01–02h hôm sau), `"x"` = có phút không rõ giờ; `AttendanceCalculationService.applyBandSnapshot` luôn ghi, kể cả khi tính năng khung giờ tắt; tổng ô = đúng tổng `snap_*`; chưa dùng cho lương, công cũ chưa bù; kế hoạch chuyển khung giờ sang bậc lương theo giờ: xem lịch sử trao đổi / `docs/thiet-ke/khung-gio-tinh-cong.md`)
+→ Migration tiếp theo phải là **V96** (số `V{n}` của các nhánh phải nối tiếp nhau)
 
 ## Chạy nhiều bản API (11/2026 — nhánh `dev`; điều kiện triển khai ở `docs/runbook.md`, kết luận từng việc nền ở `docs/he-thong/kien-truc.md`)
 - Backend chạy được nhiều bản sau cân bằng tải. **Việc nền / @Scheduled mới phải an toàn khi hai bản chạy cùng lúc**: ưu tiên (1) thao tác idempotent; (2) dấu "đã làm" ngay trên dữ liệu nghiệp vụ, chiếm bằng `UPDATE … SET cột = :at WHERE id = :id AND cột IS NULL` trong giao dịch riêng (`REQUIRES_NEW`), chỉ gửi khi cập nhật được 1 dòng (mẫu: `ShiftAssignmentRepository.claimShiftReminder|claimCheckInNotif|claimCheckOutNotif|claimAbsentAlert`); (3) không có cột sẵn thì `JobClaimService.tryClaim("tên-việc", "khoá-lượt")` (khoá gồm ngày / công ty). Việc đồng bộ trạng thái cần chạy lại khi bản chiếm bị chết thì KHÔNG chiếm lượt, để idempotent. Không thêm ShedLock (không cần phụ thuộc + bảng riêng).

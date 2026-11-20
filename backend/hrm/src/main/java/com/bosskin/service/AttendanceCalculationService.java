@@ -546,17 +546,51 @@ public class AttendanceCalculationService {
     public void applyBandSnapshot(Attendance att, AttendanceRowData data, ComputedHours snap, AttendancePolicy policy,
                                   LocalTime dayStart, LocalTime dayEnd, Company company,
                                   List<com.bosskin.entity.TimeBand> bands) {
+        AttendanceCalculator.Result raw = hasOverride(att) ? overrideCalc(att, data, policy, dayStart, dayEnd) : data.bandCalc();
+        // V95: ô giờ luôn được ghi (không phụ thuộc tính năng / cấu hình khung giờ)
+        att.writeHourMinutes(splitByHour(raw, data, snap));
         if (company == null || !com.bosskin.core.HrmCompany.timeBandActive(company) || bands == null || bands.isEmpty()) {
             att.writeBandMinutes(null);
             return;
         }
-        AttendanceCalculator.Result raw = hasOverride(att) ? overrideCalc(att, data, policy, dayStart, dayEnd) : data.bandCalc();
+        List<TimeBandSplitter.Band> defs = bands.stream()
+            .map(b -> new TimeBandSplitter.Band(b.getCode(), b.startMinute(), b.endMinute())).toList();
+        att.writeBandMinutes(splitMinutes(defs, true, raw, data, snap));
+    }
+
+    /**
+     * V95: chia phút theo từng ô 1 giờ của trục phút tuyệt đối (ô h = [h×60, h×60+60) kể từ 00:00 ngày công). Tổng phút thường /
+     * tăng ca của các ô luôn bằng đúng tổng của {@code snap}; phần không biết thuộc giờ nào (nhóm có tổng mà không có khoảng giờ)
+     * ghi vào ô "x".
+     */
+    java.util.Map<String, int[]> splitByHour(AttendanceCalculator.Result raw, AttendanceRowData data, ComputedHours snap) {
+        List<int[]> regular = raw != null && raw.regularIntervals() != null ? raw.regularIntervals() : List.of();
+        List<int[]> outside = raw != null && raw.outsideIntervals() != null ? raw.outsideIntervals() : List.of();
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        for (List<int[]> ivs : List.of(regular, outside))
+            for (int[] iv : ivs) { lo = Math.min(lo, iv[0]); hi = Math.max(hi, iv[1]); }
+        int regularTotal = hoursToMinutes(snap.regularDayHours() + snap.regularNightHours());
+        int otTotal = hoursToMinutes(snap.otDayHours() + snap.otNightHours());
+        java.util.Map<String, int[]> out = new java.util.LinkedHashMap<>();
+        if (lo != Integer.MAX_VALUE) {
+            List<TimeBandSplitter.Band> slots = new ArrayList<>();
+            for (int h = Math.floorDiv(lo, 60); h * 60 < hi; h++)
+                slots.add(new TimeBandSplitter.Band(Integer.toString(h), h * 60, h * 60 + 60));
+            out.putAll(splitMinutes(slots, false, raw, data, snap));
+        }
+        int regLeft = regularTotal, otLeft = otTotal;
+        for (int[] m : out.values()) { regLeft -= m[0]; otLeft -= m[1]; }
+        if (regLeft > 0 || otLeft > 0) out.put("x", new int[]{Math.max(0, regLeft), Math.max(0, otLeft)});
+        return out;
+    }
+
+    /** Phần chia dùng chung cho khung giờ công ty và ô giờ: chỉ khác danh sách khung và có lặp theo ngày hay không. */
+    private java.util.Map<String, int[]> splitMinutes(List<TimeBandSplitter.Band> defs, boolean wrap,
+                                                      AttendanceCalculator.Result raw, AttendanceRowData data, ComputedHours snap) {
         List<int[]> regular = raw != null && raw.regularIntervals() != null ? raw.regularIntervals() : List.of();
         List<int[]> outside = raw != null && raw.outsideIntervals() != null ? raw.outsideIntervals() : List.of();
         int regularTotal = hoursToMinutes(snap.regularDayHours() + snap.regularNightHours());
         int otTotal = hoursToMinutes(snap.otDayHours() + snap.otNightHours());
-        List<TimeBandSplitter.Band> defs = bands.stream()
-            .map(b -> new TimeBandSplitter.Band(b.getCode(), b.startMinute(), b.endMinute())).toList();
         // V49: đơn OT theo khoảng giờ → phút OT chia theo khung đúng từng phút của khoảng giờ (phần ngoài mọi khung không dồn sang khung nào);
         // phần OT còn lại (đơn cũ số phút, giờ ngoài đơn) chia theo giờ có mặt như trước trên phần giờ chưa bị đơn khoảng giờ chiếm.
         List<int[]> otIv = new ArrayList<>();
@@ -567,11 +601,11 @@ public class AttendanceCalculationService {
             otIv.addAll(parts.outside());
         }
         int explicitTotal = Math.min(otTotal, sumMinutes(otIv));
-        int[] explicit = explicitTotal > 0 ? TimeBandSplitter.distribute(defs, otIv, explicitTotal) : new int[defs.size()];
+        int[] explicit = explicitTotal > 0 ? TimeBandSplitter.distribute(defs, otIv, explicitTotal, wrap) : new int[defs.size()];
         var split = TimeBandSplitter.split(defs,
             otIv.isEmpty() ? regular : AttendanceCalculator.subtractAll(regular, otIv),
             otIv.isEmpty() ? outside : AttendanceCalculator.subtractAll(outside, otIv),
-            regularTotal, otTotal - explicitTotal);
+            regularTotal, otTotal - explicitTotal, wrap);
         java.util.Map<String, Integer> explicitByCode = new java.util.HashMap<>();
         for (int i = 0; i < defs.size(); i++) explicitByCode.put(defs.get(i).code(), explicit[i]);
         java.util.Map<String, int[]> stored = new java.util.LinkedHashMap<>();
@@ -579,7 +613,7 @@ public class AttendanceCalculationService {
             int ot = m.ot() + explicitByCode.getOrDefault(code, 0);
             if (m.regular() > 0 || ot > 0) stored.put(code, new int[]{m.regular(), ot});
         });
-        att.writeBandMinutes(stored);
+        return stored;
     }
 
     // ── Ca linh hoạt (Mốc 2b) ───────────────────────────────────────────────
