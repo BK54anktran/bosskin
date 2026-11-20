@@ -56,7 +56,6 @@ public class HrmFeatureModule implements FeatureModule {
         f(PAY_TAX_INS, "PAYROLL", CompanyModules.PAYROLL, PAY_BASIC),
         f(PAY_DEPENDENT, "PAYROLL", CompanyModules.PAYROLL, PAY_TAX_INS),
         f(PAY_EMPLOYER_COST, "PAYROLL", CompanyModules.PAYROLL, PAY_TAX_INS),
-        f(TIME_BAND, "PAYROLL", CompanyModules.PAYROLL, PAY_FORMULA, ATT_SHEET),
         f(PIECE, "PAYROLL", null, PAY_FORMULA),
         f(HR_CONTRACT, "CONTRACT", CompanyModules.CONTRACT),
         f(HR_CONTRACT_ALERT, "CONTRACT", CompanyModules.CONTRACT, HR_CONTRACT),
@@ -88,7 +87,6 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/attendances/**/timesheet-pdf", PDF_EXPORT),
         FeatureRoutes.any("/api/v1/attendances/**/timesheet-pdf-link", PDF_EXPORT),
         // Chấm công
-        FeatureRoutes.any("/api/v1/attendances/recalculate-bands", TIME_BAND),
         FeatureRoutes.any("/api/v1/attendances/my-ip", ATT_IP),
         FeatureRoutes.any("/api/v1/attendances/self/**", ATT_SELF),
         FeatureRoutes.any("/api/v1/attendance-requests/**", ATT_REQUEST),
@@ -118,9 +116,6 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/leaves/ledger", LEAVE_BALANCE),
         FeatureRoutes.any("/api/v1/leaves/**", LEAVE_BASIC),
         // Tính lương
-        FeatureRoutes.any("/api/v1/time-bands/**", TIME_BAND),
-        FeatureRoutes.any("/api/v1/salary-grades/*/band-rates", TIME_BAND),
-        FeatureRoutes.any("/api/v1/salary-grades/*/bands", TIME_BAND),
         FeatureRoutes.any("/api/v1/salary-formulas/**", PAY_FORMULA),
         FeatureRoutes.any("/api/v1/formula-variables/**", PAY_FORMULA),
         FeatureRoutes.any("/api/v1/dependents/**", PAY_DEPENDENT),
@@ -178,7 +173,6 @@ public class HrmFeatureModule implements FeatureModule {
         if (code.startsWith("WORKFLOW_")) return WORKFLOW;
         if (code.startsWith("KPI_")) return KPI;
         if (code.startsWith("PIECE_")) return PIECE;
-        if (code.startsWith("TIME_BAND_")) return TIME_BAND;
         if (code.startsWith("TIMECLOCK_")) return TIMECLOCK;
         if (code.startsWith("FACE_")) return FACE_PUNCH;
         if (code.startsWith("STORAGE_")) return FILE_STORAGE;
@@ -227,7 +221,6 @@ public class HrmFeatureModule implements FeatureModule {
             Map.entry("error.contract.import_employee_not_found|", new String[]{"excel.sheet.employee.basic", "excel.col.employee.code"}),
             Map.entry("error.contract.import_allowance_unknown|", new String[]{"excel.sheet.contract", "excel.col.contract.no"}),
             Map.entry("error.kpi.set_missing|", new String[]{"excel.sheet.kpi_set.list", "excel.col.kpiSet.code"}),
-            Map.entry("error.time_band.code_not_found|", new String[]{"excel.sheet.time_band.list", "excel.col.timeBand.code"}),
             Map.entry("~formula_variable_names", new String[]{"excel.sheet.formula_variable.list", "excel.col.variable.name"}));
     }
 
@@ -266,8 +259,6 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("company_setting", "COMPANY_SETTING_MANAGE", "COMPANY_SETTING_MANAGE", null),
             new ExcelType("timeclock_device", "TIMECLOCK_VIEW", "TIMECLOCK_MANAGE", CompanyFeatures.TIMECLOCK),
             new ExcelType("work_calendar", "CALENDAR_VIEW", "CALENDAR_MANAGE", CompanyFeatures.CAL_WORKCAL),
-            new ExcelType("salary_grade_band_rate", "TIME_BAND_MANAGE", "TIME_BAND_MANAGE", CompanyFeatures.TIME_BAND, CompanyFeatures.TIME_BAND),
-            new ExcelType("time_band", "TIME_BAND_MANAGE", "TIME_BAND_MANAGE", CompanyFeatures.TIME_BAND, CompanyFeatures.TIME_BAND),
             new ExcelType("work_location", "WORK_LOCATION_VIEW", "WORK_LOCATION_MANAGE", CompanyFeatures.WORK_LOCATION, CompanyFeatures.WORK_LOCATION),
             new ExcelType("attendance", "ATTENDANCE_VIEW", "ATTENDANCE_MANAGE", CompanyFeatures.ATT_SHEET),
             new ExcelType("leave_type", "LEAVE_TYPE_VIEW", "LEAVE_TYPE_MANAGE", CompanyFeatures.LEAVE_BASIC),
@@ -277,6 +268,7 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("attendance_request", "ATTENDANCE_VIEW", null, CompanyFeatures.ATT_REQUEST),
             new ExcelType("timeclock_punch", "TIMECLOCK_VIEW", null, CompanyFeatures.TIMECLOCK),
             new ExcelType("salary_grade", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_BASIC),
+            new ExcelType("salary_grade_band", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_BASIC),
             new ExcelType("salary_formula", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA),
             new ExcelType("formula_variable", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA)
         );

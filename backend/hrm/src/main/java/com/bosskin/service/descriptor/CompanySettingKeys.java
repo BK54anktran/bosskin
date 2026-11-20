@@ -127,7 +127,6 @@ public final class CompanySettingKeys {
         add("workLocations.enabled", Kind.BOOL, r -> r.getWorkLocations().isEnabled(), (u, v) -> u.getWorkLocations().setEnabled(b(v)), null, true, false);
         add("shiftLocation.enabled", Kind.BOOL, r -> r.getShiftLocation().isEnabled(), (u, v) -> u.getShiftLocation().setEnabled(b(v)), null, true, false);
         add("workflow.enabled", Kind.BOOL, r -> r.getWorkflow().isEnabled(), (u, v) -> u.getWorkflow().setEnabled(b(v)), null, true, false);
-        add("timeBand.enabled", Kind.BOOL, r -> r.getTimeBand().isEnabled(), (u, v) -> u.getTimeBand().setEnabled(b(v)), "TIME_BAND_MANAGE", false, false);
         add("kpi.enabled", Kind.BOOL, r -> r.getKpi().isEnabled(), (u, v) -> u.getKpi().setEnabled(b(v)), "KPI_MANAGE", false, false);
         add("piece.enabled", Kind.BOOL, r -> r.getPiece().isEnabled(), (u, v) -> u.getPiece().setEnabled(b(v)), "PIECE_MANAGE", false, false);
     }
@@ -168,7 +167,6 @@ public final class CompanySettingKeys {
         u.setShiftRegistration(new CompanySettingDTO.ShiftRegistrationSetting(r.getShiftRegistration().isEnabled()));
         u.setShiftLocation(new CompanySettingDTO.ShiftLocationSetting(r.getShiftLocation().isEnabled()));
         u.setWorkLocations(new CompanySettingDTO.WorkLocationsSetting(r.getWorkLocations().isEnabled()));
-        u.setTimeBand(new CompanySettingDTO.TimeBandSetting(r.getTimeBand().isEnabled()));
         u.setWorkflow(new CompanySettingDTO.WorkflowSetting(r.getWorkflow().isEnabled()));
         u.setKpi(new CompanySettingDTO.KpiSetting(r.getKpi().isEnabled()));
         u.setPiece(new CompanySettingDTO.PieceSetting(r.getPiece().isEnabled()));

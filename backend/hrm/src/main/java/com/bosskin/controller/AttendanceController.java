@@ -82,7 +82,6 @@ public class AttendanceController {
     private final com.bosskin.service.FaceService faceService;
     private final com.bosskin.service.IpCheckService ipCheckService;
     private final com.bosskin.service.PunchPhotoService punchPhotoService;
-    private final com.bosskin.service.TimeBandService timeBandService;
     private final java.time.Clock clock;
     private final org.springframework.transaction.PlatformTransactionManager transactionManager;
     @jakarta.persistence.PersistenceContext
@@ -1071,8 +1070,7 @@ public class AttendanceController {
         att.setSnapDayOt(snap.otDayHours());
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
-        calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
-            com.bosskin.core.HrmCompany.timeBandActive(company) ? timeBandService.activeBands(company.getId()) : java.util.List.of());
+        calc.applyHourSnapshot(att, data, snap, policy, dayStart, dayEnd);
 
         // Recompute status dựa trên giờ công thực tế
         boolean hasActualHours = snap.actualHours() > 0
@@ -1261,101 +1259,6 @@ public class AttendanceController {
             .detail(com.bosskin.audit.AuditService.map("from", from, "to", to, "departmentId", departmentId,
                 "approved", approved, "failed", failed, "alreadyApproved", alreadyApproved, "locked", locked,
                 "notEnded", notEnded, "incomplete", incomplete))
-            .save();
-        return ResponseEntity.ok(result);
-    }
-
-    /**
-     * V38: tính lại giờ theo khung giờ cho công ĐÃ DUYỆT trong khoảng ngày (công duyệt trước khi công ty khai báo khung / sau khi sửa khung
-     * chưa có giờ theo khung). Duyệt lại từng dòng như "Duyệt" — các số giờ khác tính lại từ cùng dữ liệu chấm công; người duyệt = người bấm.
-     * Cần ATTENDANCE_APPROVE + TIME_BAND_MANAGE; kỳ công đã khoá và công của chính mình bị bỏ qua.
-     * Body: { "from": "2026-10-01", "to": "2026-10-31", "departmentId": 4 (tuỳ chọn) }, tối đa 93 ngày.
-     */
-    @PostMapping("/recalculate-bands")
-    public ResponseEntity<Map<String, Object>> recalculateBands(
-        @AuthenticationPrincipal User user,
-        @RequestBody Map<String, Object> body
-    ) {
-        requirePermission(user, "ATTENDANCE_APPROVE");
-        requirePermission(user, "TIME_BAND_MANAGE");
-        Long companyId = timeBandService.requireEnabled(user);
-        LocalDate from, to;
-        try {
-            from = LocalDate.parse(String.valueOf(body.get("from")));
-            to = LocalDate.parse(String.valueOf(body.get("to")));
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
-        }
-        if (to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 92) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
-        }
-        Long departmentId = body.get("departmentId") instanceof Number n ? n.longValue() : null;
-        Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "ATTENDANCE_VIEW");
-        if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && scope.size() == 1) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
-        }
-        Long selfEmpId = user.getEmployeeId();
-
-        record Row(Long attendanceId, String employeeName, LocalDate date) {}
-        List<Row> rows = new ArrayList<>();
-        int locked = 0;
-        Map<LocalDate, Boolean> lockCache = new java.util.HashMap<>();
-        for (Attendance a : attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, from, to, departmentId)) {
-            Employee e = a.getEmployee();
-            if (!a.isApproved() || e.getDepartment() == null) continue;
-            if (!scope.isEmpty() && !scope.contains(e.getDepartment().getId())) continue;
-            if (selfEmpId != null && selfEmpId.equals(e.getId())) continue;
-            if (lockCache.computeIfAbsent(a.getDate(), d -> periodLockService.isLocked(companyId, d))) { locked++; continue; }
-            rows.add(new Row(a.getId(), e.getFullName(), a.getDate()));
-        }
-
-        var perRow = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
-        perRow.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        entityManager.clear();
-        int done = 0, failed = 0;
-        List<Map<String, Object>> errors = new ArrayList<>();
-        final int chunkSize = 50;
-        for (int i = 0; i < rows.size(); i += chunkSize) {
-            List<Row> chunk = rows.subList(i, Math.min(rows.size(), i + chunkSize));
-            try {
-                perRow.executeWithoutResult(st -> {
-                    for (Row r : chunk) approveRow(user, Map.of("attendanceId", r.attendanceId()), false, true);
-                    entityManager.flush();
-                    entityManager.clear();
-                });
-                done += chunk.size();
-                continue;
-            } catch (Exception chunkError) {
-                entityManager.clear();
-            }
-            for (Row r : chunk) {
-                try {
-                    perRow.executeWithoutResult(st -> {
-                        approveRow(user, Map.of("attendanceId", r.attendanceId()), false, true);
-                        entityManager.flush();
-                        entityManager.clear();
-                    });
-                    done++;
-                } catch (Exception ex) {
-                    entityManager.clear();
-                    failed++;
-                    if (errors.size() < 50) {
-                        String reason = ex instanceof ResponseStatusException rse && rse.getReason() != null ? rse.getReason() : "error.internal";
-                        errors.add(Map.of("employeeName", r.employeeName(), "date", r.date().toString(), "reason", reason));
-                    }
-                }
-            }
-        }
-        Map<String, Object> result = new java.util.LinkedHashMap<>();
-        result.put("total", rows.size() + locked);
-        result.put("recalculated", done);
-        result.put("locked", locked);
-        result.put("failed", failed);
-        result.put("errors", errors);
-        audit.log("ATTENDANCE_RECALC_BANDS").entity("DEPARTMENT", departmentId)
-            .summary(from + " → " + to + " · " + done + "/" + rows.size())
-            .detail(com.bosskin.audit.AuditService.map("from", from, "to", to, "departmentId", departmentId,
-                "recalculated", done, "failed", failed, "locked", locked))
             .save();
         return ResponseEntity.ok(result);
     }
@@ -2572,8 +2475,7 @@ public class AttendanceController {
         att.setSnapDayOt(snap.otDayHours());
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
-        calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
-            com.bosskin.core.HrmCompany.timeBandActive(company) ? timeBandService.activeBands(company.getId()) : java.util.List.of());
+        calc.applyHourSnapshot(att, data, snap, policy, dayStart, dayEnd);
 
         boolean hasActualHours2 = snap.actualHours() > 0 || snap.regularDayHours() > 0
             || snap.otDayHours() > 0 || snap.regularNightHours() > 0 || snap.otNightHours() > 0;

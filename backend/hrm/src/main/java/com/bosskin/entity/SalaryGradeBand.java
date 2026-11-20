@@ -6,8 +6,8 @@ import lombok.*;
 import java.math.BigDecimal;
 
 /**
- * Khung giờ tính lương của một bậc lương theo giờ (V96): giờ bắt đầu 0–23, giờ kết thúc = bắt đầu + 1..24 (&gt; 24 là qua nửa đêm),
- * đơn giá mỗi giờ. Mã khung (tên biến công thức) lấy từ danh mục {@link TimeBand}. Giờ làm ngoài mọi khung của bậc tính theo giá cơ bản.
+ * Khung giờ tính lương của một bậc lương theo giờ (V96, V97): mã khung = tên biến công thức ({@code CODE}, {@code CODE_OT}, {@code CODE_RATE}),
+ * giờ bắt đầu 0–23, giờ kết thúc = bắt đầu + 1..24 (&gt; 24 là qua nửa đêm), đơn giá mỗi giờ. Giờ làm ngoài mọi khung của bậc tính theo giá cơ bản.
  */
 @Entity
 @Table(name = "salary_grade_bands")
@@ -20,9 +20,11 @@ public class SalaryGradeBand {
     @JoinColumn(name = "salary_grade_id", nullable = false)
     private SalaryGrade salaryGrade;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "time_band_id", nullable = false)
-    private TimeBand timeBand;
+    @Column(nullable = false, length = 30)
+    private String code;
+
+    @Column(nullable = false, length = 100)
+    private String name;
 
     @Column(name = "start_hour", nullable = false)
     private int startHour;

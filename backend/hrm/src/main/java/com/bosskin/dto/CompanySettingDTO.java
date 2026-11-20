@@ -110,12 +110,6 @@ public class CompanySettingDTO {
         private boolean enabled;
     }
 
-    /** V38: khung giờ tính công. */
-    @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
-    public static class TimeBandSetting {
-        private boolean enabled;
-    }
-
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class WorkflowSetting {
         private boolean enabled;
@@ -142,7 +136,6 @@ public class CompanySettingDTO {
         private ShiftRegistrationSetting shiftRegistration;
         private ShiftLocationSetting shiftLocation;
         private WorkLocationsSetting workLocations;
-        private TimeBandSetting timeBand;
         private WorkflowSetting workflow;
         private KpiSetting kpi;
         /** V68. Không gửi = giữ nguyên; gửi = cần quyền PIECE_MANAGE. */
@@ -236,8 +229,6 @@ public class CompanySettingDTO {
         private ShiftLocationSetting shiftLocation;
         /** V82. Không gửi = giữ nguyên. */
         private WorkLocationsSetting workLocations;
-        /** V38. Không gửi = giữ nguyên; gửi = cần quyền TIME_BAND_MANAGE. */
-        private TimeBandSetting timeBand;
         /** V55. Không gửi = giữ nguyên. */
         private WorkflowSetting workflow;
         private KpiSetting kpi;
