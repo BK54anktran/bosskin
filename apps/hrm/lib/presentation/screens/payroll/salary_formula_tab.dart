@@ -1102,7 +1102,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                   minTileHeight: 36,
                   leading: ReorderableDragStartListener(
                     index: i,
-                    child: const Icon(Icons.drag_handle, size: 16, color: Colors.grey),
+                    child: Icon(Icons.drag_handle, size: 16, color: AppTheme.textMuted),
                   ),
                   title: Text(
                     entries[i].value.label.isNotEmpty ? entries[i].value.label : entries[i].key,
