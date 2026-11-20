@@ -56,7 +56,7 @@ The **History** section at the bottom of the page records exports / imports, fil
 
 Besides employees, departments, positions, shifts, shift assignments, locations, attendance, salary grades, formulas, variables, leave types, leave balances (and payroll — export only), this screen also exports / imports:
 **Company settings** (one setting per row: the Setting Key and Value columns; blank = keep, `-` = clear the value), **Work calendars**, **Shift rotations**, **Leave accrual rules**, **Document types**,
-**Pay time bands** and **Time band rates** (when the time-band feature is on) and **Time clocks** (name, serial number and enabled flag only; addresses and passwords are set on the Time Clocks screen, and devices created from a file are always disabled).
+**Pay time bands of salary grade** (hourly salary grades) and **Time clocks** (name, serial number and enabled flag only; addresses and passwords are set on the Time Clocks screen, and devices created from a file are always disabled).
 
 Additional types: **Holidays**, **Dependents** (tax code / ID are masked unless you may view sensitive data), **Job history** (only new entries can be added, or entries that have not started yet removed; existing entries cannot be edited),
 **Labor contracts** and **Contract allowances** (rows with the same contract number form the new allowance set; appendices, termination and deleting contracts are done on the Contracts screen),

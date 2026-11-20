@@ -14,11 +14,11 @@ Each grade is a group with its own way of paying: **daily**, **hourly** or **mon
 
 ![Salary grades](img:salary-grades)
 
-**Payslip shows 0 although bands exist?** Attendance approved before the bands were defined has no band hours. An Admin opens *Settings → General → Pay time bands* → **Recalculate time-band hours for approved attendance** (pick a date range), then opens the draft payslip and presses **Recalculate by formula**.
+**Payslip reports missing hourly minutes?** Attendance approved before the system stored hours per band needs a one-time backfill. An Admin runs **Backfill hourly slots** for the approved attendance (the date range needed), then opens the draft payslip and clicks **Recalculate by formula**.
 
 **OT multipliers (150 %, 200 %…) are set by the company:** the system has no built-in OT multiplier — `<NAME>_OT` is only hours, and `BAND_OT_PAY` = OT hours × band rate (100 %). Create a Global variable (for example `OT_FACTOR` = `1.5`) on the **Variables** tab and multiply it in the formula, e.g. `TIME_17_24_OT * TIME_17_24_RATE * OT_FACTOR`. Hours outside every band stay regular hours (`DAY_HOURS` / `NIGHT_HOURS`) and are not pushed into any band; subtract them in the formula if you need to separate them.
 
-**Rates by time band** (when the company enabled *Pay time bands* in Settings): the salary grade dialog gets a rate field per band (e.g. 07:00–17:00 = 30,000, 17:00–22:00 = 50,000, 22:00–05:00 = 90,000). Empty = rate not set; if some bands have a rate and an employee worked in a band without one, payroll calculation reports an error.
+**Pay time bands** (hourly salary grades only): in the salary grade dialog turn on **Pay by time band** and click **Add band**; each band has a band code (the variable name in formulas), a from hour, a to hour (whole hours; to ≤ from means past midnight) and an hourly rate. Hours outside every band of the grade are paid at the base rate (variables `BAND_OUTSIDE_HOURS` and `BAND_OUTSIDE_OT_HOURS`, which the formula multiplies by the base rate). Each grade has its own bands; the same code in two grades may have different hours and rates.
 
 ## Variables
 
@@ -37,7 +37,7 @@ Custom variables (attendance bonus, coefficients, etc.) used in formulas. There 
 A Global variable cannot reuse a system variable name above; only `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` and `PIT` may be redefined by the company with a Global variable of the same name.
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Personal deduction, number of dependents, total family deduction |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Paid holiday days, hours worked on holidays |
-| `<NAME>`, `<NAME>_OT`, `<NAME>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | With *Pay time bands* on: each band has regular hours, overtime hours and the salary grade's rate; `BAND_PAY` = sum of hours × band rates, `BAND_OT_PAY` = sum of OT hours × band rates (before any OT multiplier) |
+| `<NAME>`, `<NAME>_OT`, `<NAME>_RATE`, `BAND_PAY`, `BAND_OT_PAY`, `BAND_OUTSIDE_HOURS`, `BAND_OUTSIDE_OT_HOURS` | Bands defined on an hourly salary grade: each band has regular hours, overtime hours and the grade's rate; `BAND_PAY` = sum of hours × band rate, `BAND_OT_PAY` = sum of OT hours × rate (before any OT multiplier); `BAND_OUTSIDE_*` = hours outside every band of the grade |
 
 ![Variables](img:salary-variables)
 

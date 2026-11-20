@@ -7,9 +7,9 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import 'package:bosskin_core/data/models/department_model.dart';
 import '../../../data/models/salary_grade.dart';
-import '../../../data/models/time_band.dart';
+import '../../../data/models/salary_grade_band.dart';
 import '../../../data/repositories/salary_grade_repository.dart';
-import '../../../data/repositories/time_band_repository.dart';
+import '../../../data/repositories/salary_grade_band_repository.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/department_service.dart';
@@ -315,16 +315,16 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
   List<DepartmentFlat> _depts = [];
   int? _deptId;
 
-  /// V38: đơn giá theo khung giờ (chỉ khi công ty bật khung giờ tính công).
-  final _bandRepo = TimeBandRepository();
-  final Map<int, TextEditingController> _bandRateCtrls = {};
-  List<GradeBandRate> _bandRates = [];
+  /// V97: khung giờ tính lương của bậc theo giờ (khai thẳng ở đây); công tắc tắt = không có khung.
+  final _bandRepo = SalaryGradeBandRepository();
+  final List<_BandRow> _bands = [];
+  bool _bandsOn = false;
+  bool _hadBands = false;
 
   @override
   void initState() {
     super.initState();
     _loadDepts();
-    if (CompanyFeatureService.instance.timeBand) _loadBandRates();
     final e = widget.existing;
     if (e != null) {
       _codeCtrl.text = e.code;
@@ -338,24 +338,20 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
       };
       _coefCtrl.text = e.pieceCoefficient.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
       _deptId = e.departmentId;
+      if (_payType == 'HOURLY') _loadBands(e.id);
     }
   }
 
-  Future<void> _loadBandRates() async {
+  Future<void> _loadBands(int gradeId) async {
     try {
-      final e = widget.existing;
-      final rates = e != null
-          ? await _bandRepo.gradeRates(e.id)
-          : (await _bandRepo.getAll())
-              .where((b) => b.active)
-              .map((b) => GradeBandRate(bandId: b.id, code: b.code, name: b.name))
-              .toList();
+      final list = await _bandRepo.getAll(gradeId);
       if (!mounted) return;
       setState(() {
-        _bandRates = rates;
-        for (final r in rates) {
-          _bandRateCtrls[r.bandId] = TextEditingController(text: r.rate == null ? '' : r.rate!.toStringAsFixed(0));
+        for (final b in list) {
+          _bands.add(_BandRow(code: b.code, start: b.startHour, end: b.endHour % 24, rate: b.rate.toStringAsFixed(0)));
         }
+        _bandsOn = list.isNotEmpty;
+        _hadBands = list.isNotEmpty;
       });
     } catch (_) {}
   }
@@ -373,8 +369,8 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
     _nameCtrl.dispose();
     _rateCtrl.dispose();
     _coefCtrl.dispose();
-    for (final c in _bandRateCtrls.values) {
-      c.dispose();
+    for (final b in _bands) {
+      b.dispose();
     }
     super.dispose();
   }
@@ -417,16 +413,75 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
           pieceCoefficient: coef,
         );
       }
-      if (_bandRates.isNotEmpty) {
-        await _bandRepo.saveGradeRates(result.id, {
-          for (final r in _bandRates)
-            r.bandId: double.tryParse(_bandRateCtrls[r.bandId]?.text.replaceAll(',', '').trim() ?? ''),
-        });
+      final useBands = _payType == 'HOURLY' && _bandsOn;
+      if (useBands || _hadBands) {
+        await _bandRepo.save(result.id, useBands ? [for (final b in _bands) b.toBand()] : const []);
       }
       if (mounted) Navigator.pop(context, result);
     } catch (e) {
       if (mounted) setState(() { _saving = false; _error = serverMsg(e); });
     }
+  }
+
+  Widget _bandRow(AppLocalizations s, int i) {
+    final b = _bands[i];
+    final hours = [for (var h = 0; h < 24; h++) DropdownMenuItem(value: h, child: Text('${h.toString().padLeft(2, '0')}:00'))];
+    final code = TextFormField(
+      controller: b.codeCtrl,
+      textCapitalization: TextCapitalization.characters,
+      decoration: InputDecoration(labelText: s.gradeBandCode),
+    );
+    final from = AppDropdown<int>(
+      value: b.start, label: s.gradeBandFrom, items: hours, onChanged: (v) => setState(() => b.start = v ?? b.start));
+    final to = AppDropdown<int>(
+      value: b.end, label: s.gradeBandTo, items: hours, onChanged: (v) => setState(() => b.end = v ?? b.end));
+    final rate = TextFormField(
+      controller: b.rateCtrl,
+      decoration: InputDecoration(labelText: s.gradeBandRate, suffixText: currencySuffix()),
+      keyboardType: TextInputType.number,
+    );
+    final remove = IconButton(
+      icon: const Icon(Icons.delete_outline),
+      onPressed: () => setState(() => _bands.removeAt(i).dispose()),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: LayoutBuilder(builder: (context, c) {
+        if (c.maxWidth >= 440) {
+          // rộng: một hàng
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 3, child: code),
+              const SizedBox(width: 8),
+              Expanded(flex: 3, child: from),
+              const SizedBox(width: 8),
+              Expanded(flex: 3, child: to),
+              const SizedBox(width: 8),
+              Expanded(flex: 4, child: rate),
+              remove,
+            ],
+          );
+        }
+        // hẹp (điện thoại): mỗi khung một thẻ
+        return Container(
+          padding: const EdgeInsets.fromLTRB(12, 14, 4, 0),
+          decoration: BoxDecoration(border: Border.all(color: AppTheme.border), borderRadius: BorderRadius.circular(12)),
+          child: Column(
+            children: [
+              Row(children: [Expanded(child: code), remove]),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Row(children: [Expanded(child: from), const SizedBox(width: 8), Expanded(child: to)]),
+              ),
+              const SizedBox(height: 12),
+              Padding(padding: const EdgeInsets.only(right: 8, bottom: 12), child: rate),
+            ],
+          ),
+        );
+      }),
+    );
   }
 
   @override
@@ -436,7 +491,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
     return AlertDialog(
       title: Text(isEdit ? s.salaryGradeEdit : s.salaryGradeAdd),
       content: SizedBox(
-        width: 360,
+        width: _payType == 'HOURLY' && _bandsOn ? 560 : 360,
         child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -497,24 +552,28 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
                 ),
                 keyboardType: TextInputType.number,
               ),
-            if (_bandRates.isNotEmpty && _payType != 'PIECE') ...[
-              const SizedBox(height: 16),
-              Text(s.timeBandRatesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
-              Text(s.timeBandRatesHelper, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              const SizedBox(height: 14),
-              for (final r in _bandRates)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: TextFormField(
-                    controller: _bandRateCtrls[r.bandId],
-                    decoration: InputDecoration(
-                      labelText: '${r.code} · ${r.name}',
-                      suffixText: currencySuffix(),
-                    ),
-                    keyboardType: TextInputType.number,
+            if (_payType == 'HOURLY') ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _bandsOn,
+                onChanged: (v) => setState(() {
+                  _bandsOn = v;
+                  if (v && _bands.isEmpty) _bands.add(_BandRow());
+                }),
+                title: Text(s.gradeBandSwitch),
+              ),
+              if (_bandsOn) ...[
+                const SizedBox(height: 12),
+                for (var i = 0; i < _bands.length; i++) _bandRow(s, i),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => setState(() => _bands.add(_BandRow())),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(s.gradeBandAdd),
                   ),
                 ),
+              ],
             ],
           ],
         ),
@@ -531,5 +590,29 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
         ),
       ],
     );
+  }
+}
+
+/// Một dòng khung giờ trong hộp Bậc lương: mã khung, giờ bắt đầu / kết thúc (tròn giờ; kết thúc ≤ bắt đầu = qua nửa đêm), đơn giá một giờ.
+class _BandRow {
+  final TextEditingController codeCtrl;
+  final TextEditingController rateCtrl;
+  int start;
+  int end;
+
+  _BandRow({String code = '', this.start = 7, this.end = 17, String rate = ''})
+      : codeCtrl = TextEditingController(text: code),
+        rateCtrl = TextEditingController(text: rate);
+
+  SalaryGradeBand toBand() => SalaryGradeBand(
+        code: codeCtrl.text.trim().toUpperCase(),
+        startHour: start,
+        endHour: end,
+        rate: double.tryParse(rateCtrl.text.replaceAll(',', '').trim()) ?? 0,
+      );
+
+  void dispose() {
+    codeCtrl.dispose();
+    rateCtrl.dispose();
   }
 }
