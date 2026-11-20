@@ -1242,9 +1242,9 @@ class _CreateLeaveRequestDialogState extends State<_CreateLeaveRequestDialog> {
                 const SizedBox(height: 8),
                 InputDecorator(
                   decoration: InputDecoration(labelText: s.leaveRequestMode),
-                  child: Text(_mode == 'HOUR_RANGE'
-                      ? s.leaveByHour
-                      : s.leaveByDay),
+                  child: Text(
+                      _mode == 'HOUR_RANGE' ? s.leaveByHour : s.leaveByDay,
+                      style: Theme.of(context).textTheme.bodyLarge),
                 ),
                 const SizedBox(height: 8),
                 Row(children: [
