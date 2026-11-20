@@ -559,6 +559,16 @@ public class AttendanceCalculationService {
     }
 
     /**
+     * Phút theo ô giờ của một công ĐÃ DUYỆT dựng lại từ dữ liệu chấm công, tổng phút lấy đúng từ {@code snap} (các số đã chốt lúc duyệt)
+     * — dùng để bù {@code snap_hour_minutes} cho công duyệt trước V95; không đổi bất kỳ số giờ nào đã chốt.
+     */
+    public java.util.Map<String, int[]> hourMinutes(Attendance att, AttendanceRowData data, ComputedHours snap, AttendancePolicy policy,
+                                                    LocalTime dayStart, LocalTime dayEnd) {
+        AttendanceCalculator.Result raw = hasOverride(att) ? overrideCalc(att, data, policy, dayStart, dayEnd) : data.bandCalc();
+        return splitByHour(raw, data, snap);
+    }
+
+    /**
      * V95: chia phút theo từng ô 1 giờ của trục phút tuyệt đối (ô h = [h×60, h×60+60) kể từ 00:00 ngày công). Tổng phút thường /
      * tăng ca của các ô luôn bằng đúng tổng của {@code snap}; phần không biết thuộc giờ nào (nhóm có tổng mà không có khoảng giờ)
      * ghi vào ô "x".
