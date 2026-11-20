@@ -8,6 +8,8 @@ class SalaryGrade {
   final String name;
   final PayType payType;
   final double baseRate;
+  /// Đơn giá giờ tăng ca cơ bản (bậc theo giờ); null = dùng đơn giá cơ bản.
+  final double? baseOtRate;
   /// V68: hệ số nhân đơn giá sản phẩm (bậc loại piece).
   final double pieceCoefficient;
   final DateTime? createdAt;
@@ -20,6 +22,7 @@ class SalaryGrade {
     required this.name,
     required this.payType,
     required this.baseRate,
+    this.baseOtRate,
     this.pieceCoefficient = 1,
     this.createdAt,
   });
@@ -37,6 +40,7 @@ class SalaryGrade {
           _ => PayType.daily,
         },
         baseRate: (j['baseRate'] as num).toDouble(),
+        baseOtRate: (j['baseOtRate'] as num?)?.toDouble(),
         pieceCoefficient: (j['pieceCoefficient'] as num?)?.toDouble() ?? 1,
         createdAt: j['createdAt'] != null ? DateTime.tryParse(j['createdAt'] as String) : null,
       );

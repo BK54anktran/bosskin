@@ -9282,6 +9282,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gradeBandTo => 'To';
 
   @override
+  String get baseOtRate => 'Base OT rate';
+
+  @override
+  String get gradeBandOtRate => 'OT rate';
+
+  @override
   String get gradeBandRate => 'Rate / hour';
 
   @override

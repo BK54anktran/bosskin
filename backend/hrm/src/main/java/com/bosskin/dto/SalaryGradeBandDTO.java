@@ -16,6 +16,8 @@ public class SalaryGradeBandDTO {
         private Integer startHour;
         private Integer endHour;
         private BigDecimal rate;
+        /** Đơn giá giờ tăng ca của khung; null = dùng đơn giá thường. */
+        private BigDecimal otRate;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor

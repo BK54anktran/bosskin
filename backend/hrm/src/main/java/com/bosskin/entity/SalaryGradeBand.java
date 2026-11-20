@@ -34,4 +34,8 @@ public class SalaryGradeBand {
 
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal rate;
+
+    /** Đơn giá giờ tăng ca riêng của khung; null = dùng {@link #rate}. */
+    @Column(name = "ot_rate", precision = 15, scale = 2)
+    private BigDecimal otRate;
 }
