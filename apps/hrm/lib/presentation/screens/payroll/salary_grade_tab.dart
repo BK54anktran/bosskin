@@ -73,11 +73,12 @@ class _SalaryGradeTabState extends State<SalaryGradeTab> {
     }
   }
 
-  void _openForm([SalaryGrade? existing]) async {
+  void _openForm([SalaryGrade? existing, SalaryGrade? copyFrom]) async {
     final result = await showDialog<SalaryGrade>(
       context: context,
       builder: (_) => _SalaryGradeDialog(
         existing: existing,
+        copyFrom: copyFrom,
         repo: _repo,
       ),
     );
@@ -168,6 +169,7 @@ class _SalaryGradeTabState extends State<SalaryGradeTab> {
                           grade: _pagedGrades[i],
                           canEdit: _canEdit,
                           onEdit: () => _openForm(_pagedGrades[i]),
+                          onDuplicate: () => _openForm(null, _pagedGrades[i]),
                           onDelete: () => _delete(_pagedGrades[i]),
                         ),
                       ),
@@ -199,12 +201,13 @@ Color _typeColor(PayType t) => switch (t) {
 class _GradeCard extends StatelessWidget {
   final SalaryGrade grade;
   final bool canEdit;
-  final VoidCallback onEdit, onDelete;
+  final VoidCallback onEdit, onDuplicate, onDelete;
 
   const _GradeCard({
     required this.grade,
     required this.canEdit,
     required this.onEdit,
+    required this.onDuplicate,
     required this.onDelete,
   });
 
@@ -278,6 +281,11 @@ class _GradeCard extends StatelessWidget {
                 color: AppTheme.textSecondary,
               ),
               IconButton(
+                onPressed: onDuplicate,
+                icon: const Icon(Icons.copy_outlined, size: 20),
+                color: AppTheme.textSecondary,
+              ),
+              IconButton(
                 onPressed: onDelete,
                 icon: const Icon(Icons.delete_outline, size: 20),
                 color: AppTheme.error,
@@ -292,11 +300,15 @@ class _GradeCard extends StatelessWidget {
 
 class _SalaryGradeDialog extends StatefulWidget {
   final SalaryGrade? existing;
+
+  /// Nhân bản: điền sẵn từ bậc này (kể cả khung giờ), chỉ mã bậc để trống; lưu = tạo bậc mới.
+  final SalaryGrade? copyFrom;
   final SalaryGradeRepository repo;
 
   const _SalaryGradeDialog({
     required this.repo,
     this.existing,
+    this.copyFrom,
   });
 
   @override
@@ -325,9 +337,9 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
   void initState() {
     super.initState();
     _loadDepts();
-    final e = widget.existing;
+    final e = widget.existing ?? widget.copyFrom;
     if (e != null) {
-      _codeCtrl.text = e.code;
+      if (widget.existing != null) _codeCtrl.text = e.code;
       _nameCtrl.text = e.name;
       _rateCtrl.text = e.baseRate.toStringAsFixed(0);
       _payType = switch (e.payType) {
