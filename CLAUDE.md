@@ -1059,6 +1059,7 @@ V93 danh sách IP riêng của nhân viên (`employees.allowed_ips`), V94 chặn
   hằng toàn cục chứa các màu này phải là getter (`Color get x => AppTheme.border;`), không `final` / `const`.
 - `ThemeController` (core/theme) lưu chế độ (theo máy / sáng / tối), đặt `AppTheme.isDark`; `main.dart` dựng lại cả cây khi đổi
   (`KeyedSubtree(ValueKey(dark))`). Nút chọn ở Hồ sơ (`profile/appearance_card.dart`). Cổng /admin giữ nền tối riêng của nó.
+- CI `tools/ci/check_ui_rules.py` (job frontend-build, 20/11/2026) chặn màu viết cứng mới (`Colors.grey`, nền `-50/-100`, literal `Color(0x…)`, `Colors.white` làm nền) và `RadioListTile` trong `Wrap`; code cũ ở `tools/ci/ui_rules_baseline.json` (giảm thì `--update`). Chỗ cố ý (màu của dữ liệu như bảng màu địa điểm): `// ui: ok` cuối dòng.
 
 ### Hạ tầng AWS & chuyển dữ liệu (Bước E)
 - `infra/aws/bosskin.yaml`: stack CloudFormation (EB Corretto 17, RDS MySQL 8, S3, IAM, Secrets Manager, cảnh báo SNS); hướng dẫn

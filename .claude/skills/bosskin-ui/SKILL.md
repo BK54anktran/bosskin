@@ -57,6 +57,7 @@ SpacedCard(child: ...)
 
 - Không viết cứng `Colors.white`, `Colors.grey[…]`, `Color(0xFF…)`, nền "-50". Dùng `AppTheme.background`, `surface`, `surfaceAlt`, `textPrimary`, `textSecondary`, `textMuted`, `border`, `AppTheme.tint(màu)`.
 - Màu thương hiệu / trạng thái (`primary`, `error`, `warning`, `success`, `secondary`) giữ nguyên; chữ trắng trên nền màu vẫn `Colors.white`.
+- CI `check_ui_rules.py` chặn màu viết cứng mới (`Colors.grey`, nền `-50/-100`, `Color(0x…)`, `Colors.white` làm nền). Màu của dữ liệu (vd. bảng màu địa điểm) thì thêm `// ui: ok` cuối dòng.
 - Các màu theo chế độ là **getter**: không dùng trong `const` (`TextStyle(color: AppTheme.textSecondary)`, không `const TextStyle(...)`); hằng toàn cục chứa chúng phải là getter.
 
 ## 4. Chữ và l10n
@@ -79,7 +80,7 @@ SpacedCard(child: ...)
 
 ## 6. Trước khi báo xong (bắt buộc theo quy tắc 7)
 
-1. Chạy: `python3 tools/ci/check_form_spacing.py`, `check_card_spacing.py`, `check_vi_literals.py`, `check_error_keys.py` và `flutter analyze` (xong thì `git checkout apps/hrm/analysis_options.yaml`).
+1. Chạy: `python3 tools/ci/check_form_spacing.py`, `check_card_spacing.py`, `check_ui_rules.py` (màu viết cứng, `RadioListTile` trong `Wrap`), `check_vi_literals.py`, `check_error_keys.py` và `flutter analyze` (xong thì `git checkout apps/hrm/analysis_options.yaml`).
 2. Chạy app thật (`tools/mobile-audit/run.sh up|reload`), chụp **cả desktop 1280×800 và điện thoại 390×844** bằng `tools/mobile-audit/flow.js` (không viết script chụp mới; điều hướng bằng `goto:`, đừng tải lại trang).
 3. **Mở từng ảnh bằng `Read` và tự xem:** đúng chỗ được yêu cầu? chữ cắt / tràn / xuống dòng lẻ? nút mồ côi? ô dính nhãn / đường kẻ? khoảng cách giữa các khối đều? biểu tượng hiện đủ (không ô vuông)? Có lỗi thì sửa rồi chụp lại, không gửi ảnh còn lỗi.
 4. Gửi ảnh cho chủ dự án (`SendUserFile`). **Sửa giao diện: gửi ảnh xem trước và chờ đồng ý trước khi commit / push.** Ảnh đã duyệt lưu bằng `tools/docs/luu_anh.py`.
