@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 509 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+65 controller, 511 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -64,7 +64,7 @@
 | [ShiftRegistrationController](#shiftregistrationcontroller) | `/` | 13 |
 | [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
-| [TimeBandController](#timebandcontroller) | `/` | 5 |
+| [TimeBandController](#timebandcontroller) | `/` | 7 |
 | [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 17 |
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
@@ -916,6 +916,8 @@
 | PUT | `/api/v1/time-bands/{id}` | TIME_BAND_MANAGE | `update` |
 | GET | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW | `gradeRates` |
 | PUT | `/api/v1/salary-grades/{id}/band-rates` | PAYROLL_VIEW, PAYROLL_CREATE | `saveGradeRates` |
+| GET | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW | `gradeBands` |
+| PUT | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW, PAYROLL_CREATE | `saveGradeBands` |
 
 ## TimeclockController
 
