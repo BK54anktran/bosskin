@@ -1,0 +1,27 @@
+# Bỏ khỏi chỉ mục Graphify để repo nằm trong giới hạn gói (đồ thị < 25.000 nút).
+# Giữ lại: backend/*/src (main + test), apps/*/lib + test, packages/*/lib.
+
+# Tệp dịch Flutter sinh tự động (hàng chục nghìn getter chuỗi, không có logic)
+apps/hrm/lib/l10n/
+apps/hrm/l10n_src/
+packages/bosskin_core/lib/l10n/
+**/*.arb
+
+# Tài liệu, trợ giúp, trang giới thiệu, ảnh (không phải code ứng dụng)
+docs/
+help/
+landing/
+
+# Công cụ, dữ liệu mẫu, cấu hình vận hành, thư mục của trợ lý
+tools/
+seed/
+dev/
+infra/
+.claude/
+.agents/
+.github/
+
+# Sinh tự động / build
+**/build/
+**/target/
+**/.dart_tool/
