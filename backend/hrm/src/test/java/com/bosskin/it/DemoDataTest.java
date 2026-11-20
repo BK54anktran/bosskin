@@ -122,7 +122,7 @@ class DemoDataTest extends IntegrationTest {
         JsonNode st = api.get(token, "/api/v1/demo-data").expectOk().body();
         assertThat(st.path("status").asText()).isEqualTo("DONE");
         JsonNode created = st.path("summary").path("created");
-        for (String k : new String[]{"employees", "contracts", "attendanceApproved", "payrolls", "leaveRequests", "workLocations", "timeBands",
+        for (String k : new String[]{"employees", "contracts", "attendanceApproved", "payrolls", "leaveRequests", "workLocations",
             "kpiSets", "kpiEntries", "pieceProducts", "pieceEntries", "workflowTemplates", "timeclockDevices"}) {
             assertThat(created.path(k).asInt()).as("đã tạo " + k).isPositive();
         }
@@ -130,7 +130,7 @@ class DemoDataTest extends IntegrationTest {
 
         JsonNode res = api.delete(token, "/api/v1/demo-data").expectOk().body();
         assertThat(res.path("kept")).isEmpty();
-        for (String t : new String[]{"employees", "kpi_sets", "piece_products", "work_locations", "time_bands", "workflow_templates", "timeclock_devices", "demo_data_marks"}) {
+        for (String t : new String[]{"employees", "kpi_sets", "piece_products", "work_locations", "workflow_templates", "timeclock_devices", "demo_data_marks"}) {
             assertThat(count("SELECT COUNT(*) FROM `" + t + "` WHERE company_id = ?", id)).as(t).isZero();
         }
     }

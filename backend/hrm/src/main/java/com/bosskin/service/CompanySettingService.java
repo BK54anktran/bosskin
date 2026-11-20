@@ -202,9 +202,6 @@ public class CompanySettingService {
         if (req.getWorkLocations() != null) {
             com.bosskin.core.HrmCompany.update(c, s -> s.setWorkLocationsEnabled(req.getWorkLocations().isEnabled()));
         }
-        if (req.getTimeBand() != null) {
-            com.bosskin.core.HrmCompany.update(c, s -> s.setTimeBandEnabled(req.getTimeBand().isEnabled()));
-        }
 
         companyRepository.save(c);
         return toResponse(c);
@@ -300,9 +297,6 @@ public class CompanySettingService {
                 .build())
             .workLocations(CompanySettingDTO.WorkLocationsSetting.builder()
                 .enabled(com.bosskin.core.HrmCompany.of(c).isWorkLocationsEnabled())
-                .build())
-            .timeBand(CompanySettingDTO.TimeBandSetting.builder()
-                .enabled(com.bosskin.core.HrmCompany.of(c).isTimeBandEnabled())
                 .build())
             .workflow(CompanySettingDTO.WorkflowSetting.builder()
                 .enabled(com.bosskin.core.HrmCompany.of(c).isWorkflowEnabled())

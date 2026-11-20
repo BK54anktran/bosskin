@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @lombok.extern.slf4j.Slf4j
 @Service
@@ -55,7 +56,7 @@ public class PayrollService {
     private final JobHistoryService          jobHistoryService;
     private final ContractService            contractService;
     private final DependentService           dependentService;
-    private final TimeBandService            timeBandService;
+    private final SalaryGradeBandService        gradeBandService;
     private final KpiPayrollService          kpiPayrollService;
     private final PiecePayrollService        piecePayrollService;
 
@@ -723,72 +724,60 @@ public class PayrollService {
     }
 
     /**
-     * V38: biến khung giờ — mỗi khung (kể cả khung ngừng dùng; công thức cũ vẫn chạy) có {@code CODE} / {@code CODE_OT} (giờ)
-     * và {@code CODE_RATE} (đơn giá của bậc lương); {@code BAND_PAY} / {@code BAND_OT_PAY} = Σ giờ × đơn giá (OT chưa nhân hệ số).
-     * Tính năng tắt hoặc công chưa có giờ theo khung → 0. Bậc lương đã có đơn giá theo khung mà thiếu giá của khung có giờ → lỗi rõ.
+     * Biến khung giờ (V38, V97): khung khai trong BẬC LƯƠNG theo giờ. Mỗi mã khung của công ty (hợp mã của mọi bậc) có {@code CODE} / {@code CODE_OT}
+     * (giờ) và {@code CODE_RATE} (đơn giá khung của bậc nhân viên đang ở; bậc không có mã đó = 0). Giờ làm chia theo ô giờ lúc duyệt công
+     * ({@code snap_hour_minutes}); giờ ngoài mọi khung của bậc → {@code BAND_OUTSIDE_HOURS} / {@code BAND_OUTSIDE_OT_HOURS} (công thức tự tính giá cơ bản).
+     * {@code BAND_PAY} / {@code BAND_OT_PAY} = Σ giờ × đơn giá khung (OT chưa nhân hệ số). Bậc không có khung → mọi biến khung = 0.
      */
     private void putBandVars(Map<String, BigDecimal> vars, List<Attendance> attendances, Employee employee, SalaryGrade grade) {
-        BigDecimal bandPay = BigDecimal.ZERO, bandOtPay = BigDecimal.ZERO;
         Long companyId = employee.getCompany().getId();
-        boolean on = com.bosskin.core.HrmCompany.timeBandActive(employee.getCompany());
-        List<com.bosskin.entity.TimeBand> bands = memo("bands|" + companyId, () -> timeBandService.allBands(companyId));
+        Set<String> codes = memo("bcodes|" + companyId, () -> gradeBandService.codes(companyId));
         final Long gradeIdB = grade != null ? grade.getId() : null;
-        Map<Long, BigDecimal> rates = on ? memo("brates|" + gradeIdB, () -> timeBandService.ratesOfGrade(gradeIdB)) : Map.of();
-        // V96: bậc lương có khung giờ riêng → công đã có ô giờ (V95) tính theo khung của bậc; giờ ngoài khung = giá cơ bản.
-        List<com.bosskin.entity.SalaryGradeBand> gradeBands = on && grade != null && grade.getPayType() == SalaryGrade.PayType.HOURLY
-            ? memo("gbands|" + gradeIdB, () -> timeBandService.bandsOfGrade(gradeIdB)) : List.of();
-        boolean byGrade = !gradeBands.isEmpty();
+        List<com.bosskin.entity.SalaryGradeBand> gradeBands = grade != null && grade.getPayType() == SalaryGrade.PayType.HOURLY
+            ? memo("gbands|" + gradeIdB, () -> gradeBandService.bandsOfGrade(gradeIdB)) : List.of();
         List<HourSlotBands.Def> slotDefs = gradeBands.stream()
-            .map(gb -> new HourSlotBands.Def(gb.getTimeBand().getCode(), gb.getStartHour(), gb.getEndHour())).toList();
-        Map<Long, com.bosskin.entity.SalaryGradeBand> gradeBandOf = new java.util.HashMap<>();
-        for (com.bosskin.entity.SalaryGradeBand gb : gradeBands) gradeBandOf.put(gb.getTimeBand().getId(), gb);
-        Map<String, long[]> minutes = new java.util.HashMap<>();      // công theo cách cũ (snap_band_hours)
-        Map<String, long[]> slotMinutes = new java.util.HashMap<>();  // công có ô giờ, tính theo khung của bậc
+            .map(gb -> new HourSlotBands.Def(gb.getCode(), gb.getStartHour(), gb.getEndHour())).toList();
+        Map<String, long[]> slotMinutes = new java.util.HashMap<>();
         long[] outside = new long[2];
-        if (on) {
+        if (!gradeBands.isEmpty()) {
             for (Attendance a : attendances) {
-                Map<String, int[]> hours = byGrade ? a.readHourMinutes() : Map.of();
-                if (byGrade && !hours.isEmpty()) {
-                    for (var e : hours.entrySet()) {
-                        int[] m = e.getValue();
-                        String hit = HourSlotBands.bandOf(slotDefs, e.getKey());
-                        long[] t = hit == null ? outside : slotMinutes.computeIfAbsent(hit, k -> new long[2]);
-                        t[0] += m[0]; t[1] += m[1];
+                Map<String, int[]> hours = a.readHourMinutes();
+                if (hours.isEmpty()) {
+                    double total = nz(a.getSnapDayHours()) + nz(a.getSnapNightHours()) + nz(a.getSnapDayOt()) + nz(a.getSnapNightOt());
+                    if (total > 0) {   // công đã duyệt trước V95 chưa bù ô giờ: không tính lặng lẽ thiếu tiền khung
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.hour_minutes_missing|"
+                            + employee.getFullName() + "|" + a.getDate());
                     }
-                } else {
-                    a.readBandMinutes().forEach((code, m) -> {
-                        long[] t = minutes.computeIfAbsent(code, k -> new long[2]);
-                        t[0] += m[0]; t[1] += m[1];
-                    });
+                    continue;
+                }
+                for (var e : hours.entrySet()) {
+                    int[] m = e.getValue();
+                    String hit = HourSlotBands.bandOf(slotDefs, e.getKey());
+                    long[] t = hit == null ? outside : slotMinutes.computeIfAbsent(hit, k -> new long[2]);
+                    t[0] += m[0]; t[1] += m[1];
                 }
             }
         }
-        for (com.bosskin.entity.TimeBand b : bands) {
-            long[] legacy = minutes.getOrDefault(b.getCode(), new long[2]);
-            long[] slots = slotMinutes.getOrDefault(b.getCode(), new long[2]);
-            BigDecimal oldRate = rates.get(b.getId());
-            com.bosskin.entity.SalaryGradeBand gb = gradeBandOf.get(b.getId());
-            if (on && oldRate == null && (legacy[0] > 0 || legacy[1] > 0) && !byGrade) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.band_rate_missing|"
-                    + employee.getFullName() + "|" + b.getCode());
-            }
-            // Công cũ chưa có ô giờ của bậc có khung riêng: dùng đơn giá khung cũ nếu có, không thì không cộng tiền khung (chờ bù dữ liệu).
-            BigDecimal legacyRate = oldRate != null ? oldRate : BigDecimal.ZERO;
-            BigDecimal slotRate = gb != null ? gb.getRate() : BigDecimal.ZERO;
-            long reg = legacy[0] + slots[0], ot = legacy[1] + slots[1];
-            vars.put(b.getCode(), BigDecimal.valueOf(reg).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
-            vars.put(b.getCode() + "_OT", BigDecimal.valueOf(ot).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
-            vars.put(b.getCode() + "_RATE", gb != null ? slotRate : legacyRate);
-            bandPay = bandPay.add(BigDecimal.valueOf(legacy[0]).multiply(legacyRate).add(BigDecimal.valueOf(slots[0]).multiply(slotRate))
-                .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
-            bandOtPay = bandOtPay.add(BigDecimal.valueOf(legacy[1]).multiply(legacyRate).add(BigDecimal.valueOf(slots[1]).multiply(slotRate))
-                .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+        BigDecimal bandPay = BigDecimal.ZERO, bandOtPay = BigDecimal.ZERO;
+        Map<String, com.bosskin.entity.SalaryGradeBand> byCode = new java.util.HashMap<>();
+        for (com.bosskin.entity.SalaryGradeBand gb : gradeBands) byCode.put(gb.getCode(), gb);
+        for (String code : codes) {
+            long[] m = slotMinutes.getOrDefault(code, new long[2]);
+            com.bosskin.entity.SalaryGradeBand gb = byCode.get(code);
+            BigDecimal rate = gb != null ? gb.getRate() : BigDecimal.ZERO;
+            vars.put(code, BigDecimal.valueOf(m[0]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+            vars.put(code + "_OT", BigDecimal.valueOf(m[1]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+            vars.put(code + "_RATE", rate);
+            bandPay = bandPay.add(BigDecimal.valueOf(m[0]).multiply(rate).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
+            bandOtPay = bandOtPay.add(BigDecimal.valueOf(m[1]).multiply(rate).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
         }
         vars.put("BAND_PAY", bandPay);
         vars.put("BAND_OT_PAY", bandOtPay);
         vars.put("BAND_OUTSIDE_HOURS", BigDecimal.valueOf(outside[0]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
         vars.put("BAND_OUTSIDE_OT_HOURS", BigDecimal.valueOf(outside[1]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
     }
+
+    private static double nz(Double v) { return v == null ? 0 : v; }
 
     private Map<String, BigDecimal> buildFormulaVariables(
             List<Attendance> attendances, BigDecimal baseRate,

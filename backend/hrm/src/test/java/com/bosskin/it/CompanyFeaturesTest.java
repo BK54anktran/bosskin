@@ -33,7 +33,7 @@ class CompanyFeaturesTest extends IntegrationTest {
         assertThat(company.path("features").size()).isEqualTo(CompanyFeatures.ALL.size());
 
         api.put(sys, "/admin/companies/" + c.id,
-            Map.of("features", allExcept("SHIFT_ROTATION", "LEAVE_ACCRUAL", "PAY_FORMULA", "TIME_BAND", "PIECE", "HR_ORGCHART", "HR_MANAGER_APPROVAL", "RPT_PAYROLL", "DATA_EXCEL", "AI_PACK")))
+            Map.of("features", allExcept("SHIFT_ROTATION", "LEAVE_ACCRUAL", "PAY_FORMULA", "PIECE", "HR_ORGCHART", "HR_MANAGER_APPROVAL", "RPT_PAYROLL", "DATA_EXCEL", "AI_PACK")))
             .expectOk();
 
         var rotation = api.get(c.adminToken, "/api/v1/shift-rotations");
@@ -72,7 +72,7 @@ class CompanyFeaturesTest extends IntegrationTest {
         assertThat(api.put(sys, "/admin/companies/" + c.id, Map.of("features", List.of("XYZ"))).raw())
             .contains("error.company.feature_invalid|XYZ");
 
-        api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept("PAY_BASIC", "PAY_FORMULA", "TIME_BAND", "PIECE", "PAY_TAX_INS",
+        api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept("PAY_BASIC", "PAY_FORMULA", "PIECE", "PAY_TAX_INS",
             "PAY_DEPENDENT", "PAY_EMPLOYER_COST", "RPT_PAYROLL", "RPT_INSURANCE"))).expectOk();
         assertThat(api.get(c.adminToken, "/api/v1/payrolls?month=10&year=2026").status()).isEqualTo(403);
         assertThat(api.get(c.tokenOf(c.emp(6)), "/api/v1/payrolls/self").status()).isEqualTo(403);

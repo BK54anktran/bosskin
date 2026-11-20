@@ -540,22 +540,12 @@ public class AttendanceCalculationService {
     // ── Khung giờ công (V38) ──────────────────────────────────────────────────
 
     /**
-     * Ghi snapshot giờ theo khung vào công vừa duyệt: tính năng tắt / chưa có khung → xoá. Giờ thường và giờ tăng ca lấy từ
-     * snapshot cuối cùng ({@code snap}, đã qua làm tròn, giới hạn, sửa tay); khoảng giờ thật dùng làm tỉ trọng chia khung.
+     * Ghi phút theo từng ô 1 giờ (V95) vào công vừa duyệt. Giờ thường và giờ tăng ca lấy từ snapshot cuối cùng ({@code snap}, đã qua
+     * làm tròn, giới hạn, sửa tay); khoảng giờ thật dùng để chia vào ô. Luôn ghi — không phụ thuộc cấu hình nào của công ty.
      */
-    public void applyBandSnapshot(Attendance att, AttendanceRowData data, ComputedHours snap, AttendancePolicy policy,
-                                  LocalTime dayStart, LocalTime dayEnd, Company company,
-                                  List<com.bosskin.entity.TimeBand> bands) {
-        AttendanceCalculator.Result raw = hasOverride(att) ? overrideCalc(att, data, policy, dayStart, dayEnd) : data.bandCalc();
-        // V95: ô giờ luôn được ghi (không phụ thuộc tính năng / cấu hình khung giờ)
-        att.writeHourMinutes(splitByHour(raw, data, snap));
-        if (company == null || !com.bosskin.core.HrmCompany.timeBandActive(company) || bands == null || bands.isEmpty()) {
-            att.writeBandMinutes(null);
-            return;
-        }
-        List<TimeBandSplitter.Band> defs = bands.stream()
-            .map(b -> new TimeBandSplitter.Band(b.getCode(), b.startMinute(), b.endMinute())).toList();
-        att.writeBandMinutes(splitMinutes(defs, true, raw, data, snap));
+    public void applyHourSnapshot(Attendance att, AttendanceRowData data, ComputedHours snap, AttendancePolicy policy,
+                                  LocalTime dayStart, LocalTime dayEnd) {
+        att.writeHourMinutes(hourMinutes(att, data, snap, policy, dayStart, dayEnd));
     }
 
     /**

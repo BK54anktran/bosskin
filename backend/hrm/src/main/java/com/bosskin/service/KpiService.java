@@ -50,7 +50,7 @@ public class KpiService {
     private final RoleRepository roles;
     private final CompanyRepository companies;
     private final FormulaVariableRepository formulaVariables;
-    private final TimeBandService timeBandService;
+    private final SalaryGradeBandService gradeBandService;
     private final DeptScopeService deptScopeService;
     private final AuditService audit;
     private final ObjectMapper mapper;
@@ -502,7 +502,7 @@ public class KpiService {
             taken.addAll(KpiCalc.variableNames(o.getCode(), latestSpec(o)));
         }
         formulaVariables.findByCompanyIdOrderByName(companyId).forEach(v -> taken.add(v.getName()));
-        taken.addAll(timeBandService.variableNames(companyId));
+        taken.addAll(gradeBandService.variableNames(companyId));
         for (String n : mine) {
             if (taken.contains(n) || FormulaEngine.isSystemName(n) || n.startsWith("ALLOWANCE_")) throw bad("error.kpi.variable_conflict|" + n);
         }
