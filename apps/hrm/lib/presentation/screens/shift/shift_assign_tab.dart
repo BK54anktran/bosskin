@@ -2093,24 +2093,24 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                           decoration: BoxDecoration(
                             color: AppTheme.tint(AppTheme.primary),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF90CAF9)),
+                            border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
                           ),
                           child: Row(children: [
                             const Icon(Icons.access_time,
-                                size: 16, color: Color(0xFF1565C0)),
+                                size: 16, color: AppTheme.primary),
                             const SizedBox(width: 8),
                             Text(s.customHoursLabel,
                                 style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1565C0))),
+                                    color: AppTheme.primary)),
                             const Spacer(),
                             Icon(
                                 _customOpen
                                     ? Icons.expand_less
                                     : Icons.expand_more,
                                 size: 18,
-                                color: const Color(0xFF1565C0)),
+                                color: AppTheme.primary),
                           ]),
                         ),
                       ),

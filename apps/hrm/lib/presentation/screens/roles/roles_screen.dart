@@ -1343,7 +1343,7 @@ class _UserCard extends StatelessWidget {
                 radius: 22,
                 backgroundColor: user.enabled
                     ? AppTheme.primary.withValues(alpha: 0.12)
-                    : Colors.grey.withValues(alpha: 0.15),
+                    : AppTheme.textMuted.withValues(alpha: 0.15),
                 backgroundImage:
                     user.avatar != null ? NetworkImage(user.avatar!) : null,
                 child: user.avatar == null
@@ -1383,7 +1383,7 @@ class _UserCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: user.enabled
                               ? AppTheme.success.withValues(alpha: 0.1)
-                              : Colors.grey.withValues(alpha: 0.15),
+                              : AppTheme.textMuted.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(

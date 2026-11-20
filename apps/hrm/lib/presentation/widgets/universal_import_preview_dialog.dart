@@ -234,20 +234,20 @@ class _SheetSection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // Section header
         Row(children: [
-          const Icon(Icons.table_chart_outlined, size: 14, color: Color(0xFF3B82F6)),
+          Icon(Icons.table_chart_outlined, size: 14, color: AppTheme.primary),
           const SizedBox(width: 6),
           Text(label,
               style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF3B82F6))),
+                  color: AppTheme.primary)),
           const SizedBox(width: 8),
           if (skips > 0)
             Text(s.excelImportResultSkip(skips),
                 style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
           const SizedBox(width: 8),
-          const Expanded(
-              child: Divider(color: Color(0x553B82F6))),
+          Expanded(
+              child: Divider(color: AppTheme.primary.withValues(alpha: 0.33))),
         ]),
         if (!hasAnything)
           Padding(
@@ -457,7 +457,7 @@ class _DiffTile extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: isWarning ? const Color(0xFFB45309) : Colors.red))),
+                          color: isWarning ? AppTheme.warning : AppTheme.error))),
             ],
           ]),
           // Change rows
@@ -467,7 +467,7 @@ class _DiffTile extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Row(children: [
                 const SizedBox(width: 4),
-                const Icon(Icons.arrow_right_alt_rounded, size: 14, color: Colors.grey),
+                Icon(Icons.arrow_right_alt_rounded, size: 14, color: AppTheme.textMuted),
                 const SizedBox(width: 4),
                 Text(item.label,
                     style: TextStyle(
@@ -482,9 +482,9 @@ class _DiffTile extends StatelessWidget {
                             fontSize: 11,
                             color: AppTheme.textMuted,
                             decoration: TextDecoration.lineThrough)),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4),
-                    child: Icon(Icons.east_rounded, size: 12, color: Colors.grey),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Icon(Icons.east_rounded, size: 12, color: AppTheme.textMuted),
                   ),
                   Text(item.newVal ?? '',
                       style: TextStyle(
