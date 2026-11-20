@@ -378,15 +378,15 @@ class _ExportCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppTheme.tint(AppTheme.primary),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFBFDBFE)),
+              border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_outline, size: 14, color: Color(0xFF3B82F6)),
+              Icon(Icons.info_outline, size: 14, color: AppTheme.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   s.excelExportHint,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF1D4ED8)),
+                  style: TextStyle(fontSize: 12, color: AppTheme.primary),
                 ),
               ),
             ]),
@@ -562,7 +562,7 @@ class _SelectedFile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.tint(AppTheme.secondary),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.3)),
       ),
       child: Row(children: [
         const Icon(Icons.insert_drive_file_outlined,
