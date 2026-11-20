@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 // Chụp một luồng màn hình trên app đang chạy ở :3000 (run.sh up). Dùng:
 //   NODE_PATH=$(npm root -g) SIZE=390x844 OUT=/tmp/shots node tools/mobile-audit/flow.js goto:/payroll "Bậc lương" "Thêm bậc lương" shot:a
 // Bước: `goto:/đường-dẫn` (điều hướng trong app, KHÔNG tải lại trang vì tải lại hay mất phiên), `Nhãn` (bấm theo nhãn trợ năng),
-//   `fill:Nhãn ô=giá trị`, `wait:ms`, `scroll:px` (cuộn nội dung xuống), `hscroll:px` (cuộn bảng sang phải), `click:x,y` (bấm theo toạ độ khi mục không có nhãn trợ năng), `labels` (in các nhãn đang có), `shot:tên` (chụp $OUT/tên.png).
+//   `fill:Nhãn ô=giá trị`, `wait:ms`, `scroll:px` (cuộn nội dung xuống), `hscroll:px` (cuộn bảng sang phải), `click:x,y` (bấm theo toạ độ khi mục không có nhãn trợ năng), `labels` (in các nhãn đang có), `sizes` (in [nhãn, rộng, cao] của mọi nút đang hiện), `shot:tên` (chụp $OUT/tên.png).
 // Biến: SIZE (mặc định 1280x800; điện thoại 390x844), OUT, USER_EMAIL, USER_PW.
 //   Camera giả (chấm công khuôn mặt): CHROME_ARGS="--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-video-capture=/đường/dẫn/mặt.y4m" PERMS=camera
 const OUT = process.env.OUT || '/tmp/shots';
@@ -39,6 +39,7 @@ const labels = (page) => page.evaluate(() => Array.from(document.querySelectorAl
   }
   for (const step of process.argv.slice(2)) {
     if (step.startsWith('shot:')) { await page.screenshot({ path: `${OUT}/${step.slice(5)}.png` }); console.log('shot', step.slice(5)); }
+    else if (step === 'sizes') console.log('sizes', JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll('flt-semantics[role=button]')).map(e => { const r = e.getBoundingClientRect(); return [(e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24), Math.round(r.width), Math.round(r.height)]; }).filter(x => x[1] > 0 && x[2] > 0))));
     else if (step === 'labels') console.log(JSON.stringify(await labels(page)));
     else if (step.startsWith('fill:')) { const [l, v] = step.slice(5).split('=');
       const ok = await page.evaluate(([l]) => { const e = Array.from(document.querySelectorAll('input,textarea')).find(i => (i.getAttribute('aria-label') || '').trim() === l); if (!e) return false; e.focus(); return true; }, [l]);
