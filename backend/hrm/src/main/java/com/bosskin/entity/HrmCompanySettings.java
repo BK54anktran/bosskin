@@ -180,10 +180,6 @@ public class HrmCompanySettings {
     @Column(name = "shift_location_enabled", nullable = false)
     private boolean shiftLocationEnabled = false;
 
-    /** V38: chia giờ công theo khung giờ + đơn giá theo khung ở bậc lương (tính năng TIME_BAND; chỉ Admin bật). */
-    @Column(name = "time_band_enabled", nullable = false)
-    private boolean timeBandEnabled = false;
-
     /** Bước L: báo trước hợp đồng sắp hết hạn (ngày). */
     @Column(name = "contract_expiry_warning_days", nullable = false)
     private int contractExpiryWarningDays = 30;

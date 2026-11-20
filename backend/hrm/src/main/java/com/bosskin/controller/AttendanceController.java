@@ -82,7 +82,6 @@ public class AttendanceController {
     private final com.bosskin.service.FaceService faceService;
     private final com.bosskin.service.IpCheckService ipCheckService;
     private final com.bosskin.service.PunchPhotoService punchPhotoService;
-    private final com.bosskin.service.TimeBandService timeBandService;
     private final java.time.Clock clock;
     private final org.springframework.transaction.PlatformTransactionManager transactionManager;
     @jakarta.persistence.PersistenceContext
@@ -943,8 +942,23 @@ public class AttendanceController {
         approveRow(user, body, audit, false);
     }
 
-    /** {@code prechecked}: phạm vi, công của chính mình và khoá kỳ đã kiểm cho cả lô (duyệt hàng loạt). */
     private void approveRow(User user, Map<String, Object> body, boolean audit, boolean prechecked) {
+        approveRow(user, body, audit, prechecked, null);
+    }
+
+    /** Kết quả bù ô giờ cho một công đã duyệt: số dòng ghi / bỏ qua / có phút không rõ giờ. */
+    private static final class HourBackfill {
+        final boolean dryRun;
+        int written, skippedHasHours, skippedZero, withUnknown;
+        long unknownMinutes;
+        HourBackfill(boolean dryRun) { this.dryRun = dryRun; }
+    }
+
+    /**
+     * {@code prechecked}: phạm vi, công của chính mình và khoá kỳ đã kiểm cho cả lô (duyệt hàng loạt).
+     * {@code hb != null}: CHỈ bù {@code snap_hour_minutes} cho công đã duyệt (không duyệt lại, không đổi giờ đã chốt / người duyệt).
+     */
+    private void approveRow(User user, Map<String, Object> body, boolean audit, boolean prechecked, HourBackfill hb) {
         Long attendanceId = body.get("attendanceId") instanceof Number n ? n.longValue() : null;
 
         Attendance att;
@@ -1030,6 +1044,22 @@ public class AttendanceController {
         AttendancePolicy policy = resolveAttendancePolicy(att.getEmployee());
         AttendanceRowData data = computeRowData(att, sa, slotIdx, requests, leaveFrom, leaveTo, dayStart, dayEnd, otEnabled, policy);
 
+        if (hb != null) {
+            // Bù ô giờ: tổng phút = các số ĐÃ CHỐT lúc duyệt; chỉ khoảng giờ (chia vào ô) dựng lại từ dữ liệu chấm công.
+            if (!att.isApproved() || !att.readHourMinutes().isEmpty()) { hb.skippedHasHours++; return; }
+            double sd = att.getSnapDayHours() != null ? att.getSnapDayHours() : 0, so = att.getSnapDayOt() != null ? att.getSnapDayOt() : 0;
+            double sn = att.getSnapNightHours() != null ? att.getSnapNightHours() : 0, sno = att.getSnapNightOt() != null ? att.getSnapNightOt() : 0;
+            if (sd + so + sn + sno <= 0) { hb.skippedZero++; return; }
+            var stored = new AttendanceCalculationService.ComputedHours(
+                att.getSnapActualHours() != null ? att.getSnapActualHours() : 0, sd, so, sn, sno);
+            var minutes = calc.hourMinutes(att, data, stored, policy, dayStart, dayEnd);
+            int[] unknown = minutes.get("x");
+            if (unknown != null) { hb.withUnknown++; hb.unknownMinutes += unknown[0] + unknown[1]; }
+            if (!hb.dryRun) att.writeHourMinutes(minutes);
+            hb.written++;
+            return;
+        }
+
         var snap = computeHours(att, data, policy, dayStart, dayEnd, false);
 
         att.setApproved(true);
@@ -1040,8 +1070,7 @@ public class AttendanceController {
         att.setSnapDayOt(snap.otDayHours());
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
-        calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
-            com.bosskin.core.HrmCompany.timeBandActive(company) ? timeBandService.activeBands(company.getId()) : java.util.List.of());
+        calc.applyHourSnapshot(att, data, snap, policy, dayStart, dayEnd);
 
         // Recompute status dựa trên giờ công thực tế
         boolean hasActualHours = snap.actualHours() > 0
@@ -1235,19 +1264,17 @@ public class AttendanceController {
     }
 
     /**
-     * V38: tính lại giờ theo khung giờ cho công ĐÃ DUYỆT trong khoảng ngày (công duyệt trước khi công ty khai báo khung / sau khi sửa khung
-     * chưa có giờ theo khung). Duyệt lại từng dòng như "Duyệt" — các số giờ khác tính lại từ cùng dữ liệu chấm công; người duyệt = người bấm.
-     * Cần ATTENDANCE_APPROVE + TIME_BAND_MANAGE; kỳ công đã khoá và công của chính mình bị bỏ qua.
-     * Body: { "from": "2026-10-01", "to": "2026-10-31", "departmentId": 4 (tuỳ chọn) }, tối đa 93 ngày.
+     * V95: bù ô giờ ({@code snap_hour_minutes}) cho công ĐÃ DUYỆT trước khi có cột này. KHÔNG duyệt lại: không đổi giờ đã chốt, người duyệt,
+     * trạng thái; kỳ đã khoá vẫn bù được (chỉ thêm dữ liệu). Chạy lại an toàn (bỏ dòng đã có). {@code dryRun=true} chỉ đếm.
+     * Cần ATTENDANCE_APPROVE. Body: { "from", "to" (tối đa 366 ngày), "departmentId"?, "dryRun"? }.
      */
-    @PostMapping("/recalculate-bands")
-    public ResponseEntity<Map<String, Object>> recalculateBands(
+    @PostMapping("/backfill-hour-minutes")
+    public ResponseEntity<Map<String, Object>> backfillHourMinutes(
         @AuthenticationPrincipal User user,
         @RequestBody Map<String, Object> body
     ) {
         requirePermission(user, "ATTENDANCE_APPROVE");
-        requirePermission(user, "TIME_BAND_MANAGE");
-        Long companyId = timeBandService.requireEnabled(user);
+        Long companyId = user.getCompany().getId();
         LocalDate from, to;
         try {
             from = LocalDate.parse(String.valueOf(body.get("from")));
@@ -1255,77 +1282,66 @@ public class AttendanceController {
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
         }
-        if (to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 92) {
+        if (to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 365) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
         }
+        boolean dryRun = Boolean.TRUE.equals(body.get("dryRun"));
         Long departmentId = body.get("departmentId") instanceof Number n ? n.longValue() : null;
         Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "ATTENDANCE_VIEW");
         if (scope.contains(DeptScopeService.SCOPE_SELF_ONLY) && scope.size() == 1) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        Long selfEmpId = user.getEmployeeId();
-
-        record Row(Long attendanceId, String employeeName, LocalDate date) {}
-        List<Row> rows = new ArrayList<>();
-        int locked = 0;
-        Map<LocalDate, Boolean> lockCache = new java.util.HashMap<>();
+        List<Long> ids = new ArrayList<>();
         for (Attendance a : attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, from, to, departmentId)) {
             Employee e = a.getEmployee();
             if (!a.isApproved() || e.getDepartment() == null) continue;
             if (!scope.isEmpty() && !scope.contains(e.getDepartment().getId())) continue;
-            if (selfEmpId != null && selfEmpId.equals(e.getId())) continue;
-            if (lockCache.computeIfAbsent(a.getDate(), d -> periodLockService.isLocked(companyId, d))) { locked++; continue; }
-            rows.add(new Row(a.getId(), e.getFullName(), a.getDate()));
+            ids.add(a.getId());
         }
-
-        var perRow = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
-        perRow.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        HourBackfill hb = new HourBackfill(dryRun);
+        var perChunk = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        perChunk.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         entityManager.clear();
-        int done = 0, failed = 0;
+        int failed = 0;
         List<Map<String, Object>> errors = new ArrayList<>();
-        final int chunkSize = 50;
-        for (int i = 0; i < rows.size(); i += chunkSize) {
-            List<Row> chunk = rows.subList(i, Math.min(rows.size(), i + chunkSize));
+        final int chunkSize = 100;
+        for (int i = 0; i < ids.size(); i += chunkSize) {
+            List<Long> chunk = ids.subList(i, Math.min(ids.size(), i + chunkSize));
+            HourBackfill local = new HourBackfill(dryRun);
             try {
-                perRow.executeWithoutResult(st -> {
-                    for (Row r : chunk) approveRow(user, Map.of("attendanceId", r.attendanceId()), false, true);
+                perChunk.executeWithoutResult(st -> {
+                    for (Long id : chunk) approveRow(user, Map.of("attendanceId", id), false, true, local);
                     entityManager.flush();
                     entityManager.clear();
                 });
-                done += chunk.size();
-                continue;
+                hb.written += local.written; hb.skippedHasHours += local.skippedHasHours; hb.skippedZero += local.skippedZero;
+                hb.withUnknown += local.withUnknown; hb.unknownMinutes += local.unknownMinutes;
             } catch (Exception chunkError) {
                 entityManager.clear();
-            }
-            for (Row r : chunk) {
-                try {
-                    perRow.executeWithoutResult(st -> {
-                        approveRow(user, Map.of("attendanceId", r.attendanceId()), false, true);
-                        entityManager.flush();
-                        entityManager.clear();
-                    });
-                    done++;
-                } catch (Exception ex) {
-                    entityManager.clear();
-                    failed++;
-                    if (errors.size() < 50) {
-                        String reason = ex instanceof ResponseStatusException rse && rse.getReason() != null ? rse.getReason() : "error.internal";
-                        errors.add(Map.of("employeeName", r.employeeName(), "date", r.date().toString(), "reason", reason));
-                    }
+                failed += chunk.size();
+                if (errors.size() < 20) {
+                    String reason = chunkError instanceof ResponseStatusException rse && rse.getReason() != null ? rse.getReason() : "error.internal";
+                    errors.add(Map.of("firstId", chunk.get(0), "size", chunk.size(), "reason", reason));
                 }
             }
         }
         Map<String, Object> result = new java.util.LinkedHashMap<>();
-        result.put("total", rows.size() + locked);
-        result.put("recalculated", done);
-        result.put("locked", locked);
+        result.put("dryRun", dryRun);
+        result.put("approvedRows", ids.size());
+        result.put("written", hb.written);
+        result.put("alreadyHasHours", hb.skippedHasHours);
+        result.put("noHours", hb.skippedZero);
+        result.put("withUnknownMinutes", hb.withUnknown);
+        result.put("unknownMinutes", hb.unknownMinutes);
         result.put("failed", failed);
         result.put("errors", errors);
-        audit.log("ATTENDANCE_RECALC_BANDS").entity("DEPARTMENT", departmentId)
-            .summary(from + " → " + to + " · " + done + "/" + rows.size())
-            .detail(com.bosskin.audit.AuditService.map("from", from, "to", to, "departmentId", departmentId,
-                "recalculated", done, "failed", failed, "locked", locked))
-            .save();
+        if (!dryRun) {
+            audit.log("ATTENDANCE_HOUR_BACKFILL").entity("DEPARTMENT", departmentId)
+                .summary(from + " → " + to + " · " + hb.written + "/" + ids.size())
+                .detail(com.bosskin.audit.AuditService.map("from", from, "to", to, "departmentId", departmentId,
+                    "written", hb.written, "failed", failed, "withUnknown", hb.withUnknown))
+                .save();
+        }
         return ResponseEntity.ok(result);
     }
 
@@ -2459,8 +2475,7 @@ public class AttendanceController {
         att.setSnapDayOt(snap.otDayHours());
         att.setSnapNightHours(snap.regularNightHours());
         att.setSnapNightOt(snap.otNightHours());
-        calc.applyBandSnapshot(att, data, snap, policy, dayStart, dayEnd, company,
-            com.bosskin.core.HrmCompany.timeBandActive(company) ? timeBandService.activeBands(company.getId()) : java.util.List.of());
+        calc.applyHourSnapshot(att, data, snap, policy, dayStart, dayEnd);
 
         boolean hasActualHours2 = snap.actualHours() > 0 || snap.regularDayHours() > 0
             || snap.otDayHours() > 0 || snap.regularNightHours() > 0 || snap.otNightHours() > 0;

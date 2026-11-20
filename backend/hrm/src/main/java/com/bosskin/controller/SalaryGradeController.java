@@ -81,6 +81,7 @@ public class SalaryGradeController {
                 .name(body.getName())
                 .payType(payType)
                 .baseRate(payType == SalaryGrade.PayType.PIECE && body.getBaseRate() == null ? BigDecimal.ZERO : body.getBaseRate())
+                .baseOtRate(body.isBaseOtRateSet() ? otRateOf(body.getBaseOtRate()) : null)
                 .pieceCoefficient(pieceCoefficientOf(body.getPieceCoefficient(), BigDecimal.ONE))
                 .build();
         return ResponseEntity.status(HttpStatus.CREATED).body(SalaryGradeDTO.from(gradeRepo.save(grade)));
@@ -98,6 +99,7 @@ public class SalaryGradeController {
         requireSameCompany(grade, user);
         if (body.getName() != null) grade.setName(body.getName());
         if (body.getBaseRate() != null) grade.setBaseRate(body.getBaseRate());
+        if (body.isBaseOtRateSet()) grade.setBaseOtRate(otRateOf(body.getBaseOtRate()));
         if (body.getPayType() != null) {
             SalaryGrade.PayType newType;
             try {
@@ -173,6 +175,14 @@ public class SalaryGradeController {
         }
     }
 
+    private static BigDecimal otRateOf(BigDecimal v) {
+        if (v == null) return null;
+        if (v.signum() < 0 || v.compareTo(new BigDecimal("999999999999")) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.grade.base_rate_invalid");
+        }
+        return v.setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class SalaryGradeRequest {
         private Long departmentId;
@@ -180,6 +190,9 @@ public class SalaryGradeController {
         private String name;
         private String payType;
         private BigDecimal baseRate;
+        /** Đơn giá giờ OT cơ bản (bậc theo giờ); chỉ ghi khi {@code baseOtRateSet = true} (null = bỏ, dùng đơn giá cơ bản). */
+        private BigDecimal baseOtRate;
+        private boolean baseOtRateSet;
         /** V68: hệ số nhân đơn giá sản phẩm (bậc loại PIECE); không gửi = giữ / 1. */
         private BigDecimal pieceCoefficient;
     }
@@ -194,6 +207,7 @@ public class SalaryGradeController {
         private String name;
         private String payType;
         private BigDecimal baseRate;
+        private BigDecimal baseOtRate;
         private BigDecimal pieceCoefficient;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
         private LocalDateTime createdAt;
@@ -208,6 +222,7 @@ public class SalaryGradeController {
                     .name(g.getName())
                     .payType(g.getPayType().name())
                     .baseRate(g.getBaseRate())
+                    .baseOtRate(g.getBaseOtRate())
                     .pieceCoefficient(g.getPieceCoefficient())
                     .createdAt(g.getCreatedAt())
                     .build();

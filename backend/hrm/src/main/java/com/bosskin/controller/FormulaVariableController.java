@@ -30,7 +30,7 @@ public class FormulaVariableController {
     private final SalaryFormulaRepository formulaRepo;
     private final com.bosskin.service.FormulaValidationService formulaValidation;
     private final com.bosskin.i18n.AppText appText;
-    private final com.bosskin.service.TimeBandService timeBandService;
+    private final com.bosskin.service.SalaryGradeBandService gradeBandService;
     private final com.bosskin.service.KpiService kpiService;
     private final com.bosskin.service.PieceVariableService pieceVariableService;
 
@@ -74,7 +74,7 @@ public class FormulaVariableController {
         });
 
         // 1b. Biến theo khung giờ công (V38) — chỉ hiện khi công ty đã khai báo khung
-        timeBandService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
+        gradeBandService.variableInfo(user.getCompany().getId(), (key, a) -> appText.t(key, a)).forEach((name, d) ->
                 result.add(AllVariableDTO.system(name, d[0], appText.t(FormulaEngine.categoryKey("Chấm công — giờ")),
                         appText.t("var.scope.system"))));
 
@@ -247,7 +247,7 @@ public class FormulaVariableController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_reserved|" + name);
         }
-        if (FormulaEngine.isSystemName(name) || name.startsWith("PIECE_") || timeBandService.isBandVariable(companyId, name)
+        if (FormulaEngine.isSystemName(name) || name.startsWith("PIECE_") || gradeBandService.isBandVariable(companyId, name)
             || kpiService.variableNames(companyId).contains(name)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "error.variable.name_system|" + name);

@@ -205,7 +205,7 @@ class AiPackTest extends IntegrationTest {
         String plain = c.tokenOf(c.emp(1));
         assertThat(api.get(plain, "/api/v1/ai-pack/sections").status()).isEqualTo(403);
 
-        List<String> noPay = CompanyFeatures.ALL.stream().filter(f -> !List.of("PAY_FORMULA", "TIME_BAND", "PIECE").contains(f)).toList();
+        List<String> noPay = CompanyFeatures.ALL.stream().filter(f -> !List.of("PAY_FORMULA", "PIECE").contains(f)).toList();
         api.put(sys, "/admin/companies/" + c.id, Map.of("features", noPay)).expectOk();
         JsonNode s = api.get(c.adminToken, "/api/v1/ai-pack/sections").expectOk().body();
         assertThat(s.toString()).contains("department").doesNotContain("salary_formula")

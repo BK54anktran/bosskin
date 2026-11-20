@@ -46,6 +46,10 @@ public class SalaryGrade extends BaseEntity {
     @Column(name = "base_rate", nullable = false, precision = 15, scale = 2)
     private BigDecimal baseRate;
 
+    /** Đơn giá giờ tăng ca cơ bản (bậc theo giờ, khi công ty bật tăng ca); null = dùng {@link #baseRate}. */
+    @Column(name = "base_ot_rate", precision = 15, scale = 2)
+    private BigDecimal baseOtRate;
+
     /** V68: hệ số nhân đơn giá sản phẩm (chỉ dùng cho bậc loại PIECE). */
     @Column(name = "piece_coefficient", nullable = false, precision = 8, scale = 4)
     @Builder.Default

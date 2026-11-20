@@ -40,7 +40,6 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
     private final UserRepository userRepository;
     private final WorkLocationService workLocationService;
     private final WorkShiftService workShiftService;
-    private final TimeBandService timeBandService;
     private final KpiService kpiService;
     private final PieceService pieceService;
     private final WorkflowTemplateService workflowTemplateService;
@@ -66,7 +65,6 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
                 HrmCompany.update(c, s -> {
                     if (!off.contains("KPI")) s.setKpiEnabled(true);
                     if (!off.contains("PIECE")) s.setPieceEnabled(true);
-                    if (!off.contains("TIME_BAND")) s.setTimeBandEnabled(true);
                     if (!off.contains("WORK_LOCATION")) s.setWorkLocationsEnabled(true);
                     if (!off.contains("SHIFT_LOCATION")) s.setShiftLocationEnabled(true);
                     if (!off.contains("WORKFLOW")) s.setWorkflowEnabled(true);
@@ -104,22 +102,6 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
             }
             ctx.count("workLocations", locIds.size());
         });
-
-        // khung giờ tính công
-        if (off.contains("TIME_BAND") || !HrmCompany.timeBandActive(company)) ctx.skip("timeBands", "feature_off");
-        else section(ctx, "timeBands", () -> tx.executeWithoutResult(st -> {
-            int n = 0;
-            String[][] bands = {{"M_NGAY", vi ? "Giờ ban ngày" : "Daytime", "06:00", "22:00", "1"}, {"M_DEM", vi ? "Giờ ban đêm" : "Night time", "22:00", "06:00", "2"}};
-            for (String[] b : bands) {
-                if (exists("time_bands", ctx, b[0])) continue;
-                TimeBandDTO.Upsert r = new TimeBandDTO.Upsert();
-                r.setCode(b[0]); r.setName(b[1]); r.setStartTime(b[2]); r.setEndTime(b[3]); r.setSortOrder(Integer.valueOf(b[4])); r.setActive(true);
-                Long id = timeBandService.create(ctx.companyId(), r).getId();
-                ctx.mark("time_bands", id, DemoSeedContext.CATALOG);
-                n++;
-            }
-            ctx.count("timeBands", n);
-        }));
 
         // KPI: bộ kinh doanh, phân công 3 nhân viên kinh doanh, mục tiêu + bản ghi tháng trước và tháng này
         if (off.contains("KPI") || !HrmCompany.kpiActive(company)) ctx.skip("kpi", "feature_off");

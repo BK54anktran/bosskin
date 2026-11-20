@@ -178,7 +178,7 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
 
     public void setSwitchesOffLoaded(java.util.Set<String> off) { this.switchesOffLoaded = off; }
 
-    /** Công tắc riêng của công ty (theo mã tính năng: KPI, PIECE, WORKFLOW, TIME_BAND, SHIFT_LOCATION, SHIFT_REGISTRATION) đang tắt; chưa nạp được → coi như bật. */
+    /** Công tắc riêng của công ty (theo mã tính năng: KPI, PIECE, WORKFLOW, SHIFT_LOCATION, SHIFT_REGISTRATION) đang tắt; chưa nạp được → coi như bật. */
     public boolean isSwitchOff(String feature) {
         return switchesOffLoaded != null && switchesOffLoaded.contains(feature);
     }
