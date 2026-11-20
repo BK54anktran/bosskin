@@ -98,6 +98,10 @@ jobs:
         working-directory: .
         run: python3 tools/ci/check_card_spacing.py
 
+      - name: Quy tắc giao diện (màu viết cứng, RadioListTile trong Wrap)
+        working-directory: .
+        run: python3 tools/ci/check_ui_rules.py
+
       - name: Lõi không biết nhân sự (baseline chỉ được giảm)
         working-directory: .
         run: python3 tools/ci/check_core_purity.py
