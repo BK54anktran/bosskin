@@ -89,4 +89,47 @@ class TimeBandSplitterTest {
         var r = TimeBandSplitter.split(BANDS, List.of(), List.of(), 480, 0);
         assertThat(r.values().stream().mapToInt(TimeBandSplitter.Minutes::regular).sum()).isZero();
     }
+
+    // ── Ô giờ (V95): mỗi ô 1 giờ trên trục phút tuyệt đối, không lặp theo ngày ─────────────────────
+
+    private static List<Band> slots(int fromH, int toH) {
+        var l = new java.util.ArrayList<Band>();
+        for (int h = fromH; h < toH; h++) l.add(new Band(Integer.toString(h), m(h), m(h + 1)));
+        return l;
+    }
+
+    @Test
+    @DisplayName("Ô giờ: ca đêm 22:00–06:00 không đếm trùng ô 0–6 với ô 24–30; tổng ô = tổng phút")
+    void hourSlotsOvernightNoDoubleCount() {
+        var r = TimeBandSplitter.split(slots(22, 30), iv(22, 30), List.of(), 480, 0, false);
+        assertThat(r.values().stream().mapToInt(TimeBandSplitter.Minutes::regular).sum()).isEqualTo(480);
+        assertThat(r.get("22").regular()).isEqualTo(60);
+        assertThat(r.get("29").regular()).isEqualTo(60);
+    }
+
+    @Test
+    @DisplayName("Ô giờ: làm 07:30–10:00 → ô 7 có 30', ô 8 và 9 có 60'")
+    void hourSlotsPartialHour() {
+        var r = TimeBandSplitter.split(slots(7, 10), List.of(new int[]{m(7) + 30, m(10)}), List.of(), 150, 0, false);
+        assertThat(r.get("7").regular()).isEqualTo(30);
+        assertThat(r.get("8").regular()).isEqualTo(60);
+        assertThat(r.get("9").regular()).isEqualTo(60);
+    }
+
+    @Test
+    @DisplayName("Ô giờ: tổng đã làm tròn xuống (7h25 thay vì 7h30) vẫn cộng đúng bằng tổng, không mất phút")
+    void hourSlotsRoundedTotalPreserved() {
+        var r = TimeBandSplitter.split(slots(8, 17), iv(8, 16), List.of(), 475, 0, false);
+        assertThat(r.values().stream().mapToInt(TimeBandSplitter.Minutes::regular).sum()).isEqualTo(475);
+    }
+
+    @Test
+    @DisplayName("Ô giờ: OT ngoài ca 17:00–19:00 vào ô 17, 18; giờ thường 08–17 vào ô 8–16")
+    void hourSlotsOtOutsideShift() {
+        var r = TimeBandSplitter.split(slots(8, 19), iv(8, 17), iv(17, 19), 540, 120, false);
+        assertThat(r.get("17").ot()).isEqualTo(60);
+        assertThat(r.get("18").ot()).isEqualTo(60);
+        assertThat(r.get("12").regular()).isEqualTo(60);
+        assertThat(r.get("17").regular()).isZero();
+    }
 }

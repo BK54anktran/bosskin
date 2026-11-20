@@ -81,6 +81,14 @@ public class Attendance extends BaseEntity {
     @Column(name = "snap_band_hours", columnDefinition = "text")
     private String snapBandHours;
 
+    /**
+     * V95: phút làm việc theo TỪNG Ô 1 GIỜ lúc duyệt: {"<giờ>":{"m":thường,"ot":tăng ca}}; giờ = số giờ kể từ 00:00 ngày công
+     * (25 = 01–02h ngày hôm sau, âm = trước 00:00), "x" = có phút nhưng không biết giờ nào. NULL = chưa có (công cũ chưa bù).
+     * Không phụ thuộc cấu hình khung giờ nên sửa khung / giá không phải tính lại công.
+     */
+    @Column(name = "snap_hour_minutes", columnDefinition = "text")
+    private String snapHourMinutes;
+
     @Column(name = "work_flags", length = 120)
     private String workFlags;
 
@@ -248,6 +256,34 @@ public class Attendance extends BaseEntity {
             out.clear();
         }
         return out;
+    }
+
+    /** Phút theo ô giờ đã lưu: khoá ô ("12", "25", "x") → {phút thường, phút tăng ca}; rỗng nếu chưa có / hỏng. */
+    public java.util.Map<String, int[]> readHourMinutes() {
+        return parseMinutes(snapHourMinutes);
+    }
+
+    public void writeHourMinutes(java.util.Map<String, int[]> minutes) {
+        snapHourMinutes = toMinutesJson(minutes);
+    }
+
+    private static java.util.Map<String, int[]> parseMinutes(String json) {
+        java.util.Map<String, int[]> out = new java.util.LinkedHashMap<>();
+        if (json == null || json.isBlank()) return out;
+        try {
+            BAND_JSON.readTree(json).fields().forEachRemaining(e ->
+                out.put(e.getKey(), new int[]{e.getValue().path("m").asInt(0), e.getValue().path("ot").asInt(0)}));
+        } catch (Exception ignored) {
+            out.clear();
+        }
+        return out;
+    }
+
+    private static String toMinutesJson(java.util.Map<String, int[]> minutes) {
+        if (minutes == null || minutes.isEmpty()) return null;
+        var root = BAND_JSON.createObjectNode();
+        minutes.forEach((code, m) -> root.putObject(code).put("m", m[0]).put("ot", m[1]));
+        return root.toString();
     }
 
     /** Lưu giờ theo khung (null / rỗng → xoá). */
