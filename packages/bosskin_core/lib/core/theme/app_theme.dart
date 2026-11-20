@@ -140,6 +140,8 @@ class AppTheme {
       ),
       canvasColor: cardC,
       inputDecorationTheme: InputDecorationTheme(
+        // Mọi ô dùng cùng kiểu dày đặc: ô không khai isDense từng cao 48 trong khi ô isDense cao 40 (lệch nhau trên cùng form).
+        isDense: true,
         filled: true,
         fillColor: surfaceC,
         border: OutlineInputBorder(
