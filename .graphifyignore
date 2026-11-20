@@ -1,5 +1,5 @@
 # Bỏ khỏi chỉ mục Graphify để repo nằm trong giới hạn gói (đồ thị < 25.000 nút).
-# Giữ lại: backend/*/src (main + test), apps/*/lib + test, packages/*/lib.
+# Giữ lại: backend/*/src/main, apps/*/lib (trừ screens), packages/*/lib.
 
 # Tệp dịch Flutter sinh tự động (hàng chục nghìn getter chuỗi, không có logic)
 apps/hrm/lib/l10n/
@@ -25,3 +25,10 @@ infra/
 **/build/
 **/target/
 **/.dart_tool/
+
+# Bỏ thêm để đồ thị < 25.000 nút (gói Free): test và màn hình giao diện.
+# Chỉ ẩn khỏi chỉ mục, mã vẫn nằm trong repo. Muốn lập chỉ mục lại thì xoá dòng tương ứng.
+backend/hrm/src/test/
+backend/warehouse/src/test/
+apps/hrm/test/
+apps/hrm/lib/presentation/screens/
