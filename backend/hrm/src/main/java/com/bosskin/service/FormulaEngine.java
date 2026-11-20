@@ -27,7 +27,7 @@ public class FormulaEngine {
             // Giờ công
             "DAY_HOURS", "NIGHT_HOURS", "DAY_OT", "NIGHT_OT", "TOTAL_OT_HOURS",
             // Giờ theo khung giờ công (V38) — biến theo từng khung do công ty khai báo cộng thêm động
-            "BAND_PAY", "BAND_OT_PAY",
+            "BAND_PAY", "BAND_OT_PAY", "BAND_OUTSIDE_HOURS", "BAND_OUTSIDE_OT_HOURS",
             // Cài đặt
             "BASE_RATE", "STANDARD_WORK_DAYS", "HOURS_PER_DAY",
             // Nghỉ phép theo loại (L1)
@@ -138,6 +138,8 @@ public class FormulaEngine {
         put("TOTAL_OT_HOURS", new SystemVar("Tổng giờ làm thêm (DAY_OT + NIGHT_OT)", "Chấm công — giờ"));
         // Khung giờ công (V38)
         put("BAND_PAY",       new SystemVar("Tiền giờ thường theo khung = Σ giờ khung × đơn giá khung của bậc lương", "Chấm công — giờ"));
+        put("BAND_OUTSIDE_HOURS",    new SystemVar("Giờ thường nằm ngoài mọi khung giờ của bậc lương (tính theo giá cơ bản)", "Chấm công — giờ"));
+        put("BAND_OUTSIDE_OT_HOURS", new SystemVar("Giờ tăng ca nằm ngoài mọi khung giờ của bậc lương (tính theo giá cơ bản)", "Chấm công — giờ"));
         put("BAND_OT_PAY",    new SystemVar("Tiền giờ tăng ca theo khung = Σ giờ OT khung × đơn giá khung (chưa nhân hệ số OT)", "Chấm công — giờ"));
         // Ngày lễ (bước J — theo lịch tuần của phòng + danh sách ngày lễ)
         put("HOLIDAY_DAYS",     new SystemVar("Số ngày lễ hưởng lương rơi vào ngày làm theo lịch", "Chấm công — ngày"));

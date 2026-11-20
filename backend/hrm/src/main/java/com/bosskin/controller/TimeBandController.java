@@ -61,6 +61,22 @@ public class TimeBandController {
         return service.saveGradeRates(id, user.getCompany().getId(), req);
     }
 
+    @GetMapping("/api/v1/salary-grades/{id}/bands")
+    public List<TimeBandDTO.GradeBand> gradeBands(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        require(user, "PAYROLL_VIEW");
+        service.requireEnabled(user);
+        return service.gradeBands(id, user.getCompany().getId());
+    }
+
+    @PutMapping("/api/v1/salary-grades/{id}/bands")
+    public List<TimeBandDTO.GradeBand> saveGradeBands(@PathVariable Long id, @RequestBody TimeBandDTO.GradeBandsRequest req,
+                                                      @AuthenticationPrincipal User user) {
+        require(user, "PAYROLL_VIEW");
+        require(user, "PAYROLL_CREATE");
+        service.requireEnabled(user);
+        return service.saveGradeBands(id, user.getCompany().getId(), req);
+    }
+
     private static void require(User user, String permission) {
         if (user == null || !user.hasPermission(permission)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");

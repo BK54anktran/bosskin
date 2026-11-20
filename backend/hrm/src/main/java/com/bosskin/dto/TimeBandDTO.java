@@ -44,6 +44,22 @@ public class TimeBandDTO {
         private BigDecimal rate;
     }
 
+    /** Khung giờ tính lương của một bậc lương theo giờ (V96): giờ bắt đầu 0–23, giờ kết thúc bắt đầu+1..24 (&gt; 24 qua nửa đêm), đơn giá / giờ. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+    public static class GradeBand {
+        private Long bandId;
+        private String code;
+        private String name;
+        private Integer startHour;
+        private Integer endHour;
+        private BigDecimal rate;
+    }
+
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class GradeBandsRequest {
+        private List<GradeBand> bands;
+    }
+
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class GradeRatesRequest {
         private List<GradeRate> rates;
