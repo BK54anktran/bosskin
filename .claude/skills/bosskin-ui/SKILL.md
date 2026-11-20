@@ -64,7 +64,7 @@ SpacedCard(child: ...)
 
 - Mọi chuỗi hiển thị qua l10n (`final s = AppLocalizations.of(context)!`), thêm vào **cả hai** `.arb` vi + en. Chuỗi nhân sự sửa ở `apps/hrm/l10n_src/hrm_vi.arb` / `hrm_en.arb`, rồi
   `python3 tools/l10n/merge_arb.py` và `flutter gen-l10n` trong `apps/hrm`. Chuỗi dùng chung ở `packages/bosskin_core/lib/l10n`.
-- **Nút và cỡ chữ (quy tắc 1d):** nút do theme quyết định — điện thoại `AppTheme.compact()` (nút 38, text button 34, chữ 13 w600), desktop theme gốc (chữ nút 15); số đo thực hiện nay nút chữ cao 30 (điện thoại) / 32 (desktop) — xem quy tắc 1d; không tự viết `minimumSize` / `fixedSize` / chiều cao nút, nút nhỏ dùng `VisualDensity.compact`. Một nút chính mỗi hộp. Cỡ chữ chỉ 11 / 12 / 13 (điện thoại) / 14 (desktop) / 15 (chữ nút desktop) / 16 / 18 / 22+; không thêm 9, 10, 10.5, 12.5; ưu tiên `textTheme`.
+- **Nút và cỡ chữ (quy tắc 1d):** nút và ô nhập do theme quyết định (`AppTheme.controlHeight` 40 desktop / 34 điện thoại, text button 36 / 30, chữ nút 14 / 13); không tự viết `minimumSize` / `fixedSize` / chiều cao nút hay `contentPadding` dọc của ô nhập, nút nhỏ dùng `VisualDensity.compact`. Một nút chính mỗi hộp. Cỡ chữ chỉ 11 / 12 / 13 (điện thoại) / 14 (desktop) / 15 / 16 / 18 / 22+; không thêm 9, 10, 10.5, 12.5; ưu tiên `textTheme`.
 - Mã lỗi backend mới → thêm bản dịch vi + en ở `apps/hrm/lib/core/utils/hrm_error_messages.dart`.
 - Không viết cứng locale `'vi'`, thứ `T2…CN`, `enum.name`, ký hiệu tiền (`₫`, `đ`); dùng `core/utils` (`locale_utils`, `company_currency_utils`, `text_utils`).
 - **Không tự thêm** ghi chú, `helperText`, tooltip, biểu ngữ, nút phụ, chữ giải thích khi chủ dự án không đòi (đặt ở trang trợ giúp / tài liệu). Cần thêm thì hỏi trước.
