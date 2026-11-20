@@ -90,6 +90,8 @@
    Giới hạn — vẫn dùng tìm kiếm văn bản / đọc file khi: (1) so `commitSha` trong kết quả với `git rev-parse origin/main`, lệch thì coi là cũ (chỉ mục chỉ có code đã push lên `main`; việc đang làm ở `dev` hay máy này phải đọc file); (2) tìm chuỗi, cấu hình, migration SQL, tài liệu, l10n (không được lập chỉ mục); (3) test và màn hình Flutter — **đã bỏ khỏi chỉ mục** trong `.graphifyignore` (`backend/*/src/test`, `apps/hrm/test`, `apps/hrm/lib/presentation/screens`, tệp dịch sinh tự động, `docs/`, `help/`, `landing/`, `tools/`), nên `graphify_tests_for` không dùng được; (4) việc quan trọng thì đọc code thật xác nhận, vì một số cạnh "ai gọi ai" là suy đoán (độ tin cậy ~0,85). Chưa `queryable` hoặc lỗi thì làm như thường, không chờ.
    Sửa `.graphifyignore` thì vẫn phải qua `dev` → `release` → `main`; đồ thị phải giữ < 25.000 nút (số nút xem ở `graph_stats` hoặc trang Graphify), thêm code lớn mà vượt thì bỏ thêm thư mục. **Không dùng `remember` để lưu mật khẩu, token hay dữ liệu khách**; repo công khai nên cũng không ghi bí mật vào `CLAUDE.md`.
 
+12. **Skill giao diện Flutter (chủ dự án đặt 20/11/2026).** Khi tạo / sửa màn hình, form, hộp thoại, thẻ, bảng ở `apps/hrm/lib/presentation` hoặc `packages/bosskin_core/lib/presentation`, nạp skill `bosskin-ui` (`.claude/skills/bosskin-ui`): bản gọn các quy tắc 1b, 1c, 3, 7, 8 + checklist trước khi báo xong. Quy tắc gốc vẫn ở đây; skill chỉ là lời nhắc, CI mới là chốt chặn.
+
 ## Chạy & quản lý server dev (khi chủ dự án yêu cầu)
 - Script ở `dev/` (Windows PowerShell): `dev\start.cmd [backend|frontend]`, `dev\status.cmd`, `dev\stop.cmd [-Force]`,
   `dev\reset-db.cmd` (xoá sạch DB dev, migrate lại, tạo system admin từ `BOOTSTRAP_SYSADMIN_*` trong `backend/.env`),
