@@ -120,6 +120,7 @@ public class HrmFeatureModule implements FeatureModule {
         // Tính lương
         FeatureRoutes.any("/api/v1/time-bands/**", TIME_BAND),
         FeatureRoutes.any("/api/v1/salary-grades/*/band-rates", TIME_BAND),
+        FeatureRoutes.any("/api/v1/salary-grades/*/bands", TIME_BAND),
         FeatureRoutes.any("/api/v1/salary-formulas/**", PAY_FORMULA),
         FeatureRoutes.any("/api/v1/formula-variables/**", PAY_FORMULA),
         FeatureRoutes.any("/api/v1/dependents/**", PAY_DEPENDENT),

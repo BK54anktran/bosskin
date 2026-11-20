@@ -41,6 +41,7 @@ public class TimeBandService {
     private final FormulaVariableRepository formulaVariableRepo;
     private final SalaryGradeRepository gradeRepo;
     private final SalaryGradeBandRateRepository rateRepo;
+    private final com.bosskin.repository.SalaryGradeBandRepository gradeBandRepo;
     private final AuditService audit;
 
     /** Công ty đang bật (công tắc công ty + tính năng do system admin cấp); trả mã công ty của người dùng. */
@@ -164,6 +165,69 @@ public class TimeBandService {
         audit.log("TIME_BAND_RATES").entity("SALARY_GRADE", grade.getId())
             .summary(grade.getCode() + " · " + wanted.size()).save();
         return gradeRates(gradeId, companyId);
+    }
+
+    // ── Khung giờ tính lương theo bậc lương theo giờ (V96) ─────────────────────
+
+    @Transactional(readOnly = true)
+    public List<TimeBandDTO.GradeBand> gradeBands(Long gradeId, Long companyId) {
+        SalaryGrade grade = gradeOf(gradeId, companyId);
+        List<TimeBandDTO.GradeBand> out = new ArrayList<>();
+        for (com.bosskin.entity.SalaryGradeBand b : gradeBandRepo.findByGrade(grade.getId())) {
+            out.add(TimeBandDTO.GradeBand.builder().bandId(b.getTimeBand().getId()).code(b.getTimeBand().getCode())
+                .name(b.getTimeBand().getName()).startHour(b.getStartHour()).endHour(b.getEndHour()).rate(b.getRate()).build());
+        }
+        return out;
+    }
+
+    /** Thay toàn bộ khung của bậc (rỗng = không tính theo khung). Chỉ bậc lương theo giờ; giờ tròn, không chồng nhau, mỗi mã khung một lần. */
+    @Transactional
+    public List<TimeBandDTO.GradeBand> saveGradeBands(Long gradeId, Long companyId, TimeBandDTO.GradeBandsRequest req) {
+        SalaryGrade grade = gradeOf(gradeId, companyId);
+        List<TimeBandDTO.GradeBand> wanted = req == null || req.getBands() == null ? List.of() : req.getBands();
+        if (!wanted.isEmpty() && grade.getPayType() != SalaryGrade.PayType.HOURLY) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.grade_not_hourly");
+        }
+        Map<Long, TimeBand> bands = new HashMap<>();
+        for (TimeBand b : allBands(companyId)) bands.put(b.getId(), b);
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int i = 0; i < wanted.size(); i++) {
+            TimeBandDTO.GradeBand w = wanted.get(i);
+            if (w.getBandId() == null || !bands.containsKey(w.getBandId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.not_found");
+            }
+            if (!seen.add(w.getBandId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.grade_band_duplicate|" + bands.get(w.getBandId()).getCode());
+            }
+            Integer sh = w.getStartHour(), eh = w.getEndHour();
+            if (sh == null || eh == null || sh < 0 || sh > 23 || eh <= sh || eh > sh + 24) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.grade_band_hours_invalid|" + bands.get(w.getBandId()).getCode());
+            }
+            if (w.getRate() == null || w.getRate().signum() < 0 || w.getRate().compareTo(new BigDecimal("999999999999")) > 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.rate_invalid");
+            }
+            for (int j = 0; j < i; j++) {
+                TimeBandDTO.GradeBand o = wanted.get(j);
+                if (com.bosskin.service.HourSlotBands.overlaps(sh, eh, o.getStartHour(), o.getEndHour())) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.time_band.grade_band_overlap|"
+                        + bands.get(w.getBandId()).getCode() + "|" + bands.get(o.getBandId()).getCode());
+                }
+            }
+        }
+        gradeBandRepo.deleteAll(gradeBandRepo.findByGrade(grade.getId()));
+        gradeBandRepo.flush();
+        for (TimeBandDTO.GradeBand w : wanted) {
+            gradeBandRepo.save(com.bosskin.entity.SalaryGradeBand.builder().salaryGrade(grade).timeBand(bands.get(w.getBandId()))
+                .startHour(w.getStartHour()).endHour(w.getEndHour()).rate(w.getRate().setScale(2, java.math.RoundingMode.HALF_UP)).build());
+        }
+        audit.log("TIME_BAND_GRADE_BANDS").entity("SALARY_GRADE", grade.getId()).summary(grade.getCode() + " · " + wanted.size()).save();
+        return gradeBands(gradeId, companyId);
+    }
+
+    /** Khung giờ tính lương của một bậc (dùng khi tính lương); bậc không có = tính theo cách cũ. */
+    @Transactional(readOnly = true)
+    public List<com.bosskin.entity.SalaryGradeBand> bandsOfGrade(Long gradeId) {
+        return gradeId == null ? List.of() : gradeBandRepo.findByGrade(gradeId);
     }
 
     /** Đơn giá theo khung của một bậc lương: id khung → đơn giá (dùng khi tính lương). */
