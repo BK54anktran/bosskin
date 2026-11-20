@@ -556,10 +556,6 @@ class _ReportItem extends StatelessWidget {
               isMe ? s.reportExporting : s.reportExportBtn,
               style: const TextStyle(fontSize: 12),
             ),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              visualDensity: VisualDensity.compact,
-            ),
           ),
         ),
       ]),

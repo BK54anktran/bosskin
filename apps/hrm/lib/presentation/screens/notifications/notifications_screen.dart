@@ -92,11 +92,11 @@ class _InboxTab extends StatelessWidget {
                       children: [
                         TextButton(
                           onPressed: NotificationService.instance.markAllRead,
-                          child: Text(s.notificationsMarkAllRead, style: const TextStyle(fontSize: 13)),
+                          child: Text(s.notificationsMarkAllRead),
                         ),
                         TextButton(
                           onPressed: () => _clearAll(context),
-                          child: Text(s.notificationsClearAll, style: const TextStyle(fontSize: 13)),
+                          child: Text(s.notificationsClearAll),
                         ),
                       ],
                     ),

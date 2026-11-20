@@ -290,7 +290,7 @@ class _DepartmentTileState extends State<_DepartmentTile> {
                                   ),
                                   child: Text(node.code,
                                       style: TextStyle(
-                                          fontSize: 10, color: AppTheme.textMuted)),
+                                          fontSize: 11, color: AppTheme.textMuted)),
                                 ),
                               ],
                             ),
@@ -931,7 +931,7 @@ class _PositionManagerDialogState extends State<_PositionManagerDialog> {
                                     child: Text(
                                       pos.code,
                                       style: const TextStyle(
-                                        fontSize: 10,
+                                        fontSize: 11,
                                         color: AppTheme.primary,
                                         fontWeight: FontWeight.w600,
                                       ),

@@ -30,7 +30,7 @@ class DayOffsetText extends StatelessWidget {
             right: -6,
             child: Text(
               label(dayOffset),
-              style: const TextStyle(fontSize: 8, height: 1, fontWeight: FontWeight.w700, color: AppTheme.primary),
+              style: const TextStyle(fontSize: 11, height: 1, fontWeight: FontWeight.w700, color: AppTheme.primary),
             ),
           ),
         ],

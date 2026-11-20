@@ -83,11 +83,11 @@ Future<void> showPunchDetail(
                     children: [
                       SizedBox(
                         width: 116,
-                        child: Text(k, style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)),
+                        child: Text(k, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                       ),
                       Expanded(
                         child: Row(children: [
-                          Flexible(child: Text(v, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))),
+                          Flexible(child: Text(v, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
                           // Mũi tên nhỏ ngay cạnh kết quả khuôn mặt: bấm để mở ảnh chụp lúc chấm (V91)
                           if (photo != null && k == s.faceResultLabel) _PunchPhotoButton(urlLoader: photo),
                         ]),
