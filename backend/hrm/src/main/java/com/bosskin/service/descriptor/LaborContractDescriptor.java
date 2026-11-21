@@ -6,6 +6,7 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.ContractService;
+import com.bosskin.service.ContractImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;
@@ -34,6 +35,7 @@ import java.util.Map;
 public class LaborContractDescriptor implements ExcelEntityDescriptor<LaborContractDescriptor.Row> {
 
     private final ContractService service;
+    private final ContractImportService imports;
     private final UserRepository userRepo;
     private final CompanyRepository companyRepo;
 
@@ -132,7 +134,7 @@ public class LaborContractDescriptor implements ExcelEntityDescriptor<LaborContr
             ir.setStatus(d.getStatus()); ir.setSignDate(d.getSignDate()); ir.setStartDate(d.getStartDate()); ir.setEndDate(d.getEndDate());
             ir.setBaseSalary(d.getBaseSalary()); ir.setInsuranceSalary(d.getInsuranceSalary());
             ir.setPositionTitle(d.getPositionTitle()); ir.setNote(d.getNote());
-            ContractService.RowOutcome o = service.processRow(companyId, user, ir, dryRun);
+            ContractImportService.RowOutcome o = imports.processRow(companyId, user, ir, dryRun);
             if (o.error() != null) results.add(SheetImportResult.RowResult.error(n, o.error()));
             else if (o.diff() == null) results.add(SheetImportResult.RowResult.ok(n));
             else if (o.diff().isEmpty()) results.add(SheetImportResult.RowResult.of(n, "OK", "preview.noChange"));
