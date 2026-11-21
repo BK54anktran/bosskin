@@ -180,8 +180,7 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
                         width: 14, height: 14,
                         child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.my_location, size: 16),
-                label: Text(s.useCurrentLocation,
-                    style: const TextStyle(fontSize: 13)),
+                label: Text(s.useCurrentLocation),
               ),
             ),
             const SizedBox(width: 8),
@@ -192,8 +191,7 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
                 child: OutlinedButton.icon(
                   onPressed: _pasteMapsLink,
                   icon: const Icon(Icons.link, size: 16),
-                  label: Text(s.pasteMapsLink,
-                      style: const TextStyle(fontSize: 13)),
+                  label: Text(s.pasteMapsLink),
                 ),
               ),
             ),
@@ -254,8 +252,7 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
               widget.onChanged(null, null, _radius);
             },
             icon: const Icon(Icons.clear, size: 14),
-            label: Text(s.clearLocation,
-                style: const TextStyle(fontSize: 12)),
+            label: Text(s.clearLocation),
             style: TextButton.styleFrom(
                 foregroundColor: AppTheme.textSecondary),
           ),

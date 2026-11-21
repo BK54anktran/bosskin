@@ -2,8 +2,8 @@ package com.bosskin.it;
 
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
@@ -75,18 +75,18 @@ class ExcelRoundTripTest extends IntegrationTest {
         List<JsonNode> out = new ArrayList<>();
         if (body.isArray()) body.forEach(out::add);
         else if (body.has("diffs")) body.path("diffs").forEach(out::add);   // phân ca: {diffs, sectionLabels, sectionCounts}
-        else body.fields().forEachRemaining(e -> e.getValue().forEach(out::add));
+        else body.properties().forEach(e -> e.getValue().forEach(out::add));
         return out;
     }
 
     static List<String> actions(JsonNode body) {
-        return diffs(body).stream().map(d -> d.path("action").asText()).toList();
+        return diffs(body).stream().map(d -> d.path("action").asString()).toList();
     }
 
     /** Không có dòng lỗi / cảnh báo nào. */
     static void noProblems(JsonNode body) {
         for (JsonNode d : diffs(body)) {
-            assertThat(d.path("action").asText()).as(d.toString()).isNotIn("ERROR", "WARN");
+            assertThat(d.path("action").asString()).as(d.toString()).isNotIn("ERROR", "WARN");
             assertThat(d.path("warnings").isMissingNode() || d.path("warnings").isEmpty()).as(d.toString()).isTrue();
             assertThat(d.path("error").isMissingNode() || d.path("error").isNull()).as(d.toString()).isTrue();
         }
@@ -107,11 +107,46 @@ class ExcelRoundTripTest extends IntegrationTest {
     byte[] exportAndCheckUnchanged(Fixture.TestCompany c, String exportUrl, String previewUrl) {
         byte[] file = api.download(c.adminToken, exportUrl);
         JsonNode prev = preview(c, previewUrl, file);
-        diffs(prev).stream().filter(d -> !d.path("action").asText().equals("NO_CHANGE"))
+        diffs(prev).stream().filter(d -> !d.path("action").asString().equals("NO_CHANGE"))
             .forEach(d -> System.out.println("ODD " + previewUrl + " " + d));
         noProblems(prev);
         assertThat(actions(prev)).as(previewUrl + " nhập lại nguyên file").allMatch(a -> a.equals("NO_CHANGE"));
         return file;
+    }
+
+    /** Xuất Excel chung một số loại dữ liệu (đầu cột theo ngôn ngữ {@code lang}). */
+    byte[] universalExport(Fixture.TestCompany c, String lang, String... types) throws Exception {
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", lang)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of(types)))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+        return r.getContentAsByteArray();
+    }
+
+    /** Xuất Excel chung → xem trước nhập lại nguyên file: không lỗi, không có dòng tạo / sửa / xoá. */
+    byte[] universalExportUnchanged(Fixture.TestCompany c, String lang, String... types) throws Exception {
+        byte[] file = universalExport(c, lang, types);
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", file);
+        noProblems(prev);
+        assertThat(diffs(prev)).as("nhập lại nguyên file Excel chung " + List.of(types)).isEmpty();
+        return file;
+    }
+
+    /** Sheet đầu tiên có đủ các đầu cột (so theo tiền tố, dòng 0). */
+    static Sheet sheetWith(XSSFWorkbook wb, String... headers) {
+        for (Sheet s : wb) {
+            Row h = s.getRow(0);
+            if (h == null) continue;
+            boolean all = true;
+            for (String want : headers) {
+                boolean found = false;
+                for (Cell cell : h) if (FMT.formatCellValue(cell).trim().startsWith(want)) { found = true; break; }
+                if (!found) { all = false; break; }
+            }
+            if (all) return s;
+        }
+        throw new AssertionError("không có sheet nào có đủ cột " + List.of(headers));
     }
 
     String one(String sql, Object... args) {
@@ -121,16 +156,17 @@ class ExcelRoundTripTest extends IntegrationTest {
     // ── test theo màn ────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("Nhân viên: nhập lại nguyên file không đổi; sửa SĐT + thêm NV mới → UPDATE/CREATE và áp dụng, giữ phòng ban / bậc lương")
+    @DisplayName("Nhân viên (Excel chung): nhập lại nguyên file không đổi; sửa SĐT + thêm NV mới → áp dụng, giữ phòng ban / bậc lương")
     void employees() throws Exception {
         var c = fixture.standardCompany();
         String code = one("SELECT employee_code FROM employees WHERE id = ?", c.emp(3).id());
-        byte[] file = exportAndCheckUnchanged(c, "/api/v1/employees/export", "/api/v1/employees/preview-import");
+        byte[] file = universalExportUnchanged(c, "en", "employee");
 
         byte[] changed = edit(file, wb -> {
-            Sheet sh = wb.getSheetAt(0);
-            set(rowWhere(sh, 0, code), col(sh, 0, "Phone"), "0912345678");
+            Sheet sh = sheetWith(wb, "Command", "Employee Code", "Phone");
+            set(rowWhere(sh, col(sh, 0, "Employee Code"), code), col(sh, 0, "Phone"), "0912345678");
             Row n = sh.createRow(sh.getLastRowNum() + 1);
+            set(n, col(sh, 0, "Command"), "MERGE");
             set(n, col(sh, 0, "Employee Code"), c.code + "N001");
             set(n, col(sh, 0, "Full Name"), "Trần Mới");
             set(n, col(sh, 0, "Email"), c.email("new001"));
@@ -138,64 +174,62 @@ class ExcelRoundTripTest extends IntegrationTest {
             set(n, col(sh, 0, "Department"), "KT");
             set(n, col(sh, 0, "Salary Grade"), "NGAY300");
         });
-        JsonNode prev = preview(c, "/api/v1/employees/preview-import", changed);
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
         noProblems(prev);
-        assertThat(actions(prev).stream().filter(a -> !a.equals("NO_CHANGE")).toList())
-            .containsExactlyInAnyOrder("UPDATE", "CREATE");
+        assertThat(diffs(prev)).hasSize(2);
 
-        doImport(c, "/api/v1/employees/import", changed);
+        doImport(c, "/api/v1/excel/import", changed);
         assertThat(one("SELECT phone FROM employees WHERE id = ?", c.emp(3).id())).isEqualTo("0912345678");
         assertThat(one("SELECT sg.code FROM employees e JOIN salary_grades sg ON sg.id = e.salary_grade_id WHERE e.id = ?",
             c.emp(3).id())).isEqualTo("NGAY300");
         assertThat(one("SELECT d.code FROM employees e JOIN departments d ON d.id = e.department_id "
             + "WHERE e.employee_code = ? AND e.company_id = ? AND e.deleted = 0", c.code + "N001", c.id)).isEqualTo("KT");
 
-        exportAndCheckUnchanged(c, "/api/v1/employees/export", "/api/v1/employees/preview-import");
+        universalExportUnchanged(c, "en", "employee");
     }
 
     @Test
     @DisplayName("Phòng ban: cột chấm công (dung sai / làm tròn) — nhập, ô trống giữ, dấu - bỏ về công ty, sai giá trị bị từ chối, nhập lại không đổi")
     void departmentAttendanceColumns() throws Exception {
         var c = fixture.standardCompany();
-        byte[] file = exportAndCheckUnchanged(c, "/api/v1/departments/export", "/api/v1/departments/preview-import");
+        byte[] file = universalExportUnchanged(c, "en", "department");
 
         byte[] set1 = edit(file, wb -> {
-            Sheet d = wb.getSheetAt(0);
-            Row kt = rowWhere(d, 0, "KT");
+            Sheet d = sheetWith(wb, "Command", "Department Code", "Check-in tolerance (min)");
+            Row kt = rowWhere(d, col(d, 0, "Department Code"), "KT");
             set(kt, col(d, 0, "Check-in tolerance (min)"), "10");
             set(kt, col(d, 0, "Check-out tolerance (min)"), "5");
             set(kt, col(d, 0, "Check-in rounding (min)"), "15");
             set(kt, col(d, 0, "Day/night/OT hours rounding (min)"), "30");
         });
-        JsonNode prev = preview(c, "/api/v1/departments/preview-import", set1);
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", set1);
         noProblems(prev);
-        assertThat(actions(prev)).contains("UPDATE");
-        doImport(c, "/api/v1/departments/import", set1);
+        assertThat(diffs(prev)).hasSize(1);
+        doImport(c, "/api/v1/excel/import", set1);
         assertThat(one("SELECT CONCAT_WS(',', check_in_tolerance_minutes, check_out_tolerance_minutes, rounding_check_in_minutes, "
             + "IFNULL(rounding_check_out_minutes,'-'), rounding_work_minutes) FROM departments WHERE company_id = ? AND code = 'KT'", c.id))
             .isEqualTo("10,5,15,-,30");
 
         // xuất lại có đủ giá trị và nhập lại nguyên file = không đổi
-        byte[] again = exportAndCheckUnchanged(c, "/api/v1/departments/export", "/api/v1/departments/preview-import");
+        byte[] again = universalExportUnchanged(c, "en", "department");
 
         // ô trống giữ nguyên; "-" bỏ về công ty
         byte[] clear = edit(again, wb -> {
-            Sheet d = wb.getSheetAt(0);
-            Row kt = rowWhere(d, 0, "KT");
+            Sheet d = sheetWith(wb, "Command", "Department Code", "Check-in tolerance (min)");
+            Row kt = rowWhere(d, col(d, 0, "Department Code"), "KT");
             set(kt, col(d, 0, "Check-in tolerance (min)"), "");
             set(kt, col(d, 0, "Check-out tolerance (min)"), "-");
         });
-        doImport(c, "/api/v1/departments/import", clear);
+        doImport(c, "/api/v1/excel/import", clear);
         assertThat(one("SELECT CONCAT_WS(',', IFNULL(check_in_tolerance_minutes,'-'), IFNULL(check_out_tolerance_minutes,'-'), rounding_check_in_minutes) "
             + "FROM departments WHERE company_id = ? AND code = 'KT'", c.id)).isEqualTo("10,-,15");
 
         byte[] bad = edit(again, wb -> {
-            Sheet d = wb.getSheetAt(0);
-            set(rowWhere(d, 0, "KT"), col(d, 0, "Check-in rounding (min)"), "7");
+            Sheet d = sheetWith(wb, "Command", "Department Code", "Check-in tolerance (min)");
+            set(rowWhere(d, col(d, 0, "Department Code"), "KT"), col(d, 0, "Check-in rounding (min)"), "7");
         });
-        var rejected = api.upload(c.adminToken, "/api/v1/departments/preview-import", "f.xlsx", bad);
-        assertThat(rejected.status()).isEqualTo(400);
-        assertThat(rejected.raw()).contains("error.department.rounding_invalid");
+        assertThat(api.upload(c.adminToken, "/api/v1/excel/preview-import", "f.xlsx", bad).raw())
+            .contains("error.department.rounding_invalid");
     }
 
     @Test
@@ -216,62 +250,58 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Phòng ban + chức vụ: đổi tên phòng, thêm phòng con, thêm chức vụ → áp dụng")
+    @DisplayName("Phòng ban + chức vụ (Excel chung): đổi tên phòng, thêm phòng con, thêm chức vụ → áp dụng")
     void departmentsAndPositions() throws Exception {
         var c = fixture.standardCompany();
-        byte[] file = exportAndCheckUnchanged(c, "/api/v1/departments/export", "/api/v1/departments/preview-import");
+        byte[] file = universalExportUnchanged(c, "en", "department", "position");
 
         byte[] changed = edit(file, wb -> {
-            Sheet d = wb.getSheetAt(0);
-            set(rowWhere(d, 0, "KT"), col(d, 0, "Department Name"), "Kế toán tổng hợp");
+            Sheet d = sheetWith(wb, "Command", "Department Code", "Parent Dept Code");
+            set(rowWhere(d, col(d, 0, "Department Code"), "KT"), col(d, 0, "Department Name"), "Kế toán tổng hợp");
             Row n = d.createRow(d.getLastRowNum() + 1);
+            set(n, col(d, 0, "Command"), "MERGE");
             set(n, col(d, 0, "Department Code"), "KT2");
             set(n, col(d, 0, "Department Name"), "Kế toán chi phí");
             set(n, col(d, 0, "Parent Dept Code"), "KT");
-            Sheet p = wb.getSheetAt(1);
+            Sheet p = sheetWith(wb, "Command", "Position Code");
             Row pr = p.createRow(p.getLastRowNum() + 1);
+            set(pr, col(p, 0, "Command"), "MERGE");
             set(pr, col(p, 0, "Position Code"), "TP");
             set(pr, col(p, 0, "Position Name"), "Trưởng phòng");
             set(pr, col(p, 0, "Department Code"), "KT");
         });
-        JsonNode prev = preview(c, "/api/v1/departments/preview-import", changed);
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
         noProblems(prev);
-        assertThat(actions(prev)).contains("UPDATE", "CREATE");
-        doImport(c, "/api/v1/departments/import", changed);
+        assertThat(diffs(prev)).hasSize(3);
+        doImport(c, "/api/v1/excel/import", changed);
         assertThat(one("SELECT name FROM departments WHERE company_id = ? AND code = 'KT' AND deleted = 0", c.id))
             .isEqualTo("Kế toán tổng hợp");
         assertThat(one("SELECT p.code FROM departments d JOIN departments p ON p.id = d.parent_id "
             + "WHERE d.company_id = ? AND d.code = 'KT2' AND d.deleted = 0", c.id)).isEqualTo("KT");
-
-        JsonNode pp = preview(c, "/api/v1/departments/positions/preview-import", changed);
-        noProblems(pp);
-        assertThat(actions(pp)).containsExactly("CREATE");
-        doImport(c, "/api/v1/departments/positions/import", changed);
         assertThat(one("SELECT p.name FROM positions p JOIN departments d ON d.id = p.department_id "
             + "WHERE d.company_id = ? AND p.code = 'TP' AND p.deleted = 0", c.id)).isEqualTo("Trưởng phòng");
 
-        exportAndCheckUnchanged(c, "/api/v1/departments/export", "/api/v1/departments/preview-import");
-        exportAndCheckUnchanged(c, "/api/v1/departments/export", "/api/v1/departments/positions/preview-import");
+        universalExportUnchanged(c, "en", "department", "position");
     }
 
     @Test
-    @DisplayName("Danh sách ca: đổi tên + giờ kết thúc ca → áp dụng")
+    @DisplayName("Danh sách ca (Excel chung): đổi tên + giờ kết thúc ca → áp dụng")
     void shifts() throws Exception {
         var c = fixture.standardCompany();
-        byte[] file = exportAndCheckUnchanged(c, "/api/v1/shifts/export-list", "/api/v1/shifts/preview-import");
+        byte[] file = universalExportUnchanged(c, "en", "shift");
         byte[] changed = edit(file, wb -> {
-            Sheet s = wb.getSheetAt(0);
-            Row r = rowWhere(s, 0, "CHIEU");
+            Sheet s = sheetWith(wb, "Command", "Shift Code", "Shift Name", "End Time");
+            Row r = rowWhere(s, col(s, 0, "Shift Code"), "CHIEU");
             set(r, col(s, 0, "Shift Name"), "Ca chiều mới");
             set(r, col(s, 0, "End Time"), "18:00");
         });
-        JsonNode prev = preview(c, "/api/v1/shifts/preview-import", changed);
+        JsonNode prev = preview(c, "/api/v1/excel/preview-import", changed);
         noProblems(prev);
-        assertThat(actions(prev).stream().filter(a -> !a.equals("NO_CHANGE")).toList()).containsExactly("UPDATE");
-        doImport(c, "/api/v1/shifts/import", changed);
+        assertThat(diffs(prev)).hasSize(1);
+        doImport(c, "/api/v1/excel/import", changed);
         assertThat(one("SELECT CONCAT(name, '|', TIME_FORMAT(end_time, '%H:%i')) FROM work_shifts "
             + "WHERE company_id = ? AND code = 'CHIEU' AND active = 1", c.id)).isEqualTo("Ca chiều mới|18:00");
-        exportAndCheckUnchanged(c, "/api/v1/shifts/export-list", "/api/v1/shifts/preview-import");
+        universalExportUnchanged(c, "en", "shift");
     }
 
     @Test
@@ -354,7 +384,7 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Chấm công + bảng công: nhập lại nguyên file không đổi; in giá trị ô để kiểm định dạng")
+    @DisplayName("Bảng công một nhân viên: nhập lại nguyên file không đổi; in giá trị ô để kiểm định dạng")
     void attendanceFormats() throws Exception {
         var c = fixture.standardCompany();
         var e = c.emp(6);
@@ -364,15 +394,7 @@ class ExcelRoundTripTest extends IntegrationTest {
         clock.set(D1.atTime(17, 5));
         api.post(c.tokenOf(e), "/api/v1/attendances/self/check-out", Map.of()).expectOk();
         clock.reset();
-        String code = one("SELECT employee_code FROM employees WHERE id = ?", e.id());
 
-        byte[] att = exportAndCheckUnchanged(c, "/api/v1/attendances/export?from=2026-11-01&to=2026-11-30",
-            "/api/v1/attendances/preview-import");
-        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(att))) {
-            Sheet s = wb.getSheetAt(0);
-            System.out.println("CELL attendance " + code + " 2/11 = '"
-                + FMT.formatCellValue(rowWhere(s, 0, code).getCell(col(s, 0, "2/11"))) + "'");
-        }
         byte[] ts = exportAndCheckUnchanged(c, "/api/v1/attendances/export-timesheet?employeeId=" + e.id()
             + "&from=2026-11-01&to=2026-11-30", "/api/v1/attendances/preview-import-timesheet");
         try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(ts))) {
@@ -406,27 +428,6 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Chấm công (bảng tháng): sửa giờ vào/ra một ô → UPDATE và áp dụng")
-    void attendanceEdit() throws Exception {
-        Fixture.Emp[] holder = new Fixture.Emp[1];
-        var c = companyWithPunch(holder);
-        var e = holder[0];
-        String code = one("SELECT employee_code FROM employees WHERE id = ?", e.id());
-        String url = "/api/v1/attendances/export?from=2026-11-01&to=2026-11-30";
-        byte[] file = exportAndCheckUnchanged(c, url, "/api/v1/attendances/preview-import");
-        byte[] changed = edit(file, wb -> {
-            Sheet s = wb.getSheetAt(0);
-            set(rowWhere(s, 0, code), col(s, 0, "2/11"), "08:10~17:00");
-        });
-        JsonNode prev = preview(c, "/api/v1/attendances/preview-import", changed);
-        noProblems(prev);
-        assertThat(actions(prev)).containsExactly("UPDATE");
-        doImport(c, "/api/v1/attendances/import", changed);
-        assertThat(effectiveTimes(e.id(), D1)).isEqualTo("08:10~17:00");
-        exportAndCheckUnchanged(c, url, "/api/v1/attendances/preview-import");
-    }
-
-    @Test
     @DisplayName("Bảng công một nhân viên: sửa giờ vào → UPDATE và áp dụng")
     void timesheetEdit() throws Exception {
         Fixture.Emp[] holder = new Fixture.Emp[1];
@@ -448,69 +449,29 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Lưới chấm công vắt qua năm (26/12 → 25/01): cột 26/12 thuộc năm trước, nhập đúng ngày")
-    void attendanceGridAcrossYearBoundary() throws Exception {
-        var c = fixture.standardCompany();
-        var e = c.emp(6);
-        LocalDate dec28 = LocalDate.of(2026, 12, 28);
-        c.assign(e, "HC", dec28);
-        String code = one("SELECT employee_code FROM employees WHERE id = ?", e.id());
-        String url = "/api/v1/attendances/export?from=2026-12-26&to=2027-01-25";
-        byte[] file = exportAndCheckUnchanged(c, url, "/api/v1/attendances/preview-import");
-        byte[] changed = edit(file, wb -> {
-            Sheet s = wb.getSheetAt(0);
-            set(rowWhere(s, 0, code), col(s, 0, "28/12"), "08:10~17:00");
-        });
-        JsonNode prev = preview(c, "/api/v1/attendances/preview-import", changed);
-        noProblems(prev);
-        assertThat(actions(prev).stream().filter(a -> !a.equals("NO_CHANGE")).toList()).hasSize(1);   // chưa có dòng công ngày 28/12 → tạo mới
-        doImport(c, "/api/v1/attendances/import", changed);
-        assertThat(effectiveTimes(e.id(), dec28)).isEqualTo("08:10~17:00");
-    }
-
-    @Test
-    @DisplayName("Cột xóa của lưới chấm công: file tiếng Anh (Delete *) cũng được nhận")
-    void attendanceGridDeleteColumnEnglish() throws Exception {
-        Fixture.Emp[] holder = new Fixture.Emp[1];
-        var c = companyWithPunch(holder);
-        var e = holder[0];
-        String code = one("SELECT employee_code FROM employees WHERE id = ?", e.id());
-        byte[] file = api.download(c.adminToken, "/api/v1/attendances/export?from=2026-11-01&to=2026-11-30", "en");
-        byte[] changed = edit(file, wb -> {
-            Sheet s = wb.getSheetAt(0);
-            // Người dùng thêm cột xóa ở cuối bảng: đầu cột đúng như bản dịch tiếng Anh của hệ thống
-            int deleteCol = s.getRow(0).getLastCellNum();
-            set(s.getRow(0), deleteCol, "Delete *");
-            set(rowWhere(s, 0, code), deleteCol, "x");
-        });
-        JsonNode prev = preview(c, "/api/v1/attendances/preview-import", changed);
-        assertThat(actions(prev)).contains("DELETE");
-    }
-
-    @Test
     @DisplayName("Nhập nhân viên / phòng ban từ file chỉ có một sheet không lỗi 500")
     void singleSheetImportDoesNotCrash() throws Exception {
         var c = fixture.standardCompany();
-        for (String path : List.of("/api/v1/employees", "/api/v1/departments")) {
-            byte[] file = api.download(c.adminToken, path + "/export");
+        for (String type : List.of("employee", "department")) {
+            byte[] file = universalExport(c, "en", type);
             byte[] oneSheet = edit(file, wb -> { while (wb.getNumberOfSheets() > 1) wb.removeSheetAt(wb.getNumberOfSheets() - 1); });
-            var r = api.upload(c.adminToken, path + "/preview-import", "f.xlsx", oneSheet);
-            assertThat(r.status()).as(path + " " + r.raw()).isEqualTo(200);
+            var r = api.upload(c.adminToken, "/api/v1/excel/preview-import", "f.xlsx", oneSheet);
+            assertThat(r.status()).as(type + " " + r.raw()).isEqualTo(200);
         }
     }
 
     @Test
-    @DisplayName("Xuất nhân viên: trạng thái theo ngôn ngữ người xuất (en: Working), nhập lại nguyên file không đổi")
+    @DisplayName("Xuất nhân viên (Excel chung): có cột trạng thái, nhập lại nguyên file không đổi ở cả tiếng Anh và tiếng Việt")
     void employeeStatusFollowsLocale() throws Exception {
         var c = fixture.standardCompany();
-        byte[] en = exportAndCheckUnchanged(c, "/api/v1/employees/export", "/api/v1/employees/preview-import");
+        byte[] en = universalExportUnchanged(c, "en", "employee");
         try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(en))) {
-            Sheet s = wb.getSheetAt(0);
+            Sheet s = sheetWith(wb, "Command", "Employee Code", "Status");
             int statusCol = col(s, 0, "Status");
-            assertThat(FMT.formatCellValue(s.getRow(1).getCell(statusCol))).isEqualTo("Working");
+            assertThat(FMT.formatCellValue(s.getRow(1).getCell(statusCol))).isEqualTo("ACTIVE");
         }
-        byte[] vi = api.download(c.adminToken, "/api/v1/employees/export", "vi");
-        assertThat(actions(preview(c, "/api/v1/employees/preview-import", vi)).stream().filter(a -> !a.equals("NO_CHANGE")).toList()).isEmpty();
+        byte[] vi = universalExport(c, "vi", "employee");
+        assertThat(diffs(preview(c, "/api/v1/excel/preview-import", vi))).isEmpty();
     }
 
     @Test
@@ -619,7 +580,7 @@ class ExcelRoundTripTest extends IntegrationTest {
         var c = fixture.standardCompany();
         JsonNode meta = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body();
         List<String> types = new ArrayList<>();
-        meta.fieldNames().forEachRemaining(types::add);
+        types.addAll(meta.propertyNames());
         var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", types))))
@@ -668,7 +629,7 @@ class ExcelRoundTripTest extends IntegrationTest {
         JsonNode meta = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body();
         assertThat(meta.has("work_location")).as("meta có loại địa điểm").isTrue();
         List<String> types = new ArrayList<>();
-        meta.fieldNames().forEachRemaining(types::add);
+        types.addAll(meta.propertyNames());
         var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", types))))
@@ -1571,61 +1532,6 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Khung giờ tính công: tắt công tắc thì báo lỗi; bật → nhập lại không đổi, thêm khung, sửa giờ, ngừng dùng; DELETE bị từ chối")
-    void timeBands() throws Exception {
-        var c = fixture.standardCompany();
-        jdbc.update("UPDATE companies SET time_band_enabled = 1 WHERE id = ?", c.id);   // công tắc tắt thì không xuất được: lấy file lúc bật
-        var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
-                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band")))))
-            .andReturn().getResponse();
-        assertThat(r0.getStatus()).isEqualTo(200);
-        byte[] off = edit(r0.getContentAsByteArray(), wb -> {
-            Sheet sh = wb.getSheet("Pay Time Bands");
-            Row n = sh.createRow(1);
-            set(n, col(sh, 0, "Command"), "MERGE");
-            set(n, col(sh, 0, "Variable Name"), "DEM");
-            set(n, col(sh, 0, "Band Name"), "Đêm");
-            set(n, col(sh, 0, "Start Time"), "22:00");
-            set(n, col(sh, 0, "End Time"), "06:00");
-        });
-        jdbc.update("UPDATE companies SET time_band_enabled = 0 WHERE id = ?", c.id);
-        var rejected = api.upload(c.adminToken, "/api/v1/excel/preview-import", "f.xlsx", off);   // công tắc tắt: loại dữ liệu không được nhập
-        assertThat(rejected.status()).isEqualTo(403);
-        assertThat(rejected.raw()).contains("error.excel.module_not_permitted");
-
-        jdbc.update("UPDATE companies SET time_band_enabled = 1 WHERE id = ?", c.id);
-        doImport(c, "/api/v1/excel/import", off);
-        assertThat(one("SELECT CONCAT(TIME_FORMAT(start_time, '%H:%i'), '-', TIME_FORMAT(end_time, '%H:%i')) FROM time_bands WHERE company_id = ? AND code = 'DEM'", c.id))
-            .isEqualTo("22:00-06:00");
-
-        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
-                .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band")))))
-            .andReturn().getResponse();
-        byte[] all = r.getContentAsByteArray();
-        JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
-        noProblems(same);
-        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
-
-        byte[] changed = edit(all, wb -> {
-            Sheet sh = wb.getSheet("Pay Time Bands");
-            Row row = rowWhere(sh, col(sh, 0, "Variable Name"), "DEM");
-            set(row, col(sh, 0, "Start Time"), "21:30");
-            set(row, col(sh, 0, "Active"), "false");
-        });
-        doImport(c, "/api/v1/excel/import", changed);
-        assertThat(one("SELECT CONCAT(TIME_FORMAT(start_time, '%H:%i'), '|', active) FROM time_bands WHERE company_id = ? AND code = 'DEM'", c.id))
-            .isEqualTo("21:30|0");
-
-        byte[] del = edit(changed, wb -> {
-            Sheet sh = wb.getSheet("Pay Time Bands");
-            set(rowWhere(sh, col(sh, 0, "Variable Name"), "DEM"), col(sh, 0, "Command"), "DELETE");
-        });
-        assertThat(preview(c, "/api/v1/excel/preview-import", del).toString()).contains("error.time_band.cannot_delete");
-    }
-
-    @Test
     @DisplayName("Quy tắc cộng phép: xuất chung → nhập lại không đổi; sửa số ngày, thêm quy tắc YEARLY, chu kỳ sai báo lỗi, DELETE xoá mềm")
     void leaveAccrualRules() throws Exception {
         var c = fixture.standardCompany();
@@ -1829,48 +1735,38 @@ class ExcelRoundTripTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Đơn giá theo khung giờ: khung và đơn giá trong CÙNG file xem trước được; nhập lại không đổi; sửa giá, DELETE bỏ giá; mã lạ báo lỗi")
-    void bandRates() throws Exception {
+    @DisplayName("Khung giờ tính lương của bậc: nhập lại không đổi; thêm khung (22 → 5 lưu 29), sửa giá, DELETE bỏ khung; mã trùng biến hệ thống / bậc không theo giờ báo lỗi")
+    void gradeBands() throws Exception {
         var c = fixture.standardCompany();
-        jdbc.update("UPDATE companies SET time_band_enabled = 1 WHERE id = ?", c.id);
+        jdbc.update("UPDATE salary_grades SET pay_type = 'HOURLY' WHERE company_id = ? AND code = 'NGAY300'", c.id);
         var r0 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band", "salary_grade_band_rate")))))
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("salary_grade_band")))))
             .andReturn().getResponse();
         assertThat(r0.getStatus()).isEqualTo(200);
-        byte[] empty = r0.getContentAsByteArray();
-        byte[] filled = edit(empty, wb -> {
-            Sheet tb = wb.getSheet("Pay Time Bands");
-            Row n = tb.createRow(1);
-            set(n, col(tb, 0, "Command"), "MERGE");
-            set(n, col(tb, 0, "Variable Name"), "NIGHT");   // NIGHT_RATE trùng biến hệ thống → xem trước phải báo lỗi
-            set(n, col(tb, 0, "Band Name"), "Đêm");
-            set(n, col(tb, 0, "Start Time"), "22:00");
-            set(n, col(tb, 0, "End Time"), "06:00");
-            Sheet br = wb.getSheet("Time Band Rates");
-            assertThat(br).as("sheet đơn giá").isNotNull();
-            Row m = br.createRow(1);
-            set(m, col(br, 0, "Command"), "MERGE");
-            set(m, col(br, 0, "Salary Grade Code"), "NGAY300");
-            set(m, col(br, 0, "Time Band Code"), "NGHT");
-            set(m, col(br, 0, "Rate"), "45000");
+        byte[] filled = edit(r0.getContentAsByteArray(), wb -> {
+            Sheet sh = wb.getSheet("Pay time bands of salary grade");
+            assertThat(sh).as("sheet khung giờ của bậc").isNotNull();
+            String[][] rows = {{"NGAY300", "NGAY", "Day", "7", "17", "30000"}, {"NGAY300", "DEM", "Night", "22", "5", "50000"}};
+            for (int i = 0; i < rows.length; i++) {
+                Row n = sh.createRow(1 + i);
+                set(n, col(sh, 0, "Command"), "MERGE");
+                set(n, col(sh, 0, "Salary grade code"), rows[i][0]);
+                set(n, col(sh, 0, "Band code"), rows[i][1]);
+                set(n, col(sh, 0, "Band name"), rows[i][2]);
+                set(n, col(sh, 0, "From hour (0-23)"), rows[i][3]);
+                set(n, col(sh, 0, "To hour"), rows[i][4]);
+                set(n, col(sh, 0, "Rate / hour"), rows[i][5]);
+            }
         });
-        assertThat(preview(c, "/api/v1/excel/preview-import", filled).toString()).contains("error.time_band.code_reserved|NIGHT");
-        filled = edit(filled, wb -> {
-            Sheet tb = wb.getSheet("Pay Time Bands");
-            set(tb.getRow(1), col(tb, 0, "Variable Name"), "NGHT");
-            Sheet br = wb.getSheet("Time Band Rates");
-            set(br.getRow(1), col(br, 0, "Time Band Code"), "NGHT");
-        });
-        JsonNode prev = preview(c, "/api/v1/excel/preview-import", filled);
-        noProblems(prev);
+        noProblems(preview(c, "/api/v1/excel/preview-import", filled));
         doImport(c, "/api/v1/excel/import", filled);
-        assertThat(one("SELECT rate FROM salary_grade_band_rates r JOIN salary_grades g ON g.id = r.salary_grade_id WHERE g.company_id = ? AND g.code = 'NGAY300'", c.id))
-            .isEqualTo("45000.00");
+        String q = "SELECT CONCAT(b.start_hour, '|', b.end_hour, '|', b.rate) FROM salary_grade_bands b JOIN salary_grades g ON g.id = b.salary_grade_id WHERE g.company_id = ? AND g.code = 'NGAY300' AND b.code = 'DEM'";
+        assertThat(one(q, c.id)).isEqualTo("22|29|50000.00");
 
         var r1 = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("time_band", "salary_grade_band_rate")))))
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of("salary_grade_band")))))
             .andReturn().getResponse();
         byte[] all = r1.getContentAsByteArray();
         JsonNode same = preview(c, "/api/v1/excel/preview-import", all);
@@ -1878,25 +1774,27 @@ class ExcelRoundTripTest extends IntegrationTest {
         assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
 
         byte[] changed = edit(all, wb -> {
-            Sheet br = wb.getSheet("Time Band Rates");
-            set(rowWhere(br, col(br, 0, "Time Band Code"), "NGHT"), col(br, 0, "Rate"), "50000");
+            Sheet sh = wb.getSheet("Pay time bands of salary grade");
+            set(rowWhere(sh, col(sh, 0, "Band code"), "DEM"), col(sh, 0, "Rate / hour"), "60000");
         });
         doImport(c, "/api/v1/excel/import", changed);
-        assertThat(one("SELECT rate FROM salary_grade_band_rates r JOIN salary_grades g ON g.id = r.salary_grade_id WHERE g.company_id = ? AND g.code = 'NGAY300'", c.id))
-            .isEqualTo("50000.00");
+        assertThat(one(q, c.id)).isEqualTo("22|29|60000.00");
 
-        byte[] bad = edit(all, wb -> {
-            Sheet br = wb.getSheet("Time Band Rates");
-            set(rowWhere(br, col(br, 0, "Time Band Code"), "NGHT"), col(br, 0, "Time Band Code"), "KHONGCO");
+        byte[] reserved = edit(all, wb -> {
+            Sheet sh = wb.getSheet("Pay time bands of salary grade");
+            set(rowWhere(sh, col(sh, 0, "Band code"), "DEM"), col(sh, 0, "Band code"), "DAY_HOURS");
         });
-        assertThat(preview(c, "/api/v1/excel/preview-import", bad).toString()).contains("error.time_band.code_not_found|KHONGCO");
+        assertThat(preview(c, "/api/v1/excel/preview-import", reserved).toString()).contains("error.grade_band.code_reserved|DAY_HOURS");
 
         byte[] del = edit(all, wb -> {
-            Sheet br = wb.getSheet("Time Band Rates");
-            set(rowWhere(br, col(br, 0, "Time Band Code"), "NGHT"), col(br, 0, "Command"), "DELETE");
+            Sheet sh = wb.getSheet("Pay time bands of salary grade");
+            set(rowWhere(sh, col(sh, 0, "Band code"), "DEM"), col(sh, 0, "Command"), "DELETE");
         });
         doImport(c, "/api/v1/excel/import", del);
-        assertThat(one("SELECT COUNT(*) FROM salary_grade_band_rates r JOIN salary_grades g ON g.id = r.salary_grade_id WHERE g.company_id = ?", c.id)).isEqualTo("0");
+        assertThat(one("SELECT COUNT(*) FROM salary_grade_bands b JOIN salary_grades g ON g.id = b.salary_grade_id WHERE g.company_id = ? AND b.code = 'DEM'", c.id)).isEqualTo("0");
+
+        jdbc.update("UPDATE salary_grades SET pay_type = 'DAILY' WHERE company_id = ? AND code = 'NGAY300'", c.id);
+        assertThat(preview(c, "/api/v1/excel/preview-import", all).toString()).contains("error.grade_band.grade_not_hourly");
     }
 
     @Test

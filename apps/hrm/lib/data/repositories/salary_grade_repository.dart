@@ -24,6 +24,8 @@ class SalaryGradeRepository {
     required String payType,
     required double baseRate,
     double? pieceCoefficient,
+    bool setBaseOtRate = false,
+    double? baseOtRate,
   }) async {
     return _api.post(
       '/salary-grades',
@@ -35,6 +37,7 @@ class SalaryGradeRepository {
         'payType': payType,
         'baseRate': baseRate,
         if (pieceCoefficient != null) 'pieceCoefficient': pieceCoefficient,
+        if (setBaseOtRate) ...{'baseOtRateSet': true, 'baseOtRate': baseOtRate},
       },
     );
   }
@@ -45,6 +48,8 @@ class SalaryGradeRepository {
     String? payType,
     double? baseRate,
     double? pieceCoefficient,
+    bool setBaseOtRate = false,
+    double? baseOtRate,
   }) async {
     return _api.put(
       '/salary-grades/$id',
@@ -54,6 +59,7 @@ class SalaryGradeRepository {
         if (payType != null) 'payType': payType,
         if (baseRate != null) 'baseRate': baseRate,
         if (pieceCoefficient != null) 'pieceCoefficient': pieceCoefficient,
+        if (setBaseOtRate) ...{'baseOtRateSet': true, 'baseOtRate': baseOtRate},
       },
     );
   }

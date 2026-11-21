@@ -2,15 +2,15 @@
 
 # Danh mục quyền
 
-71 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+70 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 27 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
-| `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 14 | attendance_screen, attendance_shared, nav_access, permission_labels |
+| `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 16 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
+| `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 13 | attendance_screen, attendance_shared, nav_access, permission_labels |
 | `ATTENDANCE_SELF` | Tự check-in/check-out | `ATTENDANCE_VIEW` | 20 | app_shell, nav_access, permission_labels, shift_swap_screen |
 | `ATTENDANCE_REQUEST_APPROVE` | Duyệt yêu cầu chấm công | `ATTENDANCE_VIEW` | 8 | attendance_requests_screen, audit_log_screen, nav_access, permission_labels |
 | `ATTENDANCE_APPROVE` | Duyệt / bỏ duyệt bảng công | `ATTENDANCE_VIEW` | 5 | attendance_screen, attendance_shared, audit_log_screen, permission_labels |
@@ -60,16 +60,16 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `DEPARTMENT_VIEW` | Xem cơ cấu phòng ban |  | 10 | department_service, nav_access, permission_labels, roles_screen |
-| `DEPARTMENT_MANAGE` | Tạo/sửa/xóa phòng ban | `DEPARTMENT_VIEW` | 9 | department_screen, permission_labels |
+| `DEPARTMENT_VIEW` | Xem cơ cấu phòng ban |  | 9 | department_service, nav_access, permission_labels, roles_screen |
+| `DEPARTMENT_MANAGE` | Tạo/sửa/xóa phòng ban | `DEPARTMENT_VIEW` | 5 | department_screen, permission_labels |
 | `POSITION_MANAGE` | Tạo/sửa/xóa chức vụ | `DEPARTMENT_VIEW` | 3 | department_screen, permission_labels |
 
 ## EMPLOYEE
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `EMPLOYEE_VIEW` | Xem danh sách nhân viên |  | 21 | employee_screen, nav_access, permission_labels, report_screen, roles_screen |
-| `EMPLOYEE_CREATE` | Thêm nhân viên mới | `EMPLOYEE_VIEW` | 3 | employee_screen, permission_labels |
+| `EMPLOYEE_VIEW` | Xem danh sách nhân viên |  | 20 | employee_screen, nav_access, permission_labels, report_screen, roles_screen |
+| `EMPLOYEE_CREATE` | Thêm nhân viên mới | `EMPLOYEE_VIEW` | 1 | employee_screen, permission_labels |
 | `EMPLOYEE_UPDATE` | Cập nhật thông tin nhân viên | `EMPLOYEE_VIEW` | 11 | auth_service, dependents_dialog, edit_requests_screen, employee_screen, job_hist |
 | `EMPLOYEE_DELETE` | Xóa/vô hiệu hóa nhân viên | `EMPLOYEE_VIEW` | 3 | employee_screen, permission_labels |
 | `EMPLOYEE_SENSITIVE_VIEW` | Xem dữ liệu nhạy cảm của nhân viên (CCCD, tài khoản NH, MST, sổ BHXH) | `EMPLOYEE_VIEW` |  | permission_labels |
@@ -116,11 +116,10 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `PAYROLL_VIEW` | Xem bảng lương |  | 31 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
+| `PAYROLL_VIEW` | Xem bảng lương |  | 30 | employee_form_screen, employee_screen, nav_access, payroll_screen, permission_la |
 | `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 18 | employee_screen, payroll_screen, permission_labels, salary_formula_tab, salary_g |
 | `PAYROLL_APPROVE` | Phê duyệt bảng lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `PAYROLL_PAY` | Đánh dấu đã thanh toán lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
-| `TIME_BAND_MANAGE` | Bật / cấu hình khung giờ tính công (đơn giá theo khung ở bậc lương) | `PAYROLL_VIEW` | 5 | company_settings_screen, permission_labels |
 
 ## PIECE
 
@@ -148,8 +147,8 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `SHIFT_VIEW` | Xem ca làm |  | 27 | nav_access, permission_labels, report_screen, roles_screen, shift_rotation_tab,  |
-| `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 26 | nav_access, permission_labels, shift_assign_tab, shift_screen |
+| `SHIFT_VIEW` | Xem ca làm |  | 26 | nav_access, permission_labels, report_screen, roles_screen, shift_rotation_tab,  |
+| `SHIFT_MANAGE` | Quản lý ca làm | `SHIFT_VIEW` | 23 | nav_access, permission_labels, shift_assign_tab, shift_screen |
 | `SHIFT_SWAP_APPROVE` | Duyệt yêu cầu đổi ca / nhường ca | `SHIFT_VIEW` | 1 | nav_access, permission_labels, shift_swap_screen |
 | `SHIFT_REGISTRATION_SELF` | Tự đăng ký lịch làm việc (khi công ty bật) |  | 3 | nav_access, permission_labels |
 | `SHIFT_REGISTRATION_MANAGE` | Tạo / mở / đóng đợt đăng ký lịch, duyệt đăng ký thành phân ca | `SHIFT_VIEW` | 10 | permission_labels, shift_screen |

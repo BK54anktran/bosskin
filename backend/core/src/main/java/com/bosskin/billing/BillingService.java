@@ -7,8 +7,8 @@ import com.bosskin.dto.UpdateCompanyRequest;
 import com.bosskin.entity.Company;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.service.CompanyService;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -477,7 +477,7 @@ public class BillingService {
     private String writeItems(List<BillingDTO.PlanItem> plan) {
         try {
             return json.writeValueAsString(plan);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -485,7 +485,7 @@ public class BillingService {
     private List<BillingDTO.PlanItem> readItems(String raw) {
         try {
             return raw == null || raw.isBlank() ? List.of() : json.readValue(raw, new TypeReference<List<BillingDTO.PlanItem>>() {});
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return List.of();
         }
     }

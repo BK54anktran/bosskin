@@ -37,6 +37,36 @@ class AppTheme {
   /// Trộn sẵn với [background] nên chồng nhiều lớp (hàng + ô) không đậm thêm.
   static Color tint(Color c) => Color.alphaBlend(c.withValues(alpha: _dark ? 0.16 : 0.10), background);
 
+  /// Chiều cao chuẩn của nút và ô nhập / ô chọn (quy tắc 1d): desktop 40, điện thoại 34; nút chữ (TextButton) thấp hơn 4 (điện thoại 4).
+  /// Đặt cố định bằng `minimumSize` và tắt ảnh hưởng của mật độ giao diện lên nút ([VisualDensity.standard] trong `ButtonStyle`),
+  /// nếu không `VisualDensity.compact` (desktop tự dùng, điện thoại đặt ở [compact]) trừ 8 dp làm nút thấp còn 30–32.
+  static const double controlHeight = 40;
+  static const double controlHeightCompact = 34;
+
+  /// Cạnh nút biểu tượng (`IconButton`) trên desktop; điện thoại dùng [controlHeightCompact].
+  static const double iconButtonSize = 36;
+
+  /// Chiều cao chuẩn theo cỡ màn hình hiện tại (điện thoại < 600 dp dùng [controlHeightCompact]); cho nút / ô phải tự đặt bề ngang đầy đủ.
+  static double controlHeightOf(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 600 ? controlHeightCompact : controlHeight;
+
+  static ButtonStyle _buttonStyle({
+    required double height,
+    required double fontSize,
+    required double iconSize,
+    required EdgeInsets padding,
+  }) {
+    return ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, height)),
+      padding: WidgetStatePropertyAll(padding),
+      visualDensity: VisualDensity.standard,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      iconSize: WidgetStatePropertyAll(iconSize),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+      textStyle: WidgetStatePropertyAll(TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600)),
+    );
+  }
+
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
@@ -82,23 +112,36 @@ class AppTheme {
       dialogTheme: DialogThemeData(
           backgroundColor: cardC, insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24)),
       dividerColor: borderC,
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(0, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          textStyle: const TextStyle(
-            // fontFamily: 'Inter',  // thêm lại khi có file font trong assets/fonts/
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+      visualDensity: VisualDensity.compact,
+      // Nút biểu tượng: desktop 36, điện thoại 34 ([compact]) — không để mật độ giao diện làm co còn 32.
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(iconButtonSize, iconButtonSize)),
+          visualDensity: VisualDensity.standard,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: _buttonStyle(
+                height: controlHeight, fontSize: 14, iconSize: 18, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8))
+            .merge(ElevatedButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.white)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: _buttonStyle(
+            height: controlHeight, fontSize: 14, iconSize: 18, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: _buttonStyle(
+            height: controlHeight, fontSize: 14, iconSize: 18, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: _buttonStyle(
+            height: controlHeight - 4, fontSize: 14, iconSize: 18, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6)),
       ),
       canvasColor: cardC,
       inputDecorationTheme: InputDecorationTheme(
+        // Mọi ô dùng cùng kiểu dày đặc: ô không khai isDense từng cao 48 trong khi ô isDense cao 40 (lệch nhau trên cùng form).
+        isDense: true,
         filled: true,
         fillColor: surfaceC,
         border: OutlineInputBorder(
@@ -113,46 +156,47 @@ class AppTheme {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: primary, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        // Chiều cao ô = padding dọc × 2 + dòng chữ (14) ≈ 40; `constraints.minHeight` không ép được ô isDense nên chỉnh bằng padding.
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11.5),
+        constraints: const BoxConstraints(minHeight: controlHeight),
+        prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: controlHeight),
+        suffixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: controlHeight),
       ),
     );
   }
 
   /// Điện thoại (< 600 dp): nút, ô nhập, combobox, tab gọn lại cho cân đối (chiều cao ~38, chữ 13, lề ngang nhỏ).
   static ThemeData compact(ThemeData base) {
-    const h = 38.0;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
+    const h = controlHeightCompact;
     const pad = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
-    const label = TextStyle(fontSize: 13, fontWeight: FontWeight.w600);
+    ButtonStyle s(double height, EdgeInsets p) => _buttonStyle(height: height, fontSize: 13, iconSize: 16, padding: p);
     final in0 = base.inputDecorationTheme;
     return base.copyWith(
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      // Chữ nhập (bodyLarge 16 × 0.9 = 14,4) với dòng cao 1,5 chỉ 21,6 dp, thấp hơn ô chọn (nội dung tối thiểu 24 dp) 2,4 dp
+      // nên ô nhập thấp hơn ô chọn cùng hàng; nâng chiều cao dòng để hai loại ô bằng nhau.
+      textTheme: base.textTheme.copyWith(bodyLarge: base.textTheme.bodyLarge?.copyWith(height: 1.7)),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primary, foregroundColor: Colors.white,
-          minimumSize: const Size(0, h), padding: pad, shape: shape, textStyle: label, iconSize: 16,
-        ),
+        style: s(h, pad).merge(ElevatedButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.white)),
       ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, h), padding: pad, shape: shape, textStyle: label, iconSize: 16,
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, h), padding: pad, shape: shape, textStyle: label, iconSize: 16,
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          shape: shape, textStyle: label, iconSize: 16,
+      filledButtonTheme: FilledButtonThemeData(style: s(h, pad)),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: s(h, pad)),
+      textButtonTheme: TextButtonThemeData(style: s(h - 4, const EdgeInsets.symmetric(horizontal: 10, vertical: 6))),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(h, h)),
+          visualDensity: VisualDensity.standard,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ),
       inputDecorationTheme: in0.copyWith(
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        // Dòng chữ 13 (≈ 16) + padding dọc 9 × 2 ≈ 34.
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        constraints: const BoxConstraints(minHeight: controlHeightCompact),
+        prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: controlHeightCompact),
+        suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: controlHeightCompact),
         labelStyle: const TextStyle(fontSize: 13),
         hintStyle: const TextStyle(fontSize: 13),
         helperStyle: const TextStyle(fontSize: 11),

@@ -51,9 +51,9 @@ class PayrollCustomPeriodTest extends IntegrationTest {
 
         var created = api.post(accountant, "/api/v1/payrolls/generate", generate(c, e, formula, "2026-11-02", "2026-11-08")).expectOk();
         var p = created.body();
-        assertThat(p.path("periodType").asText()).isEqualTo("CUSTOM");
-        assertThat(p.path("periodFrom").asText()).isEqualTo("2026-11-02");
-        assertThat(p.path("periodTo").asText()).isEqualTo("2026-11-08");
+        assertThat(p.path("periodType").asString()).isEqualTo("CUSTOM");
+        assertThat(p.path("periodFrom").asString()).isEqualTo("2026-11-02");
+        assertThat(p.path("periodTo").asString()).isEqualTo("2026-11-08");
         assertThat(p.path("presentDays").asInt()).isEqualTo(2);
         assertThat(p.path("standardWorkDays").asDouble()).as("công chuẩn theo lịch T2–CN = 5 ngày, không phải 22 cố định").isEqualTo(5.0);
         assertThat(p.path("grossSalary").asDouble()).isEqualTo(205_000d);
@@ -70,9 +70,9 @@ class PayrollCustomPeriodTest extends IntegrationTest {
         api.post(accountant, "/api/v1/payrolls/generate", generate(c, e, formula, "2026-11-09", "2026-11-15")).expectOk();
 
         var recalculated = api.post(accountant, "/api/v1/payrolls/" + created.id() + "/recalculate", Map.of("formulaId", formula)).expectOk();
-        assertThat(recalculated.body().path("periodType").asText()).isEqualTo("CUSTOM");
-        assertThat(recalculated.body().path("periodFrom").asText()).isEqualTo("2026-11-02");
-        assertThat(recalculated.body().path("periodTo").asText()).isEqualTo("2026-11-08");
+        assertThat(recalculated.body().path("periodType").asString()).isEqualTo("CUSTOM");
+        assertThat(recalculated.body().path("periodFrom").asString()).isEqualTo("2026-11-02");
+        assertThat(recalculated.body().path("periodTo").asString()).isEqualTo("2026-11-08");
         assertThat(recalculated.body().path("grossSalary").asDouble()).isEqualTo(205_000d);
     }
 
@@ -87,7 +87,7 @@ class PayrollCustomPeriodTest extends IntegrationTest {
             "effectiveDate", "2026-01-01", "expressionGross", "1000000", "expressionNet", "GROSS")).expectOk().id();
         var first = api.post(accountant, "/api/v1/payrolls/generate", Map.of(
             "employeeId", e.id(), "year", 2026, "month", 11, "formulaId", formula)).expectOk();
-        assertThat(first.body().path("periodType").asText()).isEqualTo("MONTHLY");
+        assertThat(first.body().path("periodType").asString()).isEqualTo("MONTHLY");
         assertThat(api.post(accountant, "/api/v1/payrolls/generate", Map.of(
             "employeeId", e.id(), "year", 2026, "month", 11, "formulaId", formula)).status()).isEqualTo(409);
     }
@@ -107,10 +107,10 @@ class PayrollCustomPeriodTest extends IntegrationTest {
         body.put("expressionNet", "GROSS");
         body.put("displayVars", Map.of("SHOW_DAYS", Map.of("label", "Ngày làm", "expression", "PRESENT_DAYS", "sortOrder", 0)));
         var f = api.post(c.adminToken, "/api/v1/salary-formulas", body).expectOk();
-        assertThat(f.body().path("displayVars").path("SHOW_DAYS").path("label").asText()).isEqualTo("Ngày làm");
+        assertThat(f.body().path("displayVars").path("SHOW_DAYS").path("label").asString()).isEqualTo("Ngày làm");
 
         var p = api.post(accountant, "/api/v1/payrolls/generate", generate(c, e, f.id(), "2026-11-02", "2026-11-08")).expectOk().body();
-        assertThat(p.path("displayEntries").path("SHOW_DAYS").path("label").asText()).isEqualTo("Ngày làm");
+        assertThat(p.path("displayEntries").path("SHOW_DAYS").path("label").asString()).isEqualTo("Ngày làm");
         assertThat(p.path("displayEntries").path("SHOW_DAYS").path("amount").asDouble()).isEqualTo(1.0);
         assertThat(p.path("grossSalary").asDouble()).as("khối đầu không cộng vào lương").isEqualTo(100_000d);
 

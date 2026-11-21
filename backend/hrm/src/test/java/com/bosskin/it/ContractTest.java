@@ -6,7 +6,7 @@ import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.service.PayrollService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -126,21 +126,21 @@ class ContractTest extends IntegrationTest {
 
         JsonNode list = api.get(c.adminToken, "/api/v1/contracts/expiring").expectOk().body();
         Map<String, JsonNode> byNo = new LinkedHashMap<>();
-        for (JsonNode n : list) byNo.put(n.path("contractNo").asText(), n);
+        for (JsonNode n : list) byNo.put(n.path("contractNo").asString(), n);
         assertThat(byNo).containsOnlyKeys("HD-A", "HD-D");
         assertThat(byNo.get("HD-A").path("daysToEnd").asInt()).isEqualTo(20);
-        assertThat(byNo.get("HD-A").path("displayStatus").asText()).isEqualTo("ACTIVE");
-        assertThat(byNo.get("HD-D").path("displayStatus").asText()).isEqualTo("EXPIRED");
+        assertThat(byNo.get("HD-A").path("displayStatus").asString()).isEqualTo("ACTIVE");
+        assertThat(byNo.get("HD-D").path("displayStatus").asString()).isEqualTo("EXPIRED");
         assertThat(api.get(c.adminToken, "/api/v1/contracts/expiring?days=120").expectOk().body().size()).isEqualTo(3);
         // Ô cảnh báo ở Tổng quan
-        JsonNode risks = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body();
+        JsonNode risks = api.get(c.adminToken, "/api/v1/dashboard/risks?date=2026-10-10").expectOk().body();
         assertThat(risks.path("contractExpiring").size()).isEqualTo(2);
 
         api.post(c.adminToken, "/api/v1/contracts",
             contract(a, "HD-A2", "INDEFINITE", "ACTIVE", "2026-10-31", null, 8_500_000)).expectOk();
         list = api.get(c.adminToken, "/api/v1/contracts/expiring").expectOk().body();
         assertThat(list.size()).isEqualTo(1);
-        assertThat(list.get(0).path("contractNo").asText()).isEqualTo("HD-D");
+        assertThat(list.get(0).path("contractNo").asString()).isEqualTo("HD-D");
 
         // Nhân viên không có quyền
         assertThat(api.get(c.tokenOf(c.emp(9)), "/api/v1/contracts").status()).isEqualTo(403);
@@ -162,14 +162,14 @@ class ContractTest extends IntegrationTest {
         api.post(c.adminToken, "/api/v1/contracts",
             contract(c.emp(9), "HD-P3", "PROBATION", "ACTIVE", "2026-08-01", "2026-10-01", 8_000_000)).expectOk();
 
-        JsonNode probation = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body().path("probationEnding");
+        JsonNode probation = api.get(c.adminToken, "/api/v1/dashboard/risks?date=2026-10-10").expectOk().body().path("probationEnding");
         assertThat(probation.size()).isEqualTo(1);
         assertThat(probation.get(0).path("employeeId").asLong()).isEqualTo(c.emp(6).id());
         assertThat(probation.get(0).path("daysLeft").asInt()).isEqualTo(20);
-        assertThat(probation.get(0).path("probationEnd").asText()).isEqualTo("2026-10-30");
+        assertThat(probation.get(0).path("probationEnd").asString()).isEqualTo("2026-10-30");
 
         // "Chưa có hợp đồng": nhân viên đang làm không có hợp đồng ACTIVE (6–9 đã có; còn lại thì chưa)
-        JsonNode noContract = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body().path("noContract");
+        JsonNode noContract = api.get(c.adminToken, "/api/v1/dashboard/risks?date=2026-10-10").expectOk().body().path("noContract");
         java.util.Set<Long> flagged = new java.util.HashSet<>();
         for (JsonNode n : noContract) flagged.add(n.path("employeeId").asLong());
         assertThat(flagged).doesNotContain(c.emp(6).id(), c.emp(7).id(), c.emp(8).id(), c.emp(9).id());
@@ -192,7 +192,7 @@ class ContractTest extends IntegrationTest {
         byte[] file = api.download(c.adminToken, "/api/v1/contracts/export");
         JsonNode diffs = api.upload(c.adminToken, "/api/v1/contracts/preview-import", "hd.xlsx", file).expectOk().body();
         assertThat(diffs.size()).isEqualTo(2);
-        for (JsonNode d : diffs) assertThat(d.path("action").asText()).as(d.toString()).isEqualTo("NO_CHANGE");
+        for (JsonNode d : diffs) assertThat(d.path("action").asString()).as(d.toString()).isEqualTo("NO_CHANGE");
         JsonNode result = api.upload(c.adminToken, "/api/v1/contracts/import", "hd.xlsx", file).expectOk().body();
         assertThat(result.path("created").asInt()).isZero();
         assertThat(result.path("updated").asInt()).isZero();
@@ -212,11 +212,11 @@ class ContractTest extends IntegrationTest {
         }
         diffs = api.upload(c.adminToken, "/api/v1/contracts/preview-import", "hd.xlsx", edited).expectOk().body();
         for (JsonNode d : diffs) {
-            if (d.path("code").asText().equals("HD-X1")) {
-                assertThat(d.path("action").asText()).isEqualTo("UPDATE");
-                assertThat(d.path("changes").get(0).path("field").asText()).isEqualTo("baseSalary");
+            if (d.path("code").asString().equals("HD-X1")) {
+                assertThat(d.path("action").asString()).isEqualTo("UPDATE");
+                assertThat(d.path("changes").get(0).path("field").asString()).isEqualTo("baseSalary");
             } else {
-                assertThat(d.path("action").asText()).isEqualTo("NO_CHANGE");
+                assertThat(d.path("action").asString()).isEqualTo("NO_CHANGE");
             }
         }
         result = api.upload(c.adminToken, "/api/v1/contracts/import", "hd.xlsx", edited).expectOk().body();

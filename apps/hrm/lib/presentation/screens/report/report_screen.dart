@@ -194,7 +194,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 if (_canViewYearly) ...[
                   _ReportGroup(
                     title: s.reportGroupYearly,
-                    color: const Color(0xFF059669),
+                    color: AppTheme.secondary,
                     icon: Icons.analytics_outlined,
                     reports: [
                       item('yearly_overview', s.reportYearlyOverview, s.reportYearlyOverviewDesc,
@@ -221,7 +221,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 if (_hasFeature('RPT_PAYROLL')) ...[
                   _ReportGroup(
                     title: s.reportGroupPayroll,
-                    color: const Color(0xFF7C3AED),
+                    color: const Color(0xFF7C3AED), // ui: ok
                     icon: Icons.payments_outlined,
                     reports: [
                       item('payroll_summary', s.reportPayrollSummary, s.reportPayrollSummaryDesc,
@@ -232,7 +232,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 ],
                 _ReportGroup(
                   title: s.reportGroupLeave,
-                  color: const Color(0xFFF59E0B),
+                  color: AppTheme.warning,
                   icon: Icons.beach_access_outlined,
                   reports: [
                     item('leave_balance', s.reportLeaveBalance, s.reportLeaveBalanceDesc,
@@ -555,10 +555,6 @@ class _ReportItem extends StatelessWidget {
             label: Text(
               isMe ? s.reportExporting : s.reportExportBtn,
               style: const TextStyle(fontSize: 12),
-            ),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              visualDensity: VisualDensity.compact,
             ),
           ),
         ),

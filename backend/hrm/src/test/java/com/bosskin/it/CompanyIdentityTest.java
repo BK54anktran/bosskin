@@ -69,8 +69,8 @@ class CompanyIdentityTest extends IntegrationTest {
         // "@Q…VN " → chuẩn hoá chữ thường, bỏ @; mã viết thường → chữ hoa
         var created = api.post(sys, "/admin/companies", company(code.toLowerCase(), " @" + domain.toUpperCase() + " ", "Admin@" + domain))
             .expectOk().body();
-        assertThat(created.path("code").asText()).isEqualTo(code);
-        assertThat(created.path("domain").asText()).isEqualTo(domain);
+        assertThat(created.path("code").asString()).isEqualTo(code);
+        assertThat(created.path("domain").asString()).isEqualTo(domain);
     }
 
     @Test
@@ -89,8 +89,8 @@ class CompanyIdentityTest extends IntegrationTest {
 
         // Gửi lại đúng mã cũ + đổi tên → được
         var updated = api.put(sys, "/admin/companies/" + c.id, Map.of("code", c.code, "name", "Tên mới")).expectOk().body();
-        assertThat(updated.path("name").asText()).isEqualTo("Tên mới");
-        assertThat(updated.path("code").asText()).isEqualTo(c.code);
+        assertThat(updated.path("name").asString()).isEqualTo("Tên mới");
+        assertThat(updated.path("code").asString()).isEqualTo(c.code);
     }
 
     @Test

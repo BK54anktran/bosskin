@@ -10,7 +10,7 @@ class LoginFormPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: const Color(0xFFF5F7FA), // ui: ok
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -27,7 +27,7 @@ class LoginFormPreview extends StatelessWidget {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4F46E5),
+                          color: const Color(0xFF4F46E5), // ui: ok
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.business,
@@ -39,7 +39,7 @@ class LoginFormPreview extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A1A2E),
+                          color: Color(0xFF1A1A2E), // ui: ok
                         ),
                       ),
                     ],
@@ -50,13 +50,13 @@ class LoginFormPreview extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A2E),
+                      color: Color(0xFF1A1A2E), // ui: ok
                     ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
                     'Chào mừng bạn trở lại',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                    style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)), // ui: ok
                   ),
                   const SizedBox(height: 32),
                   TextFormField(

@@ -289,8 +289,8 @@ class _DepartmentTileState extends State<_DepartmentTile> {
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(node.code,
-                                      style: const TextStyle(
-                                          fontSize: 10, color: Colors.grey)),
+                                      style: TextStyle(
+                                          fontSize: 11, color: AppTheme.textMuted)),
                                 ),
                               ],
                             ),
@@ -334,7 +334,7 @@ class _DepartmentTileState extends State<_DepartmentTile> {
                             padding: EdgeInsets.zero,
                             tooltip: s.managePositions,
                             icon: const Icon(Icons.work_outline,
-                                size: 16, color: Color(0xFF3B82F6)),
+                                size: 16, color: AppTheme.primary),
                             onPressed: () => _showPositions(context, node),
                           ),
                         ),
@@ -414,10 +414,10 @@ class _DepartmentTileState extends State<_DepartmentTile> {
 
   Color _levelColor(int level) {
     const colors = [
-      Color(0xFF3B82F6),
-      Color(0xFF10B981),
-      Color(0xFFF59E0B),
-      Color(0xFF8B5CF6)
+      Color(0xFF3B82F6), // ui: ok
+      Color(0xFF10B981), // ui: ok
+      Color(0xFFF59E0B), // ui: ok
+      Color(0xFF8B5CF6) // ui: ok
     ];
     return colors[level % colors.length];
   }
@@ -452,7 +452,7 @@ class _ActionsMenu extends StatelessWidget {
         PopupMenuItem(
           value: 'positions',
           child: Row(children: [
-            const Icon(Icons.work_outline, size: 18, color: Color(0xFF3B82F6)),
+            Icon(Icons.work_outline, size: 18, color: AppTheme.primary),
             const SizedBox(width: 10),
             Text(s.managePositions),
           ]),
@@ -924,15 +924,15 @@ class _PositionManagerDialogState extends State<_PositionManagerDialog> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF3B82F6)
+                                      color: AppTheme.primary
                                           .withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       pos.code,
                                       style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFF3B82F6),
+                                        fontSize: 11,
+                                        color: AppTheme.primary,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -955,7 +955,7 @@ class _PositionManagerDialogState extends State<_PositionManagerDialog> {
                                 padding: EdgeInsets.zero,
                                 iconSize: 16,
                                 icon: const Icon(Icons.edit_outlined,
-                                    color: Color(0xFF3B82F6)),
+                                    color: AppTheme.primary),
                                 onPressed: () => _showForm(pos: pos),
                               ),
                             ),

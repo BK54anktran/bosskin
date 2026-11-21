@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +35,7 @@ class AiPackTest extends IntegrationTest {
 
     private Map<String, Object> importReq(Map<String, Object> json, String effective) throws Exception {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("json", new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(json));
+        m.put("json", new tools.jackson.databind.ObjectMapper().writeValueAsString(json));
         if (effective != null) m.put("formulaEffectiveDate", effective);
         return m;
     }
@@ -148,7 +148,7 @@ class AiPackTest extends IntegrationTest {
         assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "{\"bosskinPack\":\"2\",\"data\":{}}")).raw())
             .contains("error.aipack.version_unsupported");
         // Lỗi cụ thể thay cho "File trống": dán thiếu khối ngoài cùng, thiếu phiên bản / mã nhận dạng, data rỗng, dòng không khớp khoá nào
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var mapper = new tools.jackson.databind.ObjectMapper();
         String inner = "\"data\": { \"department\": [ { \"department.code\": \"X1\" } ] }";
         assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", "  " + inner + "\n}")).raw())
             .contains("error.aipack.json_no_data");
@@ -170,7 +170,7 @@ class AiPackTest extends IntegrationTest {
         // bỏ rào ```json
         Map<String, Object> ok = new LinkedHashMap<>();
         ok.put("department", List.of(Map.of("department.code", "RAO1", "department.name", "Có rào")));
-        String fenced = "Đây là kết quả:\n```json\n" + new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(pack("x", ok)) + "\n```\nHết.";
+        String fenced = "Đây là kết quả:\n```json\n" + new tools.jackson.databind.ObjectMapper().writeValueAsString(pack("x", ok)) + "\n```\nHết.";
         assertThat(api.post(c.adminToken, "/api/v1/ai-pack/preview", Map.of("json", fenced)).expectOk().body().path("diffs").toString())
             .contains("RAO1");
     }
@@ -205,7 +205,7 @@ class AiPackTest extends IntegrationTest {
         String plain = c.tokenOf(c.emp(1));
         assertThat(api.get(plain, "/api/v1/ai-pack/sections").status()).isEqualTo(403);
 
-        List<String> noPay = CompanyFeatures.ALL.stream().filter(f -> !List.of("PAY_FORMULA", "TIME_BAND", "PIECE").contains(f)).toList();
+        List<String> noPay = CompanyFeatures.ALL.stream().filter(f -> !List.of("PAY_FORMULA", "PIECE").contains(f)).toList();
         api.put(sys, "/admin/companies/" + c.id, Map.of("features", noPay)).expectOk();
         JsonNode s = api.get(c.adminToken, "/api/v1/ai-pack/sections").expectOk().body();
         assertThat(s.toString()).contains("department").doesNotContain("salary_formula")
@@ -225,7 +225,7 @@ class AiPackTest extends IntegrationTest {
         var c = fixture.standardCompany();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("department", List.of(Map.of("department.code", "CHUNG1", "department.name", "Nhập chung")));
-        byte[] bytes = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", data));
+        byte[] bytes = new tools.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", data));
 
         var pv = api.upload(c.adminToken, "/api/v1/excel/preview-import", "ai.json", bytes).expectOk().body();
         assertThat(pv.path("department").toString()).contains("CHUNG1");
@@ -243,14 +243,14 @@ class AiPackTest extends IntegrationTest {
         for (int i = 0; i < 501; i++) many.add(Map.of("department.code", "D" + i, "department.name", "P" + i));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("department", many);
-        byte[] bytes = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", data));
+        byte[] bytes = new tools.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", data));
         var pv = api.upload(c.adminToken, "/api/v1/excel/preview-import", "ai.json", bytes);
         assertThat(pv.raw()).contains("error.aipack.too_many_rows");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code = 'D0'", Integer.class, c.id)).isZero();
 
         Map<String, Object> access = new LinkedHashMap<>();
         access.put("role", List.of(Map.of("role.name", "Leo", "role.permissions", "PAYROLL_VIEW")));
-        byte[] b2 = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", access));
+        byte[] b2 = new tools.jackson.databind.ObjectMapper().writeValueAsBytes(pack("x", access));
         var p2 = api.upload(c.adminToken, "/api/v1/excel/preview-import", "ai.json", b2);
         assertThat(p2.raw()).contains("error.aipack.type_not_allowed");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM roles WHERE company_id = ? AND name = 'Leo'", Integer.class, c.id)).isZero();

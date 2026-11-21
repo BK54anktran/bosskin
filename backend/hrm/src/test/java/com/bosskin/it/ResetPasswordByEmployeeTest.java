@@ -20,7 +20,7 @@ class ResetPasswordByEmployeeTest extends IntegrationTest {
 
         var res = api.post(c.adminToken, "/api/v1/users/by-employee/" + e.id() + "/reset-password", Map.of())
             .expectOk().body();
-        String pw = res.path("password").asText();
+        String pw = res.path("password").asString();
         assertThat(pw).isNotBlank();
         assertThat(api.login(e.email(), Fixture.PASSWORD).ok()).isFalse();
         assertThat(api.login(e.email(), pw).ok()).isTrue();
@@ -44,7 +44,7 @@ class ResetPasswordByEmployeeTest extends IntegrationTest {
         assertThat(api.login(e.email(), Fixture.PASSWORD).status()).isEqualTo(429);
 
         String pw = api.post(c.adminToken, "/api/v1/users/by-employee/" + e.id() + "/reset-password", Map.of())
-            .expectOk().body().path("password").asText();
+            .expectOk().body().path("password").asString();
         var after = api.login(e.email(), pw);
         assertThat(after.status()).as(after.raw()).isEqualTo(200);
     }

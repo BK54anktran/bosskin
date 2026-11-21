@@ -36,7 +36,7 @@ class PunchNoteListTest extends IntegrationTest {
 
         var all = api.get(c.adminToken, "/api/v1/attendances/notes?from=2026-11-01&to=2026-11-30").expectOk();
         assertThat(all.body().path("content")).hasSize(4);
-        assertThat(all.body().path("content").get(0).path("date").asText()).isEqualTo(D2.toString());
+        assertThat(all.body().path("content").get(0).path("date").asString()).isEqualTo(D2.toString());
         assertThat(all.raw()).contains("Vào A1", "Ra A1", "Vào B2", "Ra B2").contains("CHECK_IN").contains("CHECK_OUT");
 
         // chỉ ngày D1 → chỉ nhân viên A

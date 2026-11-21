@@ -255,8 +255,8 @@ class _ModuleOptionsTab extends StatelessWidget {
               Text('(${selectedColumns.length}/${meta.columns.length})',
                   style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
               const Spacer(),
-              TextButton(onPressed: onSelectDefault, child: Text(s.defaultLabel, style: const TextStyle(fontSize: 11))),
-              TextButton(onPressed: onSelectAll, child: Text(s.all, style: const TextStyle(fontSize: 11))),
+              TextButton(onPressed: onSelectDefault, child: Text(s.defaultLabel)),
+              TextButton(onPressed: onSelectAll, child: Text(s.all)),
             ]),
           ),
           const Divider(height: 1),
@@ -268,7 +268,7 @@ class _ModuleOptionsTab extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
             child: Text(s.xlRequiredForReimport,
-                style: TextStyle(fontSize: 10, color: AppTheme.textSecondary)),
+                style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
           ),
         ]),
       ),
@@ -510,7 +510,6 @@ class _FilterField extends StatelessWidget {
         DropdownButtonFormField<String>(
           initialValue: value,
           decoration: const InputDecoration(
-            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             border: OutlineInputBorder(),
             isDense: true,
           ),
@@ -544,7 +543,6 @@ class _FilterField extends StatelessWidget {
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           ),
           onChanged: (v) => onChange(filter.key, v.isEmpty ? null : v),
         ),
@@ -771,7 +769,6 @@ class _DateInputState extends State<_DateInput> {
         hintStyle: const TextStyle(fontSize: 11),
         border: const OutlineInputBorder(),
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         suffixIcon: _ctrl.text.isEmpty
             ? const Icon(Icons.calendar_today_outlined, size: 14)
             : IconButton(

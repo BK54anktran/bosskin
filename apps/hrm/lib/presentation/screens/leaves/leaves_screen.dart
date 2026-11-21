@@ -1242,9 +1242,9 @@ class _CreateLeaveRequestDialogState extends State<_CreateLeaveRequestDialog> {
                 const SizedBox(height: 8),
                 InputDecorator(
                   decoration: InputDecoration(labelText: s.leaveRequestMode),
-                  child: Text(_mode == 'HOUR_RANGE'
-                      ? s.leaveByHour
-                      : s.leaveByDay),
+                  child: Text(
+                      _mode == 'HOUR_RANGE' ? s.leaveByHour : s.leaveByDay,
+                      style: Theme.of(context).textTheme.bodyLarge),
                 ),
                 const SizedBox(height: 8),
                 Row(children: [
@@ -2245,7 +2245,7 @@ class _EmployeeGrantHistoryDialogState
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(s.leaveExpired,
-                                  style: const TextStyle(fontSize: 10, color: AppTheme.error)),
+                                  style: const TextStyle(fontSize: 11, color: AppTheme.error)),
                             ),
                           ] else if (depleted) ...[
                             const SizedBox(width: 6),
@@ -2256,7 +2256,7 @@ class _EmployeeGrantHistoryDialogState
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(s.leaveDepleted,
-                                  style: TextStyle(fontSize: 10, color: AppTheme.textSecondary)),
+                                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                             ),
                           ],
                         ],
@@ -2341,7 +2341,7 @@ class _EmployeeGrantHistoryDialogState
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(s.leaveExpired,
-                                style: const TextStyle(fontSize: 10, color: AppTheme.error)),
+                                style: const TextStyle(fontSize: 11, color: AppTheme.error)),
                           ),
                         ] else if (depleted) ...[
                           const SizedBox(width: 6),
@@ -2352,7 +2352,7 @@ class _EmployeeGrantHistoryDialogState
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(s.leaveDepleted,
-                                style: TextStyle(fontSize: 10, color: AppTheme.textSecondary)),
+                                style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                           ),
                         ],
                       ],

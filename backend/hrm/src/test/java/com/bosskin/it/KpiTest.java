@@ -327,8 +327,8 @@ class KpiTest extends IntegrationTest {
             .isEqualTo(5038.3333d, org.assertj.core.data.Offset.offset(0.01));
         // màn kết quả: cùng số với phiếu lương
         var results = api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3").expectOk().body();
-        assertThat(results.path("from").asText()).isEqualTo("2026-01-01");
-        assertThat(results.path("to").asText()).isEqualTo("2026-03-31");
+        assertThat(results.path("from").asString()).isEqualTo("2026-01-01");
+        assertThat(results.path("to").asString()).isEqualTo("2026-03-31");
         assertThat(results.path("rows")).hasSize(2);
         for (var row : results.path("rows")) {
             double score = row.path("result").path("score").asDouble();
@@ -351,7 +351,7 @@ class KpiTest extends IntegrationTest {
         long deptA = jdbc.queryForObject("SELECT department_id FROM employees WHERE id = ?", Long.class, a.id());
         long deptOther = jdbc.queryForObject("SELECT id FROM departments WHERE company_id = ? AND id <> ? ORDER BY id LIMIT 1", Long.class,
             jdbc.queryForObject("SELECT company_id FROM employees WHERE id = ?", Long.class, a.id()), deptA);
-        long inDept = api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3&departmentId=" + deptA).expectOk().body().path("rows").findValuesAsText("employeeId").size();
+        long inDept = api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3&departmentId=" + deptA).expectOk().body().path("rows").findValuesAsString("employeeId").size();
         assertThat(inDept).isGreaterThanOrEqualTo(1);
         for (var row : api.get(t, "/api/v1/kpi/sets/" + id + "/results?year=2026&month=3&departmentId=" + deptOther).expectOk().body().path("rows"))
             assertThat(row.path("employeeId").asLong()).isNotEqualTo(a.id());

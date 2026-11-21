@@ -14,11 +14,11 @@ Mỗi bậc là một nhóm cách trả lương: **theo ngày**, **theo giờ** 
 
 ![Bậc lương](img:salary-grades)
 
-**Phiếu ra 0 dù đã có khung?** Công duyệt trước khi khai báo khung chưa có giờ theo khung. Admin vào *Cài đặt → Chung → Khung giờ tính công* → **Tính lại giờ theo khung cho công đã duyệt** (chọn khoảng ngày), rồi mở phiếu lương nháp bấm **Tính lại theo công thức**.
+**Phiếu báo thiếu phút theo giờ?** Công duyệt từ trước khi hệ thống lưu giờ theo từng khung cần được bù một lần. Admin chạy **Bù ô giờ** cho công đã duyệt (khoảng ngày cần tính), rồi mở phiếu lương nháp bấm **Tính lại theo công thức**.
 
 **Hệ số OT (150 %, 200 %…) do công ty tự đặt:** hệ thống không có hệ số OT sẵn — `<TÊN>_OT` chỉ là số giờ, `BAND_OT_PAY` = giờ OT × đơn giá khung (100 %). Tạo biến Global (ví dụ `HE_SO_OT` = `1.5`) ở tab **Biến số** rồi nhân trong công thức, ví dụ `TIME_17_24_OT * TIME_17_24_RATE * HE_SO_OT`. Giờ nằm ngoài mọi khung vẫn là giờ thường (`DAY_HOURS` / `NIGHT_HOURS`), không dồn sang khung nào; cần tách thì trừ trong công thức.
 
-**Đơn giá theo khung giờ** (khi công ty bật *Khung giờ tính công* ở Cài đặt): trong hộp sửa bậc lương có thêm ô đơn giá cho từng khung (ví dụ 07:00–17:00 là 30.000, 17:00–22:00 là 50.000, 22:00–05:00 là 90.000). Để trống = chưa nhập giá; nếu đã nhập giá cho một số khung mà nhân viên có giờ ở khung chưa có giá thì tính lương báo lỗi.
+**Khung giờ tính lương** (chỉ bậc lương *Theo giờ*): trong hộp sửa bậc lương bật **Tính lương theo khung giờ** rồi bấm **Thêm khung**, mỗi khung gồm mã khung (tên biến trong công thức), từ giờ, đến giờ (tròn giờ, đến giờ nhỏ hơn hoặc bằng từ giờ nghĩa là qua nửa đêm), đơn giá một giờ và — khi công ty bật tăng ca — **Đơn giá OT** (để trống = lấy đơn giá thường). Giờ làm nằm ngoài mọi khung của bậc được tính theo đơn giá cơ bản (biến `BAND_OUTSIDE_HOURS`, `BAND_OUTSIDE_OT_HOURS`; giờ OT ngoài khung dùng **Đơn giá OT cơ bản**, biến `BASE_OT_RATE`, để trống = đơn giá cơ bản). Mỗi bậc có bộ khung riêng; cùng một mã ở hai bậc có thể có giờ và giá khác nhau. Nút **Nhân bản** ở dòng bậc lương tạo bậc mới từ bậc cũ (kèm khung giờ, không kèm công thức).
 
 ## Biến số
 
@@ -37,7 +37,7 @@ Biến tự định nghĩa (thưởng chuyên cần, hệ số…) dùng trong c
 Tên biến Global không được trùng biến hệ thống ở trên; riêng `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE`, `PIT` công ty được tự định nghĩa lại bằng biến Global cùng tên.
 | `PERSONAL_DEDUCTION`, `DEPENDENTS`, `FAMILY_DEDUCTION` | Giảm trừ bản thân, số người phụ thuộc, tổng giảm trừ gia cảnh |
 | `HOLIDAY_DAYS`, `HOLIDAY_OT_HOURS` | Ngày lễ hưởng lương, giờ làm ngày lễ |
-| `<TÊN>`, `<TÊN>_OT`, `<TÊN>_RATE`, `BAND_PAY`, `BAND_OT_PAY` | Khi bật *Khung giờ tính công*: mỗi khung có giờ thường, giờ tăng ca, đơn giá của bậc lương; `BAND_PAY` = tổng giờ × đơn giá các khung, `BAND_OT_PAY` = tổng giờ OT × đơn giá (chưa nhân hệ số OT) |
+| `<TÊN>`, `<TÊN>_OT`, `<TÊN>_RATE`, `BAND_PAY`, `BAND_OT_PAY`, `BAND_OUTSIDE_HOURS`, `BAND_OUTSIDE_OT_HOURS` | Khung giờ khai ở bậc lương theo giờ: mỗi khung có giờ thường, giờ tăng ca, đơn giá của bậc; `BAND_PAY` = tổng giờ × đơn giá các khung, `BAND_OT_PAY` = tổng giờ OT × đơn giá (chưa nhân hệ số OT); `BAND_OUTSIDE_*` = giờ nằm ngoài mọi khung của bậc |
 
 ![Biến số](img:salary-variables)
 

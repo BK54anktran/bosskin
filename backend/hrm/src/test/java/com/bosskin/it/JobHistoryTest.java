@@ -9,7 +9,7 @@ import com.bosskin.service.JobHistoryService;
 import com.bosskin.service.PayrollService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,7 +78,7 @@ class JobHistoryTest extends IntegrationTest {
         JsonNode now = api.get(c.adminToken, "/api/v1/employees/" + e.id()).expectOk().body();
         assertThat(now.path("departmentId").asLong()).isEqualTo(e.departmentId());
         JsonNode rows = api.get(c.adminToken, "/api/v1/employees/" + e.id() + "/job-histories").expectOk().body();
-        assertThat(rows.get(0).path("effectiveFrom").asText()).isEqualTo("2026-11-01");
+        assertThat(rows.get(0).path("effectiveFrom").asString()).isEqualTo("2026-11-01");
         assertThat(rows.get(0).path("applied").asBoolean()).isFalse();
         assertThat(rows.get(0).path("current").asBoolean()).isFalse();
 
@@ -98,8 +98,8 @@ class JobHistoryTest extends IntegrationTest {
         var e = c.emp(6);
         api.put(c.adminToken, "/api/v1/employees/" + e.id(), Map.of("departmentId", c.departments.get("KT"))).expectOk();
         JsonNode rows = api.get(c.adminToken, "/api/v1/employees/" + e.id() + "/job-histories").expectOk().body();
-        assertThat(rows.get(0).path("changeType").asText()).isEqualTo("TRANSFER");
-        assertThat(rows.get(0).path("effectiveFrom").asText()).isEqualTo("2026-10-10");
+        assertThat(rows.get(0).path("changeType").asString()).isEqualTo("TRANSFER");
+        assertThat(rows.get(0).path("effectiveFrom").asString()).isEqualTo("2026-10-10");
         assertThat(api.delete(c.adminToken, "/api/v1/employees/job-histories/" + rows.get(0).path("id").asLong()).status())
             .isEqualTo(409);
 
@@ -177,7 +177,7 @@ class JobHistoryTest extends IntegrationTest {
         setManager(c, staff, lead.id());
 
         assertThat(api.get(c.adminToken, "/api/v1/company-settings").expectOk().body()
-            .path("approval").path("mode").asText()).isEqualTo("PERMISSION");
+            .path("approval").path("mode").asString()).isEqualTo("PERMISSION");
         long first = api.post(c.tokenOf(staff), "/api/v1/leaves/requests",
             dayLeave(c.leaveTypes.get("PN"), "2026-11-10")).expectOk().id();
         api.put(hr, "/api/v1/leaves/requests/" + first + "/approve", Map.of()).expectOk();
@@ -202,7 +202,7 @@ class JobHistoryTest extends IntegrationTest {
         assertThat(api.get(c.tokenOf(lead), "/api/v1/team-approvals/count").expectOk().body().path("count").asLong())
             .isZero();
         JsonNode approved = api.put(hr, "/api/v1/leaves/requests/" + id + "/approve", Map.of()).expectOk().body();
-        assertThat(approved.path("status").asText()).isEqualTo("APPROVED");
+        assertThat(approved.path("status").asString()).isEqualTo("APPROVED");
         assertThat(approved.path("managerApprovedAt").isNull()).isFalse();
     }
 
@@ -220,7 +220,7 @@ class JobHistoryTest extends IntegrationTest {
             dayLeave(c.leaveTypes.get("PN"), "2026-11-10")).expectOk().id();
         JsonNode rejected = api.post(c.tokenOf(lead), "/api/v1/team-approvals/LEAVE/" + id + "/reject",
             Map.of("note", "Thiếu người")).expectOk().body();
-        assertThat(rejected.path("status").asText()).isEqualTo("REJECTED");
+        assertThat(rejected.path("status").asString()).isEqualTo("REJECTED");
         // Phép đã hoàn: xin lại 1 ngày được
         api.post(c.tokenOf(staff), "/api/v1/leaves/requests", dayLeave(c.leaveTypes.get("PN"), "2026-11-12")).expectOk();
     }
@@ -238,7 +238,7 @@ class JobHistoryTest extends IntegrationTest {
         long id = api.post(c.tokenOf(staff), "/api/v1/leaves/requests",
             dayLeave(c.leaveTypes.get("PN"), "2026-11-10")).expectOk().id();
         JsonNode r = api.put(c.tokenOf(hrEmp), "/api/v1/leaves/requests/" + id + "/approve", Map.of()).expectOk().body();
-        assertThat(r.path("status").asText()).isEqualTo("APPROVED");
+        assertThat(r.path("status").asString()).isEqualTo("APPROVED");
         assertThat(r.path("managerApprovedAt").isNull()).isFalse();
     }
 
@@ -269,7 +269,7 @@ class JobHistoryTest extends IntegrationTest {
         // lịch sử vẫn đọc được: mốc cũ giữ tên phòng và đánh dấu đã xoá
         JsonNode rows = api.get(c.adminToken, "/api/v1/employees/" + e.id() + "/job-histories").expectOk().body();
         JsonNode hire = rows.get(rows.size() - 1);
-        assertThat(hire.path("departmentName").asText()).isEqualTo("Phòng tạm");
+        assertThat(hire.path("departmentName").asString()).isEqualTo("Phòng tạm");
         assertThat(hire.path("departmentDeleted").asBoolean()).isTrue();
         assertThat(rows.get(0).path("departmentDeleted").asBoolean()).isFalse();
     }
@@ -277,8 +277,11 @@ class JobHistoryTest extends IntegrationTest {
     @Test
     @DisplayName("Đổi bậc lương ở form có ngày áp dụng: ghi đúng ngày; sau hôm nay / trước ngày vào làm / sớm hơn mốc mới nhất đều bị từ chối")
     void formEdit_effectiveFrom() {
-        clock.set(NOW);
+        // Dữ liệu dựng sẵn gán bậc NGAY300 cho mọi nhân viên → ghi một mốc ngay "hôm nay" của đồng hồ; dựng trước hôm nay vài tuần
+        // để mốc đó sớm hơn các ngày áp dụng thử bên dưới (05/10), rồi mới đặt hôm nay là NOW.
+        clock.set(NOW.minusDays(40));
         var c = fixture.standardCompany();
+        clock.set(NOW);
         var e = c.emp(6);
         c.createSalaryGrade("MOI", "MONTHLY", 5_000_000);
         long grade = c.salaryGrades.get("MOI");
@@ -288,8 +291,8 @@ class JobHistoryTest extends IntegrationTest {
         body.put("effectiveFrom", "2026-10-05");
         api.put(c.adminToken, url, body).expectOk();
         JsonNode rows = api.get(c.adminToken, url + "/job-histories").expectOk().body();
-        assertThat(rows.get(0).path("effectiveFrom").asText()).isEqualTo("2026-10-05");
-        assertThat(rows.get(0).path("changeType").asText()).isEqualTo("SALARY_CHANGE");
+        assertThat(rows.get(0).path("effectiveFrom").asString()).isEqualTo("2026-10-05");
+        assertThat(rows.get(0).path("changeType").asString()).isEqualTo("SALARY_CHANGE");
 
         // đổi lại bậc cũ với ngày sớm hơn mốc mới nhất (05/10) → từ chối
         body.put("salaryGradeId", c.salaryGrades.get("NGAY300"));
@@ -307,6 +310,6 @@ class JobHistoryTest extends IntegrationTest {
         body.remove("effectiveFrom");
         api.put(c.adminToken, url, body).expectOk();
         rows = api.get(c.adminToken, url + "/job-histories").expectOk().body();
-        assertThat(rows.get(0).path("effectiveFrom").asText()).isEqualTo("2026-10-10");
+        assertThat(rows.get(0).path("effectiveFrom").asString()).isEqualTo("2026-10-10");
     }
 }

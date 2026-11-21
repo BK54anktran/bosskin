@@ -44,7 +44,7 @@ public class PieceService {
     private final DeptScopeService deptScopeService;
     private final PeriodLockService periodLock;
     private final KpiService kpiService;
-    private final TimeBandService timeBandService;
+    private final SalaryGradeBandService gradeBandService;
     private final EmployeeNotifier notifier;
     private final AuditService audit;
     private final TransactionTemplate tx;
@@ -220,7 +220,7 @@ public class PieceService {
         taken.addAll(FormulaEngine.SYSTEM_VAR_DESCRIPTIONS.keySet());
         formulaVariables.findByCompanyIdOrderByName(companyId).forEach(v -> taken.add(v.getName()));
         taken.addAll(kpiService.variableNames(companyId));
-        taken.addAll(timeBandService.variableNames(companyId));
+        taken.addAll(gradeBandService.variableNames(companyId));
         for (String n : PieceCalc.variableNames(List.of(code))) {
             if (PieceCalc.FIXED_VARIABLES.contains(n)) continue;
             if (taken.contains(n)) throw bad("error.piece.variable_conflict|" + n);

@@ -9,7 +9,7 @@ flowchart LR
     A[App Android Flutter]
     L[Trang giới thiệu<br/>bosskin.io.vn]
   end
-  W & A -->|HTTPS JSON, JWT| B[Spring Boot 3.3<br/>Elastic Beanstalk]
+  W & A -->|HTTPS JSON, JWT| B[Spring Boot 4.1<br/>Elastic Beanstalk]
   L -->|form dùng thử| S[(Supabase<br/>trial_requests)]
   B --> D[(MySQL 8<br/>RDS)]
   B --> F[(S3<br/>ảnh, Excel, tài liệu)]
@@ -20,7 +20,7 @@ flowchart LR
 
 | Thành phần | Công nghệ | Thư mục |
 |---|---|---|
-| Backend | Java 17, Spring Boot 3.3, Spring Security, JPA/Hibernate, Flyway, Apache POI, Lombok | `backend/` |
+| Backend | Java 17, Spring Boot 4.1, Spring Security, JPA/Hibernate, Flyway, Apache POI, Lombok | `backend/` |
 | Frontend | Flutter 3 (web CanvasKit + Android), Riverpod, go_router, Dio, fl_chart, flutter_map, geolocator, firebase_messaging | `apps/hrm/` |
 | CSDL | MySQL 8, utf8mb4, giờ `Asia/Ho_Chi_Minh` | migration `backend/hrm/src/main/resources/db/migration` |
 | Lưu file | S3 (prod) hoặc thư mục local (dev) | `S3Service`, `DocumentStorageService` |

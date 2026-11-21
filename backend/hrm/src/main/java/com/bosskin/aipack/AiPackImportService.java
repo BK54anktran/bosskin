@@ -6,7 +6,7 @@ import com.bosskin.service.UniversalExcelService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.UniversalImportDiff;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -130,10 +130,10 @@ public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.json_no_data");
         }
         if (!root.hasNonNull("bosskinPack")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.version_missing");
-        if (!"1".equals(root.path("bosskinPack").asText(""))) {
+        if (!"1".equals(root.path("bosskinPack").asString(""))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.version_unsupported");
         }
-        if (root.path("packFingerprint").asText("").isBlank()) {
+        if (root.path("packFingerprint").asString("").isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.fingerprint_missing");
         }
         if (root.get("data").isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.aipack.data_empty");
@@ -148,9 +148,7 @@ public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
 
         Map<String, List<Map<String, String>>> rows = new LinkedHashMap<>();
         Map<String, List<UniversalImportDiff>> problems = new LinkedHashMap<>();
-        var it = root.get("data").fields();
-        while (it.hasNext()) {
-            var e = it.next();
+        for (var e : root.get("data").properties()) {
             String type = e.getKey();
             List<UniversalImportDiff> pl = new ArrayList<>();
             ExcelEntityDescriptor<?> desc = registry.descriptor(type);
@@ -176,9 +174,7 @@ public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
                     }
                     Map<String, String> m = new LinkedHashMap<>();
                     List<String> rowUnknown = new ArrayList<>();
-                    var fi = row.fields();
-                    while (fi.hasNext()) {
-                        var f = fi.next();
+                    for (var f : row.properties()) {
                         if (!keys.contains(f.getKey())) {
                             if (readOnly.contains(f.getKey())) continue; // cột chỉ để xem (tên phòng ban, số nhân viên…): bỏ qua, không báo
                             rowUnknown.add(f.getKey());
@@ -186,7 +182,7 @@ public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
                         }
                         JsonNode v = f.getValue();
                         if (v.isNull()) continue;
-                        if (v.isContainerNode()) {
+                        if (v.isContainer()) {
                             // Ô cấu hình JSON: AI gửi đối tượng lồng nhau thì đổi thành chuỗi JSON (đúng dạng ô của Excel); cột khác phải là chữ / số
                             if (AiPackRegistry.JSON_COLUMNS.contains(f.getKey()) && v.isObject()) {
                                 m.put(f.getKey(), v.toString());
@@ -195,7 +191,7 @@ public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
                             pl.add(UniversalImportDiff.error(idx, type, "error.aipack.value_invalid|" + type + "|" + idx + "|" + f.getKey()));
                             continue;
                         }
-                        m.put(f.getKey(), v.isNumber() ? v.decimalValue().stripTrailingZeros().toPlainString() : v.asText());
+                        m.put(f.getKey(), v.isNumber() ? v.decimalValue().stripTrailingZeros().toPlainString() : v.asString());
                     }
                     if ("company_setting".equals(type)) {
                         String sk = m.get("setting.key");
@@ -234,8 +230,8 @@ public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
         }
         List<String> assumptions = new ArrayList<>();
         JsonNode a = root.get("assumptions");
-        if (a != null && a.isArray()) a.forEach(n -> { if (n.isTextual() && assumptions.size() < 30) assumptions.add(n.asText()); });
-        return new Parsed(rows, problems, root.path("packFingerprint").asText(""), assumptions);
+        if (a != null && a.isArray()) a.forEach(n -> { if (n.isString() && assumptions.size() < 30) assumptions.add(n.asString()); });
+        return new Parsed(rows, problems, root.path("packFingerprint").asString(""), assumptions);
     }
 
     /** Chịu lỗi nhẹ: bỏ rào ```json, lấy từ "{" đầu tới "}" cuối. */
@@ -243,7 +239,7 @@ public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
         int s = raw.indexOf('{'), e = raw.lastIndexOf('}');
         if (s < 0 || e <= s) return null;
         try {
-            return Json.MAPPER.readTree(raw.substring(s, e + 1));
+            return Json.LENIENT.readTree(raw.substring(s, e + 1));
         } catch (Exception ex) {
             return null;
         }

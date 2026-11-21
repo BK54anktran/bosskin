@@ -626,7 +626,7 @@ class _EmployeeCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(e.employeeCode,
-                  style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                  style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
             ),
             _StatusChip(e.status),
           ],
@@ -881,7 +881,7 @@ class _SalaryHistoryDialogState extends State<_SalaryHistoryDialog>
             ? Colors.green
             : p.status == PayrollStatus.approved
                 ? Colors.blue
-                : Colors.grey;
+                : AppTheme.textMuted;
         return ListTile(
           dense: true,
           title: Text(

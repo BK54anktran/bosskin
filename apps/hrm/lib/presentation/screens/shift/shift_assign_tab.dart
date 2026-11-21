@@ -636,7 +636,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 9,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis)
               : null,
@@ -852,7 +852,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
                     Text(
                       '${emps[i].employeeCode} • ${emps[i].departmentName}',
                       style: TextStyle(
-                          fontSize: 10, color: AppTheme.textSecondary),
+                          fontSize: 11, color: AppTheme.textSecondary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -898,7 +898,7 @@ class _ShiftAssignTabState extends State<ShiftAssignTab> {
                                       : AppTheme.textPrimary)),
                           Text(_dowLabel(dow),
                               style: TextStyle(
-                                  fontSize: 9,
+                                  fontSize: 11,
                                   color: wknd
                                       ? AppTheme.error.withValues(alpha: .7)
                                       : AppTheme.textSecondary)),
@@ -1051,7 +1051,7 @@ class _ShiftBadge extends StatelessWidget {
       ),
       child: Text(label,
           style: TextStyle(
-              color: color, fontSize: 10, fontWeight: FontWeight.w800),
+              color: color, fontSize: 11, fontWeight: FontWeight.w800),
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center),
     );
@@ -1109,14 +1109,18 @@ class _MonthNav extends StatelessWidget {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
           ),
-          InkWell(
-            onTap: onPick,
-            borderRadius: BorderRadius.circular(6),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Text(label,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 15)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
+            child: InkWell(
+              onTap: onPick,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15)),
+              ),
             ),
           ),
           IconButton(
@@ -1228,7 +1232,7 @@ class _QuickFillPanel extends StatelessWidget {
             child: Text(
               s.quickFillHint,
               style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: AppTheme.textSecondary,
                   height: 1.4),
             ),
@@ -1290,7 +1294,7 @@ class _QuickFillPanel extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                             child: Text(item.label,
                                 style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: AppTheme.textSecondary,
                                     letterSpacing: 0.4)),
@@ -1332,7 +1336,7 @@ class _QuickFillPanel extends StatelessWidget {
                                 child: Text(shift.code,
                                     style: TextStyle(
                                         color: color,
-                                        fontSize: 9,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w800),
                                     overflow: TextOverflow.ellipsis),
                               ),
@@ -1353,7 +1357,7 @@ class _QuickFillPanel extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis),
                                     Text(shift.timeLabel,
                                         style: TextStyle(
-                                            fontSize: 9,
+                                            fontSize: 11,
                                             color: AppTheme.textSecondary),
                                         overflow: TextOverflow.ellipsis),
                                   ],
@@ -1376,12 +1380,11 @@ class _QuickFillPanel extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => onSelect(selected!),
                 icon: const Icon(Icons.close, size: 12),
-                label: Text(s.quickFillClearSelection,
-                    style: const TextStyle(fontSize: 11)),
+                label: Text(s.quickFillClearSelection),
                 style: OutlinedButton.styleFrom(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  minimumSize: Size.zero,
+                  minimumSize: Size.zero, // ui: ok (nút nhỏ trong lưới xếp ca)
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   foregroundColor: AppTheme.textSecondary,
                   side: BorderSide(color: _border),
@@ -1464,23 +1467,15 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
                   final selected = _month == month;
                   return SizedBox(
                     width: 56,
-                    height: 36,
+                    height: AppTheme.controlHeightOf(context),
                     child: OutlinedButton(
                       onPressed: () => setState(() => _month = month),
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        backgroundColor: selected
+                      style: OutlinedButton.styleFrom(backgroundColor: selected
                             ? AppTheme.primary.withValues(alpha: 0.18)
-                            : AppTheme.background,
-                        side: BorderSide(
+                            : AppTheme.background, side: BorderSide(
                           color: selected ? AppTheme.primary : AppTheme.border,
-                        ),
-                        foregroundColor:
-                            selected ? AppTheme.primary : AppTheme.textPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
+                        ), foregroundColor:
+                            selected ? AppTheme.primary : AppTheme.textPrimary),
                       child: Text(monthLabels[index]),
                     ),
                   );
@@ -2017,7 +2012,7 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                                   style: FilledButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 14, vertical: 10),
-                                    minimumSize: Size.zero,
+                                    minimumSize: Size.zero, // ui: ok (nút nhỏ trong lưới xếp ca)
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
                                     shape: RoundedRectangleBorder(
@@ -2076,7 +2071,7 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                                 onPressed: () =>
                                     Navigator.pop(context, _AssignResult.locationOnly(replaceId, _locationId)),
                                 icon: const Icon(Icons.place_outlined, size: 14),
-                                label: Text(s.workLocationOnlyChange, style: const TextStyle(fontSize: 12)),
+                                label: Text(s.workLocationOnlyChange),
                               ),
                             ),
                           ),
@@ -2093,24 +2088,24 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                           decoration: BoxDecoration(
                             color: AppTheme.tint(AppTheme.primary),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF90CAF9)),
+                            border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
                           ),
                           child: Row(children: [
                             const Icon(Icons.access_time,
-                                size: 16, color: Color(0xFF1565C0)),
+                                size: 16, color: AppTheme.primary),
                             const SizedBox(width: 8),
                             Text(s.customHoursLabel,
                                 style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1565C0))),
+                                    color: AppTheme.primary)),
                             const Spacer(),
                             Icon(
                                 _customOpen
                                     ? Icons.expand_less
                                     : Icons.expand_more,
                                 size: 18,
-                                color: const Color(0xFF1565C0)),
+                                color: AppTheme.primary),
                           ]),
                         ),
                       ),
@@ -2230,7 +2225,7 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                           color: color,
-                                          fontSize: 10,
+                                          fontSize: 11,
                                           fontWeight: FontWeight.w800)),
                                 ),
                                 const SizedBox(width: 10),
@@ -2277,10 +2272,10 @@ class _AssignPickerDialogState extends State<_AssignPickerDialog> {
                       }
                     },
                     icon: const Icon(Icons.arrow_back, size: 14),
-                    label: Text(s.goBack, style: const TextStyle(fontSize: 12)),
+                    label: Text(s.goBack),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      minimumSize: Size.zero,
+                      minimumSize: Size.zero, // ui: ok (nút nhỏ trong lưới xếp ca)
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                   ),

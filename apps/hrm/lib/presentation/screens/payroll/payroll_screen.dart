@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -382,8 +383,6 @@ class _PayrollScreenState extends State<PayrollScreen> {
               prefixIcon: const Icon(Icons.search, size: 18),
               isDense: true,
               border: const OutlineInputBorder(),
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             ),
             onChanged: (v) => setState(() {
               _search = v;
@@ -1009,15 +1008,19 @@ class _EmpEntry {
 class _GenerateDialogState extends State<_GenerateDialog> {
   final _searchCtrl = TextEditingController();
   final _formulaRepo = SalaryFormulaRepository();
-  List<Employee> _suggestions = [];
-  final List<_EmpEntry> _entries = [];
+  Timer? _debounce;
+  List<Employee> _employees = [];
+  List<DepartmentFlat> _depts = [];
+  int? _deptId;
+  bool _loadingList = true;
+  // Nhân viên đã tích chọn (giữ nguyên khi đổi bộ lọc)
+  final Map<int, _EmpEntry> _selected = {};
   int _year = companyNow().year;
   int _month = companyNow().month;
   /// V39: tạo theo khoảng ngày tuỳ chọn thay vì theo tháng.
   bool _customRange = false;
   DateTime? _from = DateTime(companyNow().year, companyNow().month, 1);
   DateTime? _to = DateTime(companyNow().year, companyNow().month, companyNow().day);
-  bool _searching = false;
   bool _saving = false;
   String? _error;
 
@@ -1025,69 +1028,111 @@ class _GenerateDialogState extends State<_GenerateDialog> {
   final Map<int, List<SalaryFormula>> _formulaCache = {};
 
   @override
+  void initState() {
+    super.initState();
+    _loadDepts();
+    _loadList();
+  }
+
+  @override
   void dispose() {
+    _debounce?.cancel();
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _search(String q) async {
-    if (q.length < 2) {
-      setState(() => _suggestions = []);
-      return;
-    }
-    setState(() => _searching = true);
+  Future<void> _loadDepts() async {
     try {
-      final res = await widget.empRepo.getAll(search: q, size: 10);
-      // Lọc bỏ nhân viên đã chọn
-      final existing = _entries.map((e) => e.employee.id).toSet();
-      if (mounted) {
-        setState(() => _suggestions =
-            res.items.where((e) => !existing.contains(e.id)).toList());
+      final d =
+          await DepartmentService.instance.getFlat(permission: 'PAYROLL_VIEW');
+      if (mounted) setState(() => _depts = d);
+    } catch (_) {}
+  }
+
+  Future<void> _loadList() async {
+    setState(() => _loadingList = true);
+    try {
+      final q = _searchCtrl.text.trim();
+      const pageSize = 200;
+      final out = <Employee>[];
+      for (var page = 0; page < 50; page++) {
+        final r = await widget.empRepo.getAll(
+          page: page,
+          size: pageSize,
+          search: q.isEmpty ? null : q,
+          departmentId: _deptId,
+          status: EmployeeStatus.active,
+        );
+        out.addAll(r.items);
+        if (r.items.length < pageSize || out.length >= r.total) break;
       }
+      if (mounted) setState(() => _employees = out);
+    } catch (_) {
+      if (mounted) setState(() => _employees = []);
     } finally {
-      if (mounted) setState(() => _searching = false);
+      if (mounted) setState(() => _loadingList = false);
     }
   }
 
-  Future<void> _addEmployee(Employee emp) async {
-    setState(() {
-      _suggestions = [];
-      _searchCtrl.clear();
-    });
+  void _onSearchChanged(String _) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), _loadList);
+  }
 
-    // Load formulas nếu có grade
-    List<SalaryFormula> formulas = [];
-    if (emp.salaryGradeId != null) {
-      if (_formulaCache.containsKey(emp.salaryGradeId)) {
-        formulas = _formulaCache[emp.salaryGradeId]!;
-      } else {
-        try {
-          formulas = await _formulaRepo.getAll(gradeId: emp.salaryGradeId);
-          _formulaCache[emp.salaryGradeId!] = formulas;
-        } catch (_) {}
-      }
+  Future<List<SalaryFormula>> _formulasOf(Employee emp) async {
+    final gid = emp.salaryGradeId;
+    if (gid == null) return [];
+    if (_formulaCache.containsKey(gid)) return _formulaCache[gid]!;
+    try {
+      final f = await _formulaRepo.getAll(gradeId: gid);
+      _formulaCache[gid] = f;
+      return f;
+    } catch (_) {
+      return [];
     }
+  }
 
+  SalaryFormula? _defaultFormula(List<SalaryFormula> formulas) {
     // Ưu tiên công thức gần nhất (effectiveDate <= tháng được chọn)
     final cutoff = _customRange && _to != null ? _to! : DateTime(_year, _month, 1);
     final eligible = formulas
         .where((f) => !f.effectiveDate.isAfter(cutoff))
         .toList()
       ..sort((a, b) => b.effectiveDate.compareTo(a.effectiveDate));
-    final selected = eligible.isNotEmpty
+    return eligible.isNotEmpty
         ? eligible.first
         : (formulas.isNotEmpty ? formulas.first : null);
+  }
 
-    if (mounted) {
+  Future<void> _select(Employee emp) async {
+    if (_selected.containsKey(emp.id)) return;
+    final formulas = await _formulasOf(emp);
+    if (!mounted || _selected.containsKey(emp.id)) return;
+    setState(() => _selected[emp.id] = _EmpEntry(
+        employee: emp,
+        formulas: formulas,
+        selectedFormula: _defaultFormula(formulas)));
+  }
+
+  bool get _allShownSelected =>
+      _employees.isNotEmpty && _employees.every((e) => _selected.containsKey(e.id));
+
+  Future<void> _toggleAll() async {
+    if (_allShownSelected) {
       setState(() {
-        _entries.add(_EmpEntry(
-            employee: emp, formulas: formulas, selectedFormula: selected));
+        for (final e in _employees) {
+          _selected.remove(e.id);
+        }
       });
+      return;
+    }
+    for (final e in _employees) {
+      await _select(e);
     }
   }
 
   Future<void> _submit() async {
-    if (_entries.isEmpty) return;
+    if (_selected.isEmpty) return;
     final s = AppLocalizations.of(context);
     if (_customRange && (_from == null || _to == null || _to!.isBefore(_from!))) {
       setState(() => _error = s.payrollRangeInvalid);
@@ -1099,7 +1144,7 @@ class _GenerateDialogState extends State<_GenerateDialog> {
     });
     final errors = <String>[];
     final created = <Payroll>[];
-    for (final entry in _entries) {
+    for (final entry in _selected.values) {
       try {
         final p = await widget.repo.generate(
           entry.employee.id,
@@ -1123,6 +1168,69 @@ class _GenerateDialogState extends State<_GenerateDialog> {
     } else {
       Navigator.pop(context, created.isNotEmpty ? created.last : null);
     }
+  }
+
+  Widget _employeeRow(Employee emp, AppLocalizations s) {
+    final entry = _selected[emp.id];
+    final checked = entry != null;
+    return InkWell(
+      onTap: () => checked ? setState(() => _selected.remove(emp.id)) : _select(emp),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+        child: Row(
+          children: [
+            IgnorePointer(
+              child: Checkbox(
+                  value: checked,
+                  visualDensity: VisualDensity.compact,
+                  onChanged: (_) {}),
+            ),
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(emp.fullName,
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w500)),
+                  Text(
+                    '${emp.employeeCode} · ${emp.departmentName}',
+                    style: TextStyle(
+                        fontSize: 11, color: AppTheme.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            if (checked && entry.formulas.length > 1) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: DropdownButtonFormField<SalaryFormula>(
+                  initialValue: entry.selectedFormula,
+                  isDense: true,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: s.salaryFormula,
+                    isDense: true,
+                  ),
+                  items: entry.formulas
+                      .map((f) => DropdownMenuItem(
+                            value: f,
+                            child: Text(
+                              '${f.name} · ${f.effectiveDate.toString().substring(0, 10)}',
+                              style: const TextStyle(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ))
+                      .toList(),
+                  onChanged: (v) => setState(() => entry.selectedFormula = v),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -1152,7 +1260,7 @@ class _GenerateDialogState extends State<_GenerateDialog> {
               selected: {_customRange},
               onSelectionChanged: (v) => setState(() => _customRange = v.first),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FormSpacing.field),
             if (_customRange) ...[
               Row(
                 children: [
@@ -1197,137 +1305,61 @@ class _GenerateDialogState extends State<_GenerateDialog> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FormSpacing.field),
+            if (_depts.isNotEmpty) ...[
+              DepartmentPickerField(
+                departments: _depts,
+                value: _deptId,
+                label: s.department,
+                allowAll: true,
+                onChanged: (v) {
+                  setState(() => _deptId = v);
+                  _loadList();
+                },
+              ),
+              const SizedBox(height: FormSpacing.field),
+            ],
             TextFormField(
               controller: _searchCtrl,
               decoration: InputDecoration(
-                labelText: s.searchEmployeeHint,
+                labelText: s.search,
                 prefixIcon: const Icon(Icons.search, size: 18),
-                suffixIcon: _searching
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2)))
-                    : null,
               ),
-              onChanged: _search,
+              onChanged: _onSearchChanged,
             ),
-            if (_suggestions.isNotEmpty)
-              Container(
-                constraints: const BoxConstraints(maxHeight: 140),
-                margin: const EdgeInsets.only(top: 4),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppTheme.border),
-                  borderRadius: BorderRadius.circular(8),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: _employees.isEmpty ? null : _toggleAll,
+                  icon: Icon(
+                      _allShownSelected
+                          ? Icons.check_box_outlined
+                          : Icons.check_box_outline_blank,
+                      size: 18),
+                  label: Text(_allShownSelected ? s.deselectAll : s.selectAll),
                 ),
-                child: ListView(
-                  shrinkWrap: true,
-                  children: _suggestions
-                      .map((e) => ListTile(
-                            dense: true,
-                            title: Text(e.fullName,
-                                style: const TextStyle(fontSize: 13)),
-                            subtitle: Text(
-                              '${e.employeeCode}${e.salaryGradeName != null ? ' · ${e.salaryGradeName}' : ''}',
-                              style: const TextStyle(fontSize: 11),
-                            ),
-                            onTap: () => _addEmployee(e),
-                          ))
-                      .toList(),
-                ),
-              ),
-            if (_entries.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 240),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: _entries.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (_, i) {
-                    final entry = _entries[i];
-                    final emp = entry.employee;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 6, horizontal: 2),
-                      child: Row(
-                        children: [
-                          // Mã NV
-                          SizedBox(
-                            width: 70,
-                            child: Text(emp.employeeCode,
-                                style: TextStyle(
-                                    fontSize: 11,
-                                    color: AppTheme.textSecondary,
-                                    fontFamily: 'monospace')),
-                          ),
-                          // Tên
-                          Expanded(
-                            flex: 3,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(emp.fullName,
-                                    style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500)),
-                                if (emp.salaryGradeName != null)
-                                  Text(emp.salaryGradeName!,
-                                      style: const TextStyle(
-                                          fontSize: 11,
-                                          color: AppTheme.primary)),
-                              ],
-                            ),
-                          ),
-                          // Dropdown công thức (nếu > 1)
-                          if (entry.formulas.length > 1) ...[
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 2,
-                              child: DropdownButtonFormField<SalaryFormula>(
-                                initialValue: entry.selectedFormula,
-                                isDense: true,
-                                isExpanded: true,
-                                decoration: InputDecoration(
-                                  labelText: s.salaryFormula,
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 6),
-                                ),
-                                items: entry.formulas
-                                    .map((f) => DropdownMenuItem(
-                                          value: f,
-                                          child: Text(
-                                            '${f.name} · ${f.effectiveDate.toString().substring(0, 10)}',
-                                            style:
-                                                const TextStyle(fontSize: 12),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ))
-                                    .toList(),
-                                onChanged: (v) =>
-                                    setState(() => entry.selectedFormula = v),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(width: 4),
-                          IconButton(
-                            icon: const Icon(Icons.close, size: 16),
-                            onPressed: () =>
-                                setState(() => _entries.removeAt(i)),
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ],
+                const Spacer(),
+                Text('${_selected.length} / ${_employees.length}',
+                    style: TextStyle(
+                        fontSize: 12, color: AppTheme.textSecondary)),
+              ],
+            ),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 320),
+                child: _loadingList
+                    ? const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()))
+                    : ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: _employees.length,
+                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        itemBuilder: (_, i) => _employeeRow(_employees[i], s),
                       ),
-                    );
-                  },
-                ),
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -1335,16 +1367,16 @@ class _GenerateDialogState extends State<_GenerateDialog> {
         TextButton(
             onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
         FilledButton(
-          onPressed: (_entries.isEmpty || _saving) ? null : _submit,
+          onPressed: (_selected.isEmpty || _saving) ? null : _submit,
           child: _saving
               ? const SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
                       strokeWidth: 2, color: Colors.white))
-              : Text(_entries.isEmpty
+              : Text(_selected.isEmpty
                   ? s.create
-                  : '${s.create} (${_entries.length})'),
+                  : '${s.create} (${_selected.length})'),
         ),
       ],
     );
@@ -1656,7 +1688,7 @@ class _PayslipDialogState extends State<_PayslipDialog> {
               ],
               // ── Trợ cấp (chỉ hiện nếu có) ──
               if (p.allowanceEntries.isNotEmpty) ...[
-                _PayslipSectionHeader(s.allowanceSection, const Color(0xFF9C27B0)),
+                _PayslipSectionHeader(s.allowanceSection, const Color(0xFF9C27B0)), // ui: ok
                 ...(p.allowanceEntries.values.toList()
                       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
                     .map((e) => _Row(e.label, _fmt(e.amount))),
@@ -1709,9 +1741,6 @@ class _PayslipDialogState extends State<_PayslipDialog> {
                           ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.refresh, size: 16),
                       label: Text(s.payrollRecalculateTooltip),
-                      style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          textStyle: const TextStyle(fontSize: 12)),
                     ),
                   OutlinedButton.icon(
                     onPressed: _exporting ? null : _exportThis,
@@ -1719,18 +1748,12 @@ class _PayslipDialogState extends State<_PayslipDialog> {
                         ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.download_outlined, size: 16),
                     label: Text(s.exportPayslips),
-                    style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12)),
                   ),
                   if (AuthService.instance.currentUser?.hasFeature('PDF_EXPORT') ?? true)
                   OutlinedButton.icon(
                     onPressed: () => downloadDocument(context, () => _repo.payslipPdfLink(p.id)),
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
                     label: Text(s.downloadPdf),
-                    style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12)),
                   ),
                 ],
               ),

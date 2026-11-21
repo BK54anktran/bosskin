@@ -778,7 +778,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                                 children: [
                                   for (final cat in sortedKeys) ...[
                                     Text(cat, style: const TextStyle(
-                                        fontSize: 10, fontWeight: FontWeight.w600,
+                                        fontSize: 11, fontWeight: FontWeight.w600,
                                         color: AppTheme.primary)),
                                     const SizedBox(height: 3),
                                     Wrap(
@@ -853,7 +853,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                             // ── Trợ cấp ───────────────────────────────────
                             _varGroupSection(
                               icon: Icons.card_giftcard_outlined,
-                              color: const Color(0xFF9C27B0),
+                              color: const Color(0xFF9C27B0), // ui: ok
                               title: s.allowanceSection,
                               subtitle: s.payGrossVarsHint,
                               vars: _allowanceVars,
@@ -1073,7 +1073,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
           InkWell(onTap: onAdd, child: Icon(Icons.add_circle_outline, size: 16, color: color)),
         ]),
         const SizedBox(height: 2),
-        Text(subtitle, style: TextStyle(fontSize: 10, color: AppTheme.textSecondary, fontStyle: FontStyle.italic)),
+        Text(subtitle, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary, fontStyle: FontStyle.italic)),
         const SizedBox(height: 4),
         if (vars.isEmpty)
           Text(s.payNoItems, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary, fontStyle: FontStyle.italic))
@@ -1102,7 +1102,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                   minTileHeight: 36,
                   leading: ReorderableDragStartListener(
                     index: i,
-                    child: const Icon(Icons.drag_handle, size: 16, color: Colors.grey),
+                    child: Icon(Icons.drag_handle, size: 16, color: AppTheme.textMuted),
                   ),
                   title: Text(
                     entries[i].value.label.isNotEmpty ? entries[i].value.label : entries[i].key,
@@ -1110,7 +1110,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                   ),
                   subtitle: Text(
                     entries[i].key,
-                    style: TextStyle(fontSize: 10, color: AppTheme.textSecondary, fontFamily: 'monospace'),
+                    style: TextStyle(fontSize: 11, color: AppTheme.textSecondary, fontFamily: 'monospace'),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1717,7 +1717,7 @@ List<Widget> buildGroupedGlobalChips(
   return sortedKeys.map((cat) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(cat, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700,
+      Text(cat, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700,
           color: AppTheme.textSecondary)),
       const SizedBox(height: 3),
       Wrap(

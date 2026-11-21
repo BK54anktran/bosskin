@@ -4,8 +4,8 @@ import com.bosskin.audit.AuditService;
 import com.bosskin.dto.TaxPolicyDTO;
 import com.bosskin.entity.TaxPolicy;
 import com.bosskin.repository.TaxPolicyRepository;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Bước I: thông số thuế TNCN / bảo hiểm theo ngày hiệu lực. Bảng lương kỳ nào dùng chính sách
@@ -168,11 +167,5 @@ public class TaxPolicyService {
 
     private static ResponseStatusException bad(String key) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, key);
-    }
-
-    /** Dùng trong test / chỗ khác cần tra không ném lỗi. */
-    @Transactional(readOnly = true)
-    public Optional<TaxPolicy> findForDate(LocalDate date) {
-        return repository.findTopByEffectiveFromLessThanEqualOrderByEffectiveFromDesc(date);
     }
 }

@@ -1,10 +1,11 @@
 package com.bosskin.service;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.dto.TimeclockPull;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** Cấu hình máy chấm công ra / vào gói AI: che bí mật khi xuất, từ chối bí mật khi nhập, gộp từng phần, so sánh — hàm thuần. */
 class TimeclockConfigIoTest {
 
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
 
     private static ObjectNode obj(String json) throws Exception { return (ObjectNode) OM.readTree(json); }
 
@@ -59,21 +60,21 @@ class TimeclockConfigIoTest {
         String text = out.toString();
         assertThat(text).doesNotContain("s3cret-pass").doesNotContain("literal-key-123").doesNotContain("abc123").doesNotContain("hunter2");
         assertThat(out.has("password")).isFalse();
-        assertThat(out.path("headers").path("X-Api-Key").asText()).isEqualTo(TimeclockConfigIo.MARK);
-        assertThat(out.path("headers").path("X-Token-2").asText()).isEqualTo("Token {token}");
-        assertThat(out.path("headers").path("Accept").asText()).isEqualTo("application/json");
-        assertThat(out.path("headers").path("X-Tenant").asText()).as("tên không nằm trong danh sách an toàn = mặc định khoá, dù tên nghe vô hại").isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(out.path("headers").path("X-Api-Key").asString()).isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(out.path("headers").path("X-Token-2").asString()).isEqualTo("Token {token}");
+        assertThat(out.path("headers").path("Accept").asString()).isEqualTo("application/json");
+        assertThat(out.path("headers").path("X-Tenant").asString()).as("tên không nằm trong danh sách an toàn = mặc định khoá, dù tên nghe vô hại").isEqualTo(TimeclockConfigIo.MARK);
         assertThat(out.path("lockedHeaders").toString()).isEqualTo("[\"X-Api-Key\",\"X-Tenant\",\"X-Token-2\"]");
         assertThat(out.path("lockedParams").toString()).isEqualTo("[\"api_key\",\"sess\"]");
-        assertThat(out.path("url").asText()).contains("apikey=" + TimeclockConfigIo.MARK).contains("from={from}").contains("page={page}");
-        assertThat(out.path("body").asText()).as("che từng giá trị, giữ cấu trúc thân yêu cầu")
+        assertThat(out.path("url").asString()).contains("apikey=" + TimeclockConfigIo.MARK).contains("from={from}").contains("page={page}");
+        assertThat(out.path("body").asString()).as("che từng giá trị, giữ cấu trúc thân yêu cầu")
             .isEqualTo("{\"user\":\"admin\",\"password\":\"" + TimeclockConfigIo.MARK + "\"}");
-        assertThat(out.path("loginBody").asText()).as("chỉ dùng biến thì không phải bí mật").contains("{password}");
-        assertThat(out.path("queryParams").path("limit").asText()).isEqualTo("500");
-        assertThat(out.path("queryParams").path("api_key").asText()).isEqualTo(TimeclockConfigIo.MARK);
-        assertThat(out.path("queryParams").path("sess").asText()).isEqualTo("{token}");
+        assertThat(out.path("loginBody").asString()).as("chỉ dùng biến thì không phải bí mật").contains("{password}");
+        assertThat(out.path("queryParams").path("limit").asString()).isEqualTo("500");
+        assertThat(out.path("queryParams").path("api_key").asString()).isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(out.path("queryParams").path("sess").asString()).isEqualTo("{token}");
         assertThat(text).doesNotContain("QP-SECRET-1");
-        assertThat(out.path("username").asText()).isEqualTo("admin");
+        assertThat(out.path("username").asString()).isEqualTo("admin");
         assertThat(out.path("intervalSeconds").asInt()).isEqualTo(120);
     }
 
@@ -111,14 +112,14 @@ class TimeclockConfigIoTest {
         ObjectNode base = obj("{\"url\":\"https://a.b\",\"intervalSeconds\":300,\"headers\":{\"A\":\"1\",\"B\":\"2\"},\"tokenPath\":\"t\"}");
         ObjectNode patch = obj("{\"intervalSeconds\":60,\"headers\":{\"B\":\"22\",\"C\":\"3\",\"A\":null},\"tokenPath\":null}");
         ObjectNode out = TimeclockConfigIo.merge(base, patch);
-        assertThat(out.path("url").asText()).isEqualTo("https://a.b");
+        assertThat(out.path("url").asString()).isEqualTo("https://a.b");
         assertThat(out.path("intervalSeconds").asInt()).isEqualTo(60);
         assertThat(out.path("headers").toString()).isEqualTo("{\"B\":\"22\",\"C\":\"3\"}");
         assertThat(out.has("tokenPath")).isFalse();
         assertThat(base.path("headers").has("A")).as("không sửa đầu vào").isTrue();
         ObjectNode arr = TimeclockConfigIo.merge(obj("{\"filters\":[{\"field\":\"a\"}]}"), obj("{\"filters\":[{\"field\":\"b\"}]}"));
         assertThat(arr.path("filters")).hasSize(1);
-        assertThat(arr.path("filters").get(0).path("field").asText()).isEqualTo("b");
+        assertThat(arr.path("filters").get(0).path("field").asString()).isEqualTo("b");
     }
 
     @Test
@@ -128,14 +129,14 @@ class TimeclockConfigIoTest {
         ObjectNode merged = obj("{\"url\":\"https://a.b/x?apikey=" + TimeclockConfigIo.MARK + "&from={from}\",\"headers\":{\"X-Api-Key\":\"" + TimeclockConfigIo.MARK
             + "\"},\"body\":\"" + TimeclockConfigIo.MARK + "\"}");
         TimeclockConfigIo.resolveMarks(merged, current);
-        assertThat(merged.path("url").asText()).isEqualTo("https://a.b/x?apikey=OLD&from={from}");
-        assertThat(merged.path("headers").path("X-Api-Key").asText()).isEqualTo("OLDKEY");
-        assertThat(merged.path("body").asText()).contains("OLD");
+        assertThat(merged.path("url").asString()).isEqualTo("https://a.b/x?apikey=OLD&from={from}");
+        assertThat(merged.path("headers").path("X-Api-Key").asString()).isEqualTo("OLDKEY");
+        assertThat(merged.path("body").asString()).contains("OLD");
         // thân có cấu trúc: mỗi dấu che được thay bằng giá trị cùng khoá ở thân đang lưu, các trường khác lấy từ JSON mới
         ObjectNode curBody = obj("{\"body\":\"{\\\"user\\\":\\\"old\\\",\\\"password\\\":\\\"OLDPW\\\"}\"}");
         ObjectNode newBody = obj("{\"body\":\"{\\\"user\\\":\\\"new\\\",\\\"password\\\":\\\"" + TimeclockConfigIo.MARK + "\\\"}\"}");
         TimeclockConfigIo.resolveMarks(newBody, curBody);
-        assertThat(newBody.path("body").asText()).isEqualTo("{\"user\":\"new\",\"password\":\"OLDPW\"}");
+        assertThat(newBody.path("body").asString()).isEqualTo("{\"user\":\"new\",\"password\":\"OLDPW\"}");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(obj("{\"body\":\"a=1&token=" + TimeclockConfigIo.MARK + "\"}"), obj("{\"body\":\"a=1\"}")))
             .hasMessageContaining("import_secret_marker|pull.body.token");
         TimeclockConfigIo.checkPullLiterals(obj("{\"body\":\"{\\\"password\\\":\\\"" + TimeclockConfigIo.MARK + "\\\",\\\"x\\\":1}\"}"), null);
@@ -143,8 +144,8 @@ class TimeclockConfigIoTest {
         ObjectNode curQ = obj("{\"queryParams\":{\"api_key\":\"OLDK\",\"limit\":\"5\"}}");
         ObjectNode mergedQ = obj("{\"queryParams\":{\"api_key\":\"" + TimeclockConfigIo.MARK + "\",\"limit\":\"9\"}}");
         TimeclockConfigIo.resolveMarks(mergedQ, curQ);
-        assertThat(mergedQ.path("queryParams").path("api_key").asText()).isEqualTo("OLDK");
-        assertThat(mergedQ.path("queryParams").path("limit").asText()).isEqualTo("9");
+        assertThat(mergedQ.path("queryParams").path("api_key").asString()).isEqualTo("OLDK");
+        assertThat(mergedQ.path("queryParams").path("limit").asString()).isEqualTo("9");
         ObjectNode fresh = obj("{\"headers\":{\"X-New\":\"" + TimeclockConfigIo.MARK + "\"}}");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(fresh, current)).hasMessageContaining("import_secret_marker|pull.headers.X-New");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveMarks(obj("{\"url\":\"https://a.b?k=" + TimeclockConfigIo.MARK + "\"}"), null))
@@ -175,8 +176,8 @@ class TimeclockConfigIoTest {
     @DisplayName("Cấu hình driver: khoá có tên bí mật lẫn vào dữ liệu cũ cũng bị che khi xuất")
     void driverExport() throws Exception {
         ObjectNode d = TimeclockConfigIo.exportDriver(obj("{\"host\":\"10.0.0.9\",\"port\":4370,\"token\":\"leak\"}"));
-        assertThat(d.path("host").asText()).isEqualTo("10.0.0.9");
-        assertThat(d.path("token").asText()).isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(d.path("host").asString()).isEqualTo("10.0.0.9");
+        assertThat(d.path("token").asString()).isEqualTo(TimeclockConfigIo.MARK);
     }
 
     @Test
@@ -225,8 +226,8 @@ class TimeclockConfigIoTest {
         p.setHeaders(Map.of("X-Tenant", "acme", "Accept", "a/b"));
         p.setLockedHeaders(java.util.List.of("Accept")); // người dùng mở X-Tenant (không khoá) và khoá Accept
         ObjectNode out = TimeclockConfigIo.exportPull(p);
-        assertThat(out.path("headers").path("X-Tenant").asText()).isEqualTo("acme");
-        assertThat(out.path("headers").path("Accept").asText()).isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(out.path("headers").path("X-Tenant").asString()).isEqualTo("acme");
+        assertThat(out.path("headers").path("Accept").asString()).isEqualTo(TimeclockConfigIo.MARK);
         assertThat(out.path("lockedHeaders").toString()).isEqualTo("[\"Accept\"]");
         p.setLockedHeaders(java.util.List.of());
         assertThat(TimeclockConfigIo.exportPull(p).path("lockedHeaders").isArray()).as("rỗng = không khoá dòng nào, vẫn ghi rõ").isTrue();
@@ -280,9 +281,9 @@ class TimeclockConfigIoTest {
         ObjectNode merged = TimeclockConfigIo.merge(cur, patch);
         TimeclockConfigIo.keepProtected(merged, cur);
         TimeclockConfigIo.settleLocks(merged, patch, cur);
-        assertThat(merged.path("headers").path("X-Api-Key").asText()).as("giá trị đang khoá không bị ghi đè").isEqualTo("K");
-        assertThat(merged.path("headers").path("Accept").asText()).as("dòng không khoá sửa bình thường").isEqualTo("b/c");
-        assertThat(merged.path("headers").path("X-Client-Id").asText()).as("dòng mới nhập bình thường").isEqualTo("abc");
+        assertThat(merged.path("headers").path("X-Api-Key").asString()).as("giá trị đang khoá không bị ghi đè").isEqualTo("K");
+        assertThat(merged.path("headers").path("Accept").asString()).as("dòng không khoá sửa bình thường").isEqualTo("b/c");
+        assertThat(merged.path("headers").path("X-Client-Id").asString()).as("dòng mới nhập bình thường").isEqualTo("abc");
         assertThat(merged.path("lockedHeaders").toString()).as("khoá cũ giữ, gói không mở được; gói tự khai danh sách rỗng nên dòng mới không khoá")
             .isEqualTo("[\"X-Api-Key\"]");
         // không có danh sách trong gói: dòng mới tên lạ mặc định khoá
@@ -319,11 +320,11 @@ class TimeclockConfigIoTest {
             + "\"headers\":{\"X-Api-Key\":\"LITERAL-KEY\",\"Accept\":\"a/b\",\"X-Id\":\"{token}\"}}");
         ObjectNode out = TimeclockConfigIo.exportDriver(raw);
         assertThat(out.toString()).doesNotContain("hunter2").doesNotContain("abc123").doesNotContain("LITERAL-KEY");
-        assertThat(out.path("request").asText()).contains("{password}").contains("password=" + TimeclockConfigIo.MARK);
-        assertThat(out.path("subscribeMessage").asText()).contains("\"op\":\"sub\"").contains(TimeclockConfigIo.MARK);
-        assertThat(out.path("headers").path("Accept").asText()).isEqualTo("a/b");
-        assertThat(out.path("headers").path("X-Id").asText()).isEqualTo("{token}");
-        assertThat(out.path("headers").path("X-Api-Key").asText()).isEqualTo(TimeclockConfigIo.MARK);
+        assertThat(out.path("request").asString()).contains("{password}").contains("password=" + TimeclockConfigIo.MARK);
+        assertThat(out.path("subscribeMessage").asString()).contains("\"op\":\"sub\"").contains(TimeclockConfigIo.MARK);
+        assertThat(out.path("headers").path("Accept").asString()).isEqualTo("a/b");
+        assertThat(out.path("headers").path("X-Id").asString()).isEqualTo("{token}");
+        assertThat(out.path("headers").path("X-Api-Key").asString()).isEqualTo(TimeclockConfigIo.MARK);
 
         // nhập: giá trị viết thẳng bị từ chối, dấu che và biến thì được
         assertThatThrownBy(() -> TimeclockConfigIo.checkDriverLiterals(obj("{\"request\":\"AUTH password=hunter2\"}"))).hasMessageContaining("import_secret_not_allowed|driverConfig.request");
@@ -333,10 +334,10 @@ class TimeclockConfigIoTest {
         // gộp lên bản đã xuất rồi khôi phục dấu che từ bản đang lưu: giá trị thật không mất
         ObjectNode merged = TimeclockConfigIo.merge(out, obj("{\"host\":\"h2\"}"));
         TimeclockConfigIo.resolveDriverMarks(merged, raw);
-        assertThat(merged.path("request").asText()).contains("password=hunter2");
-        assertThat(merged.path("subscribeMessage").asText()).contains("abc123");
-        assertThat(merged.path("headers").path("X-Api-Key").asText()).isEqualTo("LITERAL-KEY");
-        assertThat(merged.path("host").asText()).isEqualTo("h2");
+        assertThat(merged.path("request").asString()).contains("password=hunter2");
+        assertThat(merged.path("subscribeMessage").asString()).contains("abc123");
+        assertThat(merged.path("headers").path("X-Api-Key").asString()).isEqualTo("LITERAL-KEY");
+        assertThat(merged.path("host").asString()).isEqualTo("h2");
         assertThatThrownBy(() -> TimeclockConfigIo.resolveDriverMarks(obj("{\"headers\":{\"X-New\":\"" + TimeclockConfigIo.MARK + "\"}}"), raw)).hasMessageContaining("import_secret_marker");
     }
 

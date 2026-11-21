@@ -30,6 +30,15 @@ public final class TimeBandSplitter {
 
     public static Map<String, Minutes> split(List<Band> bands, List<int[]> regular, List<int[]> outside,
                                              int regularTotal, int otTotal) {
+        return split(bands, regular, outside, regularTotal, otTotal, true);
+    }
+
+    /**
+     * {@code wrap = false}: khung nằm trên trục phút tuyệt đối từ 00:00 ngày công, KHÔNG lặp theo ngày (dùng cho ô giờ,
+     * mỗi ô một khoảng riêng — lặp ±1 ngày sẽ đếm trùng).
+     */
+    public static Map<String, Minutes> split(List<Band> bands, List<int[]> regular, List<int[]> outside,
+                                             int regularTotal, int otTotal, boolean wrap) {
         Map<String, Minutes> out = new LinkedHashMap<>();
         if (bands.isEmpty()) return out;
         int regSum = sum(regular);
@@ -44,21 +53,25 @@ public final class TimeBandSplitter {
             regularHead = takeHead(regular, regSum - fromRegularTail);
         }
 
-        int[] reg = distribute(bands, regularHead.isEmpty() ? regular : regularHead, regularTotal);
-        int[] ot = distribute(bands, otIntervals.isEmpty() ? regular : otIntervals, otTotal);
+        int[] reg = distribute(bands, regularHead.isEmpty() ? regular : regularHead, regularTotal, wrap);
+        int[] ot = distribute(bands, otIntervals.isEmpty() ? regular : otIntervals, otTotal, wrap);
         for (int i = 0; i < bands.size(); i++) out.put(bands.get(i).code(), new Minutes(reg[i], ot[i]));
         return out;
     }
 
     /** Chia {@code total} phút cho các khung theo phần chồng với {@code intervals}; không chồng khung nào → toàn 0. */
     static int[] distribute(List<Band> bands, List<int[]> intervals, int total) {
+        return distribute(bands, intervals, total, true);
+    }
+
+    static int[] distribute(List<Band> bands, List<int[]> intervals, int total, boolean wrap) {
         int n = bands.size();
         int[] result = new int[n];
         if (total <= 0) return result;
         long[] weight = new long[n];
         long all = 0;
         for (int i = 0; i < n; i++) {
-            weight[i] = overlap(bands.get(i), intervals);
+            weight[i] = overlap(bands.get(i), intervals, wrap);
             all += weight[i];
         }
         if (all == 0) return result;
@@ -85,8 +98,12 @@ public final class TimeBandSplitter {
 
     /** Số phút của {@code intervals} nằm trong khung (xét khung của ngày trước, ngày công và hai ngày sau). */
     static long overlap(Band b, List<int[]> intervals) {
+        return overlap(b, intervals, true);
+    }
+
+    static long overlap(Band b, List<int[]> intervals, boolean wrap) {
         long sum = 0;
-        for (int k = -1; k <= 2; k++) {
+        for (int k = wrap ? -1 : 0; k <= (wrap ? 2 : 0); k++) {
             int s = b.start() + k * DAY, e = b.end() + k * DAY;
             for (int[] iv : intervals) {
                 int a = Math.max(s, iv[0]), z = Math.min(e, iv[1]);

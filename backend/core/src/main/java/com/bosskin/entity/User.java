@@ -3,7 +3,7 @@ package com.bosskin.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
     uniqueConstraints = @UniqueConstraint(name = "uq_user_email_deleted", columnNames = {"email", "deleted"})
 )
 @SQLDelete(sql = "UPDATE users SET deleted = true WHERE id = ?")
-@Where(clause = "deleted = false")
+@SQLRestriction("deleted = false")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class User extends BaseEntity implements UserDetails, com.bosskin.core.TwoFactorHolder {
 
@@ -178,7 +178,7 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
 
     public void setSwitchesOffLoaded(java.util.Set<String> off) { this.switchesOffLoaded = off; }
 
-    /** Công tắc riêng của công ty (theo mã tính năng: KPI, PIECE, WORKFLOW, TIME_BAND, SHIFT_LOCATION, SHIFT_REGISTRATION) đang tắt; chưa nạp được → coi như bật. */
+    /** Công tắc riêng của công ty (theo mã tính năng: KPI, PIECE, WORKFLOW, SHIFT_LOCATION, SHIFT_REGISTRATION) đang tắt; chưa nạp được → coi như bật. */
     public boolean isSwitchOff(String feature) {
         return switchesOffLoaded != null && switchesOffLoaded.contains(feature);
     }

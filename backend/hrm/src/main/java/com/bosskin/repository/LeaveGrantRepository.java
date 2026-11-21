@@ -51,13 +51,13 @@ public interface LeaveGrantRepository extends JpaRepository<LeaveGrant, Long> {
      * Thứ tự trong mỗi nhóm như {@link #findUsableGrants}.
      */
     @Query("""
-        SELECT g FROM LeaveGrant g
+        SELECT g FROM LeaveGrant g LEFT JOIN g.leaveType lt
         WHERE g.employee.id = :employeeId
-          AND (g.leaveType IS NULL OR g.leaveType.id = :leaveTypeId)
+          AND (lt IS NULL OR lt.id = :leaveTypeId)
           AND (g.grantDays > g.usedDays OR g.grantHours > g.usedHours)
           AND (g.validFrom IS NULL OR g.validFrom <= :date)
           AND (g.validTo IS NULL OR g.validTo >= :date)
-        ORDER BY CASE WHEN g.leaveType IS NULL THEN 1 ELSE 0 END ASC,
+        ORDER BY CASE WHEN lt IS NULL THEN 1 ELSE 0 END ASC,
                  CASE WHEN g.validTo IS NULL THEN 1 ELSE 0 END ASC,
                  g.validTo ASC,
                  g.validFrom ASC,

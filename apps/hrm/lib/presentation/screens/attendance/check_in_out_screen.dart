@@ -24,6 +24,7 @@ import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import '../../widgets/attendance_location_chip.dart';
 import '../../widgets/open_maps_link.dart';
+import 'package:bosskin_core/presentation/widgets/resizable_text_field.dart';
 
 class CheckInOutScreen extends StatefulWidget {
   const CheckInOutScreen({super.key});
@@ -403,16 +404,14 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                   ),
                   if (CompanyFeatureService.instance.punchNote) ...[
                     const SizedBox(height: 16),
-                    TextField(
+                    ResizableTextField(
                       controller: _noteCtrl,
+                      leadingIcon: Icons.edit_note_outlined,
                       enabled: !_acting,
                       maxLength: 255,
-                      maxLines: 2,
-                      minLines: 1,
                       decoration: InputDecoration(
                         labelText: s.punchNoteLabel,
                         hintText: s.punchNoteHint,
-                        prefixIcon: const Icon(Icons.edit_note_outlined),
                       ),
                     ),
                   ],
@@ -426,7 +425,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                               : null,
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.green,
-                            minimumSize: const Size(0, 48),
+                            minimumSize: const Size(0, 48), // ui: ok (nút chấm công to, hành động chính của màn)
                           ),
                           icon: _acting && (data?.canCheckIn ?? false)
                               ? const _ButtonSpinner()
@@ -442,7 +441,7 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                               : null,
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.orange,
-                            minimumSize: const Size(0, 48),
+                            minimumSize: const Size(0, 48), // ui: ok (nút chấm công to, hành động chính của màn)
                           ),
                           icon: _acting && (data?.canCheckOut ?? false)
                               ? const _ButtonSpinner()
@@ -796,7 +795,7 @@ class _InfoTile extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                    fontSize: 10, color: AppTheme.textSecondary),
+                    fontSize: 11, color: AppTheme.textSecondary),
               ),
             ],
           ),
@@ -1134,7 +1133,7 @@ class _LocationMapPanelState extends State<_LocationMapPanel> {
                                 child: FloatingActionButton.small(
                                   heroTag: 'fitBounds',
                                   onPressed: _fitBounds,
-                                  backgroundColor: Colors.white,
+                                  backgroundColor: AppTheme.background,
                                   foregroundColor: AppTheme.primary,
                                   child: const Icon(Icons.fit_screen, size: 18),
                                 ),

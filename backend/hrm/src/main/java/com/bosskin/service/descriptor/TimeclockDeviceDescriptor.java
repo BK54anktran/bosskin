@@ -15,9 +15,9 @@ import com.bosskin.service.TimeclockMappingParser;
 import com.bosskin.service.TimeclockPullService;
 import com.bosskin.service.TimeclockService;
 import com.bosskin.util.ExcelColumn;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
@@ -244,7 +244,7 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         }
         TimeclockMapping mapping = null;
         TimeclockPull pull = null;
-        com.fasterxml.jackson.databind.node.ObjectNode driverCfg = null;
+        tools.jackson.databind.node.ObjectNode driverCfg = null;
         if (driverType) {
             if (drvPatch == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.config_invalid|missing");
             TimeclockConfigIo.resolveDriverMarks(drvPatch.deepCopy(), null); // dấu che mà chưa có giá trị cũ để giữ → lỗi
@@ -278,9 +278,9 @@ public class TimeclockDeviceDescriptor extends CatalogDescriptor<TimeclockDevice
         List<String> info = new ArrayList<>();
         info.add(vendor);
         info.add(d.getName().trim().replace('|', '/').replace(',', ';'));
-        if (pull != null) info.add(pull.getMethod() + " " + TimeclockConfigIo.exportPull(pull).path("url").asText("").replace('|', '/').replace(',', ';'));
+        if (pull != null) info.add(pull.getMethod() + " " + TimeclockConfigIo.exportPull(pull).path("url").asString("").replace('|', '/').replace(',', ';'));
         if (mapping != null) info.add(mapping.getFormat() + " " + mapping.getCodeField() + "/" + mapping.getTimeField());
-        if (driverCfg != null) info.add(driverCfg.path("url").asText(driverCfg.path("brokerUrl").asText(driverCfg.path("host").asText(""))).replace('|', '/').replace(',', ';'));
+        if (driverCfg != null) info.add(driverCfg.path("url").asString(driverCfg.path("brokerUrl").asString(driverCfg.path("host").asString(""))).replace('|', '/').replace(',', ';'));
         return "preview.create:" + String.join("|", info);
     }
 

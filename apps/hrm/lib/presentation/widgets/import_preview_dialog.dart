@@ -124,15 +124,15 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
       items.add(Padding(
         padding: EdgeInsets.only(top: i == 0 ? 0 : 12, bottom: 4),
         child: Row(children: [
-          const Icon(Icons.table_chart_outlined, size: 14, color: Color(0xFF3B82F6)),
+          Icon(Icons.table_chart_outlined, size: 14, color: AppTheme.primary),
           const SizedBox(width: 6),
           Text(labels[i],
               style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF3B82F6))),
+                  color: AppTheme.primary)),
           const SizedBox(width: 8),
-          Expanded(child: Divider(color: const Color(0xFF3B82F6).withValues(alpha: 0.3))),
+          Expanded(child: Divider(color: AppTheme.primary.withValues(alpha: 0.3))),
           if (!hasChange) ...[
             const SizedBox(width: 8),
             Text(s.importPreviewNoChange,
@@ -194,7 +194,7 @@ class _ImportPreviewDialogState extends State<ImportPreviewDialog> {
         const SizedBox(width: 4),
         _SummaryChip(
           label: '${_noChanges.length} ${s.importPreviewNoChange}',
-          color: Colors.grey,
+          color: AppTheme.textMuted,
           visible: _noChanges.isNotEmpty,
         ),
       ]),
@@ -386,7 +386,7 @@ class _UpdateTileState extends State<_UpdateTile> {
                   style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
               const SizedBox(width: 4),
               Icon(_expanded ? Icons.expand_less : Icons.expand_more,
-                  size: 16, color: Colors.grey),
+                  size: 16, color: AppTheme.textMuted),
             ]),
           ),
         ),
@@ -494,7 +494,7 @@ class _DeleteTile extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(s.importPreviewDeleteWarning,
                         style: const TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             color: Colors.orange,
                             fontWeight: FontWeight.w600)),
                   ]),
@@ -563,9 +563,9 @@ class _DetailsRow extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.grey.withValues(alpha: 0.08),
+                  color: AppTheme.textMuted.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+                  border: Border.all(color: AppTheme.textMuted.withValues(alpha: 0.2)),
                 ),
                 child: RichText(
                   text: TextSpan(

@@ -754,7 +754,6 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                 labelText: s.employee,
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               ),
               items: _filteredEmps
                   .map((e) => DropdownMenuItem(
@@ -845,27 +844,19 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                 if (canManageAttendance()) OutlinedButton.icon(
                   onPressed: _selectedDates.isEmpty ? null : _bulkEnterEdit,
                   icon: const Icon(Icons.edit_outlined, size: 16), label: Text(s.bulkEdit),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.primary,
-                      side: const BorderSide(color: AppTheme.primary),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.primary, side: const BorderSide(color: AppTheme.primary)),
                 ),
                 const SizedBox(width: 8),
                 if (canApproveAttendance()) FilledButton.icon(
                   onPressed: _selectedDates.isEmpty ? null : _bulkApprove,
                   icon: const Icon(Icons.check_circle_outline, size: 16), label: Text(s.bulkApprove),
-                  style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary),
                 ),
                 const SizedBox(width: 8),
                 if (canApproveAttendance()) OutlinedButton.icon(
                   onPressed: _selectedDates.isEmpty ? null : _bulkUnapprove,
                   icon: const Icon(Icons.lock_open_outlined, size: 16), label: Text(s.bulkUnapprove),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.warning,
-                      side: const BorderSide(color: AppTheme.warning),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.warning, side: const BorderSide(color: AppTheme.warning)),
                 ),
               ],
               const SizedBox(width: 8),
@@ -893,19 +884,14 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                   onPressed: _saveAllEditRows,
                   icon: const Icon(Icons.check, size: 16),
                   label: Text(AppLocalizations.of(context).save),
-                  style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: FilledButton.styleFrom(backgroundColor: AppTheme.secondary),
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
                   onPressed: () => _cancelEditRow(),
                   icon: const Icon(Icons.close, size: 16),
                   label: Text(AppLocalizations.of(context).cancel),
-                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.error,
-                      side: const BorderSide(color: AppTheme.error),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 12)),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.error, side: const BorderSide(color: AppTheme.error)),
                 ),
               ],
             ]),
@@ -1022,7 +1008,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('${row.date.day}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
             color: dayColor ?? (isToday ? AppTheme.primary : AppTheme.textPrimary))),
-        Text(weekdayShort(context, row.date.weekday), style: TextStyle(fontSize: 10,
+        Text(weekdayShort(context, row.date.weekday), style: TextStyle(fontSize: 11,
             color: dayColor ?? AppTheme.textSecondary)),
       ]),
     );
@@ -1049,7 +1035,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('${first.date.day}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
             color: dayColor ?? (isToday ? AppTheme.primary : AppTheme.textPrimary))),
-        Text(weekdayShort(context, first.date.weekday), style: TextStyle(fontSize: 10,
+        Text(weekdayShort(context, first.date.weekday), style: TextStyle(fontSize: 11,
             color: dayColor ?? AppTheme.textSecondary)),
       ]),
     );
@@ -1090,7 +1076,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
               ]),
               if (showActual)
                 DayOffsetText('($displayVal)', dayOffset: displayOffset,
-                    style: TextStyle(fontSize: 9, color: AppTheme.textSecondary)),
+                    style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
             ])
           : Row(mainAxisSize: MainAxisSize.min, children: [
               DayOffsetText(displayVal, dayOffset: displayOffset,
@@ -1227,15 +1213,15 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(color: leaveNotApplied
                     ? AppTheme.textSecondary.withValues(alpha: 0.1)
-                    : const Color(0xFF4CAF50).withValues(alpha: 0.15)),
-                child: Text(row.leaveCode!, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600,
-                    color: leaveNotApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
+                    : AppTheme.secondary.withValues(alpha: 0.15)),
+                child: Text(row.leaveCode!, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
+                    color: leaveNotApplied ? AppTheme.textSecondary : AppTheme.secondary,
                     decoration: leaveNotApplied ? TextDecoration.lineThrough : null,
                     decorationColor: AppTheme.textSecondary), textAlign: TextAlign.center),
               ),
               if (row.leaveMode == 'HOUR_RANGE' && row.leaveFromTime != null && row.leaveToTime != null)
-                Text('${row.leaveFromTime}-${row.leaveToTime}', style: TextStyle(fontSize: 9,
-                    color: leaveNotApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
+                Text('${row.leaveFromTime}-${row.leaveToTime}', style: TextStyle(fontSize: 11,
+                    color: leaveNotApplied ? AppTheme.textSecondary : AppTheme.secondary,
                     decoration: leaveNotApplied ? TextDecoration.lineThrough : null)),
             ])
           : const SizedBox.shrink(),
@@ -1293,7 +1279,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
               if (row.shiftStart != null || row.shiftEnd != null) ...[
                 const SizedBox(height: 2),
                 Text(_formatShiftRange(row.shiftStart, row.shiftEnd),
-                    style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+                    style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
                     overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
               ],
             ]),
@@ -1352,8 +1338,8 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
     final chips = flags.map((f) {
       final (label, color) = switch (f) {
         'LATE_IN' => (s.lateIn, AppTheme.error), 'EARLY_OUT' => (s.earlyOut, AppTheme.warning),
-        'ON_TIME' => (s.onTime, AppTheme.secondary), 'OVERTIME' => (s.overtime, const Color(0xFFFF9800)),
-        'LEAVE' => (s.leave, const Color(0xFF607D8B)), _ => (f, AppTheme.textSecondary),
+        'ON_TIME' => (s.onTime, AppTheme.secondary), 'OVERTIME' => (s.overtime, AppTheme.warning),
+        'LEAVE' => (s.leave, AppTheme.textSecondary), _ => (f, AppTheme.textSecondary),
       };
       return Container(
         margin: const EdgeInsets.only(right: 4),
@@ -1361,7 +1347,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: color.withValues(alpha: 0.4), width: 0.8)),
-        child: Text(label, style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w600)),
+        child: Text(label, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
       );
     }).toList();
     return Container(

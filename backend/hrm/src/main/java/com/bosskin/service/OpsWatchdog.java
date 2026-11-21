@@ -5,10 +5,10 @@ import com.bosskin.repository.TimeclockDeviceRepository;
 import com.bosskin.service.notify.AlertService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.actuate.health.HealthComponent;
-import org.springframework.boot.actuate.health.HealthEndpoint;
-import org.springframework.boot.actuate.health.Status;
-import org.springframework.boot.actuate.health.CompositeHealth;
+import org.springframework.boot.health.actuate.endpoint.HealthDescriptor;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
+import org.springframework.boot.health.contributor.Status;
+import org.springframework.boot.health.actuate.endpoint.CompositeHealthDescriptor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,9 +65,9 @@ public class OpsWatchdog {
         boolean up;
         String failing = "";
         try {
-            HealthComponent h = health.health();
+            HealthDescriptor h = health.health();
             up = Status.UP.equals(h.getStatus());
-            if (!up && h instanceof CompositeHealth c) {
+            if (!up && h instanceof CompositeHealthDescriptor c) {
                 failing = c.getComponents().entrySet().stream()
                     .filter(e -> !Status.UP.equals(e.getValue().getStatus()))
                     .map(e -> e.getKey() + "=" + e.getValue().getStatus().getCode())

@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class FormulaValidationService {
 
     private final FormulaEngine formulaEngine;
-    private final TimeBandService timeBandService;
+    private final SalaryGradeBandService gradeBandService;
     private final KpiService kpiService;
     private final PieceVariableService pieceVariableService;
     private final FormulaVariableRepository variableRepo;
@@ -64,7 +64,7 @@ public class FormulaValidationService {
         Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
         baseForPrivate.addAll(extraNames);
         baseForPrivate.addAll(globalVars(companyId).keySet());
-        baseForPrivate.addAll(timeBandService.variableNames(companyId));
+        baseForPrivate.addAll(gradeBandService.variableNames(companyId));
         baseForPrivate.addAll(kpiService.variableNames(companyId));
         baseForPrivate.addAll(pieceVariableService.names(companyId));
 
@@ -91,7 +91,7 @@ public class FormulaValidationService {
     @Transactional(readOnly = true)
     public List<String> validateGlobalVariables(Long companyId, Map<String, String> allVars) {
         Set<String> allowed = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
-        allowed.addAll(timeBandService.variableNames(companyId));
+        allowed.addAll(gradeBandService.variableNames(companyId));
         allowed.addAll(kpiService.variableNames(companyId));
         allowed.addAll(pieceVariableService.names(companyId));
         allowed.addAll(allVars.keySet());

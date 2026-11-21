@@ -8,9 +8,9 @@ import com.bosskin.entity.WorkflowTemplate;
 import com.bosskin.repository.RoleRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.repository.WorkflowTemplateRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -51,7 +51,7 @@ public class WorkflowTemplateService {
         if (json == null || json.isBlank()) return List.of();
         try {
             return mapper.readValue(json, new TypeReference<List<Long>>() {});
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return List.of();
         }
     }
@@ -149,9 +149,9 @@ public class WorkflowTemplateService {
         Map<Long, String> roleNames = new java.util.HashMap<>();
         roleRepository.findByCompanyId(user.getCompanyId()).forEach(r -> roleNames.put(r.getId(), r.getName()));
         try {
-            com.fasterxml.jackson.databind.node.ArrayNode steps = mapper.createArrayNode();
+            tools.jackson.databind.node.ArrayNode steps = mapper.createArrayNode();
             for (WorkflowDTO.StepDef sd : t.getSteps()) {
-                com.fasterxml.jackson.databind.node.ObjectNode n = mapper.valueToTree(sd);
+                tools.jackson.databind.node.ObjectNode n = mapper.valueToTree(sd);
                 n.remove("targetName");
                 if (sd.getRoleId() != null) { n.remove("roleId"); n.put("roleName", roleNames.getOrDefault(sd.getRoleId(), "")); }
                 if (sd.getUserId() != null) {
@@ -162,7 +162,7 @@ public class WorkflowTemplateService {
             }
             return new String[] {mapper.writeValueAsString(t.getFields()), mapper.writeValueAsString(steps),
                 names(t.getSubmitRoleIds(), roleNames), names(t.getViewRoleIds(), roleNames)};
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return new String[] {"", "", "", ""};
         }
     }
@@ -189,23 +189,23 @@ public class WorkflowTemplateService {
             req.setName(nm);
             req.setDescription(description == null || description.isBlank() ? (cur == null ? null : cur.getDescription()) : description);
             req.setActive(active != null ? active : cur == null || cur.isActive());
-            com.fasterxml.jackson.databind.ObjectMapper lenient = mapper.copy()
-                .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            tools.jackson.databind.ObjectMapper lenient = mapper.rebuild()
+                .configure(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build();
             boolean hasFields = fieldsJson != null && !fieldsJson.isBlank(), hasSteps = stepsJson != null && !stepsJson.isBlank();
             if ((!hasFields || !hasSteps) && cur == null) throw bad("error.workflow.import_incomplete");
             req.setFields(hasFields ? lenient.readValue(fieldsJson, new TypeReference<List<WorkflowDTO.FieldDef>>() {})
                 : lenient.readValue(cur.getFieldsJson(), new TypeReference<List<WorkflowDTO.FieldDef>>() {}));
             if (hasSteps) {
-                com.fasterxml.jackson.databind.JsonNode arr = lenient.readTree(stepsJson);
-                for (com.fasterxml.jackson.databind.JsonNode n : arr) {
-                    if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
+                tools.jackson.databind.JsonNode arr = lenient.readTree(stepsJson);
+                for (tools.jackson.databind.JsonNode n : arr) {
+                    if (n instanceof tools.jackson.databind.node.ObjectNode o) {
                         if (o.hasNonNull("roleName")) {
-                            Long rid = roleRepository.findByCompanyIdAndName(companyId, o.get("roleName").asText()).map(Role::getId)
+                            Long rid = roleRepository.findByCompanyIdAndName(companyId, o.get("roleName").asString()).map(Role::getId)
                                 .orElseThrow(() -> bad("error.workflow.role_invalid"));
                             o.put("roleId", rid);
                         }
                         if (o.hasNonNull("userEmail")) {
-                            Long uid = userRepository.findByEmailAndCompanyId(o.get("userEmail").asText(), companyId).map(User::getId)
+                            Long uid = userRepository.findByEmailAndCompanyId(o.get("userEmail").asString(), companyId).map(User::getId)
                                 .orElseThrow(() -> bad("error.workflow.step_invalid"));
                             o.put("userId", uid);
                         }
@@ -234,7 +234,7 @@ public class WorkflowTemplateService {
             return new RowOutcome(null, "excel.col.workflowTemplate.fields", false);
         } catch (ResponseStatusException e) {
             return new RowOutcome(e.getReason(), null, false);
-        } catch (JsonProcessingException | IllegalArgumentException e) {
+        } catch (JacksonException | IllegalArgumentException e) {
             return new RowOutcome("error.workflow.import_json_invalid", null, false);
         }
     }
@@ -252,15 +252,15 @@ public class WorkflowTemplateService {
         try { return canon(mapper.readTree(j)); } catch (Exception e) { return j; }
     }
 
-    private static String canon(com.fasterxml.jackson.databind.JsonNode n) {
+    private static String canon(tools.jackson.databind.JsonNode n) {
         if (n == null || n.isNull()) return "null";
-        if (n.isNumber()) return new java.math.BigDecimal(n.asText()).stripTrailingZeros().toPlainString();
+        if (n.isNumber()) return new java.math.BigDecimal(n.asString()).stripTrailingZeros().toPlainString();
         if (n.isValueNode()) return n.toString();
         StringBuilder sb = new StringBuilder(n.isArray() ? "[" : "{");
         if (n.isArray()) { for (var c : n) sb.append(canon(c)).append(','); }
         else {
-            java.util.TreeMap<String, com.fasterxml.jackson.databind.JsonNode> sorted = new java.util.TreeMap<>();
-            n.fields().forEachRemaining(f -> { if (!f.getValue().isNull()) sorted.put(f.getKey(), f.getValue()); });
+            java.util.TreeMap<String, tools.jackson.databind.JsonNode> sorted = new java.util.TreeMap<>();
+            n.properties().forEach(f -> { if (!f.getValue().isNull()) sorted.put(f.getKey(), f.getValue()); });
             sorted.forEach((k, v) -> sb.append(k).append(':').append(canon(v)).append(','));
         }
         return sb.append(n.isArray() ? "]" : "}").toString();
@@ -419,17 +419,17 @@ public class WorkflowTemplateService {
 
     List<WorkflowDTO.FieldDef> fields(String j) {
         try { return mapper.readValue(j, new TypeReference<>() {}); }
-        catch (JsonProcessingException e) { throw new IllegalStateException(e); }
+        catch (JacksonException e) { throw new IllegalStateException(e); }
     }
 
     List<WorkflowDTO.StepDef> steps(String j) {
         try { return mapper.readValue(j, new TypeReference<>() {}); }
-        catch (JsonProcessingException e) { throw new IllegalStateException(e); }
+        catch (JacksonException e) { throw new IllegalStateException(e); }
     }
 
     String json(Object o) {
         try { return mapper.writeValueAsString(o); }
-        catch (JsonProcessingException e) { throw new IllegalStateException(e); }
+        catch (JacksonException e) { throw new IllegalStateException(e); }
     }
 
     private static ResponseStatusException bad(String key) {

@@ -63,8 +63,8 @@ class TrialRequestTest extends IntegrationTest {
 
         var upd = api.patch(sys, "/admin/trial-requests/" + saved.getId(), Map.of("status", "CONTACTED", "adminNote", "Đã gọi, hẹn demo"))
             .expectOk().body();
-        assertThat(upd.path("status").asText()).isEqualTo("CONTACTED");
-        assertThat(upd.path("handledBy").asText()).isEqualTo("sysadmin@test.local");
+        assertThat(upd.path("status").asString()).isEqualTo("CONTACTED");
+        assertThat(upd.path("handledBy").asString()).isEqualTo("sysadmin@test.local");
         assertThat(auditLogRepository.findAll()).anyMatch(a -> "TRIAL_REQUEST_UPDATE".equals(a.getAction())
             && String.valueOf(saved.getId()).equals(a.getEntityId()));
 

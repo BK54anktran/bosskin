@@ -1,4 +1,13 @@
 spring:
+  # API chấp nhận body thiếu trường kiểu nguyên thủy (lấy giá trị mặc định) và bỏ qua trường lạ.
+  # DTO đọc body bằng constructor rỗng + setter (nhiều DTO dùng setter để biết trường nào được gửi);
+  # tắt dò tên tham số để Jackson không chuyển sang constructor đủ tham số của Lombok.
+  jackson:
+    mapper:
+      detect-parameter-names: false
+    deserialization:
+      fail-on-null-for-primitives: false
+      fail-on-unknown-properties: false
   application:
     name: bosskin
 
@@ -18,7 +27,6 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
         default_batch_fetch_size: 20
         jdbc:

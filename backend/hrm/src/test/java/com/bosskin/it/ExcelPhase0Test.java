@@ -6,8 +6,9 @@ import com.bosskin.util.ExcelEntityDescriptor.RowWithCommand;
 import com.bosskin.util.ImportCommand;
 import com.bosskin.util.SheetImportResult;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ class ExcelPhase0Test extends IntegrationTest {
 
     private String key(com.bosskin.support.Fixture.TestCompany c, String type, String labelStartsWith) {
         JsonNode cols = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body().path(type).path("columns");
-        for (JsonNode col : cols) if (col.path("label").asText().startsWith(labelStartsWith)) return col.path("key").asText();
+        for (JsonNode col : cols) if (col.path("label").asString().startsWith(labelStartsWith)) return col.path("key").asString();
         throw new AssertionError("không có cột " + labelStartsWith);
     }
 
@@ -119,12 +120,15 @@ class ExcelPhase0Test extends IntegrationTest {
             Long.class, c.id, xCode, yCode)).as("chỉ một chiều được gán").isEqualTo(1L);
 
         // 4. File xuất có cột mã quản lý và giá trị
-        byte[] xlsx = api.download(c.adminToken, "/api/v1/employees/export", "vi");
+        byte[] xlsx = api.downloadPost(c.adminToken, "/api/v1/excel/export", Map.of("types", List.of("employee")), "vi");
         var fmt = new DataFormatter();
         try (var wb = new XSSFWorkbook(new ByteArrayInputStream(xlsx))) {
-            var sh = wb.getSheetAt(0);
+            Sheet sh = null;
             int col = -1;
-            for (var cell : sh.getRow(0)) if (fmt.formatCellValue(cell).startsWith("Mã quản lý trực tiếp")) col = cell.getColumnIndex();
+            for (Sheet s : wb) {
+                for (var cell : s.getRow(0)) if (fmt.formatCellValue(cell).startsWith("Mã quản lý trực tiếp")) { sh = s; col = cell.getColumnIndex(); }
+            }
+            assertThat(sh).as("sheet nhân viên có cột mã quản lý").isNotNull();
             assertThat(col).as("có cột mã quản lý").isGreaterThanOrEqualTo(0);
             boolean found = false;
             for (int r = 1; r <= sh.getLastRowNum(); r++)

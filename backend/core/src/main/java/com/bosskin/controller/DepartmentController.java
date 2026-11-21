@@ -1,18 +1,11 @@
 package com.bosskin.controller;
 
 import com.bosskin.dto.DepartmentDTO;
-import com.bosskin.dto.PositionDTO;
 import com.bosskin.entity.User;
 import com.bosskin.service.DepartmentService;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.PositionExcelService;
-import com.bosskin.util.ExcelColumn;
-import com.bosskin.util.ExcelI18n;
-import com.bosskin.util.ExcelSheet;
-import com.bosskin.util.ExcelUtils;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 @RestController
@@ -30,126 +22,11 @@ public class DepartmentController {
 
     private final DepartmentService    departmentService;
     private final DeptScopeService     deptScopeService;
-    private final PositionExcelService positionExcelService;
-    private final ExcelI18n            excelI18n;
-    private final com.bosskin.core.DepartmentExtension extension;
 
     @GetMapping
     public ResponseEntity<List<DepartmentDTO.Response>> getTree(@AuthenticationPrincipal User user) {
         requirePermission(user, "DEPARTMENT_VIEW");
         return ResponseEntity.ok(departmentService.getTree(user.getCompany().getId(), user.getId()));
-    }
-
-    // ── Department import columns ─────────────────────────────────────────────
-    private static final List<ExcelColumn<DepartmentDTO.ImportRow>> IMPORT_HEAD = List.of(
-            ExcelColumn.ofI18n("excel.col.department.code",          r -> r.getCode(),                (r, v) -> r.setCode(v)),
-            ExcelColumn.ofI18n("excel.col.department.name",          r -> r.getName(),                (r, v) -> r.setName(v)),
-            ExcelColumn.ofI18n("excel.col.department.parentCode",    r -> r.getParentCode(),          (r, v) -> r.setParentCode(v)),
-            ExcelColumn.ofI18n("excel.col.department.description",   r -> r.getDescription(),         (r, v) -> r.setDescription(v))
-    );
-    private static final List<ExcelColumn<DepartmentDTO.ImportRow>> IMPORT_TAIL = List.of(
-            ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", r -> null),
-            ExcelColumn.ofI18n("excel.col.department.delete",        r -> r.getDelete(),              (r, v) -> r.setDelete(v))
-    );
-
-    /** Cột nhập: cột lõi + cột bổ sung của module (cùng vị trí như trước khi tách) + số thành viên + cột xoá. */
-    private List<ExcelColumn<DepartmentDTO.ImportRow>> importColumns() {
-        List<ExcelColumn<DepartmentDTO.ImportRow>> all = new java.util.ArrayList<>(IMPORT_HEAD);
-        all.addAll(extension.importColumns());
-        all.addAll(IMPORT_TAIL);
-        return all;
-    }
-
-    // ── Department export columns ─────────────────────────────────────────────
-    private static final List<ExcelColumn<DepartmentDTO.FlatItem>> DEPT_HEAD = List.of(
-            ExcelColumn.readOnlyI18n("excel.col.department.code",          DepartmentDTO.FlatItem::getCode),
-            ExcelColumn.readOnlyI18n("excel.col.department.name",          DepartmentDTO.FlatItem::getName),
-            ExcelColumn.readOnlyI18n("excel.col.department.parentCode",    r -> r.getParentCode() == null ? "" : r.getParentCode()),
-            ExcelColumn.readOnlyI18n("excel.col.department.description",   r -> r.getDescription() == null ? "" : r.getDescription())
-    );
-    private static final List<ExcelColumn<DepartmentDTO.FlatItem>> DEPT_TAIL = List.of(
-            ExcelColumn.readOnlyI18n("excel.col.department.employeeCount", DepartmentDTO.FlatItem::getEmployeeCount),
-            ExcelColumn.readOnlyI18n("excel.col.department.delete",        r -> "")
-    );
-
-    private List<ExcelColumn<DepartmentDTO.FlatItem>> deptColumns() {
-        List<ExcelColumn<DepartmentDTO.FlatItem>> all = new java.util.ArrayList<>(DEPT_HEAD);
-        all.addAll(extension.exportColumns());
-        all.addAll(DEPT_TAIL);
-        return all;
-    }
-
-    // ── Position export columns ───────────────────────────────────────────────
-    private static final List<ExcelColumn<PositionDTO.FlatItem>> POS_COLUMNS = List.of(
-            ExcelColumn.readOnlyI18n("excel.col.position.code",           PositionDTO.FlatItem::getCode),
-            ExcelColumn.readOnlyI18n("excel.col.position.name",           PositionDTO.FlatItem::getName),
-            ExcelColumn.readOnlyI18n("excel.col.position.departmentCode", PositionDTO.FlatItem::getDepartmentCode),
-            ExcelColumn.readOnlyI18n("excel.col.position.departmentName", PositionDTO.FlatItem::getDepartmentName),
-            ExcelColumn.readOnlyI18n("excel.col.position.description",    r -> r.getDescription() == null ? "" : r.getDescription()),
-            ExcelColumn.readOnlyI18n("excel.col.position.employeeCount",  PositionDTO.FlatItem::getEmployeeCount),
-            ExcelColumn.readOnlyI18n("excel.col.position.delete",         r -> "")
-    );
-
-    // ── Position import columns ───────────────────────────────────────────────
-    private static final List<ExcelColumn<PositionDTO.ImportRow>> POS_IMPORT_COLUMNS = List.of(
-            ExcelColumn.ofI18n("excel.col.position.code",           r -> r.getCode(),           (r, v) -> r.setCode(v)),
-            ExcelColumn.ofI18n("excel.col.position.name",           r -> r.getName(),           (r, v) -> r.setName(v)),
-            ExcelColumn.ofI18n("excel.col.position.departmentCode", r -> r.getDepartmentCode(), (r, v) -> r.setDepartmentCode(v)),
-            ExcelColumn.readOnlyI18n("excel.col.position.departmentName", r -> null),
-            ExcelColumn.ofI18n("excel.col.position.description",    r -> r.getDescription(),    (r, v) -> r.setDescription(v)),
-            ExcelColumn.readOnlyI18n("excel.col.position.employeeCount", r -> null),
-            ExcelColumn.ofI18n("excel.col.position.delete",         r -> r.getDelete(),         (r, v) -> r.setDelete(v))
-    );
-
-    @GetMapping("/export")
-    public ResponseEntity<byte[]> export(@AuthenticationPrincipal User user) {
-        requirePermission(user, "DEPARTMENT_VIEW");
-        Locale locale = LocaleContextHolder.getLocale();
-        List<DepartmentDTO.FlatItem> deptRows = departmentService.getFlat(
-                user.getCompany().getId(), user.getId(), "DEPARTMENT_VIEW");
-        List<PositionDTO.FlatItem> posRows = positionExcelService.getFlat(user.getCompany().getId());
-        return ExcelUtils.exportSheets("excel.file.department", List.of(
-                ExcelSheet.ofI18n("excel.sheet.department.list", deptColumns(), deptRows),
-                ExcelSheet.ofI18n("excel.sheet.position.list",   POS_COLUMNS,  posRows)
-        ), excelI18n, locale);
-    }
-
-    @PostMapping("/positions/preview-import")
-    public ResponseEntity<List<PositionDTO.ImportDiff>> previewImportPositions(
-            @AuthenticationPrincipal User user,
-            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
-        requirePermission(user, "DEPARTMENT_MANAGE");
-        List<PositionDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 1, POS_IMPORT_COLUMNS, PositionDTO.ImportRow::new, excelI18n);
-        return ResponseEntity.ok(positionExcelService.previewImport(user.getCompany().getId(), rows));
-    }
-
-    @PostMapping("/positions/import")
-    public ResponseEntity<Void> importPositions(
-            @AuthenticationPrincipal User user,
-            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
-        requirePermission(user, "DEPARTMENT_MANAGE");
-        List<PositionDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 1, POS_IMPORT_COLUMNS, PositionDTO.ImportRow::new, excelI18n);
-        positionExcelService.importFromExcel(user.getCompany().getId(), rows);
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/preview-import")
-    public ResponseEntity<List<DepartmentDTO.ImportDiff>> previewImport(
-            @AuthenticationPrincipal User user,
-            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
-        requirePermission(user, "DEPARTMENT_MANAGE");
-        List<DepartmentDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 0, importColumns(), DepartmentDTO.ImportRow::new, excelI18n);
-        return ResponseEntity.ok(departmentService.previewImport(user.getCompany().getId(), user.getId(), rows));
-    }
-
-    @PostMapping("/import")
-    public ResponseEntity<Void> importExcel(
-            @AuthenticationPrincipal User user,
-            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
-        requirePermission(user, "DEPARTMENT_MANAGE");
-        List<DepartmentDTO.ImportRow> rows = ExcelUtils.importRowsByHeader(file, 0, importColumns(), DepartmentDTO.ImportRow::new, excelI18n);
-        departmentService.importFromExcel(user.getCompany().getId(), user.getId(), rows);
-        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/flat")

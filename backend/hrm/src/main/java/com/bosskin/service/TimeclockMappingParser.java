@@ -1,14 +1,15 @@
 package com.bosskin.service;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockMapping;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
@@ -42,7 +43,7 @@ public final class TimeclockMappingParser {
 
     private static final Pattern CODE = Pattern.compile("^[A-Za-z0-9._-]{1,32}$");
     private static final Pattern DIGITS = Pattern.compile("^\\d{1,4}$");
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = AppJson.MAPPER;
     private static final int MAX_PATH_LEN = 100;
     private static final int MAX_PATTERN_LEN = 60;
 
@@ -356,7 +357,7 @@ public final class TimeclockMappingParser {
         JsonNode root;
         try {
             root = JSON.readTree(body == null ? "" : body);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.body_invalid");
         }
         return parseTree(m, root, headers, company, maxRows, stats);
@@ -435,12 +436,12 @@ public final class TimeclockMappingParser {
                         String text = texts.pop().toString().trim();
                         String name = names.pop();
                         JsonNode value;
-                        if (o.isEmpty()) value = TextNode.valueOf(text);
+                        if (o.isEmpty()) value = StringNode.valueOf(text);
                         else { if (!text.isEmpty()) o.put("#text", text); value = o; }
                         ObjectNode parent = stack.isEmpty() ? result : stack.peek();
                         JsonNode existing = parent.get(name);
                         if (existing == null) parent.set(name, value);
-                        else if (existing.isArray()) ((com.fasterxml.jackson.databind.node.ArrayNode) existing).add(value);
+                        else if (existing.isArray()) ((tools.jackson.databind.node.ArrayNode) existing).add(value);
                         else parent.set(name, JSON.createArrayNode().add(existing).add(value));
                     }
                     default -> { /* chú thích, lệnh xử lý: bỏ qua */ }
@@ -530,7 +531,7 @@ public final class TimeclockMappingParser {
     public static String jsonText(String body, String dotted) {
         try {
             return text(walk(JSON.readTree(body == null ? "" : body), dotted));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return null;
         }
     }
@@ -546,8 +547,8 @@ public final class TimeclockMappingParser {
     }
 
     private static String text(JsonNode n) {
-        if (n == null || n.isNull() || n.isMissingNode() || n.isContainerNode()) return null;
-        return n.asText();
+        if (n == null || n.isNull() || n.isMissingNode() || n.isContainer()) return null;
+        return n.asString();
     }
 
     // ── Dòng văn bản ───────────────────────────────────────────────────
