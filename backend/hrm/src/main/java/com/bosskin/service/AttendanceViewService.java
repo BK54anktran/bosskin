@@ -52,6 +52,7 @@ public class AttendanceViewService {
     private final DeptScopeService deptScopeService;
     private final com.bosskin.service.EmployeeService employeeService;
     private final AttendanceExcelService attendanceExcelService;
+    private final AttendanceTimesheetExporter exporter;
     private final AttendanceCalculationService calc;
     private final com.bosskin.service.WorkCalendarService workCalendarService;
     private final com.bosskin.service.TimesheetPrinter timesheetPrinter;
@@ -728,7 +729,7 @@ public class AttendanceViewService {
         var employee = requireViewableEmployee(user, employeeId, "error.permission.denied");
         var company = employee.getCompany();
         List<AttendanceDTO.TimesheetRow> rows = visibleTimesheetRows(employee, from, to);
-        return attendanceExcelService.exportTimesheetRange(
+        return exporter.exportTimesheetRange(
             user.getCompany().getId(), user.getId(),
             employee.getFullName(), employee.getEmployeeCode(), from, to, rows,
             com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(), LocaleContextHolder.getLocale());
@@ -737,7 +738,7 @@ public class AttendanceViewService {
     public ResponseEntity<byte[]> exportDayView(User user, LocalDate date, Long departmentId) {
         Company company = access.getSelfCompany(user);
         List<AttendanceDTO.DayViewRow> rows = getDayView(user, date, departmentId);
-        return attendanceExcelService.exportDayView(user.getCompany().getId(), user.getId(), date, rows,
+        return exporter.exportDayView(user.getCompany().getId(), user.getId(), date, rows,
             com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
             LocaleContextHolder.getLocale());
     }
