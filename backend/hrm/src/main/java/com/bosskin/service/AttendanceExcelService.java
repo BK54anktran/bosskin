@@ -906,15 +906,8 @@ public class AttendanceExcelService {
 
     // ── Preview Import ──────────────────────────────────────────────────────
 
-    public record ApproveTask(Long attendanceId, boolean approve) {}
-
-    private final ThreadLocal<List<ApproveTask>> approveTaskHolder = ThreadLocal.withInitial(ArrayList::new);
-
-    public List<ApproveTask> getLastImportApproveTasks() {
-        List<ApproveTask> tasks = new ArrayList<>(approveTaskHolder.get());
-        approveTaskHolder.remove();
-        return tasks;
-    }
+    /** Kết quả nhập bảng công: số liệu + danh sách dòng công cần duyệt tiếp (người gọi duyệt từng dòng trong giao dịch riêng). */
+    public record TimesheetImportResult(Map<String, Integer> counts, List<Long> approveAttendanceIds) {}
 
     @Data @Builder
     public static class AttendanceDiff {
@@ -1548,9 +1541,9 @@ public class AttendanceExcelService {
     }
 
     @Transactional
-    public Map<String, Integer> importTimesheet(Long companyId, Long userId, MultipartFile file, TimesheetSource source) {
+    public TimesheetImportResult importTimesheet(Long companyId, Long userId, MultipartFile file, TimesheetSource source) {
         List<TimesheetImportRow> rows = readTimesheetSheet(file);
-        if (rows.isEmpty()) return Map.of("created", 0, "updated", 0, "deleted", 0, "skipped", 0);
+        if (rows.isEmpty()) return new TimesheetImportResult(Map.of("created", 0, "updated", 0, "deleted", 0, "skipped", 0), List.of());
 
         Set<Long> scopeIds = deptScopeService.resolvedScopes(userId, "ATTENDANCE_VIEW");
         Map<String, com.bosskin.entity.Employee> empMap = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
@@ -1578,8 +1571,7 @@ public class AttendanceExcelService {
                 .add(sa.getWorkDate());
         }
 
-        List<ApproveTask> approveTasks = new ArrayList<>();
-        approveTaskHolder.set(approveTasks);
+        List<Long> approveIds = new ArrayList<>();
 
         int created = 0, updated = 0, deleted = 0, skipped = 0;
         // toSave: entities to batch-persist; approveFlags[i] = shouldApprove for toSave[i]
@@ -1642,14 +1634,14 @@ public class AttendanceExcelService {
         List<Attendance> saved = attendanceRepo.saveAll(toSave);
         for (int i = 0; i < saved.size(); i++) {
             if (Boolean.TRUE.equals(approveFlags.get(i))) {
-                approveTasks.add(new ApproveTask(saved.get(i).getId(), true));
+                approveIds.add(saved.get(i).getId());
             }
         }
         Map<String, Integer> result = Map.of("created", created, "updated", updated, "deleted", deleted, "skipped", skipped);
         historyHelper.save(companyId, userId, HistoryType.IMPORT, "attendance",
                 "timesheet-import.xlsx", file.isEmpty() ? new byte[0] : readBytes(file),
                 created + updated, 0, skipped);
-        return result;
+        return new TimesheetImportResult(result, approveIds);
     }
 
     /** Bản ghi chưa gắn ca mà ngày đó nhân viên có đúng một ca → dùng ca đó để chọn ngày cho giờ sửa tay. */
