@@ -101,6 +101,21 @@ public class Api {
     }
 
     /** Như {@link #download} nhưng gọi POST (vd. xuất mật khẩu tạm). */
+    /** POST JSON rồi tải file (vd. {@code /excel/export} với {"types":[...]}), đầu cột theo ngôn ngữ {@code lang}. */
+    public byte[] downloadPost(String token, String url, Object body, String lang) {
+        try {
+            MockHttpServletRequestBuilder req = request(HttpMethod.POST, url);
+            if (token != null) req.header("Authorization", "Bearer " + token);
+            if (lang != null) req.header("Accept-Language", lang);
+            if (body != null) req.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(body));
+            MockHttpServletResponse r = mvc.perform(req).andReturn().getResponse();
+            if (r.getStatus() != 200) throw new IllegalStateException("POST " + url + " → " + r.getStatus() + " " + r.getContentAsString());
+            return r.getContentAsByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("DOWNLOAD " + url + " lỗi: " + e.getMessage(), e);
+        }
+    }
+
     public byte[] downloadPost(String token, String url) {
         try {
             MockHttpServletRequestBuilder req = request(HttpMethod.POST, url);
@@ -110,6 +125,20 @@ public class Api {
             return r.getContentAsByteArray();
         } catch (Exception e) {
             throw new IllegalStateException("DOWNLOAD " + url + " lỗi: " + e.getMessage(), e);
+        }
+    }
+
+    /** Gửi file multipart (field "file") rồi lấy phản hồi dạng byte (vd. file kết quả của {@code /excel/import}). */
+    public byte[] downloadMultipart(String token, String url, String filename, byte[] content) {
+        try {
+            var req = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart(url)
+                .file(new org.springframework.mock.web.MockMultipartFile("file", filename, "application/octet-stream", content));
+            if (token != null) req.header("Authorization", "Bearer " + token);
+            MockHttpServletResponse r = mvc.perform(req).andReturn().getResponse();
+            if (r.getStatus() != 200) throw new IllegalStateException("POST " + url + " → " + r.getStatus() + " " + r.getContentAsString());
+            return r.getContentAsByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("UPLOAD " + url + " lỗi: " + e.getMessage(), e);
         }
     }
 

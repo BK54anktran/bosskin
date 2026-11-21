@@ -1,7 +1,6 @@
 package com.bosskin.core;
 
 import com.bosskin.dto.DepartmentDTO;
-import com.bosskin.util.ExcelColumn;
 
 import java.util.Collection;
 import java.util.List;
@@ -22,12 +21,6 @@ public interface DepartmentExtension {
 
     /** Áp phần bổ sung của yêu cầu tạo / sửa (phần thân yêu cầu lõi không nhận biết) lên phòng ban đã có id. Ném {@code ResponseStatusException} nếu không hợp lệ. */
     void applyRequest(Long departmentId, Map<String, Object> request, boolean create);
-
-    /** Cột Excel nhập bổ sung (chèn sau cột mô tả); ô lưu ở {@link DepartmentDTO.ImportRow#getExtras()}. */
-    List<ExcelColumn<DepartmentDTO.ImportRow>> importColumns();
-
-    /** Cột Excel xuất bổ sung (cùng vị trí, cùng thứ tự với {@link #importColumns()}). */
-    List<ExcelColumn<DepartmentDTO.FlatItem>> exportColumns();
 
     /**
      * Xem trước một dòng nhập.
