@@ -14,6 +14,8 @@ COPY . .
 RUN find . -type f -not -path './target/*' | sort | xargs sha256sum | sha256sum | cut -c1-64 > /stamp
 
 FROM eclipse-temurin:17-jre-alpine
+# Vá gói hệ điều hành (Trivy 21/11/2026): cập nhật toàn bộ gói alpine lên bản vá mới nhất của ảnh nền
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY --from=ctx /stamp /app/build-stamp
 ARG JAR_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/api-latest/bosskin-api.jar

@@ -16,6 +16,8 @@ COPY app/pom.xml ./app/pom.xml
 RUN mvn -B clean package -DskipTests -q || (echo "build lỗi, thử lại một lần" && mvn -B clean package -DskipTests -q)
 
 FROM eclipse-temurin:17-jre-alpine
+# Vá gói hệ điều hành (Trivy 21/11/2026): cập nhật toàn bộ gói alpine lên bản vá mới nhất của ảnh nền
+RUN apk upgrade --no-cache
 WORKDIR /app
 # Chạy bằng user thường; thư mục dữ liệu cho tài liệu nhân sự (DOCUMENTS_STORAGE=local) và cache ô bản đồ
 RUN addgroup -S app && adduser -S app -G app && mkdir -p /data/documents /data/map-tiles && chown -R app:app /data
