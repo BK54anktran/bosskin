@@ -3,6 +3,7 @@ package com.bosskin.controller;
 import com.bosskin.dto.ContractDTO;
 import com.bosskin.entity.User;
 import com.bosskin.service.ContractService;
+import com.bosskin.service.ContractImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelSheet;
@@ -51,6 +52,7 @@ import java.util.Map;
 public class ContractController {
 
     private final ContractService service;
+    private final ContractImportService imports;
     private final com.bosskin.service.ContractPdfService pdfService;
     private final ExcelI18n excelI18n;
 
@@ -125,7 +127,7 @@ public class ContractController {
         List<ContractDTO.Response> rows = service.list(user.getCompanyId(), user.getId(), null);
         return ExcelUtils.exportSheets("excel.file.contract", List.of(
                 ExcelSheet.ofI18n("excel.sheet.contract", EXPORT_COLUMNS, rows),
-                ExcelSheet.ofI18n("excel.sheet.contractAllowance", ALLOWANCE_EXPORT_COLUMNS, service.allowanceRows(rows))),
+                ExcelSheet.ofI18n("excel.sheet.contractAllowance", ALLOWANCE_EXPORT_COLUMNS, imports.allowanceRows(rows))),
             excelI18n, LocaleContextHolder.getLocale());
     }
 
@@ -146,7 +148,7 @@ public class ContractController {
     public ResponseEntity<List<ContractDTO.ImportDiff>> previewImport(@AuthenticationPrincipal User user,
                                                                       @RequestParam("file") MultipartFile file) {
         requireEdit(user);
-        return ResponseEntity.ok(service.previewImport(user.getCompanyId(), user.getId(),
+        return ResponseEntity.ok(imports.previewImport(user.getCompanyId(), user.getId(),
             ExcelUtils.importRowsByHeader(file, 0, IMPORT_COLUMNS, ContractDTO.ImportRow::new, excelI18n),
             allowanceRows(file)));
     }
@@ -155,7 +157,7 @@ public class ContractController {
     public ResponseEntity<Map<String, Integer>> importExcel(@AuthenticationPrincipal User user,
                                                             @RequestParam("file") MultipartFile file) {
         requireEdit(user);
-        return ResponseEntity.ok(service.importFromExcel(user.getCompanyId(), user,
+        return ResponseEntity.ok(imports.importFromExcel(user.getCompanyId(), user,
             ExcelUtils.importRowsByHeader(file, 0, IMPORT_COLUMNS, ContractDTO.ImportRow::new, excelI18n),
             allowanceRows(file)));
     }
