@@ -133,17 +133,17 @@ class CheckInWithoutShiftTest extends IntegrationTest {
             .expectOk().body();
         boolean found = false;
         for (var row : rows) {
-            if (MON.toString().equals(row.path("date").asText()) && row.path("checkIn").asText("").endsWith("T09:00")) {
+            if (MON.toString().equals(row.path("date").asString()) && row.path("checkIn").asString("").endsWith("T09:00")) {
                 found = true;
                 assertThat(row.path("actualHours").asDouble()).as("giờ làm").isGreaterThan(0.0);
-                assertThat(row.path("status").asText()).isEqualTo("PRESENT");
+                assertThat(row.path("status").asString()).isEqualTo("PRESENT");
             }
         }
         assertThat(found).as("dòng công không ca có trên bảng công").isTrue();
 
         boolean inDay = false;
         for (var row : api.get(c.adminToken, "/api/v1/attendances/day-view?date=" + MON).expectOk().body()) {
-            if (row.path("employeeId").asLong() == e.id() && row.path("checkIn").asText("").endsWith("T09:00")) inDay = true;
+            if (row.path("employeeId").asLong() == e.id() && row.path("checkIn").asString("").endsWith("T09:00")) inDay = true;
         }
         assertThat(inDay).as("dòng công không ca có trên bảng công theo ngày").isTrue();
     }
@@ -201,7 +201,7 @@ class CheckInWithoutShiftTest extends IntegrationTest {
         var rows = api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + e.id() + "&year=2026&month=11").expectOk().body();
         double hours = -1;
         for (var row : rows) {
-            if (MON.toString().equals(row.path("date").asText()) && !row.path("checkIn").asText("").isEmpty()) {
+            if (MON.toString().equals(row.path("date").asString()) && !row.path("checkIn").asString("").isEmpty()) {
                 hours = row.path("actualHours").asDouble();
             }
         }
@@ -220,7 +220,7 @@ class CheckInWithoutShiftTest extends IntegrationTest {
         var rows = api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + e.id() + "&year=2026&month=11").expectOk().body();
         boolean found = false;
         for (var row : rows) {
-            if (MON.toString().equals(row.path("date").asText()) && !row.path("checkIn").asText("").isEmpty()) {
+            if (MON.toString().equals(row.path("date").asString()) && !row.path("checkIn").asString("").isEmpty()) {
                 found = true;
                 assertThat(row.path("actualHours").asDouble()).as("giờ làm").isEqualTo(0.0);
             }
@@ -270,7 +270,7 @@ class CheckInWithoutShiftTest extends IntegrationTest {
         int inMonth = 0;
         double hours = 0;
         for (var row : api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + e.id() + "&year=2026&month=11").expectOk().body()) {
-            if (MON.toString().equals(row.path("date").asText()) && row.hasNonNull("checkIn")) { inMonth++; hours += row.path("actualHours").asDouble(); }
+            if (MON.toString().equals(row.path("date").asString()) && row.hasNonNull("checkIn")) { inMonth++; hours += row.path("actualHours").asDouble(); }
         }
         assertThat(inMonth).isEqualTo(2);
         assertThat(hours).isEqualTo(7.0);

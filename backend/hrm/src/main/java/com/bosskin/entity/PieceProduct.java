@@ -3,13 +3,13 @@ package com.bosskin.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 /** Sản phẩm / công đoạn tính lương theo sản phẩm (V68). Mã không đổi — thành phần của tên biến công thức {@code PIECE_<MÃ>_QTY|PAY}. */
 @Entity
 @Table(name = "piece_products")
 @SQLDelete(sql = "UPDATE piece_products SET deleted = true WHERE id = ?")
-@Where(clause = "deleted = false")
+@SQLRestriction("deleted = false")
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class PieceProduct extends BaseEntity {
 

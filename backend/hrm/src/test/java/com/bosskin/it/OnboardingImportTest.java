@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OnboardingImportTest extends IntegrationTest {
 
     @Autowired org.springframework.test.web.servlet.MockMvc mvc;
-    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+    @Autowired tools.jackson.databind.ObjectMapper json;
     @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 10, 10, 9, 0);
@@ -145,7 +145,7 @@ class OnboardingImportTest extends IntegrationTest {
         changed.set(2, new SheetData("leave_grant", List.of(row("Mã NV (*)", c.code + "901", "Mã loại phép (*)", "PN",
             "Số ngày phép", "7", "Ngày cấp (*)", "01/11/2026", "Hiệu lực đến", "31/12/2026"))));
         byte[] file2 = buildFile(c, changed);
-        assertThat(preview(c, file2, "leave_grant").get(0).path("summary").asText())
+        assertThat(preview(c, file2, "leave_grant").get(0).path("summary").asString())
             .isEqualTo("excel.col.leaveGrant.grantDays:5→7");
         importSummary(c, file2);
         assertThat(count(grants, empId)).isEqualTo(1);
@@ -166,10 +166,10 @@ class OnboardingImportTest extends IntegrationTest {
             row("Mã NV (*)", "NV905", "Họ và tên (*)", "Sai Mã", "Email (*)", c.email("nv905"), "Phòng ban", "KT"),
             row("Mã NV (*)", c.code + "906", "Họ và tên (*)", "Sai Đuôi", "Email (*)", "nv906@khac.test", "Phòng ban", "KT")))));
         List<JsonNode> rows = preview(c, file, "employee");
-        assertThat(rows.get(0).path("error").asText()).isEqualTo("error.import.email_in_use|" + c.emp(0).email());
-        assertThat(rows.get(1).path("error").asText()).startsWith("error.import.department_missing|KHONGCO");
+        assertThat(rows.get(0).path("error").asString()).isEqualTo("error.import.email_in_use|" + c.emp(0).email());
+        assertThat(rows.get(1).path("error").asString()).startsWith("error.import.department_missing|KHONGCO");
         assertThat(rows.get(2).path("error").isNull()).isTrue();
-        assertThat(rows.get(3).path("error").asText()).isEqualTo("error.employee.code_prefix|" + c.code + "|NV905");
-        assertThat(rows.get(4).path("error").asText()).isEqualTo("error.email.domain_mismatch|" + c.code.toLowerCase() + ".test");
+        assertThat(rows.get(3).path("error").asString()).isEqualTo("error.employee.code_prefix|" + c.code + "|NV905");
+        assertThat(rows.get(4).path("error").asString()).isEqualTo("error.email.domain_mismatch|" + c.code.toLowerCase() + ".test");
     }
 }

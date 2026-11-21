@@ -40,7 +40,7 @@ public class TimeclockDTO {
         /** Còn thiếu bí mật để bật máy (suy ra từ dữ liệu): HTTP_PULL có kiểu xác thực mà chưa có mật khẩu / token, hoặc máy loại chung chưa có mã nhận dữ liệu. Máy tạo từ gói AI / Excel thường ở trạng thái này. */
         private boolean pendingSecret;
         /** Cấu hình riêng của driver (ZK_TCP, WEBSOCKET, MQTT…) — KHÔNG có bí mật; chỉ người quản lý mới thấy. */
-        private com.fasterxml.jackson.databind.JsonNode driverConfig;
+        private tools.jackson.databind.JsonNode driverConfig;
         /** Tên các bí mật đã lưu (vd. {@code commKey}) — không bao giờ trả giá trị. */
         private java.util.List<String> secretsSet;
         private Integer configVersion;
@@ -67,7 +67,7 @@ public class TimeclockDTO {
         /** Cách gọi vào máy; bắt buộc với máy HTTP_PULL. Trống khi sửa = giữ nguyên; mật khẩu trống = giữ mật khẩu cũ. */
         private TimeclockPull pull;
         /** Cấu hình của driver mới (ZK_TCP…): JSON object, không chứa bí mật. Trống khi sửa = giữ nguyên. */
-        private com.fasterxml.jackson.databind.JsonNode driverConfig;
+        private tools.jackson.databind.JsonNode driverConfig;
         /** Bí mật (vd. {@code commKey}): chỉ ghi. Thiếu khoá = giữ giá trị cũ; chuỗi rỗng = xoá. */
         private java.util.Map<String, String> secrets;
         /** Chỉ dùng khi tạo; không đổi được sau đó. */
@@ -225,7 +225,7 @@ public class TimeclockDTO {
         @NotBlank @Size(max = 20)
         private String vendor;
         private Long deviceId;
-        private com.fasterxml.jackson.databind.JsonNode driverConfig;
+        private tools.jackson.databind.JsonNode driverConfig;
         private java.util.Map<String, String> secrets;
         private TimeclockMapping mapping;
     }

@@ -1,12 +1,13 @@
 package com.bosskin.service;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.dto.TimeclockPull;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -37,7 +38,7 @@ public final class TimeclockConfigIo {
     /** Thay cho giá trị bí mật khi xuất; khi nhập lại nghĩa là "giữ giá trị đang lưu". */
     public static final String MARK = "********";
 
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
 
     /** Khoá được phép ở cấu hình cách đọc dữ liệu (phải khớp các trường của {@link TimeclockMapping}; có test đối chiếu). */
     public static final Set<String> MAPPING_KEYS = Set.of("format", "recordsPath", "codeField", "timeField", "dateField", "delimiter",
@@ -250,19 +251,19 @@ public final class TimeclockConfigIo {
     /** Cấu hình driver (đã lưu không chứa bí mật; vẫn che khoá có tên bí mật phòng khi dữ liệu cũ lẫn vào). */
     public static ObjectNode exportDriver(JsonNode d) {
         if (d == null || !d.isObject()) return null;
-        ObjectNode n = d.deepCopy();
+        ObjectNode n = (ObjectNode) d.deepCopy();
         List<String> names = new ArrayList<>();
-        n.fieldNames().forEachRemaining(names::add);
-        for (String k : names) if (SECRET_KEYS.contains(k.toLowerCase(Locale.ROOT)) && n.get(k).isTextual()) n.put(k, MARK);
+        names.addAll(n.propertyNames());
+        for (String k : names) if (SECRET_KEYS.contains(k.toLowerCase(Locale.ROOT)) && n.get(k).isString()) n.put(k, MARK);
         // Ô văn bản tự do (lệnh gửi của SOCKET, tin đăng ký của WebSocket) và header: che giá trị đăng nhập viết thẳng, giữ nguyên cấu trúc
         for (String f : DRIVER_TEXT_FIELDS) {
-            if (n.hasNonNull(f) && n.get(f).isTextual() && bodyHasSecret(n.get(f).asText())) n.put(f, maskBody(n.get(f).asText()));
+            if (n.hasNonNull(f) && n.get(f).isString() && bodyHasSecret(n.get(f).asString())) n.put(f, maskBody(n.get(f).asString()));
         }
         JsonNode h = n.get("headers");
         if (h != null && h.isObject()) {
             List<String> hn = new ArrayList<>();
-            h.fieldNames().forEachRemaining(hn::add);
-            for (String k : hn) if (sensitiveName(k) && secretLiteral(h.get(k).asText(""))) ((ObjectNode) h).put(k, MARK);
+            hn.addAll(h.propertyNames());
+            for (String k : hn) if (sensitiveName(k) && secretLiteral(h.get(k).asString(""))) ((ObjectNode) h).put(k, MARK);
         }
         return prune(n);
     }
@@ -273,16 +274,14 @@ public final class TimeclockConfigIo {
     /** Từ chối giá trị đăng nhập viết thẳng trong cấu hình driver gửi lên (gói AI / Excel): dùng {@code {username}} / {@code {password}} và nhập bí mật ở màn hình. {@link #MARK} thì hợp lệ. */
     public static void checkDriverLiterals(ObjectNode patch) {
         for (String f : DRIVER_TEXT_FIELDS) {
-            if (patch.hasNonNull(f) && bodyHasSecret(patch.get(f).asText())) {
+            if (patch.hasNonNull(f) && bodyHasSecret(patch.get(f).asString())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|driverConfig." + f);
             }
         }
         JsonNode h = patch.get("headers");
         if (h != null && h.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> it = h.fields();
-            while (it.hasNext()) {
-                var e = it.next();
-                String v = e.getValue().isNull() ? "" : e.getValue().asText("");
+            for (var e : h.properties()) {
+                String v = e.getValue().isNull() ? "" : e.getValue().asString("");
                 if (!MARK.equals(v) && sensitiveName(e.getKey()) && secretLiteral(v)) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|driverConfig.headers." + e.getKey());
                 }
@@ -293,21 +292,21 @@ public final class TimeclockConfigIo {
     /** Thay {@link #MARK} trong cấu hình driver đã gộp bằng giá trị trong bản đang lưu {@code current} (không có để giữ → 400). */
     public static void resolveDriverMarks(ObjectNode merged, ObjectNode current) {
         for (String f : DRIVER_TEXT_FIELDS) {
-            if (!merged.hasNonNull(f) || !merged.get(f).asText().contains(MARK)) continue;
-            String old = current != null && current.hasNonNull(f) ? current.get(f).asText() : null;
-            if (MARK.equals(merged.get(f).asText())) {
+            if (!merged.hasNonNull(f) || !merged.get(f).asString().contains(MARK)) continue;
+            String old = current != null && current.hasNonNull(f) ? current.get(f).asString() : null;
+            if (MARK.equals(merged.get(f).asString())) {
                 if (old == null) throw marker("driverConfig." + f);
                 merged.put(f, old);
             } else {
-                merged.put(f, restoreBody(merged.get(f).asText(), old, "driverConfig." + f));
+                merged.put(f, restoreBody(merged.get(f).asString(), old, "driverConfig." + f));
             }
         }
         JsonNode h = merged.get("headers");
         if (h != null && h.isObject()) {
             List<String> hn = new ArrayList<>();
-            h.fieldNames().forEachRemaining(hn::add);
+            hn.addAll(h.propertyNames());
             for (String k : hn) {
-                if (!MARK.equals(h.get(k).asText())) continue;
+                if (!MARK.equals(h.get(k).asString())) continue;
                 JsonNode old = current == null ? null : current.path("headers").get(k);
                 if (old == null || old.isNull()) throw marker("driverConfig.headers." + k);
                 ((ObjectNode) h).set(k, old);
@@ -320,23 +319,23 @@ public final class TimeclockConfigIo {
         if (headers != null && headers.isObject()) {
             ObjectNode h = (ObjectNode) headers;
             List<String> names = new ArrayList<>();
-            h.fieldNames().forEachRemaining(names::add);
+            names.addAll(h.propertyNames());
             for (String k : names) {
-                if (lockedHeaders.contains(k) && secretLiteral(h.get(k).asText(""))) h.put(k, MARK);
+                if (lockedHeaders.contains(k) && secretLiteral(h.get(k).asString(""))) h.put(k, MARK);
             }
         }
         JsonNode qp = n.get("queryParams");
         if (qp != null && qp.isObject()) {
             ObjectNode q = (ObjectNode) qp;
             List<String> names = new ArrayList<>();
-            q.fieldNames().forEachRemaining(names::add);
-            for (String k : names) if (lockedParams.contains(k) && secretLiteral(q.get(k).asText(""))) q.put(k, MARK);
+            names.addAll(q.propertyNames());
+            for (String k : names) if (lockedParams.contains(k) && secretLiteral(q.get(k).asString(""))) q.put(k, MARK);
         }
         for (String f : new String[]{"url", "loginUrl"}) {
-            if (n.hasNonNull(f)) n.put(f, redactUrl(n.get(f).asText()));
+            if (n.hasNonNull(f)) n.put(f, redactUrl(n.get(f).asString()));
         }
         for (String f : new String[]{"body", "loginBody"}) {
-            if (n.hasNonNull(f) && bodyHasSecret(n.get(f).asText())) n.put(f, maskBody(n.get(f).asText()));
+            if (n.hasNonNull(f) && bodyHasSecret(n.get(f).asString())) n.put(f, maskBody(n.get(f).asString()));
         }
     }
 
@@ -359,16 +358,16 @@ public final class TimeclockConfigIo {
 
     /** Bỏ trường null / mảng rỗng / đối tượng rỗng (đệ quy). */
     public static ObjectNode prune(ObjectNode n) {
-        Iterator<Map.Entry<String, JsonNode>> it = n.fields();
-        while (it.hasNext()) {
-            var e = it.next();
+        List<String> drop = new ArrayList<>();
+        for (var e : n.properties()) {
             JsonNode v = e.getValue();
-            if (v.isNull() || ((v.isObject() || v.isArray()) && v.isEmpty())) { it.remove(); continue; }
+            if (v.isNull() || ((v.isObject() || v.isArray()) && v.isEmpty())) { drop.add(e.getKey()); continue; }
             if (v.isObject()) {
                 prune((ObjectNode) v);
-                if (v.isEmpty()) it.remove();
+                if (v.isEmpty()) drop.add(e.getKey());
             }
         }
+        n.remove(drop);
         return n;
     }
 
@@ -381,7 +380,7 @@ public final class TimeclockConfigIo {
             JsonNode n = OM.readTree(cell);
             if (n == null || !n.isObject()) throw invalid(field);
             return (ObjectNode) n;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw invalid(field);
         }
     }
@@ -391,9 +390,7 @@ public final class TimeclockConfigIo {
      * khoá lạ báo lỗi (nếu không sẽ bị bỏ lặng lẽ). {@code allowed} = null thì không kiểm khoá lạ (cấu hình driver do từng driver kiểm).
      */
     public static void checkKeys(ObjectNode patch, String field, Set<String> allowed) {
-        Iterator<String> it = patch.fieldNames();
-        while (it.hasNext()) {
-            String k = it.next();
+        for (var k : patch.propertyNames()) {
             if (SECRET_KEYS.contains(k.toLowerCase(Locale.ROOT))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|" + field + "." + k);
             }
@@ -409,11 +406,11 @@ public final class TimeclockConfigIo {
      */
     public static void checkPullLiterals(ObjectNode patch, ObjectNode cur) {
         for (String f : new String[]{"url", "loginUrl"}) {
-            String p = patch.hasNonNull(f) ? urlSecretParam(patch.get(f).asText()) : null;
+            String p = patch.hasNonNull(f) ? urlSecretParam(patch.get(f).asString()) : null;
             if (p != null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f + "?" + p);
         }
         for (String f : new String[]{"body", "loginBody"}) {
-            if (patch.hasNonNull(f) && bodyHasSecret(patch.get(f).asText())) {
+            if (patch.hasNonNull(f) && bodyHasSecret(patch.get(f).asString())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.import_secret_not_allowed|pull." + f);
             }
         }
@@ -421,14 +418,14 @@ public final class TimeclockConfigIo {
 
     private static List<String> names(JsonNode obj, String key) {
         List<String> out = new ArrayList<>();
-        if (obj != null && obj.path(key).isObject()) obj.get(key).fieldNames().forEachRemaining(out::add);
+        if (obj != null && obj.path(key).isObject()) out.addAll(obj.get(key).propertyNames());
         return out;
     }
 
     private static List<String> strings(JsonNode arr) {
         if (arr == null || !arr.isArray()) return null;
         List<String> out = new ArrayList<>();
-        arr.forEach(x -> out.add(x.asText("")));
+        arr.forEach(x -> out.add(x.asString("")));
         return out;
     }
 
@@ -446,9 +443,7 @@ public final class TimeclockConfigIo {
         List<String> all = new ArrayList<>(curNames);
         JsonNode pm = patch.get(mapKey);
         if (pm != null && pm.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> it = pm.fields();
-            while (it.hasNext()) {
-                var e = it.next();
+            for (var e : pm.properties()) {
                 if (e.getValue().isNull()) { all.removeIf(x -> x.equalsIgnoreCase(e.getKey())); continue; }
                 if (!containsCI(all, e.getKey())) all.add(e.getKey());
             }
@@ -497,9 +492,7 @@ public final class TimeclockConfigIo {
     /** Gộp từng phần: khoá thiếu = giữ; {@code null} = bỏ khoá; đối tượng lồng nhau gộp tiếp (header gộp theo tên); mảng thay cả. Không sửa đầu vào. */
     public static ObjectNode merge(ObjectNode base, ObjectNode patch) {
         ObjectNode out = base == null ? OM.createObjectNode() : base.deepCopy();
-        Iterator<Map.Entry<String, JsonNode>> it = patch.fields();
-        while (it.hasNext()) {
-            var e = it.next();
+        for (var e : patch.properties()) {
             JsonNode v = e.getValue();
             if (v.isNull()) { out.remove(e.getKey()); continue; }
             JsonNode cur = out.get(e.getKey());
@@ -518,9 +511,9 @@ public final class TimeclockConfigIo {
         if (headers != null && headers.isObject()) {
             ObjectNode h = (ObjectNode) headers;
             List<String> names = new ArrayList<>();
-            h.fieldNames().forEachRemaining(names::add);
+            names.addAll(h.propertyNames());
             for (String k : names) {
-                if (!MARK.equals(h.get(k).asText())) continue;
+                if (!MARK.equals(h.get(k).asString())) continue;
                 JsonNode old = current == null ? null : current.path("headers").get(k);
                 if (old == null || old.isNull()) throw marker("pull.headers." + k);
                 h.set(k, old);
@@ -530,28 +523,28 @@ public final class TimeclockConfigIo {
         if (qp != null && qp.isObject()) {
             ObjectNode q = (ObjectNode) qp;
             List<String> names = new ArrayList<>();
-            q.fieldNames().forEachRemaining(names::add);
+            names.addAll(q.propertyNames());
             for (String k : names) {
-                if (!MARK.equals(q.get(k).asText())) continue;
+                if (!MARK.equals(q.get(k).asString())) continue;
                 JsonNode old = current == null ? null : current.path("queryParams").get(k);
                 if (old == null || old.isNull()) throw marker("pull.queryParams." + k);
                 q.set(k, old);
             }
         }
         for (String f : new String[]{"body", "loginBody"}) {
-            if (!merged.hasNonNull(f) || !merged.get(f).asText().contains(MARK)) continue;
-            String oldBody = current != null && current.hasNonNull(f) ? current.get(f).asText() : null;
-            if (MARK.equals(merged.get(f).asText())) { // dấu che cả thân (dạng cũ): giữ nguyên thân đang lưu
+            if (!merged.hasNonNull(f) || !merged.get(f).asString().contains(MARK)) continue;
+            String oldBody = current != null && current.hasNonNull(f) ? current.get(f).asString() : null;
+            if (MARK.equals(merged.get(f).asString())) { // dấu che cả thân (dạng cũ): giữ nguyên thân đang lưu
                 if (oldBody == null) throw marker("pull." + f);
                 merged.put(f, oldBody);
             } else {
-                merged.put(f, restoreBody(merged.get(f).asText(), oldBody, "pull." + f));
+                merged.put(f, restoreBody(merged.get(f).asString(), oldBody, "pull." + f));
             }
         }
         for (String f : new String[]{"url", "loginUrl"}) {
-            if (!merged.hasNonNull(f) || !merged.get(f).asText().contains(MARK)) continue;
-            String oldUrl = current != null && current.hasNonNull(f) ? current.get(f).asText() : "";
-            merged.put(f, restoreUrl(merged.get(f).asText(), oldUrl, "pull." + f));
+            if (!merged.hasNonNull(f) || !merged.get(f).asString().contains(MARK)) continue;
+            String oldUrl = current != null && current.hasNonNull(f) ? current.get(f).asString() : "";
+            merged.put(f, restoreUrl(merged.get(f).asString(), oldUrl, "pull." + f));
         }
     }
 
@@ -600,8 +593,8 @@ public final class TimeclockConfigIo {
     private static void diffInto(String path, JsonNode a, JsonNode b, List<String> out) {
         if (a.isObject() && b.isObject()) {
             Set<String> keys = new java.util.TreeSet<>();
-            a.fieldNames().forEachRemaining(keys::add);
-            b.fieldNames().forEachRemaining(keys::add);
+            keys.addAll(a.propertyNames());
+            keys.addAll(b.propertyNames());
             for (String k : keys) {
                 JsonNode x = a.get(k), y = b.get(k);
                 diffInto(path + "." + k, x == null ? OM.missingNode() : x, y == null ? OM.missingNode() : y, out);
@@ -614,7 +607,7 @@ public final class TimeclockConfigIo {
 
     private static String show(JsonNode n) {
         if (n == null || n.isMissingNode() || n.isNull()) return "";
-        String s = n.isTextual() ? n.asText() : n.toString();
+        String s = n.isString() ? n.asString() : n.toString();
         s = s.replace(',', ';').replace('\n', ' ');
         return s.length() > 80 ? s.substring(0, 77) + "…" : s;
     }

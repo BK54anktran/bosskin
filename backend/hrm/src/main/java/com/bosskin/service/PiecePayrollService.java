@@ -6,8 +6,8 @@ import com.bosskin.entity.*;
 import com.bosskin.repository.PieceEntryRepository;
 import com.bosskin.repository.PiecePriceRepository;
 import com.bosskin.repository.PieceProductRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -80,7 +80,7 @@ public class PiecePayrollService {
         }).toList());
         try {
             return new Result(r.vars(), mapper.writeValueAsString(snap));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

@@ -6,7 +6,7 @@ import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.service.PayrollService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
@@ -86,7 +86,7 @@ class DependentTest extends IntegrationTest {
 
         JsonNode list = api.get(c.adminToken, "/api/v1/dependents?employeeId=" + e.id()).expectOk().body();
         assertThat(list.size()).isEqualTo(3);
-        assertThat(list.get(0).path("deductionFrom").asText()).isEqualTo("2026-01-01");
+        assertThat(list.get(0).path("deductionFrom").asString()).isEqualTo("2026-01-01");
     }
 
     @Test
@@ -151,27 +151,27 @@ class DependentTest extends IntegrationTest {
             "relationship", "CHILD", "taxCode", "8999888777", "deductionFrom", "2026-01-01")).expectOk();
 
         JsonNode admin = api.get(c.adminToken, url).expectOk().body();
-        assertThat(admin.path("taxCode").asText()).isEqualTo("8123456789");
-        assertThat(admin.path("identityCard").asText()).isEqualTo("001099012345");
+        assertThat(admin.path("taxCode").asString()).isEqualTo("8123456789");
+        assertThat(admin.path("identityCard").asString()).isEqualTo("001099012345");
 
         c.createRole("Nhân sự hạn chế", List.of("EMPLOYEE_VIEW", "EMPLOYEE_UPDATE"));
         c.setRole(hr, "Nhân sự hạn chế");
         String hrToken = c.tokenOf(hr);
         JsonNode masked = api.get(hrToken, url).expectOk().body();
-        assertThat(masked.path("identityCard").asText()).isEqualTo("********2345");
-        assertThat(masked.path("taxCode").asText()).isEqualTo("******6789");
-        assertThat(masked.path("bankAccount").asText()).isEqualTo("********5678");
-        assertThat(masked.path("socialInsuranceNo").asText()).isEqualTo("******6789");
-        assertThat(masked.path("healthInsurancePlace").asText()).isEqualTo("BV Bạch Mai");
+        assertThat(masked.path("identityCard").asString()).isEqualTo("********2345");
+        assertThat(masked.path("taxCode").asString()).isEqualTo("******6789");
+        assertThat(masked.path("bankAccount").asString()).isEqualTo("********5678");
+        assertThat(masked.path("socialInsuranceNo").asString()).isEqualTo("******6789");
+        assertThat(masked.path("healthInsurancePlace").asString()).isEqualTo("BV Bạch Mai");
         JsonNode deps = api.get(hrToken, "/api/v1/dependents?employeeId=" + target.id()).expectOk().body();
-        assertThat(deps.get(0).path("taxCode").asText()).isEqualTo("******8777");
+        assertThat(deps.get(0).path("taxCode").asString()).isEqualTo("******8777");
 
         // Form gửi lại nguyên bản che + đổi SĐT → dữ liệu thật giữ nguyên
         Map<String, Object> back = new LinkedHashMap<>();
         back.put("phone", "0909000111");
-        back.put("identityCard", masked.path("identityCard").asText());
-        back.put("taxCode", masked.path("taxCode").asText());
-        back.put("bankAccount", masked.path("bankAccount").asText());
+        back.put("identityCard", masked.path("identityCard").asString());
+        back.put("taxCode", masked.path("taxCode").asString());
+        back.put("bankAccount", masked.path("bankAccount").asString());
         api.put(hrToken, url, back).expectOk();
         var saved = employeeRepository.findById(target.id()).orElseThrow();
         assertThat(saved.getIdentityCard()).isEqualTo("001099012345");
@@ -183,8 +183,8 @@ class DependentTest extends IntegrationTest {
         c.createRole("Nhân sự đủ quyền", List.of("EMPLOYEE_VIEW", "EMPLOYEE_UPDATE", "EMPLOYEE_SENSITIVE_VIEW"));
         c.setRole(hr, "Nhân sự đủ quyền");
         JsonNode fullView = api.get(c.tokenOf(hr), url).expectOk().body();
-        assertThat(fullView.path("identityCard").asText()).isEqualTo("001099012345");
-        assertThat(fullView.path("socialInsuranceNo").asText()).isEqualTo("0123456789");
+        assertThat(fullView.path("identityCard").asString()).isEqualTo("001099012345");
+        assertThat(fullView.path("socialInsuranceNo").asString()).isEqualTo("0123456789");
     }
 
     @Test

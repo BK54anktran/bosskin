@@ -36,6 +36,6 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
 
     /** Tách parent cho các phòng con — dùng trước khi soft-delete parent. */
     @Modifying
-    @Query("UPDATE Department d SET d.parent = null, d.level = 0 WHERE d.parent.id IN :parentIds AND d.deleted = false")
+    @Query(value = "UPDATE departments SET parent_id = NULL, level = 0 WHERE parent_id IN :parentIds AND deleted = 0", nativeQuery = true)
     void detachChildrenOfParents(@Param("parentIds") Collection<Long> parentIds);
 }

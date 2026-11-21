@@ -1,11 +1,11 @@
 package com.bosskin.support;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.mysql.MySQLContainer;
 
 /**
  * Lớp cha cho integration test: Spring context đầy đủ + MySQL 8 thật (Testcontainers)
@@ -20,7 +20,7 @@ import org.testcontainers.containers.MySQLContainer;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({Fixture.class, Api.class, IntegrationTest.TestClockConfig.class})
+@Import({Fixture.class, Api.class, TestClockConfig.class})
 public abstract class IntegrationTest {
 
     /**
@@ -29,7 +29,7 @@ public abstract class IntegrationTest {
      */
     private static final String EXTERNAL_URL = System.getProperty("it.db.url");
 
-    static final MySQLContainer<?> MYSQL = EXTERNAL_URL != null ? null : new MySQLContainer<>("mysql:8.0")
+    static final MySQLContainer MYSQL = EXTERNAL_URL != null ? null : new MySQLContainer("mysql:8.0")
         .withDatabaseName("bosskin")
         .withUrlParam("serverTimezone", "Asia/Ho_Chi_Minh")
         .withUrlParam("allowPublicKeyRetrieval", "true")
@@ -75,14 +75,5 @@ public abstract class IntegrationTest {
     void rebindStaticHolders() {
         new com.bosskin.core.UserEmployees(testContext.getBean(com.bosskin.repository.EmployeeRepository.class));
         new com.bosskin.core.HrmCompany(testContext.getBean(com.bosskin.repository.HrmCompanySettingsRepository.class));
-    }
-
-    @org.springframework.boot.test.context.TestConfiguration
-    static class TestClockConfig {
-        @org.springframework.context.annotation.Bean
-        @org.springframework.context.annotation.Primary
-        MutableClock mutableClock() {
-            return new MutableClock();
-        }
     }
 }

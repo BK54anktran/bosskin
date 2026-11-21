@@ -3,7 +3,7 @@ package com.bosskin.it;
 import com.bosskin.entity.SalaryFormula;
 import com.bosskin.service.PayrollService;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;

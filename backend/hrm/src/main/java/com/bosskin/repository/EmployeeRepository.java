@@ -178,7 +178,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     /** Bước K — gỡ quản lý trực tiếp của cấp dưới khi quản lý nghỉ / bị xoá. */
     @org.springframework.data.jpa.repository.Modifying
-    @Query("UPDATE Employee e SET e.manager = null WHERE e.manager.id = :managerId")
+    @Query(value = "UPDATE employees SET manager_id = NULL WHERE manager_id = :managerId AND deleted = 0", nativeQuery = true)
     int clearManager(@Param("managerId") Long managerId);
 
     /** Bước K — cấp dưới trực tiếp đang làm. */

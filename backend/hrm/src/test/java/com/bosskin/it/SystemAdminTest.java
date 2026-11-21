@@ -51,9 +51,9 @@ class SystemAdminTest extends IntegrationTest {
         String sys = sys();
         String email = "ops-" + UUID.randomUUID().toString().substring(0, 8) + "@test.local";
         var created = api.post(sys, "/admin/system-admins", Map.of("email", email.toUpperCase(), "name", "Vận hành")).expectOk().body();
-        String pw = created.path("password").asText();
+        String pw = created.path("password").asString();
         assertThat(pw).hasSize(16).matches(".*[a-z].*").matches(".*[A-Z].*").matches(".*[0-9].*");
-        assertThat(created.path("email").asText()).isEqualTo(email);
+        assertThat(created.path("email").asString()).isEqualTo(email);
         assertThat(api.post(null, "/admin/auth/login", Map.of("email", email, "password", pw)).expectOk().text("accessToken")).isNotBlank();
         assertThat(api.get(sys, "/admin/system-admins").expectOk().body().toString()).doesNotContain("\"password\"");
         assertThat(api.post(sys, "/admin/system-admins", Map.of("email", email)).status()).isEqualTo(409);
@@ -75,7 +75,7 @@ class SystemAdminTest extends IntegrationTest {
             .contains("error.sysadmin.cannot_change_self");
 
         api.patch(sys, "/admin/system-admins/" + id + "/enabled", Map.of("enabled", false)).expectOk();
-        assertThat(api.post(null, "/admin/auth/login", Map.of("email", email, "password", created.path("password").asText())).ok()).isFalse();
+        assertThat(api.post(null, "/admin/auth/login", Map.of("email", email, "password", created.path("password").asString())).ok()).isFalse();
         api.patch(sys, "/admin/system-admins/" + id + "/enabled", Map.of("enabled", true)).expectOk();
 
         String pw2 = api.post(sys, "/admin/system-admins/" + id + "/reset-password", null).expectOk().text("password");

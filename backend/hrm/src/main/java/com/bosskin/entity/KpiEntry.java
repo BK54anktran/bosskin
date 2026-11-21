@@ -3,7 +3,7 @@ package com.bosskin.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.time.LocalDate;
 
@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "kpi_entries")
 @SQLDelete(sql = "UPDATE kpi_entries SET deleted = true WHERE id = ?")
-@Where(clause = "deleted = false")
+@SQLRestriction("deleted = false")
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class KpiEntry extends BaseEntity {
 

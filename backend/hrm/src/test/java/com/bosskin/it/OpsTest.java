@@ -17,7 +17,7 @@ class OpsTest extends IntegrationTest {
 
     @Autowired MockMvc mvc;
 
-    private com.fasterxml.jackson.databind.JsonNode logs(String token, String query) {
+    private tools.jackson.databind.JsonNode logs(String token, String query) {
         return api.get(token, "/api/v1/audit-logs" + query).expectOk().body().path("content");
     }
 
@@ -37,10 +37,10 @@ class OpsTest extends IntegrationTest {
 
         var approve = logs(c.adminToken, "?action=PAYROLL_APPROVE");
         assertThat(approve).hasSize(1);
-        assertThat(approve.get(0).path("actorEmail").asText()).isEqualTo(c.adminEmail);
-        assertThat(approve.get(0).path("entityId").asText()).isEqualTo(String.valueOf(payrollId));
-        assertThat(approve.get(0).path("requestId").asText()).isNotBlank();
-        assertThat(logs(c.adminToken, "?action=PAYROLL_GENERATE").get(0).path("actorEmail").asText())
+        assertThat(approve.get(0).path("actorEmail").asString()).isEqualTo(c.adminEmail);
+        assertThat(approve.get(0).path("entityId").asString()).isEqualTo(String.valueOf(payrollId));
+        assertThat(approve.get(0).path("requestId").asString()).isNotBlank();
+        assertThat(logs(c.adminToken, "?action=PAYROLL_GENERATE").get(0).path("actorEmail").asString())
             .isEqualTo(c.emp(2).email());
 
         long roleId = c.roles.get("Kế toán");
@@ -48,7 +48,7 @@ class OpsTest extends IntegrationTest {
             Map.of("permissions", List.of("PAYROLL_VIEW"))).expectOk();
         var roleLog = logs(c.adminToken, "?action=ROLE_PERMISSIONS&entityType=ROLE&entityId=" + roleId);
         assertThat(roleLog).hasSize(1);
-        assertThat(roleLog.get(0).path("detail").asText()).contains("before").contains("PAYROLL_APPROVE");
+        assertThat(roleLog.get(0).path("detail").asString()).contains("before").contains("PAYROLL_APPROVE");
 
         String sys = api.post(null, "/admin/auth/login",
             Map.of("email", "sysadmin@test.local", "password", "Test-SysAdmin-123")).expectOk().text("accessToken");
@@ -82,10 +82,10 @@ class OpsTest extends IntegrationTest {
         var c = fixture.standardCompany();
         var err = api.get(c.adminToken, "/api/v1/payrolls/by-employee/999999999");
         if (!err.ok()) {
-            assertThat(err.body().path("requestId").asText()).isNotBlank();
+            assertThat(err.body().path("requestId").asString()).isNotBlank();
         }
         var bad = api.post(c.adminToken, "/api/v1/payrolls/999999999/approve", null);
         assertThat(bad.status()).isEqualTo(404);
-        assertThat(bad.body().path("requestId").asText()).isNotBlank();
+        assertThat(bad.body().path("requestId").asString()).isNotBlank();
     }
 }

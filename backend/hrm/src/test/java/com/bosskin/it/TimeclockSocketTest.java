@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -180,7 +180,7 @@ class TimeclockSocketTest extends IntegrationTest {
 
         String url = "/api/v1/timeclock/devices/test-connection";
         var meta = api.post(s.c().adminToken, url, Map.of("vendor", "SOCKET", "driverConfig", Map.of("host", "169.254.169.254", "port", 80, "request", "X"), "mapping", CSV_MAPPING)).expectOk().body();
-        assertThat(meta.path("error").asText()).isEqualTo("blocked_address");
+        assertThat(meta.path("error").asString()).isEqualTo("blocked_address");
 
         String create = "/api/v1/timeclock/devices";
         for (var bad : List.<Map<String, Object>>of(

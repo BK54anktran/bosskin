@@ -238,7 +238,7 @@ public class Attendance extends BaseEntity {
     @Column(name = "check_out_note", length = 255)
     private String checkOutNote;
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper BAND_JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+    private static final tools.jackson.databind.ObjectMapper BAND_JSON = new tools.jackson.databind.ObjectMapper();
 
     /** Phút theo ô giờ đã lưu: khoá ô ("12", "25", "x") → {phút thường, phút tăng ca}; rỗng nếu chưa có / hỏng. */
     public java.util.Map<String, int[]> readHourMinutes() {
@@ -253,7 +253,7 @@ public class Attendance extends BaseEntity {
         java.util.Map<String, int[]> out = new java.util.LinkedHashMap<>();
         if (json == null || json.isBlank()) return out;
         try {
-            BAND_JSON.readTree(json).fields().forEachRemaining(e ->
+            BAND_JSON.readTree(json).properties().forEach(e ->
                 out.put(e.getKey(), new int[]{e.getValue().path("m").asInt(0), e.getValue().path("ot").asInt(0)}));
         } catch (Exception ignored) {
             out.clear();

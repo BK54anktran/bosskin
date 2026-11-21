@@ -6,7 +6,7 @@ import com.bosskin.repository.ShiftAssignmentRepository;
 import com.bosskin.service.ShiftRegistrationService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -92,7 +92,7 @@ class ShiftRegistrationTest extends IntegrationTest {
         JsonNode mine = save(sx, id, List.of(custom(MON, "08:00", "14:00"), shift(MON.plusDays(1), c.shifts.get("CHIEU")),
             any(MON.plusDays(2)))).expectOk().body();
         assertThat(mine.path("registrations").size()).isEqualTo(3);
-        assertThat(mine.path("registrations").get(1).path("startTime").asText()).as("giờ chụp từ ca").isEqualTo("13:00");
+        assertThat(mine.path("registrations").get(1).path("startTime").asString()).as("giờ chụp từ ca").isEqualTo("13:00");
         assertThat(mine.path("shifts").size()).isEqualTo(4);
 
         var other = save(kt, id, List.of(custom(MON, "08:00", "14:00")));
@@ -182,7 +182,7 @@ class ShiftRegistrationTest extends IntegrationTest {
         JsonNode board = api.get(c.adminToken, "/api/v1/shift-registration-rounds/" + id + "/board").expectOk().body();
         long pending = 0;
         for (JsonNode emp : board.path("employees")) {
-            for (JsonNode r : emp.path("registrations")) if ("PENDING".equals(r.path("status").asText())) pending = r.path("id").asLong();
+            for (JsonNode r : emp.path("registrations")) if ("PENDING".equals(r.path("status").asString())) pending = r.path("id").asLong();
         }
         assertThat(pending).isPositive();
         api.post(c.adminToken, "/api/v1/shift-registrations/" + pending + "/approve", Map.of("startTime", "10:00", "endTime", "12:00")).expectOk();
@@ -192,18 +192,18 @@ class ShiftRegistrationTest extends IntegrationTest {
         JsonNode after = api.get(c.adminToken, "/api/v1/shift-registration-rounds/" + id + "/board").expectOk().body();
         Map<Long, JsonNode> regOf = new HashMap<>();
         for (JsonNode emp : after.path("employees")) {
-            for (JsonNode r : emp.path("registrations")) if ("APPROVED".equals(r.path("status").asText())) regOf.put(emp.path("id").asLong(), r);
+            for (JsonNode r : emp.path("registrations")) if ("APPROVED".equals(r.path("status").asString())) regOf.put(emp.path("id").asLong(), r);
         }
-        assertThat(regOf.get(d.id()).path("assignedShiftCode").asText()).isEqualTo("CHIEU");
-        assertThat(regOf.get(d.id()).path("assignedStartTime").asText()).isEqualTo("13:00");
-        assertThat(regOf.get(e.id()).path("assignedStartTime").asText()).isEqualTo("10:00");
-        assertThat(regOf.get(e.id()).path("assignedEndTime").asText()).isEqualTo("12:00");
-        assertThat(regOf.get(a.id()).path("assignedEndTime").asText()).isEqualTo("14:00");
+        assertThat(regOf.get(d.id()).path("assignedShiftCode").asString()).isEqualTo("CHIEU");
+        assertThat(regOf.get(d.id()).path("assignedStartTime").asString()).isEqualTo("13:00");
+        assertThat(regOf.get(e.id()).path("assignedStartTime").asString()).isEqualTo("10:00");
+        assertThat(regOf.get(e.id()).path("assignedEndTime").asString()).isEqualTo("12:00");
+        assertThat(regOf.get(a.id()).path("assignedEndTime").asString()).isEqualTo("14:00");
 
         // Đã duyệt: NV gửi lại không đổi được ngày đó, đợt không xoá được
         save(c.tokenOf(a), id, List.of(custom(MON, "15:00", "18:00"), custom(MON.plusDays(1), "08:00", "12:00"))).expectOk();
         JsonNode mine = api.get(c.tokenOf(a), "/api/v1/shift-registrations/self/rounds/" + id).expectOk().body();
-        assertThat(mine.path("registrations").get(0).path("startTime").asText()).isEqualTo("08:00");
+        assertThat(mine.path("registrations").get(0).path("startTime").asString()).isEqualTo("08:00");
         assertThat(mine.path("registrations").size()).isEqualTo(2);
         assertThat(api.delete(c.adminToken, "/api/v1/shift-registration-rounds/" + id).raw()).contains("error.shift_registration.has_approved");
     }
@@ -255,7 +255,7 @@ class ShiftRegistrationTest extends IntegrationTest {
         service.autoClose();
         JsonNode list = api.get(c.adminToken, "/api/v1/shift-registration-rounds").expectOk().body();
         String status = null;
-        for (JsonNode r : list) if (r.path("id").asLong() == id) status = r.path("status").asText();
+        for (JsonNode r : list) if (r.path("id").asLong() == id) status = r.path("status").asString();
         assertThat(status).isEqualTo("CLOSED");
     }
 
@@ -265,8 +265,8 @@ class ShiftRegistrationTest extends IntegrationTest {
         var c = company(false);
         JsonNode s = api.get(c.adminToken, "/api/v1/company-settings").expectOk().body();
         assertThat(s.path("shiftRegistration").path("enabled").asBoolean()).isFalse();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) s).set("shiftRegistration",
-            new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(Map.of("enabled", true)));
+        ((tools.jackson.databind.node.ObjectNode) s).set("shiftRegistration",
+            new tools.jackson.databind.ObjectMapper().valueToTree(Map.of("enabled", true)));
         JsonNode after = api.put(c.adminToken, "/api/v1/company-settings", s).expectOk().body();
         assertThat(after.path("shiftRegistration").path("enabled").asBoolean()).isTrue();
         assertThat(api.get(c.adminToken, "/api/v1/shift-registration-rounds").status()).isEqualTo(200);

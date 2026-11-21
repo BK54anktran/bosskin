@@ -6,7 +6,7 @@ import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +70,7 @@ class TimeclockAdmsTest extends IntegrationTest {
     }
 
     private static List<String> statuses(JsonNode content) {
-        return content.findValuesAsText("status");
+        return content.findValuesAsString("status");
     }
 
     @Test
@@ -185,7 +185,7 @@ class TimeclockAdmsTest extends IntegrationTest {
 
         var list = api.get(s.c().adminToken, "/api/v1/timeclock/unmapped").expectOk().body();
         assertThat(list).hasSize(1);
-        assertThat(list.get(0).path("code").asText()).isEqualTo("2002");
+        assertThat(list.get(0).path("code").asString()).isEqualTo("2002");
         assertThat(list.get(0).path("punchCount").asInt()).isEqualTo(2);
 
         var assigned = api.post(s.c().adminToken, "/api/v1/timeclock/unmapped/2002/assign", Map.of("employeeId", other.id())).expectOk();
@@ -207,7 +207,7 @@ class TimeclockAdmsTest extends IntegrationTest {
         push(s.serial(), "ATTLOG", line("1001", MON.atTime(7, 58)));
         var content = punches(s.c());
         assertThat(statuses(content)).containsExactly("REJECTED");
-        assertThat(content.get(0).path("reason").asText()).isEqualTo("error.timeclock.period_locked");
+        assertThat(content.get(0).path("reason").asString()).isEqualTo("error.timeclock.period_locked");
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).isEmpty();
 
         api.post(s.c().adminToken, "/api/v1/attendance-periods/2026/11/unlock", Map.of("reason", "test")).expectOk();
@@ -232,7 +232,7 @@ class TimeclockAdmsTest extends IntegrationTest {
         clock.set(MON.atTime(17, 10));
         push(s.serial(), "ATTLOG", line("1001", MON.atTime(17, 5)));
         var content = punches(s.c());
-        assertThat(content.get(0).path("reason").asText()).isEqualTo("error.timeclock.already_approved");
+        assertThat(content.get(0).path("reason").asString()).isEqualTo("error.timeclock.already_approved");
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON).get(0).getCheckOut()).isNull();
     }
 
@@ -242,7 +242,7 @@ class TimeclockAdmsTest extends IntegrationTest {
         var s = setup();
         clock.set(MON.atTime(17, 10));
         push(s.serial(), "ATTLOG", line("1001", MON.atTime(9, 0)));
-        assertThat(punches(s.c()).get(0).path("reason").asText()).isEqualTo("error.timeclock.no_shift");
+        assertThat(punches(s.c()).get(0).path("reason").asString()).isEqualTo("error.timeclock.no_shift");
 
         var e2 = s.c().emp(7);
         api.put(s.c().adminToken, "/api/v1/employees/" + e2.id(), Map.of("timeclockCode", "1002")).expectOk();
@@ -250,14 +250,14 @@ class TimeclockAdmsTest extends IntegrationTest {
         clock.set(MON.atTime(23, 30));
         push(s.serial(), "ATTLOG", line("1002", MON.atTime(20, 0)));   // 3 giờ sau khung chấm ra của ca 08–17
         var late = punches(s.c());
-        assertThat(late.findValuesAsText("reason")).contains("error.timeclock.outside_window");
+        assertThat(late.findValuesAsString("reason")).contains("error.timeclock.outside_window");
 
         var e3 = s.c().emp(8);
         api.put(s.c().adminToken, "/api/v1/employees/" + e3.id(), Map.of("timeclockCode", "1003")).expectOk();
         s.c().assign(e3, "HC", MON);
         clock.set(MON.atTime(17, 40));
         push(s.serial(), "ATTLOG", line("1003", MON.atTime(8, 0)), line("1003", MON.atTime(17, 0)), line("1003", MON.atTime(17, 20)));
-        assertThat(punches(s.c()).findValuesAsText("reason")).contains("error.timeclock.already_punched");
+        assertThat(punches(s.c()).findValuesAsString("reason")).contains("error.timeclock.already_punched");
     }
 
     @Test
@@ -269,10 +269,10 @@ class TimeclockAdmsTest extends IntegrationTest {
             Map.of("serialNo", "LATE" + System.nanoTime(), "name", "Máy mới", "acceptFrom", "2026-12-01")).expectOk();
         clock.set(MON.atTime(8, 30));
         push(created.text("serialNo"), "ATTLOG", line("1001", MON.atTime(7, 58)));
-        assertThat(punches(s.c()).get(0).path("reason").asText()).isEqualTo("error.timeclock.before_accept_from");
+        assertThat(punches(s.c()).get(0).path("reason").asString()).isEqualTo("error.timeclock.before_accept_from");
 
         push(s.serial(), "ATTLOG", line("1001", MON.atTime(15, 0)));   // máy chủ mới 08:30
-        assertThat(punches(s.c()).findValuesAsText("reason")).contains("error.timeclock.time_in_future");
+        assertThat(punches(s.c()).findValuesAsString("reason")).contains("error.timeclock.time_in_future");
     }
 
     @Test
@@ -284,7 +284,7 @@ class TimeclockAdmsTest extends IntegrationTest {
             Map.of("serialNo", "OLD" + System.nanoTime(), "name", "Máy mới", "acceptFrom", "2026-12-01")).expectOk();
         clock.set(MON.atTime(8, 30));
         push(created.text("serialNo"), "ATTLOG", line("1001", MON.atTime(7, 58)));
-        assertThat(punches(s.c()).get(0).path("reason").asText()).isEqualTo("error.timeclock.before_accept_from");
+        assertThat(punches(s.c()).get(0).path("reason").asString()).isEqualTo("error.timeclock.before_accept_from");
 
         var again = api.post(s.c().adminToken, "/api/v1/timeclock/punches/reprocess",
             Map.of("from", "2026-11-01", "to", "2026-11-30")).expectOk();

@@ -4,7 +4,7 @@ import com.bosskin.entity.Attendance;
 import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class TimeclockGenericTest extends IntegrationTest {
         "codeField", "Mã", "timeField", "Giờ", "timeFormat", "dd/MM/yyyy HH:mm:ss");
 
     @Autowired MockMvc mvc;
-    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+    @Autowired tools.jackson.databind.ObjectMapper json;
     @Autowired AttendanceRepository attendanceRepository;
 
     private record Setup(Fixture.TestCompany c, long deviceId, String token, Fixture.Emp emp) {}
@@ -45,7 +45,7 @@ class TimeclockGenericTest extends IntegrationTest {
         api.put(c.adminToken, "/api/v1/employees/" + e.id(), Map.of("timeclockCode", "1001")).expectOk();
         c.assign(e, "HC", MON);
         clock.set(MON.atTime(17, 10));
-        return new Setup(c, d.get("id").asLong(), d.get("ingestToken").asText(), e);
+        return new Setup(c, d.get("id").asLong(), d.get("ingestToken").asString(), e);
     }
 
     private MockHttpServletResponse push(String path, String body, String... header) throws Exception {
@@ -75,7 +75,7 @@ class TimeclockGenericTest extends IntegrationTest {
         JsonNode listed = api.get(c.adminToken, "/api/v1/timeclock/devices").expectOk().body().get(0);
         assertThat(listed.path("hasToken").asBoolean()).isTrue();
         assertThat(listed.path("ingestToken").isNull()).isTrue();
-        assertThat(listed.path("mapping").path("timeFormat").asText()).isEqualTo("ISO");
+        assertThat(listed.path("mapping").path("timeFormat").asString()).isEqualTo("ISO");
         assertThat(api.post(c.adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "ABC", "name", "Y")).raw()).contains("vendor_invalid");
     }
 
@@ -138,14 +138,14 @@ class TimeclockGenericTest extends IntegrationTest {
             "sample", events("1001", "2026-11-02T07:58:03+07:00", "ab cd", "2026-11-02T08:00:00+07:00"))).expectOk().body();
         assertThat(r.path("total").asInt()).isEqualTo(2);
         assertThat(r.path("valid").asInt()).isEqualTo(1);
-        assertThat(r.path("rows").get(0).path("at").asText()).startsWith("2026-11-02T07:58:03");
-        assertThat(r.path("rows").get(1).path("error").asText()).isEqualTo("error.timeclock.row_invalid_code");
+        assertThat(r.path("rows").get(0).path("at").asString()).startsWith("2026-11-02T07:58:03");
+        assertThat(r.path("rows").get(1).path("error").asString()).isEqualTo("error.timeclock.row_invalid_code");
         assertThat(api.get(s.c().adminToken, "/api/v1/timeclock/punches?from=2026-11-01&to=2026-11-30").expectOk().body().path("content")).isEmpty();
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/mapping/test", Map.of("mapping", Map.of("format", "XML"), "sample", "x")).raw())
             .contains("mapping_invalid");
         JsonNode presets = api.get(s.c().adminToken, "/api/v1/timeclock/mapping/presets").expectOk().body();
         assertThat(presets.size()).isGreaterThan(3);
-        assertThat(presets.findValuesAsText("verified")).containsOnly("false");
+        assertThat(presets.findValuesAsString("verified")).containsOnly("false");
     }
 
     @Test
@@ -160,7 +160,7 @@ class TimeclockGenericTest extends IntegrationTest {
         assertThat(pv.path("newCount").asInt()).isEqualTo(2);
         assertThat(pv.path("unmapped").asInt()).isEqualTo(1);
         assertThat(pv.path("invalid").asInt()).isEqualTo(1);
-        assertThat(pv.path("unmappedCodes").get(0).path("code").asText()).isEqualTo("7777");
+        assertThat(pv.path("unmappedCodes").get(0).path("code").asString()).isEqualTo("7777");
         assertThat(api.get(s.c().adminToken, "/api/v1/timeclock/punches?from=2026-11-01&to=2026-11-30").expectOk().body().path("content")).isEmpty();
 
         JsonNode done = api.uploadWith(s.c().adminToken, base + "/import", "cong.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8), Map.of())

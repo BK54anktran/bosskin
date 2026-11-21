@@ -3,13 +3,13 @@ package com.bosskin.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 /** Mẫu đơn do công ty tự dựng (V52): các ô nhập + chuỗi duyệt, lưu JSON (xem {@code WorkflowDTO.FieldDef / StepDef}). */
 @Entity
 @Table(name = "workflow_templates")
 @SQLDelete(sql = "UPDATE workflow_templates SET deleted = true WHERE id = ?")
-@Where(clause = "deleted = false")
+@SQLRestriction("deleted = false")
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class WorkflowTemplate extends BaseEntity {
 

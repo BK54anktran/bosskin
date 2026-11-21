@@ -1,5 +1,6 @@
 package com.bosskin.service;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.CompanyZone;
 import com.bosskin.dto.TimeclockDTO;
@@ -12,8 +13,8 @@ import com.bosskin.repository.TimeclockDeviceRepository;
 import com.bosskin.repository.TimeclockPunchRepository;
 import com.bosskin.service.TimeclockAdmsService.DeviceRef;
 import com.bosskin.service.TimeclockMappingParser.Row;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -53,7 +54,7 @@ import java.util.Optional;
 public class TimeclockGenericService {
 
     public static final int MAX_FILE_BYTES = 5 * 1024 * 1024;
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final TimeclockDeviceRepository deviceRepo;
@@ -83,7 +84,7 @@ public class TimeclockGenericService {
     public static String writeMapping(TimeclockMapping m) {
         try {
             return OM.writeValueAsString(m);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -93,7 +94,7 @@ public class TimeclockGenericService {
         if (json == null || json.isBlank()) return null;
         try {
             return OM.readValue(json, TimeclockMapping.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return null;
         }
     }
@@ -237,7 +238,7 @@ public class TimeclockGenericService {
         if (m == null) throw new ResponseStatusException(HttpStatus.CONFLICT, "error.timeclock.mapping_missing");
         if (TimeclockMapping.QUERY.equals(m.getFormat())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|file_format");
         if (file == null || file.length == 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.file_empty");
-        if (file.length > MAX_FILE_BYTES) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "error.timeclock.file_too_large");
+        if (file.length > MAX_FILE_BYTES) throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "error.timeclock.file_too_large");
         ZoneId zone = zoneOf(user);
         int cap = TimeclockMappingParser.MAX_ROWS_FILE;
         boolean xlsx = filename != null && filename.toLowerCase().endsWith(".xlsx");
