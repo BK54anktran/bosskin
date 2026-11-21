@@ -52,6 +52,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(LEAVE_BALANCE, "LEAVE", CompanyModules.LEAVE, LEAVE_BASIC),
         f(LEAVE_ACCRUAL, "LEAVE", CompanyModules.LEAVE, LEAVE_BALANCE),
         f(PAY_BASIC, "PAYROLL", CompanyModules.PAYROLL),
+        f(PAY_BAND, "PAYROLL", CompanyModules.PAYROLL, PAY_BASIC),
         f(PAY_FORMULA, "PAYROLL", CompanyModules.PAYROLL, PAY_BASIC),
         f(PAY_TAX_INS, "PAYROLL", CompanyModules.PAYROLL, PAY_BASIC),
         f(PAY_DEPENDENT, "PAYROLL", CompanyModules.PAYROLL, PAY_TAX_INS),
@@ -121,6 +122,8 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/dependents/**", PAY_DEPENDENT),
         FeatureRoutes.any("/api/v1/payrolls/**", PAY_BASIC),
         FeatureRoutes.any("/api/v1/payroll/**", PAY_BASIC),
+        // Khung giờ của bậc lương theo giờ: tính năng riêng, đứng TRƯỚC dòng chung của bậc lương (khớp theo thứ tự)
+        FeatureRoutes.any("/api/v1/salary-grades/*/bands", PAY_BAND),
         FeatureRoutes.any("/api/v1/salary-grades/**", PAY_BASIC),
         FeatureRoutes.any("/api/v1/salary-histories/**", PAY_BASIC),
         // Nhân sự mở rộng
@@ -268,7 +271,7 @@ public class HrmFeatureModule implements FeatureModule {
             new ExcelType("attendance_request", "ATTENDANCE_VIEW", null, CompanyFeatures.ATT_REQUEST),
             new ExcelType("timeclock_punch", "TIMECLOCK_VIEW", null, CompanyFeatures.TIMECLOCK),
             new ExcelType("salary_grade", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_BASIC),
-            new ExcelType("salary_grade_band", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_BASIC),
+            new ExcelType("salary_grade_band", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_BAND),
             new ExcelType("salary_formula", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA),
             new ExcelType("formula_variable", "PAYROLL_VIEW", "PAYROLL_CREATE", CompanyFeatures.PAY_FORMULA)
         );

@@ -6159,6 +6159,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get featurePayFormula => 'Biến & công thức lương tuỳ biến';
 
   @override
+  String get featurePayBand =>
+      'Tính lương theo khung giờ (khung giờ trong bậc lương theo giờ, đơn giá theo khung)';
+
+  @override
   String get featurePayTaxIns => 'Thuế TNCN & bảo hiểm';
 
   @override

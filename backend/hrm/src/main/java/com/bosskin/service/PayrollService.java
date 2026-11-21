@@ -735,7 +735,9 @@ public class PayrollService {
         Long companyId = employee.getCompany().getId();
         Set<String> codes = memo("bcodes|" + companyId, () -> gradeBandService.codes(companyId));
         final Long gradeIdB = grade != null ? grade.getId() : null;
-        List<com.bosskin.entity.SalaryGradeBand> gradeBands = grade != null && grade.getPayType() == SalaryGrade.PayType.HOURLY
+        // Tính năng PAY_BAND (system admin) tắt = không chia giờ theo khung: biến khung vẫn có nhưng bằng 0, công thức không vỡ
+        boolean bandFeature = employee.getCompany().hasFeature(com.bosskin.core.CompanyFeatures.PAY_BAND);
+        List<com.bosskin.entity.SalaryGradeBand> gradeBands = bandFeature && grade != null && grade.getPayType() == SalaryGrade.PayType.HOURLY
             ? memo("gbands|" + gradeIdB, () -> gradeBandService.bandsOfGrade(gradeIdB)) : List.of();
         List<HourSlotBands.Def> slotDefs = gradeBands.stream()
             .map(gb -> new HourSlotBands.Def(gb.getCode(), gb.getStartHour(), gb.getEndHour())).toList();
