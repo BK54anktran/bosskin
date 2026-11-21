@@ -3,6 +3,8 @@ package com.bosskin.controller;
 import com.bosskin.dto.DashboardDTO;
 import com.bosskin.entity.User;
 import com.bosskin.service.DashboardService;
+import com.bosskin.service.DashboardRiskService;
+import com.bosskin.service.DashboardAnalyticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -22,6 +24,8 @@ import java.time.LocalDate;
 public class DashboardController {
 
     private final DashboardService dashboardService;
+    private final DashboardRiskService risks;
+    private final DashboardAnalyticsService analytics;
 
     @GetMapping
     public ResponseEntity<DashboardDTO.Response> getDashboard(
@@ -59,7 +63,7 @@ public class DashboardController {
         if (java.time.temporal.ChronoUnit.DAYS.between(from, to) + 1 > MAX_ANALYTICS_DAYS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.dashboard.range_too_long|" + MAX_ANALYTICS_DAYS);
         }
-        return ResponseEntity.ok(dashboardService.getAnalytics(user, dashboardService.scopedDepartment(user, departmentId), from, to));
+        return ResponseEntity.ok(analytics.getAnalytics(user, dashboardService.scopedDepartment(user, departmentId), from, to));
     }
 
     @GetMapping("/kpi")
@@ -83,7 +87,7 @@ public class DashboardController {
         if (!user.can("dashboard.view")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(dashboardService.getRisks(user, dashboardService.scopedDepartment(user, departmentId), date));
+        return ResponseEntity.ok(risks.getRisks(user, dashboardService.scopedDepartment(user, departmentId), date));
     }
 
     @GetMapping("/range")
