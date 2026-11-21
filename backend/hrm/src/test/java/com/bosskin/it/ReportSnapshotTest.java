@@ -41,7 +41,7 @@ class ReportSnapshotTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Ảnh chụp: nội dung 12 báo cáo Excel")
+    @DisplayName("Ảnh chụp: nội dung báo cáo và file xuất Excel (bảng công, theo ngày, phân ca)")
     void snapshot() throws IOException {
         var c = fixture.standardCompany();
         var e6 = c.emp(6);
@@ -68,6 +68,10 @@ class ReportSnapshotTest extends IntegrationTest {
             byte[] x = api.download(a, "/api/v1/reports/" + u, "vi");
             out.put(u, dump(x));
         }
+        out.put("export-timesheet", dump(api.download(a, "/api/v1/attendances/export-timesheet?employeeId=" + e6.id()
+            + "&from=2026-11-01&to=2026-11-30", "vi")));
+        out.put("export-day-view", dump(api.download(a, "/api/v1/attendances/export-day-view?date=" + MON, "vi")));
+        out.put("shifts-export", dump(api.download(a, "/api/v1/shifts/export?year=2026&month=11", "vi")));
         out.values().forEach(v -> assertThat(v).isNotBlank());
         String path = System.getenv("SNAPSHOT_OUT");
         if (path != null && !path.isBlank()) {
