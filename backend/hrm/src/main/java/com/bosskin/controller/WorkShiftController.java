@@ -8,6 +8,7 @@ import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.EmployeeService;
 import com.bosskin.service.WorkShiftService;
 import com.bosskin.service.ShiftExcelService;
+import com.bosskin.service.ShiftExcelExporter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -37,6 +38,7 @@ public class WorkShiftController {
     private final DeptScopeService deptScopeService;
     private final EmployeeService employeeService;
     private final ShiftExcelService shiftExcelService;
+    private final ShiftExcelExporter exporter;
     private final com.bosskin.service.CompanySettingService companySettingService;
     private final DepartmentRepository departmentRepository;
     private final com.bosskin.repository.EmployeeRepository employeeRepository;
@@ -73,7 +75,7 @@ public class WorkShiftController {
         List<Long> effectiveDeptIds = (departmentIds != null && !departmentIds.isEmpty()) ? departmentIds : null;
         // Người bị giới hạn phạm vi: lọc theo từng nhân viên trong service (danh sách phòng ban rỗng không được hiểu là "tất cả")
         Long selfEmployeeId = user.getEmployeeId();
-        return shiftExcelService.export(user.getCompany().getId(), dateFrom, dateTo, effectiveDeptIds, LocaleContextHolder.getLocale(), userScope, selfEmployeeId);
+        return exporter.export(user.getCompany().getId(), dateFrom, dateTo, effectiveDeptIds, LocaleContextHolder.getLocale(), userScope, selfEmployeeId);
     }
 
     @PostMapping("/preview-import-assignments")
