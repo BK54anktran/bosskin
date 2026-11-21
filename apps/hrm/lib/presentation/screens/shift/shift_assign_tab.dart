@@ -1109,7 +1109,8 @@ class _MonthNav extends StatelessWidget {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
           ),
-          Flexible(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
             child: InkWell(
               onTap: onPick,
               borderRadius: BorderRadius.circular(6),
