@@ -12,7 +12,8 @@
   "apps/hrm/lib/presentation/screens/excel/excel_import_export_screen.dart": 3,
   "apps/hrm/lib/presentation/screens/leaves/leaves_screen.dart": 1,
   "apps/hrm/lib/presentation/screens/report/report_screen.dart": 1,
-  "apps/hrm/lib/presentation/screens/roles/roles_screen.dart": 2,
+  "apps/hrm/lib/presentation/screens/roles/roles_screen_roles_tab.dart": 1,
+  "apps/hrm/lib/presentation/screens/roles/roles_screen_users_tab.dart": 1,
   "packages/bosskin_core/lib/presentation/screens/auth/force_change_password_screen.dart": 1,
   "packages/bosskin_core/lib/presentation/widgets/collapsible_card.dart": 1
 }
