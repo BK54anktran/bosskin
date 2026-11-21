@@ -47,6 +47,7 @@ public class AttendanceApprovalService {
     private final LeaveRequestRepository leaveRequestV2Repository;
     private final DeptScopeService deptScopeService;
     private final AttendanceExcelService attendanceExcelService;
+    private final AttendanceTimesheetImporter timesheetImport;
     private final AttendanceCalculationService calc;
     private final java.time.Clock clock;
     private final org.springframework.transaction.PlatformTransactionManager transactionManager;
@@ -284,7 +285,7 @@ public class AttendanceApprovalService {
     }
 
     public Map<String, Integer> importTimesheet(MultipartFile file, User user) {
-        var imported = attendanceExcelService.importTimesheet(user.getCompany().getId(), user.getId(), file, view::timesheetRowsFor);
+        var imported = timesheetImport.importTimesheet(user.getCompany().getId(), user.getId(), file, view::timesheetRowsFor);
         Map<String, Integer> result = new java.util.HashMap<>(imported.counts());
 
         // Duyệt các dòng công vừa nhập mà file đánh dấu "đã duyệt".

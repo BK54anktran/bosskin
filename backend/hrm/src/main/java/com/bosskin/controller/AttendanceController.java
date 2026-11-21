@@ -5,6 +5,7 @@ import com.bosskin.entity.User;
 import com.bosskin.service.AttendanceApprovalService;
 import com.bosskin.service.AttendanceEditService;
 import com.bosskin.service.AttendanceExcelService;
+import com.bosskin.service.AttendanceTimesheetImporter;
 import com.bosskin.service.AttendanceSelfService;
 import com.bosskin.service.AttendanceViewService;
 import java.time.LocalDate;
@@ -36,6 +37,7 @@ public class AttendanceController {
     private final AttendanceEditService edit;
     private final AttendanceSelfService self;
     private final AttendanceExcelService attendanceExcelService;
+    private final AttendanceTimesheetImporter timesheetImport;
     private final com.bosskin.audit.AuditService audit;
 
     @GetMapping
@@ -304,7 +306,7 @@ public class AttendanceController {
         @AuthenticationPrincipal User user) {
         requirePermission(user, "ATTENDANCE_VIEW");
         return ResponseEntity.ok(
-            attendanceExcelService.previewImportTimesheet(user.getCompany().getId(), user.getId(), file, view::timesheetRowsFor));
+            timesheetImport.previewImportTimesheet(user.getCompany().getId(), user.getId(), file, view::timesheetRowsFor));
     }
 
     @PostMapping("/import-timesheet")
