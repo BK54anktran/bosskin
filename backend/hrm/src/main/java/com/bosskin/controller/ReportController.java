@@ -1,7 +1,10 @@
 package com.bosskin.controller;
 
 import com.bosskin.entity.User;
-import com.bosskin.service.ReportService;
+import com.bosskin.service.HrReportService;
+import com.bosskin.service.AttendanceReportService;
+import com.bosskin.service.PayrollReportService;
+import com.bosskin.service.YearlyReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +24,10 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class ReportController {
 
-    private final ReportService reportService;
+    private final HrReportService hr;
+    private final AttendanceReportService attendanceReport;
+    private final PayrollReportService payrollReport;
+    private final YearlyReportService yearlyReport;
     private final com.bosskin.service.DeptScopeService deptScopeService;
     private final com.bosskin.service.WorkLocationService workLocationService;
 
@@ -58,7 +64,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "EMPLOYEE_VIEW", deptId);
-        return reportService.reportEmployeeHeadcount(user.getCompanyId(), user.getId(), deptId, locale);
+        return hr.reportEmployeeHeadcount(user.getCompanyId(), user.getId(), deptId, locale);
     }
 
     /** New hires in a date range */
@@ -70,7 +76,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "EMPLOYEE_VIEW", deptId);
-        return reportService.reportNewHires(user.getCompanyId(), user.getId(),
+        return hr.reportNewHires(user.getCompanyId(), user.getId(),
                 parseDate(from), parseDate(to), deptId, locale);
     }
 
@@ -83,7 +89,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "EMPLOYEE_VIEW", deptId);
-        return reportService.reportResigned(user.getCompanyId(), user.getId(),
+        return hr.reportResigned(user.getCompanyId(), user.getId(),
                 parseDate(from), parseDate(to), deptId, locale);
     }
 
@@ -96,7 +102,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "ATTENDANCE_VIEW", deptId);
-        return reportService.reportAttendanceSummary(user.getCompanyId(), user.getId(),
+        return attendanceReport.reportAttendanceSummary(user.getCompanyId(), user.getId(),
                 year, month, deptId, locale);
     }
 
@@ -118,7 +124,7 @@ public class ReportController {
         if (t.isBefore(f) || java.time.temporal.ChronoUnit.DAYS.between(f, t) > 92) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
         }
-        return reportService.reportWorkLocations(user.getCompanyId(), user.getId(), f, t, deptId, locationId, locale);
+        return attendanceReport.reportWorkLocations(user.getCompanyId(), user.getId(), f, t, deptId, locationId, locale);
     }
 
     /** Monthly overtime summary */
@@ -130,7 +136,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "ATTENDANCE_VIEW", deptId);
-        return reportService.reportOvertimeSummary(user.getCompanyId(), user.getId(),
+        return attendanceReport.reportOvertimeSummary(user.getCompanyId(), user.getId(),
                 year, month, deptId, locale);
     }
 
@@ -141,7 +147,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "EMPLOYEE_VIEW", deptId);
-        return reportService.reportInsuredEmployees(user.getCompanyId(), user.getId(), deptId, locale);
+        return payrollReport.reportInsuredEmployees(user.getCompanyId(), user.getId(), deptId, locale);
     }
 
     /** Bước M: người phụ thuộc giảm trừ gia cảnh */
@@ -151,7 +157,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "EMPLOYEE_VIEW", deptId);
-        return reportService.reportDependents(user.getCompanyId(), user.getId(), deptId, locale);
+        return hr.reportDependents(user.getCompanyId(), user.getId(), deptId, locale);
     }
 
     /** Monthly payroll cost summary */
@@ -163,7 +169,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "PAYROLL_VIEW", deptId);
-        return reportService.reportPayrollSummary(user.getCompanyId(), user.getId(),
+        return payrollReport.reportPayrollSummary(user.getCompanyId(), user.getId(),
                 year, month, deptId, locale);
     }
 
@@ -178,7 +184,7 @@ public class ReportController {
         checkModule(user, "PAYROLL_VIEW", deptId);
         checkModule(user, "EMPLOYEE_VIEW", deptId);
         checkModule(user, "LEAVE_VIEW", deptId);
-        return reportService.reportYearlyOverview(user.getCompanyId(), user.getId(),
+        return yearlyReport.reportYearlyOverview(user.getCompanyId(), user.getId(),
                 year, deptId, locale);
     }
 
@@ -189,7 +195,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "LEAVE_VIEW", deptId);
-        return reportService.reportLeaveBalance(user.getCompanyId(), user.getId(), deptId, locale);
+        return attendanceReport.reportLeaveBalance(user.getCompanyId(), user.getId(), deptId, locale);
     }
 
     /** Leave usage in a date range */
@@ -201,7 +207,7 @@ public class ReportController {
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "LEAVE_VIEW", deptId);
-        return reportService.reportLeaveUsage(user.getCompanyId(), user.getId(),
+        return attendanceReport.reportLeaveUsage(user.getCompanyId(), user.getId(),
                 parseDate(from), parseDate(to), deptId, locale);
     }
 
