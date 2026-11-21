@@ -76,28 +76,6 @@ public class WorkShiftController {
         return shiftExcelService.export(user.getCompany().getId(), dateFrom, dateTo, effectiveDeptIds, LocaleContextHolder.getLocale(), userScope, selfEmployeeId);
     }
 
-    @GetMapping("/export-list")
-    public ResponseEntity<byte[]> exportList(@AuthenticationPrincipal User user) {
-        requireShiftView(user);
-        return shiftExcelService.exportShiftListOnly(user.getCompany().getId(), LocaleContextHolder.getLocale());
-    }
-
-    @PostMapping("/preview-import")
-    public ResponseEntity<List<com.bosskin.service.ShiftExcelService.ShiftDiff>> previewImport(
-            @RequestParam("file") MultipartFile file,
-            @AuthenticationPrincipal User user) {
-        requireShiftManage(user);
-        return ResponseEntity.ok(shiftExcelService.previewImport(user.getCompany().getId(), file));
-    }
-
-    @PostMapping("/import")
-    public ResponseEntity<Map<String, Integer>> importExcel(
-            @RequestParam("file") MultipartFile file,
-            @AuthenticationPrincipal User user) {
-        requireShiftManage(user);
-        return ResponseEntity.ok(shiftExcelService.importFromExcel(user.getCompany().getId(), file));
-    }
-
     @PostMapping("/preview-import-assignments")
     public ResponseEntity<com.bosskin.service.ShiftExcelService.ImportPreviewBundle> previewImportAssignments(
             @RequestParam("file") MultipartFile file,

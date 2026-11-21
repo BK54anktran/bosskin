@@ -409,70 +409,6 @@ public class ShiftExcelService {
         }
     }
 
-    @Transactional(readOnly = true)
-    public ResponseEntity<byte[]> exportShiftListOnly(Long companyId, java.util.Locale locale) {
-        List<WorkShift> shifts = shiftRepo.findByCompanyIdAndActiveTrue(companyId);
-        try (org.apache.poi.xssf.usermodel.XSSFWorkbook wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
-            wb.setCellFormulaValidation(false);
-
-            org.apache.poi.xssf.usermodel.XSSFColor blue = new org.apache.poi.xssf.usermodel.XSSFColor(
-                new byte[]{(byte)0x21, (byte)0x5C, (byte)0x98}, null);
-            org.apache.poi.xssf.usermodel.XSSFFont whiteFont = wb.createFont();
-            whiteFont.setBold(true);
-            whiteFont.setColor(new org.apache.poi.xssf.usermodel.XSSFColor(
-                new byte[]{(byte)0xFF, (byte)0xFF, (byte)0xFF}, null));
-            org.apache.poi.xssf.usermodel.XSSFCellStyle hStyle = wb.createCellStyle();
-            hStyle.setFont(whiteFont);
-            hStyle.setFillForegroundColor(blue);
-            hStyle.setFillPattern(org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND);
-            hStyle.setAlignment(org.apache.poi.ss.usermodel.HorizontalAlignment.CENTER);
-            hStyle.setVerticalAlignment(org.apache.poi.ss.usermodel.VerticalAlignment.CENTER);
-
-            String sheetListName = excelI18n.resolve("excel.sheet.shift.list", locale);
-            org.apache.poi.ss.usermodel.Sheet sheet = wb.createSheet(sheetListName);
-            org.apache.poi.ss.usermodel.Row header = sheet.createRow(0);
-            String[] cols = shiftListHeaders(locale);
-            for (int c = 0; c < cols.length; c++) {
-                org.apache.poi.ss.usermodel.Cell cell = header.createCell(c);
-                cell.setCellValue(cols[c]);
-                cell.setCellStyle(hStyle);
-                sheet.setColumnWidth(c, 20 * 256);
-            }
-
-            int si = 1;
-            for (WorkShift sh : shifts) {
-                org.apache.poi.ss.usermodel.Row row = sheet.createRow(si++);
-                row.createCell(0).setCellValue(sh.getCode());
-                row.createCell(1).setCellValue(sh.getName());
-                row.createCell(2).setCellValue(sh.getStartTime() != null ? sh.getStartTime().format(TIME_FMT) : "");
-                row.createCell(3).setCellValue(sh.getEndTime() != null ? sh.getEndTime().format(TIME_FMT) : "");
-                row.createCell(4).setCellValue(sh.getBreakStart() != null ? sh.getBreakStart().format(TIME_FMT) : "");
-                row.createCell(5).setCellValue(sh.getBreakEnd() != null ? sh.getBreakEnd().format(TIME_FMT) : "");
-                row.createCell(6).setCellValue(sh.getGroupName() != null ? sh.getGroupName() : "");
-                row.createCell(7).setCellValue(sh.getColor());
-                row.createCell(8).setCellValue(sh.getDepartments().stream().map(Department::getCode).collect(Collectors.joining(",")));
-                row.createCell(10).setCellValue(sh.isFlexible() ? "FLEXIBLE" : "FIXED");
-                if (sh.getRequiredMinutes() != null) row.createCell(11).setCellValue(sh.getRequiredMinutes());
-                int workMinutes = 0;
-                if (sh.getStartTime() != null && sh.getEndTime() != null) {
-                    workMinutes = (int) java.time.Duration.between(sh.getStartTime(), sh.getEndTime()).toMinutes();
-                    if (sh.getBreakStart() != null && sh.getBreakEnd() != null)
-                        workMinutes -= (int) java.time.Duration.between(sh.getBreakStart(), sh.getBreakEnd()).toMinutes();
-                    workMinutes = Math.max(0, workMinutes);
-                }
-                row.createCell(9).setCellValue(workMinutes);
-            }
-
-            wb.setForceFormulaRecalculation(true);
-            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-            wb.write(out);
-            byte[] bytes = out.toByteArray();
-            String filenameBase = excelI18n.resolve("excel.file.shift.list", locale);
-            return com.bosskin.util.ExcelUtils.buildFileResponse(filenameBase, bytes);
-        } catch (java.io.IOException e) {
-            throw new RuntimeException("error.excel.export_failed", e);
-        }
-    }
 
     // ─── Preview import ca làm ───────────────────────────────────────────────
 
@@ -1257,27 +1193,7 @@ public class ShiftExcelService {
         return Math.max(0, total);
     }
 
-    private String buildHoursFormula(String sheetName, int colIndex, int firstDataRow, int lastDataRow) {
-        String colLetter = colLetter(colIndex + 1);
-        StringBuilder formula = new StringBuilder("SUM(");
-        for (int row = firstDataRow; row <= lastDataRow; row++) {
-            if (row > firstDataRow) formula.append(",");
-            String ref = colLetter + row;
-            formula.append(buildHoursTerm(sheetName, ref));
-        }
-        formula.append(")");
-        return formula.toString();
-    }
 
-    private String buildHoursTerm(String sheetName, String ref) {
-        StringBuilder formula = new StringBuilder("IF(" + ref + "=\"\",0,(");
-        for (int i = 1; i <= 5; i++) {
-            if (i > 1) formula.append("+");
-            formula.append(buildHoursTokenTerm(sheetName, ref, i));
-        }
-        formula.append(")/60)");
-        return formula.toString();
-    }
 
     private String buildHoursTokenTerm(String sheetName, String ref, int tokenIndex) {
         String tokenExpr = String.format(

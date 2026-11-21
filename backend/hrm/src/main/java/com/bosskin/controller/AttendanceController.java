@@ -299,33 +299,6 @@ public class AttendanceController {
         return view.exportDayView(user, date, departmentId);
     }
 
-    @GetMapping("/export")
-    public ResponseEntity<byte[]> exportExcel(@AuthenticationPrincipal User user,
-        @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate from,
-        @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate to,
-        @RequestParam(required = false) List<Long> departmentIds) {
-        requirePermission(user, "ATTENDANCE_VIEW");
-        return attendanceExcelService.exportAttendance(
-            user.getCompany().getId(), user.getId(), from, to, departmentIds);
-    }
-
-    @PostMapping("/preview-import")
-    public ResponseEntity<List<AttendanceExcelService.AttendanceDiff>> previewImport(@RequestParam("file") MultipartFile file,
-        @AuthenticationPrincipal User user) {
-        requirePermission(user, "ATTENDANCE_VIEW");
-        return ResponseEntity.ok(
-            attendanceExcelService.previewImport(user.getCompany().getId(), user.getId(), file));
-    }
-
-    @PostMapping("/import")
-    public ResponseEntity<Map<String, Integer>> importExcel(@RequestParam("file") MultipartFile file,
-        @AuthenticationPrincipal User user) {
-        requirePermission(user, "ATTENDANCE_MANAGE");
-        Map<String, Integer> res = attendanceExcelService.importAttendance(user.getCompany().getId(), user.getId(), file);
-        audit.log("ATTENDANCE_IMPORT").summary(file.getOriginalFilename()).detail(res).save();
-        return ResponseEntity.ok(res);
-    }
-
     @PostMapping("/preview-import-timesheet")
     public ResponseEntity<List<AttendanceExcelService.AttendanceDiff>> previewImportTimesheet(@RequestParam("file") MultipartFile file,
         @AuthenticationPrincipal User user) {

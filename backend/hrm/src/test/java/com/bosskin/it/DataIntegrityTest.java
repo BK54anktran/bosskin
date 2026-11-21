@@ -1,5 +1,6 @@
 package com.bosskin.it;
 
+import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import com.bosskin.util.ExcelI18n;
 import tools.jackson.databind.JsonNode;
@@ -94,37 +95,52 @@ class DataIntegrityTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("D8 · Import phòng ban: dòng con đứng trước cha vẫn được; chặn vòng lặp; không xoá phòng còn NV")
+    @DisplayName("D8 · Import phòng ban (Excel chung): dòng con đứng trước cha vẫn được; chặn vòng lặp; không xoá phòng còn NV")
     void departmentImport_orderIndependent_cycleAndEmployeesGuarded() throws Exception {
         var c = fixture.newCompany();
         c.createDepartment("CO", "Có người", null);
         c.createEmployee("Nhân viên", "CO");
 
         // Con (CON) đứng trước cha (CHA) trong file
-        byte[] ok = deptFile(List.of(
-            new String[]{"CON", "Phòng con", "CHA", ""},
-            new String[]{"CHA", "Phòng cha", "", ""}));
-        api.upload(c.adminToken, "/api/v1/departments/import", "pb.xlsx", ok).expectOk();
+        var ok = api.post(c.adminToken, "/api/v1/excel/rows/import", deptRows(c, List.of(
+            new String[]{"CON", "Phòng con", "CHA"},
+            new String[]{"CHA", "Phòng cha", ""})));
+        assertThat(ok.status()).as(ok.raw()).isBetween(200, 299);
         assertThat(levels(c.adminToken)).containsEntry("CHA", 0).containsEntry("CON", 1);
 
-        byte[] loop = deptFile(List.of(
-            new String[]{"CHA", "Phòng cha", "CON", ""},
-            new String[]{"CON", "Phòng con", "CHA", ""}));
-        var r = api.upload(c.adminToken, "/api/v1/departments/import", "pb.xlsx", loop);
-        assertThat(r.status()).isEqualTo(400);
-        assertThat(r.raw()).contains("error.import.department_cycle");
+        var loopRows = deptRows(c, List.of(
+            new String[]{"CHA", "Phòng cha", "CON"},
+            new String[]{"CON", "Phòng con", "CHA"}));
+        assertThat(resultText(api.downloadPost(c.adminToken, "/api/v1/excel/rows/import", loopRows, "vi")))
+            .contains("error.import.department_cycle");
         assertThat(levels(c.adminToken)).containsEntry("CHA", 0).containsEntry("CON", 1); // không đổi gì
 
-        byte[] del = deptFile(List.<String[]>of(new String[]{"CO", "Có người", "", "x"}));
-        var d = api.upload(c.adminToken, "/api/v1/departments/import", "pb.xlsx", del);
-        assertThat(d.status()).isEqualTo(409);
-        assertThat(d.raw()).contains("error.import.department_has_employees|CO|1");
+        // Lệnh DELETE phòng còn nhân viên: xuất chung → đổi lệnh dòng CO thành DELETE → nhập
+        byte[] exp = api.downloadPost(c.adminToken, "/api/v1/excel/export", Map.of("types", List.of("department")), "vi");
+        byte[] del;
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(exp)); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sh = wb.getSheetAt(0);
+            var fmt = new org.apache.poi.ss.usermodel.DataFormatter();
+            int codeCol = -1;
+            for (var h : sh.getRow(0)) if (fmt.formatCellValue(h).startsWith("Mã phòng ban")) codeCol = h.getColumnIndex();
+            for (Row row : sh) {
+                if (row.getRowNum() > 0 && "CO".equals(fmt.formatCellValue(row.getCell(codeCol)).trim())) {
+                    var cmd = row.getCell(0) != null ? row.getCell(0) : row.createCell(0);
+                    cmd.setCellValue("DELETE");
+                }
+            }
+            wb.write(out);
+            del = out.toByteArray();
+        }
+        assertThat(resultText(api.downloadMultipart(c.adminToken, "/api/v1/excel/import", "pb.xlsx", del)))
+            .contains("error.import.department_has_employees|CO|1");
+        assertThat(levels(c.adminToken)).containsKey("CO");   // phòng còn nhân viên không bị xoá
     }
 
     // ── D9 ──────────────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("D9 · Excel: SĐT / CCCD gõ dạng số giữ số 0 đầu; tài khoản import không dùng chung mật khẩu cố định")
+    @DisplayName("D9 · Excel chung: SĐT / CCCD gõ dạng số giữ số 0 đầu; tài khoản import không dùng chung mật khẩu cố định")
     void employeeImport_keepsLeadingZeros_randomPassword() throws Exception {
         var c = fixture.newCompany();
         c.createDepartment("PB", "Phòng B", null);
@@ -132,33 +148,32 @@ class DataIntegrityTest extends IntegrationTest {
 
         byte[] file;
         try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Sheet s1 = wb.createSheet("1");
-            header(s1, "excel.col.employee.code", "excel.col.employee.fullName", "excel.col.employee.email",
+            Sheet s1 = wb.createSheet(excelI18n.resolve("excel.sheet.employee.basic", VI));
+            header(s1, "excel.col.command", "excel.col.employee.code", "excel.col.employee.fullName", "excel.col.employee.email",
                 "excel.col.employee.phone", "excel.col.employee.gender", "excel.col.employee.joinDate",
-                "excel.col.employee.departmentCode");
+                "excel.col.employee.departmentCode", "excel.col.employee.identityCard");
             Row r = s1.createRow(1);
-            r.createCell(0).setCellValue(c.code + "900");
-            r.createCell(1).setCellValue("Trần Nhập");
-            r.createCell(2).setCellValue(email);
-            r.createCell(3).setCellValue(912345678d);          // gõ 0912345678 nhưng Excel lưu số
-            r.createCell(4).setCellValue("Nữ");
-            r.createCell(5).setCellValue("01/03/2026");
-            r.createCell(6).setCellValue("PB");
-            Sheet s2 = wb.createSheet("2");
-            header(s2, "excel.col.employee.code", "excel.col.employee.fullName", "excel.col.employee.identityCard");
-            Row p = s2.createRow(1);
-            p.createCell(0).setCellValue(c.code + "900");
-            p.createCell(1).setCellValue("Trần Nhập");
-            p.createCell(2).setCellValue(1203004567d);         // CCCD 001203004567 bị Excel lưu thành số
+            r.createCell(0).setCellValue("MERGE");
+            r.createCell(1).setCellValue(c.code + "900");
+            r.createCell(2).setCellValue("Trần Nhập");
+            r.createCell(3).setCellValue(email);
+            r.createCell(4).setCellValue(912345678d);          // gõ 0912345678 nhưng Excel lưu số
+            r.createCell(5).setCellValue("Nữ");
+            r.createCell(6).setCellValue("01/03/2026");
+            r.createCell(7).setCellValue("PB");
+            r.createCell(8).setCellValue(1203004567d);         // CCCD 001203004567 bị Excel lưu thành số
             wb.write(out);
             file = out.toByteArray();
         }
-        api.upload(c.adminToken, "/api/v1/employees/import", "nv.xlsx", file).expectOk();
+        var prev = api.upload(c.adminToken, "/api/v1/excel/preview-import", "nv.xlsx", file);
+        assertThat(prev.raw()).as("xem trước").doesNotContain("\"ERROR\"");
+        String importResult = resultText(api.downloadMultipart(c.adminToken, "/api/v1/excel/import", "nv.xlsx", file));
+        assertThat(importResult).as("kết quả nhập").doesNotContain("error.");
 
         JsonNode list = api.get(c.adminToken, "/api/v1/employees?size=50").expectOk().body();
         JsonNode emp = null;
         for (JsonNode e : list.path("content")) if (email.equals(e.path("email").asString())) emp = e;
-        assertThat(emp).isNotNull();
+        assertThat(emp).as("xem trước: " + prev.raw() + " | kết quả: " + importResult).isNotNull();
         assertThat(emp.path("phone").asString()).isEqualTo("0912345678");
         assertThat(api.get(c.adminToken, "/api/v1/employees/" + emp.path("id").asLong()).expectOk().text("identityCard"))
             .endsWith("4567");
@@ -329,24 +344,42 @@ class DataIntegrityTest extends IntegrationTest {
         return m;
     }
 
+    /** Mọi chữ trong file kết quả nhập Excel chung (mỗi dòng báo OK / lỗi kèm mã lỗi). */
+    private static String resultText(byte[] xlsx) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        var fmt = new org.apache.poi.ss.usermodel.DataFormatter();
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(xlsx))) {
+            for (Sheet sh : wb) for (Row row : sh) for (var cell : row) sb.append(fmt.formatCellValue(cell)).append(' ');
+        }
+        return sb.toString();
+    }
+
+    private String key(Fixture.TestCompany c, String type, String labelStartsWith) {
+        JsonNode cols = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body().path(type).path("columns");
+        for (JsonNode col : cols) if (col.path("label").asString().startsWith(labelStartsWith)) return col.path("key").asString();
+        throw new AssertionError("không có cột " + labelStartsWith + " của " + type);
+    }
+
+    /** Dòng nhập tại chỗ của phòng ban: mã, tên, mã cha (lệnh luôn là MERGE). */
+    private Map<String, Object> deptRows(Fixture.TestCompany c, List<String[]> rows) {
+        String code = key(c, "department", "Mã phòng ban"), name = key(c, "department", "Tên phòng ban"),
+            parent = key(c, "department", "Mã PB cha");
+        List<Map<String, String>> out = new ArrayList<>();
+        for (String[] v : rows) {
+            Map<String, String> m = new LinkedHashMap<>();
+            m.put(code, v[0]);
+            m.put(name, v[1]);
+            if (!v[2].isEmpty()) m.put(parent, v[2]);
+            out.add(m);
+        }
+        Map<String, Object> req = new LinkedHashMap<>();
+        req.put("type", "department");
+        req.put("rows", out);
+        return req;
+    }
+
     private void header(Sheet sh, String... keys) {
         Row h = sh.createRow(0);
         for (int i = 0; i < keys.length; i++) h.createCell(i).setCellValue(excelI18n.resolve(keys[i], VI));
-    }
-
-    /** Cột: mã, tên, mã cha, xoá. */
-    private byte[] deptFile(List<String[]> rows) throws Exception {
-        try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Sheet sh = wb.createSheet("PB");
-            header(sh, "excel.col.department.code", "excel.col.department.name",
-                "excel.col.department.parentCode", "excel.col.department.delete");
-            int r = 1;
-            for (String[] v : rows) {
-                Row row = sh.createRow(r++);
-                for (int i = 0; i < v.length; i++) row.createCell(i).setCellValue(v[i]);
-            }
-            wb.write(out);
-            return out.toByteArray();
-        }
     }
 }

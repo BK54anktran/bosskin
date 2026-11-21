@@ -1,26 +1,10 @@
-import 'dart:typed_data';
-import 'package:dio/dio.dart';
 import '../models/employee.dart';
 import 'package:bosskin_core/data/services/api_service.dart';
-import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/core/config/server_config.dart';
-import 'package:bosskin_core/core/localization/language_service.dart';
 
 
 class EmployeeRepository {
   final _api = ApiService.instance;
 
-  Dio get _dio {
-    final auth = AuthService.instance;
-    final token = (auth.impersonatingUser ?? auth.currentUser)?.token ?? '';
-    return Dio(BaseOptions(
-      baseUrl: ServerConfig.baseUrl,
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Accept-Language': LanguageService.instance.locale.toLanguageTag(),
-      },
-    ));
-  }
 
   /// Toàn bộ nhân viên (cho ô chọn nhân viên) — tải lần lượt từng trang 500,
   /// không còn bị cắt ở 500 người mà không báo (F9).
@@ -95,22 +79,4 @@ class EmployeeRepository {
 
   /// Cho nhân viên đã nghỉ đi làm lại.
   Future<void> reinstate(int id) => _api.post<void>('/employees/$id/reinstate', (_) {}, const {});
-
-  Future<List<EmployeeImportDiff>> previewImport(
-      Uint8List bytes, String filename) async {
-    final formData = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
-    });
-    final res = await _dio.post('/employees/preview-import', data: formData);
-    return (res.data as List)
-        .map((e) => EmployeeImportDiff.fromJson(e))
-        .toList();
-  }
-
-  Future<void> importExcel(Uint8List bytes, String filename) async {
-    final formData = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
-    });
-    await _dio.post('/employees/import', data: formData);
-  }
 }
