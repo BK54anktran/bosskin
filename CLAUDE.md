@@ -118,7 +118,8 @@
 
 ## Stack
 - **Frontend**: Flutter (Dart) — Riverpod + GoRouter + Dio
-- **Backend**: Spring Boot 3.3 + Java 17 — JPA + JWT + Flyway + MySQL 8.0
+- **Backend**: Spring Boot 3.5 + Java 17 — JPA + JWT + Flyway + MySQL 8.0
+  Bản thư viện ghim để vá lỗ hổng (Trivy 21/11/2026): Boot 3.5.16 (`backend/pom.xml`), ép `tomcat.version` 10.1.62 và `netty.version` 4.1.141.Final (cao hơn bản Boot mang theo), Guava 33.7.2 (`dependencyManagement`), `firebase-admin` 9.12.0. Nâng Boot / thư viện thì chạy lại quét Trivy; `spring-webmvc` 6.2.x còn CVE-2026-47884 (XsltView, bản vá chỉ ở Spring Framework 7 / Boot 4) — app không dùng XsltView nên chưa nâng. Dockerfile: `nginx:1.30-alpine` (web), `apk upgrade` sau FROM (API).
 - **Infra**: `docker-compose.yml` ở root (api + web cho Vibe Host / VPS, CSDL ngoài); AWS dạng file ở `infra/aws/`.
   Bản web đọc địa chỉ API lúc chạy: biến `API_HOST` của container Nginx → `env.js` → `window.BOSSKIN_API_HOST` (`core/config/runtime_host*.dart`).
 

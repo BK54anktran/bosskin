@@ -21,7 +21,7 @@ RUN flutter pub get
 COPY apps/hrm/ .
 RUN flutter build web --release --pwa-strategy=none --dart-define=API_HOST=$API_HOST
 
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 COPY apps/hrm/nginx.conf /etc/nginx/conf.d/default.conf
 COPY apps/hrm/docker/40-env.sh /docker-entrypoint.d/40-env.sh
 RUN chmod +x /docker-entrypoint.d/40-env.sh
