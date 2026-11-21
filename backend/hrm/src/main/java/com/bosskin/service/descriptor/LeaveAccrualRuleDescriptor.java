@@ -8,6 +8,7 @@ import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.LeaveAccrualRuleRepository;
 import com.bosskin.service.LeaveService;
+import com.bosskin.service.LeaveAccrualService;
 import com.bosskin.util.ExcelColumn;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,7 @@ public class LeaveAccrualRuleDescriptor extends CatalogDescriptor<LeaveAccrualRu
 
     private final LeaveAccrualRuleRepository repo;
     private final LeaveService service;
+    private final LeaveAccrualService accrual;
     private final DepartmentRepository deptRepo;
     private final CompanyRepository companyRepo;
 
@@ -158,13 +160,13 @@ public class LeaveAccrualRuleDescriptor extends CatalogDescriptor<LeaveAccrualRu
             if (diff.isEmpty()) return "";
         }
         if (!dryRun) {
-            if (e == null) service.createAccrualRule(companyId, u); else service.updateAccrualRule(companyId, e.getId(), u);
+            if (e == null) accrual.createAccrualRule(companyId, u); else accrual.updateAccrualRule(companyId, e.getId(), u);
         }
         return diff;
     }
 
     @Override
-    protected void remove(Long companyId, LeaveAccrualRule e) { service.deleteAccrualRule(companyId, e.getId()); }
+    protected void remove(Long companyId, LeaveAccrualRule e) { accrual.deleteAccrualRule(companyId, e.getId()); }
 
     private static boolean same(BigDecimal a, BigDecimal b) {
         return a == null ? b == null : (b != null && a.compareTo(b) == 0);
