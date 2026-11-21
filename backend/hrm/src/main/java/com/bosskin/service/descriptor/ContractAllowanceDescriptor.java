@@ -6,6 +6,7 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.ContractService;
+import com.bosskin.service.ContractImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;
@@ -33,6 +34,7 @@ import java.util.Map;
 public class ContractAllowanceDescriptor implements ExcelEntityDescriptor<ContractAllowanceDescriptor.Row> {
 
     private final ContractService service;
+    private final ContractImportService imports;
     private final UserRepository userRepo;
     private final CompanyRepository companyRepo;
 
@@ -73,7 +75,7 @@ public class ContractAllowanceDescriptor implements ExcelEntityDescriptor<Contra
         if (!enabled(companyId) || userId == null) return List.of();
         String search = filters.getOrDefault("search", "").trim().toLowerCase(Locale.ROOT);
         List<Row> out = new ArrayList<>();
-        for (ContractDTO.AllowanceExportRow a : service.allowanceRows(service.list(companyId, userId, null))) {
+        for (ContractDTO.AllowanceExportRow a : imports.allowanceRows(service.list(companyId, userId, null))) {
             if (!search.isEmpty() && !a.contractNo().toLowerCase(Locale.ROOT).contains(search)) continue;
             Row r = new Row();
             r.setContractNo(a.contractNo());
@@ -120,7 +122,7 @@ public class ContractAllowanceDescriptor implements ExcelEntityDescriptor<Contra
                 ir.setInsurable(d.getInsurable()); ir.setTaxable(d.getTaxable());
                 upserts.add(ir);
             }
-            ContractService.RowOutcome o = service.processAllowances(companyId, user, g.getKey(), upserts, removes, dryRun);
+            ContractImportService.RowOutcome o = imports.processAllowances(companyId, user, g.getKey(), upserts, removes, dryRun);
             for (int i : g.getValue()) {
                 int n = rows.get(i).rowNum();
                 results[i] = o.error() != null ? SheetImportResult.RowResult.error(n, o.error())
