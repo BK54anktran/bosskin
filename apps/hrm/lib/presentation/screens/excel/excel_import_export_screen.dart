@@ -997,7 +997,7 @@ class _HistoryTileState extends State<_HistoryTile> {
     final Color color = isImport
         ? AppTheme.secondary
         : isReport
-            ? const Color(0xFF7C3AED)
+            ? const Color(0xFF7C3AED) // ui: ok
             : AppTheme.primary;
     final String typeLabel = isImport
         ? s.excelHistoryTypeImport

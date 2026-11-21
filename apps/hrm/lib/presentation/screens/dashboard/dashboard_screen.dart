@@ -2027,8 +2027,8 @@ class _DailyTimelineHoverTooltip extends StatelessWidget {
   Widget build(BuildContext context) {
     final titleStyle  = TextStyle(color: AppTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w700, height: 1.25);
     final bodyStyle   = TextStyle(color: AppTheme.textPrimary, fontSize: 11, fontWeight: FontWeight.w600, height: 1.3);
-    const mutedStyle  = TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.w500, height: 1.25);
-    const accentStyle = TextStyle(color: Color(0xFF7C3AED), fontSize: 11, fontWeight: FontWeight.w700, height: 1.3);
+    final mutedStyle  = TextStyle(color: AppTheme.textSecondary, fontSize: 11, fontWeight: FontWeight.w500, height: 1.25);
+    const accentStyle = TextStyle(color: Color(0xFF7C3AED), fontSize: 11, fontWeight: FontWeight.w700, height: 1.3); // ui: ok
 
     return DecoratedBox(
       decoration: BoxDecoration(

@@ -1134,7 +1134,7 @@ class _LocationMapPanelState extends State<_LocationMapPanel> {
                                 child: FloatingActionButton.small(
                                   heroTag: 'fitBounds',
                                   onPressed: _fitBounds,
-                                  backgroundColor: Colors.white,
+                                  backgroundColor: AppTheme.background,
                                   foregroundColor: AppTheme.primary,
                                   child: const Icon(Icons.fit_screen, size: 18),
                                 ),

@@ -1105,18 +1105,18 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
           decoration: BoxDecoration(
-            color: notApplied ? AppTheme.textSecondary.withValues(alpha: 0.1) : const Color(0xFF4CAF50).withValues(alpha: 0.15),
+            color: notApplied ? AppTheme.textSecondary.withValues(alpha: 0.1) : AppTheme.secondary.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(l.leaveCode ?? '', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
-              color: notApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
+              color: notApplied ? AppTheme.textSecondary : AppTheme.secondary,
               decoration: notApplied ? TextDecoration.lineThrough : null,
               decorationColor: AppTheme.textSecondary),
               overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
         ),
         if (l.leaveMode == 'HOUR_RANGE' && l.leaveFromTime != null && l.leaveToTime != null)
           Text('${l.leaveFromTime}-${l.leaveToTime}', style: TextStyle(fontSize: 11,
-              color: notApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
+              color: notApplied ? AppTheme.textSecondary : AppTheme.secondary,
               decoration: notApplied ? TextDecoration.lineThrough : null)),
       ]);
     }
@@ -1304,8 +1304,8 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     final chips = flags.map((f) {
       final (label, color) = switch (f) {
         'LATE_IN' => (s.lateIn, AppTheme.error), 'EARLY_OUT' => (s.earlyOut, AppTheme.warning),
-        'ON_TIME' => (s.onTime, AppTheme.secondary), 'OVERTIME' => (s.overtime, const Color(0xFFFF9800)),
-        'LEAVE' => (s.leave, const Color(0xFF607D8B)), _ => (f, AppTheme.textSecondary),
+        'ON_TIME' => (s.onTime, AppTheme.secondary), 'OVERTIME' => (s.overtime, AppTheme.warning),
+        'LEAVE' => (s.leave, AppTheme.textSecondary), _ => (f, AppTheme.textSecondary),
       };
       return Container(
         margin: const EdgeInsets.only(right: 4),

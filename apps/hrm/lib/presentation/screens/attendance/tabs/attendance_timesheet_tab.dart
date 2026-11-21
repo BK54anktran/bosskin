@@ -1213,15 +1213,15 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(color: leaveNotApplied
                     ? AppTheme.textSecondary.withValues(alpha: 0.1)
-                    : const Color(0xFF4CAF50).withValues(alpha: 0.15)),
+                    : AppTheme.secondary.withValues(alpha: 0.15)),
                 child: Text(row.leaveCode!, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
-                    color: leaveNotApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
+                    color: leaveNotApplied ? AppTheme.textSecondary : AppTheme.secondary,
                     decoration: leaveNotApplied ? TextDecoration.lineThrough : null,
                     decorationColor: AppTheme.textSecondary), textAlign: TextAlign.center),
               ),
               if (row.leaveMode == 'HOUR_RANGE' && row.leaveFromTime != null && row.leaveToTime != null)
                 Text('${row.leaveFromTime}-${row.leaveToTime}', style: TextStyle(fontSize: 11,
-                    color: leaveNotApplied ? AppTheme.textSecondary : const Color(0xFF2E7D32),
+                    color: leaveNotApplied ? AppTheme.textSecondary : AppTheme.secondary,
                     decoration: leaveNotApplied ? TextDecoration.lineThrough : null)),
             ])
           : const SizedBox.shrink(),
@@ -1338,8 +1338,8 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
     final chips = flags.map((f) {
       final (label, color) = switch (f) {
         'LATE_IN' => (s.lateIn, AppTheme.error), 'EARLY_OUT' => (s.earlyOut, AppTheme.warning),
-        'ON_TIME' => (s.onTime, AppTheme.secondary), 'OVERTIME' => (s.overtime, const Color(0xFFFF9800)),
-        'LEAVE' => (s.leave, const Color(0xFF607D8B)), _ => (f, AppTheme.textSecondary),
+        'ON_TIME' => (s.onTime, AppTheme.secondary), 'OVERTIME' => (s.overtime, AppTheme.warning),
+        'LEAVE' => (s.leave, AppTheme.textSecondary), _ => (f, AppTheme.textSecondary),
       };
       return Container(
         margin: const EdgeInsets.only(right: 4),
