@@ -435,9 +435,9 @@ class WeekPatternChips extends StatelessWidget {
 
   Widget _chip(AppLocalizations s, String label, String code, int i) {
     final (bg, fg, tip) = switch (code) {
-      'H' => (AppTheme.tint(AppTheme.warning), const Color(0xFF92400E), s.workDayHalf),
+      'H' => (AppTheme.tint(AppTheme.warning), AppTheme.warning, s.workDayHalf),
       'O' => (AppTheme.surfaceAlt, AppTheme.textSecondary, s.workDayOff),
-      _ => (AppTheme.tint(AppTheme.secondary), const Color(0xFF166534), s.workDayFull),
+      _ => (AppTheme.tint(AppTheme.secondary), AppTheme.secondary, s.workDayFull),
     };
     final box = Tooltip(
       message: tip,

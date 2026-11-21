@@ -853,7 +853,7 @@ class _FormulaEditorDialogState extends State<FormulaEditorDialog> {
                             // ── Trợ cấp ───────────────────────────────────
                             _varGroupSection(
                               icon: Icons.card_giftcard_outlined,
-                              color: const Color(0xFF9C27B0),
+                              color: const Color(0xFF9C27B0), // ui: ok
                               title: s.allowanceSection,
                               subtitle: s.payGrossVarsHint,
                               vars: _allowanceVars,

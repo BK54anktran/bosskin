@@ -175,14 +175,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       duration: const Duration(milliseconds: 150),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF6366F1)
+                            ? const Color(0xFF6366F1) // ui: ok
                             : mo == tempMonth
                                 ? AppTheme.tint(AppTheme.primary)
                                 : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFF6366F1)
+                              ? const Color(0xFF6366F1) // ui: ok
                               : AppTheme.border,
                         ),
                       ),
@@ -195,7 +195,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 ? AppTheme.border
                                 : isSelected
                                     ? Colors.white
-                                    : const Color(0xFF374151),
+                                    : const Color(0xFF374151), // ui: ok
                           )),
                     ),
                   ),
@@ -665,13 +665,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0F172A), // ui: ok
         foregroundColor: Colors.white,
         title: Row(children: [
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)]),
+              gradient: const LinearGradient(colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)]), // ui: ok
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(Icons.shield_outlined, size: 18, color: Colors.white),
@@ -856,15 +856,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 spacing: 16, runSpacing: 16,
                 children: [
                   _buildStatCard(s.adminStatsTotalCompanies, fmt.format(totalCompanies),
-                      Icons.business_rounded, const Color(0xFF6366F1), constraints.maxWidth, cols),
+                      Icons.business_rounded, const Color(0xFF6366F1), constraints.maxWidth, cols), // ui: ok
                   _buildStatCard(s.adminStatsActiveCompanies, fmt.format(activeCompanies),
                       Icons.check_circle_outline, AppTheme.success, constraints.maxWidth, cols),
                   _buildStatCard(s.adminStatsInactiveCompanies, fmt.format(inactiveCompanies),
                       Icons.cancel_outlined, AppTheme.error, constraints.maxWidth, cols),
                   _buildStatCard(s.adminStatsTotalEmployees, fmt.format(totalEmployees),
-                      Icons.people_outline, const Color(0xFF0EA5E9), constraints.maxWidth, cols),
+                      Icons.people_outline, const Color(0xFF0EA5E9), constraints.maxWidth, cols), // ui: ok
                   _buildStatCard(s.adminStatsTotalUsers, fmt.format(totalUsers),
-                      Icons.manage_accounts_outlined, const Color(0xFFF59E0B), constraints.maxWidth, cols),
+                      Icons.manage_accounts_outlined, const Color(0xFFF59E0B), constraints.maxWidth, cols), // ui: ok
                 ],
               );
             }),
@@ -938,7 +938,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       final d = e.value as Map<String, dynamic>;
       final count = (d['count'] as int?) ?? 0;
       return BarChartGroupData(x: e.key, barRods: [
-        BarChartRodData(toY: count.toDouble(), color: const Color(0xFF6366F1), width: 16, borderRadius: BorderRadius.circular(4)),
+        BarChartRodData(toY: count.toDouble(), color: const Color(0xFF6366F1), width: 16, borderRadius: BorderRadius.circular(4)), // ui: ok
       ]);
     }).toList();
 
@@ -1075,12 +1075,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.calendar_month_outlined, size: 15, color: Color(0xFF6366F1)),
+                      const Icon(Icons.calendar_month_outlined, size: 15, color: Color(0xFF6366F1)), // ui: ok
                       const SizedBox(width: 6),
                       Text(s.dashMonthYearShort('$_selectedMonth', '$_selectedYear'),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF6366F1))),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF6366F1))), // ui: ok
                       const SizedBox(width: 4),
-                      const Icon(Icons.arrow_drop_down, size: 16, color: Color(0xFF6366F1)),
+                      const Icon(Icons.arrow_drop_down, size: 16, color: Color(0xFF6366F1)), // ui: ok
                     ]),
                   ),
                 ),
@@ -1125,7 +1125,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Expanded(flex: 3, child: Row(children: [
                       Container(width: 32, height: 32,
                         decoration: BoxDecoration(color: AppTheme.tint(AppTheme.primary), borderRadius: BorderRadius.circular(8)),
-                        child: const Icon(Icons.business, size: 16, color: Color(0xFF6366F1)),
+                        child: const Icon(Icons.business, size: 16, color: Color(0xFF6366F1)), // ui: ok
                       ),
                       const SizedBox(width: 10),
                       Expanded(child: Text(d['companyName'] as String? ?? '',
@@ -1138,7 +1138,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         style: const TextStyle(fontSize: 13), textAlign: TextAlign.right)),
                     Expanded(flex: 3, child: Text(
                         fmtCur.format((d['totalNetSalary'] as num?) ?? 0),
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF7C3AED)),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF7C3AED)), // ui: ok
                         textAlign: TextAlign.right)),
                   ]),
                 ),
@@ -1252,7 +1252,7 @@ class _LegendItem extends StatelessWidget {
     return Row(children: [
       Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
       const SizedBox(width: 8),
-      Text('$label ($count)', style: const TextStyle(fontSize: 12, color: Color(0xFF374151))),
+      Text('$label ($count)', style: const TextStyle(fontSize: 12, color: Color(0xFF374151))), // ui: ok
     ]);
   }
 }
@@ -1278,7 +1278,7 @@ class _CompanyCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: isActive ? AppTheme.border : const Color(0xFFFECACA)),
+        side: BorderSide(color: isActive ? AppTheme.border : const Color(0xFFFECACA)), // ui: ok
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),

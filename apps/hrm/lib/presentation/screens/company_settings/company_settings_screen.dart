@@ -498,7 +498,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                               padding: const EdgeInsets.only(top: 6, bottom: 2),
                               child: Text(
                                 s.companySettingNightSummary(_formatTime(_dayEnd), _formatTime(_dayStart)),
-                                style: const TextStyle(fontSize: 12, color: Color(0xFF607D8B)),
+                                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -1034,17 +1034,17 @@ class _TimePickerTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFBDBDBD)),
+          border: Border.all(color: AppTheme.border),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
-            const Icon(Icons.access_time, size: 18, color: Color(0xFF607D8B)),
+            Icon(Icons.access_time, size: 18, color: AppTheme.textSecondary),
             const SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF607D8B))),
+                Text(label, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                 Text('$hh:$mm', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               ],
             ),

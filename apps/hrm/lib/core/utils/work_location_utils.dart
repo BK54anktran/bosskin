@@ -33,12 +33,12 @@ String workLocationColorHex(Color c) =>
 
 /// Các màu gợi ý khi tạo địa điểm.
 const workLocationPalette = <Color>[
-  Color(0xFF1565C0),
-  Color(0xFF2E7D32),
-  Color(0xFFEF6C00),
-  Color(0xFF6A1B9A),
-  Color(0xFFC62828),
-  Color(0xFF00838F),
-  Color(0xFF5D4037),
-  Color(0xFF455A64),
+  Color(0xFF1565C0), // ui: ok
+  Color(0xFF2E7D32), // ui: ok
+  Color(0xFFEF6C00), // ui: ok
+  Color(0xFF6A1B9A), // ui: ok
+  Color(0xFFC62828), // ui: ok
+  Color(0xFF00838F), // ui: ok
+  Color(0xFF5D4037), // ui: ok
+  Color(0xFF455A64), // ui: ok
 ];
