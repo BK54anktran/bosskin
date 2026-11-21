@@ -633,6 +633,11 @@ XxxSetting  // sub-object response (AttendanceSetting)
 
 ---
 
+### Cấu trúc file lớn (21/11/2026, nhánh dọn code)
+- **Backend:** service quá 900 dòng thì tách theo trách nhiệm, không để một lớp ôm cả đọc / ghi / nhập / xuất: `LeaveService` → `LeaveBalanceService` / `LeaveTypeService` / `LeaveAccrualService`; báo cáo Excel → `HrReportService` / `AttendanceReportService` / `PayrollReportService` / `YearlyReportService` (+ `ReportExcelKit` tiện ích tĩnh); phần xuất / nhập Excel tách khỏi service nghiệp vụ (`AttendanceTimesheetExporter` / `AttendanceTimesheetImporter`, `ShiftExcelExporter`, `ContractImportService`, `KpiImportService`). Lớp con gọi ngược lớp gốc, lớp gốc không gọi lớp con (tránh vòng phụ thuộc bean).
+- **Flutter:** màn hình quá ~1.000 dòng thì chuyển các hộp thoại / widget private sang `part` file cùng thư viện, đặt tên `<màn>_<chủ đề>.dart` (`leaves_screen_grant_dialogs.dart`, `payroll_screen_payslip.dart`…). Không cắt ngang một lớp `State` đang giữ trạng thái chung. Kiểm bằng ảnh chụp trước / sau (`flow.js`, 2 cỡ) và so từng điểm ảnh.
+- Công cụ tách / ảnh chụp nội dung Excel: test `AttendanceSnapshotTest`, `ReportSnapshotTest` (đặt `SNAPSHOT_OUT`, chạy trước / sau, so hai tệp).
+
 ## Test (backend)
 
 - Chạy: `cd backend && mvn verify` — cần Docker (Testcontainers dựng MySQL 8 thật, chạy toàn bộ migration).
