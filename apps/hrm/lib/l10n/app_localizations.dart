@@ -11410,6 +11410,12 @@ abstract class AppLocalizations {
   /// **'Biến & công thức lương tuỳ biến'**
   String get featurePayFormula;
 
+  /// No description provided for @featurePayBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính lương theo khung giờ (khung giờ trong bậc lương theo giờ, đơn giá theo khung)'**
+  String get featurePayBand;
+
   /// No description provided for @featurePayTaxIns.
   ///
   /// In vi, this message translates to:

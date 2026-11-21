@@ -60,7 +60,7 @@ Ràng buộc kiểm lúc LƯU (không phải cạnh phụ thuộc, hết vòng):
 | PAY_TAX_INS | Thuế TNCN, BHXH / BHYT / BHTN, chính sách hiệu lực | PAY_BASIC | Lương không trừ thuế / BH (cần xác nhận cách tính) `?` |
 | PAY_DEPENDENT | Người phụ thuộc, MST, sổ BHXH | PAY_TAX_INS | Ẩn mục Thuế & BH ở form NV; số người phụ thuộc = 0 |
 | PAY_EMPLOYER_COST | BH công ty đóng + tổng chi phí | PAY_TAX_INS | Ẩn cột; phiếu không có phần công ty đóng |
-| TIME_BAND | Khung giờ tính công (V38): chia giờ làm theo khung tuỳ ý + đơn giá theo khung ở bậc lương, biến công thức theo tên khung (`docs/thiet-ke/khung-gio-tinh-cong.md`) | PAY_FORMULA, ATT_SHEET | Ẩn thẻ cài đặt + ô đơn giá ở bậc lương; API `/time-bands`, `/salary-grades/*/band-rates` 403; công đã duyệt giữ nguyên. Ngoài tính năng còn công tắc công ty ở Cài đặt (`companies.time_band_enabled`, mặc định tắt) và chỉ Admin (quyền `TIME_BAND_MANAGE`) bật |
+| PAY_BAND | Tính lương theo khung giờ (V95–V99, thay `TIME_BAND` cũ ngày 21/11/2026): khung giờ + đơn giá (và đơn giá OT) khai trong bậc lương theo giờ, biến công thức theo mã khung (`docs/thiet-ke/khung-gio-tinh-cong.md`) | PAY_BASIC | Ẩn công tắc khung giờ ở hộp Bậc lương; API `/salary-grades/*/bands` 403; loại Excel / gói AI `salary_grade_band` bị ẩn; lương: giờ không chia theo khung, biến khung = 0 (công thức không vỡ); khung đã lưu giữ nguyên. Chỉ system admin bật / tắt, không có công tắc riêng ở Cài đặt công ty |
 
 ### 6. Nhân sự mở rộng
 | HR_CONTRACT | Hợp đồng, phụ lục, phụ cấp theo HĐ (vào lương) | — | API 403; ẩn Hợp đồng; lương dùng `contract_salary` cũ; phụ cấp HĐ không vào lương |
@@ -117,7 +117,7 @@ Dữ liệu cũ luôn giữ nguyên, không xoá.
 | PAY_TAX_INS | phiếu lương **không trừ** thuế TNCN / BHXH / BHYT / BHTN (cả khi công thức riêng có đặt) |
 | PAY_DEPENDENT | API người phụ thuộc chặn; số người phụ thuộc trong lương = 0; ẩn nút ở danh sách nhân viên |
 | PAY_EMPLOYER_COST | phần BH công ty đóng trên phiếu = 0; ẩn 3 ô tỷ lệ ở Cài đặt |
-| TIME_BAND | không chia giờ theo khung khi duyệt công; biến khung = 0; ẩn thẻ cài đặt / ô đơn giá |
+| PAY_BAND | không chia giờ theo khung khi tính lương; biến khung = 0; ẩn công tắc khung giờ ở hộp Bậc lương |
 | HR_CONTRACT | API chặn, ẩn màn |
 | HR_CONTRACT_ALERT / HR_DOCUMENT_ALERT | chặn danh sách sắp hết hạn / thiếu; job 07:30 / 07:35 không gửi thông báo; thẻ Tổng quan ẩn; ẩn ô số ngày báo trước ở Cài đặt |
 | HR_ORGCHART / HR_JOBHISTORY | API chặn, ẩn màn / nút. Job `applyDue` vẫn chạy (mốc công tác tương lai là dữ liệu nhân viên cốt lõi) |

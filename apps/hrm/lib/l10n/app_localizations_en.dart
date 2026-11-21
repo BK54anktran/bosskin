@@ -6177,6 +6177,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featurePayFormula => 'Custom pay variables & formulas';
 
   @override
+  String get featurePayBand =>
+      'Pay by time band (time bands in hourly pay grades, per-band rates)';
+
+  @override
   String get featurePayTaxIns => 'Income tax & insurance';
 
   @override

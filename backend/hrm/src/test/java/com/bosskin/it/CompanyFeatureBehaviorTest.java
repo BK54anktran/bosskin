@@ -212,4 +212,17 @@ class CompanyFeatureBehaviorTest extends IntegrationTest {
         setFeaturesOff(c, "LEAVE_BALANCE", "LEAVE_ACCRUAL");
         api.post(c.tokenOf(staff), "/api/v1/leaves/requests", dayLeave(c.leaveTypes.get("PN"), "2026-11-11")).expectOk();
     }
+
+    @Test
+    @DisplayName("Tắt Tính lương theo khung giờ (PAY_BAND): API khung của bậc lương bị chặn 403, các API bậc lương khác vẫn dùng được")
+    void payBandOff_blocksBandsOnly() {
+        var c = fixture.standardCompany();
+        String url = "/api/v1/salary-grades/" + c.salaryGrades.get("NGAY300") + "/bands";
+        assertThat(api.get(c.adminToken, url).status()).isEqualTo(200);
+        setFeaturesOff(c, "PAY_BAND");
+        var blocked = api.get(c.adminToken, url);
+        assertThat(blocked.status()).isEqualTo(403);
+        assertThat(blocked.raw()).contains("error.company.feature_disabled");
+        assertThat(api.get(c.adminToken, "/api/v1/salary-grades").status()).isEqualTo(200);
+    }
 }
