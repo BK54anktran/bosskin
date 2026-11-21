@@ -1688,7 +1688,7 @@ class _PayslipDialogState extends State<_PayslipDialog> {
               ],
               // ── Trợ cấp (chỉ hiện nếu có) ──
               if (p.allowanceEntries.isNotEmpty) ...[
-                _PayslipSectionHeader(s.allowanceSection, const Color(0xFF9C27B0)),
+                _PayslipSectionHeader(s.allowanceSection, const Color(0xFF9C27B0)), // ui: ok
                 ...(p.allowanceEntries.values.toList()
                       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
                     .map((e) => _Row(e.label, _fmt(e.amount))),

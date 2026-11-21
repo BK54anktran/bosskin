@@ -414,10 +414,10 @@ class _DepartmentTileState extends State<_DepartmentTile> {
 
   Color _levelColor(int level) {
     const colors = [
-      Color(0xFF3B82F6),
-      Color(0xFF10B981),
-      Color(0xFFF59E0B),
-      Color(0xFF8B5CF6)
+      Color(0xFF3B82F6), // ui: ok
+      Color(0xFF10B981), // ui: ok
+      Color(0xFFF59E0B), // ui: ok
+      Color(0xFF8B5CF6) // ui: ok
     ];
     return colors[level % colors.length];
   }

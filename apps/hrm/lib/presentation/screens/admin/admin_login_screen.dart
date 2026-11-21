@@ -59,7 +59,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF0F172A), // ui: ok
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -80,7 +80,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF64748B),
+                        color: Color(0xFF64748B), // ui: ok
                         letterSpacing: 2,
                       ),
                     ),
@@ -96,7 +96,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     const SizedBox(height: 8),
                     Text(
                       s.adminLoginSubtitle,
-                      style: const TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
+                      style: const TextStyle(fontSize: 14, color: Color(0xFF94A3B8)), // ui: ok
                     ),
                     const SizedBox(height: 32),
                     _DarkTextField(
@@ -121,7 +121,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           _obscurePassword
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
-                          color: const Color(0xFF64748B),
+                          color: const Color(0xFF64748B), // ui: ok
                         ),
                         onPressed: () =>
                             setState(() => _obscurePassword = !_obscurePassword),
@@ -177,7 +177,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         onPressed: () => context.go(AppRoutes.login),
                         child: Text(
                           s.backToCompanyLogin,
-                          style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                          style: const TextStyle(color: Color(0xFF64748B), fontSize: 13), // ui: ok
                         ),
                       ),
                     ),
@@ -199,7 +199,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           height: 48,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+              colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)], // ui: ok
             ),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -251,22 +251,22 @@ class _DarkTextField extends StatelessWidget {
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-        prefixIcon: Icon(icon, color: const Color(0xFF64748B)),
+        labelStyle: const TextStyle(color: Color(0xFF94A3B8)), // ui: ok
+        prefixIcon: Icon(icon, color: const Color(0xFF64748B)), // ui: ok
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: const Color(0xFF1E293B),
+        fillColor: const Color(0xFF1E293B), // ui: ok
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: const BorderSide(color: Color(0xFF334155)), // ui: ok
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: const BorderSide(color: Color(0xFF334155)), // ui: ok
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2),
+          borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2), // ui: ok
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),

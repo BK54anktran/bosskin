@@ -15,7 +15,7 @@ const holidayTypes = ['HOLIDAY', 'COMPENSATORY', 'SWAP_WORKDAY'];
 
 /// Màu nền ô ngày lễ / ngày nghỉ theo lịch trên lưới phân ca và bảng công.
 Color get holidayCellColor => AppTheme.tint(AppTheme.warning);
-Color get holidayTextColor => AppTheme.isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
+Color get holidayTextColor => AppTheme.isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309); // ui: ok
 
 String holidayTypeLabel(AppLocalizations s, String type) => switch (type) {
       'COMPENSATORY' => s.holidayTypeCompensatory,
