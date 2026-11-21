@@ -42,10 +42,6 @@ int currencyDecimals() => companyCurrency.decimals;
 /// Hậu tố sau số tiền ở danh sách / thẻ: VND giữ "đ" như cũ, tiền tệ khác dùng ký hiệu của nó.
 String currencySuffix() => companyCurrency.code == 'VND' ? '\u0111' : companyCurrency.symbol;
 
-/// `NumberFormat` số tiền không ký hiệu: VND `12.000.000`, USD `12,000.50` (theo ngôn ngữ app).
-NumberFormat moneyAmountFormat() =>
-    NumberFormat(currencyDecimals() == 0 ? '#,###' : '#,##0.00', moneyLocale());
-
 /// Số tiền kèm ký hiệu tiền tệ công ty.
 NumberFormat moneyCurrencyFormat() =>
     NumberFormat.currency(locale: moneyLocale(), symbol: currencySymbol(), decimalDigits: currencyDecimals());
