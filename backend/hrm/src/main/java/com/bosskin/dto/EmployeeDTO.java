@@ -50,19 +50,6 @@ public class EmployeeDTO {
         private String insuranceJoinDate;   // dd/MM/yyyy
     }
 
-    @lombok.Data
-    @lombok.Builder
-    public static class ImportDiff {
-        /** "CREATE" | "UPDATE" | "NO_CHANGE" */
-        private String action;
-        private String employeeCode;
-        private String fullName;
-        private String email;
-        private String departmentCode;
-        private java.util.List<DepartmentDTO.FieldChange> changes;
-        private java.util.List<String> warnings;
-    }
-
     @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
     public static class Response {
         /** Đã gắn thiết bị chấm công (V6) */
