@@ -135,7 +135,9 @@ public class PayrollService {
      * Không ghi dữ liệu. {@code baselineCache} (khoá nhân viên|đầu kỳ) dùng chung trong một lượt để mỗi kỳ chỉ tính nền một lần.
      * Lỗi cấu hình (chưa có công thức, thiếu đơn giá khung giờ…) ném ra như khi tạo phiếu — nơi gọi quyết định cách xử lý.
      */
-    @Transactional(readOnly = true)
+    // noRollbackFor: nơi gọi (Tổng quan, một giao dịch đọc chung) bắt lỗi cấu hình rồi chạy tiếp — không để lỗi đó đánh dấu cả giao dịch
+    // rollback-only (nếu không, cuối lượt commit ném UnexpectedRollbackException → 500).
+    @Transactional(readOnly = true, noRollbackFor = ResponseStatusException.class)
     public BigDecimal dayGross(Long employeeId, java.time.LocalDate day, Map<String, BigDecimal> baselineCache) {
         Employee employee = employeeRepository.findById(employeeId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
