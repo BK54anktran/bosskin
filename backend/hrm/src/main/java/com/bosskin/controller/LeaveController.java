@@ -3,6 +3,8 @@ package com.bosskin.controller;
 import com.bosskin.dto.LeaveDTO;
 import com.bosskin.entity.User;
 import com.bosskin.service.LeaveService;
+import com.bosskin.service.LeaveAccrualService;
+import com.bosskin.service.LeaveTypeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -22,11 +24,13 @@ import java.util.Map;
 public class LeaveController {
 
     private final LeaveService leaveService;
+    private final LeaveAccrualService accrual;
+    private final LeaveTypeService types;
 
     @GetMapping("/types")
     public ResponseEntity<List<LeaveDTO.LeaveTypeResponse>> getTypes(@AuthenticationPrincipal User user) {
         requirePermission(user, "LEAVE_VIEW");
-        return ResponseEntity.ok(leaveService.getTypes(user.getCompanyId()));
+        return ResponseEntity.ok(types.getTypes(user.getCompanyId()));
     }
 
     @PostMapping("/types")
@@ -35,7 +39,7 @@ public class LeaveController {
         @Valid @RequestBody LeaveDTO.LeaveTypeUpsert body
     ) {
         requirePermission(user, "LEAVE_TYPE_MANAGE");
-        return ResponseEntity.status(HttpStatus.CREATED).body(leaveService.createType(user.getCompanyId(), body));
+        return ResponseEntity.status(HttpStatus.CREATED).body(types.createType(user.getCompanyId(), body));
     }
 
     @PutMapping("/types/{id}")
@@ -45,7 +49,7 @@ public class LeaveController {
         @Valid @RequestBody LeaveDTO.LeaveTypeUpsert body
     ) {
         requirePermission(user, "LEAVE_TYPE_MANAGE");
-        return ResponseEntity.ok(leaveService.updateType(user.getCompanyId(), id, body));
+        return ResponseEntity.ok(types.updateType(user.getCompanyId(), id, body));
     }
 
     @DeleteMapping("/types/{id}")
@@ -54,7 +58,7 @@ public class LeaveController {
         @PathVariable Long id
     ) {
         requirePermission(user, "LEAVE_TYPE_MANAGE");
-        leaveService.deleteType(user.getCompanyId(), id);
+        types.deleteType(user.getCompanyId(), id);
         return ResponseEntity.noContent().build();
     }
 
@@ -162,7 +166,7 @@ public class LeaveController {
     @GetMapping("/accrual-rules")
     public ResponseEntity<List<LeaveDTO.LeaveAccrualRuleResponse>> getAccrualRules(@AuthenticationPrincipal User user) {
         requirePermission(user, "LEAVE_VIEW");
-        return ResponseEntity.ok(leaveService.getAccrualRules(user.getCompanyId()));
+        return ResponseEntity.ok(accrual.getAccrualRules(user.getCompanyId()));
     }
 
     @PostMapping("/accrual-rules")
@@ -171,7 +175,7 @@ public class LeaveController {
         @Valid @RequestBody LeaveDTO.LeaveAccrualRuleUpsert body
     ) {
         requirePermission(user, "LEAVE_ACCRUAL_MANAGE");
-        return ResponseEntity.status(HttpStatus.CREATED).body(leaveService.createAccrualRule(user.getCompanyId(), body));
+        return ResponseEntity.status(HttpStatus.CREATED).body(accrual.createAccrualRule(user.getCompanyId(), body));
     }
 
     @PutMapping("/accrual-rules/{id}")
@@ -181,7 +185,7 @@ public class LeaveController {
         @Valid @RequestBody LeaveDTO.LeaveAccrualRuleUpsert body
     ) {
         requirePermission(user, "LEAVE_ACCRUAL_MANAGE");
-        return ResponseEntity.ok(leaveService.updateAccrualRule(user.getCompanyId(), id, body));
+        return ResponseEntity.ok(accrual.updateAccrualRule(user.getCompanyId(), id, body));
     }
 
     @DeleteMapping("/accrual-rules/{id}")
@@ -190,7 +194,7 @@ public class LeaveController {
         @PathVariable Long id
     ) {
         requirePermission(user, "LEAVE_ACCRUAL_MANAGE");
-        leaveService.deleteAccrualRule(user.getCompanyId(), id);
+        accrual.deleteAccrualRule(user.getCompanyId(), id);
         return ResponseEntity.noContent().build();
     }
 
@@ -200,13 +204,13 @@ public class LeaveController {
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
     ) {
         requirePermission(user, "LEAVE_ACCRUAL_MANAGE");
-        return ResponseEntity.ok(leaveService.runAccrual(user, date));
+        return ResponseEntity.ok(accrual.runAccrual(user, date));
     }
 
     @GetMapping("/settings")
     public ResponseEntity<LeaveDTO.LeaveSettingResponse> getSetting(@AuthenticationPrincipal User user) {
         requirePermission(user, "LEAVE_VIEW");
-        return ResponseEntity.ok(leaveService.getSetting(user.getCompanyId()));
+        return ResponseEntity.ok(accrual.getSetting(user.getCompanyId()));
     }
 
     @PutMapping("/settings")
@@ -215,7 +219,7 @@ public class LeaveController {
         @Valid @RequestBody LeaveDTO.LeaveSettingUpsert body
     ) {
         requirePermission(user, "LEAVE_ACCRUAL_MANAGE");
-        return ResponseEntity.ok(leaveService.updateSetting(user.getCompanyId(), body));
+        return ResponseEntity.ok(accrual.updateSetting(user.getCompanyId(), body));
     }
 
     private void requirePermission(User user, String perm) {

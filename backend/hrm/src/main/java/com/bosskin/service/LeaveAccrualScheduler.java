@@ -22,6 +22,7 @@ public class LeaveAccrualScheduler {
 
     private final CompanyRepository companyRepository;
     private final LeaveService leaveService;
+    private final LeaveAccrualService accrual;
     private final Clock clock;
 
     @Scheduled(cron = "0 15 0 * * *", zone = "Asia/Ho_Chi_Minh")
@@ -30,7 +31,7 @@ public class LeaveAccrualScheduler {
         for (Company company : companyRepository.findAll()) {
             if (!company.isActive() || !company.hasFeature(com.bosskin.core.CompanyFeatures.LEAVE_ACCRUAL)) continue;
             try {
-                var result = leaveService.runAccrualForCompany(company.getId(), today);
+                var result = accrual.runAccrualForCompany(company.getId(), today);
                 if (result.getOrDefault("created", 0) > 0) {
                     log.info("Cộng phép tự động công ty {}: {} lượt", company.getId(), result.get("created"));
                 }
