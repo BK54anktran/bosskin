@@ -46,11 +46,6 @@ public class WorkShiftService {
     }
 
     @Transactional(readOnly = true)
-    public List<ShiftDTO.ShiftResponse> listByDepartment(Long deptId, Long companyId) {
-        return listByDepartments(Set.of(deptId), companyId);
-    }
-
-    @Transactional(readOnly = true)
     public List<ShiftDTO.ShiftResponse> listByDepartments(Collection<Long> deptIds, Long companyId) {
         if (deptIds == null || deptIds.isEmpty()) {
             return List.of();

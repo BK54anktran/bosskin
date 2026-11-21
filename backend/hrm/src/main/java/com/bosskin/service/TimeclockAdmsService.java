@@ -65,12 +65,6 @@ public class TimeclockAdmsService {
         return refFor(d, ip);
     }
 
-    /** Như {@link #refFor} nhưng nạp máy (và công ty) trong giao dịch — dùng cho việc nền không có phiên JPA mở sẵn. */
-    @Transactional
-    public Optional<DeviceRef> refForId(Long deviceId, String ip) {
-        return deviceRepo.findById(deviceId).flatMap(d -> refFor(d, ip));
-    }
-
     /**
      * Máy còn dùng được (công ty có tính năng, chưa hết hạn) — KHÔNG ghi {@code last_seen_at}: máy kiểu thăm dò / streaming chỉ được coi là
      * "còn sống" khi có bằng chứng thật (phản hồi hợp lệ), không phải vì server vừa thử gọi.

@@ -136,14 +136,6 @@ public class JwtUtil {
         return v instanceof Number n ? Long.valueOf(n.longValue()) : Long.valueOf(v.toString());
     }
 
-    public String  extractDeviceId(String token) {
-        return (String) extractAllClaims(token).get("deviceId");
-    }
-
-    public String  extractJti(String token) {
-        return (String) extractAllClaims(token).get("jti");
-    }
-
     public boolean isImpersonateToken(String token) {
         Object v = extractAllClaims(token).get("impersonated");
         return Boolean.TRUE.equals(v);
