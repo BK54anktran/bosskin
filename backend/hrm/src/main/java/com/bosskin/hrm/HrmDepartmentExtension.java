@@ -4,7 +4,6 @@ import com.bosskin.core.DepartmentExtension;
 import com.bosskin.dto.DepartmentDTO;
 import com.bosskin.entity.HrmDepartmentSettings;
 import com.bosskin.repository.HrmDepartmentSettingsRepository;
-import com.bosskin.util.ExcelColumn;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -112,44 +111,9 @@ public class HrmDepartmentExtension implements DepartmentExtension {
 
     // ── Excel ───────────────────────────────────────────────────────────────
 
-    private static ExcelColumn<DepartmentDTO.ImportRow> in(String key, String field) {
-        return ExcelColumn.ofI18n(key, r -> r.extra(field), (r, v) -> r.putExtra(field, v));
-    }
 
-    private static ExcelColumn<DepartmentDTO.FlatItem> out(String key, String field) {
-        return ExcelColumn.readOnlyI18n(key, r -> {
-            Object v = r.getExtras() == null ? null : r.getExtras().get(field);
-            return v == null ? "" : v;
-        });
-    }
 
-    @Override
-    public List<ExcelColumn<DepartmentDTO.ImportRow>> importColumns() {
-        return List.of(
-            in("excel.col.department.latitude", "checkInLatitude"),
-            in("excel.col.department.longitude", "checkInLongitude"),
-            in("excel.col.department.radius", "checkInRadiusMeters"),
-            in("excel.col.department.checkInTolerance", "checkInToleranceMinutes"),
-            in("excel.col.department.checkOutTolerance", "checkOutToleranceMinutes"),
-            in("excel.col.department.roundingCheckIn", "roundingCheckInMinutes"),
-            in("excel.col.department.roundingCheckOut", "roundingCheckOutMinutes"),
-            in("excel.col.department.roundingWork", "roundingWorkMinutes"),
-            in("excel.col.department.allowedIps", "allowedIps"));
-    }
 
-    @Override
-    public List<ExcelColumn<DepartmentDTO.FlatItem>> exportColumns() {
-        return List.of(
-            out("excel.col.department.latitude", "checkInLatitude"),
-            out("excel.col.department.longitude", "checkInLongitude"),
-            out("excel.col.department.radius", "checkInRadiusMeters"),
-            out("excel.col.department.checkInTolerance", "checkInToleranceMinutes"),
-            out("excel.col.department.checkOutTolerance", "checkOutToleranceMinutes"),
-            out("excel.col.department.roundingCheckIn", "roundingCheckInMinutes"),
-            out("excel.col.department.roundingCheckOut", "roundingCheckOutMinutes"),
-            out("excel.col.department.roundingWork", "roundingWorkMinutes"),
-            out("excel.col.department.allowedIps", "allowedIps"));
-    }
 
     // ── Xem trước / áp dụng nhập ────────────────────────────────────────────
 

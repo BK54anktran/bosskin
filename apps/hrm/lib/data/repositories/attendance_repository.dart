@@ -449,24 +449,6 @@ class AttendanceRepository {
     return (bytes: Uint8List.fromList(res.data ?? const <int>[]), filename: filename);
   }
 
-  Future<List<Map<String, dynamic>>> previewImport(
-      Uint8List bytes, String filename) async {
-    final form = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
-    });
-    final res = await _api.dio.post('/attendances/preview-import', data: form);
-    return (res.data as List).cast<Map<String, dynamic>>();
-  }
-
-  Future<Map<String, dynamic>> importAttendance(
-      Uint8List bytes, String filename) async {
-    final form = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
-    });
-    final res = await _api.dio.post('/attendances/import', data: form);
-    return res.data as Map<String, dynamic>;
-  }
-
   Future<List<Map<String, dynamic>>> previewImportTimesheet(
       Uint8List bytes, String filename) async {
     final form = FormData.fromMap({

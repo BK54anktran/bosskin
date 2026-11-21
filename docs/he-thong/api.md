@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 506 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+65 controller, 492 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -15,7 +15,7 @@
 | [AuthController](#authcontroller) | `/` | 10 |
 | [CompanyController](#companycontroller) | `/admin/companies` | 6 |
 | [DemoDataController](#demodatacontroller) | `/api/v1/demo-data` | 4 |
-| [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 10 |
+| [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 5 |
 | [LoginPolicyController](#loginpolicycontroller) | `/api/v1/company/login-policy` | 2 |
 | [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
@@ -33,7 +33,7 @@
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
 | [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
-| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 33 |
+| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 30 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
 | [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
@@ -41,7 +41,7 @@
 | [DashboardController](#dashboardcontroller) | `/api/v1/dashboard` | 5 |
 | [DependentController](#dependentcontroller) | `/api/v1/dependents` | 5 |
 | [DocumentController](#documentcontroller) | `/` | 18 |
-| [EmployeeController](#employeecontroller) | `/api/v1/employees` | 11 |
+| [EmployeeController](#employeecontroller) | `/api/v1/employees` | 8 |
 | [EmployeeLocationController](#employeelocationcontroller) | `/api/v1/employees/{employeeId}/locations` | 4 |
 | [FaceController](#facecontroller) | `/api/v1/face` | 5 |
 | [FormulaVariableController](#formulavariablecontroller) | `/api/v1/formula-variables` | 9 |
@@ -69,7 +69,7 @@
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
-| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 21 |
+| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 18 |
 | [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 19 |
 
 ## AuditLogController
@@ -195,11 +195,6 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/departments` | DEPARTMENT_VIEW | `getTree` |
-| GET | `/api/v1/departments/export` | DEPARTMENT_VIEW | `export` |
-| POST | `/api/v1/departments/positions/preview-import` | DEPARTMENT_MANAGE | `previewImportPositions` |
-| POST | `/api/v1/departments/positions/import` | DEPARTMENT_MANAGE | `importPositions` |
-| POST | `/api/v1/departments/preview-import` | DEPARTMENT_MANAGE | `previewImport` |
-| POST | `/api/v1/departments/import` | DEPARTMENT_MANAGE | `importExcel` |
 | GET | `/api/v1/departments/flat` | DEPARTMENT_VIEW | `getFlat` |
 | POST | `/api/v1/departments` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `create` |
 | PUT | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `update` |
@@ -444,9 +439,6 @@
 | GET | `/api/v1/attendances/timesheet-pdf-link` | ATTENDANCE_VIEW | `timesheetPdfLink` |
 | GET | `/api/v1/attendances/self/timesheet-pdf-link` | ATTENDANCE_SELF | `selfTimesheetPdfLink` |
 | GET | `/api/v1/attendances/export-day-view` | ATTENDANCE_VIEW | `exportDayView` |
-| GET | `/api/v1/attendances/export` | ATTENDANCE_VIEW | `exportExcel` |
-| POST | `/api/v1/attendances/preview-import` | ATTENDANCE_VIEW | `previewImport` |
-| POST | `/api/v1/attendances/import` | ATTENDANCE_MANAGE | `importExcel` |
 | POST | `/api/v1/attendances/preview-import-timesheet` | ATTENDANCE_VIEW | `previewImportTimesheet` |
 | POST | `/api/v1/attendances/import-timesheet` | ATTENDANCE_MANAGE, ATTENDANCE_APPROVE | `importTimesheet` |
 
@@ -563,9 +555,6 @@
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/api/v1/employees/export` | EMPLOYEE_VIEW | `export` |
-| POST | `/api/v1/employees/preview-import` | EMPLOYEE_CREATE | `previewImport` |
-| POST | `/api/v1/employees/import` | EMPLOYEE_CREATE | `importExcel` |
 | GET | `/api/v1/employees` | EMPLOYEE_VIEW | `getAll` |
 | GET | `/api/v1/employees/{id}` | EMPLOYEE_VIEW | `getById` |
 | POST | `/api/v1/employees` | EMPLOYEE_CREATE | `create` |
@@ -986,9 +975,6 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/shifts/export` | SHIFT_VIEW, SHIFT_MANAGE | `export` |
-| GET | `/api/v1/shifts/export-list` | SHIFT_VIEW, SHIFT_MANAGE | `exportList` |
-| POST | `/api/v1/shifts/preview-import` | SHIFT_MANAGE | `previewImport` |
-| POST | `/api/v1/shifts/import` | SHIFT_MANAGE | `importExcel` |
 | POST | `/api/v1/shifts/preview-import-assignments` | SHIFT_MANAGE | `previewImportAssignments` |
 | POST | `/api/v1/shifts/import-assignments` | SHIFT_MANAGE | `importAssignments` |
 | GET | `/api/v1/shifts` | SHIFT_VIEW, SHIFT_MANAGE | `list` |
