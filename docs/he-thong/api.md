@@ -422,14 +422,14 @@
 | GET | `/api/v1/attendances/notes` | ATTENDANCE_VIEW | `getPunchNotes` |
 | GET | `/api/v1/attendances/employees` | ATTENDANCE_VIEW | `getPickerEmployees` |
 | GET | `/api/v1/attendances/day-view` | ATTENDANCE_VIEW | `getDayView` |
-| POST | `/api/v1/attendances/approve` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `approve` |
-| POST | `/api/v1/attendances/approve-bulk` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `approveBulk` |
-| POST | `/api/v1/attendances/backfill-hour-minutes` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `backfillHourMinutes` |
-| PATCH | `/api/v1/attendances/{attendanceId}/override` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `override` |
-| POST | `/api/v1/attendances/override` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `createOverride` |
-| POST | `/api/v1/attendances/unapprove` | ATTENDANCE_APPROVE, ATTENDANCE_VIEW | `unapprove` |
-| DELETE | `/api/v1/attendances/{id}` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `delete` |
-| POST | `/api/v1/attendances/check-in` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `checkIn` |
+| POST | `/api/v1/attendances/approve` | ATTENDANCE_APPROVE | `approve` |
+| POST | `/api/v1/attendances/approve-bulk` | ATTENDANCE_APPROVE | `approveBulk` |
+| POST | `/api/v1/attendances/backfill-hour-minutes` | ATTENDANCE_APPROVE | `backfillHourMinutes` |
+| PATCH | `/api/v1/attendances/{attendanceId}/override` | ATTENDANCE_MANAGE | `override` |
+| POST | `/api/v1/attendances/override` | ATTENDANCE_MANAGE | `createOverride` |
+| POST | `/api/v1/attendances/unapprove` | ATTENDANCE_APPROVE | `unapprove` |
+| DELETE | `/api/v1/attendances/{id}` | ATTENDANCE_MANAGE | `delete` |
+| POST | `/api/v1/attendances/check-in` | ATTENDANCE_MANAGE | `checkIn` |
 | GET | `/api/v1/attendances/self/today` | ATTENDANCE_SELF | `getSelfToday` |
 | GET | `/api/v1/attendances/my-ip` | COMPANY_SETTING_MANAGE, DEPARTMENT_MANAGE | `myIp` |
 | GET | `/api/v1/attendances/self/place` | ATTENDANCE_SELF | `selfPlace` |
@@ -437,7 +437,7 @@
 | PATCH | `/api/v1/attendances/self/setting` | ATTENDANCE_MANAGE | `updateSelfAttendanceSetting` |
 | POST | `/api/v1/attendances/self/check-in` | ATTENDANCE_SELF | `selfCheckIn` |
 | POST | `/api/v1/attendances/self/check-out` | ATTENDANCE_SELF | `selfCheckOut` |
-| POST | `/api/v1/attendances/check-out` | ATTENDANCE_MANAGE, ATTENDANCE_VIEW | `checkOut` |
+| POST | `/api/v1/attendances/check-out` | ATTENDANCE_MANAGE | `checkOut` |
 | GET | `/api/v1/attendances/export-timesheet` | ATTENDANCE_VIEW | `exportTimesheetExcel` |
 | GET | `/api/v1/attendances/timesheet-pdf` | ATTENDANCE_VIEW | `timesheetPdf` |
 | GET | `/api/v1/attendances/self/timesheet-pdf` | ATTENDANCE_SELF | `selfTimesheetPdf` |
