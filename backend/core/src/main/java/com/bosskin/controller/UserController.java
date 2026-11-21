@@ -378,6 +378,8 @@ public class UserController {
         map.put("enabled", user.isEnabled());
         map.put("totpEnabled", user.isTotpEnabled());
         List<Map<String, Object>> roleList = user.getRoles().stream()
+            .sorted(java.util.Comparator.comparing(Role::getName, java.util.Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
+                .thenComparing(Role::getId, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
             .map(r -> {
                 Map<String, Object> rm = new LinkedHashMap<>();
                 rm.put("id", r.getId());
