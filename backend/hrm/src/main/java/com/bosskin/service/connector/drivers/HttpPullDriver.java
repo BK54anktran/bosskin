@@ -1,14 +1,15 @@
 package com.bosskin.service.connector.drivers;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockPull;
 import com.bosskin.service.TimeclockPullService;
 import com.bosskin.service.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.TimeclockDriver;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -27,7 +28,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class HttpPullDriver implements TimeclockDriver {
 
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
     private final TimeclockPullService pull;
 
     @Override public String type() { return "HTTP_PULL"; }
@@ -74,7 +75,7 @@ public class HttpPullDriver implements TimeclockDriver {
     private static TimeclockPull convert(JsonNode config) {
         try {
             return OM.treeToValue(config, TimeclockPull.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.pull_invalid|json");
         }
     }

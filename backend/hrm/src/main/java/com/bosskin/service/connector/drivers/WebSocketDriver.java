@@ -1,14 +1,15 @@
 package com.bosskin.service.connector.drivers;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.service.TimeclockMappingParser;
 import com.bosskin.service.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.service.connector.TimeclockDriver;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -49,7 +50,7 @@ import java.util.regex.Pattern;
 public class WebSocketDriver implements TimeclockDriver {
 
     static final int MAX_MESSAGE = 1_048_576;
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
     private static final Pattern HEADER_NAME = Pattern.compile("^[A-Za-z0-9-]{1,40}$");
     private static final Set<String> BLOCKED_HEADERS = Set.of("host", "upgrade", "connection", "content-length", "authorization", "cookie", "transfer-encoding");
 
@@ -65,13 +66,13 @@ public class WebSocketDriver implements TimeclockDriver {
 
     @Override
     public ObjectNode normalize(JsonNode config, Map<String, String> secrets) {
-        String url = config.path("url").asText("").trim();
+        String url = config.path("url").asString("").trim();
         URI u = parse(url);
         int ping = config.path("pingSeconds").asInt(30);
         if (ping < 10 || ping > 300) throw invalid("pingSeconds");
-        String sub = config.path("subscribeMessage").asText("");
+        String sub = config.path("subscribeMessage").asString("");
         if (sub.length() > 2000) throw invalid("subscribeMessage");
-        String auth = config.path("authType").asText("NONE").trim().toUpperCase(Locale.ROOT);
+        String auth = config.path("authType").asString("NONE").trim().toUpperCase(Locale.ROOT);
         if (!auth.equals("NONE") && !auth.equals("BEARER")) throw invalid("authType");
         boolean hasToken = secrets != null && secrets.get("token") != null && !secrets.get("token").isBlank();
         if (auth.equals("BEARER") && !hasToken) throw invalid("token");
@@ -79,11 +80,9 @@ public class WebSocketDriver implements TimeclockDriver {
         JsonNode h = config.path("headers");
         if (h.isObject()) {
             if (h.size() > 10) throw invalid("headers");
-            Iterator<Map.Entry<String, JsonNode>> it = h.fields();
-            while (it.hasNext()) {
-                var e = it.next();
+            for (var e : h.properties()) {
                 String name = e.getKey();
-                String v = e.getValue().asText("");
+                String v = e.getValue().asString("");
                 if (!HEADER_NAME.matcher(name).matches() || BLOCKED_HEADERS.contains(name.toLowerCase(Locale.ROOT)) || name.toLowerCase(Locale.ROOT).startsWith("sec-")
                     || v.length() > 500 || v.contains("\r") || v.contains("\n")) throw invalid("headers");
                 headers.put(name, v);
@@ -198,13 +197,13 @@ public class WebSocketDriver implements TimeclockDriver {
         private void connect() {
             if (closed) return;
             try {
-                URI uri = URI.create(cfg.path("url").asText());
+                URI uri = URI.create(cfg.path("url").asString());
                 guard.check(uri);   // mỗi lần kết nối / kết nối lại đều kiểm lại đích
                 HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).followRedirects(HttpClient.Redirect.NEVER).build();
                 WebSocket.Builder b = client.newWebSocketBuilder().connectTimeout(Duration.ofSeconds(10));
                 JsonNode headers = cfg.path("headers");
-                if (headers.isObject()) headers.fields().forEachRemaining(e -> b.header(e.getKey(), e.getValue().asText()));
-                if ("BEARER".equals(cfg.path("authType").asText()) && secrets.get("token") != null) b.header("Authorization", "Bearer " + secrets.get("token"));
+                if (headers.isObject()) headers.properties().forEach(e -> b.header(e.getKey(), e.getValue().asString()));
+                if ("BEARER".equals(cfg.path("authType").asString()) && secrets.get("token") != null) b.header("Authorization", "Bearer " + secrets.get("token"));
                 b.buildAsync(uri, this).whenComplete((w, t) -> {
                     if (t != null) retryLater(codeOf(t));
                 });
@@ -232,7 +231,7 @@ public class WebSocketDriver implements TimeclockDriver {
             lastActivity = System.nanoTime();
             buf.setLength(0);
             overflow = false;
-            String sub = cfg.path("subscribeMessage").asText("");
+            String sub = cfg.path("subscribeMessage").asString("");
             if (!sub.isEmpty()) {
                 String tok = secrets.get("token");
                 w.sendText(sub.replace("{token}", tok == null ? "" : tok), true);

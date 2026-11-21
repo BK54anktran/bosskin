@@ -104,17 +104,17 @@ class StorageFilesTest extends IntegrationTest {
         api.uploadWith(c.adminToken, "/api/v1/employee-documents", "hop-dong-abc.pdf", "application/pdf", PDF, p).expectOk();
 
         var tree = api.get(c.adminToken, "/api/v1/storage/tree").expectOk().body();
-        assertThat(tree.get(0).path("category").asText()).isEqualTo("DOCUMENT");
+        assertThat(tree.get(0).path("category").asString()).isEqualTo("DOCUMENT");
         assertThat(tree.get(0).path("months").get(0).path("files").asInt()).isEqualTo(1);
 
         var list = api.get(c.adminToken, "/api/v1/storage/files?keyword=abc").expectOk().body();
         assertThat(list.path("total").asInt()).isEqualTo(1);
         long fid = list.path("items").get(0).path("id").asLong();
-        assertThat(list.path("items").get(0).path("fileName").asText()).isEqualTo("hop-dong-abc.pdf");
+        assertThat(list.path("items").get(0).path("fileName").asString()).isEqualTo("hop-dong-abc.pdf");
         assertThat(api.get(c.adminToken, "/api/v1/storage/files?keyword=khongco").expectOk().body().path("total").asInt()).isZero();
 
         var link = api.get(c.adminToken, "/api/v1/storage/files/" + fid + "/link").expectOk().body();
-        assertThat(link.path("url").asText()).isNotBlank();
+        assertThat(link.path("url").asString()).isNotBlank();
 
         // nhân viên thường: không có quyền xem tài liệu → cây rỗng, tìm không thấy, tải 403
         String plain = c.tokenOf(c.emp(1));
@@ -192,15 +192,15 @@ class StorageFilesTest extends IntegrationTest {
 
         var items = api.get(t, "/api/v1/storage/files?folderId=" + child).expectOk().body();
         assertThat(items.path("total").asInt()).isEqualTo(1);
-        assertThat(items.path("items").get(0).path("category").asText()).isEqualTo("FOLDER");
+        assertThat(items.path("items").get(0).path("category").asString()).isEqualTo("FOLDER");
         assertThat(items.path("items").get(0).path("deletable").asBoolean()).isTrue();
         long fileId = items.path("items").get(0).path("id").asLong();
         assertThat(items.path("items").get(0).path("renamable").asBoolean()).isTrue();
         // đổi tên tệp: giữ đuôi, tên hợp lệ
-        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "bao-gia-q1.pdf")).expectOk().body().path("fileName").asText()).isEqualTo("bao-gia-q1.pdf");
+        assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "bao-gia-q1.pdf")).expectOk().body().path("fileName").asString()).isEqualTo("bao-gia-q1.pdf");
         assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "bao-gia.exe")).status()).isEqualTo(400);
         assertThat(api.patch(t, "/api/v1/storage/files/" + fileId, Map.of("name", "a/b.pdf")).status()).isEqualTo(400);
-        assertThat(api.get(t, "/api/v1/storage/files?folderId=" + child).expectOk().body().path("items").get(0).path("fileName").asText()).isEqualTo("bao-gia-q1.pdf");
+        assertThat(api.get(t, "/api/v1/storage/files?folderId=" + child).expectOk().body().path("items").get(0).path("fileName").asString()).isEqualTo("bao-gia-q1.pdf");
         // thư mục theo loại (cây cố định) không chứa tệp tự tải lên
         assertThat(api.get(t, "/api/v1/storage/tree").expectOk().body().toString()).doesNotContain("FOLDER");
 

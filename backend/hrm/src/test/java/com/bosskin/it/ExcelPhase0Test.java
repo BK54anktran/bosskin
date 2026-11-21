@@ -6,7 +6,7 @@ import com.bosskin.util.ExcelEntityDescriptor.RowWithCommand;
 import com.bosskin.util.ImportCommand;
 import com.bosskin.util.SheetImportResult;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
@@ -32,7 +32,7 @@ class ExcelPhase0Test extends IntegrationTest {
 
     private String key(com.bosskin.support.Fixture.TestCompany c, String type, String labelStartsWith) {
         JsonNode cols = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body().path(type).path("columns");
-        for (JsonNode col : cols) if (col.path("label").asText().startsWith(labelStartsWith)) return col.path("key").asText();
+        for (JsonNode col : cols) if (col.path("label").asString().startsWith(labelStartsWith)) return col.path("key").asString();
         throw new AssertionError("không có cột " + labelStartsWith);
     }
 

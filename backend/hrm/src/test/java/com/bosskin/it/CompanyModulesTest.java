@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +21,7 @@ class CompanyModulesTest extends IntegrationTest {
 
     private static List<String> perms(JsonNode login) {
         List<String> out = new ArrayList<>();
-        login.path("user").path("permissions").forEach(p -> out.add(p.asText()));
+        login.path("user").path("permissions").forEach(p -> out.add(p.asString()));
         return out;
     }
 

@@ -56,3 +56,6 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+
+# iOS chưa làm (quy tắc 9: web trước); thư mục do Flutter tự sinh khi chạy pub get
+/ios/

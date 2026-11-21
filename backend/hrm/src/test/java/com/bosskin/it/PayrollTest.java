@@ -146,7 +146,7 @@ class PayrollTest extends IntegrationTest {
         var recalculated = api.post(accountant, "/api/v1/payrolls/" + id + "/recalculate", Map.of("formulaId", gradeFormula)).expectOk();
         assertThat(recalculated.id()).isEqualTo(id);
         assertThat(recalculated.body().path("bonus").asDouble()).isEqualTo(5_000_000d);
-        assertThat(recalculated.body().path("note").asText()).isEqualTo("Thưởng quý");
+        assertThat(recalculated.body().path("note").asString()).isEqualTo("Thưởng quý");
         assertThat(recalculated.body().path("grossSalary").asDouble()).isEqualTo(25_000_000d);
     }
 

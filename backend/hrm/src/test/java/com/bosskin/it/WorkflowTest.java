@@ -172,7 +172,7 @@ class WorkflowTest extends IntegrationTest {
         upd.put("steps", List.of(step("Kế toán", "USER", Map.of("userId", acc.userId()))));
         api.put(c.adminToken, "/api/v1/workflows/templates/" + tpl, upd).expectOk();
         var d = api.get(sTok, "/api/v1/workflows/requests/" + id).expectOk().body();
-        assertThat(d.get("templateName").asText()).isEqualTo("Thanh toán chi phí");
+        assertThat(d.get("templateName").asString()).isEqualTo("Thanh toán chi phí");
         assertThat(d.get("steps")).hasSize(2);
         assertThat(api.get(c.adminToken, "/api/v1/workflows/requests?scope=all").expectOk().body().get("total").asInt()).isEqualTo(1);
     }
@@ -194,13 +194,13 @@ class WorkflowTest extends IntegrationTest {
         var opts = api.get(sTok, "/api/v1/workflows/source-options?source=DEPARTMENT").expectOk().body();
         assertThat(opts.size()).isGreaterThan(0);
         long deptId = opts.get(0).get("id").asLong();
-        String deptName = opts.get(0).get("name").asText();
+        String deptName = opts.get(0).get("name").asString();
         assertThat(api.get(sTok, "/api/v1/workflows/source-options?source=NOPE").status()).isEqualTo(400);
 
         assertThat(api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("dept", 999999))).status()).isEqualTo(400);
         var created = api.post(sTok, "/api/v1/workflows/requests", Map.of("templateId", tpl, "values", Map.of("dept", deptId))).expectOk();
         assertThat(created.body().get("values").get("dept").asLong()).isEqualTo(deptId);
-        assertThat(created.body().get("valueLabels").get("dept").asText()).isEqualTo(deptName);
+        assertThat(created.body().get("valueLabels").get("dept").asString()).isEqualTo(deptName);
 
         Map<String, Object> badSrc = new LinkedHashMap<>(body);
         Map<String, Object> f2 = field("x", "X", "SELECT", false);

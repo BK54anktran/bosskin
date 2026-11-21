@@ -77,8 +77,7 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
     _TypeEntry('kpi_entry', s.excelModuleKpiEntry, Icons.edit_note_outlined),
     _TypeEntry('shift_registration_round', s.excelModuleShiftRound, Icons.event_available_outlined),
     _TypeEntry('timeclock_code', s.excelModuleTimeclockCode, Icons.pin_outlined),
-    _TypeEntry('time_band',         s.excelModuleTimeBand,          Icons.timelapse_outlined),
-    _TypeEntry('salary_grade_band_rate', s.excelModuleBandRate,    Icons.payments_outlined),
+    _TypeEntry('salary_grade_band', s.excelModuleGradeBand,        Icons.timelapse_outlined),
     _TypeEntry('document_type',     s.excelModuleDocumentType,      Icons.folder_outlined),
     _TypeEntry('work_calendar',     s.excelModuleWorkCalendar,      Icons.event_note_outlined),
     _TypeEntry('shift_assignment',  s.excelModuleShiftAssignment,   Icons.calendar_month_outlined),
@@ -378,15 +377,15 @@ class _ExportCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppTheme.tint(AppTheme.primary),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFBFDBFE)),
+              border: Border.all(color: AppTheme.primary.withValues(alpha: 0.3)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_outline, size: 14, color: Color(0xFF3B82F6)),
+              Icon(Icons.info_outline, size: 14, color: AppTheme.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   s.excelExportHint,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF1D4ED8)),
+                  style: TextStyle(fontSize: 12, color: AppTheme.primary),
                 ),
               ),
             ]),
@@ -562,7 +561,7 @@ class _SelectedFile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.tint(AppTheme.secondary),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
+        border: Border.all(color: AppTheme.secondary.withValues(alpha: 0.3)),
       ),
       child: Row(children: [
         const Icon(Icons.insert_drive_file_outlined,
@@ -642,7 +641,7 @@ class _ImportSteps extends StatelessWidget {
             const SizedBox(height: 4),
             Text(label,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 10, color: AppTheme.textSecondary)),
+                style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
           ]),
         );
       }),
@@ -695,7 +694,6 @@ class _ResultBanner extends StatelessWidget {
             onPressed: onDownload,
             icon: Icon(Icons.download_outlined, size: 16, color: color),
             label: Text(s.excelImportResultDownload, style: TextStyle(color: color, fontSize: 12)),
-            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
           ),
         ),
         IconButton(
@@ -812,7 +810,6 @@ class _HistoryCardState extends State<_HistoryCard> {
                 decoration: InputDecoration(
                   labelText: s.excelHistoryFilterType,
                   labelStyle: const TextStyle(fontSize: 12),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -833,7 +830,6 @@ class _HistoryCardState extends State<_HistoryCard> {
                 decoration: InputDecoration(
                   labelText: s.excelHistoryFilterModule,
                   labelStyle: const TextStyle(fontSize: 12),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -1001,7 +997,7 @@ class _HistoryTileState extends State<_HistoryTile> {
     final Color color = isImport
         ? AppTheme.secondary
         : isReport
-            ? const Color(0xFF7C3AED)
+            ? const Color(0xFF7C3AED) // ui: ok
             : AppTheme.primary;
     final String typeLabel = isImport
         ? s.excelHistoryTypeImport
@@ -1053,7 +1049,7 @@ class _HistoryTileState extends State<_HistoryTile> {
                   ),
                   child: Text(typeLabel,
                       style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+                          fontSize: 11, fontWeight: FontWeight.w600, color: color)),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -1063,7 +1059,7 @@ class _HistoryTileState extends State<_HistoryTile> {
                   ),
                   child: Text(_moduleLabel(s),
                       style: TextStyle(
-                          fontSize: 10, color: AppTheme.textSecondary)),
+                          fontSize: 11, color: AppTheme.textSecondary)),
                 ),
                 if (entry.filename.isNotEmpty)
                   Padding(
@@ -1086,13 +1082,13 @@ class _HistoryTileState extends State<_HistoryTile> {
             Row(children: [
               Text(_formatDate(entry.createdAt),
                   style: TextStyle(
-                      fontSize: 10, color: AppTheme.textSecondary)),
+                      fontSize: 11, color: AppTheme.textSecondary)),
               if (entry.performedBy != null) ...[
                 Text(' · ',
-                    style: TextStyle(fontSize: 10, color: AppTheme.textSecondary)),
+                    style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                 Text(entry.performedBy!,
                     style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: AppTheme.textSecondary,
                         fontWeight: FontWeight.w500)),
               ],
@@ -1267,7 +1263,7 @@ const Map<String, String> _typeGroup = {
   'work_location': 'SHIFT', 'work_calendar': 'SHIFT', 'holiday': 'SHIFT',
   'leave_type': 'LEAVE', 'leave_request': 'LEAVE', 'leave_grant': 'LEAVE', 'leave_accrual_rule': 'LEAVE',
   'salary_grade': 'PAYROLL', 'salary_formula': 'PAYROLL', 'formula_variable': 'PAYROLL', 'payroll': 'PAYROLL',
-  'time_band': 'PAYROLL', 'salary_grade_band_rate': 'PAYROLL', 'piece_product': 'PAYROLL', 'piece_price': 'PAYROLL',
+  'salary_grade_band': 'PAYROLL', 'piece_product': 'PAYROLL', 'piece_price': 'PAYROLL',
   'piece_entry': 'PAYROLL',
   'labor_contract': 'CONTRACT', 'contract_allowance': 'CONTRACT', 'document_type': 'CONTRACT',
   'kpi_set': 'KPIFLOW', 'kpi_assignment': 'KPIFLOW', 'kpi_target': 'KPIFLOW', 'kpi_entry': 'KPIFLOW',

@@ -1,14 +1,15 @@
 package com.bosskin.service.connector.drivers;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.service.TimeclockMappingParser;
 import com.bosskin.service.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.service.connector.TimeclockDriver;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
@@ -54,7 +55,7 @@ import java.util.concurrent.TimeUnit;
 public class MqttDriver implements TimeclockDriver {
 
     static final int MAX_PAYLOAD = 1_048_576;
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
 
     private final NetGuard guard;
 
@@ -68,17 +69,17 @@ public class MqttDriver implements TimeclockDriver {
 
     @Override
     public ObjectNode normalize(JsonNode config, Map<String, String> secrets) {
-        String broker = config.path("brokerUrl").asText("").trim();
+        String broker = config.path("brokerUrl").asString("").trim();
         URI u = parse(broker);
         String scheme = u.getScheme().toLowerCase(Locale.ROOT);
         int port = u.getPort() > 0 ? u.getPort() : ("ssl".equals(scheme) ? 8883 : 1883);
-        String topic = config.path("topic").asText("").trim();
+        String topic = config.path("topic").asString("").trim();
         if (topic.isEmpty() || topic.length() > 200 || topic.startsWith("$") || topic.indexOf('\0') >= 0) throw invalid("topic");
         int qos = config.path("qos").asInt(1);
         if (qos != 0 && qos != 1) throw invalid("qos");
         int keep = config.path("keepAliveSeconds").asInt(30);
         if (keep < 10 || keep > 300) throw invalid("keepAliveSeconds");
-        String user = config.path("username").asText("").trim();
+        String user = config.path("username").asString("").trim();
         if (user.length() > 100) throw invalid("username");
         ObjectNode n = OM.createObjectNode();
         n.put("brokerUrl", scheme + "://" + u.getHost() + ":" + port).put("topic", topic).put("qos", qos).put("keepAliveSeconds", keep);
@@ -188,7 +189,7 @@ public class MqttDriver implements TimeclockDriver {
             if (closed) return;
             MqttClient c = null;
             try {
-                URI u = URI.create(cfg.path("brokerUrl").asText());
+                URI u = URI.create(cfg.path("brokerUrl").asString());
                 guard.check(u);   // mỗi lần kết nối / kết nối lại đều kiểm lại đích
                 c = new MqttClient(u.toString(), clientId, new MemoryPersistence());
                 c.setCallback(this);
@@ -200,12 +201,12 @@ public class MqttDriver implements TimeclockDriver {
                 o.setKeepAliveInterval(cfg.path("keepAliveSeconds").asInt(30));
                 o.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1_1);
                 if ("tcp".equals(u.getScheme())) o.setSocketFactory(guard.guardedFactory());
-                String user = cfg.path("username").asText("");
+                String user = cfg.path("username").asString("");
                 if (!user.isEmpty()) o.setUserName(user);
                 String pw = secrets.get("password");
                 if (pw != null && !pw.isEmpty()) o.setPassword(pw.toCharArray());
                 c.connect(o);
-                c.subscribe(cfg.path("topic").asText(), cfg.path("qos").asInt(1));
+                c.subscribe(cfg.path("topic").asString(), cfg.path("qos").asInt(1));
                 client = c;
                 attempt = 0;
                 sink.alive();

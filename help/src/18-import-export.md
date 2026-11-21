@@ -56,7 +56,7 @@ Phần **Lịch sử** cuối trang ghi các lần xuất / nhập, lọc theo l
 
 Ngoài nhân viên, phòng ban, chức vụ, ca, phân công ca, địa điểm, chấm công, bậc lương, công thức, biến, loại nghỉ phép, số dư phép (và bảng lương — chỉ xuất), màn này còn xuất / nhập:
 **Cài đặt công ty** (mỗi dòng một cài đặt: cột Mã cài đặt + Giá trị; để trống = giữ nguyên, `-` = bỏ giá trị), **Lịch làm việc**, **Mẫu xoay ca**, **Quy tắc cộng phép**, **Loại tài liệu**,
-**Khung giờ tính công** và **Đơn giá theo khung giờ** (khi bật tính năng khung giờ), **Máy chấm công** (chỉ tên, số serial, bật / tắt; địa chỉ và mật khẩu máy làm ở màn Máy chấm công, máy tạo từ file luôn ở trạng thái tắt).
+**Khung giờ tính lương của bậc** (bậc lương theo giờ), **Máy chấm công** (chỉ tên, số serial, bật / tắt; địa chỉ và mật khẩu máy làm ở màn Máy chấm công, máy tạo từ file luôn ở trạng thái tắt).
 
 Đợt bổ sung: **Ngày lễ**, **Người phụ thuộc** (MST / CCCD bị che nếu bạn không có quyền xem dữ liệu nhạy cảm), **Quá trình công tác** (chỉ thêm mốc mới hoặc xoá mốc chưa tới ngày; mốc đã có không sửa được),
 **Hợp đồng lao động** và **Phụ cấp hợp đồng** (các dòng cùng số hợp đồng là bộ phụ cấp mới; phụ lục, chấm dứt và xoá hợp đồng làm ở màn Hợp đồng),

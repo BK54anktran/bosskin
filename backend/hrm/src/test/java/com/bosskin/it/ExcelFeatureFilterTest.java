@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +43,7 @@ class ExcelFeatureFilterTest extends IntegrationTest {
         assertThat(on.has("salary_formula")).isTrue();
 
         api.put(sys, "/admin/companies/" + c.id,
-            Map.of("features", allExcept("SHIFT_ROTATION", "LEAVE_ACCRUAL", "PAY_FORMULA", "TIME_BAND", "PIECE"))).expectOk();
+            Map.of("features", allExcept("SHIFT_ROTATION", "LEAVE_ACCRUAL", "PAY_FORMULA", "PIECE"))).expectOk();
 
         JsonNode off = meta(c.adminToken);
         assertThat(off.has("shift_rotation")).isFalse();
@@ -67,13 +67,13 @@ class ExcelFeatureFilterTest extends IntegrationTest {
     @DisplayName("Công tắc công ty (KPI, sản phẩm, khung giờ…) tắt → loại dữ liệu ẩn dù tính năng còn bật")
     void companySwitchOffHidesTypes() {
         var c = fixture.standardCompany();
-        jdbc.update("UPDATE companies SET kpi_enabled = 0, piece_enabled = 0, time_band_enabled = 0 WHERE id = ?", c.id);
+        jdbc.update("UPDATE companies SET kpi_enabled = 0, piece_enabled = 0 WHERE id = ?", c.id);
         JsonNode off = meta(c.adminToken);
-        for (String t : List.of("kpi_set", "kpi_assignment", "kpi_target", "kpi_entry", "piece_product", "piece_price", "piece_entry", "time_band", "salary_grade_band_rate")) {
+        for (String t : List.of("kpi_set", "kpi_assignment", "kpi_target", "kpi_entry", "piece_product", "piece_price", "piece_entry")) {
             assertThat(off.has(t)).as(t).isFalse();
         }
-        jdbc.update("UPDATE companies SET kpi_enabled = 1, piece_enabled = 1, time_band_enabled = 1 WHERE id = ?", c.id);
+        jdbc.update("UPDATE companies SET kpi_enabled = 1, piece_enabled = 1 WHERE id = ?", c.id);
         JsonNode on = meta(c.adminToken);
-        for (String t : List.of("kpi_set", "piece_product", "time_band")) assertThat(on.has(t)).as(t).isTrue();
+        for (String t : List.of("kpi_set", "piece_product")) assertThat(on.has(t)).as(t).isTrue();
     }
 }

@@ -1,7 +1,7 @@
 package com.bosskin.support;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -40,7 +40,7 @@ public class Api {
 
         public long id() { return body.get("id").asLong(); }
 
-        public String text(String field) { return body.path(field).asText(null); }
+        public String text(String field) { return body.path(field).asString(null); }
     }
 
     public Res get(String token, String url)                 { return call(HttpMethod.GET, token, url, null); }
@@ -175,7 +175,7 @@ public class Api {
         try {
             return json.readTree(raw);
         } catch (Exception e) {
-            return json.getNodeFactory().textNode(raw);
+            return json.getNodeFactory().stringNode(raw);
         }
     }
 }

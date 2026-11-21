@@ -95,13 +95,13 @@ class _AiJsonImportDialogState extends State<_AiJsonImportDialog> {
             controller: _ctrl,
             minLines: 10,
             maxLines: 14,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
             decoration: InputDecoration(labelText: s.aiPackPaste, alignLabelWithHint: true),
             onChanged: (_) => setState(() {}),
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
-            Text(_error!, style: TextStyle(color: AppTheme.error, fontSize: 12.5)),
+            Text(_error!, style: TextStyle(color: AppTheme.error, fontSize: 12)),
           ],
         ]),
       ),
@@ -170,9 +170,9 @@ class _AiPreviewDialogState extends State<_AiPreviewDialog> {
         const AiRiskNotice(),
         if (_pv.assumptions.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Text(s.aiPackAssumptions, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+          Text(s.aiPackAssumptions, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
           for (final a in _pv.assumptions)
-            Text('• $a', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12.5)),
+            Text('• $a', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
         ],
         if (_pv.hasFormula) ...[
           const SizedBox(height: 12),
@@ -189,7 +189,7 @@ class _AiPreviewDialogState extends State<_AiPreviewDialog> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(_error!, style: TextStyle(color: AppTheme.error, fontSize: 12.5)),
+            child: Text(_error!, style: TextStyle(color: AppTheme.error, fontSize: 12)),
           ),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,

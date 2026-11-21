@@ -150,7 +150,7 @@ class LeaveTest extends IntegrationTest {
 
     private double usedDays(Fixture.TestCompany c, Fixture.Emp e, String validTo) {
         for (var g : api.get(c.adminToken, "/api/v1/leaves/grants?employeeId=" + e.id()).expectOk().body()) {
-            if (validTo.equals(g.path("validTo").asText())) return g.path("usedDays").asDouble();
+            if (validTo.equals(g.path("validTo").asString())) return g.path("usedDays").asDouble();
         }
         throw new AssertionError("không thấy quỹ hết hạn " + validTo);
     }
@@ -197,7 +197,7 @@ class LeaveTest extends IntegrationTest {
 
         long lastChild = -1;
         for (var ch : group.body().path("children")) {
-            if ("2026-11-18".equals(ch.path("fromDate").asText())) lastChild = ch.path("id").asLong();
+            if ("2026-11-18".equals(ch.path("fromDate").asString())) lastChild = ch.path("id").asLong();
         }
         api.post(token, "/api/v1/leaves/requests/" + lastChild + "/cancel", null).expectOk();
         assertThat(usedDays(c, e, "2099-12-31")).as("hoàn 1 ngày vào quỹ trừ sau cùng").isEqualTo(1.0);
@@ -209,7 +209,7 @@ class LeaveTest extends IntegrationTest {
 
         var ledger = api.get(token, "/api/v1/leaves/ledger?employeeId=" + e.id()).expectOk().body();
         long deducts = 0, refunds = 0;
-        for (var row : ledger) { if ("DEDUCT".equals(row.path("kind").asText())) deducts++; else refunds++; }
+        for (var row : ledger) { if ("DEDUCT".equals(row.path("kind").asString())) deducts++; else refunds++; }
         assertThat(deducts).isEqualTo(2);
         assertThat(refunds).isEqualTo(3);
     }

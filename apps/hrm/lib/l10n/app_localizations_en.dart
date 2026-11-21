@@ -6620,73 +6620,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get punchNoteHint => 'Saved with this check-in / check-out';
 
   @override
-  String get timeBandSettingEnabled => 'Split worked hours by time band';
-
-  @override
-  String get timeBandSettingHelper =>
-      'Define the bands of the day (e.g. 07:00–17:00, 17:00–22:00, 22:00–05:00) and the rate of each band on the Salary grade. When attendance is approved, worked hours are split by band and payroll formulas use variables named after the bands. Attendance approved before enabling has no band hours.';
-
-  @override
-  String get timeBandSaveFirst =>
-      'Save the settings to start defining time bands.';
-
-  @override
-  String get timeBandAdd => 'Add time band';
-
-  @override
-  String get timeBandEdit => 'Edit time band';
-
-  @override
-  String get timeBandCode => 'Variable name';
-
-  @override
-  String get timeBandCodeHint =>
-      'UPPERCASE letters, digits, _ (max 30). Cannot be changed after creation.';
-
-  @override
-  String get timeBandName => 'Band name';
-
-  @override
-  String get timeBandStart => 'From';
-
-  @override
-  String get timeBandEnd => 'To';
-
-  @override
-  String get timeBandOvernight => 'Crosses midnight';
-
-  @override
-  String get timeBandInactive => 'Inactive';
-
-  @override
-  String get timeBandActive => 'Active';
-
-  @override
-  String get timeBandEmpty => 'No time bands yet';
-
-  @override
-  String timeBandVarsLine(Object code) {
-    return 'Variables: $code, ${code}_OT, ${code}_RATE';
-  }
-
-  @override
-  String get timeBandRatesTitle => 'Rates by time band';
-
-  @override
-  String get timeBandRatesHelper =>
-      'Hourly rate for work inside each band (used with BAND_PAY or <NAME>_RATE). Leave empty = rate not set.';
-
-  @override
-  String get featureTimeBand => 'Pay time bands & rates per band';
-
-  @override
-  String get permUiTimeBandManage => 'Manage pay time bands';
-
-  @override
-  String get permDescTimeBandManage =>
-      'Enable the feature and define pay time bands (Admin only)';
-
-  @override
   String get auditActTimeBandCreate => 'Create pay time band';
 
   @override
@@ -6716,23 +6649,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Up to 93 days. Standard days follow the work calendar; the range must not overlap another payslip of the same employee.';
 
   @override
-  String get timeBandRecalcButton =>
-      'Recalculate time-band hours for approved attendance';
-
-  @override
-  String get timeBandRecalcRun => 'Recalculate';
-
-  @override
-  String get timeBandRecalcHelp =>
-      'Attendance approved BEFORE the time bands were defined (or edited) has no band hours, so payslips show 0. Pick a date range to re-approve those rows, then open the payslip and press \"Recalculate by formula\". Up to 93 days; locked periods and your own attendance are skipped.';
-
-  @override
-  String timeBandRecalcDone(Object count, Object failed, Object locked) {
-    return 'Recalculated $count attendance rows (locked skipped: $locked, failed: $failed)';
-  }
-
-  @override
   String get auditActAttendanceRecalcBands => 'Recalculate time-band hours';
+
+  @override
+  String get auditActAttendanceHourBackfill =>
+      'Backfill hourly slots for approved attendance';
 
   @override
   String get showPunchLocationEnabled => 'Show check-in location to managers';
@@ -8752,9 +8673,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excelModuleTimeclockCode => 'Time clock codes';
 
   @override
-  String get excelModuleTimeBand => 'Pay time bands';
-
-  @override
   String get excelModuleLeaveAccrual => 'Leave accrual rules';
 
   @override
@@ -8765,9 +8683,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get excelModuleWorkCalendar => 'Work calendars';
-
-  @override
-  String get excelModuleBandRate => 'Time band rates';
 
   @override
   String get departmentUseCompany => 'Inherit from parent / company';
@@ -9350,4 +9265,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ipCheckEnforced => 'Block check-in when IP does not match';
+
+  @override
+  String get auditActGradeBandsSave => 'Edit pay time bands of salary grade';
+
+  @override
+  String get gradeBandSwitch => 'Pay by time band';
+
+  @override
+  String get gradeBandCode => 'Band code';
+
+  @override
+  String get gradeBandFrom => 'From';
+
+  @override
+  String get gradeBandTo => 'To';
+
+  @override
+  String get baseOtRate => 'Base OT rate';
+
+  @override
+  String get gradeBandOtRate => 'OT rate';
+
+  @override
+  String get gradeBandRate => 'Rate / hour';
+
+  @override
+  String get gradeBandAdd => 'Add band';
+
+  @override
+  String get excelModuleGradeBand => 'Pay time bands of salary grade';
 }

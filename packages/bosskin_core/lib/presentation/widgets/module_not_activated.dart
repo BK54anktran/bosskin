@@ -24,7 +24,7 @@ class ModuleNotActivated extends StatelessWidget {
                 Icon(Icons.lock_outline, size: 48, color: AppTheme.textMuted),
                 const SizedBox(height: 16),
                 Text(moduleLabel, textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                 const SizedBox(height: 8),
                 Text(s.moduleNotActivated, textAlign: TextAlign.center,
                     style: TextStyle(color: AppTheme.textSecondary)),

@@ -43,8 +43,8 @@ class ResignTest extends IntegrationTest {
 
         var res = api.post(c.adminToken, "/api/v1/employees/" + e.id() + "/resign",
             Map.of("leaveDate", last.toString())).expectOk().body();
-        assertThat(res.path("status").asText()).isEqualTo("INACTIVE");
-        assertThat(res.path("leaveDate").asText()).isEqualTo(last.toString());
+        assertThat(res.path("status").asString()).isEqualTo("INACTIVE");
+        assertThat(res.path("leaveDate").asString()).isEqualTo(last.toString());
 
         assertThat(inList(c.adminToken, e.id(), "INACTIVE")).isTrue();
         assertThat(api.get(c.adminToken, "/api/v1/employees/" + e.id()).status()).isEqualTo(200);
@@ -80,7 +80,7 @@ class ResignTest extends IntegrationTest {
         api.post(c.adminToken, "/api/v1/employees/" + e.id() + "/resign", Map.of()).expectOk();
 
         var res = api.post(c.adminToken, "/api/v1/employees/" + e.id() + "/reinstate", Map.of()).expectOk().body();
-        assertThat(res.path("status").asText()).isEqualTo("ACTIVE");
+        assertThat(res.path("status").asString()).isEqualTo("ACTIVE");
         assertThat(res.path("leaveDate").isNull()).isTrue();
         assertThat(api.login(e.email(), Fixture.PASSWORD).ok()).isTrue();
     }
@@ -98,7 +98,7 @@ class ResignTest extends IntegrationTest {
         }
         assertThat(inList(c.adminToken, e.id(), "INACTIVE")).isTrue();
         var emp = api.get(c.adminToken, "/api/v1/employees/" + e.id()).expectOk().body();
-        assertThat(emp.path("leaveDate").asText()).isEqualTo(LocalDate.now().toString());
+        assertThat(emp.path("leaveDate").asString()).isEqualTo(LocalDate.now().toString());
         assertThat(api.login(e.email(), Fixture.PASSWORD).ok()).isFalse();     // tài khoản vẫn khoá
     }
 }

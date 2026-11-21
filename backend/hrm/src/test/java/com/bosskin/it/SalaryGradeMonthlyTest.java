@@ -36,7 +36,7 @@ class SalaryGradeMonthlyTest extends IntegrationTest {
 
     private String payTypeOf(Fixture.TestCompany c, long id) {
         for (var g : api.get(c.adminToken, "/api/v1/salary-grades").expectOk().body()) {
-            if (g.path("id").asLong() == id) return g.path("payType").asText();
+            if (g.path("id").asLong() == id) return g.path("payType").asString();
         }
         throw new AssertionError("Không thấy bậc lương " + id);
     }

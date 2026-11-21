@@ -721,7 +721,7 @@ class _DeptChip extends StatelessWidget {
         ),
         child: Text(
           name,
-          style: const TextStyle(fontSize: 10, color: AppTheme.primary),
+          style: const TextStyle(fontSize: 11, color: AppTheme.primary),
         ),
       );
 }

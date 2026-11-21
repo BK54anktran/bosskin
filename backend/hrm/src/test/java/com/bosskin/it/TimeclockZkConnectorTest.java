@@ -6,7 +6,7 @@ import com.bosskin.repository.TimeclockDeviceRepository;
 import com.bosskin.service.connector.drivers.zk.FakeZkServer;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,10 +67,10 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         var s = setup(Map.of("commKey", "123456"));
         zk.password = 123456L;
         JsonNode d = device(s);
-        assertThat(d.path("vendor").asText()).isEqualTo("ZK_TCP");
+        assertThat(d.path("vendor").asString()).isEqualTo("ZK_TCP");
         assertThat(d.path("secretsSet").toString()).isEqualTo("[\"commKey\"]");
         assertThat(d.toString()).doesNotContain("123456\"");
-        assertThat(d.path("driverConfig").path("host").asText()).isEqualTo("127.0.0.1");
+        assertThat(d.path("driverConfig").path("host").asString()).isEqualTo("127.0.0.1");
         TimeclockDevice stored = deviceRepo.findById(s.deviceId()).orElseThrow();
         assertThat(stored.getSecretsJson()).isNotBlank().doesNotContain("123456");
         assertThat(stored.getDriverJson()).doesNotContain("123456");
@@ -101,7 +101,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         assertThat(poll(s).path("existing").asInt()).isEqualTo(2);
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).hasSize(1);
         JsonNode d = device(s);
-        assertThat(d.path("status").asText()).isEqualTo("ONLINE");
+        assertThat(d.path("status").asString()).isEqualTo("ONLINE");
         assertThat(d.path("lastSyncOkAt").isNull()).isFalse();
         assertThat(d.path("pullLastError").isNull()).isTrue();
         assertThat(zk.destructive.get()).isZero();
@@ -116,7 +116,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         assertThat(res.status()).isEqualTo(502);
         assertThat(res.raw()).contains("pull_failed|auth");
         JsonNode d = device(s);
-        assertThat(d.path("status").asText()).isEqualTo("ERROR");
+        assertThat(d.path("status").asString()).isEqualTo("ERROR");
         assertThat(d.path("lastErrorAt").isNull()).isFalse();
         assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getPullCursor()).isNull();
 
@@ -131,7 +131,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
 
         zk.close();
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/poll", Map.of()).raw()).contains("pull_failed|");
-        assertThat(device(s).path("status").asText()).isEqualTo("ERROR");
+        assertThat(device(s).path("status").asString()).isEqualTo("ERROR");
     }
 
     @Test
@@ -144,18 +144,18 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         JsonNode ok = api.post(s.c().adminToken, url, Map.of("vendor", "ZK_TCP", "deviceId", s.deviceId(), "driverConfig", cfg)).expectOk().body();
         assertThat(ok.path("ok").asBoolean()).isTrue();
         assertThat(ok.path("total").asInt()).isEqualTo(2);
-        assertThat(ok.path("rows").get(0).path("code").asText()).isEqualTo("**01");
+        assertThat(ok.path("rows").get(0).path("code").asString()).isEqualTo("**01");
         assertThat(ok.toString()).doesNotContain("1001").doesNotContain("123456");
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).isEmpty();
 
         JsonNode bad = api.post(s.c().adminToken, url, Map.of("vendor", "ZK_TCP", "driverConfig", cfg, "secrets", Map.of("commKey", "1"))).expectOk().body();
         assertThat(bad.path("ok").asBoolean()).isFalse();
-        assertThat(bad.path("error").asText()).isEqualTo("auth");
+        assertThat(bad.path("error").asString()).isEqualTo("auth");
         JsonNode none = api.post(s.c().adminToken, url, Map.of("vendor", "ZK_TCP", "driverConfig", cfg)).expectOk().body();
-        assertThat(none.path("error").asText()).isEqualTo("auth");
+        assertThat(none.path("error").asString()).isEqualTo("auth");
 
         JsonNode meta = api.post(s.c().adminToken, url, Map.of("vendor", "ZK_TCP", "driverConfig", Map.of("host", "169.254.169.254"))).expectOk().body();
-        assertThat(meta.path("error").asText()).isEqualTo("blocked_address");
+        assertThat(meta.path("error").asString()).isEqualTo("blocked_address");
         assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "HTTP_PULL", "driverConfig", cfg)).raw()).as("HTTP_PULL cần cấu hình gọi vào, không dùng host / port").contains("pull_invalid");
         assertThat(api.post(s.c().tokenOf(s.emp()), url, Map.of("vendor", "ZK_TCP", "driverConfig", cfg)).status()).isEqualTo(403);
     }
@@ -178,14 +178,14 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         assertThat(rows.size()).isEqualTo(2);
         JsonNode ok = rows.get(0), bad = rows.get(1);
         assertThat(ok.path("ok").asBoolean()).isTrue();
-        assertThat(ok.path("kind").asText()).isEqualTo("POLL");
-        assertThat(ok.path("runBy").asText()).isEqualTo("MANUAL");
+        assertThat(ok.path("kind").asString()).isEqualTo("POLL");
+        assertThat(ok.path("runBy").asString()).isEqualTo("MANUAL");
         assertThat(ok.path("userId").isNull()).isFalse();
         assertThat(ok.path("received").asInt()).isEqualTo(2);
         assertThat(ok.path("applied").asInt()).isEqualTo(2);
         assertThat(ok.path("durationMs").asInt()).isGreaterThanOrEqualTo(0);
         assertThat(bad.path("ok").asBoolean()).isFalse();
-        assertThat(bad.path("errorCode").asText()).isEqualTo("auth");
+        assertThat(bad.path("errorCode").asString()).isEqualTo("auth");
         assertThat(rows.toString()).doesNotContain("123456").doesNotContain("654321").doesNotContain("1001");
 
         // người khác công ty: 404; nhân viên không có quyền xem máy: 403

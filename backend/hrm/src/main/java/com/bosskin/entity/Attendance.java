@@ -77,9 +77,13 @@ public class Attendance extends BaseEntity {
     @Column(name = "snap_night_ot")
     private Double snapNightOt;
 
-    /** V38: giờ theo khung giờ công lúc duyệt, phút: {"CODE":{"m":thường,"ot":tăng ca}}; NULL = không có (tính năng tắt lúc duyệt / công cũ). */
-    @Column(name = "snap_band_hours", columnDefinition = "text")
-    private String snapBandHours;
+    /**
+     * V95: phút làm việc theo TỪNG Ô 1 GIỜ lúc duyệt: {"<giờ>":{"m":thường,"ot":tăng ca}}; giờ = số giờ kể từ 00:00 ngày công
+     * (25 = 01–02h ngày hôm sau, âm = trước 00:00), "x" = có phút nhưng không biết giờ nào. NULL = chưa có (công cũ chưa bù).
+     * Không phụ thuộc cấu hình khung giờ nên sửa khung / giá không phải tính lại công.
+     */
+    @Column(name = "snap_hour_minutes", columnDefinition = "text")
+    private String snapHourMinutes;
 
     @Column(name = "work_flags", length = 120)
     private String workFlags;
@@ -234,15 +238,22 @@ public class Attendance extends BaseEntity {
     @Column(name = "check_out_note", length = 255)
     private String checkOutNote;
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper BAND_JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+    private static final tools.jackson.databind.ObjectMapper BAND_JSON = new tools.jackson.databind.ObjectMapper();
 
-    /** Giờ theo khung đã lưu: mã khung → {phút thường, phút tăng ca}; rỗng nếu chưa có / hỏng. */
-    public java.util.Map<String, int[]> readBandMinutes() {
+    /** Phút theo ô giờ đã lưu: khoá ô ("12", "25", "x") → {phút thường, phút tăng ca}; rỗng nếu chưa có / hỏng. */
+    public java.util.Map<String, int[]> readHourMinutes() {
+        return parseMinutes(snapHourMinutes);
+    }
+
+    public void writeHourMinutes(java.util.Map<String, int[]> minutes) {
+        snapHourMinutes = toMinutesJson(minutes);
+    }
+
+    private static java.util.Map<String, int[]> parseMinutes(String json) {
         java.util.Map<String, int[]> out = new java.util.LinkedHashMap<>();
-        if (snapBandHours == null || snapBandHours.isBlank()) return out;
+        if (json == null || json.isBlank()) return out;
         try {
-            var root = BAND_JSON.readTree(snapBandHours);
-            root.fields().forEachRemaining(e ->
+            BAND_JSON.readTree(json).properties().forEach(e ->
                 out.put(e.getKey(), new int[]{e.getValue().path("m").asInt(0), e.getValue().path("ot").asInt(0)}));
         } catch (Exception ignored) {
             out.clear();
@@ -250,11 +261,10 @@ public class Attendance extends BaseEntity {
         return out;
     }
 
-    /** Lưu giờ theo khung (null / rỗng → xoá). */
-    public void writeBandMinutes(java.util.Map<String, int[]> minutes) {
-        if (minutes == null || minutes.isEmpty()) { snapBandHours = null; return; }
+    private static String toMinutesJson(java.util.Map<String, int[]> minutes) {
+        if (minutes == null || minutes.isEmpty()) return null;
         var root = BAND_JSON.createObjectNode();
         minutes.forEach((code, m) -> root.putObject(code).put("m", m[0]).put("ot", m[1]));
-        snapBandHours = root.toString();
+        return root.toString();
     }
 }

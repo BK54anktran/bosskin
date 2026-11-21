@@ -1,6 +1,7 @@
 package com.bosskin.service.trial;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.bosskin.util.AppJson;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TrialRequestStoreConfigTest {
 
     private final TrialRequestStoreConfig config = new TrialRequestStoreConfig();
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = AppJson.MAPPER;
 
     private TrialRequestStore pick(String store, String url, String key) {
         return config.trialRequestStore(store, url, key, null, json);

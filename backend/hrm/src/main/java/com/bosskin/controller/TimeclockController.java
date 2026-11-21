@@ -1,5 +1,6 @@
 package com.bosskin.controller;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockDTO;
 import com.bosskin.entity.TimeclockPunch;
 import com.bosskin.entity.User;
@@ -9,8 +10,8 @@ import com.bosskin.service.TimeclockPresets;
 import com.bosskin.service.TimeclockTemplates;
 import com.bosskin.service.TimeclockPullService;
 import com.bosskin.service.TimeclockService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -140,8 +141,8 @@ public class TimeclockController {
     private static TimeclockMapping parseMapping(String json) {
         if (json == null || json.isBlank()) return null;
         try {
-            return new ObjectMapper().readValue(json, TimeclockMapping.class);
-        } catch (JsonProcessingException e) {
+            return AppJson.MAPPER.readValue(json, TimeclockMapping.class);
+        } catch (JacksonException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.timeclock.mapping_invalid|json");
         }
     }

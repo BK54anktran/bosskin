@@ -1,12 +1,13 @@
 package com.bosskin.service.connector.drivers.zk;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.entity.TimeclockDevice;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.service.connector.TimeclockDriver.*;
 import com.bosskin.service.connector.drivers.zk.FakeZkServer.Fault;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Driver ZK TCP với máy giả cục bộ (không cần Docker / Spring). */
 class ZkTcpDriverTest {
 
-    static final ObjectMapper OM = new ObjectMapper();
+    static final ObjectMapper OM = AppJson.MAPPER;
     static final LocalDateTime NOW = LocalDateTime.of(2026, 10, 27, 12, 0, 0);
 
     FakeZkServer zk;

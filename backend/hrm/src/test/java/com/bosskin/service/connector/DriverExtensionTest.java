@@ -1,9 +1,10 @@
 package com.bosskin.service.connector;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.service.TimeclockPunchService.Incoming;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +27,7 @@ class DriverExtensionTest {
         FakeSdkDriver(List<Incoming> data) { this.data = data; }
         @Override public String type() { return "FAKE_SDK"; }
         @Override public Mode mode() { return Mode.POLLING; }
-        @Override public ObjectNode normalize(JsonNode config, Map<String, String> secrets) { return new ObjectMapper().createObjectNode(); }
+        @Override public ObjectNode normalize(JsonNode config, Map<String, String> secrets) { return AppJson.MAPPER.createObjectNode(); }
         @Override public SyncResult poll(SyncContext ctx) {
             List<Incoming> fresh = data.stream().filter(i -> !i.at().isBefore(ctx.from())).toList();
             return new SyncResult(fresh, false, 0);

@@ -5,8 +5,8 @@ import com.bosskin.entity.User;
 import com.bosskin.entity.UserNotification;
 import com.bosskin.repository.FcmTokenRepository;
 import com.bosskin.repository.UserNotificationRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -49,7 +49,7 @@ public class PushService {
     public void record(Long userId, String type, String title, String body, Map<String, String> data) {
         String json = null;
         if (data != null && !data.isEmpty()) {
-            try { json = mapper.writeValueAsString(data); } catch (JsonProcessingException e) { /* bỏ data */ }
+            try { json = mapper.writeValueAsString(data); } catch (JacksonException e) { /* bỏ data */ }
         }
         inbox.save(UserNotification.builder().userId(userId).type(type)
             .title(cut(title, 200)).body(cut(body, 1000)).data(json != null && json.length() <= 1000 ? json : null)

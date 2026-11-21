@@ -7,7 +7,7 @@ import com.bosskin.service.ExcelModulePermissions;
 import com.bosskin.service.FormulaEngine;
 import com.bosskin.service.KpiService;
 import com.bosskin.service.PieceVariableService;
-import com.bosskin.service.TimeBandService;
+import com.bosskin.service.SalaryGradeBandService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -24,7 +24,7 @@ import java.util.TreeMap;
 @RequiredArgsConstructor
 class FormulaCatalogSection implements AiPackSection {
 
-    private final TimeBandService timeBandService;
+    private final SalaryGradeBandService gradeBandService;
     private final KpiService kpiService;
     private final PieceVariableService pieceVariableService;
 
@@ -57,7 +57,7 @@ class FormulaCatalogSection implements AiPackSection {
         });
 
         Map<String, String> extra = new TreeMap<>();
-        timeBandService.variableInfo(companyId, (k, a) -> AppText.msgIn(loc, k, a)).forEach((n, d) -> extra.put(n, d[0]));
+        gradeBandService.variableInfo(companyId, (k, a) -> AppText.msgIn(loc, k, a)).forEach((n, d) -> extra.put(n, d[0]));
         kpiService.variableInfo(companyId, (k, a) -> AppText.msgIn(loc, k, a)).forEach((n, d) -> extra.put(n, d[0]));
         pieceVariableService.info(companyId, (k, a) -> AppText.msgIn(loc, k, a)).forEach((n, d) -> extra.put(n, d[0]));
         if (!extra.isEmpty()) {

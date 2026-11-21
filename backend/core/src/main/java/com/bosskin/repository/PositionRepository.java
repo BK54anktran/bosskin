@@ -20,7 +20,7 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
     boolean existsByCodeAndCompanyIdAndIdNot(String code, Long companyId, Long id);
 
     /** Chức vụ dùng được ở một phòng ban: của phòng ban đó + chức vụ chung. */
-    @Query("SELECT p FROM Position p WHERE p.company.id = :companyId AND (p.department IS NULL OR p.department.id = :departmentId)")
+    @Query("SELECT p FROM Position p LEFT JOIN p.department d WHERE p.company.id = :companyId AND (d IS NULL OR d.id = :departmentId)")
     List<Position> findUsableInDepartment(@Param("departmentId") Long departmentId, @Param("companyId") Long companyId);
     long countByDepartmentIdAndDepartmentCompanyId(Long departmentId, Long companyId);
 

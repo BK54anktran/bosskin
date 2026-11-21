@@ -59,7 +59,6 @@ class DepartmentPickerField extends StatelessWidget {
                   labelText: label,
                   isDense: true,
                   border: const OutlineInputBorder(),
-                  contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                 ),
                 child: Row(
@@ -70,9 +69,10 @@ class DepartmentPickerField extends StatelessWidget {
                         _selectedText(s),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),
-                    const Icon(Icons.arrow_drop_down, size: 20),
+                    const Icon(Icons.arrow_drop_down),
                   ],
                 ),
               ),
@@ -147,7 +147,6 @@ class DepartmentMultiPickerField extends StatelessWidget {
         decoration: const InputDecoration(
           isDense: true,
           border: OutlineInputBorder(),
-          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         ),
         child: Row(children: [
           Expanded(

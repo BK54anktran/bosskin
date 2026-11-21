@@ -132,7 +132,7 @@ final class DescriptorSection implements AiPackSection {
             Object v = row.get(k);
             if (!(v instanceof String sv) || sv.isBlank()) continue;
             try {
-                com.fasterxml.jackson.databind.JsonNode n = Json.MAPPER.readTree(sv);
+                tools.jackson.databind.JsonNode n = Json.MAPPER.readTree(sv);
                 if (n != null && n.isObject()) row.put(k, n);
             } catch (Exception ignore) { /* giữ chuỗi */ }
         }

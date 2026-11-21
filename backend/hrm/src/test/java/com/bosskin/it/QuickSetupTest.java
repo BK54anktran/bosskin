@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ class QuickSetupTest extends IntegrationTest {
     /** Khoá cột nhập được của một module, tìm theo đầu cột tiếng Anh. */
     private String key(Fixture.TestCompany c, String type, String labelStartsWith) {
         JsonNode cols = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body().path(type).path("columns");
-        for (JsonNode col : cols) if (col.path("label").asText().startsWith(labelStartsWith)) return col.path("key").asText();
+        for (JsonNode col : cols) if (col.path("label").asString().startsWith(labelStartsWith)) return col.path("key").asString();
         throw new AssertionError("không có cột " + labelStartsWith + " trong " + type);
     }
 
@@ -99,7 +99,7 @@ class QuickSetupTest extends IntegrationTest {
         JsonNode cols = api.get(c.adminToken, "/api/v1/setup/columns").expectOk().body();
         for (String type : List.of("department", "position", "salary_grade", "shift", "employee")) {
             assertThat(cols.path(type)).as(type).isNotEmpty();
-            assertThat(cols.path(type).get(0).path("label").asText()).as("nhãn " + type).isNotBlank().doesNotContain(".");
+            assertThat(cols.path(type).get(0).path("label").asString()).as("nhãn " + type).isNotBlank().doesNotContain(".");
         }
         var p = api.get(c.adminToken, "/api/v1/setup/progress").expectOk().body();
         assertThat(p.path("counts").path("department").asLong()).isZero();

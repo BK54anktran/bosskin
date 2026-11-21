@@ -35,6 +35,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
         private String name;
         private String payType;
         private String baseRate;
+        private String baseOtRate;
         private String pieceCoefficient;
         private String departmentCode;
         private String departmentName;
@@ -58,6 +59,8 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
             ExcelColumn.ofI18n("excel.col.grade.payType",        r -> r.getPayType(),        (r, v) -> r.setPayType(v)),
             ExcelColumn.ofI18n("excel.col.grade.baseRate", ColType.MONEY,
                                                                   r -> r.getBaseRate(),       (r, v) -> r.setBaseRate(v)),
+            ExcelColumn.ofI18n("excel.col.grade.baseOtRate", ColType.MONEY,
+                                                                  r -> r.getBaseOtRate(),     (r, v) -> r.setBaseOtRate(v)),
             ExcelColumn.ofI18n("excel.col.grade.pieceCoefficient", r -> r.getPieceCoefficient(), (r, v) -> r.setPieceCoefficient(v)),
             ExcelColumn.ofI18n("excel.col.grade.departmentCode", r -> r.getDepartmentCode(), (r, v) -> r.setDepartmentCode(v)),
             ExcelColumn.readOnlyI18n("excel.col.grade.departmentName",                        r -> r.getDepartmentName())
@@ -137,6 +140,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                 r.setName(g.getName());
                 r.setPayType(g.getPayType().name());
                 r.setBaseRate(g.getBaseRate() != null ? g.getBaseRate().toPlainString() : "");
+                r.setBaseOtRate(g.getBaseOtRate() != null ? g.getBaseOtRate().stripTrailingZeros().toPlainString() : "");
                 r.setPieceCoefficient(g.getPayType() == SalaryGrade.PayType.PIECE && g.getPieceCoefficient() != null
                     ? g.getPieceCoefficient().stripTrailingZeros().toPlainString() : "");
                 if (g.getDepartment() != null) {
@@ -233,6 +237,18 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     }
                 }
 
+                // đơn giá OT cơ bản: trống = giữ, "-" = bỏ (dùng đơn giá cơ bản)
+                boolean otTouched = data.getBaseOtRate() != null && !data.getBaseOtRate().isBlank();
+                BigDecimal baseOtRate = null;
+                if (otTouched && !"-".equals(data.getBaseOtRate().trim())) {
+                    try {
+                        baseOtRate = new BigDecimal(data.getBaseOtRate().replaceAll("[^\\d.]", ""));
+                    } catch (Exception e) {
+                        results.add(SheetImportResult.RowResult.error(rowNum, "error.grade.base_rate_invalid"));
+                        continue;
+                    }
+                }
+
                 BigDecimal pieceCoef = null;   // trống = giữ hệ số hiện có (bậc mới: 1)
                 if (payType == SalaryGrade.PayType.PIECE && data.getPieceCoefficient() != null && !data.getPieceCoefficient().isBlank()) {
                     try {
@@ -259,10 +275,11 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     boolean sameType  = payType == grade.getPayType();
                     boolean sameRate  = baseRate.compareTo(grade.getBaseRate()) == 0;
                     boolean sameCoef  = pieceCoef == null || pieceCoef.compareTo(grade.getPieceCoefficient()) == 0;
+                    boolean sameOt    = !otTouched || (baseOtRate == null ? grade.getBaseOtRate() == null : grade.getBaseOtRate() != null && baseOtRate.compareTo(grade.getBaseOtRate()) == 0);
                     Long newDeptId    = dept != null ? dept.getId() : null;
                     Long oldDeptId    = grade.getDepartment() != null ? grade.getDepartment().getId() : null;
                     boolean sameDept  = Objects.equals(newDeptId, oldDeptId);
-                    if (sameName && sameType && sameRate && sameCoef && sameDept) {
+                    if (sameName && sameType && sameRate && sameCoef && sameOt && sameDept) {
                         results.add(SheetImportResult.RowResult.of(rowNum, "OK", "preview.noChange"));
                         continue;
                     }
@@ -270,6 +287,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                     if (!sameName) parts.add("name: " + grade.getName() + " → " + newName);
                     if (!sameType) parts.add("payType: " + grade.getPayType() + " → " + payType);
                     if (!sameRate) parts.add("baseRate: " + grade.getBaseRate() + " → " + baseRate);
+                    if (!sameOt) parts.add("baseOtRate: " + grade.getBaseOtRate() + " → " + baseOtRate);
                     if (!sameCoef) parts.add("pieceCoefficient: " + grade.getPieceCoefficient() + " → " + pieceCoef);
                     if (!sameDept) parts.add("department: " + oldDeptId + " → " + newDeptId);
                     diffSummary = String.join(" | ", parts);
@@ -290,6 +308,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                             .payType(payType)
                             .baseRate(baseRate)
                             .pieceCoefficient(pieceCoef != null ? pieceCoef : BigDecimal.ONE)
+                            .baseOtRate(otTouched ? baseOtRate : null)
                             .department(dept)
                             .build();
                     } else {
@@ -297,6 +316,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                         grade.setPayType(payType);
                         grade.setBaseRate(baseRate);
                         if (pieceCoef != null) grade.setPieceCoefficient(pieceCoef);
+                        if (otTouched) grade.setBaseOtRate(baseOtRate);
                         grade.setDepartment(dept);
                     }
                     gradeRepo.save(grade);

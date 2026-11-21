@@ -67,7 +67,7 @@ class PieceTest extends IntegrationTest {
         var bad = api.post(c.adminToken, "/api/v1/salary-grades", Map.of("code", "SP", "name", "SP", "payType", "PIECE", "pieceCoefficient", 0));
         assertThat(bad.raw()).contains("error.grade.piece_coefficient_invalid");
         var ok = api.post(c.adminToken, "/api/v1/salary-grades", Map.of("code", "SP", "name", "SP", "payType", "PIECE", "pieceCoefficient", 1.2)).expectOk();
-        assertThat(ok.body().path("payType").asText()).isEqualTo("PIECE");
+        assertThat(ok.body().path("payType").asString()).isEqualTo("PIECE");
         assertThat(ok.body().path("baseRate").asDouble()).isZero();
         assertThat(ok.body().path("pieceCoefficient").asDouble()).isEqualTo(1.2d);
         List<String> perms = jdbc.queryForList("""

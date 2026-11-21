@@ -235,7 +235,7 @@ class _SelfPayslipDialog extends StatelessWidget {
               ],
               // ── Trợ cấp (chỉ hiện nếu có) ──
               if (p.allowanceEntries.isNotEmpty) ...[
-                _SectionHeader(s.allowanceSection, const Color(0xFF9C27B0)),
+                _SectionHeader(s.allowanceSection, const Color(0xFF9C27B0)), // ui: ok
                 ...(p.allowanceEntries.values.toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder))).map((e) => _Row(e.label, _fmt2(e.amount))),
                 const SizedBox(height: 4),
               ],
