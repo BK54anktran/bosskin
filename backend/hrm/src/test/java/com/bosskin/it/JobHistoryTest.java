@@ -277,8 +277,11 @@ class JobHistoryTest extends IntegrationTest {
     @Test
     @DisplayName("Đổi bậc lương ở form có ngày áp dụng: ghi đúng ngày; sau hôm nay / trước ngày vào làm / sớm hơn mốc mới nhất đều bị từ chối")
     void formEdit_effectiveFrom() {
-        clock.set(NOW);
+        // Dữ liệu dựng sẵn gán bậc NGAY300 cho mọi nhân viên → ghi một mốc ngay "hôm nay" của đồng hồ; dựng trước hôm nay vài tuần
+        // để mốc đó sớm hơn các ngày áp dụng thử bên dưới (05/10), rồi mới đặt hôm nay là NOW.
+        clock.set(NOW.minusDays(40));
         var c = fixture.standardCompany();
+        clock.set(NOW);
         var e = c.emp(6);
         c.createSalaryGrade("MOI", "MONTHLY", 5_000_000);
         long grade = c.salaryGrades.get("MOI");
