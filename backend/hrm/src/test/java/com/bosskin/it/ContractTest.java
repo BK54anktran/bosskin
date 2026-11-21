@@ -133,7 +133,7 @@ class ContractTest extends IntegrationTest {
         assertThat(byNo.get("HD-D").path("displayStatus").asText()).isEqualTo("EXPIRED");
         assertThat(api.get(c.adminToken, "/api/v1/contracts/expiring?days=120").expectOk().body().size()).isEqualTo(3);
         // Ô cảnh báo ở Tổng quan
-        JsonNode risks = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body();
+        JsonNode risks = api.get(c.adminToken, "/api/v1/dashboard/risks?date=2026-10-10").expectOk().body();
         assertThat(risks.path("contractExpiring").size()).isEqualTo(2);
 
         api.post(c.adminToken, "/api/v1/contracts",
@@ -162,14 +162,14 @@ class ContractTest extends IntegrationTest {
         api.post(c.adminToken, "/api/v1/contracts",
             contract(c.emp(9), "HD-P3", "PROBATION", "ACTIVE", "2026-08-01", "2026-10-01", 8_000_000)).expectOk();
 
-        JsonNode probation = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body().path("probationEnding");
+        JsonNode probation = api.get(c.adminToken, "/api/v1/dashboard/risks?date=2026-10-10").expectOk().body().path("probationEnding");
         assertThat(probation.size()).isEqualTo(1);
         assertThat(probation.get(0).path("employeeId").asLong()).isEqualTo(c.emp(6).id());
         assertThat(probation.get(0).path("daysLeft").asInt()).isEqualTo(20);
         assertThat(probation.get(0).path("probationEnd").asText()).isEqualTo("2026-10-30");
 
         // "Chưa có hợp đồng": nhân viên đang làm không có hợp đồng ACTIVE (6–9 đã có; còn lại thì chưa)
-        JsonNode noContract = api.get(c.adminToken, "/api/v1/dashboard/risks").expectOk().body().path("noContract");
+        JsonNode noContract = api.get(c.adminToken, "/api/v1/dashboard/risks?date=2026-10-10").expectOk().body().path("noContract");
         java.util.Set<Long> flagged = new java.util.HashSet<>();
         for (JsonNode n : noContract) flagged.add(n.path("employeeId").asLong());
         assertThat(flagged).doesNotContain(c.emp(6).id(), c.emp(7).id(), c.emp(8).id(), c.emp(9).id());
