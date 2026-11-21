@@ -19,7 +19,7 @@ import com.bosskin.service.JobHistoryService;
 import com.bosskin.service.LeaveService;
 import com.bosskin.service.PayrollService;
 import com.bosskin.service.WorkShiftService;
-import com.bosskin.controller.AttendanceController;
+import com.bosskin.service.AttendanceApprovalService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -65,7 +65,7 @@ public class HrmDemoDataProvider implements DemoDataProvider {
     private final SalaryFormulaRepository salaryFormulaRepository;
     private final AttendanceRepository attendanceRepository;
     private final ShiftAssignmentRepository shiftAssignmentRepository;
-    private final AttendanceController attendanceController;
+    private final AttendanceApprovalService attendanceApproval;
 
     @Override public String module() { return "HRM"; }
 
@@ -237,7 +237,7 @@ public class HrmDemoDataProvider implements DemoDataProvider {
                 body.put("from", startOf(ctx).toString());
                 body.put("to", ctx.today().minusDays(8).toString());
                 body.put("employeeIds", employeeIds);
-                Object res = tx.execute(st -> attendanceController.approveBulk(admin, body).getBody());
+                Object res = tx.execute(st -> attendanceApproval.approveBulk(admin, body));
                 ctx.count("attendanceApproved", res instanceof Map<?, ?> m && m.get("approved") instanceof Number n ? n.intValue() : 0);
             });
         }
