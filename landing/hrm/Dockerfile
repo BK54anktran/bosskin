@@ -7,6 +7,8 @@ ADD ${HELP_URL} /tmp/bosskin-help.tar.gz
 RUN mkdir -p /out && tar -xzf /tmp/bosskin-help.tar.gz -C /out
 
 FROM nginx:1.30-alpine
+# Vá gói hệ điều hành của ảnh nền (Trivy 21/11/2026: libxml2, openssl, zlib) — lấy bản mới nhất trong kho Alpine
+RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY . /usr/share/nginx/html
 COPY --from=help /out /usr/share/nginx/html/help
