@@ -1,13 +1,14 @@
 package com.bosskin.service.connector.drivers;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.service.TimeclockMappingParser;
 import com.bosskin.service.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.service.connector.TimeclockDriver;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -48,7 +49,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class SocketDriver implements TimeclockDriver {
 
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
     static final int DEFAULT_MAX_BYTES = 262_144;
     static final int HARD_MAX_BYTES = 1_048_576;
     /**
@@ -70,18 +71,18 @@ public class SocketDriver implements TimeclockDriver {
 
     @Override
     public ObjectNode normalize(JsonNode c, Map<String, String> secrets) {
-        String host = c.path("host").asText("").trim();
+        String host = c.path("host").asString("").trim();
         if (host.isEmpty() || host.length() > 253 || host.contains("/") || host.contains(" ") || host.contains("@")) throw invalid("host");
         int port = c.path("port").asInt(0);
         if (port < 1 || port > 65535 || BLOCKED_PORTS.contains(port)) throw invalid("port");
-        String protocol = c.path("protocol").asText("TCP").trim().toUpperCase(Locale.ROOT);
+        String protocol = c.path("protocol").asString("TCP").trim().toUpperCase(Locale.ROOT);
         if (!protocol.equals("TCP") && !protocol.equals("UDP")) throw invalid("protocol");
-        String fmt = c.path("requestFormat").asText("TEXT").trim().toUpperCase(Locale.ROOT);
+        String fmt = c.path("requestFormat").asString("TEXT").trim().toUpperCase(Locale.ROOT);
         if (!fmt.equals("TEXT") && !fmt.equals("HEX")) throw invalid("requestFormat");
-        String request = c.path("request").asText("");
+        String request = c.path("request").asString("");
         if (request.isEmpty() || request.length() > 2000) throw invalid("request");
         if (fmt.equals("HEX")) hexBytes(request); else unescape(request);
-        String readUntil = c.path("readUntil").asText("");
+        String readUntil = c.path("readUntil").asString("");
         if (readUntil.length() > 32) throw invalid("readUntil");
         unescape(readUntil);
         int maxBytes = c.path("maxBytes").asInt(DEFAULT_MAX_BYTES);
@@ -92,14 +93,14 @@ public class SocketDriver implements TimeclockDriver {
         if (window < 5 || window > 60 * 24 * 31) throw invalid("windowMinutes");
         int timeout = c.path("timeoutSeconds").asInt(10);
         if (timeout < 3 || timeout > 60) throw invalid("timeoutSeconds");
-        String pf = c.path("placeholderFormat").asText("yyyy-MM-dd'T'HH:mm:ss").trim();
+        String pf = c.path("placeholderFormat").asString("yyyy-MM-dd'T'HH:mm:ss").trim();
         if (pf.isEmpty() || pf.length() > 60) throw invalid("placeholderFormat");
         try { DateTimeFormatter.ofPattern(pf, Locale.ROOT); } catch (IllegalArgumentException e) { throw invalid("placeholderFormat"); }
-        String pz = c.path("placeholderZone").asText("COMPANY").trim();
+        String pz = c.path("placeholderZone").asString("COMPANY").trim();
         if (!pz.equalsIgnoreCase("COMPANY")) {
             try { ZoneId.of(pz); } catch (java.time.DateTimeException e) { throw invalid("placeholderZone"); }
         } else pz = "COMPANY";
-        String user = c.path("username").asText("").trim();
+        String user = c.path("username").asString("").trim();
         if (user.length() > 100 || hasControl(user)) throw invalid("username");
         String password = secrets == null ? null : secrets.get("password");
         if (password != null && (password.length() > 300 || hasControl(password))) throw invalid("password");
@@ -149,7 +150,7 @@ public class SocketDriver implements TimeclockDriver {
     private List<TimeclockMappingParser.Row> fetch(JsonNode cfg, String password, com.bosskin.dto.TimeclockMapping mapping, ZoneId zone,
                                                    LocalDateTime from, LocalDateTime now, long deadlineNanos, int maxRows, TimeclockMappingParser.Stats stats) {
         byte[] request = requestBytes(cfg, password, zone, from, now);
-        byte[] response = "UDP".equals(cfg.path("protocol").asText("TCP")) ? exchangeUdp(cfg, request, deadlineNanos) : exchangeTcp(cfg, request, deadlineNanos);
+        byte[] response = "UDP".equals(cfg.path("protocol").asString("TCP")) ? exchangeUdp(cfg, request, deadlineNanos) : exchangeTcp(cfg, request, deadlineNanos);
         try {
             return TimeclockMappingParser.parse(mapping, new String(response, StandardCharsets.UTF_8), null, null, zone, maxRows, stats);
         } catch (ResponseStatusException e) {
@@ -158,18 +159,18 @@ public class SocketDriver implements TimeclockDriver {
     }
 
     private static byte[] requestBytes(JsonNode cfg, String password, ZoneId zone, LocalDateTime from, LocalDateTime now) {
-        String req = cfg.path("request").asText("");
-        if ("HEX".equals(cfg.path("requestFormat").asText("TEXT"))) return hexBytes(req);
-        String pz = cfg.path("placeholderZone").asText("COMPANY");
+        String req = cfg.path("request").asString("");
+        if ("HEX".equals(cfg.path("requestFormat").asString("TEXT"))) return hexBytes(req);
+        String pz = cfg.path("placeholderZone").asString("COMPANY");
         ZoneId phZone = pz.equals("COMPANY") ? zone : ZoneId.of(pz);
-        DateTimeFormatter f = DateTimeFormatter.ofPattern(cfg.path("placeholderFormat").asText("yyyy-MM-dd'T'HH:mm:ss"), Locale.ROOT);
+        DateTimeFormatter f = DateTimeFormatter.ofPattern(cfg.path("placeholderFormat").asString("yyyy-MM-dd'T'HH:mm:ss"), Locale.ROOT);
         ZonedDateTime zf = from.atZone(zone).withZoneSameInstant(phZone), zt = now.atZone(zone).withZoneSameInstant(phZone);
         Map<String, String> vars = new HashMap<>();
         vars.put("from", zf.format(f));
         vars.put("to", zt.format(f));
         vars.put("fromEpoch", String.valueOf(zf.toEpochSecond()));
         vars.put("toEpoch", String.valueOf(zt.toEpochSecond()));
-        vars.put("username", cfg.path("username").asText(""));
+        vars.put("username", cfg.path("username").asString(""));
         vars.put("password", password == null ? "" : password);
         String text = unescape(req);
         for (var e : vars.entrySet()) text = text.replace("{" + e.getKey() + "}", e.getValue());
@@ -179,8 +180,8 @@ public class SocketDriver implements TimeclockDriver {
     private byte[] exchangeTcp(JsonNode cfg, byte[] request, long deadlineNanos) {
         int timeoutMs = remainingMs(cfg, deadlineNanos);
         int max = cfg.path("maxBytes").asInt(DEFAULT_MAX_BYTES);
-        byte[] until = unescape(cfg.path("readUntil").asText("")).getBytes(StandardCharsets.UTF_8);
-        try (Socket s = guard.connect(cfg.path("host").asText(), cfg.path("port").asInt(), timeoutMs)) {
+        byte[] until = unescape(cfg.path("readUntil").asString("")).getBytes(StandardCharsets.UTF_8);
+        try (Socket s = guard.connect(cfg.path("host").asString(), cfg.path("port").asInt(), timeoutMs)) {
             s.getOutputStream().write(request);
             s.getOutputStream().flush();
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
@@ -210,8 +211,8 @@ public class SocketDriver implements TimeclockDriver {
     private byte[] exchangeUdp(JsonNode cfg, byte[] request, long deadlineNanos) {
         int timeoutMs = remainingMs(cfg, deadlineNanos);
         int max = cfg.path("maxBytes").asInt(DEFAULT_MAX_BYTES);
-        byte[] until = unescape(cfg.path("readUntil").asText("")).getBytes(StandardCharsets.UTF_8);
-        try (DatagramSocket s = guard.udp(cfg.path("host").asText(), cfg.path("port").asInt(), timeoutMs)) {
+        byte[] until = unescape(cfg.path("readUntil").asString("")).getBytes(StandardCharsets.UTF_8);
+        try (DatagramSocket s = guard.udp(cfg.path("host").asString(), cfg.path("port").asInt(), timeoutMs)) {
             s.send(new DatagramPacket(request, request.length));
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             byte[] chunk = new byte[65_507];

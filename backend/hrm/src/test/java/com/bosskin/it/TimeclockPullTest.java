@@ -7,7 +7,7 @@ import com.bosskin.service.connector.ConnectorRuntime;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
@@ -77,9 +77,9 @@ class TimeclockPullTest extends IntegrationTest {
         });
         server.createContext("/bio", ex -> {
             // Máy chủ giả kiểu BioStar 2: POST Query{limit, conditions[datetime BETWEEN từ..đến], orders} → EventCollection.rows sắp tăng dần; chỉ 4 dòng đầu KHÔNG có user_id.user_id
-            JsonNode q = new com.fasterxml.jackson.databind.ObjectMapper().readTree(bodyOf(ex)).path("Query");
+            JsonNode q = new tools.jackson.databind.ObjectMapper().readTree(bodyOf(ex)).path("Query");
             int limit = q.path("limit").asInt(0);
-            String from = q.path("conditions").path(0).path("values").path(0).asText("");
+            String from = q.path("conditions").path(0).path("values").path(0).asString("");
             StringBuilder rows = new StringBuilder();
             int n = 0;
             for (int i = 0; i < BIO.size() && n < limit; i++) {
@@ -121,8 +121,8 @@ class TimeclockPullTest extends IntegrationTest {
         // đăng nhập: thân phải là JSON hợp lệ và mật khẩu (có dấu " và \\) đúng nguyên văn
         server.createContext("/login-esc", ex -> {
             try {
-                JsonNode n = new com.fasterxml.jackson.databind.ObjectMapper().readTree(bodyOf(ex));
-                reply(ex, "p\"w\\x".equals(n.path("password").asText()) ? 200 : 401, "{\"token\":\"T-777\"}");
+                JsonNode n = new tools.jackson.databind.ObjectMapper().readTree(bodyOf(ex));
+                reply(ex, "p\"w\\x".equals(n.path("password").asString()) ? 200 : 401, "{\"token\":\"T-777\"}");
             } catch (Exception e) {
                 reply(ex, 400, "");
             }
@@ -230,7 +230,7 @@ class TimeclockPullTest extends IntegrationTest {
 
         JsonNode created = api.post(c.adminToken, url, Map.of("vendor", "HTTP_PULL", "name", "A", "mapping", MAPPING, "pull", ok)).expectOk().body();
         assertThat(created.path("pullHasSecret").asBoolean()).isTrue();
-        assertThat(created.path("status").asText()).isEqualTo("NEVER");
+        assertThat(created.path("status").asString()).isEqualTo("NEVER");
         assertThat(created.toString()).doesNotContain("s3cret");
         assertThat(created.path("pull").path("password").isMissingNode()).isTrue();
         assertThat(created.path("pull").path("intervalSeconds").asInt()).isEqualTo(300);
@@ -255,7 +255,7 @@ class TimeclockPullTest extends IntegrationTest {
         JsonNode d = device(s);
         assertThat(d.path("pullLastAt").isNull()).isFalse();
         assertThat(d.path("pullLastError").isNull()).isTrue();
-        assertThat(d.path("status").asText()).isEqualTo("ONLINE");
+        assertThat(d.path("status").asString()).isEqualTo("ONLINE");
         assertThat(poll(s).path("existing").asInt()).isEqualTo(2);
     }
 
@@ -286,8 +286,8 @@ class TimeclockPullTest extends IntegrationTest {
         var res = api.post(wrong.c().adminToken, "/api/v1/timeclock/devices/" + wrong.deviceId() + "/poll", Map.of());
         assertThat(res.status()).isEqualTo(502);
         assertThat(res.raw()).contains("error.timeclock.pull_failed|http_401");
-        assertThat(device(wrong).path("pullLastError").asText()).isEqualTo("http_401");
-        assertThat(device(wrong).path("status").asText()).isEqualTo("ERROR");
+        assertThat(device(wrong).path("pullLastError").asString()).isEqualTo("http_401");
+        assertThat(device(wrong).path("status").asString()).isEqualTo("ERROR");
         api.put(wrong.c().adminToken, "/api/v1/timeclock/devices/" + wrong.deviceId(), Map.of("name", "Máy kéo", "pull",
             Map.of("url", base + "/basic", "authType", "BASIC", "username", "admin", "password", "s3cret"))).expectOk();
         poll(wrong);
@@ -394,7 +394,7 @@ class TimeclockPullTest extends IntegrationTest {
         var later = setup(Map.of("url", base + "/events"));
         var off = setup(Map.of("url", base + "/events"));
         api.put(off.c().adminToken, "/api/v1/timeclock/devices/" + off.deviceId(), Map.of("name", "Tắt", "active", false)).expectOk();
-        assertThat(device(off).path("status").asText()).isEqualTo("DISABLED");
+        assertThat(device(off).path("status").asString()).isEqualTo("DISABLED");
         for (long id : new long[]{due.deviceId(), off.deviceId()}) {
             TimeclockDevice d = deviceRepo.findById(id).orElseThrow();
             d.setPullNextAt(LocalDateTime.now().minusMinutes(1));
@@ -415,9 +415,9 @@ class TimeclockPullTest extends IntegrationTest {
     void templates() {
         var c = fixture.standardCompany();
         JsonNode list = api.get(c.adminToken, "/api/v1/timeclock/templates").expectOk().body();
-        assertThat(list.findValuesAsText("id")).contains("HIKVISION_ISAPI", "ZKBIO_TIME", "SUPREMA_BIOSTAR2", "ZKTECO_ADMS", "JSON_FLAT");
-        assertThat(list.findValuesAsText("verified")).containsOnly("false");
-        assertThat(list.findValuesAsText("mode")).contains("PUSH", "PULL");
+        assertThat(list.findValuesAsString("id")).contains("HIKVISION_ISAPI", "ZKBIO_TIME", "SUPREMA_BIOSTAR2", "ZKTECO_ADMS", "JSON_FLAT");
+        assertThat(list.findValuesAsString("verified")).containsOnly("false");
+        assertThat(list.findValuesAsString("mode")).contains("PUSH", "PULL");
 
         String url = "/api/v1/timeclock/devices";
         assertThat(api.post(c.adminToken, url, Map.of("template", "HIKVISION_ISAPI", "name", "Hik", "templateValues", Map.of("host", "192.168.1.50"))).raw())
@@ -426,27 +426,27 @@ class TimeclockPullTest extends IntegrationTest {
 
         JsonNode hik = api.post(c.adminToken, url, Map.of("template", "HIKVISION_ISAPI", "name", "Hik cổng", "templateValues",
             Map.of("host", "192.168.1.50:80", "username", "admin", "password", "Abc@123"))).expectOk().body();
-        assertThat(hik.path("pull").path("url").asText()).isEqualTo("http://192.168.1.50:80/ISAPI/AccessControl/AcsEvent?format=json");
-        assertThat(hik.path("pull").path("authType").asText()).isEqualTo("DIGEST");
-        assertThat(hik.path("pull").path("username").asText()).isEqualTo("admin");
+        assertThat(hik.path("pull").path("url").asString()).isEqualTo("http://192.168.1.50:80/ISAPI/AccessControl/AcsEvent?format=json");
+        assertThat(hik.path("pull").path("authType").asString()).isEqualTo("DIGEST");
+        assertThat(hik.path("pull").path("username").asString()).isEqualTo("admin");
         assertThat(hik.path("pull").path("pageSize").asInt()).isEqualTo(30);
-        assertThat(hik.path("mapping").path("recordsPath").asText()).isEqualTo("AcsEvent.InfoList");
+        assertThat(hik.path("mapping").path("recordsPath").asString()).isEqualTo("AcsEvent.InfoList");
         assertThat(hik.toString()).doesNotContain("Abc@123");
-        assertThat(hik.path("vendor").asText()).isEqualTo("HTTP_PULL");
+        assertThat(hik.path("vendor").asString()).isEqualTo("HTTP_PULL");
 
         JsonNode zkb = api.post(c.adminToken, url, Map.of("template", "ZKBIO_TIME", "name", "ZKBio", "templateValues",
             Map.of("scheme", "https", "host", "tt.example.vn", "username", "u", "password", "p"),
             "pull", Map.of("url", "https://tt.example.vn/iclock/api/transactions/?page={page}", "headers", Map.of("Authorization", "Token {token}"),
                 "loginUrl", "https://tt.example.vn/api-token-auth/", "tokenPath", "token", "loginBody", "{}", "intervalSeconds", 120))).expectOk().body();
         assertThat(zkb.path("pull").path("intervalSeconds").asInt()).isEqualTo(120);   // ghi đè phần cách gọi, giữ mapping của mẫu
-        assertThat(zkb.path("mapping").path("codeField").asText()).isEqualTo("emp_code");
+        assertThat(zkb.path("mapping").path("codeField").asString()).isEqualTo("emp_code");
 
         JsonNode zk = api.post(c.adminToken, url, Map.of("template", "ZKTECO_ADMS", "name", "ZK", "templateValues", Map.of("serial", "ZKTPL" + System.nanoTime())))
             .expectOk().body();
-        assertThat(zk.path("vendor").asText()).isEqualTo("ZK_ADMS");
+        assertThat(zk.path("vendor").asString()).isEqualTo("ZK_ADMS");
         JsonNode push = api.post(c.adminToken, url, Map.of("template", "JSON_FLAT", "name", "JSON")).expectOk().body();
-        assertThat(push.path("vendor").asText()).isEqualTo("GENERIC");
-        assertThat(push.path("ingestToken").asText()).startsWith("tck_");
+        assertThat(push.path("vendor").asString()).isEqualTo("GENERIC");
+        assertThat(push.path("ingestToken").asString()).startsWith("tck_");
 
         var emp = c.tokenOf(c.emp(2));
         assertThat(api.get(emp, "/api/v1/timeclock/templates").status()).isEqualTo(403);
@@ -460,7 +460,7 @@ class TimeclockPullTest extends IntegrationTest {
         String serial = "SN" + System.nanoTime();
         long id = api.post(c.adminToken, "/api/v1/timeclock/devices", Map.of("serialNo", serial, "name", "ZK", "acceptFrom", "2026-01-01")).expectOk().id();
         java.util.function.Supplier<String> st = () -> {
-            for (JsonNode d : api.get(c.adminToken, "/api/v1/timeclock/devices").expectOk().body()) if (d.get("id").asLong() == id) return d.path("status").asText();
+            for (JsonNode d : api.get(c.adminToken, "/api/v1/timeclock/devices").expectOk().body()) if (d.get("id").asLong() == id) return d.path("status").asString();
             return "?";
         };
         assertThat(st.get()).isEqualTo("NEVER");
@@ -503,7 +503,7 @@ class TimeclockPullTest extends IntegrationTest {
         poll(s);
         var d = deviceRepo.findById(s.deviceId()).orElseThrow();
         assertThat(d.getPullLastError()).isEqualTo("truncated");
-        assertThat(device(s).path("status").asText()).isEqualTo("ERROR");
+        assertThat(device(s).path("status").asString()).isEqualTo("ERROR");
         // trang 1 có 07:58:03 và 08:00:00: mốc lưu = giờ cuối + 30 phút gối, nên lần sau (trừ 30 phút) đọc tiếp từ ĐÚNG 08:00 — không lùi về vùng đã đọc, không bỏ sót
         assertThat(d.getPullCursor()).isEqualTo(LocalDateTime.of(2026, 11, 2, 8, 30));
         // đủ trang để hết dữ liệu thì không còn bị cắt
@@ -528,7 +528,7 @@ class TimeclockPullTest extends IntegrationTest {
         String base = start();
         var s = setup(Map.of("url", base + "/events", "intervalSeconds", 3600));
         assertThat(device(s).path("hasToken").asBoolean()).isFalse();
-        String token = api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/regenerate-token", Map.of()).expectOk().body().path("ingestToken").asText();
+        String token = api.post(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId() + "/regenerate-token", Map.of()).expectOk().body().path("ingestToken").asString();
         assertThat(token).isNotBlank();
         assertThat(device(s).path("hasToken").asBoolean()).isTrue();
 
@@ -663,7 +663,7 @@ class TimeclockPullTest extends IntegrationTest {
             "driverConfig", Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********"), "lockedHeaders", List.of("X-Api-Key")))).expectOk().body();
         assertThat(ok.path("ok").asBoolean()).as(ok.toString()).isTrue();
         assertThat(ok.path("total").asInt()).isEqualTo(2);
-        assertThat(ok.path("rows").get(0).path("code").asText()).as("mã nhân viên đã che").startsWith("**");
+        assertThat(ok.path("rows").get(0).path("code").asString()).as("mã nhân viên đã che").startsWith("**");
         assertThat(seen).isNotEmpty();
         assertThat(seen.get(seen.size() - 1)).endsWith("| SECRET-KEY-1");
         assertThat(seen.toString()).doesNotContain("********");
@@ -691,8 +691,8 @@ class TimeclockPullTest extends IntegrationTest {
         String base = start();
         var s = setup(Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "SECRET-KEY-1", "Accept", "application/json")));
         JsonNode pull = device(s).path("pull");
-        assertThat(pull.path("headers").path("X-Api-Key").asText()).isEqualTo("********");
-        assertThat(pull.path("headers").path("Accept").asText()).isEqualTo("application/json");
+        assertThat(pull.path("headers").path("X-Api-Key").asString()).isEqualTo("********");
+        assertThat(pull.path("headers").path("Accept").asString()).isEqualTo("application/json");
         assertThat(pull.path("lockedHeaders").toString()).isEqualTo("[\"X-Api-Key\"]");
 
         // màn hình gửi lại nguyên bản nhận được (kèm đổi chu kỳ): giá trị khoá giữ nguyên, máy vẫn nhận đúng khoá
@@ -706,7 +706,7 @@ class TimeclockPullTest extends IntegrationTest {
         // mở khoá trên màn hình (giá trị rỗng + dấu che = giữ giá trị, danh sách khoá rỗng): lần xem sau hiện giá trị thật
         api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy kéo", "pull",
             Map.of("url", base + "/events", "headers", Map.of("X-Api-Key", "********", "Accept", "application/json"), "lockedHeaders", List.of()))).expectOk();
-        assertThat(device(s).path("pull").path("headers").path("X-Api-Key").asText()).isEqualTo("SECRET-KEY-1");
+        assertThat(device(s).path("pull").path("headers").path("X-Api-Key").asString()).isEqualTo("SECRET-KEY-1");
     }
 
     @Test

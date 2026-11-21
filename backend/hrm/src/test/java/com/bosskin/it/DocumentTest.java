@@ -3,7 +3,7 @@ package com.bosskin.it;
 import com.bosskin.audit.AuditLogRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ class DocumentTest extends IntegrationTest {
 
     private long typeId(Fixture.TestCompany c, String code) {
         for (JsonNode t : api.get(c.adminToken, "/api/v1/document-types").expectOk().body()) {
-            if (code.equals(t.get("code").asText())) return t.get("id").asLong();
+            if (code.equals(t.get("code").asString())) return t.get("id").asLong();
         }
         throw new IllegalStateException("không có loại " + code);
     }
@@ -63,7 +63,7 @@ class DocumentTest extends IntegrationTest {
         long id = upload(c, e, "CCCD", "2035-01-01");
         JsonNode list = api.get(c.adminToken, "/api/v1/employee-documents?employeeId=" + e.id()).expectOk().body();
         assertThat(list).hasSize(1);
-        assertThat(list.get(0).get("status").asText()).isEqualTo("APPROVED");
+        assertThat(list.get(0).get("status").asString()).isEqualTo("APPROVED");
 
         String url = api.get(c.adminToken, "/api/v1/employee-documents/" + id + "/link").expectOk().text("url");
         assertThat(url).startsWith("/api/v1/public/document-files?t=");
@@ -177,7 +177,7 @@ class DocumentTest extends IntegrationTest {
             params(null, typeId(c, "SYLL"), null)).expectOk().id();
         JsonNode mine = api.get(token, "/api/v1/employee-documents/self").expectOk().body();
         assertThat(mine).hasSize(1);
-        assertThat(mine.get(0).get("status").asText()).isEqualTo("PENDING");
+        assertThat(mine.get(0).get("status").asString()).isEqualTo("PENDING");
         // NV tự xem lại bản của mình được
         assertThat(api.rawGet(api.get(token, "/api/v1/employee-documents/self/" + id + "/link").expectOk().text("url"))
             .getKey()).isEqualTo(200);

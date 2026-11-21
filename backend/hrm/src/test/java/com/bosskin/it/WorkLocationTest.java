@@ -4,7 +4,7 @@ import com.bosskin.entity.Company;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,8 +76,8 @@ class WorkLocationTest extends IntegrationTest {
         assertThat(settings.path("shiftLocation").path("enabled").asBoolean()).isFalse();
 
         // Bật quản lý địa điểm qua cài đặt công ty (admin có COMPANY_SETTING_MANAGE)
-        ((com.fasterxml.jackson.databind.node.ObjectNode) settings).set("workLocations",
-            new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(Map.of("enabled", true)));
+        ((tools.jackson.databind.node.ObjectNode) settings).set("workLocations",
+            new tools.jackson.databind.ObjectMapper().valueToTree(Map.of("enabled", true)));
         JsonNode after = api.put(c.adminToken, "/api/v1/company-settings", settings).expectOk().body();
         assertThat(after.path("workLocations").path("enabled").asBoolean()).isTrue();
         assertThat(api.get(c.adminToken, "/api/v1/work-locations").status()).isEqualTo(200);
@@ -97,7 +97,7 @@ class WorkLocationTest extends IntegrationTest {
         Map<String, Object> body = assignBody(c, 0, "HC", d, null);
         body.put("directLocation", direct);
         JsonNode first = api.post(c.adminToken, "/api/v1/shifts/assignments", body).expectOk().body();
-        assertThat(first.path("workLocationName").asText()).isEqualTo("Công trình A");
+        assertThat(first.path("workLocationName").asString()).isEqualTo("Công trình A");
         assertThat(first.path("workLocationDirect").asBoolean()).isTrue();
         assertThat(first.path("workLocationCode").isNull()).isTrue();
         assertThat(first.path("workLocationRadiusMeters").asInt()).isEqualTo(150);
@@ -138,7 +138,7 @@ class WorkLocationTest extends IntegrationTest {
         long kho = create(c, "kho1", "Kho trung tâm", "WAREHOUSE");
         JsonNode list = api.get(c.adminToken, "/api/v1/work-locations").expectOk().body();
         assertThat(list.size()).isEqualTo(1);
-        assertThat(list.get(0).path("code").asText()).isEqualTo("KHO1");
+        assertThat(list.get(0).path("code").asString()).isEqualTo("KHO1");
 
         var dup = api.post(c.adminToken, "/api/v1/work-locations", location("KHO1", "Kho khác", "WAREHOUSE"));
         assertThat(dup.status()).isEqualTo(409);
@@ -279,7 +279,7 @@ class WorkLocationTest extends IntegrationTest {
         JsonNode after = api.get(c.adminToken, "/api/v1/shifts/assignments?from=" + DAY + "&to=" + DAY).expectOk().body();
         boolean kept = false;
         for (JsonNode n : after) {
-            if (n.path("employeeId").asLong() == c.emp(6).id()) kept = "A".equals(n.path("workLocationCode").asText(null));
+            if (n.path("employeeId").asLong() == c.emp(6).id()) kept = "A".equals(n.path("workLocationCode").asString(null));
         }
         assertThat(kept).as("đổi ca hàng loạt không gửi địa điểm thì giữ địa điểm cũ").isTrue();
     }
@@ -301,7 +301,7 @@ class WorkLocationTest extends IntegrationTest {
         JsonNode rows = api.get(c.adminToken, "/api/v1/attendances/day-view?date=" + DAY).expectOk().body();
         boolean found = false;
         for (JsonNode r : rows) {
-            if (r.path("employeeId").asLong() == c.emp(6).id()) found = "KHO".equals(r.path("workLocationCode").asText(null));
+            if (r.path("employeeId").asLong() == c.emp(6).id()) found = "KHO".equals(r.path("workLocationCode").asString(null));
         }
         assertThat(found).as("dòng chấm công theo ngày có địa điểm của ca").isTrue();
     }
@@ -332,11 +332,11 @@ class WorkLocationTest extends IntegrationTest {
 
         clock.set(day.atTime(8, 5));
         JsonNode today = api.get(token, "/api/v1/attendances/self/today").expectOk().body();
-        assertThat(today.path("workLocation").path("name").asText()).isEqualTo("Kho");
+        assertThat(today.path("workLocation").path("name").asString()).isEqualTo("Kho");
         assertThat(today.path("workLocation").path("geofenced").asBoolean()).isTrue();
-        assertThat(today.path("allowedLocations").get(0).path("source").asText()).isEqualTo("workLocation");
+        assertThat(today.path("allowedLocations").get(0).path("source").asString()).isEqualTo("workLocation");
         assertThat(today.path("allowedLocations").get(0).path("radiusMeters").asInt()).isEqualTo(150);
-        assertThat(today.path("shift").path("workLocationCode").asText()).isEqualTo("KHO");
+        assertThat(today.path("shift").path("workLocationCode").asString()).isEqualTo("KHO");
 
         var noGps = api.post(token, "/api/v1/attendances/self/check-in", Map.of());
         assertThat(noGps.status()).isEqualTo(400);
@@ -493,8 +493,8 @@ class WorkLocationTest extends IntegrationTest {
         clock.set(day.atTime(17, 2));
         assertThat(api.post(t6, "/api/v1/attendances/self/check-out", Map.of("latitude", 10.8500, "longitude", 106.7500)).status()).isEqualTo(200);
         JsonNode h6 = historyOf(t6);
-        assertThat(h6.path("checkInSavedLocationName").asText()).isEqualTo("Trụ sở");
-        assertThat(h6.path("checkInSavedLocationCode").asText()).isEqualTo("HQ");
+        assertThat(h6.path("checkInSavedLocationName").asString()).isEqualTo("Trụ sở");
+        assertThat(h6.path("checkInSavedLocationCode").asString()).isEqualTo("HQ");
         assertThat(h6.path("checkOutSavedLocationName").isNull()).isTrue();
 
         // 7: đứng gần tâm CN2 (ngoài vòng HQ) → CN2; ra tại điểm cũ đã ngừng dùng → không ghi
@@ -504,7 +504,7 @@ class WorkLocationTest extends IntegrationTest {
         clock.set(day.atTime(17, 3));
         assertThat(api.post(t7, "/api/v1/attendances/self/check-out", Map.of("latitude", 10.9000, "longitude", 106.9000)).status()).isEqualTo(200);
         JsonNode h7 = historyOf(t7);
-        assertThat(h7.path("checkInSavedLocationCode").asText()).isEqualTo("CN2");
+        assertThat(h7.path("checkInSavedLocationCode").asString()).isEqualTo("CN2");
         assertThat(h7.path("checkOutSavedLocationName").isNull()).isTrue();
 
         // Công ty tắt chức năng địa điểm: không đánh dấu dù vị trí khớp

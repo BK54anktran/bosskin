@@ -1,5 +1,6 @@
 package com.bosskin.demo;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.core.DemoDataProvider;
 import com.bosskin.core.DemoSeedContext;
 import com.bosskin.core.HrmCompany;
@@ -9,7 +10,7 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
@@ -44,7 +45,7 @@ public class HrmDemoExtrasProvider implements DemoDataProvider {
     private final PieceService pieceService;
     private final WorkflowTemplateService workflowTemplateService;
     private final TimeclockService timeclockService;
-    private final ObjectMapper om = new ObjectMapper();
+    private final ObjectMapper om = AppJson.MAPPER;
 
     @Override public String module() { return "HRM-EXTRAS"; }
 

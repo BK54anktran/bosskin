@@ -1,7 +1,8 @@
 package com.bosskin.service.notify;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.bosskin.util.AppJson;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -49,13 +50,13 @@ class DiscordNotifyChannelTest {
         assertTrue(c.available());
         c.send(sample());
         assertEquals(1, calls.get());
-        JsonNode j = new ObjectMapper().readTree(bodies.get(0));
+        JsonNode j = AppJson.MAPPER.readTree(bodies.get(0));
         assertEquals(0, j.at("/allowed_mentions/parse").size(), "chữ từ form công khai không được gọi @everyone");
-        assertEquals("Yêu cầu dùng thử mới: Công ty A", j.at("/embeds/0/title").asText());
-        assertEquals("https://app.example/admin", j.at("/embeds/0/url").asText());
-        assertEquals(1, j.at("/embeds/0/fields").findValues("name").stream().filter(n -> n.asText().equals("Công ty")).count());
+        assertEquals("Yêu cầu dùng thử mới: Công ty A", j.at("/embeds/0/title").asString());
+        assertEquals("https://app.example/admin", j.at("/embeds/0/url").asString());
+        assertEquals(1, j.at("/embeds/0/fields").findValues("name").stream().filter(n -> n.asString().equals("Công ty")).count());
         assertEquals(2, j.at("/embeds/0/fields").size(), "trường rỗng bị bỏ");
-        assertTrue(j.at("/embeds/0/fields/1/value").asText().length() <= 1024, "cắt theo giới hạn của Discord");
+        assertTrue(j.at("/embeds/0/fields/1/value").asString().length() <= 1024, "cắt theo giới hạn của Discord");
     }
 
     @Test

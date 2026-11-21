@@ -6,7 +6,7 @@ import com.bosskin.service.connector.StreamManager;
 import com.bosskin.support.FakeWsServer;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -94,7 +94,7 @@ class TimeclockWsConnectorTest extends IntegrationTest {
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).hasSize(1);
 
         JsonNode d = device(s);
-        assertThat(d.path("status").asText()).isEqualTo("ONLINE");
+        assertThat(d.path("status").asString()).isEqualTo("ONLINE");
         assertThat(d.path("lastEventAt").isNull()).isFalse();
         assertThat(d.toString()).doesNotContain("T0K");
         assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getSecretsJson()).doesNotContain("T0K");
@@ -120,8 +120,8 @@ class TimeclockWsConnectorTest extends IntegrationTest {
         var s = setup(Map.of());
         ws.rejectWith = 401;
         streams.reconcile();
-        await(() -> "http_401".equals(device(s).path("pullLastError").asText(null)), "lỗi 401");
-        assertThat(device(s).path("status").asText()).isEqualTo("ERROR");
+        await(() -> "http_401".equals(device(s).path("pullLastError").asString(null)), "lỗi 401");
+        assertThat(device(s).path("status").asString()).isEqualTo("ERROR");
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).isEmpty();
     }
 
@@ -150,7 +150,7 @@ class TimeclockWsConnectorTest extends IntegrationTest {
         streams.reconcile();
         await(() -> deviceRepo.findById(s.deviceId()).orElseThrow().getStreamOwner() == null, "nhả chỗ");
         assertThat(deviceRepo.findById(s.deviceId()).orElseThrow().getStreamOwner()).isNull();
-        assertThat(device(s).path("status").asText()).isEqualTo("DISABLED");
+        assertThat(device(s).path("status").asString()).isEqualTo("DISABLED");
     }
 
     @Test
@@ -169,16 +169,16 @@ class TimeclockWsConnectorTest extends IntegrationTest {
         }).start();
         JsonNode ok = api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "driverConfig", cfg, "mapping", MAPPING)).expectOk().body();
         assertThat(ok.path("ok").asBoolean()).isTrue();
-        assertThat(ok.path("rows").get(0).path("code").asText()).isEqualTo("**01");
+        assertThat(ok.path("rows").get(0).path("code").asString()).isEqualTo("**01");
         assertThat(attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON)).isEmpty();
 
         ws.rejectWith = 401;
         JsonNode rej = api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "driverConfig", cfg, "mapping", MAPPING)).expectOk().body();
         assertThat(rej.path("ok").asBoolean()).isFalse();
-        assertThat(rej.path("error").asText()).isEqualTo("http_401");
+        assertThat(rej.path("error").asString()).isEqualTo("http_401");
         JsonNode meta = api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "driverConfig", Map.of("url", "ws://169.254.169.254/x"), "mapping", MAPPING)).expectOk().body();
-        assertThat(meta.path("error").asText()).isEqualTo("blocked_address");
-        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "driverConfig", cfg)).expectOk().body().path("error").asText()).isEqualTo("config");
+        assertThat(meta.path("error").asString()).isEqualTo("blocked_address");
+        assertThat(api.post(s.c().adminToken, url, Map.of("vendor", "WEBSOCKET", "driverConfig", cfg)).expectOk().body().path("error").asString()).isEqualTo("config");
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "WEBSOCKET", "name", "X", "driverConfig", Map.of("url", "http://a/b"), "mapping", MAPPING)).raw()).contains("config_invalid|url");
         assertThat(api.post(s.c().adminToken, "/api/v1/timeclock/devices", Map.of("vendor", "WEBSOCKET", "name", "X", "driverConfig", Map.of("url", ws.url()))).raw()).contains("mapping_invalid");
     }
@@ -223,17 +223,17 @@ class TimeclockWsConnectorTest extends IntegrationTest {
         await(() -> attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON).stream().anyMatch(a -> a.getCheckOut() != null), "công đã ghi");
         JsonNode rows = api.get(s.c().adminToken, logsUrl).expectOk().body().path("content");
         java.util.List<String> notes = new java.util.ArrayList<>();
-        rows.forEach(r -> notes.add(r.path("note").asText("")));
+        rows.forEach(r -> notes.add(r.path("note").asString("")));
         assertThat(notes).contains("SESSION_OPENED", "CONNECTED");
         assertThat(rows.size()).isEqualTo(2);   // không có dòng cho từng tin
 
         ws.rejectWith = 401;
         ws.dropAll();
-        await(() -> "http_401".equals(device(s).path("pullLastError").asText(null)), "lỗi 401");
+        await(() -> "http_401".equals(device(s).path("pullLastError").asString(null)), "lỗi 401");
         Thread.sleep(6000);   // vài lần thử nối lại cùng lỗi
         long errs = 0;
         for (JsonNode r : api.get(s.c().adminToken, logsUrl).expectOk().body().path("content")) {
-            if ("http_401".equals(r.path("errorCode").asText(null))) errs++;
+            if ("http_401".equals(r.path("errorCode").asString(null))) errs++;
         }
         assertThat(errs).isEqualTo(1);
 
@@ -241,7 +241,7 @@ class TimeclockWsConnectorTest extends IntegrationTest {
         streams.reconcile();
         await(() -> {
             for (JsonNode r : api.get(s.c().adminToken, logsUrl).expectOk().body().path("content")) {
-                if ("SESSION_CLOSED".equals(r.path("note").asText(null))) return true;
+                if ("SESSION_CLOSED".equals(r.path("note").asString(null))) return true;
             }
             return false;
         }, "dòng đóng phiên");

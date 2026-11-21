@@ -31,7 +31,7 @@ class AttendanceRulesTest extends IntegrationTest {
 
         var shifts = api.get(c.adminToken, "/api/v1/shifts").expectOk().body();
         int workMinutes = -1;
-        for (var sh : shifts) if ("DEM".equals(sh.path("code").asText())) workMinutes = sh.path("workMinutes").asInt(-1);
+        for (var sh : shifts) if ("DEM".equals(sh.path("code").asString())) workMinutes = sh.path("workMinutes").asInt(-1);
 
         assertThat(workMinutes).isEqualTo(480);
     }

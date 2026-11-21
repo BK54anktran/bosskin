@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -78,7 +78,7 @@ class CompanyFeaturesTest extends IntegrationTest {
         assertThat(api.get(c.tokenOf(c.emp(6)), "/api/v1/payrolls/self").status()).isEqualTo(403);
         JsonNode login = api.login(c.adminEmail, com.bosskin.support.Fixture.PASSWORD).expectOk().body();
         List<String> perms = new java.util.ArrayList<>();
-        login.path("user").path("permissions").forEach(p -> perms.add(p.asText()));
+        login.path("user").path("permissions").forEach(p -> perms.add(p.asString()));
         assertThat(perms).noneMatch(p -> p.startsWith("PAYROLL_")).contains("ATTENDANCE_VIEW", "EMPLOYEE_VIEW");
         assertThat(login.path("user").path("modules").toString()).doesNotContain("PAYROLL");
     }

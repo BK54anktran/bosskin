@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +41,7 @@ class AuditPermissionTest extends IntegrationTest {
         var c = fixture.newCompany();
         JsonNode all = api.get(c.adminToken, "/api/v1/roles/permissions").expectOk().body();
         String module = null;
-        for (JsonNode p : all) if ("AUDIT_VIEW".equals(p.path("code").asText())) module = p.path("module").asText();
+        for (JsonNode p : all) if ("AUDIT_VIEW".equals(p.path("code").asString())) module = p.path("module").asString();
         assertThat(module).isEqualTo("AUDIT");
     }
 }

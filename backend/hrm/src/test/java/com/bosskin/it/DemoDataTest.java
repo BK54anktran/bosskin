@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +41,7 @@ class DemoDataTest extends IntegrationTest {
 
         JsonNode st = api.get(c.adminToken, "/api/v1/demo-data").expectOk().body();
         assertThat(st.path("present").asBoolean()).isTrue();
-        assertThat(st.path("status").asText()).isEqualTo("DONE");
+        assertThat(st.path("status").asString()).isEqualTo("DONE");
         assertThat(st.path("summary").path("created").path("employees").asInt()).isEqualTo(8);
         assertThat(count("SELECT COUNT(*) FROM departments WHERE company_id = ? AND code LIKE 'M\\_%'", c.id)).isEqualTo(3);
         assertThat(count("SELECT COUNT(*) FROM employees WHERE company_id = ? AND deleted = 0", c.id)).isEqualTo(8);
@@ -120,13 +120,13 @@ class DemoDataTest extends IntegrationTest {
         awaitDone(token);
 
         JsonNode st = api.get(token, "/api/v1/demo-data").expectOk().body();
-        assertThat(st.path("status").asText()).isEqualTo("DONE");
+        assertThat(st.path("status").asString()).isEqualTo("DONE");
         JsonNode created = st.path("summary").path("created");
         for (String k : new String[]{"employees", "contracts", "attendanceApproved", "payrolls", "leaveRequests", "workLocations",
             "kpiSets", "kpiEntries", "pieceProducts", "pieceEntries", "workflowTemplates", "timeclockDevices"}) {
             assertThat(created.path(k).asInt()).as("đã tạo " + k).isPositive();
         }
-        for (JsonNode sk : st.path("summary").path("skipped")) assertThat(sk.asText()).as("phần bị bỏ qua").doesNotEndWith(": error");
+        for (JsonNode sk : st.path("summary").path("skipped")) assertThat(sk.asString()).as("phần bị bỏ qua").doesNotEndWith(": error");
 
         JsonNode res = api.delete(token, "/api/v1/demo-data").expectOk().body();
         assertThat(res.path("kept")).isEmpty();

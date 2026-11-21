@@ -8,9 +8,9 @@ import com.bosskin.dto.DocumentDTO;
 import com.bosskin.dto.KpiDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -236,25 +236,25 @@ public class KpiService {
             return new RowOutcome(null, "excel.col.kpiSet.spec", false);
         } catch (ResponseStatusException e) {
             return RowOutcome.error(e.getReason());
-        } catch (com.fasterxml.jackson.core.JsonProcessingException | NumberFormatException e) {
+        } catch (tools.jackson.core.JacksonException | NumberFormatException e) {
             return RowOutcome.error("error.kpi.spec_invalid");
         }
     }
 
     private List<Long> readRoleIds(String json) {
         if (json == null || json.isBlank()) return null;
-        try { return mapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<Long>>() {}); }
+        try { return mapper.readValue(json, new tools.jackson.core.type.TypeReference<List<Long>>() {}); }
         catch (Exception e) { return null; }
     }
 
     /** Dạng chuẩn hoá của cây JSON để so sánh (số bỏ số 0 thừa, khoá giữ nguyên thứ tự khai báo). */
-    private static String canon(com.fasterxml.jackson.databind.JsonNode n) {
+    private static String canon(tools.jackson.databind.JsonNode n) {
         if (n == null || n.isNull()) return "null";
-        if (n.isNumber()) return new BigDecimal(n.asText()).stripTrailingZeros().toPlainString();
+        if (n.isNumber()) return new BigDecimal(n.asString()).stripTrailingZeros().toPlainString();
         if (n.isValueNode()) return n.toString();
         StringBuilder sb = new StringBuilder(n.isArray() ? "[" : "{");
         if (n.isArray()) { for (var c : n) sb.append(canon(c)).append(','); }
-        else n.fields().forEachRemaining(f -> sb.append(f.getKey()).append(':').append(canon(f.getValue())).append(','));
+        else n.properties().forEach(f -> sb.append(f.getKey()).append(':').append(canon(f.getValue())).append(','));
         return sb.append(n.isArray() ? "]" : "}").toString();
     }
 
@@ -349,10 +349,10 @@ public class KpiService {
                 return RowOutcome.created();
             }
             Map<String, Object> values = valuesJson == null || valuesJson.isBlank() ? null
-                : mapper.readValue(valuesJson, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+                : mapper.readValue(valuesJson, new tools.jackson.core.type.TypeReference<Map<String, Object>>() {});
             if (values == null) {
                 if (cur == null) throw bad("error.kpi.spec_invalid");
-                values = mapper.readValue(cur.getValuesJson(), new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+                values = mapper.readValue(cur.getValuesJson(), new tools.jackson.core.type.TypeReference<Map<String, Object>>() {});
             }
             if (cur != null && date.equals(cur.getEntryDate()) && canon(mapper.valueToTree(values)).equals(canonJson(cur.getValuesJson()))) return RowOutcome.same();
             KpiDTO.EntryUpsert req = new KpiDTO.EntryUpsert(e.getId(), date, values);
@@ -375,7 +375,7 @@ public class KpiService {
             return new RowOutcome(null, "excel.col.kpiEntry.values", false);
         } catch (ResponseStatusException ex) {
             return RowOutcome.error(ex.getReason());
-        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+        } catch (tools.jackson.core.JacksonException ex) {
             return RowOutcome.error("error.kpi.spec_invalid");
         }
     }
@@ -915,7 +915,7 @@ public class KpiService {
     KpiDTO.Spec spec(String json) {
         try {
             return mapper.readValue(json, KpiDTO.Spec.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Bộ KPI hỏng JSON", e);
         }
     }
@@ -929,7 +929,7 @@ public class KpiService {
     Map<String, Object> readValues(String json) {
         try {
             return mapper.readValue(json, new TypeReference<LinkedHashMap<String, Object>>() {});
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return new LinkedHashMap<>();
         }
     }
@@ -938,7 +938,7 @@ public class KpiService {
         if (json == null || json.isBlank()) return List.of();
         try {
             return mapper.readValue(json, new TypeReference<List<Long>>() {});
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return List.of();
         }
     }
@@ -950,7 +950,7 @@ public class KpiService {
     String json(Object o) {
         try {
             return mapper.writeValueAsString(o);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

@@ -131,7 +131,9 @@ public class JwtUtil {
 
     public Long    extractCompanyId(String token) {
         Object v = extractAllClaims(token).get("companyId");
-        return v == null ? null : Long.valueOf(v.toString());
+        if (v == null) return null;
+        // Gson đọc số thành Double (6.0) nên không dùng Long.valueOf(v.toString())
+        return v instanceof Number n ? Long.valueOf(n.longValue()) : Long.valueOf(v.toString());
     }
 
     public String  extractDeviceId(String token) {

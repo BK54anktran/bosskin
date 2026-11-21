@@ -8,7 +8,7 @@ import com.bosskin.repository.ShiftAssignmentRepository;
 import com.bosskin.service.PayrollService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -90,12 +90,12 @@ class WorkCalendarTest extends IntegrationTest {
         JsonNode rows = api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + worker.id() + "&year=2026&month=11")
             .expectOk().body();
         for (JsonNode r : rows) {
-            switch (r.path("date").asText()) {
+            switch (r.path("date").asString()) {
                 case "2026-11-07" -> assertThat(r.path("weekend").asBoolean()).isFalse();
                 case "2026-11-08" -> assertThat(r.path("weekend").asBoolean()).isTrue();
                 case "2026-11-24" -> {
                     assertThat(r.path("weekend").asBoolean()).isTrue();
-                    assertThat(r.path("holidayName").asText()).isEqualTo("Ngày Văn hoá Việt Nam");
+                    assertThat(r.path("holidayName").asString()).isEqualTo("Ngày Văn hoá Việt Nam");
                 }
                 default -> { }
             }
@@ -147,7 +147,7 @@ class WorkCalendarTest extends IntegrationTest {
         assertThat(y.path("customized").asBoolean()).isFalse();
         assertThat(y.path("items").size()).isEqualTo(12);
         long templateId = -1;
-        for (JsonNode h : y.path("items")) if (h.path("date").asText().equals("2026-09-01")) templateId = h.path("id").asLong();
+        for (JsonNode h : y.path("items")) if (h.path("date").asString().equals("2026-09-01")) templateId = h.path("id").asLong();
 
         api.put(c.adminToken, "/api/v1/holidays/" + templateId, Map.of(
             "date", "2026-09-03", "name", "Quốc khánh (ngày liền kề)", "type", "HOLIDAY", "paid", true)).expectOk();
@@ -155,8 +155,8 @@ class WorkCalendarTest extends IntegrationTest {
         assertThat(after.path("customized").asBoolean()).isTrue();
         List<String> dates = new ArrayList<>();
         for (JsonNode h : after.path("items")) {
-            dates.add(h.path("date").asText());
-            assertThat(h.path("source").asText()).isEqualTo("COMPANY");
+            dates.add(h.path("date").asString());
+            assertThat(h.path("source").asString()).isEqualTo("COMPANY");
         }
         assertThat(dates).contains("2026-09-03").doesNotContain("2026-09-01").hasSize(12);
 
@@ -171,7 +171,7 @@ class WorkCalendarTest extends IntegrationTest {
         api.post(c.adminToken, "/api/v1/holidays", Map.of(
             "date", "2026-12-07", "name", "Nghỉ bù", "type", "COMPENSATORY", "paid", true)).expectOk();
         long nov24 = -1;
-        for (JsonNode h : after.path("items")) if (h.path("date").asText().equals("2026-11-24")) nov24 = h.path("id").asLong();
+        for (JsonNode h : after.path("items")) if (h.path("date").asString().equals("2026-11-24")) nov24 = h.path("id").asLong();
         api.delete(c.adminToken, "/api/v1/holidays/" + nov24).expectOk();
         assertThat(pay(c.emp(6), "HOLIDAY_DAYS").getGrossSalary()).isEqualByComparingTo("0");
         assertThat(payrollService.generatePayrollWithFormula(c.emp(6).id(), 2026, 12, SalaryFormula.builder()
@@ -208,7 +208,7 @@ class WorkCalendarTest extends IntegrationTest {
             new String[]{"2027-02-20", "Làm bù Tết", "SWAP_WORKDAY", "1", ""}));
         JsonNode diffs = api.upload(c.adminToken, "/api/v1/holidays/preview-import", "tet-2027.xlsx", file).expectOk().body();
         Map<String, String> actions = new java.util.HashMap<>();
-        for (JsonNode d : diffs) actions.put(d.path("code").asText(), d.path("action").asText());
+        for (JsonNode d : diffs) actions.put(d.path("code").asString(), d.path("action").asString());
         assertThat(actions).containsEntry("2027-02-10", "CREATE").containsEntry("2027-02-05", "UPDATE")
             .containsEntry("2027-09-03", "DELETE").containsEntry("2027-02-20", "CREATE");
         // Xem trước không ghi gì
@@ -253,9 +253,9 @@ class WorkCalendarTest extends IntegrationTest {
         api.put(c.adminToken, "/api/v1/work-calendars/default", Map.of("weekPattern", "FFFFFHO")).expectOk();
         JsonNode v = api.get(c.tokenOf(c.emp(1)), "/api/v1/work-calendars/view?from=2026-11-01&to=2026-11-30")
             .expectOk().body();
-        assertThat(v.path("defaultPattern").asText()).isEqualTo("FFFFFHO");
-        assertThat(v.path("departmentPatterns").path(String.valueOf(child)).asText()).isEqualTo("FFFFFFO");
-        assertThat(v.path("departmentPatterns").path(String.valueOf(c.departments.get("KT"))).asText()).isEqualTo("FFFFFHO");
+        assertThat(v.path("defaultPattern").asString()).isEqualTo("FFFFFHO");
+        assertThat(v.path("departmentPatterns").path(String.valueOf(child)).asString()).isEqualTo("FFFFFFO");
+        assertThat(v.path("departmentPatterns").path(String.valueOf(c.departments.get("KT"))).asString()).isEqualTo("FFFFFHO");
         assertThat(v.path("holidays").size()).isEqualTo(1);
         assertThat(api.put(c.adminToken, "/api/v1/work-calendars/default", Map.of("weekPattern", "XYZ")).status())
             .isEqualTo(400);
@@ -265,7 +265,7 @@ class WorkCalendarTest extends IntegrationTest {
         assertThat(cals.get(0).path("isDefault").asBoolean()).isTrue();
         assertThat(cals.get(1).path("departmentIds").get(0).asLong()).isEqualTo(sx);
         JsonNode depts = api.get(c.adminToken, "/api/v1/work-calendars/departments").expectOk().body();
-        assertThat(depts.findValuesAsText("name")).contains("Tổ 1");
+        assertThat(depts.findValuesAsString("name")).contains("Tổ 1");
         assertThat(api.get(c.tokenOf(c.emp(1)), "/api/v1/work-calendars/departments").status()).isEqualTo(403);
     }
 

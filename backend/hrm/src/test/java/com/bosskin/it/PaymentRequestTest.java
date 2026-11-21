@@ -425,9 +425,9 @@ class PaymentRequestTest extends IntegrationTest {
         var down = api.get(t, url + "&sort=total&dir=desc").expectOk();
         assertThat(down.body().at("/content/0/total").asLong()).isEqualTo(9000);
         var byName = api.get(t, url + "&sort=customer&dir=asc").expectOk();
-        assertThat(byName.body().at("/content/0/customerName").asText()).endsWith(" A");
-        assertThat(byName.body().at("/content/2/customerName").asText()).endsWith(" C");
+        assertThat(byName.body().at("/content/0/customerName").asString()).endsWith(" A");
+        assertThat(byName.body().at("/content/2/customerName").asString()).endsWith(" C");
         var bad = api.get(t, url + "&sort=password&dir=asc").expectOk();           // khoá không có trong danh sách: mặc định mới nhất trước
-        assertThat(bad.body().at("/content/0/customerName").asText()).endsWith(" C");
+        assertThat(bad.body().at("/content/0/customerName").asString()).endsWith(" C");
     }
 }

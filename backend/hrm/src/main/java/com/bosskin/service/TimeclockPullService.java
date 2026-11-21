@@ -1,5 +1,6 @@
 package com.bosskin.service;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.core.SecretBox;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
@@ -7,8 +8,8 @@ import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.dto.TimeclockPull;
 import com.bosskin.entity.TimeclockDevice;
 import com.bosskin.repository.TimeclockDeviceRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -61,7 +62,7 @@ import java.util.regex.Pattern;
 public class TimeclockPullService {
 
     public static final String SECRET_PURPOSE = "timeclock-pull";
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
     private static final Pattern HEADER_NAME = Pattern.compile("^[A-Za-z0-9-]{1,40}$");
     private static final Pattern PARAM_NAME = Pattern.compile("^[A-Za-z0-9_.\\-\\[\\]]{1,40}$");
     private static final Set<String> FORBIDDEN_HEADERS = Set.of("host", "authorization", "content-length", "connection",
@@ -217,7 +218,7 @@ public class TimeclockPullService {
     public static String writePull(TimeclockPull p) {
         try {
             return OM.writeValueAsString(p);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -226,7 +227,7 @@ public class TimeclockPullService {
         if (json == null || json.isBlank()) return null;
         try {
             return OM.readValue(json, TimeclockPull.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return null;
         }
     }

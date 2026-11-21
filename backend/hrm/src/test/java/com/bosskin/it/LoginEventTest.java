@@ -17,7 +17,7 @@ class LoginEventTest extends IntegrationTest {
     private List<String> types(String token, String email) {
         var content = api.get(token, "/api/v1/login-events?email=" + email + "&size=100").expectOk().body().path("content");
         List<String> out = new ArrayList<>();
-        content.forEach(n -> out.add(n.path("eventType").asText()));
+        content.forEach(n -> out.add(n.path("eventType").asString()));
         return out;
     }
 
@@ -31,7 +31,7 @@ class LoginEventTest extends IntegrationTest {
         assertThat(api.login(e.email(), Fixture.PASSWORD).status()).isEqualTo(429);
 
         String pw = api.post(c.adminToken, "/api/v1/users/by-employee/" + e.id() + "/reset-password", Map.of())
-            .expectOk().body().path("password").asText();
+            .expectOk().body().path("password").asString();
         assertThat(api.login(e.email(), pw).status()).isEqualTo(200);
 
         List<String> t = types(c.adminToken, e.email());
@@ -40,7 +40,7 @@ class LoginEventTest extends IntegrationTest {
 
         // lọc theo loại + người đặt lại được ghi lại
         var reset = api.get(c.adminToken, "/api/v1/login-events?type=PASSWORD_RESET&email=" + e.email()).expectOk().body().path("content").get(0);
-        assertThat(reset.path("actorEmail").asText()).isNotBlank();
+        assertThat(reset.path("actorEmail").asString()).isNotBlank();
         assertThat(reset.path("companyId").asLong()).isPositive();
     }
 

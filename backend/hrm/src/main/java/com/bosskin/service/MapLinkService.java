@@ -67,7 +67,7 @@ public class MapLinkService {
             if (!next.startsWith("https://") || !GoogleMapsLink.isAllowedHost(GoogleMapsLink.host(next))) break;
             url = next;
         }
-        throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "error.geo.link_not_resolved");
+        throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "error.geo.link_not_resolved");
     }
 
     private void rateLimit(Long userId) {

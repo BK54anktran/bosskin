@@ -1,11 +1,12 @@
 package com.bosskin.service.demo;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.core.DemoDataProvider;
 import com.bosskin.core.DemoSeedContext;
 import com.bosskin.core.db.ForeignKeyGraph;
 import com.bosskin.entity.Company;
 import com.bosskin.repository.CompanyRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
@@ -34,7 +35,7 @@ public class DemoDataService {
     private final List<DemoDataProvider> providers;
     private final CompanyRepository companyRepository;
     private final PlatformTransactionManager txm;
-    private final ObjectMapper om = new ObjectMapper();
+    private final ObjectMapper om = AppJson.MAPPER;
     private final ExecutorService executor = Executors.newFixedThreadPool(2, r -> {
         Thread t = new Thread(r, "demo-data");
         t.setDaemon(true);

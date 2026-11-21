@@ -39,7 +39,7 @@ class OptionalDepartmentTest extends IntegrationTest {
     void createWithoutDepartment() {
         var c = fixture.standardCompany();
         var r1 = api.post(c.adminToken, "/api/v1/employees", newEmployee(c.email("khong1"), "Không Phòng Một")).expectOk();
-        assertThat(r1.body().path("departmentName").asText()).isEqualTo("Chưa phân phòng ban");
+        assertThat(r1.body().path("departmentName").asString()).isEqualTo("Chưa phân phòng ban");
         assertThat(r1.body().path("positionId").isNull()).isTrue();
         var r2 = api.post(c.adminToken, "/api/v1/employees", newEmployee(c.email("khong2"), "Không Phòng Hai")).expectOk();
         assertThat(r2.body().path("departmentId").asLong()).isEqualTo(r1.body().path("departmentId").asLong());

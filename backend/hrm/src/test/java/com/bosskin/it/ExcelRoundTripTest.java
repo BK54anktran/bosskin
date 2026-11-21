@@ -2,8 +2,8 @@ package com.bosskin.it;
 
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
@@ -75,18 +75,18 @@ class ExcelRoundTripTest extends IntegrationTest {
         List<JsonNode> out = new ArrayList<>();
         if (body.isArray()) body.forEach(out::add);
         else if (body.has("diffs")) body.path("diffs").forEach(out::add);   // phân ca: {diffs, sectionLabels, sectionCounts}
-        else body.fields().forEachRemaining(e -> e.getValue().forEach(out::add));
+        else body.properties().forEach(e -> e.getValue().forEach(out::add));
         return out;
     }
 
     static List<String> actions(JsonNode body) {
-        return diffs(body).stream().map(d -> d.path("action").asText()).toList();
+        return diffs(body).stream().map(d -> d.path("action").asString()).toList();
     }
 
     /** Không có dòng lỗi / cảnh báo nào. */
     static void noProblems(JsonNode body) {
         for (JsonNode d : diffs(body)) {
-            assertThat(d.path("action").asText()).as(d.toString()).isNotIn("ERROR", "WARN");
+            assertThat(d.path("action").asString()).as(d.toString()).isNotIn("ERROR", "WARN");
             assertThat(d.path("warnings").isMissingNode() || d.path("warnings").isEmpty()).as(d.toString()).isTrue();
             assertThat(d.path("error").isMissingNode() || d.path("error").isNull()).as(d.toString()).isTrue();
         }
@@ -107,7 +107,7 @@ class ExcelRoundTripTest extends IntegrationTest {
     byte[] exportAndCheckUnchanged(Fixture.TestCompany c, String exportUrl, String previewUrl) {
         byte[] file = api.download(c.adminToken, exportUrl);
         JsonNode prev = preview(c, previewUrl, file);
-        diffs(prev).stream().filter(d -> !d.path("action").asText().equals("NO_CHANGE"))
+        diffs(prev).stream().filter(d -> !d.path("action").asString().equals("NO_CHANGE"))
             .forEach(d -> System.out.println("ODD " + previewUrl + " " + d));
         noProblems(prev);
         assertThat(actions(prev)).as(previewUrl + " nhập lại nguyên file").allMatch(a -> a.equals("NO_CHANGE"));
@@ -619,7 +619,7 @@ class ExcelRoundTripTest extends IntegrationTest {
         var c = fixture.standardCompany();
         JsonNode meta = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body();
         List<String> types = new ArrayList<>();
-        meta.fieldNames().forEachRemaining(types::add);
+        types.addAll(meta.propertyNames());
         var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", types))))
@@ -668,7 +668,7 @@ class ExcelRoundTripTest extends IntegrationTest {
         JsonNode meta = api.get(c.adminToken, "/api/v1/excel/meta").expectOk().body();
         assertThat(meta.has("work_location")).as("meta có loại địa điểm").isTrue();
         List<String> types = new ArrayList<>();
-        meta.fieldNames().forEachRemaining(types::add);
+        types.addAll(meta.propertyNames());
         var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
                 .header("Authorization", "Bearer " + c.adminToken).header("Accept-Language", "en")
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", types))))

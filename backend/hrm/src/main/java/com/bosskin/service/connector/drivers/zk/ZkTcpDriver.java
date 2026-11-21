@@ -1,13 +1,14 @@
 package com.bosskin.service.connector.drivers.zk;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.service.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.service.connector.TimeclockDriver;
 import com.bosskin.service.connector.drivers.zk.ZkProtocol.AttRecord;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -35,7 +36,7 @@ public class ZkTcpDriver implements TimeclockDriver {
 
     static final int DEFAULT_PORT = 4370;
     static final int MAX_BYTES = 8 * 1024 * 1024;
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
 
     private final NetGuard guard;
 
@@ -47,7 +48,7 @@ public class ZkTcpDriver implements TimeclockDriver {
 
     @Override
     public ObjectNode normalize(JsonNode config, Map<String, String> secrets) {
-        String host = config.path("host").asText("").trim();
+        String host = config.path("host").asString("").trim();
         if (host.isEmpty() || host.length() > 253 || host.contains("/") || host.contains(" ") || host.contains("@")) throw invalid("host");
         int port = config.path("port").asInt(DEFAULT_PORT);
         if (port < 1 || port > 65535) throw invalid("port");
@@ -96,7 +97,7 @@ public class ZkTcpDriver implements TimeclockDriver {
         int timeoutMs = cfg.path("timeoutSeconds").asInt(10) * 1000;
         long remaining = TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime());
         if (remaining <= 0) throw new ConnectorException("timeout");
-        Socket s = guard.connect(cfg.path("host").asText(), cfg.path("port").asInt(DEFAULT_PORT), (int) Math.min(timeoutMs, remaining));
+        Socket s = guard.connect(cfg.path("host").asString(), cfg.path("port").asInt(DEFAULT_PORT), (int) Math.min(timeoutMs, remaining));
         try (ZkClient c = new ZkClient(s, deadlineNanos)) {
             c.connect(commKey);
             int count = c.readRecordCount();

@@ -192,7 +192,7 @@ class MultiInstanceSafetyTest extends IntegrationTest {
         var c = fixture.standardCompany();
         long typeId = 0;
         for (var t : api.get(c.adminToken, "/api/v1/document-types").expectOk().body()) {
-            if ("CCCD".equals(t.get("code").asText())) typeId = t.get("id").asLong();
+            if ("CCCD".equals(t.get("code").asString())) typeId = t.get("id").asLong();
         }
         Map<String, String> p = new LinkedHashMap<>();
         p.put("employeeId", String.valueOf(c.emp(5).id()));
