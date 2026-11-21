@@ -3,6 +3,7 @@ package com.bosskin.it;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.LeaveGrantRepository;
 import com.bosskin.service.LeaveService;
+import com.bosskin.service.LeaveAccrualService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LeaveTest extends IntegrationTest {
 
     @Autowired LeaveService leaveService;
+    @Autowired LeaveAccrualService accrual;
     @Autowired EmployeeRepository employeeRepository;
     @Autowired LeaveGrantRepository leaveGrantRepository;
 
@@ -115,10 +117,10 @@ class LeaveTest extends IntegrationTest {
         api.post(c.adminToken, "/api/v1/leaves/accrual-rules", rule).expectOk();
 
         LocalDate nov30 = LocalDate.of(2026, 11, 30);
-        assertThat(leaveService.runAccrualForCompany(c.id, nov30).get("created"))
+        assertThat(accrual.runAccrualForCompany(c.id, nov30).get("created"))
             .as("10 NV trừ 1 NV chưa đủ thâm niên và 1 NV nghỉ việc").isEqualTo(8);
-        assertThat(leaveService.runAccrualForCompany(c.id, nov30).get("created")).as("chạy lại").isZero();
-        assertThat(leaveService.runAccrualForCompany(c.id, LocalDate.of(2026, 11, 29)).get("created"))
+        assertThat(accrual.runAccrualForCompany(c.id, nov30).get("created")).as("chạy lại").isZero();
+        assertThat(accrual.runAccrualForCompany(c.id, LocalDate.of(2026, 11, 29)).get("created"))
             .as("chưa tới ngày").isZero();
     }
 

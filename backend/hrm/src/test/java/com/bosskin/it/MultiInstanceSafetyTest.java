@@ -5,6 +5,7 @@ import com.bosskin.service.ContractService;
 import com.bosskin.service.DocumentService;
 import com.bosskin.service.JobClaimService;
 import com.bosskin.service.LeaveService;
+import com.bosskin.service.LeaveAccrualService;
 import com.bosskin.service.ShiftReminderScheduler;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
@@ -42,6 +43,7 @@ class MultiInstanceSafetyTest extends IntegrationTest {
     @Autowired ShiftReminderScheduler shiftReminder;
     @Autowired CheckInOutReminderScheduler checkInOutReminder;
     @Autowired LeaveService leaveService;
+    @Autowired LeaveAccrualService accrual;
     @Autowired ContractService contractService;
     @Autowired DocumentService documentService;
     @Autowired JobClaimService jobClaims;
@@ -152,13 +154,13 @@ class MultiInstanceSafetyTest extends IntegrationTest {
         api.post(c.adminToken, "/api/v1/leaves/accrual-rules", rule).expectOk();
 
         LocalDate day = LocalDate.of(2026, 11, 30);
-        List<Integer> created = concurrently(() -> leaveService.runAccrualForCompany(c.id, day).get("created"));
+        List<Integer> created = concurrently(() -> accrual.runAccrualForCompany(c.id, day).get("created"));
         int total = created.stream().mapToInt(Integer::intValue).sum();
         int grants = jdbc.queryForObject("SELECT COUNT(*) FROM leave_grants WHERE company_id = ? AND source = 'AUTO'", Integer.class, c.id);
         assertThat(grants).as("mỗi nhân viên một quỹ").isEqualTo(total).isGreaterThan(0);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM (SELECT employee_id FROM leave_grants WHERE company_id = ? AND source = 'AUTO' GROUP BY employee_id HAVING COUNT(*) > 1) x",
             Integer.class, c.id)).as("không nhân viên nào bị cộng đôi").isZero();
-        assertThat(leaveService.runAccrualForCompany(c.id, day).get("created")).as("chạy lại sau đó").isZero();
+        assertThat(accrual.runAccrualForCompany(c.id, day).get("created")).as("chạy lại sau đó").isZero();
     }
 
     @Test

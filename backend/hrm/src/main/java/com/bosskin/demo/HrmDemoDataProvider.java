@@ -17,6 +17,7 @@ import com.bosskin.service.DepartmentService;
 import com.bosskin.service.EmployeeService;
 import com.bosskin.service.JobHistoryService;
 import com.bosskin.service.LeaveService;
+import com.bosskin.service.LeaveTypeService;
 import com.bosskin.service.PayrollService;
 import com.bosskin.service.WorkShiftService;
 import com.bosskin.service.AttendanceApprovalService;
@@ -59,6 +60,7 @@ public class HrmDemoDataProvider implements DemoDataProvider {
     private final UserRepository userRepository;
     private final JobHistoryService jobHistoryService;
     private final LeaveService leaveService;
+    private final LeaveTypeService types;
     private final ContractService contractService;
     private final DependentService dependentService;
     private final PayrollService payrollService;
@@ -186,7 +188,7 @@ public class HrmDemoDataProvider implements DemoDataProvider {
                 r.setDeductPerDay(BigDecimal.ONE);
                 r.setPaid((Boolean) x[2]);
                 r.setActive(true);
-                Long id = leaveService.createType(ctx.companyId(), r).getId();
+                Long id = types.createType(ctx.companyId(), r).getId();
                 ctx.mark("leave_types", id, DemoSeedContext.CATALOG);
             }
             ctx.count("leaveTypes", t.length);
