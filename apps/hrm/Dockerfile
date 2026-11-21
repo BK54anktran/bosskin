@@ -6,6 +6,8 @@
 # File nằm ở repo công khai bosskin-releases (CI chép sang bằng secret RELEASES_TOKEN) để repo mã nguồn để private được.
 # Quy trình: push main → chờ workflow "Frontend build" đăng xong gói web → triển khai lại. Muốn build từ mã nguồn tại chỗ: Dockerfile.build.
 FROM nginx:1.30-alpine
+# Vá gói hệ điều hành của ảnh nền (Trivy 21/11/2026: libxml2, openssl, zlib) — lấy bản mới nhất trong kho Alpine
+RUN apk upgrade --no-cache
 ARG WEB_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/web-latest/bosskin-web.tar.gz
 ADD ${WEB_URL} /tmp/bosskin-web.tar.gz
 RUN rm -rf /usr/share/nginx/html/* \
