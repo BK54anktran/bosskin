@@ -47,6 +47,7 @@ const labels = (page) => page.evaluate(() => Array.from(document.querySelectorAl
     else if (step.startsWith('goto:')) { await page.evaluate(p => { history.pushState(null, '', p); window.dispatchEvent(new PopStateEvent('popstate', { state: null })); }, step.slice(5)); await page.waitForTimeout(4000); }
     else if (step.startsWith('wait:')) await page.waitForTimeout(+step.slice(5));
     else if (step.startsWith('click:')) { const [x, y] = step.slice(6).split(',').map(Number); await page.mouse.click(x, y); await page.waitForTimeout(1200); }
+    else if (step.startsWith('drag:')) { const [x1, y1, x2, y2] = step.slice(5).split(',').map(Number); await page.mouse.move(x1, y1); await page.mouse.down(); await page.mouse.move(x2, y2, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(800); }
     else if (step.startsWith('hscroll:')) { await page.mouse.move(VW / 2, VH / 2 + 100); await page.mouse.wheel(+step.slice(8), 0); await page.waitForTimeout(1000); }
     else if (step.startsWith('scroll:')) { await page.mouse.move(VW / 2 + 100, VH / 2); await page.mouse.wheel(0, +step.slice(7)); await page.waitForTimeout(1000); }
     else { const ok = await page.evaluate(t => { const e = Array.from(document.querySelectorAll('flt-semantics')).find(e => (e.getAttribute('aria-label') || e.textContent || '').trim() === t); if (!e) return false; e.click(); return true; }, step);
