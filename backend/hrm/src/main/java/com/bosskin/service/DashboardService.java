@@ -41,20 +41,14 @@ import org.springframework.data.domain.PageRequest;
 public class DashboardService {
 
     private final EmployeeRepository employeeRepository;
-    private final LaborContractRepository laborContractRepository;
     private final AttendanceRepository attendanceRepository;
     private final AttendanceRequestRepository attendanceRequestRepository;
     private final LeaveRequestRepository leaveRequestRepository;
-    private final CompanyRepository companyRepository;
     private final PayrollRepository payrollRepository;
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final AttendanceCalculationService calcSvc;
-    private final ContractService contractService;
     private final DeptScopeService deptScopeService;
-    private final DocumentService documentService;
     private final WorkCalendarService workCalendarService;
-    private final PayrollService payrollService;
-    private final JobHistoryService jobHistoryService;
 
     @Transactional(readOnly = true)
     public DashboardDTO.Response getDashboard(User user, Long departmentId, LocalDate date) {
@@ -145,7 +139,6 @@ public class DashboardService {
             .recentPayroll(canSeeSalary(user, departmentId) ? recentPayroll : null)
             .build();
     }
-
 
     private LocalTime earlierOf(LocalTime a, LocalTime b) {
         if (a == null) return b;
@@ -303,10 +296,9 @@ public class DashboardService {
             .build();
     }
 
-
     @Transactional(readOnly = true)
     /** Số liệu lương trên dashboard chỉ hiện cho người có quyền xem lương (S7). */
-    private boolean canSeeSalary(User user, Long departmentId) {
+    boolean canSeeSalary(User user, Long departmentId) {
         if (!user.can("payroll.view")) return false;
         Set<Long> payrollScope = deptScopeService.resolvedScopes(user.getId(), "PAYROLL_VIEW");
         // Phạm vi lương bị giới hạn: chỉ xem được khi đã chọn một phòng ban nằm trong phạm vi đó
@@ -335,160 +327,6 @@ public class DashboardService {
         throw new org.springframework.web.server.ResponseStatusException(
             org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.department_scope");
     }
-
-    /** Một giao dịch đọc cho cả lượt: ước tính chi phí theo ngày gọi công thức lương hàng trăm lần, không mở giao dịch riêng cho từng lần. */
-    @Transactional(readOnly = true)
-    public DashboardDTO.AnalyticsResponse getAnalytics(User user, Long departmentId, LocalDate from, LocalDate to) {
-        Long companyId = user.getCompanyId();
-        if (companyId == null) throw new org.springframework.web.server.ResponseStatusException(
-            org.springframework.http.HttpStatus.BAD_REQUEST, "error.company.not_found");
-        Company company = companyRepository.findById(companyId)
-            .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                org.springframework.http.HttpStatus.NOT_FOUND, "error.company.not_found"));
-        final LocalDate rangeFrom = from, rangeTo = to;
-
-        // Chi lương theo tháng: các tháng chạm khoảng — chỉ khi có quyền xem lương (S7)
-        final boolean canSeeSalary = canSeeSalary(user, departmentId);
-        List<DashboardDTO.MonthlySalaryStat> salaryTrend = new ArrayList<>();
-        YearMonth firstMonth = YearMonth.from(rangeFrom), lastMonth = YearMonth.from(rangeTo);
-        for (int y = firstMonth.getYear(); canSeeSalary && y <= lastMonth.getYear(); y++) {
-            List<Object[]> salaryTrendRows = departmentId != null
-                ? payrollRepository.findMonthlySalaryTrendByDept(companyId, y, departmentId)
-                : payrollRepository.findMonthlySalaryTrend(companyId, y);
-            for (Object[] row : salaryTrendRows) {
-                YearMonth ym = YearMonth.of(y, ((Number) row[0]).intValue());
-                if (ym.isBefore(firstMonth) || ym.isAfter(lastMonth)) continue;
-                salaryTrend.add(DashboardDTO.MonthlySalaryStat.builder()
-                    .year(y)
-                    .month(ym.getMonthValue())
-                    .totalNetSalary(row[1] != null ? (BigDecimal) row[1] : BigDecimal.ZERO)
-                    .employeeCount(((Number) row[2]).longValue())
-                    .build());
-            }
-        }
-
-        // Công theo ngày trong khoảng được chọn
-        LocalDate trendFrom = rangeFrom;
-        LocalDate trendTo   = rangeTo;
-
-        Map<LocalDate, List<Attendance>> attendanceByDate = (departmentId != null
-            ? attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, trendFrom, trendTo, departmentId)
-            : attendanceRepository.findByCompanyAndDateRange(companyId, trendFrom, trendTo))
-            .stream()
-            .collect(Collectors.groupingBy(Attendance::getDate));
-
-        // Shift assignments cho trend period -- de tinh absent dung (chi tinh khi co ca)
-        List<com.bosskin.entity.ShiftAssignment> trendShifts =
-            shiftAssignmentRepository.findByCompanyAndDateRange(companyId, trendFrom, trendTo);
-        Map<Long, java.util.Set<LocalDate>> trendShiftDates = new java.util.HashMap<>();
-        for (com.bosskin.entity.ShiftAssignment sa : trendShifts) {
-            trendShiftDates.computeIfAbsent(sa.getEmployee().getId(), k -> new java.util.HashSet<>())
-                           .add(sa.getWorkDate());
-        }
-
-        // Chi phí theo ngày chạy ĐÚNG công thức lương: nền của từng (nhân viên, kỳ) tính một lần cho cả lượt
-        Map<String, BigDecimal> dayCostBaselines = new java.util.HashMap<>();
-        List<DashboardDTO.DailyAttendanceStat> attendanceTrend = new ArrayList<>();
-        List<LocalDate> dates = attendanceByDate.keySet().stream()
-            .sorted(Comparator.naturalOrder())
-            .toList();
-        if (canSeeSalary) payrollService.beginDayCostScope();
-        try {
-            for (LocalDate date : dates) {
-                List<Attendance> dayAttendances = attendanceByDate.getOrDefault(date, List.of());
-                List<DashboardDTO.DailyAttendanceGradeBreakdown> gradeBreakdown = buildGradeBreakdown(dayAttendances, company, canSeeSalary, dayCostBaselines);
-                BigDecimal estimated = gradeBreakdown.stream()
-                    .map(DashboardDTO.DailyAttendanceGradeBreakdown::getEstimatedCost)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add)
-                    .setScale(0, RoundingMode.HALF_UP);
-                // Đếm theo NGƯỜI trong ngày: đi muộn nếu có lượt muộn; vắng chỉ khi cả ngày không có lượt nào có mặt
-                java.util.Set<Long> dayPresent = new java.util.HashSet<>(), dayLate = new java.util.HashSet<>(), dayAbsent = new java.util.HashSet<>();
-                for (Attendance a : dayAttendances) {
-                    Long empId = a.getEmployee().getId();
-                    if (calcSvc.isActuallyPresent(a)) {
-                        if (calcSvc.isLate(a)) dayLate.add(empId); else dayPresent.add(empId);
-                    } else {
-                        java.util.Set<LocalDate> sd = trendShiftDates.getOrDefault(empId, java.util.Set.of());
-                        if (calcSvc.isAbsent(a, sd.contains(a.getDate()))) dayAbsent.add(empId);
-                    }
-                }
-                dayPresent.removeAll(dayLate);
-                dayAbsent.removeAll(dayLate);
-                dayAbsent.removeAll(dayPresent);
-                long present = dayPresent.size();
-                long late = dayLate.size();
-                long absent = dayAbsent.size();
-                double totalHours = gradeBreakdown.stream()
-                    .mapToDouble(DashboardDTO.DailyAttendanceGradeBreakdown::getTotalHours)
-                    .sum();
-                attendanceTrend.add(DashboardDTO.DailyAttendanceStat.builder()
-                    .date(date)
-                    .present(present)
-                    .late(late)
-                    .absent(absent)
-                    .totalHours(totalHours)
-                    .estimatedCost(canSeeSalary ? estimated : null)
-                    .gradeBreakdown(canSeeSalary ? gradeBreakdown : List.of())
-                    .build());
-            }
-        } finally {
-            if (canSeeSalary) payrollService.endDayCostScope();
-        }
-
-        // Top 10 nhan vien di muon trong khoang
-        List<DashboardDTO.TopLateEmployee> topLate = new ArrayList<>();
-        for (Object[] row : attendanceRepository.findTopLateEmployees(companyId, rangeFrom, rangeTo, departmentId, PageRequest.of(0, 10))) {
-            topLate.add(DashboardDTO.TopLateEmployee.builder()
-                .employeeId(((Number) row[0]).longValue())
-                .employeeCode((String) row[1])
-                .employeeName((String) row[2])
-                .departmentName((String) row[3])
-                .lateDays(((Number) row[4]).longValue())
-                .build());
-        }
-
-        // Tổng hợp cho khoảng
-        List<Attendance> yearAtts = departmentId != null
-            ? attendanceRepository.findByCompanyAndDateRangeAndDept(companyId, rangeFrom, rangeTo, departmentId)
-            : attendanceRepository.findByCompanyAndDateRange(companyId, rangeFrom, rangeTo);
-
-        long totalEmployees = headcount(companyId, departmentId);
-
-        Map<Long, List<Attendance>> byEmp = yearAtts.stream()
-            .collect(Collectors.groupingBy(a -> a.getEmployee().getId()));
-
-        long totalWorkDays = 0, totalLate = 0, totalAbsent = 0, totalLeave = 0;
-        // Đếm theo NGÀY của từng nhân viên (nhiều lượt chấm trong ngày chỉ tính một ngày)
-        for (List<Attendance> empAtts : byEmp.values()) {
-            for (List<Attendance> dayRows : empAtts.stream().collect(Collectors.groupingBy(Attendance::getDate)).values()) {
-                boolean present = dayRows.stream().anyMatch(a -> calcSvc.isActuallyPresent(a));
-                if (present) {
-                    totalWorkDays++;
-                    if (dayRows.stream().anyMatch(a -> calcSvc.isActuallyPresent(a) && calcSvc.isLate(a))) totalLate++;
-                } else if (dayRows.stream().anyMatch(a -> Attendance.Status.LEAVE == a.getStatus())) {
-                    totalLeave++;
-                } else if (dayRows.stream().anyMatch(a -> Attendance.Status.ABSENT == a.getStatus())) {
-                    totalAbsent++;
-                }
-            }
-        }
-
-        return DashboardDTO.AnalyticsResponse.builder()
-            .from(rangeFrom)
-            .to(rangeTo)
-            .salaryTrend(salaryTrend)
-            .attendanceTrend(attendanceTrend)
-            .topLate(topLate)
-            .overallStats(DashboardDTO.RangeStats.builder()
-                .totalEmployees(totalEmployees)
-                .totalWorkDays(totalWorkDays)
-                .totalLateDays(totalLate)
-                .totalAbsentDays(totalAbsent)
-                .totalLeaveDays(totalLeave)
-                .build())
-            .build();
-    }
-
 
     // ── KPI Summary ────────────────────────────────────────────────────────────
 
@@ -552,194 +390,11 @@ public class DashboardService {
 
     // ── Risk & Warnings ────────────────────────────────────────────────────────
 
-    @Transactional(readOnly = true)
-    public DashboardDTO.RiskResponse getRisks(User user, Long departmentId, LocalDate date) {
-        Long companyId = user.getCompanyId();
-        LocalDate today = date != null ? date : com.bosskin.core.CompanyZone.today();
-        LocalDate monthStart = today.withDayOfMonth(1);
-
-        // 1. Repeated late this month (>= 3 occurrences)
-        List<DashboardDTO.RepeatedLateRisk> repeatedLate = new ArrayList<>();
-        for (Object[] row : attendanceRepository.findTopLateEmployees(
-                companyId, monthStart, today, departmentId, PageRequest.of(0, 100))) {
-            int late = ((Number) row[4]).intValue();
-            if (late >= 3) {
-                repeatedLate.add(DashboardDTO.RepeatedLateRisk.builder()
-                    .employeeId(((Number) row[0]).longValue())
-                    .employeeCode((String) row[1])
-                    .employeeName((String) row[2])
-                    .departmentName((String) row[3])
-                    .lateDaysThisMonth(late)
-                    .build());
-            }
-        }
-
-        // 2. Checked in today but no checkout yet
-        List<DashboardDTO.MissingCheckoutRisk> missingCheckout = new ArrayList<>();
-        for (Attendance a : attendanceRepository.findMissingCheckout(companyId, today, departmentId)) {
-            Employee emp = a.getEmployee();
-            LocalTime cin = a.getCheckIn() != null ? a.getCheckIn().toLocalTime() : null;
-            missingCheckout.add(DashboardDTO.MissingCheckoutRisk.builder()
-                .employeeId(emp.getId())
-                .employeeCode(emp.getEmployeeCode())
-                .employeeName(emp.getFullName())
-                .departmentName(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
-                .checkInTime(cin)
-                .build());
-        }
-
-        // 3. Thử việc sắp hết: hợp đồng loại PROBATION đang hiệu lực, ngày kết thúc trong 30 ngày tới
-        List<DashboardDTO.ProbationEndingRisk> probationEnding = new ArrayList<>();
-        for (LaborContract c : laborContractRepository.findActiveProbationEnding(
-                companyId, today, today.plusDays(30), departmentId)) {
-            Employee emp = c.getEmployee();
-            probationEnding.add(DashboardDTO.ProbationEndingRisk.builder()
-                .employeeId(emp.getId())
-                .employeeCode(emp.getEmployeeCode())
-                .employeeName(emp.getFullName())
-                .departmentName(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
-                .joinDate(emp.getJoinDate())
-                .probationEnd(c.getEndDate())
-                .daysLeft((int) (c.getEndDate().toEpochDay() - today.toEpochDay()))
-                .build());
-        }
-
-        // 4. Active employees without salary grade (payroll not configured)
-        List<DashboardDTO.NoSalaryGradeRisk> noSalaryGrade = new ArrayList<>();
-        for (Employee emp : user.isFeatureDisabled(com.bosskin.core.CompanyFeatures.PAY_BASIC)
-                ? List.<Employee>of() : employeeRepository.findActiveMissingSalaryGrade(companyId, departmentId)) {
-            noSalaryGrade.add(DashboardDTO.NoSalaryGradeRisk.builder()
-                .employeeId(emp.getId())
-                .employeeCode(emp.getEmployeeCode())
-                .employeeName(emp.getFullName())
-                .departmentName(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
-                .build());
-        }
-
-        // 5. Bước L: hợp đồng cần gia hạn (theo số ngày báo trước của công ty)
-        List<DashboardDTO.ContractExpiringRisk> contractExpiring = new ArrayList<>();
-        if (user.hasPermission("CONTRACT_VIEW") && !user.isFeatureDisabled(com.bosskin.core.CompanyFeatures.HR_CONTRACT_ALERT)) {
-            for (var c : contractService.expiring(companyId, user.getId(), null)) {
-                if (departmentId != null && !departmentId.equals(c.getDepartmentId())) continue;
-                contractExpiring.add(DashboardDTO.ContractExpiringRisk.builder()
-                    .contractId(c.getId()).employeeId(c.getEmployeeId()).employeeCode(c.getEmployeeCode())
-                    .employeeName(c.getEmployeeName()).departmentName(c.getDepartmentName())
-                    .contractNo(c.getContractNo()).endDate(c.getEndDate())
-                    .daysLeft(c.getDaysToEnd() != null ? c.getDaysToEnd() : 0)
-                    .build());
-            }
-        }
-
-        // 6. Bước N: tài liệu nhân sự sắp / đã hết hạn
-        List<DashboardDTO.DocumentExpiringRisk> documentExpiring = new ArrayList<>();
-        if (user.hasPermission(DocumentService.VIEW) && !user.isFeatureDisabled(com.bosskin.core.CompanyFeatures.HR_DOCUMENT_ALERT)) {
-            for (var d : documentService.expiring(companyId, user.getId(), null)) {
-                if (departmentId != null && !departmentId.equals(d.getDepartmentId())) continue;
-                documentExpiring.add(DashboardDTO.DocumentExpiringRisk.builder()
-                    .documentId(d.getId()).employeeId(d.getEmployeeId()).employeeCode(d.getEmployeeCode())
-                    .employeeName(d.getEmployeeName()).departmentName(d.getDepartmentName())
-                    .typeName(d.getTypeName()).expiresOn(d.getExpiresOn())
-                    .daysLeft(d.getDaysToExpiry() != null ? d.getDaysToExpiry() : 0)
-                    .build());
-            }
-        }
-
-        // 7. Nhân viên đang làm chưa có hợp đồng hiệu lực
-        List<DashboardDTO.NoContractRisk> noContract = new ArrayList<>();
-        if (user.hasPermission("CONTRACT_VIEW") && !user.isFeatureDisabled(com.bosskin.core.CompanyFeatures.HR_CONTRACT_ALERT)) {
-            for (Employee emp : employeeRepository.findActiveWithoutActiveContract(companyId, departmentId)) {
-                noContract.add(DashboardDTO.NoContractRisk.builder()
-                    .employeeId(emp.getId())
-                    .employeeCode(emp.getEmployeeCode())
-                    .employeeName(emp.getFullName())
-                    .departmentName(emp.getDepartment() != null ? emp.getDepartment().getName() : null)
-                    .build());
-            }
-        }
-
-        int total = repeatedLate.size() + missingCheckout.size() + probationEnding.size() + noSalaryGrade.size()
-            + contractExpiring.size() + documentExpiring.size() + noContract.size();
-        return DashboardDTO.RiskResponse.builder()
-            .repeatedLate(repeatedLate)
-            .missingCheckout(missingCheckout)
-            .probationEnding(probationEnding)
-            .noSalaryGrade(noSalaryGrade)
-            .noContract(noContract)
-            .contractExpiring(contractExpiring)
-            .documentExpiring(documentExpiring)
-            .totalWarnings(total)
-            .build();
-    }
-
-    private List<DashboardDTO.DailyAttendanceGradeBreakdown> buildGradeBreakdown(
-            List<Attendance> attendances, Company company, boolean withCost, Map<String, BigDecimal> baselines) {
-        if (attendances == null || attendances.isEmpty()) {
-            return List.of();
-        }
-
-        BigDecimal hoursPerDay = com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay() != null
-            && com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay().compareTo(BigDecimal.ZERO) > 0
-            ? com.bosskin.core.HrmCompany.of(company).getLeaveHoursPerDay()
-            : BigDecimal.valueOf(8);
-
-        // Gộp theo nhân viên trong ngày (một ngày có thể có nhiều lượt chấm)
-        Map<Long, List<Attendance>> byEmployee = new java.util.LinkedHashMap<>();
-        for (Attendance attendance : attendances) {
-            if (attendance == null || attendance.getEmployee() == null) continue;
-            byEmployee.computeIfAbsent(attendance.getEmployee().getId(), k -> new ArrayList<>()).add(attendance);
-        }
-
-        Map<Long, GradeAcc> byGrade = new java.util.LinkedHashMap<>();
-        Map<String, BigDecimal> standardDaysCache = new java.util.HashMap<>();
-        for (List<Attendance> rows : byEmployee.values()) {
-            Attendance first = rows.get(0);
-            double actualHours = rows.stream().mapToDouble(this::resolveActualHours).sum();
-            if (actualHours <= 0d) continue;
-            LocalDate day = first.getDate();
-
-            // Bậc theo mốc công tác ở cuối kỳ lương chứa ngày — cùng cách phiếu lương chọn bậc / công thức
-            com.bosskin.core.PayrollPeriod period = com.bosskin.core.PayrollPeriod.containing(day,
-                com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
-            SalaryGrade grade = jobHistoryService.effectiveOn(first.getEmployee(), period.to()).salaryGrade();
-            if (grade == null) continue;
-
-            BigDecimal estimated = BigDecimal.ZERO;
-            if (withCost) {
-                try {
-                    estimated = payrollService.dayGross(first.getEmployee().getId(), day, baselines);
-                } catch (org.springframework.web.server.ResponseStatusException ex) {
-                    // Chưa cấu hình công thức / thiếu đơn giá… → quay về ước tính theo giờ công như trước
-                    estimated = grade.getBaseRate() == null || grade.getBaseRate().signum() <= 0 ? BigDecimal.ZERO
-                        : hourlyRateOf(grade, grade.getPayType() == SalaryGrade.PayType.MONTHLY
-                            ? standardDaysOf(company, first, standardDaysCache) : BigDecimal.ONE, hoursPerDay)
-                            .multiply(BigDecimal.valueOf(actualHours));
-                }
-            }
-
-            GradeAcc acc = byGrade.computeIfAbsent(grade.getId(), k -> new GradeAcc(grade));
-            acc.totalHours = acc.totalHours.add(BigDecimal.valueOf(actualHours));
-            acc.estimatedCost = acc.estimatedCost.add(estimated);
-            acc.employeeIds.add(first.getEmployee().getId());
-        }
-
-        return byGrade.values().stream()
-            .map(acc -> DashboardDTO.DailyAttendanceGradeBreakdown.builder()
-                .salaryGradeId(acc.grade.getId())
-                .salaryGradeCode(acc.grade.getCode())
-                .salaryGradeName(acc.grade.getName())
-                .payType(acc.grade.getPayType() != null ? acc.grade.getPayType().name() : null)
-                .totalHours(acc.totalHours.setScale(2, RoundingMode.HALF_UP).doubleValue())
-                .estimatedCost(acc.estimatedCost.setScale(0, RoundingMode.HALF_UP))
-                .employeeCount(acc.employeeIds.size())
-                .build())
-            .toList();
-    }
-
     /**
      * Công chuẩn của kỳ lương chứa ngày công — cùng cách tính với phiếu lương (biến STANDARD_WORK_DAYS,
      * {@link WorkCalendarService#standardDaysOf}); lưu theo (kỳ, phòng ban) để không dựng lịch lại cho từng dòng công.
      */
-    private BigDecimal standardDaysOf(Company company, Attendance attendance, Map<String, BigDecimal> cache) {
+    BigDecimal standardDaysOf(Company company, Attendance attendance, Map<String, BigDecimal> cache) {
         com.bosskin.core.PayrollPeriod period = com.bosskin.core.PayrollPeriod.containing(attendance.getDate(), com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
         Long deptId = attendance.getEmployee().getDepartment() != null ? attendance.getEmployee().getDepartment().getId() : null;
         return cache.computeIfAbsent(period.from() + "|" + deptId, k -> WorkCalendarService.standardDaysOf(company,
@@ -758,18 +413,7 @@ public class DashboardService {
         return perDay.divide(hoursPerDay, 8, RoundingMode.HALF_UP);
     }
 
-    private static class GradeAcc {
-        final SalaryGrade grade;
-        BigDecimal totalHours = BigDecimal.ZERO;
-        BigDecimal estimatedCost = BigDecimal.ZERO;
-        final java.util.Set<Long> employeeIds = new java.util.HashSet<>();
-
-        GradeAcc(SalaryGrade grade) {
-            this.grade = grade;
-        }
-    }
-
-    private double resolveActualHours(Attendance attendance) {
+    double resolveActualHours(Attendance attendance) {
         if (attendance.getSnapActualHours() != null && attendance.getSnapActualHours() > 0) {
             return attendance.getSnapActualHours();
         }
@@ -822,7 +466,7 @@ public class DashboardService {
     }
 
     /** Quân số hiện có: bỏ NV đã nghỉ việc (INACTIVE); NV nghỉ dài hạn (ON_LEAVE) vẫn là nhân sự của công ty. */
-    private long headcount(Long companyId, Long departmentId) {
+    long headcount(Long companyId, Long departmentId) {
         return departmentId != null
             ? employeeRepository.countByCompanyIdAndDepartmentIdAndStatusNot(companyId, departmentId, Employee.Status.INACTIVE)
             : employeeRepository.countByCompanyIdAndStatusNot(companyId, Employee.Status.INACTIVE);
