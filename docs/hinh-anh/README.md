@@ -306,3 +306,6 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-20 | tao-phieu-luong | Bảng lương | phone 390×844 | Hộp Tạo phiếu lương: danh sách nhân viên, lọc phòng ban, chọn tất cả (điện thoại) | [all.webp](2026-11-20-tao-phieu-luong/all.webp) |
 | 2026-11-20 | thong-nhat-kich-thuoc | Bảng lương | phone 390×844 | Thanh lọc: nút và ô chọn cùng cỡ (điện thoại) | [payroll.webp](2026-11-20-thong-nhat-kich-thuoc/payroll.webp) |
 | 2026-11-20 | thong-nhat-kich-thuoc | Nghỉ phép | phone 390×844 | Hộp Tạo đơn nghỉ phép: ô và nút cùng cỡ (điện thoại) | [leave.webp](2026-11-20-thong-nhat-kich-thuoc/leave.webp) |
+| 2026-11-21 | ghi-chu-keo-gian | Check-in / Check-out | desktop 1280×800 | Ô Ghi chú có góc kéo để mở rộng (desktop đã kéo, điện thoại lúc đầu và đã kéo) | [c1-1280.webp](2026-11-21-ghi-chu-keo-gian/c1-1280.webp) |
+| 2026-11-21 | ghi-chu-keo-gian | Check-in / Check-out | phone 390×844 | Ô Ghi chú có góc kéo để mở rộng (desktop đã kéo, điện thoại lúc đầu và đã kéo) | [c0-390.webp](2026-11-21-ghi-chu-keo-gian/c0-390.webp) |
+| 2026-11-21 | ghi-chu-keo-gian | Check-in / Check-out | phone 390×844 | Ô Ghi chú có góc kéo để mở rộng (desktop đã kéo, điện thoại lúc đầu và đã kéo) | [c1-390.webp](2026-11-21-ghi-chu-keo-gian/c1-390.webp) |

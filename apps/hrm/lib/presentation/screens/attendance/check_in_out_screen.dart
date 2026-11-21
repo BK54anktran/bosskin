@@ -24,6 +24,7 @@ import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
 import '../../widgets/attendance_location_chip.dart';
 import '../../widgets/open_maps_link.dart';
+import 'package:bosskin_core/presentation/widgets/resizable_text_field.dart';
 
 class CheckInOutScreen extends StatefulWidget {
   const CheckInOutScreen({super.key});
@@ -403,16 +404,14 @@ class _CheckInOutScreenState extends State<CheckInOutScreen> {
                   ),
                   if (CompanyFeatureService.instance.punchNote) ...[
                     const SizedBox(height: 16),
-                    TextField(
+                    ResizableTextField(
                       controller: _noteCtrl,
+                      leadingIcon: Icons.edit_note_outlined,
                       enabled: !_acting,
                       maxLength: 255,
-                      maxLines: 2,
-                      minLines: 1,
                       decoration: InputDecoration(
                         labelText: s.punchNoteLabel,
                         hintText: s.punchNoteHint,
-                        prefixIcon: const Icon(Icons.edit_note_outlined),
                       ),
                     ),
                   ],
