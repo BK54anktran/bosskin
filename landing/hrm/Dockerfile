@@ -6,7 +6,7 @@ ARG HELP_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/h
 ADD ${HELP_URL} /tmp/bosskin-help.tar.gz
 RUN mkdir -p /out && tar -xzf /tmp/bosskin-help.tar.gz -C /out
 
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY . /usr/share/nginx/html
 COPY --from=help /out /usr/share/nginx/html/help
