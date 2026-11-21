@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V99 – salary grade base ot rate**, 92 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V100 – drop legacy time bands**, 90 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -15,8 +15,8 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Chấm công**: [`attendance_approve_leaves`](#attendance_approve_leaves), [`attendance_period_locks`](#attendance_period_locks), [`attendance_requests`](#attendance_requests), [`attendances`](#attendances)
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
-- **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_band_rates`](#salary_grade_band_rates), [`salary_grade_bands`](#salary_grade_bands), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
-- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`billing_items`](#billing_items), [`billing_subscriptions`](#billing_subscriptions), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`payment_request_counters`](#payment_request_counters), [`payment_request_lines`](#payment_request_lines), [`payment_requests`](#payment_requests), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`storage_files`](#storage_files), [`storage_folders`](#storage_folders), [`time_bands`](#time_bands), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
+- **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_bands`](#salary_grade_bands), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
+- **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`billing_items`](#billing_items), [`billing_subscriptions`](#billing_subscriptions), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`payment_request_counters`](#payment_request_counters), [`payment_request_lines`](#payment_request_lines), [`payment_requests`](#payment_requests), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`storage_files`](#storage_files), [`storage_folders`](#storage_folders), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
 
@@ -75,7 +75,6 @@ Duy nhất: (code) · (domain) · (signup_email)
 | `no_shift_max_counted_minutes` | int | có | ∅ |  |
 | `disabled_features` | varchar(1000) | có | ∅ |  |
 | `shift_location_enabled` | tinyint(1) |  | 0 |  |
-| `time_band_enabled` | tinyint(1) |  | 0 |  |
 | `show_punch_location` | tinyint(1) |  | 1 |  |
 | `punch_note_enabled` | tinyint(1) |  | 1 |  |
 | `workflow_enabled` | tinyint(1) |  | 1 |  |
@@ -900,7 +899,6 @@ Duy nhất: (employee_id, date, slot_key)
 | `override_check_out` | datetime(6) | có | ∅ |  |
 | `punch_no` | int |  | 0 |  |
 | `slot_key` | bigint | có | ∅ |  |
-| `snap_band_hours` | text | có | ∅ |  |
 | `check_in_location_id` | bigint | có | ∅ | ↗ [work_locations](#work_locations).id (set null) |
 | `check_out_location_id` | bigint | có | ∅ | ↗ [work_locations](#work_locations).id (set null) |
 | `check_in_face_result` | varchar(12) | có | ∅ |  |
@@ -1155,17 +1153,6 @@ Duy nhất: (employee_id, monthly_key) · (employee_id, period_from, period_to)
 | `income_vars` | json | có | ∅ | Thu nháº­p thÃªm: {"VAR": {label, expression}} |
 | `allowance_vars` | json | có | ∅ | Trá»£ cáº¥p: {"VAR": {label, expression}} |
 | `display_vars` | json | có | ∅ |  |
-
-### salary_grade_band_rates
-
-Duy nhất: (salary_grade_id, time_band_id)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `id` | bigint |  | ∅ | 🔑 tự tăng |
-| `salary_grade_id` | bigint |  | ∅ | ↗ [salary_grades](#salary_grades).id (cascade) |
-| `time_band_id` | bigint |  | ∅ | ↗ [time_bands](#time_bands).id (cascade) |
-| `rate` | decimal(15,2) |  | ∅ |  |
 
 ### salary_grade_bands
 
@@ -1586,23 +1573,6 @@ Duy nhất: (storage_key)
 | `name` | varchar(100) |  | ∅ |  |
 | `created_by` | bigint | có | ∅ |  |
 | `created_at` | datetime(6) |  | CURRENT_TIMESTAMP(6) |  |
-
-### time_bands
-
-Duy nhất: (company_id, code)
-
-| Cột | Kiểu | Null | Mặc định | Ghi chú |
-|---|---|---|---|---|
-| `id` | bigint |  | ∅ | 🔑 tự tăng |
-| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id (cascade) |
-| `code` | varchar(30) |  | ∅ |  |
-| `name` | varchar(100) |  | ∅ |  |
-| `start_time` | time |  | ∅ |  |
-| `end_time` | time |  | ∅ |  |
-| `sort_order` | int |  | 0 |  |
-| `active` | tinyint(1) |  | 1 |  |
-| `created_at` | datetime(6) |  | ∅ |  |
-| `updated_at` | datetime(6) |  | ∅ |  |
 
 ### timeclock_devices
 

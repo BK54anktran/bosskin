@@ -2,7 +2,7 @@
 > Lúc duyệt công hệ thống luôn lưu phút theo từng ô 1 giờ (`attendances.snap_hour_minutes`); bậc lương **theo giờ** tự khai khung của mình
 > (`salary_grade_bands`: mã khung, từ giờ, đến giờ tròn giờ, đơn giá / giờ) ngay trong hộp Bậc lương; giờ nằm ngoài mọi khung của bậc tính theo
 > giá cơ bản (`BAND_OUTSIDE_HOURS`, `BAND_OUTSIDE_OT_HOURS`). Bảng `time_bands`, `salary_grade_band_rates`, cột `snap_band_hours`,
-> `companies.time_band_enabled` còn trong CSDL (TODO: drop after deploy) nhưng không còn code đọc / ghi. Công duyệt cũ: `POST /attendances/backfill-hour-minutes`.
+> `companies.time_band_enabled` đã gỡ khỏi CSDL ở V100 (21/11/2026); các mô tả `time_bands` / `snap_band_hours` bên dưới là thiết kế lịch sử. Công duyệt cũ: `POST /attendances/backfill-hour-minutes`.
 
 # Khung giờ tính công & đơn giá theo khung ở bậc lương (V38, 20/10/2026)
 
