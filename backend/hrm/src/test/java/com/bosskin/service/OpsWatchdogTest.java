@@ -8,8 +8,9 @@ import com.bosskin.service.notify.NotifyMessage;
 import com.bosskin.service.notify.NotifyService;
 import com.bosskin.service.notify.NotifyTopics;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthEndpoint;
+import org.springframework.boot.health.actuate.endpoint.HealthDescriptor;
+import org.springframework.boot.health.contributor.Status;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.mock.env.MockEnvironment;
 
 import java.util.ArrayList;
@@ -28,9 +29,23 @@ class OpsWatchdogTest {
     }
 
     private final Fake discord = new Fake();
-    private final AtomicReference<Health> current = new AtomicReference<>(Health.up().build());
+    private final AtomicReference<Status> current = new AtomicReference<>(Status.UP);
+    private final HealthDescriptor up = descriptor(Status.UP), down = descriptor(Status.DOWN);
     private final HealthEndpoint endpoint = org.mockito.Mockito.mock(HealthEndpoint.class);
-    { org.mockito.Mockito.when(endpoint.health()).thenAnswer(i -> current.get()); }
+    { org.mockito.Mockito.when(endpoint.health()).thenAnswer(i -> Status.UP.equals(current.get()) ? up : down); }
+
+    /** {@code IndicatedHealthDescriptor} chỉ có constructor không công khai (lớp kín nên không mock được) — dựng bản thật. */
+    private static HealthDescriptor descriptor(Status status) {
+        try {
+            var ctor = org.springframework.boot.health.actuate.endpoint.IndicatedHealthDescriptor.class
+                .getDeclaredConstructor(org.springframework.boot.health.contributor.Health.class);
+            ctor.setAccessible(true);
+            return ctor.newInstance(org.springframework.boot.health.contributor.Health.status(status).build());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private final OpsWatchdog dog = new OpsWatchdog(endpoint, (TimeclockDeviceRepository) null,
         new AlertService(new NotifyService(List.of(discord), new MockEnvironment(), false), new AlertThrottle(), true, "test"),
         org.mockito.Mockito.mock(com.bosskin.service.JobClaimService.class), true);
@@ -39,7 +54,7 @@ class OpsWatchdogTest {
     void downOnlyAnnouncedAfterTwoConsecutiveChecksAndRecoveryIsReported() {
         dog.checkHealth();
         assertEquals(0, discord.got.size());
-        current.set(Health.down().build());
+        current.set(Status.DOWN);
         dog.checkHealth();                      // lần DOWN thứ nhất: chưa báo (tránh chập chờn)
         assertEquals(0, discord.got.size());
         dog.checkHealth();                      // lần thứ hai: báo
@@ -47,7 +62,7 @@ class OpsWatchdogTest {
         assertEquals(1, discord.got.size());
         assertEquals(NotifyTopics.OPS_HEALTH, discord.got.get(0).topic());
         assertEquals(NotifyMessage.Severity.ERROR, discord.got.get(0).severity());
-        current.set(Health.up().build());
+        current.set(Status.UP);
         dog.checkHealth();
         assertEquals(2, discord.got.size());
         assertEquals(NotifyMessage.Severity.INFO, discord.got.get(1).severity());
@@ -55,9 +70,9 @@ class OpsWatchdogTest {
 
     @Test
     void singleBlipDoesNotAlert() {
-        current.set(Health.down().build());
+        current.set(Status.DOWN);
         dog.checkHealth();
-        current.set(Health.up().build());
+        current.set(Status.UP);
         dog.checkHealth();
         assertEquals(0, discord.got.size());
     }

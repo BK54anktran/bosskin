@@ -35,7 +35,7 @@ public class TimeclockPushController {
         // Đọc thân yêu cầu TRƯỚC rồi mới phân tích tham số (form urlencoded: getParameter() nuốt mất thân).
         byte[] body = req.getInputStream().readNBytes(TimeclockMappingParser.MAX_BODY_BYTES + 1);
         if (body.length > TimeclockMappingParser.MAX_BODY_BYTES) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "error.timeclock.body_too_large");
+            throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "error.timeclock.body_too_large");
         }
         String secret = token != null ? token : headerToken(req);
         DeviceRef device = generic.authenticateToken(secret, clientIp(req))

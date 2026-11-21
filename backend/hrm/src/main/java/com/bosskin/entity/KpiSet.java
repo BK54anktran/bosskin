@@ -3,13 +3,13 @@ package com.bosskin.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 /** Bộ KPI do công ty dựng (V65, docs/thiet-ke/kpi.md). Nội dung chi tiết (trường, chỉ tiêu, thang) ở {@link KpiSetVersion}. */
 @Entity
 @Table(name = "kpi_sets")
 @SQLDelete(sql = "UPDATE kpi_sets SET deleted = true WHERE id = ?")
-@Where(clause = "deleted = false")
+@SQLRestriction("deleted = false")
 @Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
 public class KpiSet extends BaseEntity {
 

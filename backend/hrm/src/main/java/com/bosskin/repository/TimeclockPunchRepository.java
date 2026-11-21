@@ -61,21 +61,21 @@ public interface TimeclockPunchRepository extends JpaRepository<TimeclockPunch, 
      * ngược lại chỉ lượt của nhân viên trong {@code deptIds}.
      */
     @Query(value = """
-        SELECT p FROM TimeclockPunch p LEFT JOIN p.employee e
+        SELECT p FROM TimeclockPunch p LEFT JOIN p.employee e LEFT JOIN e.department d
         WHERE p.company.id = :companyId AND p.punchedAt >= :from AND p.punchedAt < :to
           AND (:status IS NULL OR p.status = :status)
           AND (:deviceId IS NULL OR p.device.id = :deviceId)
           AND (:employeeId IS NULL OR e.id = :employeeId)
-          AND (:all = true OR e.department.id IN :deptIds)
+          AND (:all = true OR d.id IN :deptIds)
         ORDER BY p.punchedAt DESC, p.id DESC
         """,
         countQuery = """
-        SELECT COUNT(p) FROM TimeclockPunch p LEFT JOIN p.employee e
+        SELECT COUNT(p) FROM TimeclockPunch p LEFT JOIN p.employee e LEFT JOIN e.department d
         WHERE p.company.id = :companyId AND p.punchedAt >= :from AND p.punchedAt < :to
           AND (:status IS NULL OR p.status = :status)
           AND (:deviceId IS NULL OR p.device.id = :deviceId)
           AND (:employeeId IS NULL OR e.id = :employeeId)
-          AND (:all = true OR e.department.id IN :deptIds)
+          AND (:all = true OR d.id IN :deptIds)
         """)
     Page<TimeclockPunch> search(@Param("companyId") Long companyId, @Param("from") LocalDateTime from, @Param("to") LocalDateTime to,
                                 @Param("status") TimeclockPunch.Status status, @Param("deviceId") Long deviceId,

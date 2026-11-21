@@ -31,7 +31,7 @@ class PilotFixesTest extends IntegrationTest {
             .expectOk().body();
         Long saId = null;
         for (var row : timesheet) {
-            if ("2026-11-02".equals(row.path("date").asText())) saId = row.path("shiftAssignmentId").asLong();
+            if ("2026-11-02".equals(row.path("date").asString())) saId = row.path("shiftAssignmentId").asLong();
         }
         assertThat(api.post(c.adminToken, "/api/v1/attendances/approve", Map.of(
             "employeeId", e.id(), "date", "2026-11-02", "shiftAssignmentId", saId)).status()).isEqualTo(200);

@@ -2,9 +2,9 @@ package com.bosskin.service.trial;
 
 import com.bosskin.config.ClockConfig;
 import com.bosskin.entity.TrialRequest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -125,7 +125,7 @@ public class SupabaseTrialRequestStore implements TrialRequestStore {
         }
         if (r.statusCode() >= 300) {
             String msg = "";
-            try { msg = json.readTree(r.body()).path("message").asText(""); } catch (Exception ignored) { }
+            try { msg = json.readTree(r.body()).path("message").asString(""); } catch (Exception ignored) { }
             if (msg.startsWith("error.trial.")) {                                  // lỗi do trigger chống spam đặt
                 throw new ResponseStatusException(msg.equals("error.trial.too_many") ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_REQUEST, msg);
             }
@@ -150,7 +150,7 @@ public class SupabaseTrialRequestStore implements TrialRequestStore {
             TrialRequest t = TrialRequest.builder().id(n.path("id").asLong()).fullName(txt(n, "full_name"))
                 .companyName(txt(n, "company_name")).phone(txt(n, "phone")).email(txt(n, "email"))
                 .companySize(txt(n, "company_size")).need(txt(n, "need"))
-                .status(TrialRequest.Status.valueOf(n.path("status").asText("NEW")))
+                .status(TrialRequest.Status.valueOf(n.path("status").asString("NEW")))
                 .adminNote(txt(n, "admin_note")).source(txt(n, "source")).handledBy(txt(n, "handled_by"))
                 .handledAt(time(n, "handled_at")).build();
             t.setCreatedAt(time(n, "created_at"));
@@ -159,7 +159,7 @@ public class SupabaseTrialRequestStore implements TrialRequestStore {
         return out;
     }
 
-    private static String txt(JsonNode n, String f) { JsonNode v = n.get(f); return v == null || v.isNull() ? null : v.asText(); }
+    private static String txt(JsonNode n, String f) { JsonNode v = n.get(f); return v == null || v.isNull() ? null : v.asString(); }
     private static LocalDateTime time(JsonNode n, String f) {
         String s = txt(n, f);
         return s == null ? null : OffsetDateTime.parse(s).atZoneSameInstant(ClockConfig.ZONE).toLocalDateTime();

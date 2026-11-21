@@ -31,7 +31,7 @@ class NotificationInboxTest extends IntegrationTest {
 
         var list = api.get(c.tokenOf(a), "/api/v1/notifications").expectOk();
         assertThat(list.body().size()).isEqualTo(2);
-        assertThat(list.body().get(0).get("title").asText()).isEqualTo("hai");   // mới nhất trước
+        assertThat(list.body().get(0).get("title").asString()).isEqualTo("hai");   // mới nhất trước
         assertThat(api.get(c.tokenOf(a), "/api/v1/notifications/unread-count").expectOk().body().get("count").asInt()).isEqualTo(2);
 
         assertThat(api.post(c.tokenOf(a), "/api/v1/notifications/" + n1 + "/read", Map.of()).status()).isEqualTo(204);

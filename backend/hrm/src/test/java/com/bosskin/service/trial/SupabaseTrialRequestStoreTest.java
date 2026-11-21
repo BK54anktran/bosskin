@@ -1,7 +1,8 @@
 package com.bosskin.service.trial;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.entity.TrialRequest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +51,7 @@ class SupabaseTrialRequestStoreTest {
             ex.close();
         });
         server.start();
-        store = new SupabaseTrialRequestStore("http://127.0.0.1:" + server.getAddress().getPort() + "/", "sb_secret_test", new ObjectMapper());
+        store = new SupabaseTrialRequestStore("http://127.0.0.1:" + server.getAddress().getPort() + "/", "sb_secret_test", AppJson.MAPPER);
     }
 
     @AfterEach void stop() { server.stop(0); }

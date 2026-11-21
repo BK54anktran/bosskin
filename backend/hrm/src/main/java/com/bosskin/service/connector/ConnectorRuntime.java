@@ -1,5 +1,6 @@
 package com.bosskin.service.connector;
 
+import com.bosskin.util.AppJson;
 import com.bosskin.core.SecretBox;
 import com.bosskin.dto.TimeclockDTO;
 import com.bosskin.dto.TimeclockMapping;
@@ -15,9 +16,9 @@ import com.bosskin.service.connector.TimeclockDriver.Mode;
 import com.bosskin.service.connector.TimeclockDriver.Secrets;
 import com.bosskin.service.connector.TimeclockDriver.SyncContext;
 import com.bosskin.service.connector.TimeclockDriver.SyncResult;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,7 +51,7 @@ public class ConnectorRuntime {
     public static final long BUDGET_SECONDS = 60;
     public static final int MAX_RECORDS = 20_000;
     static final String SECRET_PURPOSE = "timeclock-conn";
-    private static final ObjectMapper OM = new ObjectMapper();
+    private static final ObjectMapper OM = AppJson.MAPPER;
 
     private final DriverRegistry registry;
     private final TimeclockDeviceRepository deviceRepo;
@@ -81,7 +82,7 @@ public class ConnectorRuntime {
             if (d.getDriverJson() == null) throw new ConnectorException("config");
             Map<String, String> sec = new HashMap<>();
             if (d.getSecretsJson() != null && !d.getSecretsJson().isBlank()) {
-                Map<String, String> enc = OM.readValue(d.getSecretsJson(), new com.fasterxml.jackson.core.type.TypeReference<>() {});
+                Map<String, String> enc = OM.readValue(d.getSecretsJson(), new tools.jackson.core.type.TypeReference<>() {});
                 for (var e : enc.entrySet()) {
                     String v = SecretBox.decrypt(e.getValue(), jwtSecret, SECRET_PURPOSE);
                     if (v == null) throw new ConnectorException("secret");
@@ -89,7 +90,7 @@ public class ConnectorRuntime {
                 }
             }
             return new Loaded(OM.readTree(d.getDriverJson()), new Secrets(sec));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ConnectorException("config", e);
         }
     }

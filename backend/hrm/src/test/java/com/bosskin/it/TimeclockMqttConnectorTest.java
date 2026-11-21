@@ -6,7 +6,7 @@ import com.bosskin.service.connector.StreamManager;
 import com.bosskin.support.EmbeddedMqttBroker;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -82,7 +82,7 @@ class TimeclockMqttConnectorTest extends IntegrationTest {
     void receivesAndIngests() throws Exception {
         var s = setup("bosskin", "s3cret", Map.of("password", "s3cret"), "bosskin");
         streams.reconcile();
-        await(() -> "ONLINE".equals(device(s).path("status").asText()), "kết nối broker");
+        await(() -> "ONLINE".equals(device(s).path("status").asString()), "kết nối broker");
         broker.publish(TOPIC, msg("1001", "2026-11-02T07:58:03+07:00"));
         broker.publish(TOPIC, "{hỏng");
         broker.publish(TOPIC, msg("1001", "2026-11-02T17:05:00+07:00"));
@@ -101,8 +101,8 @@ class TimeclockMqttConnectorTest extends IntegrationTest {
     void wrongPassword() throws Exception {
         var s = setup("bosskin", "s3cret", Map.of("password", "sai"), "bosskin");
         streams.reconcile();
-        await(() -> "auth".equals(device(s).path("pullLastError").asText(null)), "lỗi auth");
-        assertThat(device(s).path("status").asText()).isEqualTo("ERROR");
+        await(() -> "auth".equals(device(s).path("pullLastError").asString(null)), "lỗi auth");
+        assertThat(device(s).path("status").asString()).isEqualTo("ERROR");
     }
 
     @Test
@@ -110,7 +110,7 @@ class TimeclockMqttConnectorTest extends IntegrationTest {
     void durableSessionAndBrokerRestart() throws Exception {
         var s = setup(null, null, null, null);
         streams.reconcile();
-        await(() -> "ONLINE".equals(device(s).path("status").asText()), "kết nối broker");
+        await(() -> "ONLINE".equals(device(s).path("status").asString()), "kết nối broker");
         api.put(s.c().adminToken, "/api/v1/timeclock/devices/" + s.deviceId(), Map.of("name", "Máy MQTT", "active", false)).expectOk();
         streams.reconcile();
         broker.publish(TOPIC, msg("1001", "2026-11-02T07:58:03+07:00"));   // lúc server không nghe
@@ -120,9 +120,9 @@ class TimeclockMqttConnectorTest extends IntegrationTest {
         await(() -> !attendanceRepository.findByEmployeeIdAndDate(s.emp().id(), MON).isEmpty(), "tin giữ hộ được giao");
 
         broker.stop();
-        await(() -> "ERROR".equals(device(s).path("status").asText()), "báo lỗi khi broker tắt");
+        await(() -> "ERROR".equals(device(s).path("status").asString()), "báo lỗi khi broker tắt");
         broker.start();
-        await(() -> "ONLINE".equals(device(s).path("status").asText()), "nối lại sau khi broker bật");
+        await(() -> "ONLINE".equals(device(s).path("status").asString()), "nối lại sau khi broker bật");
     }
 
     @Test
@@ -133,12 +133,12 @@ class TimeclockMqttConnectorTest extends IntegrationTest {
         Map<String, Object> cfg = Map.of("brokerUrl", broker.url(), "topic", TOPIC, "username", "bosskin");
         JsonNode ok = api.post(s.c().adminToken, url, Map.of("vendor", "MQTT", "deviceId", s.deviceId(), "driverConfig", cfg, "mapping", MAPPING)).expectOk().body();
         assertThat(ok.path("ok").asBoolean()).isTrue();
-        assertThat(ok.path("note").asText()).isEqualTo("no_messages");
+        assertThat(ok.path("note").asString()).isEqualTo("no_messages");
         JsonNode bad = api.post(s.c().adminToken, url, Map.of("vendor", "MQTT", "driverConfig", cfg, "mapping", MAPPING, "secrets", Map.of("password", "x"))).expectOk().body();
-        assertThat(bad.path("error").asText()).isEqualTo("auth");
+        assertThat(bad.path("error").asString()).isEqualTo("auth");
         JsonNode meta = api.post(s.c().adminToken, url, Map.of("vendor", "MQTT", "mapping", MAPPING,
             "driverConfig", Map.of("brokerUrl", "tcp://169.254.169.254:1883", "topic", "a"))).expectOk().body();
-        assertThat(meta.path("error").asText()).isEqualTo("blocked_address");
+        assertThat(meta.path("error").asString()).isEqualTo("blocked_address");
         String create = "/api/v1/timeclock/devices";
         assertThat(api.post(s.c().adminToken, create, Map.of("vendor", "MQTT", "name", "X", "mapping", MAPPING, "driverConfig", Map.of("brokerUrl", "http://a", "topic", "t"))).raw()).contains("config_invalid|brokerUrl");
         assertThat(api.post(s.c().adminToken, create, Map.of("vendor", "MQTT", "name", "X", "mapping", MAPPING, "driverConfig", Map.of("brokerUrl", "tcp://a:1883", "topic", "$SYS/#"))).raw()).contains("config_invalid|topic");

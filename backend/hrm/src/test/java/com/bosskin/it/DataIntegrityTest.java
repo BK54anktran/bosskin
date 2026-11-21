@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.support.IntegrationTest;
 import com.bosskin.util.ExcelI18n;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -157,9 +157,9 @@ class DataIntegrityTest extends IntegrationTest {
 
         JsonNode list = api.get(c.adminToken, "/api/v1/employees?size=50").expectOk().body();
         JsonNode emp = null;
-        for (JsonNode e : list.path("content")) if (email.equals(e.path("email").asText())) emp = e;
+        for (JsonNode e : list.path("content")) if (email.equals(e.path("email").asString())) emp = e;
         assertThat(emp).isNotNull();
-        assertThat(emp.path("phone").asText()).isEqualTo("0912345678");
+        assertThat(emp.path("phone").asString()).isEqualTo("0912345678");
         assertThat(api.get(c.adminToken, "/api/v1/employees/" + emp.path("id").asLong()).expectOk().text("identityCard"))
             .endsWith("4567");
         assertThat(jdbc.queryForObject("SELECT identity_card FROM employees WHERE id = ?", String.class, emp.path("id").asLong()))
@@ -325,7 +325,7 @@ class DataIntegrityTest extends IntegrationTest {
     private Map<String, Integer> levels(String token) {
         Map<String, Integer> m = new LinkedHashMap<>();
         api.get(token, "/api/v1/departments/flat").expectOk().body()
-            .forEach(n -> m.put(n.path("code").asText(), n.path("level").asInt()));
+            .forEach(n -> m.put(n.path("code").asString(), n.path("level").asInt()));
         return m;
     }
 

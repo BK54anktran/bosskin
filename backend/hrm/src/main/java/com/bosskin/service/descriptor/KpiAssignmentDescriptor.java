@@ -10,7 +10,7 @@ import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;
 import com.bosskin.util.ImportCommand;
 import com.bosskin.util.SheetImportResult;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;

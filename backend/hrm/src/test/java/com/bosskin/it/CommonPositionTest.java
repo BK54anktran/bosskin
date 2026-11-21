@@ -3,7 +3,7 @@ package com.bosskin.it;
 import com.bosskin.support.Api;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -36,7 +36,7 @@ class CommonPositionTest extends IntegrationTest {
 
     private static java.util.List<String> codes(JsonNode arr) {
         var out = new java.util.ArrayList<String>();
-        arr.forEach(n -> out.add(n.get("code").asText()));
+        arr.forEach(n -> out.add(n.get("code").asString()));
         return out;
     }
 }

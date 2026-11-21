@@ -4,7 +4,7 @@ import com.bosskin.entity.Attendance;
 import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +30,7 @@ class AttendanceDateTimeTest extends IntegrationTest {
         JsonNode rows = api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + e.id() + "&year=2026&month=11")
             .expectOk().body();
         for (JsonNode r : rows) {
-            if (date.toString().equals(r.path("date").asText())) return r;
+            if (date.toString().equals(r.path("date").asString())) return r;
         }
         throw new AssertionError("không có dòng công ngày " + date);
     }
@@ -62,8 +62,8 @@ class AttendanceDateTimeTest extends IntegrationTest {
         JsonNode r = row(c, e, MON);
         assertThat(r.path("actualHours").asDouble()).isEqualTo(8.0);
         assertThat(r.path("totalHours").asDouble()).isEqualTo(8.0);
-        assertThat(r.path("checkIn").asText()).isEqualTo(MON + "T21:55");
-        assertThat(r.path("checkOut").asText()).isEqualTo(MON.plusDays(1) + "T06:03");
+        assertThat(r.path("checkIn").asString()).isEqualTo(MON + "T21:55");
+        assertThat(r.path("checkOut").asString()).isEqualTo(MON.plusDays(1) + "T06:03");
     }
 
     @Test
@@ -79,8 +79,8 @@ class AttendanceDateTimeTest extends IntegrationTest {
         assertThat(a.getOverrideCheckInAt()).isEqualTo(LocalDateTime.of(MON, java.time.LocalTime.of(22, 0)));
         assertThat(a.getOverrideCheckOutAt()).isEqualTo(LocalDateTime.of(MON.plusDays(1), java.time.LocalTime.of(6, 0)));
         JsonNode r = row(c, e, MON);
-        assertThat(r.path("overrideCheckIn").asText()).isEqualTo(MON + "T22:00");
-        assertThat(r.path("overrideCheckOut").asText()).isEqualTo(MON.plusDays(1) + "T06:00");
+        assertThat(r.path("overrideCheckIn").asString()).isEqualTo(MON + "T22:00");
+        assertThat(r.path("overrideCheckOut").asString()).isEqualTo(MON.plusDays(1) + "T06:00");
         assertThat(r.path("actualHours").asDouble()).isEqualTo(8.0);
         // Không bật chế độ ngày / đêm: cả 8 giờ là giờ ngày, phút 23:59–00:00 không bị tính nhầm là giờ đêm (từng ra 7h59 + 1 phút đêm)
         assertThat(r.path("regularDayHours").asDouble()).isEqualTo(8.0);
@@ -100,8 +100,8 @@ class AttendanceDateTimeTest extends IntegrationTest {
         assertThat(a.getOverrideCheckInAt()).isEqualTo(LocalDateTime.of(MON.plusDays(1), java.time.LocalTime.of(0, 30)));
         assertThat(a.getOverrideCheckOutAt()).isEqualTo(LocalDateTime.of(MON.plusDays(1), java.time.LocalTime.of(6, 0)));
         JsonNode r = row(c, e, MON);
-        assertThat(r.path("overrideCheckIn").asText()).isEqualTo(MON.plusDays(1) + "T00:30");
-        assertThat(r.path("overrideCheckOut").asText()).isEqualTo(MON.plusDays(1) + "T06:00");
+        assertThat(r.path("overrideCheckIn").asString()).isEqualTo(MON.plusDays(1) + "T00:30");
+        assertThat(r.path("overrideCheckOut").asString()).isEqualTo(MON.plusDays(1) + "T06:00");
         assertThat(r.path("actualHours").asDouble()).isEqualTo(5.5);
     }
 
@@ -116,7 +116,7 @@ class AttendanceDateTimeTest extends IntegrationTest {
         Attendance a = attendanceRepository.findById(id).orElseThrow();
         assertThat(a.getOverrideCheckOutAt()).isEqualTo(LocalDateTime.of(MON.plusDays(1), java.time.LocalTime.of(3, 0)));
         JsonNode r = row(c, e, MON);
-        assertThat(r.path("overrideCheckOut").asText()).isEqualTo(MON.plusDays(1) + "T03:00");
+        assertThat(r.path("overrideCheckOut").asString()).isEqualTo(MON.plusDays(1) + "T03:00");
         assertThat(r.path("actualHours").asDouble()).isEqualTo(8.0);
     }
 

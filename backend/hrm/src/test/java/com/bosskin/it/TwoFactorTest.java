@@ -53,9 +53,9 @@ class TwoFactorTest extends IntegrationTest {
         assertThat(recovery).hasSize(8);
 
         var login = api.login(e.email(), Fixture.PASSWORD).expectOk().body();
-        assertThat(login.path("twoFactor").asText()).isEqualTo("REQUIRED");
+        assertThat(login.path("twoFactor").asString()).isEqualTo("REQUIRED");
         assertThat(login.path("accessToken").isNull() || login.path("accessToken").isMissingNode()).isTrue();
-        String challenge = login.path("challengeToken").asText();
+        String challenge = login.path("challengeToken").asString();
 
         assertThat(api.get(challenge, "/api/v1/employees").status()).as("phiếu chờ không phải access token").isIn(401, 403);
         assertThat(api.post(null, "/api/v1/auth/2fa/verify", Map.of("challengeToken", challenge, "code", "123456")).status())
@@ -63,7 +63,7 @@ class TwoFactorTest extends IntegrationTest {
         var ok = api.post(null, "/api/v1/auth/2fa/verify", Map.of("challengeToken", challenge, "code", code(secret))).expectOk();
         assertThat(api.get(ok.text("accessToken"), "/api/v1/attendances/self/today").status()).isEqualTo(200);
 
-        String rc = recovery.get(0).asText();
+        String rc = recovery.get(0).asString();
         String ch2 = api.login(e.email(), Fixture.PASSWORD).expectOk().text("challengeToken");
         assertThat(api.post(null, "/api/v1/auth/2fa/verify", Map.of("challengeToken", ch2, "code", rc)).status()).isEqualTo(200);
         String ch3 = api.login(e.email(), Fixture.PASSWORD).expectOk().text("challengeToken");
@@ -84,12 +84,12 @@ class TwoFactorTest extends IntegrationTest {
         api.put(sys, "/admin/companies/" + c.id + "/require-admin-2fa", Map.of("required", true)).expectOk();
 
         var login = api.login(c.adminEmail, Fixture.PASSWORD).expectOk().body();
-        assertThat(login.path("twoFactor").asText()).isEqualTo("SETUP_REQUIRED");
-        String ch = login.path("challengeToken").asText();
+        assertThat(login.path("twoFactor").asString()).isEqualTo("SETUP_REQUIRED");
+        String ch = login.path("challengeToken").asString();
         String secret = api.post(null, "/api/v1/auth/2fa/setup", Map.of("challengeToken", ch)).expectOk().text("secret");
         var done = api.post(null, "/api/v1/auth/2fa/enable", Map.of("challengeToken", ch, "code", code(secret))).expectOk().body();
         assertThat(done.path("recoveryCodes")).hasSize(8);
-        String adminToken = done.path("accessToken").asText();
+        String adminToken = done.path("accessToken").asString();
 
         var disable = api.post(adminToken, "/api/v1/profile/2fa/disable",
             Map.of("password", Fixture.PASSWORD, "code", code(secret)));
@@ -105,17 +105,17 @@ class TwoFactorTest extends IntegrationTest {
     void sysadmin_must_use2fa() {
         ReflectionTestUtils.setField(authService, "requireSysadmin2fa", true);
         var first = api.post(null, "/admin/auth/login", Map.of("email", SYS_EMAIL, "password", SYS_PW)).expectOk().body();
-        assertThat(first.path("twoFactor").asText()).isEqualTo("SETUP_REQUIRED");
-        String ch = first.path("challengeToken").asText();
+        assertThat(first.path("twoFactor").asString()).isEqualTo("SETUP_REQUIRED");
+        String ch = first.path("challengeToken").asString();
         String secret = api.post(null, "/admin/auth/2fa/setup", Map.of("challengeToken", ch)).expectOk().text("secret");
         String token = api.post(null, "/admin/auth/2fa/enable", Map.of("challengeToken", ch, "code", code(secret)))
             .expectOk().text("accessToken");
         assertThat(api.get(token, "/admin/companies").status()).isEqualTo(200);
 
         var next = api.post(null, "/admin/auth/login", Map.of("email", SYS_EMAIL, "password", SYS_PW)).expectOk().body();
-        assertThat(next.path("twoFactor").asText()).isEqualTo("REQUIRED");
+        assertThat(next.path("twoFactor").asString()).isEqualTo("REQUIRED");
         var verified = api.post(null, "/admin/auth/2fa/verify",
-            Map.of("challengeToken", next.path("challengeToken").asText(), "code", code(secret))).expectOk();
+            Map.of("challengeToken", next.path("challengeToken").asString(), "code", code(secret))).expectOk();
         assertThat(verified.text("accessToken")).isNotBlank();
 
         // Phiếu cài (SETUP) không dùng để bỏ qua bước nhập mã (VERIFY)

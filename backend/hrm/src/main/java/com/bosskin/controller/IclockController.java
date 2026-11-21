@@ -50,7 +50,7 @@ public class IclockController {
         // Đọc thân yêu cầu TRƯỚC, rồi mới phân tích query: gọi getParameter() với form urlencoded sẽ nuốt mất thân.
         byte[] body = req.getInputStream().readNBytes(TimeclockAdmsService.MAX_BODY_BYTES + 1);
         if (body.length > TimeclockAdmsService.MAX_BODY_BYTES) {
-            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).contentType(MediaType.TEXT_PLAIN).body("ERROR");
+            return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).contentType(MediaType.TEXT_PLAIN).body("ERROR");
         }
         Map<String, List<String>> q = query(req);
         Optional<DeviceRef> device = adms.authenticate(first(q, "SN"), clientIp(req));

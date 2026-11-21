@@ -10,7 +10,7 @@ import com.bosskin.entity.TaxPolicy;
 import com.bosskin.entity.SalaryFormula;
 import com.bosskin.entity.SalaryHistory;
 import com.bosskin.entity.SalaryGrade;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.FormulaVariableRepository;

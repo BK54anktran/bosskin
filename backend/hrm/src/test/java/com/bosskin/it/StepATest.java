@@ -157,6 +157,6 @@ class StepATest extends IntegrationTest {
 
         var kpi = api.get(c.adminToken, "/api/v1/dashboard/kpi?date=2026-11-15").expectOk().body();
         assertThat(kpi.path("currentMonthPayrollMonth").asInt()).isEqualTo(10);
-        assertThat(kpi.path("currentMonthPayrollStatus").asText()).isEqualTo("APPROVED");
+        assertThat(kpi.path("currentMonthPayrollStatus").asString()).isEqualTo("APPROVED");
     }
 }

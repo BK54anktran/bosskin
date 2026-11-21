@@ -7,7 +7,7 @@ import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpMethod;
 
 import java.util.List;
@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 /** File đã xuất: người tạo + người cùng công ty đủ quyền (quyền xuất từng loại, xem cả công ty, dữ liệu nhạy cảm) tải lại được. */
 class ExcelHistoryDownloadTest extends IntegrationTest {
 
-    @MockBean S3Service s3;
+    @MockitoBean S3Service s3;
     @Autowired ExcelHistoryRepository historyRepo;
 
     private static final byte[] FILE = {1, 2, 3, 4};
