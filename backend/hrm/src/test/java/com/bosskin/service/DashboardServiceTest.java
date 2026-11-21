@@ -17,6 +17,7 @@ import com.bosskin.repository.ShiftAssignmentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Spy;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
@@ -51,7 +52,13 @@ class DashboardServiceTest {
     @Mock private PayrollService payrollService;
     @Mock private JobHistoryService jobHistoryService;
 
-    @InjectMocks private DashboardService service;
+    @Spy @InjectMocks private DashboardService service;
+    @InjectMocks private DashboardAnalyticsService analytics;
+
+    @org.junit.jupiter.api.BeforeEach
+    void wireAnalytics() {
+        org.springframework.test.util.ReflectionTestUtils.setField(analytics, "dashboard", service);
+    }
 
     @Test
     void getAnalytics_usesSalaryGradeForEstimatedCost_withoutPayrollData() {
@@ -134,7 +141,7 @@ class DashboardServiceTest {
         when(payrollService.dayGross(any(), any(), any())).thenThrow(
             new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "error.payroll.formula_not_configured"));
 
-        var response = service.getAnalytics(user, null, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30));
+        var response = analytics.getAnalytics(user, null, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30));
 
         assertEquals(1, response.getAttendanceTrend().size());
         assertEquals(16500000d, response.getAttendanceTrend().get(0).getEstimatedCost().doubleValue());
