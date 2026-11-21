@@ -3092,6 +3092,7 @@
   "featureLeaveAccrual": "Cộng phép tự động",
   "featurePayBasic": "Bảng lương & phiếu lương",
   "featurePayFormula": "Biến & công thức lương tuỳ biến",
+  "featurePayBand": "Tính lương theo khung giờ (khung giờ trong bậc lương theo giờ, đơn giá theo khung)",
   "featurePayTaxIns": "Thuế TNCN & bảo hiểm",
   "featurePayDependent": "Người phụ thuộc, MST, sổ BHXH",
   "featurePayEmployerCost": "Bảo hiểm công ty đóng & tổng chi phí",

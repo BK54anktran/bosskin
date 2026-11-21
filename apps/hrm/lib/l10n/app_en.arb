@@ -3064,6 +3064,7 @@
   "featureLeaveAccrual": "Automatic leave accrual",
   "featurePayBasic": "Payroll & payslips",
   "featurePayFormula": "Custom pay variables & formulas",
+  "featurePayBand": "Pay by time band (time bands in hourly pay grades, per-band rates)",
   "featurePayTaxIns": "Income tax & insurance",
   "featurePayDependent": "Dependents, tax code, insurance book",
   "featurePayEmployerCost": "Employer insurance & total cost",

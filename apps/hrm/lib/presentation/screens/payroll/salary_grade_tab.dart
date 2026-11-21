@@ -332,6 +332,8 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
   final _bandRepo = SalaryGradeBandRepository();
   final List<_BandRow> _bands = [];
   bool _bandsOn = false;
+  // Tính năng PAY_BAND do system admin bật / tắt cho công ty: tắt thì ẩn khung giờ và không gọi API khung
+  bool get _bandFeature => AuthService.instance.currentUser?.hasFeature('PAY_BAND') ?? true;
   bool _hadBands = false;
 
   @override
@@ -352,7 +354,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
       };
       _coefCtrl.text = e.pieceCoefficient.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
       _deptId = e.departmentId;
-      if (_payType == 'HOURLY') _loadBands(e.id);
+      if (_payType == 'HOURLY' && _bandFeature) _loadBands(e.id);
     }
   }
 
@@ -437,7 +439,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
         );
       }
       final useBands = _payType == 'HOURLY' && _bandsOn;
-      if (useBands || _hadBands) {
+      if (_bandFeature && (useBands || _hadBands)) {
         await _bandRepo.save(result.id, useBands ? [for (final b in _bands) b.toBand(CompanyFeatureService.instance.otEnabled)] : const []);
       }
       if (mounted) Navigator.pop(context, result);
@@ -597,7 +599,7 @@ class _SalaryGradeDialogState extends State<_SalaryGradeDialog> {
                 keyboardType: TextInputType.number,
               ),
             ],
-            if (_payType == 'HOURLY') ...[
+            if (_payType == 'HOURLY' && _bandFeature) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _bandsOn,

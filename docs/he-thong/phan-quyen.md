@@ -14,7 +14,7 @@ NULL = bật hết; có hiệu lực ngay, không lập lịch). Phần nền �
 Danh mục + lý do chia: `docs/thiet-ke/goi-chuc-nang.md`. Tiền tính ngoài app (app chỉ giữ công tắc).
 - **Danh mục** theo nhóm: Chấm công (`ATT_SHEET`, `ATT_SELF`, `ATT_GEOFENCE`, `ATT_DEVICE`, `ATT_NOSHIFT`, `ATT_REQUEST`), Ca làm (`SHIFT_BASIC`,
   `SHIFT_ADVANCED`, `SHIFT_ROTATION`, `SHIFT_SWAP`, `SHIFT_REGISTRATION`, `SHIFT_REMINDER`, `SHIFT_LOCATION`, `WORK_LOCATION`), Lịch (`CAL_WORKCAL`, `CAL_HOLIDAY`), Nghỉ phép
-  (`LEAVE_BASIC`, `LEAVE_BALANCE`, `LEAVE_ACCRUAL`), Tính lương (`PAY_BASIC`, `PAY_FORMULA`, `PAY_TAX_INS`, `PAY_DEPENDENT`, `PAY_EMPLOYER_COST`, `TIME_BAND`),
+  (`LEAVE_BASIC`, `LEAVE_BALANCE`, `LEAVE_ACCRUAL`), Tính lương (`PAY_BASIC`, `PAY_BAND`, `PAY_FORMULA`, `PAY_TAX_INS`, `PAY_DEPENDENT`, `PAY_EMPLOYER_COST`),
   Nhân sự (`HR_CONTRACT`, `HR_CONTRACT_ALERT`, `HR_DOCUMENT`, `HR_DOCUMENT_ALERT`, `HR_ORGCHART`, `HR_JOBHISTORY`, `HR_MANAGER_APPROVAL`),
   Báo cáo & dữ liệu (`RPT_OVERVIEW`, `RPT_PAYROLL`, `RPT_INSURANCE`, `DATA_EXCEL`). Mỗi tính năng có "cần": bật con phải bật cha, tắt cha tắt con
   (`PAY_BASIC` → `PAY_FORMULA` / `PAY_TAX_INS` → `PAY_DEPENDENT` → `RPT_INSURANCE`…). Ràng buộc riêng: tự chấm công (`ATT_SELF`) cần `SHIFT_BASIC` **hoặc** `ATT_NOSHIFT`.
