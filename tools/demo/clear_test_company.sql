@@ -96,8 +96,6 @@ DELETE FROM users WHERE company_id = @cid;
 DELETE x FROM role_permission_dept_scopes x JOIN roles r ON r.id = x.role_id WHERE r.company_id = @cid;
 DELETE x FROM role_permissions x JOIN roles r ON r.id = x.role_id WHERE r.company_id = @cid;
 DELETE FROM roles WHERE company_id = @cid;
-DELETE x FROM salary_grade_band_rates x JOIN salary_grades g ON g.id = x.salary_grade_id WHERE g.company_id = @cid;
-DELETE FROM time_bands WHERE company_id = @cid;
 DELETE f FROM salary_formulas f JOIN salary_grades g ON g.id = f.salary_grade_id WHERE g.company_id = @cid;
 DELETE FROM salary_grades WHERE company_id = @cid;
 DELETE p FROM positions p JOIN departments d ON d.id = p.department_id WHERE d.company_id = @cid;
