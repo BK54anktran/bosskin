@@ -3,6 +3,7 @@ package com.bosskin.controller;
 import com.bosskin.dto.ShiftRegistrationDTO;
 import com.bosskin.entity.User;
 import com.bosskin.service.ShiftRegistrationService;
+import com.bosskin.service.ShiftRegistrationSelfService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -37,6 +38,7 @@ import java.util.List;
 public class ShiftRegistrationController {
 
     private final ShiftRegistrationService service;
+    private final ShiftRegistrationSelfService selfRegistration;
 
     @GetMapping("/api/v1/shift-registration-rounds")
     public ResponseEntity<List<ShiftRegistrationDTO.RoundResponse>> rounds(@AuthenticationPrincipal User user) {
@@ -109,20 +111,20 @@ public class ShiftRegistrationController {
     @GetMapping("/api/v1/shift-registrations/self/rounds")
     public ResponseEntity<List<ShiftRegistrationDTO.RoundResponse>> myRounds(@AuthenticationPrincipal User user) {
         requirePermission(user, "SHIFT_REGISTRATION_SELF");
-        return ResponseEntity.ok(service.myRounds(user));
+        return ResponseEntity.ok(selfRegistration.myRounds(user));
     }
 
     @GetMapping("/api/v1/shift-registrations/self/rounds/{id}")
     public ResponseEntity<ShiftRegistrationDTO.SelfRoundResponse> myRound(@AuthenticationPrincipal User user, @PathVariable Long id) {
         requirePermission(user, "SHIFT_REGISTRATION_SELF");
-        return ResponseEntity.ok(service.myRound(user, id));
+        return ResponseEntity.ok(selfRegistration.myRound(user, id));
     }
 
     @PutMapping("/api/v1/shift-registrations/self/rounds/{id}")
     public ResponseEntity<ShiftRegistrationDTO.SelfRoundResponse> saveMine(@AuthenticationPrincipal User user, @PathVariable Long id,
                                                                           @Valid @RequestBody ShiftRegistrationDTO.SelfSaveRequest req) {
         requirePermission(user, "SHIFT_REGISTRATION_SELF");
-        return ResponseEntity.ok(service.saveMine(user, id, req));
+        return ResponseEntity.ok(selfRegistration.saveMine(user, id, req));
     }
 
     /** Cần đủ mọi quyền liệt kê. Quản lý đăng ký cần cả SHIFT_VIEW (quyền tiên quyết, phạm vi phòng ban lấy theo nó). */
