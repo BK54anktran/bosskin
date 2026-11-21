@@ -1073,11 +1073,6 @@ public class ShiftExcelService {
         return grouped;
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void assignOneInNewTx(Long companyId, ShiftDTO.AssignRequest req) {
-        shiftService.assign(companyId, req, null);
-    }
-
     /**
      * Bước E: thay phân ca của một dòng import trong CÙNG một transaction mới. Trước đây xoá ở transaction ngoài
      * (giữ khoá khoảng trên shift_assignments) rồi thêm ở REQUIRES_NEW → chờ khoá đến hết giờ (Lock wait timeout)
@@ -1096,11 +1091,6 @@ public class ShiftExcelService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void updateMetaInPlace(Long companyId, Long assignmentId, String note, Long workLocationId) {
         shiftService.updateAssignmentMeta(companyId, assignmentId, note, workLocationId);
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void deleteOneInNewTx(Long employeeId, java.time.LocalDate date, Long companyId) {
-        shiftService.deleteAssignment(employeeId, date, companyId);
     }
 
     // Format: "HH:MM~HH:MM" hoặc "HH:MM~HH:MM(HH:MM-HH:MM)" với break

@@ -17,7 +17,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Bước I: thông số thuế TNCN / bảo hiểm theo ngày hiệu lực. Bảng lương kỳ nào dùng chính sách
@@ -168,11 +167,5 @@ public class TaxPolicyService {
 
     private static ResponseStatusException bad(String key) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, key);
-    }
-
-    /** Dùng trong test / chỗ khác cần tra không ném lỗi. */
-    @Transactional(readOnly = true)
-    public Optional<TaxPolicy> findForDate(LocalDate date) {
-        return repository.findTopByEffectiveFromLessThanEqualOrderByEffectiveFromDesc(date);
     }
 }
