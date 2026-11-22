@@ -194,6 +194,15 @@ class _PayrollScreenState extends State<PayrollScreen> {
     }
   }
 
+  Future<void> _quickAddItem(Payroll p) async {
+    final updated = await showDialog<Payroll>(
+      context: context,
+      builder: (_) => _QuickAddItemDialog(repo: _repo, payroll: p),
+    );
+    if (updated == null || !mounted) return;
+    setState(() => _items = _items.map((e) => e.id == p.id ? updated : e).toList());
+  }
+
   Future<void> _recalculate(Payroll p) async {
     final s = AppLocalizations.of(context);
     int? formulaId;
@@ -426,6 +435,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                                 onPay: () => _pay(paged[i]),
                                 onDelete: () => _delete(paged[i]),
                                 onRecalculate: () => _recalculate(paged[i]),
+                                onQuickAdd: () => _quickAddItem(paged[i]),
                                 onToggleSelect: () => setState(() {
                                   if (_selectedIds.contains(paged[i].id)) {
                                     _selectedIds.remove(paged[i].id);

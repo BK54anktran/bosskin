@@ -260,6 +260,42 @@ public class PayrollController {
         return ResponseEntity.noContent().build();
     }
 
+    /** V102: thêm nhanh một khoản (thu nhập / trợ cấp / khấu trừ) vào đúng phiếu lương nháp này. */
+    @PostMapping("/{id}/manual-items")
+    public ResponseEntity<PayrollDTO.Response> addManualItem(
+        @PathVariable Long id,
+        @AuthenticationPrincipal User user,
+        @RequestBody PayrollDTO.ManualItemRequest body
+    ) {
+        Payroll p = loadForManualItem(id, user);
+        Payroll updated = payrollService.addManualItem(p.getId(), body.getGroup(), body.getName(), body.getLabel(), body.getAmount());
+        auditPayroll("PAYROLL_MANUAL_ITEM_ADD", updated, com.bosskin.audit.AuditService.map("group", body.getGroup(),
+            "name", body.getName(), "label", body.getLabel(), "amount", body.getAmount(), "net", updated.getNetSalary()));
+        return ResponseEntity.ok(PayrollDTO.Response.from(updated));
+    }
+
+    /** V102: bỏ khoản thêm nhanh khỏi phiếu nháp. */
+    @DeleteMapping("/{id}/manual-items/{name}")
+    public ResponseEntity<PayrollDTO.Response> removeManualItem(
+        @PathVariable Long id,
+        @PathVariable String name,
+        @AuthenticationPrincipal User user
+    ) {
+        Payroll p = loadForManualItem(id, user);
+        Payroll updated = payrollService.removeManualItem(p.getId(), name);
+        auditPayroll("PAYROLL_MANUAL_ITEM_REMOVE", updated, com.bosskin.audit.AuditService.map("name", name, "net", updated.getNetSalary()));
+        return ResponseEntity.ok(PayrollDTO.Response.from(updated));
+    }
+
+    private Payroll loadForManualItem(Long id, User user) {
+        requirePermission(user, "PAYROLL_CREATE");
+        Payroll p = payrollRepository.findByIdAndCompanyId(id, user.getCompany().getId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.payroll.not_found"));
+        requireViewScope(user, p.getEmployee().getDepartment().getId());
+        requireNotOwnPayroll(user, p);
+        return p;
+    }
+
     @PostMapping("/{id}/recalculate")
     public ResponseEntity<PayrollDTO.Response> recalculate(
         @PathVariable Long id,

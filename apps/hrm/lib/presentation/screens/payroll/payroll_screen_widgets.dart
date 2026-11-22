@@ -210,7 +210,7 @@ class _PayrollCard extends StatelessWidget {
   final Payroll payroll;
   final bool canApprove, canPay, canEdit;
   final bool selected;
-  final VoidCallback onView, onEdit, onApprove, onPay, onDelete, onRecalculate;
+  final VoidCallback onView, onEdit, onApprove, onPay, onDelete, onRecalculate, onQuickAdd;
   final VoidCallback onToggleSelect;
 
   const _PayrollCard({
@@ -225,6 +225,7 @@ class _PayrollCard extends StatelessWidget {
     required this.onPay,
     required this.onDelete,
     required this.onRecalculate,
+    required this.onQuickAdd,
     required this.onToggleSelect,
   });
 
@@ -288,6 +289,25 @@ class _PayrollCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (p.status == PayrollStatus.draft && canEdit)
+                    PopupMenuButton<String>(
+                      tooltip: s.moreActions,
+                      icon: const Icon(Icons.more_vert),
+                      onSelected: (v) {
+                        switch (v) {
+                          case 'edit': onEdit();
+                          case 'recalculate': onRecalculate();
+                          case 'quickAdd': onQuickAdd();
+                          case 'delete': onDelete();
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'quickAdd', child: Text(s.payQuickAddItem)),
+                        PopupMenuItem(value: 'edit', child: Text(s.payrollEdit)),
+                        PopupMenuItem(value: 'recalculate', child: Text(s.payrollRecalculateTooltip)),
+                        PopupMenuItem(value: 'delete', child: Text(s.delete, style: const TextStyle(color: AppTheme.error))),
+                      ],
+                    ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -319,39 +339,21 @@ class _PayrollCard extends StatelessWidget {
                   style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                 ),
               ],
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(onPressed: onView, child: Text(s.viewDetails)),
-                  if (p.status == PayrollStatus.draft && canEdit) ...[
-                    const SizedBox(width: 4),
-                    IconButton(
-                      onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      color: AppTheme.error,
-                      tooltip: s.delete,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    IconButton(
-                      onPressed: onRecalculate,
-                      icon: const Icon(Icons.refresh, size: 18),
-                      color: AppTheme.primary,
-                      tooltip: s.payrollRecalculateTooltip,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    TextButton(onPressed: onEdit, child: Text(s.payrollEdit)),
-                    const SizedBox(width: 4),
-                    FilledButton(
-                        onPressed: canApprove ? onApprove : null,
-                        child: Text(s.payrollApprove)),
+              if ((p.status == PayrollStatus.draft && canEdit) || (p.status == PayrollStatus.approved && canPay)) ...[
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (p.status == PayrollStatus.draft && canEdit) ...[
+                      FilledButton(
+                          onPressed: canApprove ? onApprove : null,
+                          child: Text(s.payrollApprove)),
+                    ],
+                    if (p.status == PayrollStatus.approved && canPay)
+                      FilledButton(onPressed: onPay, child: Text(s.payrollPay)),
                   ],
-                  if (p.status == PayrollStatus.approved && canPay) ...[
-                    const SizedBox(width: 4),
-                    FilledButton(onPressed: onPay, child: Text(s.payrollPay)),
-                  ],
-                ],
-              ),
+                ),
+              ],
             ],
           ),
         ),

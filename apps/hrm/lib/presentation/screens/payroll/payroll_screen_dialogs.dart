@@ -712,3 +712,123 @@ class _InlineFormulaEditDialog extends StatelessWidget {
     );
   }
 }
+
+
+/// V102: thêm nhanh một khoản (thu nhập / trợ cấp / khoản khấu trừ) vào đúng phiếu lương nháp này; liệt kê và bỏ các khoản đã thêm.
+class _QuickAddItemDialog extends StatefulWidget {
+  final PayrollRepository repo;
+  final Payroll payroll;
+  const _QuickAddItemDialog({required this.repo, required this.payroll});
+
+  @override
+  State<_QuickAddItemDialog> createState() => _QuickAddItemDialogState();
+}
+
+class _QuickAddItemDialogState extends State<_QuickAddItemDialog> {
+  final _keyCtrl = TextEditingController();
+  final _labelCtrl = TextEditingController();
+  final _amountCtrl = TextEditingController();
+  late Payroll _latest = widget.payroll;
+  String _group = 'ALLOWANCE';
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _keyCtrl.dispose();
+    _labelCtrl.dispose();
+    _amountCtrl.dispose();
+    super.dispose();
+  }
+
+  String _groupLabel(AppLocalizations s, String g) => switch (g) {
+        'INCOME' => s.incomeSection,
+        'DEDUCTION' => s.deductionSection,
+        _ => s.allowanceSection,
+      };
+
+  Future<void> _add() async {
+    final s = AppLocalizations.of(context);
+    final key = _keyCtrl.text.trim().toUpperCase();
+    final amount = double.tryParse(_amountCtrl.text.trim());
+    if (key.isEmpty) { setState(() => _error = s.payVarNameRequired); return; }
+    if (!RegExp(r'^[A-Z][A-Z0-9_]{0,49}$').hasMatch(key)) { setState(() => _error = s.payVarNameFormatError); return; }
+    if (amount == null || amount < 0) { setState(() => _error = s.payExprRequired); return; }
+    setState(() { _saving = true; _error = null; });
+    try {
+      final updated = await widget.repo.addManualItem(_latest.id,
+          group: _group, name: key, label: _labelCtrl.text.trim(), amount: amount);
+      if (mounted) Navigator.pop(context, updated);
+    } catch (e) {
+      if (mounted) setState(() { _saving = false; _error = serverMsg(e); });
+    }
+  }
+
+  Future<void> _remove(String key) async {
+    setState(() { _saving = true; _error = null; });
+    try {
+      final updated = await widget.repo.removeManualItem(_latest.id, key);
+      if (mounted) setState(() { _latest = updated; _saving = false; });
+    } catch (e) {
+      if (mounted) setState(() { _saving = false; _error = serverMsg(e); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(s.payQuickAddItem),
+      content: SizedBox(
+        width: 380,
+        child: SingleChildScrollView(
+          child: FormColumn(children: [
+            if (_error != null) Text(_error!, style: const TextStyle(color: AppTheme.error, fontSize: 13)),
+            SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: [
+                for (final g in const ['INCOME', 'ALLOWANCE', 'DEDUCTION'])
+                  ButtonSegment(value: g, label: Text(_groupLabel(s, g))),
+              ],
+              selected: {_group},
+              onSelectionChanged: (v) => setState(() => _group = v.first),
+            ),
+            TextFormField(
+              controller: _keyCtrl,
+              decoration: InputDecoration(labelText: s.varNameLabel),
+              textCapitalization: TextCapitalization.characters,
+            ),
+            TextFormField(
+              controller: _labelCtrl,
+              decoration: InputDecoration(labelText: s.payPayslipLabel),
+            ),
+            TextFormField(
+              controller: _amountCtrl,
+              decoration: InputDecoration(labelText: s.payManualItemAmount, suffixText: currencySuffix()),
+              keyboardType: TextInputType.number,
+            ),
+            for (final e in _latest.manualItems.entries)
+              Row(children: [
+                Expanded(
+                  child: Text('${e.value.label} · ${_groupLabel(s, e.value.group)} · ${_fmt(e.value.amount)}',
+                      style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                ),
+                IconButton(
+                  tooltip: s.delete,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  color: AppTheme.error,
+                  onPressed: _saving ? null : () => _remove(e.key),
+                ),
+              ]),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context, identical(_latest, widget.payroll) ? null : _latest),
+            child: Text(s.cancel)),
+        FilledButton(onPressed: _saving ? null : _add, child: Text(s.add)),
+      ],
+    );
+  }
+}

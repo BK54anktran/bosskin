@@ -219,12 +219,28 @@ public class Payroll extends BaseEntity {
     @Builder.Default
     private Map<String, DeductionEntry> allowanceEntries = new LinkedHashMap<>();
 
+    // V102: khoản thêm nhanh trên phiếu này (đầu vào nhập tay, giữ khi tính lại): {"TÊN": {group, label, amount, sortOrder}}
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "manual_items", columnDefinition = "JSON")
+    @JsonDeserialize(as = LinkedHashMap.class)
+    @Builder.Default
+    private Map<String, ManualItem> manualItems = new LinkedHashMap<>();
+
     // Snapshot khối thông tin đầu phiếu (trống = hiện 5 dòng mặc định)
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "display_entries", columnDefinition = "JSON")
     @JsonDeserialize(as = LinkedHashMap.class)
     @Builder.Default
     private Map<String, DeductionEntry> displayEntries = new LinkedHashMap<>();
+
+    /** V102: một khoản thêm nhanh; {@code group} = INCOME | ALLOWANCE | DEDUCTION. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class ManualItem {
+        private String group;
+        private String label;
+        private BigDecimal amount;
+        private int sortOrder;
+    }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor
     public static class DeductionEntry {

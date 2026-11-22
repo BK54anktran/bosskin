@@ -31,6 +31,8 @@ Biến tự định nghĩa (thưởng chuyên cần, hệ số…) dùng trong c
 | `DAY_HOURS`, `NIGHT_HOURS`, `DAY_OT`, `NIGHT_OT`, `TOTAL_OT_HOURS` | Giờ ca ngày / đêm, giờ tăng ca |
 | `CONTRACT_SALARY`, `ALLOWANCE_<mã>` | Lương và phụ cấp theo hợp đồng / phụ lục hiệu lực trong kỳ |
 | `INSURANCE_BASE`, `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` | Lương đóng BH (đã áp sàn / trần) và từng khoản BH người lao động đóng |
+| `TOTAL_INCOME`, `TOTAL_ALLOWANCE` | Tổng các dòng ở mục **Thu nhập** / **Trợ cấp** của công thức lương (kể cả khoản thêm nhanh trên phiếu) — ghi vào công thức GROSS, ví dụ `… + TOTAL_INCOME + TOTAL_ALLOWANCE` |
+| `TOTAL_DEDUCTION_ITEMS` | Tổng các dòng ở mục **Khoản khấu trừ** (kể cả khoản thêm nhanh) — chỉ dùng trong công thức NET, ví dụ `GROSS - TOTAL_INSURANCE - PIT - TOTAL_DEDUCTION_ITEMS` |
 | `PIT` | Thuế TNCN tính theo biểu hiện hành |
 | `BONUS`, `ALLOWANCE_MANUAL`, `OTHER_DEDUCTIONS` | Thưởng, phụ cấp, khấu trừ khác nhập tay ở phiếu lương nháp |
 
@@ -80,7 +82,9 @@ Danh sách phiếu theo tháng hiện lương cơ bản, tổng lương gộp, t
 
 ![Bảng lương tháng 9](img:payroll-list)
 
-- **Xem chi tiết** — đầy đủ từng khoản. Phiếu nháp có thể nhập thưởng / khoản trừ tay rồi **tính lại**.
+- **Bấm vào phiếu** để xem chi tiết đầy đủ từng khoản. Phiếu nháp có thể nhập thưởng / khoản trừ tay rồi **tính lại**.
+- **Ba chấm dọc** ở góc trên bên phải phiếu nháp: **Thêm nhanh khoản**, **Chỉnh sửa**, **Tính lại theo công thức**, **Xóa**. Dưới phiếu chỉ còn nút **Duyệt**.
+- **Thêm nhanh khoản:** chọn mục (Thu nhập / Trợ cấp / Khấu trừ), nhập tên biến, tên hiển thị và số tiền — khoản chỉ áp cho **phiếu đó** (không đổi công thức, không đổi phiếu khác), được giữ khi tính lại và cộng vào biến tổng tương ứng. Công thức dùng biến tổng thế nào do bạn quyết định; không đưa biến tổng vào công thức thì khoản chỉ hiện trên phiếu. Chỉ thêm / bỏ được khi phiếu còn **Nháp**.
 - Chọn nhiều phiếu (ô vuông bên phải) để **duyệt** hoặc **đánh dấu đã trả** hàng loạt.
 - **Xuất phiếu lương** ra Excel (có cột BH công ty đóng và tổng chi phí).
 - **Tải PDF** ở hộp chi tiết phiếu: tải phiếu lương của người đó dạng PDF (chỉ hiện khi công ty bật tính năng Tải PDF).

@@ -64,6 +64,20 @@ class PayrollDeductionEntry {
       );
 }
 
+/// V102: khoản thêm nhanh trên một phiếu lương (group: INCOME | ALLOWANCE | DEDUCTION).
+class PayrollManualItem {
+  final String group;
+  final String label;
+  final double amount;
+  const PayrollManualItem({required this.group, required this.label, required this.amount});
+
+  factory PayrollManualItem.fromJson(Map<String, dynamic> j) => PayrollManualItem(
+        group: j['group'] as String? ?? 'ALLOWANCE',
+        label: j['label'] as String? ?? '',
+        amount: (j['amount'] as num?)?.toDouble() ?? 0,
+      );
+}
+
 class Payroll {
   final int id;
   final int employeeId;
@@ -93,6 +107,7 @@ class Payroll {
   final double otherDeductions;
   final Map<String, PayrollDeductionEntry> customDeductions;
   final Map<String, PayrollDeductionEntry> incomeEntries;
+  final Map<String, PayrollManualItem> manualItems;
   final Map<String, PayrollDeductionEntry> allowanceEntries;
   final Map<String, PayrollDeductionEntry> displayEntries;
   final double netSalary;
@@ -151,6 +166,7 @@ class Payroll {
     required this.otherDeductions,
     this.customDeductions = const {},
     this.incomeEntries = const {},
+    this.manualItems = const {},
     this.displayEntries = const {},
     this.allowanceEntries = const {},
     required this.netSalary,
@@ -200,6 +216,8 @@ class Payroll {
         otherDeductions: (j['otherDeductions'] as num?)?.toDouble() ?? 0,
         customDeductions: (j['customDeductions'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(k, PayrollDeductionEntry.fromJson(v as Map<String, dynamic>))),
+        manualItems: (j['manualItems'] as Map<String, dynamic>? ?? {})
+            .map((k, v) => MapEntry(k, PayrollManualItem.fromJson(v as Map<String, dynamic>))),
         incomeEntries: (j['incomeEntries'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(k, PayrollDeductionEntry.fromJson(v as Map<String, dynamic>))),
         displayEntries: (j['displayEntries'] as Map<String, dynamic>? ?? {})

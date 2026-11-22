@@ -238,4 +238,10 @@ class ApiService {
   Future<void> delete(String path) async {
     await _dio.delete(path);
   }
+
+  /// DELETE có nội dung trả về (vd. bản ghi sau khi bỏ một khoản).
+  Future<T> deleteWith<T>(String path, T Function(dynamic) fromJson) async {
+    final response = await _dio.delete(path);
+    return fromJson(response.data);
+  }
 }
