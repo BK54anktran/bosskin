@@ -1,7 +1,7 @@
 package com.bosskin.controller;
 
 import com.bosskin.entity.User;
-import com.bosskin.service.PeriodLockService;
+import com.bosskin.service.attendance.PeriodLockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

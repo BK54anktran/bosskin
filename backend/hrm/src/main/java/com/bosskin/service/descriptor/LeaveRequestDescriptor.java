@@ -4,7 +4,7 @@ import com.bosskin.dto.LeaveDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.UserRepository;
-import com.bosskin.service.LeaveService;
+import com.bosskin.service.leave.LeaveService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
 import com.bosskin.util.ExcelEntityDescriptor;

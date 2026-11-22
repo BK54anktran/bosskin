@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.employee.EmployeeScopeGuard;
 
 @Component
 @Order(90) // bước E: thứ tự nhập theo phụ thuộc (phòng ban → … → nhân viên → số dư phép / phân ca)
@@ -125,7 +127,7 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
 
         return grants.stream()
             .filter(g -> g.getEmployee() != null)
-            .filter(g -> com.bosskin.service.EmployeeScopeGuard.inScope(scope, g.getEmployee(), selfEmployeeId))
+            .filter(g -> com.bosskin.service.employee.EmployeeScopeGuard.inScope(scope, g.getEmployee(), selfEmployeeId))
             .filter(g -> {
                 Employee e = g.getEmployee();
                 String code = e.getEmployeeCode() != null ? e.getEmployeeCode() : "";
@@ -245,7 +247,7 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
                     continue;
                 }
 
-                if (!com.bosskin.service.EmployeeScopeGuard.inScope(scope, emp, selfEmployeeId)) {
+                if (!com.bosskin.service.employee.EmployeeScopeGuard.inScope(scope, emp, selfEmployeeId)) {
                     results.add(SheetImportResult.RowResult.error(rowNum, "error.permission.department_scope"));
                     continue;
                 }

@@ -3,7 +3,7 @@ package com.bosskin.service.descriptor;
 import com.bosskin.dto.TimeclockDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.UserRepository;
-import com.bosskin.service.TimeclockService;
+import com.bosskin.service.timeclock.TimeclockService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
 import com.bosskin.util.ExcelEntityDescriptor;

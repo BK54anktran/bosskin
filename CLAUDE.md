@@ -156,7 +156,9 @@ apps/hrm/lib/
 backend/hrm/src/main/java/com/bosskin/
   entity/                   # JPA entities (kế thừa BaseEntity)
   dto/                      # Request/Response DTOs
-  service/                  # Business logic
+  service/                  # Business logic (dùng chung / lẻ); nhóm lớn nằm ở package con:
+    attendance/ timeclock/ shift/ leave/ employee/ payroll/ contract/ kpi/ dashboard/ report/ workflow/
+    descriptor/ connector/  # (có từ trước) descriptor Excel chung, connector máy chấm công
   controller/               # REST controllers (@RequestMapping /api/v1/...)
   repository/               # Spring Data JPA repos
   security/                 # JWT + UserDetails
@@ -638,6 +640,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 ### Cấu trúc file lớn (21/11/2026, nhánh dọn code)
 - **Backend:** service quá 900 dòng thì tách theo trách nhiệm, không để một lớp ôm cả đọc / ghi / nhập / xuất: `LeaveService` → `LeaveBalanceService` / `LeaveTypeService` / `LeaveAccrualService`; báo cáo Excel → `HrReportService` / `AttendanceReportService` / `PayrollReportService` / `YearlyReportService` (+ `ReportExcelKit` tiện ích tĩnh); phần xuất / nhập Excel tách khỏi service nghiệp vụ (`AttendanceTimesheetExporter` / `AttendanceTimesheetImporter`, `ShiftExcelExporter`, `ContractImportService`, `KpiImportService`). Lớp con gọi ngược lớp gốc, lớp gốc không gọi lớp con (tránh vòng phụ thuộc bean).
 - **Flutter:** màn hình quá ~1.000 dòng thì chuyển các hộp thoại / widget private sang `part` file cùng thư viện, đặt tên `<màn>_<chủ đề>.dart` (`leaves_screen_grant_dialogs.dart`, `payroll_screen_payslip.dart`…). Không cắt ngang một lớp `State` đang giữ trạng thái chung. Kiểm bằng ảnh chụp trước / sau (`flow.js`, 2 cỡ) và so từng điểm ảnh.
+- **Package con của `service/` (22/11/2026):** lớp mới của một nhóm nghiệp vụ đặt đúng package con (`com.bosskin.service.<nhóm>`), test đặt cùng package với lớp được test. Member dùng giữa các package phải `public` (không dựa vào package-private). Lõi (`backend/core`) vẫn ở `com.bosskin.service` gốc. Không tạo lớp nội (inner, không static) rồi khởi tạo qua bean khác: bean bị bọc proxy nên lớp nội trỏ vào bản proxy (các trường null) — thêm hàm tạo (`newContext(...)`) ở chính bean đó.
 - Công cụ tách / ảnh chụp nội dung Excel: test `AttendanceSnapshotTest`, `ReportSnapshotTest` (đặt `SNAPSHOT_OUT`, chạy trước / sau, so hai tệp).
 
 ## Test (backend)

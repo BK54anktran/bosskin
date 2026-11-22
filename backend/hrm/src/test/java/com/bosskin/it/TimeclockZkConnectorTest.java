@@ -16,6 +16,10 @@ import java.time.LocalDate;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.bosskin.service.timeclock.TimeclockPullService;
+import com.bosskin.service.timeclock.TimeclockPunchService;
+import com.bosskin.service.timeclock.TimeclockSyncLogService;
+import com.bosskin.service.connector.ConnectorRuntime;
 
 /** Máy ZKTeco TCP 4370 đi qua API → ConnectorRuntime → TimeclockPunchService; máy giả là server TCP ở loopback. */
 class TimeclockZkConnectorTest extends IntegrationTest {
@@ -25,7 +29,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
     @Autowired TimeclockDeviceRepository deviceRepo;
     @Autowired AttendanceRepository attendanceRepository;
     @Autowired com.bosskin.repository.TimeclockSyncLogRepository logRepo;
-    @Autowired com.bosskin.service.TimeclockSyncLogService logService;
+    @Autowired com.bosskin.service.timeclock.TimeclockSyncLogService logService;
 
     private FakeZkServer zk;
 
@@ -195,7 +199,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
 
         // dọn: dòng cũ hơn thời hạn giữ bị xoá, dòng mới còn
         var old = com.bosskin.entity.TimeclockSyncLog.builder().companyId(deviceRepo.findById(s.deviceId()).orElseThrow().getCompany().getId())
-            .deviceId(s.deviceId()).at(com.bosskin.service.TimeclockPullService.sysNow().minusDays(400)).kind("POLL").runBy("AUTO").ok(true).build();
+            .deviceId(s.deviceId()).at(com.bosskin.service.timeclock.TimeclockPullService.sysNow().minusDays(400)).kind("POLL").runBy("AUTO").ok(true).build();
         logRepo.save(old);
         assertThat(logs(s).size()).isEqualTo(3);
         assertThat(logService.purgeOld()).isGreaterThanOrEqualTo(1);

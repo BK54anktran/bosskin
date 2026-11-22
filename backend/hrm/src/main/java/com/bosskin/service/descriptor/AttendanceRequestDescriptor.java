@@ -4,7 +4,7 @@ import com.bosskin.dto.AttendanceRequestDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.UserRepository;
-import com.bosskin.service.AttendanceRequestService;
+import com.bosskin.service.attendance.AttendanceRequestService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
 import com.bosskin.util.ExcelEntityDescriptor;

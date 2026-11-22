@@ -1,10 +1,10 @@
 package com.bosskin.controller;
 
 import com.bosskin.entity.User;
-import com.bosskin.service.HrReportService;
-import com.bosskin.service.AttendanceReportService;
-import com.bosskin.service.PayrollReportService;
-import com.bosskin.service.YearlyReportService;
+import com.bosskin.service.report.HrReportService;
+import com.bosskin.service.report.AttendanceReportService;
+import com.bosskin.service.report.PayrollReportService;
+import com.bosskin.service.report.YearlyReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +14,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.Locale;
+import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.WorkLocationService;
 
 /**
  * REST endpoints for HRM analytics reports.

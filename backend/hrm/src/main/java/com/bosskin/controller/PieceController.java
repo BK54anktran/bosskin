@@ -2,7 +2,7 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.PieceDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.PieceService;
+import com.bosskin.service.payroll.PieceService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;

@@ -2,9 +2,9 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.DashboardDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.DashboardService;
-import com.bosskin.service.DashboardRiskService;
-import com.bosskin.service.DashboardAnalyticsService;
+import com.bosskin.service.dashboard.DashboardService;
+import com.bosskin.service.dashboard.DashboardRiskService;
+import com.bosskin.service.dashboard.DashboardAnalyticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;

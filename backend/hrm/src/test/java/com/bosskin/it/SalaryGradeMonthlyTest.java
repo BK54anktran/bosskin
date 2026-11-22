@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.entity.Payroll;
 import com.bosskin.entity.SalaryFormula;
-import com.bosskin.service.PayrollService;
+import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;

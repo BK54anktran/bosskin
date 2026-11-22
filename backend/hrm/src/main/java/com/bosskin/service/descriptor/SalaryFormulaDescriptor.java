@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import com.bosskin.service.payroll.FormulaValidationService;
 
 @Component
 @Order(70) // bước E: thứ tự nhập theo phụ thuộc (phòng ban → … → nhân viên → số dư phép / phân ca)
@@ -26,7 +27,7 @@ public class SalaryFormulaDescriptor implements ExcelEntityDescriptor<SalaryForm
 
     private final SalaryFormulaRepository formulaRepo;
     private final SalaryGradeRepository   gradeRepo;
-    private final com.bosskin.service.FormulaValidationService formulaValidation;
+    private final com.bosskin.service.payroll.FormulaValidationService formulaValidation;
 
     @Data
     public static class Row {

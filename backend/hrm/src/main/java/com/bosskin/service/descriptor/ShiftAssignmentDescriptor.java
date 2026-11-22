@@ -15,7 +15,7 @@ import com.bosskin.repository.UserRepository;
 import com.bosskin.repository.WorkLocationRepository;
 import com.bosskin.repository.WorkShiftRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.ShiftExcelService;
+import com.bosskin.service.shift.ShiftExcelService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;

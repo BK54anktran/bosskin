@@ -5,10 +5,10 @@ import com.bosskin.dto.EmployeeDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.EmployeeService;
+import com.bosskin.service.employee.EmployeeService;
 import com.bosskin.service.WorkShiftService;
-import com.bosskin.service.ShiftExcelService;
-import com.bosskin.service.ShiftExcelExporter;
+import com.bosskin.service.shift.ShiftExcelService;
+import com.bosskin.service.shift.ShiftExcelExporter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -28,6 +28,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.bosskin.service.employee.EmployeeScopeGuard;
+import com.bosskin.service.CompanySettingService;
+import com.bosskin.service.WorkLocationService;
 
 @RestController
 @RequestMapping("/api/v1/shifts")
@@ -42,7 +45,7 @@ public class WorkShiftController {
     private final com.bosskin.service.CompanySettingService companySettingService;
     private final DepartmentRepository departmentRepository;
     private final com.bosskin.repository.EmployeeRepository employeeRepository;
-    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
+    private final com.bosskin.service.employee.EmployeeScopeGuard scopeGuard;
     private final com.bosskin.service.WorkLocationService locationService;
 
     // ── Export / Import Excel ────────────────────────────────────────────
@@ -79,7 +82,7 @@ public class WorkShiftController {
     }
 
     @PostMapping("/preview-import-assignments")
-    public ResponseEntity<com.bosskin.service.ShiftExcelService.ImportPreviewBundle> previewImportAssignments(
+    public ResponseEntity<com.bosskin.service.shift.ShiftExcelService.ImportPreviewBundle> previewImportAssignments(
             @RequestParam("file") MultipartFile file,
             @AuthenticationPrincipal User user) {
         requireShiftManage(user);

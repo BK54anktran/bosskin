@@ -2,9 +2,9 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.LeaveDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.LeaveService;
-import com.bosskin.service.LeaveAccrualService;
-import com.bosskin.service.LeaveTypeService;
+import com.bosskin.service.leave.LeaveService;
+import com.bosskin.service.leave.LeaveAccrualService;
+import com.bosskin.service.leave.LeaveTypeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;

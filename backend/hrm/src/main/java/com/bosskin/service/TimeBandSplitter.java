@@ -60,11 +60,11 @@ public final class TimeBandSplitter {
     }
 
     /** Chia {@code total} phút cho các khung theo phần chồng với {@code intervals}; không chồng khung nào → toàn 0. */
-    static int[] distribute(List<Band> bands, List<int[]> intervals, int total) {
+    public static int[] distribute(List<Band> bands, List<int[]> intervals, int total) {
         return distribute(bands, intervals, total, true);
     }
 
-    static int[] distribute(List<Band> bands, List<int[]> intervals, int total, boolean wrap) {
+    public static int[] distribute(List<Band> bands, List<int[]> intervals, int total, boolean wrap) {
         int n = bands.size();
         int[] result = new int[n];
         if (total <= 0) return result;

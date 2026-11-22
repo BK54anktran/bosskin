@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
 import com.bosskin.entity.SalaryFormula;
-import com.bosskin.service.PayrollService;
+import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.IntegrationTest;
 import tools.jackson.databind.ObjectMapper;
 import org.apache.poi.ss.usermodel.Cell;

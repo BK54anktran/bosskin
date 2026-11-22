@@ -1,7 +1,7 @@
 package com.bosskin.service.connector;
 
 import com.bosskin.util.AppJson;
-import com.bosskin.service.TimeclockPunchService.Incoming;
+import com.bosskin.service.timeclock.TimeclockPunchService.Incoming;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
