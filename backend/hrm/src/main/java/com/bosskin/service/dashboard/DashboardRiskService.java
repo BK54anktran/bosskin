@@ -40,7 +40,6 @@ import com.bosskin.service.DocumentService;
 /** Cảnh báo rủi ro nhân sự: hợp đồng, tài liệu, người phụ thuộc… */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class DashboardRiskService {
 
     private final EmployeeRepository employeeRepository;

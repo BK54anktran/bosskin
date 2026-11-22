@@ -41,7 +41,6 @@ import com.bosskin.service.payroll.PayrollService;
 /** Phân tích tổng quan: lương theo bậc, biến động, tỷ trọng. */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class DashboardAnalyticsService {
 
     private final AttendanceRepository attendanceRepository;

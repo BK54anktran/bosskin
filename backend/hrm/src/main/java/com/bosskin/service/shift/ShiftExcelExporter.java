@@ -29,7 +29,6 @@ import com.bosskin.service.WorkCalendarService;
 /** Xuất danh sách ca và lưới phân ca ra Excel. */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class ShiftExcelExporter {
 
     private final WorkShiftRepository shiftRepo;
