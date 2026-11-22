@@ -37,6 +37,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   int _checkInOutMinutes = 5;
   bool _lateAlert = false;
   bool _earlyLeaveAlert = false;
+  bool _checkInAlert = false;
+  bool _checkOutAlert = false;
   bool _absentAlert = false;
   final _absentMinutesCtrl = TextEditingController(text: '15');
   bool _missedCheckoutAlert = false;
@@ -88,6 +90,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         _checkInOutMinutes = n.checkInOutNotifMinutes ?? 5;
         _lateAlert = n.lateAlert;
         _earlyLeaveAlert = n.earlyLeaveAlert;
+        _checkInAlert = n.checkInAlert;
+        _checkOutAlert = n.checkOutAlert;
         _absentAlert = n.absentAlert;
         _absentMinutesCtrl.text = '${n.absentMinutes}';
         _missedCheckoutAlert = n.missedCheckoutAlert;
@@ -100,7 +104,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
     }
   }
 
-  bool get _wantsPush => (_av('SHIFT_REMINDER') && _shiftEnabled) || (_av('CHECK_IN_OUT') && _checkInOutEnabled) || _cats.entries.any((e) => e.value && _av(e.key)) || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert || _absentAlert || _missedCheckoutAlert;
+  bool get _wantsPush => (_av('SHIFT_REMINDER') && _shiftEnabled) || (_av('CHECK_IN_OUT') && _checkInOutEnabled) || _cats.entries.any((e) => e.value && _av(e.key)) || _checkInOutEnabled || _lateAlert || _earlyLeaveAlert || _checkInAlert || _checkOutAlert || _absentAlert || _missedCheckoutAlert;
 
   void _snack(String msg, {bool success = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -126,6 +130,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           checkInOutNotifMinutes: null,
           lateAlert: false,
           earlyLeaveAlert: false,
+          checkInAlert: false,
+          checkOutAlert: false,
           absentAlert: false,
           absentMinutes: _absentMinutes,
           missedCheckoutAlert: false,
@@ -145,6 +151,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           checkInOutNotifMinutes: inOut,
           lateAlert: _lateAlert,
           earlyLeaveAlert: _earlyLeaveAlert,
+          checkInAlert: _checkInAlert,
+          checkOutAlert: _checkOutAlert,
           absentAlert: _absentAlert,
           absentMinutes: _absentMinutes,
           missedCheckoutAlert: _missedCheckoutAlert,
@@ -183,6 +191,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         checkInOutNotifMinutes: _checkInOutEnabled ? _checkInOutMinutes : null,
         lateAlert: _lateAlert,
         earlyLeaveAlert: _earlyLeaveAlert,
+        checkInAlert: _checkInAlert,
+        checkOutAlert: _checkOutAlert,
         absentAlert: _absentAlert,
         absentMinutes: _absentMinutes,
         missedCheckoutAlert: _missedCheckoutAlert,
@@ -312,6 +322,18 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
           value: _earlyLeaveAlert,
           onChanged: busy ? null : (v) => setState(() => _earlyLeaveAlert = v),
         ),
+        _NotifRow(
+          title: s.checkInAlertTitle,
+          subtitle: s.checkInAlertDesc,
+          value: _checkInAlert,
+          onChanged: busy ? null : (v) => setState(() => _checkInAlert = v),
+        ),
+        _NotifRow(
+          title: s.checkOutAlertTitle,
+          subtitle: s.checkOutAlertDesc,
+          value: _checkOutAlert,
+          onChanged: busy ? null : (v) => setState(() => _checkOutAlert = v),
+        ),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _NotifRow(
             title: s.absentAlertTitle,
@@ -365,7 +387,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
     ];
     final managerFlags = [
       if (_av('TEAM_APPROVAL')) _on('TEAM_APPROVAL'),
-      if (_av('MANAGER_ATTENDANCE')) ...[_lateAlert, _earlyLeaveAlert, _absentAlert, _missedCheckoutAlert],
+      if (_av('MANAGER_ATTENDANCE')) ...[_lateAlert, _earlyLeaveAlert, _checkInAlert, _checkOutAlert, _absentAlert, _missedCheckoutAlert],
     ];
     final hrFlags = [
       for (final k in ['CONTRACT_EXPIRING', 'DOCUMENT_EXPIRING', 'PROFILE_EDIT']) if (_av(k)) _on(k),

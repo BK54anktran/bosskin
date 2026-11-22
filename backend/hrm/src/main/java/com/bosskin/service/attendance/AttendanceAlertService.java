@@ -1,6 +1,7 @@
 package com.bosskin.service.attendance;
 
 import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.setting.HrmUserPrefs;
 import com.bosskin.repository.account.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,33 +28,48 @@ public class AttendanceAlertService {
     private final PushService pushService;
     private final com.bosskin.repository.setting.HrmUserPrefsRepository prefsRepository;
 
-    public void lateCheckIn(Employee employee, LocalDateTime at, LocalDateTime shiftStart) {
+    /** Trả true nếu đã gửi cho quản lý (để không gửi thêm thông báo check-in chung cho cùng lượt chấm). */
+    public boolean lateCheckIn(Employee employee, LocalDateTime at, LocalDateTime shiftStart) {
         long minutes = Duration.between(shiftStart, at).toMinutes();
-        alert(employee, true, "ATTENDANCE_LATE", "push.late.title", "push.late.body",
+        return alert(employee, HrmUserPrefs::isNotifLateAlert, "ATTENDANCE_LATE", "push.late.title", "push.late.body",
             employee.getFullName(), at.format(HM), shiftStart.format(HM), String.valueOf(Math.max(minutes, 1)));
     }
 
-    public void earlyCheckOut(Employee employee, LocalDateTime at, LocalDateTime shiftEnd) {
+    /** Trả true nếu đã gửi cho quản lý (để không gửi thêm thông báo check-out chung cho cùng lượt chấm). */
+    public boolean earlyCheckOut(Employee employee, LocalDateTime at, LocalDateTime shiftEnd) {
         long minutes = Duration.between(at, shiftEnd).toMinutes();
-        alert(employee, false, "ATTENDANCE_EARLY", "push.early.title", "push.early.body",
+        return alert(employee, HrmUserPrefs::isNotifEarlyLeaveAlert, "ATTENDANCE_EARLY", "push.early.title", "push.early.body",
             employee.getFullName(), at.format(HM), shiftEnd.format(HM), String.valueOf(Math.max(minutes, 1)));
     }
 
-    private void alert(Employee employee, boolean late, String type, String titleKey, String bodyKey, Object... args) {
+    /** Mỗi lần nhân viên check-in (V105): quản lý trực tiếp đã bật thì nhận báo. */
+    public void checkIn(Employee employee, LocalDateTime at) {
+        alert(employee, HrmUserPrefs::isNotifCheckInAlert, "ATTENDANCE_CHECK_IN", "push.checkin.title", "push.checkin.body",
+            employee.getFullName(), at.format(HM));
+    }
+
+    /** Mỗi lần nhân viên check-out (V105): quản lý trực tiếp đã bật thì nhận báo. */
+    public void checkOut(Employee employee, LocalDateTime at) {
+        alert(employee, HrmUserPrefs::isNotifCheckOutAlert, "ATTENDANCE_CHECK_OUT", "push.checkout.title", "push.checkout.body",
+            employee.getFullName(), at.format(HM));
+    }
+
+    private boolean alert(Employee employee, java.util.function.Predicate<HrmUserPrefs> wanted, String type, String titleKey, String bodyKey, Object... args) {
         try {
             Employee manager = employee.getManager();
-            if (manager == null || manager.getStatus() == Employee.Status.INACTIVE) return;
-            userRepository.findByEmployeeId(manager.getId())
-                .filter(u -> u.isEnabled() && prefsRepository.findById(u.getId())
-                    .map(p -> late ? p.isNotifLateAlert() : p.isNotifEarlyLeaveAlert()).orElse(false))
-                .ifPresent(u -> {
-                    var loc = com.bosskin.i18n.AppText.localeOf(u.getLanguage());
-                    pushService.notifyUser(u, type, com.bosskin.i18n.AppText.msgIn(loc, titleKey),
-                        com.bosskin.i18n.AppText.msgIn(loc, bodyKey, args),
-                        Map.of("employeeId", String.valueOf(employee.getId())));
-                });
+            if (manager == null || manager.getStatus() == Employee.Status.INACTIVE) return false;
+            var target = userRepository.findByEmployeeId(manager.getId())
+                .filter(u -> u.isEnabled() && prefsRepository.findById(u.getId()).map(wanted::test).orElse(false));
+            if (target.isEmpty()) return false;
+            var u = target.get();
+            var loc = com.bosskin.i18n.AppText.localeOf(u.getLanguage());
+            pushService.notifyUser(u, type, com.bosskin.i18n.AppText.msgIn(loc, titleKey),
+                com.bosskin.i18n.AppText.msgIn(loc, bodyKey, args),
+                Map.of("employeeId", String.valueOf(employee.getId())));
+            return true;
         } catch (RuntimeException ex) {
             log.warn("Không gửi được báo {} cho quản lý của NV {}: {}", type, employee.getId(), ex.getMessage());
+            return false;
         }
     }
 }

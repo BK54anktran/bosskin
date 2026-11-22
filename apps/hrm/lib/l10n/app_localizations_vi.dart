@@ -6341,6 +6341,19 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.';
 
   @override
+  String get checkInAlertTitle => 'Nhân viên check-in';
+
+  @override
+  String get checkInAlertDesc => 'Báo mỗi lần nhân viên bạn quản lý check-in.';
+
+  @override
+  String get checkOutAlertTitle => 'Nhân viên check-out';
+
+  @override
+  String get checkOutAlertDesc =>
+      'Báo mỗi lần nhân viên bạn quản lý check-out.';
+
+  @override
   String get lateAlertTitle => 'Nhân viên đi trễ';
 
   @override
