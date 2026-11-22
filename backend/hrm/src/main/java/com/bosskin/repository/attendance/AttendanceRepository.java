@@ -462,11 +462,13 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         """)
     List<Object[]> findUnmarkedCheckOuts(@Param("companyId") Long companyId, @Param("from") LocalDate from, @Param("to") LocalDate to);
 
+    /** SQL gốc: địa điểm có xoá mềm nên JPQL UPDATE bị Hibernate nối sai bảng; chỉ điền ô đang trống. */
     @Modifying
-    @Query("UPDATE Attendance a SET a.checkInLocation = :loc WHERE a.id IN :ids AND a.checkInLocation.id IS NULL")
-    int markCheckInLocation(@Param("loc") com.bosskin.entity.location.WorkLocation loc, @Param("ids") Collection<Long> ids);
+    @Query(nativeQuery = true, value = "UPDATE attendances SET check_in_location_id = :locId WHERE id IN (:ids) AND check_in_location_id IS NULL")
+    int markCheckInLocation(@Param("locId") Long locId, @Param("ids") Collection<Long> ids);
 
+    /** SQL gốc: địa điểm có xoá mềm nên JPQL UPDATE bị Hibernate nối sai bảng; chỉ điền ô đang trống. */
     @Modifying
-    @Query("UPDATE Attendance a SET a.checkOutLocation = :loc WHERE a.id IN :ids AND a.checkOutLocation.id IS NULL")
-    int markCheckOutLocation(@Param("loc") com.bosskin.entity.location.WorkLocation loc, @Param("ids") Collection<Long> ids);
+    @Query(nativeQuery = true, value = "UPDATE attendances SET check_out_location_id = :locId WHERE id IN (:ids) AND check_out_location_id IS NULL")
+    int markCheckOutLocation(@Param("locId") Long locId, @Param("ids") Collection<Long> ids);
 }

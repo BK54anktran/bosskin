@@ -172,7 +172,7 @@ public class WorkLocationService {
             List<Long> ids = e.getValue();
             for (int i = 0; i < ids.size(); i += 500) {
                 List<Long> chunk = ids.subList(i, Math.min(ids.size(), i + 500));
-                total += checkIn ? attendanceRepo.markCheckInLocation(e.getKey(), chunk) : attendanceRepo.markCheckOutLocation(e.getKey(), chunk);
+                total += checkIn ? attendanceRepo.markCheckInLocation(e.getKey().getId(), chunk) : attendanceRepo.markCheckOutLocation(e.getKey().getId(), chunk);
             }
         }
         return total;
