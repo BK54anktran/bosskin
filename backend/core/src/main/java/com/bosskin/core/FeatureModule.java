@@ -24,6 +24,9 @@ public interface FeatureModule {
     /** Thứ tự gộp giữa các module (nhỏ trước). */
     default int order() { return 100; }
 
+    /** Tính năng TẮT sẵn khi lập công ty mới (system admin phải bật cho từng công ty). Công ty đã có trước đó do migration tự tắt. */
+    default List<String> defaultOffFeatures() { return List.of(); }
+
     /** Tính năng của module, theo thứ tự hiển thị. */
     List<CompanyFeatures.Feature> features();
 

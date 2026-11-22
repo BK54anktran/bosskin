@@ -477,7 +477,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 | `EmployeeDocument` | `employee_documents` | tài liệu nhân sự, loại ở `document_types` (V18) |
 
 ## Migration & chi tiết tính năng — nơi tra cứu
-- Migration cao nhất hiện tại: **V100** → migration tiếp theo là **V101** (số `V{n}` của `dev`, `release`, `main` phải nối tiếp nhau; kiểm bằng `ls backend/*/src/main/resources/db/migration | sort -t V -k2 -n | tail`).
+- Migration cao nhất hiện tại: **V101** → migration tiếp theo là **V102** (số `V{n}` của `dev`, `release`, `main` phải nối tiếp nhau; kiểm bằng `ls backend/*/src/main/resources/db/migration | sort -t V -k2 -n | tail`).
 - Từng số migration, quyết định thiết kế, API, test và việc chưa làm của MỌI tính năng (nhân sự, lương, chấm công, KPI, máy chấm công, gói AI, kho tệp, dùng thử, thanh toán, IP…) nằm ở **`docs/lich-su-tinh-nang.md`** (nguyên văn phần trước đây ở đây; tìm theo tiêu đề `##`). Sửa một tính năng thì đọc mục của nó trước; sửa xong cập nhật đúng mục đó (quy tắc 2).
 
 ## Quy tắc xuyên suốt (rút từ các mục tính năng; chi tiết ở `docs/lich-su-tinh-nang.md`)

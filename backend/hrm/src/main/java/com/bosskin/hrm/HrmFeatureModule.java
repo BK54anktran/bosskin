@@ -38,6 +38,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(TIMECLOCK, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SHEET),
         f(FACE_PUNCH, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SELF),
         f(ATT_IP, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SELF),
+        f(ATT_NOTE_HANDLE, "ATTENDANCE", CompanyModules.ATTENDANCE, ATT_SHEET),
         f(SHIFT_BASIC, "SHIFT", CompanyModules.SHIFT),
         f(SHIFT_ADVANCED, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
         f(SHIFT_ROTATION, "SHIFT", CompanyModules.SHIFT, SHIFT_BASIC),
@@ -89,6 +90,7 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/attendances/**/timesheet-pdf-link", PDF_EXPORT),
         // Chấm công
         FeatureRoutes.any("/api/v1/attendances/my-ip", ATT_IP),
+        FeatureRoutes.any("/api/v1/attendances/*/notes/*/handle", ATT_NOTE_HANDLE),
         FeatureRoutes.any("/api/v1/attendances/self/**", ATT_SELF),
         FeatureRoutes.any("/api/v1/attendance-requests/**", ATT_REQUEST),
         FeatureRoutes.any("/api/v1/timeclock/**", TIMECLOCK),
@@ -158,6 +160,7 @@ public class HrmFeatureModule implements FeatureModule {
     @Override public boolean defaultEnabled() { return true; }
 
     @Override public int order() { return 100; }
+    @Override public List<String> defaultOffFeatures() { return List.of(ATT_NOTE_HANDLE); }
 
     @Override public List<Feature> features() { return FEATURES; }
 
@@ -181,6 +184,7 @@ public class HrmFeatureModule implements FeatureModule {
         if (code.startsWith("STORAGE_")) return FILE_STORAGE;
         if (code.equals("SHIFT_SWAP_APPROVE")) return SHIFT_SWAP;
         if (code.equals("ATTENDANCE_REQUEST_APPROVE")) return ATT_REQUEST;
+        if (code.equals("ATTENDANCE_NOTE_HANDLE")) return ATT_NOTE_HANDLE;
         if (code.startsWith("LEAVE_ACCRUAL_")) return LEAVE_ACCRUAL;
         if (code.equals("LEAVE_GRANT_MANUAL")) return LEAVE_BALANCE;
         String module = CompanyModules.moduleOf(code);

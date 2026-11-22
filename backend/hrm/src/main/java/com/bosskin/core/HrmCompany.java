@@ -61,6 +61,11 @@ public class HrmCompany implements CompanySwitches, CompanyResponseExtras, Compa
         return of(c).isIpCheckEnabled() && c.hasFeature(CompanyFeatures.ATT_IP);
     }
 
+    /** V101: xử lý ghi chú chấm công — system admin bật tính năng cho công ty + công ty còn cho ghi chú lúc chấm. */
+    public static boolean punchNoteHandlingActive(Company c) {
+        return of(c).isPunchNoteEnabled() && c.hasFeature(CompanyFeatures.ATT_NOTE_HANDLE);
+    }
+
     public static boolean deviceBindingActive(Company c) {
         return of(c).isDeviceBindingEnabled() && c.hasFeature(CompanyFeatures.ATT_DEVICE);
     }

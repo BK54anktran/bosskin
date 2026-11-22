@@ -6819,6 +6819,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceNotesColTime => 'Time';
 
   @override
+  String get featureAttNoteHandle => 'Punch note handling';
+
+  @override
+  String get permUiAttendanceNoteHandle => 'Handle attendance notes';
+
+  @override
+  String get permDescAttendanceNoteHandle =>
+      'Mark attendance notes as handled, with a handling note';
+
+  @override
+  String get auditActAttNoteHandle => 'Handle attendance note';
+
+  @override
+  String get auditActAttNoteUnhandle => 'Unmark attendance note as handled';
+
+  @override
+  String get attendanceNotesColStatus => 'Status';
+
+  @override
+  String get attendanceNotesStatusAll => 'All';
+
+  @override
+  String get attendanceNotesStatusOpen => 'Open';
+
+  @override
+  String get attendanceNotesStatusDone => 'Handled';
+
+  @override
+  String get attendanceNotesMarkDone => 'Mark as handled';
+
+  @override
+  String get attendanceNotesHandleNoteLabel => 'Handling note';
+
+  @override
+  String get attendanceNotesUndo => 'Unmark';
+
+  @override
+  String attendanceNotesHandledBy(String name, String time) {
+    return '$name · $time';
+  }
+
+  @override
   String get attendanceSheetTab => 'Timesheet';
 
   @override

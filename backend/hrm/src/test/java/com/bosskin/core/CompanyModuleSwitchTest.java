@@ -56,7 +56,7 @@ class CompanyModuleSwitchTest {
         assertThat(CompanyFeatures.modules()).extracting(CompanyFeatures.ModuleInfo::id).contains("HRM");
         CompanyFeatures.ModuleInfo hrm = CompanyFeatures.modules().stream().filter(m -> m.id().equals("HRM")).findFirst().orElseThrow();
         assertThat(hrm.defaultEnabled()).isTrue();
-        assertThat(hrm.features()).hasSize(46);
+        assertThat(hrm.features()).hasSize(47);
         assertThat(CompanyFeatures.enabledModuleIds(null)).contains("HRM");
     }
 }

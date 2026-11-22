@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 492 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+65 controller, 494 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -31,7 +31,7 @@
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
-| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 30 |
+| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 32 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
 | [FaceController](#facecontroller) | `/api/v1/face` | 5 |
@@ -397,6 +397,8 @@
 | GET | `/api/v1/attendances/timesheet` | ATTENDANCE_VIEW | `getTimesheet` |
 | GET | `/api/v1/attendances/timesheet-range` | ATTENDANCE_VIEW | `getTimesheetRange` |
 | GET | `/api/v1/attendances/notes` | ATTENDANCE_VIEW | `getPunchNotes` |
+| POST | `/api/v1/attendances/{id}/notes/{kind}/handle` | ATTENDANCE_VIEW, ATTENDANCE_NOTE_HANDLE | `handleNote` |
+| DELETE | `/api/v1/attendances/{id}/notes/{kind}/handle` | ATTENDANCE_VIEW, ATTENDANCE_NOTE_HANDLE | `unhandleNote` |
 | GET | `/api/v1/attendances/employees` | ATTENDANCE_VIEW | `getPickerEmployees` |
 | GET | `/api/v1/attendances/day-view` | ATTENDANCE_VIEW | `getDayView` |
 | POST | `/api/v1/attendances/approve` | ATTENDANCE_APPROVE | `approve` |
