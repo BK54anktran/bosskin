@@ -21,6 +21,8 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
+import com.bosskin.service.contract.ContractService;
+import com.bosskin.service.employee.EmployeeNotifier;
 
 /**
  * Bước N — tài liệu nhân sự: danh mục loại tài liệu, tài liệu gắn NV (file riêng tư, link ký tạm), cảnh báo sắp hết hạn
@@ -42,8 +44,8 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
 
     public static final String VIEW = "EMPLOYEE_DOCUMENT_VIEW";
     public static final String EDIT = "EMPLOYEE_DOCUMENT_EDIT";
-    static final long MAX_FILE_SIZE = 10L * 1024 * 1024;
-    static final Set<String> ALLOWED_TYPES = Set.of(
+    public static final long MAX_FILE_SIZE = 10L * 1024 * 1024;
+    public static final Set<String> ALLOWED_TYPES = Set.of(
         "application/pdf", "image/jpeg", "image/png", "image/webp",
         "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
 

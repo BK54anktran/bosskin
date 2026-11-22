@@ -3,7 +3,7 @@ package com.bosskin.it;
 import com.bosskin.entity.ShiftAssignment;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.service.ShiftRegistrationService;
+import com.bosskin.service.shift.ShiftRegistrationService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import tools.jackson.databind.JsonNode;

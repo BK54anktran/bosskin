@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.bosskin.service.employee.EmployeeScopeGuard;
 
 @RestController
 @RequestMapping("/api/v1/employees/{employeeId}/locations")
@@ -23,7 +24,7 @@ public class EmployeeLocationController {
 
     private final EmployeeLocationRepository locationRepo;
     private final EmployeeRepository employeeRepo;
-    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
+    private final com.bosskin.service.employee.EmployeeScopeGuard scopeGuard;
 
     @GetMapping
     public ResponseEntity<List<EmployeeLocationDTO.Response>> list(

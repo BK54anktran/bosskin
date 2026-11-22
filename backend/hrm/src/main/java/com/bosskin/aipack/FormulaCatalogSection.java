@@ -4,10 +4,10 @@ import com.bosskin.core.CompanyFeatures;
 import com.bosskin.entity.User;
 import com.bosskin.i18n.AppText;
 import com.bosskin.service.ExcelModulePermissions;
-import com.bosskin.service.FormulaEngine;
-import com.bosskin.service.KpiService;
-import com.bosskin.service.PieceVariableService;
-import com.bosskin.service.SalaryGradeBandService;
+import com.bosskin.service.payroll.FormulaEngine;
+import com.bosskin.service.kpi.KpiService;
+import com.bosskin.service.payroll.PieceVariableService;
+import com.bosskin.service.payroll.SalaryGradeBandService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -5,7 +5,7 @@ import com.bosskin.entity.SalaryFormula;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.service.PayrollService;
+import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import tools.jackson.databind.JsonNode;

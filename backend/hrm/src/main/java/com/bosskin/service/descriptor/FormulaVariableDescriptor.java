@@ -3,7 +3,7 @@ package com.bosskin.service.descriptor;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.FormulaVariable;
 import com.bosskin.repository.FormulaVariableRepository;
-import com.bosskin.service.FormulaEngine;
+import com.bosskin.service.payroll.FormulaEngine;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;
@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import com.bosskin.service.payroll.FormulaValidationService;
 
 @Component
 @Order(60) // bước E: thứ tự nhập theo phụ thuộc (phòng ban → … → nhân viên → số dư phép / phân ca)
@@ -24,7 +25,7 @@ public class FormulaVariableDescriptor implements ExcelEntityDescriptor<FormulaV
 
     private final FormulaVariableRepository variableRepo;
     private final com.bosskin.i18n.AppText appText;
-    private final com.bosskin.service.FormulaValidationService formulaValidation;
+    private final com.bosskin.service.payroll.FormulaValidationService formulaValidation;
 
     @Data
     public static class Row {

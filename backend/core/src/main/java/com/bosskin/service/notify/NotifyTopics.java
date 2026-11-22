@@ -1,5 +1,7 @@
 package com.bosskin.service.notify;
 
+import com.bosskin.service.RetentionService;
+
 /**
  * Danh sách chủ đề thông báo quản trị. Thêm chủ đề mới = thêm một hằng ở đây và gọi {@link NotifyService#publish(NotifyMessage)};
  * công ty / người vận hành chọn kênh bằng {@code NOTIFY_ROUTES_<CHỦ_ĐỀ>} (vd {@code NOTIFY_ROUTES_TRIAL_REQUEST=discord,email}).

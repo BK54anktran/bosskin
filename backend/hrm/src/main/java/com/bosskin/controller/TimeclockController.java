@@ -5,11 +5,11 @@ import com.bosskin.dto.TimeclockDTO;
 import com.bosskin.entity.TimeclockPunch;
 import com.bosskin.entity.User;
 import com.bosskin.dto.TimeclockMapping;
-import com.bosskin.service.TimeclockGenericService;
-import com.bosskin.service.TimeclockPresets;
-import com.bosskin.service.TimeclockTemplates;
-import com.bosskin.service.TimeclockPullService;
-import com.bosskin.service.TimeclockService;
+import com.bosskin.service.timeclock.TimeclockGenericService;
+import com.bosskin.service.timeclock.TimeclockPresets;
+import com.bosskin.service.timeclock.TimeclockTemplates;
+import com.bosskin.service.timeclock.TimeclockPullService;
+import com.bosskin.service.timeclock.TimeclockService;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
@@ -27,6 +27,8 @@ import java.io.IOException;
 
 import java.time.LocalDate;
 import java.util.List;
+import com.bosskin.service.timeclock.TimeclockSyncLogService;
+import com.bosskin.service.connector.ConnectorRuntime;
 
 /**
  * Máy chấm công (V59). Xem: TIMECLOCK_VIEW (lượt quẹt lọc theo phạm vi phòng ban); thêm / sửa máy, gán mã chưa ánh xạ,
@@ -41,7 +43,7 @@ public class TimeclockController {
     private final TimeclockService service;
     private final TimeclockGenericService generic;
     private final com.bosskin.service.connector.ConnectorRuntime connector;
-    private final com.bosskin.service.TimeclockSyncLogService syncLogs;
+    private final com.bosskin.service.timeclock.TimeclockSyncLogService syncLogs;
 
     @GetMapping("/devices")
     public List<TimeclockDTO.DeviceResponse> devices(@AuthenticationPrincipal User user) {

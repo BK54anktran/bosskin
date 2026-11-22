@@ -7,8 +7,8 @@ import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PayrollRepository;
 import com.bosskin.repository.SalaryFormulaRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.PayrollExcelService;
-import com.bosskin.service.PayrollService;
+import com.bosskin.service.payroll.PayrollExcelService;
+import com.bosskin.service.payroll.PayrollService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.bosskin.service.payroll.PayslipPdfService;
 
 @RestController
 @RequestMapping({"/api/v1/payrolls", "/api/v1/payroll"})
@@ -32,7 +33,7 @@ public class PayrollController {
 
     private final PayrollService          payrollService;
     private final PayrollExcelService     payrollExcelService;
-    private final com.bosskin.service.PayslipPdfService payslipPdfService;
+    private final com.bosskin.service.payroll.PayslipPdfService payslipPdfService;
     private final PayrollRepository       payrollRepository;
     private final EmployeeRepository      employeeRepository;
     private final DeptScopeService        deptScopeService;

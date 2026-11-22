@@ -2,8 +2,8 @@ package com.bosskin.it;
 
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.LeaveGrantRepository;
-import com.bosskin.service.LeaveService;
-import com.bosskin.service.LeaveAccrualService;
+import com.bosskin.service.leave.LeaveService;
+import com.bosskin.service.leave.LeaveAccrualService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import org.springframework.beans.factory.annotation.Autowired;

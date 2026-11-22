@@ -7,7 +7,7 @@ import com.bosskin.entity.WorkShift;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.ShiftRotationRepository;
 import com.bosskin.repository.WorkShiftRepository;
-import com.bosskin.service.ShiftRotationService;
+import com.bosskin.service.shift.ShiftRotationService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.FilterDefinition;
 import com.bosskin.util.ImportContext;

@@ -4,7 +4,7 @@ import com.bosskin.dto.EmployeeDTO;
 import com.bosskin.dto.PageResponse;
 import com.bosskin.entity.Employee;
 import com.bosskin.entity.User;
-import com.bosskin.service.EmployeeService;
+import com.bosskin.service.employee.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

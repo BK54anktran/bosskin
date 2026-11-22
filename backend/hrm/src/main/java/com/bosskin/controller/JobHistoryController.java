@@ -2,7 +2,7 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.JobHistoryDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.JobHistoryService;
+import com.bosskin.service.employee.JobHistoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

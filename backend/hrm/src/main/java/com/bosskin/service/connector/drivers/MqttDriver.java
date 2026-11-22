@@ -2,8 +2,8 @@ package com.bosskin.service.connector.drivers;
 
 import com.bosskin.util.AppJson;
 import com.bosskin.dto.TimeclockMapping;
-import com.bosskin.service.TimeclockMappingParser;
-import com.bosskin.service.TimeclockPunchService.Incoming;
+import com.bosskin.service.timeclock.TimeclockMappingParser;
+import com.bosskin.service.timeclock.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.service.connector.TimeclockDriver;

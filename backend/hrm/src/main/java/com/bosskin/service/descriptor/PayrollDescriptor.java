@@ -7,7 +7,7 @@ import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.PayrollRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.PayrollExcelService;
+import com.bosskin.service.payroll.PayrollExcelService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
 import com.bosskin.util.ExcelEntityDescriptor;

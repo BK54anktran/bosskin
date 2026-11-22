@@ -17,7 +17,7 @@ import com.bosskin.repository.PositionRepository;
 import com.bosskin.repository.SalaryGradeRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.JobHistoryService;
+import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;

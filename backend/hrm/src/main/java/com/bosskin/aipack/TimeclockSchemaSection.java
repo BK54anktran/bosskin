@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import com.bosskin.service.timeclock.TimeclockMappingParser;
+import com.bosskin.service.timeclock.TimeclockPullService;
 
 /**
  * Mô tả cấu hình JSON của máy chấm công tuỳ chỉnh (JSON Schema + quy tắc + ví dụ máy đẩy lên / gọi vào máy / sửa một phần) để AI tạo và sửa được

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import com.bosskin.service.timeclock.TimeclockPullService;
 
 /**
  * Một dòng nhật ký đồng bộ máy chấm công (V63). Chỉ thêm, không sửa. {@code at} theo giờ cố định của lịch gọi

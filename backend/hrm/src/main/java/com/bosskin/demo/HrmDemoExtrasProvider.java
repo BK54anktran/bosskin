@@ -24,6 +24,12 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.*;
+import com.bosskin.service.kpi.KpiService;
+import com.bosskin.service.payroll.PieceService;
+import com.bosskin.service.timeclock.TimeclockService;
+import com.bosskin.service.workflow.WorkflowTemplateService;
+import com.bosskin.service.WorkLocationService;
+import com.bosskin.service.WorkShiftService;
 
 /**
  * Dữ liệu mẫu nhân sự, phần các tính năng tuỳ chọn (chạy SAU {@link HrmDemoDataProvider}): địa điểm làm việc, khung giờ tính công,

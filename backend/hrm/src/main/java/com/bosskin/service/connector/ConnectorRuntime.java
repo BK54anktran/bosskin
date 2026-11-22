@@ -7,11 +7,11 @@ import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.entity.TimeclockDevice;
 import com.bosskin.entity.User;
 import com.bosskin.repository.TimeclockDeviceRepository;
-import com.bosskin.service.TimeclockAdmsService;
-import com.bosskin.service.TimeclockAdmsService.DeviceRef;
-import com.bosskin.service.TimeclockGenericService;
-import com.bosskin.service.TimeclockPullService;
-import com.bosskin.service.TimeclockPunchService.Incoming;
+import com.bosskin.service.timeclock.TimeclockAdmsService;
+import com.bosskin.service.timeclock.TimeclockAdmsService.DeviceRef;
+import com.bosskin.service.timeclock.TimeclockGenericService;
+import com.bosskin.service.timeclock.TimeclockPullService;
+import com.bosskin.service.timeclock.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.TimeclockDriver.Mode;
 import com.bosskin.service.connector.TimeclockDriver.Secrets;
 import com.bosskin.service.connector.TimeclockDriver.SyncContext;
@@ -33,6 +33,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import com.bosskin.service.timeclock.TimeclockPunchService;
+import com.bosskin.service.timeclock.TimeclockSyncLogService;
 
 /**
  * Vòng đời kết nối của mọi máy kiểu thăm dò (V62): đọc cấu hình + bí mật, chọn driver, tính khoảng cần lấy từ mốc đã lấy tới (gối {@value #OVERLAP_MINUTES} phút),
@@ -57,7 +59,7 @@ public class ConnectorRuntime {
     private final TimeclockDeviceRepository deviceRepo;
     private final TimeclockAdmsService adms;
     private final TimeclockGenericService generic;
-    private final com.bosskin.service.TimeclockSyncLogService syncLog;
+    private final com.bosskin.service.timeclock.TimeclockSyncLogService syncLog;
 
     @Value("${app.jwt.secret:}")
     private String jwtSecret;

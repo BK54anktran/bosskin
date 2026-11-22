@@ -2,7 +2,7 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.TaxPolicyDTO;
 import com.bosskin.entity.SystemAdmin;
-import com.bosskin.service.TaxPolicyService;
+import com.bosskin.service.payroll.TaxPolicyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

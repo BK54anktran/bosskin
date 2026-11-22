@@ -68,11 +68,12 @@ class CompanyFeaturesTest extends IntegrationTest {
         String sys = sys();
         var bad = api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept("PAY_BASIC")));
         assertThat(bad.status()).isEqualTo(400);
-        assertThat(bad.raw()).contains("error.company.feature_requires|PAY_FORMULA|PAY_BASIC");
+        // tính năng phụ thuộc PAY_BASIC (PAY_FORMULA, PAY_BAND…): chỉ cần báo thiếu PAY_BASIC, không phụ thuộc thứ tự dò
+        assertThat(bad.raw()).containsPattern("error\\.company\\.feature_requires\\|PAY_[A-Z]+\\|PAY_BASIC");
         assertThat(api.put(sys, "/admin/companies/" + c.id, Map.of("features", List.of("XYZ"))).raw())
             .contains("error.company.feature_invalid|XYZ");
 
-        api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept("PAY_BASIC", "PAY_FORMULA", "PIECE", "PAY_TAX_INS",
+        api.put(sys, "/admin/companies/" + c.id, Map.of("features", allExcept("PAY_BASIC", "PAY_FORMULA", "PAY_BAND", "PIECE", "PAY_TAX_INS",
             "PAY_DEPENDENT", "PAY_EMPLOYER_COST", "RPT_PAYROLL", "RPT_INSURANCE"))).expectOk();
         assertThat(api.get(c.adminToken, "/api/v1/payrolls?month=10&year=2026").status()).isEqualTo(403);
         assertThat(api.get(c.tokenOf(c.emp(6)), "/api/v1/payrolls/self").status()).isEqualTo(403);

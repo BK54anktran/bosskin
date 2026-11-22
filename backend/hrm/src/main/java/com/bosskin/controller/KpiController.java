@@ -3,7 +3,7 @@ package com.bosskin.controller;
 import com.bosskin.dto.KpiDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.RoleRepository;
-import com.bosskin.service.KpiService;
+import com.bosskin.service.kpi.KpiService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import com.bosskin.service.kpi.KpiPayrollService;
 
 /**
  * KPI tuỳ biến (V65). Mọi API cần một trong KPI_SELF / KPI_VIEW / KPI_MANAGE; dựng bộ, gán, đặt mục tiêu: KPI_MANAGE;
@@ -26,7 +27,7 @@ import java.util.Map;
 public class KpiController {
 
     private final KpiService kpi;
-    private final com.bosskin.service.KpiPayrollService kpiPayroll;
+    private final com.bosskin.service.kpi.KpiPayrollService kpiPayroll;
     private final RoleRepository roleRepository;
 
     @ModelAttribute

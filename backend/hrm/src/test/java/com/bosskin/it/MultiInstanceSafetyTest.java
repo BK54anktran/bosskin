@@ -1,12 +1,12 @@
 package com.bosskin.it;
 
 import com.bosskin.service.CheckInOutReminderScheduler;
-import com.bosskin.service.ContractService;
+import com.bosskin.service.contract.ContractService;
 import com.bosskin.service.DocumentService;
 import com.bosskin.service.JobClaimService;
-import com.bosskin.service.LeaveService;
-import com.bosskin.service.LeaveAccrualService;
-import com.bosskin.service.ShiftReminderScheduler;
+import com.bosskin.service.leave.LeaveService;
+import com.bosskin.service.leave.LeaveAccrualService;
+import com.bosskin.service.shift.ShiftReminderScheduler;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.bosskin.service.RateLimiter;
 
 /**
  * Chạy NHIỀU bản API cùng lúc: mô phỏng bằng cách gọi cùng một việc nền từ nhiều luồng (mỗi luồng = một bản API,

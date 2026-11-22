@@ -1,9 +1,9 @@
 package com.bosskin.controller;
 
 import com.bosskin.dto.TimeclockDTO;
-import com.bosskin.service.TimeclockAdmsService.DeviceRef;
-import com.bosskin.service.TimeclockGenericService;
-import com.bosskin.service.TimeclockMappingParser;
+import com.bosskin.service.timeclock.TimeclockAdmsService.DeviceRef;
+import com.bosskin.service.timeclock.TimeclockGenericService;
+import com.bosskin.service.timeclock.TimeclockMappingParser;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
