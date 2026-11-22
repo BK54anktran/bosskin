@@ -93,8 +93,8 @@ class _TimeclockPunchesTabState extends State<TimeclockPunchesTab> {
     final s = AppLocalizations.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Wrap(spacing: 8, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(
             width: 165,
             child: DateField(
@@ -155,7 +155,7 @@ class _TimeclockPunchesTabState extends State<TimeclockPunchesTab> {
                 : _data.items.isEmpty
                     ? EmptyState(icon: Icons.fingerprint, message: s.timeclockPunchesEmpty)
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         itemCount: _data.items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (_, i) => _PunchCard(punch: _data.items[i]),

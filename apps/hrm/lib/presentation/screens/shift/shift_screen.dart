@@ -421,7 +421,7 @@ class _ShiftScreenState extends State<ShiftScreen>
         ),
         if (_tab.index < 2)
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Row(
             children: [
               Expanded(

@@ -711,7 +711,7 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
         // Toolbar: cách xem + khoảng + phòng ban + nhân viên + làm mới + chọn nhiều (điện thoại: hai hàng gọn)
         Container(
           color: AppTheme.background,
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: LayoutBuilder(builder: (context, c) {
             final narrow = c.maxWidth < 900;
             final prev = IconButton(icon: const Icon(Icons.chevron_left, size: 20),

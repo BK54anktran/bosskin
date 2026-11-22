@@ -136,7 +136,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                   validator: (v) =>
                       v == null || v.trim().isEmpty ? s.requiredField : null,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                   controller: _code,
                   decoration: InputDecoration(
@@ -145,7 +145,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                   validator: (v) =>
                       v == null || v.trim().isEmpty ? s.requiredField : null,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 DepartmentPickerField(
                   departments: _parentOptions,
                   value: _parentId,
@@ -154,13 +154,13 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                   allLabel: s.noParentDepartment,
                   onChanged: (v) => setState(() => _parentId = v),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                   controller: _desc,
                   decoration: InputDecoration(labelText: s.descriptionLabel),
                   maxLines: 2,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _customAtt,
@@ -176,7 +176,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       hintText: s.departmentUseCompany),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 TextFormField(
                   controller: _checkOutTol,
                   keyboardType: TextInputType.number,
@@ -185,7 +185,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       hintText: s.departmentUseCompany),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 DropdownButtonFormField<int?>(
                   initialValue: _roundIn,
                   isExpanded: true,
@@ -198,7 +198,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                       .toList(),
                   onChanged: (v) => setState(() => _roundIn = v),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 DropdownButtonFormField<int?>(
                   initialValue: _roundOut,
                   isExpanded: true,
@@ -211,7 +211,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                       .toList(),
                   onChanged: (v) => setState(() => _roundOut = v),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 DropdownButtonFormField<int?>(
                   initialValue: _roundWork,
                   isExpanded: true,
@@ -235,7 +235,7 @@ class _DepartmentFormDialogState extends State<_DepartmentFormDialog> {
                   child: Text(s.checkInRadius,
                       style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 LocationPickerField(
                   latitude: _checkInLat,
                   longitude: _checkInLng,
@@ -384,7 +384,7 @@ class _PositionManagerDialogState extends State<_PositionManagerDialog> {
             if (widget.department != null) ...[
               Text(s.commonPositionsHint,
                   style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              const SizedBox(height: 8),
+              const SizedBox(height: FormSpacing.field),
             ],
             Flexible(
               child: _loading
@@ -396,10 +396,10 @@ class _PositionManagerDialogState extends State<_PositionManagerDialog> {
                       children: [
                         Icon(Icons.work_off_outlined,
                             size: 48, color: AppTheme.textMuted),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: FormSpacing.field),
                         Text(s.noPositionsYet,
                             style: TextStyle(color: AppTheme.textSecondary)),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: FormSpacing.field),
                         FilledButton.icon(
                           onPressed: () => _showForm(),
                           icon: const Icon(Icons.add, size: 16),
@@ -572,7 +572,7 @@ class _PositionFormDialogState extends State<_PositionFormDialog> {
                 validator: (v) =>
                     v == null || v.trim().isEmpty ? s.requiredField : null,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FormSpacing.field),
               TextFormField(
                 controller: _code,
                 decoration: InputDecoration(
@@ -581,7 +581,7 @@ class _PositionFormDialogState extends State<_PositionFormDialog> {
                 validator: (v) =>
                     v == null || v.trim().isEmpty ? s.requiredField : null,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FormSpacing.field),
               TextFormField(
                 controller: _desc,
                 decoration: InputDecoration(labelText: s.descriptionLabel),

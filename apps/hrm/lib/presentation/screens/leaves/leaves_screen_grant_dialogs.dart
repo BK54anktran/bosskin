@@ -49,7 +49,7 @@ class _ManualGrantDialogState extends State<_ManualGrantDialog> {
                   decoration: InputDecoration(labelText: s.employee),
                   validator: (v) => v == null ? s.requiredField : null,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 // Quỹ phép tách theo loại: chọn loại, hoặc để trống = quỹ chung
                 DropdownButtonFormField<int?>(
                   initialValue: _leaveTypeId,
@@ -68,7 +68,7 @@ class _ManualGrantDialogState extends State<_ManualGrantDialog> {
                   onChanged: (v) => setState(() => _leaveTypeId = v),
                   decoration: InputDecoration(labelText: s.leaveGrantTypeLabel),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 Row(children: [
                   Expanded(
                     child: TextFormField(
@@ -101,7 +101,7 @@ class _ManualGrantDialogState extends State<_ManualGrantDialog> {
                     ),
                   ),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 Row(children: [
                   Expanded(
                     child: OutlinedButton(

@@ -217,7 +217,7 @@ class _AccrualRuleDialogState extends State<_AccrualRuleDialog> {
                   allowAll: true,
                   allLabel: s.leaveAllCompany,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 Row(children: [
                   Expanded(
                     child: TextFormField(
@@ -260,7 +260,7 @@ class _AccrualRuleDialogState extends State<_AccrualRuleDialog> {
                   onChanged: (v) => setState(() => _freq = v ?? 'MONTHLY'),
                   decoration: InputDecoration(labelText: s.leaveFrequency),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 Row(children: [
                   Expanded(
                       child: TextFormField(
@@ -287,7 +287,7 @@ class _AccrualRuleDialogState extends State<_AccrualRuleDialog> {
                     controller: _expireCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(labelText: s.leaveExpireAfterDays)),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 Row(children: [
                   Expanded(
                     child: OutlinedButton(

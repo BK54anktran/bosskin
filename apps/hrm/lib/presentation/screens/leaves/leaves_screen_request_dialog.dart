@@ -65,7 +65,7 @@ class _CreateLeaveRequestDialogState extends State<_CreateLeaveRequestDialog> {
                     decoration: InputDecoration(labelText: s.employee),
                     validator: (v) => v == null ? s.requiredField : null,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FormSpacing.field),
                 ],
                 DropdownButtonFormField<int>(
                   initialValue: _typeId,
@@ -84,14 +84,14 @@ class _CreateLeaveRequestDialogState extends State<_CreateLeaveRequestDialog> {
                   decoration: InputDecoration(labelText: s.leaveTypeLabel),
                   validator: (v) => v == null ? s.requiredField : null,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 InputDecorator(
                   decoration: InputDecoration(labelText: s.leaveRequestMode),
                   child: Text(
                       _mode == 'HOUR_RANGE' ? s.leaveByHour : s.leaveByDay,
                       style: Theme.of(context).textTheme.bodyLarge),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: FormSpacing.field),
                 Row(children: [
                   Expanded(
                     child: OutlinedButton(
@@ -126,7 +126,7 @@ class _CreateLeaveRequestDialogState extends State<_CreateLeaveRequestDialog> {
                   ),
                 ]),
                 if (_mode == 'HOUR_RANGE') ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FormSpacing.field),
                   Row(children: [
                     Expanded(
                       child: OutlinedButton(

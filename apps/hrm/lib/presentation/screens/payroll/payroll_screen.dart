@@ -389,7 +389,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
         ),
         // Search bar
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: TextField(
             decoration: InputDecoration(
               hintText: s.employeeSearchHint,

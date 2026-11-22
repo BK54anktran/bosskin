@@ -160,7 +160,7 @@ class _RolesTabState extends State<_RolesTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final isMobile = constraints.maxWidth < 600;
@@ -191,7 +191,7 @@ class _RolesTabState extends State<_RolesTab> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     searchField,
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(child: deptField),
@@ -706,13 +706,13 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
                 decoration:
                     InputDecoration(labelText: s.roleNameLabel, isDense: true),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FormSpacing.field),
               TextField(
                 controller: _descCtrl,
                 decoration: InputDecoration(
                     labelText: s.descriptionLabel, isDense: true),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: FormSpacing.field),
               DepartmentPickerField(
                 departments: widget.allDepartments,
                 value: _roleViewDepartmentId,
@@ -723,7 +723,7 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
                   _roleViewAllCompany = v == null;
                 }),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: FormSpacing.section),
               Text(s.permissionsLabel,
                   style: TextStyle(
                       fontWeight: FontWeight.w600,
