@@ -82,6 +82,7 @@ public class AttendanceSelfService {
             .sorted(Comparator.comparing(Attendance::getDate).thenComparing(Attendance::getId).reversed())
             .map(AttendanceDTO.Response::fromSelf)
             .toList();
+        if (!com.bosskin.core.HrmCompany.workLocationsActive(employee.getCompany())) history.forEach(AttendanceDTO.Response::clearSavedLocation);
         return history;
     }
 

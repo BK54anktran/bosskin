@@ -115,6 +115,9 @@ public class WorkLocationService {
         if (used > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "error.work_location.in_use|" + used);
         }
+        // Lượt chấm đã đánh dấu địa điểm này coi như chưa gán địa điểm (hiện lại toạ độ); để nguyên thì lịch sử chấm công báo 500 vì địa điểm đã xoá mềm.
+        attendanceRepo.clearCheckInLocation(id);
+        attendanceRepo.clearCheckOutLocation(id);
         repo.delete(l);
         audit.log("WORK_LOCATION_DELETE").entity("WORK_LOCATION", id)
             .summary(l.getCode() + " · " + l.getName()).save();
