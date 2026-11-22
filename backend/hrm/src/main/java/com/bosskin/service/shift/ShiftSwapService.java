@@ -1,13 +1,13 @@
 package com.bosskin.service.shift;
 
-import com.bosskin.dto.ShiftSwapDTO;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.ShiftAssignment;
-import com.bosskin.entity.ShiftSwapRequest;
+import com.bosskin.dto.shift.ShiftSwapDTO;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.entity.shift.ShiftSwapRequest;
 import com.bosskin.entity.User;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.repository.ShiftSwapRequestRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
+import com.bosskin.repository.shift.ShiftSwapRequestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -43,7 +43,7 @@ public class ShiftSwapService {
     private final EmployeeRepository employeeRepo;
     private final WorkShiftService shiftService;
     private final PeriodLockService periodLockService;
-    private final com.bosskin.repository.AttendanceRepository attendanceRepository;
+    private final com.bosskin.repository.attendance.AttendanceRepository attendanceRepository;
     private final Clock clock;
     private final ManagerApprovalService managerApproval;
     private final DeptScopeService deptScopeService;

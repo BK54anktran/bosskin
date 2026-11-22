@@ -1,7 +1,7 @@
 package com.bosskin.service.attendance;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.entity.Attendance;
+import com.bosskin.entity.attendance.Attendance;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

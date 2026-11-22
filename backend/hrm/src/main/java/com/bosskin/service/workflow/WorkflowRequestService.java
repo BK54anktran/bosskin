@@ -1,9 +1,25 @@
 package com.bosskin.service.workflow;
+import com.bosskin.entity.User;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.employee.EmployeeJobHistory;
+import com.bosskin.entity.workflow.WorkflowAction;
+import com.bosskin.entity.workflow.WorkflowApprover;
+import com.bosskin.entity.workflow.WorkflowFile;
+import com.bosskin.entity.workflow.WorkflowRequest;
+import com.bosskin.entity.workflow.WorkflowTemplate;
+import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.workflow.WorkflowActionRepository;
+import com.bosskin.repository.workflow.WorkflowApproverRepository;
+import com.bosskin.repository.workflow.WorkflowFileRepository;
+import com.bosskin.repository.workflow.WorkflowRequestRepository;
+import com.bosskin.repository.workflow.WorkflowTemplateRepository;
+
 
 import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.DocumentDTO;
-import com.bosskin.dto.WorkflowDTO;
+import com.bosskin.dto.document.DocumentDTO;
+import com.bosskin.dto.workflow.WorkflowDTO;
 import com.bosskin.entity.*;
 import com.bosskin.i18n.AppText;
 import com.bosskin.repository.*;

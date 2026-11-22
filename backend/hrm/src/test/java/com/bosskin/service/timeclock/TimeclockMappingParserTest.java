@@ -1,6 +1,6 @@
 package com.bosskin.service.timeclock;
 
-import com.bosskin.dto.TimeclockMapping;
+import com.bosskin.dto.timeclock.TimeclockMapping;
 import com.bosskin.service.timeclock.TimeclockMappingParser.Row;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.SalaryFormula;
+import com.bosskin.entity.payroll.SalaryFormula;
 import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.IntegrationTest;
 import tools.jackson.databind.ObjectMapper;

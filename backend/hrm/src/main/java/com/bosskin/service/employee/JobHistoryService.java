@@ -1,9 +1,22 @@
 package com.bosskin.service.employee;
+import com.bosskin.entity.Department;
+import com.bosskin.entity.Position;
+import com.bosskin.entity.User;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.employee.EmployeeJobHistory;
+import com.bosskin.entity.payroll.SalaryGrade;
+import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.PositionRepository;
+import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.employee.EmployeeJobHistoryRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
+
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.JobHistoryDTO;
+import com.bosskin.dto.employee.JobHistoryDTO;
 import com.bosskin.entity.*;
-import com.bosskin.entity.EmployeeJobHistory.ChangeType;
+import com.bosskin.entity.employee.EmployeeJobHistory.ChangeType;
 import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

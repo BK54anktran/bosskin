@@ -1,6 +1,6 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.KpiDTO;
+import com.bosskin.dto.kpi.KpiDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
@@ -38,7 +38,7 @@ public class KpiTargetDescriptor implements ExcelEntityDescriptor<KpiTargetDescr
     private final KpiService service;
     private final UserRepository userRepo;
     private final CompanyRepository companyRepo;
-    private final com.bosskin.repository.EmployeeRepository employeeRepo;
+    private final com.bosskin.repository.employee.EmployeeRepository employeeRepo;
 
     @Data
     public static class Row {
@@ -80,8 +80,8 @@ public class KpiTargetDescriptor implements ExcelEntityDescriptor<KpiTargetDescr
         if (!enabled(companyId) || user == null) return List.of();
         int year;
         try { year = Integer.parseInt(filters.getOrDefault("year", "").trim()); } catch (NumberFormatException e) { year = com.bosskin.core.CompanyZone.today().getYear(); }
-        Map<Long, com.bosskin.entity.Employee> emps = employeeRepo.findByCompanyId(companyId).stream()
-            .collect(Collectors.toMap(com.bosskin.entity.Employee::getId, e -> e, (a, b) -> a));
+        Map<Long, com.bosskin.entity.employee.Employee> emps = employeeRepo.findByCompanyId(companyId).stream()
+            .collect(Collectors.toMap(com.bosskin.entity.employee.Employee::getId, e -> e, (a, b) -> a));
         List<Row> out = new ArrayList<>();
         for (KpiDTO.SetResponse s : service.listSets(user)) {
             for (int m : s.getCalcMonths()) {
@@ -89,7 +89,7 @@ public class KpiTargetDescriptor implements ExcelEntityDescriptor<KpiTargetDescr
                     for (Map.Entry<String, BigDecimal> en : t.getTargets().entrySet()) {
                         Row r = new Row();
                         r.setSetCode(s.getCode());
-                        com.bosskin.entity.Employee e = emps.get(t.getEmployeeId());
+                        com.bosskin.entity.employee.Employee e = emps.get(t.getEmployeeId());
                         r.setEmpCode(e == null ? String.valueOf(t.getEmployeeId()) : e.getEmployeeCode());
                         r.setEmpName(e == null ? "" : e.getFullName());
                         r.setYear(String.valueOf(year));

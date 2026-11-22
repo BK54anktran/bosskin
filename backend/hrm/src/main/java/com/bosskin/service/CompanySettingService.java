@@ -1,6 +1,6 @@
 package com.bosskin.service;
 
-import com.bosskin.dto.CompanySettingDTO;
+import com.bosskin.dto.setting.CompanySettingDTO;
 import com.bosskin.entity.Company;
 import com.bosskin.repository.CompanyRepository;
 import lombok.RequiredArgsConstructor;
@@ -171,7 +171,7 @@ public class CompanySettingService {
 
         if (req.getApproval() != null) {
             try {
-                com.bosskin.core.HrmCompany.update(c, s -> s.setApprovalMode(com.bosskin.entity.HrmCompanySettings.ApprovalMode.valueOf(req.getApproval().getMode())));
+                com.bosskin.core.HrmCompany.update(c, s -> s.setApprovalMode(com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode.valueOf(req.getApproval().getMode())));
             } catch (IllegalArgumentException | NullPointerException ex) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.approval_mode_invalid");
             }
@@ -285,7 +285,7 @@ public class CompanySettingService {
                 .employerUnemploymentPercent(percent(com.bosskin.core.HrmCompany.of(c).getEmployerUnemploymentRate()))
                 .build())
             .approval(CompanySettingDTO.ApprovalSetting.builder()
-                .mode((com.bosskin.core.HrmCompany.of(c).getApprovalMode() != null ? com.bosskin.core.HrmCompany.of(c).getApprovalMode() : com.bosskin.entity.HrmCompanySettings.ApprovalMode.PERMISSION).name())
+                .mode((com.bosskin.core.HrmCompany.of(c).getApprovalMode() != null ? com.bosskin.core.HrmCompany.of(c).getApprovalMode() : com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode.PERMISSION).name())
                 .build())
             .contract(CompanySettingDTO.ContractSetting.builder()
                 .expiryWarningDays(com.bosskin.core.HrmCompany.of(c).getContractExpiryWarningDays())

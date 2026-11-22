@@ -3,7 +3,7 @@ package com.bosskin.service.descriptor;
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.employee.EmployeeService;

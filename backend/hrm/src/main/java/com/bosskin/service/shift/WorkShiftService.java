@@ -1,6 +1,21 @@
 package com.bosskin.service.shift;
+import com.bosskin.entity.Company;
+import com.bosskin.entity.Department;
+import com.bosskin.entity.attendance.AttendanceRequest;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.location.WorkLocation;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.entity.shift.WorkShift;
+import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRequestRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
+import com.bosskin.repository.shift.WorkShiftRepository;
 
-import com.bosskin.dto.ShiftDTO;
+
+import com.bosskin.dto.shift.ShiftDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -440,7 +455,7 @@ public class WorkShiftService {
      * ngày không có phân ca thì bỏ qua (xếp ca trước, hoặc dùng xếp ca hàng loạt kèm địa điểm).
      */
     @Transactional
-    public int bulkSetLocation(Long companyId, com.bosskin.dto.WorkLocationDTO.BulkSetLocationRequest req) {
+    public int bulkSetLocation(Long companyId, com.bosskin.dto.location.WorkLocationDTO.BulkSetLocationRequest req) {
         if (req.getEndDate().isBefore(req.getStartDate())
             || java.time.temporal.ChronoUnit.DAYS.between(req.getStartDate(), req.getEndDate()) > 92) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");

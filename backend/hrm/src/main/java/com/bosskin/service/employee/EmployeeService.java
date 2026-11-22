@@ -1,20 +1,20 @@
 package com.bosskin.service.employee;
 
-import com.bosskin.dto.EmployeeDTO;
+import com.bosskin.dto.employee.EmployeeDTO;
 import com.bosskin.dto.PageResponse;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.Position;
 import com.bosskin.entity.Role;
-import com.bosskin.entity.SalaryGrade;
+import com.bosskin.entity.payroll.SalaryGrade;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.PositionRepository;
 import com.bosskin.repository.RoleRepository;
-import com.bosskin.repository.SalaryGradeRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
 import com.bosskin.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -53,7 +53,7 @@ public class EmployeeService {
     private final EmployeeCodeService employeeCodeService;
     private final DeptScopeService deptScopeService;
     private final JobHistoryService jobHistoryService;
-    private final com.bosskin.repository.LaborContractRepository laborContractRepository;
+    private final com.bosskin.repository.contract.LaborContractRepository laborContractRepository;
     private final WorkShiftService workShiftService;
     private final DepartmentService departmentService;
     private final com.bosskin.audit.AuditService audit;

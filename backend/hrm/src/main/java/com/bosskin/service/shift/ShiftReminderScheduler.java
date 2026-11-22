@@ -1,9 +1,9 @@
 package com.bosskin.service.shift;
 
-import com.bosskin.entity.ShiftAssignment;
+import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.User;
-import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.repository.UserHrmRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
+import com.bosskin.repository.employee.UserHrmRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -27,7 +27,7 @@ public class ShiftReminderScheduler {
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final ShiftPushService shiftPushService;
     private final PushService pushService;
-    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
+    private final com.bosskin.repository.setting.HrmUserPrefsRepository prefsRepository;
     private final java.time.Clock clock;
 
     @Scheduled(fixedDelay = 60_000)
@@ -47,7 +47,7 @@ public class ShiftReminderScheduler {
             LocalDate today = LocalDate.now(zoneClock);
             LocalTime nowMinute = LocalTime.now(zoneClock).truncatedTo(ChronoUnit.MINUTES);
             if (user.getCompany() != null && !user.getCompany().hasFeature(com.bosskin.core.CompanyFeatures.SHIFT_REMINDER)) continue;
-            Integer minutesPref = prefsRepository.findById(user.getId()).map(com.bosskin.entity.HrmUserPrefs::getShiftReminderMinutes).orElse(null);
+            Integer minutesPref = prefsRepository.findById(user.getId()).map(com.bosskin.entity.setting.HrmUserPrefs::getShiftReminderMinutes).orElse(null);
             if (minutesPref == null) continue;
             int minutes = minutesPref;
             LocalTime targetShiftStart = nowMinute.plusMinutes(minutes);

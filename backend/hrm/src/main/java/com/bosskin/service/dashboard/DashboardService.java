@@ -1,23 +1,23 @@
 package com.bosskin.service.dashboard;
 
-import com.bosskin.dto.DashboardDTO;
-import com.bosskin.entity.Attendance;
-import com.bosskin.entity.AttendanceRequest;
+import com.bosskin.dto.dashboard.DashboardDTO;
+import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.entity.attendance.AttendanceRequest;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.LaborContract;
-import com.bosskin.entity.SalaryGrade;
-import com.bosskin.entity.Payroll;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.contract.LaborContract;
+import com.bosskin.entity.payroll.SalaryGrade;
+import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.entity.User;
 import java.time.LocalTime;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.AttendanceRequestRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRequestRepository;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.LaborContractRepository;
-import com.bosskin.repository.LeaveRequestRepository;
-import com.bosskin.repository.PayrollRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.contract.LaborContractRepository;
+import com.bosskin.repository.leave.LeaveRequestRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -167,11 +167,11 @@ public class DashboardService {
 
         // Shift assignments -- key: (employeeId, date) -> ShiftAssignment
         // Dung de lay ca tuong ung voi moi Attendance khi tinh trang thai
-        List<com.bosskin.entity.ShiftAssignment> shiftAssignments =
+        List<com.bosskin.entity.shift.ShiftAssignment> shiftAssignments =
             shiftAssignmentRepository.findByCompanyAndDateRange(companyId, from, to);
         // employeeId -> date -> ShiftAssignment (lay cai dau tien neu co nhieu ca)
-        Map<Long, Map<LocalDate, com.bosskin.entity.ShiftAssignment>> shiftByEmpDate = new java.util.HashMap<>();
-        for (com.bosskin.entity.ShiftAssignment sa : shiftAssignments) {
+        Map<Long, Map<LocalDate, com.bosskin.entity.shift.ShiftAssignment>> shiftByEmpDate = new java.util.HashMap<>();
+        for (com.bosskin.entity.shift.ShiftAssignment sa : shiftAssignments) {
             shiftByEmpDate
                 .computeIfAbsent(sa.getEmployee().getId(), k -> new java.util.HashMap<>())
                 .putIfAbsent(sa.getWorkDate(), sa);
@@ -182,7 +182,7 @@ public class DashboardService {
         var emptyRequests = calcSvc.resolveRequests(List.of(), null, 0);
 
         java.util.function.Function<Attendance, Attendance.Status> deriveStatus = att -> {
-            com.bosskin.entity.ShiftAssignment sa = shiftByEmpDate
+            com.bosskin.entity.shift.ShiftAssignment sa = shiftByEmpDate
                 .getOrDefault(att.getEmployee().getId(), Map.of())
                 .get(att.getDate());
             var shift = calcSvc.resolveShiftTimes(sa);

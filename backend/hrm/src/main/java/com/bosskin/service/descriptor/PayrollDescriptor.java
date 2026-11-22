@@ -1,11 +1,11 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.PayrollDTO;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.Payroll;
+import com.bosskin.dto.payroll.PayrollDTO;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.PayrollRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.payroll.PayrollExcelService;
 import com.bosskin.util.ExcelColumn;

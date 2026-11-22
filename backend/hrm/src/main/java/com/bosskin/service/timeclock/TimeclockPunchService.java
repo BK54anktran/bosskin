@@ -1,14 +1,14 @@
 package com.bosskin.service.timeclock;
 
-import com.bosskin.entity.Attendance;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.TimeclockDevice;
-import com.bosskin.entity.TimeclockPunch;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.TimeclockDeviceRepository;
-import com.bosskin.repository.TimeclockPunchRepository;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.timeclock.TimeclockDevice;
+import com.bosskin.entity.timeclock.TimeclockPunch;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
+import com.bosskin.repository.timeclock.TimeclockPunchRepository;
 import com.bosskin.service.attendance.AttendancePunchService.ShiftTarget;
 import com.bosskin.service.attendance.AttendancePunchService.Slot;
 import lombok.RequiredArgsConstructor;

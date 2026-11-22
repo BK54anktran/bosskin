@@ -1,9 +1,24 @@
 package com.bosskin.service.payroll;
+import com.bosskin.entity.User;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.entity.payroll.PieceEntry;
+import com.bosskin.entity.payroll.PiecePrice;
+import com.bosskin.entity.payroll.PieceProduct;
+import com.bosskin.entity.payroll.SalaryGrade;
+import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.payroll.FormulaVariableRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
+import com.bosskin.repository.payroll.PieceEntryRepository;
+import com.bosskin.repository.payroll.PiecePriceRepository;
+import com.bosskin.repository.payroll.PieceProductRepository;
+
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.CompanyZone;
 import com.bosskin.core.PieceCalc;
-import com.bosskin.dto.PieceDTO;
+import com.bosskin.dto.payroll.PieceDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;

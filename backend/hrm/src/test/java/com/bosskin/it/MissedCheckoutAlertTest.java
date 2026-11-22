@@ -1,6 +1,6 @@
 package com.bosskin.it;
 
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.service.attendance.ManagerAttendanceAlertScheduler;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;

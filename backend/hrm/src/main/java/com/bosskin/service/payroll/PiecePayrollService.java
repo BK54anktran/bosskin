@@ -1,11 +1,17 @@
 package com.bosskin.service.payroll;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.payroll.PieceEntry;
+import com.bosskin.entity.payroll.PiecePrice;
+import com.bosskin.entity.payroll.PieceProduct;
+import com.bosskin.entity.payroll.SalaryGrade;
+
 
 import com.bosskin.core.PayrollPeriod;
 import com.bosskin.core.PieceCalc;
 import com.bosskin.entity.*;
-import com.bosskin.repository.PieceEntryRepository;
-import com.bosskin.repository.PiecePriceRepository;
-import com.bosskin.repository.PieceProductRepository;
+import com.bosskin.repository.payroll.PieceEntryRepository;
+import com.bosskin.repository.payroll.PiecePriceRepository;
+import com.bosskin.repository.payroll.PieceProductRepository;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

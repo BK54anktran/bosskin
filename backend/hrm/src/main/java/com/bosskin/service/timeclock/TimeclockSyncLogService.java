@@ -1,9 +1,9 @@
 package com.bosskin.service.timeclock;
 
-import com.bosskin.dto.TimeclockDTO;
-import com.bosskin.entity.TimeclockSyncLog;
-import com.bosskin.repository.TimeclockDeviceRepository;
-import com.bosskin.repository.TimeclockSyncLogRepository;
+import com.bosskin.dto.timeclock.TimeclockDTO;
+import com.bosskin.entity.timeclock.TimeclockSyncLog;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
+import com.bosskin.repository.timeclock.TimeclockSyncLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

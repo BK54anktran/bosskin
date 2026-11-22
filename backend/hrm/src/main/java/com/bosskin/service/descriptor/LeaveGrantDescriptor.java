@@ -1,13 +1,13 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.LeaveGrant;
-import com.bosskin.entity.LeaveType;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.leave.LeaveGrant;
+import com.bosskin.entity.leave.LeaveType;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.LeaveGrantRepository;
-import com.bosskin.repository.LeaveTypeRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.leave.LeaveGrantRepository;
+import com.bosskin.repository.leave.LeaveTypeRepository;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
 import com.bosskin.util.ExcelEntityDescriptor;

@@ -1,10 +1,10 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.PieceDTO;
-import com.bosskin.entity.PieceProduct;
+import com.bosskin.dto.payroll.PieceDTO;
+import com.bosskin.entity.payroll.PieceProduct;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.PieceProductRepository;
+import com.bosskin.repository.payroll.PieceProductRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.payroll.PieceService;
 import com.bosskin.util.ExcelColumn;

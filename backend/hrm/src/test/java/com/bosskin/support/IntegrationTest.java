@@ -73,7 +73,7 @@ public abstract class IntegrationTest {
      */
     @org.junit.jupiter.api.BeforeEach
     void rebindStaticHolders() {
-        new com.bosskin.core.UserEmployees(testContext.getBean(com.bosskin.repository.EmployeeRepository.class));
-        new com.bosskin.core.HrmCompany(testContext.getBean(com.bosskin.repository.HrmCompanySettingsRepository.class));
+        new com.bosskin.core.UserEmployees(testContext.getBean(com.bosskin.repository.employee.EmployeeRepository.class));
+        new com.bosskin.core.HrmCompany(testContext.getBean(com.bosskin.repository.setting.HrmCompanySettingsRepository.class));
     }
 }

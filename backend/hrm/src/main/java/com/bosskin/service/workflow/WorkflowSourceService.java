@@ -1,6 +1,15 @@
 package com.bosskin.service.workflow;
+import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.PositionRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.leave.LeaveTypeRepository;
+import com.bosskin.repository.location.WorkLocationRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
+import com.bosskin.repository.shift.WorkShiftRepository;
 
-import com.bosskin.entity.Employee;
+
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.User;
 import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;

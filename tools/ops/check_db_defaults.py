@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-ENT = os.path.join(ROOT, 'backend/hrm/src/main/java/com/bosskin/entity')
+ENT = os.path.join(ROOT, 'backend/hrm/src/main/java/com/bosskin/entity/setting')
 TARGETS = [('HrmCompanySettings.java', 'companies'), ('HrmDepartmentSettings.java', 'departments'), ('HrmUserPrefs.java', 'users')]
 FIELD = re.compile(r'@Column\(name = "(\w+)"([^)]*)\)\s*private ([\w<>.]+) (\w+)(?: = ([^;]+))?;')
 

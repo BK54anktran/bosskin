@@ -2,8 +2,8 @@ package com.bosskin.hrm;
 
 import com.bosskin.core.DepartmentExtension;
 import com.bosskin.dto.DepartmentDTO;
-import com.bosskin.entity.HrmDepartmentSettings;
-import com.bosskin.repository.HrmDepartmentSettingsRepository;
+import com.bosskin.entity.setting.HrmDepartmentSettings;
+import com.bosskin.repository.setting.HrmDepartmentSettingsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;

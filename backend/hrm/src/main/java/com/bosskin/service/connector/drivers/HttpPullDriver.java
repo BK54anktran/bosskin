@@ -1,7 +1,7 @@
 package com.bosskin.service.connector.drivers;
 
 import com.bosskin.util.AppJson;
-import com.bosskin.dto.TimeclockPull;
+import com.bosskin.dto.timeclock.TimeclockPull;
 import com.bosskin.service.timeclock.TimeclockPullService;
 import com.bosskin.service.timeclock.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.ConnectorException;

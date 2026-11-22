@@ -1,6 +1,6 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,7 @@ public class AttendanceAlertService {
 
     private final UserRepository userRepository;
     private final PushService pushService;
-    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
+    private final com.bosskin.repository.setting.HrmUserPrefsRepository prefsRepository;
 
     public void lateCheckIn(Employee employee, LocalDateTime at, LocalDateTime shiftStart) {
         long minutes = Duration.between(shiftStart, at).toMinutes();

@@ -1,19 +1,19 @@
 package com.bosskin.service.dashboard;
 
-import com.bosskin.entity.Attendance;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.Position;
-import com.bosskin.entity.SalaryGrade;
+import com.bosskin.entity.payroll.SalaryGrade;
 import com.bosskin.entity.User;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.AttendanceRequestRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRequestRepository;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.LeaveRequestRepository;
-import com.bosskin.repository.PayrollRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.leave.LeaveRequestRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -45,7 +45,7 @@ import static org.mockito.Mockito.when;
 class DashboardServiceTest {
 
     @Mock private EmployeeRepository employeeRepository;
-    @Mock private com.bosskin.repository.LaborContractRepository laborContractRepository;
+    @Mock private com.bosskin.repository.contract.LaborContractRepository laborContractRepository;
     @Mock private AttendanceRepository attendanceRepository;
     @Mock private AttendanceRequestRepository attendanceRequestRepository;
     @Mock private LeaveRequestRepository leaveRequestRepository;

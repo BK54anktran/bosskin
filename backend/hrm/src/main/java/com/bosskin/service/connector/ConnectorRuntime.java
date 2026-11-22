@@ -2,11 +2,11 @@ package com.bosskin.service.connector;
 
 import com.bosskin.util.AppJson;
 import com.bosskin.core.SecretBox;
-import com.bosskin.dto.TimeclockDTO;
-import com.bosskin.dto.TimeclockMapping;
-import com.bosskin.entity.TimeclockDevice;
+import com.bosskin.dto.timeclock.TimeclockDTO;
+import com.bosskin.dto.timeclock.TimeclockMapping;
+import com.bosskin.entity.timeclock.TimeclockDevice;
 import com.bosskin.entity.User;
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.timeclock.TimeclockAdmsService;
 import com.bosskin.service.timeclock.TimeclockAdmsService.DeviceRef;
 import com.bosskin.service.timeclock.TimeclockGenericService;

@@ -1,10 +1,10 @@
 package com.bosskin.it;
 
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Payroll;
-import com.bosskin.entity.SalaryFormula;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.entity.payroll.SalaryFormula;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.Fixture;
@@ -50,7 +50,7 @@ class JobHistoryTest extends IntegrationTest {
 
     private void managerMode(Fixture.TestCompany c) {
         Company company = companyRepository.findById(c.id).orElseThrow();
-        com.bosskin.core.HrmCompany.update(company, st -> st.setApprovalMode(com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR));
+        com.bosskin.core.HrmCompany.update(company, st -> st.setApprovalMode(com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR));
         companyRepository.save(company);
     }
 

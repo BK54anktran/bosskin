@@ -1,9 +1,9 @@
 package com.bosskin.service.payroll;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.TaxPolicyDTO;
-import com.bosskin.entity.TaxPolicy;
-import com.bosskin.repository.TaxPolicyRepository;
+import com.bosskin.dto.payroll.TaxPolicyDTO;
+import com.bosskin.entity.payroll.TaxPolicy;
+import com.bosskin.repository.payroll.TaxPolicyRepository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

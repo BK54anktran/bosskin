@@ -1,13 +1,13 @@
 package com.bosskin.service.payroll;
 
 import com.bosskin.dto.StorageLinkDTO;
-import com.bosskin.entity.Payroll;
+import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.entity.User;
 import com.bosskin.print.PrintCacheService;
 import com.bosskin.print.PrintFile;
 import com.bosskin.print.PrintPage;
 import com.bosskin.print.PrintPdf;
-import com.bosskin.repository.PayrollRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;

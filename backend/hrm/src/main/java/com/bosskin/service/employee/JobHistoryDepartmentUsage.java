@@ -1,7 +1,7 @@
 package com.bosskin.service.employee;
 
 import com.bosskin.core.DepartmentUsage;
-import com.bosskin.repository.EmployeeJobHistoryRepository;
+import com.bosskin.repository.employee.EmployeeJobHistoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

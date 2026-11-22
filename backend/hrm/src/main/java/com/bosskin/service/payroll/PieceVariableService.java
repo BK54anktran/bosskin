@@ -2,9 +2,9 @@ package com.bosskin.service.payroll;
 
 import com.bosskin.core.PieceCalc;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.PieceProduct;
+import com.bosskin.entity.payroll.PieceProduct;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.PieceProductRepository;
+import com.bosskin.repository.payroll.PieceProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

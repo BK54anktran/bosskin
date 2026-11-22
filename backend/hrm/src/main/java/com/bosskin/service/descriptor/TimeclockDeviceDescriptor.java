@@ -1,13 +1,13 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.dto.TimeclockDTO;
-import com.bosskin.entity.TimeclockDevice;
+import com.bosskin.dto.timeclock.TimeclockDTO;
+import com.bosskin.entity.timeclock.TimeclockDevice;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.dto.TimeclockMapping;
-import com.bosskin.dto.TimeclockPull;
+import com.bosskin.dto.timeclock.TimeclockMapping;
+import com.bosskin.dto.timeclock.TimeclockPull;
 import com.bosskin.entity.User;
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.timeclock.TimeclockConfigIo;
 import com.bosskin.service.timeclock.TimeclockGenericService;

@@ -33,11 +33,11 @@ public class ContractPdfService {
         return cache.pdfLink(companyId, "contract", page(companyId, c), name(c));
     }
 
-    private PrintPage page(Long companyId, com.bosskin.dto.ContractDTO.Response c) {
+    private PrintPage page(Long companyId, com.bosskin.dto.contract.ContractDTO.Response c) {
         var company = companyRepository.findById(companyId).orElse(null);
         return printer.page(c, LocaleContextHolder.getLocale(), company == null ? null : company.getName(),
             company == null ? null : company.getCurrencyCode());
     }
 
-    private static String name(com.bosskin.dto.ContractDTO.Response c) { return "hop-dong-" + c.getContractNo(); }
+    private static String name(com.bosskin.dto.contract.ContractDTO.Response c) { return "hop-dong-" + c.getContractNo(); }
 }

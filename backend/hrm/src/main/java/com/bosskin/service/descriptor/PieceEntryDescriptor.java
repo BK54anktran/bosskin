@@ -1,7 +1,7 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyZone;
-import com.bosskin.dto.PieceDTO;
+import com.bosskin.dto.payroll.PieceDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;

@@ -1,15 +1,15 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.dto.AttendanceDTO;
-import com.bosskin.entity.Attendance;
+import com.bosskin.dto.attendance.AttendanceDTO;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.ExcelHistory.HistoryType;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.entity.ShiftAssignment;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
 import com.bosskin.util.ImportCommand;
@@ -53,7 +53,7 @@ public class AttendanceTimesheetExporter {
             Long companyId, Long userId,
             String employeeName, String employeeCode,
             LocalDate from, LocalDate to,
-            List<com.bosskin.dto.AttendanceDTO.TimesheetRow> rows,
+            List<com.bosskin.dto.attendance.AttendanceDTO.TimesheetRow> rows,
             boolean dayNightMode, boolean otEnabled,
             java.util.Locale locale) {
 
@@ -151,7 +151,7 @@ public class AttendanceTimesheetExporter {
             if (cols.size() > 1) sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(1, 1, 0, cols.size() - 1));
 
             int rowIdx = 2;
-            for (com.bosskin.dto.AttendanceDTO.TimesheetRow r : rows) {
+            for (com.bosskin.dto.attendance.AttendanceDTO.TimesheetRow r : rows) {
                 boolean weekend = r.isWeekend();
                 CellStyle cs = weekend ? wCellStyle : cellStyle;
                 Row row = sheet.createRow(rowIdx++);
@@ -234,7 +234,7 @@ public class AttendanceTimesheetExporter {
     public ResponseEntity<byte[]> exportDayView(
             Long companyId, Long userId,
             LocalDate date,
-            List<com.bosskin.dto.AttendanceDTO.DayViewRow> dayRows,
+            List<com.bosskin.dto.attendance.AttendanceDTO.DayViewRow> dayRows,
             boolean dayNightMode, boolean otEnabled,
             java.util.Locale locale) {
 
@@ -318,7 +318,7 @@ public class AttendanceTimesheetExporter {
             // Data rows — group by employee, mỗi slot 1 dòng, merge cột NV nếu nhiều slot
             int rowIdx = 2;
             // group theo employeeId giữ thứ tự
-            java.util.LinkedHashMap<Long, List<com.bosskin.dto.AttendanceDTO.DayViewRow>> byEmp = new java.util.LinkedHashMap<>();
+            java.util.LinkedHashMap<Long, List<com.bosskin.dto.attendance.AttendanceDTO.DayViewRow>> byEmp = new java.util.LinkedHashMap<>();
             for (var r : dayRows) byEmp.computeIfAbsent(r.getEmployeeId(), k -> new ArrayList<>()).add(r);
 
             for (var entry : byEmp.entrySet()) {

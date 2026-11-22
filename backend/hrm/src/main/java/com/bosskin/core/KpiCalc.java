@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.dto.KpiDTO;
+import com.bosskin.dto.kpi.KpiDTO;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

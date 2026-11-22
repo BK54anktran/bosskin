@@ -1,6 +1,6 @@
 package com.bosskin.service.contract;
 
-import com.bosskin.dto.ContractDTO;
+import com.bosskin.dto.contract.ContractDTO;
 import com.bosskin.i18n.AppText;
 import com.bosskin.print.PrintFormat;
 import com.bosskin.print.PrintPage;

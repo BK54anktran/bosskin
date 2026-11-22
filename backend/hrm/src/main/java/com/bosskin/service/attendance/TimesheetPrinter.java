@@ -1,6 +1,6 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.dto.AttendanceDTO.TimesheetRow;
+import com.bosskin.dto.attendance.AttendanceDTO.TimesheetRow;
 import com.bosskin.i18n.AppText;
 import com.bosskin.print.PrintFormat;
 import com.bosskin.print.PrintPage;
