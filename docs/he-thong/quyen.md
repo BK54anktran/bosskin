@@ -15,7 +15,7 @@
 | `ATTENDANCE_REQUEST_APPROVE` | Duyệt yêu cầu chấm công | `ATTENDANCE_VIEW` | 8 | attendance_requests_screen, audit_log_screen, nav_access, permission_labels |
 | `ATTENDANCE_APPROVE` | Duyệt / bỏ duyệt bảng công | `ATTENDANCE_VIEW` | 5 | attendance_screen, attendance_shared, audit_log_screen, permission_labels |
 | `ATTENDANCE_PERIOD_LOCK` | Khoá / mở lại kỳ công | `ATTENDANCE_VIEW` | 2 | attendance_screen, permission_labels |
-| `ATTENDANCE_NOTE_HANDLE` | Xử lý ghi chú chấm công | `ATTENDANCE_VIEW` | 2 |  |
+| `ATTENDANCE_NOTE_HANDLE` | Xử lý ghi chú chấm công | `ATTENDANCE_VIEW` | 2 | attendance_notes_tab, permission_labels |
 
 ## AUDIT
 
@@ -117,8 +117,8 @@
 
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
-| `PAYROLL_VIEW` | Xem bảng lương |  | 30 | employee_form_screen, employee_screen, nav_access, payroll_screen, payroll_scree |
-| `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 18 | employee_screen_cards, payroll_screen, permission_labels, salary_formula_tab, sa |
+| `PAYROLL_VIEW` | Xem bảng lương |  | 32 | employee_form_screen, employee_screen, nav_access, payroll_screen, payroll_scree |
+| `PAYROLL_CREATE` | Tạo bảng lương | `PAYROLL_VIEW` | 20 | employee_screen_cards, payroll_screen, permission_labels, salary_formula_tab, sa |
 | `PAYROLL_APPROVE` | Phê duyệt bảng lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 | `PAYROLL_PAY` | Đánh dấu đã thanh toán lương | `PAYROLL_VIEW` | 1 | audit_log_screen, payroll_screen, permission_labels |
 

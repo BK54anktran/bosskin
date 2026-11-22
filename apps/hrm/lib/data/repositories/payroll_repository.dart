@@ -137,6 +137,23 @@ class PayrollRepository {
     await _api.delete('/payrolls/$id');
   }
 
+  /// V102: thêm nhanh một khoản vào đúng phiếu lương nháp này (group: INCOME | ALLOWANCE | DEDUCTION).
+  Future<Payroll> addManualItem(int id, {required String group, required String name, required String label, required double amount}) {
+    return _api.post(
+      '/payrolls/$id/manual-items',
+      (data) => Payroll.fromJson(data as Map<String, dynamic>),
+      {'group': group, 'name': name, 'label': label, 'amount': amount},
+    );
+  }
+
+  /// V102: bỏ một khoản thêm nhanh khỏi phiếu nháp.
+  Future<Payroll> removeManualItem(int id, String name) {
+    return _api.deleteWith(
+      '/payrolls/$id/manual-items/${Uri.encodeComponent(name)}',
+      (data) => Payroll.fromJson(data as Map<String, dynamic>),
+    );
+  }
+
   Future<Payroll> recalculate(int id, {int? formulaId}) async {
     return _api.post(
       '/payrolls/$id/recalculate',

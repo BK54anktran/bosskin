@@ -3348,6 +3348,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permDescExcelImport => 'Import combined Excel';
 
   @override
+  String get payQuickAddItem => 'Quick add item';
+
+  @override
+  String get payManualItemAmount => 'Amount';
+
+  @override
+  String get auditActPayrollManualItemAdd => 'Quick add item to payslip';
+
+  @override
+  String get auditActPayrollManualItemRemove =>
+      'Remove quick item from payslip';
+
+  @override
   String payAddItemTitle(String item) {
     return 'Add $item';
   }

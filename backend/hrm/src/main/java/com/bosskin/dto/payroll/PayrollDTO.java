@@ -43,6 +43,8 @@ public class PayrollDTO {
         private BigDecimal otherDeductions;
         private Map<String, Payroll.DeductionEntry> customDeductions;
         private Map<String, Payroll.DeductionEntry> incomeEntries;
+        /** V102: khoản thêm nhanh của riêng phiếu này (tên → nhóm, nhãn, số tiền). */
+        private Map<String, Payroll.ManualItem> manualItems;
         private Map<String, Payroll.DeductionEntry> displayEntries;
         private Map<String, Payroll.DeductionEntry> allowanceEntries;
         private BigDecimal netSalary;
@@ -103,6 +105,7 @@ public class PayrollDTO {
                     .otherDeductions(p.getOtherDeductions())
                     .customDeductions(p.getCustomDeductions() != null ? p.getCustomDeductions() : Map.of())
                     .incomeEntries(p.getIncomeEntries() != null ? p.getIncomeEntries() : Map.of())
+                    .manualItems(p.getManualItems() != null ? p.getManualItems() : Map.of())
                     .displayEntries(p.getDisplayEntries() != null ? p.getDisplayEntries() : Map.of())
                     .allowanceEntries(p.getAllowanceEntries() != null ? p.getAllowanceEntries() : Map.of())
                     .netSalary(p.getNetSalary())
@@ -133,6 +136,15 @@ public class PayrollDTO {
                     .paidById(p.getPaidById())
                     .build();
         }
+    }
+
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class ManualItemRequest {
+        /** INCOME | ALLOWANCE | DEDUCTION */
+        private String group;
+        private String name;
+        private String label;
+        private BigDecimal amount;
     }
 
     @Getter @Setter @NoArgsConstructor @AllArgsConstructor

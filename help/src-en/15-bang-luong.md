@@ -31,6 +31,8 @@ Custom variables (attendance bonus, coefficients, etc.) used in formulas. There 
 | `DAY_HOURS`, `NIGHT_HOURS`, `DAY_OT`, `NIGHT_OT`, `TOTAL_OT_HOURS` | Day / night shift hours, overtime hours |
 | `CONTRACT_SALARY`, `ALLOWANCE_<code>` | Salary and allowances under the contract / appendix in effect during the period |
 | `INSURANCE_BASE`, `SOCIAL_INS`, `HEALTH_INS`, `UNEMPLOYMENT_INS`, `TOTAL_INSURANCE` | Insurance salary (with floor / cap applied) and each insurance contribution paid by the employee |
+| `TOTAL_INCOME`, `TOTAL_ALLOWANCE` | Sum of the lines in the **Income** / **Allowance** groups of the pay formula (including quick items added on the payslip) — use in the GROSS formula, e.g. `… + TOTAL_INCOME + TOTAL_ALLOWANCE` |
+| `TOTAL_DEDUCTION_ITEMS` | Sum of the lines in the **Deduction items** group (including quick items) — NET formula only, e.g. `GROSS - TOTAL_INSURANCE - PIT - TOTAL_DEDUCTION_ITEMS` |
 | `PIT` | Personal income tax (PIT) calculated under the current tax table |
 | `BONUS`, `ALLOWANCE_MANUAL`, `OTHER_DEDUCTIONS` | Bonus, allowance and other deductions entered by hand on the draft payroll |
 
@@ -78,7 +80,9 @@ The monthly payslip list shows base salary, gross pay, net pay, days worked and 
 
 ![September payroll](img:payroll-list)
 
-- **View details** — every line item. A draft payslip can have bonuses / deductions entered manually and then be **recalculated**.
+- **Click a payslip** to see every line item. A draft payslip can have bonuses / deductions entered manually and then be **recalculated**.
+- **Three-dot menu** at the top right of a draft payslip: **Quick add item**, **Edit**, **Recalculate by formula**, **Delete**. Only the **Approve** button stays at the bottom.
+- **Quick add item:** choose the group (Income / Allowance / Deduction), enter the variable name, display name and amount — it applies to **that payslip only** (the formula and other payslips are unchanged), is kept when you recalculate and is added to the matching total variable. How the total variables are used in the formula is up to you; if you do not use them the item only shows on the payslip. Items can be added or removed only while the payslip is still a **Draft**.
 - Select several payslips (checkbox on the right) to **approve** or **mark as paid** in bulk.
 - **Export payslips** to Excel (includes the employer insurance contribution and total cost columns).
 - **Download PDF** in the payslip details: downloads that person's payslip as a PDF (shown only when the company has the PDF download feature on).

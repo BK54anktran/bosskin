@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 494 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+65 controller, 496 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -55,7 +55,7 @@
 | [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
 | [SetupController](#setupcontroller) | `/api/v1/setup` | 2 |
 | [FormulaVariableController](#formulavariablecontroller) | `/api/v1/formula-variables` | 9 |
-| [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 16 |
+| [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 18 |
 | [PieceController](#piececontroller) | `/api/v1/piece` | 14 |
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
 | [SalaryGradeBandController](#salarygradebandcontroller) | `/` | 2 |
@@ -777,6 +777,8 @@
 | POST | `/api/v1/payrolls/{id}/approve` | PAYROLL_APPROVE, PAYROLL_VIEW | `approve` |
 | POST | `/api/v1/payrolls/{id}/pay` | PAYROLL_PAY, PAYROLL_VIEW | `markAsPaid` |
 | DELETE | `/api/v1/payrolls/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `delete` |
+| POST | `/api/v1/payrolls/{id}/manual-items` | PAYROLL_CREATE, PAYROLL_VIEW | `addManualItem` |
+| DELETE | `/api/v1/payrolls/{id}/manual-items/{name}` | PAYROLL_CREATE, PAYROLL_VIEW | `removeManualItem` |
 | POST | `/api/v1/payrolls/{id}/recalculate` | PAYROLL_CREATE, PAYROLL_VIEW | `recalculate` |
 | GET | `/api/v1/payrolls/by-employee/{employeeId}` | PAYROLL_VIEW | `getByEmployee` |
 | GET | `/api/v1/payrolls/self` | ATTENDANCE_SELF | `getSelf` |

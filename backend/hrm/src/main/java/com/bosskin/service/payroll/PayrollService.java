@@ -172,8 +172,17 @@ public class PayrollService {
     }
 
     /** Khoản chỉnh tay trên bảng lương nháp: phụ cấp, thưởng cộng vào GROSS; khấu trừ khác trừ sau NET. */
-    public record ManualAdjustments(BigDecimal allowance, BigDecimal bonus, BigDecimal otherDeductions) {
+    public record ManualAdjustments(BigDecimal allowance, BigDecimal bonus, BigDecimal otherDeductions,
+                                    Map<String, Payroll.ManualItem> items) {
+        public ManualAdjustments(BigDecimal allowance, BigDecimal bonus, BigDecimal otherDeductions) {
+            this(allowance, bonus, otherDeductions, Map.of());
+        }
         static final ManualAdjustments NONE = new ManualAdjustments(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+        Map<String, Payroll.ManualItem> itemsOrEmpty() { return items != null ? items : Map.of(); }
+        java.util.List<Map.Entry<String, Payroll.ManualItem>> itemsOf(String group) {
+            return itemsOrEmpty().entrySet().stream().filter(e -> group.equals(e.getValue().getGroup()))
+                .sorted(java.util.Comparator.comparingInt(e -> e.getValue().getSortOrder())).toList();
+        }
         BigDecimal allowanceOrZero()       { return allowance != null ? allowance : BigDecimal.ZERO; }
         BigDecimal bonusOrZero()           { return bonus != null ? bonus : BigDecimal.ZERO; }
         BigDecimal otherDeductionsOrZero() { return otherDeductions != null ? otherDeductions : BigDecimal.ZERO; }
@@ -320,6 +329,21 @@ public class PayrollService {
         sortedByOrder(formula.getAllowanceVars()).forEach((k, v) -> {
             if (v != null && v.getExpression() != null) allCustomExprs.put(k, v.getExpression());
         });
+        // V102: khoản thêm nhanh của riêng phiếu này — tên không được trùng biến nào của công thức / hệ thống / Global
+        for (var item : manual.itemsOrEmpty().entrySet()) {
+            String k = item.getKey();
+            if (FormulaEngine.ALLOWED_VARIABLES.contains(k) || allCustomExprs.containsKey(k)
+                || (formula.getIncomeVars() != null && formula.getIncomeVars().containsKey(k))
+                || (formula.getAllowanceVars() != null && formula.getAllowanceVars().containsKey(k))
+                || (formula.getDeductionVars() != null && formula.getDeductionVars().containsKey(k))
+                || (formula.getDisplayVars() != null && formula.getDisplayVars().containsKey(k))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.manual_item_name_conflict|" + k);
+            }
+            vars.put(k, item.getValue().getAmount() != null ? item.getValue().getAmount() : BigDecimal.ZERO);
+        }
+        // Tổng thu nhập / trợ cấp: biểu thức cộng các dòng của mục (+ khoản thêm nhanh) → được xếp thứ tự phụ thuộc như biến tuỳ chỉnh khác
+        allCustomExprs.put(FormulaEngine.TOTAL_INCOME, sumExpression(sortedByOrder(formula.getIncomeVars()), manual.itemsOf("INCOME")));
+        allCustomExprs.put(FormulaEngine.TOTAL_ALLOWANCE, sumExpression(sortedByOrder(formula.getAllowanceVars()), manual.itemsOf("ALLOWANCE")));
         // L2: chỉ tính các biến tuỳ chỉnh/global thực sự được dùng — một biến global lỗi mà không
         // công thức nào dùng không còn làm hỏng lương mọi người.
         java.util.Set<String> roots = new java.util.HashSet<>(IMPLICIT_SYSTEM_VARS);
@@ -384,8 +408,13 @@ public class PayrollService {
             vars = formulaEngine.resolveCustomVars(usedCustomExprs, vars);
 
             evaluateVarGroup(sortedByOrder(formula.getDeductionVars()), vars, customDeductions);
+            addManualEntries(manual.itemsOf("DEDUCTION"), customDeductions);
+            vars.put(FormulaEngine.TOTAL_DEDUCTION_ITEMS, customDeductions.values().stream()
+                .map(Payroll.DeductionEntry::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add));
             evaluateVarGroup(sortedByOrder(formula.getIncomeVars()),    vars, incomeEntries);
+            addManualEntries(manual.itemsOf("INCOME"), incomeEntries);
             evaluateVarGroup(sortedByOrder(formula.getAllowanceVars()), vars, allowanceEntries);
+            addManualEntries(manual.itemsOf("ALLOWANCE"), allowanceEntries);
             evaluateDisplayGroup(sortedByOrder(formula.getDisplayVars()), vars, displayEntries);
 
             netSalary = labeled("NET", formula.getExpressionNet(), vars)
@@ -468,7 +497,7 @@ public class PayrollService {
             custom ? new PayrollPeriod(payroll.getPeriodFrom(), payroll.getPeriodTo()) : null,
             payroll.getYear(), payroll.getMonth(), custom ? Payroll.PeriodType.CUSTOM : Payroll.PeriodType.MONTHLY,
             inline != null ? null : formulaId, inline,
-            new ManualAdjustments(payroll.getAllowance(), payroll.getBonus(), payroll.getOtherDeductions()));
+            new ManualAdjustments(payroll.getAllowance(), payroll.getBonus(), payroll.getOtherDeductions(), payroll.getManualItems()));
         copyComputed(fresh, payroll);
         return payrollRepository.save(payroll);
     }
@@ -528,6 +557,61 @@ public class PayrollService {
         dst.setAllowance(src.getAllowance());
         dst.setBonus(src.getBonus());
         dst.setOtherDeductions(src.getOtherDeductions());
+    }
+
+    private static final java.util.Set<String> MANUAL_ITEM_GROUPS = java.util.Set.of("INCOME", "ALLOWANCE", "DEDUCTION");
+    private static final java.util.regex.Pattern MANUAL_ITEM_NAME = java.util.regex.Pattern.compile("^[A-Z][A-Z0-9_]{0,49}$");
+
+    /**
+     * V102: thêm (hoặc ghi đè cùng tên) một khoản vào phiếu lương NHÁP rồi tính lại. Chỉ áp cho phiếu này; khoản được cộng vào
+     * TOTAL_INCOME / TOTAL_ALLOWANCE / TOTAL_DEDUCTION_ITEMS theo mục, còn dùng các biến tổng ra sao do công thức quyết định.
+     */
+    @Transactional
+    public Payroll addManualItem(Long payrollId, String group, String name, String label, BigDecimal amount) {
+        Payroll payroll = getOrThrow(payrollId);
+        requireDraft(payroll);
+        String g = group == null ? "" : group.trim().toUpperCase();
+        if (!MANUAL_ITEM_GROUPS.contains(g)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.manual_item_group_invalid");
+        }
+        String key = name == null ? "" : name.trim().toUpperCase();
+        if (!MANUAL_ITEM_NAME.matcher(key).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.manual_item_name_invalid");
+        }
+        if (amount == null || amount.signum() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.negative_adjustment");
+        }
+        String text = label == null || label.isBlank() ? key : label.trim();
+        if (text.length() > 100) text = text.substring(0, 100);
+        Map<String, Payroll.ManualItem> items = new java.util.LinkedHashMap<>(
+            payroll.getManualItems() != null ? payroll.getManualItems() : Map.of());
+        Payroll.ManualItem old = items.get(key);
+        if (old == null && items.size() >= 50) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.manual_item_too_many");
+        }
+        int order = old != null ? old.getSortOrder()
+            : items.values().stream().mapToInt(Payroll.ManualItem::getSortOrder).max().orElse(-1) + 1;
+        items.put(key, new Payroll.ManualItem(g, text, amount.setScale(2, RoundingMode.HALF_UP), order));
+        payroll.setManualItems(items);
+        return recalculateInPlace(payroll, null);
+    }
+
+    /** V102: bỏ một khoản thêm nhanh khỏi phiếu nháp rồi tính lại (không có khoản đó thì bỏ qua). */
+    @Transactional
+    public Payroll removeManualItem(Long payrollId, String name) {
+        Payroll payroll = getOrThrow(payrollId);
+        requireDraft(payroll);
+        Map<String, Payroll.ManualItem> items = new java.util.LinkedHashMap<>(
+            payroll.getManualItems() != null ? payroll.getManualItems() : Map.of());
+        if (items.remove(name == null ? "" : name.trim().toUpperCase()) == null) return payroll;
+        payroll.setManualItems(items);
+        return recalculateInPlace(payroll, null);
+    }
+
+    private static void requireDraft(Payroll payroll) {
+        if (payroll.getStatus() != Payroll.Status.DRAFT) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.payroll.edit_non_draft");
+        }
     }
 
     @Transactional
@@ -609,6 +693,29 @@ public class PayrollService {
             .collect(java.util.stream.Collectors.toMap(
                 Map.Entry::getKey, Map.Entry::getValue,
                 (a, b) -> a, java.util.LinkedHashMap::new));
+    }
+
+    /** Biểu thức tổng các dòng của một mục ("(A + B + C)"; mục rỗng = 0). */
+    private static String sumExpression(Map<String, SalaryFormula.DeductionVar> group,
+                                        java.util.List<Map.Entry<String, Payroll.ManualItem>> manualItems) {
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        if (group != null) group.entrySet().stream()
+            .filter(e -> e.getValue() != null && e.getValue().getExpression() != null)
+            .forEach(e -> keys.add(e.getKey()));
+        manualItems.forEach(e -> keys.add(e.getKey()));
+        String joined = String.join(" + ", keys);
+        return joined.isEmpty() ? "0" : "(" + joined + ")";
+    }
+
+    /** V102: đưa khoản thêm nhanh vào danh sách dòng của phiếu (sau các dòng của công thức). */
+    private static void addManualEntries(java.util.List<Map.Entry<String, Payroll.ManualItem>> items,
+                                         Map<String, Payroll.DeductionEntry> target) {
+        int order = target.values().stream().mapToInt(Payroll.DeductionEntry::getSortOrder).max().orElse(-1) + 1;
+        for (var e : items) {
+            BigDecimal amount = (e.getValue().getAmount() != null ? e.getValue().getAmount() : BigDecimal.ZERO)
+                .setScale(2, RoundingMode.HALF_UP);
+            target.put(e.getKey(), new Payroll.DeductionEntry(e.getValue().getLabel(), amount, order++));
+        }
     }
 
     private void evaluateVarGroup(
