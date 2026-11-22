@@ -37,7 +37,6 @@ import com.bosskin.service.WorkCalendarService;
 /** Dựng các biến hệ thống đưa vào công thức lương (hợp đồng, thuế / bảo hiểm, khung giờ). Không tính lương: việc tính vẫn ở PayrollService.computePayroll + FormulaEngine. */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class PayrollVariableBuilder {
 
     private final com.bosskin.repository.AttendanceApproveLeaveRepository approveLeaveRepository;

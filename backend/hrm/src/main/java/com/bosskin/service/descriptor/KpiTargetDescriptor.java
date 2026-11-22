@@ -5,7 +5,6 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.kpi.KpiService;
-import com.bosskin.service.kpi.KpiImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;
@@ -37,7 +36,6 @@ import java.util.stream.Collectors;
 public class KpiTargetDescriptor implements ExcelEntityDescriptor<KpiTargetDescriptor.Row> {
 
     private final KpiService service;
-    private final KpiImportService imports;
     private final UserRepository userRepo;
     private final CompanyRepository companyRepo;
     private final com.bosskin.repository.EmployeeRepository employeeRepo;
@@ -136,7 +134,7 @@ public class KpiTargetDescriptor implements ExcelEntityDescriptor<KpiTargetDescr
                     if (!d.getTarget().trim().equals("-")) target = new BigDecimal(d.getTarget().trim());
                 }
             } catch (NumberFormatException e) { results.add(SheetImportResult.RowResult.error(n, "error.kpi.period_invalid")); continue; }
-            results.add(result(n, imports.importTarget(user, d.getSetCode(), d.getEmpCode(), year, month, d.getIndicator(), target, dryRun)));
+            results.add(result(n, service.importTarget(user, d.getSetCode(), d.getEmpCode(), year, month, d.getIndicator(), target, dryRun)));
         }
         return results;
     }
@@ -147,7 +145,7 @@ public class KpiTargetDescriptor implements ExcelEntityDescriptor<KpiTargetDescr
         return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.kpiActive(c)).orElse(false);
     }
 
-    private static SheetImportResult.RowResult result(int n, KpiImportService.RowOutcome o) {
+    private static SheetImportResult.RowResult result(int n, KpiService.RowOutcome o) {
         if (o.error() != null) return SheetImportResult.RowResult.error(n, o.error());
         if (o.skipped()) return SheetImportResult.RowResult.skip(n);
         if (o.diff() == null) return SheetImportResult.RowResult.ok(n);
