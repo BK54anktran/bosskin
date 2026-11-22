@@ -122,6 +122,7 @@ Future<void> showPunchDetail(
                       options: MapOptions(initialCenter: point!, initialZoom: 17),
                       children: [
                         appTileLayer(),
+                        appMapAttribution(),
                         MarkerLayer(markers: [
                           Marker(
                             point: point,

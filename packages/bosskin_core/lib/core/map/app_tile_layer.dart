@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cancellable_tile_provider/flutter_map_cancellable_tile_provider.dart';
 
@@ -22,3 +23,9 @@ TileLayer appTileLayer() {
     ),
   );
 }
+
+/// Dòng ghi nguồn dữ liệu bản đồ (giấy phép ODbL của OpenStreetMap bắt buộc). Đặt cuối `children` của mọi `FlutterMap`.
+Widget appMapAttribution({Alignment alignment = Alignment.bottomRight}) => SimpleAttributionWidget(
+      alignment: alignment,
+      source: Text('© OpenStreetMap contributors', style: TextStyle(fontSize: 11)),
+    );
