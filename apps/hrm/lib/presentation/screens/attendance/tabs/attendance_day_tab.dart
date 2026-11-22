@@ -1266,7 +1266,8 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
                 icon: const Icon(Icons.delete_outline, color: AppTheme.error),
                 tooltip: s.delete, onPressed: () => _confirmDelete(slot))),
           ],
-          if (_canApprove) ...[
+          // Chỉ hiện khi có ca hoặc có giờ check-in / check-out (không xét thứ trong tuần); không có cả hai thì không có gì để duyệt
+          if (_canApprove && _hasAnythingToApprove(slot)) ...[
             const SizedBox(width: 2),
             SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 16,
                 icon: const Icon(Icons.check_circle_outline, color: AppTheme.secondary),
@@ -1344,6 +1345,11 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     return onTap == null ? child : Material(color: Colors.transparent,
         child: InkWell(onTap: onTap, child: child));
   }
+
+  /// Dòng có gì để duyệt: có phân ca, hoặc có giờ check-in / check-out (kể cả giờ sửa tay).
+  bool _hasAnythingToApprove(DayViewRow slot) =>
+      slot.shiftAssignmentId != null || slot.checkIn != null || slot.checkOut != null ||
+      slot.checkInRaw != null || slot.checkOutRaw != null;
 
   Future<void> _approveAttendance(DayViewRow slot) async {
     final s = AppLocalizations.of(context);
