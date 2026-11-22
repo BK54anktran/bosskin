@@ -57,7 +57,7 @@ class _MonthNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Row(children: [
           ViewRangeDropdown<_ViewRangeMode>(
             value: mode,

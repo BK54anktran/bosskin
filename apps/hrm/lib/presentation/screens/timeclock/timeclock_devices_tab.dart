@@ -106,7 +106,7 @@ class _TimeclockDevicesTabState extends State<TimeclockDevicesTab> {
     final s = AppLocalizations.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           PermissionGuard(
             permission: 'TIMECLOCK_MANAGE',
@@ -126,7 +126,7 @@ class _TimeclockDevicesTabState extends State<TimeclockDevicesTab> {
                 : _items.isEmpty
                     ? EmptyState(icon: Icons.sensors, message: s.timeclockDevicesEmpty)
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         itemCount: _items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (_, i) => _DeviceCard(

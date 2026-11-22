@@ -585,7 +585,7 @@ class _StorageFilesScreenState extends State<StorageFilesScreen> {
   Widget _fileList(AppLocalizations s, {bool compact = false}) {
     return Column(children: [
       Padding(
-        padding: EdgeInsets.fromLTRB(compact ? 8 : 16, compact ? 8 : 12, compact ? 8 : 16, compact ? 4 : 8),
+        padding: EdgeInsets.fromLTRB(compact ? 8 : 16, compact ? 8 : 12, compact ? 8 : 16, 12),
         child: Row(children: [
           if (compact) IconButton(tooltip: s.storageFilesFolders, icon: const Icon(Icons.folder_outlined), onPressed: () => _openTreeSheet(s)),
           Expanded(

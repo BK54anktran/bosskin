@@ -328,7 +328,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                 )),
               ]),
               if (!_isEdit) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: FormSpacing.field),
                 _row([
                   _field(TextFormField(
                     controller: _password,
@@ -476,7 +476,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                 decoration: InputDecoration(labelText: s.address),
                 maxLines: 2,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FormSpacing.field),
               _row([
                 _field(TextFormField(
                   controller: _idCard,
@@ -513,7 +513,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                   decoration: InputDecoration(labelText: s.empSocialInsuranceNo, counterText: ''),
                 )),
               ]),
-              const SizedBox(height: 12),
+              const SizedBox(height: FormSpacing.field),
               _row([
                 _field(TextFormField(
                   controller: _healthInsurancePlace,
@@ -553,7 +553,7 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
                   ),
                 if ((AuthService.instance.currentUser?.hasFeature('ATT_GEOFENCE') ?? true) &&
                     (AuthService.instance.currentUser?.hasFeature('ATT_DEVICE') ?? true))
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                 if (AuthService.instance.currentUser?.hasFeature('ATT_DEVICE') ?? true)
                   _DeviceBindingTile(employee: widget.employee!),
               ]),
@@ -578,14 +578,14 @@ class _EmployeeFormScreenState extends State<EmployeeFormScreen> {
 
   // Điện thoại (< 600px): mỗi ô một hàng, không chia cột để ô không bị bóp hẹp.
   Widget _row(List<Widget> children) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.only(bottom: FormSpacing.field),
         child: LayoutBuilder(builder: (ctx, c) {
           if (c.maxWidth < 600 && children.length > 1) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 12),
+                  if (i > 0) const SizedBox(height: FormSpacing.field),
                   children[i],
                 ],
               ],

@@ -25,6 +25,7 @@ import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
 import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 part 'roles_screen_roles_tab.dart';
 part 'roles_screen_users_tab.dart';

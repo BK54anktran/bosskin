@@ -145,7 +145,7 @@ class _WorkflowRequestsScreenState extends State<WorkflowRequestsScreen> {
     final data = _data;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: LayoutBuilder(builder: (context, c) {
           final search = SearchTextField(
             controller: _searchCtrl,
