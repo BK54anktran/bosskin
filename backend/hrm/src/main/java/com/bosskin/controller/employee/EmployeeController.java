@@ -3,7 +3,7 @@ package com.bosskin.controller.employee;
 import com.bosskin.dto.employee.EmployeeDTO;
 import com.bosskin.dto.PageResponse;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.employee.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

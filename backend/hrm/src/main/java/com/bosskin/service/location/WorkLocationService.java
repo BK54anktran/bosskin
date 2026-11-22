@@ -2,9 +2,9 @@ package com.bosskin.service.location;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.location.WorkLocationDTO;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.location.WorkLocation;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.location.WorkLocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,7 +33,7 @@ public class WorkLocationService {
     private final AuditService audit;
 
     /** Công ty đang bật chức năng (cài đặt công ty + tính năng do system admin cấp); trả mã công ty của người dùng. */
-    public Long requireEnabled(com.bosskin.entity.User user) {
+    public Long requireEnabled(com.bosskin.entity.account.User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
         boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::workLocationsActive).orElse(false);
@@ -42,7 +42,7 @@ public class WorkLocationService {
     }
 
     /** Công ty còn bật "gắn địa điểm vào ca" (gán địa điểm khi xếp ca) — không cần bật quản lý địa điểm. */
-    public Long requireShiftEnabled(com.bosskin.entity.User user) {
+    public Long requireShiftEnabled(com.bosskin.entity.account.User user) {
         if (user == null || user.getCompany() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         Long companyId = user.getCompany().getId();
         boolean enabled = companyRepo.findById(companyId).map(com.bosskin.core.HrmCompany::shiftLocationActive).orElse(false);

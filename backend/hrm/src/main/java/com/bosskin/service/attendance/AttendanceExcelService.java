@@ -2,11 +2,11 @@ package com.bosskin.service.attendance;
 
 import com.bosskin.dto.attendance.AttendanceDTO;
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.ExcelHistory.HistoryType;
+import com.bosskin.entity.excel.ExcelHistory.HistoryType;
 import com.bosskin.repository.attendance.AttendanceRepository;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;
@@ -38,9 +38,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.Arrays;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.employee.EmployeeScopeGuard;
-import com.bosskin.service.UniversalExcelService;
+import com.bosskin.service.excel.UniversalExcelService;
 
 @Service
 @RequiredArgsConstructor
@@ -51,7 +51,7 @@ public class AttendanceExcelService {
     private final EmployeeRepository employeeRepo;
     private final DepartmentRepository deptRepo;
     private final DeptScopeService deptScopeService;
-    private final com.bosskin.repository.UserRepository userRepo;
+    private final com.bosskin.repository.account.UserRepository userRepo;
     private final ShiftAssignmentRepository shiftAssignmentRepo;
 
     static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
@@ -256,7 +256,7 @@ public class AttendanceExcelService {
     /** Nhập Excel cũng phải nằm trong phạm vi ATTENDANCE_VIEW và không được sửa công của chính mình (như các API sửa / xoá công). */
     private void requireImportAccess(Long userId, Employee target) {
         if (userId == null) return; // system admin impersonate
-        com.bosskin.entity.User caller = userRepo.findById(userId).orElseThrow(() ->
+        com.bosskin.entity.account.User caller = userRepo.findById(userId).orElseThrow(() ->
             new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied"));
         Long selfEmployeeId = caller.getEmployeeId();

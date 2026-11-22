@@ -1,6 +1,6 @@
 package com.bosskin.audit;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

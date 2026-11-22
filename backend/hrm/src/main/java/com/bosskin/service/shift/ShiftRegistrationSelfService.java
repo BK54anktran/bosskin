@@ -1,5 +1,5 @@
 package com.bosskin.service.shift;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.shift.ShiftRegistration;
 import com.bosskin.entity.shift.ShiftRegistrationRound;
@@ -12,7 +12,6 @@ import com.bosskin.audit.AuditService;
 import com.bosskin.dto.shift.ShiftDTO;
 import com.bosskin.dto.shift.ShiftRegistrationDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

@@ -1,7 +1,7 @@
 package com.bosskin.security;
 
-import com.bosskin.entity.Company;
-import com.bosskin.entity.User;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.account.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 

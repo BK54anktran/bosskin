@@ -2,8 +2,8 @@ package com.bosskin.service.location;
 
 import com.bosskin.core.HrmCompany;
 import com.bosskin.core.IpRules;
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.repository.setting.HrmDepartmentSettingsRepository;
 import lombok.RequiredArgsConstructor;

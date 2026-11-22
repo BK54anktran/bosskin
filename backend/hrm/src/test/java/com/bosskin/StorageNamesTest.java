@@ -1,6 +1,6 @@
 package com.bosskin;
 
-import com.bosskin.service.StorageNames;
+import com.bosskin.service.storage.StorageNames;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

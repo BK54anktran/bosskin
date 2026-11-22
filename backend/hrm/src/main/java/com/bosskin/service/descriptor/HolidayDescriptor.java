@@ -4,7 +4,7 @@ import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.CompanyZone;
 import com.bosskin.dto.calendar.HolidayDTO;
 import com.bosskin.entity.calendar.Holiday;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.service.calendar.HolidayService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

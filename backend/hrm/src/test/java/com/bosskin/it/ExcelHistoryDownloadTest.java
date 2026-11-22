@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.ExcelHistory;
-import com.bosskin.repository.ExcelHistoryRepository;
-import com.bosskin.service.S3Service;
+import com.bosskin.entity.excel.ExcelHistory;
+import com.bosskin.repository.excel.ExcelHistoryRepository;
+import com.bosskin.service.storage.S3Service;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -121,7 +121,7 @@ class ExcelHistoryDownloadTest extends IntegrationTest {
         assertThat(last.body().path("items")).hasSize(10);
     }
 
-    @Autowired com.bosskin.repository.UserRepository users;
+    @Autowired com.bosskin.repository.account.UserRepository users;
 
     private Long userIdOfAdmin(com.bosskin.support.Fixture.TestCompany c) {
         return users.findByEmail(c.adminEmail).orElseThrow().getId();

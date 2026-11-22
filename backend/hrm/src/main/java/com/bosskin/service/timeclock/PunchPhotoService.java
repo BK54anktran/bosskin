@@ -3,11 +3,11 @@ package com.bosskin.service.timeclock;
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.HrmCompany;
 import com.bosskin.core.PunchPhotoCodec;
-import com.bosskin.dto.StorageLinkDTO;
+import com.bosskin.dto.storage.StorageLinkDTO;
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,10 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.DocumentStorageService;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.storage.DocumentStorageService;
 import com.bosskin.service.attendance.FaceService;
-import com.bosskin.service.StorageNames;
+import com.bosskin.service.storage.StorageNames;
 
 /**
  * Ảnh chụp lúc chấm công bằng khuôn mặt (V91, mức 1). Ảnh lưu ở kho tệp riêng tư (loại {@link #CATEGORY}), dòng công chỉ giữ khoá tệp;
@@ -52,7 +52,7 @@ public class PunchPhotoService {
         byte[] jpeg = PunchPhotoCodec.decode(photoBase64);
         if (jpeg == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.punch_photo.invalid");
         try {
-            return storage.store(company.getId(), jpeg, com.bosskin.service.StorageNames.build("punch", employee.getEmployeeCode(), com.bosskin.core.CompanyZone.now(), in ? "in" : "out", "jpg"), "image/jpeg",
+            return storage.store(company.getId(), jpeg, com.bosskin.service.storage.StorageNames.build("punch", employee.getEmployeeCode(), com.bosskin.core.CompanyZone.now(), in ? "in" : "out", "jpg"), "image/jpeg",
                 CATEGORY, user == null ? null : user.getId());
         } catch (RuntimeException e) {
             log.warn("Không lưu được ảnh chấm công của nhân viên {}: {}", employee.getId(), e.getClass().getSimpleName());

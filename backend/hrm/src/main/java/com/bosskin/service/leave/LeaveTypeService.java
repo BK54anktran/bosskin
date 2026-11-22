@@ -1,12 +1,11 @@
 package com.bosskin.service.leave;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.leave.LeaveType;
 import com.bosskin.repository.leave.LeaveTypeRepository;
 
 
 import com.bosskin.dto.leave.LeaveDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;

@@ -4,14 +4,13 @@ import com.bosskin.entity.leave.LeaveGrant;
 import com.bosskin.entity.leave.LeaveLedgerEntry;
 import com.bosskin.entity.leave.LeaveRequest;
 import com.bosskin.entity.leave.LeaveType;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.leave.LeaveGrantRepository;
 import com.bosskin.repository.leave.LeaveLedgerEntryRepository;
 
 
 import com.bosskin.dto.leave.LeaveDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;

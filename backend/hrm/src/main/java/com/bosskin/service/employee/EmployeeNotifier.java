@@ -2,13 +2,13 @@ package com.bosskin.service.employee;
 
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.i18n.AppText;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
-import com.bosskin.service.PushService;
+import com.bosskin.service.notification.PushService;
 
 /**
  * Báo kết quả xử lý (duyệt / từ chối / phát hành…) cho nhân viên bằng ngôn ngữ của họ.
@@ -27,7 +27,7 @@ public class EmployeeNotifier {
         if (employee == null) return;
         try {
             userRepository.findByEmployeeId(employee.getId())
-                .filter(com.bosskin.entity.User::isEnabled)
+                .filter(com.bosskin.entity.account.User::isEnabled)
                 .ifPresent(u -> {
                     var loc = AppText.localeOf(u.getLanguage());
                     pushService.notifyUser(u, type, AppText.msgIn(loc, "push." + key + ".title"),

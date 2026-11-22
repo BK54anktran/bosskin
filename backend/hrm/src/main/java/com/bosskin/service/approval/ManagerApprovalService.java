@@ -1,10 +1,10 @@
 package com.bosskin.service.approval;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.approval.ManagerApprovable;
-import com.bosskin.entity.User;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.account.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Map;
-import com.bosskin.service.PushService;
+import com.bosskin.service.notification.PushService;
 
 /**
  * Bước K — chế độ duyệt "quản lý trực tiếp trước, rồi HR" ({@link com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode#MANAGER_THEN_HR}).
@@ -94,7 +94,7 @@ public class ManagerApprovalService {
         try {
             if (!requiresManagerStep(requester)) return;
             userRepository.findByEmployeeId(managerOf(requester).getId())
-                .filter(com.bosskin.entity.User::isEnabled)
+                .filter(com.bosskin.entity.account.User::isEnabled)
                 .ifPresent(u -> {
                     var loc = com.bosskin.i18n.AppText.localeOf(u.getLanguage());
                     pushService.notifyUser(u, "TEAM_APPROVAL", com.bosskin.i18n.AppText.msgIn(loc, titleKey),

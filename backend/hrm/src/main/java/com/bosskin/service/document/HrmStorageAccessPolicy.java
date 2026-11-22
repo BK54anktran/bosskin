@@ -1,15 +1,15 @@
 package com.bosskin.service.document;
 
 import com.bosskin.core.StorageAccessPolicy;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import com.bosskin.service.timeclock.PunchPhotoCleanup;
 import com.bosskin.service.timeclock.PunchPhotoService;
-import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.StorageRegistry;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.storage.StorageRegistry;
 
 /**
  * Quyền xem tệp của nhân sự trong màn Quản lý file: tài liệu nhân sự / KPI / quy trình cần quyền XEM của chính nghiệp vụ đó VÀ được xem cả công ty
@@ -20,7 +20,7 @@ import com.bosskin.service.StorageRegistry;
 @RequiredArgsConstructor
 public class HrmStorageAccessPolicy implements StorageAccessPolicy {
 
-    private final com.bosskin.service.DeptScopeService deptScopeService;
+    private final com.bosskin.service.company.DeptScopeService deptScopeService;
 
     @PersistenceContext EntityManager em;
 
@@ -44,7 +44,7 @@ public class HrmStorageAccessPolicy implements StorageAccessPolicy {
      * Tệp KPI và quy trình là chứng từ của bản ghi / đơn đã có nên không xoá ở đây; ảnh chấm công tự xoá theo số ngày giữ (PunchPhotoCleanup).
      */
     @Override
-    public Boolean canDelete(User user, com.bosskin.entity.StorageFile file) {
+    public Boolean canDelete(User user, com.bosskin.entity.storage.StorageFile file) {
         return switch (file.getCategory()) {
             case StorageRegistry.DOCUMENT -> user.can("EMPLOYEE_DOCUMENT_EDIT")
                 && (user.getId() == null || deptScopeService.resolvedScopes(user.getId(), "EMPLOYEE_DOCUMENT_EDIT").isEmpty());
@@ -54,7 +54,7 @@ public class HrmStorageAccessPolicy implements StorageAccessPolicy {
     }
 
     @Override
-    public void beforeDelete(User user, com.bosskin.entity.StorageFile file) {
+    public void beforeDelete(User user, com.bosskin.entity.storage.StorageFile file) {
         if (StorageRegistry.DOCUMENT.equals(file.getCategory())) {
             em.createNativeQuery("UPDATE employee_documents SET deleted = 1 WHERE company_id = :c AND file_key = :k")
                 .setParameter("c", file.getCompanyId()).setParameter("k", file.getStorageKey()).executeUpdate();

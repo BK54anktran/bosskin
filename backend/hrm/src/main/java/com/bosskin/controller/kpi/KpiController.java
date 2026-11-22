@@ -1,8 +1,8 @@
 package com.bosskin.controller.kpi;
 
 import com.bosskin.dto.kpi.KpiDTO;
-import com.bosskin.entity.User;
-import com.bosskin.repository.RoleRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.role.RoleRepository;
 import com.bosskin.service.kpi.KpiService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -70,7 +70,7 @@ public class KpiController {
     public List<Map<String, Object>> roleOptions(@AuthenticationPrincipal User user) {
         if (!KpiService.canManage(user)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         return roleRepository.findByCompanyId(user.getCompanyId()).stream()
-            .sorted(java.util.Comparator.comparing(com.bosskin.entity.Role::getName))
+            .sorted(java.util.Comparator.comparing(com.bosskin.entity.role.Role::getName))
             .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName(), "description", r.getDescription() == null ? "" : r.getDescription()))
             .toList();
     }
@@ -145,7 +145,7 @@ public class KpiController {
     }
 
     @GetMapping("/files/{id}/link")
-    public com.bosskin.dto.StorageLinkDTO fileLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
+    public com.bosskin.dto.storage.StorageLinkDTO fileLink(@PathVariable Long id, @AuthenticationPrincipal User user) {
         return kpi.fileLink(user, id);
     }
 

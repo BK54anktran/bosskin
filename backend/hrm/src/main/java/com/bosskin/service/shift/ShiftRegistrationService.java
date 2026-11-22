@@ -1,14 +1,14 @@
 package com.bosskin.service.shift;
-import com.bosskin.entity.Department;
-import com.bosskin.entity.User;
+import com.bosskin.entity.company.Department;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.shift.ShiftRegistration;
 import com.bosskin.entity.shift.ShiftRegistrationRound;
 import com.bosskin.entity.shift.WorkShift;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.company.DepartmentRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.repository.shift.ShiftRegistrationRepository;
@@ -20,7 +20,6 @@ import com.bosskin.audit.AuditService;
 import com.bosskin.dto.shift.ShiftDTO;
 import com.bosskin.dto.shift.ShiftRegistrationDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -38,8 +37,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.PushService;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.notification.PushService;
 import com.bosskin.service.shift.WorkShiftService;
 
 /**

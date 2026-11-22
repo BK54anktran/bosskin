@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 
 import java.util.Collection;
 import java.util.Map;

@@ -1,13 +1,13 @@
 package com.bosskin.service.employee;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.entity.Permission;
-import com.bosskin.entity.Role;
-import com.bosskin.entity.User;
-import com.bosskin.repository.PermissionRepository;
-import com.bosskin.repository.RolePermDeptScopeRepository;
-import com.bosskin.repository.RoleRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.role.Permission;
+import com.bosskin.entity.role.Role;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.role.PermissionRepository;
+import com.bosskin.repository.role.RolePermDeptScopeRepository;
+import com.bosskin.repository.role.RoleRepository;
+import com.bosskin.repository.account.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,10 +20,10 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-import com.bosskin.service.AccountGuard;
-import com.bosskin.service.GrantGuard;
-import com.bosskin.service.PermissionConsistencyService;
-import com.bosskin.service.RoleService;
+import com.bosskin.service.account.AccountGuard;
+import com.bosskin.service.role.GrantGuard;
+import com.bosskin.service.role.PermissionConsistencyService;
+import com.bosskin.service.role.RoleService;
 
 /**
  * Nhập vai trò và gán vai trò cho người dùng qua Excel chung — Cùng các chặn leo thang quyền của màn hình ({@link GrantGuard}, {@link AccountGuard}):

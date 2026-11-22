@@ -1,9 +1,9 @@
 package com.bosskin.controller.ops;
 
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.PayrollRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

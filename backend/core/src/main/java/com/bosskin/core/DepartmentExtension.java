@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.company.DepartmentDTO;
 
 import java.util.Collection;
 import java.util.List;

@@ -1,13 +1,13 @@
 package com.bosskin.service.shift;
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.attendance.AttendanceRequest;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.location.WorkLocation;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.shift.WorkShift;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.attendance.AttendanceRequestRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
@@ -17,7 +17,6 @@ import com.bosskin.repository.shift.WorkShiftRepository;
 
 import com.bosskin.dto.shift.ShiftDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -32,7 +31,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import com.bosskin.service.attendance.PeriodLockService;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.location.WorkLocationService;
 
 @Service

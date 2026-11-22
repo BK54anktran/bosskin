@@ -368,13 +368,13 @@ public final class CompanyFeatures {
         return out;
     }
 
-    public static void require(com.bosskin.entity.Company company, String feature) {
+    public static void require(com.bosskin.entity.company.Company company, String feature) {
         if (company != null && company.disabledFeatureSet().contains(feature)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.feature_disabled");
         }
     }
 
-    public static void require(com.bosskin.entity.User user, String feature) {
+    public static void require(com.bosskin.entity.account.User user, String feature) {
         if (user != null && user.isFeatureDisabled(feature)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.feature_disabled");
         }

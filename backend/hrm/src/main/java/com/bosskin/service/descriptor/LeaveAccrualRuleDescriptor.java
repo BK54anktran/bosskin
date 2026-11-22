@@ -2,10 +2,10 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.dto.leave.LeaveDTO;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.leave.LeaveAccrualRule;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.leave.LeaveAccrualRuleRepository;
 import com.bosskin.service.leave.LeaveService;
 import com.bosskin.service.leave.LeaveAccrualService;

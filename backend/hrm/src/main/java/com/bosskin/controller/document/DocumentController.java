@@ -1,8 +1,8 @@
 package com.bosskin.controller.document;
 
-import com.bosskin.dto.StorageLinkDTO;
+import com.bosskin.dto.storage.StorageLinkDTO;
 import com.bosskin.dto.document.DocumentDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.document.DocumentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,5 +1,5 @@
 package com.bosskin.service.report;
-import com.bosskin.entity.ExcelHistory;
+import com.bosskin.entity.excel.ExcelHistory;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.repository.employee.EmployeeRepository;
@@ -7,8 +7,7 @@ import com.bosskin.repository.payroll.PayrollRepository;
 
 
 import com.bosskin.entity.*;
-import com.bosskin.entity.ExcelHistory.HistoryType;
-import com.bosskin.repository.*;
+import com.bosskin.entity.excel.ExcelHistory.HistoryType;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +29,7 @@ import java.util.*;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import com.bosskin.service.contract.ContractService;
-import com.bosskin.service.ExcelHistoryHelper;
+import com.bosskin.service.excel.ExcelHistoryHelper;
 
 import static com.bosskin.service.report.ReportExcelKit.*;
 

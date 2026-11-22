@@ -1,10 +1,10 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.dto.shift.ShiftRegistrationDTO;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.company.DepartmentRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.service.shift.ShiftRegistrationService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

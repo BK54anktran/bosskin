@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DemoDataTest extends IntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
-    @Autowired com.bosskin.service.CompanyService companyService;
+    @Autowired com.bosskin.service.company.CompanyService companyService;
 
     private void awaitDone(String token) throws InterruptedException {
         for (int i = 0; i < 240; i++) {
@@ -107,7 +107,7 @@ class DemoDataTest extends IntegrationTest {
     @DisplayName("Tạo công ty với sampleData=true: tự có đủ dữ liệu (kể cả KPI, lương sản phẩm, địa điểm, khung giờ, quy trình, máy chấm công); xoá sạch, không còn dấu")
     void sampleDataOnCreate() throws Exception {
         String code = "S" + Long.toString(System.nanoTime() % 1_000_000_000L, 36).toUpperCase();
-        var req = new com.bosskin.dto.CreateCompanyRequest();
+        var req = new com.bosskin.dto.company.CreateCompanyRequest();
         req.setName("Cong ty mau " + code);
         req.setCode(code);
         req.setDomain(code.toLowerCase() + ".test");

@@ -1,7 +1,7 @@
 package com.bosskin.controller.attendance;
 
 import com.bosskin.dto.attendance.AttendanceRequestDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.attendance.AttendanceRequestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

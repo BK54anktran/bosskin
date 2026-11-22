@@ -1,12 +1,12 @@
 package com.bosskin.service.kpi;
-import com.bosskin.entity.Company;
-import com.bosskin.entity.User;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.kpi.KpiAssignment;
 import com.bosskin.entity.kpi.KpiSet;
 import com.bosskin.entity.kpi.KpiTarget;
 import com.bosskin.entity.payroll.Payroll;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.kpi.KpiAssignmentRepository;
 import com.bosskin.repository.kpi.KpiEntryRepository;
@@ -18,7 +18,6 @@ import com.bosskin.core.KpiCalc;
 import com.bosskin.core.PayrollPeriod;
 import com.bosskin.dto.kpi.KpiDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +28,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 
 /**
  * Nối KPI vào công thức lương (V65): mỗi lần tính phiếu, sinh biến {@code KPI_<BỘ>_…} từ kết quả KPI của nhân viên trong khoảng ngày

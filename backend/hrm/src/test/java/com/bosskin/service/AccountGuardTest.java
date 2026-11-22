@@ -1,8 +1,12 @@
 package com.bosskin.service;
+import com.bosskin.service.account.AccountGuard;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.role.GrantGuard;
 
-import com.bosskin.entity.Company;
-import com.bosskin.entity.User;
-import com.bosskin.repository.UserRepository;
+
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.security.SysAdminImpersonateUser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

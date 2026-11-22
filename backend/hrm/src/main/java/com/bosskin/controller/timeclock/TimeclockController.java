@@ -3,7 +3,7 @@ package com.bosskin.controller.timeclock;
 import com.bosskin.util.AppJson;
 import com.bosskin.dto.timeclock.TimeclockDTO;
 import com.bosskin.entity.timeclock.TimeclockPunch;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.dto.timeclock.TimeclockMapping;
 import com.bosskin.service.timeclock.TimeclockGenericService;
 import com.bosskin.service.timeclock.TimeclockPresets;

@@ -1,8 +1,8 @@
 package com.bosskin.print;
 
 import com.bosskin.config.S3Properties;
-import com.bosskin.dto.StorageLinkDTO;
-import com.bosskin.service.DocumentStorageService;
+import com.bosskin.dto.storage.StorageLinkDTO;
+import com.bosskin.service.storage.DocumentStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

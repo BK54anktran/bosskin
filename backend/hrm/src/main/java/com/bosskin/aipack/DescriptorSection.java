@@ -1,10 +1,10 @@
 package com.bosskin.aipack;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.i18n.AppText;
-import com.bosskin.service.ExcelModulePermissions;
-import com.bosskin.service.UniversalExcelService;
+import com.bosskin.service.excel.ExcelModulePermissions;
+import com.bosskin.service.excel.UniversalExcelService;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.ExcelI18n;
 

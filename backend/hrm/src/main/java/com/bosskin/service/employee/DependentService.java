@@ -19,7 +19,7 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 
 /**
  * Bước M — người phụ thuộc của nhân viên. Xem theo quyền / phạm vi EMPLOYEE_VIEW, sửa cần EMPLOYEE_UPDATE.

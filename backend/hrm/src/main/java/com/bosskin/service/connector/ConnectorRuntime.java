@@ -5,7 +5,7 @@ import com.bosskin.core.SecretBox;
 import com.bosskin.dto.timeclock.TimeclockDTO;
 import com.bosskin.dto.timeclock.TimeclockMapping;
 import com.bosskin.entity.timeclock.TimeclockDevice;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.timeclock.TimeclockAdmsService;
 import com.bosskin.service.timeclock.TimeclockAdmsService.DeviceRef;

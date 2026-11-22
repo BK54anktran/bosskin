@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
 import com.bosskin.audit.AuditLogRepository;
-import com.bosskin.repository.TrialRequestRepository;
-import com.bosskin.service.TrialRequestService;
+import com.bosskin.repository.trial.TrialRequestRepository;
+import com.bosskin.service.trial.TrialRequestService;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

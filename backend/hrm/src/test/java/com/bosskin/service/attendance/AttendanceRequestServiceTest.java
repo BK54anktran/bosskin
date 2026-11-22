@@ -1,11 +1,11 @@
 package com.bosskin.service.attendance;
 
 import com.bosskin.entity.attendance.AttendanceRequest;
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.Position;
-import com.bosskin.entity.User;
+import com.bosskin.entity.company.Position;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.attendance.AttendanceRequestRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;

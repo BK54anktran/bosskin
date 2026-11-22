@@ -61,13 +61,13 @@ public final class CompanyModules {
     }
 
     /** API thuộc gói nhưng chỉ kiểm quyền lõi / quyền gói khác (vd. phiếu lương của tôi) → 403 khi gói tắt. */
-    public static void requireEnabled(com.bosskin.entity.Company company, String module) {
+    public static void requireEnabled(com.bosskin.entity.company.Company company, String module) {
         if (company != null && company.disabledFeatureSet().contains(CompanyFeatures.baseOf(module))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.module_disabled");
         }
     }
 
-    public static void requireEnabled(com.bosskin.entity.User user, String module) {
+    public static void requireEnabled(com.bosskin.entity.account.User user, String module) {
         if (user != null && user.isModuleDisabled(module)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.company.module_disabled");
         }

@@ -1,9 +1,9 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.dto.attendance.AttendanceRequestDTO;
-import com.bosskin.entity.User;
-import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.DepartmentRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.service.attendance.AttendanceRequestService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;

@@ -2,9 +2,9 @@ package com.bosskin.service.timeclock;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.CompanyZone;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.timeclock.TimeclockDevice;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

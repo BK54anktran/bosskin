@@ -1,7 +1,7 @@
 package com.bosskin.service.shift;
 
 import com.bosskin.entity.shift.ShiftAssignment;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.repository.employee.UserHrmRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import com.bosskin.service.FcmService;
-import com.bosskin.service.PushService;
+import com.bosskin.service.notification.FcmService;
+import com.bosskin.service.notification.PushService;
 
 @Component
 @RequiredArgsConstructor

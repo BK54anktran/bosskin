@@ -1,10 +1,10 @@
 package com.bosskin.service.shift;
 
 import com.bosskin.dto.shift.ShiftDTO;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.shift.WorkShift;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.repository.shift.WorkShiftRepository;
 import com.bosskin.util.ExcelColumn;
@@ -22,9 +22,9 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.attendance.PeriodLockService;
-import com.bosskin.service.UniversalExcelService;
+import com.bosskin.service.excel.UniversalExcelService;
 import com.bosskin.service.shift.WorkShiftService;
 
 @Service

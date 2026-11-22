@@ -10,26 +10,26 @@
 | [LoginEventController](#logineventcontroller) | `/` | 2 |
 | [AdminBillingController](#adminbillingcontroller) | `/admin/billing` | 20 |
 | [AccountController](#accountcontroller) | `/api/v1/profile` | 3 |
-| [AdminDemoDataController](#admindemodatacontroller) | `/admin/companies/{companyId}/demo-data` | 4 |
-| [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
 | [AuthController](#authcontroller) | `/` | 10 |
-| [CompanyController](#companycontroller) | `/admin/companies` | 6 |
-| [DemoDataController](#demodatacontroller) | `/api/v1/demo-data` | 4 |
-| [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 5 |
 | [LoginPolicyController](#loginpolicycontroller) | `/api/v1/company/login-policy` | 2 |
-| [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
+| [TwoFactorController](#twofactorcontroller) | `/` | 6 |
+| [UserController](#usercontroller) | `/api/v1/users` | 10 |
+| [AdminRetentionController](#adminretentioncontroller) | `/admin/retention` | 2 |
+| [CompanyController](#companycontroller) | `/admin/companies` | 6 |
+| [DepartmentController](#departmentcontroller) | `/api/v1/departments` | 5 |
 | [PositionController](#positioncontroller) | `/api/v1/positions` | 4 |
-| [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [RegionalSettingController](#regionalsettingcontroller) | `/api/v1/company/regional` | 2 |
+| [AdminDemoDataController](#admindemodatacontroller) | `/admin/companies/{companyId}/demo-data` | 4 |
+| [DemoDataController](#demodatacontroller) | `/api/v1/demo-data` | 4 |
+| [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 11 |
+| [NotificationController](#notificationcontroller) | `/api/v1/notifications` | 6 |
 | [RoleController](#rolecontroller) | `/api/v1/roles` | 7 |
+| [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [StorageController](#storagecontroller) | `/` | 14 |
+| [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
-| [TwoFactorController](#twofactorcontroller) | `/` | 6 |
-| [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 11 |
-| [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
-| [UserController](#usercontroller) | `/api/v1/users` | 10 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 30 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
@@ -119,7 +119,7 @@
 
 ## AccountController
 
-`backend/core/src/main/java/com/bosskin/controller/AccountController.java`
+`backend/core/src/main/java/com/bosskin/controller/account/AccountController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -127,29 +127,9 @@
 | PUT | `/api/v1/profile/remember-login` | — | `setRememberLogin` |
 | PATCH | `/api/v1/profile/password` | — | `changePassword` |
 
-## AdminDemoDataController
-
-`backend/core/src/main/java/com/bosskin/controller/AdminDemoDataController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/companies/{companyId}/demo-data` | SYSTEM_ADMIN | `status` |
-| POST | `/admin/companies/{companyId}/demo-data` | SYSTEM_ADMIN | `seed` |
-| GET | `/admin/companies/{companyId}/demo-data/clear-preview` | SYSTEM_ADMIN | `preview` |
-| DELETE | `/admin/companies/{companyId}/demo-data` | SYSTEM_ADMIN | `clear` |
-
-## AdminRetentionController
-
-`backend/core/src/main/java/com/bosskin/controller/AdminRetentionController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/retention/preview` | SYSTEM_ADMIN | `preview` |
-| POST | `/admin/retention/run` | SYSTEM_ADMIN | `run` |
-
 ## AuthController
 
-`backend/core/src/main/java/com/bosskin/controller/AuthController.java`
+`backend/core/src/main/java/com/bosskin/controller/account/AuthController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -164,9 +144,57 @@
 | POST | `/admin/auth/2fa/setup` | — | `setupSystem2fa` |
 | POST | `/admin/auth/2fa/enable` | — | `enableSystem2fa` |
 
+## LoginPolicyController
+
+`backend/core/src/main/java/com/bosskin/controller/account/LoginPolicyController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/company/login-policy` | COMPANY_SETTING_MANAGE | `get` |
+| PUT | `/api/v1/company/login-policy` | COMPANY_SETTING_MANAGE | `update` |
+
+## TwoFactorController
+
+`backend/core/src/main/java/com/bosskin/controller/account/TwoFactorController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/profile/2fa` | ROLE_MANAGE | `status` |
+| POST | `/api/v1/profile/2fa/setup` | — | `setup` |
+| POST | `/api/v1/profile/2fa/enable` | — | `enable` |
+| POST | `/api/v1/profile/2fa/disable` | ROLE_MANAGE | `disable` |
+| DELETE | `/api/v1/users/{id}/2fa` | USER_MANAGE | `reset` |
+| PUT | `/admin/companies/{id}/require-admin-2fa` | SYSTEM_ADMIN | `requireAdmin2fa` |
+
+## UserController
+
+`backend/core/src/main/java/com/bosskin/controller/account/UserController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/users` | USER_MANAGE | `listUsers` |
+| POST | `/api/v1/users/{id}/reset-password` | USER_MANAGE | `resetPassword` |
+| POST | `/api/v1/users/by-employee/{employeeId}/reset-password` | USER_MANAGE | `resetPasswordByEmployee` |
+| POST | `/api/v1/users/initial-passwords` | USER_MANAGE | `issueInitialPasswords` |
+| POST | `/api/v1/users` | USER_MANAGE | `createUser` |
+| PUT | `/api/v1/users/{id}/roles` | USER_MANAGE | `updateRoles` |
+| PUT | `/api/v1/users/{id}/permissions` | USER_MANAGE | `updateDirectPermissions` |
+| GET | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `getDeptScopes` |
+| PUT | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `updateDeptScopes` |
+| PATCH | `/api/v1/users/{id}/enabled` | USER_MANAGE | `setEnabled` |
+
+## AdminRetentionController
+
+`backend/core/src/main/java/com/bosskin/controller/company/AdminRetentionController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/retention/preview` | SYSTEM_ADMIN | `preview` |
+| POST | `/admin/retention/run` | SYSTEM_ADMIN | `run` |
+
 ## CompanyController
 
-`backend/core/src/main/java/com/bosskin/controller/CompanyController.java`
+`backend/core/src/main/java/com/bosskin/controller/company/CompanyController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -177,20 +205,9 @@
 | PATCH | `/admin/companies/{id}/toggle-active` | SYSTEM_ADMIN | `toggleActive` |
 | POST | `/admin/companies/{id}/impersonate` | SYSTEM_ADMIN | `impersonate` |
 
-## DemoDataController
-
-`backend/core/src/main/java/com/bosskin/controller/DemoDataController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `status` |
-| POST | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `seed` |
-| GET | `/api/v1/demo-data/clear-preview` | COMPANY_SETTING_MANAGE | `clearPreview` |
-| DELETE | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `clear` |
-
 ## DepartmentController
 
-`backend/core/src/main/java/com/bosskin/controller/DepartmentController.java`
+`backend/core/src/main/java/com/bosskin/controller/company/DepartmentController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -200,18 +217,69 @@
 | PUT | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `update` |
 | DELETE | `/api/v1/departments/{id}` | DEPARTMENT_MANAGE, DEPARTMENT_VIEW | `delete` |
 
-## LoginPolicyController
+## PositionController
 
-`backend/core/src/main/java/com/bosskin/controller/LoginPolicyController.java`
+`backend/core/src/main/java/com/bosskin/controller/company/PositionController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/api/v1/company/login-policy` | COMPANY_SETTING_MANAGE | `get` |
-| PUT | `/api/v1/company/login-policy` | COMPANY_SETTING_MANAGE | `update` |
+| GET | `/api/v1/positions` | DEPARTMENT_VIEW | `getAll` |
+| POST | `/api/v1/positions` | POSITION_MANAGE, DEPARTMENT_VIEW | `create` |
+| PUT | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `update` |
+| DELETE | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `delete` |
+
+## RegionalSettingController
+
+`backend/core/src/main/java/com/bosskin/controller/company/RegionalSettingController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/company/regional` | — | `get` |
+| PUT | `/api/v1/company/regional` | COMPANY_SETTING_MANAGE | `update` |
+
+## AdminDemoDataController
+
+`backend/core/src/main/java/com/bosskin/controller/demo/AdminDemoDataController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/companies/{companyId}/demo-data` | SYSTEM_ADMIN | `status` |
+| POST | `/admin/companies/{companyId}/demo-data` | SYSTEM_ADMIN | `seed` |
+| GET | `/admin/companies/{companyId}/demo-data/clear-preview` | SYSTEM_ADMIN | `preview` |
+| DELETE | `/admin/companies/{companyId}/demo-data` | SYSTEM_ADMIN | `clear` |
+
+## DemoDataController
+
+`backend/core/src/main/java/com/bosskin/controller/demo/DemoDataController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `status` |
+| POST | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `seed` |
+| GET | `/api/v1/demo-data/clear-preview` | COMPANY_SETTING_MANAGE | `clearPreview` |
+| DELETE | `/api/v1/demo-data` | COMPANY_SETTING_MANAGE | `clear` |
+
+## UniversalExcelController
+
+`backend/core/src/main/java/com/bosskin/controller/excel/UniversalExcelController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/excel/search` | EXCEL_EXPORT, EXCEL_IMPORT | `search` |
+| GET | `/api/v1/excel/meta` | EXCEL_EXPORT, EXCEL_IMPORT | `meta` |
+| POST | `/api/v1/excel/export` | EXCEL_EXPORT | `export` |
+| GET | `/api/v1/excel/template` | EXCEL_IMPORT | `template` |
+| POST | `/api/v1/excel/preview-import` | EXCEL_IMPORT | `previewImport` |
+| POST | `/api/v1/excel/import` | EXCEL_IMPORT | `importAll` |
+| POST | `/api/v1/excel/rows/preview` | EXCEL_IMPORT | `previewRows` |
+| POST | `/api/v1/excel/rows/import` | EXCEL_IMPORT | `importRows` |
+| GET | `/api/v1/excel/history/{id}/link` | EXCEL_EXPORT, EXCEL_IMPORT | `historyLink` |
+| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT | `downloadHistory` |
+| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT | `history` |
 
 ## NotificationController
 
-`backend/core/src/main/java/com/bosskin/controller/NotificationController.java`
+`backend/core/src/main/java/com/bosskin/controller/notification/NotificationController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -222,37 +290,9 @@
 | DELETE | `/api/v1/notifications/{id}` | — | `delete` |
 | DELETE | `/api/v1/notifications` | — | `clear` |
 
-## PositionController
-
-`backend/core/src/main/java/com/bosskin/controller/PositionController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/positions` | DEPARTMENT_VIEW | `getAll` |
-| POST | `/api/v1/positions` | POSITION_MANAGE, DEPARTMENT_VIEW | `create` |
-| PUT | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `update` |
-| DELETE | `/api/v1/positions/{id}` | POSITION_MANAGE, DEPARTMENT_VIEW | `delete` |
-
-## PublicDocumentFileController
-
-`backend/core/src/main/java/com/bosskin/controller/PublicDocumentFileController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/public/document-files` | — | `file` |
-
-## RegionalSettingController
-
-`backend/core/src/main/java/com/bosskin/controller/RegionalSettingController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/company/regional` | — | `get` |
-| PUT | `/api/v1/company/regional` | COMPANY_SETTING_MANAGE | `update` |
-
 ## RoleController
 
-`backend/core/src/main/java/com/bosskin/controller/RoleController.java`
+`backend/core/src/main/java/com/bosskin/controller/role/RoleController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -264,9 +304,17 @@
 | PUT | `/api/v1/roles/{id}/permissions` | ROLE_MANAGE | `updatePermissions` |
 | DELETE | `/api/v1/roles/{id}` | ROLE_MANAGE | `delete` |
 
+## PublicDocumentFileController
+
+`backend/core/src/main/java/com/bosskin/controller/storage/PublicDocumentFileController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/public/document-files` | — | `file` |
+
 ## StorageController
 
-`backend/core/src/main/java/com/bosskin/controller/StorageController.java`
+`backend/core/src/main/java/com/bosskin/controller/storage/StorageController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -285,9 +333,18 @@
 | PATCH | `/api/v1/storage/files/{id}` | — | `renameFile` |
 | GET | `/api/v1/storage/files/{id}/link` | — | `link` |
 
+## UploadController
+
+`backend/core/src/main/java/com/bosskin/controller/storage/UploadController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| POST | `/api/v1/upload/image` | — | `uploadImage` |
+| POST | `/api/v1/upload/document` | — | `uploadDocument` |
+
 ## SystemAdminController
 
-`backend/core/src/main/java/com/bosskin/controller/SystemAdminController.java`
+`backend/core/src/main/java/com/bosskin/controller/sysadmin/SystemAdminController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -299,7 +356,7 @@
 
 ## TrialRequestController
 
-`backend/core/src/main/java/com/bosskin/controller/TrialRequestController.java`
+`backend/core/src/main/java/com/bosskin/controller/trial/TrialRequestController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -311,70 +368,13 @@
 
 ## TrialSignupController
 
-`backend/core/src/main/java/com/bosskin/controller/TrialSignupController.java`
+`backend/core/src/main/java/com/bosskin/controller/trial/TrialSignupController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/public/trial-signups/preview` | — | `preview` |
 | GET | `/api/v1/public/trial-signups/domain-check` | — | `domainCheck` |
 | POST | `/api/v1/public/trial-signups/activate` | — | `activate` |
-
-## TwoFactorController
-
-`backend/core/src/main/java/com/bosskin/controller/TwoFactorController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/profile/2fa` | ROLE_MANAGE | `status` |
-| POST | `/api/v1/profile/2fa/setup` | — | `setup` |
-| POST | `/api/v1/profile/2fa/enable` | — | `enable` |
-| POST | `/api/v1/profile/2fa/disable` | ROLE_MANAGE | `disable` |
-| DELETE | `/api/v1/users/{id}/2fa` | USER_MANAGE | `reset` |
-| PUT | `/admin/companies/{id}/require-admin-2fa` | SYSTEM_ADMIN | `requireAdmin2fa` |
-
-## UniversalExcelController
-
-`backend/core/src/main/java/com/bosskin/controller/UniversalExcelController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/excel/search` | EXCEL_EXPORT, EXCEL_IMPORT | `search` |
-| GET | `/api/v1/excel/meta` | EXCEL_EXPORT, EXCEL_IMPORT | `meta` |
-| POST | `/api/v1/excel/export` | EXCEL_EXPORT | `export` |
-| GET | `/api/v1/excel/template` | EXCEL_IMPORT | `template` |
-| POST | `/api/v1/excel/preview-import` | EXCEL_IMPORT | `previewImport` |
-| POST | `/api/v1/excel/import` | EXCEL_IMPORT | `importAll` |
-| POST | `/api/v1/excel/rows/preview` | EXCEL_IMPORT | `previewRows` |
-| POST | `/api/v1/excel/rows/import` | EXCEL_IMPORT | `importRows` |
-| GET | `/api/v1/excel/history/{id}/link` | EXCEL_EXPORT, EXCEL_IMPORT | `historyLink` |
-| GET | `/api/v1/excel/history/{id}/download` | EXCEL_EXPORT, EXCEL_IMPORT | `downloadHistory` |
-| GET | `/api/v1/excel/history` | EXCEL_EXPORT, EXCEL_IMPORT | `history` |
-
-## UploadController
-
-`backend/core/src/main/java/com/bosskin/controller/UploadController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| POST | `/api/v1/upload/image` | — | `uploadImage` |
-| POST | `/api/v1/upload/document` | — | `uploadDocument` |
-
-## UserController
-
-`backend/core/src/main/java/com/bosskin/controller/UserController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/users` | USER_MANAGE | `listUsers` |
-| POST | `/api/v1/users/{id}/reset-password` | USER_MANAGE | `resetPassword` |
-| POST | `/api/v1/users/by-employee/{employeeId}/reset-password` | USER_MANAGE | `resetPasswordByEmployee` |
-| POST | `/api/v1/users/initial-passwords` | USER_MANAGE | `issueInitialPasswords` |
-| POST | `/api/v1/users` | USER_MANAGE | `createUser` |
-| PUT | `/api/v1/users/{id}/roles` | USER_MANAGE | `updateRoles` |
-| PUT | `/api/v1/users/{id}/permissions` | USER_MANAGE | `updateDirectPermissions` |
-| GET | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `getDeptScopes` |
-| PUT | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `updateDeptScopes` |
-| PATCH | `/api/v1/users/{id}/enabled` | USER_MANAGE | `setEnabled` |
 
 ## TeamApprovalController
 

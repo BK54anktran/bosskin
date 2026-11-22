@@ -1,7 +1,7 @@
 package com.bosskin.controller.dashboard;
 
 import com.bosskin.dto.dashboard.DashboardDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.dashboard.DashboardService;
 import com.bosskin.service.dashboard.DashboardRiskService;
 import com.bosskin.service.dashboard.DashboardAnalyticsService;

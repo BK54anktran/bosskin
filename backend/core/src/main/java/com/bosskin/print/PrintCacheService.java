@@ -1,7 +1,7 @@
 package com.bosskin.print;
 
-import com.bosskin.dto.StorageLinkDTO;
-import com.bosskin.service.DocumentStorageService;
+import com.bosskin.dto.storage.StorageLinkDTO;
+import com.bosskin.service.storage.DocumentStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

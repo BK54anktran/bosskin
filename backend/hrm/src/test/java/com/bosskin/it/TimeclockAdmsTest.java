@@ -1,9 +1,9 @@
 package com.bosskin.it;
 
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.repository.attendance.AttendanceRepository;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import tools.jackson.databind.JsonNode;

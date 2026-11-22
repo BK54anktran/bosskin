@@ -430,7 +430,7 @@ public class AttendanceDTO {
             return rows;
         }
 
-        private static NoteRow of(Attendance a, com.bosskin.entity.employee.Employee e, com.bosskin.entity.Department dep,
+        private static NoteRow of(Attendance a, com.bosskin.entity.employee.Employee e, com.bosskin.entity.company.Department dep,
                                   Kind kind, LocalDateTime time, String note) {
             return NoteRow.builder()
                 .attendanceId(a.getId())

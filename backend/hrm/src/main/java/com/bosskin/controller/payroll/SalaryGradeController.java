@@ -1,10 +1,10 @@
 package com.bosskin.controller.payroll;
 
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.payroll.SalaryGrade;
-import com.bosskin.entity.User;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeJobHistoryRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
@@ -31,7 +31,7 @@ public class SalaryGradeController {
     private final DepartmentRepository departmentRepo;
     private final EmployeeRepository employeeRepo;
     private final EmployeeJobHistoryRepository jobHistoryRepo;
-    private final com.bosskin.repository.CompanyRepository companyRepo;
+    private final com.bosskin.repository.company.CompanyRepository companyRepo;
 
     @GetMapping
     public ResponseEntity<List<SalaryGradeDTO>> list(

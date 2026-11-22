@@ -2,9 +2,9 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.setting.CompanySettingDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.i18n.AppText;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.service.CompanySettingService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

@@ -1,6 +1,6 @@
 package com.bosskin.aipack;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.ExcelI18n;
 import org.springframework.stereotype.Component;
@@ -40,7 +40,7 @@ public class AiPackRegistry {
     private final Map<String, ExcelEntityDescriptor<?>> descriptors;
 
     public AiPackRegistry(List<ExcelEntityDescriptor<?>> descriptors, List<AiPackSection> custom, ExcelI18n i18n,
-                          com.bosskin.service.UniversalExcelService excel) {
+                          com.bosskin.service.excel.UniversalExcelService excel) {
         this.descriptors = descriptors.stream().collect(Collectors.toMap(ExcelEntityDescriptor::type, d -> d, (a, b) -> a));
         List<AiPackSection> list = new ArrayList<>(custom);
         Map<String, DescriptorSection> byType = new java.util.LinkedHashMap<>();

@@ -1,7 +1,7 @@
 package com.bosskin.controller.setting;
 
 import com.bosskin.dto.setting.CompanySettingDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.CompanySettingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

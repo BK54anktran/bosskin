@@ -2,20 +2,20 @@ package com.bosskin.service.employee;
 
 import com.bosskin.dto.employee.EmployeeDTO;
 import com.bosskin.dto.PageResponse;
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.Position;
-import com.bosskin.entity.Role;
+import com.bosskin.entity.company.Position;
+import com.bosskin.entity.role.Role;
 import com.bosskin.entity.payroll.SalaryGrade;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
-import com.bosskin.repository.PositionRepository;
-import com.bosskin.repository.RoleRepository;
+import com.bosskin.repository.company.PositionRepository;
+import com.bosskin.repository.role.RoleRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -31,8 +31,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import com.bosskin.service.DepartmentService;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DepartmentService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.attendance.FaceService;
 import com.bosskin.service.shift.WorkShiftService;
 
@@ -48,7 +48,7 @@ public class EmployeeService {
     private final CompanyRepository companyRepository;
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
-    private final com.bosskin.repository.UserSessionRepository userSessionRepository;
+    private final com.bosskin.repository.account.UserSessionRepository userSessionRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmployeeCodeService employeeCodeService;
     private final DeptScopeService deptScopeService;
@@ -201,7 +201,7 @@ public class EmployeeService {
 
         var role = resolveEmployeeRole(companyId);
 
-        var user = com.bosskin.entity.User.builder()
+        var user = com.bosskin.entity.account.User.builder()
             .email(req.getEmail())
             .password(passwordEncoder.encode(req.getPassword()))
             .mustChangePassword(true)

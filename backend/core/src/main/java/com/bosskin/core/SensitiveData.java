@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 

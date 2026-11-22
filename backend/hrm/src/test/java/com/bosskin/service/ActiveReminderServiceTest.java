@@ -1,9 +1,12 @@
 package com.bosskin.service;
+import com.bosskin.service.notification.ActiveReminderService;
+import com.bosskin.service.notification.PushService;
 
-import com.bosskin.entity.Company;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.UserRepository;
+
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.service.mail.MailService;
 import com.bosskin.service.notify.NotifyMessage;
 import com.bosskin.service.notify.NotifyService;

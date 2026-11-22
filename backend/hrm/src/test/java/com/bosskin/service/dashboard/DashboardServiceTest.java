@@ -1,15 +1,15 @@
 package com.bosskin.service.dashboard;
 
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.Position;
+import com.bosskin.entity.company.Position;
 import com.bosskin.entity.payroll.SalaryGrade;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.attendance.AttendanceRequestRepository;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.leave.LeaveRequestRepository;
 import com.bosskin.repository.payroll.PayrollRepository;
@@ -31,7 +31,7 @@ import com.bosskin.service.dashboard.DashboardAnalyticsService;
 import com.bosskin.service.dashboard.DashboardService;
 import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.payroll.PayrollService;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.document.DocumentService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,7 +55,7 @@ class DashboardServiceTest {
     @Mock private AttendanceCalculationService calcSvc;
     @Mock private com.bosskin.service.contract.ContractService contractService;
     @Mock private com.bosskin.service.document.DocumentService documentService;
-    @Mock private com.bosskin.service.DeptScopeService deptScopeService;
+    @Mock private com.bosskin.service.company.DeptScopeService deptScopeService;
     @Mock private PayrollService payrollService;
     @Mock private JobHistoryService jobHistoryService;
 
@@ -121,8 +121,8 @@ class DashboardServiceTest {
             .build();
 
         // Người xem có quyền xem lương (S7: không có quyền thì ẩn chi phí)
-        com.bosskin.entity.Role payrollViewer = com.bosskin.entity.Role.builder()
-            .permissions(new java.util.HashSet<>(java.util.Set.of(com.bosskin.entity.Permission.builder()
+        com.bosskin.entity.role.Role payrollViewer = com.bosskin.entity.role.Role.builder()
+            .permissions(new java.util.HashSet<>(java.util.Set.of(com.bosskin.entity.role.Permission.builder()
                 .code("PAYROLL_VIEW").module("PAYROLL").description("Xem lương").build())))
             .build();
         User user = User.builder()

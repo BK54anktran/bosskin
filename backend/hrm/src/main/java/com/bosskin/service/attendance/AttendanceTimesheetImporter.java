@@ -2,11 +2,11 @@ package com.bosskin.service.attendance;
 
 import com.bosskin.dto.attendance.AttendanceDTO;
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.ExcelHistory.HistoryType;
+import com.bosskin.entity.excel.ExcelHistory.HistoryType;
 import com.bosskin.repository.attendance.AttendanceRepository;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;
@@ -37,8 +37,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.Arrays;
-import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.ExcelHistoryHelper;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.excel.ExcelHistoryHelper;
 
 import static com.bosskin.service.attendance.AttendanceExcelService.*;
 

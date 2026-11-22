@@ -3,9 +3,9 @@ package com.bosskin.controller.attendance;
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.dto.attendance.FaceDTO;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.employee.EmployeeRepository;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.attendance.FaceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -71,7 +71,7 @@ public class FaceController {
 
     /** Link ký (5 phút) tới ảnh chụp lúc chấm công (V91). Cần FACE_MANAGE + xem được nhân viên đó. */
     @GetMapping("/photos/{attendanceId}")
-    public com.bosskin.dto.StorageLinkDTO photo(@AuthenticationPrincipal User user, @PathVariable Long attendanceId,
+    public com.bosskin.dto.storage.StorageLinkDTO photo(@AuthenticationPrincipal User user, @PathVariable Long attendanceId,
                                                 @RequestParam(defaultValue = "in") String type) {
         return punchPhotoService.link(user, attendanceId, !"out".equals(type));
     }

@@ -3,7 +3,7 @@ package com.bosskin.controller.location;
 import com.bosskin.dto.location.EmployeeLocationDTO;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.location.EmployeeLocation;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.location.EmployeeLocationRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import jakarta.validation.Valid;

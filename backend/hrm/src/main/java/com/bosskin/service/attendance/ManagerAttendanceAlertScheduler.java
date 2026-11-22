@@ -3,10 +3,10 @@ package com.bosskin.service.attendance;
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.CompanyZone;
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.leave.LeaveRequest;
 import com.bosskin.entity.shift.ShiftAssignment;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.i18n.AppText;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.leave.LeaveRequestRepository;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import com.bosskin.service.attendance.AttendanceCalculationService;
-import com.bosskin.service.PushService;
+import com.bosskin.service.notification.PushService;
 import com.bosskin.service.calendar.WorkCalendarService;
 
 /**

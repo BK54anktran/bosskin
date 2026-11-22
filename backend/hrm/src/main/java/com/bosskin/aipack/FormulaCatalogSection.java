@@ -1,9 +1,9 @@
 package com.bosskin.aipack;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.i18n.AppText;
-import com.bosskin.service.ExcelModulePermissions;
+import com.bosskin.service.excel.ExcelModulePermissions;
 import com.bosskin.service.payroll.FormulaEngine;
 import com.bosskin.service.kpi.KpiService;
 import com.bosskin.service.payroll.PieceVariableService;

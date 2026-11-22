@@ -3,10 +3,10 @@ package com.bosskin.service.employee;
 import com.bosskin.dto.employee.ProfileDTO;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.employee.ProfileEditRequest;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.employee.ProfileEditRequestRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,9 +17,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import com.bosskin.service.employee.EmployeeNotifier;
-import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.FcmService;
-import com.bosskin.service.PushService;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.notification.FcmService;
+import com.bosskin.service.notification.PushService;
 
 @Service
 @lombok.extern.slf4j.Slf4j
@@ -35,7 +35,7 @@ public class ProfileService {
     private final FcmService fcmService;
     private final PushService pushService;
     private final EmployeeNotifier employeeNotifier;
-    private final com.bosskin.repository.FcmTokenRepository fcmTokenRepository;
+    private final com.bosskin.repository.notification.FcmTokenRepository fcmTokenRepository;
     private final com.bosskin.repository.setting.HrmUserPrefsRepository prefsRepository;
 
     public ProfileDTO.ProfileResponse getMyProfile(User user) {

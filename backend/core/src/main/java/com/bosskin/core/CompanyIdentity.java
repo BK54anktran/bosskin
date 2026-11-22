@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 

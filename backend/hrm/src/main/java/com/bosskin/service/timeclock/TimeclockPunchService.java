@@ -1,7 +1,7 @@
 package com.bosskin.service.timeclock;
 
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.timeclock.TimeclockDevice;
 import com.bosskin.entity.timeclock.TimeclockPunch;
