@@ -75,6 +75,7 @@ mở menu **Thông báo** (nhóm *Của tôi*) để xem toàn bộ, đánh dấ
   và — nếu bạn là quản lý trực tiếp của nhân viên — **Báo cho quản lý**: **Nhân viên đi trễ** / **Nhân viên về sớm** (báo khi nhân viên bạn quản lý
   check-in trễ hoặc check-out sớm hơn giờ kết thúc ca, theo dung sai của công ty) và **Nhân viên vắng mặt** (báo khi nhân viên có ca nhưng quá giờ vào ca mà vẫn chưa check-in;
   chọn số phút ở ô **Báo sau khi quá giờ vào ca (phút)**, từ 5 đến 120, mặc định 15). Mỗi ca chỉ báo một lần; không báo cho ca linh hoạt, ngày lễ nghỉ, ngày nhân viên đã có đơn nghỉ được duyệt.
+  Thêm **Nhân viên check-in** / **Nhân viên check-out**: báo mỗi lần nhân viên bạn quản lý check-in hoặc check-out (mặc định tắt; lượt đã báo đi trễ / về sớm thì không báo thêm lần nữa; chỉ áp cho lượt nhân viên tự chấm).
   Thêm **Nhân viên quên check-out**: báo khi nhân viên đã check-in nhưng quá giờ kết thúc ca mà vẫn chưa check-out (chọn số phút ở ô **Báo sau khi quá giờ kết thúc ca (phút)**, 5–120, mặc định 15; mỗi ca báo một lần; không báo cho ca linh hoạt).
   Bật / tắt rồi bấm **Lưu**.
 - **Gửi thông báo thử**: bật ít nhất một loại rồi bấm, vài giây sau máy đang nhận thông báo của bạn hiện một thông báo (và thông báo cũng nằm trong hộp thư). Không thấy thì kiểm tra quyền thông báo
