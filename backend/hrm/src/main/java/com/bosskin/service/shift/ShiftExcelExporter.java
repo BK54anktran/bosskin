@@ -1,7 +1,5 @@
 package com.bosskin.service.shift;
 
-import static com.bosskin.service.shift.ShiftExcelService.*;
-
 import com.bosskin.dto.ShiftDTO;
 import com.bosskin.entity.Department;
 import com.bosskin.entity.ShiftAssignment;
@@ -25,6 +23,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 import com.bosskin.service.employee.EmployeeScopeGuard;
 import com.bosskin.service.WorkCalendarService;
+
+import static com.bosskin.service.shift.ShiftExcelService.*;
 
 /** Xuất danh sách ca và lưới phân ca ra Excel. */
 @Service

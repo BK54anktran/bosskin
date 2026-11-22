@@ -7,14 +7,13 @@ import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
 import com.bosskin.service.payroll.FormulaValidationService;
 import com.bosskin.service.WorkCalendarService;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Công thức lương dùng chung một cách kiểm tra / một danh mục biến / một cách tính công chuẩn. */
 class FormulaConsistencyTest extends IntegrationTest {

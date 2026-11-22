@@ -4,16 +4,15 @@ import com.bosskin.core.PayrollPeriod;
 import com.bosskin.entity.SalaryGrade;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Properties;
-
-import static org.assertj.core.api.Assertions.assertThat;
 import com.bosskin.service.dashboard.DashboardService;
 import com.bosskin.service.payroll.FormulaEngine;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Danh mục biến công thức thống nhất: biến dùng được = biến hiển thị = có mô tả vi + en; kiểm tên dùng một hàm; công chuẩn dùng chung. */
 class FormulaCatalogTest {

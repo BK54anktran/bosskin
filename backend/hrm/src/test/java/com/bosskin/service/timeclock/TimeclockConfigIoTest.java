@@ -9,18 +9,17 @@ import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.bosskin.service.timeclock.TimeclockConfigIo;
 import com.bosskin.service.timeclock.TimeclockPullService;
 import com.bosskin.service.connector.ConnectorRuntime;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Cấu hình máy chấm công ra / vào gói AI: che bí mật khi xuất, từ chối bí mật khi nhập, gộp từng phần, so sánh — hàm thuần. */
 class TimeclockConfigIoTest {
