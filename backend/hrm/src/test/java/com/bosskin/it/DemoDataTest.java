@@ -93,9 +93,10 @@ class DemoDataTest extends IntegrationTest {
     void permissionAndIsolation() throws Exception {
         var a = fixture.newCompany();
         var b = fixture.newCompany();
+        // Chạy tuần tự: hai job sinh dữ liệu cùng lúc tranh khoá MySQL (CannotAcquireLockException) làm test chập chờn
         api.post(a.adminToken, "/api/v1/demo-data", Map.of()).status();
-        api.post(b.adminToken, "/api/v1/demo-data", Map.of()).status();
         awaitDone(a.adminToken);
+        api.post(b.adminToken, "/api/v1/demo-data", Map.of()).status();
         awaitDone(b.adminToken);
         api.delete(a.adminToken, "/api/v1/demo-data").expectOk();
         assertThat(count("SELECT COUNT(*) FROM employees WHERE company_id = ? AND deleted = 0", b.id)).isEqualTo(8);
