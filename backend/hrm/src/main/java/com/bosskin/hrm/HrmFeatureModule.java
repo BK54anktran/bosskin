@@ -296,7 +296,7 @@ public class HrmFeatureModule implements FeatureModule {
     public Set<String> defaultSelfOnlyViewPermissions() { return Set.of("ATTENDANCE_VIEW", "LEAVE_VIEW"); }
 
     @Override
-    public Set<String> noViewRequiredPermissions() { return Set.of("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "FACE_SELF", "FACE_MANAGE", "ATTENDANCE_SELF"); }
+    public Set<String> noViewRequiredPermissions() { return Set.of("WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "FACE_SELF", "FACE_MANAGE", "ATTENDANCE_SELF", "SHIFT_REGISTRATION_SELF"); }
 
     @Override
     public List<String> notificationCategories() {
