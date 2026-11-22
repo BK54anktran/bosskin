@@ -92,8 +92,6 @@ public interface FeatureModule {
     /** Trong số {@link #defaultEmployeePermissions()}, các quyền {@code *_VIEW} chỉ cấp phạm vi "chỉ mình tôi" cho vai trò mặc định. */
     default Set<String> defaultSelfOnlyViewPermissions() { return Set.of(); }
 
-    /** Quyền dùng cho chính mình, không cần (và không kéo theo) quyền xem của nhóm — vd. gửi đơn quy trình không có nghĩa là xem mọi đơn. */
-    default Set<String> noViewRequiredPermissions() { return Set.of(); }
 
     /** Mã loại thông báo có công tắc bật / tắt theo người dùng (khớp {@code type} của {@code PushService.notifyUser}), theo thứ tự hiển thị. */
     default List<String> notificationCategories() { return List.of(); }
