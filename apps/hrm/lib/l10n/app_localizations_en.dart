@@ -6360,6 +6360,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'No device receives push alerts yet — turn on a reminder below and save on your phone.';
 
   @override
+  String get checkInAlertTitle => 'Employee checks in';
+
+  @override
+  String get checkInAlertDesc =>
+      'Notify every time someone you manage checks in.';
+
+  @override
+  String get checkOutAlertTitle => 'Employee checks out';
+
+  @override
+  String get checkOutAlertDesc =>
+      'Notify every time someone you manage checks out.';
+
+  @override
   String get lateAlertTitle => 'Employee is late';
 
   @override

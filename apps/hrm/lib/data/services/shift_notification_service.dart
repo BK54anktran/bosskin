@@ -297,6 +297,8 @@ bool _wantsPush(NotificationSettings s) =>
     s.checkInOutNotifMinutes != null ||
     s.lateAlert ||
     s.earlyLeaveAlert ||
+    s.checkInAlert ||
+    s.checkOutAlert ||
     s.absentAlert ||
     s.missedCheckoutAlert;
 
