@@ -5,12 +5,14 @@ import com.bosskin.core.PayrollPeriod;
 import com.bosskin.dto.attendance.AttendanceDTO;
 import com.bosskin.dto.attendance.AttendanceRequestDTO;
 import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.entity.attendance.AttendanceNoteHandling;
 import com.bosskin.entity.attendance.AttendanceRequest;
 import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.leave.LeaveRequest;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.account.User;
+import com.bosskin.repository.attendance.AttendanceNoteHandlingRepository;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.attendance.AttendanceRequestRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
@@ -46,6 +48,7 @@ import com.bosskin.service.calendar.WorkCalendarService;
 @RequiredArgsConstructor
 public class AttendanceViewService {
 
+    private final AttendanceNoteHandlingRepository noteHandlingRepository;
     private final AttendanceRepository attendanceRepository;
     private final AttendanceRequestRepository attendanceRequestRepository;
     private final EmployeeRepository employeeRepository;
@@ -122,8 +125,9 @@ public class AttendanceViewService {
         return result.map(AttendanceDTO.Response::from);
     }
 
-    public Page<AttendanceDTO.NoteRow> getPunchNotes(User user, LocalDate from, LocalDate to, String keyword, int page, int size) {
-        if (!com.bosskin.core.HrmCompany.of(access.getSelfCompany(user)).isPunchNoteEnabled()) {
+    public Page<AttendanceDTO.NoteRow> getPunchNotes(User user, LocalDate from, LocalDate to, String keyword, String status, int page, int size) {
+        var company = access.getSelfCompany(user);
+        if (!com.bosskin.core.HrmCompany.of(company).isPunchNoteEnabled()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.punch_note.disabled");
         }
         if (to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) > 366) {
@@ -132,19 +136,33 @@ public class AttendanceViewService {
         var pageable = PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 200));
         String kw = keyword == null || keyword.isBlank() ? "" : "%" + keyword.trim().toLowerCase() + "%";
         Long companyId = user.getCompany().getId();
+        boolean handling = com.bosskin.core.HrmCompany.punchNoteHandlingActive(company);
+        String st = handling && status != null && (status.equalsIgnoreCase("OPEN") || status.equalsIgnoreCase("DONE"))
+            ? status.toUpperCase() : "ALL";
         Set<Long> scopeIds = deptScopeService.resolvedScopes(user.getId(), "ATTENDANCE_VIEW");
         Page<Attendance> result;
         if (scopeIds.contains(-1L)) {
-            result = attendanceRepository.findPunchNotes(from, to, companyId, access.getSelfEmployee(user).getId(), kw, pageable);
+            result = attendanceRepository.findPunchNotes(from, to, companyId, access.getSelfEmployee(user).getId(), kw, st, pageable);
         } else if (!scopeIds.isEmpty()) {
             Set<Long> deptScope = scopeIds.stream().filter(id -> id != null && id > 0).collect(Collectors.toSet());
             if (deptScope.isEmpty()) return Page.empty(pageable);
-            result = attendanceRepository.findPunchNotesWithDeptScope(from, to, companyId, deptScope, kw, pageable);
+            result = attendanceRepository.findPunchNotesWithDeptScope(from, to, companyId, deptScope, kw, st, pageable);
         } else {
-            result = attendanceRepository.findPunchNotes(from, to, companyId, null, kw, pageable);
+            result = attendanceRepository.findPunchNotes(from, to, companyId, null, kw, st, pageable);
+        }
+        java.util.Map<Long, java.util.Map<AttendanceNoteHandling.Kind, AttendanceNoteHandling>> handlings = new java.util.HashMap<>();
+        if (handling && !result.isEmpty()) {
+            noteHandlingRepository.findByAttendanceIdIn(result.getContent().stream().map(Attendance::getId).toList())
+                .forEach(h -> handlings.computeIfAbsent(h.getAttendanceId(), k -> new java.util.EnumMap<>(AttendanceNoteHandling.Kind.class)).put(h.getKind(), h));
         }
         List<AttendanceDTO.NoteRow> rows = result.getContent().stream()
-            .flatMap(a -> AttendanceDTO.NoteRow.from(a).stream()).toList();
+            .flatMap(a -> AttendanceDTO.NoteRow.from(a).stream()
+                .map(r -> handling
+                    ? r.withHandling(handlings.getOrDefault(a.getId(), java.util.Map.of())
+                        .get(AttendanceNoteHandling.Kind.valueOf(r.getKind().name())))
+                    : r))
+            .filter(r -> "ALL".equals(st) || ("DONE".equals(st) == r.isHandled()))
+            .toList();
         return new org.springframework.data.domain.PageImpl<>(rows, pageable, result.getTotalElements());
     }
 

@@ -36,6 +36,7 @@ public class AttendanceController {
     private final AttendanceApprovalService approval;
     private final AttendanceEditService edit;
     private final AttendanceSelfService self;
+    private final com.bosskin.service.attendance.AttendanceNoteHandlingService noteHandling;
     private final AttendanceExcelService attendanceExcelService;
     private final AttendanceTimesheetImporter timesheetImport;
     private final com.bosskin.audit.AuditService audit;
@@ -79,10 +80,32 @@ public class AttendanceController {
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
         @RequestParam(required = false) String keyword,
+        @RequestParam(required = false) String status,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "50") int size) {
         requirePermission(user, "ATTENDANCE_VIEW");
-        return ResponseEntity.ok(view.getPunchNotes(user, from, to, keyword, page, size));
+        return ResponseEntity.ok(view.getPunchNotes(user, from, to, keyword, status, page, size));
+    }
+
+    /** V101: đánh dấu một ghi chú chấm công (kind = CHECK_IN | CHECK_OUT) là đã xử lý, kèm ghi chú xử lý. */
+    @PostMapping("/{id}/notes/{kind}/handle")
+    public ResponseEntity<Void> handleNote(@AuthenticationPrincipal User user, @PathVariable Long id,
+        @PathVariable com.bosskin.entity.attendance.AttendanceNoteHandling.Kind kind,
+        @RequestBody(required = false) @jakarta.validation.Valid AttendanceDTO.NoteHandleRequest body) {
+        requirePermission(user, "ATTENDANCE_VIEW");
+        requirePermission(user, "ATTENDANCE_NOTE_HANDLE");
+        noteHandling.handle(user, id, kind, body != null ? body.getNote() : null);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** V101: bỏ đánh dấu đã xử lý (về lại "Chưa xử lý"). */
+    @DeleteMapping("/{id}/notes/{kind}/handle")
+    public ResponseEntity<Void> unhandleNote(@AuthenticationPrincipal User user, @PathVariable Long id,
+        @PathVariable com.bosskin.entity.attendance.AttendanceNoteHandling.Kind kind) {
+        requirePermission(user, "ATTENDANCE_VIEW");
+        requirePermission(user, "ATTENDANCE_NOTE_HANDLE");
+        noteHandling.unhandle(user, id, kind);
+        return ResponseEntity.noContent().build();
     }
 
     /** Danh sách nhân viên để chọn ở bảng công (theo phạm vi ATTENDANCE_VIEW, không cần quyền xem nhân viên). */

@@ -297,6 +297,13 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         WHERE a.date BETWEEN :from AND :to
           AND e.company.id = :companyId AND a.deleted = false
           AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND (:status = 'ALL'
+               OR (:status = 'OPEN' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote))))
+               OR (:status = 'DONE' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote)))))
           AND (:employeeId IS NULL OR e.id = :employeeId)
           AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
         ORDER BY a.date DESC, a.id DESC
@@ -307,6 +314,13 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         WHERE a.date BETWEEN :from AND :to
           AND e.company.id = :companyId AND a.deleted = false
           AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND (:status = 'ALL'
+               OR (:status = 'OPEN' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote))))
+               OR (:status = 'DONE' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote)))))
           AND (:employeeId IS NULL OR e.id = :employeeId)
           AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
         """)
@@ -316,6 +330,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         @Param("companyId") Long companyId,
         @Param("employeeId") Long employeeId,
         @Param("kw") String kw,
+        @Param("status") String status,
         Pageable pageable
     );
 
@@ -326,6 +341,13 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         WHERE a.date BETWEEN :from AND :to
           AND e.company.id = :companyId AND a.deleted = false
           AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND (:status = 'ALL'
+               OR (:status = 'OPEN' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote))))
+               OR (:status = 'DONE' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote)))))
           AND e.department.id IN :deptIds
           AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
         ORDER BY a.date DESC, a.id DESC
@@ -336,6 +358,13 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         WHERE a.date BETWEEN :from AND :to
           AND e.company.id = :companyId AND a.deleted = false
           AND (COALESCE(a.checkInNote, '') <> '' OR COALESCE(a.checkOutNote, '') <> '')
+          AND (:status = 'ALL'
+               OR (:status = 'OPEN' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND NOT EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote))))
+               OR (:status = 'DONE' AND (
+                    (COALESCE(a.checkInNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_IN AND h.noteSnapshot = a.checkInNote))
+                 OR (COALESCE(a.checkOutNote, '') <> '' AND EXISTS (SELECT 1 FROM com.bosskin.entity.attendance.AttendanceNoteHandling h WHERE h.attendanceId = a.id AND h.kind = com.bosskin.entity.attendance.AttendanceNoteHandling.Kind.CHECK_OUT AND h.noteSnapshot = a.checkOutNote)))))
           AND e.department.id IN :deptIds
           AND (:kw = '' OR LOWER(e.fullName) LIKE :kw OR LOWER(e.employeeCode) LIKE :kw)
         """)
@@ -345,6 +374,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         @Param("companyId") Long companyId,
         @Param("deptIds") Collection<Long> deptIds,
         @Param("kw") String kw,
+        @Param("status") String status,
         Pageable pageable
     );
 

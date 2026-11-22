@@ -89,6 +89,7 @@ public class CompanyService {
         company.setPhone(req.getPhone());
         company.setEmail(req.getCompanyEmail());
         company.setActive(true);
+        company.setDisabledFeatures(com.bosskin.core.CompanyFeatures.format(com.bosskin.core.CompanyFeatures.DEFAULT_OFF));
         if (req.getPlan() == Company.Plan.TRIAL) {
             company.setPlan(Company.Plan.TRIAL);
             company.setTrialExpiresAt(req.getTrialExpiresAt());

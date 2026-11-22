@@ -3148,6 +3148,29 @@
   "attendanceNotesEmpty": "No notes in this date range",
   "attendanceNotesColKind": "Type",
   "attendanceNotesColTime": "Time",
+  "featureAttNoteHandle": "Punch note handling",
+  "permUiAttendanceNoteHandle": "Handle attendance notes",
+  "permDescAttendanceNoteHandle": "Mark attendance notes as handled, with a handling note",
+  "auditActAttNoteHandle": "Handle attendance note",
+  "auditActAttNoteUnhandle": "Unmark attendance note as handled",
+  "attendanceNotesColStatus": "Status",
+  "attendanceNotesStatusAll": "All",
+  "attendanceNotesStatusOpen": "Open",
+  "attendanceNotesStatusDone": "Handled",
+  "attendanceNotesMarkDone": "Mark as handled",
+  "attendanceNotesHandleNoteLabel": "Handling note",
+  "attendanceNotesUndo": "Unmark",
+  "attendanceNotesHandledBy": "{name} · {time}",
+  "@attendanceNotesHandledBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "attendanceSheetTab": "Timesheet",
   "companyGroupWorkTime": "Work hours & time bands",
   "companyGroupPunchMode": "How employees check in",

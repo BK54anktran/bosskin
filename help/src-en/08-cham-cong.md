@@ -16,6 +16,8 @@ Open **Attendance** and pick a view in the **View by** field (on a phone it sits
 
 If your company allows check-in notes, the screen also has a **Notes** tab (next to **Timesheet**): a list of the notes employees typed at check-in / check-out, filtered by date range (last 7 days by default) and employee name or code.
 
+If a system administrator has turned on **Punch note handling** for your company, each note also has a status — **Open** or **Handled** — and a status filter. People with the **Handle attendance notes** permission tap the check icon to mark a note as handled (with an optional handling note) and the undo icon to unmark it. You cannot handle your own note. If an employee punches again and the note changes, it goes back to *Open*.
+
 Filter by **department**; you only see employees within your assigned scope. Holidays and calendar days off are shaded.
 
 > **Saved location:** when an employee clocks in themselves and the position is inside the radius of a saved location (the nearest one if two circles overlap), the punch detail popup gets a **Saved location** line and the exported Excel file gets two read-only columns **Saved location (in / out)**; if the company turns off "Show punch location to managers", managers do not see it.

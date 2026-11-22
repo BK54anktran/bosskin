@@ -29,7 +29,7 @@ public final class CompanyFeatures {
      * Module mới tự khai báo hằng của mình, không thêm vào đây.
      */
     public static final String ATT_SHEET = "ATT_SHEET", ATT_SELF = "ATT_SELF", ATT_GEOFENCE = "ATT_GEOFENCE",
-        ATT_DEVICE = "ATT_DEVICE", ATT_NOSHIFT = "ATT_NOSHIFT", ATT_REQUEST = "ATT_REQUEST", TIMECLOCK = "TIMECLOCK", FACE_PUNCH = "FACE_PUNCH", ATT_IP = "ATT_IP",
+        ATT_DEVICE = "ATT_DEVICE", ATT_NOSHIFT = "ATT_NOSHIFT", ATT_REQUEST = "ATT_REQUEST", TIMECLOCK = "TIMECLOCK", FACE_PUNCH = "FACE_PUNCH", ATT_IP = "ATT_IP", ATT_NOTE_HANDLE = "ATT_NOTE_HANDLE",
         SHIFT_BASIC = "SHIFT_BASIC", SHIFT_ADVANCED = "SHIFT_ADVANCED", SHIFT_ROTATION = "SHIFT_ROTATION",
         SHIFT_SWAP = "SHIFT_SWAP", SHIFT_REGISTRATION = "SHIFT_REGISTRATION", SHIFT_REMINDER = "SHIFT_REMINDER",
         SHIFT_LOCATION = "SHIFT_LOCATION", WORK_LOCATION = "WORK_LOCATION", WORKFLOW = "WORKFLOW", KPI = "KPI", PIECE = "PIECE", AI_PACK = "AI_PACK", REMEMBER_LOGIN = "REMEMBER_LOGIN", PDF_EXPORT = "PDF_EXPORT", FILE_STORAGE = "FILE_STORAGE",
@@ -48,6 +48,10 @@ public final class CompanyFeatures {
      */
     public static final List<Feature> CATALOG = FeatureModules.all().stream()
         .flatMap(m -> m.features().stream()).toList();
+
+    /** Tính năng tắt sẵn cho công ty mới (gộp từ mọi module). */
+    public static final List<String> DEFAULT_OFF = FeatureModules.all().stream()
+        .flatMap(m -> m.defaultOffFeatures().stream()).toList();
 
     public static final List<String> ALL = CATALOG.stream().map(Feature::code).toList();
 
