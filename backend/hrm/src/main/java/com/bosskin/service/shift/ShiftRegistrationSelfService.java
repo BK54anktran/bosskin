@@ -1,7 +1,5 @@
 package com.bosskin.service.shift;
 
-import static com.bosskin.service.shift.ShiftRegistrationService.*;
-
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.ShiftDTO;
 import com.bosskin.dto.ShiftRegistrationDTO;
@@ -23,6 +21,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.bosskin.service.shift.ShiftRegistrationService.*;
 
 /** Nhân viên tự xem và đăng ký lịch làm việc theo đợt. */
 @Service

@@ -1,7 +1,5 @@
 package com.bosskin.service.report;
 
-import static com.bosskin.service.report.ReportExcelKit.*;
-
 import com.bosskin.entity.*;
 import com.bosskin.entity.ExcelHistory.HistoryType;
 import com.bosskin.repository.*;
@@ -26,6 +24,8 @@ import java.util.*;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import com.bosskin.service.ExcelHistoryHelper;
+
+import static com.bosskin.service.report.ReportExcelKit.*;
 
 /** Báo cáo chấm công, địa điểm làm việc, tăng ca và nghỉ phép. */
 @Service

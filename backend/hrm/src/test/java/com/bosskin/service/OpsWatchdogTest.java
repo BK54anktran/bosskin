@@ -12,13 +12,12 @@ import org.springframework.boot.health.actuate.endpoint.HealthDescriptor;
 import org.springframework.boot.health.contributor.Status;
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.mock.env.MockEnvironment;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import com.bosskin.service.timeclock.TimeclockPullService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import com.bosskin.service.timeclock.TimeclockPullService;
 
 class OpsWatchdogTest {
 

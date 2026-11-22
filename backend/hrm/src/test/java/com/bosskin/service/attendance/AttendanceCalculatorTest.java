@@ -2,11 +2,11 @@ package com.bosskin.service.attendance;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import com.bosskin.service.attendance.AttendanceCalculationService;
+import com.bosskin.service.attendance.AttendanceCalculator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
-import com.bosskin.service.attendance.AttendanceCalculationService;
-import com.bosskin.service.attendance.AttendanceCalculator;
 
 /** Giờ công trên trục tuyệt đối (phút từ 00:00 ngày công): hiệu số thật, không đoán qua đêm. */
 class AttendanceCalculatorTest {

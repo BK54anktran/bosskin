@@ -11,13 +11,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import com.bosskin.service.timeclock.TimeclockPullService;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import com.bosskin.service.timeclock.TimeclockPullService;
 
 /** Máy WebSocket: server mở kết nối tới máy giả, nhận tin → ghép công; mất kết nối thì tự nối lại; giữ chỗ nghe trong CSDL. */
 class TimeclockWsConnectorTest extends IntegrationTest {
