@@ -1,13 +1,13 @@
 package com.bosskin.service.workflow;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.WorkflowDTO;
+import com.bosskin.dto.workflow.WorkflowDTO;
 import com.bosskin.entity.Role;
 import com.bosskin.entity.User;
-import com.bosskin.entity.WorkflowTemplate;
+import com.bosskin.entity.workflow.WorkflowTemplate;
 import com.bosskin.repository.RoleRepository;
 import com.bosskin.repository.UserRepository;
-import com.bosskin.repository.WorkflowTemplateRepository;
+import com.bosskin.repository.workflow.WorkflowTemplateRepository;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;

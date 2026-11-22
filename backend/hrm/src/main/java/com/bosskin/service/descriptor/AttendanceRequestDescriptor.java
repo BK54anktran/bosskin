@@ -1,6 +1,6 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.AttendanceRequestDTO;
+import com.bosskin.dto.attendance.AttendanceRequestDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.UserRepository;

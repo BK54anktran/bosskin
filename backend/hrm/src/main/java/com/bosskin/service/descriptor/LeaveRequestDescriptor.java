@@ -1,6 +1,6 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.LeaveDTO;
+import com.bosskin.dto.leave.LeaveDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.UserRepository;

@@ -1,9 +1,9 @@
 package com.bosskin.it.knownbugs;
 
-import com.bosskin.entity.Attendance;
-import com.bosskin.entity.Payroll;
-import com.bosskin.entity.SalaryFormula;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.entity.payroll.SalaryFormula;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;

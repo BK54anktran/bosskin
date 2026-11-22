@@ -1,12 +1,12 @@
 package com.bosskin.service.shift;
 
-import com.bosskin.dto.ShiftDTO;
+import com.bosskin.dto.shift.ShiftDTO;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.ShiftAssignment;
-import com.bosskin.entity.WorkShift;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.entity.shift.WorkShift;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.repository.WorkShiftRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
+import com.bosskin.repository.shift.WorkShiftRepository;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
@@ -37,7 +37,7 @@ public class ShiftExcelService {
     private final DepartmentRepository deptRepo;
     private final WorkShiftService shiftService;
     private final ShiftAssignmentRepository assignRepo;
-    private final com.bosskin.repository.EmployeeRepository employeeRepo;
+    private final com.bosskin.repository.employee.EmployeeRepository employeeRepo;
     private final DeptScopeService deptScopeService;
     private final ExcelI18n excelI18n;
 
@@ -373,10 +373,10 @@ public class ShiftExcelService {
         Map<AssignDayKey, List<String>> grouped = groupAssignCells(cells);
         Map<String, WorkShift> shiftMap = shiftRepo.findByCompanyIdAndActiveTrue(companyId)
             .stream().collect(Collectors.toMap(WorkShift::getCode, s -> s, (a, b) -> a));
-        Map<String, com.bosskin.entity.Employee> empMap = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
+        Map<String, com.bosskin.entity.employee.Employee> empMap = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
             .stream()
             .filter(e -> scopeIds.isEmpty() || (e.getDepartment() != null && scopeIds.contains(e.getDepartment().getId())))
-            .collect(Collectors.toMap(com.bosskin.entity.Employee::getEmployeeCode, e -> e, (a, b) -> a));
+            .collect(Collectors.toMap(com.bosskin.entity.employee.Employee::getEmployeeCode, e -> e, (a, b) -> a));
         // empId -> date -> Set<label> (hỗ trợ nhiều ca/ngày)
         Map<Long, Map<java.time.LocalDate, java.util.Set<String>>> existingLabelMap = new HashMap<>();
         assignRepo.findByCompanyAndDateRange(companyId,
@@ -402,7 +402,7 @@ public class ShiftExcelService {
         List<ShiftDiff> assignmentDiffs = new ArrayList<>();
         for (Map.Entry<AssignDayKey, List<String>> entry : grouped.entrySet()) {
             AssignDayKey day = entry.getKey();
-            com.bosskin.entity.Employee emp = empMap.get(day.getEmpCode());
+            com.bosskin.entity.employee.Employee emp = empMap.get(day.getEmpCode());
             List<String> warnings = new ArrayList<>();
             if (emp == null) warnings.add("error.employee.not_found|" + day.getEmpCode());
 
@@ -490,11 +490,11 @@ public class ShiftExcelService {
         }
 
         // ── Pre-load lookup maps ──────────────────────────────────────────────
-        Map<String, com.bosskin.entity.Employee> empMap = employeeRepo
+        Map<String, com.bosskin.entity.employee.Employee> empMap = employeeRepo
             .findAllByCompanyIdFetchDepartment(companyId).stream()
             .filter(e -> scopeIds.isEmpty() ||
                          (e.getDepartment() != null && scopeIds.contains(e.getDepartment().getId())))
-            .collect(Collectors.toMap(com.bosskin.entity.Employee::getEmployeeCode, e -> e, (a, b) -> a));
+            .collect(Collectors.toMap(com.bosskin.entity.employee.Employee::getEmployeeCode, e -> e, (a, b) -> a));
         Map<String, WorkShift> shiftMap = shiftRepo.findByCompanyIdAndActiveTrue(companyId)
             .stream().collect(Collectors.toMap(WorkShift::getCode, s -> s, (a, b) -> a));
 
@@ -510,7 +510,7 @@ public class ShiftExcelService {
         List<Long> affectedEmpIds = grouped.keySet().stream()
             .map(k -> empMap.get(k.getEmpCode()))
             .filter(Objects::nonNull)
-            .map(com.bosskin.entity.Employee::getId)
+            .map(com.bosskin.entity.employee.Employee::getId)
             .distinct().toList();
 
         // ── Đối chiếu từng ngày rồi cập nhật (A6) ─────────────────────────────
@@ -527,7 +527,7 @@ public class ShiftExcelService {
         int skipped = 0, deleted = 0, kept = 0, conflicts = 0;
         for (Map.Entry<AssignDayKey, List<String>> entry : grouped.entrySet()) {
             AssignDayKey day = entry.getKey();
-            com.bosskin.entity.Employee emp = empMap.get(day.getEmpCode());
+            com.bosskin.entity.employee.Employee emp = empMap.get(day.getEmpCode());
             if (emp == null) { skipped++; continue; }
             List<String> desiredRaw = entry.getValue().stream()
                 .filter(Objects::nonNull).map(String::trim).filter(s -> !s.isBlank()).toList();

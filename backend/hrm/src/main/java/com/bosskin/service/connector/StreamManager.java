@@ -1,8 +1,8 @@
 package com.bosskin.service.connector;
 
-import com.bosskin.dto.TimeclockMapping;
-import com.bosskin.entity.TimeclockDevice;
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.dto.timeclock.TimeclockMapping;
+import com.bosskin.entity.timeclock.TimeclockDevice;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.timeclock.TimeclockAdmsService;
 import com.bosskin.service.timeclock.TimeclockGenericService;
 import com.bosskin.service.timeclock.TimeclockPullService;

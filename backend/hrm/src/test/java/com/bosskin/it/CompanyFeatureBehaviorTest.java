@@ -1,13 +1,13 @@
 package com.bosskin.it;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.entity.Attendance;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Payroll;
-import com.bosskin.entity.SalaryFormula;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.entity.payroll.SalaryFormula;
+import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.service.payroll.PayrollService;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
@@ -73,7 +73,7 @@ class CompanyFeatureBehaviorTest extends IntegrationTest {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("managerId", lead.id());
         api.put(c.adminToken, "/api/v1/employees/" + staff.id(), body).expectOk();
-        company(c, co -> com.bosskin.core.HrmCompany.update(co, s -> s.setApprovalMode(com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR)));
+        company(c, co -> com.bosskin.core.HrmCompany.update(co, s -> s.setApprovalMode(com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR)));
 
         long blockedId = api.post(c.tokenOf(staff), "/api/v1/leaves/requests", dayLeave(c.leaveTypes.get("PN"), "2026-11-10")).expectOk().id();
         assertThat(api.put(hr, "/api/v1/leaves/requests/" + blockedId + "/approve", Map.of()).status()).isEqualTo(409);

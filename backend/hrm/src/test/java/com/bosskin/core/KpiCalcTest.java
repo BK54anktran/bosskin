@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.dto.KpiDTO;
+import com.bosskin.dto.kpi.KpiDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

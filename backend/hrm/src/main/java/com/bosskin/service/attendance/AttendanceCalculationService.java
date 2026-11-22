@@ -1,13 +1,13 @@
 package com.bosskin.service.attendance;
 
 import com.bosskin.core.WorkFlagCalculator;
-import com.bosskin.entity.Attendance;
-import com.bosskin.entity.AttendanceRequest;
+import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.entity.attendance.AttendanceRequest;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.LeaveRequest;
-import com.bosskin.entity.ShiftAssignment;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.leave.LeaveRequest;
+import com.bosskin.entity.shift.ShiftAssignment;
 import org.springframework.stereotype.Service;
 
 import com.bosskin.core.AttendanceTimes;
@@ -31,9 +31,9 @@ public class AttendanceCalculationService {
     private static final Set<Integer> ALLOWED_ROUNDING = Set.of(1, 5, 15, 30, 60);
 
     private final Clock clock;
-    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
+    private final com.bosskin.repository.setting.HrmDepartmentSettingsRepository deptSettings;
 
-    public AttendanceCalculationService(Clock clock, com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings) {
+    public AttendanceCalculationService(Clock clock, com.bosskin.repository.setting.HrmDepartmentSettingsRepository deptSettings) {
         this.clock = clock;
         this.deptSettings = deptSettings;
     }

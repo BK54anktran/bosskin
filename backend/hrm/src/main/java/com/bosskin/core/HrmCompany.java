@@ -1,8 +1,8 @@
 package com.bosskin.core;
 
 import com.bosskin.entity.Company;
-import com.bosskin.entity.HrmCompanySettings;
-import com.bosskin.repository.HrmCompanySettingsRepository;
+import com.bosskin.entity.setting.HrmCompanySettings;
+import com.bosskin.repository.setting.HrmCompanySettingsRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;

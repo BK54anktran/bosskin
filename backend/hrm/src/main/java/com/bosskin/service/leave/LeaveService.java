@@ -1,6 +1,22 @@
 package com.bosskin.service.leave;
+import com.bosskin.entity.Company;
+import com.bosskin.entity.User;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.leave.LeaveGrant;
+import com.bosskin.entity.leave.LeaveRequest;
+import com.bosskin.entity.leave.LeaveType;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.leave.LeaveGrantRepository;
+import com.bosskin.repository.leave.LeaveLedgerEntryRepository;
+import com.bosskin.repository.leave.LeaveRequestRepository;
+import com.bosskin.repository.leave.LeaveTypeRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 
-import com.bosskin.dto.LeaveDTO;
+
+import com.bosskin.dto.leave.LeaveDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
 import jakarta.persistence.EntityManager;

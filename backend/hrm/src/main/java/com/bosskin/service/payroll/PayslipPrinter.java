@@ -1,7 +1,7 @@
 package com.bosskin.service.payroll;
 
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.Payroll;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.i18n.AppText;
 import com.bosskin.print.PrintFormat;
 import com.bosskin.print.PrintPage;

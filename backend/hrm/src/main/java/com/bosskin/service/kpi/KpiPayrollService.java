@@ -1,8 +1,22 @@
 package com.bosskin.service.kpi;
+import com.bosskin.entity.Company;
+import com.bosskin.entity.User;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.kpi.KpiAssignment;
+import com.bosskin.entity.kpi.KpiSet;
+import com.bosskin.entity.kpi.KpiTarget;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.kpi.KpiAssignmentRepository;
+import com.bosskin.repository.kpi.KpiEntryRepository;
+import com.bosskin.repository.kpi.KpiSetRepository;
+import com.bosskin.repository.kpi.KpiTargetRepository;
+
 
 import com.bosskin.core.KpiCalc;
 import com.bosskin.core.PayrollPeriod;
-import com.bosskin.dto.KpiDTO;
+import com.bosskin.dto.kpi.KpiDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
 import tools.jackson.core.JacksonException;

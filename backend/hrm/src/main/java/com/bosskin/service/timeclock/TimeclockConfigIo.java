@@ -1,8 +1,8 @@
 package com.bosskin.service.timeclock;
 
 import com.bosskin.util.AppJson;
-import com.bosskin.dto.TimeclockMapping;
-import com.bosskin.dto.TimeclockPull;
+import com.bosskin.dto.timeclock.TimeclockMapping;
+import com.bosskin.dto.timeclock.TimeclockPull;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;

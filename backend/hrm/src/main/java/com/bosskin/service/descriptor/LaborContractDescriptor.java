@@ -1,7 +1,7 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.dto.ContractDTO;
+import com.bosskin.dto.contract.ContractDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;

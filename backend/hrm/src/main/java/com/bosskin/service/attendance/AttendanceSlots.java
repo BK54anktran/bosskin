@@ -1,8 +1,8 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.entity.Attendance;
-import com.bosskin.entity.LeaveRequest;
-import com.bosskin.entity.ShiftAssignment;
+import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.entity.leave.LeaveRequest;
+import com.bosskin.entity.shift.ShiftAssignment;
 import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;

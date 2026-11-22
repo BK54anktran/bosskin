@@ -1,8 +1,20 @@
 package com.bosskin.service.contract;
+import com.bosskin.entity.User;
+import com.bosskin.entity.contract.ContractAllowance;
+import com.bosskin.entity.contract.ContractAppendix;
+import com.bosskin.entity.contract.LaborContract;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.contract.ContractAllowanceRepository;
+import com.bosskin.repository.contract.ContractAppendixRepository;
+import com.bosskin.repository.contract.LaborContractRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.PayrollPeriod;
-import com.bosskin.dto.ContractDTO;
+import com.bosskin.dto.contract.ContractDTO;
 import com.bosskin.dto.DepartmentDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;

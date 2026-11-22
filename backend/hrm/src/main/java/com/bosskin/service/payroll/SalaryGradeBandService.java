@@ -1,12 +1,12 @@
 package com.bosskin.service.payroll;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.SalaryGradeBandDTO;
-import com.bosskin.entity.SalaryGrade;
-import com.bosskin.entity.SalaryGradeBand;
-import com.bosskin.repository.FormulaVariableRepository;
-import com.bosskin.repository.SalaryGradeBandRepository;
-import com.bosskin.repository.SalaryGradeRepository;
+import com.bosskin.dto.payroll.SalaryGradeBandDTO;
+import com.bosskin.entity.payroll.SalaryGrade;
+import com.bosskin.entity.payroll.SalaryGradeBand;
+import com.bosskin.repository.payroll.FormulaVariableRepository;
+import com.bosskin.repository.payroll.SalaryGradeBandRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

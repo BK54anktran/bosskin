@@ -1,6 +1,6 @@
 package com.bosskin.service.employee;
 
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

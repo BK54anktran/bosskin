@@ -1,8 +1,8 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.entity.Company;
-import com.bosskin.entity.LeaveType;
-import com.bosskin.repository.LeaveTypeRepository;
+import com.bosskin.entity.leave.LeaveType;
+import com.bosskin.repository.leave.LeaveTypeRepository;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
 import com.bosskin.util.ExcelEntityDescriptor;

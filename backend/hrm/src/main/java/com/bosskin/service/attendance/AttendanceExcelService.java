@@ -1,15 +1,15 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.dto.AttendanceDTO;
-import com.bosskin.entity.Attendance;
+import com.bosskin.dto.attendance.AttendanceDTO;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.ExcelHistory.HistoryType;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.entity.ShiftAssignment;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
 import com.bosskin.util.ImportCommand;
@@ -405,7 +405,7 @@ public class AttendanceExcelService {
     /** Dòng bảng công hiện tại của một NV trong khoảng ngày (như màn hình / file xuất). */
     @FunctionalInterface
     public interface TimesheetSource {
-        List<AttendanceDTO.TimesheetRow> rows(com.bosskin.entity.Employee employee, LocalDate from, LocalDate to);
+        List<AttendanceDTO.TimesheetRow> rows(com.bosskin.entity.employee.Employee employee, LocalDate from, LocalDate to);
     }
 
     /** Bản ghi chưa gắn ca mà ngày đó nhân viên có đúng một ca → dùng ca đó để chọn ngày cho giờ sửa tay. */

@@ -1,8 +1,24 @@
 package com.bosskin.service.employee;
+import com.bosskin.entity.Company;
+import com.bosskin.entity.Department;
+import com.bosskin.entity.Position;
+import com.bosskin.entity.Role;
+import com.bosskin.entity.User;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.payroll.SalaryGrade;
+import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.PositionRepository;
+import com.bosskin.repository.RoleRepository;
+import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.contract.LaborContractRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
+
 
 import com.bosskin.core.SensitiveData;
 import com.bosskin.dto.DepartmentDTO;
-import com.bosskin.dto.EmployeeDTO;
+import com.bosskin.dto.employee.EmployeeDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +52,7 @@ public class EmployeeImportService {
     private final EmployeeCodeService   employeeCodeService;
     private final DeptScopeService      deptScopeService;
     private final JobHistoryService     jobHistoryService;
-    private final com.bosskin.repository.LaborContractRepository laborContractRepo;
+    private final com.bosskin.repository.contract.LaborContractRepository laborContractRepo;
     private final DepartmentService     departmentService;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -86,7 +102,7 @@ public class EmployeeImportService {
             if (scopeIds.isEmpty()) return List.of();
         }
 
-        List<com.bosskin.entity.Employee> employees = scopeIds.isEmpty()
+        List<com.bosskin.entity.employee.Employee> employees = scopeIds.isEmpty()
             ? employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
             : employeeRepo.findAllByCompanyIdAndDepartmentIdInFetchDepartment(companyId, scopeIds);
 
@@ -649,7 +665,7 @@ public class EmployeeImportService {
         try { return p == null ? "" : p.getName(); } catch (Exception e) { return ""; }
     }
 
-    private static String safeCode(com.bosskin.entity.SalaryGrade g) {
+    private static String safeCode(com.bosskin.entity.payroll.SalaryGrade g) {
         try { return g == null ? "" : g.getCode(); } catch (Exception e) { return ""; }
     }
 }

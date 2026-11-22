@@ -1,6 +1,6 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.ShiftRegistrationDTO;
+import com.bosskin.dto.shift.ShiftRegistrationDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.DepartmentRepository;

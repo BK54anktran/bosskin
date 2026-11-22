@@ -1,12 +1,12 @@
 package com.bosskin.service.shift;
 
-import com.bosskin.dto.ShiftRotationDTO;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.ShiftRotation;
-import com.bosskin.entity.WorkShift;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.ShiftRotationRepository;
-import com.bosskin.repository.WorkShiftRepository;
+import com.bosskin.dto.shift.ShiftRotationDTO;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.shift.ShiftRotation;
+import com.bosskin.entity.shift.WorkShift;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.shift.ShiftRotationRepository;
+import com.bosskin.repository.shift.WorkShiftRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

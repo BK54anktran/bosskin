@@ -1,11 +1,11 @@
 package com.bosskin.service.payroll;
 
-import com.bosskin.dto.PayrollDTO;
-import com.bosskin.entity.Employee;
+import com.bosskin.dto.payroll.PayrollDTO;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.ExcelHistory.HistoryType;
-import com.bosskin.entity.Payroll;
+import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.PayrollRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
 import lombok.RequiredArgsConstructor;

@@ -1,8 +1,8 @@
 package com.bosskin.service.approval;
 
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.ManagerApprovable;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.approval.ManagerApprovable;
 import com.bosskin.entity.User;
 import com.bosskin.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ import java.util.Map;
 import com.bosskin.service.PushService;
 
 /**
- * Bước K — chế độ duyệt "quản lý trực tiếp trước, rồi HR" ({@link com.bosskin.entity.HrmCompanySettings.ApprovalMode#MANAGER_THEN_HR}).
+ * Bước K — chế độ duyệt "quản lý trực tiếp trước, rồi HR" ({@link com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode#MANAGER_THEN_HR}).
  * Chế độ PERMISSION (mặc định) giữ nguyên cách cũ: ai có quyền duyệt + phạm vi thì duyệt.
  * Khi bật: đơn của nhân viên có quản lý trực tiếp (còn làm) phải được quản lý duyệt trước; HR duyệt cuối.
  * Người duyệt cuối chính là quản lý trực tiếp → ghi luôn cả bước quản lý.
@@ -32,7 +32,7 @@ public class ManagerApprovalService {
     private final Clock clock;
 
     public boolean enabled(Company company) {
-        return company != null && com.bosskin.core.HrmCompany.effectiveApprovalMode(company) == com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR;
+        return company != null && com.bosskin.core.HrmCompany.effectiveApprovalMode(company) == com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR;
     }
 
     /** Quản lý trực tiếp còn làm việc của nhân viên; null nếu không có. */

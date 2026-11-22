@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.Payroll;
-import com.bosskin.entity.SalaryFormula;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.entity.payroll.SalaryFormula;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.IntegrationTest;
@@ -24,7 +24,7 @@ class SalaryGradeBandTest extends IntegrationTest {
     @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired AttendanceRepository attendanceRepository;
     @Autowired CompanyRepository companyRepository;
-    @Autowired com.bosskin.repository.PayrollRepository payrollRepository;
+    @Autowired com.bosskin.repository.payroll.PayrollRepository payrollRepository;
 
     private static final LocalDate DAY = LocalDate.of(2026, 11, 2);
 

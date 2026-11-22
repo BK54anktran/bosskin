@@ -4,8 +4,8 @@ import com.bosskin.core.HrmCompany;
 import com.bosskin.core.IpRules;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
-import com.bosskin.repository.HrmDepartmentSettingsRepository;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.repository.setting.HrmDepartmentSettingsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

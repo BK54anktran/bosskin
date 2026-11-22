@@ -1,9 +1,9 @@
 package com.bosskin.service.attendance;
 
 import com.bosskin.core.PayrollPeriod;
-import com.bosskin.entity.AttendancePeriodLock;
+import com.bosskin.entity.attendance.AttendancePeriodLock;
 import com.bosskin.entity.Company;
-import com.bosskin.repository.AttendancePeriodLockRepository;
+import com.bosskin.repository.attendance.AttendancePeriodLockRepository;
 import com.bosskin.repository.CompanyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

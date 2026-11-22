@@ -1,10 +1,10 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.dto.DocumentDTO;
-import com.bosskin.entity.DocumentType;
+import com.bosskin.dto.document.DocumentDTO;
+import com.bosskin.entity.document.DocumentType;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DocumentTypeRepository;
+import com.bosskin.repository.document.DocumentTypeRepository;
 import com.bosskin.service.document.DocumentService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.FilterDefinition;

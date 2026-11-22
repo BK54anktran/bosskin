@@ -2,20 +2,20 @@ package com.bosskin.service.attendance;
 
 import com.bosskin.core.AttendanceTimes;
 import com.bosskin.core.PayrollPeriod;
-import com.bosskin.dto.AttendanceDTO;
-import com.bosskin.dto.AttendanceRequestDTO;
-import com.bosskin.entity.Attendance;
-import com.bosskin.entity.AttendanceRequest;
+import com.bosskin.dto.attendance.AttendanceDTO;
+import com.bosskin.dto.attendance.AttendanceRequestDTO;
+import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.entity.attendance.AttendanceRequest;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.LeaveRequest;
-import com.bosskin.entity.ShiftAssignment;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.leave.LeaveRequest;
+import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.User;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.AttendanceRequestRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.LeaveRequestRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRequestRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.leave.LeaveRequestRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.service.attendance.AttendanceCalculationService.AttendancePolicy;
 import com.bosskin.service.attendance.AttendanceCalculationService.AttendanceRowData;
 import com.bosskin.service.attendance.AttendanceCalculationService;
@@ -148,7 +148,7 @@ public class AttendanceViewService {
         return new org.springframework.data.domain.PageImpl<>(rows, pageable, result.getTotalElements());
     }
 
-    public List<com.bosskin.dto.EmployeeDTO.Response> getPickerEmployees(User user) {
+    public List<com.bosskin.dto.employee.EmployeeDTO.Response> getPickerEmployees(User user) {
         return employeeService.findAllForScope(user.getCompany().getId(), user.getId(), "ATTENDANCE_VIEW");
     }
 

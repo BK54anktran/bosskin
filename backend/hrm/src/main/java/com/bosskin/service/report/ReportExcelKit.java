@@ -1,4 +1,7 @@
 package com.bosskin.service.report;
+import com.bosskin.entity.ExcelHistory;
+import com.bosskin.entity.payroll.Payroll;
+
 
 import com.bosskin.entity.*;
 import com.bosskin.entity.ExcelHistory.HistoryType;

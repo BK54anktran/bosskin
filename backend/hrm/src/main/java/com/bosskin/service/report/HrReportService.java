@@ -1,4 +1,10 @@
 package com.bosskin.service.report;
+import com.bosskin.entity.ExcelHistory;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.employee.EmployeeDependent;
+import com.bosskin.repository.employee.EmployeeDependentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+
 
 import com.bosskin.entity.*;
 import com.bosskin.entity.ExcelHistory.HistoryType;
@@ -35,7 +41,7 @@ public class HrReportService {
 
     private final EmployeeRepository       employeeRepo;
     private final ExcelHistoryHelper       historyHelper;
-    private final com.bosskin.repository.EmployeeDependentRepository dependentRepo;
+    private final com.bosskin.repository.employee.EmployeeDependentRepository dependentRepo;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final ExcelI18n excelI18n;
@@ -211,7 +217,7 @@ public class HrReportService {
 
     /** Người phụ thuộc của nhân viên; MST / CCCD che theo quyền. */
     public ResponseEntity<byte[]> reportDependents(Long companyId, Long userId, Long deptId, Locale locale) {
-        List<com.bosskin.entity.EmployeeDependent> rows = dependentRepo.findByCompany(companyId).stream()
+        List<com.bosskin.entity.employee.EmployeeDependent> rows = dependentRepo.findByCompany(companyId).stream()
             .filter(d -> deptId == null || (d.getEmployee().getDepartment() != null
                 && d.getEmployee().getDepartment().getId().equals(deptId)))
             .collect(Collectors.toList());

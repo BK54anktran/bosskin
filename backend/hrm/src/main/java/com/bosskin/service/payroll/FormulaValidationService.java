@@ -1,8 +1,8 @@
 package com.bosskin.service.payroll;
 
-import com.bosskin.entity.FormulaVariable;
-import com.bosskin.entity.SalaryFormula;
-import com.bosskin.repository.FormulaVariableRepository;
+import com.bosskin.entity.payroll.FormulaVariable;
+import com.bosskin.entity.payroll.SalaryFormula;
+import com.bosskin.repository.payroll.FormulaVariableRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

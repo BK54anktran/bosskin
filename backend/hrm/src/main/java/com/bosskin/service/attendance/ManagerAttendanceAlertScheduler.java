@@ -2,16 +2,16 @@ package com.bosskin.service.attendance;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.CompanyZone;
-import com.bosskin.entity.Attendance;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.LeaveRequest;
-import com.bosskin.entity.ShiftAssignment;
+import com.bosskin.entity.leave.LeaveRequest;
+import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.User;
 import com.bosskin.i18n.AppText;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.LeaveRequestRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.repository.UserHrmRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.leave.LeaveRequestRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
+import com.bosskin.repository.employee.UserHrmRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -63,7 +63,7 @@ public class ManagerAttendanceAlertScheduler {
     private final AttendanceCalculationService calcSvc;
     private final WorkCalendarService workCalendarService;
     private final PushService pushService;
-    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
+    private final com.bosskin.repository.setting.HrmUserPrefsRepository prefsRepository;
     private final Clock clock;
 
     @Scheduled(cron = "0 */5 * * * *", zone = "Asia/Ho_Chi_Minh")

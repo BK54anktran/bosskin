@@ -1,8 +1,8 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.entity.SalaryGrade;
+import com.bosskin.entity.payroll.SalaryGrade;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.SalaryGradeRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
 import com.bosskin.util.ExcelEntityDescriptor;
@@ -26,8 +26,8 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
     private final SalaryGradeRepository gradeRepo;
     private final DepartmentRepository  deptRepo;
     private final com.bosskin.repository.CompanyRepository companyRepo;
-    private final com.bosskin.repository.EmployeeRepository employeeRepo;
-    private final com.bosskin.repository.EmployeeJobHistoryRepository jobHistoryRepo;
+    private final com.bosskin.repository.employee.EmployeeRepository employeeRepo;
+    private final com.bosskin.repository.employee.EmployeeJobHistoryRepository jobHistoryRepo;
 
     @Data
     public static class Row {

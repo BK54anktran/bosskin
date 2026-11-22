@@ -1,11 +1,11 @@
 package com.bosskin.service.location;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.WorkLocationDTO;
+import com.bosskin.dto.location.WorkLocationDTO;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.WorkLocation;
+import com.bosskin.entity.location.WorkLocation;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.WorkLocationRepository;
+import com.bosskin.repository.location.WorkLocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

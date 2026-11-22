@@ -1,7 +1,7 @@
 package com.bosskin.service.connector.drivers.zk;
 
 import com.bosskin.util.AppJson;
-import com.bosskin.entity.TimeclockDevice;
+import com.bosskin.entity.timeclock.TimeclockDevice;
 import com.bosskin.service.connector.ConnectorException;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.service.connector.TimeclockDriver.*;

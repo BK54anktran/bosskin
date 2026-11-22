@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Kế hoạch khi chưa có AWS — bước A: các việc còn lại sau thử nghiệm nội bộ. */
 class StepATest extends IntegrationTest {
 
-    @org.springframework.beans.factory.annotation.Autowired com.bosskin.repository.AttendanceRepository attendanceRepository;
+    @org.springframework.beans.factory.annotation.Autowired com.bosskin.repository.attendance.AttendanceRepository attendanceRepository;
 
     @Test
     @DisplayName("Duyệt hàng loạt cả phòng cả tháng: duyệt mọi phân ca, bỏ qua công của chính mình, chạy lại không duyệt trùng")

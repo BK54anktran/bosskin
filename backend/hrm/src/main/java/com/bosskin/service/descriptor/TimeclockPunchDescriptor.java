@@ -1,6 +1,6 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.TimeclockDTO;
+import com.bosskin.dto.timeclock.TimeclockDTO;
 import com.bosskin.entity.User;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.timeclock.TimeclockService;
@@ -77,9 +77,9 @@ public class TimeclockPunchDescriptor implements ExcelEntityDescriptor<Timeclock
     private List<TimeclockDTO.PunchResponse> fetch(User user, Map<String, String> filters, Long deptId, String q,
                                                     LocalDate from, LocalDate to, int page) {
         String st = filters.getOrDefault("status", "");
-        com.bosskin.entity.TimeclockPunch.Status status = null;
+        com.bosskin.entity.timeclock.TimeclockPunch.Status status = null;
         if (!st.isBlank() && !"ALL".equals(st)) {
-            try { status = com.bosskin.entity.TimeclockPunch.Status.valueOf(st); } catch (IllegalArgumentException e) { return List.of(); }
+            try { status = com.bosskin.entity.timeclock.TimeclockPunch.Status.valueOf(st); } catch (IllegalArgumentException e) { return List.of(); }
         }
         return service.listPunches(user, from, to, status, null, null, page, PAGE).getContent().stream()
             .filter(p -> q == null || contains(p.getEmployeeName(), q) || contains(p.getEmployeeCode(), q) || contains(p.getCode(), q))

@@ -2,12 +2,12 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.SensitiveData;
-import com.bosskin.dto.DependentDTO;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.EmployeeDependent;
+import com.bosskin.dto.employee.DependentDTO;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.employee.EmployeeDependent;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeDependentRepository;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.repository.employee.EmployeeDependentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.service.employee.DependentService;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.util.ExcelColumn;

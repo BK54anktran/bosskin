@@ -1,4 +1,11 @@
 package com.bosskin.service.report;
+import com.bosskin.entity.ExcelHistory;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.leave.LeaveRequest;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.leave.LeaveRequestRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
+
 
 import com.bosskin.entity.*;
 import com.bosskin.entity.ExcelHistory.HistoryType;
