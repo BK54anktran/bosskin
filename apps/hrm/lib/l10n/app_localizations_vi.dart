@@ -3349,6 +3349,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get permDescExcelImport => 'Nhập Excel tổng hợp';
 
   @override
+  String get payQuickAddItem => 'Thêm nhanh khoản';
+
+  @override
+  String get payManualItemAmount => 'Số tiền';
+
+  @override
+  String get auditActPayrollManualItemAdd => 'Thêm nhanh khoản vào phiếu lương';
+
+  @override
+  String get auditActPayrollManualItemRemove =>
+      'Bỏ khoản thêm nhanh khỏi phiếu lương';
+
+  @override
   String payAddItemTitle(String item) {
     return 'Thêm $item';
   }

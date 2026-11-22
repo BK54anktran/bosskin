@@ -62,7 +62,9 @@ public class FormulaValidationService {
                                   Map<String, SalaryFormula.DeductionVar> allowanceVars,
                                   Map<String, SalaryFormula.DeductionVar> displayVars,
                                   Set<String> extraNames) {
+        // TOTAL_DEDUCTION_ITEMS chỉ có sau khi tính các khoản khấu trừ → chỉ dùng được ở công thức NET (và phần hiển thị)
         Set<String> baseForPrivate = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
+        baseForPrivate.remove(FormulaEngine.TOTAL_DEDUCTION_ITEMS);
         baseForPrivate.addAll(extraNames);
         baseForPrivate.addAll(globalVars(companyId).keySet());
         baseForPrivate.addAll(gradeBandService.variableNames(companyId));
@@ -70,28 +72,40 @@ public class FormulaValidationService {
         baseForPrivate.addAll(pieceVariableService.names(companyId));
 
         Set<String> allowed = new HashSet<>(baseForPrivate);
+        allowed.add(FormulaEngine.TOTAL_DEDUCTION_ITEMS); // dùng được ở NET và phần hiển thị
         allowed.addAll(privateVars.keySet());
         allowed.addAll(deductionVars.keySet());
         allowed.addAll(incomeVars.keySet());
         allowed.addAll(allowanceVars.keySet());
 
+        // Các mục tổng không được tự tham chiếu: dòng thu nhập / trợ cấp không dùng tổng nào; khoản khấu trừ không dùng tổng khấu trừ
+        Set<String> allowedIncomeItems = new HashSet<>(allowed);
+        allowedIncomeItems.removeAll(Set.of(FormulaEngine.TOTAL_INCOME, FormulaEngine.TOTAL_ALLOWANCE, FormulaEngine.TOTAL_DEDUCTION_ITEMS));
+        Set<String> allowedDeductionItems = new HashSet<>(allowed);
+        allowedDeductionItems.remove(FormulaEngine.TOTAL_DEDUCTION_ITEMS);
+        Set<String> allowedGross = new HashSet<>(allowed);
+        allowedGross.remove(FormulaEngine.TOTAL_DEDUCTION_ITEMS);
+
         List<String> errPrivate = formulaEngine.validateCustomVars(privateVars, baseForPrivate);
         List<String> errGroups = new ArrayList<>();
         for (Map<String, SalaryFormula.DeductionVar> group : List.of(deductionVars, incomeVars, allowanceVars, displayVars)) {
+            Set<String> groupAllowed = group == displayVars ? allowed
+                : group == deductionVars ? allowedDeductionItems : allowedIncomeItems;
             for (Map.Entry<String, SalaryFormula.DeductionVar> e : group.entrySet()) {
                 if (e.getValue() == null || e.getValue().getExpression() == null) continue;
-                for (String err : formulaEngine.validate(e.getValue().getExpression(), allowed)) {
+                for (String err : formulaEngine.validate(e.getValue().getExpression(), groupAllowed)) {
                     errGroups.add("[" + e.getKey() + "] " + err);
                 }
             }
         }
-        return new Result(errPrivate, errGroups, formulaEngine.validate(gross, allowed), formulaEngine.validate(net, allowed));
+        return new Result(errPrivate, errGroups, formulaEngine.validate(gross, allowedGross), formulaEngine.validate(net, allowed));
     }
 
     /** Kiểm tra bộ biến Global (tên → biểu thức): có thể tham chiếu lẫn nhau, không vòng, không dùng tên lạ. */
     @Transactional(readOnly = true)
     public List<String> validateGlobalVariables(Long companyId, Map<String, String> allVars) {
         Set<String> allowed = new HashSet<>(FormulaEngine.ALLOWED_VARIABLES);
+        allowed.remove(FormulaEngine.TOTAL_DEDUCTION_ITEMS);
         allowed.addAll(gradeBandService.variableNames(companyId));
         allowed.addAll(kpiService.variableNames(companyId));
         allowed.addAll(pieceVariableService.names(companyId));

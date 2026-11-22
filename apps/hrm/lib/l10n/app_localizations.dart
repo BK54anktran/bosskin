@@ -6428,6 +6428,30 @@ abstract class AppLocalizations {
   /// **'Nhập Excel tổng hợp'**
   String get permDescExcelImport;
 
+  /// No description provided for @payQuickAddItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nhanh khoản'**
+  String get payQuickAddItem;
+
+  /// No description provided for @payManualItemAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get payManualItemAmount;
+
+  /// No description provided for @auditActPayrollManualItemAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nhanh khoản vào phiếu lương'**
+  String get auditActPayrollManualItemAdd;
+
+  /// No description provided for @auditActPayrollManualItemRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ khoản thêm nhanh khỏi phiếu lương'**
+  String get auditActPayrollManualItemRemove;
+
   /// No description provided for @payAddItemTitle.
   ///
   /// In vi, this message translates to:

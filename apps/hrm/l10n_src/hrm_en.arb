@@ -1256,6 +1256,10 @@
   "permDescExcelExport": "Export combined Excel",
   "permUiExcelImport": "Import the combined Excel file (only sheets for permitted modules)",
   "permDescExcelImport": "Import combined Excel",
+  "payQuickAddItem": "Quick add item",
+  "payManualItemAmount": "Amount",
+  "auditActPayrollManualItemAdd": "Quick add item to payslip",
+  "auditActPayrollManualItemRemove": "Remove quick item from payslip",
   "payAddItemTitle": "Add {item}",
   "@payAddItemTitle": {
     "placeholders": {

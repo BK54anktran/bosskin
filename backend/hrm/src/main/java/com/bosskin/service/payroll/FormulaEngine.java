@@ -36,6 +36,8 @@ public class FormulaEngine {
             "HOLIDAY_DAYS", "HOLIDAY_OT_HOURS",
             // Bảo hiểm & thuế hệ thống tính sẵn — dùng được trong công thức NET (L5)
             "SOCIAL_INS", "HEALTH_INS", "UNEMPLOYMENT_INS", "TOTAL_INSURANCE", "PIT",
+            // Tổng các dòng của ba mục trong công thức lương (thu nhập / trợ cấp / khoản khấu trừ)
+            "TOTAL_INCOME", "TOTAL_ALLOWANCE", "TOTAL_DEDUCTION_ITEMS",
             // Khoản chỉnh tay trên bảng lương nháp (L6)
             "ALLOWANCE_MANUAL", "BONUS", "OTHER_DEDUCTIONS",
             // Thuế & bảo hiểm theo chính sách kỳ (bước I)
@@ -106,6 +108,9 @@ public class FormulaEngine {
 
     public record SystemVar(String description, String category) {}
 
+    /** Tổng các dòng của từng mục trong công thức lương (do hệ thống tính, không do người dùng định nghĩa). */
+    public static final String TOTAL_INCOME = "TOTAL_INCOME", TOTAL_ALLOWANCE = "TOTAL_ALLOWANCE", TOTAL_DEDUCTION_ITEMS = "TOTAL_DEDUCTION_ITEMS";
+
     /** Khoá chữ hiển thị (messages_*.properties) của một nhóm biến hệ thống; nhóm lạ trả lại chính tên nhóm. */
     public static String categoryKey(String category) {
         return switch (category == null ? "" : category) {
@@ -171,6 +176,9 @@ public class FormulaEngine {
         put("SOCIAL_INS",          new SystemVar("BHXH người lao động đóng (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
         put("HEALTH_INS",          new SystemVar("BHYT người lao động đóng (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
         put("UNEMPLOYMENT_INS",    new SystemVar("BHTN người lao động đóng (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
+        put("TOTAL_INCOME",        new SystemVar("Tổng các dòng ở mục Thu nhập của công thức lương",          "Lương & Hợp đồng"));
+        put("TOTAL_ALLOWANCE",     new SystemVar("Tổng các dòng ở mục Trợ cấp của công thức lương",           "Lương & Hợp đồng"));
+        put("TOTAL_DEDUCTION_ITEMS", new SystemVar("Tổng các dòng ở mục Khoản khấu trừ (chỉ dùng trong công thức NET)", "Lương & Hợp đồng"));
         put("TOTAL_INSURANCE",     new SystemVar("Tổng BHXH + BHYT + BHTN người lao động đóng",   "Thuế & bảo hiểm"));
         put("PIT",                 new SystemVar("Thuế TNCN (tính sau GROSS; công ty có thể tự định nghĩa lại)", "Thuế & bảo hiểm"));
         // Thâm niên

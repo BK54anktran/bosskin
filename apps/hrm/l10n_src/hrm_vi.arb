@@ -1256,6 +1256,10 @@
   "permDescExcelExport": "Xuất Excel tổng hợp",
   "permUiExcelImport": "Nhập file Excel tổng hợp (chỉ các sheet thuộc module có quyền)",
   "permDescExcelImport": "Nhập Excel tổng hợp",
+  "payQuickAddItem": "Thêm nhanh khoản",
+  "payManualItemAmount": "Số tiền",
+  "auditActPayrollManualItemAdd": "Thêm nhanh khoản vào phiếu lương",
+  "auditActPayrollManualItemRemove": "Bỏ khoản thêm nhanh khỏi phiếu lương",
   "payAddItemTitle": "Thêm {item}",
   "@payAddItemTitle": {
     "placeholders": {
