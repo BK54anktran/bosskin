@@ -74,10 +74,10 @@ class PieceTest extends IntegrationTest {
             SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id
             JOIN roles r ON r.id = rp.role_id WHERE r.company_id = ? AND r.name = 'Nhân viên' AND p.code LIKE 'PIECE%'""", String.class, c.id);
         assertThat(perms).containsExactly("PIECE_SELF");
-        // PIECE_EDIT / PIECE_MANAGE kéo theo PIECE_VIEW
+        // PIECE_EDIT / PIECE_MANAGE lưu đúng như gửi, không tự thêm PIECE_VIEW (thiếu Xem thì chỉ bị vô hiệu hoá khi tính quyền hiệu lực)
         long m = role(c, "Quản lý sản lượng", List.of("PIECE_MANAGE", "PIECE_EDIT"));
         assertThat(jdbc.queryForList("SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?",
-            String.class, m)).contains("PIECE_VIEW", "PIECE_EDIT", "PIECE_MANAGE");
+            String.class, m)).containsExactlyInAnyOrder("PIECE_EDIT", "PIECE_MANAGE");
         // người chỉ có PIECE_SELF không dựng sản phẩm
         assertThat(api.post(c.tokenOf(c.emp(7)), "/api/v1/piece/products", Map.of("code", "X", "name", "X", "unit", "cái")).status()).isEqualTo(403);
     }

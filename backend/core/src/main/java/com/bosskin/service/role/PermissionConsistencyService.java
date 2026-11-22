@@ -21,71 +21,20 @@ public class PermissionConsistencyService {
 
     private final PermissionRepository permissionRepository;
 
-    /** Quyền dùng cho chính mình, không cần (và không kéo theo) quyền xem của nhóm — do từng module khai báo ({@code FeatureModule.noViewRequiredPermissions}). */
-    private static Set<String> noViewRequired() { return com.bosskin.core.CompanyFeatures.noViewRequiredPermissions(); }
-
+    /**
+     * Chỉ giữ mã quyền có thật. Không tự thêm quyền "Xem" và không bỏ quyền phụ thuộc: quyền phụ thuộc ({@code permissions.required_rule})
+     * mà thiếu quyền cha thì chỉ bị vô hiệu hoá khi tính quyền hiệu lực ({@code User#getPermissions}), bật lại quyền cha là dùng lại được.
+     */
     public Set<String> normalizePermissionCodes(Collection<String> requestedCodes) {
         if (requestedCodes == null || requestedCodes.isEmpty()) {
             return new LinkedHashSet<>();
         }
-
-        Map<String, Permission> byCode = permissionRepository.findAll().stream()
-            .collect(Collectors.toMap(Permission::getCode, Function.identity()));
-
-        Set<String> selected = requestedCodes.stream()
-            .filter(Objects::nonNull)
-            .filter(byCode::containsKey)
-            .collect(Collectors.toCollection(LinkedHashSet::new));
-
-        if (selected.isEmpty()) {
-            return selected;
-        }
-
-        Map<String, String> moduleViewCode = byCode.values().stream()
-            .filter(p -> p.getCode() != null && p.getCode().endsWith("_VIEW"))
-            .collect(Collectors.toMap(
-                Permission::getModule,
-                Permission::getCode,
-                // Prefer the canonical "<MODULE>_VIEW" code over sub-module variants
-                (a, b) -> {
-                    String moduleOfA = byCode.get(a) != null ? byCode.get(a).getModule() : "";
-                    if ((moduleOfA + "_VIEW").equals(a)) return a;
-                    String moduleOfB = byCode.get(b) != null ? byCode.get(b).getModule() : "";
-                    if ((moduleOfB + "_VIEW").equals(b)) return b;
-                    return a;
-                }
-            ));
-
-        Set<String> modulesNeedingView = new LinkedHashSet<>();
-        for (String code : selected) {
-            Permission p = byCode.get(code);
-            if (p != null && !code.endsWith("_VIEW") && !noViewRequired().contains(code)) {
-                modulesNeedingView.add(p.getModule());
-            }
-        }
-        for (String module : modulesNeedingView) {
-            String viewCode = moduleViewCode.get(module);
-            if (viewCode != null) {
-                selected.add(viewCode);
-            }
-        }
-
-        Set<String> selectedViews = selected.stream()
-            .filter(code -> code.endsWith("_VIEW"))
+        Set<String> known = permissionRepository.findAll().stream()
+            .map(Permission::getCode)
             .collect(Collectors.toSet());
-
-        return selected.stream()
-            .filter(code -> {
-                if (code.endsWith("_VIEW") || noViewRequired().contains(code)) {
-                    return true;
-                }
-                Permission p = byCode.get(code);
-                if (p == null) {
-                    return false;
-                }
-                String viewCode = moduleViewCode.get(p.getModule());
-                return viewCode == null || selectedViews.contains(viewCode);
-            })
+        return requestedCodes.stream()
+            .filter(Objects::nonNull)
+            .filter(known::contains)
             .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 

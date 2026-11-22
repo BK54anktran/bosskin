@@ -135,8 +135,13 @@ public class User extends BaseEntity implements UserDetails, com.bosskin.core.Tw
             .collect(Collectors.toSet());
 
         directPermissions.forEach(p -> perms.add(p.getCode()));
+        // Quyền phụ thuộc (required_rule) mà thiếu quyền cha → vô hiệu hoá (vẫn lưu trong vai trò, bật lại quyền cha là dùng lại)
+        java.util.Map<String, String> required = new java.util.HashMap<>();
+        roles.forEach(r -> r.getPermissions().forEach(p -> required.put(p.getCode(), p.getRequiredRule())));
+        directPermissions.forEach(p -> required.put(p.getCode(), p.getRequiredRule()));
+        java.util.Set<String> effective = com.bosskin.core.CompanyFeatures.dropUnmetDependencies(perms, required);
         // V24/V26: tính năng công ty đang tắt → bỏ quyền thuộc tính năng đó
-        java.util.Set<String> byFeature = com.bosskin.core.CompanyFeatures.filter(perms, companyDisabledFeatures());
+        java.util.Set<String> byFeature = com.bosskin.core.CompanyFeatures.filter(effective, companyDisabledFeatures());
         // V74: module công ty chưa bật → mất mọi quyền có tiền tố riêng của module đó (mặc định từ chối)
         return com.bosskin.core.CompanyFeatures.filterByModules(byFeature, enabledModules());
     }
