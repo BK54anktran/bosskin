@@ -769,7 +769,8 @@ public class AttendanceViewService {
         return exporter.exportTimesheetRange(
             user.getCompany().getId(), user.getId(),
             employee.getFullName(), employee.getEmployeeCode(), from, to, rows,
-            com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(), LocaleContextHolder.getLocale());
+            com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
+            com.bosskin.core.HrmCompany.of(company).isShowPunchLocation(), LocaleContextHolder.getLocale());
     }
 
     public ResponseEntity<byte[]> exportDayView(User user, LocalDate date, Long departmentId) {
@@ -777,7 +778,7 @@ public class AttendanceViewService {
         List<AttendanceDTO.DayViewRow> rows = getDayView(user, date, departmentId);
         return exporter.exportDayView(user.getCompany().getId(), user.getId(), date, rows,
             com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
-            LocaleContextHolder.getLocale());
+            com.bosskin.core.HrmCompany.of(company).isShowPunchLocation(), LocaleContextHolder.getLocale());
     }
 
     /** Bảng công một nhân viên dạng PDF (quyền xem công + phạm vi phòng ban, như xuất Excel bảng công). */
