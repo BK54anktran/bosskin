@@ -404,19 +404,9 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
       }
       return;
     }
+    // Quyền phụ thuộc giữ nguyên tick (chỉ bị vô hiệu hoá khi thiếu quyền cha), bật lại quyền cha là dùng lại.
     _selected.remove(perm.code);
     _deptScopes.remove(perm.code);
-    _disableDependents(perm.code);
-  }
-
-  void _disableDependents(String code) {
-    for (final p in widget.allPermissions) {
-      if (p.requiredRule == code && _selected.contains(p.code)) {
-        _selected.remove(p.code);
-        _deptScopes.remove(p.code);
-        _disableDependents(p.code);
-      }
-    }
   }
 
   @override
@@ -592,10 +582,11 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
     AppLocalizations s,
     Map<String, List<AppPermission>> childrenMap,
     AppPermission perm,
-    int depth,
-  ) {
+    int depth, {
+    bool parentEnabled = true,
+  }) {
     final isChecked = _selected.contains(perm.code);
-    final canEnable = perm.requiredRule == null || _selected.contains(perm.requiredRule);
+    final canEnable = parentEnabled && (perm.requiredRule == null || _selected.contains(perm.requiredRule));
     final isScopeable = _deptScopeablePerms.contains(perm.code);
     final indent = depth * 20.0;
     final result = <Widget>[];
@@ -630,7 +621,7 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
           ],
         ),
         value: isChecked,
-        onChanged: (!canEnable && !isChecked)
+        onChanged: !canEnable
             ? null
             : (v) {
                 if (v == null) return;
@@ -639,7 +630,7 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
       ),
     ));
 
-    if (isChecked && isScopeable) {
+    if (isChecked && canEnable && isScopeable) {
       result.add(Padding(
         padding: EdgeInsets.only(left: indent + 12, bottom: 6),
         child: ActionChip(
@@ -679,7 +670,7 @@ class _RoleEditDialogState extends State<_RoleEditDialog> {
     }
 
     for (final child in (childrenMap[perm.code] ?? [])) {
-      result.addAll(_buildPermTree(s, childrenMap, child, depth + 1));
+      result.addAll(_buildPermTree(s, childrenMap, child, depth + 1, parentEnabled: canEnable));
     }
     return result;
   }

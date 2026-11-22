@@ -96,10 +96,10 @@ class KpiTest extends IntegrationTest {
         long r = role(c, "Chỉ tôi", List.of("KPI_SELF"));
         assertThat(jdbc.queryForList("SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?",
             String.class, r)).containsExactly("KPI_SELF");
-        // KPI_MANAGE kéo theo KPI_VIEW
+        // KPI_MANAGE lưu đúng như gửi, không tự thêm KPI_VIEW
         long m = role(c, "Quản lý KPI", List.of("KPI_MANAGE"));
         assertThat(jdbc.queryForList("SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?",
-            String.class, m)).contains("KPI_VIEW", "KPI_MANAGE");
+            String.class, m)).containsExactly("KPI_MANAGE");
         // người chỉ có KPI_SELF không dựng bộ, không bật / tắt
         var e = c.emp(7);
         give(c, e, r);
