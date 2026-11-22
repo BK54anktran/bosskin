@@ -14,6 +14,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Hồi quy cho các lỗi tìm thấy khi chạy thử nội bộ (pilot) 08–09/10/2026. */
 class PilotFixesTest extends IntegrationTest {
 
+    @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @Test
     @DisplayName("Duyệt công ngày không có ca và chưa có dữ liệu bị từ chối (không tạo bản ghi vắng); ngày có ca vẫn duyệt được")
     void approveDayWithoutShift_isRejected() {
@@ -24,8 +26,10 @@ class PilotFixesTest extends IntegrationTest {
 
         var noShift = api.post(c.adminToken, "/api/v1/attendances/approve", Map.of(
             "employeeId", e.id(), "date", "2026-11-01"));
-        assertThat(noShift.status()).isEqualTo(400);
-        assertThat(noShift.raw()).contains("error.attendance.nothing_to_approve");
+        // Không có ca, không có dữ liệu: duyệt êm (như duyệt cả kỳ), không lỗi và KHÔNG tạo bản ghi "vắng" đã duyệt
+        assertThat(noShift.status()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM attendances WHERE employee_id = ? AND date = '2026-11-01'",
+            Long.class, e.id())).isZero();
 
         var timesheet = api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + e.id() + "&year=2026&month=11")
             .expectOk().body();

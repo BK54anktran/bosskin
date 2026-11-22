@@ -371,11 +371,12 @@ public class AttendanceApprovalService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.shiftAssignment.not_found"))
                 : null;
             final ShiftAssignment finalSa = sa;
-            // Ngày không có ca và chưa có bản ghi công (T7, CN…): không tạo bản ghi "vắng" đã duyệt
+            // Ngày không có ca và chưa có bản ghi công (T7, CN…): không có gì để duyệt → bỏ qua êm như duyệt cả kỳ
+            // (không báo lỗi, không tạo bản ghi "vắng" đã duyệt)
             if (sa == null
                     && shiftAssignmentRepository.findByEmployeeIdAndWorkDate(employeeId, date).isEmpty()
                     && attendanceRepository.findByEmployeeIdAndDate(employeeId, date).isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.nothing_to_approve");
+                return;
             }
             att = (shiftAssignmentId != null
                 ? attendanceRepository.findByEmployeeIdAndDateAndShift(employeeId, date, shiftAssignmentId)
