@@ -280,6 +280,7 @@ class _LocationMapPanelState extends State<_LocationMapPanel> {
                         ),
                         children: [
                           appTileLayer(),
+                          appMapAttribution(alignment: Alignment.bottomLeft),
                           if (!_isFree)
                             CircleLayer(
                               circles: widget.allowedLocations!.map((loc) {

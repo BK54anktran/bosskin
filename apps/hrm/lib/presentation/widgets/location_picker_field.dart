@@ -143,6 +143,7 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
               ),
               children: [
                 appTileLayer(),
+                appMapAttribution(),
                 if (pos != null)
                   CircleLayer(circles: [
                     CircleMarker(
