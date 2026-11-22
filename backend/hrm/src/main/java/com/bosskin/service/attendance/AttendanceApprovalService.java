@@ -371,11 +371,14 @@ public class AttendanceApprovalService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.shiftAssignment.not_found"))
                 : null;
             final ShiftAssignment finalSa = sa;
-            // Ngày không có ca và chưa có bản ghi công (T7, CN…): không có gì để duyệt → bỏ qua êm như duyệt cả kỳ
-            // (không báo lỗi, không tạo bản ghi "vắng" đã duyệt)
+            // Hoàn toàn không có dữ liệu (không ca, không bản ghi công, không đơn check-in / check-out / OT ĐÃ DUYỆT):
+            // không có gì để duyệt → bỏ qua êm như duyệt cả kỳ (không báo lỗi, không tạo bản ghi "vắng" đã duyệt).
+            // Đơn đã duyệt thì được tính vào công của ngày nên vẫn duyệt được; đơn chờ duyệt / từ chối chưa tính.
             if (sa == null
                     && shiftAssignmentRepository.findByEmployeeIdAndWorkDate(employeeId, date).isEmpty()
-                    && attendanceRepository.findByEmployeeIdAndDate(employeeId, date).isEmpty()) {
+                    && attendanceRepository.findByEmployeeIdAndDate(employeeId, date).isEmpty()
+                    && attendanceRequestRepository.findByEmployeeAndDateRange(employeeId, date, date).stream()
+                        .noneMatch(r -> r.getStatus() == AttendanceRequest.Status.APPROVED)) {
                 return;
             }
             att = (shiftAssignmentId != null
