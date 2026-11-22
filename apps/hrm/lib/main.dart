@@ -14,6 +14,7 @@ import 'package:bosskin_core/core/navigation/navigator_keys.dart';
 import 'package:bosskin_core/core/config/server_config.dart';
 import 'package:bosskin_core/core/localization/language_service.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/presentation/widgets/notification_tile.dart';
 import 'package:bosskin_core/core/theme/theme_controller.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/device_service.dart';
@@ -63,6 +64,8 @@ import 'package:bosskin_core/l10n/core_localizations.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerErrorMessages(vi: hrmErrorMessagesVi, en: hrmErrorMessagesEn);
+  notificationTypeStyles['ATTENDANCE_CHECK_IN'] = NotificationTypeStyle(Icons.login_outlined, () => AppTheme.secondary);
+  notificationTypeStyles['ATTENDANCE_CHECK_OUT'] = NotificationTypeStyle(Icons.logout_outlined, () => AppTheme.secondary);
   await ServerConfig.load();
   usePathUrlStrategy();
   await initializeDateFormatting('vi', null);

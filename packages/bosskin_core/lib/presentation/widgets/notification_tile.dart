@@ -4,6 +4,16 @@ import 'package:bosskin_core/l10n/core_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/services/notification_service.dart';
 
+/// Biểu tượng + màu của một loại thông báo do module / app đăng ký thêm (loại chưa đăng ký dùng chuông + màu chính).
+class NotificationTypeStyle {
+  final IconData icon;
+  final Color Function() color; // hàm vì màu theo chế độ sáng / tối
+  const NotificationTypeStyle(this.icon, this.color);
+}
+
+/// Mã loại thông báo → kiểu hiển thị; app gọi `notificationTypeStyles[...] = ...` lúc khởi động.
+final Map<String, NotificationTypeStyle> notificationTypeStyles = {};
+
 /// Một dòng thông báo (dùng ở chuông thông báo và màn Thông báo).
 class NotificationTile extends StatelessWidget {
   final AppNotification notification;
@@ -60,11 +70,9 @@ class NotificationTile extends StatelessWidget {
       'CHECK_OUT_REMINDER' => Icons.logout_outlined,
       'ATTENDANCE_LATE'    => Icons.schedule_outlined,
       'ATTENDANCE_EARLY'   => Icons.directions_run_outlined,
-      'ATTENDANCE_CHECK_IN'  => Icons.login_outlined,
-      'ATTENDANCE_CHECK_OUT' => Icons.logout_outlined,
       'ATTENDANCE_ABSENT'  => Icons.person_off_outlined,
       'ATTENDANCE_MISSED_CHECKOUT' => Icons.timer_off_outlined,
-      _                    => Icons.notifications_outlined,
+      _                    => notificationTypeStyles[notification.type]?.icon ?? Icons.notifications_outlined,
     };
   }
 
@@ -74,11 +82,9 @@ class NotificationTile extends StatelessWidget {
       'CHECK_OUT_REMINDER' => AppTheme.warning,
       'ATTENDANCE_LATE'    => AppTheme.warning,
       'ATTENDANCE_EARLY'   => AppTheme.warning,
-      'ATTENDANCE_CHECK_IN'  => AppTheme.secondary,
-      'ATTENDANCE_CHECK_OUT' => AppTheme.secondary,
       'ATTENDANCE_ABSENT'  => AppTheme.error,
       'ATTENDANCE_MISSED_CHECKOUT' => AppTheme.warning,
-      _                    => AppTheme.primary,
+      _                    => notificationTypeStyles[notification.type]?.color() ?? AppTheme.primary,
     };
   }
 
