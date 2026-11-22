@@ -38,6 +38,14 @@ public class HrmUserPrefs {
     @Column(name = "notif_early_leave_alert", nullable = false)
     private boolean notifEarlyLeaveAlert = false;
 
+    /** Quản lý: nhận báo mỗi lần nhân viên mình quản lý trực tiếp check-in (V105). */
+    @Column(name = "notif_check_in_alert", nullable = false)
+    private boolean notifCheckInAlert = false;
+
+    /** Quản lý: nhận báo mỗi lần nhân viên mình quản lý trực tiếp check-out (V105). */
+    @Column(name = "notif_check_out_alert", nullable = false)
+    private boolean notifCheckOutAlert = false;
+
     /** Quản lý: nhận báo khi nhân viên mình quản lý trực tiếp vắng — quá giờ vào ca {@link #notifAbsentMinutes} phút mà chưa check-in (V41). */
     @Column(name = "notif_absent_alert", nullable = false)
     private boolean notifAbsentAlert = false;

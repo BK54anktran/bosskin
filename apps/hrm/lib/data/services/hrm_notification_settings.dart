@@ -8,6 +8,8 @@ extension HrmNotificationSettings on NotificationSettings {
   int? get checkInOutNotifMinutes => (raw['checkInOutNotifMinutes'] as num?)?.toInt();
   bool get lateAlert => raw['lateAlert'] as bool? ?? false;
   bool get earlyLeaveAlert => raw['earlyLeaveAlert'] as bool? ?? false;
+  bool get checkInAlert => raw['checkInAlert'] as bool? ?? false;
+  bool get checkOutAlert => raw['checkOutAlert'] as bool? ?? false;
   bool get absentAlert => raw['absentAlert'] as bool? ?? false;
   int get absentMinutes => (raw['absentMinutes'] as num?)?.toInt() ?? 15;
   bool get missedCheckoutAlert => raw['missedCheckoutAlert'] as bool? ?? false;
@@ -21,6 +23,8 @@ Map<String, dynamic> hrmNotificationFields({
   required int? checkInOutNotifMinutes,
   bool? lateAlert,
   bool? earlyLeaveAlert,
+  bool? checkInAlert,
+  bool? checkOutAlert,
   bool? absentAlert,
   int? absentMinutes,
   bool? missedCheckoutAlert,
@@ -31,6 +35,8 @@ Map<String, dynamic> hrmNotificationFields({
       'checkInOutNotifMinutes': checkInOutNotifMinutes,
       if (lateAlert != null) 'lateAlert': lateAlert,
       if (earlyLeaveAlert != null) 'earlyLeaveAlert': earlyLeaveAlert,
+      if (checkInAlert != null) 'checkInAlert': checkInAlert,
+      if (checkOutAlert != null) 'checkOutAlert': checkOutAlert,
       if (absentAlert != null) 'absentAlert': absentAlert,
       if (absentMinutes != null) 'absentMinutes': absentMinutes,
       if (missedCheckoutAlert != null) 'missedCheckoutAlert': missedCheckoutAlert,
@@ -43,6 +49,8 @@ Future<void> registerHrmNotificationToken({
   required int? checkInOutNotifMinutes,
   bool? lateAlert,
   bool? earlyLeaveAlert,
+  bool? checkInAlert,
+  bool? checkOutAlert,
   bool? absentAlert,
   int? absentMinutes,
   bool? missedCheckoutAlert,
@@ -55,6 +63,8 @@ Future<void> registerHrmNotificationToken({
         checkInOutNotifMinutes: checkInOutNotifMinutes,
         lateAlert: lateAlert,
         earlyLeaveAlert: earlyLeaveAlert,
+        checkInAlert: checkInAlert,
+        checkOutAlert: checkOutAlert,
         absentAlert: absentAlert,
         absentMinutes: absentMinutes,
         missedCheckoutAlert: missedCheckoutAlert,
@@ -69,6 +79,8 @@ Future<void> saveHrmNotificationSettings({
   required int? checkInOutNotifMinutes,
   bool? lateAlert,
   bool? earlyLeaveAlert,
+  bool? checkInAlert,
+  bool? checkOutAlert,
   bool? absentAlert,
   int? absentMinutes,
   bool? missedCheckoutAlert,
@@ -81,6 +93,8 @@ Future<void> saveHrmNotificationSettings({
         checkInOutNotifMinutes: checkInOutNotifMinutes,
         lateAlert: lateAlert,
         earlyLeaveAlert: earlyLeaveAlert,
+        checkInAlert: checkInAlert,
+        checkOutAlert: checkOutAlert,
         absentAlert: absentAlert,
         absentMinutes: absentMinutes,
         missedCheckoutAlert: missedCheckoutAlert,

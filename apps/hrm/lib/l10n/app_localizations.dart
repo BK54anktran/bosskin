@@ -11740,6 +11740,30 @@ abstract class AppLocalizations {
   /// **'Chưa có thiết bị nào nhận thông báo đẩy — bật nhắc ca hoặc check-in / check-out ở dưới rồi lưu trên điện thoại.'**
   String get notificationsNoDevice;
 
+  /// No description provided for @checkInAlertTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên check-in'**
+  String get checkInAlertTitle;
+
+  /// No description provided for @checkInAlertDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo mỗi lần nhân viên bạn quản lý check-in.'**
+  String get checkInAlertDesc;
+
+  /// No description provided for @checkOutAlertTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên check-out'**
+  String get checkOutAlertTitle;
+
+  /// No description provided for @checkOutAlertDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo mỗi lần nhân viên bạn quản lý check-out.'**
+  String get checkOutAlertDesc;
+
   /// No description provided for @lateAlertTitle.
   ///
   /// In vi, this message translates to:
