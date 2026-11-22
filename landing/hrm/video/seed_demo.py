@@ -199,8 +199,13 @@ def wd(base, n):                            # ngày làm việc thứ n (T2–T6
 leave('ktv', wd(first_prev, 6), wd(first_prev, 6), 'Việc gia đình')
 leave('cn3', wd(first_prev, 12), wd(first_prev, 13), 'Về quê')
 leave('ns2', today, today, 'Đưa con đi khám') if today.weekday() < 5 else None
-leave('kd2', today + dt.timedelta(days=4), today + dt.timedelta(days=5), 'Đi đám cưới', approve=False)
-leave('cn6', today + dt.timedelta(days=7), today + dt.timedelta(days=7), 'Khám sức khoẻ', approve=False)
+def next_work(x):                          # đơn nghỉ phải rơi vào ngày có ca (T2–T6); tránh T7 / CN khi chạy vào cuối tuần
+    while x.weekday() >= 5: x += dt.timedelta(days=1)
+    return x
+d_kd2 = next_work(today + dt.timedelta(days=4))
+leave('kd2', d_kd2, next_work(d_kd2 + dt.timedelta(days=1)), 'Đi đám cưới', approve=False)
+d_cn6 = next_work(today + dt.timedelta(days=7))
+leave('cn6', d_cn6, d_cn6, 'Khám sức khoẻ', approve=False)
 
 print('== Chấm công')
 TIMES = {'HC': ('08:00', '17:00'), 'CA1': ('06:00', '14:00'), 'CA2': ('09:30', '17:30'), 'LH': ('08:30', '17:30')}
