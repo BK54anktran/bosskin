@@ -513,6 +513,9 @@ class WorkLocationTest extends IntegrationTest {
         String t8 = c.tokenOf(c.emp(8));
         assertThat(api.post(t8, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7770, "longitude", 106.7010)).status()).isEqualTo(201);
         assertThat(historyOf(t8).path("checkInSavedLocationName").isNull()).isTrue();
+        // tắt chức năng: tên đã đánh dấu trước đó cũng không hiện nữa (còn toạ độ)
+        assertThat(historyOf(t6).path("checkInSavedLocationName").isNull()).isTrue();
+        assertThat(historyOf(t6).path("checkInLatitude").asDouble()).isEqualTo(10.7770);
     }
 
     @Test
@@ -544,6 +547,13 @@ class WorkLocationTest extends IntegrationTest {
         // chạy lại: không ghi đè, không còn gì để bù
         var again = api.post(c.adminToken, "/api/v1/work-locations/backfill", Map.of("from", "2026-11-01", "to", "2026-11-30"));
         assertThat(again.body().path("checkIn").asInt()).isEqualTo(0);
+
+        // xoá địa điểm đã đánh dấu: lượt chấm coi như chưa gán địa điểm, lịch sử vẫn đọc được và còn toạ độ
+        long hq = api.get(c.adminToken, "/api/v1/work-locations").body().get(0).path("id").asLong();
+        api.delete(c.adminToken, "/api/v1/work-locations/" + hq).expectOk();
+        JsonNode afterDelete = historyOf(t6);
+        assertThat(afterDelete.path("checkInSavedLocationName").isNull()).isTrue();
+        assertThat(afterDelete.path("checkInLatitude").asDouble()).isEqualTo(10.7770);
 
         // thiếu quyền quản lý địa điểm → 403
         assertThat(api.post(t6, "/api/v1/work-locations/backfill", Map.of("from", "2026-11-01", "to", "2026-11-30")).status()).isEqualTo(403);

@@ -53,6 +53,14 @@ public class AttendanceDTO {
         private boolean checkInHasPhoto;
         private boolean checkOutHasPhoto;
 
+        /** Công ty tắt "Quản lý địa điểm": bỏ tên địa điểm đã đánh dấu (còn toạ độ). */
+        public void clearSavedLocation() {
+            checkInSavedLocationName = null;
+            checkInSavedLocationCode = null;
+            checkOutSavedLocationName = null;
+            checkOutSavedLocationCode = null;
+        }
+
         public static Response fromSelf(Attendance a) {
             Response r = from(a);
             r.checkInLatitude = a.getCheckInLatitude();
