@@ -18,6 +18,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.common.usermodel.HyperlinkType;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.*;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -54,10 +55,11 @@ public class AttendanceTimesheetExporter {
             String employeeName, String employeeCode,
             LocalDate from, LocalDate to,
             List<com.bosskin.dto.attendance.AttendanceDTO.TimesheetRow> rows,
-            boolean dayNightMode, boolean otEnabled,
+            boolean dayNightMode, boolean otEnabled, boolean showPunchLocation,
             java.util.Locale locale) {
 
         try (XSSFWorkbook wb = new XSSFWorkbook()) {
+            Map<CellStyle, CellStyle> linkStyles = new HashMap<>();
             XSSFColor blue  = new XSSFColor(new byte[]{(byte)0x21,(byte)0x5C,(byte)0x98}, null);
             XSSFColor red   = new XSSFColor(new byte[]{(byte)0xDC,(byte)0x26,(byte)0x26}, null);
             XSSFColor redBg = new XSSFColor(new byte[]{(byte)0xFE,(byte)0xE2,(byte)0xE2}, null);
@@ -123,8 +125,10 @@ public class AttendanceTimesheetExporter {
             }
             cols.add(excelI18n.resolve("excel.col.attendance.checkInNote",   locale)); // chỉ đọc (V37)
             cols.add(excelI18n.resolve("excel.col.attendance.checkOutNote",  locale));
-            cols.add(excelI18n.resolve("excel.col.attendance.checkInSavedLocation",  locale)); // chỉ đọc (V81)
-            cols.add(excelI18n.resolve("excel.col.attendance.checkOutSavedLocation", locale));
+            if (showPunchLocation) { // chỉ đọc: tên địa điểm đã lưu, không có thì toạ độ + link Google Maps
+                cols.add(excelI18n.resolve("excel.col.attendance.checkInSavedLocation",  locale));
+                cols.add(excelI18n.resolve("excel.col.attendance.checkOutSavedLocation", locale));
+            }
             cols.add(excelI18n.resolve("excel.col.attendance.status",        locale));
             cols.add(excelI18n.resolve("excel.col.attendance.approveStatus", locale));
             cols.add(excelI18n.resolve("excel.col.attendance.delete",        locale));
@@ -206,8 +210,10 @@ public class AttendanceTimesheetExporter {
                 }
                 setCell(row, ci++, r.getCheckInNote() != null ? r.getCheckInNote() : "", cs);
                 setCell(row, ci++, r.getCheckOutNote() != null ? r.getCheckOutNote() : "", cs);
-                setCell(row, ci++, r.getCheckInSavedLocationName() != null ? r.getCheckInSavedLocationName() : "", cs);
-                setCell(row, ci++, r.getCheckOutSavedLocationName() != null ? r.getCheckOutSavedLocationName() : "", cs);
+                if (showPunchLocation) {
+                    locationCell(wb, linkStyles, row, ci++, r.getCheckInSavedLocationName(), r.getCheckInLatitude(), r.getCheckInLongitude(), cs);
+                    locationCell(wb, linkStyles, row, ci++, r.getCheckOutSavedLocationName(), r.getCheckOutLatitude(), r.getCheckOutLongitude(), cs);
+                }
                 setCell(row, ci++, trangThai, cs);
                 setCell(row, ci++, r.isApproved() ? "true" : "false", cs);
                 setCell(row, ci++, "", cs); // Xóa — user điền "x" để xóa khi import
@@ -235,10 +241,11 @@ public class AttendanceTimesheetExporter {
             Long companyId, Long userId,
             LocalDate date,
             List<com.bosskin.dto.attendance.AttendanceDTO.DayViewRow> dayRows,
-            boolean dayNightMode, boolean otEnabled,
+            boolean dayNightMode, boolean otEnabled, boolean showPunchLocation,
             java.util.Locale locale) {
 
         try (XSSFWorkbook wb = new XSSFWorkbook()) {
+            Map<CellStyle, CellStyle> linkStyles = new HashMap<>();
             wb.setCellFormulaValidation(false);
 
             XSSFColor blue = new XSSFColor(new byte[]{(byte)0x21,(byte)0x5C,(byte)0x98}, null);
@@ -288,8 +295,10 @@ public class AttendanceTimesheetExporter {
             }
             cols.add(excelI18n.resolve("excel.col.attendance.checkInNote",   locale)); // chỉ đọc (V37)
             cols.add(excelI18n.resolve("excel.col.attendance.checkOutNote",  locale));
-            cols.add(excelI18n.resolve("excel.col.attendance.checkInSavedLocation",  locale)); // chỉ đọc (V81)
-            cols.add(excelI18n.resolve("excel.col.attendance.checkOutSavedLocation", locale));
+            if (showPunchLocation) { // chỉ đọc: tên địa điểm đã lưu, không có thì toạ độ + link Google Maps
+                cols.add(excelI18n.resolve("excel.col.attendance.checkInSavedLocation",  locale));
+                cols.add(excelI18n.resolve("excel.col.attendance.checkOutSavedLocation", locale));
+            }
             cols.add(excelI18n.resolve("excel.col.attendance.status",        locale));
             cols.add(excelI18n.resolve("excel.col.attendance.approveStatus", locale));
             cols.add(excelI18n.resolve("excel.col.attendance.delete",        locale));
@@ -386,8 +395,10 @@ public class AttendanceTimesheetExporter {
                     }
                     setCell(row, ci++, r.getCheckInNote() != null ? r.getCheckInNote() : "", cellStyle);
                     setCell(row, ci++, r.getCheckOutNote() != null ? r.getCheckOutNote() : "", cellStyle);
-                    setCell(row, ci++, r.getCheckInSavedLocationName() != null ? r.getCheckInSavedLocationName() : "", cellStyle);
-                    setCell(row, ci++, r.getCheckOutSavedLocationName() != null ? r.getCheckOutSavedLocationName() : "", cellStyle);
+                    if (showPunchLocation) {
+                        locationCell(wb, linkStyles, row, ci++, r.getCheckInSavedLocationName(), r.getCheckInLatitude(), r.getCheckInLongitude(), cellStyle);
+                        locationCell(wb, linkStyles, row, ci++, r.getCheckOutSavedLocationName(), r.getCheckOutLatitude(), r.getCheckOutLongitude(), cellStyle);
+                    }
                     setCell(row, ci++, trangThai, cellStyle);
                     setCell(row, ci++, r.isApproved() ? "true" : "false", cellStyle);
                     setCell(row, ci++, "", cellStyle); // Xóa — user điền "x" để xóa khi import
@@ -412,6 +423,39 @@ public class AttendanceTimesheetExporter {
         } catch (IOException e) {
             throw new RuntimeException("error.excel.export_failed", e);
         }
+    }
+
+    /**
+     * Ô vị trí lúc chấm: có địa điểm đã lưu thì ghi tên, không có mà có toạ độ thì ghi "vĩ độ, kinh độ"; có toạ độ thì gắn
+     * liên kết mở Google Maps. Không có cả hai → ô trống.
+     */
+    static void locationCell(Workbook wb, Map<CellStyle, CellStyle> linkStyles, Row row, int col,
+                                     String savedName, Double lat, Double lng, CellStyle cs) {
+        boolean hasCoords = lat != null && lng != null;
+        String text = savedName != null && !savedName.isBlank() ? savedName
+            : hasCoords ? String.format(Locale.ROOT, "%.5f, %.5f", lat, lng) : "";
+        if (text.isEmpty()) {
+            setCell(row, col, "", cs);
+            return;
+        }
+        if (!hasCoords) {
+            setCell(row, col, text, cs);
+            return;
+        }
+        Cell cell = row.createCell(col);
+        cell.setCellValue(text);
+        Hyperlink link = wb.getCreationHelper().createHyperlink(HyperlinkType.URL);
+        link.setAddress(String.format(Locale.ROOT, "https://www.google.com/maps?q=%.6f,%.6f", lat, lng));
+        cell.setHyperlink(link);
+        cell.setCellStyle(linkStyles.computeIfAbsent(cs, base -> {
+            CellStyle ls = wb.createCellStyle();
+            ls.cloneStyleFrom(base);
+            Font f = wb.createFont();
+            f.setColor(IndexedColors.BLUE.getIndex());
+            f.setUnderline(Font.U_SINGLE);
+            ls.setFont(f);
+            return ls;
+        }));
     }
 
     /** Nhãn cờ công (đúng giờ, đi trễ…) theo ngôn ngữ người xuất file; cờ lạ giữ nguyên mã. */
