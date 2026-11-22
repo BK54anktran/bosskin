@@ -31,6 +31,10 @@ public class WorkLocationService {
     private final WorkLocationRepository repo;
     private final CompanyRepository companyRepo;
     private final AuditService audit;
+    private final com.bosskin.repository.attendance.AttendanceRepository attendanceRepo;
+
+    /** Số ngày tối đa mỗi lần bù địa điểm cho lượt chấm cũ. */
+    public static final int MAX_BACKFILL_DAYS = 62;
 
     /** Công ty đang bật chức năng (cài đặt công ty + tính năng do system admin cấp); trả mã công ty của người dùng. */
     public Long requireEnabled(com.bosskin.entity.account.User user) {
@@ -123,9 +127,13 @@ public class WorkLocationService {
     @Transactional(readOnly = true)
     public WorkLocation matchSaved(Company company, Double lat, Double lng) {
         if (company == null || lat == null || lng == null || !com.bosskin.core.HrmCompany.workLocationsActive(company)) return null;
+        return nearest(repo.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(company.getId()), lat, lng);
+    }
+
+    private static WorkLocation nearest(List<WorkLocation> locations, double lat, double lng) {
         WorkLocation best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (WorkLocation l : repo.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(company.getId())) {
+        for (WorkLocation l : locations) {
             if (l.getLatitude() == null || l.getLongitude() == null) continue;
             double d = com.bosskin.util.Geo.haversineMeters(lat, lng, l.getLatitude(), l.getLongitude());
             if (d <= l.getRadiusMeters() && d < bestDistance) {
@@ -134,6 +142,40 @@ public class WorkLocationService {
             }
         }
         return best;
+    }
+
+    /**
+     * Bù "địa điểm đã lưu" cho lượt chấm cũ (địa điểm thêm sau lúc chấm): chỉ điền ô đang trống, cùng quy tắc {@link #matchSaved},
+     * không ghi đè ô đã có, không đụng giờ / công / lương. Trả số lượt vào và ra đã đánh dấu.
+     */
+    @Transactional
+    public WorkLocationDTO.BackfillResult backfillSaved(Long companyId, java.time.LocalDate from, java.time.LocalDate to) {
+        if (from == null || to == null || to.isBefore(from) || java.time.temporal.ChronoUnit.DAYS.between(from, to) + 1 > MAX_BACKFILL_DAYS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.work_location.backfill_range_invalid|" + MAX_BACKFILL_DAYS);
+        }
+        List<WorkLocation> locations = repo.findByCompanyIdAndActiveTrueAndDirectEntryFalseOrderByNameAsc(companyId);
+        int in = markAll(locations, attendanceRepo.findUnmarkedCheckIns(companyId, from, to), true);
+        int out = markAll(locations, attendanceRepo.findUnmarkedCheckOuts(companyId, from, to), false);
+        audit.log("WORK_LOCATION_BACKFILL").summary(from + " → " + to + " · " + in + " / " + out)
+            .detail(Map.of("from", from.toString(), "to", to.toString(), "checkIn", in, "checkOut", out)).save();
+        return new WorkLocationDTO.BackfillResult(in, out);
+    }
+
+    private int markAll(List<WorkLocation> locations, List<Object[]> rows, boolean checkIn) {
+        Map<WorkLocation, List<Long>> byLocation = new LinkedHashMap<>();
+        for (Object[] r : rows) {
+            WorkLocation l = nearest(locations, (Double) r[1], (Double) r[2]);
+            if (l != null) byLocation.computeIfAbsent(l, k -> new java.util.ArrayList<>()).add((Long) r[0]);
+        }
+        int total = 0;
+        for (var e : byLocation.entrySet()) {
+            List<Long> ids = e.getValue();
+            for (int i = 0; i < ids.size(); i += 500) {
+                List<Long> chunk = ids.subList(i, Math.min(ids.size(), i + 500));
+                total += checkIn ? attendanceRepo.markCheckInLocation(e.getKey(), chunk) : attendanceRepo.markCheckOutLocation(e.getKey(), chunk);
+            }
+        }
+        return total;
     }
 
     /** Địa điểm đang dùng được (cùng công ty, chưa ngừng dùng) để gắn vào phân ca. */
