@@ -210,6 +210,8 @@ public class ProfileService {
         p.setCheckInOutNotifMinutes(req.getCheckInOutNotifMinutes());
         if (req.getLateAlert() != null) p.setNotifLateAlert(req.getLateAlert());
         if (req.getEarlyLeaveAlert() != null) p.setNotifEarlyLeaveAlert(req.getEarlyLeaveAlert());
+        if (req.getCheckInAlert() != null) p.setNotifCheckInAlert(req.getCheckInAlert());
+        if (req.getCheckOutAlert() != null) p.setNotifCheckOutAlert(req.getCheckOutAlert());
         if (req.getAbsentMinutes() != null) {
             if (req.getAbsentMinutes() < com.bosskin.entity.setting.HrmUserPrefs.MIN_ABSENT_MINUTES || req.getAbsentMinutes() > com.bosskin.entity.setting.HrmUserPrefs.MAX_ABSENT_MINUTES) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.profile.absent_minutes_invalid");
@@ -271,6 +273,8 @@ public class ProfileService {
                 .checkInOutNotifMinutes(p.getCheckInOutNotifMinutes())
                 .lateAlert(p.isNotifLateAlert())
                 .earlyLeaveAlert(p.isNotifEarlyLeaveAlert())
+                .checkInAlert(p.isNotifCheckInAlert())
+                .checkOutAlert(p.isNotifCheckOutAlert())
                 .absentAlert(p.isNotifAbsentAlert())
                 .absentMinutes(p.effectiveAbsentMinutes())
                 .missedCheckoutAlert(p.isNotifMissedCheckoutAlert())

@@ -126,9 +126,9 @@ public class AttendanceSelfService {
         target.attendance().setCheckInLocation(workLocationService.matchSaved(employee.getCompany(), lat, lng));
         target.attendance().setCheckInNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
-        if (status == Attendance.Status.LATE && target.shiftStart() != null) {
-            alertService.lateCheckIn(employee, now, target.shiftStart());
-        }
+        boolean lateAlerted = status == Attendance.Status.LATE && target.shiftStart() != null
+            && alertService.lateCheckIn(employee, now, target.shiftStart());
+        if (!lateAlerted) alertService.checkIn(employee, now);
         return buildSelfToday(user, null, locale);
     }
 
@@ -162,7 +162,7 @@ public class AttendanceSelfService {
         target.attendance().setCheckOutLocation(workLocationService.matchSaved(employee.getCompany(), lat, lng));
         target.attendance().setCheckOutNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
-        notifyIfEarlyLeave(employee, target, checkOut);
+        if (!notifyIfEarlyLeave(employee, target, checkOut)) alertService.checkOut(employee, checkOut);
         return buildSelfToday(user, null, locale);
     }
 
@@ -392,15 +392,16 @@ public class AttendanceSelfService {
     }
 
     /** Check-out sớm hơn giờ kết thúc ca (trừ dung sai về sớm) → báo quản lý trực tiếp nếu họ bật. Ca linh hoạt / không ca: bỏ qua. */
-    public void notifyIfEarlyLeave(Employee employee, ShiftTarget target, LocalDateTime checkOut) {
-        if (target.shiftStart() == null || target.shift() == null || target.shift().endTime() == null) return;
-        if (target.shiftAssignment() != null && target.shiftAssignment().flexibleRequiredMinutes() != null) return;
+    public boolean notifyIfEarlyLeave(Employee employee, ShiftTarget target, LocalDateTime checkOut) {
+        if (target.shiftStart() == null || target.shift() == null || target.shift().endTime() == null) return false;
+        if (target.shiftAssignment() != null && target.shiftAssignment().flexibleRequiredMinutes() != null) return false;
         LocalDateTime end = target.shiftStart().toLocalDate().atTime(target.shift().endTime());
         if (!end.isAfter(target.shiftStart())) end = end.plusDays(1);
         Integer tol = calc.resolvePolicy(employee).checkOutToleranceMinutes();
         if (checkOut.isBefore(end.minusMinutes(tol != null ? tol : 0))) {
-            alertService.earlyCheckOut(employee, checkOut, end);
+            return alertService.earlyCheckOut(employee, checkOut, end);
         }
+        return false;
     }
 
     public void requireWithinWindow(LocalTime now, LocalTime from, LocalTime to, String message) {
