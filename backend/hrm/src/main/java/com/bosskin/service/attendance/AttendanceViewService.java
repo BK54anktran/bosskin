@@ -6,11 +6,11 @@ import com.bosskin.dto.attendance.AttendanceDTO;
 import com.bosskin.dto.attendance.AttendanceRequestDTO;
 import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.attendance.AttendanceRequest;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.leave.LeaveRequest;
 import com.bosskin.entity.shift.ShiftAssignment;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.attendance.AttendanceRequestRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
@@ -20,7 +20,7 @@ import com.bosskin.service.attendance.AttendanceCalculationService.AttendancePol
 import com.bosskin.service.attendance.AttendanceCalculationService.AttendanceRowData;
 import com.bosskin.service.attendance.AttendanceCalculationService;
 import com.bosskin.service.attendance.AttendanceExcelService;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -659,7 +659,7 @@ public class AttendanceViewService {
         return com.bosskin.print.PrintResponse.pdf(com.bosskin.print.PrintPdf.render(timesheetPage(employee, from, to)), timesheetFileName(employee, from, to));
     }
 
-    public com.bosskin.dto.StorageLinkDTO timesheetLink(Employee employee, LocalDate from, LocalDate to) {
+    public com.bosskin.dto.storage.StorageLinkDTO timesheetLink(Employee employee, LocalDate from, LocalDate to) {
         return printCache.pdfLink(employee.getCompany().getId(), "timesheet", timesheetPage(employee, from, to), timesheetFileName(employee, from, to));
     }
 
@@ -756,12 +756,12 @@ public class AttendanceViewService {
     }
 
     /** Link tải bảng công PDF từ kho tệp (đệm theo nội dung): quyền + phạm vi như {@link #timesheetPdf}. */
-    public com.bosskin.dto.StorageLinkDTO timesheetPdfLink(User user, Long employeeId, LocalDate from, LocalDate to) {
+    public com.bosskin.dto.storage.StorageLinkDTO timesheetPdfLink(User user, Long employeeId, LocalDate from, LocalDate to) {
         return timesheetLink(requireViewableEmployee(user, employeeId, "error.permission.denied"), from, to);
     }
 
     /** Link tải bảng công PDF CỦA MÌNH từ kho tệp. */
-    public com.bosskin.dto.StorageLinkDTO selfTimesheetPdfLink(User user, LocalDate from, LocalDate to) {
+    public com.bosskin.dto.storage.StorageLinkDTO selfTimesheetPdfLink(User user, LocalDate from, LocalDate to) {
         return timesheetLink(access.getSelfEmployee(user), from, to);
     }
 

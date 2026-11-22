@@ -1,7 +1,7 @@
 package com.bosskin.controller.contract;
 
 import com.bosskin.dto.contract.ContractDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.contract.ContractService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelI18n;
@@ -176,7 +176,7 @@ public class ContractController {
 
     /** Link tải bản tóm tắt hợp đồng PDF từ kho tệp (đệm theo nội dung); quyền + phạm vi như {@code /{id}/pdf}. */
     @GetMapping("/{id}/pdf-link")
-    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> pdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
+    public ResponseEntity<com.bosskin.dto.storage.StorageLinkDTO> pdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
         require(user, "CONTRACT_VIEW");
         return ResponseEntity.ok(pdfService.linkForUser(user.getCompanyId(), user.getId(), id));
     }

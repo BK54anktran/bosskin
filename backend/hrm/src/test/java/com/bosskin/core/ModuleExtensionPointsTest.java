@@ -1,7 +1,7 @@
 package com.bosskin.core;
 
-import com.bosskin.entity.User;
-import com.bosskin.service.CompanyService;
+import com.bosskin.entity.account.User;
+import com.bosskin.service.company.CompanyService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

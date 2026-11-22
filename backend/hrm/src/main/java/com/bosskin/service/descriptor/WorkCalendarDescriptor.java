@@ -2,10 +2,10 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.dto.calendar.WorkCalendarDTO;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.calendar.WorkCalendar;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.calendar.WorkCalendarRepository;
 import com.bosskin.service.calendar.WorkCalendarService;
 import com.bosskin.util.ExcelColumn;

@@ -1,8 +1,8 @@
 package com.bosskin.aipack;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.entity.User;
-import com.bosskin.service.UniversalExcelService;
+import com.bosskin.entity.account.User;
+import com.bosskin.service.excel.UniversalExcelService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.UniversalImportDiff;
@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import com.bosskin.service.descriptor.CompanySettingKeys;
-import com.bosskin.service.ExcelAltImport;
+import com.bosskin.service.excel.ExcelAltImport;
 
 /**
  * Nhập lại kết quả của AI: JSON → các dòng (khoá cột → giá trị) → đúng đường nhập Excel (xem trước / nhập), nên cùng kiểm tra,
@@ -31,7 +31,7 @@ import com.bosskin.service.ExcelAltImport;
  */
 @Service
 @RequiredArgsConstructor
-public class AiPackImportService implements com.bosskin.service.ExcelAltImport {
+public class AiPackImportService implements com.bosskin.service.excel.ExcelAltImport {
 
     static final int MAX_JSON_CHARS = 1_000_000;
     /** Số dòng tối đa mỗi loại trong một lần nhập từ AI (chặn AI tạo hàng loạt dữ liệu rác). */

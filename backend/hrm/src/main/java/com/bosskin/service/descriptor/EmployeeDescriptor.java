@@ -2,10 +2,10 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.dto.employee.EmployeeDTO;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.employee.EmployeeImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

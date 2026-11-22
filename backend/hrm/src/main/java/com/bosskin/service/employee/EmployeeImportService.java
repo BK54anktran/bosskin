@@ -1,26 +1,25 @@
 package com.bosskin.service.employee;
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
-import com.bosskin.entity.Position;
-import com.bosskin.entity.Role;
-import com.bosskin.entity.User;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
+import com.bosskin.entity.company.Position;
+import com.bosskin.entity.role.Role;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.payroll.SalaryGrade;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.PositionRepository;
-import com.bosskin.repository.RoleRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.company.DepartmentRepository;
+import com.bosskin.repository.company.PositionRepository;
+import com.bosskin.repository.role.RoleRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.repository.contract.LaborContractRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
 
 
 import com.bosskin.core.SensitiveData;
-import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.company.DepartmentDTO;
 import com.bosskin.dto.employee.EmployeeDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,8 +33,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.bosskin.service.DepartmentService;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DepartmentService;
+import com.bosskin.service.company.DeptScopeService;
 
 @Service
 @RequiredArgsConstructor
@@ -510,7 +509,7 @@ public class EmployeeImportService {
 
         Optional<Role> defaultRole = roleRepo.findFirstByCompanyIdAndIsDefaultTrue(company.getId());
         String pwd = importPassword(row);
-        var user = com.bosskin.entity.User.builder()
+        var user = com.bosskin.entity.account.User.builder()
             .email(email).password(passwordEncoder.encode(pwd)).mustChangePassword(true)
             .company(company).employeeId(emp.getId()).enabled(true).build();
         defaultRole.ifPresent(r -> user.getRoles().add(r));
@@ -657,11 +656,11 @@ public class EmployeeImportService {
         };
     }
 
-    private static String safeCode(com.bosskin.entity.Position p) {
+    private static String safeCode(com.bosskin.entity.company.Position p) {
         try { return p == null ? "" : p.getCode(); } catch (Exception e) { return ""; }
     }
 
-    private static String safeName(com.bosskin.entity.Position p) {
+    private static String safeName(com.bosskin.entity.company.Position p) {
         try { return p == null ? "" : p.getName(); } catch (Exception e) { return ""; }
     }
 

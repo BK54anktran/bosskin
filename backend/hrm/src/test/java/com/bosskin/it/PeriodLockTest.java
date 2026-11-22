@@ -1,6 +1,6 @@
 package com.bosskin.it;
 
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.support.Api;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;

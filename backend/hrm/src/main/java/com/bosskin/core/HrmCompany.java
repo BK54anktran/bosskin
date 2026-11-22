@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.setting.HrmCompanySettings;
 import com.bosskin.repository.setting.HrmCompanySettingsRepository;
 import org.springframework.stereotype.Component;

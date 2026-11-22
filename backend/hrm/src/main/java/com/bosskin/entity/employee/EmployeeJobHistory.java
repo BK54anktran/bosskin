@@ -1,7 +1,7 @@
 package com.bosskin.entity.employee;
 import com.bosskin.entity.BaseEntity;
-import com.bosskin.entity.Department;
-import com.bosskin.entity.Position;
+import com.bosskin.entity.company.Department;
+import com.bosskin.entity.company.Position;
 import com.bosskin.entity.payroll.SalaryGrade;
 
 

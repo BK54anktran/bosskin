@@ -2,9 +2,9 @@ package com.bosskin.controller.shift;
 
 import com.bosskin.dto.shift.ShiftDTO;
 import com.bosskin.dto.employee.EmployeeDTO;
-import com.bosskin.entity.User;
-import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.DepartmentRepository;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.employee.EmployeeService;
 import com.bosskin.service.shift.WorkShiftService;
 import com.bosskin.service.shift.ShiftExcelService;

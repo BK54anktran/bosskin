@@ -2,7 +2,7 @@ package com.bosskin.service.payroll;
 
 import com.bosskin.core.PayrollPeriod;
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.payroll.FormulaVariable;
 import com.bosskin.entity.payroll.Payroll;
@@ -74,7 +74,7 @@ public class PayrollVariableBuilder {
      */
     /** Bước M: phần BH công ty đóng = lương đóng BH (sau sàn / trần) × tỷ lệ công ty. */
     /** V26: tính năng BH công ty đóng tắt → 0 (không hiện phần công ty đóng trên phiếu). */
-    public static BigDecimal employerShare(com.bosskin.entity.Company company, BigDecimal base, BigDecimal rate) {
+    public static BigDecimal employerShare(com.bosskin.entity.company.Company company, BigDecimal base, BigDecimal rate) {
         if (!company.hasFeature(com.bosskin.core.CompanyFeatures.PAY_EMPLOYER_COST)) return BigDecimal.ZERO;
         return employerShare(base, rate);
     }

@@ -1,7 +1,7 @@
 package com.bosskin.controller.payroll;
 
 import com.bosskin.dto.payroll.TaxPolicyDTO;
-import com.bosskin.entity.SystemAdmin;
+import com.bosskin.entity.sysadmin.SystemAdmin;
 import com.bosskin.service.payroll.TaxPolicyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

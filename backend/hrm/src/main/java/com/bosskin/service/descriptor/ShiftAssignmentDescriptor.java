@@ -1,20 +1,20 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.dto.shift.ShiftDTO;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.shift.WorkShift;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.location.WorkLocation;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.repository.location.WorkLocationRepository;
 import com.bosskin.repository.shift.WorkShiftRepository;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.shift.ShiftExcelService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

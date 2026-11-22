@@ -2,10 +2,10 @@ package com.bosskin.service.approval;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.approval.TeamApprovalDTO;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -47,7 +47,7 @@ public class TeamApprovalService {
         }
         // V26: tính năng công ty đang tắt → bỏ loại đơn đó
         java.util.Set<String> off = companyRepository.findById(user.getCompany().getId())
-            .map(com.bosskin.entity.Company::disabledFeatureSet).orElse(java.util.Set.of());
+            .map(com.bosskin.entity.company.Company::disabledFeatureSet).orElse(java.util.Set.of());
         return TeamApprovalDTO.Response.builder()
             .enabled(true).reportCount(reports.size())
             .leaves(off.contains(com.bosskin.core.CompanyFeatures.LEAVE_BASIC) ? List.of() : leaveService.pendingForEmployees(reports).stream()

@@ -1,8 +1,8 @@
 package com.bosskin.billing;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.i18n.AppText;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.service.JobClaimService;
 import com.bosskin.service.notify.NotifyMessage;
 import com.bosskin.service.notify.NotifyService;

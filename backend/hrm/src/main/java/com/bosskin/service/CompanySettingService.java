@@ -1,8 +1,10 @@
 package com.bosskin.service;
+import com.bosskin.service.company.RegionalSettingService;
+
 
 import com.bosskin.dto.setting.CompanySettingDTO;
-import com.bosskin.entity.Company;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.entity.company.Company;
+import com.bosskin.repository.company.CompanyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -49,7 +51,7 @@ public class CompanySettingService {
         com.bosskin.core.HrmCompany.update(c, s -> s.setLeaveHoursPerDay(req.getLeaves().getHoursPerDay().setScale(2, RoundingMode.HALF_UP)));
         if (req.getRegional() != null) {
             // Khu vực & tiền tệ thuộc lõi (RegionalSettingService) — một nơi chuẩn hoá cho mọi module
-            regionalSettingService.apply(c, new com.bosskin.dto.RegionalDTO(
+            regionalSettingService.apply(c, new com.bosskin.dto.company.RegionalDTO(
                 req.getRegional().getCurrencyCode(), req.getRegional().getTimezone()));
         }
         if (req.getPayroll() != null) {

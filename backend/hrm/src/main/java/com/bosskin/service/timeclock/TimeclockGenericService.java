@@ -7,7 +7,7 @@ import com.bosskin.dto.timeclock.TimeclockDTO;
 import com.bosskin.dto.timeclock.TimeclockMapping;
 import com.bosskin.entity.timeclock.TimeclockDevice;
 import com.bosskin.entity.timeclock.TimeclockPunch;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.repository.timeclock.TimeclockPunchRepository;
@@ -41,7 +41,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 
 /**
  * Máy chấm công loại chung (V60): máy / phần mềm của hãng bất kỳ đẩy dữ liệu qua HTTP, hoặc nhập file xuất của máy; cách đọc do

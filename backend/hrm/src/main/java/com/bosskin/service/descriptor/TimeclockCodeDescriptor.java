@@ -1,11 +1,11 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
-import com.bosskin.repository.UserRepository;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.repository.account.UserRepository;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.employee.EmployeeService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

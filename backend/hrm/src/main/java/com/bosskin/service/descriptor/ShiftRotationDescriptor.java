@@ -4,7 +4,7 @@ import com.bosskin.core.CompanyFeatures;
 import com.bosskin.dto.shift.ShiftRotationDTO;
 import com.bosskin.entity.shift.ShiftRotation;
 import com.bosskin.entity.shift.WorkShift;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.shift.ShiftRotationRepository;
 import com.bosskin.repository.shift.WorkShiftRepository;
 import com.bosskin.service.shift.ShiftRotationService;

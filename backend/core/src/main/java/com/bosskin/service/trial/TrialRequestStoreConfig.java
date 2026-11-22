@@ -1,6 +1,6 @@
 package com.bosskin.service.trial;
 
-import com.bosskin.repository.TrialRequestRepository;
+import com.bosskin.repository.trial.TrialRequestRepository;
 import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
 import com.bosskin.billing.BillingReminderService;
-import com.bosskin.service.CompanyPurgeService;
+import com.bosskin.service.company.CompanyPurgeService;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

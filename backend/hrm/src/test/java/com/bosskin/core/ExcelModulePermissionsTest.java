@@ -1,10 +1,10 @@
 package com.bosskin.core;
 
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Permission;
-import com.bosskin.entity.Role;
-import com.bosskin.entity.User;
-import com.bosskin.service.ExcelModulePermissions;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.role.Permission;
+import com.bosskin.entity.role.Role;
+import com.bosskin.entity.account.User;
+import com.bosskin.service.excel.ExcelModulePermissions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

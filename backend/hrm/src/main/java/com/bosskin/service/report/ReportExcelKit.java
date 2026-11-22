@@ -1,11 +1,10 @@
 package com.bosskin.service.report;
-import com.bosskin.entity.ExcelHistory;
+import com.bosskin.entity.excel.ExcelHistory;
 import com.bosskin.entity.payroll.Payroll;
 
 
 import com.bosskin.entity.*;
-import com.bosskin.entity.ExcelHistory.HistoryType;
-import com.bosskin.repository.*;
+import com.bosskin.entity.excel.ExcelHistory.HistoryType;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
 import lombok.RequiredArgsConstructor;

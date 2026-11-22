@@ -1,8 +1,8 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.dto.PositionDTO;
-import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.service.PositionExcelService;
+import com.bosskin.dto.company.PositionDTO;
+import com.bosskin.repository.company.DepartmentRepository;
+import com.bosskin.service.company.PositionExcelService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;

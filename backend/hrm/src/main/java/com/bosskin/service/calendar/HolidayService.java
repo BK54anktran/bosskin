@@ -1,7 +1,7 @@
 package com.bosskin.service.calendar;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.company.DepartmentDTO;
 import com.bosskin.dto.calendar.HolidayDTO;
 import com.bosskin.entity.calendar.Holiday;
 import com.bosskin.repository.calendar.HolidayRepository;

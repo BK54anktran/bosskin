@@ -1,8 +1,8 @@
 package com.bosskin.service.payroll;
 
-import com.bosskin.dto.StorageLinkDTO;
+import com.bosskin.dto.storage.StorageLinkDTO;
 import com.bosskin.entity.payroll.Payroll;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.print.PrintCacheService;
 import com.bosskin.print.PrintFile;
 import com.bosskin.print.PrintPage;
@@ -20,7 +20,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 
 /**
  * Tải phiếu lương dạng PDF (khung in chung). Quyền chỉ kiểm ở controller (loại quyền khác nhau); phạm vi dữ liệu kiểm ở đây:

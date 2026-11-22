@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
 import com.bosskin.core.Totp;
-import com.bosskin.repository.SystemAdminRepository;
-import com.bosskin.service.AuthService;
+import com.bosskin.repository.sysadmin.SystemAdminRepository;
+import com.bosskin.service.account.AuthService;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.AfterEach;

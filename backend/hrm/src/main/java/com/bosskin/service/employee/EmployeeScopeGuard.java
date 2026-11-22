@@ -1,14 +1,14 @@
 package com.bosskin.service.employee;
 
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Set;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 
 /**
  * Kiểm phạm vi phòng ban của người gọi với MỘT nhân viên / phòng ban đích. Phạm vi lấy theo quyền xem của module

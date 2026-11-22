@@ -1,7 +1,7 @@
 package com.bosskin.aipack;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.i18n.AppText;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

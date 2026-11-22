@@ -2,9 +2,9 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyZone;
 import com.bosskin.dto.payroll.PieceDTO;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.service.payroll.PieceService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

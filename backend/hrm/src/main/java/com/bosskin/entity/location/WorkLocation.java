@@ -1,6 +1,6 @@
 package com.bosskin.entity.location;
 import com.bosskin.entity.BaseEntity;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 
 
 import jakarta.persistence.*;

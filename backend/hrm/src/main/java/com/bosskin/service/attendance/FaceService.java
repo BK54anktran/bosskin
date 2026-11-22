@@ -5,7 +5,7 @@ import com.bosskin.core.FaceMatcher;
 import com.bosskin.core.HrmCompany;
 import com.bosskin.core.SecretBox;
 import com.bosskin.dto.attendance.FaceDTO;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.attendance.EmployeeFaceTemplate;
 import com.bosskin.repository.attendance.EmployeeFaceTemplateRepository;

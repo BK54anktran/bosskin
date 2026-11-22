@@ -1,9 +1,9 @@
 package com.bosskin.controller.workflow;
 
-import com.bosskin.dto.StorageLinkDTO;
+import com.bosskin.dto.storage.StorageLinkDTO;
 import com.bosskin.dto.document.DocumentDTO;
 import com.bosskin.dto.workflow.WorkflowDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.workflow.WorkflowRequestService;
 import com.bosskin.service.workflow.WorkflowSourceService;
 import com.bosskin.service.workflow.WorkflowTemplateService;
@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 

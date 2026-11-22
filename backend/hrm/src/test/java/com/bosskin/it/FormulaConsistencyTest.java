@@ -1,6 +1,6 @@
 package com.bosskin.it;
 
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
 import com.bosskin.support.IntegrationTest;

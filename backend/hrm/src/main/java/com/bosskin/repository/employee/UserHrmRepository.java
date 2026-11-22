@@ -1,6 +1,6 @@
 package com.bosskin.repository.employee;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 

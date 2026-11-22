@@ -2,13 +2,13 @@ package com.bosskin.controller.ops;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
-import com.bosskin.repository.PositionRepository;
+import com.bosskin.repository.company.PositionRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
 import com.bosskin.repository.shift.WorkShiftRepository;
-import com.bosskin.service.UniversalExcelService;
+import com.bosskin.service.excel.UniversalExcelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

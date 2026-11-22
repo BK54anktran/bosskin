@@ -2,7 +2,7 @@ package com.bosskin.service.attendance;
 
 import com.bosskin.dto.attendance.AttendanceDTO;
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.repository.attendance.AttendanceRepository;

@@ -1,7 +1,7 @@
 package com.bosskin.service.trial;
 
 import com.bosskin.config.ClockConfig;
-import com.bosskin.entity.TrialRequest;
+import com.bosskin.entity.trial.TrialRequest;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;

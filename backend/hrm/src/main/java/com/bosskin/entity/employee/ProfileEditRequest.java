@@ -1,6 +1,6 @@
 package com.bosskin.entity.employee;
 import com.bosskin.entity.BaseEntity;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 
 
 import jakarta.persistence.*;

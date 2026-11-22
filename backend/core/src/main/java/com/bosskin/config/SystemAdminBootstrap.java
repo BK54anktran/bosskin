@@ -1,7 +1,7 @@
 package com.bosskin.config;
 
-import com.bosskin.entity.SystemAdmin;
-import com.bosskin.repository.SystemAdminRepository;
+import com.bosskin.entity.sysadmin.SystemAdmin;
+import com.bosskin.repository.sysadmin.SystemAdminRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

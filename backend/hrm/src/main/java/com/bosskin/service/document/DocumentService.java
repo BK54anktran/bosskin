@@ -1,22 +1,21 @@
 package com.bosskin.service.document;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.contract.LaborContract;
 import com.bosskin.entity.document.DocumentType;
 import com.bosskin.entity.document.EmployeeDocument;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.repository.contract.LaborContractRepository;
 import com.bosskin.repository.document.DocumentTypeRepository;
 import com.bosskin.repository.document.EmployeeDocumentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 
 
-import com.bosskin.dto.StorageLinkDTO;
+import com.bosskin.dto.storage.StorageLinkDTO;
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.document.DocumentDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -35,11 +34,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 import com.bosskin.service.contract.ContractService;
 import com.bosskin.service.employee.EmployeeNotifier;
-import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.DocumentStorageService;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.storage.DocumentStorageService;
 import com.bosskin.service.JobClaimService;
-import com.bosskin.service.PushService;
-import com.bosskin.service.StorageRegistry;
+import com.bosskin.service.notification.PushService;
+import com.bosskin.service.storage.StorageRegistry;
 
 /**
  * Bước N — tài liệu nhân sự: danh mục loại tài liệu, tài liệu gắn NV (file riêng tư, link ký tạm), cảnh báo sắp hết hạn

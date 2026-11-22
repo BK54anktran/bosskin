@@ -1,6 +1,6 @@
 package com.bosskin.entity.attendance;
 import com.bosskin.entity.BaseEntity;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.location.WorkLocation;
 import com.bosskin.entity.shift.ShiftAssignment;

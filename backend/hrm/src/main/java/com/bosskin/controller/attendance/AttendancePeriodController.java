@@ -1,6 +1,6 @@
 package com.bosskin.controller.attendance;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.attendance.PeriodLockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

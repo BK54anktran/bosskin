@@ -1,7 +1,7 @@
 package com.bosskin.service.attendance;
 
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -10,7 +10,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
-import com.bosskin.service.PushService;
+import com.bosskin.service.notification.PushService;
 
 /**
  * Báo quản lý trực tiếp khi nhân viên check-in trễ / check-out sớm (V33). Quản lý tự bật ở Thông báo → Cài đặt

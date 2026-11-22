@@ -2,7 +2,7 @@ package com.bosskin.it;
 
 import com.bosskin.audit.AuditLogRepository;
 import com.bosskin.config.SystemAdminBootstrap;
-import com.bosskin.repository.SystemAdminRepository;
+import com.bosskin.repository.sysadmin.SystemAdminRepository;
 import org.springframework.test.util.ReflectionTestUtils;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;

@@ -1,5 +1,5 @@
 package com.bosskin.entity.approval;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 
 
 import java.time.LocalDateTime;

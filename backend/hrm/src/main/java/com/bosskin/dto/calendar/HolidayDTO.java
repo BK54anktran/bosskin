@@ -1,5 +1,5 @@
 package com.bosskin.dto.calendar;
-import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.company.DepartmentDTO;
 
 
 import com.bosskin.entity.calendar.Holiday;

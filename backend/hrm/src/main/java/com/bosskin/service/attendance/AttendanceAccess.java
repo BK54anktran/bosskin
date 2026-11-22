@@ -1,9 +1,9 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -12,7 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalTime;
 import java.util.Set;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 
 /** Truy cập "người gọi" và kiểm phạm vi dùng chung cho các service Chấm công (quyền chức năng vẫn kiểm ở controller). */
 @Component

@@ -1,6 +1,6 @@
 package com.bosskin.service.notify;
 
-import com.bosskin.service.RetentionService;
+import com.bosskin.service.company.RetentionService;
 
 /**
  * Danh sách chủ đề thông báo quản trị. Thêm chủ đề mới = thêm một hằng ở đây và gọi {@link NotifyService#publish(NotifyMessage)};

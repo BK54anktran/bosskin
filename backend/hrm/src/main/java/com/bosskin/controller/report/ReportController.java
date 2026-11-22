@@ -1,6 +1,6 @@
 package com.bosskin.controller.report;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.report.HrReportService;
 import com.bosskin.service.report.AttendanceReportService;
 import com.bosskin.service.report.PayrollReportService;
@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.Locale;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.location.WorkLocationService;
 
 /**
@@ -30,7 +30,7 @@ public class ReportController {
     private final AttendanceReportService attendanceReport;
     private final PayrollReportService payrollReport;
     private final YearlyReportService yearlyReport;
-    private final com.bosskin.service.DeptScopeService deptScopeService;
+    private final com.bosskin.service.company.DeptScopeService deptScopeService;
     private final com.bosskin.service.location.WorkLocationService workLocationService;
 
     private void checkPermission(User user) {

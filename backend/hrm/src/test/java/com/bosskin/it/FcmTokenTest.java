@@ -1,6 +1,6 @@
 package com.bosskin.it;
 
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;

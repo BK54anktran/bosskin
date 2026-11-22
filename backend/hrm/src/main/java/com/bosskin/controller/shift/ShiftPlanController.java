@@ -2,7 +2,7 @@ package com.bosskin.controller.shift;
 
 import com.bosskin.dto.shift.ShiftRotationDTO;
 import com.bosskin.dto.shift.ShiftSwapDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.shift.ShiftRotationService;
 import com.bosskin.service.shift.ShiftSwapService;
 import jakarta.validation.Valid;

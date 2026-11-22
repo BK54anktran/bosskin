@@ -1,10 +1,10 @@
 package com.bosskin.security;
 
-import com.bosskin.entity.SystemAdmin;
-import com.bosskin.entity.User;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.SystemAdminRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.sysadmin.SystemAdmin;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.sysadmin.SystemAdminRepository;
+import com.bosskin.repository.account.UserRepository;
 import java.util.Set;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -64,7 +64,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     boolean sysAdminActive = systemAdminRepository.findByEmail(email)
                         .map(SystemAdmin::isEnabled).orElse(false);
                     if (sysAdminActive && companyId != null && !jwtUtil.isTokenExpired(jwt)) {
-                        com.bosskin.entity.Company company = companyRepository.findById(companyId).orElse(null);
+                        com.bosskin.entity.company.Company company = companyRepository.findById(companyId).orElse(null);
                         if (company != null && company.isActive()) {
                             Set<String> perms = jwtUtil.extractPermissions(jwt);
                             SysAdminImpersonateUser imp = new SysAdminImpersonateUser(email, companyId, company, perms);

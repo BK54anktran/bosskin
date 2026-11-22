@@ -5,7 +5,7 @@ import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.attendance.AttendanceRequest;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.shift.ShiftAssignment;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.attendance.AttendanceRequestRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
@@ -21,7 +21,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.employee.EmployeeNotifier;
 import com.bosskin.service.approval.ManagerApprovalService;
 

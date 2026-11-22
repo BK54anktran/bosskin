@@ -3,16 +3,16 @@ package com.bosskin.service.dashboard;
 import com.bosskin.dto.dashboard.DashboardDTO;
 import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.attendance.AttendanceRequest;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.contract.LaborContract;
 import com.bosskin.entity.payroll.SalaryGrade;
 import com.bosskin.entity.payroll.Payroll;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import java.time.LocalTime;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.attendance.AttendanceRequestRepository;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.contract.LaborContractRepository;
 import com.bosskin.repository.leave.LeaveRequestRepository;
@@ -36,7 +36,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import com.bosskin.service.attendance.AttendanceCalculationService;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.calendar.WorkCalendarService;
 
 @Service

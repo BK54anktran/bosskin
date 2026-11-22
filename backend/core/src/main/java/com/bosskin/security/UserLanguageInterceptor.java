@@ -1,7 +1,7 @@
 package com.bosskin.security;
 
-import com.bosskin.entity.User;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.account.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;

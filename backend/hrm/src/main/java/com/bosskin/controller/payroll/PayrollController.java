@@ -2,11 +2,11 @@ package com.bosskin.controller.payroll;
 
 import com.bosskin.dto.payroll.PayrollDTO;
 import com.bosskin.entity.payroll.Payroll;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.PayrollRepository;
 import com.bosskin.repository.payroll.SalaryFormulaRepository;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.payroll.PayrollExcelService;
 import com.bosskin.service.payroll.PayrollService;
 import lombok.RequiredArgsConstructor;
@@ -118,7 +118,7 @@ public class PayrollController {
 
     /** Link tải phiếu lương PDF nhiều người từ kho tệp (đệm theo nội dung); quyền + phạm vi như {@code /payslips-pdf}. */
     @GetMapping("/payslips-pdf-link")
-    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> payslipsPdfLink(
+    public ResponseEntity<com.bosskin.dto.storage.StorageLinkDTO> payslipsPdfLink(
         @AuthenticationPrincipal User user,
         @RequestParam int year,
         @RequestParam int month,
@@ -132,7 +132,7 @@ public class PayrollController {
 
     /** Link tải phiếu lương PDF một người từ kho tệp; quyền + phạm vi như {@code /{id}/pdf}. */
     @GetMapping("/{id}/pdf-link")
-    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> payslipPdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
+    public ResponseEntity<com.bosskin.dto.storage.StorageLinkDTO> payslipPdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
         requirePermission(user, "PAYROLL_VIEW");
         var link = payslipPdfService.linkForHr(user, id);
         audit.log("PAYROLL_PDF").entity("PAYROLL", id).summary(link.getFileName()).save();
@@ -327,7 +327,7 @@ public class PayrollController {
 
     /** Link tải phiếu lương PDF CỦA MÌNH từ kho tệp (chỉ phiếu đã duyệt / chi trả). */
     @GetMapping("/self/{id}/pdf-link")
-    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> selfPayslipPdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
+    public ResponseEntity<com.bosskin.dto.storage.StorageLinkDTO> selfPayslipPdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) {
         requirePermission(user, "ATTENDANCE_SELF");
         com.bosskin.core.CompanyModules.requireEnabled(user, com.bosskin.core.CompanyModules.PAYROLL);
         if (user.getEmployeeId() == null) {

@@ -4,7 +4,7 @@ import com.bosskin.dto.attendance.AttendanceDTO;
 import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.shift.ShiftAssignment;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;

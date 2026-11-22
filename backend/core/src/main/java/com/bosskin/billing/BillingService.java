@@ -3,10 +3,10 @@ package com.bosskin.billing;
 import com.bosskin.print.PrintFile;
 import com.bosskin.print.VnMoneyWords;
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.UpdateCompanyRequest;
-import com.bosskin.entity.Company;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.service.CompanyService;
+import com.bosskin.dto.company.UpdateCompanyRequest;
+import com.bosskin.entity.company.Company;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.service.company.CompanyService;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -209,7 +209,7 @@ public class BillingService {
 
     /** Tệp PDF tải về của phiếu: tên tệp = số phiếu (nháp chưa có số thì "de-nghi-thanh-toan-nhap"). */
     /** Link tải PDF phiếu từ kho tệp (đệm theo nội dung; phiếu của BossKin không thuộc công ty nào nên dùng công ty số 0). */
-    public com.bosskin.dto.StorageLinkDTO printPdfLink(Long id) {
+    public com.bosskin.dto.storage.StorageLinkDTO printPdfLink(Long id) {
         PaymentRequest r = requests.findByIdAndDeletedFalse(id).orElseThrow(() -> notFound("error.billing.request_not_found"));
         return printCache.pdfLink(0L, "billing", printer.page(r), r.getNumber() != null ? r.getNumber() : "de-nghi-thanh-toan-nhap");
     }

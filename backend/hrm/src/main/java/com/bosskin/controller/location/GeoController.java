@@ -1,6 +1,6 @@
 package com.bosskin.controller.location;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.location.MapLinkService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

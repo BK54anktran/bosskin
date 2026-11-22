@@ -1,7 +1,7 @@
 package com.bosskin.controller.approval;
 
 import com.bosskin.dto.approval.TeamApprovalDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.approval.TeamApprovalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

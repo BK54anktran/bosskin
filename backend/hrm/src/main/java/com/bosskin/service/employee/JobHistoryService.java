@@ -1,13 +1,13 @@
 package com.bosskin.service.employee;
-import com.bosskin.entity.Department;
-import com.bosskin.entity.Position;
-import com.bosskin.entity.User;
+import com.bosskin.entity.company.Department;
+import com.bosskin.entity.company.Position;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.employee.EmployeeJobHistory;
 import com.bosskin.entity.payroll.SalaryGrade;
-import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.PositionRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.company.DepartmentRepository;
+import com.bosskin.repository.company.PositionRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.repository.employee.EmployeeJobHistoryRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
@@ -17,7 +17,6 @@ import com.bosskin.audit.AuditService;
 import com.bosskin.dto.employee.JobHistoryDTO;
 import com.bosskin.entity.*;
 import com.bosskin.entity.employee.EmployeeJobHistory.ChangeType;
-import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -30,7 +29,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 
 /**
  * Bước K — lịch sử công tác. Mỗi thay đổi phòng ban / chức vụ / bậc lương / quản lý trực tiếp là một dòng có ngày hiệu lực;

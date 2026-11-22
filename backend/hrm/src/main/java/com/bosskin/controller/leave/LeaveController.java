@@ -1,7 +1,7 @@
 package com.bosskin.controller.leave;
 
 import com.bosskin.dto.leave.LeaveDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.leave.LeaveService;
 import com.bosskin.service.leave.LeaveAccrualService;
 import com.bosskin.service.leave.LeaveTypeService;
