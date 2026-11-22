@@ -32,6 +32,16 @@ class WorkLocationRepository {
         'radiusMeters': radiusMeters,
       });
 
+  /// Bù địa điểm đã lưu cho lượt chấm cũ trong khoảng ngày; trả tổng số lượt vào + ra đã gán.
+  Future<int> backfill({required String from, required String to}) => _api.post(
+        '/work-locations/backfill',
+        (d) {
+          final m = d as Map<String, dynamic>;
+          return ((m['checkIn'] as num?)?.toInt() ?? 0) + ((m['checkOut'] as num?)?.toInt() ?? 0);
+        },
+        {'from': from, 'to': to},
+      );
+
   Future<void> delete(int id) => _api.delete('/work-locations/$id');
 
   /// Gán / bỏ ([locationId] null) địa điểm cho một phân ca đã có.

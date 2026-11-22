@@ -6430,6 +6430,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workLocationCreate => 'Add location';
 
   @override
+  String get workLocationBackfill => 'Reassign past punches';
+
+  @override
+  String get workLocationBackfillTitle => 'Reassign past punches';
+
+  @override
+  String get workLocationBackfillAction => 'Reassign';
+
+  @override
+  String workLocationBackfillDone(int count) {
+    return 'Location set on $count punches';
+  }
+
+  @override
   String get workLocationEdit => 'Edit location';
 
   @override
@@ -6607,6 +6621,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActWorkLocationDelete => 'Delete work location';
+
+  @override
+  String get auditActWorkLocationBackfill =>
+      'Reassign location on past punches';
 
   @override
   String get auditActShiftLocationSet => 'Set shift location';
