@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.connector.StreamManager;
 import com.bosskin.support.FakeWsServer;
 import com.bosskin.support.Fixture;

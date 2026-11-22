@@ -1,7 +1,7 @@
 package com.bosskin.service.timeclock;
 
-import com.bosskin.dto.TimeclockDTO;
-import com.bosskin.dto.TimeclockMapping;
+import com.bosskin.dto.timeclock.TimeclockDTO;
+import com.bosskin.dto.timeclock.TimeclockMapping;
 
 import java.util.List;
 

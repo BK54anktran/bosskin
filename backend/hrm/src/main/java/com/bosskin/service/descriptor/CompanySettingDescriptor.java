@@ -1,7 +1,7 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.CompanySettingDTO;
+import com.bosskin.dto.setting.CompanySettingDTO;
 import com.bosskin.entity.User;
 import com.bosskin.i18n.AppText;
 import com.bosskin.repository.UserRepository;
@@ -38,7 +38,7 @@ public class CompanySettingDescriptor implements ExcelEntityDescriptor<CompanySe
 
     private final CompanySettingService service;
     private final UserRepository userRepo;
-    private final com.bosskin.repository.PayrollRepository payrollRepo;
+    private final com.bosskin.repository.payroll.PayrollRepository payrollRepo;
     private final AuditService audit;
 
     @Data

@@ -1,7 +1,7 @@
 package com.bosskin.service.payroll;
 
 import com.bosskin.core.PayrollPeriod;
-import com.bosskin.entity.SalaryGrade;
+import com.bosskin.entity.payroll.SalaryGrade;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import java.io.InputStreamReader;

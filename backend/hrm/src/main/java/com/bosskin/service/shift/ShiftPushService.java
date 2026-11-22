@@ -1,7 +1,7 @@
 package com.bosskin.service.shift;
 
-import com.bosskin.entity.FcmNotificationLog;
-import com.bosskin.repository.FcmNotificationLogRepository;
+import com.bosskin.entity.shift.FcmNotificationLog;
+import com.bosskin.repository.shift.FcmNotificationLogRepository;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.AndroidConfig;
 import com.google.firebase.messaging.AndroidNotification;

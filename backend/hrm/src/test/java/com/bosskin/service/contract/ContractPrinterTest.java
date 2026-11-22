@@ -1,6 +1,6 @@
 package com.bosskin.service.contract;
 
-import com.bosskin.dto.ContractDTO;
+import com.bosskin.dto.contract.ContractDTO;
 import com.bosskin.print.PrintPdf;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;

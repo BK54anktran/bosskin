@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.Attendance;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.support.IntegrationTest;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;

@@ -1,10 +1,10 @@
 package com.bosskin.service.timeclock;
 
-import com.bosskin.dto.TimeclockDTO.TemplateField;
-import com.bosskin.dto.TimeclockDTO.TemplateResponse;
-import com.bosskin.dto.TimeclockMapping;
-import com.bosskin.dto.TimeclockPull;
-import com.bosskin.entity.TimeclockDevice;
+import com.bosskin.dto.timeclock.TimeclockDTO.TemplateField;
+import com.bosskin.dto.timeclock.TimeclockDTO.TemplateResponse;
+import com.bosskin.dto.timeclock.TimeclockMapping;
+import com.bosskin.dto.timeclock.TimeclockPull;
+import com.bosskin.entity.timeclock.TimeclockDevice;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 

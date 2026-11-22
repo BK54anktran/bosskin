@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.TimeclockDevice;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.entity.timeclock.TimeclockDevice;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.connector.ConnectorRuntime;
 import com.bosskin.service.connector.NetGuard;
 import com.bosskin.support.Fixture;

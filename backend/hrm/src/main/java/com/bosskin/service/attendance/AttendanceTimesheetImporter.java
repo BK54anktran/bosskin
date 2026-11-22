@@ -1,15 +1,15 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.dto.AttendanceDTO;
-import com.bosskin.entity.Attendance;
+import com.bosskin.dto.attendance.AttendanceDTO;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.ExcelHistory.HistoryType;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.entity.ShiftAssignment;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
 import com.bosskin.util.ImportCommand;
@@ -230,13 +230,13 @@ public class AttendanceTimesheetImporter {
 
     /** NV → ngày → dòng bảng công hiện tại (ưu tiên dòng có bản ghi chấm công khi một ngày nhiều ca). */
     private Map<Long, Map<LocalDate, AttendanceDTO.TimesheetRow>> currentRows(List<TimesheetImportRow> rows,
-            Map<String, com.bosskin.entity.Employee> empMap, TimesheetSource source) {
+            Map<String, com.bosskin.entity.employee.Employee> empMap, TimesheetSource source) {
         Map<Long, Map<LocalDate, AttendanceDTO.TimesheetRow>> out = new HashMap<>();
         if (source == null) return out;
         Map<String, List<LocalDate>> datesByEmp = new HashMap<>();
         for (TimesheetImportRow r : rows) datesByEmp.computeIfAbsent(r.empCode, k -> new ArrayList<>()).add(r.date);
         datesByEmp.forEach((code, dates) -> {
-            com.bosskin.entity.Employee emp = empMap.get(code);
+            com.bosskin.entity.employee.Employee emp = empMap.get(code);
             if (emp == null) return;
             LocalDate from = Collections.min(dates), to = Collections.max(dates);
             Map<LocalDate, AttendanceDTO.TimesheetRow> byDate = new HashMap<>();
@@ -317,10 +317,10 @@ public class AttendanceTimesheetImporter {
         if (rows.isEmpty()) return List.of();
 
         Set<Long> scopeIds = deptScopeService.resolvedScopes(userId, "ATTENDANCE_VIEW");
-        Map<String, com.bosskin.entity.Employee> empMap = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
+        Map<String, com.bosskin.entity.employee.Employee> empMap = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
             .stream()
             .filter(e -> scopeIds.isEmpty() || (e.getDepartment() != null && scopeIds.contains(e.getDepartment().getId())))
-            .collect(Collectors.toMap(com.bosskin.entity.Employee::getEmployeeCode, e -> e, (a, b) -> a));
+            .collect(Collectors.toMap(com.bosskin.entity.employee.Employee::getEmployeeCode, e -> e, (a, b) -> a));
 
         Set<LocalDate> dates = rows.stream().map(r -> r.date).collect(Collectors.toSet());
         LocalDate minDate = dates.stream().min(Comparator.naturalOrder()).orElseThrow();
@@ -335,7 +335,7 @@ public class AttendanceTimesheetImporter {
         Map<Long, Map<LocalDate, AttendanceDTO.TimesheetRow>> current = currentRows(rows, empMap, source);
         List<AttendanceDiff> result = new ArrayList<>();
         for (TimesheetImportRow fileRow : rows) {
-            com.bosskin.entity.Employee emp = empMap.get(fileRow.empCode);
+            com.bosskin.entity.employee.Employee emp = empMap.get(fileRow.empCode);
             TimesheetImportRow row = emp == null ? fileRow : onlyChanged(fileRow,
                 current.getOrDefault(emp.getId(), Map.of()).get(fileRow.date),
                 existingMap.getOrDefault(emp.getId(), Map.of()).get(fileRow.date));
@@ -388,10 +388,10 @@ public class AttendanceTimesheetImporter {
         if (rows.isEmpty()) return new TimesheetImportResult(Map.of("created", 0, "updated", 0, "deleted", 0, "skipped", 0), List.of());
 
         Set<Long> scopeIds = deptScopeService.resolvedScopes(userId, "ATTENDANCE_VIEW");
-        Map<String, com.bosskin.entity.Employee> empMap = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
+        Map<String, com.bosskin.entity.employee.Employee> empMap = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
             .stream()
             .filter(e -> scopeIds.isEmpty() || (e.getDepartment() != null && scopeIds.contains(e.getDepartment().getId())))
-            .collect(Collectors.toMap(com.bosskin.entity.Employee::getEmployeeCode, e -> e, (a, b) -> a));
+            .collect(Collectors.toMap(com.bosskin.entity.employee.Employee::getEmployeeCode, e -> e, (a, b) -> a));
 
         Set<LocalDate> dates = rows.stream().map(r -> r.date).collect(Collectors.toSet());
         LocalDate minDate = dates.stream().min(Comparator.naturalOrder()).orElseThrow();
@@ -404,10 +404,10 @@ public class AttendanceTimesheetImporter {
         }
 
         // Load shift assignments cho toàn bộ date range — key: employeeId -> Set<date>
-        List<com.bosskin.entity.ShiftAssignment> allShiftAssignments =
+        List<com.bosskin.entity.shift.ShiftAssignment> allShiftAssignments =
             shiftAssignmentRepo.findByCompanyAndDateRange(companyId, minDate, maxDate);
         Map<Long, Set<LocalDate>> shiftDatesByEmployee = new HashMap<>();
-        for (com.bosskin.entity.ShiftAssignment sa : allShiftAssignments) {
+        for (com.bosskin.entity.shift.ShiftAssignment sa : allShiftAssignments) {
             shiftDatesByEmployee
                 .computeIfAbsent(sa.getEmployee().getId(), k -> new HashSet<>())
                 .add(sa.getWorkDate());
@@ -422,7 +422,7 @@ public class AttendanceTimesheetImporter {
 
         Map<Long, Map<LocalDate, AttendanceDTO.TimesheetRow>> current = currentRows(rows, empMap, source);
         for (TimesheetImportRow fileRow : rows) {
-            com.bosskin.entity.Employee emp = empMap.get(fileRow.empCode);
+            com.bosskin.entity.employee.Employee emp = empMap.get(fileRow.empCode);
             if (emp == null) { skipped++; continue; }
             try {
                 Attendance att = existingMap.getOrDefault(emp.getId(), Map.of()).get(fileRow.date);

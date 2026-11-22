@@ -1,12 +1,12 @@
 package com.bosskin.service.shift;
 
-import com.bosskin.dto.ShiftDTO;
+import com.bosskin.dto.shift.ShiftDTO;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.ShiftAssignment;
-import com.bosskin.entity.WorkShift;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.entity.shift.WorkShift;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
-import com.bosskin.repository.WorkShiftRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
+import com.bosskin.repository.shift.WorkShiftRepository;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
@@ -33,7 +33,7 @@ public class ShiftExcelExporter {
 
     private final WorkShiftRepository shiftRepo;
     private final ShiftAssignmentRepository assignRepo;
-    private final com.bosskin.repository.EmployeeRepository employeeRepo;
+    private final com.bosskin.repository.employee.EmployeeRepository employeeRepo;
     private final ExcelI18n excelI18n;
     private final WorkCalendarService workCalendarService;
 
@@ -59,12 +59,12 @@ public class ShiftExcelExporter {
         Map<Long, Long> empDeptIds = new HashMap<>();
 
         // All employees sorted by name, filtered by department if specified
-        List<com.bosskin.entity.Employee> allEmps = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
+        List<com.bosskin.entity.employee.Employee> allEmps = employeeRepo.findAllByCompanyIdFetchDepartment(companyId)
             .stream()
-            .filter(e -> e.getStatus() == com.bosskin.entity.Employee.Status.ACTIVE)
+            .filter(e -> e.getStatus() == com.bosskin.entity.employee.Employee.Status.ACTIVE)
             .filter(e -> departmentIds == null || departmentIds.isEmpty() || departmentIds.contains(e.getDepartment() != null ? e.getDepartment().getId() : null))
             .filter(e -> EmployeeScopeGuard.inScope(scope, e, selfEmployeeId))
-            .sorted(Comparator.comparing(com.bosskin.entity.Employee::getFullName))
+            .sorted(Comparator.comparing(com.bosskin.entity.employee.Employee::getFullName))
             .collect(Collectors.toList());
 
         // Group assignments by employeeId -> date -> list of shift labels (nhiều ca/ngày)
@@ -75,7 +75,7 @@ public class ShiftExcelExporter {
         Map<String, Integer> customShiftMinutes = new LinkedHashMap<>();
 
         // Pre-populate with all employees (empty grid)
-        for (com.bosskin.entity.Employee e : allEmps) {
+        for (com.bosskin.entity.employee.Employee e : allEmps) {
             empCodes.put(e.getId(), e.getEmployeeCode());
             empNames.put(e.getId(), e.getFullName());
             empDepts.put(e.getId(), e.getDepartment() != null ? e.getDepartment().getName() : "");

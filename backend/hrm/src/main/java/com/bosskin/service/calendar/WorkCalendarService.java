@@ -1,13 +1,13 @@
 package com.bosskin.service.calendar;
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.HolidayDTO;
-import com.bosskin.dto.WorkCalendarDTO;
+import com.bosskin.dto.calendar.HolidayDTO;
+import com.bosskin.dto.calendar.WorkCalendarDTO;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Holiday;
-import com.bosskin.entity.WorkCalendar;
+import com.bosskin.entity.calendar.Holiday;
+import com.bosskin.entity.calendar.WorkCalendar;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.WorkCalendarRepository;
+import com.bosskin.repository.calendar.WorkCalendarRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -31,7 +31,7 @@ public class WorkCalendarService {
     private final DepartmentRepository departmentRepository;
     private final HolidayService holidayService;
     private final AuditService audit;
-    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
+    private final com.bosskin.repository.setting.HrmDepartmentSettingsRepository deptSettings;
 
     /** Lịch làm việc đã gán của từng phòng ban trong công ty (phòng không gán thì vắng mặt). */
     private Map<Long, Long> calendarOfDepartments(Long companyId) {
@@ -116,8 +116,8 @@ public class WorkCalendarService {
         Set<Long> wanted = new HashSet<>(departmentIds == null ? List.of() : departmentIds);
         List<Long> assigned = new ArrayList<>();
         Set<Long> known = new HashSet<>();
-        Map<Long, com.bosskin.entity.HrmDepartmentSettings> settings = deptSettings.findByCompanyId(companyId).stream()
-            .collect(Collectors.toMap(com.bosskin.entity.HrmDepartmentSettings::getId, s -> s));
+        Map<Long, com.bosskin.entity.setting.HrmDepartmentSettings> settings = deptSettings.findByCompanyId(companyId).stream()
+            .collect(Collectors.toMap(com.bosskin.entity.setting.HrmDepartmentSettings::getId, s -> s));
         for (Department d : departmentRepository.findByCompanyIdOrderByLevelAscNameAsc(companyId)) {
             known.add(d.getId());
             boolean want = wanted.contains(d.getId());

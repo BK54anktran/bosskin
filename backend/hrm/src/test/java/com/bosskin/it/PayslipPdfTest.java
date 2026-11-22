@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.Payroll;
-import com.bosskin.entity.SalaryFormula;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.entity.payroll.SalaryFormula;
+import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.support.IntegrationTest;
 import org.apache.pdfbox.pdmodel.PDDocument;

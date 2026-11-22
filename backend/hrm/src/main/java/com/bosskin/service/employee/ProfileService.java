@@ -1,11 +1,11 @@
 package com.bosskin.service.employee;
 
-import com.bosskin.dto.ProfileDTO;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.ProfileEditRequest;
+import com.bosskin.dto.employee.ProfileDTO;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.employee.ProfileEditRequest;
 import com.bosskin.entity.User;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.ProfileEditRequestRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.employee.ProfileEditRequestRepository;
 import com.bosskin.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,7 +36,7 @@ public class ProfileService {
     private final PushService pushService;
     private final EmployeeNotifier employeeNotifier;
     private final com.bosskin.repository.FcmTokenRepository fcmTokenRepository;
-    private final com.bosskin.repository.HrmUserPrefsRepository prefsRepository;
+    private final com.bosskin.repository.setting.HrmUserPrefsRepository prefsRepository;
 
     public ProfileDTO.ProfileResponse getMyProfile(User user) {
         if (user == null || user.getId() == null) {
@@ -211,14 +211,14 @@ public class ProfileService {
         if (req.getLateAlert() != null) p.setNotifLateAlert(req.getLateAlert());
         if (req.getEarlyLeaveAlert() != null) p.setNotifEarlyLeaveAlert(req.getEarlyLeaveAlert());
         if (req.getAbsentMinutes() != null) {
-            if (req.getAbsentMinutes() < com.bosskin.entity.HrmUserPrefs.MIN_ABSENT_MINUTES || req.getAbsentMinutes() > com.bosskin.entity.HrmUserPrefs.MAX_ABSENT_MINUTES) {
+            if (req.getAbsentMinutes() < com.bosskin.entity.setting.HrmUserPrefs.MIN_ABSENT_MINUTES || req.getAbsentMinutes() > com.bosskin.entity.setting.HrmUserPrefs.MAX_ABSENT_MINUTES) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.profile.absent_minutes_invalid");
             }
             p.setNotifAbsentMinutes(req.getAbsentMinutes());
         }
         if (req.getAbsentAlert() != null) p.setNotifAbsentAlert(req.getAbsentAlert());
         if (req.getMissedCheckoutMinutes() != null) {
-            if (req.getMissedCheckoutMinutes() < com.bosskin.entity.HrmUserPrefs.MIN_ABSENT_MINUTES || req.getMissedCheckoutMinutes() > com.bosskin.entity.HrmUserPrefs.MAX_ABSENT_MINUTES) {
+            if (req.getMissedCheckoutMinutes() < com.bosskin.entity.setting.HrmUserPrefs.MIN_ABSENT_MINUTES || req.getMissedCheckoutMinutes() > com.bosskin.entity.setting.HrmUserPrefs.MAX_ABSENT_MINUTES) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.profile.missed_checkout_minutes_invalid");
             }
             p.setNotifMissedCheckoutMinutes(req.getMissedCheckoutMinutes());
@@ -257,7 +257,7 @@ public class ProfileService {
         return toNotificationSettingsResponse(user);
     }
 
-    private com.bosskin.entity.HrmUserPrefs prefs(User u) {
+    private com.bosskin.entity.setting.HrmUserPrefs prefs(User u) {
         return prefsRepository.findById(u.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.user.not_found"));
     }
 
@@ -276,7 +276,7 @@ public class ProfileService {
                 .missedCheckoutAlert(p.isNotifMissedCheckoutAlert())
                 .missedCheckoutMinutes(p.effectiveMissedCheckoutMinutes())
                 .manager(u.getEmployeeId() != null && employeeRepository.existsByManagerIdAndStatusNot(
-                        u.getEmployeeId(), com.bosskin.entity.Employee.Status.INACTIVE))
+                        u.getEmployeeId(), com.bosskin.entity.employee.Employee.Status.INACTIVE))
                 .available(availableNotifications(u))
                 .categories(User.notifCategories().stream().collect(java.util.stream.Collectors.toMap(
                         c -> c, u::wantsNotification, (a, b) -> a, java.util.LinkedHashMap::new)))
@@ -290,7 +290,7 @@ public class ProfileService {
         var co = u.getCompany();
         boolean emp = u.getEmployeeId() != null;
         boolean mgr = emp && employeeRepository.existsByManagerIdAndStatusNot(
-                u.getEmployeeId(), com.bosskin.entity.Employee.Status.INACTIVE);
+                u.getEmployeeId(), com.bosskin.entity.employee.Employee.Status.INACTIVE);
         java.util.function.Predicate<String> on = co::hasFeature;
         var m = new java.util.LinkedHashMap<String, Boolean>();
         m.put("SHIFT_REMINDER", emp && on.test(com.bosskin.core.CompanyFeatures.SHIFT_REMINDER));
@@ -302,7 +302,7 @@ public class ProfileService {
         m.put("SHIFT_REGISTRATION", emp && com.bosskin.core.HrmCompany.shiftRegistrationActive(co) && u.hasPermission("SHIFT_REGISTRATION_SELF"));
         m.put("MANAGER_ATTENDANCE", mgr && on.test(com.bosskin.core.CompanyFeatures.ATT_SELF)
                 && on.test(com.bosskin.core.CompanyFeatures.SHIFT_BASIC));
-        m.put("TEAM_APPROVAL", mgr && com.bosskin.core.HrmCompany.effectiveApprovalMode(co) == com.bosskin.entity.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR);
+        m.put("TEAM_APPROVAL", mgr && com.bosskin.core.HrmCompany.effectiveApprovalMode(co) == com.bosskin.entity.setting.HrmCompanySettings.ApprovalMode.MANAGER_THEN_HR);
         m.put("CONTRACT_EXPIRING", u.hasPermission("CONTRACT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_CONTRACT_ALERT));
         m.put("DOCUMENT_EXPIRING", u.hasPermission("EMPLOYEE_DOCUMENT_VIEW") && on.test(com.bosskin.core.CompanyFeatures.HR_DOCUMENT_ALERT));
         m.put("PROFILE_EDIT", u.hasPermission("EMPLOYEE_UPDATE"));

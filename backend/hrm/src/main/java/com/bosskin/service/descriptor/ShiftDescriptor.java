@@ -2,7 +2,7 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.entity.Department;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.WorkShiftRepository;
+import com.bosskin.repository.shift.WorkShiftRepository;
 import com.bosskin.service.shift.ShiftExcelService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

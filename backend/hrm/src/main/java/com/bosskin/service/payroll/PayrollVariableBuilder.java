@@ -1,22 +1,22 @@
 package com.bosskin.service.payroll;
 
 import com.bosskin.core.PayrollPeriod;
-import com.bosskin.entity.Attendance;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.FormulaVariable;
-import com.bosskin.entity.Payroll;
-import com.bosskin.entity.TaxPolicy;
-import com.bosskin.entity.SalaryFormula;
-import com.bosskin.entity.SalaryHistory;
-import com.bosskin.entity.SalaryGrade;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.payroll.FormulaVariable;
+import com.bosskin.entity.payroll.Payroll;
+import com.bosskin.entity.payroll.TaxPolicy;
+import com.bosskin.entity.payroll.SalaryFormula;
+import com.bosskin.entity.payroll.SalaryHistory;
+import com.bosskin.entity.payroll.SalaryGrade;
 import tools.jackson.databind.ObjectMapper;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.FormulaVariableRepository;
-import com.bosskin.repository.PayrollRepository;
-import com.bosskin.repository.SalaryFormulaRepository;
-import com.bosskin.repository.SalaryHistoryRepository;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.payroll.FormulaVariableRepository;
+import com.bosskin.repository.payroll.PayrollRepository;
+import com.bosskin.repository.payroll.SalaryFormulaRepository;
+import com.bosskin.repository.payroll.SalaryHistoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -39,7 +39,7 @@ import com.bosskin.service.calendar.WorkCalendarService;
 @RequiredArgsConstructor
 public class PayrollVariableBuilder {
 
-    private final com.bosskin.repository.AttendanceApproveLeaveRepository approveLeaveRepository;
+    private final com.bosskin.repository.attendance.AttendanceApproveLeaveRepository approveLeaveRepository;
     private final SalaryGradeBandService        gradeBandService;
 
     /**
@@ -118,7 +118,7 @@ public class PayrollVariableBuilder {
         final Long gradeIdB = grade != null ? grade.getId() : null;
         // Tính năng PAY_BAND (system admin) tắt = không chia giờ theo khung: biến khung vẫn có nhưng bằng 0, công thức không vỡ
         boolean bandFeature = employee.getCompany().hasFeature(com.bosskin.core.CompanyFeatures.PAY_BAND);
-        List<com.bosskin.entity.SalaryGradeBand> gradeBands = bandFeature && grade != null && grade.getPayType() == SalaryGrade.PayType.HOURLY
+        List<com.bosskin.entity.payroll.SalaryGradeBand> gradeBands = bandFeature && grade != null && grade.getPayType() == SalaryGrade.PayType.HOURLY
             ? PayrollService.memo("gbands|" + gradeIdB, () -> gradeBandService.bandsOfGrade(gradeIdB)) : List.of();
         List<HourSlotBands.Def> slotDefs = gradeBands.stream()
             .map(gb -> new HourSlotBands.Def(gb.getCode(), gb.getStartHour(), gb.getEndHour())).toList();
@@ -144,11 +144,11 @@ public class PayrollVariableBuilder {
             }
         }
         BigDecimal bandPay = BigDecimal.ZERO, bandOtPay = BigDecimal.ZERO;
-        Map<String, com.bosskin.entity.SalaryGradeBand> byCode = new java.util.HashMap<>();
-        for (com.bosskin.entity.SalaryGradeBand gb : gradeBands) byCode.put(gb.getCode(), gb);
+        Map<String, com.bosskin.entity.payroll.SalaryGradeBand> byCode = new java.util.HashMap<>();
+        for (com.bosskin.entity.payroll.SalaryGradeBand gb : gradeBands) byCode.put(gb.getCode(), gb);
         for (String code : codes) {
             long[] m = slotMinutes.getOrDefault(code, new long[2]);
-            com.bosskin.entity.SalaryGradeBand gb = byCode.get(code);
+            com.bosskin.entity.payroll.SalaryGradeBand gb = byCode.get(code);
             BigDecimal rate = gb != null ? gb.getRate() : BigDecimal.ZERO;
             vars.put(code, BigDecimal.valueOf(m[0]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
             vars.put(code + "_OT", BigDecimal.valueOf(m[1]).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));

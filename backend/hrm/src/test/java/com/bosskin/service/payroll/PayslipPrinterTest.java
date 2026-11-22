@@ -2,8 +2,8 @@ package com.bosskin.service.payroll;
 
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.Payroll;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.print.PrintPdf;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;

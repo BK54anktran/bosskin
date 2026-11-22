@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.SalaryGradeRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

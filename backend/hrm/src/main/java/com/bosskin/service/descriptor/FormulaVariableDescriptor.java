@@ -1,8 +1,8 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.entity.Company;
-import com.bosskin.entity.FormulaVariable;
-import com.bosskin.repository.FormulaVariableRepository;
+import com.bosskin.entity.payroll.FormulaVariable;
+import com.bosskin.repository.payroll.FormulaVariableRepository;
 import com.bosskin.service.payroll.FormulaEngine;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

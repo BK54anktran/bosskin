@@ -154,14 +154,14 @@ apps/hrm/lib/
     widgets/                # Shared widgets dùng lại nhiều màn hình
     screens/                # UI screens theo module
 backend/hrm/src/main/java/com/bosskin/
-  entity/                   # JPA entities (kế thừa BaseEntity)
-  dto/                      # Request/Response DTOs
+  entity/<nhóm>/            # JPA entities (kế thừa BaseEntity); <nhóm> trùng tên package con của service/
+  dto/<nhóm>/               # Request/Response DTOs (PageResponse dùng chung ở gốc dto/)
   service/                  # Business logic; chỉ còn CompanySettingService ở gốc, còn lại nằm ở package con:
     attendance/ timeclock/ shift/ leave/ employee/ payroll/ contract/ kpi/ dashboard/ report/ workflow/
     calendar/ location/ ops/ document/ approval/   (lịch làm việc + ngày lễ; địa điểm / bản đồ / IP; giám sát + nhật ký; tài liệu + kho tệp; duyệt của quản lý)
     descriptor/ connector/  # (có từ trước) descriptor Excel chung, connector máy chấm công
-  controller/               # REST controllers (@RequestMapping /api/v1/...)
-  repository/               # Spring Data JPA repos
+  controller/<nhóm>/        # REST controllers (@RequestMapping /api/v1/...)
+  repository/<nhóm>/        # Spring Data JPA repos
   security/                 # JWT + UserDetails
 backend/hrm/src/main/resources/db/migration/
   V{n}__description.sql     # Flyway migrations — luôn tăng số version
@@ -641,6 +641,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 ### Cấu trúc file lớn (21/11/2026, nhánh dọn code)
 - **Backend:** service quá 900 dòng thì tách theo trách nhiệm, không để một lớp ôm cả đọc / ghi / nhập / xuất: `LeaveService` → `LeaveBalanceService` / `LeaveTypeService` / `LeaveAccrualService`; báo cáo Excel → `HrReportService` / `AttendanceReportService` / `PayrollReportService` / `YearlyReportService` (+ `ReportExcelKit` tiện ích tĩnh); phần xuất / nhập Excel tách khỏi service nghiệp vụ (`AttendanceTimesheetExporter` / `AttendanceTimesheetImporter`, `ShiftExcelExporter`). Lớp con gọi ngược lớp gốc, lớp gốc không gọi lớp con (tránh vòng phụ thuộc bean). **Đừng tách phần nhập Excel đang bắt lỗi từng dòng (`catch ResponseStatusException`) ra bean khác nếu nó gọi hàm `@Transactional` của bean gốc:** gọi qua proxy làm giao dịch bị đánh dấu rollback-only dù đã bắt lỗi, cả lượt nhập mất (đã gặp khi thử tách `ContractImportService` / `KpiImportService`, review bắt được, đã hoàn lại). Lớp mới không thêm `@Transactional` cấp lớp nếu lớp gốc không có.
 - **Flutter:** màn hình quá ~1.000 dòng thì chuyển các hộp thoại / widget private sang `part` file cùng thư viện, đặt tên `<màn>_<chủ đề>.dart` (`leaves_screen_grant_dialogs.dart`, `payroll_screen_payslip.dart`…). Không cắt ngang một lớp `State` đang giữ trạng thái chung. Kiểm bằng ảnh chụp trước / sau (`flow.js`, 2 cỡ) và so từng điểm ảnh.
+- **Package con theo nhóm cho cả controller / entity / dto / repository của `hrm` (22/11/2026):** cùng danh sách nhóm với `service/` (attendance, timeclock, shift, leave, employee, payroll, contract, kpi, dashboard, report, workflow, calendar, location, ops, document, approval) + `setting` (cài đặt công ty / phòng ban / người dùng của nhân sự, `Hrm*Settings`, `CompanySetting*`). Lớp mới đặt vào đúng nhóm ở mọi tầng; thực thể dùng chung nhiều nhóm (`Employee`, `SalaryGrade`…) nằm ở nhóm sở hữu nó. Lõi (`backend/core`) vẫn phẳng ở `com.bosskin.{controller,entity,dto,repository}` (hai jar cùng gốc package nên `import` phải ghi đủ nhóm). `check_db_defaults.py` đọc `entity/setting`.
 - **Package con của `service/` (22/11/2026):** lớp mới của một nhóm nghiệp vụ đặt đúng package con (`com.bosskin.service.<nhóm>`), test đặt cùng package với lớp được test. Member dùng giữa các package phải `public` (không dựa vào package-private). Lõi (`backend/core`) vẫn ở `com.bosskin.service` gốc. Không tạo lớp nội (inner, không static) rồi khởi tạo qua bean khác: bean bị bọc proxy nên lớp nội trỏ vào bản proxy (các trường null) — thêm hàm tạo (`newContext(...)`) ở chính bean đó.
 - Công cụ tách / ảnh chụp nội dung Excel: test `AttendanceSnapshotTest`, `ReportSnapshotTest` (đặt `SNAPSHOT_OUT`, chạy trước / sau, so hai tệp).
 

@@ -1,6 +1,6 @@
 package com.bosskin.service.employee;
 
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.i18n.AppText;
 import com.bosskin.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

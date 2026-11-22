@@ -1,20 +1,20 @@
 package com.bosskin.service.attendance;
 
 import com.bosskin.core.PayrollPeriod;
-import com.bosskin.dto.AttendanceDTO;
-import com.bosskin.entity.Attendance;
+import com.bosskin.dto.attendance.AttendanceDTO;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.EmployeeLocation;
-import com.bosskin.entity.ShiftAssignment;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.location.EmployeeLocation;
+import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.User;
-import com.bosskin.entity.WorkLocation;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.entity.location.WorkLocation;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.EmployeeLocationRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.location.EmployeeLocationRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.service.attendance.AttendanceCalculationService;
 import com.bosskin.service.attendance.AttendancePunchService.ShiftTarget;
 import com.bosskin.service.attendance.AttendancePunchService.ShiftWindow;
@@ -57,7 +57,7 @@ public class AttendanceSelfService {
     private final com.bosskin.service.attendance.PeriodLockService periodLockService;
     private final com.bosskin.service.attendance.AttendanceAlertService alertService;
     private final AttendancePunchService punch;
-    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
+    private final com.bosskin.repository.setting.HrmDepartmentSettingsRepository deptSettings;
     private final AttendanceAccess access;
     private final AttendanceSlots slots;
     public AttendanceDTO.SelfTodayResponse getSelfToday(User user, Locale locale, LocalDate date) {

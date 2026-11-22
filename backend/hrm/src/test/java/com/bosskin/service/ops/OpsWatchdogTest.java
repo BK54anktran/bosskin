@@ -1,6 +1,6 @@
 package com.bosskin.service.ops;
 
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.notify.AlertService;
 import com.bosskin.service.notify.AlertThrottle;
 import com.bosskin.service.notify.NotifyChannel;
@@ -90,12 +90,12 @@ class OpsWatchdogTest {
 
         com.bosskin.entity.Company company = new com.bosskin.entity.Company();
         company.setName("Cty");
-        com.bosskin.entity.TimeclockDevice dev = new com.bosskin.entity.TimeclockDevice();
+        com.bosskin.entity.timeclock.TimeclockDevice dev = new com.bosskin.entity.timeclock.TimeclockDevice();
         dev.setId(7L);
         dev.setName("May 1");
         dev.setCompany(company);
         dev.setActive(true);
-        dev.setVendor(com.bosskin.entity.TimeclockDevice.VENDOR_ZK_ADMS);
+        dev.setVendor(com.bosskin.entity.timeclock.TimeclockDevice.VENDOR_ZK_ADMS);
         dev.setLastSeenAt(TimeclockPullService.sysNow());           // đang ONLINE, chưa có lastSyncOkAt
         org.mockito.Mockito.when(repo.findAllActiveWithCompany()).thenReturn(List.of(dev));
 

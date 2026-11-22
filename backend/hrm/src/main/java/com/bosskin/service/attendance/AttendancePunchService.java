@@ -1,12 +1,12 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.dto.AttendanceDTO;
-import com.bosskin.entity.Attendance;
+import com.bosskin.dto.attendance.AttendanceDTO;
+import com.bosskin.entity.attendance.Attendance;
 import com.bosskin.entity.Company;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.ShiftAssignment;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.shift.ShiftAssignment;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

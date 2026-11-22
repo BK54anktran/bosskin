@@ -2,9 +2,9 @@ package com.bosskin.service.calendar;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.DepartmentDTO;
-import com.bosskin.dto.HolidayDTO;
-import com.bosskin.entity.Holiday;
-import com.bosskin.repository.HolidayRepository;
+import com.bosskin.dto.calendar.HolidayDTO;
+import com.bosskin.entity.calendar.Holiday;
+import com.bosskin.repository.calendar.HolidayRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

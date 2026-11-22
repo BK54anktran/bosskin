@@ -1,9 +1,9 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.entity.SalaryFormula;
-import com.bosskin.entity.SalaryGrade;
-import com.bosskin.repository.SalaryFormulaRepository;
-import com.bosskin.repository.SalaryGradeRepository;
+import com.bosskin.entity.payroll.SalaryFormula;
+import com.bosskin.entity.payroll.SalaryGrade;
+import com.bosskin.repository.payroll.SalaryFormulaRepository;
+import com.bosskin.repository.payroll.SalaryGradeRepository;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;

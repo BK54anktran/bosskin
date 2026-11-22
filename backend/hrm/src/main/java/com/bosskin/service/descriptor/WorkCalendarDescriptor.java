@@ -1,12 +1,12 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.dto.WorkCalendarDTO;
+import com.bosskin.dto.calendar.WorkCalendarDTO;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.WorkCalendar;
+import com.bosskin.entity.calendar.WorkCalendar;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.DepartmentRepository;
-import com.bosskin.repository.WorkCalendarRepository;
+import com.bosskin.repository.calendar.WorkCalendarRepository;
 import com.bosskin.service.calendar.WorkCalendarService;
 import com.bosskin.util.ExcelColumn;
 import lombok.Data;
@@ -41,7 +41,7 @@ public class WorkCalendarDescriptor extends CatalogDescriptor<WorkCalendarDescri
     private final WorkCalendarService service;
     private final DepartmentRepository deptRepo;
     private final CompanyRepository companyRepo;
-    private final com.bosskin.repository.HrmDepartmentSettingsRepository deptSettings;
+    private final com.bosskin.repository.setting.HrmDepartmentSettingsRepository deptSettings;
 
     @Data
     public static class Row {

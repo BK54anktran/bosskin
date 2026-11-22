@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.TimeclockDevice;
-import com.bosskin.repository.AttendanceRepository;
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.entity.timeclock.TimeclockDevice;
+import com.bosskin.repository.attendance.AttendanceRepository;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.connector.drivers.zk.FakeZkServer;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
@@ -27,7 +27,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
     private static final LocalDate MON = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
     @Autowired TimeclockDeviceRepository deviceRepo;
     @Autowired AttendanceRepository attendanceRepository;
-    @Autowired com.bosskin.repository.TimeclockSyncLogRepository logRepo;
+    @Autowired com.bosskin.repository.timeclock.TimeclockSyncLogRepository logRepo;
     @Autowired com.bosskin.service.timeclock.TimeclockSyncLogService logService;
 
     private FakeZkServer zk;
@@ -197,7 +197,7 @@ class TimeclockZkConnectorTest extends IntegrationTest {
         assertThat(api.get(s.c().tokenOf(s.emp()), "/api/v1/timeclock/devices/" + s.deviceId() + "/logs").status()).isEqualTo(403);
 
         // dọn: dòng cũ hơn thời hạn giữ bị xoá, dòng mới còn
-        var old = com.bosskin.entity.TimeclockSyncLog.builder().companyId(deviceRepo.findById(s.deviceId()).orElseThrow().getCompany().getId())
+        var old = com.bosskin.entity.timeclock.TimeclockSyncLog.builder().companyId(deviceRepo.findById(s.deviceId()).orElseThrow().getCompany().getId())
             .deviceId(s.deviceId()).at(com.bosskin.service.timeclock.TimeclockPullService.sysNow().minusDays(400)).kind("POLL").runBy("AUTO").ok(true).build();
         logRepo.save(old);
         assertThat(logs(s).size()).isEqualTo(3);

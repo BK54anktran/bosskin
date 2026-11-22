@@ -2,11 +2,11 @@ package com.bosskin.service.employee;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.SensitiveData;
-import com.bosskin.dto.DependentDTO;
-import com.bosskin.entity.Employee;
-import com.bosskin.entity.EmployeeDependent;
-import com.bosskin.repository.EmployeeDependentRepository;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.dto.employee.DependentDTO;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.employee.EmployeeDependent;
+import com.bosskin.repository.employee.EmployeeDependentRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

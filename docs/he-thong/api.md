@@ -30,46 +30,46 @@
 | [UniversalExcelController](#universalexcelcontroller) | `/api/v1/excel` | 11 |
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
 | [UserController](#usercontroller) | `/api/v1/users` | 10 |
-| [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
-| [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
-| [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
+| [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 30 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
-| [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
+| [FaceController](#facecontroller) | `/api/v1/face` | 5 |
+| [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
+| [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [ContractController](#contractcontroller) | `/api/v1/contracts` | 17 |
 | [DashboardController](#dashboardcontroller) | `/api/v1/dashboard` | 5 |
-| [DependentController](#dependentcontroller) | `/api/v1/dependents` | 5 |
 | [DocumentController](#documentcontroller) | `/` | 18 |
+| [DependentController](#dependentcontroller) | `/api/v1/dependents` | 5 |
 | [EmployeeController](#employeecontroller) | `/api/v1/employees` | 8 |
-| [EmployeeLocationController](#employeelocationcontroller) | `/api/v1/employees/{employeeId}/locations` | 4 |
-| [FaceController](#facecontroller) | `/api/v1/face` | 5 |
-| [FormulaVariableController](#formulavariablecontroller) | `/api/v1/formula-variables` | 9 |
-| [GeoController](#geocontroller) | `/api/v1/geo` | 1 |
-| [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
-| [IclockController](#iclockcontroller) | `/iclock` | 6 |
 | [JobHistoryController](#jobhistorycontroller) | `/` | 4 |
+| [ProfileController](#profilecontroller) | `/api/v1/profile` | 11 |
 | [KpiController](#kpicontroller) | `/api/v1/kpi` | 19 |
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
+| [EmployeeLocationController](#employeelocationcontroller) | `/api/v1/employees/{employeeId}/locations` | 4 |
+| [GeoController](#geocontroller) | `/api/v1/geo` | 1 |
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
+| [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
+| [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
+| [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
+| [AiPackController](#aipackcontroller) | `/api/v1/ai-pack` | 4 |
+| [SetupController](#setupcontroller) | `/api/v1/setup` | 2 |
+| [FormulaVariableController](#formulavariablecontroller) | `/api/v1/formula-variables` | 9 |
 | [PayrollController](#payrollcontroller) | `/api/v1/payrolls , /api/v1/payroll` | 16 |
 | [PieceController](#piececontroller) | `/api/v1/piece` | 14 |
-| [ProfileController](#profilecontroller) | `/api/v1/profile` | 11 |
-| [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
 | [SalaryFormulaController](#salaryformulacontroller) | `/api/v1/salary-formulas` | 5 |
 | [SalaryGradeBandController](#salarygradebandcontroller) | `/` | 2 |
 | [SalaryGradeController](#salarygradecontroller) | `/api/v1/salary-grades` | 4 |
 | [SalaryHistoryController](#salaryhistorycontroller) | `/api/v1/salary-histories` | 4 |
-| [SetupController](#setupcontroller) | `/api/v1/setup` | 2 |
+| [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
+| [ReportController](#reportcontroller) | `/api/v1/reports` | 12 |
+| [CompanySettingController](#companysettingcontroller) | `/api/v1/company-settings` | 2 |
 | [ShiftPlanController](#shiftplancontroller) | `/` | 12 |
 | [ShiftRegistrationController](#shiftregistrationcontroller) | `/` | 13 |
-| [TaxPolicyController](#taxpolicycontroller) | `/admin/tax-policies` | 4 |
-| [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
+| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 18 |
+| [IclockController](#iclockcontroller) | `/iclock` | 6 |
 | [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 17 |
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
-| [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
-| [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 4 |
-| [WorkShiftController](#workshiftcontroller) | `/api/v1/shifts` | 18 |
 | [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 19 |
 
 ## AuditLogController
@@ -376,38 +376,20 @@
 | PUT | `/api/v1/users/{id}/dept-scopes` | USER_MANAGE | `updateDeptScopes` |
 | PATCH | `/api/v1/users/{id}/enabled` | USER_MANAGE | `setEnabled` |
 
-## AdminLogController
+## TeamApprovalController
 
-`backend/hrm/src/main/java/com/bosskin/controller/AdminLogController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/logs` | SYSTEM_ADMIN | `tail` |
-| GET | `/admin/logs/files` | SYSTEM_ADMIN | `files` |
-| GET | `/admin/logs/download` | SYSTEM_ADMIN | `download` |
-
-## AdminStatsController
-
-`backend/hrm/src/main/java/com/bosskin/controller/AdminStatsController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/approval/TeamApprovalController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/admin/stats` | SYSTEM_ADMIN | `getStats` |
-
-## AiPackController
-
-`backend/hrm/src/main/java/com/bosskin/controller/AiPackController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/ai-pack/sections` | EXCEL_IMPORT | `sections` |
-| POST | `/api/v1/ai-pack/build` | EXCEL_IMPORT | `build` |
-| POST | `/api/v1/ai-pack/preview` | EXCEL_IMPORT | `preview` |
-| POST | `/api/v1/ai-pack/apply` | EXCEL_IMPORT | `apply` |
+| GET | `/api/v1/team-approvals` | — | `list` |
+| GET | `/api/v1/team-approvals/count` | — | `count` |
+| POST | `/api/v1/team-approvals/{kind}/{id}/approve` | — | `approve` |
+| POST | `/api/v1/team-approvals/{kind}/{id}/reject` | — | `reject` |
 
 ## AttendanceController
 
-`backend/hrm/src/main/java/com/bosskin/controller/AttendanceController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/attendance/AttendanceController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -444,7 +426,7 @@
 
 ## AttendancePeriodController
 
-`backend/hrm/src/main/java/com/bosskin/controller/AttendancePeriodController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/attendance/AttendancePeriodController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -454,7 +436,7 @@
 
 ## AttendanceRequestController
 
-`backend/hrm/src/main/java/com/bosskin/controller/AttendanceRequestController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/attendance/AttendanceRequestController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -467,18 +449,55 @@
 | PUT | `/api/v1/attendance-requests/{id}/cancel` | ATTENDANCE_SELF hoặc ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `cancel` |
 | PUT | `/api/v1/attendance-requests/{id}/applied` | ATTENDANCE_MANAGE hoặc ATTENDANCE_REQUEST_APPROVE | `toggleApplied` |
 
-## CompanySettingController
+## FaceController
 
-`backend/hrm/src/main/java/com/bosskin/controller/CompanySettingController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/attendance/FaceController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/api/v1/company-settings` | PAYROLL_VIEW, COMPANY_SETTING_MANAGE | `get` |
-| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, PIECE_MANAGE | `update` |
+| GET | `/api/v1/face/me` | FACE_SELF | `status` |
+| PUT | `/api/v1/face/me` | FACE_SELF | `enroll` |
+| DELETE | `/api/v1/face/me` | FACE_SELF | `deleteMine` |
+| DELETE | `/api/v1/face/{employeeId}` | FACE_MANAGE, ATTENDANCE_VIEW | `deleteOf` |
+| GET | `/api/v1/face/photos/{attendanceId}` | — | `photo` |
+
+## HolidayTemplateController
+
+`backend/hrm/src/main/java/com/bosskin/controller/calendar/HolidayTemplateController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/holidays` | SYSTEM_ADMIN | `list` |
+| GET | `/admin/holidays/years` | SYSTEM_ADMIN | `years` |
+| POST | `/admin/holidays` | SYSTEM_ADMIN | `create` |
+| PUT | `/admin/holidays/{id}` | SYSTEM_ADMIN | `update` |
+| DELETE | `/admin/holidays/{id}` | SYSTEM_ADMIN | `delete` |
+
+## WorkCalendarController
+
+`backend/hrm/src/main/java/com/bosskin/controller/calendar/WorkCalendarController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/holidays` | CALENDAR_VIEW | `holidays` |
+| POST | `/api/v1/holidays` | CALENDAR_VIEW, CALENDAR_MANAGE | `createHoliday` |
+| PUT | `/api/v1/holidays/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `updateHoliday` |
+| DELETE | `/api/v1/holidays/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `deleteHoliday` |
+| GET | `/api/v1/holidays/export` | CALENDAR_VIEW | `exportHolidays` |
+| GET | `/api/v1/holidays/template` | CALENDAR_VIEW, CALENDAR_MANAGE | `holidayTemplate` |
+| POST | `/api/v1/holidays/preview-import` | CALENDAR_VIEW, CALENDAR_MANAGE | `previewImport` |
+| POST | `/api/v1/holidays/import` | CALENDAR_VIEW, CALENDAR_MANAGE | `importHolidays` |
+| GET | `/api/v1/work-calendars` | CALENDAR_VIEW | `calendars` |
+| PUT | `/api/v1/work-calendars/default` | CALENDAR_VIEW, CALENDAR_MANAGE | `saveDefault` |
+| POST | `/api/v1/work-calendars` | CALENDAR_VIEW, CALENDAR_MANAGE | `createCalendar` |
+| PUT | `/api/v1/work-calendars/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `updateCalendar` |
+| DELETE | `/api/v1/work-calendars/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `deleteCalendar` |
+| GET | `/api/v1/work-calendars/departments` | CALENDAR_VIEW | `calendarDepartments` |
+| GET | `/api/v1/work-calendars/view` | CALENDAR_VIEW, SHIFT_VIEW, ATTENDANCE_VIEW, ATTENDANCE_SELF | `view` |
 
 ## ContractController
 
-`backend/hrm/src/main/java/com/bosskin/controller/ContractController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/contract/ContractController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -502,7 +521,7 @@
 
 ## DashboardController
 
-`backend/hrm/src/main/java/com/bosskin/controller/DashboardController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/dashboard/DashboardController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -512,21 +531,9 @@
 | GET | `/api/v1/dashboard/risks` | DASHBOARD_VIEW | `getRisks` |
 | GET | `/api/v1/dashboard/range` | DASHBOARD_VIEW | `getRangeDashboard` |
 
-## DependentController
-
-`backend/hrm/src/main/java/com/bosskin/controller/DependentController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/dependents` | EMPLOYEE_VIEW | `list` |
-| GET | `/api/v1/dependents/self` | — | `self` |
-| POST | `/api/v1/dependents` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `create` |
-| PUT | `/api/v1/dependents/{id}` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `update` |
-| DELETE | `/api/v1/dependents/{id}` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `delete` |
-
 ## DocumentController
 
-`backend/hrm/src/main/java/com/bosskin/controller/DocumentController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/document/DocumentController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -549,9 +556,21 @@
 | GET | `/api/v1/employee-documents/self/{id}/link` | — | `selfLink` |
 | DELETE | `/api/v1/employee-documents/self/{id}` | — | `deleteSelf` |
 
+## DependentController
+
+`backend/hrm/src/main/java/com/bosskin/controller/employee/DependentController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/dependents` | EMPLOYEE_VIEW | `list` |
+| GET | `/api/v1/dependents/self` | — | `self` |
+| POST | `/api/v1/dependents` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `create` |
+| PUT | `/api/v1/dependents/{id}` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `update` |
+| DELETE | `/api/v1/dependents/{id}` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `delete` |
+
 ## EmployeeController
 
-`backend/hrm/src/main/java/com/bosskin/controller/EmployeeController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/employee/EmployeeController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -564,81 +583,9 @@
 | POST | `/api/v1/employees/{id}/reinstate` | EMPLOYEE_DELETE | `reinstate` |
 | DELETE | `/api/v1/employees/{id}` | EMPLOYEE_DELETE | `delete` |
 
-## EmployeeLocationController
-
-`backend/hrm/src/main/java/com/bosskin/controller/EmployeeLocationController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/employees/{employeeId}/locations` | EMPLOYEE_VIEW | `list` |
-| POST | `/api/v1/employees/{employeeId}/locations` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `create` |
-| PUT | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `update` |
-| DELETE | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `delete` |
-
-## FaceController
-
-`backend/hrm/src/main/java/com/bosskin/controller/FaceController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/face/me` | FACE_SELF | `status` |
-| PUT | `/api/v1/face/me` | FACE_SELF | `enroll` |
-| DELETE | `/api/v1/face/me` | FACE_SELF | `deleteMine` |
-| DELETE | `/api/v1/face/{employeeId}` | FACE_MANAGE, ATTENDANCE_VIEW | `deleteOf` |
-| GET | `/api/v1/face/photos/{attendanceId}` | — | `photo` |
-
-## FormulaVariableController
-
-`backend/hrm/src/main/java/com/bosskin/controller/FormulaVariableController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/formula-variables/categories` | PAYROLL_VIEW | `listCategories` |
-| GET | `/api/v1/formula-variables` | PAYROLL_VIEW | `list` |
-| GET | `/api/v1/formula-variables/all` | PAYROLL_VIEW | `listAll` |
-| GET | `/api/v1/formula-variables/{id}/usages` | PAYROLL_VIEW | `usages` |
-| POST | `/api/v1/formula-variables/validate` | PAYROLL_VIEW | `validate` |
-| POST | `/api/v1/formula-variables` | PAYROLL_CREATE | `create` |
-| PUT | `/api/v1/formula-variables/{id}` | PAYROLL_CREATE | `update` |
-| PATCH | `/api/v1/formula-variables/{id}/show-in-formula` | PAYROLL_CREATE | `toggleShowInFormula` |
-| DELETE | `/api/v1/formula-variables/{id}` | PAYROLL_CREATE | `delete` |
-
-## GeoController
-
-`backend/hrm/src/main/java/com/bosskin/controller/GeoController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| POST | `/api/v1/geo/resolve-maps-link` | COMPANY_SETTING_MANAGE hoặc DEPARTMENT_MANAGE hoặc EMPLOYEE_UPDATE | `resolveMapsLink` |
-
-## HolidayTemplateController
-
-`backend/hrm/src/main/java/com/bosskin/controller/HolidayTemplateController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/holidays` | SYSTEM_ADMIN | `list` |
-| GET | `/admin/holidays/years` | SYSTEM_ADMIN | `years` |
-| POST | `/admin/holidays` | SYSTEM_ADMIN | `create` |
-| PUT | `/admin/holidays/{id}` | SYSTEM_ADMIN | `update` |
-| DELETE | `/admin/holidays/{id}` | SYSTEM_ADMIN | `delete` |
-
-## IclockController
-
-`backend/hrm/src/main/java/com/bosskin/controller/IclockController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/iclock/cdata` | — | `handshake` |
-| POST | `/iclock/cdata` | — | `upload` |
-| GET | `/iclock/getrequest` | — | `getRequest` |
-| POST | `/iclock/devicecmd` | — | `deviceCmd` |
-| GET | `/iclock/ping` | — | `ping` |
-| POST | `/iclock/fdata` | — | `fdata` |
-
 ## JobHistoryController
 
-`backend/hrm/src/main/java/com/bosskin/controller/JobHistoryController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/employee/JobHistoryController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -647,9 +594,27 @@
 | DELETE | `/api/v1/employees/job-histories/{historyId}` | EMPLOYEE_VIEW, EMPLOYEE_UPDATE | `delete` |
 | GET | `/api/v1/org-chart` | EMPLOYEE_VIEW | `orgChart` |
 
+## ProfileController
+
+`backend/hrm/src/main/java/com/bosskin/controller/employee/ProfileController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/profile` | — | `getMyProfile` |
+| PUT | `/api/v1/profile` | — | `adminUpdate` |
+| PATCH | `/api/v1/profile/avatar` | — | `updateAvatar` |
+| POST | `/api/v1/profile/edit-requests` | — | `submitEditRequest` |
+| GET | `/api/v1/profile/edit-requests` | — | `getEditRequests` |
+| GET | `/api/v1/profile/edit-requests/pending-count` | — | `getPendingCount` |
+| PUT | `/api/v1/profile/edit-requests/{id}/approve` | — | `approveRequest` |
+| PUT | `/api/v1/profile/edit-requests/{id}/reject` | — | `rejectRequest` |
+| GET | `/api/v1/profile/notification-settings` | — | `getNotificationSettings` |
+| PATCH | `/api/v1/profile/notification-settings` | — | `updateNotificationSettings` |
+| POST | `/api/v1/profile/notification-settings/test` | — | `sendTestNotification` |
+
 ## KpiController
 
-`backend/hrm/src/main/java/com/bosskin/controller/KpiController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/kpi/KpiController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -675,7 +640,7 @@
 
 ## LeaveController
 
-`backend/hrm/src/main/java/com/bosskin/controller/LeaveController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/leave/LeaveController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -701,17 +666,101 @@
 | GET | `/api/v1/leaves/settings` | LEAVE_VIEW | `getSetting` |
 | PUT | `/api/v1/leaves/settings` | LEAVE_ACCRUAL_MANAGE | `updateSetting` |
 
+## EmployeeLocationController
+
+`backend/hrm/src/main/java/com/bosskin/controller/location/EmployeeLocationController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/employees/{employeeId}/locations` | EMPLOYEE_VIEW | `list` |
+| POST | `/api/v1/employees/{employeeId}/locations` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `create` |
+| PUT | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `update` |
+| DELETE | `/api/v1/employees/{employeeId}/locations/{locationId}` | EMPLOYEE_UPDATE, EMPLOYEE_VIEW | `delete` |
+
+## GeoController
+
+`backend/hrm/src/main/java/com/bosskin/controller/location/GeoController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| POST | `/api/v1/geo/resolve-maps-link` | COMPANY_SETTING_MANAGE hoặc DEPARTMENT_MANAGE hoặc EMPLOYEE_UPDATE | `resolveMapsLink` |
+
 ## MapTileController
 
-`backend/hrm/src/main/java/com/bosskin/controller/MapTileController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/location/MapTileController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | GET | `/api/v1/map-tiles/{z}/{x}/{y}.png` | — | `tile` |
 
+## WorkLocationController
+
+`backend/hrm/src/main/java/com/bosskin/controller/location/WorkLocationController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/work-locations` | WORK_LOCATION_VIEW | `list` |
+| POST | `/api/v1/work-locations` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `create` |
+| PUT | `/api/v1/work-locations/{id}` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `update` |
+| DELETE | `/api/v1/work-locations/{id}` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `delete` |
+
+## AdminLogController
+
+`backend/hrm/src/main/java/com/bosskin/controller/ops/AdminLogController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/logs` | SYSTEM_ADMIN | `tail` |
+| GET | `/admin/logs/files` | SYSTEM_ADMIN | `files` |
+| GET | `/admin/logs/download` | SYSTEM_ADMIN | `download` |
+
+## AdminStatsController
+
+`backend/hrm/src/main/java/com/bosskin/controller/ops/AdminStatsController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/stats` | SYSTEM_ADMIN | `getStats` |
+
+## AiPackController
+
+`backend/hrm/src/main/java/com/bosskin/controller/ops/AiPackController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/ai-pack/sections` | EXCEL_IMPORT | `sections` |
+| POST | `/api/v1/ai-pack/build` | EXCEL_IMPORT | `build` |
+| POST | `/api/v1/ai-pack/preview` | EXCEL_IMPORT | `preview` |
+| POST | `/api/v1/ai-pack/apply` | EXCEL_IMPORT | `apply` |
+
+## SetupController
+
+`backend/hrm/src/main/java/com/bosskin/controller/ops/SetupController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/setup/progress` | EXCEL_IMPORT | `progress` |
+| GET | `/api/v1/setup/columns` | EXCEL_IMPORT | `columns` |
+
+## FormulaVariableController
+
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/FormulaVariableController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/formula-variables/categories` | PAYROLL_VIEW | `listCategories` |
+| GET | `/api/v1/formula-variables` | PAYROLL_VIEW | `list` |
+| GET | `/api/v1/formula-variables/all` | PAYROLL_VIEW | `listAll` |
+| GET | `/api/v1/formula-variables/{id}/usages` | PAYROLL_VIEW | `usages` |
+| POST | `/api/v1/formula-variables/validate` | PAYROLL_VIEW | `validate` |
+| POST | `/api/v1/formula-variables` | PAYROLL_CREATE | `create` |
+| PUT | `/api/v1/formula-variables/{id}` | PAYROLL_CREATE | `update` |
+| PATCH | `/api/v1/formula-variables/{id}/show-in-formula` | PAYROLL_CREATE | `toggleShowInFormula` |
+| DELETE | `/api/v1/formula-variables/{id}` | PAYROLL_CREATE | `delete` |
+
 ## PayrollController
 
-`backend/hrm/src/main/java/com/bosskin/controller/PayrollController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/PayrollController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -734,7 +783,7 @@
 
 ## PieceController
 
-`backend/hrm/src/main/java/com/bosskin/controller/PieceController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/PieceController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -753,27 +802,63 @@
 | POST | `/api/v1/piece/entries/{id}/reject` | — | `reject` |
 | POST | `/api/v1/piece/entries/approve-bulk` | — | `approveBulk` |
 
-## ProfileController
+## SalaryFormulaController
 
-`backend/hrm/src/main/java/com/bosskin/controller/ProfileController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/SalaryFormulaController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/api/v1/profile` | — | `getMyProfile` |
-| PUT | `/api/v1/profile` | — | `adminUpdate` |
-| PATCH | `/api/v1/profile/avatar` | — | `updateAvatar` |
-| POST | `/api/v1/profile/edit-requests` | — | `submitEditRequest` |
-| GET | `/api/v1/profile/edit-requests` | — | `getEditRequests` |
-| GET | `/api/v1/profile/edit-requests/pending-count` | — | `getPendingCount` |
-| PUT | `/api/v1/profile/edit-requests/{id}/approve` | — | `approveRequest` |
-| PUT | `/api/v1/profile/edit-requests/{id}/reject` | — | `rejectRequest` |
-| GET | `/api/v1/profile/notification-settings` | — | `getNotificationSettings` |
-| PATCH | `/api/v1/profile/notification-settings` | — | `updateNotificationSettings` |
-| POST | `/api/v1/profile/notification-settings/test` | — | `sendTestNotification` |
+| GET | `/api/v1/salary-formulas` | PAYROLL_VIEW | `list` |
+| POST | `/api/v1/salary-formulas/validate` | PAYROLL_VIEW | `validate` |
+| POST | `/api/v1/salary-formulas` | PAYROLL_CREATE | `create` |
+| PUT | `/api/v1/salary-formulas/{id}` | PAYROLL_CREATE | `update` |
+| DELETE | `/api/v1/salary-formulas/{id}` | PAYROLL_CREATE | `delete` |
+
+## SalaryGradeBandController
+
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/SalaryGradeBandController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW | `list` |
+| PUT | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW, PAYROLL_CREATE | `save` |
+
+## SalaryGradeController
+
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/SalaryGradeController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/salary-grades` | PAYROLL_VIEW | `list` |
+| POST | `/api/v1/salary-grades` | PAYROLL_CREATE | `create` |
+| PUT | `/api/v1/salary-grades/{id}` | PAYROLL_CREATE | `update` |
+| DELETE | `/api/v1/salary-grades/{id}` | PAYROLL_CREATE | `delete` |
+
+## SalaryHistoryController
+
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/SalaryHistoryController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/salary-histories` | PAYROLL_VIEW | `getByEmployee` |
+| POST | `/api/v1/salary-histories` | PAYROLL_CREATE, PAYROLL_VIEW | `create` |
+| PUT | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `update` |
+| DELETE | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `delete` |
+
+## TaxPolicyController
+
+`backend/hrm/src/main/java/com/bosskin/controller/payroll/TaxPolicyController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/tax-policies` | SYSTEM_ADMIN | `list` |
+| POST | `/admin/tax-policies` | SYSTEM_ADMIN | `create` |
+| PUT | `/admin/tax-policies/{id}` | SYSTEM_ADMIN | `update` |
+| DELETE | `/admin/tax-policies/{id}` | SYSTEM_ADMIN | `delete` |
 
 ## ReportController
 
-`backend/hrm/src/main/java/com/bosskin/controller/ReportController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/report/ReportController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -790,61 +875,18 @@
 | GET | `/api/v1/reports/leave-balance` | LEAVE_VIEW, REPORT_VIEW | `leaveBalance` |
 | GET | `/api/v1/reports/leave-usage` | LEAVE_VIEW, REPORT_VIEW | `leaveUsage` |
 
-## SalaryFormulaController
+## CompanySettingController
 
-`backend/hrm/src/main/java/com/bosskin/controller/SalaryFormulaController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/salary-formulas` | PAYROLL_VIEW | `list` |
-| POST | `/api/v1/salary-formulas/validate` | PAYROLL_VIEW | `validate` |
-| POST | `/api/v1/salary-formulas` | PAYROLL_CREATE | `create` |
-| PUT | `/api/v1/salary-formulas/{id}` | PAYROLL_CREATE | `update` |
-| DELETE | `/api/v1/salary-formulas/{id}` | PAYROLL_CREATE | `delete` |
-
-## SalaryGradeBandController
-
-`backend/hrm/src/main/java/com/bosskin/controller/SalaryGradeBandController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/setting/CompanySettingController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW | `list` |
-| PUT | `/api/v1/salary-grades/{id}/bands` | PAYROLL_VIEW, PAYROLL_CREATE | `save` |
-
-## SalaryGradeController
-
-`backend/hrm/src/main/java/com/bosskin/controller/SalaryGradeController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/salary-grades` | PAYROLL_VIEW | `list` |
-| POST | `/api/v1/salary-grades` | PAYROLL_CREATE | `create` |
-| PUT | `/api/v1/salary-grades/{id}` | PAYROLL_CREATE | `update` |
-| DELETE | `/api/v1/salary-grades/{id}` | PAYROLL_CREATE | `delete` |
-
-## SalaryHistoryController
-
-`backend/hrm/src/main/java/com/bosskin/controller/SalaryHistoryController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/salary-histories` | PAYROLL_VIEW | `getByEmployee` |
-| POST | `/api/v1/salary-histories` | PAYROLL_CREATE, PAYROLL_VIEW | `create` |
-| PUT | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `update` |
-| DELETE | `/api/v1/salary-histories/{id}` | PAYROLL_CREATE, PAYROLL_VIEW | `delete` |
-
-## SetupController
-
-`backend/hrm/src/main/java/com/bosskin/controller/SetupController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/setup/progress` | EXCEL_IMPORT | `progress` |
-| GET | `/api/v1/setup/columns` | EXCEL_IMPORT | `columns` |
+| GET | `/api/v1/company-settings` | PAYROLL_VIEW, COMPANY_SETTING_MANAGE | `get` |
+| PUT | `/api/v1/company-settings` | COMPANY_SETTING_MANAGE, KPI_MANAGE, PIECE_MANAGE | `update` |
 
 ## ShiftPlanController
 
-`backend/hrm/src/main/java/com/bosskin/controller/ShiftPlanController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/shift/ShiftPlanController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -863,7 +905,7 @@
 
 ## ShiftRegistrationController
 
-`backend/hrm/src/main/java/com/bosskin/controller/ShiftRegistrationController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/shift/ShiftRegistrationController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -881,31 +923,47 @@
 | GET | `/api/v1/shift-registrations/self/rounds/{id}` | SHIFT_REGISTRATION_SELF | `myRound` |
 | PUT | `/api/v1/shift-registrations/self/rounds/{id}` | SHIFT_REGISTRATION_SELF | `saveMine` |
 
-## TaxPolicyController
+## WorkShiftController
 
-`backend/hrm/src/main/java/com/bosskin/controller/TaxPolicyController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/admin/tax-policies` | SYSTEM_ADMIN | `list` |
-| POST | `/admin/tax-policies` | SYSTEM_ADMIN | `create` |
-| PUT | `/admin/tax-policies/{id}` | SYSTEM_ADMIN | `update` |
-| DELETE | `/admin/tax-policies/{id}` | SYSTEM_ADMIN | `delete` |
-
-## TeamApprovalController
-
-`backend/hrm/src/main/java/com/bosskin/controller/TeamApprovalController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/shift/WorkShiftController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
-| GET | `/api/v1/team-approvals` | — | `list` |
-| GET | `/api/v1/team-approvals/count` | — | `count` |
-| POST | `/api/v1/team-approvals/{kind}/{id}/approve` | — | `approve` |
-| POST | `/api/v1/team-approvals/{kind}/{id}/reject` | — | `reject` |
+| GET | `/api/v1/shifts/export` | SHIFT_VIEW, SHIFT_MANAGE | `export` |
+| POST | `/api/v1/shifts/preview-import-assignments` | SHIFT_MANAGE | `previewImportAssignments` |
+| POST | `/api/v1/shifts/import-assignments` | SHIFT_MANAGE | `importAssignments` |
+| GET | `/api/v1/shifts` | SHIFT_VIEW, SHIFT_MANAGE | `list` |
+| GET | `/api/v1/shifts/department/{deptId}` | SHIFT_VIEW, SHIFT_MANAGE | `listByDept` |
+| POST | `/api/v1/shifts` | SHIFT_MANAGE | `create` |
+| PUT | `/api/v1/shifts/{id}` | SHIFT_MANAGE | `update` |
+| DELETE | `/api/v1/shifts/{id}` | SHIFT_MANAGE | `delete` |
+| GET | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `assignments` |
+| GET | `/api/v1/shifts/assignments/employee/{empId}` | SHIFT_VIEW, SHIFT_MANAGE | `assignmentsByEmployee` |
+| GET | `/api/v1/shifts/employees` | SHIFT_VIEW, SHIFT_MANAGE | `employeesInShiftScope` |
+| POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `assign` |
+| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkAssign` |
+| POST | `/api/v1/shifts/locations/direct` | WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `directLocation` |
+| PATCH | `/api/v1/shifts/assignments/{id}/location` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `setLocation` |
+| POST | `/api/v1/shifts/assignments/location` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkSetLocation` |
+| DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignmentById` |
+| DELETE | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignment` |
+
+## IclockController
+
+`backend/hrm/src/main/java/com/bosskin/controller/timeclock/IclockController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/iclock/cdata` | — | `handshake` |
+| POST | `/iclock/cdata` | — | `upload` |
+| GET | `/iclock/getrequest` | — | `getRequest` |
+| POST | `/iclock/devicecmd` | — | `deviceCmd` |
+| GET | `/iclock/ping` | — | `ping` |
+| POST | `/iclock/fdata` | — | `fdata` |
 
 ## TimeclockController
 
-`backend/hrm/src/main/java/com/bosskin/controller/TimeclockController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/timeclock/TimeclockController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
@@ -929,73 +987,15 @@
 
 ## TimeclockPushController
 
-`backend/hrm/src/main/java/com/bosskin/controller/TimeclockPushController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/timeclock/TimeclockPushController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | POST | `/api/v1/public/timeclock/push` | — | `push` |
 
-## WorkCalendarController
-
-`backend/hrm/src/main/java/com/bosskin/controller/WorkCalendarController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/holidays` | CALENDAR_VIEW | `holidays` |
-| POST | `/api/v1/holidays` | CALENDAR_VIEW, CALENDAR_MANAGE | `createHoliday` |
-| PUT | `/api/v1/holidays/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `updateHoliday` |
-| DELETE | `/api/v1/holidays/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `deleteHoliday` |
-| GET | `/api/v1/holidays/export` | CALENDAR_VIEW | `exportHolidays` |
-| GET | `/api/v1/holidays/template` | CALENDAR_VIEW, CALENDAR_MANAGE | `holidayTemplate` |
-| POST | `/api/v1/holidays/preview-import` | CALENDAR_VIEW, CALENDAR_MANAGE | `previewImport` |
-| POST | `/api/v1/holidays/import` | CALENDAR_VIEW, CALENDAR_MANAGE | `importHolidays` |
-| GET | `/api/v1/work-calendars` | CALENDAR_VIEW | `calendars` |
-| PUT | `/api/v1/work-calendars/default` | CALENDAR_VIEW, CALENDAR_MANAGE | `saveDefault` |
-| POST | `/api/v1/work-calendars` | CALENDAR_VIEW, CALENDAR_MANAGE | `createCalendar` |
-| PUT | `/api/v1/work-calendars/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `updateCalendar` |
-| DELETE | `/api/v1/work-calendars/{id}` | CALENDAR_VIEW, CALENDAR_MANAGE | `deleteCalendar` |
-| GET | `/api/v1/work-calendars/departments` | CALENDAR_VIEW | `calendarDepartments` |
-| GET | `/api/v1/work-calendars/view` | CALENDAR_VIEW, SHIFT_VIEW, ATTENDANCE_VIEW, ATTENDANCE_SELF | `view` |
-
-## WorkLocationController
-
-`backend/hrm/src/main/java/com/bosskin/controller/WorkLocationController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/work-locations` | WORK_LOCATION_VIEW | `list` |
-| POST | `/api/v1/work-locations` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `create` |
-| PUT | `/api/v1/work-locations/{id}` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `update` |
-| DELETE | `/api/v1/work-locations/{id}` | WORK_LOCATION_VIEW, WORK_LOCATION_MANAGE | `delete` |
-
-## WorkShiftController
-
-`backend/hrm/src/main/java/com/bosskin/controller/WorkShiftController.java`
-
-| Method | Đường dẫn | Quyền | Hàm |
-|---|---|---|---|
-| GET | `/api/v1/shifts/export` | SHIFT_VIEW, SHIFT_MANAGE | `export` |
-| POST | `/api/v1/shifts/preview-import-assignments` | SHIFT_MANAGE | `previewImportAssignments` |
-| POST | `/api/v1/shifts/import-assignments` | SHIFT_MANAGE | `importAssignments` |
-| GET | `/api/v1/shifts` | SHIFT_VIEW, SHIFT_MANAGE | `list` |
-| GET | `/api/v1/shifts/department/{deptId}` | SHIFT_VIEW, SHIFT_MANAGE | `listByDept` |
-| POST | `/api/v1/shifts` | SHIFT_MANAGE | `create` |
-| PUT | `/api/v1/shifts/{id}` | SHIFT_MANAGE | `update` |
-| DELETE | `/api/v1/shifts/{id}` | SHIFT_MANAGE | `delete` |
-| GET | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `assignments` |
-| GET | `/api/v1/shifts/assignments/employee/{empId}` | SHIFT_VIEW, SHIFT_MANAGE | `assignmentsByEmployee` |
-| GET | `/api/v1/shifts/employees` | SHIFT_VIEW, SHIFT_MANAGE | `employeesInShiftScope` |
-| POST | `/api/v1/shifts/assignments` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `assign` |
-| POST | `/api/v1/shifts/assignments/bulk` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkAssign` |
-| POST | `/api/v1/shifts/locations/direct` | WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `directLocation` |
-| PATCH | `/api/v1/shifts/assignments/{id}/location` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `setLocation` |
-| POST | `/api/v1/shifts/assignments/location` | SHIFT_VIEW, WORK_LOCATION_ASSIGN, SHIFT_MANAGE | `bulkSetLocation` |
-| DELETE | `/api/v1/shifts/assignments/{id}` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignmentById` |
-| DELETE | `/api/v1/shifts/assignments` | SHIFT_VIEW, SHIFT_MANAGE | `deleteAssignment` |
-
 ## WorkflowController
 
-`backend/hrm/src/main/java/com/bosskin/controller/WorkflowController.java`
+`backend/hrm/src/main/java/com/bosskin/controller/workflow/WorkflowController.java`
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|

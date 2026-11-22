@@ -1,9 +1,9 @@
 package com.bosskin.hrm;
 
 import com.bosskin.core.AccountDirectory;
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.User;
-import com.bosskin.repository.EmployeeRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

@@ -147,7 +147,7 @@ public class SocketDriver implements TimeclockDriver {
 
     // ── Hỏi – đáp ──────────────────────────────────────────────────────
 
-    private List<TimeclockMappingParser.Row> fetch(JsonNode cfg, String password, com.bosskin.dto.TimeclockMapping mapping, ZoneId zone,
+    private List<TimeclockMappingParser.Row> fetch(JsonNode cfg, String password, com.bosskin.dto.timeclock.TimeclockMapping mapping, ZoneId zone,
                                                    LocalDateTime from, LocalDateTime now, long deadlineNanos, int maxRows, TimeclockMappingParser.Stats stats) {
         byte[] request = requestBytes(cfg, password, zone, from, now);
         byte[] response = "UDP".equals(cfg.path("protocol").asString("TCP")) ? exchangeUdp(cfg, request, deadlineNanos) : exchangeTcp(cfg, request, deadlineNanos);

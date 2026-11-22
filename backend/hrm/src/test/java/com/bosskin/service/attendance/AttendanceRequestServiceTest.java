@@ -1,14 +1,14 @@
 package com.bosskin.service.attendance;
 
-import com.bosskin.entity.AttendanceRequest;
+import com.bosskin.entity.attendance.AttendanceRequest;
 import com.bosskin.entity.Company;
 import com.bosskin.entity.Department;
-import com.bosskin.entity.Employee;
+import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.Position;
 import com.bosskin.entity.User;
-import com.bosskin.repository.AttendanceRequestRepository;
-import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.repository.ShiftAssignmentRepository;
+import com.bosskin.repository.attendance.AttendanceRequestRepository;
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -70,7 +70,7 @@ class AttendanceRequestServiceTest {
 
         var response = service.createRequest(
                 user,
-                new com.bosskin.dto.AttendanceRequestDTO.CreateRequest(
+                new com.bosskin.dto.attendance.AttendanceRequestDTO.CreateRequest(
                         LocalDate.of(2026, 5, 24),
                         AttendanceRequest.Type.CHECK_IN,
                         java.time.LocalTime.of(8, 0),

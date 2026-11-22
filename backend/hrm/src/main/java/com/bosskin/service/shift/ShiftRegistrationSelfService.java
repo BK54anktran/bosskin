@@ -1,8 +1,16 @@
 package com.bosskin.service.shift;
+import com.bosskin.entity.User;
+import com.bosskin.entity.employee.Employee;
+import com.bosskin.entity.shift.ShiftRegistration;
+import com.bosskin.entity.shift.ShiftRegistrationRound;
+import com.bosskin.entity.shift.WorkShift;
+import com.bosskin.repository.shift.ShiftRegistrationRepository;
+import com.bosskin.repository.shift.ShiftRegistrationRoundRepository;
+
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.ShiftDTO;
-import com.bosskin.dto.ShiftRegistrationDTO;
+import com.bosskin.dto.shift.ShiftDTO;
+import com.bosskin.dto.shift.ShiftRegistrationDTO;
 import com.bosskin.entity.*;
 import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;

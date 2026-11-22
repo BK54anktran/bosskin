@@ -1,4 +1,10 @@
 package com.bosskin.demo;
+import com.bosskin.dto.kpi.KpiDTO;
+import com.bosskin.dto.location.WorkLocationDTO;
+import com.bosskin.dto.payroll.PieceDTO;
+import com.bosskin.dto.timeclock.TimeclockDTO;
+import com.bosskin.dto.workflow.WorkflowDTO;
+
 
 import com.bosskin.util.AppJson;
 import com.bosskin.core.DemoDataProvider;

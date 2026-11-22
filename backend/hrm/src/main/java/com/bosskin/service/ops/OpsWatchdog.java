@@ -1,7 +1,7 @@
 package com.bosskin.service.ops;
 
-import com.bosskin.entity.TimeclockDevice;
-import com.bosskin.repository.TimeclockDeviceRepository;
+import com.bosskin.entity.timeclock.TimeclockDevice;
+import com.bosskin.repository.timeclock.TimeclockDeviceRepository;
 import com.bosskin.service.notify.AlertService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,7 +1,7 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.Attendance;
-import com.bosskin.repository.AttendanceRepository;
+import com.bosskin.entity.attendance.Attendance;
+import com.bosskin.repository.attendance.AttendanceRepository;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class SelfCheckInTest extends IntegrationTest {
     private static final LocalDate MON = LocalDate.of(2026, 11, 2);
 
     @Autowired AttendanceRepository attendanceRepository;
-    @Autowired com.bosskin.repository.ShiftAssignmentRepository assignRepo;
+    @Autowired com.bosskin.repository.shift.ShiftAssignmentRepository assignRepo;
 
     private int checkIn(String token, LocalDateTime at) {
         clock.set(at);
