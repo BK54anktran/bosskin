@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import com.bosskin.service.dashboard.DashboardService;
-import com.bosskin.service.TimeBandSplitter;
+import com.bosskin.service.attendance.TimeBandSplitter;
 
 /**
  * Shared attendance calculation logic used by both AttendanceController and DashboardService.

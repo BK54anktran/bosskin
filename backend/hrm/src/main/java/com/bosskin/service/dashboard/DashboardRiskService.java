@@ -35,7 +35,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import com.bosskin.service.contract.ContractService;
-import com.bosskin.service.DocumentService;
+import com.bosskin.service.document.DocumentService;
 
 /** Cảnh báo rủi ro nhân sự: hợp đồng, tài liệu, người phụ thuộc… */
 @Service

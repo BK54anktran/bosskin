@@ -22,7 +22,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import com.bosskin.service.employee.EmployeeScopeGuard;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 import static com.bosskin.service.shift.ShiftExcelService.*;
 

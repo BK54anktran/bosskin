@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.ops;
 
 import com.bosskin.repository.TimeclockDeviceRepository;
 import com.bosskin.service.notify.AlertService;
@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import com.bosskin.service.timeclock.TimeclockPullService;
+import com.bosskin.service.ops.OpsWatchdog;
+import com.bosskin.service.JobClaimService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

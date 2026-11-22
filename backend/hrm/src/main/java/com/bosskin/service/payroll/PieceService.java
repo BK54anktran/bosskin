@@ -25,7 +25,7 @@ import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.employee.EmployeeNotifier;
 import com.bosskin.service.kpi.KpiService;
 import com.bosskin.service.attendance.PeriodLockService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.shift.WorkShiftService;
 
 /**
  * Lương theo sản phẩm (V68, docs/thiet-ke/luong-san-pham.md): danh mục sản phẩm + đơn giá theo ngày hiệu lực, ghi và duyệt sản lượng.

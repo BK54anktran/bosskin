@@ -24,7 +24,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.PushService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.shift.WorkShiftService;
 
 /**
  * Đăng ký lịch làm việc (V23, docs/thiet-ke/dang-ky-ca.md).

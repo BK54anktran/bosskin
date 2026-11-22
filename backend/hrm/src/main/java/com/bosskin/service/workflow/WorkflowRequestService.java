@@ -28,9 +28,9 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.DocumentService;
+import com.bosskin.service.document.DocumentService;
 import com.bosskin.service.DocumentStorageService;
-import com.bosskin.service.HrmStorageCategoryResolver;
+import com.bosskin.service.document.HrmStorageCategoryResolver;
 import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.PushService;
 

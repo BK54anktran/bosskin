@@ -33,10 +33,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
-import com.bosskin.service.FaceService;
-import com.bosskin.service.IpCheckService;
+import com.bosskin.service.attendance.FaceService;
+import com.bosskin.service.location.IpCheckService;
 import com.bosskin.service.timeclock.PunchPhotoService;
-import com.bosskin.service.WorkLocationService;
+import com.bosskin.service.location.WorkLocationService;
 
 /** Nhân viên tự chấm công: trạng thái hôm nay, chấm vào / ra (GPS, IP, thiết bị, khuôn mặt), lịch sử. */
 @Service
@@ -49,9 +49,9 @@ public class AttendanceSelfService {
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final EmployeeLocationRepository employeeLocationRepository;
     private final AttendanceCalculationService calc;
-    private final com.bosskin.service.WorkLocationService workLocationService;
-    private final com.bosskin.service.FaceService faceService;
-    private final com.bosskin.service.IpCheckService ipCheckService;
+    private final com.bosskin.service.location.WorkLocationService workLocationService;
+    private final com.bosskin.service.attendance.FaceService faceService;
+    private final com.bosskin.service.location.IpCheckService ipCheckService;
     private final com.bosskin.service.timeclock.PunchPhotoService punchPhotoService;
     private final java.time.Clock clock;
     private final com.bosskin.service.attendance.PeriodLockService periodLockService;

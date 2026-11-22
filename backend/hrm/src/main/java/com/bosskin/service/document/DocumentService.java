@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.document;
 
 import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.audit.AuditService;
@@ -23,6 +23,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 import com.bosskin.service.contract.ContractService;
 import com.bosskin.service.employee.EmployeeNotifier;
+import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.DocumentStorageService;
+import com.bosskin.service.JobClaimService;
+import com.bosskin.service.PushService;
+import com.bosskin.service.StorageRegistry;
 
 /**
  * Bước N — tài liệu nhân sự: danh mục loại tài liệu, tài liệu gắn NV (file riêng tư, link ký tạm), cảnh báo sắp hết hạn

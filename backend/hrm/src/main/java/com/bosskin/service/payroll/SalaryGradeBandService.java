@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.regex.Pattern;
-import com.bosskin.service.HourSlotBands;
+import com.bosskin.service.attendance.HourSlotBands;
 
 /**
  * Khung giờ tính lương khai thẳng trong bậc lương theo giờ (V96, V97). Mỗi khung là một BIẾN công thức ({@code CODE}, {@code CODE_OT},

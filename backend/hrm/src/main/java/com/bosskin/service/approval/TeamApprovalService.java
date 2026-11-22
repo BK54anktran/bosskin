@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.approval;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.TeamApprovalDTO;

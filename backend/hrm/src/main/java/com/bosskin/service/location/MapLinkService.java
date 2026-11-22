@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.location;
 
 import com.bosskin.core.GoogleMapsLink;
 import org.springframework.http.HttpStatus;
@@ -14,6 +14,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import com.bosskin.service.RateLimiter;
 
 /**
  * Đổi link Google Maps (kể cả link rút gọn maps.app.goo.gl) thành toạ độ.
