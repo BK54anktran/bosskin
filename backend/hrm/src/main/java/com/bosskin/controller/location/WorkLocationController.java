@@ -57,6 +57,16 @@ public class WorkLocationController {
         service.delete(id, user.getCompany().getId());
     }
 
+    /** Bù địa điểm đã lưu cho lượt chấm cũ trong khoảng ngày (chỉ điền ô trống). */
+    @PostMapping("/backfill")
+    public WorkLocationDTO.BackfillResult backfill(@RequestBody WorkLocationDTO.BackfillRequest req,
+                                                   @AuthenticationPrincipal User user) {
+        require(user, "WORK_LOCATION_VIEW");
+        require(user, "WORK_LOCATION_MANAGE");
+        Long companyId = service.requireEnabled(user);
+        return service.backfillSaved(companyId, req.getFrom(), req.getTo());
+    }
+
     private static void require(User user, String permission) {
         if (user == null || !user.hasPermission(permission)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");

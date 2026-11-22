@@ -13,6 +13,7 @@ import '../../widgets/open_maps_link.dart';
 import 'package:bosskin_core/presentation/widgets/permission_guard.dart';
 import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
+import 'work_location_backfill_dialog.dart';
 import 'work_location_form_dialog.dart';
 
 /// Màn "Địa điểm làm việc" (menu Ca & chấm công, V35): danh mục nhà / kho / cửa hàng / công trình… để gắn vào phân ca.
@@ -76,6 +77,13 @@ class _WorkLocationTabState extends State<WorkLocationTab> {
     }
   }
 
+  Future<void> _backfill() async {
+    final count = await showInstantDialog<int>(context, (_) => const WorkLocationBackfillDialog());
+    if (count != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).workLocationBackfillDone(count))));
+    }
+  }
+
   Future<void> _delete(WorkLocation l) async {
     final s = AppLocalizations.of(context);
     final ok = await confirmDialog(context, message: s.workLocationDeletePrompt(l.name), confirmLabel: s.delete);
@@ -111,6 +119,10 @@ class _WorkLocationTabState extends State<WorkLocationTab> {
             label: Text(s.workLocationShowInactive),
             selected: _showInactive,
             onSelected: (v) => setState(() => _showInactive = v),
+          ),
+          PermissionGuard(
+            permission: 'WORK_LOCATION_MANAGE',
+            child: OutlinedButton(onPressed: _backfill, child: Text(s.workLocationBackfill)),
           ),
           PermissionGuard(
             permission: 'WORK_LOCATION_MANAGE',

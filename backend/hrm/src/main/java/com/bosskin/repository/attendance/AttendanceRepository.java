@@ -4,6 +4,7 @@ import com.bosskin.entity.attendance.Attendance;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -445,4 +446,38 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
         @Param("to") LocalDate to,
         @Param("departmentId") Long departmentId
     );
+
+    /** Lượt tự chấm vào có toạ độ mà chưa đánh dấu địa điểm đã lưu: [id, vĩ độ, kinh độ] (bù địa điểm thêm sau). */
+    @Query("""
+        SELECT a.id, a.checkInLatitude, a.checkInLongitude FROM Attendance a JOIN a.employee e LEFT JOIN a.checkInLocation loc
+        WHERE e.company.id = :companyId AND a.deleted = false AND a.date BETWEEN :from AND :to
+          AND loc.id IS NULL AND a.checkInLatitude IS NOT NULL AND a.checkInLongitude IS NOT NULL
+        """)
+    List<Object[]> findUnmarkedCheckIns(@Param("companyId") Long companyId, @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    @Query("""
+        SELECT a.id, a.checkOutLatitude, a.checkOutLongitude FROM Attendance a JOIN a.employee e LEFT JOIN a.checkOutLocation loc
+        WHERE e.company.id = :companyId AND a.deleted = false AND a.date BETWEEN :from AND :to
+          AND loc.id IS NULL AND a.checkOutLatitude IS NOT NULL AND a.checkOutLongitude IS NOT NULL
+        """)
+    List<Object[]> findUnmarkedCheckOuts(@Param("companyId") Long companyId, @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    /** SQL gốc: địa điểm có xoá mềm nên JPQL UPDATE bị Hibernate nối sai bảng; chỉ điền ô đang trống. */
+    @Modifying
+    @Query(nativeQuery = true, value = "UPDATE attendances SET check_in_location_id = :locId WHERE id IN (:ids) AND check_in_location_id IS NULL")
+    int markCheckInLocation(@Param("locId") Long locId, @Param("ids") Collection<Long> ids);
+
+    /** SQL gốc: địa điểm có xoá mềm nên JPQL UPDATE bị Hibernate nối sai bảng; chỉ điền ô đang trống. */
+    @Modifying
+    @Query(nativeQuery = true, value = "UPDATE attendances SET check_out_location_id = :locId WHERE id IN (:ids) AND check_out_location_id IS NULL")
+    int markCheckOutLocation(@Param("locId") Long locId, @Param("ids") Collection<Long> ids);
+
+    /** Bỏ dấu địa điểm đã lưu khỏi các lượt chấm khi địa điểm bị xoá (lượt chấm coi như chưa gán địa điểm, màn hình hiện lại toạ độ). SQL gốc: địa điểm có xoá mềm nên JPQL bị nối sai bảng. */
+    @Modifying
+    @Query(nativeQuery = true, value = "UPDATE attendances SET check_in_location_id = NULL WHERE check_in_location_id = :locId")
+    int clearCheckInLocation(@Param("locId") Long locId);
+
+    @Modifying
+    @Query(nativeQuery = true, value = "UPDATE attendances SET check_out_location_id = NULL WHERE check_out_location_id = :locId")
+    int clearCheckOutLocation(@Param("locId") Long locId);
 }

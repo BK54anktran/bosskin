@@ -4,6 +4,15 @@
     "defaultMode": "auto",
     "allow": [
       "Bash(*)"
+    ],
+    "ask": [
+      "mcp__Vibe_Host_Ng_c_Anh__redeploy_project",
+      "mcp__Vibe_Host_Ng_c_Anh__rollback_project",
+      "mcp__Vibe_Host_Ng_c_Anh__deploy_stack",
+      "mcp__Vibe_Host_Ng_c_Anh__power_stack",
+      "mcp__Vibe_Host_Ng_c_Anh__set_env",
+      "mcp__Vibe_Host_Ng_c_Anh__set_resources",
+      "mcp__Vibe_Host_Ng_c_Anh__set_data_paths"
     ]
   }
 }

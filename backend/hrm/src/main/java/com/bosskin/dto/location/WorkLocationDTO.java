@@ -66,4 +66,18 @@ public class WorkLocationDTO {
         private Long workLocationId;                     // null = bỏ địa điểm
         private DirectLocation directLocation;           // V83: địa điểm nhập trực tiếp (ưu tiên hơn workLocationId)
     }
+
+    /** Bù địa điểm đã lưu cho lượt chấm cũ trong khoảng ngày. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class BackfillRequest {
+        private java.time.LocalDate from;
+        private java.time.LocalDate to;
+    }
+
+    /** Số lượt chấm vào / ra vừa được đánh dấu địa điểm. */
+    @Getter @AllArgsConstructor
+    public static class BackfillResult {
+        private final int checkIn;
+        private final int checkOut;
+    }
 }

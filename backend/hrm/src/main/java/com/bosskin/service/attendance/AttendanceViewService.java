@@ -220,6 +220,7 @@ public class AttendanceViewService {
             .toList();
         markCalendarDay(rows, company.getId(), date);
         if (!com.bosskin.core.HrmCompany.of(company).isShowPunchLocation()) rows.forEach(AttendanceViewService::clearPunchLocation);
+        if (!com.bosskin.core.HrmCompany.workLocationsActive(company)) rows.forEach(AttendanceViewService::clearSavedLocation);
         return rows;
     }
 
@@ -229,6 +230,21 @@ public class AttendanceViewService {
         r.setCheckInLongitude(null);
         r.setCheckOutLatitude(null);
         r.setCheckOutLongitude(null);
+        r.setCheckInSavedLocationName(null);
+        r.setCheckInSavedLocationCode(null);
+        r.setCheckOutSavedLocationName(null);
+        r.setCheckOutSavedLocationCode(null);
+    }
+
+    /** Công ty tắt "Quản lý địa điểm": bỏ tên địa điểm đã đánh dấu (còn toạ độ). */
+    public static void clearSavedLocation(AttendanceDTO.TimesheetRow r) {
+        r.setCheckInSavedLocationName(null);
+        r.setCheckInSavedLocationCode(null);
+        r.setCheckOutSavedLocationName(null);
+        r.setCheckOutSavedLocationCode(null);
+    }
+
+    public static void clearSavedLocation(AttendanceDTO.DayViewRow r) {
         r.setCheckInSavedLocationName(null);
         r.setCheckInSavedLocationCode(null);
         r.setCheckOutSavedLocationName(null);
@@ -713,6 +729,7 @@ public class AttendanceViewService {
     private List<AttendanceDTO.TimesheetRow> visibleTimesheetRows(Employee employee, LocalDate from, LocalDate to) {
         List<AttendanceDTO.TimesheetRow> rows = timesheetRowsFor(employee, from, to);
         if (!com.bosskin.core.HrmCompany.of(employee.getCompany()).isShowPunchLocation()) rows.forEach(AttendanceViewService::clearPunchLocation);
+        if (!com.bosskin.core.HrmCompany.workLocationsActive(employee.getCompany())) rows.forEach(AttendanceViewService::clearSavedLocation);
         return rows;
     }
 
@@ -752,7 +769,8 @@ public class AttendanceViewService {
         return exporter.exportTimesheetRange(
             user.getCompany().getId(), user.getId(),
             employee.getFullName(), employee.getEmployeeCode(), from, to, rows,
-            com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(), LocaleContextHolder.getLocale());
+            com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
+            com.bosskin.core.HrmCompany.of(company).isShowPunchLocation(), LocaleContextHolder.getLocale());
     }
 
     public ResponseEntity<byte[]> exportDayView(User user, LocalDate date, Long departmentId) {
@@ -760,7 +778,7 @@ public class AttendanceViewService {
         List<AttendanceDTO.DayViewRow> rows = getDayView(user, date, departmentId);
         return exporter.exportDayView(user.getCompany().getId(), user.getId(), date, rows,
             com.bosskin.core.HrmCompany.of(company).isAttendanceDayNightMode(), com.bosskin.core.HrmCompany.of(company).isAttendanceOtEnabled(),
-            LocaleContextHolder.getLocale());
+            com.bosskin.core.HrmCompany.of(company).isShowPunchLocation(), LocaleContextHolder.getLocale());
     }
 
     /** Bảng công một nhân viên dạng PDF (quyền xem công + phạm vi phòng ban, như xuất Excel bảng công). */
