@@ -5,7 +5,6 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.kpi.KpiService;
-import com.bosskin.service.kpi.KpiImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;
@@ -38,7 +37,6 @@ import java.util.stream.Collectors;
 public class KpiSetDescriptor implements ExcelEntityDescriptor<KpiSetDescriptor.Row> {
 
     private final KpiService service;
-    private final KpiImportService imports;
     private final UserRepository userRepo;
     private final CompanyRepository companyRepo;
     private final ObjectMapper mapper;
@@ -116,7 +114,7 @@ public class KpiSetDescriptor implements ExcelEntityDescriptor<KpiSetDescriptor.
             if (blank(d.getCode())) { results.add(SheetImportResult.RowResult.error(n, "error.kpi.code_invalid")); continue; }
             if (!enabled) { results.add(SheetImportResult.RowResult.error(n, "error.company.feature_disabled")); continue; }
             if (user == null) { results.add(SheetImportResult.RowResult.error(n, "error.permission.denied")); continue; }
-            results.add(result(n, imports.importSet(user, d.getCode(), d.getName(), d.getDescription(), d.getPeriodType(), d.getCalcMonths(),
+            results.add(result(n, service.importSet(user, d.getCode(), d.getName(), d.getDescription(), d.getPeriodType(), d.getCalcMonths(),
                 blank(d.getActive()) ? null : bool(d.getActive(), true), blank(d.getSelfEntry()) ? null : bool(d.getSelfEntry(), false), d.getSpec(), rw.command() == ImportCommand.DELETE, dryRun)));
         }
         return results;
@@ -128,7 +126,7 @@ public class KpiSetDescriptor implements ExcelEntityDescriptor<KpiSetDescriptor.
         return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.kpiActive(c)).orElse(false);
     }
 
-    private static SheetImportResult.RowResult result(int n, KpiImportService.RowOutcome o) {
+    private static SheetImportResult.RowResult result(int n, KpiService.RowOutcome o) {
         if (o.error() != null) return SheetImportResult.RowResult.error(n, o.error());
         if (o.skipped()) return SheetImportResult.RowResult.skip(n);
         if (o.diff() == null) return SheetImportResult.RowResult.ok(n);

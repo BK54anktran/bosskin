@@ -5,7 +5,6 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.UserRepository;
 import com.bosskin.service.kpi.KpiService;
-import com.bosskin.service.kpi.KpiImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;
@@ -37,7 +36,6 @@ import java.util.stream.Collectors;
 public class KpiEntryDescriptor implements ExcelEntityDescriptor<KpiEntryDescriptor.Row> {
 
     private final KpiService service;
-    private final KpiImportService imports;
     private final UserRepository userRepo;
     private final CompanyRepository companyRepo;
     private final ObjectMapper mapper;
@@ -124,7 +122,7 @@ public class KpiEntryDescriptor implements ExcelEntityDescriptor<KpiEntryDescrip
                 if (!blank(d.getId())) id = (long) Math.round(Double.parseDouble(d.getId().trim()));
                 if (!delete || !blank(d.getDate())) date = date(d.getDate());
             } catch (Exception e) { results.add(SheetImportResult.RowResult.error(n, "error.dependent.invalid_date")); continue; }
-            results.add(result(n, imports.importEntry(user, id, d.getSetCode(), d.getEmpCode(), date, d.getValues(), delete, dryRun)));
+            results.add(result(n, service.importEntry(user, id, d.getSetCode(), d.getEmpCode(), date, d.getValues(), delete, dryRun)));
         }
         return results;
     }
@@ -135,7 +133,7 @@ public class KpiEntryDescriptor implements ExcelEntityDescriptor<KpiEntryDescrip
         return companyRepo.findById(companyId).map(c -> com.bosskin.core.HrmCompany.kpiActive(c)).orElse(false);
     }
 
-    private static SheetImportResult.RowResult result(int n, KpiImportService.RowOutcome o) {
+    private static SheetImportResult.RowResult result(int n, KpiService.RowOutcome o) {
         if (o.error() != null) return SheetImportResult.RowResult.error(n, o.error());
         if (o.skipped()) return SheetImportResult.RowResult.skip(n);
         if (o.diff() == null) return SheetImportResult.RowResult.ok(n);

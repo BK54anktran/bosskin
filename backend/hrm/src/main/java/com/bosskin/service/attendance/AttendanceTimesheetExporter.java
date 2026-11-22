@@ -44,7 +44,6 @@ import com.bosskin.service.ExcelHistoryHelper;
 /** Xuất bảng công (theo khoảng ngày) và bảng công theo ngày ra Excel. */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class AttendanceTimesheetExporter {
 
     private final ExcelI18n excelI18n;

@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 /** Nhân viên tự xem và đăng ký lịch làm việc theo đợt. */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class ShiftRegistrationSelfService {
 
     private final ShiftRegistrationRoundRepository roundRepo;

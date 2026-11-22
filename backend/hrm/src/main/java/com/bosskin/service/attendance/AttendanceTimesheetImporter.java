@@ -45,7 +45,6 @@ import com.bosskin.service.ExcelHistoryHelper;
 /** Nhập bảng công từ Excel (xem trước + nhập thật), đọc sheet bảng công theo từng nhân viên. */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class AttendanceTimesheetImporter {
 
     private final AttendanceRepository attendanceRepo;
