@@ -1346,10 +1346,13 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
         child: InkWell(onTap: onTap, child: child));
   }
 
-  /// Dòng có gì để duyệt: có phân ca, hoặc có giờ check-in / check-out (kể cả giờ sửa tay).
+  /// Dòng có dữ liệu để duyệt: có phân ca, có bản ghi công (giờ chấm / giờ sửa tay / OT đều nằm trong bản ghi),
+  /// hoặc có đơn (check-in / check-out / OT) ĐÃ DUYỆT (đơn chờ duyệt / từ chối chưa tính vào công). Hoàn toàn không có gì thì ẩn nút.
   bool _hasAnythingToApprove(DayViewRow slot) =>
-      slot.shiftAssignmentId != null || slot.checkIn != null || slot.checkOut != null ||
-      slot.checkInRaw != null || slot.checkOutRaw != null;
+      slot.shiftAssignmentId != null || slot.attendanceId != null || slot.requests.any((r) => r.status == 'APPROVED') ||
+      slot.checkIn != null || slot.checkOut != null || slot.checkInRaw != null || slot.checkOutRaw != null ||
+      slot.overrideCheckIn != null || slot.overrideCheckOut != null ||
+      slot.overrideOtDayMinutes != null || slot.overrideOtNightMinutes != null;
 
   Future<void> _approveAttendance(DayViewRow slot) async {
     final s = AppLocalizations.of(context);

@@ -31,6 +31,21 @@ class PilotFixesTest extends IntegrationTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM attendances WHERE employee_id = ? AND date = '2026-11-01'",
             Long.class, e.id())).isZero();
 
+        // Đơn check-in còn CHỜ DUYỆT cho ngày không ca, không bản ghi: chưa tính → duyệt êm, không tạo bản ghi
+        var reqRes = api.post(c.tokenOf(e), "/api/v1/attendance-requests", Map.of(
+            "requestDate", "2026-11-08", "requestType", "CHECK_IN", "requestedCheckIn", "08:00", "note", "quên chấm")).expectOk();
+        assertThat(api.post(c.adminToken, "/api/v1/attendances/approve", Map.of(
+            "employeeId", e.id(), "date", "2026-11-08")).status()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM attendances WHERE employee_id = ? AND date = '2026-11-08'",
+            Long.class, e.id())).isZero();
+
+        // Sau khi đơn được DUYỆT thì ngày đó có dữ liệu → duyệt công tạo bản ghi
+        api.put(c.adminToken, "/api/v1/attendance-requests/" + reqRes.body().get(0).path("id").asLong() + "/approve", Map.of()).expectOk();
+        assertThat(api.post(c.adminToken, "/api/v1/attendances/approve", Map.of(
+            "employeeId", e.id(), "date", "2026-11-08")).status()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM attendances WHERE employee_id = ? AND date = '2026-11-08'",
+            Long.class, e.id())).isEqualTo(1L);
+
         var timesheet = api.get(c.adminToken, "/api/v1/attendances/timesheet?employeeId=" + e.id() + "&year=2026&month=11")
             .expectOk().body();
         Long saId = null;
