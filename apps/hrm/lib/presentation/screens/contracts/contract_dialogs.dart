@@ -17,6 +17,7 @@ import '../../widgets/manager_dropdown.dart';
 import 'allowance_editor.dart';
 import 'contract_shared.dart';
 import 'package:bosskin_core/core/utils/company_currency_utils.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 final _iso = DateFormat('yyyy-MM-dd');
 final _dmy = DateFormat('dd/MM/yyyy');
@@ -333,7 +334,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
-    const gap = SizedBox(height: 12);
+    const gap = SizedBox(height: FormSpacing.field);
     return AlertDialog(
       title: Text(_c == null ? s.contractAdd : s.contractEdit),
       content: SizedBox(
@@ -456,7 +457,7 @@ class _ContractFormDialogState extends State<ContractFormDialog> {
             ),
             const SizedBox(height: 16),
             Text(s.contractAllowances, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
+            const SizedBox(height: FormSpacing.field),
             AllowanceEditor(initial: _allowances, onChanged: (v) => _allowances = v),
           ]),
         ),
@@ -538,7 +539,7 @@ class _AppendixFormDialogState extends State<AppendixFormDialog> {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     final c = widget.contract;
-    const gap = SizedBox(height: 12);
+    const gap = SizedBox(height: FormSpacing.field);
     return AlertDialog(
       title: Text(_a == null ? s.contractAppendixAdd : s.contractAppendixEdit),
       content: SizedBox(
@@ -683,7 +684,7 @@ class _TerminateDialogState extends State<_TerminateDialog> {
             lastDate: c.endDate,
             onChanged: (d) => setState(() => _date = d),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: FormSpacing.field),
           TextField(
             controller: _reasonCtrl,
             maxLength: 500,

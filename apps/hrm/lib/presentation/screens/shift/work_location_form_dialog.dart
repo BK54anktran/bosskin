@@ -11,6 +11,7 @@ import 'package:bosskin_core/presentation/widgets/app_dropdown.dart';
 import '../../widgets/location_picker_field.dart';
 import '../../../data/services/company_feature_service.dart';
 import 'direct_location_dialog.dart';
+import 'package:bosskin_core/presentation/widgets/form_column.dart';
 
 /// Người dùng được tạo địa điểm ngay từ ô chọn địa điểm (cần quyền quản lý địa điểm).
 bool get canCreateWorkLocation => AuthService.instance.currentUser?.can('WORK_LOCATION_MANAGE') ?? false;
@@ -159,7 +160,7 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
                       ),
                     ),
                   ]),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                   AppDropdown<String>(
                     value: _type,
                     label: s.workLocationType,
@@ -169,13 +170,13 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
                         DropdownMenuItem(value: t, child: Text(workLocationTypeLabel(s, t))),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                   TextFormField(
                     controller: _addressCtrl,
                     maxLength: 255,
                     decoration: InputDecoration(labelText: s.workLocationAddress, counterText: ''),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                   Text(s.workLocationColor, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 8, runSpacing: 8, children: [
@@ -202,7 +203,7 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
                   const SizedBox(height: 4),
                   Text(s.workLocationCoordinatesHint,
                       style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FormSpacing.field),
                   LocationPickerField(
                     latitude: _lat,
                     longitude: _lng,
@@ -213,7 +214,7 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
                       _radius = radius;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                   TextFormField(
                     controller: _noteCtrl,
                     maxLength: 255,
@@ -227,7 +228,7 @@ class _WorkLocationFormDialogState extends State<WorkLocationFormDialog> {
                     subtitle: Text(s.workLocationActiveHint, style: const TextStyle(fontSize: 11)),
                   ),
                   if (_error != null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: FormSpacing.field),
                     Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
                   ],
                   const SizedBox(height: 16),

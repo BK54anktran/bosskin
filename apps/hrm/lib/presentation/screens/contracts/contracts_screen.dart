@@ -191,8 +191,8 @@ class _ContractsScreenState extends State<ContractsScreen> {
     final visible = rows.skip(page * _pageSize).take(_pageSize).toList();
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(
             width: 320,
             child: SearchTextField(

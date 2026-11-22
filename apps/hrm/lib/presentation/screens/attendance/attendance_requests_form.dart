@@ -129,7 +129,7 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
                         color: AppTheme.primary,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: FormSpacing.field),
                     if (info?.shift != null) ...[
                       Text(
                         info!.shift!.name,
@@ -138,9 +138,9 @@ class _CreateRequestDialogState extends State<_CreateRequestDialog> {
                           fontSize: 16,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: FormSpacing.field),
                       Text('${info.shift!.startTime} - ${info.shift!.endTime}'),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: FormSpacing.field),
                       Text(
                           '${s.checkInTime}: ${info.shift!.checkInFrom} - ${info.shift!.checkInTo}'),
                       Text(
@@ -342,7 +342,7 @@ class _RequestForm extends StatelessWidget {
               s.createAttendanceRequestTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FormSpacing.field),
             InkWell(
               onTap: onPickDate,
               borderRadius: BorderRadius.circular(8),
@@ -372,12 +372,12 @@ class _RequestForm extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FormSpacing.field),
             _DayShiftsSection(
               dayInfo: dayInfo,
               loading: loadingDayInfo,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FormSpacing.field),
             if ((dayInfo?.shifts.length ?? 0) > 1) ...[
               Builder(
                 builder: (_) {
@@ -405,7 +405,7 @@ class _RequestForm extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FormSpacing.field),
             ],
             DropdownButtonFormField<String>(
               initialValue: type,
@@ -432,7 +432,7 @@ class _RequestForm extends StatelessWidget {
                 if (v != null) onTypeChanged(v);
               },
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FormSpacing.field),
             if (type == 'CHECK_IN_OUT') ...[
               _TimeInput(
                 controller: checkInCtrl,
@@ -446,7 +446,7 @@ class _RequestForm extends StatelessWidget {
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: FormSpacing.field),
               _TimeInput(
                 controller: checkOutCtrl,
                 label: s.checkOutRequestTime,
@@ -483,7 +483,7 @@ class _RequestForm extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                 ],
               ),
             if (type == 'EXTRA')
@@ -498,7 +498,7 @@ class _RequestForm extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: FormSpacing.field),
                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
@@ -517,7 +517,7 @@ class _RequestForm extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                   TextFormField(
                     controller: otCtrl,
                     decoration: InputDecoration(
@@ -537,10 +537,10 @@ class _RequestForm extends StatelessWidget {
                       }
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: FormSpacing.field),
                 ],
               ),
-            if (type != 'OT' && type != 'EXTRA') const SizedBox(height: 12),
+            if (type != 'OT' && type != 'EXTRA') const SizedBox(height: FormSpacing.field),
             TextFormField(
               controller: noteCtrl,
               maxLines: 3,
@@ -549,7 +549,7 @@ class _RequestForm extends StatelessWidget {
                 border: const OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: FormSpacing.field),
             Row(
               children: [
                 Expanded(
@@ -661,7 +661,7 @@ class _DayShiftsSection extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: FormSpacing.field),
           ...shifts.asMap().entries.map((entry) {
             final index = entry.key;
             final shift = entry.value;

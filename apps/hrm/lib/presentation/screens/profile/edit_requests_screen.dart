@@ -136,7 +136,7 @@ class _EditRequestsScreenState extends State<EditRequestsScreen>
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Row(
             children: [
               DepartmentPickerField(

@@ -411,7 +411,7 @@ class _LeavesScreenState extends State<LeavesScreen>
       children: [
         // ── Header: dept filter + buttons ──
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 12, 0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: LayoutBuilder(builder: (context, c) {
             final deptPicker = DepartmentPickerField(
                 compact: true,
@@ -459,7 +459,6 @@ class _LeavesScreenState extends State<LeavesScreen>
             );
           }),
         ),
-        const SizedBox(height: 8),
         // ── Body ──
         if (_error != null)
           Padding(
@@ -722,7 +721,7 @@ class _LeavesScreenState extends State<LeavesScreen>
   Widget _buildBalanceTab() {
     final s = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
         _buildBalanceTable(s),
       ],
@@ -866,7 +865,7 @@ class _LeavesScreenState extends State<LeavesScreen>
   Widget _buildTypesTab() {
     final s = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
         if (_canManageType) ...[
           Align(
@@ -979,7 +978,7 @@ class _LeavesScreenState extends State<LeavesScreen>
   Widget _buildRulesTab() {
     final s = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
         if (_canManageRule) ...[
           Row(
