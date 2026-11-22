@@ -1,6 +1,6 @@
 package com.bosskin.it.knownbugs;
 
-import com.bosskin.repository.RoleRepository;
+import com.bosskin.repository.role.RoleRepository;
 import com.bosskin.support.Fixture;
 import com.bosskin.support.IntegrationTest;
 import io.jsonwebtoken.Jwts;

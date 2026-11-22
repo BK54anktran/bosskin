@@ -1,7 +1,7 @@
 package com.bosskin.controller.payroll;
 
 import com.bosskin.dto.payroll.PieceDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.payroll.PieceService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

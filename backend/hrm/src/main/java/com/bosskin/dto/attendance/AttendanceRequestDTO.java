@@ -1,7 +1,7 @@
 package com.bosskin.dto.attendance;
 
 import com.bosskin.entity.attendance.AttendanceRequest;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.Size;
 import lombok.*;

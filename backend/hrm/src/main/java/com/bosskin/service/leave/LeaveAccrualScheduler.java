@@ -1,7 +1,7 @@
 package com.bosskin.service.leave;
 
-import com.bosskin.entity.Company;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.entity.company.Company;
+import com.bosskin.repository.company.CompanyRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

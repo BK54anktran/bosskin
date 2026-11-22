@@ -19,7 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import com.bosskin.service.FcmService;
+import com.bosskin.service.notification.FcmService;
 
 /**
  * Thông báo đẩy của nhân sự: nhắc ca và nhắc check-in / check-out (kèm nhật ký {@code fcm_notification_logs}).

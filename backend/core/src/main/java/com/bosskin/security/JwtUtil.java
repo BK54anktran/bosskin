@@ -1,7 +1,7 @@
 package com.bosskin.security;
 
-import com.bosskin.entity.SystemAdmin;
-import com.bosskin.entity.User;
+import com.bosskin.entity.sysadmin.SystemAdmin;
+import com.bosskin.entity.account.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;

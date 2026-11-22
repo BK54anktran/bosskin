@@ -11,7 +11,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
-import com.bosskin.service.DocumentStorageService;
+import com.bosskin.service.storage.DocumentStorageService;
 import com.bosskin.service.JobClaimService;
 
 /**

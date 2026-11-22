@@ -1,6 +1,6 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.payroll.FormulaVariable;
 import com.bosskin.repository.payroll.FormulaVariableRepository;
 import com.bosskin.service.payroll.FormulaEngine;

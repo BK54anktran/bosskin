@@ -88,7 +88,7 @@ class OpsWatchdogTest {
         OpsWatchdog d = new OpsWatchdog(endpoint, repo,
             new AlertService(new NotifyService(List.of(discord), new MockEnvironment(), false), new AlertThrottle(), true, "test"), claims, true);
 
-        com.bosskin.entity.Company company = new com.bosskin.entity.Company();
+        com.bosskin.entity.company.Company company = new com.bosskin.entity.company.Company();
         company.setName("Cty");
         com.bosskin.entity.timeclock.TimeclockDevice dev = new com.bosskin.entity.timeclock.TimeclockDevice();
         dev.setId(7L);

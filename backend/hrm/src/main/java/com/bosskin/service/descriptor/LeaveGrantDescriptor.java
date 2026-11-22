@@ -1,10 +1,10 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.leave.LeaveGrant;
 import com.bosskin.entity.leave.LeaveType;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.leave.LeaveGrantRepository;
 import com.bosskin.repository.leave.LeaveTypeRepository;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Map;
 import java.util.stream.Collectors;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.employee.EmployeeScopeGuard;
 
 @Component
@@ -40,8 +40,8 @@ public class LeaveGrantDescriptor implements ExcelEntityDescriptor<LeaveGrantDes
     private final LeaveTypeRepository  leaveTypeRepo;
     private final EmployeeRepository   employeeRepo;
     private final DepartmentRepository deptRepo;
-    private final com.bosskin.service.DeptScopeService deptScopeService;
-    private final com.bosskin.repository.UserRepository userRepo;
+    private final com.bosskin.service.company.DeptScopeService deptScopeService;
+    private final com.bosskin.repository.account.UserRepository userRepo;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 

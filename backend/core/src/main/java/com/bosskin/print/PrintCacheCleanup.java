@@ -1,6 +1,6 @@
 package com.bosskin.print;
 
-import com.bosskin.service.DocumentStorageService;
+import com.bosskin.service.storage.DocumentStorageService;
 import com.bosskin.service.JobClaimService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

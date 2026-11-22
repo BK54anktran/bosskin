@@ -1,10 +1,13 @@
 package com.bosskin.service;
+import com.bosskin.service.company.CompanyService;
+import com.bosskin.service.trial.TrialSignupService;
+
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.TrialRequestDTO;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.TrialSignupRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.dto.trial.TrialRequestDTO;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.trial.TrialSignupRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.service.mail.MailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
 package com.bosskin.service.trial;
 
-import com.bosskin.entity.TrialRequest;
+import com.bosskin.entity.trial.TrialRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

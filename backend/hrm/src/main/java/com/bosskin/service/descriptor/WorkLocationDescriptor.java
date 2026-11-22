@@ -1,9 +1,9 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.dto.location.WorkLocationDTO;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.location.WorkLocation;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.location.WorkLocationRepository;
 import com.bosskin.service.location.WorkLocationService;
 import com.bosskin.util.ExcelColumn;

@@ -1,6 +1,6 @@
 package com.bosskin.it;
 
-import com.bosskin.service.RetentionService;
+import com.bosskin.service.company.RetentionService;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

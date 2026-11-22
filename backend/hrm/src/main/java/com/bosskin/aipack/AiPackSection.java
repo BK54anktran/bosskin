@@ -1,6 +1,6 @@
 package com.bosskin.aipack;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 
 import java.util.Locale;
 import java.util.Set;

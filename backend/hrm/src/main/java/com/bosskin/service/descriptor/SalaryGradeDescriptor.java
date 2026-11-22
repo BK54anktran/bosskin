@@ -1,7 +1,7 @@
 package com.bosskin.service.descriptor;
 
 import com.bosskin.entity.payroll.SalaryGrade;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.payroll.SalaryGradeRepository;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelColumn.ColType;
@@ -25,7 +25,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
 
     private final SalaryGradeRepository gradeRepo;
     private final DepartmentRepository  deptRepo;
-    private final com.bosskin.repository.CompanyRepository companyRepo;
+    private final com.bosskin.repository.company.CompanyRepository companyRepo;
     private final com.bosskin.repository.employee.EmployeeRepository employeeRepo;
     private final com.bosskin.repository.employee.EmployeeJobHistoryRepository jobHistoryRepo;
 
@@ -167,7 +167,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
             boolean dryRun) {
 
         // Build dept code → entity map
-        Map<String, com.bosskin.entity.Department> deptByCode = deptRepo
+        Map<String, com.bosskin.entity.company.Department> deptByCode = deptRepo
             .findByCompanyIdOrderByLevelAscNameAsc(companyId).stream()
             .filter(d -> d.getCode() != null && !d.getCode().isBlank())
             .collect(Collectors.toMap(d -> d.getCode().toUpperCase(),
@@ -206,7 +206,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
                 }
 
                 // Resolve department (nullable — null = company-wide)
-                com.bosskin.entity.Department dept = null;
+                com.bosskin.entity.company.Department dept = null;
                 if (data.getDepartmentCode() != null && !data.getDepartmentCode().isBlank()) {
                     dept = deptByCode.get(data.getDepartmentCode().trim().toUpperCase());
                     if (dept == null) {
@@ -299,7 +299,7 @@ public class SalaryGradeDescriptor implements ExcelEntityDescriptor<SalaryGradeD
 
                 if (!dryRun) {
                     if (grade == null) {
-                        com.bosskin.entity.Company company = new com.bosskin.entity.Company();
+                        com.bosskin.entity.company.Company company = new com.bosskin.entity.company.Company();
                         company.setId(companyId);
                         grade = SalaryGrade.builder()
                             .company(company)

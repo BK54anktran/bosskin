@@ -1,7 +1,7 @@
 package com.bosskin.controller.attendance;
 
 import com.bosskin.dto.attendance.AttendanceDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.attendance.AttendanceApprovalService;
 import com.bosskin.service.attendance.AttendanceEditService;
 import com.bosskin.service.attendance.AttendanceExcelService;
@@ -276,7 +276,7 @@ public class AttendanceController {
 
     /** Link tải bảng công PDF từ kho tệp (đệm theo nội dung): quyền + phạm vi như {@link #timesheetPdf}. */
     @GetMapping("/timesheet-pdf-link")
-    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> timesheetPdfLink(@AuthenticationPrincipal User user,
+    public ResponseEntity<com.bosskin.dto.storage.StorageLinkDTO> timesheetPdfLink(@AuthenticationPrincipal User user,
         @RequestParam Long employeeId,
         @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate from,
         @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate to) {
@@ -286,7 +286,7 @@ public class AttendanceController {
 
     /** Link tải bảng công PDF CỦA MÌNH từ kho tệp. */
     @GetMapping("/self/timesheet-pdf-link")
-    public ResponseEntity<com.bosskin.dto.StorageLinkDTO> selfTimesheetPdfLink(@AuthenticationPrincipal User user,
+    public ResponseEntity<com.bosskin.dto.storage.StorageLinkDTO> selfTimesheetPdfLink(@AuthenticationPrincipal User user,
         @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate from,
         @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate to) {
         requirePermission(user, "ATTENDANCE_SELF");

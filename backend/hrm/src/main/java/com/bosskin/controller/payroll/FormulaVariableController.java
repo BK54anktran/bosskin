@@ -1,7 +1,7 @@
 package com.bosskin.controller.payroll;
 
 import com.bosskin.entity.payroll.FormulaVariable;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.payroll.FormulaVariableRepository;
 import com.bosskin.repository.payroll.SalaryFormulaRepository;
 import com.bosskin.service.payroll.FormulaEngine;

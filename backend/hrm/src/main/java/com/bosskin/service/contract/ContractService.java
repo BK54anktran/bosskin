@@ -1,11 +1,11 @@
 package com.bosskin.service.contract;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.contract.ContractAllowance;
 import com.bosskin.entity.contract.ContractAppendix;
 import com.bosskin.entity.contract.LaborContract;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.repository.CompanyRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.company.CompanyRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.repository.contract.ContractAllowanceRepository;
 import com.bosskin.repository.contract.ContractAppendixRepository;
 import com.bosskin.repository.contract.LaborContractRepository;
@@ -15,9 +15,8 @@ import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.PayrollPeriod;
 import com.bosskin.dto.contract.ContractDTO;
-import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.company.DepartmentDTO;
 import com.bosskin.entity.*;
-import com.bosskin.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -36,9 +35,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.service.JobClaimService;
-import com.bosskin.service.PushService;
+import com.bosskin.service.notification.PushService;
 import com.bosskin.service.calendar.WorkCalendarService;
 
 /**

@@ -1,7 +1,7 @@
 package com.bosskin.service.payroll;
 
-import com.bosskin.entity.Company;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Company;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.print.PrintPdf;

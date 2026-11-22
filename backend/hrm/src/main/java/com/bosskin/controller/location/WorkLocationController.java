@@ -1,7 +1,7 @@
 package com.bosskin.controller.location;
 
 import com.bosskin.dto.location.WorkLocationDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.location.WorkLocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

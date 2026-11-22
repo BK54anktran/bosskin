@@ -37,10 +37,10 @@ class UserLanguageTest extends IntegrationTest {
         assertThat(language(e.userId())).as("ngôn ngữ lạ → coi như vi").isEqualTo("vi");
     }
 
-    @Autowired com.bosskin.service.CompanyService companyService;
+    @Autowired com.bosskin.service.company.CompanyService companyService;
 
-    private com.bosskin.dto.CreateCompanyRequest request(String code, String language) {
-        var req = new com.bosskin.dto.CreateCompanyRequest();
+    private com.bosskin.dto.company.CreateCompanyRequest request(String code, String language) {
+        var req = new com.bosskin.dto.company.CreateCompanyRequest();
         req.setName("Seed " + code);
         req.setCode(code);
         req.setDomain(code.toLowerCase() + ".test");

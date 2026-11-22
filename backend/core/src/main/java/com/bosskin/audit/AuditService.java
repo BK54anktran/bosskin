@@ -1,8 +1,8 @@
 package com.bosskin.audit;
 
 import com.bosskin.config.RequestIdFilter;
-import com.bosskin.entity.SystemAdmin;
-import com.bosskin.entity.User;
+import com.bosskin.entity.sysadmin.SystemAdmin;
+import com.bosskin.entity.account.User;
 import com.bosskin.security.SysAdminImpersonateUser;
 import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

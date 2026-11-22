@@ -1,9 +1,9 @@
 package com.bosskin.support;
 
-import com.bosskin.dto.CreateCompanyRequest;
-import com.bosskin.repository.RoleRepository;
-import com.bosskin.repository.UserRepository;
-import com.bosskin.service.CompanyService;
+import com.bosskin.dto.company.CreateCompanyRequest;
+import com.bosskin.repository.role.RoleRepository;
+import com.bosskin.repository.account.UserRepository;
+import com.bosskin.service.company.CompanyService;
 import org.springframework.boot.test.context.TestComponent;
 
 import java.time.LocalDate;

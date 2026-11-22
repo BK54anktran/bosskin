@@ -135,7 +135,7 @@ class PermissionTest extends IntegrationTest {
     }
 
     @org.springframework.beans.factory.annotation.Autowired
-    com.bosskin.repository.UserPermDeptScopeRepository deptScopeRepo;
+    com.bosskin.repository.account.UserPermDeptScopeRepository deptScopeRepo;
 
     @Test
     @DisplayName("Phạm vi theo phòng ban: xoá phòng ban duy nhất KHÔNG biến thành toàn công ty")

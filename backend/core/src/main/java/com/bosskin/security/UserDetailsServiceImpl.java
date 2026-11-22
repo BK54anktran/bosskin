@@ -1,7 +1,7 @@
 package com.bosskin.security;
 
-import com.bosskin.repository.SystemAdminRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.sysadmin.SystemAdminRepository;
+import com.bosskin.repository.account.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

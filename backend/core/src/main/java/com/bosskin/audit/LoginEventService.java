@@ -1,10 +1,10 @@
 package com.bosskin.audit;
 
 import com.bosskin.config.RequestIdFilter;
-import com.bosskin.entity.SystemAdmin;
-import com.bosskin.entity.User;
-import com.bosskin.repository.SystemAdminRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.entity.sysadmin.SystemAdmin;
+import com.bosskin.entity.account.User;
+import com.bosskin.repository.sysadmin.SystemAdminRepository;
+import com.bosskin.repository.account.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

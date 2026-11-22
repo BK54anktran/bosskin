@@ -1,7 +1,7 @@
 package com.bosskin.security;
 
 import com.bosskin.core.FeatureRoutes;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;

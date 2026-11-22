@@ -1,7 +1,7 @@
 package com.bosskin.hrm;
 
 import com.bosskin.core.DepartmentExtension;
-import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.company.DepartmentDTO;
 import com.bosskin.entity.setting.HrmDepartmentSettings;
 import com.bosskin.repository.setting.HrmDepartmentSettingsRepository;
 import lombok.RequiredArgsConstructor;

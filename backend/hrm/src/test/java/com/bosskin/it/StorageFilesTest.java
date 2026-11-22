@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
 import com.bosskin.core.CompanyFeatures;
-import com.bosskin.repository.StorageFileRepository;
-import com.bosskin.service.StorageScanService;
+import com.bosskin.repository.storage.StorageFileRepository;
+import com.bosskin.service.storage.StorageScanService;
 import com.bosskin.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

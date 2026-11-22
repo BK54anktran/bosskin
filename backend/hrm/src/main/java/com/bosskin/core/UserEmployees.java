@@ -1,7 +1,7 @@
 package com.bosskin.core;
 
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.employee.EmployeeRepository;
 import org.springframework.stereotype.Component;
 

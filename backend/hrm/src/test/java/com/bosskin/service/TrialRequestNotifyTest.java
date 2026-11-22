@@ -1,7 +1,10 @@
 package com.bosskin.service;
+import com.bosskin.service.trial.TrialRequestService;
+import com.bosskin.service.trial.TrialSignupService;
+
 
 import com.bosskin.audit.AuditService;
-import com.bosskin.dto.TrialRequestDTO;
+import com.bosskin.dto.trial.TrialRequestDTO;
 import com.bosskin.service.notify.NotifyMessage;
 import com.bosskin.service.notify.NotifyService;
 import com.bosskin.service.notify.NotifyTopics;

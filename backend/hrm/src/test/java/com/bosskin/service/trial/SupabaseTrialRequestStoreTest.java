@@ -1,7 +1,7 @@
 package com.bosskin.service.trial;
 
 import com.bosskin.util.AppJson;
-import com.bosskin.entity.TrialRequest;
+import com.bosskin.entity.trial.TrialRequest;
 import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;

@@ -1,7 +1,7 @@
 package com.bosskin.controller.shift;
 
 import com.bosskin.dto.shift.ShiftRegistrationDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.shift.ShiftRegistrationService;
 import com.bosskin.service.shift.ShiftRegistrationSelfService;
 import jakarta.validation.Valid;

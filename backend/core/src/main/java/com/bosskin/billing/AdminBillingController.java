@@ -1,6 +1,6 @@
 package com.bosskin.billing;
 
-import com.bosskin.entity.SystemAdmin;
+import com.bosskin.entity.sysadmin.SystemAdmin;
 import com.bosskin.print.PrintResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -122,7 +122,7 @@ public class AdminBillingController {
 
     /** Link tải PDF từ kho tệp (đã đệm theo nội dung): trình duyệt tải thẳng, máy chủ không dựng lại PDF khi phiếu không đổi. */
     @GetMapping("/requests/{id}/pdf-link")
-    public com.bosskin.dto.StorageLinkDTO pdfLink(@PathVariable Long id) {
+    public com.bosskin.dto.storage.StorageLinkDTO pdfLink(@PathVariable Long id) {
         return service.printPdfLink(id);
     }
 }

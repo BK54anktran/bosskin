@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.bosskin.service.timeclock.PunchPhotoService;
-import com.bosskin.service.StorageRegistry;
+import com.bosskin.service.storage.StorageRegistry;
 
 /** Nhận ra tệp thuộc tài liệu nhân sự / KPI / quy trình (bảng của nhân sự trỏ tới khoá tệp) để quét sổ tệp gán đúng loại cho tệp có từ trước. */
 @Component

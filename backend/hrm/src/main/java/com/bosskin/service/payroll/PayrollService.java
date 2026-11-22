@@ -2,7 +2,7 @@ package com.bosskin.service.payroll;
 
 import com.bosskin.core.PayrollPeriod;
 import com.bosskin.entity.attendance.Attendance;
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.payroll.FormulaVariable;
 import com.bosskin.entity.payroll.Payroll;

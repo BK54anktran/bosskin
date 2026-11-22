@@ -2,10 +2,10 @@ package com.bosskin.service.descriptor;
 
 import com.bosskin.dto.attendance.AttendanceDTO;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.service.attendance.AttendanceExcelService;
-import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.company.DeptScopeService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;

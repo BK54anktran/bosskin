@@ -1,11 +1,11 @@
 package com.bosskin.service.contract;
 
-import com.bosskin.dto.StorageLinkDTO;
+import com.bosskin.dto.storage.StorageLinkDTO;
 import com.bosskin.print.PrintCacheService;
 import com.bosskin.print.PrintFile;
 import com.bosskin.print.PrintPage;
 import com.bosskin.print.PrintPdf;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;

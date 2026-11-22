@@ -1,6 +1,6 @@
 package com.bosskin.core;
 
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 
 /**
  * Điểm mở rộng: ai được xem / tải tệp của từng LOẠI trong màn Quản lý file. Module sở hữu loại tệp cài bean này
@@ -14,8 +14,8 @@ public interface StorageAccessPolicy {
     Access accessTo(User user, String category);
 
     /** Có được XOÁ tệp này không. {@code null} = loại này không thuộc module cài bean. Mặc định: không thuộc module nào. */
-    default Boolean canDelete(User user, com.bosskin.entity.StorageFile file) { return null; }
+    default Boolean canDelete(User user, com.bosskin.entity.storage.StorageFile file) { return null; }
 
     /** Gọi trong CÙNG giao dịch, trước khi tệp bị xoá khỏi kho: dọn tham chiếu tới tệp ở bảng của module (đánh dấu xoá bản ghi trỏ tới tệp…). */
-    default void beforeDelete(User user, com.bosskin.entity.StorageFile file) { }
+    default void beforeDelete(User user, com.bosskin.entity.storage.StorageFile file) { }
 }

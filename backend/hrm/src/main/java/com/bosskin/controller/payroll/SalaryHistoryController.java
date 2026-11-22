@@ -2,7 +2,7 @@ package com.bosskin.controller.payroll;
 
 import com.bosskin.entity.employee.Employee;
 import com.bosskin.entity.payroll.SalaryHistory;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.repository.payroll.SalaryHistoryRepository;
 import com.fasterxml.jackson.annotation.JsonFormat;

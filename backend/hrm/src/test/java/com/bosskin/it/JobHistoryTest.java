@@ -1,9 +1,9 @@
 package com.bosskin.it;
 
-import com.bosskin.entity.Company;
+import com.bosskin.entity.company.Company;
 import com.bosskin.entity.payroll.Payroll;
 import com.bosskin.entity.payroll.SalaryFormula;
-import com.bosskin.repository.CompanyRepository;
+import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.employee.EmployeeRepository;
 import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.payroll.PayrollService;

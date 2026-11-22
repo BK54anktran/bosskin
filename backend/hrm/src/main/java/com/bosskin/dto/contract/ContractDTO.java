@@ -1,5 +1,5 @@
 package com.bosskin.dto.contract;
-import com.bosskin.dto.DepartmentDTO;
+import com.bosskin.dto.company.DepartmentDTO;
 
 
 import jakarta.validation.Valid;

@@ -1,10 +1,10 @@
 package com.bosskin.service.shift;
 
 import com.bosskin.dto.shift.ShiftDTO;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.shift.ShiftAssignment;
 import com.bosskin.entity.shift.WorkShift;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.shift.ShiftAssignmentRepository;
 import com.bosskin.repository.shift.WorkShiftRepository;
 import com.bosskin.util.ExcelColumn;

@@ -2,9 +2,9 @@ package com.bosskin.service.payroll;
 
 import com.bosskin.dto.payroll.PayrollDTO;
 import com.bosskin.entity.employee.Employee;
-import com.bosskin.entity.ExcelHistory.HistoryType;
+import com.bosskin.entity.excel.ExcelHistory.HistoryType;
 import com.bosskin.entity.payroll.Payroll;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.payroll.PayrollRepository;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelUtils;
@@ -26,9 +26,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.Arrays;
-import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.ExcelHistoryHelper;
-import com.bosskin.service.UniversalExcelService;
+import com.bosskin.service.company.DeptScopeService;
+import com.bosskin.service.excel.ExcelHistoryHelper;
+import com.bosskin.service.excel.UniversalExcelService;
 
 @Service
 @RequiredArgsConstructor

@@ -2,7 +2,7 @@ package com.bosskin.controller.calendar;
 
 import com.bosskin.dto.calendar.HolidayDTO;
 import com.bosskin.dto.calendar.WorkCalendarDTO;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import com.bosskin.service.calendar.HolidayService;
 import com.bosskin.service.calendar.WorkCalendarService;
 import com.bosskin.util.ExcelColumn;

@@ -2,7 +2,7 @@ package com.bosskin.controller.ops;
 
 import com.bosskin.aipack.AiPackImportService;
 import com.bosskin.aipack.AiPackService;
-import com.bosskin.entity.User;
+import com.bosskin.entity.account.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;

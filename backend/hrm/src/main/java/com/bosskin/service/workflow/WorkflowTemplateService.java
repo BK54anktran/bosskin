@@ -2,11 +2,11 @@ package com.bosskin.service.workflow;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.workflow.WorkflowDTO;
-import com.bosskin.entity.Role;
-import com.bosskin.entity.User;
+import com.bosskin.entity.role.Role;
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.workflow.WorkflowTemplate;
-import com.bosskin.repository.RoleRepository;
-import com.bosskin.repository.UserRepository;
+import com.bosskin.repository.role.RoleRepository;
+import com.bosskin.repository.account.UserRepository;
 import com.bosskin.repository.workflow.WorkflowTemplateRepository;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
@@ -91,7 +91,7 @@ public class WorkflowTemplateService {
         Long companyId = user.getCompanyId();
         List<Map<String, Object>> roles = roleRepository.findByCompanyId(companyId).stream()
             .filter(r -> r.getPermissionCodes().contains("WORKFLOW_SUBMIT"))   // người duyệt phải vào được màn Quy trình
-            .sorted(Comparator.comparing(com.bosskin.entity.Role::getName))
+            .sorted(Comparator.comparing(com.bosskin.entity.role.Role::getName))
             .map(r -> Map.<String, Object>of("id", r.getId(), "name", r.getName(), "description", r.getDescription() == null ? "" : r.getDescription())).toList();
         List<Map<String, Object>> users = userRepository.findByCompanyId(companyId).stream().filter(User::isEnabled)
             .filter(u -> u.hasPermission("WORKFLOW_SUBMIT"))
@@ -394,11 +394,11 @@ public class WorkflowTemplateService {
 
     /** Điền tên vai trò / người cho các bước chỉ định cụ thể. */
     List<WorkflowDTO.StepDef> namedSteps(List<WorkflowDTO.StepDef> steps, Long companyId) {
-        List<com.bosskin.entity.Role> roles = null;
+        List<com.bosskin.entity.role.Role> roles = null;
         for (WorkflowDTO.StepDef s : steps) {
             if ("ROLE".equals(s.getKind()) && s.getRoleId() != null) {
                 if (roles == null) roles = roleRepository.findByCompanyId(companyId);
-                s.setTargetName(roles.stream().filter(r -> r.getId().equals(s.getRoleId())).map(com.bosskin.entity.Role::getName).findFirst().orElse(null));
+                s.setTargetName(roles.stream().filter(r -> r.getId().equals(s.getRoleId())).map(com.bosskin.entity.role.Role::getName).findFirst().orElse(null));
             } else if ("USER".equals(s.getKind()) && s.getUserId() != null) {
                 s.setTargetName(userRepository.findById(s.getUserId()).map(WorkflowTemplateService::pickerLabel).orElse(null));
             }

@@ -3,10 +3,10 @@ package com.bosskin.service.calendar;
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.calendar.HolidayDTO;
 import com.bosskin.dto.calendar.WorkCalendarDTO;
-import com.bosskin.entity.Department;
+import com.bosskin.entity.company.Department;
 import com.bosskin.entity.calendar.Holiday;
 import com.bosskin.entity.calendar.WorkCalendar;
-import com.bosskin.repository.DepartmentRepository;
+import com.bosskin.repository.company.DepartmentRepository;
 import com.bosskin.repository.calendar.WorkCalendarRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -271,7 +271,7 @@ public class WorkCalendarService {
      * Công chuẩn của kỳ {@code from..to} — MỘT cách tính cho phiếu lương (biến {@code STANDARD_WORK_DAYS}) và ước tính ở Tổng quan:
      * công ty bật "công chuẩn theo lịch làm việc" (hoặc kỳ tuỳ chọn {@code forceCalendar}) → theo lịch + ngày lễ; ngược lại số cố định của công ty.
      */
-    public static BigDecimal standardDaysOf(com.bosskin.entity.Company company, CalendarView calendar, Long departmentId,
+    public static BigDecimal standardDaysOf(com.bosskin.entity.company.Company company, CalendarView calendar, Long departmentId,
                                             LocalDate from, LocalDate to, boolean forceCalendar) {
         if (com.bosskin.core.HrmCompany.of(company).isStandardDaysFromCalendar() || forceCalendar) {
             return calendar.periodDays(departmentId, from, to).standardDays();
