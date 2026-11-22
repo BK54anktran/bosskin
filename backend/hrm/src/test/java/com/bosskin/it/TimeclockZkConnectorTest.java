@@ -11,15 +11,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import java.time.LocalDate;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
 import com.bosskin.service.timeclock.TimeclockPullService;
 import com.bosskin.service.timeclock.TimeclockPunchService;
 import com.bosskin.service.timeclock.TimeclockSyncLogService;
 import com.bosskin.service.connector.ConnectorRuntime;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Máy ZKTeco TCP 4370 đi qua API → ConnectorRuntime → TimeclockPunchService; máy giả là server TCP ở loopback. */
 class TimeclockZkConnectorTest extends IntegrationTest {

@@ -8,15 +8,14 @@ import com.bosskin.print.PrintPdf;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import com.bosskin.service.payroll.PayslipPrinter;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import com.bosskin.service.payroll.PayslipPrinter;
 
 /** Phiếu lương PDF: thuần (không CSDL). */
 class PayslipPrinterTest {

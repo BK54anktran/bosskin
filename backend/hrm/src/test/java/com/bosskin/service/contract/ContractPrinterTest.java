@@ -5,14 +5,13 @@ import com.bosskin.print.PrintPdf;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import com.bosskin.service.contract.ContractPrinter;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import com.bosskin.service.contract.ContractPrinter;
 
 /** Bản tóm tắt hợp đồng PDF: thuần (không CSDL). */
 class ContractPrinterTest {

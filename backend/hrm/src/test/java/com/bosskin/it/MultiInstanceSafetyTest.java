@@ -13,7 +13,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,9 +26,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import com.bosskin.service.RateLimiter;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import com.bosskin.service.RateLimiter;
 
 /**
  * Chạy NHIỀU bản API cùng lúc: mô phỏng bằng cách gọi cùng một việc nền từ nhiều luồng (mỗi luồng = một bản API,

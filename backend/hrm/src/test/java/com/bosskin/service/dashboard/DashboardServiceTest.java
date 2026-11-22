@@ -21,17 +21,10 @@ import org.mockito.Spy;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.when;
 import com.bosskin.service.attendance.AttendanceCalculationService;
 import com.bosskin.service.contract.ContractService;
 import com.bosskin.service.dashboard.DashboardAnalyticsService;
@@ -40,6 +33,12 @@ import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.DocumentService;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @org.mockito.junit.jupiter.MockitoSettings(strictness = org.mockito.quality.Strictness.LENIENT)
