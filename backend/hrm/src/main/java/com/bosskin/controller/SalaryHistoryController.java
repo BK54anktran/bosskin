@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.bosskin.service.employee.EmployeeScopeGuard;
 
 @RestController
 @RequestMapping("/api/v1/salary-histories")
@@ -25,7 +26,7 @@ public class SalaryHistoryController {
 
     private final SalaryHistoryRepository salaryHistoryRepository;
     private final EmployeeRepository      employeeRepository;
-    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
+    private final com.bosskin.service.employee.EmployeeScopeGuard scopeGuard;
 
     @GetMapping
     public ResponseEntity<List<SalaryHistoryDTO>> getByEmployee(

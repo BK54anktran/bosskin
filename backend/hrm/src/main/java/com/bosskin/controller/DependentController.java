@@ -2,7 +2,7 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.DependentDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.DependentService;
+import com.bosskin.service.employee.DependentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

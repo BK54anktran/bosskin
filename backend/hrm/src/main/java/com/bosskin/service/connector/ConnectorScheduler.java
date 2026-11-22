@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import com.bosskin.service.timeclock.TimeclockSyncLogService;
 
 /**
  * Việc nền của nền tảng kết nối (V62): mỗi 30 giây gọi các máy kiểu thăm dò tới hạn. Mỗi máy chạy trên một luồng riêng của nhóm luồng nhỏ ở đây — một máy
@@ -21,7 +22,7 @@ public class ConnectorScheduler {
 
     private final ConnectorRuntime runtime;
     private final StreamManager streams;
-    private final com.bosskin.service.TimeclockSyncLogService syncLog;
+    private final com.bosskin.service.timeclock.TimeclockSyncLogService syncLog;
     private final AtomicInteger seq = new AtomicInteger();
     private final ExecutorService pool = Executors.newFixedThreadPool(4, r -> {
         Thread t = new Thread(r, "timeclock-pull-" + seq.incrementAndGet());

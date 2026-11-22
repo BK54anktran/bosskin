@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.bosskin.service.timeclock.TimeclockPullService;
 
 /** Máy WebSocket: server mở kết nối tới máy giả, nhận tin → ghép công; mất kết nối thì tự nối lại; giữ chỗ nghe trong CSDL. */
 class TimeclockWsConnectorTest extends IntegrationTest {
@@ -129,7 +130,7 @@ class TimeclockWsConnectorTest extends IntegrationTest {
     @DisplayName("Giữ chỗ nghe: instance khác đang giữ thì không mở; chỗ hết hạn thì tiếp quản; tắt máy → đóng kết nối và nhả chỗ; đổi cấu hình → mở lại")
     void leaseAndLifecycle() throws Exception {
         var s = setup(Map.of());
-        var now = com.bosskin.service.TimeclockPullService.sysNow();
+        var now = com.bosskin.service.timeclock.TimeclockPullService.sysNow();
         assertThat(deviceRepo.claimStream(s.deviceId(), "other-node", now, now.plusSeconds(60))).isEqualTo(1);
         streams.reconcile();
         Thread.sleep(500);

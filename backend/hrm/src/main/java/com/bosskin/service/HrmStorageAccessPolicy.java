@@ -6,6 +6,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import com.bosskin.service.timeclock.PunchPhotoCleanup;
+import com.bosskin.service.timeclock.PunchPhotoService;
 
 /**
  * Quyền xem tệp của nhân sự trong màn Quản lý file: tài liệu nhân sự / KPI / quy trình cần quyền XEM của chính nghiệp vụ đó VÀ được xem cả công ty

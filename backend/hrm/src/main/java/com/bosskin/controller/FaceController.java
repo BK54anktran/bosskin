@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.bosskin.service.timeclock.PunchPhotoService;
 
 /** Mẫu khuôn mặt chấm công (V89). API KHÔNG bao giờ trả vector. */
 @RestController
@@ -76,5 +77,5 @@ public class FaceController {
     }
 
     private final DeptScopeService deptScope;
-    private final com.bosskin.service.PunchPhotoService punchPhotoService;
+    private final com.bosskin.service.timeclock.PunchPhotoService punchPhotoService;
 }

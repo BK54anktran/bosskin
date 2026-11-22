@@ -2,8 +2,8 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.ContractDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.ContractService;
-import com.bosskin.service.ContractImportService;
+import com.bosskin.service.contract.ContractService;
+import com.bosskin.service.contract.ContractImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelI18n;
 import com.bosskin.util.ExcelSheet;
@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.bosskin.service.contract.ContractPdfService;
 
 /**
  * Bước L — hợp đồng lao động.
@@ -53,7 +54,7 @@ public class ContractController {
 
     private final ContractService service;
     private final ContractImportService imports;
-    private final com.bosskin.service.ContractPdfService pdfService;
+    private final com.bosskin.service.contract.ContractPdfService pdfService;
     private final ExcelI18n excelI18n;
 
     private static final List<ExcelColumn<ContractDTO.Response>> EXPORT_COLUMNS = List.of(

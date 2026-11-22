@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.bosskin.service.RememberLoginService;
 
 /**
  * Tài khoản dùng chung mọi app. Giữ đường dẫn {@code /api/v1/profile/password} vì {@code JwtAuthFilter} chỉ cho tài khoản bị ép đổi mật khẩu

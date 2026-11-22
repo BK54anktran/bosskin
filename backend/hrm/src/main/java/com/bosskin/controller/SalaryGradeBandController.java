@@ -2,7 +2,7 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.SalaryGradeBandDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.SalaryGradeBandService;
+import com.bosskin.service.payroll.SalaryGradeBandService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

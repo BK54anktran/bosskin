@@ -2,7 +2,7 @@ package com.bosskin.service.connector;
 
 import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.entity.TimeclockDevice;
-import com.bosskin.service.TimeclockPunchService.Incoming;
+import com.bosskin.service.timeclock.TimeclockPunchService.Incoming;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
+import com.bosskin.service.attendance.AttendancePunchService;
+import com.bosskin.service.timeclock.TimeclockPunchService;
 
 /**
  * Driver giao thức của nền tảng kết nối máy chấm công (V62). Driver chỉ lo giao tiếp với thiết bị / nguồn: xác thực giao thức, đọc dữ liệu,

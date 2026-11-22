@@ -3,10 +3,10 @@ package com.bosskin.service.connector;
 import com.bosskin.dto.TimeclockMapping;
 import com.bosskin.entity.TimeclockDevice;
 import com.bosskin.repository.TimeclockDeviceRepository;
-import com.bosskin.service.TimeclockAdmsService;
-import com.bosskin.service.TimeclockGenericService;
-import com.bosskin.service.TimeclockPullService;
-import com.bosskin.service.TimeclockPunchService.Incoming;
+import com.bosskin.service.timeclock.TimeclockAdmsService;
+import com.bosskin.service.timeclock.TimeclockGenericService;
+import com.bosskin.service.timeclock.TimeclockPullService;
+import com.bosskin.service.timeclock.TimeclockPunchService.Incoming;
 import com.bosskin.service.connector.TimeclockDriver.PunchSink;
 import com.bosskin.service.connector.TimeclockDriver.StreamContext;
 import com.bosskin.service.connector.TimeclockDriver.StreamSession;
@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
+import com.bosskin.service.timeclock.TimeclockSyncLogService;
 
 /**
  * Quản lý các máy kiểu streaming (WebSocket, MQTT…): chỉ MỘT instance nghe một máy nhờ "giữ chỗ" trong CSDL ({@code stream_owner} + {@code stream_lease_until},
@@ -44,7 +45,7 @@ public class StreamManager {
     private final TimeclockAdmsService adms;
     private final TimeclockGenericService generic;
     private final ConnectorRuntime runtime;
-    private final com.bosskin.service.TimeclockSyncLogService syncLog;
+    private final com.bosskin.service.timeclock.TimeclockSyncLogService syncLog;
 
     private final String owner = "node-" + UUID.randomUUID().toString().substring(0, 8);
     private final Map<Long, Running> running = new ConcurrentHashMap<>();

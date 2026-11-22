@@ -7,7 +7,7 @@ import com.bosskin.entity.FormulaVariable;
 import com.bosskin.repository.FormulaVariableRepository;
 import com.bosskin.repository.SalaryFormulaRepository;
 import com.bosskin.repository.SalaryGradeRepository;
-import com.bosskin.service.FormulaEngine;
+import com.bosskin.service.payroll.FormulaEngine;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 import org.springframework.http.HttpStatus;
@@ -23,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.bosskin.service.payroll.FormulaValidationService;
 
 @RestController
 @RequestMapping("/api/v1/salary-formulas")
@@ -33,7 +34,7 @@ public class SalaryFormulaController {
     private final SalaryGradeRepository gradeRepo;
     private final FormulaVariableRepository varRepo;
     private final FormulaEngine formulaEngine;
-    private final com.bosskin.service.FormulaValidationService formulaValidation;
+    private final com.bosskin.service.payroll.FormulaValidationService formulaValidation;
 
     @GetMapping
     public ResponseEntity<List<SalaryFormulaDTO>> list(

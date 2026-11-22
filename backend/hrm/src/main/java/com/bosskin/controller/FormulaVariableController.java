@@ -4,7 +4,7 @@ import com.bosskin.entity.FormulaVariable;
 import com.bosskin.entity.User;
 import com.bosskin.repository.FormulaVariableRepository;
 import com.bosskin.repository.SalaryFormulaRepository;
-import com.bosskin.service.FormulaEngine;
+import com.bosskin.service.payroll.FormulaEngine;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 import org.springframework.http.HttpStatus;
@@ -20,6 +20,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.bosskin.service.payroll.FormulaValidationService;
+import com.bosskin.service.kpi.KpiService;
+import com.bosskin.service.payroll.PieceVariableService;
+import com.bosskin.service.payroll.SalaryGradeBandService;
 
 @RestController
 @RequestMapping("/api/v1/formula-variables")
@@ -28,11 +32,11 @@ public class FormulaVariableController {
 
     private final FormulaVariableRepository repo;
     private final SalaryFormulaRepository formulaRepo;
-    private final com.bosskin.service.FormulaValidationService formulaValidation;
+    private final com.bosskin.service.payroll.FormulaValidationService formulaValidation;
     private final com.bosskin.i18n.AppText appText;
-    private final com.bosskin.service.SalaryGradeBandService gradeBandService;
-    private final com.bosskin.service.KpiService kpiService;
-    private final com.bosskin.service.PieceVariableService pieceVariableService;
+    private final com.bosskin.service.payroll.SalaryGradeBandService gradeBandService;
+    private final com.bosskin.service.kpi.KpiService kpiService;
+    private final com.bosskin.service.payroll.PieceVariableService pieceVariableService;
 
     @GetMapping("/categories")
     public ResponseEntity<List<String>> listCategories(@AuthenticationPrincipal User user) {

@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.bosskin.service.timeclock.TimeclockPullService;
 
 class OpsWatchdogTest {
 

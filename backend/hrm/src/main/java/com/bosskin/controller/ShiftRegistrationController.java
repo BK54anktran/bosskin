@@ -2,8 +2,8 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.ShiftRegistrationDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.ShiftRegistrationService;
-import com.bosskin.service.ShiftRegistrationSelfService;
+import com.bosskin.service.shift.ShiftRegistrationService;
+import com.bosskin.service.shift.ShiftRegistrationSelfService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;

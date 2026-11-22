@@ -6,7 +6,7 @@ import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.repository.SalaryGradeRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.EmployeeImportService;
+import com.bosskin.service.employee.EmployeeImportService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;

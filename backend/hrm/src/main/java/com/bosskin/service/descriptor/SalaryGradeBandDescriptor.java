@@ -3,7 +3,7 @@ package com.bosskin.service.descriptor;
 import com.bosskin.dto.SalaryGradeBandDTO;
 import com.bosskin.entity.SalaryGrade;
 import com.bosskin.repository.SalaryGradeRepository;
-import com.bosskin.service.SalaryGradeBandService;
+import com.bosskin.service.payroll.SalaryGradeBandService;
 import com.bosskin.util.ExcelColumn;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;

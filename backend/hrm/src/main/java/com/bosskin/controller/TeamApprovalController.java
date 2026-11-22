@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import com.bosskin.service.ManagerApprovalService;
 
 /**
  * Bước K — quản lý trực tiếp duyệt đơn của cấp dưới.

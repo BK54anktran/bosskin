@@ -3,8 +3,8 @@ package com.bosskin.controller;
 import com.bosskin.dto.ShiftRotationDTO;
 import com.bosskin.dto.ShiftSwapDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.ShiftRotationService;
-import com.bosskin.service.ShiftSwapService;
+import com.bosskin.service.shift.ShiftRotationService;
+import com.bosskin.service.shift.ShiftSwapService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.bosskin.service.employee.EmployeeScopeGuard;
 
 /**
  * Ca xoay vòng và đổi ca (Mốc 2b).
@@ -36,7 +37,7 @@ public class ShiftPlanController {
     private final ShiftRotationService rotationService;
     private final ShiftSwapService swapService;
     private final com.bosskin.repository.EmployeeRepository employeeRepository;
-    private final com.bosskin.service.EmployeeScopeGuard scopeGuard;
+    private final com.bosskin.service.employee.EmployeeScopeGuard scopeGuard;
 
     // ── Rotations ────────────────────────────────────────────────────────────
 

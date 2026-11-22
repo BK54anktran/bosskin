@@ -8,7 +8,7 @@ import com.bosskin.entity.EmployeeDependent;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.EmployeeDependentRepository;
 import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.service.DependentService;
+import com.bosskin.service.employee.DependentService;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;

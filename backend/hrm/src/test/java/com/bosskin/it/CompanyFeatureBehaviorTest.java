@@ -6,7 +6,7 @@ import com.bosskin.entity.Company;
 import com.bosskin.entity.Payroll;
 import com.bosskin.entity.SalaryFormula;
 import com.bosskin.repository.EmployeeRepository;
-import com.bosskin.service.PayrollService;
+import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.repository.AttendanceRepository;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.support.Fixture;

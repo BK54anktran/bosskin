@@ -7,7 +7,7 @@ import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.PiecePriceRepository;
 import com.bosskin.repository.PieceProductRepository;
 import com.bosskin.repository.UserRepository;
-import com.bosskin.service.PieceService;
+import com.bosskin.service.payroll.PieceService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.FilterDefinition;
 import lombok.Data;
