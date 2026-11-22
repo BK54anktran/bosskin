@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.attendance;
 
 /**
  * Ô giờ (V95) thuộc khung giờ của bậc lương (V96) hay không. Thuần tính toán.

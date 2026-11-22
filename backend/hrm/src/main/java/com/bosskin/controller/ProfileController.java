@@ -2,7 +2,7 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.ProfileDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.ProfileService;
+import com.bosskin.service.employee.ProfileService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

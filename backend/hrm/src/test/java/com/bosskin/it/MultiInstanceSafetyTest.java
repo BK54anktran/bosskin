@@ -1,8 +1,8 @@
 package com.bosskin.it;
 
-import com.bosskin.service.CheckInOutReminderScheduler;
+import com.bosskin.service.attendance.CheckInOutReminderScheduler;
 import com.bosskin.service.contract.ContractService;
-import com.bosskin.service.DocumentService;
+import com.bosskin.service.document.DocumentService;
 import com.bosskin.service.JobClaimService;
 import com.bosskin.service.leave.LeaveService;
 import com.bosskin.service.leave.LeaveAccrualService;

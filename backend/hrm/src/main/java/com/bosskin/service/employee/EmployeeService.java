@@ -33,8 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.bosskin.service.DepartmentService;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.FaceService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.attendance.FaceService;
+import com.bosskin.service.shift.WorkShiftService;
 
 @Service
 @RequiredArgsConstructor

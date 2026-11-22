@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.employee;
 
 import com.bosskin.dto.ProfileDTO;
 import com.bosskin.entity.Employee;
@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import com.bosskin.service.employee.EmployeeNotifier;
+import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.FcmService;
+import com.bosskin.service.PushService;
 
 @Service
 @lombok.extern.slf4j.Slf4j

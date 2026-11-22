@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.location;
 
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;

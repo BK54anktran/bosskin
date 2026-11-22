@@ -5,7 +5,7 @@ import com.bosskin.dto.DocumentDTO;
 import com.bosskin.entity.DocumentType;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.DocumentTypeRepository;
-import com.bosskin.service.DocumentService;
+import com.bosskin.service.document.DocumentService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.FilterDefinition;
 import lombok.Data;

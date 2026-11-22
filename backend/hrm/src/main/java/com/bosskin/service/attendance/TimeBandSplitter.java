@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.attendance;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

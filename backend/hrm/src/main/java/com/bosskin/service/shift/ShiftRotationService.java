@@ -17,8 +17,8 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.bosskin.service.WorkCalendarService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.calendar.WorkCalendarService;
+import com.bosskin.service.shift.WorkShiftService;
 
 /** Mẫu ca xoay vòng và sinh phân ca theo mẫu (Mốc 2b). */
 @Service

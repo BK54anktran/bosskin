@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.location;
 
 import com.bosskin.core.HrmCompany;
 import com.bosskin.core.IpRules;

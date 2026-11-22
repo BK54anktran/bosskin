@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import com.bosskin.service.payroll.FormulaValidationService;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,7 +22,7 @@ class FormulaConsistencyTest extends IntegrationTest {
     @Autowired EmployeeRepository employeeRepository;
     @Autowired SalaryGradeRepository gradeRepository;
 
-    @Autowired com.bosskin.service.WorkCalendarService workCalendarService;
+    @Autowired com.bosskin.service.calendar.WorkCalendarService workCalendarService;
 
     /**
      * Biểu đồ 90 ngày của Tổng quan tính theo ngày THẬT của máy (CompanyZone.today()), không theo clock giả của test
@@ -97,7 +97,7 @@ class FormulaConsistencyTest extends IntegrationTest {
         final LocalDate DAY = recentWorkday(c.id);
         // công chuẩn kỳ lương chứa DAY theo lịch làm việc của công ty (cùng hàm với phiếu lương)
         var period = com.bosskin.core.PayrollPeriod.containing(DAY, com.bosskin.core.HrmCompany.of(company).getPayrollCutoffDay());
-        double stdDays = com.bosskin.service.WorkCalendarService.standardDaysOf(company,
+        double stdDays = com.bosskin.service.calendar.WorkCalendarService.standardDaysOf(company,
             workCalendarService.view(c.id, period.from(), period.to()), null, period.from(), period.to(), false).doubleValue();
         assertThat(stdDays).as("công chuẩn theo lịch của kỳ").isGreaterThan(0);
 

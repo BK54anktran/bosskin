@@ -19,7 +19,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 import com.bosskin.service.attendance.AttendanceRequestService;
 import com.bosskin.service.attendance.PeriodLockService;
-import com.bosskin.service.ManagerApprovalService;
+import com.bosskin.service.approval.ManagerApprovalService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

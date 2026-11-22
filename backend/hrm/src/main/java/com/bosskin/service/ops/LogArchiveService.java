@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.ops;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -7,6 +7,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Path;
+import com.bosskin.service.S3Service;
 
 /**
  * Chuyển file log đã xoay vòng (không còn được ghi) lên S3 và <b>không xoá</b> bản trên máy.

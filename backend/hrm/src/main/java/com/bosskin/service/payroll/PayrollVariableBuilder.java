@@ -31,8 +31,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import com.bosskin.service.contract.ContractService;
-import com.bosskin.service.HourSlotBands;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.attendance.HourSlotBands;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 /** Dựng các biến hệ thống đưa vào công thức lương (hợp đồng, thuế / bảo hiểm, khung giờ). Không tính lương: việc tính vẫn ở PayrollService.computePayroll + FormulaEngine. */
 @Service

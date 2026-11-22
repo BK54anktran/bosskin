@@ -22,9 +22,9 @@ import java.util.List;
 import java.util.Set;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.employee.EmployeeNotifier;
-import com.bosskin.service.ManagerApprovalService;
+import com.bosskin.service.approval.ManagerApprovalService;
 import com.bosskin.service.attendance.PeriodLockService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.shift.WorkShiftService;
 
 /**
  * Đổi ca / nhường ca (Mốc 2b). Nhân viên gửi yêu cầu với đồng nghiệp, người có quyền

@@ -1,10 +1,10 @@
-package com.bosskin.service;
+package com.bosskin.service.attendance;
 
-import com.bosskin.service.TimeBandSplitter.Band;
+import com.bosskin.service.attendance.TimeBandSplitter.Band;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import java.util.List;
+import com.bosskin.service.attendance.TimeBandSplitter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

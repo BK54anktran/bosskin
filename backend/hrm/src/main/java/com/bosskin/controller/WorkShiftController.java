@@ -6,7 +6,7 @@ import com.bosskin.entity.User;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.employee.EmployeeService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.shift.WorkShiftService;
 import com.bosskin.service.shift.ShiftExcelService;
 import com.bosskin.service.shift.ShiftExcelExporter;
 import jakarta.validation.Valid;
@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import com.bosskin.service.employee.EmployeeScopeGuard;
 import com.bosskin.service.CompanySettingService;
-import com.bosskin.service.WorkLocationService;
+import com.bosskin.service.location.WorkLocationService;
 
 @RestController
 @RequestMapping("/api/v1/shifts")
@@ -46,7 +46,7 @@ public class WorkShiftController {
     private final DepartmentRepository departmentRepository;
     private final com.bosskin.repository.EmployeeRepository employeeRepository;
     private final com.bosskin.service.employee.EmployeeScopeGuard scopeGuard;
-    private final com.bosskin.service.WorkLocationService locationService;
+    private final com.bosskin.service.location.WorkLocationService locationService;
 
     // ── Export / Import Excel ────────────────────────────────────────────
 

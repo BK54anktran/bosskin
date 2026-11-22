@@ -2,7 +2,7 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.WorkLocationDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.WorkLocationService;
+import com.bosskin.service.location.WorkLocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

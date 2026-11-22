@@ -36,7 +36,7 @@ import com.bosskin.service.employee.DependentService;
 import com.bosskin.service.employee.EmployeeNotifier;
 import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.kpi.KpiPayrollService;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 @lombok.extern.slf4j.Slf4j
 @Service

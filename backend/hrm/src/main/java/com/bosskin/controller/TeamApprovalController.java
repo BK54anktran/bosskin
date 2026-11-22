@@ -2,13 +2,13 @@ package com.bosskin.controller;
 
 import com.bosskin.dto.TeamApprovalDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.TeamApprovalService;
+import com.bosskin.service.approval.TeamApprovalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import com.bosskin.service.ManagerApprovalService;
+import com.bosskin.service.approval.ManagerApprovalService;
 
 /**
  * Bước K — quản lý trực tiếp duyệt đơn của cấp dưới.

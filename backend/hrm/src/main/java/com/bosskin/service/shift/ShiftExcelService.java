@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.attendance.PeriodLockService;
 import com.bosskin.service.UniversalExcelService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.shift.WorkShiftService;
 
 @Service
 @RequiredArgsConstructor

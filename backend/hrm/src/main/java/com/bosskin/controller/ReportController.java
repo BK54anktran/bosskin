@@ -15,7 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.util.Locale;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.WorkLocationService;
+import com.bosskin.service.location.WorkLocationService;
 
 /**
  * REST endpoints for HRM analytics reports.
@@ -31,7 +31,7 @@ public class ReportController {
     private final PayrollReportService payrollReport;
     private final YearlyReportService yearlyReport;
     private final com.bosskin.service.DeptScopeService deptScopeService;
-    private final com.bosskin.service.WorkLocationService workLocationService;
+    private final com.bosskin.service.location.WorkLocationService workLocationService;
 
     private void checkPermission(User user) {
         if (!user.can("REPORT_VIEW")) {
