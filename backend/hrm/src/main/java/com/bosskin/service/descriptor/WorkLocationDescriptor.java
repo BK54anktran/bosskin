@@ -5,7 +5,7 @@ import com.bosskin.entity.Company;
 import com.bosskin.entity.WorkLocation;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.WorkLocationRepository;
-import com.bosskin.service.WorkLocationService;
+import com.bosskin.service.location.WorkLocationService;
 import com.bosskin.util.ExcelColumn;
 import com.bosskin.util.ExcelEntityDescriptor;
 import com.bosskin.util.FilterDefinition;

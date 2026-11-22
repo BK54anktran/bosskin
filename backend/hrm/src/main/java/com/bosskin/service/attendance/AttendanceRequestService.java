@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.employee.EmployeeNotifier;
-import com.bosskin.service.ManagerApprovalService;
+import com.bosskin.service.approval.ManagerApprovalService;
 
 @Service
 @RequiredArgsConstructor

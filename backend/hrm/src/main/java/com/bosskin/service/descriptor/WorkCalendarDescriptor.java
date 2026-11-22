@@ -7,7 +7,7 @@ import com.bosskin.entity.WorkCalendar;
 import com.bosskin.repository.CompanyRepository;
 import com.bosskin.repository.DepartmentRepository;
 import com.bosskin.repository.WorkCalendarRepository;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 import com.bosskin.util.ExcelColumn;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;

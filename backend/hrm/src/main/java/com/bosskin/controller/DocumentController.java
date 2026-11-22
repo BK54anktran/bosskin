@@ -3,7 +3,7 @@ package com.bosskin.controller;
 import com.bosskin.dto.StorageLinkDTO;
 import com.bosskin.dto.DocumentDTO;
 import com.bosskin.entity.User;
-import com.bosskin.service.DocumentService;
+import com.bosskin.service.document.DocumentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;

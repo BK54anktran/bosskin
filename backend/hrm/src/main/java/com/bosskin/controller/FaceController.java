@@ -6,7 +6,7 @@ import com.bosskin.entity.Employee;
 import com.bosskin.entity.User;
 import com.bosskin.repository.EmployeeRepository;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.FaceService;
+import com.bosskin.service.attendance.FaceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

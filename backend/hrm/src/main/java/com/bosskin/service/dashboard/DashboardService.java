@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import com.bosskin.service.attendance.AttendanceCalculationService;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 @Service
 @RequiredArgsConstructor

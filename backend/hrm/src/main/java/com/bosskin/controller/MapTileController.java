@@ -1,6 +1,6 @@
 package com.bosskin.controller;
 
-import com.bosskin.service.MapTileService;
+import com.bosskin.service.location.MapTileService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;

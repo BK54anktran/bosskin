@@ -32,7 +32,7 @@ import com.bosskin.service.dashboard.DashboardService;
 import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.payroll.PayrollService;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.DocumentService;
+import com.bosskin.service.document.DocumentService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,7 +54,7 @@ class DashboardServiceTest {
     @Mock private ShiftAssignmentRepository shiftAssignmentRepository;
     @Mock private AttendanceCalculationService calcSvc;
     @Mock private com.bosskin.service.contract.ContractService contractService;
-    @Mock private com.bosskin.service.DocumentService documentService;
+    @Mock private com.bosskin.service.document.DocumentService documentService;
     @Mock private com.bosskin.service.DeptScopeService deptScopeService;
     @Mock private PayrollService payrollService;
     @Mock private JobHistoryService jobHistoryService;

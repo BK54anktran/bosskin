@@ -1,7 +1,7 @@
 package com.bosskin.controller;
 
 import com.bosskin.dto.HolidayDTO;
-import com.bosskin.service.HolidayService;
+import com.bosskin.service.calendar.HolidayService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

@@ -26,12 +26,12 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import com.bosskin.service.DeptScopeService;
-import com.bosskin.service.DocumentService;
+import com.bosskin.service.document.DocumentService;
 import com.bosskin.service.DocumentStorageService;
 import com.bosskin.service.payroll.FormulaEngine;
-import com.bosskin.service.HrmStorageCategoryResolver;
+import com.bosskin.service.document.HrmStorageCategoryResolver;
 import com.bosskin.service.payroll.SalaryGradeBandService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.shift.WorkShiftService;
 
 /**
  * KPI tuỳ biến theo công ty (V65, docs/thiet-ke/kpi.md): bộ KPI + phiên bản, áp dụng cho nhân viên, mục tiêu, bản ghi.

@@ -156,8 +156,9 @@ apps/hrm/lib/
 backend/hrm/src/main/java/com/bosskin/
   entity/                   # JPA entities (kế thừa BaseEntity)
   dto/                      # Request/Response DTOs
-  service/                  # Business logic (dùng chung / lẻ); nhóm lớn nằm ở package con:
+  service/                  # Business logic; chỉ còn CompanySettingService ở gốc, còn lại nằm ở package con:
     attendance/ timeclock/ shift/ leave/ employee/ payroll/ contract/ kpi/ dashboard/ report/ workflow/
+    calendar/ location/ ops/ document/ approval/   (lịch làm việc + ngày lễ; địa điểm / bản đồ / IP; giám sát + nhật ký; tài liệu + kho tệp; duyệt của quản lý)
     descriptor/ connector/  # (có từ trước) descriptor Excel chung, connector máy chấm công
   controller/               # REST controllers (@RequestMapping /api/v1/...)
   repository/               # Spring Data JPA repos

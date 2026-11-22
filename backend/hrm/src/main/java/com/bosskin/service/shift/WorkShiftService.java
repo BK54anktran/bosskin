@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.shift;
 
 import com.bosskin.dto.ShiftDTO;
 import com.bosskin.entity.*;
@@ -17,6 +17,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import com.bosskin.service.attendance.PeriodLockService;
+import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.location.WorkLocationService;
 
 @Service
 @RequiredArgsConstructor

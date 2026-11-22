@@ -1,6 +1,6 @@
 package com.bosskin.controller;
 
-import com.bosskin.service.LogTailService;
+import com.bosskin.service.ops.LogTailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

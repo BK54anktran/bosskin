@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.JobClaimService;
 import com.bosskin.service.PushService;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 /**
  * Bước L — hợp đồng lao động, phụ lục, phụ cấp; lương theo hợp đồng hiệu lực trong kỳ; cảnh báo sắp hết hạn.

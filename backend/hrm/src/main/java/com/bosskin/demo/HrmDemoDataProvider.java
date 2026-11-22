@@ -19,7 +19,7 @@ import com.bosskin.service.employee.JobHistoryService;
 import com.bosskin.service.leave.LeaveService;
 import com.bosskin.service.leave.LeaveTypeService;
 import com.bosskin.service.payroll.PayrollService;
-import com.bosskin.service.WorkShiftService;
+import com.bosskin.service.shift.WorkShiftService;
 import com.bosskin.service.attendance.AttendanceApprovalService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

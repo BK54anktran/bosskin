@@ -1,7 +1,8 @@
-package com.bosskin.service;
+package com.bosskin.service.attendance;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import com.bosskin.service.attendance.HourSlotBands;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

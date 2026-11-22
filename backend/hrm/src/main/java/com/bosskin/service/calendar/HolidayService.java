@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.calendar;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.DepartmentDTO;

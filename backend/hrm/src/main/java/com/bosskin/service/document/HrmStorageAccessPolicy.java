@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.document;
 
 import com.bosskin.core.StorageAccessPolicy;
 import com.bosskin.entity.User;
@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import com.bosskin.service.timeclock.PunchPhotoCleanup;
 import com.bosskin.service.timeclock.PunchPhotoService;
+import com.bosskin.service.DeptScopeService;
+import com.bosskin.service.StorageRegistry;
 
 /**
  * Quyền xem tệp của nhân sự trong màn Quản lý file: tài liệu nhân sự / KPI / quy trình cần quyền XEM của chính nghiệp vụ đó VÀ được xem cả công ty

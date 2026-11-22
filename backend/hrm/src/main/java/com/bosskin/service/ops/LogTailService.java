@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.ops;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

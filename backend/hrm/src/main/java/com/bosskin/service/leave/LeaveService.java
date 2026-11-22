@@ -19,9 +19,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 import com.bosskin.service.DeptScopeService;
 import com.bosskin.service.employee.EmployeeNotifier;
-import com.bosskin.service.ManagerApprovalService;
+import com.bosskin.service.approval.ManagerApprovalService;
 import com.bosskin.service.attendance.PeriodLockService;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 @Service
 @RequiredArgsConstructor

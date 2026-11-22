@@ -1,4 +1,4 @@
-package com.bosskin.service;
+package com.bosskin.service.attendance;
 
 import com.bosskin.core.CompanyFeatures;
 import com.bosskin.core.FaceMatcher;
@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import com.bosskin.service.RateLimiter;
 
 /**
  * Chấm công bằng khuôn mặt (V89, cách A): trình duyệt tính vector, máy chủ chỉ lưu (mã hoá bằng {@code FACE_SECRET}) và so khớp.

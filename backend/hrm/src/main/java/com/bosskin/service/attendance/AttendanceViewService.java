@@ -39,7 +39,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import com.bosskin.service.employee.EmployeeService;
-import com.bosskin.service.WorkCalendarService;
+import com.bosskin.service.calendar.WorkCalendarService;
 
 /** Đọc / dựng dữ liệu Chấm công: danh sách, bảng công, xem theo ngày, ghi chú lúc chấm, xuất / PDF bảng công. */
 @Service
@@ -56,7 +56,7 @@ public class AttendanceViewService {
     private final AttendanceExcelService attendanceExcelService;
     private final AttendanceTimesheetExporter exporter;
     private final AttendanceCalculationService calc;
-    private final com.bosskin.service.WorkCalendarService workCalendarService;
+    private final com.bosskin.service.calendar.WorkCalendarService workCalendarService;
     private final com.bosskin.service.attendance.TimesheetPrinter timesheetPrinter;
     private final com.bosskin.print.PrintCacheService printCache;
     private final AttendanceAccess access;
