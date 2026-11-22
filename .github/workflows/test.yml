@@ -1,20 +1,17 @@
 name: Backend tests
 
-# Chạy test khi push main và cho pull request đụng backend (nhánh làm việc không chạy riêng, tránh trùng).
+# Chạy khi CẦN (tiết kiệm phút Actions: repo private, hạn mức 2.000 phút / tháng, mỗi lượt ~25 phút):
+#  - chạy tay: tab Actions → Backend tests → Run workflow;
+#  - hoặc tự chạy khi commit đẩy lên main đụng backend/ VÀ nội dung commit có chữ [test].
+# Trước khi đẩy main, chạy đủ bộ test ở máy (mvn test, xem CLAUDE.md) — CI chỉ là lớp kiểm lại khi cần.
 # deploy.yml (chạy tay) cũng chạy lại test trước khi deploy.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
       - 'backend/**'
-      - 'tools/ci/check_error_keys.py'
-      - 'tools/docs/**'
-      - 'docs/he-thong/**'
-      - '.github/workflows/**'
-  pull_request:
-    paths:
-      - 'backend/**'
-      - '.github/workflows/**'
+      - '.github/workflows/test.yml'
 
 # Commit mới trên cùng nhánh / PR huỷ lượt test cũ đang chạy
 concurrency:
@@ -23,6 +20,8 @@ concurrency:
 
 jobs:
   test:
+    # push thường bị bỏ qua (không tốn phút); chỉ chạy khi chạy tay hoặc commit có [test]
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[test]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
