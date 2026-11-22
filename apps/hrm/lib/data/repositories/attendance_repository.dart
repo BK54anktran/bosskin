@@ -87,6 +87,7 @@ class AttendanceRepository {
     required DateTime from,
     required DateTime to,
     String? keyword,
+    String? status,
     int page = 0,
     int size = 50,
   }) async {
@@ -100,11 +101,23 @@ class AttendanceRepository {
         'from': from.toIso8601String().split('T').first,
         'to': to.toIso8601String().split('T').first,
         if (keyword != null && keyword.trim().isNotEmpty) 'keyword': keyword.trim(),
+        if (status != null && status != 'ALL') 'status': status,
         'page': page,
         'size': size,
       },
     );
   }
+
+  /// V101: đánh dấu một ghi chú chấm công là đã xử lý (kèm ghi chú xử lý, có thể để trống).
+  Future<void> handleNote(int attendanceId, {required bool isCheckIn, String? note}) => _api.post(
+        '/attendances/$attendanceId/notes/${isCheckIn ? 'CHECK_IN' : 'CHECK_OUT'}/handle',
+        (_) {},
+        {if (note != null && note.trim().isNotEmpty) 'note': note.trim()},
+      );
+
+  /// V101: bỏ đánh dấu đã xử lý.
+  Future<void> unhandleNote(int attendanceId, {required bool isCheckIn}) =>
+      _api.delete('/attendances/$attendanceId/notes/${isCheckIn ? 'CHECK_IN' : 'CHECK_OUT'}/handle');
 
   Future<List<DayViewRow>> getDayView({
     required DateTime date,

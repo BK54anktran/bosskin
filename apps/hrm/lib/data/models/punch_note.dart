@@ -10,6 +10,12 @@ class PunchNote {
   final DateTime? time;
   final String note;
 
+  /// V101: trạng thái xử lý (chỉ có khi công ty được bật xử lý ghi chú).
+  final bool handled;
+  final String? handledByName;
+  final DateTime? handledAt;
+  final String? handleNote;
+
   const PunchNote({
     required this.attendanceId,
     required this.employeeId,
@@ -20,6 +26,10 @@ class PunchNote {
     required this.isCheckIn,
     required this.time,
     required this.note,
+    this.handled = false,
+    this.handledByName,
+    this.handledAt,
+    this.handleNote,
   });
 
   factory PunchNote.fromJson(Map<String, dynamic> j) => PunchNote(
@@ -32,5 +42,9 @@ class PunchNote {
         isCheckIn: j['kind'] == 'CHECK_IN',
         time: j['time'] == null ? null : DateTime.parse(j['time'] as String),
         note: j['note'] as String? ?? '',
+        handled: j['handled'] == true,
+        handledByName: j['handledByName'] as String?,
+        handledAt: j['handledAt'] == null ? null : DateTime.parse(j['handledAt'] as String),
+        handleNote: j['handleNote'] as String?,
       );
 }

@@ -6801,6 +6801,48 @@ class AppLocalizationsVi extends AppLocalizations {
   String get attendanceNotesColTime => 'Giờ';
 
   @override
+  String get featureAttNoteHandle => 'Xử lý ghi chú chấm công';
+
+  @override
+  String get permUiAttendanceNoteHandle => 'Xử lý ghi chú chấm công';
+
+  @override
+  String get permDescAttendanceNoteHandle =>
+      'Đánh dấu ghi chú chấm công là đã xử lý, kèm ghi chú xử lý';
+
+  @override
+  String get auditActAttNoteHandle => 'Xử lý ghi chú chấm công';
+
+  @override
+  String get auditActAttNoteUnhandle => 'Bỏ đánh dấu xử lý ghi chú';
+
+  @override
+  String get attendanceNotesColStatus => 'Trạng thái';
+
+  @override
+  String get attendanceNotesStatusAll => 'Tất cả';
+
+  @override
+  String get attendanceNotesStatusOpen => 'Chưa xử lý';
+
+  @override
+  String get attendanceNotesStatusDone => 'Đã xử lý';
+
+  @override
+  String get attendanceNotesMarkDone => 'Đánh dấu đã xử lý';
+
+  @override
+  String get attendanceNotesHandleNoteLabel => 'Ghi chú xử lý';
+
+  @override
+  String get attendanceNotesUndo => 'Bỏ đánh dấu';
+
+  @override
+  String attendanceNotesHandledBy(String name, String time) {
+    return '$name · $time';
+  }
+
+  @override
   String get attendanceSheetTab => 'Bảng công';
 
   @override

@@ -3338,6 +3338,29 @@
   "attendanceNotesEmpty": "Không có ghi chú nào trong khoảng ngày này",
   "attendanceNotesColKind": "Loại",
   "attendanceNotesColTime": "Giờ",
+  "featureAttNoteHandle": "Xử lý ghi chú chấm công",
+  "permUiAttendanceNoteHandle": "Xử lý ghi chú chấm công",
+  "permDescAttendanceNoteHandle": "Đánh dấu ghi chú chấm công là đã xử lý, kèm ghi chú xử lý",
+  "auditActAttNoteHandle": "Xử lý ghi chú chấm công",
+  "auditActAttNoteUnhandle": "Bỏ đánh dấu xử lý ghi chú",
+  "attendanceNotesColStatus": "Trạng thái",
+  "attendanceNotesStatusAll": "Tất cả",
+  "attendanceNotesStatusOpen": "Chưa xử lý",
+  "attendanceNotesStatusDone": "Đã xử lý",
+  "attendanceNotesMarkDone": "Đánh dấu đã xử lý",
+  "attendanceNotesHandleNoteLabel": "Ghi chú xử lý",
+  "attendanceNotesUndo": "Bỏ đánh dấu",
+  "attendanceNotesHandledBy": "{name} · {time}",
+  "@attendanceNotesHandledBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "attendanceSheetTab": "Bảng công",
   "companyGroupWorkTime": "Giờ làm & tính công",
   "companyGroupPunchMode": "Cách chấm công",

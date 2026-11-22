@@ -30,7 +30,8 @@ class CompanyFeaturesTest extends IntegrationTest {
         var c = fixture.standardCompany();
         String sys = sys();
         JsonNode company = api.get(sys, "/admin/companies/" + c.id).expectOk().body();
-        assertThat(company.path("features").size()).isEqualTo(CompanyFeatures.ALL.size());
+        assertThat(company.path("features").size()).as("tính năng tắt sẵn (system admin phải bật) không nằm trong danh sách bật")
+            .isEqualTo(CompanyFeatures.ALL.size() - CompanyFeatures.DEFAULT_OFF.size());
 
         api.put(sys, "/admin/companies/" + c.id,
             Map.of("features", allExcept("SHIFT_ROTATION", "LEAVE_ACCRUAL", "PAY_FORMULA", "PIECE", "HR_ORGCHART", "HR_MANAGER_APPROVAL", "RPT_PAYROLL", "DATA_EXCEL", "AI_PACK")))

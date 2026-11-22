@@ -12556,6 +12556,84 @@ abstract class AppLocalizations {
   /// **'Giờ'**
   String get attendanceNotesColTime;
 
+  /// No description provided for @featureAttNoteHandle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý ghi chú chấm công'**
+  String get featureAttNoteHandle;
+
+  /// No description provided for @permUiAttendanceNoteHandle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý ghi chú chấm công'**
+  String get permUiAttendanceNoteHandle;
+
+  /// No description provided for @permDescAttendanceNoteHandle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu ghi chú chấm công là đã xử lý, kèm ghi chú xử lý'**
+  String get permDescAttendanceNoteHandle;
+
+  /// No description provided for @auditActAttNoteHandle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý ghi chú chấm công'**
+  String get auditActAttNoteHandle;
+
+  /// No description provided for @auditActAttNoteUnhandle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ đánh dấu xử lý ghi chú'**
+  String get auditActAttNoteUnhandle;
+
+  /// No description provided for @attendanceNotesColStatus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get attendanceNotesColStatus;
+
+  /// No description provided for @attendanceNotesStatusAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get attendanceNotesStatusAll;
+
+  /// No description provided for @attendanceNotesStatusOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xử lý'**
+  String get attendanceNotesStatusOpen;
+
+  /// No description provided for @attendanceNotesStatusDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý'**
+  String get attendanceNotesStatusDone;
+
+  /// No description provided for @attendanceNotesMarkDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã xử lý'**
+  String get attendanceNotesMarkDone;
+
+  /// No description provided for @attendanceNotesHandleNoteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú xử lý'**
+  String get attendanceNotesHandleNoteLabel;
+
+  /// No description provided for @attendanceNotesUndo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ đánh dấu'**
+  String get attendanceNotesUndo;
+
+  /// No description provided for @attendanceNotesHandledBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {time}'**
+  String attendanceNotesHandledBy(String name, String time);
+
   /// No description provided for @attendanceSheetTab.
   ///
   /// In vi, this message translates to:

@@ -418,6 +418,11 @@ public class AttendanceDTO {
         /** Giờ chấm thực tế của lượt vào / ra (có thể null nếu dòng công chỉ có giờ sửa tay). */
         private LocalDateTime time;
         private String note;
+        /** V101: trạng thái xử lý (chỉ có nghĩa khi công ty bật xử lý ghi chú; khi tắt luôn false / null). */
+        private boolean handled;
+        private String handledByName;
+        private LocalDateTime handledAt;
+        private String handleNote;
 
         public static java.util.List<NoteRow> from(Attendance a) {
             var e = a.getEmployee();
@@ -428,6 +433,17 @@ public class AttendanceDTO {
             if (a.getCheckOutNote() != null && !a.getCheckOutNote().isBlank())
                 rows.add(of(a, e, dep, Kind.CHECK_OUT, a.getCheckOut(), a.getCheckOutNote()));
             return rows;
+        }
+
+        /** Gắn trạng thái xử lý nếu dấu còn áp (ghi chú chưa đổi kể từ lúc xử lý). */
+        public NoteRow withHandling(com.bosskin.entity.attendance.AttendanceNoteHandling h) {
+            if (h != null && h.getNoteSnapshot() != null && h.getNoteSnapshot().equals(note)) {
+                handled = true;
+                handledByName = h.getHandledByName();
+                handledAt = h.getHandledAt();
+                handleNote = h.getHandleNote();
+            }
+            return this;
         }
 
         private static NoteRow of(Attendance a, com.bosskin.entity.employee.Employee e, com.bosskin.entity.company.Department dep,
@@ -543,5 +559,12 @@ public class AttendanceDTO {
         private String snapDayOt;              // read-only
         private String snapNightOt;            // read-only
         private String approved;               // read-only
+    }
+
+    /** V101: ghi chú xử lý khi đánh dấu một ghi chú chấm công là đã xử lý. */
+    @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+    public static class NoteHandleRequest {
+        @jakarta.validation.constraints.Size(max = 500)
+        private String note;
     }
 }

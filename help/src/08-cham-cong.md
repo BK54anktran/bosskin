@@ -18,6 +18,8 @@ Mở **Chấm công**, chọn cách xem ở ô **Xem theo** (trên điện tho�
 
 Nếu công ty bật ghi chú lúc chấm, màn có thêm tab **Ghi chú** (cạnh tab **Bảng công**): danh sách ghi chú nhân viên nhập lúc check-in / check-out, lọc theo khoảng ngày (mặc định 7 ngày gần nhất) và tên hoặc mã nhân viên.
 
+Nếu quản trị hệ thống đã bật tính năng **Xử lý ghi chú chấm công** cho công ty, mỗi ghi chú có thêm trạng thái **Chưa xử lý** / **Đã xử lý** và bộ lọc theo trạng thái. Người có quyền **Xử lý ghi chú chấm công** bấm biểu tượng dấu tích để đánh dấu đã xử lý (có thể nhập ghi chú xử lý) và bấm biểu tượng hoàn tác để bỏ đánh dấu. Không thể tự xử lý ghi chú của chính mình. Nếu nhân viên chấm lại làm ghi chú đổi, ghi chú trở về *Chưa xử lý*.
+
 Lọc theo **phòng ban**; bạn chỉ thấy nhân viên trong phạm vi được cấp. Ngày lễ / ngày nghỉ theo lịch được tô màu.
 
 > **Địa điểm đã lưu:** khi nhân viên tự chấm mà vị trí nằm trong bán kính của một địa điểm đã lưu (gần nhất nếu hai vòng chồng nhau), popup chi tiết lượt chấm có thêm dòng **Địa điểm đã lưu** và file Excel xuất có hai cột chỉ xem **Địa điểm đã lưu (vào / ra)**; công ty tắt "Hiện vị trí lúc chấm cho quản lý" thì quản lý không thấy.
