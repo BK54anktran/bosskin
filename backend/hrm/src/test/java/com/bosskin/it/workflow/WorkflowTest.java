@@ -394,7 +394,7 @@ class WorkflowTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Lưu vai trò có WORKFLOW_MANAGE mà thiếu WORKFLOW_VIEW → tự thêm Xem; Gửi đơn không kéo theo Xem")
+    @DisplayName("Lưu vai trò có WORKFLOW_MANAGE mà thiếu WORKFLOW_VIEW → không tự thêm Xem (quyền phụ thuộc bị vô hiệu hoá khi tính quyền hiệu lực)")
     void manageImpliesView_submitDoesNot() {
         var c = fixture.standardCompany();
         long r1 = api.post(c.adminToken, "/api/v1/roles", Map.of("name", "Dựng mẫu", "description", "t",
@@ -402,7 +402,7 @@ class WorkflowTest extends IntegrationTest {
         long r2 = api.post(c.adminToken, "/api/v1/roles", Map.of("name", "Chỉ gửi", "description", "t",
             "permissions", List.of("WORKFLOW_SUBMIT"), "roleViewAllCompany", true)).expectOk().id();
         assertThat(jdbc.queryForList("SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?", String.class, r1))
-            .contains("WORKFLOW_VIEW", "WORKFLOW_MANAGE");
+            .containsExactlyInAnyOrder("WORKFLOW_SUBMIT", "WORKFLOW_MANAGE");
         assertThat(jdbc.queryForList("SELECT p.code FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?", String.class, r2))
             .containsExactly("WORKFLOW_SUBMIT");
     }

@@ -222,9 +222,20 @@ public final class CompanyFeatures {
         return FeatureModules.all().stream().flatMap(m -> m.defaultSelfOnlyViewPermissions().stream()).collect(Collectors.toUnmodifiableSet());
     }
 
-    /** Quyền miễn "phải có quyền Xem của nhóm". */
-    public static Set<String> noViewRequiredPermissions() {
-        return FeatureModules.all().stream().flatMap(m -> m.noViewRequiredPermissions().stream()).collect(Collectors.toUnmodifiableSet());
+    /**
+     * Bỏ quyền phụ thuộc mà quyền cha ({@code permissions.required_rule}) không có trong tập, lặp tới khi ổn định (cha của cha cũng tính).
+     * {@code requiredRules}: mã quyền → mã quyền cha (null = không phụ thuộc).
+     */
+    public static Set<String> dropUnmetDependencies(Set<String> codes, java.util.Map<String, String> requiredRules) {
+        Set<String> result = new java.util.HashSet<>(codes);
+        boolean changed = true;
+        while (changed) {
+            changed = result.removeIf(c -> {
+                String parent = requiredRules.get(c);
+                return parent != null && !result.contains(parent);
+            });
+        }
+        return result;
     }
 
     /** Mã loại thông báo có công tắc (gộp mọi module, giữ thứ tự, bỏ trùng). */
