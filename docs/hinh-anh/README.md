@@ -338,3 +338,9 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-22 | khoang-cach-giao-dien | Nhân viên + Bảng lương | phone 390×844 | Khoảng cách thanh công cụ / ô tìm kiếm (desktop + điện thoại) | [s_emp_390x844.webp](2026-11-22-khoang-cach-giao-dien/s_emp_390x844.webp) |
 | 2026-11-22 | khoang-cach-giao-dien | Nhân viên + Bảng lương | desktop 1280×800 | Khoảng cách thanh công cụ / ô tìm kiếm (desktop + điện thoại) | [s_pay_1280x800.webp](2026-11-22-khoang-cach-giao-dien/s_pay_1280x800.webp) |
 | 2026-11-22 | khoang-cach-giao-dien | Nhân viên + Bảng lương | phone 390×844 | Khoảng cách thanh công cụ / ô tìm kiếm (desktop + điện thoại) | [s_pay_390x844.webp](2026-11-22-khoang-cach-giao-dien/s_pay_390x844.webp) |
+| 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | desktop 1280×800 | Nút và hộp thoại Gán lại lượt chấm cũ (desktop) | [d1.webp](2026-11-22-dia-diem-gan-lai-luot-cham/d1.webp) |
+| 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | desktop 1280×800 | Nút và hộp thoại Gán lại lượt chấm cũ (desktop) | [d2.webp](2026-11-22-dia-diem-gan-lai-luot-cham/d2.webp) |
+| 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | desktop 1280×800 | Nút và hộp thoại Gán lại lượt chấm cũ (desktop) | [d3.webp](2026-11-22-dia-diem-gan-lai-luot-cham/d3.webp) |
+| 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | phone 390×844 | Gán lại lượt chấm cũ (điện thoại) | [m1.webp](2026-11-22-dia-diem-gan-lai-luot-cham/m1.webp) |
+| 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | phone 390×844 | Gán lại lượt chấm cũ (điện thoại) | [m2.webp](2026-11-22-dia-diem-gan-lai-luot-cham/m2.webp) |
+| 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | phone 390×844 | Gán lại lượt chấm cũ (điện thoại) | [m3.webp](2026-11-22-dia-diem-gan-lai-luot-cham/m3.webp) |

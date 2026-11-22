@@ -514,4 +514,38 @@ class WorkLocationTest extends IntegrationTest {
         assertThat(api.post(t8, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7770, "longitude", 106.7010)).status()).isEqualTo(201);
         assertThat(historyOf(t8).path("checkInSavedLocationName").isNull()).isTrue();
     }
+
+    @Test
+    void backfillSavedLocationForOldPunches() {
+        var c = company(true);
+        LocalDate day = LocalDate.of(2026, 11, 9);
+        api.post(c.adminToken, "/api/v1/shifts/assignments", assignBody(c, 6, "HC", day, null)).expectOk();
+        clock.set(day.atTime(8, 5));
+        String t6 = c.tokenOf(c.emp(6));
+        // chấm khi chưa có địa điểm nào → chưa đánh dấu
+        assertThat(api.post(t6, "/api/v1/attendances/self/check-in", Map.of("latitude", 10.7770, "longitude", 106.7010)).status()).isEqualTo(201);
+        clock.set(day.atTime(17, 2));
+        assertThat(api.post(t6, "/api/v1/attendances/self/check-out", Map.of("latitude", 10.8500, "longitude", 106.7500)).status()).isEqualTo(200);
+
+        createWithCoords(c, "HQ", "Trụ sở", 10.7769, 106.7009, 150);
+        assertThat(historyOf(t6).path("checkInSavedLocationName").isNull()).isTrue();
+
+        // khoảng ngày quá dài / sai thứ tự → 400
+        assertThat(api.post(c.adminToken, "/api/v1/work-locations/backfill", Map.of("from", "2026-01-01", "to", "2026-11-09")).raw())
+            .contains("error.work_location.backfill_range_invalid");
+        assertThat(api.post(c.adminToken, "/api/v1/work-locations/backfill", Map.of("from", "2026-11-10", "to", "2026-11-09")).status()).isEqualTo(400);
+
+        var res = api.post(c.adminToken, "/api/v1/work-locations/backfill", Map.of("from", "2026-11-01", "to", "2026-11-30"));
+        res.expectOk();
+        assertThat(res.body().path("checkIn").asInt()).isEqualTo(1);
+        assertThat(res.body().path("checkOut").asInt()).isEqualTo(0);   // lượt ra nằm ngoài mọi vòng
+        assertThat(historyOf(t6).path("checkInSavedLocationCode").asText()).isEqualTo("HQ");
+
+        // chạy lại: không ghi đè, không còn gì để bù
+        var again = api.post(c.adminToken, "/api/v1/work-locations/backfill", Map.of("from", "2026-11-01", "to", "2026-11-30"));
+        assertThat(again.body().path("checkIn").asInt()).isEqualTo(0);
+
+        // thiếu quyền quản lý địa điểm → 403
+        assertThat(api.post(t6, "/api/v1/work-locations/backfill", Map.of("from", "2026-11-01", "to", "2026-11-30")).status()).isEqualTo(403);
+    }
 }

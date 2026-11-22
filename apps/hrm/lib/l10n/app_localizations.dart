@@ -11866,6 +11866,30 @@ abstract class AppLocalizations {
   /// **'Thêm địa điểm'**
   String get workLocationCreate;
 
+  /// No description provided for @workLocationBackfill.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại lượt chấm cũ'**
+  String get workLocationBackfill;
+
+  /// No description provided for @workLocationBackfillTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại lượt chấm cũ'**
+  String get workLocationBackfillTitle;
+
+  /// No description provided for @workLocationBackfillAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại'**
+  String get workLocationBackfillAction;
+
+  /// No description provided for @workLocationBackfillDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gán địa điểm cho {count} lượt chấm'**
+  String workLocationBackfillDone(int count);
+
   /// No description provided for @workLocationEdit.
   ///
   /// In vi, this message translates to:
@@ -12183,6 +12207,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xoá địa điểm làm việc'**
   String get auditActWorkLocationDelete;
+
+  /// No description provided for @auditActWorkLocationBackfill.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại địa điểm cho lượt chấm cũ'**
+  String get auditActWorkLocationBackfill;
 
   /// No description provided for @auditActShiftLocationSet.
   ///

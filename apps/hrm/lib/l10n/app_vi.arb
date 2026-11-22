@@ -3182,6 +3182,17 @@
   "workLocationLabel": "Địa điểm làm việc",
   "workLocationNone": "Không gắn địa điểm",
   "workLocationCreate": "Thêm địa điểm",
+  "workLocationBackfill": "Gán lại lượt chấm cũ",
+  "workLocationBackfillTitle": "Gán lại lượt chấm cũ",
+  "workLocationBackfillAction": "Gán lại",
+  "workLocationBackfillDone": "Đã gán địa điểm cho {count} lượt chấm",
+  "@workLocationBackfillDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workLocationEdit": "Sửa địa điểm",
   "workLocationCode": "Mã địa điểm *",
   "workLocationCodeInvalid": "Chỉ gồm chữ, số, _ . - (tối đa 20 ký tự)",
@@ -3235,6 +3246,7 @@
   "auditActWorkLocationCreate": "Tạo địa điểm làm việc",
   "auditActWorkLocationUpdate": "Sửa địa điểm làm việc",
   "auditActWorkLocationDelete": "Xoá địa điểm làm việc",
+  "auditActWorkLocationBackfill": "Gán lại địa điểm cho lượt chấm cũ",
   "auditActShiftLocationSet": "Gán địa điểm cho ca",
   "auditActShiftLocationBulkSet": "Gán địa điểm hàng loạt",
   "workLocationCheckInZone": "Vùng chấm công: {name} · bán kính {radius} m",

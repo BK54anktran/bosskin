@@ -6413,6 +6413,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workLocationCreate => 'Thêm địa điểm';
 
   @override
+  String get workLocationBackfill => 'Gán lại lượt chấm cũ';
+
+  @override
+  String get workLocationBackfillTitle => 'Gán lại lượt chấm cũ';
+
+  @override
+  String get workLocationBackfillAction => 'Gán lại';
+
+  @override
+  String workLocationBackfillDone(int count) {
+    return 'Đã gán địa điểm cho $count lượt chấm';
+  }
+
+  @override
   String get workLocationEdit => 'Sửa địa điểm';
 
   @override
@@ -6590,6 +6604,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActWorkLocationDelete => 'Xoá địa điểm làm việc';
+
+  @override
+  String get auditActWorkLocationBackfill =>
+      'Gán lại địa điểm cho lượt chấm cũ';
 
   @override
   String get auditActShiftLocationSet => 'Gán địa điểm cho ca';
