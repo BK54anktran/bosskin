@@ -648,6 +648,7 @@ XxxSetting  // sub-object response (AttendanceSetting)
 ## Test (backend)
 
 - Chạy: `cd backend && mvn verify` — cần Docker (Testcontainers dựng MySQL 8 thật, chạy toàn bộ migration).
+- Test tích hợp xếp theo nhóm tính năng: `backend/hrm/src/test/java/com/bosskin/it/<nhóm>/` (package `com.bosskin.it.<nhóm>`; nhóm trùng tên nhóm ở `service/` + `account`, `company`, `excel`, `notification`, `trial`, `platform` cho kiểm tra xuyên suốt / hạ tầng; `knownbugs/` giữ riêng). Test mới đặt đúng nhóm, không đặt thẳng ở `it/`.
 - Integration test kế thừa `support/IntegrationTest`; dữ liệu mẫu lấy từ `Fixture`:
   - `fixture.standardCompany()` — 3 phòng ban, 10 NV, ca HC/DEM/SANG/CHIEU, vai trò Nhân viên/Quản lý chấm công/Kế toán, phép PN/KL, bậc lương NGAY300.
   - `fixture.newCompany()` — công ty trống chỉ có admin.
