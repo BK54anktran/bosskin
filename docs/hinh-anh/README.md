@@ -340,3 +340,6 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | phone 390×844 | Gán lại lượt chấm cũ (điện thoại) | [m1.webp](2026-11-22-dia-diem-gan-lai-luot-cham/m1.webp) |
 | 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | phone 390×844 | Gán lại lượt chấm cũ (điện thoại) | [m2.webp](2026-11-22-dia-diem-gan-lai-luot-cham/m2.webp) |
 | 2026-11-22 | dia-diem-gan-lai-luot-cham | Địa điểm làm việc | phone 390×844 | Gán lại lượt chấm cũ (điện thoại) | [m3.webp](2026-11-22-dia-diem-gan-lai-luot-cham/m3.webp) |
+| 2026-11-22 | phan-quyen-phu-thuoc | Phân quyền | desktop 1280×800 | Bỏ tick quyền cha: quyền con mờ, giữ tick (desktop) | [dk_b.webp](2026-11-22-phan-quyen-phu-thuoc/dk_b.webp) |
+| 2026-11-22 | phan-quyen-phu-thuoc | Phân quyền | desktop 1280×800 | Mở lại sau khi lưu: quyền cha không bị thêm lại (desktop) | [dk_c.webp](2026-11-22-phan-quyen-phu-thuoc/dk_c.webp) |
+| 2026-11-22 | phan-quyen-phu-thuoc | Phân quyền | phone 390×844 | Quyền con mờ khi thiếu quyền cha (điện thoại) | [ph.webp](2026-11-22-phan-quyen-phu-thuoc/ph.webp) |

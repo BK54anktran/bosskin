@@ -16,7 +16,7 @@ Create extra roles for managers, HR and accounting.
 
 1. Click **Add role** and enter the **Name** and **Description**.
 2. **Department**: *All* = the whole company, or pick a department to limit the data scope.
-3. Tick the **permissions**, grouped by module. Each permission has a description of the buttons / screens it opens. The *View* permission is a prerequisite for the other permissions in the module.
+3. Tick the **permissions**, grouped by module. Each permission has a description of the buttons / screens it opens. The *View* permission is a prerequisite for the other permissions in the module: clearing a permission greys out (disables) the permissions that depend on it while keeping their ticks; tick the parent again to use them again.
 4. You can set a separate scope for each permission (only me, my department, my department and below, or pick departments) → **Save**.
 
 ![Create a role](img:role-new)

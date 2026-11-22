@@ -18,7 +18,7 @@ Tạo thêm vai trò cho quản lý, nhân sự, kế toán.
 
 1. Bấm **Thêm vai trò**, nhập **Tên** và **Mô tả**.
 2. **Phòng ban**: *Tất cả* = cả công ty, hoặc chọn phòng để giới hạn phạm vi dữ liệu.
-3. Tích các **quyền**, nhóm theo module. Mỗi quyền có mô tả nó mở nút / màn nào. Quyền *Xem* là điều kiện của các quyền khác trong module.
+3. Tích các **quyền**, nhóm theo module. Mỗi quyền có mô tả nó mở nút / màn nào. Quyền *Xem* là điều kiện của các quyền khác trong module: bỏ tick một quyền thì các quyền phụ thuộc vào nó bị mờ (vô hiệu hoá, vẫn giữ tick); tick lại quyền cha là dùng lại được.
 4. Có thể đặt phạm vi riêng cho từng quyền (chỉ bản thân, phòng tôi, phòng tôi và cấp dưới, hoặc chọn phòng) → **Lưu**.
 
 ![Tạo vai trò](img:role-new)
