@@ -79,7 +79,7 @@ mở menu **Thông báo** (nhóm *Của tôi*) để xem toàn bộ, đánh dấ
   Thêm **Nhân viên quên check-out**: báo khi nhân viên đã check-in nhưng quá giờ kết thúc ca mà vẫn chưa check-out (chọn số phút ở ô **Báo sau khi quá giờ kết thúc ca (phút)**, 5–120, mặc định 15; mỗi ca báo một lần; không báo cho ca linh hoạt).
   Bật / tắt rồi bấm **Lưu**.
 - **Bấm vào một thông báo** trong hộp thư (hoặc thông báo hiện trên điện thoại / trình duyệt) sẽ mở thẳng màn hình liên quan: đơn nghỉ → Nghỉ phép, phiếu lương → Phiếu lương của tôi, hợp đồng sắp hết hạn → Hợp đồng, báo chấm công của nhân viên → Chấm công, đúng ngày và mở sẵn chi tiết lượt vào / ra. Thông báo cũ (trước khi có tính năng này) chỉ được đánh dấu đã đọc.
-- **Đăng ký thiết bị này**: bấm để máy đang dùng nhận thông báo đẩy (lần đầu trình duyệt / điện thoại hỏi quyền thông báo — chọn **Cho phép**). Một tài khoản đăng ký được nhiều thiết bị, mỗi thiết bị bấm một lần. Không đăng ký được thì kiểm tra quyền thông báo
+- **Đăng ký thiết bị này**: bấm để máy đang dùng nhận thông báo đẩy (lần đầu trình duyệt / điện thoại hỏi quyền thông báo — chọn **Cho phép**). Một tài khoản đăng ký được nhiều thiết bị, mỗi thiết bị bấm một lần. Dòng phía trên cho biết thiết bị đang dùng đã đăng ký chưa (xanh: đang nhận thông báo; cam: chưa đăng ký hoặc chưa cấp quyền); đã đăng ký thì nút chuyển thành "Đã đăng ký thiết bị này". Đăng xuất ở máy nào thì máy đó ngừng nhận. Không đăng ký được thì kiểm tra quyền thông báo
   của ứng dụng trong cài đặt điện thoại.
 - Bản web cũng nhận được thông báo: lần đầu bấm **Lưu** hoặc **Đăng ký thiết bị này**, trình duyệt hỏi quyền — chọn **Cho phép**.
   Trên iPhone phải thêm BossKin ra màn hình chính rồi mở từ biểu tượng đó mới nhận được.
