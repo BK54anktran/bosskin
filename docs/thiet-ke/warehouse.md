@@ -154,6 +154,14 @@ Tên lớp không được trùng lớp của `core` (đã có `Company`, `Depar
 
 Kho chạy thành **backend riêng trên server riêng** (project Vibe Host riêng), nhưng **cùng trỏ vào MỘT database** của hệ thống. Code lõi dùng lại như thư viện (không copy). Đây thay quyết định "một jar" của 07/11 cho riêng Kho; app Nhân sự giữ nguyên.
 
+**Mô hình (chủ dự án chốt 23/11/2026): `hrm` và `warehouse` là hai module độc lập, phần chung là `core`.**
+```
+        core   (tài khoản, công ty, vai trò, quyền, phiên, Excel chung, tệp, thông báo, in phiếu…)
+       ↗    ↖
+    hrm      warehouse        (mỗi module một backend, một jar, một app web; không biết nhau)
+```
+Phụ thuộc chỉ đi một chiều: `hrm → core`, `warehouse → core`; **không** `hrm ↔ warehouse`. Hai chỗ repo hôm nay CHƯA đạt mô hình này, ghi ở việc 1 và 2 bên dưới.
+
 - **Jar:** `backend/warehouse` **tự chạy được như `backend/hrm`** (chủ dự án chốt 23/11/2026): có `WarehouseApplication` (main class, quét `com.bosskin.*`), `application.yml` / `application-prod.yml`, migration, chuỗi và tài nguyên riêng ngay trong module, và đóng gói (`spring-boot-maven-plugin` repackage) thành `bosskin-warehouse.jar` phụ thuộc `core`. Không thêm module lắp ráp riêng. `backend/app` bỏ phụ thuộc `warehouse` (jar nhân sự không còn mã Kho). Nâng bản lõi thì dựng lại cả hai jar.
 - **Chung giữa các backend:** bảng `users`, `companies`, vai trò, quyền, phiên (tài khoản / công ty / phân quyền dùng chung); khoá ký JWT (token đăng nhập ở backend nào cũng dùng được ở backend kia), thông tin DB, S3, mail. Quyền `WAREHOUSE_*` nằm trong bảng `permissions` chung.
 - **Riêng:** bảng `wh_*` và migration của chúng; chuỗi, Excel, in phiếu của Kho; việc nền của Kho.
