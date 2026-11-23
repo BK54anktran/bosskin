@@ -63,6 +63,7 @@ Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công
 | `WAREHOUSE_EDIT` | lập / sửa / xoá phiếu **nháp** | `WAREHOUSE_VIEW` |
 | `WAREHOUSE_POST` | ghi sổ, huỷ phiếu (phiếu đảo) | `WAREHOUSE_VIEW` |
 | `WAREHOUSE_MANAGE` | danh mục hàng + BOM + kho, gán người ↔ kho | `WAREHOUSE_VIEW` |
+| `WAREHOUSE_COST_VIEW` | xem giá vốn và trị giá (tồn, sổ kho, phiếu) | `WAREHOUSE_VIEW` |
 | `WAREHOUSE_ALL_WAREHOUSES` | thấy và thao tác mọi kho (không cần gán) | `WAREHOUSE_VIEW` |
 
 Mặc định cấp cho vai trò Admin (migration chèn quyền như V68). Không cấp cho vai trò "Nhân viên". Người lập phiếu **được** tự ghi sổ nếu có cả `EDIT` và `POST` (muốn tách người thì không cấp `POST` cho người lập); cài đặt bắt buộc người khác ghi sổ là đợt 2.
@@ -80,7 +81,7 @@ Tính năng công ty (`FeatureModule` id `WAREHOUSE`, `defaultEnabled=false`): `
 - `GET|POST /warehouses` (`?typeId&keyword&active`), `PUT /warehouses/{id}`, `PATCH /warehouses/{id}/active`.
 - `GET|POST /warehouse-types`, `PUT /warehouse-types/{id}`, `PATCH /warehouse-types/{id}/active` (cần `WAREHOUSE_MANAGE`).
 - `GET /documents?type=RECEIPT|ISSUE|TRANSFER|COUNT&status&warehouseId&from&to&keyword&page&size`, `POST /documents` (nháp), `GET|PUT|DELETE /documents/{id}` (chỉ nháp), `GET /documents/{id}/pdf-link` (chỉ phiếu đã ghi sổ), `POST /documents/{id}/post`, `POST /documents/{id}/cancel`.
-- `GET /stock?warehouseId&itemId&keyword&belowMin=true&page&size` — tồn hiện tại + giá vốn + trị giá.
+- `GET /stock?warehouseId&itemId&keyword&kind&group&belowMin=true&negative=true&groupBy=warehouse|item&page&size` — tồn hiện tại. Mỗi dòng luôn có mã, tên, đơn vị, kho, số lượng; các trường mở rộng (`avgCost`, `value`, `minStock`, `status` = OK | BELOW_MIN | NEGATIVE, `group`, `kind`) trả về đủ nhưng **`avgCost` / `value` chỉ có khi người gọi có `WAREHOUSE_COST_VIEW`** (không có thì bỏ trường, không trả 0). `groupBy=item` gộp tồn mọi kho trong phạm vi người xem (số lượng cộng, trị giá cộng, giá vốn = trị giá ÷ số lượng).
 - `GET /stock/ledger?itemId&warehouseId&from&to` — thẻ kho (đầu kỳ, từng phát sinh, cuối kỳ).
 - `GET /stock/usage?warehouseId&itemId&from&to&groupBy=day|month|quarter|year` — mức dùng thực tế theo kỳ (số đếm đầu / cuối, nhập thêm, dùng thực tế, đã ghi nhận, chưa ghi nhận); `GET /stock/count-warnings?warehouseId&from&to` — danh sách cảnh báo.
 - `GET /items/export`, `POST /items/preview-import`, `/items/import` (luồng xem trước bắt buộc, như mọi Excel khác).
@@ -94,7 +95,7 @@ Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_util
 2. **Hàng hoá**: hai tab Sản phẩm / Vật tư (cùng bảng, lọc `kind`), bảng + tìm kiếm + hộp thêm / sửa, ngừng dùng; hộp hàng có phần **Mã khác** (bảng dòng: loại, mã, nhà cung cấp, ghi chú); hộp sản phẩm có phần **Định mức vật tư** (bảng dòng vật tư + số lượng).
 3. **Kho**: danh sách (cột loại, lọc theo loại) + hộp thêm / sửa (mã, tên, địa chỉ, loại, ghi chú) + chọn người được gán kho; mục quản lý **Loại kho** (thêm / sửa / ngừng dùng) mở từ chính màn này.
 4. **Phiếu** (có nút **In phiếu** khi đã ghi sổ — dựng bằng khung `PrintPage`, giấy công ty không logo BossKin, chân trang `print.poweredBy`, không chứa ngày giờ in, PDF qua `.../pdf-link` + `PrintCacheService`, kiểm quyền và phạm vi kho TRƯỚC khi xin link): bảng lọc theo loại / trạng thái / kho / ngày; hộp lập phiếu theo loại (nhập / xuất / chuyển / tồn; ở phiếu xuất, dòng sản phẩm có BOM hiện thêm danh sách vật tư sẽ bị trừ để người lập xem trước) với bảng dòng hàng; nút Ghi sổ, Huỷ.
-5. **Tồn kho**: kho × hàng, lọc dưới mức tối thiểu và lọc đang âm (số âm tô màu cảnh báo), bấm vào mở **thẻ kho**.
+5. **Tồn kho** (chốt 23/11/2026): mặc định 5 cột **mã, tên, đơn vị, kho, số lượng**, mỗi dòng kho × hàng, có nút chuyển sang xem **gộp theo hàng** (dòng tổng mọi kho trong phạm vi người xem). Cột thêm bật bằng **bộ chọn cột** (giá vốn, trị giá, mức tối thiểu + tình trạng, nhóm hàng, loại hàng; lựa chọn lưu theo từng máy, không lưu ở backend) hoặc xem trong **chi tiết** khi bấm vào dòng (chi tiết cũng mở **thẻ kho**). Giá vốn và trị giá chỉ hiện cho người có `WAREHOUSE_COST_VIEW`. Lọc: dưới mức tối thiểu, đang âm, loại, nhóm; số âm tô màu cảnh báo.
 6. **Mức dùng thực tế** (trong màn Tồn kho hoặc tab riêng): chọn kho + khoảng ngày + nhóm theo ngày / tháng / quý / năm; bảng số đếm đầu, nhập thêm, dùng thực tế, đã ghi nhận, chưa ghi nhận; dòng cảnh báo tô trạng thái bằng `StatusBadge`. Hộp lập phiếu loại "Phiếu tồn" chỉ có cột hàng + số đếm (hiện sẵn tồn sổ sách để đối chiếu).
 Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`, `StatusBadge`, `EmptyState`, `EditableRowsGrid`…), l10n trong gói lõi (chuỗi kho thêm vào đó hoặc `.arb` riêng của app — chốt lúc làm). Ảnh minh hoạ gửi chủ dự án duyệt TRƯỚC khi commit (quy tắc 7), cả 1280×800 và 390×844.
 
