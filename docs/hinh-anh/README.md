@@ -350,3 +350,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-23 | thong-bao-hanh-dong | Chấm công | desktop 1280×800 | Bấm thông báo check-out → mở sẵn chi tiết lượt chấm (desktop) | [co_detail_d.webp](2026-11-23-thong-bao-hanh-dong/co_detail_d.webp) |
 | 2026-11-23 | thong-bao-hanh-dong | Chấm công | phone 390×844 | Bấm thông báo check-out → mở sẵn chi tiết lượt chấm (điện thoại) | [co_detail_m.webp](2026-11-23-thong-bao-hanh-dong/co_detail_m.webp) |
 | 2026-11-23 | thong-bao-hanh-dong | Nghỉ phép | desktop 1280×800 | Bấm thông báo đơn nghỉ đã duyệt → mở màn Nghỉ phép (desktop) | [rc_leave.webp](2026-11-23-thong-bao-hanh-dong/rc_leave.webp) |
+| 2026-11-23 | thong-bao-nhieu-thiet-bi | Thông báo → Cài đặt | desktop 1280×800 | Chữ mới: thông báo đẩy tới mọi máy đã bật (desktop) | [dv_d.webp](2026-11-23-thong-bao-nhieu-thiet-bi/dv_d.webp) |
+| 2026-11-23 | thong-bao-nhieu-thiet-bi | Thông báo → Cài đặt | phone 390×844 | Chữ mới: thông báo đẩy tới mọi máy đã bật (điện thoại) | [dv_m.webp](2026-11-23-thong-bao-nhieu-thiet-bi/dv_m.webp) |
