@@ -27,6 +27,11 @@
       <artifactId>bosskin-warehouse-contract</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <optional>true</optional>
+    </dependency>
     <!-- Integration test của Kho chạy trên nền của nhân sự (Spring context đầy đủ + MySQL Testcontainers + Fixture): hrm chỉ ở phạm vi test -->
     <dependency>
       <groupId>com.bosskin</groupId>
