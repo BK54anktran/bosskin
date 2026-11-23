@@ -37,6 +37,8 @@ Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công
 - `wh_stock_balances`: `company_id, warehouse_id, item_id, quantity decimal(18,3), avg_cost decimal(18,4), updated_at`; khoá chính `(warehouse_id, item_id)`. Chỉ là bộ nhớ đệm của sổ, dựng lại được từ `wh_stock_movements`.
 - `wh_stock_movements` (sổ kho, **chỉ thêm, không sửa / xoá**): `id, company_id, warehouse_id, item_id, document_id, line_id, quantity_delta decimal(18,3), unit_cost decimal(18,4), balance_after decimal(18,3), moved_at, created_by`. Đây là nguồn sự thật; mọi báo cáo và phiếu đảo dựa vào đây.
 
+**Ngày phiếu (chốt 23/11/2026):** `doc_date` chọn được, mặc định hôm nay theo múi giờ công ty (`CompanyZone`), **không được là ngày tương lai** (`error.warehouse.doc_date_future`). Cho lùi ngày để nhập bù chứng từ giấy. Tồn và giá vốn luôn tính theo **thứ tự ghi sổ**, không tính lại quá khứ; `wh_stock_movements.moved_at` là thời điểm ghi sổ, `doc_date` chỉ là ngày chứng từ dùng để lọc / báo cáo. `reason` là **chữ tự do** ở mọi loại phiếu (chưa phân loại lý do). Đợt 1 **chưa đính kèm tệp** vào phiếu.
+
 **Ghi sổ** (`POST /documents/{id}/post`) chạy trong MỘT giao dịch: khoá dòng `wh_stock_balances` theo thứ tự `(kho, hàng)` tăng dần (tránh khoá chéo), kiểm tồn đủ (trừ khi kho cho `allow_negative`, lỗi `error.warehouse.insufficient_stock|mã hàng|còn|cần`), ghi `wh_stock_movements`, cập nhật tồn + giá vốn, đổi trạng thái → POSTED. Hai người ghi sổ cùng lúc không làm tồn âm nhờ khoá dòng. Phiếu đã POSTED / CANCELLED không sửa được; **huỷ = tạo phiếu đảo** (loại giống phiếu gốc, số lượng ngược, `reverses_id`), phiếu gốc chuyển CANCELLED. Phiếu đảo cũng bị kiểm tồn như phiếu thường.
 
 **Phiếu sản xuất ghi sổ:** xuất từng vật tư khỏi `warehouse_id` theo giá vốn hiện tại (kiểm tồn như phiếu xuất), nhập `product_qty` thành phẩm vào kho nhận với giá vốn = tổng giá trị vật tư xuất ÷ `product_qty` (chưa tính nhân công / chi phí chung), rồi cập nhật bình quân của thành phẩm. Phiếu đảo trả vật tư và trừ thành phẩm; thành phẩm đã bán / xuất hết thì đảo bị chặn bởi kiểm tồn.
@@ -67,12 +69,12 @@ Tính năng công ty (`FeatureModule` id `WAREHOUSE`, `defaultEnabled=false`): `
 - `GET|PUT /warehouses/{id}/members` — người được gán vào kho (cần `WAREHOUSE_MANAGE`).
 - `GET|POST /warehouses` (`?typeId&keyword&active`), `PUT /warehouses/{id}`, `PATCH /warehouses/{id}/active`.
 - `GET|POST /warehouse-types`, `PUT /warehouse-types/{id}`, `PATCH /warehouse-types/{id}/active` (cần `WAREHOUSE_MANAGE`).
-- `GET /documents?type=RECEIPT|ISSUE|TRANSFER|ADJUST|PRODUCE&status&warehouseId&from&to&keyword&page&size`, `POST /documents` (nháp), `GET|PUT|DELETE /documents/{id}` (chỉ nháp), `POST /documents/{id}/post`, `POST /documents/{id}/cancel`.
+- `GET /documents?type=RECEIPT|ISSUE|TRANSFER|ADJUST|PRODUCE&status&warehouseId&from&to&keyword&page&size`, `POST /documents` (nháp), `GET|PUT|DELETE /documents/{id}` (chỉ nháp), `GET /documents/{id}/pdf-link` (chỉ phiếu đã ghi sổ), `POST /documents/{id}/post`, `POST /documents/{id}/cancel`.
 - `GET /stock?warehouseId&itemId&keyword&belowMin=true&page&size` — tồn hiện tại + giá vốn + trị giá.
 - `GET /stock/ledger?itemId&warehouseId&from&to` — thẻ kho (đầu kỳ, từng phát sinh, cuối kỳ).
 - `GET /items/export`, `POST /items/preview-import`, `/items/import` (luồng xem trước bắt buộc, như mọi Excel khác).
 
-Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_utils.dart`): `item_code_exists|mã`, `item_in_use`, `doc_not_draft`, `doc_empty`, `item_code_exists|mã`, `code_alias_exists|mã`, `supplier_required|mã`, `bom_empty|mã SP`, `bom_not_product`, `bom_component_not_item`, `bom_duplicate|mã vật tư`, `warehouse_forbidden|mã kho`, `warehouse_code_exists|mã`, `warehouse_type_code_exists|mã`, `warehouse_type_in_use`, `insufficient_stock|…`, `same_warehouse`, `warehouse_in_use`, `cost_required|mã hàng`. Nhật ký: `WH_ITEM_*`, `WH_BOM_UPDATE`, `WH_CODES_UPDATE`, `WH_WAREHOUSE_*`, `WH_WAREHOUSE_TYPE_*`, `WH_MEMBER_UPDATE`, `WH_DOC_CREATE|UPDATE|DELETE|POST|CANCEL` (kèm nhãn ở màn nhật ký + l10n).
+Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_utils.dart`): `item_code_exists|mã`, `item_in_use`, `doc_not_draft`, `doc_empty`, `doc_date_future`, `doc_not_posted`, `item_code_exists|mã`, `code_alias_exists|mã`, `supplier_required|mã`, `bom_empty|mã SP`, `bom_not_product`, `bom_component_not_item`, `bom_duplicate|mã vật tư`, `warehouse_forbidden|mã kho`, `warehouse_code_exists|mã`, `warehouse_type_code_exists|mã`, `warehouse_type_in_use`, `insufficient_stock|…`, `same_warehouse`, `warehouse_in_use`, `cost_required|mã hàng`. Nhật ký: `WH_ITEM_*`, `WH_BOM_UPDATE`, `WH_CODES_UPDATE`, `WH_WAREHOUSE_*`, `WH_WAREHOUSE_TYPE_*`, `WH_MEMBER_UPDATE`, `WH_DOC_CREATE|UPDATE|DELETE|POST|CANCEL|PRINT` (kèm nhãn ở màn nhật ký + l10n).
 
 ## 5. Giao diện (app web `apps/warehouse`)
 
@@ -80,7 +82,7 @@ Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_util
 1. **Tổng quan**: số mặt hàng, số kho, phiếu nháp chờ ghi sổ, danh sách hàng dưới mức tối thiểu (trong phạm vi kho của người xem).
 2. **Hàng hoá**: hai tab Sản phẩm / Vật tư (cùng bảng, lọc `kind`), bảng + tìm kiếm + hộp thêm / sửa, ngừng dùng; hộp hàng có phần **Mã khác** (bảng dòng: loại, mã, nhà cung cấp, ghi chú); hộp sản phẩm có phần **Định mức vật tư** (bảng dòng vật tư + số lượng).
 3. **Kho**: danh sách (cột loại, lọc theo loại) + hộp thêm / sửa (mã, tên, địa chỉ, loại, ghi chú, cho phép tồn âm) + chọn người được gán kho; mục quản lý **Loại kho** (thêm / sửa / ngừng dùng) mở từ chính màn này.
-4. **Phiếu**: bảng lọc theo loại / trạng thái / kho / ngày; hộp lập phiếu theo loại (nhập / xuất / chuyển / điều chỉnh / sản xuất — phiếu sản xuất chọn sản phẩm + số lượng, bảng vật tư tự điền từ BOM) với bảng dòng hàng; nút Ghi sổ, Huỷ.
+4. **Phiếu** (có nút **In phiếu** khi đã ghi sổ — dựng bằng khung `PrintPage`, giấy công ty không logo BossKin, chân trang `print.poweredBy`, không chứa ngày giờ in, PDF qua `.../pdf-link` + `PrintCacheService`, kiểm quyền và phạm vi kho TRƯỚC khi xin link): bảng lọc theo loại / trạng thái / kho / ngày; hộp lập phiếu theo loại (nhập / xuất / chuyển / điều chỉnh / sản xuất — phiếu sản xuất chọn sản phẩm + số lượng, bảng vật tư tự điền từ BOM) với bảng dòng hàng; nút Ghi sổ, Huỷ.
 5. **Tồn kho**: kho × hàng, lọc dưới mức tối thiểu, bấm vào mở **thẻ kho**.
 Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`, `StatusBadge`, `EmptyState`, `EditableRowsGrid`…), l10n trong gói lõi (chuỗi kho thêm vào đó hoặc `.arb` riêng của app — chốt lúc làm). Ảnh minh hoạ gửi chủ dự án duyệt TRƯỚC khi commit (quy tắc 7), cả 1280×800 và 390×844.
 
@@ -129,5 +131,6 @@ Còn mở: danh mục hàng đặt ở lõi hay module kho (mục 7); giá vốn
 0. Tách `backend/app` + test-jar dùng chung (không đổi hành vi, kiểm bằng chạy thật như bước 1–2 của hệ sinh thái).
 1. Module `warehouse`: migration V107, entity / repository (hàng, kho, BOM, phiếu, tồn, sổ, gán kho), `StockMath` + test thuần.
 2. Dịch vụ + API (hàng, BOM, kho + gán người, phiếu gồm sản xuất, ghi sổ, tồn, sổ kho, lọc theo phạm vi kho) + `WarehouseFeatureModule` + quyền + nhật ký + test; chạy thật bằng API.
-3. Ảnh minh hoạ giao diện → chủ dự án duyệt → `apps/warehouse` + l10n + trợ giúp + ảnh tư liệu.
+3. In phiếu (`PrintPage` + `pdf-link`) cho phiếu đã ghi sổ.
+3b. Ảnh minh hoạ giao diện → chủ dự án duyệt → `apps/warehouse` + l10n + trợ giúp + ảnh tư liệu.
 4. Excel danh mục hàng / kho, tài liệu hệ thống sinh lại, CI workflow riêng cho app kho.
