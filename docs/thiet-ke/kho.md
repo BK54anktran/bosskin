@@ -105,13 +105,13 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 ## 6. Cấu trúc code
 
 - **Module Maven `backend/warehouse`** (phụ thuộc `bosskin-core`; `WarehouseFeatureModule` đã có, id `WAREHOUSE`, tính năng + đường dẫn + quyền; đăng ký ở `META-INF/services/com.bosskin.core.FeatureModule`). Không import `hrm`, `hrm` không import `warehouse`. **Tổ chức mã theo mẫu `backend/hrm`: xem mục 6b.**
-- **Bước 0 đã xong (07/11/2026):** `backend/app` chỉ lắp ráp, đóng gói MỘT jar `bosskin-1.0.0.jar` (phụ thuộc `core` + `hrm` + `warehouse`); `hrm` phát hành test-jar (`IntegrationTest`, `Fixture`, `Api`) để `warehouse` viết integration test (mẫu: `backend/warehouse/pom.xml`, `WarehouseModuleGateTest`). Module `warehouse` hiện chỉ có `WarehouseFeatureModule` (bản khung). Module khai báo `apiPrefixes()` / `permissionPrefixes()` để bị chặn khi công ty chưa bật; chuỗi riêng qua `messageBundles()` (`messages-warehouse`) và `excelBundles()`, khoá có tiền tố `warehouse.*`.
+- **Bước 0 đã xong (07/11/2026):** `backend/app` chỉ lắp ráp, hiện đóng gói MỘT jar `bosskin-1.0.0.jar` (phụ thuộc `core` + `hrm` + `warehouse`; **sẽ bỏ `warehouse` khỏi jar này khi Kho thành backend riêng, mục 6c**); `hrm` phát hành test-jar (`IntegrationTest`, `Fixture`, `Api`) để `warehouse` viết integration test (mẫu: `backend/warehouse/pom.xml`, `WarehouseModuleGateTest`). Module `warehouse` hiện chỉ có `WarehouseFeatureModule` (bản khung). Module khai báo `apiPrefixes()` / `permissionPrefixes()` để bị chặn khi công ty chưa bật; chuỗi riêng qua `messageBundles()` (`messages-warehouse`) và `excelBundles()`, khoá có tiền tố `warehouse.*`.
 - **Migration:** Flyway quét `classpath:db/migration` trên mọi jar nên `warehouse` mang `V107__warehouse_*.sql` của riêng nó; số phiên bản vẫn là MỘT dãy chung (kiểm bằng `tools/ci/check_migrations.py`; V107 là số kế tiếp trên cả `dev`, `release`, `main`). Migration nằm ở `backend/warehouse/src/main/resources/db/migration/`; `out-of-order` bật nên chọn từng commit giữa các nhánh vẫn khởi động được nếu migration chỉ THÊM. Hệ quả: triển khai thiếu jar `warehouse` sau khi DB đã chạy V107 sẽ lỗi "migration đã áp dụng nhưng không tìm thấy" → luôn triển khai mọi module cùng một jar. Sửa `tools/docs/gen_he_thong.py` quét thêm thư mục migration / controller của module mới, `check_features.py` đọc `WarehouseFeatureModule`.
 - **Frontend:** `apps/warehouse` (pubspec riêng, path dependency `../../packages/bosskin_core`), workflow CI riêng lọc `paths`, gói web + project Vibe Host + subdomain (đề xuất `warehouse.bosskin.io.vn`) tách ở giai đoạn 5.
 
 ## 6b. Mẫu tổ chức source và quy tắc áp dụng (lấy `hrm` làm mẫu, 23/11/2026)
 
-Kho đi theo đúng khuôn của `hrm`; khác biệt chỉ là tên nhóm và tiền tố để không đụng tên với `hrm` / `core` (cả ba jar chung gốc `com.bosskin.*`, Spring quét chung nên **trùng tên bean / entity là lỗi khởi động**).
+Kho đi theo đúng khuôn của `hrm`. Vì Kho chạy thành backend **riêng, jar riêng (`core` + `warehouse`, không có `hrm`)** nên không phải tránh trùng tên với `hrm` (xem mục 6c); chỉ cần không trùng tên lớp của `core` (kiểm bằng `git grep` lúc đặt tên lớp mới).
 
 **Backend `backend/warehouse/src/main/java/com/bosskin/`** (tầng trước, nhóm sau, như `hrm`):
 ```
@@ -121,16 +121,16 @@ core/                                      # hàm thuần dùng nội bộ modul
 controller/<nhóm>/  entity/<nhóm>/  dto/<nhóm>/  repository/<nhóm>/  service/<nhóm>/
 service/descriptor/                        # descriptor Excel chung, như hrm
 ```
-Nhóm của Kho (khác tên nhóm của `hrm` để không tách đôi một package giữa hai jar): `item` (hàng, mã phụ, BOM), `warehouse` (kho, loại kho, gán người ↔ kho), `voucher` (phiếu + dòng + bản chụp vật tư), `stock` (tồn, sổ kho, thẻ kho, mức dùng thực tế, tổng quan). Lớp mới đặt đúng nhóm ở **mọi tầng**; thực thể dùng chung nhiều nhóm nằm ở nhóm sở hữu nó; member dùng giữa package phải `public`.
+Nhóm của Kho: `item` (hàng, mã phụ, BOM), `warehouse` (kho, loại kho, gán người ↔ kho), `voucher` (phiếu + dòng + bản chụp vật tư), `stock` (tồn, sổ kho, thẻ kho, mức dùng thực tế, tổng quan). Lớp mới đặt đúng nhóm ở **mọi tầng**; thực thể dùng chung nhiều nhóm nằm ở nhóm sở hữu nó; member dùng giữa package phải `public`.
 
-**Đặt tên (theo quy tắc đặt tên Backend của dự án, thêm tiền tố `Wh`):**
+**Đặt tên (đúng quy tắc đặt tên Backend của dự án, như `hrm`, **không** tiền tố `Wh` ở lớp Java; tiền tố `wh_` chỉ ở tên bảng):**
 | Loại | Tên | Ví dụ |
 |---|---|---|
-| Entity | `Wh` + PascalCase, bảng `wh_*` | `WhItem` → `wh_items`, `WhDocument`, `WhStockMovement` |
-| DTO | `Wh…DTO`, lớp trong: `Response` / `Upsert` / `PatchRequest` | `WhItemDTO.Upsert` |
-| Service / Controller / Repository | `Wh…Service` / `Wh…Controller` / `Wh…Repository` | `WhVoucherPostingService` |
-| Descriptor Excel | `Wh…Descriptor` (`@Order` theo phụ thuộc) | `WhItemDescriptor` |
-Tiền tố `Wh` bắt buộc vì `hrm` đã có `DocumentService`, `Employee`…; bean và entity trùng tên giữa hai jar làm khởi động lỗi. Constant `UPPER_SNAKE_CASE`, cột `lower_snake_case`, khoá lỗi `error.warehouse.<lý do>`, nhật ký `WH_*`, quyền `WAREHOUSE_*`, tính năng `WH_*`, chuỗi `warehouse.*`.
+| Entity | PascalCase, bảng `wh_*` | `Item` → `wh_items`, `StockMovement` → `wh_stock_movements` |
+| DTO | `…DTO`, lớp trong: `Response` / `Upsert` / `PatchRequest` | `ItemDTO.Upsert` |
+| Service / Controller / Repository | `…Service` / `…Controller` / `…Repository` | `VoucherPostingService` |
+| Descriptor Excel | `…Descriptor` (`@Order` theo phụ thuộc) | `ItemDescriptor` |
+Tên lớp không được trùng lớp của `core` (đã có `Company`, `Department`, `Role`, `User`…): trùng thì đổi tên. Constant `UPPER_SNAKE_CASE`, cột `lower_snake_case`, khoá lỗi `error.warehouse.<lý do>`, nhật ký `WH_*`, quyền `WAREHOUSE_*`, tính năng `WH_*`, chuỗi `warehouse.*`.
 
 **Endpoint:** REST chuẩn của dự án (`GET list`, `GET {id}`, `POST`, `PUT`, `PATCH`, `DELETE`, hành động `POST {id}/post|cancel`), tất cả dưới `/api/v1/warehouse/**`. Controller chỉ kiểm quyền chức năng rồi gọi service; **lọc theo phạm vi kho và quyền nằm trong service**, không ở controller. Service quá ~900 dòng thì tách theo trách nhiệm (ghi sổ / đọc / Excel / in), lớp con gọi lớp gốc chứ không ngược lại; không tách phần nhập Excel bắt lỗi từng dòng sang bean khác nếu gọi hàm `@Transactional` của bean gốc.
 
@@ -148,9 +148,26 @@ Tiền tố `Wh` bắt buộc vì `hrm` đã có `DocumentService`, `Employee`�
 - CI chặn: `check_core_purity.py` (lõi không nhắc kho / nhân sự), `check_form_spacing.py`, `check_card_spacing.py`, `check_ui_rules.py`, `check_vi_literals.py`, `check_error_keys.py`, `check_features.py`, `check_migrations.py`, `check_db_defaults.py`.
 - Làm trên `warehouse-dev`; lên `dev` → `release` → `main` chọn từng commit (quy tắc 1b, 1c); chỉ web, không APK (quy tắc 9).
 
+## 6c. Triển khai: backend riêng, database chung (chủ dự án chốt 23/11/2026)
+
+Kho chạy thành **backend riêng trên server riêng** (project Vibe Host riêng), nhưng **cùng trỏ vào MỘT database** của hệ thống. Code lõi dùng lại như thư viện (không copy). Đây thay quyết định "một jar" của 07/11 cho riêng Kho; app Nhân sự giữ nguyên.
+
+- **Jar:** thêm module lắp ráp `backend/app-warehouse` (phụ thuộc `core` + `warehouse`, có `WarehouseApplication` + `application.yml` riêng) → `bosskin-warehouse.jar`. `backend/app` bỏ phụ thuộc `warehouse` (jar nhân sự không còn mã Kho). Nâng bản lõi thì dựng lại cả hai jar.
+- **Chung giữa các backend:** bảng `users`, `companies`, vai trò, quyền, phiên (tài khoản / công ty / phân quyền dùng chung); khoá ký JWT (token đăng nhập ở backend nào cũng dùng được ở backend kia), thông tin DB, S3, mail. Quyền `WAREHOUSE_*` nằm trong bảng `permissions` chung.
+- **Riêng:** bảng `wh_*` và migration của chúng; chuỗi, Excel, in phiếu của Kho; việc nền của Kho.
+
+**Việc phải làm trước khi viết nghiệp vụ Kho (bước 0b):**
+1. **Lõi chạy được khi không có `hrm`:** hiện `AccountDirectory`, `DepartmentMembers`, `DepartmentExtension` (và các điểm mở rộng khác) là bean bắt buộc do `hrm` cài. Thêm bản mặc định rỗng trong lõi (`@ConditionalOnMissingBean`), `hrm` ghi đè như cũ. Kiểm bằng khởi động `app-warehouse` thật.
+2. **Flyway:** migration lõi và nhân sự nằm trong jar `hrm` (một chuỗi `flyway_schema_history`), nên backend Kho **không được** chạy chuỗi đó. Kho dùng **bảng lịch sử riêng** (`flyway_schema_history_warehouse`, chỉ chạy migration `wh_*`), `baseline-on-migrate` cho DB đã có dữ liệu; backend `hrm` vẫn chạy chuỗi cũ và không thấy migration của Kho (không có trong jar của nó) nên không báo lỗi thiếu. Số `V{n}` của Kho vẫn lấy từ dãy chung (V107…) để `check_migrations.py` không đổi. **Thứ tự triển khai:** migration lõi / nhân sự chạy trước (backend `hrm` lên trước), sau đó mới tới backend Kho; migration lõi chỉ THÊM để backend Kho bản cũ không vỡ. `ddl-auto: validate` của Kho chỉ kiểm bảng nó map, không đụng bảng nhân sự.
+3. **Bật / tắt module Kho cho công ty:** màn công ty và màn system admin nằm ở backend `hrm`, nhưng `WarehouseFeatureModule` giờ không có trong jar đó nên không liệt kê được module `WAREHOUSE`. Tách một phần nhỏ **chỉ khai báo** (id module, tính năng, tiền tố quyền) thành artifact dùng chung `warehouse-contract` mà cả hai jar nạp; phần nghiệp vụ vẫn chỉ ở jar Kho. Hoặc lưu danh mục module trong lõi. Chọn khi làm bước 0b.
+4. **Việc nền / dọn dữ liệu:** các `@Scheduled` của lõi chạy ở cả hai backend; đã an toàn nhờ chiếm lượt (`JobClaimService`, `UPDATE … WHERE … IS NULL`). **Xoá dữ liệu công ty** (`CompanyPurgeService`) đọc đồ thị khoá ngoại của DB nên phải dọn được bảng `wh_*` kể cả khi chạy ở backend `hrm` (có `company_id` hoặc khoá ngoại tới bảng thuộc công ty): kiểm bằng test.
+5. **CI / triển khai:** workflow dựng jar Kho, Dockerfile + project Vibe Host + biến môi trường cho backend Kho, `apps/warehouse` trỏ `API_HOST` về backend Kho; sinh lại tài liệu hệ thống quét thêm `backend/warehouse` (đã có).
+
+**Hệ quả với module khác:** Bán hàng / Kế toán gọi Kho **qua HTTP** (backend Kho) hoặc đọc dữ liệu qua giao diện đã thoả thuận, không gọi trong cùng tiến trình nữa; xem mục 7.
+
 ## 7. Điểm nối với module khác (chưa làm đợt 1, chỉ chừa chỗ)
 
-- **Bán hàng / báo cáo bán hàng (chốt hướng 23/11/2026):** số bán không tự trừ kho; mỗi báo cáo bán hàng (theo ngày hoặc theo đơn) **sinh một phiếu xuất** (`ISSUE`) cho kho để trừ tồn. Phiếu xuất từ bán hàng mang `source_type` + `source_id` (cột `wh_documents.source_type varchar(30) NULL, source_id bigint NULL`, unique `(company_id, source_type, source_id)` để sinh lại không tạo trùng; phiếu tay để trống). Chi tiết (nháp hay ghi sổ luôn) chốt khi làm Bán hàng. Qua interface lõi `StockGateway` (`issue`, `availability`; giữ chỗ `reserve` chưa có) do `warehouse` cài — Bán hàng chỉ biết interface, không phụ thuộc jar kho.
+- **Bán hàng / báo cáo bán hàng (chốt hướng 23/11/2026):** số bán không tự trừ kho; mỗi báo cáo bán hàng (theo ngày hoặc theo đơn) **sinh một phiếu xuất** (`ISSUE`) cho kho để trừ tồn. Phiếu xuất từ bán hàng mang `source_type` + `source_id` (cột `wh_documents.source_type varchar(30) NULL, source_id bigint NULL`, unique `(company_id, source_type, source_id)` để sinh lại không tạo trùng; phiếu tay để trống). Chi tiết (nháp hay ghi sổ luôn) chốt khi làm Bán hàng. Vì Kho là backend riêng, Bán hàng gọi qua **HTTP** tới API Kho (`/api/v1/warehouse/**`, token của người dùng hoặc khoá dịch vụ), bọc sau interface `StockGateway` (`issue`, `availability`; giữ chỗ `reserve` chưa có) để đổi cách gọi sau này không đụng nghiệp vụ bán hàng; không phụ thuộc jar kho.
 - **Kế toán:** đọc giá trị tồn / giá vốn xuất qua `StockValuationProvider` (hoặc bút toán tự sinh từ sự kiện ghi sổ) — thiết kế khi làm Kế toán.
 - **Lương theo sản phẩm (nhân sự):** `piece_products` hiện là danh mục riêng; sau này có thể gắn tuỳ chọn `piece_products.item_id → wh_items` để liên kết sản lượng với hàng trong kho. Đợt 1 không đụng.
 - **Danh mục dùng chung:** đợt 1 để `wh_items` (cả sản phẩm lẫn vật tư) trong module kho. Khi Bán hàng cần dùng chung hàng hoá thì chuyển bảng lên lõi (`items`) bằng một migration đổi tên, không đổi API — **còn mở**, chốt khi bắt đầu Bán hàng (đề xuất cân nhắc đặt ở lõi từ đầu).
@@ -186,12 +203,14 @@ Tiền tố `Wh` bắt buộc vì `hrm` đã có `DocumentService`, `Employee`�
 | 16 | Báo cáo bán hàng | Sinh một phiếu xuất cho kho để trừ tồn (`source_type` / `source_id`) |
 | 17 | Màn Tồn kho | 5 cột mặc định, bộ chọn cột, xem gộp theo hàng; giá vốn / trị giá chỉ người có `WAREHOUSE_COST_VIEW` |
 | 18 | Thẻ kho | Một hàng, một kho hoặc tất cả kho; chỉ nhập / xuất / chuyển |
+| 19 | Triển khai | **Backend Kho riêng (jar `core` + `warehouse`, server riêng), database chung**; tiền tố bảng `wh_` giữ, tiền tố lớp Java `Wh` bỏ |
 
 Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố định cho công ty hay theo từng hàng); danh mục hàng đặt ở lõi hay module kho (mục 7); giá vốn của lần xuất lúc tồn âm là giá tạm, chưa tính lại khi nhập bù; cách nhập Excel cho mã phụ; xử lý chênh lệch tồn; báo cáo Nhập – Xuất – Tồn; trị giá xuất sản phẩm có BOM mới chỉ gồm vật tư, chưa tính nhân công / chi phí chung.
 
 ## 10. Các bước làm (mỗi bước build + test xanh, vào `dev`, giao diện duyệt ảnh trước khi commit)
 
 0. ~~Tách `backend/app` + test-jar dùng chung~~ — đã xong (07/11/2026).
+0b. Backend Kho riêng (mục 6c): lõi chạy không cần `hrm`, module `backend/app-warehouse`, Flyway riêng, khai báo module dùng chung, CI + Dockerfile; kiểm bằng khởi động thật và đăng nhập bằng tài khoản có sẵn.
 1. Module `warehouse`: migration V107, entity / repository (hàng, mã phụ, BOM, loại kho, kho, gán kho, phiếu + dòng + bản chụp vật tư, tồn, sổ kho), `StockMath` + test thuần.
 2. Dịch vụ + API (hàng, BOM, kho + gán người, phiếu nhập / xuất / chuyển / tồn, ghi sổ, tồn, sổ kho, lọc theo phạm vi kho) + `WarehouseFeatureModule` + quyền + nhật ký + test; chạy thật bằng API.
 3. In phiếu (`PrintPage` + `pdf-link`) cho phiếu đã ghi sổ.
