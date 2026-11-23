@@ -1,0 +1,75 @@
+{
+  "@@locale": "vi",
+  "whAppTitle": "Kho",
+  "whNavDashboard": "Tổng quan",
+  "whNavItems": "Hàng hoá",
+  "whNavWarehouses": "Kho",
+  "whNavVouchers": "Phiếu",
+  "whNavStock": "Tồn kho",
+  "whNavUsage": "Mức dùng thực tế",
+  "whNavTemplates": "Mẫu phiếu",
+  "whNavProfile": "Cá nhân",
+  "whMenuSection": "KHO",
+  "whComingSoon": "Đang xây dựng",
+  "whNoPermission": "Bạn không có quyền xem màn hình này",
+  "whLanguage": "Ngôn ngữ",
+  "whLoadError": "Không tải được dữ liệu",
+  "whRetry": "Thử lại",
+  "whRowsOf": "{count} dòng",
+  "@whRowsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSearchItemHint": "Tìm hàng theo mã hoặc tên…",
+  "whScanBarcode": "Quét mã vạch",
+  "whNoResults": "Không có kết quả",
+  "whPickerTitle": "Chọn hàng",
+  "whPickerGroupAll": "Tất cả nhóm",
+  "whKindAll": "Tất cả loại",
+  "whKindProduct": "Sản phẩm",
+  "whKindItem": "Vật tư",
+  "whPickerSelected": "Đã chọn {count} hàng",
+  "@whPickerSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPickerAdd": "Thêm {count} hàng",
+  "@whPickerAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPageOf": "Trang {page} / {pages}",
+  "@whPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "whColCode": "Mã",
+  "whColName": "Tên",
+  "whColUnit": "Đơn vị",
+  "whColStock": "Tồn kho",
+  "whColGroup": "Nhóm",
+  "whCancel": "Huỷ",
+  "whTotalItems": "{count} hàng",
+  "@whTotalItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -1,26 +1,49 @@
+import 'package:bosskin_core/core/config/server_config.dart';
+import 'package:bosskin_core/core/constants/app_constants.dart';
+import 'package:bosskin_core/core/localization/language_service.dart';
+import 'package:bosskin_core/core/navigation/navigator_keys.dart';
+import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/theme_controller.dart';
+import 'package:bosskin_core/core/utils/app_module_utils.dart';
+import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/data/services/auth_service.dart';
+import 'package:bosskin_core/l10n/core_localizations.dart';
+import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart';
+import 'package:bosskin_core/presentation/screens/auth/login_screen.dart';
+import 'package:bosskin_core/presentation/widgets/module_not_activated.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:bosskin_core/core/config/server_config.dart';
-import 'package:bosskin_core/core/constants/app_constants.dart';
-import 'package:bosskin_core/core/localization/language_service.dart';
-import 'package:bosskin_core/core/theme/app_theme.dart';
-import 'package:bosskin_core/core/theme/theme_controller.dart';
-import 'package:bosskin_core/core/navigation/navigator_keys.dart';
-import 'package:bosskin_core/data/services/auth_service.dart';
-import 'package:bosskin_core/l10n/core_localizations.dart';
-import 'package:bosskin_core/presentation/screens/auth/force_change_password_screen.dart';
-import 'package:bosskin_core/presentation/screens/auth/login_screen.dart';
-import 'presentation/home_screen.dart';
+
+import 'core/wh_error_messages.dart';
+import 'core/wh_routes.dart';
+import 'l10n/warehouse_localizations.dart';
+import 'presentation/screens/dashboard/dashboard_screen.dart';
+import 'presentation/screens/items/items_screen.dart';
+import 'presentation/screens/stock/ledger_screen.dart';
+import 'presentation/screens/stock/stock_screen.dart';
+import 'presentation/screens/stock/usage_screen.dart';
+import 'presentation/screens/templates/template_editor_screen.dart';
+import 'presentation/screens/templates/templates_screen.dart';
+import 'presentation/screens/vouchers/voucher_editor_screen.dart';
+import 'presentation/screens/vouchers/vouchers_screen.dart';
+import 'presentation/screens/warehouses/warehouses_screen.dart';
 
 /// Mã module của app này (khớp `FeatureModule.id()` ở backend).
 const warehouseModuleId = 'WAREHOUSE';
 
-/// App Kho (bản khung): đăng nhập bằng tài khoản BossKin chung, rồi một màn hình. Nghiệp vụ kho làm ở các bước sau.
+/// Màu chủ đạo của app Kho: xanh lá (app Nhân sự giữ xanh dương).
+const warehouseBrandColor = Color(0xFF059669);
+
+const _moduleOffRoute = '/module-off';
+
+/// App Kho: đăng nhập bằng tài khoản BossKin chung (backend Kho riêng, cùng database), rồi hàng hoá, phiếu, tồn kho, thẻ kho.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppTheme.setBrandColor(warehouseBrandColor);
+  registerErrorMessages(vi: whErrorMessagesVi, en: whErrorMessagesEn);
   await ServerConfig.load();
   usePathUrlStrategy();
   await initializeDateFormatting('vi', null);
@@ -31,11 +54,11 @@ void main() async {
   runApp(const WarehouseApp());
 }
 
-const _homeRoute = '/';
+int? _intParam(String? v) => v == null ? null : int.tryParse(v);
 
 final _router = GoRouter(
   navigatorKey: rootNavigatorKey,
-  initialLocation: _homeRoute,
+  initialLocation: WhRoutes.dashboard,
   refreshListenable: AuthService.instance,
   redirect: (context, state) {
     final user = AuthService.instance.currentUser;
@@ -46,14 +69,38 @@ final _router = GoRouter(
     final mustChange = AuthService.instance.mustChangePassword;
     final onChange = state.matchedLocation == AppRoutes.changePassword;
     if (mustChange) return onChange ? null : AppRoutes.changePassword;
-    if (onChange) return _homeRoute;
-    if (onLogin) return _homeRoute;
+    if (onChange) return WhRoutes.dashboard;
+    final moduleOn = user.hasAppModule(warehouseModuleId);
+    if (!moduleOn) return state.matchedLocation == _moduleOffRoute ? null : _moduleOffRoute;
+    if (onLogin || state.matchedLocation == _moduleOffRoute) return WhRoutes.dashboard;
     return null;
   },
   routes: [
-    GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen(homeRoute: _homeRoute)),
+    GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen(homeRoute: WhRoutes.dashboard)),
     GoRoute(path: AppRoutes.changePassword, builder: (_, __) => const ForceChangePasswordScreen()),
-    GoRoute(path: _homeRoute, builder: (_, __) => const HomeScreen()),
+    GoRoute(
+      path: _moduleOffRoute,
+      builder: (context, __) => ModuleNotActivated(
+        moduleLabel: appModuleLabel(CoreLocalizations.of(context), warehouseModuleId),
+        onLogout: () async {
+          await AuthService.instance.logout();
+          if (context.mounted) context.go(AppRoutes.login);
+        },
+      ),
+    ),
+    GoRoute(path: WhRoutes.dashboard, builder: (_, __) => const DashboardScreen()),
+    GoRoute(path: WhRoutes.items, builder: (_, __) => const ItemsScreen()),
+    GoRoute(path: WhRoutes.warehouses, builder: (_, __) => const WarehousesScreen()),
+    GoRoute(path: WhRoutes.vouchers, builder: (_, __) => const VouchersScreen()),
+    GoRoute(path: WhRoutes.voucherPattern, builder: (_, st) => VoucherEditorScreen(id: _intParam(st.pathParameters['id']) ?? 0)),
+    GoRoute(path: WhRoutes.stock, builder: (_, __) => const StockScreen()),
+    GoRoute(
+      path: WhRoutes.ledger,
+      builder: (_, st) => LedgerScreen(itemId: _intParam(st.uri.queryParameters['itemId']), warehouseId: _intParam(st.uri.queryParameters['warehouseId'])),
+    ),
+    GoRoute(path: WhRoutes.usage, builder: (_, __) => const UsageScreen()),
+    GoRoute(path: WhRoutes.templates, builder: (_, __) => const TemplatesScreen()),
+    GoRoute(path: WhRoutes.templatePattern, builder: (_, st) => TemplateEditorScreen(id: _intParam(st.pathParameters['id']) ?? 0)),
   ],
 );
 
@@ -67,12 +114,13 @@ class WarehouseApp extends StatelessWidget {
       builder: (_, __) {
         final dark = ThemeController.instance.effectiveDark;
         return MaterialApp.router(
-          onGenerateTitle: (context) => CoreLocalizations.of(context).appModuleWarehouse,
+          onGenerateTitle: (context) => WarehouseLocalizations.of(context).whAppTitle,
           theme: dark ? AppTheme.dark : AppTheme.light,
           routerConfig: _router,
           locale: LanguageService.instance.locale,
-          supportedLocales: CoreLocalizations.supportedLocales,
+          supportedLocales: WarehouseLocalizations.supportedLocales,
           localizationsDelegates: const [
+            WarehouseLocalizations.delegate,
             CoreLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
