@@ -123,6 +123,8 @@ service/descriptor/                        # descriptor Excel chung, như hrm
 ```
 Nhóm của Kho: `item` (hàng, mã phụ, BOM), `warehouse` (kho, loại kho, gán người ↔ kho), `voucher` (phiếu + dòng + bản chụp vật tư), `stock` (tồn, sổ kho, thẻ kho, mức dùng thực tế, tổng quan). Lớp mới đặt đúng nhóm ở **mọi tầng**; thực thể dùng chung nhiều nhóm nằm ở nhóm sở hữu nó; member dùng giữa package phải `public`.
 
+**Quy ước tên gốc (chủ dự án, 23/11/2026): trong source, mọi tên đều dùng `warehouse`** (thư mục, tệp, package, lớp, bảng `wh_`, khoá `warehouse.*` / `error.warehouse.*`, mã `WAREHOUSE_*`, biến, workflow, tên database `bosskin_warehouse`, slug thư mục ảnh tư liệu). Chữ "Kho" chỉ dùng cho **chữ hiển thị với người dùng** (nhãn menu, màn hình, trợ giúp, tên app trong manifest) và lời văn trong tài liệu.
+
 **Đặt tên (đúng quy tắc đặt tên Backend của dự án, như `hrm`, **không** tiền tố `Wh` ở lớp Java; tiền tố `wh_` chỉ ở tên bảng):**
 | Loại | Tên | Ví dụ |
 |---|---|---|
