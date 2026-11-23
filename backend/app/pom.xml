@@ -12,11 +12,11 @@
     <relativePath>../pom.xml</relativePath>
   </parent>
 
-  <!-- Lắp ráp các module thành MỘT file chạy được (bosskin-1.0.0.jar). Không có mã nguồn riêng: main class nằm ở bosskin-hrm.
-       Thêm module mới = thêm một dependency ở đây. Mọi module luôn đóng gói chung một jar (migration Flyway là một dãy chung). -->
+  <!-- Lắp ráp backend nhân sự thành file chạy được (bosskin-1.0.0.jar). Không có mã nguồn riêng: main class nằm ở bosskin-hrm.
+       Kho (bosskin-warehouse) là backend RIÊNG, tự đóng gói ở backend/warehouse (docs/thiet-ke/warehouse.md mục 6c), không nằm trong jar này. -->
   <artifactId>bosskin</artifactId>
   <name>bosskin</name>
-  <description>BossKin - gói chạy được (core + hrm + warehouse)</description>
+  <description>BossKin - gói chạy được (core + hrm)</description>
 
   <dependencies>
     <dependency>
@@ -24,9 +24,10 @@
       <artifactId>bosskin-hrm</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- Chỉ phần khai báo module Kho (id, tính năng, tiền tố quyền) để màn công ty / system admin bật tắt được module WAREHOUSE -->
     <dependency>
       <groupId>com.bosskin</groupId>
-      <artifactId>bosskin-warehouse</artifactId>
+      <artifactId>bosskin-warehouse-contract</artifactId>
       <version>${project.version}</version>
     </dependency>
   </dependencies>

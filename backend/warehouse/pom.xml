@@ -14,12 +14,17 @@
 
   <artifactId>bosskin-warehouse</artifactId>
   <name>bosskin-warehouse</name>
-  <description>Module Kho (WAREHOUSE) - bản khung: chỉ khai báo module, nghiệp vụ kho làm ở các bước sau (docs/thiet-ke/warehouse.md)</description>
+  <description>Module Kho (WAREHOUSE): backend riêng, jar chạy được gồm lõi + Kho (docs/thiet-ke/warehouse.md)</description>
 
   <dependencies>
     <dependency>
       <groupId>com.bosskin</groupId>
       <artifactId>bosskin-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.bosskin</groupId>
+      <artifactId>bosskin-warehouse-contract</artifactId>
       <version>${project.version}</version>
     </dependency>
     <!-- Integration test của Kho chạy trên nền của nhân sự (Spring context đầy đủ + MySQL Testcontainers + Fixture): hrm chỉ ở phạm vi test -->
@@ -67,4 +72,31 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Backend Kho tự chạy được như backend hrm: jar bosskin-warehouse.jar (lõi + Kho, KHÔNG có nhân sự) -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.bosskin.WarehouseApplication</mainClass>
+          <finalName>bosskin-warehouse</finalName>
+          <excludes>
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>repackage</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
