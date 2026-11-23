@@ -78,6 +78,7 @@ mở menu **Thông báo** (nhóm *Của tôi*) để xem toàn bộ, đánh dấ
   Thêm **Nhân viên check-in** / **Nhân viên check-out**: báo mỗi lần nhân viên bạn quản lý check-in hoặc check-out (mặc định tắt; lượt đã báo đi trễ / về sớm thì không báo thêm lần nữa; chỉ áp cho lượt nhân viên tự chấm).
   Thêm **Nhân viên quên check-out**: báo khi nhân viên đã check-in nhưng quá giờ kết thúc ca mà vẫn chưa check-out (chọn số phút ở ô **Báo sau khi quá giờ kết thúc ca (phút)**, 5–120, mặc định 15; mỗi ca báo một lần; không báo cho ca linh hoạt).
   Bật / tắt rồi bấm **Lưu**.
+- **Bấm vào một thông báo** trong hộp thư (hoặc thông báo hiện trên điện thoại / trình duyệt) sẽ mở thẳng màn hình liên quan: đơn nghỉ → Nghỉ phép, phiếu lương → Phiếu lương của tôi, hợp đồng sắp hết hạn → Hợp đồng, báo chấm công của nhân viên → Chấm công, đúng ngày và mở sẵn chi tiết lượt vào / ra. Thông báo cũ (trước khi có tính năng này) chỉ được đánh dấu đã đọc.
 - **Gửi thông báo thử**: bật ít nhất một loại rồi bấm, vài giây sau máy đang nhận thông báo của bạn hiện một thông báo (và thông báo cũng nằm trong hộp thư). Không thấy thì kiểm tra quyền thông báo
   của ứng dụng trong cài đặt điện thoại; nếu app báo "Máy chủ chưa bật thông báo đẩy" thì báo quản trị hệ thống.
 - Bản web cũng nhận được thông báo: lần đầu bấm **Lưu** hoặc **Gửi thông báo thử**, trình duyệt hỏi quyền — chọn **Cho phép**.

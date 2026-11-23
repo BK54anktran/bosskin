@@ -78,6 +78,7 @@ open the **Notifications** menu (*My space* group) to see everything, mark as re
   There are also **Employee checks in** / **Employee checks out**: notified every time someone you manage checks in or out (off by default; a punch already reported as late / early leave is not reported again; only for punches the employee makes themselves).
   There is also **Employee forgot to check out**: notified when someone checked in but still has not checked out after the shift ended (set the delay in **Alert after shift end (minutes)**, 5–120, default 15; each shift is reported once; flexible shifts are skipped).
   Turn them on or off, then click **Save**.
+- **Click a notification** in the inbox (or one shown on your phone / browser) to open the related screen directly: leave requests → Leave, payslips → My payslip, expiring contracts → Contracts, employee punch alerts → Attendance, on the right day with the in / out details already open. Older notifications (from before this feature) are only marked as read.
 - **Send test notification**: turn on at least one type and click it; a few seconds later the device that receives your alerts shows a notification (and it is also kept in the inbox). If you see nothing, check the app's notification
   permission in your phone settings; if the app says "Push notifications are not enabled on the server", tell your system administrator.
 - The web version gets notifications too: the first time you click **Save** or **Send test notification** the browser asks for permission — choose **Allow**.
