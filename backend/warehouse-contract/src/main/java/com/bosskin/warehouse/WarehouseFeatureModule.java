@@ -49,7 +49,8 @@ public class WarehouseFeatureModule implements FeatureModule {
     /** Chuỗi riêng của Kho nằm ở jar này (messages-warehouse_vi/en.properties), không sửa bộ chuỗi chung của lõi / nhân sự. */
     @Override public List<String> messageBundles() { return List.of("messages-warehouse"); }
 
-    @Override public List<String> excelBundles() { return List.of("excel-warehouse"); }
+    /** Mỗi nhóm việc có bộ chuỗi Excel riêng để làm song song không đụng nhau: danh mục (hàng, kho), phiếu, mẫu phiếu. */
+    @Override public List<String> excelBundles() { return List.of("excel-warehouse", "excel-warehouse-voucher", "excel-warehouse-template"); }
 
     @Override public List<String> permissionPrefixes() { return List.of("WAREHOUSE_"); }
 
