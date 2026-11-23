@@ -1,3 +1,29 @@
 {
-  "@@locale": "vi"
+  "@@locale": "vi",
+  "whWarehousesEmpty": "Chưa có kho",
+  "whWarehouseAdd": "Thêm kho",
+  "whWarehouseNewTitle": "Thêm kho",
+  "whWarehouseEditTitle": "Sửa kho",
+  "whFieldAddress": "Địa chỉ",
+  "whFieldWarehouseType": "Loại kho",
+  "whNoType": "Không phân loại",
+  "whAllTypes": "Mọi loại kho",
+  "whTypesManage": "Loại kho",
+  "whTypeAdd": "Thêm loại kho",
+  "whTypeCode": "Mã loại",
+  "whTypeName": "Tên loại",
+  "whMembers": "Người được gán",
+  "whMembersTitle": "Người được gán vào kho",
+  "whMemberCount": "{count} người",
+  "@whMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whColAddress": "Địa chỉ",
+  "whColType": "Loại kho",
+  "whClose": "Đóng",
+  "whUserSearch": "Tìm tài khoản"
 }

@@ -71,5 +71,22 @@
         "type": "int"
       }
     }
-  }
+  },
+  "whDocReceipt": "Phiếu nhập",
+  "whDocIssue": "Phiếu xuất",
+  "whDocTransfer": "Phiếu chuyển kho",
+  "whDocCount": "Phiếu tồn",
+  "whDocShortReceipt": "Nhập",
+  "whDocShortIssue": "Xuất",
+  "whDocShortTransfer": "Chuyển",
+  "whDocShortCount": "Tồn",
+  "whStatusDraft": "Nháp",
+  "whStatusPosted": "Đã ghi sổ",
+  "whStatusCancelled": "Đã huỷ",
+  "whAllWarehouses": "Tất cả kho",
+  "whFrom": "Từ ngày",
+  "whTo": "Đến ngày",
+  "whColDate": "Ngày",
+  "whColDocNo": "Số phiếu",
+  "whColStatus": "Tình trạng"
 }

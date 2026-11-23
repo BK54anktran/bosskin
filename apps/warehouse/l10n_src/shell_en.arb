@@ -71,5 +71,22 @@
         "type": "int"
       }
     }
-  }
+  },
+  "whDocReceipt": "Receipt",
+  "whDocIssue": "Issue",
+  "whDocTransfer": "Transfer",
+  "whDocCount": "Stock count",
+  "whDocShortReceipt": "Receipt",
+  "whDocShortIssue": "Issue",
+  "whDocShortTransfer": "Transfer",
+  "whDocShortCount": "Count",
+  "whStatusDraft": "Draft",
+  "whStatusPosted": "Posted",
+  "whStatusCancelled": "Cancelled",
+  "whAllWarehouses": "All warehouses",
+  "whFrom": "From",
+  "whTo": "To",
+  "whColDate": "Date",
+  "whColDocNo": "Voucher no.",
+  "whColStatus": "Status"
 }

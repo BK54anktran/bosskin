@@ -1,10 +1,10 @@
 import 'package:bosskin_core/data/services/api_service.dart';
 import 'package:dio/dio.dart';
 
-/// Gọi API Kho (`/api/v1/warehouse/**`) qua Dio dùng chung của gói lõi (đã gắn token, làm mới phiên, ngôn ngữ).
+/// Gọi API Kho (`/api/v1/warehouse/**`; Dio của gói lõi đã có tiền tố `/api/v1`) qua Dio dùng chung của gói lõi (đã gắn token, làm mới phiên, ngôn ngữ).
 /// Lỗi ném `DioException`: hiển thị bằng `serverMsg(e)` của gói lõi (khoá `error.warehouse.*` dịch ở wh_error_messages.dart).
 class WhApi {
-  static const base = '/api/v1/warehouse';
+  static const base = '/warehouse';
 
   static Dio get _dio => ApiService.instance.dio;
 
