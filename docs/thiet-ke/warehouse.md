@@ -94,7 +94,9 @@ Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_util
 
 ## 5. Giao diện (app web `apps/warehouse`)
 
-Đăng nhập riêng nhưng cùng tài khoản / công ty (đã chốt 07/11/2026); công ty chưa bật module → màn `ModuleNotActivated` (đã có ở `bosskin_core`). Menu hiện theo tính năng + quyền như app Nhân sự. Màn hình đợt 1:
+Đăng nhập riêng nhưng cùng tài khoản / công ty (đã chốt 07/11/2026); công ty chưa bật module → màn `ModuleNotActivated` (đã có ở `bosskin_core`). Menu hiện theo tính năng + quyền như app Nhân sự.
+
+**Màu chủ đạo của app Kho là xanh lá** (chủ dự án chốt 23/11/2026; app Nhân sự giữ xanh dương): nút chính, tab và mục menu đang chọn, ô tìm đang focus, avatar dùng `#059669`, chữ / viền nhấn `#047857`, nền mục menu đang chọn `#E7F6EF`. Màu trạng thái giữ nguyên ý nghĩa (xanh nhạt = đã ghi sổ / bình thường, vàng = dưới mức / cần chú ý, đỏ = âm / lỗi, xám = nháp). Hiện `AppTheme.primary` ở gói lõi là hằng số xanh dương dùng chung, nên bước làm giao diện phải cho **mỗi app đặt màu chính của mình** (tham số của `AppTheme` / `AppTheme.compact()`, app Nhân sự giữ mặc định) mà không đổi code nhân sự; màn hình không viết cứng màu (quy tắc `AppTheme.*`). Ảnh phác giao diện đã duyệt (desktop + điện thoại) lưu ở `docs/hinh-anh/2026-11-23-warehouse-phac-thao-ui/` (13 màn × 2 cỡ, ảnh minh hoạ HTML chưa phải app thật). Màn hình đợt 1:
 1. **Tổng quan**: số mặt hàng, số kho, phiếu nháp chờ ghi sổ, danh sách hàng dưới mức tối thiểu và danh sách hàng **đang âm** (trong phạm vi kho của người xem).
 2. **Hàng hoá**: hai tab Sản phẩm / Vật tư (cùng bảng, lọc `kind`), bảng + tìm kiếm + hộp thêm / sửa, ngừng dùng; hộp hàng có phần **Mã khác** (bảng dòng: loại, mã, nhà cung cấp, ghi chú); hộp sản phẩm có phần **Định mức vật tư** (bảng dòng vật tư + số lượng).
 3. **Kho**: danh sách (cột loại, lọc theo loại) + hộp thêm / sửa (mã, tên, địa chỉ, loại, ghi chú) + chọn người được gán kho; mục quản lý **Loại kho** (thêm / sửa / ngừng dùng) mở từ chính màn này.
@@ -246,5 +248,6 @@ Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố đ
 2. Dịch vụ + API (hàng, BOM, kho + gán người, phiếu nhập / xuất / chuyển / tồn, ghi sổ, tồn, sổ kho, lọc theo phạm vi kho) + `WarehouseFeatureModule` + quyền + nhật ký + test; chạy thật bằng API.
 3. In phiếu (`PrintPage` + `pdf-link`) cho phiếu đã ghi sổ.
 3b. Mức dùng thực tế + cảnh báo (`/stock/usage`, `/stock/count-warnings`).
-3c. Ảnh minh hoạ giao diện → chủ dự án duyệt → `apps/warehouse` + l10n + trợ giúp + ảnh tư liệu.
+3c. `AppTheme` cho phép mỗi app đặt màu chính (Kho: xanh lá), kiểm app Nhân sự không đổi hình.
+3d. Ảnh minh hoạ giao diện → chủ dự án duyệt → `apps/warehouse` + l10n + trợ giúp + ảnh tư liệu.
 4. Excel danh mục hàng / kho, tài liệu hệ thống sinh lại, CI workflow riêng cho app kho.
