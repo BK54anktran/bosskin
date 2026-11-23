@@ -1,6 +1,6 @@
 # Module Kho (WAREHOUSE) — thiết kế đợt 1 (dự thảo 07/11/2026, chốt 23/11/2026, nhánh `warehouse-dev`)
 
-Trạng thái: **đã chốt các câu hỏi ở mục 9 (chủ dự án, 23/11/2026), chưa làm nghiệp vụ**; bản này thêm so với dự thảo đầu: hai loại hàng (sản phẩm / vật tư), BOM một cấp + phiếu sản xuất, phạm vi dữ liệu theo kho. Đã làm (07/11/2026, theo yêu cầu thử triển khai): bước 0 (`backend/app` lắp ráp jar), module `backend/warehouse` BẢN KHUNG (chỉ `WarehouseFeatureModule`: module `WAREHOUSE`, mặc định tắt, chưa có bảng / API / quyền) và app `apps/warehouse` BẢN KHUNG (đăng nhập dùng chung `LoginScreen` ở `bosskin_core` + một màn hình xác nhận đã đăng nhập, công ty chưa bật Kho → `ModuleNotActivated`). Nghiệp vụ kho (mục 2–5) chưa làm. Nằm trong hệ sinh thái nhiều app dùng chung tài khoản
+Trạng thái: **đã chốt các câu hỏi ở mục 9 (chủ dự án, 23/11/2026), chưa làm nghiệp vụ**; bản này thêm so với dự thảo đầu: hai loại hàng (sản phẩm / vật tư), BOM một cấp (xuất sản phẩm = trừ vật tư theo công thức), phiếu tồn, phạm vi dữ liệu theo kho; **bỏ** phiếu sản xuất và phiếu điều chỉnh. Đã làm (07/11/2026, theo yêu cầu thử triển khai): bước 0 (`backend/app` lắp ráp jar), module `backend/warehouse` BẢN KHUNG (chỉ `WarehouseFeatureModule`: module `WAREHOUSE`, mặc định tắt, chưa có bảng / API / quyền) và app `apps/warehouse` BẢN KHUNG (đăng nhập dùng chung `LoginScreen` ở `bosskin_core` + một màn hình xác nhận đã đăng nhập, công ty chưa bật Kho → `ModuleNotActivated`). Nghiệp vụ kho (mục 2–5) chưa làm. Nằm trong hệ sinh thái nhiều app dùng chung tài khoản
 (`docs/thiet-ke/he-sinh-thai.md`): module thứ hai sau Nhân sự, làm trước Bán hàng và Kế toán vì danh mục hàng + số tồn là nền chung.
 
 ## 1. Mục tiêu và phạm vi đợt 1
@@ -10,15 +10,15 @@ Công ty (xưởng, cửa hàng nhỏ) quản lý **vật tư / hàng hoá / th�
 Đợt 1 (bản tối thiểu để chạy hết chuỗi đăng nhập → quyền → API → màn hình):
 - Danh mục hàng gồm **hai loại** (cột `kind`): **PRODUCT** (sản phẩm / thành phẩm / hàng bán) và **ITEM** (vật tư / nguyên liệu). Mã, tên, đơn vị, nhóm, mức tồn tối thiểu.
 - **Định mức vật tư (BOM) một cấp**: sản phẩm = danh sách vật tư + số lượng cho 1 đơn vị sản phẩm.
-- Phiếu **sản xuất** (`PRODUCE`): chọn sản phẩm + số lượng, hệ thống tự tính vật tư theo BOM; ghi sổ thì xuất vật tư và nhập thành phẩm trong một giao dịch.
+- **Xuất sản phẩm có BOM = trừ vật tư theo công thức**: phiếu xuất sản phẩm A thì hệ thống tra BOM và trừ b, c, d; sản phẩm có BOM không có tồn riêng. Không có phiếu sản xuất riêng.
 - Danh mục kho (nhiều kho / công ty).
-- Phiếu **nhập**, **xuất**, **chuyển kho**, **điều chỉnh tồn** (nháp → ghi sổ; ghi sổ rồi không sửa, chỉ huỷ bằng phiếu đảo).
+- Phiếu **nhập**, **xuất**, **chuyển kho** (nháp → ghi sổ; ghi sổ rồi không sửa, chỉ huỷ bằng phiếu đảo) và phiếu **tồn** (đếm tồn thực tế, độc lập, không đổi sổ). Không có phiếu điều chỉnh: lệch thì lập phiếu nhập / xuất kèm lý do.
 - Tồn kho theo kho × hàng, sổ kho (thẻ kho) theo hàng, cảnh báo dưới mức tối thiểu.
 - Giá vốn **bình quân gia quyền di động** (để Kế toán dùng sau).
 - **Phạm vi dữ liệu theo kho**: mỗi người chỉ thấy / thao tác kho được gán (mục 3).
 - App web riêng `apps/warehouse`, bật / tắt theo công ty bằng công tắc module `WAREHOUSE` (mặc định tắt).
 
-Chưa làm (đợt 2+): lô / hạn dùng / số seri, quy đổi nhiều đơn vị tính, vị trí kệ / ô, kiểm kê có phiếu kiểm, giá vốn FIFO, đặt hàng nhà cung cấp, BOM nhiều cấp (bán thành phẩm), liên kết sang Bán hàng / Sản xuất / Kế toán (chỉ để sẵn điểm nối, mục 7), Excel đầy đủ (đợt 1 chỉ danh mục hàng + kho), trợ giúp, APK (quy tắc 9: chỉ web).
+Chưa làm (đợt 2+): lô / hạn dùng / số seri, quy đổi nhiều đơn vị tính, vị trí kệ / ô, kiểm kê tự sinh điều chỉnh, giá vốn FIFO, đặt hàng nhà cung cấp, BOM nhiều cấp (bán thành phẩm), liên kết sang Bán hàng / Sản xuất / Kế toán (chỉ để sẵn điểm nối, mục 7), Excel đầy đủ (đợt 1 chỉ danh mục hàng + kho), trợ giúp, APK (quy tắc 9: chỉ web).
 
 ## 2. Dữ liệu (migration `V107+`, do module `warehouse` mang theo — xem mục 6)
 
@@ -30,21 +30,22 @@ Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công
 - `wh_warehouse_types` (loại kho, **do công ty tự tạo**): `id, company_id, code (duy nhất theo công ty, cột sinh `code_key`), name, active`. Chỉ để phân nhóm hiển thị và lọc, **không đổi nghiệp vụ** (không quy tắc nào chạy theo loại). Không tạo sẵn loại nào khi lập công ty (không seed). Loại đã gán cho kho → không xoá, chỉ ngừng dùng.
 - `wh_warehouses`: `id, company_id, code (duy nhất theo công ty, không đổi), name, address NULL, type_id NULL (→ wh_warehouse_types), note varchar(255) NULL (ghi chú), allow_negative tinyint DEFAULT 0, active`. Đã có phát sinh → không xoá.
 - `wh_item_codes` (mã phụ, **một hàng nhiều mã**): `id, company_id, item_id, code_type SUPPLIER | BARCODE, code varchar(64), supplier varchar(120) NULL (tên nhà cung cấp, chữ tự do, chỉ với SUPPLIER; đợt 1 chưa có danh mục đối tác), note varchar(255) NULL`. Một mã chỉ trỏ tới MỘT hàng: unique `(company_id, code_type, supplier, code)` qua cột sinh (BARCODE bỏ qua `supplier`, nên mã vạch duy nhất cả công ty; mã nhà cung cấp trùng được giữa hai nhà cung cấp khác nhau). Không trùng với `code` nội bộ của hàng khác khi tìm (tra mã đi theo thứ tự: mã nội bộ → mã vạch → mã nhà cung cấp, nhiều kết quả thì hiện danh sách chọn). Áp cho cả PRODUCT lẫn ITEM. Xoá dòng là xoá cứng (danh sách con, thay cả danh sách như BOM).
-- `wh_bom_lines` (BOM một cấp): `id, company_id, product_id (kind = PRODUCT), item_id (kind = ITEM), quantity decimal(18,3) > 0 (cho 1 đơn vị sản phẩm), note NULL`. Unique `(product_id, item_id)`. Một vật tư không xuất hiện hai lần trong BOM của cùng sản phẩm; thành phần chỉ là ITEM (không lồng sản phẩm vào sản phẩm). Sửa BOM không ảnh hưởng phiếu đã lập (phiếu sản xuất chụp lại dòng vật tư lúc lập).
+- `wh_bom_lines` (BOM một cấp): `id, company_id, product_id (kind = PRODUCT), item_id (kind = ITEM), quantity decimal(18,3) > 0 (cho 1 đơn vị sản phẩm), note NULL`. Unique `(product_id, item_id)`. Một vật tư không xuất hiện hai lần trong BOM của cùng sản phẩm; thành phần chỉ là ITEM (không lồng sản phẩm vào sản phẩm). **Sản phẩm có BOM không có tồn riêng**: không nhập, không chuyển kho, không đếm tồn (lỗi `error.warehouse.bom_product_no_stock|mã`); muốn thêm BOM cho sản phẩm đang có tồn khác 0 thì bị chặn (`bom_has_stock|mã`). Sản phẩm không có BOM xuất như hàng thường (trừ chính nó). Sửa BOM không ảnh hưởng phiếu xuất đã ghi sổ (phiếu chụp lại dòng vật tư lúc ghi sổ, xem `wh_document_line_parts`).
+- `wh_document_line_parts` (vật tư đã trừ của dòng xuất sản phẩm có BOM, **chụp lúc ghi sổ**): `id, document_id, line_id, item_id (vật tư), quantity decimal(18,3) (= BOM × số lượng dòng), unit_cost decimal(18,4)`. Mỗi dòng phiếu xuất sản phẩm có BOM sinh các dòng này và dòng `wh_stock_movements` tương ứng (sổ kho ghi theo vật tư, `line_id` trỏ về dòng phiếu). Phiếu đảo dùng đúng bản chụp này, không đọc lại BOM hiện tại.
 - `wh_user_warehouses` (phạm vi theo kho): `company_id, user_id, warehouse_id`, khoá chính `(user_id, warehouse_id)`; chỉ khoá ngoại tới `users` và `wh_warehouses`.
-- `wh_documents`: `id, company_id, doc_type RECEIPT | ISSUE | TRANSFER | ADJUST | PRODUCE | COUNT, doc_no (tự đánh số theo công ty × loại × năm: PN-2026-0001, PX-…, PC-…, DC-…, SX-…, TK-… cho phiếu tồn), doc_date, warehouse_id (kho đi / kho vật tư của phiếu sản xuất), to_warehouse_id NULL (chuyển kho; phiếu sản xuất: kho nhận thành phẩm, mặc định = warehouse_id), product_id NULL + product_qty decimal(18,3) NULL (chỉ phiếu sản xuất), status DRAFT | POSTED | CANCELLED, counterparty varchar(120) NULL (nhà cung cấp / người nhận — chữ tự do ở đợt 1, chưa có danh mục đối tác), reason varchar(255) NULL, reverses_id NULL (phiếu đảo trỏ về phiếu gốc), created_by, posted_by NULL, posted_at NULL`. Unique `(company_id, doc_no)`.
-- `wh_document_lines`: `id, document_id, item_id, quantity decimal(18,3) > 0 (phiếu tồn COUNT: số đếm thực tế, cho phép 0), book_quantity decimal(18,3) NULL (chỉ COUNT: tồn sổ sách chụp lúc chốt phiếu, chỉ để đối chiếu), unit_cost decimal(18,2) NULL (bắt buộc ở phiếu nhập, bỏ qua ở phiếu khác: giá vốn lấy từ tồn), note varchar(255) NULL`. Điều chỉnh tồn: `quantity` là **số đếm thực tế**, hệ thống tự tính chênh lệch lúc ghi sổ. Phiếu sản xuất: dòng là **vật tư tiêu hao** tự sinh từ BOM × `product_qty` lúc lập, sửa được khi còn nháp; thành phẩm không có dòng riêng mà ghi bởi `product_id` / `product_qty`.
+- `wh_documents`: `id, company_id, doc_type RECEIPT | ISSUE | TRANSFER | COUNT, doc_no (tự đánh số theo công ty × loại × năm: PN-2026-0001, PX-…, PC-…, TK-… cho phiếu tồn), doc_date, warehouse_id, to_warehouse_id NULL (chỉ phiếu chuyển kho), status DRAFT | POSTED | CANCELLED, counterparty varchar(120) NULL (nhà cung cấp / người nhận — chữ tự do ở đợt 1, chưa có danh mục đối tác), reason varchar(255) NULL, reverses_id NULL (phiếu đảo trỏ về phiếu gốc), created_by, posted_by NULL, posted_at NULL`. Unique `(company_id, doc_no)`.
+- `wh_document_lines`: `id, document_id, item_id, quantity decimal(18,3) > 0 (phiếu tồn COUNT: số đếm thực tế, cho phép 0), book_quantity decimal(18,3) NULL (chỉ COUNT: tồn sổ sách chụp lúc chốt phiếu, chỉ để đối chiếu), unit_cost decimal(18,2) NULL (bắt buộc ở phiếu nhập, bỏ qua ở phiếu khác: giá vốn lấy từ tồn), note varchar(255) NULL`. Phiếu xuất: dòng có thể là sản phẩm có BOM; lúc ghi sổ hệ thống tách thành vật tư theo BOM × số lượng (xem `wh_document_line_parts`) và kiểm tồn, trừ kho cho TỪNG vật tư (thiếu vật tư nào báo đúng mã vật tư đó). Lệch tồn thực tế: lập phiếu nhập (thừa, nhập với giá) hoặc phiếu xuất (thiếu) kèm `reason`.
 - `wh_stock_balances`: `company_id, warehouse_id, item_id, quantity decimal(18,3), avg_cost decimal(18,4), updated_at`; khoá chính `(warehouse_id, item_id)`. Chỉ là bộ nhớ đệm của sổ, dựng lại được từ `wh_stock_movements`.
 - `wh_stock_movements` (sổ kho, **chỉ thêm, không sửa / xoá**): `id, company_id, warehouse_id, item_id, document_id, line_id, quantity_delta decimal(18,3), unit_cost decimal(18,4), balance_after decimal(18,3), moved_at, created_by`. Đây là nguồn sự thật; mọi báo cáo và phiếu đảo dựa vào đây.
 
-**Nguyên tắc (chủ dự án, 23/11/2026): chỉ phiếu nhập / xuất / chuyển / sản xuất / điều chỉnh làm đổi số lượng thực tế trong sổ. Phiếu tồn là việc đếm, độc lập, không bao giờ làm đổi tồn.**
+**Nguyên tắc (chủ dự án, 23/11/2026): chỉ phiếu nhập / xuất / chuyển làm đổi số lượng thực tế trong sổ. Phiếu tồn là việc đếm, độc lập, không bao giờ làm đổi tồn.**
 
-**Phiếu tồn `COUNT` (chốt 23/11/2026):** đếm tồn thực tế hằng ngày vì không phải lúc nào cũng có phiếu xuất. Phiếu chọn một kho + ngày + các hàng đã đếm (hàng không đếm thì bỏ qua). Chốt phiếu **KHÔNG tạo dòng sổ kho, KHÔNG đổi tồn sổ sách hay giá vốn**: chỉ lưu số đếm và `book_quantity` (tồn sổ sách lúc chốt). Muốn sửa sổ theo số đếm thì lập phiếu điều chỉnh `ADJUST` riêng. Mỗi (kho, ngày) chỉ có **một phiếu tồn còn hiệu lực** (`error.warehouse.count_exists|ngày`); đếm lại thì huỷ phiếu cũ rồi lập phiếu mới. Phiếu tồn đã chốt huỷ trực tiếp (CANCELLED), **không cần phiếu đảo** vì không có dòng sổ.
+**Phiếu tồn `COUNT` (chốt 23/11/2026):** đếm tồn thực tế hằng ngày vì không phải lúc nào cũng có phiếu xuất. Phiếu chọn một kho + ngày + các hàng đã đếm (hàng không đếm thì bỏ qua). Chốt phiếu **KHÔNG tạo dòng sổ kho, KHÔNG đổi tồn sổ sách hay giá vốn**: chỉ lưu số đếm và `book_quantity` (tồn sổ sách lúc chốt). Muốn sửa sổ theo số đếm thì lập phiếu nhập / xuất kèm lý do. Mỗi (kho, ngày) chỉ có **một phiếu tồn còn hiệu lực** (`error.warehouse.count_exists|ngày`); đếm lại thì huỷ phiếu cũ rồi lập phiếu mới. Phiếu tồn đã chốt huỷ trực tiếp (CANCELLED), **không cần phiếu đảo** vì không có dòng sổ.
 
 **Mức dùng thực tế và cảnh báo (tính từ các phiếu tồn):** với một hàng và hai lần đếm liên tiếp `C1` (ngày d1) và `C2` (ngày d2):
-- `nhập thêm` = nhập kho + chuyển đến + thành phẩm nhập (theo ngày phiếu, trong (d1, d2]) − chuyển đi;
+- `nhập thêm` = nhập kho + chuyển đến − chuyển đi (theo ngày phiếu, trong (d1, d2]);
 - `dùng thực tế` = `C1 + nhập thêm − C2`;
-- `đã ghi nhận` = tổng phiếu xuất + vật tư của phiếu sản xuất trong khoảng đó;
+- `đã ghi nhận` = tổng phiếu xuất trong khoảng đó (tính theo vật tư đã trừ, kể cả khi xuất sản phẩm có BOM);
 - `chưa ghi nhận` = `dùng thực tế − đã ghi nhận`.
 **Cảnh báo:** `dùng thực tế < 0` (tồn đếm tăng mà không có phiếu nhập), hoặc `chưa ghi nhận` vượt ngưỡng. Mức dùng theo ngày / tháng / quý / năm lấy lần đếm cuối cùng không muộn hơn đầu kỳ làm `C1` và lần đếm cuối cùng trong kỳ làm `C2`; kỳ chưa có số đếm hiển thị "chưa có số đếm", không đoán.
 
@@ -52,9 +53,7 @@ Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công
 
 **Ghi sổ** (`POST /documents/{id}/post`) chạy trong MỘT giao dịch: khoá dòng `wh_stock_balances` theo thứ tự `(kho, hàng)` tăng dần (tránh khoá chéo), kiểm tồn đủ (trừ khi kho cho `allow_negative`, lỗi `error.warehouse.insufficient_stock|mã hàng|còn|cần`), ghi `wh_stock_movements`, cập nhật tồn + giá vốn, đổi trạng thái → POSTED. Hai người ghi sổ cùng lúc không làm tồn âm nhờ khoá dòng. Phiếu đã POSTED / CANCELLED không sửa được; **huỷ = tạo phiếu đảo** (loại giống phiếu gốc, số lượng ngược, `reverses_id`), phiếu gốc chuyển CANCELLED. Phiếu đảo cũng bị kiểm tồn như phiếu thường.
 
-**Phiếu sản xuất ghi sổ:** xuất từng vật tư khỏi `warehouse_id` theo giá vốn hiện tại (kiểm tồn như phiếu xuất), nhập `product_qty` thành phẩm vào kho nhận với giá vốn = tổng giá trị vật tư xuất ÷ `product_qty` (chưa tính nhân công / chi phí chung), rồi cập nhật bình quân của thành phẩm. Phiếu đảo trả vật tư và trừ thành phẩm; thành phẩm đã bán / xuất hết thì đảo bị chặn bởi kiểm tồn.
-
-**Giá vốn bình quân di động:** nhập `q` với giá `c` vào tồn `Q` giá vốn `A` → `A' = (Q·A + q·c) / (Q + q)` (làm tròn 4 số lẻ). Xuất lấy `A` hiện tại (không đổi `A`). Chuyển kho: xuất ở kho đi theo `A` kho đi, nhập ở kho đến theo cùng giá đó. Điều chỉnh thừa: nhập với giá = `A` hiện tại (tồn 0 thì giá lấy từ dòng phiếu). Số tiền hiển thị (đơn vị tiền theo công ty, `company_currency_utils`).
+**Giá vốn bình quân di động:** nhập `q` với giá `c` vào tồn `Q` giá vốn `A` → `A' = (Q·A + q·c) / (Q + q)` (làm tròn 4 số lẻ). Xuất lấy `A` hiện tại (không đổi `A`). Chuyển kho: xuất ở kho đi theo `A` kho đi, nhập ở kho đến theo cùng giá đó. Xuất sản phẩm có BOM: mỗi vật tư trừ theo `A` của chính nó, trị giá dòng xuất sản phẩm = tổng trị giá các vật tư đã trừ (chưa tính nhân công / chi phí chung). Số tiền hiển thị (đơn vị tiền theo công ty, `company_currency_utils`).
 
 ## 3. Quyền (nhóm `WAREHOUSE`)
 
@@ -68,9 +67,9 @@ Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công
 
 Mặc định cấp cho vai trò Admin (migration chèn quyền như V68). Không cấp cho vai trò "Nhân viên". Người lập phiếu **được** tự ghi sổ nếu có cả `EDIT` và `POST` (muốn tách người thì không cấp `POST` cho người lập); cài đặt bắt buộc người khác ghi sổ là đợt 2.
 
-**Phạm vi theo kho (làm ngay đợt 1):** người dùng chỉ thấy / lập phiếu / ghi sổ ở các kho có dòng trong `wh_user_warehouses`, trừ khi vai trò có `WAREHOUSE_ALL_WAREHOUSES` (mặc định chỉ Admin). **Mặc định từ chối**: chưa được gán kho nào = không thấy kho nào. Lọc ở service cho mọi truy vấn kho, tồn, sổ kho, phiếu; phiếu chuyển kho cần quyền ở cả hai kho; phiếu sản xuất cần quyền ở kho vật tư và kho nhận. Tổng quan chỉ đếm trong phạm vi. Danh mục hàng và BOM dùng chung cả công ty (không theo kho).
+**Phạm vi theo kho (làm ngay đợt 1):** người dùng chỉ thấy / lập phiếu / ghi sổ ở các kho có dòng trong `wh_user_warehouses`, trừ khi vai trò có `WAREHOUSE_ALL_WAREHOUSES` (mặc định chỉ Admin). **Mặc định từ chối**: chưa được gán kho nào = không thấy kho nào. Lọc ở service cho mọi truy vấn kho, tồn, sổ kho, phiếu; phiếu chuyển kho cần quyền ở cả hai kho. Tổng quan chỉ đếm trong phạm vi. Danh mục hàng và BOM dùng chung cả công ty (không theo kho).
 
-Tính năng công ty (`FeatureModule` id `WAREHOUSE`, `defaultEnabled=false`): `WH_ITEMS` (hàng + BOM), `WH_STOCK` (cần `WH_ITEMS`; phiếu, sản xuất, tồn, sổ). Đường dẫn `/api/v1/warehouse/**` thuộc các tính năng này nên tắt module / tính năng → 403 `error.company.feature_disabled`. Không cần cột công tắc riêng trong `companies` (công tắc module V74 đã thay vai trò đó).
+Tính năng công ty (`FeatureModule` id `WAREHOUSE`, `defaultEnabled=false`): `WH_ITEMS` (hàng + BOM), `WH_STOCK` (cần `WH_ITEMS`; phiếu, tồn, sổ). Đường dẫn `/api/v1/warehouse/**` thuộc các tính năng này nên tắt module / tính năng → 403 `error.company.feature_disabled`. Không cần cột công tắc riêng trong `companies` (công tắc module V74 đã thay vai trò đó).
 
 ## 4. API (`/api/v1/warehouse`)
 
@@ -80,13 +79,13 @@ Tính năng công ty (`FeatureModule` id `WAREHOUSE`, `defaultEnabled=false`): `
 - `GET|PUT /warehouses/{id}/members` — người được gán vào kho (cần `WAREHOUSE_MANAGE`).
 - `GET|POST /warehouses` (`?typeId&keyword&active`), `PUT /warehouses/{id}`, `PATCH /warehouses/{id}/active`.
 - `GET|POST /warehouse-types`, `PUT /warehouse-types/{id}`, `PATCH /warehouse-types/{id}/active` (cần `WAREHOUSE_MANAGE`).
-- `GET /documents?type=RECEIPT|ISSUE|TRANSFER|ADJUST|PRODUCE|COUNT&status&warehouseId&from&to&keyword&page&size`, `POST /documents` (nháp), `GET|PUT|DELETE /documents/{id}` (chỉ nháp), `GET /documents/{id}/pdf-link` (chỉ phiếu đã ghi sổ), `POST /documents/{id}/post`, `POST /documents/{id}/cancel`.
+- `GET /documents?type=RECEIPT|ISSUE|TRANSFER|COUNT&status&warehouseId&from&to&keyword&page&size`, `POST /documents` (nháp), `GET|PUT|DELETE /documents/{id}` (chỉ nháp), `GET /documents/{id}/pdf-link` (chỉ phiếu đã ghi sổ), `POST /documents/{id}/post`, `POST /documents/{id}/cancel`.
 - `GET /stock?warehouseId&itemId&keyword&belowMin=true&page&size` — tồn hiện tại + giá vốn + trị giá.
 - `GET /stock/ledger?itemId&warehouseId&from&to` — thẻ kho (đầu kỳ, từng phát sinh, cuối kỳ).
 - `GET /stock/usage?warehouseId&itemId&from&to&groupBy=day|month|quarter|year` — mức dùng thực tế theo kỳ (số đếm đầu / cuối, nhập thêm, dùng thực tế, đã ghi nhận, chưa ghi nhận); `GET /stock/count-warnings?warehouseId&from&to` — danh sách cảnh báo.
 - `GET /items/export`, `POST /items/preview-import`, `/items/import` (luồng xem trước bắt buộc, như mọi Excel khác).
 
-Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_utils.dart`): `item_code_exists|mã`, `item_in_use`, `doc_not_draft`, `doc_empty`, `doc_date_future`, `count_exists|ngày`, `doc_not_posted`, `item_code_exists|mã`, `code_alias_exists|mã`, `supplier_required|mã`, `bom_empty|mã SP`, `bom_not_product`, `bom_component_not_item`, `bom_duplicate|mã vật tư`, `warehouse_forbidden|mã kho`, `warehouse_code_exists|mã`, `warehouse_type_code_exists|mã`, `warehouse_type_in_use`, `insufficient_stock|…`, `same_warehouse`, `warehouse_in_use`, `cost_required|mã hàng`. Nhật ký: `WH_ITEM_*`, `WH_BOM_UPDATE`, `WH_CODES_UPDATE`, `WH_WAREHOUSE_*`, `WH_WAREHOUSE_TYPE_*`, `WH_MEMBER_UPDATE`, `WH_DOC_CREATE|UPDATE|DELETE|POST|CANCEL|PRINT` (kèm nhãn ở màn nhật ký + l10n).
+Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_utils.dart`): `item_code_exists|mã`, `item_in_use`, `doc_not_draft`, `doc_empty`, `doc_date_future`, `count_exists|ngày`, `bom_product_no_stock|mã`, `bom_has_stock|mã`, `doc_not_posted`, `item_code_exists|mã`, `code_alias_exists|mã`, `supplier_required|mã`, `bom_not_product`, `bom_component_not_item`, `bom_duplicate|mã vật tư`, `warehouse_forbidden|mã kho`, `warehouse_code_exists|mã`, `warehouse_type_code_exists|mã`, `warehouse_type_in_use`, `insufficient_stock|…`, `same_warehouse`, `warehouse_in_use`, `cost_required|mã hàng`. Nhật ký: `WH_ITEM_*`, `WH_BOM_UPDATE`, `WH_CODES_UPDATE`, `WH_WAREHOUSE_*`, `WH_WAREHOUSE_TYPE_*`, `WH_MEMBER_UPDATE`, `WH_DOC_CREATE|UPDATE|DELETE|POST|CANCEL|PRINT` (kèm nhãn ở màn nhật ký + l10n).
 
 ## 5. Giao diện (app web `apps/warehouse`)
 
@@ -94,7 +93,7 @@ Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_util
 1. **Tổng quan**: số mặt hàng, số kho, phiếu nháp chờ ghi sổ, danh sách hàng dưới mức tối thiểu (trong phạm vi kho của người xem).
 2. **Hàng hoá**: hai tab Sản phẩm / Vật tư (cùng bảng, lọc `kind`), bảng + tìm kiếm + hộp thêm / sửa, ngừng dùng; hộp hàng có phần **Mã khác** (bảng dòng: loại, mã, nhà cung cấp, ghi chú); hộp sản phẩm có phần **Định mức vật tư** (bảng dòng vật tư + số lượng).
 3. **Kho**: danh sách (cột loại, lọc theo loại) + hộp thêm / sửa (mã, tên, địa chỉ, loại, ghi chú, cho phép tồn âm) + chọn người được gán kho; mục quản lý **Loại kho** (thêm / sửa / ngừng dùng) mở từ chính màn này.
-4. **Phiếu** (có nút **In phiếu** khi đã ghi sổ — dựng bằng khung `PrintPage`, giấy công ty không logo BossKin, chân trang `print.poweredBy`, không chứa ngày giờ in, PDF qua `.../pdf-link` + `PrintCacheService`, kiểm quyền và phạm vi kho TRƯỚC khi xin link): bảng lọc theo loại / trạng thái / kho / ngày; hộp lập phiếu theo loại (nhập / xuất / chuyển / điều chỉnh / sản xuất — phiếu sản xuất chọn sản phẩm + số lượng, bảng vật tư tự điền từ BOM) với bảng dòng hàng; nút Ghi sổ, Huỷ.
+4. **Phiếu** (có nút **In phiếu** khi đã ghi sổ — dựng bằng khung `PrintPage`, giấy công ty không logo BossKin, chân trang `print.poweredBy`, không chứa ngày giờ in, PDF qua `.../pdf-link` + `PrintCacheService`, kiểm quyền và phạm vi kho TRƯỚC khi xin link): bảng lọc theo loại / trạng thái / kho / ngày; hộp lập phiếu theo loại (nhập / xuất / chuyển / tồn; ở phiếu xuất, dòng sản phẩm có BOM hiện thêm danh sách vật tư sẽ bị trừ để người lập xem trước) với bảng dòng hàng; nút Ghi sổ, Huỷ.
 5. **Tồn kho**: kho × hàng, lọc dưới mức tối thiểu, bấm vào mở **thẻ kho**.
 6. **Mức dùng thực tế** (trong màn Tồn kho hoặc tab riêng): chọn kho + khoảng ngày + nhóm theo ngày / tháng / quý / năm; bảng số đếm đầu, nhập thêm, dùng thực tế, đã ghi nhận, chưa ghi nhận; dòng cảnh báo tô trạng thái bằng `StatusBadge`. Hộp lập phiếu loại "Phiếu tồn" chỉ có cột hàng + số đếm (hiện sẵn tồn sổ sách để đối chiếu).
 Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`, `StatusBadge`, `EmptyState`, `EditableRowsGrid`…), l10n trong gói lõi (chuỗi kho thêm vào đó hoặc `.arb` riêng của app — chốt lúc làm). Ảnh minh hoạ gửi chủ dự án duyệt TRƯỚC khi commit (quy tắc 7), cả 1280×800 và 390×844.
@@ -110,15 +109,15 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 
 - **Bán hàng / báo cáo bán hàng (chốt hướng 23/11/2026):** số bán không tự trừ kho; mỗi báo cáo bán hàng (theo ngày hoặc theo đơn) **sinh một phiếu xuất** (`ISSUE`) cho kho để trừ tồn. Phiếu xuất từ bán hàng mang `source_type` + `source_id` (cột `wh_documents.source_type varchar(30) NULL, source_id bigint NULL`, unique `(company_id, source_type, source_id)` để sinh lại không tạo trùng; phiếu tay để trống). Chi tiết (nháp hay ghi sổ luôn, thiếu tồn thì xử lý ra sao) chốt khi làm Bán hàng. Trước đó: tạo phiếu xuất từ đơn bán, kiểm tồn khả dụng khi lên đơn. Qua interface lõi `StockGateway` (`reserve / issue / availability`) do `warehouse` cài — Bán hàng chỉ biết interface, không phụ thuộc jar kho.
 - **Kế toán:** đọc giá trị tồn / giá vốn xuất qua `StockValuationProvider` (hoặc bút toán tự sinh từ sự kiện ghi sổ) — thiết kế khi làm Kế toán.
-- **Lương theo sản phẩm (nhân sự):** `piece_products` hiện là danh mục riêng; sau này có thể gắn tuỳ chọn `piece_products.item_id → wh_items` để sản lượng thành phẩm sinh phiếu nhập kho. Đợt 1 không đụng.
+- **Lương theo sản phẩm (nhân sự):** `piece_products` hiện là danh mục riêng; sau này có thể gắn tuỳ chọn `piece_products.item_id → wh_items` để liên kết sản lượng với hàng trong kho. Đợt 1 không đụng.
 - **Danh mục dùng chung:** đợt 1 để `wh_items` (cả sản phẩm lẫn vật tư) trong module kho. Khi Bán hàng cần dùng chung hàng hoá thì chuyển bảng lên lõi (`items`) bằng một migration đổi tên, không đổi API — **còn mở**, chốt khi bắt đầu Bán hàng (đề xuất cân nhắc đặt ở lõi từ đầu).
-- **Sản xuất ↔ nhân sự:** `piece_products` (lương theo sản phẩm) sau này gắn `item_id` → `wh_items` kind PRODUCT; phiếu sản xuất là chỗ sinh sản lượng. Đợt 1 không đụng.
+- **Sản lượng ↔ nhân sự:** `piece_products` (lương theo sản phẩm) sau này gắn `item_id` → `wh_items` kind PRODUCT. Đợt 1 không đụng.
 
 ## 8. Kiểm thử và nghiệm thu
 
-- Test thuần (không Docker): `StockMath` (bình quân di động, chuyển kho, điều chỉnh, giá vốn thành phẩm từ vật tư), tính vật tư theo BOM, quy tắc phiếu (nháp / ghi sổ / đảo).
-- Test tích hợp (CI): ghi sổ đồng thời hai phiếu xuất cùng hàng không làm tồn âm; ghi sổ lỗi giữa chừng không để lại một nửa; phiếu đảo trả đúng tồn + giá vốn; quyền (`VIEW` không lập được, `EDIT` không ghi sổ được); phạm vi kho (người chưa được gán không thấy kho / tồn / phiếu; chuyển kho thiếu quyền một kho bị chặn); phiếu sản xuất ghi sổ lỗi giữa chừng không để lại nửa vật tư nửa thành phẩm; module tắt → 403; công ty khác không thấy dữ liệu.
-- Chạy thật trên `tools/mobile-audit` (công ty mẫu): bật module, nhập tồn đầu bằng phiếu nhập, xuất, chuyển, điều chỉnh, huỷ; ảnh app thật desktop + điện thoại.
+- Test thuần (không Docker): `StockMath` (bình quân di động, chuyển kho), tách dòng xuất sản phẩm thành vật tư theo BOM, quy tắc phiếu (nháp / ghi sổ / đảo).
+- Test tích hợp (CI): ghi sổ đồng thời hai phiếu xuất cùng hàng không làm tồn âm; ghi sổ lỗi giữa chừng không để lại một nửa; phiếu đảo trả đúng tồn + giá vốn; quyền (`VIEW` không lập được, `EDIT` không ghi sổ được); phạm vi kho (người chưa được gán không thấy kho / tồn / phiếu; chuyển kho thiếu quyền một kho bị chặn); xuất sản phẩm có BOM trừ đúng từng vật tư, thiếu một vật tư thì cả phiếu không ghi sổ, phiếu đảo trả đúng bản chụp dù BOM đã đổi; nhập / chuyển / đếm sản phẩm có BOM bị chặn; module tắt → 403; công ty khác không thấy dữ liệu.
+- Chạy thật trên `tools/mobile-audit` (công ty mẫu): bật module, nhập tồn đầu bằng phiếu nhập, xuất (kể cả sản phẩm có BOM), chuyển, phiếu tồn, huỷ; ảnh app thật desktop + điện thoại.
 
 ## 9. Quyết định đã chốt (chủ dự án, 23/11/2026)
 
@@ -126,7 +125,8 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 |---|---|---|
 | 1 | Hai loại hàng (products / items) | Một bảng `wh_items`, cột `kind` = PRODUCT / ITEM |
 | 2 | Định mức vật tư (BOM) | Có ngay đợt 1, **một cấp** |
-| 3 | Vật tư trừ kho khi sản xuất | Phiếu sản xuất tự tính theo BOM, ghi sổ xuất vật tư + nhập thành phẩm |
+| 3 | Xuất sản phẩm có BOM | Trừ vật tư theo công thức, sản phẩm có BOM không có tồn riêng; **bỏ phiếu sản xuất** |
+| 3b | Phiếu điều chỉnh | **Bỏ**; lệch thì lập phiếu nhập / xuất kèm lý do |
 | 4 | Tồn âm | Mặc định không, mỗi kho tự bật `allow_negative` |
 | 5 | Giá vốn | Bình quân gia quyền di động (FIFO để sau) |
 | 6 | Số lượng, đơn vị | 3 số lẻ, đơn vị chữ tự do, chưa quy đổi |
@@ -137,13 +137,13 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 | 10 | Lô / hạn dùng / seri | Đợt 2 |
 | 11 | Tên, địa chỉ | Module `WAREHOUSE`, nhãn "Kho", `warehouse.bosskin.io.vn` |
 
-Còn mở: danh mục hàng đặt ở lõi hay module kho (mục 7); giá vốn thành phẩm chưa tính nhân công / chi phí chung.
+Còn mở: danh mục hàng đặt ở lõi hay module kho (mục 7); trị giá xuất sản phẩm có BOM mới chỉ gồm vật tư, chưa tính nhân công / chi phí chung.
 
 ## 10. Các bước làm (mỗi bước build + test xanh, vào `dev`, giao diện duyệt ảnh trước khi commit)
 
 0. Tách `backend/app` + test-jar dùng chung (không đổi hành vi, kiểm bằng chạy thật như bước 1–2 của hệ sinh thái).
 1. Module `warehouse`: migration V107, entity / repository (hàng, kho, BOM, phiếu, tồn, sổ, gán kho), `StockMath` + test thuần.
-2. Dịch vụ + API (hàng, BOM, kho + gán người, phiếu gồm sản xuất, ghi sổ, tồn, sổ kho, lọc theo phạm vi kho) + `WarehouseFeatureModule` + quyền + nhật ký + test; chạy thật bằng API.
+2. Dịch vụ + API (hàng, BOM, kho + gán người, phiếu nhập / xuất / chuyển / tồn, ghi sổ, tồn, sổ kho, lọc theo phạm vi kho) + `WarehouseFeatureModule` + quyền + nhật ký + test; chạy thật bằng API.
 3. In phiếu (`PrintPage` + `pdf-link`) cho phiếu đã ghi sổ.
 3b. Ảnh minh hoạ giao diện → chủ dự án duyệt → `apps/warehouse` + l10n + trợ giúp + ảnh tư liệu.
 4. Excel danh mục hàng / kho, tài liệu hệ thống sinh lại, CI workflow riêng cho app kho.
