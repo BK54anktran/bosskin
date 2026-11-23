@@ -104,10 +104,49 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 
 ## 6. Cấu trúc code
 
-- **Module Maven mới `backend/warehouse`** (phụ thuộc `bosskin-core`, gói `com.bosskin.warehouse.*`: entity / repository / dto / service / controller), `WarehouseFeatureModule` (id `WAREHOUSE`, tính năng + đường dẫn + quyền), đăng ký ở `META-INF/services/com.bosskin.core.FeatureModule`. Không import `hrm`, `hrm` không import `warehouse`.
+- **Module Maven `backend/warehouse`** (phụ thuộc `bosskin-core`; `WarehouseFeatureModule` đã có, id `WAREHOUSE`, tính năng + đường dẫn + quyền; đăng ký ở `META-INF/services/com.bosskin.core.FeatureModule`). Không import `hrm`, `hrm` không import `warehouse`. **Tổ chức mã theo mẫu `backend/hrm`: xem mục 6b.**
 - **Bước 0 đã xong (07/11/2026):** `backend/app` chỉ lắp ráp, đóng gói MỘT jar `bosskin-1.0.0.jar` (phụ thuộc `core` + `hrm` + `warehouse`); `hrm` phát hành test-jar (`IntegrationTest`, `Fixture`, `Api`) để `warehouse` viết integration test (mẫu: `backend/warehouse/pom.xml`, `WarehouseModuleGateTest`). Module `warehouse` hiện chỉ có `WarehouseFeatureModule` (bản khung). Module khai báo `apiPrefixes()` / `permissionPrefixes()` để bị chặn khi công ty chưa bật; chuỗi riêng qua `messageBundles()` (`messages-warehouse`) và `excelBundles()`, khoá có tiền tố `warehouse.*`.
 - **Migration:** Flyway quét `classpath:db/migration` trên mọi jar nên `warehouse` mang `V107__warehouse_*.sql` của riêng nó; số phiên bản vẫn là MỘT dãy chung (kiểm bằng `tools/ci/check_migrations.py`; V107 là số kế tiếp trên cả `dev`, `release`, `main`). Migration nằm ở `backend/warehouse/src/main/resources/db/migration/`; `out-of-order` bật nên chọn từng commit giữa các nhánh vẫn khởi động được nếu migration chỉ THÊM. Hệ quả: triển khai thiếu jar `warehouse` sau khi DB đã chạy V107 sẽ lỗi "migration đã áp dụng nhưng không tìm thấy" → luôn triển khai mọi module cùng một jar. Sửa `tools/docs/gen_he_thong.py` quét thêm thư mục migration / controller của module mới, `check_features.py` đọc `WarehouseFeatureModule`.
 - **Frontend:** `apps/warehouse` (pubspec riêng, path dependency `../../packages/bosskin_core`), workflow CI riêng lọc `paths`, gói web + project Vibe Host + subdomain (đề xuất `warehouse.bosskin.io.vn`) tách ở giai đoạn 5.
+
+## 6b. Mẫu tổ chức source và quy tắc áp dụng (lấy `hrm` làm mẫu, 23/11/2026)
+
+Kho đi theo đúng khuôn của `hrm`; khác biệt chỉ là tên nhóm và tiền tố để không đụng tên với `hrm` / `core` (cả ba jar chung gốc `com.bosskin.*`, Spring quét chung nên **trùng tên bean / entity là lỗi khởi động**).
+
+**Backend `backend/warehouse/src/main/java/com/bosskin/`** (tầng trước, nhóm sau, như `hrm`):
+```
+warehouse/WarehouseFeatureModule.java      # (đã có) khai báo module, như hrm/HrmFeatureModule
+warehouse/WarehouseXxx....java             # điểm mở rộng của lõi nếu cần (mục 7), như hrm/Hrm*Directory
+core/                                      # hàm thuần dùng nội bộ module, test không cần Spring (StockMath, BomExpander…)
+controller/<nhóm>/  entity/<nhóm>/  dto/<nhóm>/  repository/<nhóm>/  service/<nhóm>/
+service/descriptor/                        # descriptor Excel chung, như hrm
+```
+Nhóm của Kho (khác tên nhóm của `hrm` để không tách đôi một package giữa hai jar): `item` (hàng, mã phụ, BOM), `warehouse` (kho, loại kho, gán người ↔ kho), `voucher` (phiếu + dòng + bản chụp vật tư), `stock` (tồn, sổ kho, thẻ kho, mức dùng thực tế, tổng quan). Lớp mới đặt đúng nhóm ở **mọi tầng**; thực thể dùng chung nhiều nhóm nằm ở nhóm sở hữu nó; member dùng giữa package phải `public`.
+
+**Đặt tên (theo quy tắc đặt tên Backend của dự án, thêm tiền tố `Wh`):**
+| Loại | Tên | Ví dụ |
+|---|---|---|
+| Entity | `Wh` + PascalCase, bảng `wh_*` | `WhItem` → `wh_items`, `WhDocument`, `WhStockMovement` |
+| DTO | `Wh…DTO`, lớp trong: `Response` / `Upsert` / `PatchRequest` | `WhItemDTO.Upsert` |
+| Service / Controller / Repository | `Wh…Service` / `Wh…Controller` / `Wh…Repository` | `WhVoucherPostingService` |
+| Descriptor Excel | `Wh…Descriptor` (`@Order` theo phụ thuộc) | `WhItemDescriptor` |
+Tiền tố `Wh` bắt buộc vì `hrm` đã có `DocumentService`, `Employee`…; bean và entity trùng tên giữa hai jar làm khởi động lỗi. Constant `UPPER_SNAKE_CASE`, cột `lower_snake_case`, khoá lỗi `error.warehouse.<lý do>`, nhật ký `WH_*`, quyền `WAREHOUSE_*`, tính năng `WH_*`, chuỗi `warehouse.*`.
+
+**Endpoint:** REST chuẩn của dự án (`GET list`, `GET {id}`, `POST`, `PUT`, `PATCH`, `DELETE`, hành động `POST {id}/post|cancel`), tất cả dưới `/api/v1/warehouse/**`. Controller chỉ kiểm quyền chức năng rồi gọi service; **lọc theo phạm vi kho và quyền nằm trong service**, không ở controller. Service quá ~900 dòng thì tách theo trách nhiệm (ghi sổ / đọc / Excel / in), lớp con gọi lớp gốc chứ không ngược lại; không tách phần nhập Excel bắt lỗi từng dòng sang bean khác nếu gọi hàm `@Transactional` của bean gốc.
+
+**Tài nguyên và test:** migration `backend/warehouse/src/main/resources/db/migration/V{n}__warehouse_*.sql` (chỉ thêm, không sửa file cũ); chuỗi `messages-warehouse_vi|en.properties`, `excel-warehouse…`; test thuần cùng package với lớp được test (`core/` + `service/<nhóm>`), test tích hợp trong `src/test/java/com/bosskin/it/<nhóm>/` kế thừa `support/IntegrationTest` + `Fixture` của test-jar `hrm`, mỗi test tự tạo công ty riêng.
+
+**Frontend `apps/warehouse/lib/`** (như `apps/hrm/lib`): `core/` (hàm riêng của kho), `data/{models,repositories,services}`, `l10n/` (`app_vi|en.arb` của app, `l10n.yaml`), `presentation/{screens,widgets}`, `main.dart`. Màn hình theo thư mục: `screens/dashboard`, `screens/items`, `screens/warehouses`, `screens/vouchers`, `screens/stock`. Tên file `snake_case` đủ hậu tố (`*_screen.dart`, `*_dialog.dart`, `*_tab.dart`, `*_repository.dart`), widget private `_PascalCase`, repository có `getAll / getById / create / update / delete`, controller nhập `_xCtrl`. Màn quá ~1.000 dòng thì tách `part` file `<màn>_<chủ đề>.dart`. Widget dùng chung nhiều app → `packages/bosskin_core`; gói lõi không import ngược `apps/`.
+
+**Quy tắc bắt buộc mang sang từ `hrm` (không đặc thù nhân sự):**
+- Mọi API kiểm quyền (`VIEW` là tiền đề của mọi quyền khác); backend chỉ trả **khoá lỗi**, FE dịch vi + en; không chuỗi tiếng Việt cứng trong `.dart`, mọi chuỗi qua l10n cả hai file `.arb`.
+- Đổi schema ⇒ migration mới + entity + DTO + tài liệu; sinh lại `docs/he-thong/{api,csdl,quyen}.md` bằng `tools/docs/gen_he_thong.py`; đổi giao diện / luồng ⇒ cập nhật trợ giúp `help/src` (vi + en) và chụp lại ảnh; tài liệu, design, code, database đi cùng một đợt (quy tắc 2).
+- Bảng clean schema (đổi tên cột phải bỏ cột cũ), soft delete có `AND deleted = false`, không `LocalDate.now()` trần (dùng `CompanyZone` / bean `Clock`), việc nền an toàn khi chạy nhiều bản API, file ghi sổ qua `DocumentStorageService` / `UploadController`, thông báo người dùng qua `PushService.notifyUser`.
+- Excel: xuất đủ để nhập lại, xem trước bắt buộc, đọc theo tên cột header khớp mọi bản dịch, nhập lại file vừa xuất là "không đổi" (test `ExcelRoundTripTest`-kiểu cho loại mới).
+- Phiếu in dựng bằng `PrintPage`, PDF qua `pdf-link`, không có thông tin đổi theo lần in.
+- Giao diện: dùng lại widget chung (`AppDropdown`, `SearchTextField`, `PaginationBar`, `StatusBadge`, `EmptyState`, `FormColumn`, `SpacedCard`…), khoảng cách form ≥ 12 / thẻ 16, nút và cỡ chữ do theme quyết định, không màu cứng (`AppTheme.*`), cuộn / responsive ở 390 px và desktop; ảnh chụp 1280×800 + 390×844 gửi duyệt TRƯỚC khi commit; `Navigator.pop(ctx, …)` trong dialog.
+- CI chặn: `check_core_purity.py` (lõi không nhắc kho / nhân sự), `check_form_spacing.py`, `check_card_spacing.py`, `check_ui_rules.py`, `check_vi_literals.py`, `check_error_keys.py`, `check_features.py`, `check_migrations.py`, `check_db_defaults.py`.
+- Làm trên `warehouse-dev`; lên `dev` → `release` → `main` chọn từng commit (quy tắc 1b, 1c); chỉ web, không APK (quy tắc 9).
 
 ## 7. Điểm nối với module khác (chưa làm đợt 1, chỉ chừa chỗ)
 
