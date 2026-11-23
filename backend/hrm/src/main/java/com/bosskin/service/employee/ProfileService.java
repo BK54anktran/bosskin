@@ -18,7 +18,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import com.bosskin.service.employee.EmployeeNotifier;
 import com.bosskin.service.company.DeptScopeService;
-import com.bosskin.service.notification.FcmService;
 import com.bosskin.service.notification.PushService;
 
 @Service
@@ -32,7 +31,6 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final DeptScopeService deptScopeService;
     private final com.bosskin.audit.AuditService audit;
-    private final FcmService fcmService;
     private final PushService pushService;
     private final EmployeeNotifier employeeNotifier;
     private final com.bosskin.repository.notification.FcmTokenRepository fcmTokenRepository;
@@ -82,7 +80,8 @@ public class ProfileService {
                 if (!u.isEnabled() || u.getId().equals(sender.getId()) || !u.hasPermission("EMPLOYEE_UPDATE")) continue;
                 var loc = com.bosskin.i18n.AppText.localeOf(u.getLanguage());
                 pushService.notifyUser(u, "PROFILE_EDIT", com.bosskin.i18n.AppText.msgIn(loc, "push.profileEdit.title"),
-                    com.bosskin.i18n.AppText.msgIn(loc, "push.profileEdit.body", emp.getFullName()), null);
+                    com.bosskin.i18n.AppText.msgIn(loc, "push.profileEdit.body", emp.getFullName()),
+                    com.bosskin.hrm.NotificationRoutes.withRoute("PROFILE_EDIT", null));
             }
         } catch (RuntimeException ex) {
             log.warn("Không gửi được thông báo yêu cầu sửa hồ sơ: {}", ex.getMessage());
@@ -243,16 +242,7 @@ public class ProfileService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.user.not_found"));
         String title = req != null && req.getTitle() != null && !req.getTitle().isBlank() ? req.getTitle().trim() : "BossKin";
         String body  = req != null && req.getBody()  != null && !req.getBody().isBlank()  ? req.getBody().trim()  : "Test";
-        java.util.List<String> devices = pushService.tokensOf(u.getId());
-        if (devices.isEmpty()) fcmService.sendTest(null, title, body); // báo lỗi "chưa có thiết bị"
-        ResponseStatusException last = null;
-        int ok = 0;
-        for (String token : devices) {
-            try { fcmService.sendTest(token, title, body); ok++; }
-            catch (ResponseStatusException e) { last = e; }
-        }
-        if (ok == 0 && last != null) throw last;
-        pushService.record(u.getId(), "TEST", title, body, null);
+        pushService.sendTest(u.getId(), title, body); // lõi: gửi mọi thiết bị, báo lỗi rõ, ghi hộp thư khi có máy nhận
     }
 
     public ProfileDTO.NotificationSettingsResponse getNotificationSettings(User user) {

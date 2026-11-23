@@ -69,11 +69,11 @@ public class ShiftReminderScheduler {
                     : com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(user.getLanguage()), "shift.customName");
 
                 String[] text = ShiftPushService.shiftReminderText(user.getLanguage(), shiftName, effectiveStart);
-                pushService.record(user.getId(), "SHIFT_REMINDER", text[0], text[1],
-                    java.util.Map.of("workDate", today.toString(), "startTime", effectiveStart.toString()));
-                for (String token : pushService.tokensOf(user.getId())) {
-                    shiftPushService.sendShiftReminder(token, user.getId(), user.getLanguage(), shiftName, effectiveStart, today, minutes);
-                }
+                final LocalTime start = effectiveStart;
+                // Hộp thư + đẩy đi cùng một cửa; tin cho từng thiết bị do nhân sự dựng (kèm nhật ký fcm_notification_logs)
+                pushService.send(user.getId(), "SHIFT_REMINDER", text[0], text[1],
+                    com.bosskin.hrm.NotificationRoutes.withRoute("SHIFT_REMINDER", java.util.Map.of("workDate", today.toString(), "startTime", start.toString())),
+                    token -> shiftPushService.sendShiftReminder(token, user.getId(), user.getLanguage(), shiftName, start, today, minutes));
             }
         }
         } finally {

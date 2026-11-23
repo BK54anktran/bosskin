@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bosskin/core/constants/hrm_routes.dart';
-import 'package:bosskin/core/navigation/attendance_alert_route.dart';
 import 'package:bosskin/data/services/hrm_notification_settings.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/config/server_config.dart';
@@ -276,8 +275,8 @@ void _handleFcmTap(RemoteMessage message) {
     pendingShiftAutoAction = _actionCheckOut;
     NotificationService.instance.navigateOrPend(HrmRoutes.checkInOut);
   } else {
-    // Báo quản lý về lượt chấm của nhân viên: mở thẳng chi tiết lượt chấm đó
-    NotificationService.instance.navigateOrPend(attendanceAlertRoute(type, message.data));
+    // Các loại khác: máy chủ đặt sẵn màn hình riêng của thông báo (route)
+    NotificationService.instance.navigateOrPend(safeNotificationRoute(message.data['route']));
   }
 }
 

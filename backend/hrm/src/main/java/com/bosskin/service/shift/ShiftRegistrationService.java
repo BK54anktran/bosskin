@@ -548,7 +548,7 @@ public class ShiftRegistrationService {
                         String title = com.bosskin.i18n.AppText.msgIn(loc, "push.shiftReg.title", r.getName());
                         String body = range + (deadline != null ? com.bosskin.i18n.AppText.msgIn(loc, "push.shiftReg.deadline", deadline) : "");
                         pushService.notifyUser(u, "SHIFT_REGISTRATION", title, body,
-                            Map.of("roundId", String.valueOf(r.getId())));
+                            com.bosskin.hrm.NotificationRoutes.withRoute("SHIFT_REGISTRATION", Map.of("roundId", String.valueOf(r.getId()))));
                     });
             }
         } catch (Exception ex) {

@@ -96,7 +96,7 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     super.initState();
     final d = widget.initialDate;
     if (d != null) _date = DateTime(d.year, d.month, d.day);
-    _focusPending = widget.focusEmployeeId != null && widget.focusIsIn != null;
+    _focusPending = widget.focusEmployeeId != null;
     _init();
   }
 
@@ -108,10 +108,12 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     final i = merged.indexWhere((r) => r.slots.any((x) => x.employeeId == widget.focusEmployeeId));
     if (i < 0) return;
     setState(() => _page = i ~/ _pageSize);
+    final isIn = widget.focusIsIn;
+    if (isIn == null) return; // chỉ tới dòng của nhân viên (vd. báo vắng: chưa có lượt chấm để mở)
     final slots = merged[i].slots;
-    final slot = slots.firstWhere((x) => widget.focusIsIn! ? x.checkIn != null : x.checkOut != null, orElse: () => slots.first);
+    final slot = slots.firstWhere((x) => isIn ? x.checkIn != null : x.checkOut != null, orElse: () => slots.first);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _openPunchDetail(slot, widget.focusIsIn!);
+      if (mounted) _openPunchDetail(slot, isIn);
     });
   }
 

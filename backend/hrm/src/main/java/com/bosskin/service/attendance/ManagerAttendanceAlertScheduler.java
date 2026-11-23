@@ -219,6 +219,8 @@ public class ManagerAttendanceAlertScheduler {
         pushService.notifyUser(manager, type,
             AppText.msgIn(loc, titleKey),
             AppText.msgIn(loc, bodyKey, sa.getEmployee().getFullName(), shiftName, ref.format(HM), String.valueOf(minutes)),
-            Map.of("employeeId", String.valueOf(sa.getEmployee().getId()), "workDate", sa.getWorkDate().toString()));
+            com.bosskin.hrm.NotificationRoutes.withRoute(
+                Map.of("employeeId", String.valueOf(sa.getEmployee().getId()), "workDate", sa.getWorkDate().toString()),
+                com.bosskin.hrm.NotificationRoutes.attendance(sa.getEmployee().getId(), sa.getWorkDate(), null)));
     }
 }

@@ -455,7 +455,13 @@ class _NotificationSheet extends StatelessWidget {
                 itemCount: notifications.length,
                 separatorBuilder: (_, __) =>
                     const Divider(height: 1, indent: 56),
-                itemBuilder: (_, i) => NotificationTile(notifications[i]),
+                itemBuilder: (_, i) => NotificationTile(
+                  notifications[i],
+                  onTap: () {
+                    Navigator.of(context).pop(); // đóng hộp thông báo nhanh rồi mở màn hình của thông báo
+                    NotificationService.instance.open(notifications[i]);
+                  },
+                ),
               ),
             ),
           const SizedBox(height: 8),
