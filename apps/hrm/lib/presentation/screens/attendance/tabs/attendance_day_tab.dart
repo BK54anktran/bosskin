@@ -8,6 +8,7 @@ import 'package:bosskin_core/core/utils/file_picker_excel_utils.dart';
 import '../../../widgets/open_maps_link.dart';
 import '../../../widgets/punch_detail_lines.dart';
 import '../../../widgets/punch_note_overlay.dart';
+import '../../../widgets/attendance_location_chip.dart' show showPunchDetail;
 import '../../../widgets/import_preview_dialog.dart';
 import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import '../../../../data/models/attendance.dart';
@@ -42,7 +43,11 @@ class AttendanceDayTab extends StatefulWidget {
   final Widget? modeSelector;
   /// Nút "⋯" thao tác (điện thoại, khi màn không có thanh tab) đặt cuối hàng điều hướng.
   final Widget? trailing;
-  const AttendanceDayTab({super.key, this.modeSelector, this.trailing});
+  /// Mở từ thông báo: ngày công, nhân viên và vào / ra cần mở thẳng chi tiết lượt chấm (null = xem bình thường).
+  final DateTime? initialDate;
+  final int? focusEmployeeId;
+  final bool? focusIsIn;
+  const AttendanceDayTab({super.key, this.modeSelector, this.trailing, this.initialDate, this.focusEmployeeId, this.focusIsIn});
 
   @override
   State<AttendanceDayTab> createState() => _AttendanceDayTabState();
@@ -84,10 +89,30 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
   final _hScroll = ScrollController();
   final _vScroll = ScrollController();
 
+  bool _focusPending = false;
+
   @override
   void initState() {
     super.initState();
+    final d = widget.initialDate;
+    if (d != null) _date = DateTime(d.year, d.month, d.day);
+    _focusPending = widget.focusEmployeeId != null && widget.focusIsIn != null;
     _init();
+  }
+
+  /// Sau khi tải xong: nhảy tới trang có nhân viên được nhắc tới rồi mở chi tiết lượt vào / ra (một lần).
+  void _openFocusedPunch() {
+    if (!_focusPending) return;
+    _focusPending = false;
+    final merged = _mergedRows;
+    final i = merged.indexWhere((r) => r.slots.any((x) => x.employeeId == widget.focusEmployeeId));
+    if (i < 0) return;
+    setState(() => _page = i ~/ _pageSize);
+    final slots = merged[i].slots;
+    final slot = slots.firstWhere((x) => widget.focusIsIn! ? x.checkIn != null : x.checkOut != null, orElse: () => slots.first);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openPunchDetail(slot, widget.focusIsIn!);
+    });
   }
 
   @override
@@ -421,6 +446,61 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     );
   }
 
+  /// Các dòng chi tiết lượt vào / ra của một dòng công (dùng cho popup ở ô giờ và khi mở từ thông báo).
+  List<(String, String)> _punchLines(DayViewRow slot, bool isIn) => punchDetailLines(context,
+      employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
+      shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName,
+      savedLocation: isIn ? slot.checkInSavedLocation : slot.checkOutSavedLocation,
+      faceResult: isIn ? slot.checkInFaceResult : slot.checkOutFaceResult,
+      ip: isIn ? slot.checkInIp : slot.checkOutIp, ipResult: isIn ? slot.checkInIpResult : slot.checkOutIpResult, isIn: isIn,
+      shown: isIn ? slot.checkIn : slot.checkOut, shownOffset: isIn ? slot.checkInDayOffset : slot.checkOutDayOffset,
+      rounded: isIn ? slot.checkInRounded : slot.checkOutRounded, raw: isIn ? slot.checkInRaw : slot.checkOutRaw,
+      override: isIn ? slot.overrideCheckIn : slot.overrideCheckOut,
+      overrideOffset: isIn ? slot.overrideCheckInDayOffset : slot.overrideCheckOutDayOffset, overrideNote: slot.overrideNote,
+      status: slot.status, approved: slot.approved, approvedBy: slot.approvedByName);
+
+  Future<String> Function()? _punchPhoto(DayViewRow slot, bool isIn) =>
+      (isIn ? slot.checkInHasPhoto : slot.checkOutHasPhoto) && slot.attendanceId != null
+          ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: isIn)
+          : null;
+
+  void _openPunchDetail(DayViewRow slot, bool isIn) {
+    final s = AppLocalizations.of(context);
+    showPunchDetail(context,
+        label: isIn ? s.checkIn : s.checkOut,
+        note: isIn ? slot.checkInNote : slot.checkOutNote,
+        lat: isIn ? slot.checkInLatitude : slot.checkOutLatitude,
+        lng: isIn ? slot.checkInLongitude : slot.checkOutLongitude,
+        lines: _punchLines(slot, isIn),
+        photo: _punchPhoto(slot, isIn));
+  }
+
+  Widget _punchCell(DayViewRow slot, bool isIn, double width, Color bg, String dateStr) {
+    final s = AppLocalizations.of(context);
+    final ov = isIn ? slot.overrideCheckIn : slot.overrideCheckOut;
+    final faceRes = isIn ? slot.checkInFaceResult : slot.checkOutFaceResult;
+    final ipRes = isIn ? slot.checkInIpResult : slot.checkOutIpResult;
+    final shown = (isIn ? slot.checkIn : slot.checkOut) ?? '';
+    return PunchNoteOverlay(
+      note: isIn ? slot.checkInNote : slot.checkOutNote,
+      latitude: isIn ? slot.checkInLatitude : slot.checkOutLatitude,
+      longitude: isIn ? slot.checkInLongitude : slot.checkOutLongitude,
+      locationLabel: isIn ? s.checkIn : s.checkOut,
+      forceShow: ov != null || faceRes != null || ipRes != null,
+      photo: _punchPhoto(slot, isIn),
+      enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
+      lines: _punchLines(slot, isIn),
+      child: _inlineCell(
+        key: (employeeId: slot.employeeId, date: dateStr, col: isIn ? 'checkIn' : 'checkOut'),
+        displayVal: shown, overrideVal: ov,
+        displayOffset: isIn ? slot.checkInDayOffset : slot.checkOutDayOffset,
+        overrideOffset: isIn ? slot.overrideCheckInDayOffset : slot.overrideCheckOutDayOffset,
+        width: width, bg: bg, slot: slot,
+        rounded: isIn ? slot.checkInRounded : slot.checkOutRounded, roundedRawVal: isIn ? slot.checkInRaw : slot.checkOutRaw,
+      ),
+    );
+  }
+
   // ── Data loading ───────────────────────────────────────────────────────────
 
   Future<void> _init() async {
@@ -441,7 +521,10 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
     setState(() { _loading = true; _error = null; });
     try {
       final rows = await _repo.getDayView(date: _date, departmentId: _filterDept);
-      if (mounted) setState(() { _rows = rows; _loading = false; _page = 0; });
+      if (mounted) {
+        setState(() { _rows = rows; _loading = false; _page = 0; });
+        _openFocusedPunch();
+      }
     } catch (e) {
       if (mounted) setState(() { _error = serverMsg(e); _loading = false; });
     }
@@ -997,33 +1080,9 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
       width: cw[idx++], bg: bg, slot: slot, isTime: false,
     ));
     // Check-in
-    cells.add(PunchNoteOverlay(note: slot.checkInNote, latitude: slot.checkInLatitude, longitude: slot.checkInLongitude, locationLabel: s.checkIn,
-      forceShow: slot.overrideCheckIn != null || slot.checkInFaceResult != null || slot.checkInIpResult != null, photo: slot.checkInHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: true) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
-      lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
-        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkInSavedLocation, faceResult: slot.checkInFaceResult, ip: slot.checkInIp, ipResult: slot.checkInIpResult, isIn: true,
-        shown: slot.checkIn, shownOffset: slot.checkInDayOffset, rounded: slot.checkInRounded, raw: slot.checkInRaw,
-        override: slot.overrideCheckIn, overrideOffset: slot.overrideCheckInDayOffset, overrideNote: slot.overrideNote,
-        status: slot.status, approved: slot.approved, approvedBy: slot.approvedByName),
-      child: _inlineCell(
-      key: (employeeId: slot.employeeId, date: dateStr, col: 'checkIn'),
-      displayVal: slot.checkIn ?? '', overrideVal: slot.overrideCheckIn,
-      displayOffset: slot.checkInDayOffset, overrideOffset: slot.overrideCheckInDayOffset,
-      width: cw[idx++], bg: bg, slot: slot, rounded: slot.checkInRounded, roundedRawVal: slot.checkInRaw,
-    )));
+    cells.add(_punchCell(slot, true, cw[idx++], bg, dateStr));
     // Check-out
-    cells.add(PunchNoteOverlay(note: slot.checkOutNote, latitude: slot.checkOutLatitude, longitude: slot.checkOutLongitude, locationLabel: s.checkOut,
-      forceShow: slot.overrideCheckOut != null || slot.checkOutFaceResult != null || slot.checkOutIpResult != null, photo: slot.checkOutHasPhoto && slot.attendanceId != null ? () => _faceRepo.photoUrl(slot.attendanceId!, isIn: false) : null, enabled: !_editingDaySlotKeys.contains(_daySlotKey(slot)),
-      lines: punchDetailLines(context, employee: '${slot.employeeFullName} (${slot.employeeCode})', department: slot.departmentName, date: slot.date,
-        shiftName: slot.shiftName, shiftStart: slot.shiftStart, shiftEnd: slot.shiftEnd, workLocation: slot.workLocationName, savedLocation: slot.checkOutSavedLocation, faceResult: slot.checkOutFaceResult, ip: slot.checkOutIp, ipResult: slot.checkOutIpResult, isIn: false,
-        shown: slot.checkOut, shownOffset: slot.checkOutDayOffset, rounded: slot.checkOutRounded, raw: slot.checkOutRaw,
-        override: slot.overrideCheckOut, overrideOffset: slot.overrideCheckOutDayOffset, overrideNote: slot.overrideNote,
-        status: slot.status, approved: slot.approved, approvedBy: slot.approvedByName),
-      child: _inlineCell(
-      key: (employeeId: slot.employeeId, date: dateStr, col: 'checkOut'),
-      displayVal: slot.checkOut ?? '', overrideVal: slot.overrideCheckOut,
-      displayOffset: slot.checkOutDayOffset, overrideOffset: slot.overrideCheckOutDayOffset,
-      width: cw[idx++], bg: bg, slot: slot, rounded: slot.checkOutRounded, roundedRawVal: slot.checkOutRaw,
-    )));
+    cells.add(_punchCell(slot, false, cw[idx++], bg, dateStr));
     cells.add(_dayRequestCell(attFormatRequestTimeOrDuration(checkInRequest), checkInRequest?.status,
         width: cw[idx++], bg: bg, strikeThrough: checkInRequest != null && !checkInRequest.applied,
         onTap: checkInRequests.isNotEmpty

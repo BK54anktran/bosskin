@@ -17,7 +17,11 @@ export 'tabs/attendance_day_tab.dart' show AttendanceDayTabKey;
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 class AttendanceScreen extends StatefulWidget {
-  const AttendanceScreen({super.key});
+  /// Mở từ thông báo chấm công: ngày công, nhân viên và vào ("in") / ra ("out") cần mở thẳng chi tiết (xem [AttendanceDayTab]).
+  final DateTime? initialDate;
+  final int? focusEmployeeId;
+  final bool? focusIsIn;
+  const AttendanceScreen({super.key, this.initialDate, this.focusEmployeeId, this.focusIsIn});
 
   @override
   State<AttendanceScreen> createState() => _AttendanceScreenState();
@@ -73,7 +77,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   Widget _viewTab(AttView v, Widget mode, Widget? trailing) => switch (v) {
-        AttView.day => AttendanceDayTab(key: _dayKey, modeSelector: mode, trailing: trailing),
+        AttView.day => AttendanceDayTab(key: _dayKey, modeSelector: mode, trailing: trailing,
+            initialDate: widget.initialDate, focusEmployeeId: widget.focusEmployeeId, focusIsIn: widget.focusIsIn),
         AttView.week => AttendanceTimesheetTab(key: _weekKey, initialMode: AttViewRangeMode.week, modeSelector: mode, trailing: trailing),
         AttView.month => AttendanceTimesheetTab(key: _monthKey, initialMode: AttViewRangeMode.payroll, modeSelector: mode, trailing: trailing),
         AttView.custom => AttendanceTimesheetTab(key: _customKey, initialMode: AttViewRangeMode.custom, modeSelector: mode, trailing: trailing),
