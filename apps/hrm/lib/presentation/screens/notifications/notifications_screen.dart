@@ -114,7 +114,7 @@ class _InboxTab extends StatelessWidget {
                     final n = list[i];
                     return NotificationTile(
                       n,
-                      onTap: () => NotificationService.instance.open(n), // mỗi loại thông báo mở màn hình riêng (máy chủ đặt route)
+                      onTap: () => NotificationService.instance.open(context, n), // mỗi loại thông báo mở màn hình riêng (máy chủ đặt route)
                       trailing: IconButton(
                         icon: const Icon(Icons.close, size: 18),
                         color: AppTheme.textSecondary,

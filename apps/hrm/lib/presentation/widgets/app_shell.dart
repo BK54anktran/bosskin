@@ -458,8 +458,11 @@ class _NotificationSheet extends StatelessWidget {
                 itemBuilder: (_, i) => NotificationTile(
                   notifications[i],
                   onTap: () {
+                    final router = GoRouter.of(context);
                     Navigator.of(context).pop(); // đóng hộp thông báo nhanh rồi mở màn hình của thông báo
-                    NotificationService.instance.open(notifications[i]);
+                    NotificationService.instance.markRead(notifications[i]);
+                    final route = notifications[i].route;
+                    if (route != null) router.go(route);
                   },
                 ),
               ),
