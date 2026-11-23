@@ -346,3 +346,7 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-22 | thong-bao-check-in-out | Thông báo → Cài đặt → Quản lý | desktop 1280×800 | Hai công tắc báo mỗi lần nhân viên check-in / check-out (desktop) | [mg_d.webp](2026-11-22-thong-bao-check-in-out/mg_d.webp) |
 | 2026-11-22 | thong-bao-check-in-out | Thông báo → Cài đặt → Quản lý | phone 390×844 | Hai công tắc báo check-in / check-out (điện thoại) | [mg_m.webp](2026-11-22-thong-bao-check-in-out/mg_m.webp) |
 | 2026-11-22 | thong-bao-check-in-out | Thông báo → Hộp thư | desktop 1280×800 | Quản lý nhận báo nhân viên check-in / check-out (desktop) | [inbox_1280x800.webp](2026-11-22-thong-bao-check-in-out/inbox_1280x800.webp) |
+| 2026-11-23 | thong-bao-hanh-dong | Thông báo → Hộp thư | desktop 1280×800 | Thông báo check-in / check-out của quản lý, có vị trí (desktop) | [co_inbox.webp](2026-11-23-thong-bao-hanh-dong/co_inbox.webp) |
+| 2026-11-23 | thong-bao-hanh-dong | Chấm công | desktop 1280×800 | Bấm thông báo check-out → mở sẵn chi tiết lượt chấm (desktop) | [co_detail_d.webp](2026-11-23-thong-bao-hanh-dong/co_detail_d.webp) |
+| 2026-11-23 | thong-bao-hanh-dong | Chấm công | phone 390×844 | Bấm thông báo check-out → mở sẵn chi tiết lượt chấm (điện thoại) | [co_detail_m.webp](2026-11-23-thong-bao-hanh-dong/co_detail_m.webp) |
+| 2026-11-23 | thong-bao-hanh-dong | Nghỉ phép | desktop 1280×800 | Bấm thông báo đơn nghỉ đã duyệt → mở màn Nghỉ phép (desktop) | [rc_leave.webp](2026-11-23-thong-bao-hanh-dong/rc_leave.webp) |
