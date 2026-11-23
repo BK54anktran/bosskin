@@ -26,7 +26,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   bool _loading = true;
   String? _error;
   bool _saving = false;
-  bool _testing = false;
+  bool _registering = false;
 
   int _devices = 0;
   Map<String, bool> _cats = {};
@@ -169,14 +169,10 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
     }
   }
 
-  /// Gửi thông báo thử tới MỌI thiết bị của tài khoản (gắn lại thiết bị này theo cài đặt đang chọn rồi nhờ máy chủ gửi).
-  Future<void> _sendTest() async {
+  /// Đăng ký thiết bị này nhận thông báo đẩy (xin quyền, lấy mã thiết bị, gắn vào tài khoản cùng cài đặt đang chọn). Một tài khoản đăng ký được nhiều thiết bị.
+  Future<void> _registerDevice() async {
     final s = AppLocalizations.of(context);
-    if (!_wantsPush) {
-      _snack(s.notificationTestNeedEnable);
-      return;
-    }
-    setState(() => _testing = true);
+    setState(() => _registering = true);
     try {
       if (!await NotificationService.instance.ensurePermission()) {
         if (mounted) _snack(kIsWeb ? s.notificationPermissionDeniedWeb : s.notificationTestPermissionDenied);
@@ -199,16 +195,12 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         missedCheckoutMinutes: _missedCheckoutMinutes,
         categories: _cats,
       );
-      await ProfileService.instance.sendTestNotification(
-        title: s.notificationTestTitle,
-        body: s.notificationTestBody,
-      );
-      await NotificationService.instance.refreshInbox();
-      if (mounted) _snack(s.notificationTestSent, success: true);
+      await _load();
+      if (mounted) _snack(s.notificationRegisterDone, success: true);
     } catch (e) {
       if (mounted) _snack('${s.errorPrefix}: ${serverMsg(e)}');
     } finally {
-      if (mounted) setState(() => _testing = false);
+      if (mounted) setState(() => _registering = false);
     }
   }
 
@@ -238,7 +230,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
         ),
       );
     }
-    final busy = _saving || _testing;
+    final busy = _saving || _registering;
     final cat = <String, (String, String)>{
       'REQUEST_RESULT': (s.notifCatRequestResultTitle, s.notifCatRequestResultDesc),
       'PAYROLL': (s.notifCatPayrollTitle, s.notifCatPayrollDesc),
@@ -416,7 +408,7 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
                   CollapsibleCard(title: s.notifGroupHr, subtitle: count(hrFlags), children: rows(hr)),
                 if (NotificationService.instance.available) ...[
                   const SizedBox(height: 12),
-                  Text(s.notificationTestHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  Text(s.notificationRegisterHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                 ],
                 const SizedBox(height: 12),
                 Align(
@@ -428,11 +420,11 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
                     children: [
                       if (NotificationService.instance.available)
                         OutlinedButton.icon(
-                          onPressed: busy ? null : _sendTest,
-                          icon: _testing
+                          onPressed: busy ? null : _registerDevice,
+                          icon: _registering
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.send_outlined, size: 18),
-                          label: Text(s.notificationTestButton),
+                              : const Icon(Icons.phone_android_outlined, size: 18),
+                          label: Text(s.notificationRegisterButton),
                         ),
                       FilledButton.icon(
                         onPressed: busy ? null : _save,
