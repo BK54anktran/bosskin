@@ -31,7 +31,8 @@ public class EmployeeNotifier {
                 .ifPresent(u -> {
                     var loc = AppText.localeOf(u.getLanguage());
                     pushService.notifyUser(u, type, AppText.msgIn(loc, "push." + key + ".title"),
-                        AppText.msgIn(loc, "push." + key + ".body", args), data);
+                        AppText.msgIn(loc, "push." + key + ".body", args),
+                        com.bosskin.hrm.NotificationRoutes.withRoute(type, data));
                 });
         } catch (RuntimeException ex) {
             log.warn("Không gửi được thông báo {} cho nhân viên {}: {}", type, employee.getId(), ex.getMessage());

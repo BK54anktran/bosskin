@@ -7,9 +7,7 @@ import com.bosskin.i18n.AppText;
 import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.account.UserRepository;
 import com.bosskin.service.mail.MailService;
-import com.bosskin.service.notify.NotifyMessage;
 import com.bosskin.service.notify.NotifyService;
-import com.bosskin.service.notify.NotifyTopics;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,6 +55,7 @@ public class ActiveReminderService {
     private final JdbcTemplate jdbc;
     private final PlatformTransactionManager txManager;
     private final NotifyService notify;
+    private final com.bosskin.core.CompanyNoticeContent content;
 
     @Value("${app.trial.contact-phone:0865 854 002}")
     private String contactPhone;
@@ -112,14 +111,13 @@ public class ActiveReminderService {
         List<User> admins = tx.execute(s -> users.findByCompanyId(c.getId()).stream()
             .filter(u -> u.isEnabled() && u.hasPermission("COMPANY_SETTING_MANAGE")).toList());
         if (admins == null) admins = List.of();
-        String d = String.valueOf(days);
-
         for (User u : admins) {
             try {
-                Locale l = AppText.localeOf(u.getLanguage());
-                push.notifyUser(u, TYPE, AppText.msgIn(l, "push.active.title", d),
-                    AppText.msgIn(l, "push.active.body", c.getName(), d, when, contactPhone, contactEmail),
-                    Map.of("daysLeft", d));
+                var p = content.activePush(AppText.localeOf(u.getLanguage()), c, days, when, contactPhone, contactEmail);
+                Map<String, String> data = new java.util.LinkedHashMap<>();
+                data.put("daysLeft", String.valueOf(days));
+                if (p.route() != null) data.put("route", p.route());
+                push.notifyUser(u, TYPE, p.title(), p.body(), data);
             } catch (RuntimeException e) {
                 log.warn("Nhắc đến hạn sử dụng: không báo được tài khoản {}: {}", u.getId(), e.getClass().getSimpleName());
             }
@@ -129,19 +127,15 @@ public class ActiveReminderService {
         if (to != null && !to.isBlank() && mail.available()) {
             try {
                 Locale l = admins.isEmpty() ? AppText.localeOf(null) : AppText.localeOf(admins.get(0).getLanguage());
-                mail.send(to.trim(), AppText.msgIn(l, "mail.active.remind.subject", c.getName(), d),
-                    AppText.msgIn(l, "mail.active.remind.body", c.getName(), d, when, contactPhone, contactEmail, appUrl));
+                var m = content.activeMail(l, c, days, when, contactPhone, contactEmail, appUrl);
+                mail.send(to.trim(), m.subject(), m.body());
             } catch (RuntimeException e) {
                 log.warn("Nhắc đến hạn sử dụng: gửi email công ty {} lỗi: {}", c.getId(), e.getClass().getSimpleName());
             }
         }
 
         try {
-            Locale vi = AppText.localeOf("vi");
-            notify.publish(NotifyMessage.of(NotifyTopics.BILLING_DUE, AppText.msgIn(vi, "notify.active_expiring.title", d, c.getName()))
-                .severity(NotifyMessage.Severity.WARN)
-                .text(AppText.msgIn(vi, "notify.active_expiring.text", c.getName(), when))
-                .url(adminUrl).build());
+            notify.publish(content.activeTeamNotice(c, days, when, adminUrl));
         } catch (RuntimeException e) {
             log.warn("Nhắc đến hạn sử dụng: không báo được đội BossKin: {}", e.getClass().getSimpleName());
         }

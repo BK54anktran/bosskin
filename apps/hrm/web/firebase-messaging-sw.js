@@ -33,7 +33,7 @@ self.addEventListener('push', function (event) {
     // (ATTENDANCE_*): tag theo loại + nhân viên + ngày để mỗi người hiện riêng, và renotify để mỗi lượt vẫn rung lại.
     tag: perPersonTag(d),
     renotify: !!perPersonTag(d) && String(d.type || '').indexOf('ATTENDANCE_') === 0,
-    data: { type: d.type || '', employeeId: d.employeeId || '', date: d.date || '', kind: d.kind || '' },
+    data: { type: d.type || '', employeeId: d.employeeId || '', date: d.date || '', route: d.route || '' },
   }));
 });
 
@@ -52,15 +52,16 @@ self.addEventListener('notificationclick', function (event) {
   var nd = event.notification.data || {};
   var type = nd.type;
   var path = (type === 'CHECK_IN_REMINDER' || type === 'CHECK_OUT_REMINDER') ? 'check-in-out' : '';
-  // Báo chấm công của nhân viên (đi trễ / về sớm / check-in / check-out): mở trang Chấm công, tới thẳng chi tiết lượt chấm
-  var attendance = String(type || '').indexOf('ATTENDANCE_') === 0 && nd.date && nd.employeeId && nd.kind;
-  if (attendance) path = 'attendance?date=' + encodeURIComponent(nd.date) + '&employeeId=' + encodeURIComponent(nd.employeeId) + '&kind=' + encodeURIComponent(nd.kind);
+  // Mỗi loại thông báo có màn hình riêng do máy chủ đặt (route, đường dẫn tương đối trong app, không nhận địa chỉ ngoài)
+  var route = String(nd.route || '');
+  var hasRoute = route.charAt(0) === '/' && route.charAt(1) !== '/' && route.indexOf('://') < 0 && route.indexOf('\\') < 0;
+  if (hasRoute) path = route.substring(1);
   var base = self.registration.scope.replace('firebase-cloud-messaging-push-scope', '');
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) {
       if ('focus' in list[i]) {
         var c = list[i];
-        return c.focus().then(function (w) { return attendance && w && 'navigate' in w ? w.navigate(new URL(path, base).href) : w; });
+        return c.focus().then(function (w) { return hasRoute && w && 'navigate' in w ? w.navigate(new URL(path, base).href) : w; });
       }
     }
     return self.clients.openWindow(new URL(path, base).href);
