@@ -37,6 +37,8 @@ Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công
 - `wh_stock_balances`: `company_id, warehouse_id, item_id, quantity decimal(18,3), avg_cost decimal(18,4), updated_at`; khoá chính `(warehouse_id, item_id)`. Chỉ là bộ nhớ đệm của sổ, dựng lại được từ `wh_stock_movements`.
 - `wh_stock_movements` (sổ kho, **chỉ thêm, không sửa / xoá**): `id, company_id, warehouse_id, item_id, document_id, line_id, quantity_delta decimal(18,3), unit_cost decimal(18,4), balance_after decimal(18,3), moved_at, created_by`. Đây là nguồn sự thật; mọi báo cáo và phiếu đảo dựa vào đây.
 
+**Nguyên tắc (chủ dự án, 23/11/2026): chỉ phiếu nhập / xuất / chuyển / sản xuất / điều chỉnh làm đổi số lượng thực tế trong sổ. Phiếu tồn là việc đếm, độc lập, không bao giờ làm đổi tồn.**
+
 **Phiếu tồn `COUNT` (chốt 23/11/2026):** đếm tồn thực tế hằng ngày vì không phải lúc nào cũng có phiếu xuất. Phiếu chọn một kho + ngày + các hàng đã đếm (hàng không đếm thì bỏ qua). Chốt phiếu **KHÔNG tạo dòng sổ kho, KHÔNG đổi tồn sổ sách hay giá vốn**: chỉ lưu số đếm và `book_quantity` (tồn sổ sách lúc chốt). Muốn sửa sổ theo số đếm thì lập phiếu điều chỉnh `ADJUST` riêng. Mỗi (kho, ngày) chỉ có **một phiếu tồn còn hiệu lực** (`error.warehouse.count_exists|ngày`); đếm lại thì huỷ phiếu cũ rồi lập phiếu mới. Phiếu tồn đã chốt huỷ trực tiếp (CANCELLED), **không cần phiếu đảo** vì không có dòng sổ.
 
 **Mức dùng thực tế và cảnh báo (tính từ các phiếu tồn):** với một hàng và hai lần đếm liên tiếp `C1` (ngày d1) và `C2` (ngày d2):
@@ -106,7 +108,7 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 
 ## 7. Điểm nối với module khác (chưa làm đợt 1, chỉ chừa chỗ)
 
-- **Bán hàng:** tạo phiếu xuất từ đơn bán, kiểm tồn khả dụng khi lên đơn. Qua interface lõi `StockGateway` (`reserve / issue / availability`) do `warehouse` cài — Bán hàng chỉ biết interface, không phụ thuộc jar kho.
+- **Bán hàng / báo cáo bán hàng (chốt hướng 23/11/2026):** số bán không tự trừ kho; mỗi báo cáo bán hàng (theo ngày hoặc theo đơn) **sinh một phiếu xuất** (`ISSUE`) cho kho để trừ tồn. Phiếu xuất từ bán hàng mang `source_type` + `source_id` (cột `wh_documents.source_type varchar(30) NULL, source_id bigint NULL`, unique `(company_id, source_type, source_id)` để sinh lại không tạo trùng; phiếu tay để trống). Chi tiết (nháp hay ghi sổ luôn, thiếu tồn thì xử lý ra sao) chốt khi làm Bán hàng. Trước đó: tạo phiếu xuất từ đơn bán, kiểm tồn khả dụng khi lên đơn. Qua interface lõi `StockGateway` (`reserve / issue / availability`) do `warehouse` cài — Bán hàng chỉ biết interface, không phụ thuộc jar kho.
 - **Kế toán:** đọc giá trị tồn / giá vốn xuất qua `StockValuationProvider` (hoặc bút toán tự sinh từ sự kiện ghi sổ) — thiết kế khi làm Kế toán.
 - **Lương theo sản phẩm (nhân sự):** `piece_products` hiện là danh mục riêng; sau này có thể gắn tuỳ chọn `piece_products.item_id → wh_items` để sản lượng thành phẩm sinh phiếu nhập kho. Đợt 1 không đụng.
 - **Danh mục dùng chung:** đợt 1 để `wh_items` (cả sản phẩm lẫn vật tư) trong module kho. Khi Bán hàng cần dùng chung hàng hoá thì chuyển bảng lên lõi (`items`) bằng một migration đổi tên, không đổi API — **còn mở**, chốt khi bắt đầu Bán hàng (đề xuất cân nhắc đặt ở lõi từ đầu).
