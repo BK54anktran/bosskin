@@ -252,11 +252,17 @@ public class VoucherService {
         return ids.isEmpty() ? Map.of() : accounts.displayNamesOf(ids);
     }
 
+    /** Tra tên không ném lỗi khi id null (Map.of() không cho khoá null). */
+    private static String name(Map<Long, String> names, Long id, String fallback) {
+        String n = id == null ? null : names.get(id);
+        return n != null ? n : fallback;
+    }
+
     private VoucherDTO.Summary summary(Row r, Map<Long, String> names) {
         return VoucherDTO.Summary.builder().id(r.id()).docNo(r.docNo()).docType(DocType.valueOf(r.type())).docDate(r.date()).warehouseId(r.whId()).warehouseCode(r.whCode())
             .warehouseName(r.whName()).toWarehouseId(r.toId()).toWarehouseName(r.toName()).status(DocStatus.valueOf(r.status())).counterparty(r.counterparty()).reason(r.reason())
             .lineCount(r.lineCount()).templateId(r.templateId()).templateName(r.templateName()).reversesId(r.reversesId())
-            .createdByName(names.getOrDefault(r.createdBy(), r.createdEmail())).postedByName(names.getOrDefault(r.postedBy(), r.postedEmail()))
+            .createdByName(name(names, r.createdBy(), r.createdEmail())).postedByName(name(names, r.postedBy(), r.postedEmail()))
             .postedAt(r.postedAt()).sourceType(r.sourceType()).build();
     }
 
