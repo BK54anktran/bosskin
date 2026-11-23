@@ -897,6 +897,342 @@ abstract class WarehouseLocalizations {
   /// **'Không có'**
   String get whDashNothing;
 
+  /// No description provided for @whVouchersEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có phiếu'**
+  String get whVouchersEmpty;
+
+  /// No description provided for @whVoucherNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập phiếu'**
+  String get whVoucherNew;
+
+  /// No description provided for @whVoucherNewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập phiếu mới'**
+  String get whVoucherNewTitle;
+
+  /// No description provided for @whVoucherType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại phiếu'**
+  String get whVoucherType;
+
+  /// No description provided for @whVoucherWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho'**
+  String get whVoucherWarehouse;
+
+  /// No description provided for @whVoucherFromWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho đi'**
+  String get whVoucherFromWarehouse;
+
+  /// No description provided for @whVoucherToWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho nhận'**
+  String get whVoucherToWarehouse;
+
+  /// No description provided for @whVoucherDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày phiếu'**
+  String get whVoucherDate;
+
+  /// No description provided for @whVoucherCounterparty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối tác / người nhận'**
+  String get whVoucherCounterparty;
+
+  /// No description provided for @whVoucherReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do'**
+  String get whVoucherReason;
+
+  /// No description provided for @whVoucherTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu phiếu'**
+  String get whVoucherTemplate;
+
+  /// No description provided for @whNoTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dùng mẫu'**
+  String get whNoTemplate;
+
+  /// No description provided for @whVoucherCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo phiếu'**
+  String get whVoucherCreate;
+
+  /// No description provided for @whAllTypesFilter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi loại phiếu'**
+  String get whAllTypesFilter;
+
+  /// No description provided for @whAllStatuses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi trạng thái'**
+  String get whAllStatuses;
+
+  /// No description provided for @whColLines.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dòng'**
+  String get whColLines;
+
+  /// No description provided for @whColCounterparty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối tác / lý do'**
+  String get whColCounterparty;
+
+  /// No description provided for @whPost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi sổ'**
+  String get whPost;
+
+  /// No description provided for @whCancelVoucher.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ phiếu'**
+  String get whCancelVoucher;
+
+  /// No description provided for @whDeleteVoucher.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nháp'**
+  String get whDeleteVoucher;
+
+  /// No description provided for @whPrint.
+  ///
+  /// In vi, this message translates to:
+  /// **'In phiếu'**
+  String get whPrint;
+
+  /// No description provided for @whConfirmPost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi sổ phiếu này? Sau khi ghi sổ không sửa được.'**
+  String get whConfirmPost;
+
+  /// No description provided for @whConfirmCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ phiếu này? Hệ thống tạo phiếu đảo để trả lại tồn.'**
+  String get whConfirmCancel;
+
+  /// No description provided for @whConfirmDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá phiếu nháp này?'**
+  String get whConfirmDelete;
+
+  /// No description provided for @whPostedOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi sổ'**
+  String get whPostedOk;
+
+  /// No description provided for @whCancelledOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ phiếu'**
+  String get whCancelledOk;
+
+  /// No description provided for @whSummaryLines.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} dòng'**
+  String whSummaryLines(int count);
+
+  /// No description provided for @whSummaryTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng số lượng {total}'**
+  String whSummaryTotal(String total);
+
+  /// No description provided for @whSummaryNegative.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} hàng sẽ âm tồn'**
+  String whSummaryNegative(int count);
+
+  /// No description provided for @whSummaryUncounted.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} chưa nhập'**
+  String whSummaryUncounted(int count);
+
+  /// No description provided for @whOnlyUncounted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ chưa nhập'**
+  String get whOnlyUncounted;
+
+  /// No description provided for @whPickFromList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn từ danh sách'**
+  String get whPickFromList;
+
+  /// No description provided for @whPasteExcel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán / Nhập từ Excel'**
+  String get whPasteExcel;
+
+  /// No description provided for @whPasteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán dòng hàng'**
+  String get whPasteTitle;
+
+  /// No description provided for @whPasteHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi dòng: mã hàng, số lượng, đơn giá (nếu là phiếu nhập), cách nhau bằng Tab hoặc dấu phẩy'**
+  String get whPasteHint;
+
+  /// No description provided for @whPastePreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get whPastePreview;
+
+  /// No description provided for @whPasteApply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {count} dòng'**
+  String whPasteApply(int count);
+
+  /// No description provided for @whPasteOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} hợp lệ'**
+  String whPasteOk(int count);
+
+  /// No description provided for @whPasteNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} không thấy mã'**
+  String whPasteNotFound(int count);
+
+  /// No description provided for @whPasteAmbiguous.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} trùng nghĩa'**
+  String whPasteAmbiguous(int count);
+
+  /// No description provided for @whPasteStatusOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khớp'**
+  String get whPasteStatusOk;
+
+  /// No description provided for @whPasteStatusNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy mã'**
+  String get whPasteStatusNotFound;
+
+  /// No description provided for @whPasteStatusAmbiguous.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một'**
+  String get whPasteStatusAmbiguous;
+
+  /// No description provided for @whPasteStatusInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không hợp lệ'**
+  String get whPasteStatusInvalid;
+
+  /// No description provided for @whColNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get whColNote;
+
+  /// No description provided for @whColBookQty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tồn sổ sách'**
+  String get whColBookQty;
+
+  /// No description provided for @whColCountedQty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số đếm'**
+  String get whColCountedQty;
+
+  /// No description provided for @whVoucherReversalOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu đảo của #{id}'**
+  String whVoucherReversalOf(String id);
+
+  /// No description provided for @whHeaderFields.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin thêm'**
+  String get whHeaderFields;
+
+  /// No description provided for @whLinesAdded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {added}, cộng dồn {merged}'**
+  String whLinesAdded(String added, String merged);
+
+  /// No description provided for @whVoucherFromTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ mẫu: {name}'**
+  String whVoucherFromTemplate(String name);
+
+  /// No description provided for @whWillBeNegative.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ âm tồn'**
+  String get whWillBeNegative;
+
+  /// No description provided for @whAddLineHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ mã hoặc tên rồi chọn, hoặc quét mã vạch'**
+  String get whAddLineHint;
+
+  /// No description provided for @whLineDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá dòng'**
+  String get whLineDeleteTitle;
+
+  /// No description provided for @whBackToList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách phiếu'**
+  String get whBackToList;
+
+  /// No description provided for @whPrintFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa in được phiếu'**
+  String get whPrintFailed;
+
   /// No description provided for @whWarehousesEmpty.
   ///
   /// In vi, this message translates to:

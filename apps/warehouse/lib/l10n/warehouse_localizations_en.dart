@@ -420,6 +420,199 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whDashNothing => 'None';
 
   @override
+  String get whVouchersEmpty => 'No vouchers yet';
+
+  @override
+  String get whVoucherNew => 'New voucher';
+
+  @override
+  String get whVoucherNewTitle => 'New voucher';
+
+  @override
+  String get whVoucherType => 'Voucher type';
+
+  @override
+  String get whVoucherWarehouse => 'Warehouse';
+
+  @override
+  String get whVoucherFromWarehouse => 'From warehouse';
+
+  @override
+  String get whVoucherToWarehouse => 'To warehouse';
+
+  @override
+  String get whVoucherDate => 'Voucher date';
+
+  @override
+  String get whVoucherCounterparty => 'Counterparty';
+
+  @override
+  String get whVoucherReason => 'Reason';
+
+  @override
+  String get whVoucherTemplate => 'Template';
+
+  @override
+  String get whNoTemplate => 'No template';
+
+  @override
+  String get whVoucherCreate => 'Create';
+
+  @override
+  String get whAllTypesFilter => 'All types';
+
+  @override
+  String get whAllStatuses => 'All statuses';
+
+  @override
+  String get whColLines => 'Lines';
+
+  @override
+  String get whColCounterparty => 'Counterparty / reason';
+
+  @override
+  String get whPost => 'Post';
+
+  @override
+  String get whCancelVoucher => 'Cancel voucher';
+
+  @override
+  String get whDeleteVoucher => 'Delete draft';
+
+  @override
+  String get whPrint => 'Print';
+
+  @override
+  String get whConfirmPost =>
+      'Post this voucher? It cannot be edited afterwards.';
+
+  @override
+  String get whConfirmCancel =>
+      'Cancel this voucher? A reversal voucher will restore the stock.';
+
+  @override
+  String get whConfirmDelete => 'Delete this draft?';
+
+  @override
+  String get whPostedOk => 'Posted';
+
+  @override
+  String get whCancelledOk => 'Voucher cancelled';
+
+  @override
+  String whSummaryLines(int count) {
+    return '$count lines';
+  }
+
+  @override
+  String whSummaryTotal(String total) {
+    return 'Total quantity $total';
+  }
+
+  @override
+  String whSummaryNegative(int count) {
+    return '$count items will go negative';
+  }
+
+  @override
+  String whSummaryUncounted(int count) {
+    return '$count not entered';
+  }
+
+  @override
+  String get whOnlyUncounted => 'Not entered only';
+
+  @override
+  String get whPickFromList => 'Pick from list';
+
+  @override
+  String get whPasteExcel => 'Paste / import from Excel';
+
+  @override
+  String get whPasteTitle => 'Paste lines';
+
+  @override
+  String get whPasteHint =>
+      'One line per item: code, quantity, unit price (receipts), separated by Tab or comma';
+
+  @override
+  String get whPastePreview => 'Preview';
+
+  @override
+  String whPasteApply(int count) {
+    return 'Add $count lines';
+  }
+
+  @override
+  String whPasteOk(int count) {
+    return '$count valid';
+  }
+
+  @override
+  String whPasteNotFound(int count) {
+    return '$count not found';
+  }
+
+  @override
+  String whPasteAmbiguous(int count) {
+    return '$count ambiguous';
+  }
+
+  @override
+  String get whPasteStatusOk => 'Matched';
+
+  @override
+  String get whPasteStatusNotFound => 'Not found';
+
+  @override
+  String get whPasteStatusAmbiguous => 'Pick one';
+
+  @override
+  String get whPasteStatusInvalid => 'Invalid';
+
+  @override
+  String get whColNote => 'Note';
+
+  @override
+  String get whColBookQty => 'Book qty';
+
+  @override
+  String get whColCountedQty => 'Counted';
+
+  @override
+  String whVoucherReversalOf(String id) {
+    return 'Reversal of #$id';
+  }
+
+  @override
+  String get whHeaderFields => 'Additional info';
+
+  @override
+  String whLinesAdded(String added, String merged) {
+    return 'Added $added, merged $merged';
+  }
+
+  @override
+  String whVoucherFromTemplate(String name) {
+    return 'From template: $name';
+  }
+
+  @override
+  String get whWillBeNegative => 'Will go negative';
+
+  @override
+  String get whAddLineHint => 'Type a code or name and pick, or scan a barcode';
+
+  @override
+  String get whLineDeleteTitle => 'Remove line';
+
+  @override
+  String get whBackToList => 'Vouchers';
+
+  @override
+  String get whPrintFailed => 'Could not print';
+
+  @override
   String get whWarehousesEmpty => 'No warehouses yet';
 
   @override

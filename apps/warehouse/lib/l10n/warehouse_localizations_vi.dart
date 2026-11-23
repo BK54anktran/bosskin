@@ -420,6 +420,199 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whDashNothing => 'Không có';
 
   @override
+  String get whVouchersEmpty => 'Chưa có phiếu';
+
+  @override
+  String get whVoucherNew => 'Lập phiếu';
+
+  @override
+  String get whVoucherNewTitle => 'Lập phiếu mới';
+
+  @override
+  String get whVoucherType => 'Loại phiếu';
+
+  @override
+  String get whVoucherWarehouse => 'Kho';
+
+  @override
+  String get whVoucherFromWarehouse => 'Kho đi';
+
+  @override
+  String get whVoucherToWarehouse => 'Kho nhận';
+
+  @override
+  String get whVoucherDate => 'Ngày phiếu';
+
+  @override
+  String get whVoucherCounterparty => 'Đối tác / người nhận';
+
+  @override
+  String get whVoucherReason => 'Lý do';
+
+  @override
+  String get whVoucherTemplate => 'Mẫu phiếu';
+
+  @override
+  String get whNoTemplate => 'Không dùng mẫu';
+
+  @override
+  String get whVoucherCreate => 'Tạo phiếu';
+
+  @override
+  String get whAllTypesFilter => 'Mọi loại phiếu';
+
+  @override
+  String get whAllStatuses => 'Mọi trạng thái';
+
+  @override
+  String get whColLines => 'Số dòng';
+
+  @override
+  String get whColCounterparty => 'Đối tác / lý do';
+
+  @override
+  String get whPost => 'Ghi sổ';
+
+  @override
+  String get whCancelVoucher => 'Huỷ phiếu';
+
+  @override
+  String get whDeleteVoucher => 'Xoá nháp';
+
+  @override
+  String get whPrint => 'In phiếu';
+
+  @override
+  String get whConfirmPost =>
+      'Ghi sổ phiếu này? Sau khi ghi sổ không sửa được.';
+
+  @override
+  String get whConfirmCancel =>
+      'Huỷ phiếu này? Hệ thống tạo phiếu đảo để trả lại tồn.';
+
+  @override
+  String get whConfirmDelete => 'Xoá phiếu nháp này?';
+
+  @override
+  String get whPostedOk => 'Đã ghi sổ';
+
+  @override
+  String get whCancelledOk => 'Đã huỷ phiếu';
+
+  @override
+  String whSummaryLines(int count) {
+    return '$count dòng';
+  }
+
+  @override
+  String whSummaryTotal(String total) {
+    return 'Tổng số lượng $total';
+  }
+
+  @override
+  String whSummaryNegative(int count) {
+    return '$count hàng sẽ âm tồn';
+  }
+
+  @override
+  String whSummaryUncounted(int count) {
+    return '$count chưa nhập';
+  }
+
+  @override
+  String get whOnlyUncounted => 'Chỉ chưa nhập';
+
+  @override
+  String get whPickFromList => 'Chọn từ danh sách';
+
+  @override
+  String get whPasteExcel => 'Dán / Nhập từ Excel';
+
+  @override
+  String get whPasteTitle => 'Dán dòng hàng';
+
+  @override
+  String get whPasteHint =>
+      'Mỗi dòng: mã hàng, số lượng, đơn giá (nếu là phiếu nhập), cách nhau bằng Tab hoặc dấu phẩy';
+
+  @override
+  String get whPastePreview => 'Xem trước';
+
+  @override
+  String whPasteApply(int count) {
+    return 'Thêm $count dòng';
+  }
+
+  @override
+  String whPasteOk(int count) {
+    return '$count hợp lệ';
+  }
+
+  @override
+  String whPasteNotFound(int count) {
+    return '$count không thấy mã';
+  }
+
+  @override
+  String whPasteAmbiguous(int count) {
+    return '$count trùng nghĩa';
+  }
+
+  @override
+  String get whPasteStatusOk => 'Khớp';
+
+  @override
+  String get whPasteStatusNotFound => 'Không thấy mã';
+
+  @override
+  String get whPasteStatusAmbiguous => 'Chọn một';
+
+  @override
+  String get whPasteStatusInvalid => 'Không hợp lệ';
+
+  @override
+  String get whColNote => 'Ghi chú';
+
+  @override
+  String get whColBookQty => 'Tồn sổ sách';
+
+  @override
+  String get whColCountedQty => 'Số đếm';
+
+  @override
+  String whVoucherReversalOf(String id) {
+    return 'Phiếu đảo của #$id';
+  }
+
+  @override
+  String get whHeaderFields => 'Thông tin thêm';
+
+  @override
+  String whLinesAdded(String added, String merged) {
+    return 'Đã thêm $added, cộng dồn $merged';
+  }
+
+  @override
+  String whVoucherFromTemplate(String name) {
+    return 'Từ mẫu: $name';
+  }
+
+  @override
+  String get whWillBeNegative => 'Sẽ âm tồn';
+
+  @override
+  String get whAddLineHint => 'Gõ mã hoặc tên rồi chọn, hoặc quét mã vạch';
+
+  @override
+  String get whLineDeleteTitle => 'Xoá dòng';
+
+  @override
+  String get whBackToList => 'Danh sách phiếu';
+
+  @override
+  String get whPrintFailed => 'Chưa in được phiếu';
+
+  @override
   String get whWarehousesEmpty => 'Chưa có kho';
 
   @override

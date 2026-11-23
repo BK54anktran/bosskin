@@ -21,6 +21,8 @@ class WhItemSearchField extends StatefulWidget {
   /// Không gợi ý các hàng đã có (id).
   final Set<int> excludeIds;
   final IconData prefixIcon;
+  /// Để bên ngoài đưa con trỏ về ô này (vd. sau khi nhập xong số lượng).
+  final FocusNode? focusNode;
 
   const WhItemSearchField({
     super.key,
@@ -32,6 +34,7 @@ class WhItemSearchField extends StatefulWidget {
     this.clearOnSelect = true,
     this.excludeIds = const {},
     this.prefixIcon = Icons.search,
+    this.focusNode,
   });
 
   @override
@@ -40,13 +43,13 @@ class WhItemSearchField extends StatefulWidget {
 
 class _WhItemSearchFieldState extends State<WhItemSearchField> {
   final _ctrl = TextEditingController();
-  final _focus = FocusNode();
+  late final FocusNode _focus = widget.focusNode ?? FocusNode();
   int _seq = 0;
 
   @override
   void dispose() {
     _ctrl.dispose();
-    _focus.dispose();
+    if (widget.focusNode == null) _focus.dispose();
     super.dispose();
   }
 

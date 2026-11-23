@@ -1,3 +1,139 @@
 {
-  "@@locale": "vi"
+  "@@locale": "vi",
+  "whVouchersEmpty": "Chưa có phiếu",
+  "whVoucherNew": "Lập phiếu",
+  "whVoucherNewTitle": "Lập phiếu mới",
+  "whVoucherType": "Loại phiếu",
+  "whVoucherWarehouse": "Kho",
+  "whVoucherFromWarehouse": "Kho đi",
+  "whVoucherToWarehouse": "Kho nhận",
+  "whVoucherDate": "Ngày phiếu",
+  "whVoucherCounterparty": "Đối tác / người nhận",
+  "whVoucherReason": "Lý do",
+  "whVoucherTemplate": "Mẫu phiếu",
+  "whNoTemplate": "Không dùng mẫu",
+  "whVoucherCreate": "Tạo phiếu",
+  "whAllTypesFilter": "Mọi loại phiếu",
+  "whAllStatuses": "Mọi trạng thái",
+  "whColLines": "Số dòng",
+  "whColCounterparty": "Đối tác / lý do",
+  "whPost": "Ghi sổ",
+  "whCancelVoucher": "Huỷ phiếu",
+  "whDeleteVoucher": "Xoá nháp",
+  "whPrint": "In phiếu",
+  "whConfirmPost": "Ghi sổ phiếu này? Sau khi ghi sổ không sửa được.",
+  "whConfirmCancel": "Huỷ phiếu này? Hệ thống tạo phiếu đảo để trả lại tồn.",
+  "whConfirmDelete": "Xoá phiếu nháp này?",
+  "whPostedOk": "Đã ghi sổ",
+  "whCancelledOk": "Đã huỷ phiếu",
+  "whSummaryLines": "{count} dòng",
+  "@whSummaryLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSummaryTotal": "Tổng số lượng {total}",
+  "@whSummaryTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "whSummaryNegative": "{count} hàng sẽ âm tồn",
+  "@whSummaryNegative": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSummaryUncounted": "{count} chưa nhập",
+  "@whSummaryUncounted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whOnlyUncounted": "Chỉ chưa nhập",
+  "whPickFromList": "Chọn từ danh sách",
+  "whPasteExcel": "Dán / Nhập từ Excel",
+  "whPasteTitle": "Dán dòng hàng",
+  "whPasteHint": "Mỗi dòng: mã hàng, số lượng, đơn giá (nếu là phiếu nhập), cách nhau bằng Tab hoặc dấu phẩy",
+  "whPastePreview": "Xem trước",
+  "whPasteApply": "Thêm {count} dòng",
+  "@whPasteApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteOk": "{count} hợp lệ",
+  "@whPasteOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteNotFound": "{count} không thấy mã",
+  "@whPasteNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteAmbiguous": "{count} trùng nghĩa",
+  "@whPasteAmbiguous": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteStatusOk": "Khớp",
+  "whPasteStatusNotFound": "Không thấy mã",
+  "whPasteStatusAmbiguous": "Chọn một",
+  "whPasteStatusInvalid": "Không hợp lệ",
+  "whColNote": "Ghi chú",
+  "whColBookQty": "Tồn sổ sách",
+  "whColCountedQty": "Số đếm",
+  "whVoucherReversalOf": "Phiếu đảo của #{id}",
+  "@whVoucherReversalOf": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "whHeaderFields": "Thông tin thêm",
+  "whLinesAdded": "Đã thêm {added}, cộng dồn {merged}",
+  "@whLinesAdded": {
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "merged": {
+        "type": "String"
+      }
+    }
+  },
+  "whVoucherFromTemplate": "Từ mẫu: {name}",
+  "@whVoucherFromTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whWillBeNegative": "Sẽ âm tồn",
+  "whAddLineHint": "Gõ mã hoặc tên rồi chọn, hoặc quét mã vạch",
+  "whLineDeleteTitle": "Xoá dòng",
+  "whBackToList": "Danh sách phiếu",
+  "whPrintFailed": "Chưa in được phiếu"
 }

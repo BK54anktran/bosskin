@@ -178,6 +178,142 @@
   "whDashBelowMin": "Below minimum",
   "whDashNegative": "Negative stock",
   "whDashNothing": "None",
+  "whVouchersEmpty": "No vouchers yet",
+  "whVoucherNew": "New voucher",
+  "whVoucherNewTitle": "New voucher",
+  "whVoucherType": "Voucher type",
+  "whVoucherWarehouse": "Warehouse",
+  "whVoucherFromWarehouse": "From warehouse",
+  "whVoucherToWarehouse": "To warehouse",
+  "whVoucherDate": "Voucher date",
+  "whVoucherCounterparty": "Counterparty",
+  "whVoucherReason": "Reason",
+  "whVoucherTemplate": "Template",
+  "whNoTemplate": "No template",
+  "whVoucherCreate": "Create",
+  "whAllTypesFilter": "All types",
+  "whAllStatuses": "All statuses",
+  "whColLines": "Lines",
+  "whColCounterparty": "Counterparty / reason",
+  "whPost": "Post",
+  "whCancelVoucher": "Cancel voucher",
+  "whDeleteVoucher": "Delete draft",
+  "whPrint": "Print",
+  "whConfirmPost": "Post this voucher? It cannot be edited afterwards.",
+  "whConfirmCancel": "Cancel this voucher? A reversal voucher will restore the stock.",
+  "whConfirmDelete": "Delete this draft?",
+  "whPostedOk": "Posted",
+  "whCancelledOk": "Voucher cancelled",
+  "whSummaryLines": "{count} lines",
+  "@whSummaryLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSummaryTotal": "Total quantity {total}",
+  "@whSummaryTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "whSummaryNegative": "{count} items will go negative",
+  "@whSummaryNegative": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSummaryUncounted": "{count} not entered",
+  "@whSummaryUncounted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whOnlyUncounted": "Not entered only",
+  "whPickFromList": "Pick from list",
+  "whPasteExcel": "Paste / import from Excel",
+  "whPasteTitle": "Paste lines",
+  "whPasteHint": "One line per item: code, quantity, unit price (receipts), separated by Tab or comma",
+  "whPastePreview": "Preview",
+  "whPasteApply": "Add {count} lines",
+  "@whPasteApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteOk": "{count} valid",
+  "@whPasteOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteNotFound": "{count} not found",
+  "@whPasteNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteAmbiguous": "{count} ambiguous",
+  "@whPasteAmbiguous": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteStatusOk": "Matched",
+  "whPasteStatusNotFound": "Not found",
+  "whPasteStatusAmbiguous": "Pick one",
+  "whPasteStatusInvalid": "Invalid",
+  "whColNote": "Note",
+  "whColBookQty": "Book qty",
+  "whColCountedQty": "Counted",
+  "whVoucherReversalOf": "Reversal of #{id}",
+  "@whVoucherReversalOf": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "whHeaderFields": "Additional info",
+  "whLinesAdded": "Added {added}, merged {merged}",
+  "@whLinesAdded": {
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "merged": {
+        "type": "String"
+      }
+    }
+  },
+  "whVoucherFromTemplate": "From template: {name}",
+  "@whVoucherFromTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whWillBeNegative": "Will go negative",
+  "whAddLineHint": "Type a code or name and pick, or scan a barcode",
+  "whLineDeleteTitle": "Remove line",
+  "whBackToList": "Vouchers",
+  "whPrintFailed": "Could not print",
   "whWarehousesEmpty": "No warehouses yet",
   "whWarehouseAdd": "Add warehouse",
   "whWarehouseNewTitle": "New warehouse",
