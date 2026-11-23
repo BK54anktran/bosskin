@@ -356,3 +356,6 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-23 | thong-bao-hanh-dong | Nghỉ phép | desktop 1280×800 | Bấm thông báo đơn nghỉ đã duyệt → mở màn Nghỉ phép (desktop) | [rc_leave.webp](2026-11-23-thong-bao-hanh-dong/rc_leave.webp) |
 | 2026-11-23 | thong-bao-nhieu-thiet-bi | Thông báo → Cài đặt | desktop 1280×800 | Chữ mới: thông báo đẩy tới mọi máy đã bật (desktop) | [dv_d.webp](2026-11-23-thong-bao-nhieu-thiet-bi/dv_d.webp) |
 | 2026-11-23 | thong-bao-nhieu-thiet-bi | Thông báo → Cài đặt | phone 390×844 | Chữ mới: thông báo đẩy tới mọi máy đã bật (điện thoại) | [dv_m.webp](2026-11-23-thong-bao-nhieu-thiet-bi/dv_m.webp) |
+| 2026-11-23 | thong-bao-dang-ky-thiet-bi | Thông báo → Cài đặt | desktop 1280×800 | Thiết bị đã đăng ký (desktop, Firebase giả lập) | [st_reg_d.webp](2026-11-23-thong-bao-dang-ky-thiet-bi/st_reg_d.webp) |
+| 2026-11-23 | thong-bao-dang-ky-thiet-bi | Thông báo → Cài đặt | desktop 1280×800 | Thiết bị chưa đăng ký (desktop, Firebase giả lập) | [st_not_d.webp](2026-11-23-thong-bao-dang-ky-thiet-bi/st_not_d.webp) |
+| 2026-11-23 | thong-bao-dang-ky-thiet-bi | Thông báo → Cài đặt | phone 390×844 | Chưa cấp quyền thông báo (điện thoại, Firebase giả lập) | [st_noperm_m.webp](2026-11-23-thong-bao-dang-ky-thiet-bi/st_noperm_m.webp) |
