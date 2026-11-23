@@ -26,8 +26,9 @@ Migration đầu tiên của module là **V107** (số kế tiếp V106 của h�
 
 Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công ty dùng cột sinh `code_key` như baseline.
 
-- `wh_items`: `id, company_id, code (không đổi, [A-Z0-9][A-Z0-9_.-]{0,29}), name, unit varchar(20) (chữ tự do, chưa quy đổi đơn vị), item_group varchar(60) NULL, kind PRODUCT | ITEM, min_stock decimal(18,3) NULL, purchase_price decimal(18,2) NULL (giá nhập mặc định, chỉ điền sẵn khi lập phiếu nhập, KHÔNG phải giá vốn), barcode varchar(64) NULL (duy nhất theo công ty qua cột sinh `barcode_key`), description varchar(1000) NULL, image_url varchar(255) NULL (ảnh qua `UploadController`, ghi sổ tệp), sale_price decimal(18,2) NULL (giá bán mặc định), active, created_at, updated_at`. **Trường chỉ dùng cho PRODUCT:** `sale_price`, `image_url`, `description` (vật tư để trống; API bỏ qua nếu gửi lên cho ITEM). `barcode` và `purchase_price` dùng cho cả hai loại. Giá vốn không lưu ở đây mà ở `wh_stock_balances.avg_cost`. Giá bán chỉ là giá mặc định; khi làm Bán hàng, bảng giá chuyển sang module đó. Excel danh mục hàng xuất đủ mọi cột này. Đã có phát sinh kho → không xoá, chỉ ngừng dùng.
+- `wh_items`: `id, company_id, code (không đổi, [A-Z0-9][A-Z0-9_.-]{0,29}), name, unit varchar(20) (chữ tự do, chưa quy đổi đơn vị), item_group varchar(60) NULL, kind PRODUCT | ITEM, min_stock decimal(18,3) NULL, purchase_price decimal(18,2) NULL (giá nhập mặc định, chỉ điền sẵn khi lập phiếu nhập, KHÔNG phải giá vốn), description varchar(1000) NULL, image_url varchar(255) NULL (ảnh qua `UploadController`, ghi sổ tệp), sale_price decimal(18,2) NULL (giá bán mặc định), active, created_at, updated_at`. **Trường chỉ dùng cho PRODUCT:** `sale_price`, `image_url`, `description` (vật tư để trống; API bỏ qua nếu gửi lên cho ITEM). `purchase_price` dùng cho cả hai loại. `code` là **mã nội bộ** của công ty; mã khác (nhà cung cấp, mã vạch) nằm ở `wh_item_codes`. Giá vốn không lưu ở đây mà ở `wh_stock_balances.avg_cost`. Giá bán chỉ là giá mặc định; khi làm Bán hàng, bảng giá chuyển sang module đó. Excel danh mục hàng xuất đủ mọi cột này. Đã có phát sinh kho → không xoá, chỉ ngừng dùng.
 - `wh_warehouses`: `id, company_id, code, name, address NULL, allow_negative tinyint DEFAULT 0, active`. Đã có phát sinh → không xoá.
+- `wh_item_codes` (mã phụ, **một hàng nhiều mã**): `id, company_id, item_id, code_type SUPPLIER | BARCODE, code varchar(64), supplier varchar(120) NULL (tên nhà cung cấp, chữ tự do, chỉ với SUPPLIER; đợt 1 chưa có danh mục đối tác), note varchar(255) NULL`. Một mã chỉ trỏ tới MỘT hàng: unique `(company_id, code_type, supplier, code)` qua cột sinh (BARCODE bỏ qua `supplier`, nên mã vạch duy nhất cả công ty; mã nhà cung cấp trùng được giữa hai nhà cung cấp khác nhau). Không trùng với `code` nội bộ của hàng khác khi tìm (tra mã đi theo thứ tự: mã nội bộ → mã vạch → mã nhà cung cấp, nhiều kết quả thì hiện danh sách chọn). Áp cho cả PRODUCT lẫn ITEM. Xoá dòng là xoá cứng (danh sách con, thay cả danh sách như BOM).
 - `wh_bom_lines` (BOM một cấp): `id, company_id, product_id (kind = PRODUCT), item_id (kind = ITEM), quantity decimal(18,3) > 0 (cho 1 đơn vị sản phẩm), note NULL`. Unique `(product_id, item_id)`. Một vật tư không xuất hiện hai lần trong BOM của cùng sản phẩm; thành phần chỉ là ITEM (không lồng sản phẩm vào sản phẩm). Sửa BOM không ảnh hưởng phiếu đã lập (phiếu sản xuất chụp lại dòng vật tư lúc lập).
 - `wh_user_warehouses` (phạm vi theo kho): `company_id, user_id, warehouse_id`, khoá chính `(user_id, warehouse_id)`; chỉ khoá ngoại tới `users` và `wh_warehouses`.
 - `wh_documents`: `id, company_id, doc_type RECEIPT | ISSUE | TRANSFER | ADJUST | PRODUCE, doc_no (tự đánh số theo công ty × loại × năm: PN-2026-0001, PX-…, PC-…, DC-…, SX-…), doc_date, warehouse_id (kho đi / kho vật tư của phiếu sản xuất), to_warehouse_id NULL (chuyển kho; phiếu sản xuất: kho nhận thành phẩm, mặc định = warehouse_id), product_id NULL + product_qty decimal(18,3) NULL (chỉ phiếu sản xuất), status DRAFT | POSTED | CANCELLED, counterparty varchar(120) NULL (nhà cung cấp / người nhận — chữ tự do ở đợt 1, chưa có danh mục đối tác), reason varchar(255) NULL, reverses_id NULL (phiếu đảo trỏ về phiếu gốc), created_by, posted_by NULL, posted_at NULL`. Unique `(company_id, doc_no)`.
@@ -60,6 +61,7 @@ Tính năng công ty (`FeatureModule` id `WAREHOUSE`, `defaultEnabled=false`): `
 ## 4. API (`/api/v1/warehouse`)
 
 - `GET|POST /items`, `GET|PUT /items/{id}`, `PATCH /items/{id}/active` — danh mục hàng (`?kind=PRODUCT|ITEM&keyword&group&active&page&size`).
+- `GET|PUT /items/{id}/codes` — mã phụ của hàng (PUT thay cả danh sách); `GET /items?keyword=` tìm cả mã nội bộ, tên và mã phụ; `GET /items/by-code?code=` tra một mã (dùng cho quét mã vạch / nhập theo mã nhà cung cấp).
 - `GET|PUT /items/{id}/bom` — BOM của sản phẩm (PUT thay cả danh sách; chỉ sản phẩm có BOM).
 - `GET|PUT /warehouses/{id}/members` — người được gán vào kho (cần `WAREHOUSE_MANAGE`).
 - `GET|POST /warehouses`, `PUT /warehouses/{id}`, `PATCH /warehouses/{id}/active`.
@@ -68,13 +70,13 @@ Tính năng công ty (`FeatureModule` id `WAREHOUSE`, `defaultEnabled=false`): `
 - `GET /stock/ledger?itemId&warehouseId&from&to` — thẻ kho (đầu kỳ, từng phát sinh, cuối kỳ).
 - `GET /items/export`, `POST /items/preview-import`, `/items/import` (luồng xem trước bắt buộc, như mọi Excel khác).
 
-Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_utils.dart`): `item_code_exists|mã`, `item_in_use`, `doc_not_draft`, `doc_empty`, `bom_empty|mã SP`, `bom_not_product`, `bom_component_not_item`, `bom_duplicate|mã vật tư`, `warehouse_forbidden|mã kho`, `insufficient_stock|…`, `same_warehouse`, `warehouse_in_use`, `cost_required|mã hàng`. Nhật ký: `WH_ITEM_*`, `WH_BOM_UPDATE`, `WH_WAREHOUSE_*`, `WH_MEMBER_UPDATE`, `WH_DOC_CREATE|UPDATE|DELETE|POST|CANCEL` (kèm nhãn ở màn nhật ký + l10n).
+Lỗi dạng khoá `error.warehouse.*` (có bản dịch vi + en ở `error_utils.dart`): `item_code_exists|mã`, `item_in_use`, `doc_not_draft`, `doc_empty`, `item_code_exists|mã`, `code_alias_exists|mã`, `supplier_required|mã`, `bom_empty|mã SP`, `bom_not_product`, `bom_component_not_item`, `bom_duplicate|mã vật tư`, `warehouse_forbidden|mã kho`, `insufficient_stock|…`, `same_warehouse`, `warehouse_in_use`, `cost_required|mã hàng`. Nhật ký: `WH_ITEM_*`, `WH_BOM_UPDATE`, `WH_CODES_UPDATE`, `WH_WAREHOUSE_*`, `WH_MEMBER_UPDATE`, `WH_DOC_CREATE|UPDATE|DELETE|POST|CANCEL` (kèm nhãn ở màn nhật ký + l10n).
 
 ## 5. Giao diện (app web `apps/warehouse`)
 
 Đăng nhập riêng nhưng cùng tài khoản / công ty (đã chốt 07/11/2026); công ty chưa bật module → màn `ModuleNotActivated` (đã có ở `bosskin_core`). Menu hiện theo tính năng + quyền như app Nhân sự. Màn hình đợt 1:
 1. **Tổng quan**: số mặt hàng, số kho, phiếu nháp chờ ghi sổ, danh sách hàng dưới mức tối thiểu (trong phạm vi kho của người xem).
-2. **Hàng hoá**: hai tab Sản phẩm / Vật tư (cùng bảng, lọc `kind`), bảng + tìm kiếm + hộp thêm / sửa, ngừng dùng; hộp sản phẩm có phần **Định mức vật tư** (bảng dòng vật tư + số lượng).
+2. **Hàng hoá**: hai tab Sản phẩm / Vật tư (cùng bảng, lọc `kind`), bảng + tìm kiếm + hộp thêm / sửa, ngừng dùng; hộp hàng có phần **Mã khác** (bảng dòng: loại, mã, nhà cung cấp, ghi chú); hộp sản phẩm có phần **Định mức vật tư** (bảng dòng vật tư + số lượng).
 3. **Kho**: danh sách + hộp thêm / sửa + chọn người được gán kho.
 4. **Phiếu**: bảng lọc theo loại / trạng thái / kho / ngày; hộp lập phiếu theo loại (nhập / xuất / chuyển / điều chỉnh / sản xuất — phiếu sản xuất chọn sản phẩm + số lượng, bảng vật tư tự điền từ BOM) với bảng dòng hàng; nút Ghi sổ, Huỷ.
 5. **Tồn kho**: kho × hàng, lọc dưới mức tối thiểu, bấm vào mở **thẻ kho**.
@@ -113,7 +115,8 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 | 6 | Số lượng, đơn vị | 3 số lẻ, đơn vị chữ tự do, chưa quy đổi |
 | 7 | Người lập tự ghi sổ | Được nếu có cả `EDIT` + `POST`; tách người là việc cấp quyền |
 | 8 | Phạm vi theo kho | Làm ngay đợt 1; chưa gán kho = không thấy kho nào; cờ `WAREHOUSE_ALL_WAREHOUSES` cho Admin / kế toán |
-| 9 | Đối tác trên phiếu | Chữ tự do |
+| 9 | Đối tác trên phiếu và nhà cung cấp của mã phụ | Chữ tự do |
+| 9b | Mã của hàng | Một mã nội bộ `code` + nhiều mã phụ (`wh_item_codes`: mã nhà cung cấp, mã vạch) |
 | 10 | Lô / hạn dùng / seri | Đợt 2 |
 | 11 | Tên, địa chỉ | Module `WAREHOUSE`, nhãn "Kho", `warehouse.bosskin.io.vn` |
 
