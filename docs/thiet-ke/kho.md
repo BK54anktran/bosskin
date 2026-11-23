@@ -12,7 +12,7 @@ Công ty (xưởng, cửa hàng nhỏ) quản lý **vật tư / hàng hoá / th�
 - **Định mức vật tư (BOM) một cấp**: sản phẩm = danh sách vật tư + số lượng cho 1 đơn vị sản phẩm.
 - **Xuất sản phẩm có BOM = trừ vật tư theo công thức**: phiếu xuất sản phẩm A thì hệ thống tra BOM và trừ b, c, d; sản phẩm có BOM không có tồn riêng. Không có phiếu sản xuất riêng.
 - Danh mục kho (nhiều kho / công ty).
-- Phiếu **nhập**, **xuất**, **chuyển kho** (nháp → ghi sổ; ghi sổ rồi không sửa, chỉ huỷ bằng phiếu đảo) và phiếu **tồn** (đếm tồn thực tế, độc lập, không đổi sổ). Không có phiếu điều chỉnh: lệch thì lập phiếu nhập / xuất kèm lý do.
+- Phiếu **nhập**, **xuất**, **chuyển kho** (nháp → ghi sổ; ghi sổ rồi không sửa, chỉ huỷ bằng phiếu đảo) và phiếu **tồn** (đếm tồn thực tế, độc lập, không đổi sổ). Không có phiếu điều chỉnh; cách xử lý chênh lệch tồn để sau.
 - Tồn kho theo kho × hàng, sổ kho (thẻ kho) theo hàng, cảnh báo dưới mức tối thiểu.
 - Giá vốn **bình quân gia quyền di động** (để Kế toán dùng sau).
 - **Phạm vi dữ liệu theo kho**: mỗi người chỉ thấy / thao tác kho được gán (mục 3).
@@ -34,13 +34,13 @@ Mọi bảng có `company_id`, xoá mềm (`deleted`), mã duy nhất theo công
 - `wh_document_line_parts` (vật tư đã trừ của dòng xuất sản phẩm có BOM, **chụp lúc ghi sổ**): `id, document_id, line_id, item_id (vật tư), quantity decimal(18,3) (= BOM × số lượng dòng), unit_cost decimal(18,4)`. Mỗi dòng phiếu xuất sản phẩm có BOM sinh các dòng này và dòng `wh_stock_movements` tương ứng (sổ kho ghi theo vật tư, `line_id` trỏ về dòng phiếu). Phiếu đảo dùng đúng bản chụp này, không đọc lại BOM hiện tại.
 - `wh_user_warehouses` (phạm vi theo kho): `company_id, user_id, warehouse_id`, khoá chính `(user_id, warehouse_id)`; chỉ khoá ngoại tới `users` và `wh_warehouses`.
 - `wh_documents`: `id, company_id, doc_type RECEIPT | ISSUE | TRANSFER | COUNT, doc_no (tự đánh số theo công ty × loại × năm: PN-2026-0001, PX-…, PC-…, TK-… cho phiếu tồn), doc_date, warehouse_id, to_warehouse_id NULL (chỉ phiếu chuyển kho), status DRAFT | POSTED | CANCELLED, counterparty varchar(120) NULL (nhà cung cấp / người nhận — chữ tự do ở đợt 1, chưa có danh mục đối tác), reason varchar(255) NULL, reverses_id NULL (phiếu đảo trỏ về phiếu gốc), created_by, posted_by NULL, posted_at NULL`. Unique `(company_id, doc_no)`.
-- `wh_document_lines`: `id, document_id, item_id, quantity decimal(18,3) > 0 (phiếu tồn COUNT: số đếm thực tế, cho phép 0), book_quantity decimal(18,3) NULL (chỉ COUNT: tồn sổ sách chụp lúc chốt phiếu, chỉ để đối chiếu), unit_cost decimal(18,2) NULL (bắt buộc ở phiếu nhập, bỏ qua ở phiếu khác: giá vốn lấy từ tồn), note varchar(255) NULL`. Phiếu xuất: dòng có thể là sản phẩm có BOM; lúc ghi sổ hệ thống tách thành vật tư theo BOM × số lượng (xem `wh_document_line_parts`) và kiểm tồn, trừ kho cho TỪNG vật tư (thiếu vật tư nào báo đúng mã vật tư đó). Lệch tồn thực tế: lập phiếu nhập (thừa, nhập với giá) hoặc phiếu xuất (thiếu) kèm `reason`.
+- `wh_document_lines`: `id, document_id, item_id, quantity decimal(18,3) > 0 (phiếu tồn COUNT: số đếm thực tế, cho phép 0), book_quantity decimal(18,3) NULL (chỉ COUNT: tồn sổ sách chụp lúc chốt phiếu, chỉ để đối chiếu), unit_cost decimal(18,2) NULL (bắt buộc ở phiếu nhập, bỏ qua ở phiếu khác: giá vốn lấy từ tồn), note varchar(255) NULL`. Phiếu xuất: dòng có thể là sản phẩm có BOM; lúc ghi sổ hệ thống tách thành vật tư theo BOM × số lượng (xem `wh_document_line_parts`) và kiểm tồn, trừ kho cho TỪNG vật tư (thiếu vật tư nào báo đúng mã vật tư đó).
 - `wh_stock_balances`: `company_id, warehouse_id, item_id, quantity decimal(18,3), avg_cost decimal(18,4), updated_at`; khoá chính `(warehouse_id, item_id)`. Chỉ là bộ nhớ đệm của sổ, dựng lại được từ `wh_stock_movements`.
 - `wh_stock_movements` (sổ kho, **chỉ thêm, không sửa / xoá**): `id, company_id, warehouse_id, item_id, document_id, line_id, quantity_delta decimal(18,3), unit_cost decimal(18,4), balance_after decimal(18,3), moved_at, created_by`. Đây là nguồn sự thật; mọi báo cáo và phiếu đảo dựa vào đây.
 
 **Nguyên tắc (chủ dự án, 23/11/2026): chỉ phiếu nhập / xuất / chuyển làm đổi số lượng thực tế trong sổ. Phiếu tồn là việc đếm, độc lập, không bao giờ làm đổi tồn.**
 
-**Phiếu tồn `COUNT` (chốt 23/11/2026):** đếm tồn thực tế hằng ngày vì không phải lúc nào cũng có phiếu xuất. Phiếu chọn một kho + ngày + các hàng đã đếm (hàng không đếm thì bỏ qua). Chốt phiếu **KHÔNG tạo dòng sổ kho, KHÔNG đổi tồn sổ sách hay giá vốn**: chỉ lưu số đếm và `book_quantity` (tồn sổ sách lúc chốt). Muốn sửa sổ theo số đếm thì lập phiếu nhập / xuất kèm lý do. Mỗi (kho, ngày) chỉ có **một phiếu tồn còn hiệu lực** (`error.warehouse.count_exists|ngày`); đếm lại thì huỷ phiếu cũ rồi lập phiếu mới. Phiếu tồn đã chốt huỷ trực tiếp (CANCELLED), **không cần phiếu đảo** vì không có dòng sổ.
+**Phiếu tồn `COUNT` (chốt 23/11/2026):** đếm tồn thực tế hằng ngày vì không phải lúc nào cũng có phiếu xuất. Phiếu chọn một kho + ngày + các hàng đã đếm (hàng không đếm thì bỏ qua). Chốt phiếu **KHÔNG tạo dòng sổ kho, KHÔNG đổi tồn sổ sách hay giá vốn**: chỉ lưu số đếm và `book_quantity` (tồn sổ sách lúc chốt). Cách sửa sổ theo số đếm để sau (chưa thiết kế). Mỗi (kho, ngày) chỉ có **một phiếu tồn còn hiệu lực** (`error.warehouse.count_exists|ngày`); đếm lại thì huỷ phiếu cũ rồi lập phiếu mới. Phiếu tồn đã chốt huỷ trực tiếp (CANCELLED), **không cần phiếu đảo** vì không có dòng sổ.
 
 **Mức dùng thực tế và cảnh báo (tính từ các phiếu tồn):** với một hàng và hai lần đếm liên tiếp `C1` (ngày d1) và `C2` (ngày d2):
 - `nhập thêm` = nhập kho + chuyển đến − chuyển đi (theo ngày phiếu, trong (d1, d2]);
@@ -126,7 +126,7 @@ Dùng lại widget của lõi (`AppDropdown`, `SearchTextField`, `PaginationBar`
 | 1 | Hai loại hàng (products / items) | Một bảng `wh_items`, cột `kind` = PRODUCT / ITEM |
 | 2 | Định mức vật tư (BOM) | Có ngay đợt 1, **một cấp** |
 | 3 | Xuất sản phẩm có BOM | Trừ vật tư theo công thức, sản phẩm có BOM không có tồn riêng; **bỏ phiếu sản xuất** |
-| 3b | Phiếu điều chỉnh | **Bỏ**; lệch thì lập phiếu nhập / xuất kèm lý do |
+| 3b | Phiếu điều chỉnh, cách xử lý chênh lệch tồn | **Bỏ**; xử lý chênh lệch để sau, chưa thiết kế |
 | 4 | Tồn âm | Mặc định không, mỗi kho tự bật `allow_negative` |
 | 5 | Giá vốn | Bình quân gia quyền di động (FIFO để sau) |
 | 6 | Số lượng, đơn vị | 3 số lẻ, đơn vị chữ tự do, chưa quy đổi |
