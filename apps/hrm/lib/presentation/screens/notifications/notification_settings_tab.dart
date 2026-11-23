@@ -27,6 +27,8 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
   String? _error;
   bool _saving = false;
   bool _registering = false;
+  bool _hasToken = false; // thiết bị này đã có mã nhận thông báo (đã cấp quyền)
+  bool _thisRegistered = false; // máy chủ đang giữ mã của thiết bị này
 
   int _devices = 0;
   Map<String, bool> _cats = {};
@@ -78,10 +80,13 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
       _error = null;
     });
     try {
-      final n = await ProfileService.instance.getNotificationSettings();
+      final token = await NotificationService.instance.deviceToken(); // null: chưa có mã thiết bị (chưa cấp quyền / chưa có Firebase)
+      final n = await ProfileService.instance.getNotificationSettings(fcmToken: token);
       if (!mounted) return;
       setState(() {
         _devices = n.deviceCount;
+        _hasToken = token != null;
+        _thisRegistered = n.thisDeviceRegistered == true;
         _cats = Map.of(n.categories);
         _avail = n.available;
         _shiftEnabled = n.shiftReminderMinutes != null;
@@ -395,10 +400,18 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
               children: [
                 Text(s.notificationsSharedHint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                 const SizedBox(height: 4),
-                Text(
-                  _devices > 0 ? s.notificationsPushOn : s.notificationsNoDevice,
-                  style: TextStyle(fontSize: 12, color: _devices > 0 ? AppTheme.secondary : AppTheme.warning),
-                ),
+                if (NotificationService.instance.available)
+                  Text(
+                    _thisRegistered
+                        ? s.notificationThisRegistered
+                        : _hasToken ? s.notificationThisNotRegistered : s.notificationThisNoPermission,
+                    style: TextStyle(fontSize: 12, color: _thisRegistered ? AppTheme.secondary : AppTheme.warning),
+                  )
+                else
+                  Text(
+                    _devices > 0 ? s.notificationsPushOn : s.notificationsNoDevice,
+                    style: TextStyle(fontSize: 12, color: _devices > 0 ? AppTheme.secondary : AppTheme.warning),
+                  ),
                 const SizedBox(height: 12),
                 if (mine.isNotEmpty)
                   CollapsibleCard(title: s.notifGroupMine, subtitle: count(mineFlags), initiallyExpanded: true, children: rows(mine)),
@@ -420,11 +433,11 @@ class _NotificationSettingsTabState extends State<NotificationSettingsTab> {
                     children: [
                       if (NotificationService.instance.available)
                         OutlinedButton.icon(
-                          onPressed: busy ? null : _registerDevice,
+                          onPressed: busy || _thisRegistered ? null : _registerDevice,
                           icon: _registering
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.phone_android_outlined, size: 18),
-                          label: Text(s.notificationRegisterButton),
+                              : Icon(_thisRegistered ? Icons.check_circle_outline : Icons.phone_android_outlined, size: 18),
+                          label: Text(_thisRegistered ? s.notificationRegisteredButton : s.notificationRegisterButton),
                         ),
                       FilledButton.icon(
                         onPressed: busy ? null : _save,

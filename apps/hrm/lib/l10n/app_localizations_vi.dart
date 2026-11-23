@@ -3207,6 +3207,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đã đăng ký thiết bị này nhận thông báo';
 
   @override
+  String get notificationRegisteredButton => 'Đã đăng ký thiết bị này';
+
+  @override
+  String get notificationThisRegistered =>
+      'Thiết bị này đang nhận thông báo đẩy';
+
+  @override
+  String get notificationThisNotRegistered =>
+      'Thiết bị này chưa đăng ký nhận thông báo đẩy — bấm \"Đăng ký thiết bị này\"';
+
+  @override
+  String get notificationThisNoPermission =>
+      'Thiết bị này chưa được cấp quyền thông báo — bấm \"Đăng ký thiết bị này\" để bật';
+
+  @override
   String get notificationTestPermissionDenied =>
       'Ứng dụng đang bị tắt quyền thông báo — vào Cài đặt của điện thoại → Ứng dụng → BossKin → Thông báo để bật';
 
