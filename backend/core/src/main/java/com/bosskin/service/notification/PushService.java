@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * Thông báo của tài khoản (V33): ghi MỘT bản vào hộp thư ở máy chủ (đăng nhập máy nào cũng xem được) rồi đẩy tới
- * thiết bị đã đăng ký của tài khoản đó (máy bật thông báo sau cùng).
+ * tất cả thiết bị đã đăng ký của tài khoản đó (điện thoại, máy tính…).
  */
 @Service
 @RequiredArgsConstructor
@@ -95,22 +95,27 @@ public class PushService {
         return tokens.findByUserId(userId).stream().map(FcmToken::getToken).toList();
     }
 
+    /** Số thiết bị nhận thông báo đẩy tối đa của một tài khoản; vượt thì bỏ thiết bị lâu nhất chưa đăng ký lại. */
+    static final int MAX_DEVICES = 5;
+
     /**
-     * Đăng ký thiết bị nhận thông báo đẩy: mỗi tài khoản MỘT thiết bị (máy bật sau cùng); token từng thuộc tài khoản khác
-     * (máy dùng chung) thì chuyển sang tài khoản này. Hộp thư thì dùng chung — đăng nhập máy nào cũng xem được.
+     * Đăng ký thiết bị nhận thông báo đẩy: một tài khoản có NHIỀU thiết bị (điện thoại, máy tính…), thông báo đẩy tới tất cả; đăng xuất
+     * trên máy nào thì chỉ máy đó ngừng nhận ({@code AuthService.logout} gỡ token). Token từng thuộc tài khoản khác (máy dùng chung)
+     * thì chuyển sang tài khoản này. Vượt {@link #MAX_DEVICES} thì bỏ thiết bị cũ nhất. Hộp thư dùng chung — đăng nhập máy nào cũng xem được.
      */
     @Transactional
     public void registerToken(Long userId, String token) {
         LocalDateTime now = com.bosskin.core.CompanyZone.now();
-        tokens.findByToken(token).filter(t -> !t.getUserId().equals(userId)).ifPresent(t -> tokens.deleteByToken(token));
-        FcmToken mine = tokens.findByUserId(userId).stream().findFirst().orElse(null);
-        if (mine == null) {
-            tokens.save(FcmToken.builder().userId(userId).token(token).createdAt(now).updatedAt(now).build());
-        } else if (!mine.getToken().equals(token)) {
-            mine.setToken(token);
-            mine.setUpdatedAt(now);
-            tokens.save(mine);
+        var existing = tokens.findByToken(token);
+        if (existing.isPresent() && existing.get().getUserId().equals(userId)) {
+            existing.get().setUpdatedAt(now); // máy này đã có: chỉ ghi nhận còn dùng
+            tokens.save(existing.get());
+            return;
         }
+        existing.ifPresent(t -> tokens.deleteByToken(token)); // token của tài khoản khác → chuyển sang tài khoản này
+        tokens.save(FcmToken.builder().userId(userId).token(token).createdAt(now).updatedAt(now).build());
+        List<FcmToken> mine = tokens.findByUserIdOrderByUpdatedAtAsc(userId);
+        for (int i = 0; i < mine.size() - MAX_DEVICES; i++) tokens.deleteByToken(mine.get(i).getToken());
     }
 
     /** Dọn thông báo cũ hơn {@value #KEEP_DAYS} ngày. */

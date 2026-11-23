@@ -6345,7 +6345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSharedHint =>
-      'The inbox and settings are shared across every device signed in to this account — a notification sent to one device is still there when you sign in on another. Push alerts go only to the device where you turned them on last.';
+      'The inbox and settings are shared across every device signed in to this account — every push alert can be read again in the inbox. Push alerts go to every device where you turned them on; signing out on a device stops it receiving them.';
 
   @override
   String get notificationsSharedHintShort =>
@@ -6353,7 +6353,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsPushOn =>
-      'Receiving push alerts on one device (the one you turned them on last)';
+      'Receiving push alerts on the devices you turned them on';
 
   @override
   String get notificationsNoDevice =>
