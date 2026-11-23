@@ -163,6 +163,11 @@ Kho chạy thành **backend riêng trên server riêng** (project Vibe Host riê
 4. **Việc nền / dọn dữ liệu:** các `@Scheduled` của lõi chạy ở cả hai backend; đã an toàn nhờ chiếm lượt (`JobClaimService`, `UPDATE … WHERE … IS NULL`). **Xoá dữ liệu công ty** (`CompanyPurgeService`) đọc đồ thị khoá ngoại của DB nên phải dọn được bảng `wh_*` kể cả khi chạy ở backend `hrm` (có `company_id` hoặc khoá ngoại tới bảng thuộc công ty): kiểm bằng test.
 5. **CI / triển khai:** workflow dựng jar Kho, Dockerfile + project Vibe Host + biến môi trường cho backend Kho, `apps/warehouse` trỏ `API_HOST` về backend Kho; sinh lại tài liệu hệ thống quét thêm `backend/warehouse` (đã có).
 
+**Nhánh và database khi làm / chạy thử (chủ dự án chốt 23/11/2026):**
+- Toàn bộ việc Kho (thiết kế, code, migration, tài liệu, CI) làm và đẩy **chỉ trên nhánh `warehouse-dev`**. Không gộp vào `dev` / `release` / `main`, không cherry-pick, không triển khai, cho tới khi chủ dự án nói rõ (khi đó theo quy tắc 1b, 1c).
+- Chạy local dùng **database mới tên `bosskin_kho`** (utf8mb4), **không** đụng database đang dùng (`bosskin`). Backend nào cũng đặt `DB_URL=jdbc:mysql://localhost:3306/bosskin_kho?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true` (cùng `DB_USERNAME` / `DB_PASSWORD` của máy). DB mới trống nên chạy theo thứ tự: backend `hrm` một lần (Flyway tạo bảng lõi + nhân sự, tạo system admin từ `BOOTSTRAP_SYSADMIN_*`), sau đó backend Kho (chỉ chạy migration `wh_*`). Tạo công ty mẫu và tài khoản như `tools/mobile-audit`. Không `reset-db`, không DROP / TRUNCATE trên DB nào; dọn `bosskin_kho` cũng phải hỏi chủ dự án (quy tắc 3).
+- Phiên cloud: `tools/mobile-audit/run.sh` dựng MySQL riêng nên không chạm DB nào của chủ dự án; vẫn đặt tên DB riêng cho Kho để tách dữ liệu thử.
+
 **Hệ quả với module khác:** Bán hàng / Kế toán gọi Kho **qua HTTP** (backend Kho) hoặc đọc dữ liệu qua giao diện đã thoả thuận, không gọi trong cùng tiến trình nữa; xem mục 7.
 
 ## 7. Điểm nối với module khác (chưa làm đợt 1, chỉ chừa chỗ)
