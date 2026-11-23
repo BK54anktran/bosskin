@@ -69,7 +69,7 @@ The bell icon shows how many notifications are unread: requests approved / rejec
 open the **Notifications** menu (*My space* group) to see everything, mark as read or delete.
 
 - **The inbox follows your account**: a notification sent to phone A is still there when you sign in on device B (another phone or a computer).
-  Settings are saved per account too. Push alerts (shown outside the app) go to one device only — the one where you turned them on last.
+  Settings are saved per account too. Push alerts (shown outside the app) go to every device where you turned them on (up to 5 per account; a 6th device replaces the one unused the longest); signing out on a device stops it receiving them.
 - The **Settings** tab is split into collapsible groups (several can be open at once; the sub-line shows how many items are on): **Mine**, **Manager**, **HR & admin**. Only the groups / items you have permission for, and whose feature your company has turned on, are shown. *Mine* also has **Request results** (leave, attendance correction, shift swap, profile change, document approved / rejected), **Payslip** (approved, paid), **Shift changed** and **Schedule registration open**; *Manager* has **Requests waiting for me**; *HR & admin* has **Contracts expiring**, **Documents expiring** and **New profile change request**. In detail:
   **Shift reminder** (get a notification before your shift starts), **Quick check-in / check-out notification** (a clock-in/out button right in the notification, phone),
   and — if you are a direct manager of employees — **Manager alerts**: **Employee is late** / **Employee leaves early** (notified when someone you manage

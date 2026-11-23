@@ -11719,7 +11719,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsSharedHint.
   ///
   /// In vi, this message translates to:
-  /// **'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo gửi tới một máy nhưng đăng nhập máy khác vẫn xem lại được. Thông báo đẩy chỉ gửi tới máy bạn bật sau cùng.'**
+  /// **'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo đẩy ở máy nào cũng xem lại được ở hộp thư. Thông báo đẩy gửi tới mọi máy bạn đã bật thông báo; đăng xuất ở máy nào thì máy đó ngừng nhận.'**
   String get notificationsSharedHint;
 
   /// No description provided for @notificationsSharedHintShort.
@@ -11731,7 +11731,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsPushOn.
   ///
   /// In vi, this message translates to:
-  /// **'Đang nhận thông báo đẩy trên một thiết bị (máy bật sau cùng)'**
+  /// **'Đang nhận thông báo đẩy trên các thiết bị đã bật'**
   String get notificationsPushOn;
 
   /// No description provided for @notificationsNoDevice.
