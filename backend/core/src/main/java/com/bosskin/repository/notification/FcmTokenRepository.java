@@ -21,6 +21,8 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
 
     boolean existsByUserId(Long userId);
 
+    boolean existsByUserIdAndToken(Long userId, String token);
+
     /** Gỡ token (đăng xuất trên thiết bị đó, hoặc FCM báo token hết hiệu lực). */
     @Transactional
     @Modifying

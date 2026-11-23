@@ -82,11 +82,12 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.rejectRequest(id, user, body));
     }
 
-    /** Lấy trạng thái cài đặt thông báo */
+    /** Lấy trạng thái cài đặt thông báo; kèm header {@code X-Fcm-Token} (mã thiết bị đang dùng) thì trả thêm thiết bị này đã đăng ký chưa. */
     @GetMapping("/notification-settings")
     public ResponseEntity<ProfileDTO.NotificationSettingsResponse> getNotificationSettings(
-            @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(profileService.getNotificationSettings(user));
+            @AuthenticationPrincipal User user,
+            @RequestHeader(value = "X-Fcm-Token", required = false) String fcmToken) {
+        return ResponseEntity.ok(profileService.getNotificationSettings(user, fcmToken));
     }
 
     /** Cập nhật FCM token và thời gian nhắc ca */

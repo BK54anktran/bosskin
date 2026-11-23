@@ -147,6 +147,7 @@ public class ProfileDTO {
     public static class NotificationSettingsResponse {
         private boolean enabled;                 // có ít nhất một thiết bị nhận thông báo
         private int deviceCount;
+        private Boolean thisDeviceRegistered;    // thiết bị đang dùng (header X-Fcm-Token / token vừa gửi) đã đăng ký chưa; null = không hỏi
         private Integer shiftReminderMinutes;
         private Integer checkInOutNotifMinutes;
         private boolean lateAlert;
