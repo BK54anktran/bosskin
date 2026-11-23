@@ -14,7 +14,7 @@
 
   <artifactId>bosskin-warehouse</artifactId>
   <name>bosskin-warehouse</name>
-  <description>Module Kho (WAREHOUSE) - bản khung: chỉ khai báo module, nghiệp vụ kho làm ở các bước sau (docs/thiet-ke/kho.md)</description>
+  <description>Module Kho (WAREHOUSE) - bản khung: chỉ khai báo module, nghiệp vụ kho làm ở các bước sau (docs/thiet-ke/warehouse.md)</description>
 
   <dependencies>
     <dependency>
