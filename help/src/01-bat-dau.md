@@ -69,7 +69,7 @@ Biểu tượng chuông hiện số thông báo chưa đọc: đơn được duy
 mở menu **Thông báo** (nhóm *Của tôi*) để xem toàn bộ, đánh dấu đã đọc hoặc xoá.
 
 - **Hộp thư dùng chung theo tài khoản**: thông báo gửi tới điện thoại A nhưng đăng nhập trên máy B (điện thoại khác hay máy tính) vẫn thấy đủ trong hộp thư.
-  Cài đặt cũng lưu theo tài khoản. Thông báo đẩy (hiện ngoài màn hình) chỉ gửi tới một máy — máy bạn bật thông báo sau cùng.
+  Cài đặt cũng lưu theo tài khoản. Thông báo đẩy (hiện ngoài màn hình) gửi tới mọi máy bạn đã bật thông báo (tối đa 5 máy mỗi tài khoản, máy thứ 6 thay máy lâu nhất không dùng); đăng xuất ở máy nào thì máy đó ngừng nhận.
 - Tab **Cài đặt** chia thành các nhóm bấm để mở (mở nhiều nhóm cùng lúc được; dòng phụ cho biết số mục đang bật): **Của tôi**, **Quản lý**, **Nhân sự & quản trị**. Chỉ hiện nhóm / mục mà bạn có quyền và công ty đang bật tính năng đó. Nhóm *Của tôi* còn có **Kết quả duyệt đơn** (đơn nghỉ, sửa công, đổi ca, sửa hồ sơ, tài liệu được duyệt / từ chối), **Phiếu lương** (duyệt, đã chi trả), **Ca làm bị thay đổi** và **Đợt đăng ký lịch mở**; nhóm *Quản lý* có **Đơn chờ tôi duyệt**; nhóm *Nhân sự & quản trị* có **Hợp đồng sắp hết hạn**, **Tài liệu sắp hết hạn** và **Yêu cầu sửa hồ sơ mới**. Các mục cụ thể:
   **Nhắc nhở ca làm** (nhận thông báo trước khi ca bắt đầu), **Thông báo check-in / check-out nhanh** (nút chấm công ngay trên thông báo, điện thoại),
   và — nếu bạn là quản lý trực tiếp của nhân viên — **Báo cho quản lý**: **Nhân viên đi trễ** / **Nhân viên về sớm** (báo khi nhân viên bạn quản lý

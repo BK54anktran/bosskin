@@ -14,6 +14,9 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
 
     List<FcmToken> findByUserId(Long userId);
 
+    /** Thiết bị của tài khoản, cũ nhất (lâu không đăng ký lại) trước — để bỏ bớt khi vượt số thiết bị tối đa. */
+    List<FcmToken> findByUserIdOrderByUpdatedAtAsc(Long userId);
+
     Optional<FcmToken> findByToken(String token);
 
     boolean existsByUserId(Long userId);
