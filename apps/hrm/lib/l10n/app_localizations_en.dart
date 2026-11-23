@@ -3190,30 +3190,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSaveSuccess => 'Notification settings saved';
 
   @override
-  String get notificationTestButton => 'Send test notification';
-
-  @override
-  String get notificationTestTitle => 'BossKin — test notification';
-
-  @override
-  String get notificationTestBody =>
-      'This device received a notification from BossKin.';
-
-  @override
-  String get notificationTestSent =>
-      'Test notification sent — check your phone\'s notification bar, or the bell icon in the app';
-
-  @override
-  String get notificationTestNeedEnable =>
-      'Turn on at least one notification type above before sending a test';
-
-  @override
   String get notificationTestNoDevice =>
       'This device has no notification token yet — check the app\'s notification permission and your connection';
 
   @override
-  String get notificationTestHint =>
-      'Sends a notification to this device so you can check it arrives.';
+  String get notificationRegisterButton => 'Register this device';
+
+  @override
+  String get notificationRegisterHint =>
+      'Register so this device receives push notifications. An account can register several devices.';
+
+  @override
+  String get notificationRegisterDone =>
+      'This device is now registered for notifications';
 
   @override
   String get notificationTestPermissionDenied =>
