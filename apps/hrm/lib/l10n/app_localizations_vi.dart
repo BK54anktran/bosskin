@@ -3192,30 +3192,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationSaveSuccess => 'Đã lưu cài đặt thông báo';
 
   @override
-  String get notificationTestButton => 'Gửi thông báo thử';
-
-  @override
-  String get notificationTestTitle => 'BossKin — thông báo thử';
-
-  @override
-  String get notificationTestBody =>
-      'Thiết bị này đã nhận được thông báo từ BossKin.';
-
-  @override
-  String get notificationTestSent =>
-      'Đã gửi thông báo thử — xem thanh thông báo của điện thoại, hoặc biểu tượng chuông trong ứng dụng';
-
-  @override
-  String get notificationTestNeedEnable =>
-      'Bật ít nhất một loại thông báo ở trên rồi mới gửi thử được';
-
-  @override
   String get notificationTestNoDevice =>
       'Thiết bị này chưa lấy được mã nhận thông báo — kiểm tra quyền thông báo của ứng dụng và kết nối mạng';
 
   @override
-  String get notificationTestHint =>
-      'Gửi một thông báo tới chính thiết bị này để kiểm tra đã nhận được chưa.';
+  String get notificationRegisterButton => 'Đăng ký thiết bị này';
+
+  @override
+  String get notificationRegisterHint =>
+      'Đăng ký để thiết bị này nhận thông báo đẩy. Một tài khoản đăng ký được nhiều thiết bị.';
+
+  @override
+  String get notificationRegisterDone =>
+      'Đã đăng ký thiết bị này nhận thông báo';
 
   @override
   String get notificationTestPermissionDenied =>
