@@ -257,8 +257,15 @@ final _router = GoRouter(
         ),
         GoRoute(
           path: HrmRoutes.attendance,
-          pageBuilder: (_, __) =>
-              const NoTransitionPage(child: AttendanceScreen()),
+          pageBuilder: (_, state) {
+            final q = state.uri.queryParameters; // ?date=yyyy-MM-dd&employeeId=&kind=in|out — từ thông báo chấm công
+            return NoTransitionPage(
+                key: ValueKey(state.uri.toString()),
+                child: AttendanceScreen(
+                    initialDate: DateTime.tryParse(q['date'] ?? ''),
+                    focusEmployeeId: int.tryParse(q['employeeId'] ?? ''),
+                    focusIsIn: q['kind'] == 'in' ? true : q['kind'] == 'out' ? false : null));
+          },
         ),
         GoRoute(
           path: HrmRoutes.checkInOut,

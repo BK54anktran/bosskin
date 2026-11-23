@@ -127,8 +127,8 @@ public class AttendanceSelfService {
         target.attendance().setCheckInNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
         boolean lateAlerted = status == Attendance.Status.LATE && target.shiftStart() != null
-            && alertService.lateCheckIn(employee, now, target.shiftStart());
-        if (!lateAlerted) alertService.checkIn(employee, now);
+            && alertService.lateCheckIn(employee, target.attendance(), now, target.shiftStart());
+        if (!lateAlerted) alertService.checkIn(employee, target.attendance(), now);
         return buildSelfToday(user, null, locale);
     }
 
@@ -162,7 +162,7 @@ public class AttendanceSelfService {
         target.attendance().setCheckOutLocation(workLocationService.matchSaved(employee.getCompany(), lat, lng));
         target.attendance().setCheckOutNote(punchNote(user, body));
         attendanceRepository.save(target.attendance());
-        if (!notifyIfEarlyLeave(employee, target, checkOut)) alertService.checkOut(employee, checkOut);
+        if (!notifyIfEarlyLeave(employee, target, checkOut)) alertService.checkOut(employee, target.attendance(), checkOut);
         return buildSelfToday(user, null, locale);
     }
 
@@ -399,7 +399,7 @@ public class AttendanceSelfService {
         if (!end.isAfter(target.shiftStart())) end = end.plusDays(1);
         Integer tol = calc.resolvePolicy(employee).checkOutToleranceMinutes();
         if (checkOut.isBefore(end.minusMinutes(tol != null ? tol : 0))) {
-            return alertService.earlyCheckOut(employee, checkOut, end);
+            return alertService.earlyCheckOut(employee, target.attendance(), checkOut, end);
         }
         return false;
     }
