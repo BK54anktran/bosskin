@@ -884,14 +884,16 @@ class AuthService extends ChangeNotifier {
     final refresh = wasSystem
         ? null
         : (_currentRefreshToken ?? await _safeRead(AppConstants.refreshTokenKey));
-    if (refresh != null) {
+    if (!wasSystem) {
       try {
         // Gửi kèm FCM token của máy này để backend gỡ — người sau đăng nhập
-        // trên cùng máy không nhận nhầm thông báo của người trước (F10).
+        // trên cùng máy không nhận nhầm thông báo của người trước (F10). Gửi cả khi không còn refresh token (vẫn phải gỡ token thông báo).
         final fcmToken = await deviceFcmToken?.call();
-        await _dio.post('/api/v1/auth/logout',
-            data: {'refreshToken': refresh, if (fcmToken != null) 'fcmToken': fcmToken},
-            options: Options(headers: _requestHeaders()));
+        if (refresh != null || fcmToken != null) {
+          await _dio.post('/api/v1/auth/logout',
+              data: {if (refresh != null) 'refreshToken': refresh, if (fcmToken != null) 'fcmToken': fcmToken},
+              options: Options(headers: _requestHeaders()));
+        }
       } catch (_) {}
     }
     _currentUser = null;

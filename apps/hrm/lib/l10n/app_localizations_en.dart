@@ -3209,7 +3209,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationThisRegistered =>
-      'This device is receiving push notifications';
+      'This device is registered for push notifications (registered automatically when you signed in, or by you)';
 
   @override
   String get notificationThisNotRegistered =>
@@ -3217,7 +3217,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationThisNoPermission =>
-      'This device has no notification permission yet — click \"Register this device\" to turn it on';
+      'This device has no notification permission, so it could not register itself — click \"Register this device\" and choose Allow';
 
   @override
   String get notificationTestPermissionDenied =>
@@ -6349,7 +6349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSharedHint =>
-      'The inbox and settings are shared across every device signed in to this account — every push alert can be read again in the inbox. Push alerts go to every device where you turned them on; signing out on a device stops it receiving them.';
+      'The inbox and settings are shared across every device signed in to this account — every push alert can be read again in the inbox. Push alerts go to every registered device; a device you sign in on is registered automatically once it has notification permission, and signing out on a device stops it receiving them.';
 
   @override
   String get notificationsSharedHintShort =>

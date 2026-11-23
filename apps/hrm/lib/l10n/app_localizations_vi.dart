@@ -3211,7 +3211,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notificationThisRegistered =>
-      'Thiết bị này đang nhận thông báo đẩy';
+      'Thiết bị này đã đăng ký nhận thông báo đẩy (tự đăng ký khi đăng nhập hoặc do bạn bấm đăng ký)';
 
   @override
   String get notificationThisNotRegistered =>
@@ -3219,7 +3219,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notificationThisNoPermission =>
-      'Thiết bị này chưa được cấp quyền thông báo — bấm \"Đăng ký thiết bị này\" để bật';
+      'Thiết bị này chưa được cấp quyền thông báo nên chưa tự đăng ký được — bấm \"Đăng ký thiết bị này\" và chọn Cho phép';
 
   @override
   String get notificationTestPermissionDenied =>
@@ -6330,7 +6330,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notificationsSharedHint =>
-      'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo đẩy ở máy nào cũng xem lại được ở hộp thư. Thông báo đẩy gửi tới mọi máy bạn đã bật thông báo; đăng xuất ở máy nào thì máy đó ngừng nhận.';
+      'Hộp thư và cài đặt dùng chung cho mọi thiết bị đăng nhập tài khoản này — thông báo đẩy ở máy nào cũng xem lại được ở hộp thư. Thông báo đẩy gửi tới mọi máy đã đăng ký; máy đăng nhập mới được tự đăng ký nếu đã cấp quyền thông báo, đăng xuất ở máy nào thì máy đó ngừng nhận.';
 
   @override
   String get notificationsSharedHintShort =>
