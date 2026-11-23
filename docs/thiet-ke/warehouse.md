@@ -154,12 +154,12 @@ Tên lớp không được trùng lớp của `core` (đã có `Company`, `Depar
 
 Kho chạy thành **backend riêng trên server riêng** (project Vibe Host riêng), nhưng **cùng trỏ vào MỘT database** của hệ thống. Code lõi dùng lại như thư viện (không copy). Đây thay quyết định "một jar" của 07/11 cho riêng Kho; app Nhân sự giữ nguyên.
 
-- **Jar:** thêm module lắp ráp `backend/app-warehouse` (phụ thuộc `core` + `warehouse`, có `WarehouseApplication` + `application.yml` riêng) → `bosskin-warehouse.jar`. `backend/app` bỏ phụ thuộc `warehouse` (jar nhân sự không còn mã Kho). Nâng bản lõi thì dựng lại cả hai jar.
+- **Jar:** `backend/warehouse` **tự chạy được như `backend/hrm`** (chủ dự án chốt 23/11/2026): có `WarehouseApplication` (main class, quét `com.bosskin.*`), `application.yml` / `application-prod.yml`, migration, chuỗi và tài nguyên riêng ngay trong module, và đóng gói (`spring-boot-maven-plugin` repackage) thành `bosskin-warehouse.jar` phụ thuộc `core`. Không thêm module lắp ráp riêng. `backend/app` bỏ phụ thuộc `warehouse` (jar nhân sự không còn mã Kho). Nâng bản lõi thì dựng lại cả hai jar.
 - **Chung giữa các backend:** bảng `users`, `companies`, vai trò, quyền, phiên (tài khoản / công ty / phân quyền dùng chung); khoá ký JWT (token đăng nhập ở backend nào cũng dùng được ở backend kia), thông tin DB, S3, mail. Quyền `WAREHOUSE_*` nằm trong bảng `permissions` chung.
 - **Riêng:** bảng `wh_*` và migration của chúng; chuỗi, Excel, in phiếu của Kho; việc nền của Kho.
 
 **Việc phải làm trước khi viết nghiệp vụ Kho (bước 0b):**
-1. **Lõi chạy được khi không có `hrm`:** hiện `AccountDirectory`, `DepartmentMembers`, `DepartmentExtension` (và các điểm mở rộng khác) là bean bắt buộc do `hrm` cài. Thêm bản mặc định rỗng trong lõi (`@ConditionalOnMissingBean`), `hrm` ghi đè như cũ. Kiểm bằng khởi động `app-warehouse` thật.
+1. **Lõi chạy được khi không có `hrm`:** hiện `AccountDirectory`, `DepartmentMembers`, `DepartmentExtension` (và các điểm mở rộng khác) là bean bắt buộc do `hrm` cài. Thêm bản mặc định rỗng trong lõi (`@ConditionalOnMissingBean`), `hrm` ghi đè như cũ. Kiểm bằng khởi động `backend/warehouse` thật.
 2. **Flyway:** migration lõi và nhân sự nằm trong jar `hrm` (một chuỗi `flyway_schema_history`), nên backend Kho **không được** chạy chuỗi đó. Kho dùng **bảng lịch sử riêng** (`flyway_schema_history_warehouse`, chỉ chạy migration `wh_*`), `baseline-on-migrate` cho DB đã có dữ liệu; backend `hrm` vẫn chạy chuỗi cũ và không thấy migration của Kho (không có trong jar của nó) nên không báo lỗi thiếu. Số `V{n}` của Kho vẫn lấy từ dãy chung (V107…) để `check_migrations.py` không đổi. **Thứ tự triển khai:** migration lõi / nhân sự chạy trước (backend `hrm` lên trước), sau đó mới tới backend Kho; migration lõi chỉ THÊM để backend Kho bản cũ không vỡ. `ddl-auto: validate` của Kho chỉ kiểm bảng nó map, không đụng bảng nhân sự.
 3. **Bật / tắt module Kho cho công ty:** màn công ty và màn system admin nằm ở backend `hrm`, nhưng `WarehouseFeatureModule` giờ không có trong jar đó nên không liệt kê được module `WAREHOUSE`. Tách một phần nhỏ **chỉ khai báo** (id module, tính năng, tiền tố quyền) thành artifact dùng chung `warehouse-contract` mà cả hai jar nạp; phần nghiệp vụ vẫn chỉ ở jar Kho. Hoặc lưu danh mục module trong lõi. Chọn khi làm bước 0b.
 4. **Việc nền / dọn dữ liệu:** các `@Scheduled` của lõi chạy ở cả hai backend; đã an toàn nhờ chiếm lượt (`JobClaimService`, `UPDATE … WHERE … IS NULL`). **Xoá dữ liệu công ty** (`CompanyPurgeService`) đọc đồ thị khoá ngoại của DB nên phải dọn được bảng `wh_*` kể cả khi chạy ở backend `hrm` (có `company_id` hoặc khoá ngoại tới bảng thuộc công ty): kiểm bằng test.
@@ -210,14 +210,14 @@ Kho chạy thành **backend riêng trên server riêng** (project Vibe Host riê
 | 16 | Báo cáo bán hàng | Sinh một phiếu xuất cho kho để trừ tồn (`source_type` / `source_id`) |
 | 17 | Màn Tồn kho | 5 cột mặc định, bộ chọn cột, xem gộp theo hàng; giá vốn / trị giá chỉ người có `WAREHOUSE_COST_VIEW` |
 | 18 | Thẻ kho | Một hàng, một kho hoặc tất cả kho; chỉ nhập / xuất / chuyển |
-| 19 | Triển khai | **Backend Kho riêng (jar `core` + `warehouse`, server riêng), database chung**; tiền tố bảng `wh_` giữ, tiền tố lớp Java `Wh` bỏ |
+| 19 | Triển khai | **Backend Kho riêng (`backend/warehouse` tự chạy được như `hrm`, jar `core` + `warehouse`, server riêng), database chung**; tiền tố bảng `wh_` giữ, tiền tố lớp Java `Wh` bỏ |
 
 Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố định cho công ty hay theo từng hàng); danh mục hàng đặt ở lõi hay module kho (mục 7); giá vốn của lần xuất lúc tồn âm là giá tạm, chưa tính lại khi nhập bù; cách nhập Excel cho mã phụ; xử lý chênh lệch tồn; báo cáo Nhập – Xuất – Tồn; trị giá xuất sản phẩm có BOM mới chỉ gồm vật tư, chưa tính nhân công / chi phí chung.
 
 ## 10. Các bước làm (mỗi bước build + test xanh, vào `dev`, giao diện duyệt ảnh trước khi commit)
 
 0. ~~Tách `backend/app` + test-jar dùng chung~~ — đã xong (07/11/2026).
-0b. Backend Kho riêng (mục 6c): lõi chạy không cần `hrm`, module `backend/app-warehouse`, Flyway riêng, khai báo module dùng chung, CI + Dockerfile; kiểm bằng khởi động thật và đăng nhập bằng tài khoản có sẵn.
+0b. Backend Kho riêng (mục 6c): lõi chạy không cần `hrm`, `backend/warehouse` tự chạy được (main class + cấu hình + đóng gói jar), Flyway riêng, khai báo module dùng chung, CI + Dockerfile; kiểm bằng khởi động thật và đăng nhập bằng tài khoản có sẵn.
 1. Module `warehouse`: migration V107, entity / repository (hàng, mã phụ, BOM, loại kho, kho, gán kho, phiếu + dòng + bản chụp vật tư, tồn, sổ kho), `StockMath` + test thuần.
 2. Dịch vụ + API (hàng, BOM, kho + gán người, phiếu nhập / xuất / chuyển / tồn, ghi sổ, tồn, sổ kho, lọc theo phạm vi kho) + `WarehouseFeatureModule` + quyền + nhật ký + test; chạy thật bằng API.
 3. In phiếu (`PrintPage` + `pdf-link`) cho phiếu đã ghi sổ.
