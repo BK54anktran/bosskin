@@ -2,7 +2,7 @@
 
 Nguồn: `docs/thiet-ke/warehouse.md` (nghiệp vụ). Tài liệu này CHỐT tên endpoint và dạng JSON để backend (`backend/warehouse`) và app (`apps/warehouse`) làm song song.
 Tiền tố `/api/v1/warehouse`. Mọi API cần JWT (tài khoản công ty) + module `WAREHOUSE` bật. Số: `quantity`/`minStock` 3 số lẻ, tiền 2 số lẻ (giá vốn 4), gửi/nhận bằng số JSON.
-Lỗi: HTTP 4xx, mã lỗi dạng khoá `error.warehouse.xxx` hoặc `error.warehouse.xxx|tham số` (như các module khác). Trang: `{content,page,size,totalElements,totalPages,last}` (`page` bắt đầu từ 0, `size` mặc định 50, tối đa 200).
+**Trường có giá trị null có thể VẮNG trong JSON (không gửi): app coi vắng = null.** Lỗi: HTTP 4xx, mã lỗi dạng khoá `error.warehouse.xxx` hoặc `error.warehouse.xxx|tham số` (như các module khác). Trang: `{content,page,size,totalElements,totalPages,last}` (`page` bắt đầu từ 0, `size` mặc định 50, tối đa 200).
 Quyền: `WAREHOUSE_VIEW` xem; `_EDIT` lập/sửa phiếu nháp; `_POST` ghi sổ/huỷ; `_MANAGE` danh mục hàng, định mức, kho, loại kho, mẫu phiếu, gán người; `_COST_VIEW` thấy giá vốn/trị giá (không có thì BỎ trường, không trả 0); `_ALL_WAREHOUSES` thấy mọi kho.
 Phạm vi kho: người dùng chỉ thấy/thao tác kho trong `wh_user_warehouses` (trừ có `_ALL_WAREHOUSES`); danh sách kho cho người có `_MANAGE` hiện mọi kho. Mã `kind`: `PRODUCT` | `ITEM`; loại phiếu `docType`: `RECEIPT|ISSUE|TRANSFER|COUNT`; trạng thái `DRAFT|POSTED|CANCELLED`.
 
@@ -35,7 +35,7 @@ Phạm vi kho: người dùng chỉ thấy/thao tác kho trong `wh_user_warehous
 ## Tồn, thẻ kho, mức dùng, tổng quan (WH_STOCK)
 - `GET /stock?warehouseId&itemId&keyword&kind&group&belowMin&negative&groupBy=warehouse|item&page&size` → trang `StockRow` = `{warehouseId,warehouseCode,warehouseName,itemId,itemCode,itemName,unit,kind,itemGroup,quantity,minStock,status:"OK"|"BELOW_MIN"|"NEGATIVE",avgCost?,value?,costKnown?}` (`groupBy=item`: bỏ `warehouse*`, gộp mọi kho trong phạm vi; `avgCost`/`value`/`costKnown` chỉ có khi `_COST_VIEW`).
 - `GET /stock/ledger?itemId&warehouseId&from&to&page&size` → `{item:ItemHit,opening,closing,entries:trang LedgerRow}`, `LedgerRow` = `{movementId,docId,docNo,docType,docDate,description,warehouseId,warehouseCode,inQty,outQty,balanceAfter,unitCost?,value?,createdByName,postedAt,forProduct?}` (xem hàng bắt buộc `itemId`; chuyển kho hiện 2 dòng khi xem mọi kho).
-- `GET /stock/usage?warehouseId&itemId&from&to&groupBy=day|week|month|quarter|year` → `[UsageRow]` = `{itemId,itemCode,itemName,unit,periodFrom,periodTo,countOpening,received,countClosing,actualUsage,recorded,unrecorded,warning:null|"NEGATIVE_USAGE"|"UNRECORDED_HIGH"|"NO_COUNT"}`; `GET /stock/count-warnings?warehouseId&from&to` → `[UsageRow]` chỉ dòng có `warning`.
+- `GET /stock/usage?warehouseId&itemId&from&to&groupBy=day|week|month|quarter|year` → `[UsageRow]` = `{itemId,itemCode,itemName,unit,periodFrom,periodTo,countOpening,received,countClosing,actualUsage,recorded,unrecorded,warning:null|"NEGATIVE_USAGE"|"UNRECORDED_HIGH"|"NO_COUNT"}`; `GET /stock/count-warnings?warehouseId&from&to` → `[UsageRow]` chỉ dòng có `warning` (tính theo từng cặp hai lần đếm liên tiếp có lần đếm sau trong [from, to]; `periodFrom` / `periodTo` = ngày hai lần đếm). `/stock/usage` bắt buộc `warehouseId` (trừ khi người dùng chỉ có một kho) và `from`, `to`; mọi kho trong phạm vi không gộp chung.
 - `GET /overview` → `{itemCount,warehouseCount,draftCount,belowMin:[OverviewStock],negative:[OverviewStock]}`, `OverviewStock` = `{itemId,itemCode,itemName,unit,warehouseCode,quantity,minStock}`.
 
 ## Mẫu phiếu (WH_STOCK, ghi cần `_MANAGE`)

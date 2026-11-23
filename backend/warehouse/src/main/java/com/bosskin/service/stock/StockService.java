@@ -223,7 +223,9 @@ public class StockService {
         }
         StringBuilder chk = new StringBuilder();
         if (!scope(user, warehouseId, "x", chk, new MapSqlParameterSource())) return List.of();
-        List<StockMath.Period> periods = StockMath.periods(from, to, StockMath.Group.parse(groupBy));
+        // "count": theo từng cặp hai lần đếm liên tiếp (dùng cho danh sách cảnh báo); còn lại: theo kỳ ngày / tuần / tháng / quý / năm
+        boolean pairs = "count".equalsIgnoreCase(groupBy);
+        List<StockMath.Period> periods = pairs ? List.of() : StockMath.periods(from, to, StockMath.Group.parse(groupBy));
 
         // Các lần đếm đã chốt của kho tới hết kỳ, theo hàng, tăng dần theo ngày
         MapSqlParameterSource cp = new MapSqlParameterSource("c", companyId).addValue("w", warehouseId).addValue("to", java.sql.Date.valueOf(to));
@@ -256,9 +258,21 @@ public class StockService {
         for (Long id : itemIds) {
             List<Count> cs = counts.get(id);
             String[] inf = info.get(id);
-            for (StockMath.Period per : periods) {
-                Count c1 = last(cs, per.from());
-                Count c2 = last(cs, per.to());
+            List<Count[]> windows = new ArrayList<>();
+            List<StockMath.Period> shown = new ArrayList<>();
+            if (pairs) {
+                for (int i = 1; i < cs.size(); i++) {
+                    if (cs.get(i).date().isBefore(from) || cs.get(i).date().isAfter(to)) continue;
+                    windows.add(new Count[]{cs.get(i - 1), cs.get(i)});
+                    shown.add(new StockMath.Period(cs.get(i - 1).date(), cs.get(i).date()));
+                }
+            } else {
+                for (StockMath.Period per : periods) { windows.add(new Count[]{last(cs, per.from()), last(cs, per.to())}); shown.add(per); }
+            }
+            for (int wi = 0; wi < windows.size(); wi++) {
+                StockMath.Period per = shown.get(wi);
+                Count c1 = windows.get(wi)[0];
+                Count c2 = windows.get(wi)[1];
                 StockDTO.UsageRow.UsageRowBuilder b = StockDTO.UsageRow.builder().itemId(id).itemCode(inf[0]).itemName(inf[1]).unit(inf[2]).periodFrom(per.from()).periodTo(per.to());
                 if (c1 == null || c2 == null || !c2.date().isAfter(c1.date())) {
                     if (!warningsOnly) out.add(b.warning("NO_COUNT").build());

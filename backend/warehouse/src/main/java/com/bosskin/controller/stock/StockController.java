@@ -46,7 +46,7 @@ public class StockController {
     @GetMapping("/stock/count-warnings")
     public List<StockDTO.UsageRow> warnings(@AuthenticationPrincipal User user, @RequestParam(required = false) Long warehouseId,
                                             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        return stock.usage(user, warehouseId, null, from, to, "day", true);
+        return stock.usage(user, warehouseId, null, from, to, "count", true);
     }
 
     @GetMapping("/overview")
