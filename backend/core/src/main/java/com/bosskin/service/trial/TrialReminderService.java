@@ -8,9 +8,7 @@ import com.bosskin.entity.account.User;
 import com.bosskin.i18n.AppText;
 import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.repository.account.UserRepository;
-import com.bosskin.service.notify.NotifyMessage;
 import com.bosskin.service.notify.NotifyService;
-import com.bosskin.service.notify.NotifyTopics;
 import com.bosskin.service.mail.MailService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -63,6 +61,7 @@ public class TrialReminderService {
     private final JdbcTemplate jdbc;
     private final PlatformTransactionManager txManager;
     private final NotifyService notify;
+    private final com.bosskin.core.CompanyNoticeContent content;
 
     @Value("${app.trial.contact-phone:0865 854 002}")
     private String contactPhone;
@@ -121,15 +120,11 @@ public class TrialReminderService {
         List<User> admins = tx.execute(s -> users.findByCompanyId(c.getId()).stream()
             .filter(u -> u.isEnabled() && u.hasPermission("COMPANY_SETTING_MANAGE")).toList());
         if (admins == null) admins = List.of();
-        String mode = warn ? "warn" : "info";
-
-        // thông báo trong app (hộp thư + đẩy) cho quản trị công ty, theo ngôn ngữ của từng người
+        // thông báo trong app (hộp thư + đẩy) cho quản trị công ty, theo ngôn ngữ của từng người; nội dung + màn hình mở do module dựng
         for (User u : admins) {
             try {
-                Locale l = AppText.localeOf(u.getLanguage());
-                push.notifyUser(u, TYPE, AppText.msgIn(l, "push.trial." + mode + ".title", String.valueOf(days)),
-                    AppText.msgIn(l, "push.trial." + mode + ".body", c.getName(), String.valueOf(days), when, contactPhone, contactEmail),
-                    Map.of("daysLeft", String.valueOf(days)));
+                var p = content.trialPush(AppText.localeOf(u.getLanguage()), c, days, warn, when, contactPhone, contactEmail);
+                push.notifyUser(u, TYPE, p.title(), p.body(), pushData(days, p.route()));
             } catch (RuntimeException e) {
                 log.warn("Nhắc dùng thử: không báo được tài khoản {}: {}", u.getId(), e.getClass().getSimpleName());
             }
@@ -140,8 +135,8 @@ public class TrialReminderService {
         if (to != null && !to.isBlank() && mail.available()) {
             try {
                 Locale l = admins.isEmpty() ? AppText.localeOf(null) : AppText.localeOf(admins.get(0).getLanguage());
-                mail.send(to.trim(), AppText.msgIn(l, "mail.trial.remind." + mode + ".subject", c.getName(), String.valueOf(days)),
-                    AppText.msgIn(l, "mail.trial.remind." + mode + ".body", c.getName(), String.valueOf(days), when, contactPhone, contactEmail, appUrl));
+                var m = content.trialMail(l, c, days, warn, when, contactPhone, contactEmail, appUrl);
+                mail.send(to.trim(), m.subject(), m.body());
             } catch (RuntimeException e) {
                 log.warn("Nhắc dùng thử: gửi email công ty {} lỗi: {}", c.getId(), e.getClass().getSimpleName());
             }
@@ -149,29 +144,16 @@ public class TrialReminderService {
 
         // báo cho đội BossKin (Discord) để theo dõi khách sắp hết dùng thử; lỗi không ảnh hưởng việc nhắc khách
         try {
-            Locale vi = AppText.localeOf("vi");
-            // Gọn: mọi thông tin dồn vào mô tả vài dòng (trường rời của Discord mỗi trường một dòng, trên điện thoại rất dài)
-            StringBuilder t = new StringBuilder();
-            t.append(bold(AppText.msgIn(vi, "notify.field.company"))).append(' ').append(c.getName());
-            if (c.getCode() != null && !c.getCode().isBlank()) t.append(" · ").append(c.getCode());
-            t.append('\n').append(bold(AppText.msgIn(vi, "notify.field.days_left"))).append(' ')
-                .append(AppText.msgIn(vi, "notify.trial_expiring.days", String.valueOf(days)))
-                .append(" · ").append(bold(AppText.msgIn(vi, "notify.field.expires"))).append(' ').append(when);
-            java.util.List<String> contact = new java.util.ArrayList<>();
-            if (c.getPhone() != null && !c.getPhone().isBlank()) contact.add(bold(AppText.msgIn(vi, "notify.field.phone")) + " " + c.getPhone());
-            if (c.getSignupEmail() != null && !c.getSignupEmail().isBlank()) contact.add(bold(AppText.msgIn(vi, "notify.field.email")) + " " + c.getSignupEmail());
-            if (!contact.isEmpty()) t.append('\n').append(String.join(" · ", contact));
-            if (warn) t.append("\n\n").append(AppText.msgIn(vi, "notify.trial_expiring.warn"));
-            NotifyMessage.Builder m = NotifyMessage.of(NotifyTopics.TRIAL_EXPIRING,
-                    AppText.msgIn(vi, "notify.trial_expiring.title", String.valueOf(days), c.getName()))
-                .severity(warn ? NotifyMessage.Severity.WARN : NotifyMessage.Severity.INFO)
-                .text(t.toString())
-                .url(adminUrl);
-            notify.publish(m.build());
+            notify.publish(content.trialTeamNotice(c, days, warn, when, adminUrl));
         } catch (RuntimeException e) {
             log.warn("Nhắc dùng thử: không báo được đội BossKin: {}", e.getClass().getSimpleName());
         }
     }
 
-    private static String bold(String label) { return "**" + label + ":**"; }
+    private static Map<String, String> pushData(int days, String route) {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        m.put("daysLeft", String.valueOf(days));
+        if (route != null) m.put("route", route);
+        return m;
+    }
 }

@@ -98,7 +98,8 @@ public class ManagerApprovalService {
                 .ifPresent(u -> {
                     var loc = com.bosskin.i18n.AppText.localeOf(u.getLanguage());
                     pushService.notifyUser(u, "TEAM_APPROVAL", com.bosskin.i18n.AppText.msgIn(loc, titleKey),
-                        com.bosskin.i18n.AppText.msgIn(loc, bodyKey, bodyArgs), Map.of("kind", kind));
+                        com.bosskin.i18n.AppText.msgIn(loc, bodyKey, bodyArgs),
+                        com.bosskin.hrm.NotificationRoutes.withRoute("TEAM_APPROVAL", Map.of("kind", kind)));
                 });
         } catch (RuntimeException ex) {
             log.warn("Không gửi được thông báo cho quản lý trực tiếp: {}", ex.getMessage());

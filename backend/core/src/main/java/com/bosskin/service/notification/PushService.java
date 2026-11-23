@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,18 +36,52 @@ public class PushService {
     private final FcmService fcmService;
     private final ObjectMapper mapper;
 
-    /** Lưu hộp thư + đẩy tới thiết bị của tài khoản. {@code data} có thể null; khoá "type" trong data được thêm tự động. */
-    public void notifyUser(User user, String type, String title, String body, Map<String, String> data) {
-        if (!user.wantsNotification(type)) return;
-        record(user.getId(), type, title, body, data);
-        Map<String, String> payload = new HashMap<>(data != null ? data : Map.of());
-        payload.put("type", type);
-        for (String t : tokensOf(user.getId())) fcmService.sendSimple(t, title, body, payload);
+    /** Cách đẩy riêng tới MỘT thiết bị (token) của một loại thông báo cần dạng FCM khác mặc định (vd. nút hành động, nhật ký gửi). */
+    @FunctionalInterface
+    public interface DeviceSender {
+        void send(String fcmToken);
     }
 
-    /** Chỉ lưu hộp thư (thông báo nhắc ca đã tự đẩy theo từng thiết bị bằng {@link FcmService}). */
-    @Transactional
-    public void record(Long userId, String type, String title, String body, Map<String, String> data) {
+    /** Thông báo cho một tài khoản, tôn trọng công tắc theo loại ({@code notifCategories}): tắt thì không ghi hộp thư cũng không đẩy. */
+    public void notifyUser(User user, String type, String title, String body, Map<String, String> data) {
+        if (!user.wantsNotification(type)) return;
+        send(user.getId(), type, title, body, data, null);
+    }
+
+    /**
+     * Cửa DUY NHẤT để có thông báo: ghi hộp thư rồi đẩy tới thiết bị đã đăng ký của tài khoản — hai việc không tách được, nên
+     * thông báo nào có trong hộp thư cũng được đẩy về máy. Lõi chỉ vận chuyển; tiêu đề / nội dung do module dựng.
+     * {@code sender} = null: gửi tin chung ({@link FcmService#sendSimple}); khác null: module tự dựng tin cho từng thiết bị.
+     * Không kiểm công tắc theo loại (xem {@link #notifyUser}).
+     */
+    public void send(Long userId, String type, String title, String body, Map<String, String> data, DeviceSender sender) {
+        record(userId, type, title, body, data);
+        Map<String, String> payload = new HashMap<>(data != null ? data : Map.of());
+        payload.put("type", type);
+        for (String t : tokensOf(userId)) {
+            if (sender != null) sender.send(t); else fcmService.sendSimple(t, title, body, payload);
+        }
+    }
+
+    /**
+     * Thông báo thử của chính người dùng: gửi tới MỌI thiết bị của tài khoản, báo lỗi rõ cho người gọi (chưa có thiết bị, FCM từ chối),
+     * thành công ít nhất một máy thì ghi một bản vào hộp thư.
+     */
+    public void sendTest(Long userId, String title, String body) {
+        List<String> devices = tokensOf(userId);
+        if (devices.isEmpty()) fcmService.sendTest(null, title, body); // ném lỗi "chưa có thiết bị"
+        ResponseStatusException last = null;
+        int ok = 0;
+        for (String token : devices) {
+            try { fcmService.sendTest(token, title, body); ok++; }
+            catch (ResponseStatusException e) { last = e; }
+        }
+        if (ok == 0 && last != null) throw last;
+        record(userId, "TEST", title, body, null);
+    }
+
+    /** Chỉ lưu hộp thư — riêng tư: ghi hộp thư mà không đẩy chỉ được đi qua {@link #send}. */
+    private void record(Long userId, String type, String title, String body, Map<String, String> data) {
         String json = null;
         if (data != null && !data.isEmpty()) {
             try { json = mapper.writeValueAsString(data); } catch (JacksonException e) { /* bỏ data */ }
@@ -56,7 +91,7 @@ public class PushService {
             .createdAt(com.bosskin.core.CompanyZone.now()).build());
     }
 
-    public List<String> tokensOf(Long userId) {
+    private List<String> tokensOf(Long userId) {
         return tokens.findByUserId(userId).stream().map(FcmToken::getToken).toList();
     }
 

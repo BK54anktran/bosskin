@@ -412,7 +412,7 @@ public class WorkflowRequestService {
                 var loc = AppText.localeOf(u.getLanguage());
                 pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push.workflowActionFailed.title"),
                     AppText.msgIn(loc, "push.workflowActionFailed.body", r.getTemplateName(), r.getRequesterName()),
-                    Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId())));
+                    com.bosskin.hrm.NotificationRoutes.withRoute("WORKFLOW", Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId()))));
             }
         } catch (RuntimeException ex) {
             log.warn("Không gửi được thông báo lỗi hành động đơn quy trình {}: {}", r.getId(), ex.getMessage());
@@ -440,7 +440,7 @@ public class WorkflowRequestService {
                 var loc = AppText.localeOf(u.getLanguage());
                 pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push.workflowPending.title"),
                     AppText.msgIn(loc, "push.workflowPending.body", r.getTemplateName(), r.getRequesterName()),
-                    Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId())));
+                    com.bosskin.hrm.NotificationRoutes.withRoute("WORKFLOW", Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId()))));
             } catch (RuntimeException ex) {
                 log.warn("Không gửi được thông báo đơn quy trình cho {}: {}", u.getId(), ex.getMessage());
             }
@@ -453,7 +453,7 @@ public class WorkflowRequestService {
                 var loc = AppText.localeOf(u.getLanguage());
                 pushService.notifyUser(u, "WORKFLOW", AppText.msgIn(loc, "push." + key + ".title"),
                     AppText.msgIn(loc, "push." + key + ".body", r.getTemplateName(), note == null ? "" : note),
-                    Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId())));
+                    com.bosskin.hrm.NotificationRoutes.withRoute("WORKFLOW", Map.of("kind", "WORKFLOW", "requestId", String.valueOf(r.getId()))));
             });
         } catch (RuntimeException ex) {
             log.warn("Không gửi được thông báo kết quả đơn quy trình {}: {}", r.getId(), ex.getMessage());

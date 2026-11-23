@@ -48,7 +48,7 @@ class ActiveReminderServiceTest {
 
     @BeforeEach
     void setUp() {
-        svc = new ActiveReminderService(companies, users, mail, push, jdbc, mock(PlatformTransactionManager.class), notify);
+        svc = new ActiveReminderService(companies, users, mail, push, jdbc, mock(PlatformTransactionManager.class), notify, new com.bosskin.hrm.HrmCompanyNoticeContent());
         ReflectionTestUtils.setField(svc, "contactPhone", "0865 854 002");
         ReflectionTestUtils.setField(svc, "contactEmail", "lienhe@bosskin.io.vn");
         ReflectionTestUtils.setField(svc, "appUrl", "https://app.example/login");

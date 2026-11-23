@@ -416,7 +416,8 @@ public class ContractService {
             String body = due.size() == 1
                 ? com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.contract.one", due.get(0).getEmployee().getFullName(), due.get(0).getContractNo(), String.valueOf(due.get(0).getEndDate()))
                 : com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.contract.many", String.valueOf(due.size()));
-            pushService.notifyUser(u, "CONTRACT_EXPIRING", com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.contract.title"), body, null);
+            pushService.notifyUser(u, "CONTRACT_EXPIRING", com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.contract.title"), body,
+                com.bosskin.hrm.NotificationRoutes.withRoute("CONTRACT_EXPIRING", null));
         }
     }
 

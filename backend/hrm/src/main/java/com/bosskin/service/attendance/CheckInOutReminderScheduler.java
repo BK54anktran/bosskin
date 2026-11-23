@@ -88,10 +88,8 @@ public class CheckInOutReminderScheduler {
     /** Ghi hộp thư một lần rồi đẩy tới thiết bị của tài khoản. */
     private void pushDevices(User user, String shiftName, LocalTime time, LocalDate day, boolean isCheckIn) {
         String[] text = ShiftPushService.checkInOutText(user.getLanguage(), shiftName, time, isCheckIn);
-        pushService.record(user.getId(), isCheckIn ? "CHECK_IN_REMINDER" : "CHECK_OUT_REMINDER", text[0], text[1],
-            java.util.Map.of("workDate", day.toString(), "shiftTime", time.toString()));
-        for (String token : pushService.tokensOf(user.getId())) {
-            shiftPushService.sendCheckInOutNotif(token, user.getId(), user.getLanguage(), shiftName, time, day, isCheckIn);
-        }
+        pushService.send(user.getId(), isCheckIn ? "CHECK_IN_REMINDER" : "CHECK_OUT_REMINDER", text[0], text[1],
+            com.bosskin.hrm.NotificationRoutes.withRoute(isCheckIn ? "CHECK_IN_REMINDER" : "CHECK_OUT_REMINDER", java.util.Map.of("workDate", day.toString(), "shiftTime", time.toString())),
+            token -> shiftPushService.sendCheckInOutNotif(token, user.getId(), user.getLanguage(), shiftName, time, day, isCheckIn));
     }
 }
