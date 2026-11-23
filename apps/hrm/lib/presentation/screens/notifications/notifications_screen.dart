@@ -6,8 +6,6 @@ import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:bosskin_core/data/services/notification_service.dart';
 import 'package:bosskin_core/presentation/widgets/empty_state.dart';
 import 'package:bosskin_core/presentation/widgets/notification_tile.dart';
-import 'package:go_router/go_router.dart';
-import 'package:bosskin/core/navigation/attendance_alert_route.dart';
 import 'notification_settings_tab.dart';
 
 /// Màn Thông báo: hộp thư (lưu ở máy chủ, mọi thiết bị thấy giống nhau) + cài đặt thông báo của tài khoản.
@@ -116,11 +114,7 @@ class _InboxTab extends StatelessWidget {
                     final n = list[i];
                     return NotificationTile(
                       n,
-                      onTap: () {
-                        NotificationService.instance.markRead(n);
-                        final route = attendanceAlertRoute(n.type, n.data);
-                        if (route != null) context.go(route); // thông báo chấm công: mở thẳng chi tiết lượt chấm
-                      },
+                      onTap: () => NotificationService.instance.open(n), // mỗi loại thông báo mở màn hình riêng (máy chủ đặt route)
                       trailing: IconButton(
                         icon: const Icon(Icons.close, size: 18),
                         color: AppTheme.textSecondary,

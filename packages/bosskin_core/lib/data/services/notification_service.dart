@@ -40,6 +40,9 @@ class AppNotification {
         data: data,
       );
 
+  /// Màn hình mở khi bấm thông báo: đường dẫn trong app do máy chủ đặt vào `data['route']` (mỗi loại thông báo một màn). Không có / không hợp lệ → null.
+  String? get route => safeNotificationRoute(data['route']);
+
   /// Thông báo từ hộp thư máy chủ (`GET /notifications`).
   factory AppNotification.fromServer(Map<String, dynamic> m) => AppNotification(
         id: '${m['id']}',
@@ -52,6 +55,13 @@ class AppNotification {
       );
 }
 
+
+/// Chỉ nhận đường dẫn tương đối trong app (bắt đầu bằng một dấu "/", không phải địa chỉ ngoài) — dữ liệu thông báo không được đưa người dùng ra ngoài app.
+String? safeNotificationRoute(Object? route) {
+  final r = route?.toString().trim();
+  if (r == null || r.isEmpty || !r.startsWith('/') || r.startsWith('//') || r.contains('://') || r.contains('\\')) return null;
+  return r;
+}
 
 /// Plugin thông báo cục bộ dùng chung (mỗi isolate một bản — cả isolate nền của FCM).
 final localNotifications = FlutterLocalNotificationsPlugin();
@@ -140,6 +150,12 @@ class NotificationService {
     } else {
       _pendingRoute = route;
     }
+  }
+
+  /// Bấm một thông báo trong hộp thư: đánh dấu đã đọc rồi mở màn hình riêng của loại thông báo đó (nếu có).
+  void open(AppNotification n) {
+    markRead(n);
+    navigateOrPend(n.route);
   }
 
   final _inboxRepo = NotificationRepository();

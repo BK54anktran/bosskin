@@ -349,7 +349,8 @@ public class DocumentService implements com.bosskin.core.CompanyCreatedHook {
             String body = due.size() == 1
                 ? com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.docExpiring.one", due.get(0).getEmployee().getFullName(), due.get(0).getDocumentType().getName(), String.valueOf(due.get(0).getExpiresOn()))
                 : com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.docExpiring.many", String.valueOf(due.size()));
-            pushService.notifyUser(u, "DOCUMENT_EXPIRING", com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.docExpiring.title"), body, null);
+            pushService.notifyUser(u, "DOCUMENT_EXPIRING", com.bosskin.i18n.AppText.msgIn(com.bosskin.i18n.AppText.localeOf(u.getLanguage()), "push.docExpiring.title"), body,
+                com.bosskin.hrm.NotificationRoutes.withRoute("DOCUMENT_EXPIRING", null));
         }
     }
 

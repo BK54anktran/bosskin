@@ -77,6 +77,8 @@ public class AttendanceAlertService {
         if (attendance != null) {
             if (attendance.getDate() != null) m.put("date", attendance.getDate().toString());
             if (attendance.getId() != null) m.put("attendanceId", String.valueOf(attendance.getId()));
+            if (attendance.getDate() != null) m.put(com.bosskin.hrm.NotificationRoutes.KEY,
+                com.bosskin.hrm.NotificationRoutes.attendance(employee.getId(), attendance.getDate(), in ? "in" : "out"));
         }
         return m;
     }
