@@ -3205,6 +3205,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'This device is now registered for notifications';
 
   @override
+  String get notificationRegisteredButton => 'This device is registered';
+
+  @override
+  String get notificationThisRegistered =>
+      'This device is receiving push notifications';
+
+  @override
+  String get notificationThisNotRegistered =>
+      'This device is not registered for push notifications — click \"Register this device\"';
+
+  @override
+  String get notificationThisNoPermission =>
+      'This device has no notification permission yet — click \"Register this device\" to turn it on';
+
+  @override
   String get notificationTestPermissionDenied =>
       'Notifications are turned off for this app — enable them in your phone\'s Settings → Apps → BossKin → Notifications';
 
