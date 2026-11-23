@@ -36,8 +36,10 @@ class ProfileService {
     });
   }
 
-  Future<NotificationSettings> getNotificationSettings() async {
-    final res = await _dio.get('/profile/notification-settings');
+  /// [fcmToken] (mã thiết bị đang dùng): có thì máy chủ trả thêm [NotificationSettings.thisDeviceRegistered]. Gửi bằng header, không nằm trong địa chỉ.
+  Future<NotificationSettings> getNotificationSettings({String? fcmToken}) async {
+    final res = await _dio.get('/profile/notification-settings',
+        options: fcmToken == null || fcmToken.isEmpty ? null : Options(headers: {'X-Fcm-Token': fcmToken}));
     return NotificationSettings.fromJson(res.data as Map<String, dynamic>);
   }
 }
@@ -46,6 +48,9 @@ class ProfileService {
 class NotificationSettings {
   final bool enabled;
   final int deviceCount;
+
+  /// Thiết bị đang dùng đã đăng ký nhận thông báo đẩy chưa (null = không hỏi / chưa có mã thiết bị).
+  final bool? thisDeviceRegistered;
 
   /// Bật / tắt theo loại thông báo, và mục nào được hiện (đủ quyền + tính năng công ty đang bật).
   final Map<String, bool> categories;
@@ -57,6 +62,7 @@ class NotificationSettings {
   const NotificationSettings({
     required this.enabled,
     this.deviceCount = 0,
+    this.thisDeviceRegistered,
     this.categories = const {},
     this.available = const {},
     this.raw = const {},
@@ -65,6 +71,7 @@ class NotificationSettings {
   factory NotificationSettings.fromJson(Map<String, dynamic> j) => NotificationSettings(
         enabled: j['enabled'] as bool? ?? false,
         deviceCount: (j['deviceCount'] as num?)?.toInt() ?? 0,
+        thisDeviceRegistered: j['thisDeviceRegistered'] as bool?,
         categories: _boolMap(j['categories']),
         available: _boolMap(j['available']),
         raw: j,

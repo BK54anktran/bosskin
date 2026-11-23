@@ -228,7 +228,7 @@ public class ProfileService {
         prefsRepository.save(p);
         if (req.getCategories() != null) req.getCategories().forEach((k, v) -> { if (v != null) u.setNotificationCategory(k, v); });
         userRepository.save(u);
-        return toNotificationSettingsResponse(u);
+        return toNotificationSettingsResponse(u, req.getFcmToken());
     }
 
     /**
@@ -245,20 +245,22 @@ public class ProfileService {
         pushService.sendTest(u.getId(), title, body); // lõi: gửi mọi thiết bị, báo lỗi rõ, ghi hộp thư khi có máy nhận
     }
 
-    public ProfileDTO.NotificationSettingsResponse getNotificationSettings(User user) {
-        return toNotificationSettingsResponse(user);
+    public ProfileDTO.NotificationSettingsResponse getNotificationSettings(User user, String deviceToken) {
+        return toNotificationSettingsResponse(user, deviceToken);
     }
 
     private com.bosskin.entity.setting.HrmUserPrefs prefs(User u) {
         return prefsRepository.findById(u.getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.user.not_found"));
     }
 
-    private ProfileDTO.NotificationSettingsResponse toNotificationSettingsResponse(User u) {
+    private ProfileDTO.NotificationSettingsResponse toNotificationSettingsResponse(User u, String deviceToken) {
         var p = prefs(u);
         int devices = fcmTokenRepository.findByUserId(u.getId()).size();
         return ProfileDTO.NotificationSettingsResponse.builder()
                 .enabled(devices > 0)
                 .deviceCount(devices)
+                .thisDeviceRegistered(deviceToken == null || deviceToken.isBlank() ? null
+                        : fcmTokenRepository.existsByUserIdAndToken(u.getId(), deviceToken.trim()))
                 .shiftReminderMinutes(p.getShiftReminderMinutes())
                 .checkInOutNotifMinutes(p.getCheckInOutNotifMinutes())
                 .lateAlert(p.isNotifLateAlert())

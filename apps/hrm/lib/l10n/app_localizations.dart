@@ -6194,6 +6194,30 @@ abstract class AppLocalizations {
   /// **'Đã đăng ký thiết bị này nhận thông báo'**
   String get notificationRegisterDone;
 
+  /// No description provided for @notificationRegisteredButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng ký thiết bị này'**
+  String get notificationRegisteredButton;
+
+  /// No description provided for @notificationThisRegistered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị này đang nhận thông báo đẩy'**
+  String get notificationThisRegistered;
+
+  /// No description provided for @notificationThisNotRegistered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị này chưa đăng ký nhận thông báo đẩy — bấm \"Đăng ký thiết bị này\"'**
+  String get notificationThisNotRegistered;
+
+  /// No description provided for @notificationThisNoPermission.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị này chưa được cấp quyền thông báo — bấm \"Đăng ký thiết bị này\" để bật'**
+  String get notificationThisNoPermission;
+
   /// No description provided for @notificationTestPermissionDenied.
   ///
   /// In vi, this message translates to:
