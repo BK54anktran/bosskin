@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart' hide NotificationSet
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 import '../../core/navigation/navigator_keys.dart';
 import '../../core/config/runtime_host.dart';
 import '../repositories/notification_repository.dart';
@@ -153,9 +154,10 @@ class NotificationService {
   }
 
   /// Bấm một thông báo trong hộp thư: đánh dấu đã đọc rồi mở màn hình riêng của loại thông báo đó (nếu có).
-  void open(AppNotification n) {
+  void open(BuildContext context, AppNotification n) {
     markRead(n);
-    navigateOrPend(n.route);
+    final route = n.route;
+    if (route != null) GoRouter.of(context).go(route);
   }
 
   final _inboxRepo = NotificationRepository();
