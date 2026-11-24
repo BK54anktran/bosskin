@@ -279,3 +279,13 @@ Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố đ
 3c. `AppTheme` cho phép mỗi app đặt màu chính (Kho: xanh lá), kiểm app Nhân sự không đổi hình.
 3d. Ảnh minh hoạ giao diện → chủ dự án duyệt → `apps/warehouse` + l10n + trợ giúp + ảnh tư liệu.
 4. Excel danh mục hàng / kho, tài liệu hệ thống sinh lại, CI workflow riêng cho app kho.
+
+## 11. Ghi chú thực hiện (24/11/2026) — chỗ làm khác bản thiết kế
+
+- **Danh mục module không lưu ở bảng `registered_modules`** (mục 6c.3): thay vào đó có jar nhỏ `backend/warehouse-contract` chỉ chứa `WarehouseFeatureModule` + chuỗi chữ / Excel của module; `backend/app` (assembly nhân sự) và `backend/warehouse` cùng phụ thuộc jar này nên màn công ty của nhân sự thấy module Kho mà `hrm` không nhập code Kho. Lý do: ít đổi lõi, giữ ServiceLoader hiện có.
+- **Flyway:** chuỗi lõi + nhân sự nằm ở jar nhân sự và phải chạy trước một lần trên CSDL dùng chung; Kho dùng bảng lịch sử riêng `flyway_schema_history_warehouse` (baseline 0, `out-of-order`). Migration Kho: `V107__warehouse.sql` (17 bảng `wh_*`, 6 quyền). Số `V{n}` vẫn duy nhất toàn hệ thống.
+- **Lõi chạy một mình:** `CoreDefaultsConfig` đăng ký bean mặc định (không làm gì) cho `AccountDirectory`, `DepartmentMembers`, `DepartmentExtension`, `CompanyNoticeContent` khi không có nhân sự.
+- **Mức dùng thực tế (`GET /stock/usage`)** có thêm `groupBy=count` (so cặp hai lần đếm liên tiếp) cho cảnh báo.
+- **API Excel:** loại `wh_item`, `wh_warehouse` (nhập + xuất), `wh_template_item` (nhập + xuất), `wh_voucher_line` (chỉ xuất, theo kho người xuất được thấy, giá vốn chỉ khi có quyền). In phiếu PDF: `GET /documents/{id}/pdf-link` (khung `PrintPage`, nhật ký `WH_DOC_PRINT`).
+- **Chạy nhanh:** `tools/warehouse/run.sh up` (Linux / cloud) hoặc `dev\warehouse.cmd` (Windows) — DB `bosskin_warehouse`, backend nhân sự :8080 (chỉ để migrate lõi + tạo công ty), backend Kho :8081, app web :3100, công ty mẫu `WHDEMO` (`admin@whdemo.local` / `WhDemo2026x`) và dữ liệu mẫu (`seed.py`).
+- **Triển khai:** `backend/Dockerfile.warehouse` + jar `bosskin-warehouse-api.jar` ở release `api-latest` (workflow `api-jar.yml`); web `apps/warehouse/Dockerfile` + `warehouse-build.yml`. Chưa tạo project Vibe Host cho Kho (chờ chủ dự án duyệt, theo quy tắc triển khai).
