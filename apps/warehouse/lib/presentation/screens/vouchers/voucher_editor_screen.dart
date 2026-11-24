@@ -1,6 +1,7 @@
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/core/utils/dialog_utils.dart';
 import 'package:bosskin_core/core/utils/error_utils.dart';
+import 'package:bosskin_core/core/utils/file_saver_utils.dart';
 import 'package:bosskin_core/presentation/widgets/pagination_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -169,6 +170,18 @@ class _VoucherEditorScreenState extends State<VoucherEditorScreen> {
     });
   }
 
+  Future<void> _print() async {
+    final s = WarehouseLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final link = Map<String, dynamic>.from(await WhApi.get('/documents/${widget.id}/pdf-link') as Map);
+      await saveFileToDevice(await WhApi.fetchLink(link), '${link['fileName']}');
+    } catch (e) {
+      if (mounted) whToast(context, '${s.whPrintFailed}: ${serverMsg(e)}');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
   Future<void> _pick() async {
     final hits = await showWhItemPicker(context, excludeIds: {for (final l in _lines) l.integer('itemId')!});
     if (hits != null && hits.isNotEmpty) await _addItems([for (final h in hits) h.id]);
@@ -210,6 +223,7 @@ class _VoucherEditorScreenState extends State<VoucherEditorScreen> {
           if (v.text('templateName').isNotEmpty) Text(s.whVoucherFromTemplate(v.text('templateName')), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           if (v.integer('reversesId') != null) Text(s.whVoucherReversalOf(v.integer('reversesId')!.toString()), style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           const SizedBox(width: 12),
+          OutlinedButton.icon(onPressed: _busy ? null : _print, icon: const Icon(Icons.print_outlined, size: 18), label: Text(s.whPrint)),
           if (_draft && WhPerm.canPost) FilledButton.icon(onPressed: _busy ? null : _post, icon: const Icon(Icons.check, size: 18), label: Text(s.whPost)),
           if (_draft) TextButton(onPressed: _busy ? null : _delete, child: Text(s.whDeleteVoucher, style: TextStyle(color: AppTheme.error))),
           if (v.text('status') == 'POSTED' && v.flag('canPost') && v.integer('reversesId') == null) OutlinedButton(onPressed: _busy ? null : _cancel, child: Text(s.whCancelVoucher)),

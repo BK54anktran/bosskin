@@ -1,4 +1,7 @@
 import 'package:bosskin_core/data/services/api_service.dart';
+import 'dart:typed_data';
+
+import 'package:bosskin_core/core/config/server_config.dart';
 import 'package:dio/dio.dart';
 
 /// Gọi API Kho (`/api/v1/warehouse/**`; Dio của gói lõi đã có tiền tố `/api/v1`) qua Dio dùng chung của gói lõi (đã gắn token, làm mới phiên, ngôn ngữ).
@@ -19,6 +22,13 @@ class WhApi {
   static Future<dynamic> patch(String path, {Object? body}) async => (await _dio.patch('$base$path', data: body)).data;
 
   static Future<dynamic> delete(String path, {Object? body}) async => (await _dio.delete('$base$path', data: body)).data;
+
+  /// Tải byte từ link ký tạm của kho tệp (`{url, fileName}`): link bắt đầu bằng `/` thì nối vào địa chỉ máy chủ.
+  static Future<Uint8List> fetchLink(Map link) async {
+    final u = '${link['url']}';
+    final res = await Dio().get<List<int>>(u.startsWith('/') ? '${ServerConfig.host}$u' : u, options: Options(responseType: ResponseType.bytes));
+    return Uint8List.fromList(res.data!);
+  }
 
   /// Bỏ tham số null / rỗng để không gửi `?keyword=`.
   static Map<String, dynamic>? _clean(Map<String, dynamic>? q) {

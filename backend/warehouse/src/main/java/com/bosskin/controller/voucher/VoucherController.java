@@ -26,6 +26,7 @@ public class VoucherController {
     private final VoucherService vouchers;
     private final VoucherLineService lines;
     private final VoucherPostingService posting;
+    private final com.bosskin.service.voucher.VoucherPrintService printing;
 
     @GetMapping
     public WhPage<VoucherDTO.Summary> list(@AuthenticationPrincipal User user,
@@ -66,6 +67,10 @@ public class VoucherController {
 
     @PostMapping("/{id}/post")
     public VoucherDTO.Detail post(@AuthenticationPrincipal User user, @PathVariable Long id) { return posting.post(user, id); }
+
+    /** Link tải PDF phiếu từ kho tệp (đệm theo nội dung); quyền xem + phạm vi kho kiểm trong service. */
+    @GetMapping("/{id}/pdf-link")
+    public com.bosskin.dto.storage.StorageLinkDTO pdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) { return printing.pdfLink(user, id); }
 
     @PostMapping("/{id}/cancel")
     public VoucherDTO.CancelResult cancel(@AuthenticationPrincipal User user, @PathVariable Long id) { return posting.cancel(user, id); }
