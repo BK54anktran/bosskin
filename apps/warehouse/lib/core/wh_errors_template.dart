@@ -9,6 +9,16 @@ const whTemplateErrorsVi = <String, String>{
   'error.warehouse.template_too_many_fields': 'Mẫu có quá nhiều trường (tối đa 20 ở đầu phiếu và 6 trên dòng)',
   'error.warehouse.template_item_limit': 'Mẫu tối đa 5.000 hàng',
   'error.warehouse.template_field_invalid': 'Trường {0} của mẫu không hợp lệ',
+  'error.warehouse.template_ambiguous': 'Có nhiều mẫu tên "{0}", cần ghi thêm loại phiếu',
+  'error.warehouse.template_description_too_long': 'Mô tả mẫu quá dài',
+  'error.warehouse.template_doc_type_invalid': 'Loại phiếu không hợp lệ (RECEIPT, ISSUE, TRANSFER, COUNT)',
+  'error.warehouse.template_doc_type_required': 'Cần chọn loại phiếu',
+  'error.warehouse.template_item_code_required': 'Cần nhập mã hàng',
+  'error.warehouse.template_item_exists': 'Hàng {0} đã có trong mẫu',
+  'error.warehouse.template_item_invalid': 'Mã hàng {0} không có hoặc không dùng được cho mẫu này',
+  'error.warehouse.template_item_missing': 'Hàng {0} chưa có trong mẫu',
+  'error.warehouse.template_name_invalid': 'Tên mẫu không hợp lệ',
+  'error.warehouse.template_sort_order_invalid': 'Thứ tự phải là số',
 };
 
 const whTemplateErrorsEn = <String, String>{
@@ -19,4 +29,14 @@ const whTemplateErrorsEn = <String, String>{
   'error.warehouse.template_too_many_fields': 'Too many fields in the template (max 20 in the header and 6 on lines)',
   'error.warehouse.template_item_limit': 'A template has at most 5,000 items',
   'error.warehouse.template_field_invalid': 'Template field {0} is invalid',
+  'error.warehouse.template_ambiguous': 'Several templates are named "{0}"; add the voucher type',
+  'error.warehouse.template_description_too_long': 'Template description too long',
+  'error.warehouse.template_doc_type_invalid': 'Invalid voucher type (RECEIPT, ISSUE, TRANSFER, COUNT)',
+  'error.warehouse.template_doc_type_required': 'Voucher type is required',
+  'error.warehouse.template_item_code_required': 'Item code is required',
+  'error.warehouse.template_item_exists': 'Item {0} is already in the template',
+  'error.warehouse.template_item_invalid': 'Item {0} does not exist or cannot be used in this template',
+  'error.warehouse.template_item_missing': 'Item {0} is not in the template',
+  'error.warehouse.template_name_invalid': 'Invalid template name',
+  'error.warehouse.template_sort_order_invalid': 'Sort order must be a number',
 };

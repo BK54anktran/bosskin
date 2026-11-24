@@ -14,6 +14,8 @@ const whVoucherErrorsVi = <String, String>{
   'error.warehouse.bom_product_no_stock': 'Sản phẩm {0} có định mức nên không có tồn riêng: không nhập, chuyển hoặc đếm được',
   'error.warehouse.field_required': 'Chưa nhập trường bắt buộc: {0}',
   'error.warehouse.field_invalid': 'Giá trị trường {0} không hợp lệ',
+  'error.warehouse.doc_reversal_locked': 'Phiếu đảo (huỷ) không sửa hay huỷ lại được',
+  'error.warehouse.note_invalid': 'Ghi chú quá dài (tối đa 255 ký tự)',
 };
 
 const whVoucherErrorsEn = <String, String>{
@@ -29,4 +31,6 @@ const whVoucherErrorsEn = <String, String>{
   'error.warehouse.bom_product_no_stock': 'Product {0} has a bill of materials so it has no stock of its own: it cannot be received, transferred or counted',
   'error.warehouse.field_required': 'Required field missing: {0}',
   'error.warehouse.field_invalid': 'Invalid value for field {0}',
+  'error.warehouse.doc_reversal_locked': 'A reversal voucher cannot be edited or cancelled again',
+  'error.warehouse.note_invalid': 'Note too long (max 255 characters)',
 };

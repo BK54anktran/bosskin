@@ -35,7 +35,7 @@ import 'presentation/screens/warehouses/warehouses_screen.dart';
 const warehouseModuleId = 'WAREHOUSE';
 
 /// Màu chủ đạo của app Kho: xanh lá (app Nhân sự giữ xanh dương).
-const warehouseBrandColor = Color(0xFF059669);
+const warehouseBrandColor = Color(0xFF059669); // ui: ok
 
 const _moduleOffRoute = '/module-off';
 

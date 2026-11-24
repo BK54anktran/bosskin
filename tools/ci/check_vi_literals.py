@@ -21,9 +21,11 @@ LIBS = [LIB, CORE_LIB] + [d for d in (os.path.join(ROOT, "apps", "warehouse", "l
 BASELINE = os.path.join(os.path.dirname(__file__), 'vi_literals_baseline.json')
 
 # Bảng dịch hợp lệ — được phép chứa tiếng Việt
-EXCLUDE_DIRS = {os.path.join(LIB, 'l10n'), os.path.join(CORE_LIB, 'l10n')}
+EXCLUDE_DIRS = {os.path.join(LIB, 'l10n'), os.path.join(CORE_LIB, 'l10n'), os.path.join(ROOT, 'apps', 'warehouse', 'lib', 'l10n')}
 EXCLUDE_FILES = {os.path.join(CORE_LIB, 'core', 'utils', 'error_utils.dart'),
                  os.path.join(LIB, 'core', 'utils', 'hrm_error_messages.dart')}  # bản dịch mã lỗi backend của nhân sự
+for _f in ('wh_errors_catalog', 'wh_errors_voucher', 'wh_errors_template'):   # bản dịch mã lỗi backend của Kho
+    EXCLUDE_FILES.add(os.path.join(ROOT, 'apps', 'warehouse', 'lib', 'core', _f + '.dart'))
 
 VI = re.compile('[À-ỹĐđ]')
 # Chuỗi Dart: '...', "...", r'...', '''...''', """...""" (không xét lồng ${} phức tạp — đủ cho mục đích đếm)
