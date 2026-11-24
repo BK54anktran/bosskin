@@ -897,6 +897,258 @@ abstract class WarehouseLocalizations {
   /// **'Không có'**
   String get whDashNothing;
 
+  /// No description provided for @whTemplateAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mẫu'**
+  String get whTemplateAdd;
+
+  /// No description provided for @whTemplateNewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mẫu phiếu'**
+  String get whTemplateNewTitle;
+
+  /// No description provided for @whTemplatesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mẫu phiếu'**
+  String get whTemplatesEmpty;
+
+  /// No description provided for @whTemplateName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên mẫu'**
+  String get whTemplateName;
+
+  /// No description provided for @whTemplateDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả'**
+  String get whTemplateDescription;
+
+  /// No description provided for @whTemplateDocType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại phiếu'**
+  String get whTemplateDocType;
+
+  /// No description provided for @whTemplateItems.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng'**
+  String get whTemplateItems;
+
+  /// No description provided for @whTemplateFields.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường'**
+  String get whTemplateFields;
+
+  /// No description provided for @whTemplateInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin'**
+  String get whTemplateInfo;
+
+  /// No description provided for @whTemplateItemCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} hàng'**
+  String whTemplateItemCount(int n);
+
+  /// No description provided for @whTemplateFieldCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} trường'**
+  String whTemplateFieldCount(int n);
+
+  /// No description provided for @whTemplateActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get whTemplateActive;
+
+  /// No description provided for @whTemplateClone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân bản'**
+  String get whTemplateClone;
+
+  /// No description provided for @whTemplateDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá mẫu'**
+  String get whTemplateDelete;
+
+  /// No description provided for @whTemplateDeleteConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá mẫu phiếu này? Phiếu đã lập từ mẫu vẫn giữ nguyên.'**
+  String get whTemplateDeleteConfirm;
+
+  /// No description provided for @whTemplateItemsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu chưa có hàng nào'**
+  String get whTemplateItemsEmpty;
+
+  /// No description provided for @whTemplateAddItems.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hàng'**
+  String get whTemplateAddItems;
+
+  /// No description provided for @whTemplateRemoveItems.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ khỏi mẫu'**
+  String get whTemplateRemoveItems;
+
+  /// No description provided for @whTemplateItemsAdded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {n} hàng'**
+  String whTemplateItemsAdded(int n);
+
+  /// No description provided for @whFieldAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm trường'**
+  String get whFieldAdd;
+
+  /// No description provided for @whFieldEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa trường'**
+  String get whFieldEdit;
+
+  /// No description provided for @whFieldsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có trường tuỳ chọn'**
+  String get whFieldsEmpty;
+
+  /// No description provided for @whFieldScope.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí'**
+  String get whFieldScope;
+
+  /// No description provided for @whFieldScopeHeader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu phiếu'**
+  String get whFieldScopeHeader;
+
+  /// No description provided for @whFieldScopeLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dòng hàng'**
+  String get whFieldScopeLine;
+
+  /// No description provided for @whFieldKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã trường'**
+  String get whFieldKey;
+
+  /// No description provided for @whFieldLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn (tiếng Việt)'**
+  String get whFieldLabel;
+
+  /// No description provided for @whFieldLabelEn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn (tiếng Anh)'**
+  String get whFieldLabelEn;
+
+  /// No description provided for @whFieldType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu dữ liệu'**
+  String get whFieldType;
+
+  /// No description provided for @whFieldTypeText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản'**
+  String get whFieldTypeText;
+
+  /// No description provided for @whFieldTypeNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số'**
+  String get whFieldTypeNumber;
+
+  /// No description provided for @whFieldTypeDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get whFieldTypeDate;
+
+  /// No description provided for @whFieldTypeSelect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lựa chọn'**
+  String get whFieldTypeSelect;
+
+  /// No description provided for @whFieldTypeBoolean.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có / không'**
+  String get whFieldTypeBoolean;
+
+  /// No description provided for @whFieldRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc'**
+  String get whFieldRequired;
+
+  /// No description provided for @whFieldShowInPrint.
+  ///
+  /// In vi, this message translates to:
+  /// **'In ra phiếu'**
+  String get whFieldShowInPrint;
+
+  /// No description provided for @whFieldFilter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho lọc'**
+  String get whFieldFilter;
+
+  /// No description provided for @whFieldOptions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lựa chọn (mỗi dòng: giá trị|nhãn)'**
+  String get whFieldOptions;
+
+  /// No description provided for @whFieldMoveUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên'**
+  String get whFieldMoveUp;
+
+  /// No description provided for @whFieldMoveDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuống'**
+  String get whFieldMoveDown;
+
+  /// No description provided for @whTemplateSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu mẫu'**
+  String get whTemplateSaved;
+
+  /// No description provided for @whTemplateUnsaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thay đổi chưa lưu'**
+  String get whTemplateUnsaved;
+
   /// No description provided for @whVouchersEmpty.
   ///
   /// In vi, this message translates to:

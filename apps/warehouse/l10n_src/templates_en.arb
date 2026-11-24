@@ -1,3 +1,66 @@
 {
-  "@@locale": "en"
+  "@@locale": "en",
+  "whTemplateAdd": "Add template",
+  "whTemplateNewTitle": "New voucher template",
+  "whTemplatesEmpty": "No voucher templates yet",
+  "whTemplateName": "Template name",
+  "whTemplateDescription": "Description",
+  "whTemplateDocType": "Voucher type",
+  "whTemplateItems": "Items",
+  "whTemplateFields": "Fields",
+  "whTemplateInfo": "Info",
+  "whTemplateItemCount": "{n} items",
+  "@whTemplateItemCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whTemplateFieldCount": "{n} fields",
+  "@whTemplateFieldCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whTemplateActive": "Active",
+  "whTemplateClone": "Clone",
+  "whTemplateDelete": "Delete template",
+  "whTemplateDeleteConfirm": "Delete this template? Vouchers created from it stay unchanged.",
+  "whTemplateItemsEmpty": "No items in this template",
+  "whTemplateAddItems": "Add items",
+  "whTemplateRemoveItems": "Remove from template",
+  "whTemplateItemsAdded": "Added {n} items",
+  "@whTemplateItemsAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whFieldAdd": "Add field",
+  "whFieldEdit": "Edit field",
+  "whFieldsEmpty": "No custom fields",
+  "whFieldScope": "Placement",
+  "whFieldScopeHeader": "Voucher header",
+  "whFieldScopeLine": "Line",
+  "whFieldKey": "Field code",
+  "whFieldLabel": "Label (Vietnamese)",
+  "whFieldLabelEn": "Label (English)",
+  "whFieldType": "Data type",
+  "whFieldTypeText": "Text",
+  "whFieldTypeNumber": "Number",
+  "whFieldTypeDate": "Date",
+  "whFieldTypeSelect": "Choice",
+  "whFieldTypeBoolean": "Yes / no",
+  "whFieldRequired": "Required",
+  "whFieldShowInPrint": "Print on voucher",
+  "whFieldFilter": "Filterable",
+  "whFieldOptions": "Options (one per line: value|label)",
+  "whFieldMoveUp": "Up",
+  "whFieldMoveDown": "Down",
+  "whTemplateSaved": "Template saved",
+  "whTemplateUnsaved": "Unsaved changes"
 }

@@ -420,6 +420,139 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whDashNothing => 'None';
 
   @override
+  String get whTemplateAdd => 'Add template';
+
+  @override
+  String get whTemplateNewTitle => 'New voucher template';
+
+  @override
+  String get whTemplatesEmpty => 'No voucher templates yet';
+
+  @override
+  String get whTemplateName => 'Template name';
+
+  @override
+  String get whTemplateDescription => 'Description';
+
+  @override
+  String get whTemplateDocType => 'Voucher type';
+
+  @override
+  String get whTemplateItems => 'Items';
+
+  @override
+  String get whTemplateFields => 'Fields';
+
+  @override
+  String get whTemplateInfo => 'Info';
+
+  @override
+  String whTemplateItemCount(int n) {
+    return '$n items';
+  }
+
+  @override
+  String whTemplateFieldCount(int n) {
+    return '$n fields';
+  }
+
+  @override
+  String get whTemplateActive => 'Active';
+
+  @override
+  String get whTemplateClone => 'Clone';
+
+  @override
+  String get whTemplateDelete => 'Delete template';
+
+  @override
+  String get whTemplateDeleteConfirm =>
+      'Delete this template? Vouchers created from it stay unchanged.';
+
+  @override
+  String get whTemplateItemsEmpty => 'No items in this template';
+
+  @override
+  String get whTemplateAddItems => 'Add items';
+
+  @override
+  String get whTemplateRemoveItems => 'Remove from template';
+
+  @override
+  String whTemplateItemsAdded(int n) {
+    return 'Added $n items';
+  }
+
+  @override
+  String get whFieldAdd => 'Add field';
+
+  @override
+  String get whFieldEdit => 'Edit field';
+
+  @override
+  String get whFieldsEmpty => 'No custom fields';
+
+  @override
+  String get whFieldScope => 'Placement';
+
+  @override
+  String get whFieldScopeHeader => 'Voucher header';
+
+  @override
+  String get whFieldScopeLine => 'Line';
+
+  @override
+  String get whFieldKey => 'Field code';
+
+  @override
+  String get whFieldLabel => 'Label (Vietnamese)';
+
+  @override
+  String get whFieldLabelEn => 'Label (English)';
+
+  @override
+  String get whFieldType => 'Data type';
+
+  @override
+  String get whFieldTypeText => 'Text';
+
+  @override
+  String get whFieldTypeNumber => 'Number';
+
+  @override
+  String get whFieldTypeDate => 'Date';
+
+  @override
+  String get whFieldTypeSelect => 'Choice';
+
+  @override
+  String get whFieldTypeBoolean => 'Yes / no';
+
+  @override
+  String get whFieldRequired => 'Required';
+
+  @override
+  String get whFieldShowInPrint => 'Print on voucher';
+
+  @override
+  String get whFieldFilter => 'Filterable';
+
+  @override
+  String get whFieldOptions => 'Options (one per line: value|label)';
+
+  @override
+  String get whFieldMoveUp => 'Up';
+
+  @override
+  String get whFieldMoveDown => 'Down';
+
+  @override
+  String get whTemplateSaved => 'Template saved';
+
+  @override
+  String get whTemplateUnsaved => 'Unsaved changes';
+
+  @override
   String get whVouchersEmpty => 'No vouchers yet';
 
   @override

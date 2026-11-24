@@ -420,6 +420,139 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whDashNothing => 'Không có';
 
   @override
+  String get whTemplateAdd => 'Thêm mẫu';
+
+  @override
+  String get whTemplateNewTitle => 'Thêm mẫu phiếu';
+
+  @override
+  String get whTemplatesEmpty => 'Chưa có mẫu phiếu';
+
+  @override
+  String get whTemplateName => 'Tên mẫu';
+
+  @override
+  String get whTemplateDescription => 'Mô tả';
+
+  @override
+  String get whTemplateDocType => 'Loại phiếu';
+
+  @override
+  String get whTemplateItems => 'Hàng';
+
+  @override
+  String get whTemplateFields => 'Trường';
+
+  @override
+  String get whTemplateInfo => 'Thông tin';
+
+  @override
+  String whTemplateItemCount(int n) {
+    return '$n hàng';
+  }
+
+  @override
+  String whTemplateFieldCount(int n) {
+    return '$n trường';
+  }
+
+  @override
+  String get whTemplateActive => 'Đang dùng';
+
+  @override
+  String get whTemplateClone => 'Nhân bản';
+
+  @override
+  String get whTemplateDelete => 'Xoá mẫu';
+
+  @override
+  String get whTemplateDeleteConfirm =>
+      'Xoá mẫu phiếu này? Phiếu đã lập từ mẫu vẫn giữ nguyên.';
+
+  @override
+  String get whTemplateItemsEmpty => 'Mẫu chưa có hàng nào';
+
+  @override
+  String get whTemplateAddItems => 'Thêm hàng';
+
+  @override
+  String get whTemplateRemoveItems => 'Bỏ khỏi mẫu';
+
+  @override
+  String whTemplateItemsAdded(int n) {
+    return 'Đã thêm $n hàng';
+  }
+
+  @override
+  String get whFieldAdd => 'Thêm trường';
+
+  @override
+  String get whFieldEdit => 'Sửa trường';
+
+  @override
+  String get whFieldsEmpty => 'Chưa có trường tuỳ chọn';
+
+  @override
+  String get whFieldScope => 'Vị trí';
+
+  @override
+  String get whFieldScopeHeader => 'Đầu phiếu';
+
+  @override
+  String get whFieldScopeLine => 'Dòng hàng';
+
+  @override
+  String get whFieldKey => 'Mã trường';
+
+  @override
+  String get whFieldLabel => 'Nhãn (tiếng Việt)';
+
+  @override
+  String get whFieldLabelEn => 'Nhãn (tiếng Anh)';
+
+  @override
+  String get whFieldType => 'Kiểu dữ liệu';
+
+  @override
+  String get whFieldTypeText => 'Văn bản';
+
+  @override
+  String get whFieldTypeNumber => 'Số';
+
+  @override
+  String get whFieldTypeDate => 'Ngày';
+
+  @override
+  String get whFieldTypeSelect => 'Lựa chọn';
+
+  @override
+  String get whFieldTypeBoolean => 'Có / không';
+
+  @override
+  String get whFieldRequired => 'Bắt buộc';
+
+  @override
+  String get whFieldShowInPrint => 'In ra phiếu';
+
+  @override
+  String get whFieldFilter => 'Cho lọc';
+
+  @override
+  String get whFieldOptions => 'Các lựa chọn (mỗi dòng: giá trị|nhãn)';
+
+  @override
+  String get whFieldMoveUp => 'Lên';
+
+  @override
+  String get whFieldMoveDown => 'Xuống';
+
+  @override
+  String get whTemplateSaved => 'Đã lưu mẫu';
+
+  @override
+  String get whTemplateUnsaved => 'Có thay đổi chưa lưu';
+
+  @override
   String get whVouchersEmpty => 'Chưa có phiếu';
 
   @override
