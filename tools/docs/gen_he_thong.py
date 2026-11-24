@@ -215,14 +215,20 @@ GROUPS = [
     ('Nghỉ phép', r'^(leave)'),
     ('Lịch & ngày lễ', r'^(holiday|work_calendar)'),
     ('Lương & thuế', r'^(salary|payroll|formula|tax_)'),
+    ('Kho (warehouse)', r'^(wh_)'),
     ('Nhật ký, Excel, khác', r''),
 ]
 
 
 def gen_db():
     ver = mysql("SELECT version, description FROM flyway_schema_history WHERE success=1 ORDER BY installed_rank DESC LIMIT 1;")[0]
+    # Module Kho có bảng lịch sử Flyway riêng (flyway_schema_history_warehouse): lấy bản mới hơn của hai chuỗi
+    if mysql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='flyway_schema_history_warehouse';")[0][0] != '0':
+        wv = mysql("SELECT version, description FROM flyway_schema_history_warehouse WHERE success=1 AND version IS NOT NULL ORDER BY CAST(version AS UNSIGNED) DESC LIMIT 1;")
+        if wv and int(wv[0][0]) > int(ver[0]):
+            ver = wv[0]
     tables = mysql("SELECT table_name, IFNULL(table_comment,'') FROM information_schema.tables WHERE table_schema=DATABASE() "
-                   "AND table_type='BASE TABLE' AND table_name<>'flyway_schema_history' ORDER BY table_name;")
+                   "AND table_type='BASE TABLE' AND table_name NOT IN ('flyway_schema_history', 'flyway_schema_history_warehouse') ORDER BY table_name;")
     cols = defaultdict(list)
     for t, c, ty, nl, d, k, ex, cm in mysql(
             "SELECT table_name, column_name, column_type, is_nullable, IFNULL(column_default,'∅'), column_key, extra, IFNULL(column_comment,'') "

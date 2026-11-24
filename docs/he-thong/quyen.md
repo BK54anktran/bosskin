@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-71 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+77 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -177,6 +177,17 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `USER_MANAGE` | Quản lý tài khoản người dùng |  | 11 | employee_screen_cards, permission_labels, roles_screen, roles_screen_users_tab |
+
+## WAREHOUSE
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `WAREHOUSE_VIEW` | Xem hàng, kho, phiếu, tồn kho và thẻ kho |  |  |  |
+| `WAREHOUSE_EDIT` | Lập, sửa, xoá phiếu nháp | `WAREHOUSE_VIEW` |  |  |
+| `WAREHOUSE_POST` | Ghi sổ và huỷ phiếu | `WAREHOUSE_VIEW` |  |  |
+| `WAREHOUSE_MANAGE` | Quản lý danh mục hàng, định mức, kho, mẫu phiếu và gán người vào kho | `WAREHOUSE_VIEW` |  |  |
+| `WAREHOUSE_COST_VIEW` | Xem giá vốn và trị giá | `WAREHOUSE_VIEW` |  |  |
+| `WAREHOUSE_ALL_WAREHOUSES` | Thấy và thao tác mọi kho (không cần được gán) | `WAREHOUSE_VIEW` |  |  |
 
 ## WORKFLOW
 

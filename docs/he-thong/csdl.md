@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V106 – fcm tokens multi device**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V107 – warehouse**, 108 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -16,6 +16,7 @@ Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi x
 - **Nghỉ phép**: [`leave_accrual_rules`](#leave_accrual_rules), [`leave_grants`](#leave_grants), [`leave_ledger_entries`](#leave_ledger_entries), [`leave_requests`](#leave_requests), [`leave_types`](#leave_types)
 - **Lịch & ngày lễ**: [`holidays`](#holidays), [`work_calendars`](#work_calendars)
 - **Lương & thuế**: [`formula_variables`](#formula_variables), [`payrolls`](#payrolls), [`salary_formulas`](#salary_formulas), [`salary_grade_bands`](#salary_grade_bands), [`salary_grades`](#salary_grades), [`salary_histories`](#salary_histories), [`tax_policies`](#tax_policies)
+- **Kho (warehouse)**: [`wh_bom_lines`](#wh_bom_lines), [`wh_doc_counters`](#wh_doc_counters), [`wh_document_field_values`](#wh_document_field_values), [`wh_document_fields`](#wh_document_fields), [`wh_document_line_parts`](#wh_document_line_parts), [`wh_document_lines`](#wh_document_lines), [`wh_documents`](#wh_documents), [`wh_item_codes`](#wh_item_codes), [`wh_items`](#wh_items), [`wh_stock_balances`](#wh_stock_balances), [`wh_stock_movements`](#wh_stock_movements), [`wh_template_fields`](#wh_template_fields), [`wh_template_items`](#wh_template_items), [`wh_user_warehouses`](#wh_user_warehouses), [`wh_voucher_templates`](#wh_voucher_templates), [`wh_warehouse_types`](#wh_warehouse_types), [`wh_warehouses`](#wh_warehouses)
 - **Nhật ký, Excel, khác**: [`audit_logs`](#audit_logs), [`billing_items`](#billing_items), [`billing_subscriptions`](#billing_subscriptions), [`demo_data_marks`](#demo_data_marks), [`demo_data_runs`](#demo_data_runs), [`department_shifts`](#department_shifts), [`excel_history`](#excel_history), [`job_run_claims`](#job_run_claims), [`kpi_assignments`](#kpi_assignments), [`kpi_entries`](#kpi_entries), [`kpi_files`](#kpi_files), [`kpi_set_versions`](#kpi_set_versions), [`kpi_sets`](#kpi_sets), [`kpi_targets`](#kpi_targets), [`payment_request_counters`](#payment_request_counters), [`payment_request_lines`](#payment_request_lines), [`payment_requests`](#payment_requests), [`piece_entries`](#piece_entries), [`piece_prices`](#piece_prices), [`piece_products`](#piece_products), [`rate_limit_hits`](#rate_limit_hits), [`storage_files`](#storage_files), [`storage_folders`](#storage_folders), [`timeclock_devices`](#timeclock_devices), [`timeclock_punches`](#timeclock_punches), [`timeclock_sync_logs`](#timeclock_sync_logs), [`work_locations`](#work_locations), [`workflow_actions`](#workflow_actions), [`workflow_approvers`](#workflow_approvers), [`workflow_files`](#workflow_files), [`workflow_requests`](#workflow_requests), [`workflow_templates`](#workflow_templates)
 
 ## Công ty & tài khoản
@@ -1244,6 +1245,286 @@ Duy nhất: (effective_from)
 | `updated_by` | varchar(150) | có | ∅ |  |
 | `created_at` | datetime(6) |  | ∅ |  |
 | `updated_at` | datetime(6) |  | ∅ |  |
+
+## Kho (warehouse)
+
+### wh_bom_lines
+
+Duy nhất: (product_id, item_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `product_id` | bigint |  | ∅ | ↗ [wh_items](#wh_items).id |
+| `item_id` | bigint |  | ∅ | ↗ [wh_items](#wh_items).id |
+| `quantity` | decimal(18,3) |  | ∅ |  |
+| `note` | varchar(255) | có | ∅ |  |
+
+### wh_doc_counters
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `company_id` | bigint |  | ∅ | 🔑 |
+| `doc_type` | varchar(10) |  | ∅ | 🔑 |
+| `year` | int |  | ∅ | 🔑 |
+| `last_no` | int |  | 0 |  |
+
+### wh_document_field_values
+
+Duy nhất: (field_id, line_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `document_id` | bigint |  | ∅ | ↗ [wh_documents](#wh_documents).id |
+| `line_id` | bigint | có | ∅ | ↗ [wh_document_lines](#wh_document_lines).id |
+| `field_id` | bigint |  | ∅ | ↗ [wh_document_fields](#wh_document_fields).id |
+| `value_text` | varchar(255) | có | ∅ |  |
+| `value_number` | decimal(18,4) | có | ∅ |  |
+| `value_date` | date | có | ∅ |  |
+| `value_bool` | tinyint(1) | có | ∅ |  |
+| `line_key` | bigint | có | ∅ |  |
+
+### wh_document_fields
+
+Duy nhất: (document_id, scope, code)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `document_id` | bigint |  | ∅ | ↗ [wh_documents](#wh_documents).id |
+| `scope` | enum('HEADER','LINE') |  | ∅ |  |
+| `code` | varchar(30) |  | ∅ |  |
+| `label` | varchar(60) |  | ∅ |  |
+| `label_en` | varchar(60) | có | ∅ |  |
+| `field_type` | enum('TEXT','NUMBER','DATE','SELECT','BOOLEAN') |  | TEXT |  |
+| `required` | tinyint(1) |  | 0 |  |
+| `options` | text | có | ∅ |  |
+| `min_value` | decimal(18,4) | có | ∅ |  |
+| `max_value` | decimal(18,4) | có | ∅ |  |
+| `show_in_print` | tinyint(1) |  | 1 |  |
+| `filter_enabled` | tinyint(1) |  | 0 |  |
+| `sort_order` | int |  | 0 |  |
+
+### wh_document_line_parts
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `document_id` | bigint |  | ∅ | ↗ [wh_documents](#wh_documents).id |
+| `line_id` | bigint |  | ∅ | ↗ [wh_document_lines](#wh_document_lines).id |
+| `item_id` | bigint |  | ∅ | ↗ [wh_items](#wh_items).id |
+| `quantity` | decimal(18,3) |  | ∅ |  |
+| `unit_cost` | decimal(18,4) |  | 0.0000 |  |
+
+### wh_document_lines
+
+Duy nhất: (document_id, item_id)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `document_id` | bigint |  | ∅ | ↗ [wh_documents](#wh_documents).id |
+| `item_id` | bigint |  | ∅ | ↗ [wh_items](#wh_items).id |
+| `quantity` | decimal(18,3) | có | ∅ |  |
+| `book_quantity` | decimal(18,3) | có | ∅ |  |
+| `unit_cost` | decimal(18,2) | có | ∅ |  |
+| `note` | varchar(255) | có | ∅ |  |
+| `sort_order` | int |  | 0 |  |
+
+### wh_documents
+
+Duy nhất: (company_id, count_key) · (company_id, doc_no) · (company_id, source_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `doc_type` | enum('RECEIPT','ISSUE','TRANSFER','COUNT') |  | ∅ |  |
+| `doc_no` | varchar(30) |  | ∅ |  |
+| `doc_date` | date |  | ∅ |  |
+| `warehouse_id` | bigint |  | ∅ | ↗ [wh_warehouses](#wh_warehouses).id |
+| `to_warehouse_id` | bigint | có | ∅ | ↗ [wh_warehouses](#wh_warehouses).id |
+| `status` | enum('DRAFT','POSTED','CANCELLED') |  | DRAFT |  |
+| `counterparty` | varchar(120) | có | ∅ |  |
+| `reason` | varchar(255) | có | ∅ |  |
+| `reverses_id` | bigint | có | ∅ | ↗ [wh_documents](#wh_documents).id |
+| `template_id` | bigint | có | ∅ | ↗ [wh_voucher_templates](#wh_voucher_templates).id (set null) |
+| `template_name` | varchar(120) | có | ∅ |  |
+| `source_type` | varchar(30) | có | ∅ |  |
+| `source_id` | bigint | có | ∅ |  |
+| `line_count` | int |  | 0 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `created_by` | bigint | có | ∅ |  |
+| `posted_by` | bigint | có | ∅ |  |
+| `posted_at` | datetime(6) | có | ∅ |  |
+| `created_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `updated_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `source_key` | varchar(80) | có | ∅ |  |
+| `count_key` | varchar(40) | có | ∅ |  |
+
+### wh_item_codes
+
+Duy nhất: (company_id, uniq_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `item_id` | bigint |  | ∅ | ↗ [wh_items](#wh_items).id |
+| `code_type` | enum('SUPPLIER','BARCODE') |  | ∅ |  |
+| `code` | varchar(64) |  | ∅ |  |
+| `supplier` | varchar(120) | có | ∅ |  |
+| `note` | varchar(255) | có | ∅ |  |
+| `search_text` | varchar(200) |  |  |  |
+| `uniq_key` | varchar(260) | có | ∅ |  |
+
+### wh_items
+
+Duy nhất: (company_id, code_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `code` | varchar(30) |  | ∅ |  |
+| `name` | varchar(150) |  | ∅ |  |
+| `unit` | varchar(20) |  | ∅ |  |
+| `item_group` | varchar(60) | có | ∅ |  |
+| `kind` | enum('PRODUCT','ITEM') |  | ITEM |  |
+| `min_stock` | decimal(18,3) | có | ∅ |  |
+| `purchase_price` | decimal(18,2) | có | ∅ |  |
+| `description` | varchar(255) | có | ∅ |  |
+| `image_url` | varchar(255) | có | ∅ |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `search_text` | varchar(300) |  |  |  |
+| `created_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `updated_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `code_key` | varchar(30) | có | ∅ |  |
+
+### wh_stock_balances
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `company_id` | bigint |  | ∅ |  |
+| `warehouse_id` | bigint |  | ∅ | 🔑 ↗ [wh_warehouses](#wh_warehouses).id |
+| `item_id` | bigint |  | ∅ | 🔑 ↗ [wh_items](#wh_items).id |
+| `quantity` | decimal(18,3) |  | 0.000 |  |
+| `avg_cost` | decimal(18,4) |  | 0.0000 |  |
+| `cost_known` | tinyint(1) |  | 0 |  |
+| `updated_at` | datetime |  | CURRENT_TIMESTAMP |  |
+
+### wh_stock_movements
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `warehouse_id` | bigint |  | ∅ | ↗ [wh_warehouses](#wh_warehouses).id |
+| `item_id` | bigint |  | ∅ | ↗ [wh_items](#wh_items).id |
+| `document_id` | bigint |  | ∅ | ↗ [wh_documents](#wh_documents).id |
+| `line_id` | bigint | có | ∅ |  |
+| `part_id` | bigint | có | ∅ |  |
+| `quantity_delta` | decimal(18,3) |  | ∅ |  |
+| `unit_cost` | decimal(18,4) |  | 0.0000 |  |
+| `balance_after` | decimal(18,3) |  | ∅ |  |
+| `moved_at` | datetime(6) |  | ∅ |  |
+| `created_by` | bigint | có | ∅ |  |
+
+### wh_template_fields
+
+Duy nhất: (template_id, code)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ |  |
+| `template_id` | bigint |  | ∅ | ↗ [wh_voucher_templates](#wh_voucher_templates).id |
+| `scope` | enum('HEADER','LINE') |  | ∅ |  |
+| `code` | varchar(30) |  | ∅ |  |
+| `label` | varchar(60) |  | ∅ |  |
+| `label_en` | varchar(60) | có | ∅ |  |
+| `field_type` | enum('TEXT','NUMBER','DATE','SELECT','BOOLEAN') |  | TEXT |  |
+| `required` | tinyint(1) |  | 0 |  |
+| `options` | text | có | ∅ |  |
+| `min_value` | decimal(18,4) | có | ∅ |  |
+| `max_value` | decimal(18,4) | có | ∅ |  |
+| `show_in_print` | tinyint(1) |  | 1 |  |
+| `filter_enabled` | tinyint(1) |  | 0 |  |
+| `sort_order` | int |  | 0 |  |
+
+### wh_template_items
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `company_id` | bigint |  | ∅ |  |
+| `template_id` | bigint |  | ∅ | 🔑 ↗ [wh_voucher_templates](#wh_voucher_templates).id |
+| `item_id` | bigint |  | ∅ | 🔑 ↗ [wh_items](#wh_items).id |
+| `sort_order` | int |  | 0 |  |
+
+### wh_user_warehouses
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `company_id` | bigint |  | ∅ |  |
+| `user_id` | bigint |  | ∅ | 🔑 ↗ [users](#users).id |
+| `warehouse_id` | bigint |  | ∅ | 🔑 ↗ [wh_warehouses](#wh_warehouses).id |
+
+### wh_voucher_templates
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `name` | varchar(120) |  | ∅ |  |
+| `doc_type` | enum('RECEIPT','ISSUE','TRANSFER','COUNT') |  | ∅ |  |
+| `description` | varchar(255) | có | ∅ |  |
+| `sort_order` | int |  | 0 |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `created_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `updated_at` | datetime |  | CURRENT_TIMESTAMP |  |
+
+### wh_warehouse_types
+
+Duy nhất: (company_id, code_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `code` | varchar(30) |  | ∅ |  |
+| `name` | varchar(100) |  | ∅ |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `created_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `updated_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `code_key` | varchar(30) | có | ∅ |  |
+
+### wh_warehouses
+
+Duy nhất: (company_id, code_key)
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | bigint |  | ∅ | 🔑 tự tăng |
+| `company_id` | bigint |  | ∅ | ↗ [companies](#companies).id |
+| `code` | varchar(30) |  | ∅ |  |
+| `name` | varchar(120) |  | ∅ |  |
+| `address` | varchar(255) | có | ∅ |  |
+| `type_id` | bigint | có | ∅ | ↗ [wh_warehouse_types](#wh_warehouse_types).id |
+| `note` | varchar(255) | có | ∅ |  |
+| `active` | tinyint(1) |  | 1 |  |
+| `deleted` | tinyint(1) |  | 0 |  |
+| `created_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `updated_at` | datetime |  | CURRENT_TIMESTAMP |  |
+| `code_key` | varchar(30) | có | ∅ |  |
 
 ## Nhật ký, Excel, khác
 

@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-65 controller, 497 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+70 controller, 556 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -71,6 +71,11 @@
 | [TimeclockController](#timeclockcontroller) | `/api/v1/timeclock` | 17 |
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 19 |
+| [ItemController](#itemcontroller) | `/api/v1/warehouse/items` | 12 |
+| [StockController](#stockcontroller) | `/api/v1/warehouse` | 5 |
+| [VoucherController](#vouchercontroller) | `/api/v1/warehouse/documents` | 17 |
+| [VoucherTemplateController](#vouchertemplatecontroller) | `/api/v1/warehouse/voucher-templates` | 11 |
+| [WarehouseController](#warehousecontroller) | `/api/v1/warehouse` | 14 |
 
 ## AuditLogController
 
@@ -1023,3 +1028,97 @@
 | POST | `/api/v1/workflows/requests/{id}/request-info` | — | `requestInfo` |
 | POST | `/api/v1/workflows/files` | WORKFLOW_SUBMIT | `upload` |
 | GET | `/api/v1/workflows/files/{id}/link` | — | `fileLink` |
+
+## ItemController
+
+`backend/warehouse/src/main/java/com/bosskin/controller/item/ItemController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/warehouse/items` | — | `list` |
+| GET | `/api/v1/warehouse/items/groups` | — | `groups` |
+| GET | `/api/v1/warehouse/items/search` | — | `search` |
+| GET | `/api/v1/warehouse/items/by-code` | — | `byCode` |
+| GET | `/api/v1/warehouse/items/{id}` | — | `get` |
+| POST | `/api/v1/warehouse/items` | — | `create` |
+| PUT | `/api/v1/warehouse/items/{id}` | — | `update` |
+| PATCH | `/api/v1/warehouse/items/{id}/active` | — | `setActive` |
+| GET | `/api/v1/warehouse/items/{id}/codes` | — | `codes` |
+| PUT | `/api/v1/warehouse/items/{id}/codes` | — | `replaceCodes` |
+| GET | `/api/v1/warehouse/items/{id}/bom` | — | `bom` |
+| PUT | `/api/v1/warehouse/items/{id}/bom` | — | `replaceBom` |
+
+## StockController
+
+`backend/warehouse/src/main/java/com/bosskin/controller/stock/StockController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/warehouse/stock` | — | `stock` |
+| GET | `/api/v1/warehouse/stock/ledger` | — | `ledger` |
+| GET | `/api/v1/warehouse/stock/usage` | — | `usage` |
+| GET | `/api/v1/warehouse/stock/count-warnings` | — | `warnings` |
+| GET | `/api/v1/warehouse/overview` | — | `overview` |
+
+## VoucherController
+
+`backend/warehouse/src/main/java/com/bosskin/controller/voucher/VoucherController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/warehouse/documents` | — | `list` |
+| POST | `/api/v1/warehouse/documents` | — | `create` |
+| GET | `/api/v1/warehouse/documents/{id}` | — | `get` |
+| PUT | `/api/v1/warehouse/documents/{id}` | — | `update` |
+| DELETE | `/api/v1/warehouse/documents/{id}` | — | `delete` |
+| PUT | `/api/v1/warehouse/documents/{id}/fields` | — | `putFields` |
+| POST | `/api/v1/warehouse/documents/{id}/post` | — | `post` |
+| GET | `/api/v1/warehouse/documents/{id}/pdf-link` | — | `pdfLink` |
+| POST | `/api/v1/warehouse/documents/{id}/cancel` | — | `cancel` |
+| GET | `/api/v1/warehouse/documents/{id}/lines` | — | `lines` |
+| GET | `/api/v1/warehouse/documents/{id}/lines/summary` | — | `linesSummary` |
+| POST | `/api/v1/warehouse/documents/{id}/lines` | — | `addLines` |
+| PATCH | `/api/v1/warehouse/documents/{id}/lines/{lineId}` | — | `patchLine` |
+| DELETE | `/api/v1/warehouse/documents/{id}/lines/{lineId}` | — | `deleteLine` |
+| DELETE | `/api/v1/warehouse/documents/{id}/lines` | — | `deleteLines` |
+| POST | `/api/v1/warehouse/documents/{id}/lines/paste-preview` | — | `pastePreview` |
+| POST | `/api/v1/warehouse/documents/{id}/lines/paste-apply` | — | `pasteApply` |
+
+## VoucherTemplateController
+
+`backend/warehouse/src/main/java/com/bosskin/controller/voucher/VoucherTemplateController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/warehouse/voucher-templates` | — | `list` |
+| POST | `/api/v1/warehouse/voucher-templates` | — | `create` |
+| GET | `/api/v1/warehouse/voucher-templates/{id}` | — | `get` |
+| PUT | `/api/v1/warehouse/voucher-templates/{id}` | — | `update` |
+| PATCH | `/api/v1/warehouse/voucher-templates/{id}/active` | — | `setActive` |
+| POST | `/api/v1/warehouse/voucher-templates/{id}/clone` | — | `clone` |
+| DELETE | `/api/v1/warehouse/voucher-templates/{id}` | — | `delete` |
+| GET | `/api/v1/warehouse/voucher-templates/{id}/items` | — | `items` |
+| POST | `/api/v1/warehouse/voucher-templates/{id}/items` | — | `addItems` |
+| DELETE | `/api/v1/warehouse/voucher-templates/{id}/items` | — | `removeItems` |
+| PUT | `/api/v1/warehouse/voucher-templates/{id}/items/order` | — | `reorder` |
+
+## WarehouseController
+
+`backend/warehouse/src/main/java/com/bosskin/controller/warehouse/WarehouseController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/warehouse/warehouses` | — | `list` |
+| GET | `/api/v1/warehouse/warehouses/user-options` | — | `userOptions` |
+| GET | `/api/v1/warehouse/warehouses/{id}` | — | `get` |
+| POST | `/api/v1/warehouse/warehouses` | — | `create` |
+| PUT | `/api/v1/warehouse/warehouses/{id}` | — | `update` |
+| PATCH | `/api/v1/warehouse/warehouses/{id}/active` | — | `setActive` |
+| DELETE | `/api/v1/warehouse/warehouses/{id}` | — | `delete` |
+| GET | `/api/v1/warehouse/warehouses/{id}/members` | — | `members` |
+| PUT | `/api/v1/warehouse/warehouses/{id}/members` | — | `replaceMembers` |
+| GET | `/api/v1/warehouse/warehouse-types` | — | `types` |
+| POST | `/api/v1/warehouse/warehouse-types` | — | `createType` |
+| PUT | `/api/v1/warehouse/warehouse-types/{id}` | — | `updateType` |
+| PATCH | `/api/v1/warehouse/warehouse-types/{id}/active` | — | `setTypeActive` |
+| DELETE | `/api/v1/warehouse/warehouse-types/{id}` | — | `deleteType` |
