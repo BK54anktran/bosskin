@@ -51,7 +51,7 @@ public class PushService {
     /**
      * Cửa DUY NHẤT để có thông báo: ghi hộp thư rồi đẩy tới thiết bị đã đăng ký của tài khoản — hai việc không tách được, nên
      * thông báo nào có trong hộp thư cũng được đẩy về máy. Lõi chỉ vận chuyển; tiêu đề / nội dung do module dựng.
-     * {@code sender} = null: gửi tin chung ({@link FcmService#sendSimple}); khác null: module tự dựng tin cho từng thiết bị.
+     * {@code sender} = null: gửi tin chung ({@link FcmService#sendSimple}); khác null: module tự dựng tin cho từng thiết bị và gửi qua {@link FcmGateway} (cổng này tự ghi nhật ký gửi).
      * Không kiểm công tắc theo loại (xem {@link #notifyUser}).
      */
     public void send(Long userId, String type, String title, String body, Map<String, String> data, DeviceSender sender) {
@@ -59,7 +59,7 @@ public class PushService {
         Map<String, String> payload = new HashMap<>(data != null ? data : Map.of());
         payload.put("type", type);
         for (String t : tokensOf(userId)) {
-            if (sender != null) sender.send(t); else fcmService.sendSimple(t, title, body, payload);
+            if (sender != null) sender.send(t); else fcmService.sendSimple(userId, t, type, title, body, payload);
         }
     }
 
@@ -69,11 +69,11 @@ public class PushService {
      */
     public void sendTest(Long userId, String title, String body) {
         List<String> devices = tokensOf(userId);
-        if (devices.isEmpty()) fcmService.sendTest(null, title, body); // ném lỗi "chưa có thiết bị"
+        if (devices.isEmpty()) fcmService.sendTest(userId, null, title, body); // ném lỗi "chưa có thiết bị"
         ResponseStatusException last = null;
         int ok = 0;
         for (String token : devices) {
-            try { fcmService.sendTest(token, title, body); ok++; }
+            try { fcmService.sendTest(userId, token, title, body); ok++; }
             catch (ResponseStatusException e) { last = e; }
         }
         if (ok == 0 && last != null) throw last;

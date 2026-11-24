@@ -1,107 +1,68 @@
 package com.bosskin.service.notification;
 
-import com.bosskin.repository.notification.FcmTokenRepository;
-import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.AndroidConfig;
 import com.google.firebase.messaging.AndroidNotification;
 import com.google.firebase.messaging.ApnsConfig;
 import com.google.firebase.messaging.Aps;
 import com.google.firebase.messaging.ApsAlert;
-import com.google.firebase.messaging.FirebaseMessaging;
-import com.google.firebase.messaging.FirebaseMessagingException;
 import com.google.firebase.messaging.Message;
-import com.google.firebase.messaging.MessagingErrorCode;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
+import java.util.Map;
 
+/**
+ * Dựng tin FCM dạng chung (có chữ hiện sẵn) rồi giao cho {@link FcmGateway} gửi — nhật ký gửi do cổng ghi, không phải nơi này.
+ */
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class FcmService {
 
     /** Kênh thông báo ưu tiên cao app tạo sẵn (notification_service.dart: _channelId) — không ghi thì Android xếp vào kênh mặc định, không hiện nổi. */
     private static final String ANDROID_CHANNEL = "shift_reminders"; // purity-ok: tên kênh Android đã đăng ký ở app, đổi sẽ làm mất thông báo
 
-    private final FcmTokenRepository tokenRepository;
+    private final FcmGateway gateway;
 
-    /** FCM báo token không còn dùng được (gỡ app, đổi máy…) → gỡ khỏi DB để khỏi gửi mãi (F10). */
-    public void dropIfDead(String fcmToken, FirebaseMessagingException e) {
-        MessagingErrorCode code = e.getMessagingErrorCode();
-        if (code == MessagingErrorCode.UNREGISTERED || code == MessagingErrorCode.SENDER_ID_MISMATCH) {
-            int n = tokenRepository.deleteByToken(fcmToken);
-            log.info("FCM token hết hiệu lực ({}), đã gỡ {} thiết bị", code, n);
-        }
-    }
-
-    /** Thông báo chung (Bước K: đơn chờ quản lý trực tiếp duyệt). Không ghi FcmNotificationLog (bảng cho nhắc ca). */
-    public void sendSimple(String fcmToken, String title, String body, java.util.Map<String, String> data) {
-        if (FirebaseApp.getApps().isEmpty() || fcmToken == null || fcmToken.isBlank()) return;
-        try {
-            Message.Builder b = Message.builder()
-                .setToken(fcmToken)
-                .setAndroidConfig(AndroidConfig.builder()
-                    .setPriority(AndroidConfig.Priority.HIGH)
-                    .setNotification(AndroidNotification.builder().setTitle(title).setBody(body)
-                        .setChannelId(ANDROID_CHANNEL).build())
-                    .build())
-                .setApnsConfig(ApnsConfig.builder()
-                    .setAps(Aps.builder()
-                        .setAlert(ApsAlert.builder().setTitle(title).setBody(body).build())
-                        .setSound("default")
-                        .build())
-                    .build())
-                .putData("title", title)
-                .putData("body", body);
+    /** Thông báo chung (vd. đơn chờ quản lý trực tiếp duyệt). Lỗi không ném ra — đã có trong nhật ký FCM. */
+    public void sendSimple(Long userId, String fcmToken, String type, String title, String body, Map<String, String> data) {
+        gateway.send(userId, fcmToken, type, title, data, () -> {
+            Message.Builder b = base(fcmToken, title, body).putData("type", type);
             if (data != null) data.forEach(b::putData);
-            FirebaseMessaging.getInstance().send(b.build());
-        } catch (FirebaseMessagingException e) {
-            log.info("FCM gửi thông báo thất bại: {}", e.getMessage());
-            dropIfDead(fcmToken, e);
-        }
+            return b.build();
+        });
     }
 
     /**
      * Thông báo thử do người dùng bấm ở Hồ sơ → Cài đặt thông báo. Khác {@link #sendSimple}: báo lỗi rõ cho người gọi
      * (máy chủ chưa cấu hình Firebase, tài khoản chưa gắn thiết bị, FCM từ chối) thay vì im lặng.
      */
-    public void sendTest(String fcmToken, String title, String body) {
-        if (FirebaseApp.getApps().isEmpty())
+    public void sendTest(Long userId, String fcmToken, String title, String body) {
+        FcmGateway.Result r = gateway.send(userId, fcmToken, "TEST", title, null, () -> base(fcmToken, title, body).putData("type", "TEST").build());
+        if (r.ok()) return;
+        if (FcmGateway.NOT_CONFIGURED.equals(r.errorCode()))
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "error.notification.not_configured");
-        if (fcmToken == null || fcmToken.isBlank())
+        if (FcmGateway.NO_TOKEN.equals(r.errorCode()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.notification.no_device");
-        try {
-            FirebaseMessaging.getInstance().send(Message.builder()
-                .setToken(fcmToken)
-                .setAndroidConfig(AndroidConfig.builder()
-                    .setPriority(AndroidConfig.Priority.HIGH)
-                    .setNotification(AndroidNotification.builder().setTitle(title).setBody(body)
-                        .setChannelId(ANDROID_CHANNEL).build())
+        throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "error.notification.send_failed|" + r.errorCode());
+    }
+
+    private static Message.Builder base(String fcmToken, String title, String body) {
+        return Message.builder()
+            .setToken(fcmToken)
+            .setAndroidConfig(AndroidConfig.builder()
+                .setPriority(AndroidConfig.Priority.HIGH)
+                .setNotification(AndroidNotification.builder().setTitle(title).setBody(body)
+                    .setChannelId(ANDROID_CHANNEL).build())
+                .build())
+            .setApnsConfig(ApnsConfig.builder()
+                .setAps(Aps.builder()
+                    .setAlert(ApsAlert.builder().setTitle(title).setBody(body).build())
+                    .setSound("default")
                     .build())
-                .setApnsConfig(ApnsConfig.builder()
-                    .setAps(Aps.builder()
-                        .setAlert(ApsAlert.builder().setTitle(title).setBody(body).build())
-                        .setSound("default")
-                        .build())
-                    .build())
-                .putData("type", "TEST")
-                .putData("title", title)
-                .putData("body", body)
-                .build());
-        } catch (FirebaseMessagingException e) {
-            log.info("FCM gửi thông báo thử thất bại: {}", e.getMessage());
-            dropIfDead(fcmToken, e);
-            MessagingErrorCode code = e.getMessagingErrorCode();
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                "error.notification.send_failed|" + (code != null ? code.name() : "UNKNOWN"));
-        }
+                .build())
+            .putData("title", title)
+            .putData("body", body);
     }
 }

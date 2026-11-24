@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V106 – fcm tokens multi device**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V108 – fcm notification logs all sends**, 91 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -104,14 +104,17 @@ Duy nhất: (code) · (domain) · (signup_email)
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|
 | `id` | bigint |  | ∅ | 🔑 tự tăng |
-| `user_id` | bigint |  | ∅ |  |
-| `fcm_token` | varchar(512) |  | ∅ |  |
-| `shift_name` | varchar(100) |  | ∅ |  |
-| `shift_start` | time |  | ∅ |  |
-| `work_date` | date |  | ∅ |  |
-| `minutes_before` | int |  | ∅ |  |
-| `status` | varchar(20) |  | ∅ | SUCCESS / FAILED |
+| `user_id` | bigint | có | ∅ |  |
+| `type` | varchar(40) |  | ∅ |  |
+| `title` | varchar(200) | có | ∅ |  |
+| `data` | varchar(1000) | có | ∅ | JSON {khoá: giá trị} đi kèm (ca, ngày công...) |
+| `token_tail` | varchar(16) | có | ∅ | 16 ký tự cuối của FCM token |
+| `status` | varchar(20) |  | ∅ | SUCCESS / FAILED / SKIPPED |
+| `error_code` | varchar(60) | có | ∅ | mã lỗi FCM (UNREGISTERED, QUOTA_EXCEEDED...) hoặc NOT_CONFIGURED / NO_TOKEN |
 | `error_message` | varchar(500) | có | ∅ |  |
+| `message_id` | varchar(200) | có | ∅ | mã tin FCM trả về khi gửi thành công |
+| `token_dropped` | tinyint(1) |  | 0 | FCM báo token chết, đã gỡ khỏi fcm_tokens |
+| `duration_ms` | int | có | ∅ |  |
 | `sent_at` | datetime |  | ∅ |  |
 
 ### fcm_tokens
