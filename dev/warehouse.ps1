@@ -89,6 +89,14 @@ function Up {
     Set-Content (Get-PidFile 'wh-web') $p.Id
     Write-Host 'wh-web: đang biên dịch bản release (lần đầu 3–6 phút), log: dev\logs\wh-web.log'
     if (-not (Wait-Port $Ports.web 600 $p.Id)) { Show-LogTail 'wh-web'; throw 'wh-web lỗi' }
+    # Cổng mở ngay khi flutter khởi động, nhưng lúc đó máy chủ trả trang HTML cho MỌI đường dẫn (kể cả version.json) tới khi biên dịch xong
+    # → mở trình duyệt sớm sẽ gặp "Unexpected token '<' ... is not valid JSON". Đợi tới khi version.json trả đúng JSON.
+    $ready = $false; $deadline = (Get-Date).AddMinutes(15)
+    while ((Get-Date) -lt $deadline -and (Get-Process -Id $p.Id -ErrorAction SilentlyContinue)) {
+      try { $r = Invoke-WebRequest "http://localhost:$($Ports.web)/version.json" -UseBasicParsing -TimeoutSec 5; if ($r.Headers['Content-Type'] -notmatch 'html') { $ready = $true; break } } catch {}
+      Start-Sleep -Seconds 5
+    }
+    if (-not $ready) { Show-LogTail 'wh-web'; throw 'wh-web chưa biên dịch xong' }
   }
   Write-Host 'Kho SẴN SÀNG  http://localhost:3100   (admin@whdemo.local / WhDemo2026x)'
 }
