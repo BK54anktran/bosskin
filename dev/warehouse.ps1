@@ -57,7 +57,7 @@ function Start-Jar($name, $jar, $port, $extraEnv, $wait) {
   $backend = Join-Path $Root 'backend'
   $env:DB_URL = $DbUrl
   $env:DB_USERNAME = $DbUser; $env:DB_PASSWORD = $DbPass; $env:SPRING_JPA_HIBERNATE_DDL_AUTO = 'none'; $env:APP_DOCUMENTS_STORAGE = 'local'
-  if (-not $env:JWT_SECRET) { $env:JWT_SECRET = 'dev-secret-for-warehouse-local-0123456789abcdefghijklmnop' }
+  if (-not $env:JWT_SECRET) { $env:JWT_SECRET = if ($DotEnv.JWT_SECRET) { $DotEnv.JWT_SECRET } else { 'dev-secret-for-warehouse-local-0123456789abcdefghijklmnop' } }
   foreach ($k in $extraEnv.Keys) { Set-Item "Env:$k" $extraEnv[$k] }
   $log = Join-Path $LogDir "$name.log"; $err = Join-Path $LogDir "$name.err.log"
   $p = Start-Detached "java -jar $jar" $backend $log $err
