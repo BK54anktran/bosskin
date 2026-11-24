@@ -286,15 +286,15 @@ class _VoucherEditorScreenState extends State<VoucherEditorScreen> {
   }
 
   Widget _lineHeader(WarehouseLocalizations s, List<Map<String, dynamic>> lineFields, bool withCost) {
-    Widget h(String t, {int flex = 1, bool right = false}) => Expanded(flex: flex, child: Text(t, textAlign: right ? TextAlign.right : TextAlign.left, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)));
+    Widget h(String t, {int flex = 1, bool right = false, bool input = false}) => Expanded(flex: flex, child: Padding(padding: EdgeInsets.only(left: input ? 8 : 0, right: input && right ? 12 : 0), child: Text(t, textAlign: right ? TextAlign.right : TextAlign.left, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary))));
     return Container(
       color: AppTheme.surfaceAlt, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(children: [
         SizedBox(width: 36, child: Text('#', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary))), h(s.whColCode, flex: 12), h(s.whColName, flex: 26), h(s.whColUnit, flex: 7),
         if (_type != 'COUNT') h(s.whColStock, flex: 11, right: true) else h(s.whColBookQty, flex: 11, right: true),
-        h(_type == 'COUNT' ? s.whColCountedQty : s.whColQuantity, flex: 14, right: true),
-        if (withCost) h(s.whColUnitPrice, flex: 13, right: true),
-        for (final f in lineFields) h(f.text('label'), flex: 14),
+        h(_type == 'COUNT' ? s.whColCountedQty : s.whColQuantity, flex: 14, right: true, input: true),
+        if (withCost) h(s.whColUnitPrice, flex: 13, right: true, input: true),
+        for (final f in lineFields) h(f.text('label'), flex: 14, input: true),
         const SizedBox(width: 40),
       ]),
     );
