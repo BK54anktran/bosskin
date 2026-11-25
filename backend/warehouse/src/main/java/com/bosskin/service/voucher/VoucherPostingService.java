@@ -47,6 +47,7 @@ public class VoucherPostingService {
     private final AuditService audit;
     private final WhAccess access;
     private final Clock clock;
+    private final com.bosskin.service.stock.StockAlertService alerts;
 
     /** Một thao tác trên tồn của (kho, hàng). {@code fixedCost} = giá nhập cố định (nhập); {@code costFrom} = lấy giá của thao tác có chỉ số này (chuyển kho). */
     private record Op(long warehouseId, long itemId, Long lineId, Long partKey, BigDecimal delta, BigDecimal fixedCost, Integer costFrom, boolean reversalIn) {
@@ -251,6 +252,7 @@ public class VoucherPostingService {
         jdbc.batchUpdate("INSERT INTO wh_stock_balances (company_id, warehouse_id, item_id, quantity, avg_cost, cost_known) VALUES (?, ?, ?, 0, 0, 0) ON DUPLICATE KEY UPDATE company_id = company_id", seed);
         Map<Key, StockMath.State> state = new HashMap<>();
         Map<Key, List<ProvisionalCost.Layer>> layers = new HashMap<>();
+        Map<Key, BigDecimal> qtyBefore = new HashMap<>();
         for (Op o : ops) layers.computeIfAbsent(new Key(o.warehouseId(), o.itemId()), k -> new ArrayList<>());
         for (Map.Entry<Long, TreeSet<Long>> e : byWarehouse.entrySet()) {
             List<Long> items = new ArrayList<>(e.getValue());
@@ -264,6 +266,7 @@ public class VoucherPostingService {
                     rs -> { layers.get(new Key(e.getKey(), rs.getLong("item_id"))).add(new ProvisionalCost.Layer(rs.getLong("id"), rs.getLong("movement_id"), rs.getLong("document_id"), -1, rs.getBigDecimal("qty_rem"), rs.getBigDecimal("unit_cost"))); });
             }
         }
+        state.forEach((k, st) -> qtyBefore.put(k, st.quantity()));
         Map<Long, BigDecimal> price = new HashMap<>();
         Set<Long> allItems = new HashSet<>();
         for (Op o : ops) allItems.add(o.itemId());
@@ -325,6 +328,9 @@ public class VoucherPostingService {
         jdbc.batchUpdate("INSERT INTO wh_stock_movements (company_id, warehouse_id, item_id, document_id, line_id, part_id, quantity_delta, unit_cost, balance_after, avg_cost_after, moved_at, created_by) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", moves);
         saveProvisional(v, layers, settlements);
+        List<com.bosskin.service.stock.StockAlertService.Change> changes = new ArrayList<>();
+        state.forEach((k, st) -> changes.add(new com.bosskin.service.stock.StockAlertService.Change(k.warehouseId(), k.itemId(), qtyBefore.get(k), st.quantity())));
+        alerts.afterPost(v.getCompanyId(), changes);
         List<Object[]> bal = new ArrayList<>(state.size());
         for (Map.Entry<Key, StockMath.State> e : state.entrySet()) {
             StockMath.State s = e.getValue();
