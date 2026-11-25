@@ -353,3 +353,14 @@ Loại `wh_stock_report` (chỉ xuất, qua khung Excel chung `/api/v1/excel/exp
 ## 20. Thông báo khi hàng xuống dưới mức tối thiểu (25/11/2026)
 
 `StockAlertService` (gọi trong giao dịch ghi sổ): khi một (kho, hàng) đang ≥ `min_stock` và sau lần ghi sổ < `min_stock` thì gửi thông báo đẩy loại `STOCK_LOW` cho tài khoản còn hoạt động có `WAREHOUSE_VIEW` + `WAREHOUSE_MANAGE` và thấy kho đó. Chỉ báo lúc VƯỢT ngưỡng (đã dưới mức mà xuất tiếp thì không báo lại; nhập lên trên mức rồi xuống lại thì báo lại); hàng không đặt mức tối thiểu và sản phẩm có định mức bị bỏ qua. Nhiều hàng cùng một lần ghi sổ ở cùng kho gộp thành một thông báo. Người nhận và nội dung dựng trong giao dịch, việc đẩy chạy SAU commit trong giao dịch MỚI (`REQUIRES_NEW` — ghi hộp thư trong `afterCommit` mà dùng lại giao dịch cũ thì không được commit) và lỗi gửi không bao giờ làm hỏng ghi sổ. Qua `PushService.notifyUser` (cửa duy nhất). Chữ ở `messages-warehouse_vi/en` (`warehouse.push.low.*`). Loại `STOCK_LOW` CHƯA khai ở `notificationCategories()` nên người dùng chưa tắt được (app Kho chưa có màn cài đặt thông báo; app Nhân sự liệt kê loại cố định) — làm khi có màn cài đặt thông báo chung. Kiểm: `smoke_stock_alert.py`; test `WarehouseMessagesTest` bảo đảm chuỗi của module nạp được (bộ chuỗi trùng tên giữa hai jar sẽ che nhau — đã gặp tệp cũ sót trong `target/classes`, dựng sạch thì hết).
+
+## 21. Test tích hợp của Kho (25/11/2026)
+
+`backend/warehouse/src/test/java/com/bosskin/warehouse/`: nền `WhIntegrationTest` (nền nhân sự `BosskinApplication` + module Kho cùng classpath, MySQL 8 thật qua Testcontainers, công ty riêng đã bật module Kho; `WarehouseApplication` cùng gói nên cùng bị quét → `spring.main.allow-bean-definition-overriding=true` chỉ trong test) và các lớp `*Test` (surefire chỉ nhận tên `*Test`):
+
+- `WarehouseModuleGateTest` — chặn theo module (403 khi tắt, qua cổng khi bật). Bản cũ **hỏng** (hai lớp `@SpringBootConfiguration`, mong 404 trong khi API Kho đã có) → đã sửa.
+- `PostingConcurrencyTest` — ghi sổ cùng một phiếu / huỷ cùng một phiếu từ 6 luồng, 16 phiếu song song trên một hàng (chuỗi số dư nối tiếp), phiếu nhiều hàng thứ tự ngẫu nhiên. Đã kiểm độ nhạy: hoàn lại bản sửa "đọc trạng thái bằng truy vấn khoá" thì `samePostOnce` đỏ.
+- `CostAndAdjustmentTest` — giá vốn tạm + tất toán, huỷ phiếu xuất đã tất toán, chuyển kho tất toán, điều chỉnh chênh lệch tồn, báo cáo Nhập–Xuất–Tồn.
+- `WarehouseMessagesTest` — chuỗi riêng của module nạp được (không trả lại chính khoá).
+
+Chạy: `cd backend && mvn -o -pl warehouse -am test` (cần Docker; phiên cloud: `dockerd &` rồi dùng được, image `mysql:8.0`). Chạy trên MySQL trống cũng là phép thử cài mới: toàn bộ chuỗi V1–V111 áp dụng sạch. Chưa có test tích hợp cho phạm vi kho với tài khoản không phải admin (đã có `smoke_scope.py`).
