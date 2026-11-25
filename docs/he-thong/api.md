@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-70 controller, 558 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+70 controller, 560 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -73,7 +73,7 @@
 | [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 19 |
 | [ItemController](#itemcontroller) | `/api/v1/warehouse/items` | 12 |
 | [StockController](#stockcontroller) | `/api/v1/warehouse` | 7 |
-| [VoucherController](#vouchercontroller) | `/api/v1/warehouse/documents` | 17 |
+| [VoucherController](#vouchercontroller) | `/api/v1/warehouse/documents` | 19 |
 | [VoucherTemplateController](#vouchertemplatecontroller) | `/api/v1/warehouse/voucher-templates` | 11 |
 | [WarehouseController](#warehousecontroller) | `/api/v1/warehouse` | 14 |
 
@@ -1076,6 +1076,8 @@
 | PUT | `/api/v1/warehouse/documents/{id}/fields` | — | `putFields` |
 | POST | `/api/v1/warehouse/documents/{id}/post` | — | `post` |
 | GET | `/api/v1/warehouse/documents/{id}/pdf-link` | — | `pdfLink` |
+| GET | `/api/v1/warehouse/documents/{id}/adjust-preview` | — | `adjustPreview` |
+| POST | `/api/v1/warehouse/documents/{id}/adjust` | — | `adjust` |
 | POST | `/api/v1/warehouse/documents/{id}/cancel` | — | `cancel` |
 | GET | `/api/v1/warehouse/documents/{id}/lines` | — | `lines` |
 | GET | `/api/v1/warehouse/documents/{id}/lines/summary` | — | `linesSummary` |

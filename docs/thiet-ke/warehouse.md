@@ -265,7 +265,7 @@ Quy mô tuỳ từng công ty, nên thiết kế cho **hàng nghìn mã hàng v�
 | 20 | Quy mô và nhập liệu | Thiết kế cho hàng nghìn mã và phiếu tới 5.000 dòng; phiếu là màn hình đầy đủ; nhập dòng bằng 4 cách (tìm gõ mã, quét mã vạch, chọn từ danh sách có lọc, dán / Excel); danh sách phân trang ở server |
 | 19 | Triển khai | **Backend Kho riêng (`backend/warehouse` tự chạy được như `hrm`, jar `core` + `warehouse`, server riêng), database chung**; tiền tố bảng `wh_` giữ, tiền tố lớp Java `Wh` bỏ |
 
-Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố định cho công ty hay theo từng hàng); danh mục hàng đặt ở lõi hay module kho (mục 7); cách nhập Excel cho mã phụ; xử lý chênh lệch tồn; báo cáo Nhập – Xuất – Tồn; trị giá xuất sản phẩm có BOM mới chỉ gồm vật tư, chưa tính nhân công / chi phí chung.
+Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố định cho công ty hay theo từng hàng); danh mục hàng đặt ở lõi hay module kho (mục 7); cách nhập Excel cho mã phụ; trị giá xuất sản phẩm có BOM mới chỉ gồm vật tư, chưa tính nhân công / chi phí chung.
 
 ## 10. Các bước làm (mỗi bước build + test xanh, vào `dev`, giao diện duyệt ảnh trước khi commit)
 
@@ -311,3 +311,12 @@ Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố đ
 - **API:** `GET /api/v1/warehouse/stock/report?from&to&warehouseId&itemId&keyword&kind&group&groupBy=warehouse|item&page&size` → các dòng + `totals` (cộng toàn bộ kết quả lọc, không chỉ trang). Mỗi dòng: tồn đầu, nhập, xuất, tồn cuối (số lượng) và giá trị tương ứng — giá trị chỉ có khi có `WAREHOUSE_COST_VIEW`. Chỉ trả dòng có phát sinh hoặc có tồn đầu / cuối. Theo phạm vi kho của người xem; ngày ngược → `error.warehouse.report_range_invalid`.
 - **Quy tắc:** tồn đầu = tồn sau dòng sổ cuối trước kỳ; tồn cuối = tồn sau dòng sổ cuối tới hết kỳ; nhập / xuất tính theo dòng sổ (số lượng × đơn giá dòng). Gộp theo hàng trên mọi kho thì chuyển kho nội bộ KHÔNG tính vào nhập / xuất (kho đi và kho đến cùng trong báo cáo); người chỉ thấy một phần kho hoặc đang lọc một kho thì chuyển kho vẫn tính là nhập / xuất thật. Giá trị đầu + nhập − xuất có thể lệch giá trị cuối một khoản nhỏ do làm tròn giá bình quân và điều chỉnh giá vốn tạm (mục 12).
 - **Chưa làm:** màn hình báo cáo (cần ảnh duyệt), xuất Excel, in theo mẫu kế toán.
+
+## 14. Điều chỉnh chênh lệch tồn từ phiếu tồn (25/11/2026, V111)
+
+Không thêm loại phiếu: chênh lệch thừa → phiếu **nhập** nháp, thiếu → phiếu **xuất** nháp, liên kết với phiếu tồn qua `wh_count_adjustments` (không dùng `source_type/source_id` vì cặp đó duy nhất). **Bước xác nhận = ghi sổ phiếu nháp**: người dùng xem lại, sửa (nhập đơn giá cho hàng thừa chưa có giá vốn) rồi ghi sổ; ghi sổ / huỷ / in / phạm vi kho dùng nguyên cơ chế phiếu thường, huỷ phiếu điều chỉnh = phiếu đảo như mọi phiếu.
+
+- `GET /documents/{countId}/adjust-preview` (quyền xem): từng hàng đếm với số đếm, tồn lúc đếm, **tồn sổ sách hiện tại**, chênh lệch = đếm − hiện tại, `alreadyAdjusted`, giá vốn + trị giá (chỉ khi xem được giá vốn).
+- `POST /documents/{countId}/adjust` (quyền sửa) body `{itemIds?}`: sinh phiếu nhập nháp (hàng thừa, đơn giá gợi ý = giá vốn hiện tại hoặc giá nhập mặc định, thiếu thì để trống) và phiếu xuất nháp (hàng thiếu); trả `{receipt, issue, skipped}`. Bỏ qua hàng không chênh lệch hoặc đã có phiếu điều chỉnh còn hiệu lực (phiếu đã huỷ / đã xoá không tính, nên huỷ rồi điều chỉnh lại được).
+- Chỉ phiếu tồn đã ghi sổ; chênh lệch theo tồn HIỆN TẠI nên sau khi ghi sổ hai phiếu tồn khớp số đếm. Mã lỗi mới `error.warehouse.not_a_count`.
+- **Chưa làm:** nút / màn hình (cần ảnh duyệt), điều chỉnh theo kiểm kê định kỳ có người duyệt khác người đếm.

@@ -27,6 +27,7 @@ public class VoucherController {
     private final VoucherLineService lines;
     private final VoucherPostingService posting;
     private final com.bosskin.service.voucher.VoucherPrintService printing;
+    private final com.bosskin.service.voucher.CountAdjustmentService countAdjustments;
 
     @GetMapping
     public WhPage<VoucherDTO.Summary> list(@AuthenticationPrincipal User user,
@@ -71,6 +72,16 @@ public class VoucherController {
     /** Link tải PDF phiếu từ kho tệp (đệm theo nội dung); quyền xem + phạm vi kho kiểm trong service. */
     @GetMapping("/{id}/pdf-link")
     public com.bosskin.dto.storage.StorageLinkDTO pdfLink(@AuthenticationPrincipal User user, @PathVariable Long id) { return printing.pdfLink(user, id); }
+
+    /** Phiếu tồn đã ghi sổ: xem chênh lệch số đếm so với tồn sổ sách hiện tại. */
+    @GetMapping("/{id}/adjust-preview")
+    public com.bosskin.dto.voucher.CountAdjustDTO.Preview adjustPreview(@AuthenticationPrincipal User user, @PathVariable Long id) { return countAdjustments.preview(user, id); }
+
+    /** Sinh phiếu nhập (thừa) / xuất (thiếu) NHÁP từ chênh lệch của phiếu tồn; ghi sổ hai phiếu đó là bước xác nhận. */
+    @PostMapping("/{id}/adjust")
+    public com.bosskin.dto.voucher.CountAdjustDTO.Result adjust(@AuthenticationPrincipal User user, @PathVariable Long id, @RequestBody(required = false) com.bosskin.dto.voucher.CountAdjustDTO.Request req) {
+        return countAdjustments.create(user, id, req);
+    }
 
     @PostMapping("/{id}/cancel")
     public VoucherDTO.CancelResult cancel(@AuthenticationPrincipal User user, @PathVariable Long id) { return posting.cancel(user, id); }
