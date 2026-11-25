@@ -1,0 +1,66 @@
+{
+  "@@locale": "vi",
+  "whTemplateAdd": "Thêm mẫu",
+  "whTemplateNewTitle": "Thêm mẫu phiếu",
+  "whTemplatesEmpty": "Chưa có mẫu phiếu",
+  "whTemplateName": "Tên mẫu",
+  "whTemplateDescription": "Mô tả",
+  "whTemplateDocType": "Loại phiếu",
+  "whTemplateItems": "Hàng",
+  "whTemplateFields": "Trường",
+  "whTemplateInfo": "Thông tin",
+  "whTemplateItemCount": "{n} hàng",
+  "@whTemplateItemCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whTemplateFieldCount": "{n} trường",
+  "@whTemplateFieldCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whTemplateActive": "Đang dùng",
+  "whTemplateClone": "Nhân bản",
+  "whTemplateDelete": "Xoá mẫu",
+  "whTemplateDeleteConfirm": "Xoá mẫu phiếu này? Phiếu đã lập từ mẫu vẫn giữ nguyên.",
+  "whTemplateItemsEmpty": "Mẫu chưa có hàng nào",
+  "whTemplateAddItems": "Thêm hàng",
+  "whTemplateRemoveItems": "Bỏ khỏi mẫu",
+  "whTemplateItemsAdded": "Đã thêm {n} hàng",
+  "@whTemplateItemsAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whFieldAdd": "Thêm trường",
+  "whFieldEdit": "Sửa trường",
+  "whFieldsEmpty": "Chưa có trường tuỳ chọn",
+  "whFieldScope": "Vị trí",
+  "whFieldScopeHeader": "Đầu phiếu",
+  "whFieldScopeLine": "Dòng hàng",
+  "whFieldKey": "Mã trường",
+  "whFieldLabel": "Nhãn (tiếng Việt)",
+  "whFieldLabelEn": "Nhãn (tiếng Anh)",
+  "whFieldType": "Kiểu dữ liệu",
+  "whFieldTypeText": "Văn bản",
+  "whFieldTypeNumber": "Số",
+  "whFieldTypeDate": "Ngày",
+  "whFieldTypeSelect": "Lựa chọn",
+  "whFieldTypeBoolean": "Có / không",
+  "whFieldRequired": "Bắt buộc",
+  "whFieldShowInPrint": "In ra phiếu",
+  "whFieldFilter": "Cho lọc",
+  "whFieldOptions": "Các lựa chọn (mỗi dòng: giá trị|nhãn)",
+  "whFieldMoveUp": "Lên",
+  "whFieldMoveDown": "Xuống",
+  "whTemplateSaved": "Đã lưu mẫu",
+  "whTemplateUnsaved": "Có thay đổi chưa lưu"
+}

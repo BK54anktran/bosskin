@@ -1,0 +1,92 @@
+{
+  "@@locale": "en",
+  "whAppTitle": "Warehouse",
+  "whNavDashboard": "Overview",
+  "whNavItems": "Items",
+  "whNavWarehouses": "Warehouses",
+  "whNavVouchers": "Vouchers",
+  "whNavStock": "Stock",
+  "whNavUsage": "Actual usage",
+  "whNavTemplates": "Voucher templates",
+  "whNavProfile": "Profile",
+  "whMenuSection": "WAREHOUSE",
+  "whComingSoon": "Under construction",
+  "whNoPermission": "You don't have permission to view this screen",
+  "whLanguage": "Language",
+  "whLoadError": "Could not load data",
+  "whRetry": "Retry",
+  "whRowsOf": "{count} rows",
+  "@whRowsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSearchItemHint": "Search items by code or name…",
+  "whScanBarcode": "Scan barcode",
+  "whNoResults": "No results",
+  "whPickerTitle": "Pick items",
+  "whPickerGroupAll": "All groups",
+  "whKindAll": "All types",
+  "whKindProduct": "Products",
+  "whKindItem": "Materials",
+  "whPickerSelected": "{count} selected",
+  "@whPickerSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPickerAdd": "Add {count} items",
+  "@whPickerAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPageOf": "Page {page} / {pages}",
+  "@whPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "whColCode": "Code",
+  "whColName": "Name",
+  "whColUnit": "Unit",
+  "whColStock": "Stock",
+  "whColGroup": "Group",
+  "whCancel": "Cancel",
+  "whTotalItems": "{count} items",
+  "@whTotalItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whDocReceipt": "Receipt",
+  "whDocIssue": "Issue",
+  "whDocTransfer": "Transfer",
+  "whDocCount": "Stock count",
+  "whDocShortReceipt": "Receipt",
+  "whDocShortIssue": "Issue",
+  "whDocShortTransfer": "Transfer",
+  "whDocShortCount": "Count",
+  "whStatusDraft": "Draft",
+  "whStatusPosted": "Posted",
+  "whStatusCancelled": "Cancelled",
+  "whAllWarehouses": "All warehouses",
+  "whFrom": "From",
+  "whTo": "To",
+  "whColDate": "Date",
+  "whColDocNo": "Voucher no.",
+  "whColStatus": "Status"
+}

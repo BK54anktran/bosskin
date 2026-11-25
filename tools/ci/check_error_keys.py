@@ -44,11 +44,16 @@ def main():
         src = fh.read()
     vi += section(src, 'const _viMessages', 'const _enMessages')
     en += section(src, 'const _enMessages')
-    for f in glob.glob(os.path.join(ROOT, 'apps/*/lib/**/*_error_messages.dart'), recursive=True):
+    # Mỗi app đăng ký thêm mã lỗi riêng: hằng `xxxErrorsVi` / `xxxErrorsEn` hoặc `hrmErrorMessagesVi` / `En` (nhiều nhóm, nhiều tệp)
+    for f in glob.glob(os.path.join(ROOT, 'apps/*/lib/**/*.dart'), recursive=True):
         with open(f, encoding='utf-8') as fh:
             src = fh.read()
-        vi += section(src, 'const hrmErrorMessagesVi', 'const hrmErrorMessagesEn')
-        en += section(src, 'const hrmErrorMessagesEn')
+        for m in re.finditer(r'const \w*(?:Errors|ErrorMessages)(Vi|En)\b[^=]*=\s*<String, String>\{|const \w*(?:Errors|ErrorMessages)(Vi|En)\s*=\s*\{', src):
+            body = src[m.end():src.index('\n};', m.end())]
+            if (m.group(1) or m.group(2)) == 'Vi':
+                vi += body
+            else:
+                en += body
     missing = sorted(k for k in keys if not has(vi, k) or not has(en, k))
     if missing:
         print('Thiếu bản dịch mã lỗi (vi/en) trong error_utils.dart:')

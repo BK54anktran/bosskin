@@ -1,0 +1,406 @@
+{
+  "@@locale": "vi",
+  "whItemsEmpty": "Chưa có hàng hoá",
+  "whItemAdd": "Thêm hàng",
+  "whItemEditTitle": "Sửa hàng",
+  "whItemNewTitle": "Thêm hàng",
+  "whFieldCode": "Mã nội bộ",
+  "whFieldName": "Tên",
+  "whFieldUnit": "Đơn vị",
+  "whFieldGroup": "Nhóm hàng",
+  "whFieldKind": "Loại",
+  "whFieldMinStock": "Mức tồn tối thiểu",
+  "whFieldPurchasePrice": "Giá nhập mặc định",
+  "whFieldDescription": "Mô tả ngắn",
+  "whFieldNote": "Ghi chú",
+  "whFieldQuantity": "Số lượng",
+  "whItemOtherCodes": "Mã khác",
+  "whCodeAdd": "Thêm mã",
+  "whCodeSupplier": "Mã nhà cung cấp",
+  "whCodeBarcode": "Mã vạch",
+  "whFieldSupplierName": "Nhà cung cấp",
+  "whItemBom": "Định mức vật tư (cho 1 sản phẩm)",
+  "whBomAdd": "Thêm vật tư vào định mức",
+  "whItemHasBom": "Có định mức",
+  "whItemNoBom": "Không định mức",
+  "whShowInactive": "Hiện cả hàng ngừng dùng",
+  "whInactiveLabel": "Ngừng dùng",
+  "whActivate": "Dùng lại",
+  "whDeactivate": "Ngừng dùng",
+  "whSaved": "Đã lưu",
+  "whRequiredFields": "Cần nhập mã, tên và đơn vị",
+  "whColMinStock": "Tồn tối thiểu",
+  "whAppTitle": "Kho",
+  "whNavDashboard": "Tổng quan",
+  "whNavItems": "Hàng hoá",
+  "whNavWarehouses": "Kho",
+  "whNavVouchers": "Phiếu",
+  "whNavStock": "Tồn kho",
+  "whNavUsage": "Mức dùng thực tế",
+  "whNavTemplates": "Mẫu phiếu",
+  "whNavProfile": "Cá nhân",
+  "whMenuSection": "KHO",
+  "whComingSoon": "Đang xây dựng",
+  "whNoPermission": "Bạn không có quyền xem màn hình này",
+  "whLanguage": "Ngôn ngữ",
+  "whLoadError": "Không tải được dữ liệu",
+  "whRetry": "Thử lại",
+  "whRowsOf": "{count} dòng",
+  "@whRowsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSearchItemHint": "Tìm hàng theo mã hoặc tên…",
+  "whScanBarcode": "Quét mã vạch",
+  "whNoResults": "Không có kết quả",
+  "whPickerTitle": "Chọn hàng",
+  "whPickerGroupAll": "Tất cả nhóm",
+  "whKindAll": "Tất cả loại",
+  "whKindProduct": "Sản phẩm",
+  "whKindItem": "Vật tư",
+  "whPickerSelected": "Đã chọn {count} hàng",
+  "@whPickerSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPickerAdd": "Thêm {count} hàng",
+  "@whPickerAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPageOf": "Trang {page} / {pages}",
+  "@whPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "whColCode": "Mã",
+  "whColName": "Tên",
+  "whColUnit": "Đơn vị",
+  "whColStock": "Tồn kho",
+  "whColGroup": "Nhóm",
+  "whCancel": "Huỷ",
+  "whTotalItems": "{count} hàng",
+  "@whTotalItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whDocReceipt": "Phiếu nhập",
+  "whDocIssue": "Phiếu xuất",
+  "whDocTransfer": "Phiếu chuyển kho",
+  "whDocCount": "Phiếu tồn",
+  "whDocShortReceipt": "Nhập",
+  "whDocShortIssue": "Xuất",
+  "whDocShortTransfer": "Chuyển",
+  "whDocShortCount": "Tồn",
+  "whStatusDraft": "Nháp",
+  "whStatusPosted": "Đã ghi sổ",
+  "whStatusCancelled": "Đã huỷ",
+  "whAllWarehouses": "Tất cả kho",
+  "whFrom": "Từ ngày",
+  "whTo": "Đến ngày",
+  "whColDate": "Ngày",
+  "whColDocNo": "Số phiếu",
+  "whColStatus": "Tình trạng",
+  "whStockEmpty": "Chưa có tồn kho",
+  "whGroupByItem": "Gộp theo hàng",
+  "whColumns": "Cột",
+  "whColAvgCost": "Giá vốn",
+  "whColValue": "Trị giá",
+  "whColQuantity": "Số lượng",
+  "whColWarehouse": "Kho",
+  "whColKind": "Loại hàng",
+  "whColMinStatus": "Mức tối thiểu",
+  "whStatusOk": "Bình thường",
+  "whStatusBelowMin": "Dưới mức",
+  "whStatusNegative": "Đang âm",
+  "whFilterAll": "Tất cả",
+  "whFilterBelowMin": "Dưới mức tối thiểu",
+  "whFilterNegative": "Đang âm",
+  "whOpenLedger": "Xem thẻ kho",
+  "whLedgerTitle": "Thẻ kho",
+  "whLedgerOpening": "Tồn đầu kỳ",
+  "whLedgerClosing": "Tồn cuối kỳ",
+  "whColDescription": "Diễn giải",
+  "whColIn": "Nhập",
+  "whColOut": "Xuất",
+  "whColBalance": "Tồn sau",
+  "whColUnitPrice": "Đơn giá",
+  "whColPostedBy": "Người ghi sổ",
+  "whForProduct": "xuất cho {product}",
+  "@whForProduct": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "whPickItemFirst": "Chọn một hàng để xem thẻ kho",
+  "whUsageTitle": "Mức dùng thực tế",
+  "whGroupDay": "Ngày",
+  "whGroupWeek": "Tuần",
+  "whGroupMonth": "Tháng",
+  "whGroupQuarter": "Quý",
+  "whGroupYear": "Năm",
+  "whGroupBy": "Nhóm theo",
+  "whColCountOpening": "Đếm đầu kỳ",
+  "whColReceived": "Nhập thêm",
+  "whColCountClosing": "Đếm cuối kỳ",
+  "whColActualUsage": "Dùng thực tế",
+  "whColRecorded": "Đã ghi nhận",
+  "whColUnrecorded": "Chưa ghi nhận",
+  "whColWarning": "Cảnh báo",
+  "whWarnNegative": "Tồn tăng, không có phiếu nhập",
+  "whWarnUnrecorded": "Chưa ghi nhận lớn",
+  "whWarnNoCount": "Chưa đủ số đếm",
+  "whOnlyWarnings": "Chỉ cảnh báo",
+  "whUsageEmpty": "Chưa có số đếm trong kỳ",
+  "whDashItems": "Mặt hàng",
+  "whDashWarehouses": "Kho",
+  "whDashDrafts": "Phiếu nháp chờ ghi sổ",
+  "whDashBelowMin": "Dưới mức tối thiểu",
+  "whDashNegative": "Đang âm",
+  "whDashNothing": "Không có",
+  "whTemplateAdd": "Thêm mẫu",
+  "whTemplateNewTitle": "Thêm mẫu phiếu",
+  "whTemplatesEmpty": "Chưa có mẫu phiếu",
+  "whTemplateName": "Tên mẫu",
+  "whTemplateDescription": "Mô tả",
+  "whTemplateDocType": "Loại phiếu",
+  "whTemplateItems": "Hàng",
+  "whTemplateFields": "Trường",
+  "whTemplateInfo": "Thông tin",
+  "whTemplateItemCount": "{n} hàng",
+  "@whTemplateItemCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whTemplateFieldCount": "{n} trường",
+  "@whTemplateFieldCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whTemplateActive": "Đang dùng",
+  "whTemplateClone": "Nhân bản",
+  "whTemplateDelete": "Xoá mẫu",
+  "whTemplateDeleteConfirm": "Xoá mẫu phiếu này? Phiếu đã lập từ mẫu vẫn giữ nguyên.",
+  "whTemplateItemsEmpty": "Mẫu chưa có hàng nào",
+  "whTemplateAddItems": "Thêm hàng",
+  "whTemplateRemoveItems": "Bỏ khỏi mẫu",
+  "whTemplateItemsAdded": "Đã thêm {n} hàng",
+  "@whTemplateItemsAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "whFieldAdd": "Thêm trường",
+  "whFieldEdit": "Sửa trường",
+  "whFieldsEmpty": "Chưa có trường tuỳ chọn",
+  "whFieldScope": "Vị trí",
+  "whFieldScopeHeader": "Đầu phiếu",
+  "whFieldScopeLine": "Dòng hàng",
+  "whFieldKey": "Mã trường",
+  "whFieldLabel": "Nhãn (tiếng Việt)",
+  "whFieldLabelEn": "Nhãn (tiếng Anh)",
+  "whFieldType": "Kiểu dữ liệu",
+  "whFieldTypeText": "Văn bản",
+  "whFieldTypeNumber": "Số",
+  "whFieldTypeDate": "Ngày",
+  "whFieldTypeSelect": "Lựa chọn",
+  "whFieldTypeBoolean": "Có / không",
+  "whFieldRequired": "Bắt buộc",
+  "whFieldShowInPrint": "In ra phiếu",
+  "whFieldFilter": "Cho lọc",
+  "whFieldOptions": "Các lựa chọn (mỗi dòng: giá trị|nhãn)",
+  "whFieldMoveUp": "Lên",
+  "whFieldMoveDown": "Xuống",
+  "whTemplateSaved": "Đã lưu mẫu",
+  "whTemplateUnsaved": "Có thay đổi chưa lưu",
+  "whVouchersEmpty": "Chưa có phiếu",
+  "whVoucherNew": "Lập phiếu",
+  "whVoucherNewTitle": "Lập phiếu mới",
+  "whVoucherType": "Loại phiếu",
+  "whVoucherWarehouse": "Kho",
+  "whVoucherFromWarehouse": "Kho đi",
+  "whVoucherToWarehouse": "Kho nhận",
+  "whVoucherDate": "Ngày phiếu",
+  "whVoucherCounterparty": "Đối tác / người nhận",
+  "whVoucherReason": "Lý do",
+  "whVoucherTemplate": "Mẫu phiếu",
+  "whNoTemplate": "Không dùng mẫu",
+  "whVoucherCreate": "Tạo phiếu",
+  "whAllTypesFilter": "Mọi loại phiếu",
+  "whAllStatuses": "Mọi trạng thái",
+  "whColLines": "Số dòng",
+  "whColCounterparty": "Đối tác / lý do",
+  "whPost": "Ghi sổ",
+  "whCancelVoucher": "Huỷ phiếu",
+  "whDeleteVoucher": "Xoá nháp",
+  "whPrint": "In phiếu",
+  "whConfirmPost": "Ghi sổ phiếu này? Sau khi ghi sổ không sửa được.",
+  "whConfirmCancel": "Huỷ phiếu này? Hệ thống tạo phiếu đảo để trả lại tồn.",
+  "whConfirmDelete": "Xoá phiếu nháp này?",
+  "whPostedOk": "Đã ghi sổ",
+  "whCancelledOk": "Đã huỷ phiếu",
+  "whSummaryLines": "{count} dòng",
+  "@whSummaryLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSummaryTotal": "Tổng số lượng {total}",
+  "@whSummaryTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "whSummaryNegative": "{count} hàng sẽ âm tồn",
+  "@whSummaryNegative": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whSummaryUncounted": "{count} chưa nhập",
+  "@whSummaryUncounted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whOnlyUncounted": "Chỉ chưa nhập",
+  "whPickFromList": "Chọn từ danh sách",
+  "whPasteExcel": "Dán / Nhập từ Excel",
+  "whPasteTitle": "Dán dòng hàng",
+  "whPasteHint": "Mỗi dòng: mã hàng, số lượng, đơn giá (nếu là phiếu nhập), cách nhau bằng Tab hoặc dấu phẩy",
+  "whPastePreview": "Xem trước",
+  "whPasteApply": "Thêm {count} dòng",
+  "@whPasteApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteOk": "{count} hợp lệ",
+  "@whPasteOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteNotFound": "{count} không thấy mã",
+  "@whPasteNotFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteAmbiguous": "{count} trùng nghĩa",
+  "@whPasteAmbiguous": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whPasteStatusOk": "Khớp",
+  "whPasteStatusNotFound": "Không thấy mã",
+  "whPasteStatusAmbiguous": "Chọn một",
+  "whPasteStatusInvalid": "Không hợp lệ",
+  "whColNote": "Ghi chú",
+  "whColBookQty": "Tồn sổ sách",
+  "whColCountedQty": "Số đếm",
+  "whVoucherReversalOf": "Phiếu đảo của #{id}",
+  "@whVoucherReversalOf": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "whHeaderFields": "Thông tin thêm",
+  "whLinesAdded": "Đã thêm {added}, cộng dồn {merged}",
+  "@whLinesAdded": {
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "merged": {
+        "type": "String"
+      }
+    }
+  },
+  "whVoucherFromTemplate": "Từ mẫu: {name}",
+  "@whVoucherFromTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whWillBeNegative": "Sẽ âm tồn",
+  "whAddLineHint": "Gõ mã hoặc tên rồi chọn, hoặc quét mã vạch",
+  "whLineDeleteTitle": "Xoá dòng",
+  "whBackToList": "Danh sách phiếu",
+  "whPrintFailed": "Chưa in được phiếu",
+  "whWarehousesEmpty": "Chưa có kho",
+  "whWarehouseAdd": "Thêm kho",
+  "whWarehouseNewTitle": "Thêm kho",
+  "whWarehouseEditTitle": "Sửa kho",
+  "whFieldAddress": "Địa chỉ",
+  "whFieldWarehouseType": "Loại kho",
+  "whNoType": "Không phân loại",
+  "whAllTypes": "Mọi loại kho",
+  "whTypesManage": "Loại kho",
+  "whTypeAdd": "Thêm loại kho",
+  "whTypeCode": "Mã loại",
+  "whTypeName": "Tên loại",
+  "whMembers": "Người được gán",
+  "whMembersTitle": "Người được gán vào kho",
+  "whMemberCount": "{count} người",
+  "@whMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whColAddress": "Địa chỉ",
+  "whColType": "Loại kho",
+  "whClose": "Đóng",
+  "whUserSearch": "Tìm tài khoản"
+}

@@ -22,6 +22,7 @@
 
   <modules>
     <module>core</module>
+    <module>warehouse-contract</module>
     <module>hrm</module>
     <module>warehouse</module>
     <module>app</module>

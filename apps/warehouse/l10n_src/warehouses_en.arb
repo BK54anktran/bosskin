@@ -1,0 +1,29 @@
+{
+  "@@locale": "en",
+  "whWarehousesEmpty": "No warehouses yet",
+  "whWarehouseAdd": "Add warehouse",
+  "whWarehouseNewTitle": "New warehouse",
+  "whWarehouseEditTitle": "Edit warehouse",
+  "whFieldAddress": "Address",
+  "whFieldWarehouseType": "Warehouse type",
+  "whNoType": "No type",
+  "whAllTypes": "All types",
+  "whTypesManage": "Warehouse types",
+  "whTypeAdd": "Add type",
+  "whTypeCode": "Type code",
+  "whTypeName": "Type name",
+  "whMembers": "Assigned users",
+  "whMembersTitle": "Users assigned to this warehouse",
+  "whMemberCount": "{count} users",
+  "@whMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whColAddress": "Address",
+  "whColType": "Type",
+  "whClose": "Close",
+  "whUserSearch": "Search accounts"
+}

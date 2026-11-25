@@ -1,0 +1,208 @@
+spring:
+  # API chấp nhận body thiếu trường kiểu nguyên thủy (lấy giá trị mặc định) và bỏ qua trường lạ.
+  # DTO đọc body bằng constructor rỗng + setter (nhiều DTO dùng setter để biết trường nào được gửi);
+  # tắt dò tên tham số để Jackson không chuyển sang constructor đủ tham số của Lombok.
+  jackson:
+    mapper:
+      detect-parameter-names: false
+    deserialization:
+      fail-on-null-for-primitives: false
+      fail-on-unknown-properties: false
+  application:
+    name: bosskin-warehouse
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bosskin?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:bosskin}
+    password: ${DB_PASSWORD:bosskin123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      initialization-fail-timeout: 10000   # fail sau 10s thay vì retry mãi
+      connection-timeout: 5000
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 20
+        jdbc:
+          "[batch_size]": 50
+        "[order_inserts]": true
+        "[order_updates]": true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Backend Kho CHỈ chạy migration wh_* của mình, ghi vào bảng lịch sử RIÊNG (chuỗi lõi + nhân sự thuộc backend nhân sự, chạy trước).
+    # DB đã có bảng của backend khác nên phải baseline (phiên bản 0) lần đầu; các lần sau chạy migration Kho bình thường.
+    table: flyway_schema_history_warehouse
+    baseline-on-migrate: true
+    baseline-version: 0
+    # Chỉ dev\reset-db.cmd mới mở (SPRING_FLYWAY_CLEAN_DISABLED=false); prod luôn cấm clean
+    clean-disabled: ${SPRING_FLYWAY_CLEAN_DISABLED:true}
+    validate-on-migrate: true
+    # Chọn từng commit dev → release → main (CLAUDE.md quy tắc 1c) làm V(n+1) lên trước V(n): không cho phép out-of-order thì migration đến
+    # sau thành "ignored" và lần khởi động kế tiếp báo lỗi kiểm tra. Quy tắc đi kèm: migration chỉ THÊM (không sửa bảng của migration chưa lên cùng nhánh).
+    out-of-order: true
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+server:
+  port: ${PORT:8081}
+  # Sau proxy / cân bằng tải: none (mặc định) | native (Tomcat đọc X-Forwarded-* từ proxy nội bộ) | framework. Prod đặt native, xem application-prod.yml
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  error:
+    # Lỗi nghiệp vụ trả mã lỗi qua ApiExceptionHandler; trang lỗi mặc định không lộ chi tiết
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+  tomcat:
+    connection-timeout: 120000   # 2 phút cho import file lớn
+
+app:
+  # Tự xoá dữ liệu theo thời hạn lưu (RetentionService). Xoá cứng, không hoàn tác: MẶC ĐỊNH TẮT; bật thì mặc định chạy thử (chỉ báo danh sách).
+  retention:
+    enabled: ${RETENTION_ENABLED:false}
+    dry-run: ${RETENTION_DRY_RUN:true}
+    trial-grace-days: ${RETENTION_TRIAL_GRACE_DAYS:90}            # công ty dùng thử hết hạn quá số ngày này thì xoá
+    deactivated-months: ${RETENTION_DEACTIVATED_MONTHS:6}         # công ty bị vô hiệu hoá quá số tháng này thì xoá
+    trial-request-months: ${RETENTION_TRIAL_REQUEST_MONTHS:6}     # yêu cầu dùng thử không thành khách quá số tháng này thì xoá
+    max-companies-per-run: ${RETENTION_MAX_COMPANIES_PER_RUN:3}
+    protect-codes: ${RETENTION_PROTECT_CODES:}                    # mã công ty không bao giờ bị xoá, cách nhau dấu phẩy (vd TEST,ANPHAT)
+    cron: ${RETENTION_CRON:0 40 3 * * *}
+  trial-request:
+    max-per-ip-hour: ${TRIAL_MAX_PER_IP_HOUR:5}   # form dùng thử ở trang giới thiệu (V12)
+    terms-version: ${TRIAL_TERMS_VERSION:0.1}     # phiên bản Điều khoản dịch vụ, lưu cùng lúc khách đồng ý khi kích hoạt dùng thử (V72)
+    policy-version: ${TRIAL_POLICY_VERSION:0.2}   # phiên bản chính sách bảo vệ dữ liệu, lưu cùng lúc người gửi form đồng ý (V71)
+    store: ${TRIAL_REQUEST_STORE:jpa}             # nơi lưu: jpa (MySQL, mặc định) | supabase (cần thêm SUPABASE_URL + SUPABASE_SECRET_KEY)
+  # V57: đăng ký dùng thử tự động (email xác nhận → khách tự đặt mật khẩu → công ty dùng thử 30 ngày). Cần SMTP (xem SmtpMailService).
+  trial:
+    auto-signup: ${TRIAL_AUTO_SIGNUP:false}
+    activate-url: ${TRIAL_ACTIVATE_URL:https://bosskin.io.vn/kich-hoat.html}
+    app-url: ${TRIAL_APP_URL:https://app.bosskin.io.vn/login}
+    max-per-day: ${TRIAL_MAX_PER_DAY:100}                            # trần số đăng ký tự động mỗi 24 giờ; quá thì chỉ lưu yêu cầu để xử lý tay
+    contact-phone: ${TRIAL_CONTACT_PHONE:0865 854 002}
+    contact-email: ${TRIAL_CONTACT_EMAIL:bosskinhrm@gmail.com}      # email liên hệ trong thông báo nhắc lịch dùng thử
+    # Nhắc lịch dùng thử (mốc 20 / 10 / 3 / 1 ngày): chạy 10:00 giờ VN; reminder-cron để đổi giờ khi thử, reminder-catchup=false tắt chạy bù lúc khởi động
+    reminder-cron: ${TRIAL_REMINDER_CRON:0 0 10 * * *}
+    reminder-catchup: ${TRIAL_REMINDER_CATCHUP:true}
+  active:
+    # Nhắc công ty đang sử dụng còn 3 ngày đến hạn (active_until): 10:05 giờ VN
+    reminder-cron: ${ACTIVE_REMINDER_CRON:0 5 10 * * *}
+  mail:
+    from: ${SMTP_FROM:}
+  # Kênh thông báo cho quản trị viên (khung dùng chung: email, Discord, sau này kênh khác). Xem NotifyService.
+  notify:
+    default-channels: ${NOTIFY_DEFAULT_CHANNELS:email,discord}    # kênh mặc định cho mọi chủ đề; kênh chưa cấu hình tự bị bỏ qua
+    # Ghi đè theo chủ đề: NOTIFY_ROUTES_TRIAL_REQUEST=discord  (hoặc email,discord)
+    admin-url: ${NOTIFY_ADMIN_URL:https://app.bosskin.io.vn/admin}
+    email:
+      to: ${NOTIFY_EMAIL_TO:}                                       # danh sách email nhận, cách nhau bằng dấu phẩy; cần SMTP
+    discord:
+      webhook-url: ${NOTIFY_DISCORD_WEBHOOK_URL:}                   # BÍ MẬT — chỉ để ở biến môi trường, không commit
+      webhooks:                                                     # webhook RIÊNG theo chủ đề (kênh Discord khác); trống = dùng webhook mặc định ở trên
+        trial-expiring: ${NOTIFY_DISCORD_WEBHOOK_TRIAL_EXPIRING:}   # nhắc lịch dùng thử cho đội
+        billing-due: ${NOTIFY_DISCORD_WEBHOOK_BILLING_DUE:}         # nhắc thu tiền / gói sắp hết kỳ cho đội
+        # Hai kênh cảnh báo vận hành (cùng một biến cho nhiều chủ đề): "Lỗi hệ thống" và "Lỗi vận hành"
+        system-error: ${NOTIFY_DISCORD_WEBHOOK_SYSTEM:}
+        job-failed: ${NOTIFY_DISCORD_WEBHOOK_SYSTEM:}
+        ops-health: ${NOTIFY_DISCORD_WEBHOOK_OPS:}
+        timeclock-offline: ${NOTIFY_DISCORD_WEBHOOK_OPS:}
+    routes:
+      trial-expiring: ${NOTIFY_ROUTES_TRIAL_EXPIRING:discord}       # chỉ Discord (không gửi email cho đội)
+      billing-due: ${NOTIFY_ROUTES_BILLING_DUE:discord}
+      system-error: ${NOTIFY_ROUTES_SYSTEM_ERROR:discord}
+      job-failed: ${NOTIFY_ROUTES_JOB_FAILED:discord}
+      ops-health: ${NOTIFY_ROUTES_OPS_HEALTH:discord}
+      timeclock-offline: ${NOTIFY_ROUTES_TIMECLOCK_OFFLINE:discord}
+  # Đề nghị thanh toán (system admin, V78): thông tin in trên phiếu + giờ nhắc thu tiền
+  billing:
+    issuer-name: ${BILLING_ISSUER_NAME:BossKin}
+    issuer-tax-code: ${BILLING_ISSUER_TAX_CODE:}                    # trống = không in
+    issuer-address: ${BILLING_ISSUER_ADDRESS:}                      # trống = không in
+    website: ${BILLING_WEBSITE:bosskin.io.vn}
+    payment-info: ${BILLING_PAYMENT_INFO:}                          # chủ tài khoản / số tài khoản / ngân hàng; nhiều dòng; trống = không in mục "Thông tin thanh toán"
+    reminder-cron: ${BILLING_REMINDER_CRON:0 5 10-20 * * *}         # mỗi giờ từ 10h đến 20h giờ VN (mỗi mốc chỉ nhắc một lần nhờ job_run_claims)
+  alerts:
+    enabled: ${ALERTS_ENABLED:true}                                  # tắt hết cảnh báo vận hành (lỗi 500, việc nền, sức khoẻ, máy chấm công)
+    env-label: ${ALERT_ENV_LABEL:dev}                                # nhãn đầu tiêu đề tin: prod / dev
+    watchdog-enabled: ${ALERT_WATCHDOG_ENABLED:true}                 # việc nền 60 giây kiểm sức khoẻ DB / ổ đĩa + máy chấm công
+  # Nơi lưu yêu cầu dùng thử: jpa (MySQL của BossKin, mặc định) | supabase (chỉ khi đặt TRIAL_REQUEST_STORE=supabase VÀ có cả hai biến dưới).
+  # Khoá bí mật (sb_secret_… hoặc service_role) chỉ để ở biến môi trường, không commit.
+  supabase:
+    url: ${SUPABASE_URL:}
+    secret-key: ${SUPABASE_SECRET_KEY:}
+  security:
+    # Bước C: system admin luôn phải dùng 2FA (TOTP). Chỉ tắt cho test tự động.
+    require-sysadmin-2fa: ${REQUIRE_SYSADMIN_2FA:true}
+
+  # System admin đầu tiên, chỉ dùng khi DB chưa có system admin nào (xem SystemAdminBootstrap)
+  bootstrap:
+    sysadmin-email: ${BOOTSTRAP_SYSADMIN_EMAIL:}
+    sysadmin-password: ${BOOTSTRAP_SYSADMIN_PASSWORD:}
+    add-sysadmin-email: ${BOOTSTRAP_ADD_SYSADMIN_EMAIL:}        # thêm 1 system admin lúc khởi động nếu email chưa có
+    add-sysadmin-password: ${BOOTSTRAP_ADD_SYSADMIN_PASSWORD:}
+
+  jwt:
+    # Bắt buộc đặt JWT_SECRET (>= 32 ký tự, ngẫu nhiên). Không có giá trị mặc định.
+    # Tạo nhanh: openssl rand -base64 48
+    secret: ${JWT_SECRET:}
+    expiration: ${JWT_EXPIRATION_MS:1800000}  # 30 phút (access token); FE tự refresh
+    refresh-expiration: 604800000  # 7 days
+
+  s3:
+    access-key: ${AWS_ACCESS_KEY:}
+    secret-key: ${AWS_SECRET_KEY:}
+    region: ${AWS_REGION:ap-southeast-1}
+    bucket: ${AWS_S3_BUCKET:}
+    endpoint: ${AWS_S3_ENDPOINT:}   # để trống nếu dùng AWS thật, điền nếu dùng MinIO
+
+  # Bước N: tài liệu nhân sự (file riêng tư, chỉ cấp link ký tạm). storage: s3 | local; trống = s3 khi có bucket.
+  documents:
+    storage: ${DOCUMENTS_STORAGE:}
+    local-dir: ${DOCUMENTS_LOCAL_DIR:${user.home}/.bosskin/documents}
+    link-ttl-seconds: ${DOCUMENTS_LINK_TTL_SECONDS:300}
+
+  cors:
+    # Origin được gọi API từ trình duyệt (bản web). Prod: đặt CORS_ALLOWED_ORIGINS=https://app.ten-mien.vn
+    # Hỗ trợ pattern, vd http://localhost:* cho flutter run -d chrome (cổng ngẫu nhiên)
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+
+  firebase:
+    # Khoá service account KHÔNG nằm trong git. Chọn một trong hai:
+    #  - FIREBASE_SERVICE_ACCOUNT_JSON: nội dung JSON (hoặc base64 của JSON)
+    #  - FIREBASE_SERVICE_ACCOUNT_PATH: đường dẫn file trên máy chủ
+    service-account-json: ${FIREBASE_SERVICE_ACCOUNT_JSON:}
+    service-account-path: ${FIREBASE_SERVICE_ACCOUNT_PATH:}
+
+# Bước 2 — health check cho EB / load balancer: GET /actuator/health → {"status":"UP"} (kèm kiểm DB).
+# Chỉ mở health; chi tiết thành phần không lộ ra ngoài. Các endpoint actuator khác không mở.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true          # /actuator/health/liveness, /actuator/health/readiness
+  health:
+    # S3/mail… không ảnh hưởng việc nhận request; chỉ DB và ổ đĩa quyết định UP/DOWN
+    diskspace:
+      enabled: true
+
+logging:
+  # Mỗi dòng log kèm mã request [rid] (RequestIdFilter)
+  pattern:
+    level: "%5p [%X{rid:-}]"
+  level:
+    com.bosskin: ${LOG_LEVEL_APP:DEBUG}
+    org.springframework.security: INFO

@@ -12,6 +12,13 @@ class AppTheme {
 
   static const Color primary = Color(0xFF2563EB);
   static const Color primaryDark = Color(0xFF1D4ED8);
+
+  /// Màu chính CỦA APP đang chạy (nút chính, ô đang focus, mục đang chọn…). Mặc định là [primary] (xanh dương, app Nhân sự);
+  /// app khác đặt màu riêng bằng [setBrandColor] trước `runApp` (Kho: xanh lá). Màn hình của app khác đọc [accent],
+  /// không đọc [primary] (hằng số, dùng được trong `const`).
+  static Color _brand = primary;
+  static Color get accent => _brand;
+  static void setBrandColor(Color color) => _brand = color;
   static const Color secondary = Color(0xFF10B981);
   static const Color success = Color(0xFF10B981);
   static const Color error = Color(0xFFEF4444);
@@ -77,11 +84,11 @@ class AppTheme {
     final textC = isDarkTheme ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
     final borderC = isDarkTheme ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
     final scheme = ColorScheme.fromSeed(
-      seedColor: primary,
+      seedColor: _brand,
       brightness: brightness,
       surface: isDarkTheme ? cardC : surfaceC,
       error: error,
-    );
+    ).copyWith(primary: _brand, onPrimary: Colors.white);
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -124,7 +131,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: _buttonStyle(
                 height: controlHeight, fontSize: 14, iconSize: 18, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8))
-            .merge(ElevatedButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.white)),
+            .merge(ElevatedButton.styleFrom(backgroundColor: _brand, foregroundColor: Colors.white)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: _buttonStyle(
@@ -154,7 +161,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: primary, width: 2),
+          borderSide: BorderSide(color: _brand, width: 2),
         ),
         // Chiều cao ô = padding dọc × 2 + dòng chữ (14) ≈ 40; `constraints.minHeight` không ép được ô isDense nên chỉnh bằng padding.
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11.5),
@@ -178,7 +185,7 @@ class AppTheme {
       // nên ô nhập thấp hơn ô chọn cùng hàng; nâng chiều cao dòng để hai loại ô bằng nhau.
       textTheme: base.textTheme.copyWith(bodyLarge: base.textTheme.bodyLarge?.copyWith(height: 1.7)),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: s(h, pad).merge(ElevatedButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.white)),
+        style: s(h, pad).merge(ElevatedButton.styleFrom(backgroundColor: _brand, foregroundColor: Colors.white)),
       ),
       filledButtonTheme: FilledButtonThemeData(style: s(h, pad)),
       outlinedButtonTheme: OutlinedButtonThemeData(style: s(h, pad)),
