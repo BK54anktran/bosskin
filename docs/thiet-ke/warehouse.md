@@ -363,7 +363,7 @@ Loại `wh_stock_report` (chỉ xuất, qua khung Excel chung `/api/v1/excel/exp
 - `CostAndAdjustmentTest` — giá vốn tạm + tất toán, huỷ phiếu xuất đã tất toán, chuyển kho tất toán, điều chỉnh chênh lệch tồn, báo cáo Nhập–Xuất–Tồn.
 - `WarehouseMessagesTest` — chuỗi riêng của module nạp được (không trả lại chính khoá).
 
-Chạy: `cd backend && mvn -o -pl warehouse -am test` (cần Docker; phiên cloud: `dockerd &` rồi dùng được, image `mysql:8.0`). Chạy trên MySQL trống cũng là phép thử cài mới: toàn bộ chuỗi V1–V111 áp dụng sạch. Chưa có test tích hợp cho phạm vi kho với tài khoản không phải admin (đã có `smoke_scope.py`).
+Chạy: `cd backend && mvn -o -pl warehouse -am test` (cần Docker; phiên cloud: `dockerd &` rồi dùng được, image `mysql:8.0`). Chạy trên MySQL trống cũng là phép thử cài mới: toàn bộ chuỗi V1–V111 áp dụng sạch. `WarehouseScopeTest` — phạm vi kho + ẩn giá vốn với tài khoản không phải admin (tồn, thẻ kho, phiếu, báo cáo, điều chỉnh; người chưa gán kho không thấy gì). Cùng nội dung với `smoke_scope.py`.
 
 ## 22. Mẫu phiếu in và sổ kho theo chế độ kế toán — kết quả tra cứu (25/11/2026, CHƯA kiểm chứng văn bản gốc)
 
