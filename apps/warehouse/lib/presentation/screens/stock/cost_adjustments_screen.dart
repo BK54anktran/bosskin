@@ -97,7 +97,7 @@ class _CostAdjustmentsScreenState extends State<CostAdjustmentsScreen> {
               const SizedBox(height: 4),
               Text(r.text('kind') == 'REVERSAL'
                   ? '${r.text('issueDocNo')} · ${s.whCostAdjustReversal}'
-                  : '${r.text('issueDocNo')} → ${r.text('receiptDocNo')} · ${whQty(r.dbl('quantity'), locale)} × (${whMoney(r.dbl('provisionalCost'), locale)} → ${whMoney(r.dbl('actualCost'), locale)})', style: const TextStyle(fontSize: 12)),
+                  : '${r.text('issueDocNo')} → ${r.text('receiptDocNo')} · ${whQty(r.dbl('quantity'), locale)} x (${whMoney(r.dbl('provisionalCost'), locale)} → ${whMoney(r.dbl('actualCost'), locale)})', style: const TextStyle(fontSize: 12)),
             ]),
           ),
         ),
