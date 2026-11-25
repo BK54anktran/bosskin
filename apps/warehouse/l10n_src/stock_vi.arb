@@ -70,5 +70,13 @@
   "whColOutValue": "Giá trị xuất",
   "whColClosingValue": "Giá trị cuối",
   "whReportTotals": "Tổng cộng",
-  "whProvisionalCost": "Giá tạm"
+  "whProvisionalCost": "Giá tạm",
+  "whNavCostAdjust": "Điều chỉnh giá vốn",
+  "whCostAdjustEmpty": "Chưa có điều chỉnh giá vốn",
+  "whColIssueDoc": "Phiếu xuất",
+  "whColReceiptDoc": "Phiếu nhập bù",
+  "whColProvCost": "Giá tạm",
+  "whColActualCost": "Giá thật",
+  "whColDelta": "Chênh lệch",
+  "whCostAdjustReversal": "Đảo do huỷ phiếu xuất"
 }

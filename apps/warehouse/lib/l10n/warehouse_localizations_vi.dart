@@ -456,6 +456,30 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whProvisionalCost => 'Giá tạm';
 
   @override
+  String get whNavCostAdjust => 'Điều chỉnh giá vốn';
+
+  @override
+  String get whCostAdjustEmpty => 'Chưa có điều chỉnh giá vốn';
+
+  @override
+  String get whColIssueDoc => 'Phiếu xuất';
+
+  @override
+  String get whColReceiptDoc => 'Phiếu nhập bù';
+
+  @override
+  String get whColProvCost => 'Giá tạm';
+
+  @override
+  String get whColActualCost => 'Giá thật';
+
+  @override
+  String get whColDelta => 'Chênh lệch';
+
+  @override
+  String get whCostAdjustReversal => 'Đảo do huỷ phiếu xuất';
+
+  @override
   String get whTemplateAdd => 'Thêm mẫu';
 
   @override

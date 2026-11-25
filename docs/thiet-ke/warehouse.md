@@ -330,7 +330,8 @@ Không thêm loại phiếu: chênh lệch thừa → phiếu **nhập** nháp, 
 - **Màn "Nhập – Xuất – Tồn"** (`/report`, `screens/stock/report_screen.dart`, menu sau "Tồn kho"): chọn kỳ, kho, "Gộp theo hàng", tìm hàng; dòng tổng cộng toàn bộ kết quả lọc; cột giá trị chỉ hiện khi có `WAREHOUSE_COST_VIEW`; phân trang.
 - **Phiếu tồn đã ghi sổ** có nút "Điều chỉnh chênh lệch" (cần quyền sửa) → hộp thoại xem số đếm / tồn sổ sách / chênh lệch (hàng đã điều chỉnh hiện nhãn thay số) → "Tạo phiếu điều chỉnh" mở phiếu nháp vừa tạo để xem lại và ghi sổ.
 - **Thẻ kho:** dòng xuất có giá tạm hiện nhãn "Giá tạm" cạnh đơn giá (chỉ khi xem được giá vốn).
-- Chưa làm: màn danh sách điều chỉnh giá vốn (`cost-adjustments`) — chờ Kế toán dùng; trợ giúp người dùng cho Kho (chưa có bộ trợ giúp riêng của app Kho).
+- **Màn "Điều chỉnh giá vốn"** (`/cost-adjustments`, chỉ người có `WAREHOUSE_COST_VIEW`): danh sách điều chỉnh khi nhập bù (lọc kho, ngày), liên kết sang phiếu xuất và phiếu nhập bù, dòng đảo khi huỷ phiếu xuất đã tất toán.
+- Chưa làm: trợ giúp người dùng cho Kho (chưa có bộ trợ giúp riêng của app Kho).
 
 ## 17. Đo hiệu năng ở quy mô thiết kế (25/11/2026)
 

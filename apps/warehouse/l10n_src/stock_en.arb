@@ -70,5 +70,13 @@
   "whColOutValue": "Out value",
   "whColClosingValue": "Closing value",
   "whReportTotals": "Total",
-  "whProvisionalCost": "Provisional cost"
+  "whProvisionalCost": "Provisional cost",
+  "whNavCostAdjust": "Cost adjustments",
+  "whCostAdjustEmpty": "No cost adjustments yet",
+  "whColIssueDoc": "Issue voucher",
+  "whColReceiptDoc": "Settling receipt",
+  "whColProvCost": "Provisional cost",
+  "whColActualCost": "Actual cost",
+  "whColDelta": "Difference",
+  "whCostAdjustReversal": "Reversed by cancelled issue"
 }

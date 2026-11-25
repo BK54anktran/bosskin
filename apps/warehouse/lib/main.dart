@@ -24,6 +24,7 @@ import 'presentation/screens/dashboard/dashboard_screen.dart';
 import 'presentation/screens/items/items_screen.dart';
 import 'presentation/screens/stock/ledger_screen.dart';
 import 'presentation/screens/stock/stock_screen.dart';
+import 'presentation/screens/stock/cost_adjustments_screen.dart';
 import 'presentation/screens/stock/report_screen.dart';
 import 'presentation/screens/stock/usage_screen.dart';
 import 'presentation/screens/templates/template_editor_screen.dart';
@@ -99,6 +100,7 @@ final _router = GoRouter(
       path: WhRoutes.ledger,
       builder: (_, st) => LedgerScreen(itemId: _intParam(st.uri.queryParameters['itemId']), warehouseId: _intParam(st.uri.queryParameters['warehouseId'])),
     ),
+    GoRoute(path: WhRoutes.costAdjustments, builder: (_, __) => const CostAdjustmentsScreen()),
     GoRoute(path: WhRoutes.report, builder: (_, __) => const ReportScreen()),
     GoRoute(path: WhRoutes.usage, builder: (_, __) => const UsageScreen()),
     GoRoute(path: WhRoutes.templates, builder: (_, __) => const TemplatesScreen()),

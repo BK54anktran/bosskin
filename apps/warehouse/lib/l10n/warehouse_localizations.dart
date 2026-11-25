@@ -969,6 +969,54 @@ abstract class WarehouseLocalizations {
   /// **'Giá tạm'**
   String get whProvisionalCost;
 
+  /// No description provided for @whNavCostAdjust.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chỉnh giá vốn'**
+  String get whNavCostAdjust;
+
+  /// No description provided for @whCostAdjustEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có điều chỉnh giá vốn'**
+  String get whCostAdjustEmpty;
+
+  /// No description provided for @whColIssueDoc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu xuất'**
+  String get whColIssueDoc;
+
+  /// No description provided for @whColReceiptDoc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu nhập bù'**
+  String get whColReceiptDoc;
+
+  /// No description provided for @whColProvCost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá tạm'**
+  String get whColProvCost;
+
+  /// No description provided for @whColActualCost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá thật'**
+  String get whColActualCost;
+
+  /// No description provided for @whColDelta.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chênh lệch'**
+  String get whColDelta;
+
+  /// No description provided for @whCostAdjustReversal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo do huỷ phiếu xuất'**
+  String get whCostAdjustReversal;
+
   /// No description provided for @whTemplateAdd.
   ///
   /// In vi, this message translates to:

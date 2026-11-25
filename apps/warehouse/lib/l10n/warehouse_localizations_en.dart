@@ -456,6 +456,30 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whProvisionalCost => 'Provisional cost';
 
   @override
+  String get whNavCostAdjust => 'Cost adjustments';
+
+  @override
+  String get whCostAdjustEmpty => 'No cost adjustments yet';
+
+  @override
+  String get whColIssueDoc => 'Issue voucher';
+
+  @override
+  String get whColReceiptDoc => 'Settling receipt';
+
+  @override
+  String get whColProvCost => 'Provisional cost';
+
+  @override
+  String get whColActualCost => 'Actual cost';
+
+  @override
+  String get whColDelta => 'Difference';
+
+  @override
+  String get whCostAdjustReversal => 'Reversed by cancelled issue';
+
+  @override
   String get whTemplateAdd => 'Add template';
 
   @override
