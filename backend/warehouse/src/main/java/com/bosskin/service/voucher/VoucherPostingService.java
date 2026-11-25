@@ -270,6 +270,7 @@ public class VoucherPostingService {
         // 2) tính tuần tự
         BigDecimal[] cost = new BigDecimal[ops.size()];
         BigDecimal[] after = new BigDecimal[ops.size()];
+        BigDecimal[] avgAfter = new BigDecimal[ops.size()];
         boolean[] provisional = new boolean[ops.size()];   // dòng xuất có phần giá tạm (nguồn của chuyển kho đi theo)
         List<Object[]> settlements = new ArrayList<>();    // {chỉ số thao tác nhập, Settlement}
         for (int i = 0; i < ops.size(); i++) {
@@ -296,6 +297,7 @@ public class VoucherPostingService {
             ProvisionalCost.clamp(ls, s.quantity());
             state.put(k, s);
             after[i] = s.quantity();
+            avgAfter[i] = s.avgCost();
         }
 
         // 3) chụp vật tư của dòng xuất sản phẩm có định mức (cần giá vốn đã tính), rồi lấy id để gắn vào sổ kho
@@ -316,10 +318,10 @@ public class VoucherPostingService {
         for (int i = 0; i < ops.size(); i++) {
             Op o = ops.get(i);
             Long pid = o.partKey() == null ? null : partId.get(o.lineId() + ":" + o.itemId());
-            moves.add(new Object[]{v.getCompanyId(), o.warehouseId(), o.itemId(), v.getId(), o.lineId(), pid, o.delta(), cost[i], after[i], ts, user.getId()});
+            moves.add(new Object[]{v.getCompanyId(), o.warehouseId(), o.itemId(), v.getId(), o.lineId(), pid, o.delta(), cost[i], after[i], avgAfter[i], ts, user.getId()});
         }
-        jdbc.batchUpdate("INSERT INTO wh_stock_movements (company_id, warehouse_id, item_id, document_id, line_id, part_id, quantity_delta, unit_cost, balance_after, moved_at, created_by) "
-            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", moves);
+        jdbc.batchUpdate("INSERT INTO wh_stock_movements (company_id, warehouse_id, item_id, document_id, line_id, part_id, quantity_delta, unit_cost, balance_after, avg_cost_after, moved_at, created_by) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", moves);
         saveProvisional(v, layers, settlements);
         List<Object[]> bal = new ArrayList<>(state.size());
         for (Map.Entry<Key, StockMath.State> e : state.entrySet()) {

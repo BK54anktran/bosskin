@@ -3,6 +3,7 @@ package com.bosskin.controller.stock;
 import com.bosskin.dto.WhPage;
 import com.bosskin.dto.stock.StockDTO;
 import com.bosskin.entity.account.User;
+import com.bosskin.service.stock.StockReportService;
 import com.bosskin.service.stock.StockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,6 +20,7 @@ import java.util.List;
 public class StockController {
 
     private final StockService stock;
+    private final StockReportService reports;
 
     @GetMapping("/stock")
     public WhPage<StockDTO.Row> stock(@AuthenticationPrincipal User user, @RequestParam(required = false) Long warehouseId, @RequestParam(required = false) Long itemId,
@@ -42,6 +44,15 @@ public class StockController {
                                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                                            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
         return stock.costAdjustments(user, warehouseId, itemId, from, to, page, size);
+    }
+
+    @GetMapping("/stock/report")
+    public StockDTO.Report report(@AuthenticationPrincipal User user, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                  @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to, @RequestParam(required = false) Long warehouseId,
+                                  @RequestParam(required = false) Long itemId, @RequestParam(required = false) String keyword, @RequestParam(required = false) String kind,
+                                  @RequestParam(required = false) String group, @RequestParam(defaultValue = "warehouse") String groupBy,
+                                  @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
+        return reports.report(user, from, to, warehouseId, itemId, keyword, kind, group, groupBy, page, size);
     }
 
     @GetMapping("/stock/usage")

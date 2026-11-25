@@ -102,23 +102,8 @@ public class StockService {
         return "OK";
     }
 
-    /**
-     * Thêm điều kiện phạm vi kho vào {@code w}: kho được chọn (nếu có) phải nằm trong phạm vi, không thì chỉ lấy kho trong phạm vi.
-     * @return false nếu người dùng không thấy kho nào (kết quả rỗng)
-     */
     private boolean scope(User user, Long warehouseId, String col, StringBuilder w, MapSqlParameterSource p) {
-        Set<Long> vis = access.visibleWarehouseIds(user);
-        if (warehouseId != null) {
-            if (vis != null && !vis.contains(warehouseId)) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN, "error.warehouse.warehouse_forbidden|" + warehouseId);
-            w.append(" AND ").append(col).append(" = :scopeWh");
-            p.addValue("scopeWh", warehouseId);
-            return true;
-        }
-        if (vis == null) return true;
-        if (vis.isEmpty()) return false;
-        w.append(" AND ").append(col).append(" IN (:scopeVis)");
-        p.addValue("scopeVis", vis);
-        return true;
+        return access.scope(user, warehouseId, col, w, p);
     }
 
     // ───── Thẻ kho ─────

@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V109 – warehouse provisional cost**, 110 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V110 – warehouse movement avg cost after**, 110 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -1471,6 +1471,7 @@ Duy nhất: (movement_id)
 | `quantity_delta` | decimal(18,3) |  | ∅ |  |
 | `unit_cost` | decimal(18,4) |  | 0.0000 |  |
 | `balance_after` | decimal(18,3) |  | ∅ |  |
+| `avg_cost_after` | decimal(18,4) |  | 0.0000 |  |
 | `moved_at` | datetime(6) |  | ∅ |  |
 | `created_by` | bigint | có | ∅ |  |
 

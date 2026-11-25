@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -53,6 +55,25 @@ public class WhAccess {
         if (ids != null && !ids.contains(warehouseId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.warehouse.warehouse_forbidden|" + (warehouseCode == null ? warehouseId : warehouseCode));
         }
+    }
+
+    /**
+     * Thêm điều kiện phạm vi kho vào {@code w}: kho được chọn (nếu có) phải nằm trong phạm vi, không thì chỉ lấy kho trong phạm vi.
+     * @return false nếu người dùng không thấy kho nào (kết quả rỗng)
+     */
+    public boolean scope(User user, Long warehouseId, String col, StringBuilder w, MapSqlParameterSource p) {
+        Set<Long> vis = visibleWarehouseIds(user);
+        if (warehouseId != null) {
+            if (vis != null && !vis.contains(warehouseId)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.warehouse.warehouse_forbidden|" + warehouseId);
+            w.append(" AND ").append(col).append(" = :scopeWh");
+            p.addValue("scopeWh", warehouseId);
+            return true;
+        }
+        if (vis == null) return true;
+        if (vis.isEmpty()) return false;
+        w.append(" AND ").append(col).append(" IN (:scopeVis)");
+        p.addValue("scopeVis", vis);
+        return true;
     }
 
     public static ResponseStatusException bad(String key) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, key); }

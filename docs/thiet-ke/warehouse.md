@@ -304,3 +304,10 @@ Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố đ
 **API:** `GET /api/v1/warehouse/stock/cost-adjustments?warehouseId&itemId&from&to&page&size` (cần `WAREHOUSE_COST_VIEW`, theo phạm vi kho); thẻ kho thêm `provisionalQty` ở dòng xuất có giá tạm (chỉ khi xem được giá vốn). Giao diện chưa hiển thị (cần duyệt ảnh).
 
 **Giới hạn đã biết:** tồn âm có từ trước V109 không có lớp nên không được tất toán; nhập bù bằng kiểm kê không tất toán; chưa có màn hình hiển thị điều chỉnh.
+
+## 13. Báo cáo Nhập – Xuất – Tồn theo kỳ (25/11/2026, V110)
+
+- **Dữ liệu:** `wh_stock_movements.avg_cost_after` (giá vốn bình quân sau dòng sổ; giá trị tồn sau dòng = `balance_after × avg_cost_after`). Dòng cũ được tính lại ngay trong migration bằng CTE đệ quy phát lại sổ theo id của từng (kho, hàng) đúng quy tắc `StockMath`; đã đối chiếu 100% với `wh_stock_balances` (0 lệch).
+- **API:** `GET /api/v1/warehouse/stock/report?from&to&warehouseId&itemId&keyword&kind&group&groupBy=warehouse|item&page&size` → các dòng + `totals` (cộng toàn bộ kết quả lọc, không chỉ trang). Mỗi dòng: tồn đầu, nhập, xuất, tồn cuối (số lượng) và giá trị tương ứng — giá trị chỉ có khi có `WAREHOUSE_COST_VIEW`. Chỉ trả dòng có phát sinh hoặc có tồn đầu / cuối. Theo phạm vi kho của người xem; ngày ngược → `error.warehouse.report_range_invalid`.
+- **Quy tắc:** tồn đầu = tồn sau dòng sổ cuối trước kỳ; tồn cuối = tồn sau dòng sổ cuối tới hết kỳ; nhập / xuất tính theo dòng sổ (số lượng × đơn giá dòng). Gộp theo hàng trên mọi kho thì chuyển kho nội bộ KHÔNG tính vào nhập / xuất (kho đi và kho đến cùng trong báo cáo); người chỉ thấy một phần kho hoặc đang lọc một kho thì chuyển kho vẫn tính là nhập / xuất thật. Giá trị đầu + nhập − xuất có thể lệch giá trị cuối một khoản nhỏ do làm tròn giá bình quân và điều chỉnh giá vốn tạm (mục 12).
+- **Chưa làm:** màn hình báo cáo (cần ảnh duyệt), xuất Excel, in theo mẫu kế toán.

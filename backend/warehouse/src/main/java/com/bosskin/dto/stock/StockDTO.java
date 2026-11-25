@@ -128,4 +128,35 @@ public final class StockDTO {
         private BigDecimal deltaValue;
         private LocalDateTime createdAt;
     }
+
+    /** Một dòng báo cáo Nhập – Xuất – Tồn. Giá trị (…Value) chỉ có khi người xem có quyền xem giá vốn. */
+    @Getter @Builder
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public static class ReportRow {
+        private Long itemId;
+        private String itemCode;
+        private String itemName;
+        private String unit;
+        private Long warehouseId;
+        private String warehouseCode;
+        private BigDecimal openingQty;
+        private BigDecimal inQty;
+        private BigDecimal outQty;
+        private BigDecimal closingQty;
+        private BigDecimal openingValue;
+        private BigDecimal inValue;
+        private BigDecimal outValue;
+        private BigDecimal closingValue;
+    }
+
+    @Getter @Builder
+    public static class Report {
+        private LocalDate from;
+        private LocalDate to;
+        private String groupBy;
+        private boolean costVisible;
+        /** Cộng toàn bộ kết quả lọc (không chỉ trang hiện tại). */
+        private ReportRow totals;
+        private WhPage<ReportRow> rows;
+    }
 }
