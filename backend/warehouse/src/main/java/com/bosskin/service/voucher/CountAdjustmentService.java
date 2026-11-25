@@ -66,6 +66,8 @@ public class CountAdjustmentService {
     @Transactional
     public CountAdjustDTO.Result create(User user, Long countDocId, CountAdjustDTO.Request req) {
         access.require(user, WarehouseFeatureModule.PERM_EDIT);
+        // Khoá phiếu tồn TRƯỚC khi đọc gì khác: hai người bấm điều chỉnh cùng lúc thì người sau thấy các hàng đã điều chỉnh (không tạo phiếu đôi)
+        jdbc.queryForObject("SELECT status FROM wh_documents WHERE id = ? FOR UPDATE", String.class, countDocId);
         Voucher count = loadCount(user, countDocId);
         Set<Long> only = req == null || req.getItemIds() == null || req.getItemIds().isEmpty() ? null : new HashSet<>(req.getItemIds());
         Set<Long> done = adjustedItems(count.getId());

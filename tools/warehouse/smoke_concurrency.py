@@ -78,4 +78,54 @@ for i in pool:
     q = float(c.get(B + "/stock", warehouseId=wh["id"], itemId=i)["content"][0]["quantity"])
     assert abs(q - (1000 - used)) < 0.001, (i, q, used)
 ok("20 phiếu xuất nhiều mặt hàng (thứ tự ngẫu nhiên) ghi sổ song song: không khoá chết, tồn từng hàng đúng")
+
+# Ca 3: cùng một phiếu ghi sổ / huỷ từ nhiều luồng → đúng MỘT lần có hiệu lực, các lần khác bị từ chối rõ ràng (không 5xx, không ghi đôi)
+def once(doc_id, action):
+    cl = Client(URL)
+    try:
+        cl.post(f"{B}/documents/{doc_id}/{action}")
+        return "ok"
+    except ApiError as e:
+        return e.status
+
+
+one = c.post(B + "/documents", {"docType": "ISSUE", "warehouseId": wh["id"]})
+c.post(f"{B}/documents/{one['id']}/lines", {"lines": [{"itemId": pool[0], "quantity": 7}]})
+before = float(c.get(B + "/stock", warehouseId=wh["id"], itemId=pool[0])["content"][0]["quantity"])
+with ThreadPoolExecutor(max_workers=6) as ex:
+    res = list(ex.map(lambda _: once(one["id"], "post"), range(6)))
+assert res.count("ok") == 1 and all(r in ("ok", 400) for r in res), res
+after = float(c.get(B + "/stock", warehouseId=wh["id"], itemId=pool[0])["content"][0]["quantity"])
+assert abs(before - after - 7) < 0.001, (before, after)
+ok("ghi sổ cùng một phiếu từ 6 luồng: đúng 1 lần thành công, tồn giảm đúng 7")
+with ThreadPoolExecutor(max_workers=6) as ex:
+    res = list(ex.map(lambda _: once(one["id"], "cancel"), range(6)))
+assert res.count("ok") == 1 and all(r in ("ok", 400) for r in res), res
+back = float(c.get(B + "/stock", warehouseId=wh["id"], itemId=pool[0])["content"][0]["quantity"])
+assert abs(back - before) < 0.001, (back, before)
+ok("huỷ cùng một phiếu từ 6 luồng: đúng 1 phiếu đảo, tồn trở lại như trước")
+
+# Ca 4: nhiều người cùng bấm "điều chỉnh chênh lệch" trên một phiếu tồn → mỗi hàng chỉ được điều chỉnh MỘT lần
+cnt = c.post(B + "/documents", {"docType": "COUNT", "warehouseId": wh["id"]})
+c.post(f"{B}/documents/{cnt['id']}/lines", {"lines": [{"itemId": pool[1], "quantity": 990}, {"itemId": pool[2], "quantity": 1100}]})
+c.post(f"{B}/documents/{cnt['id']}/post")
+
+
+def adjust(_):
+    cl = Client(URL)
+    try:
+        r = cl.post(f"{B}/documents/{cnt['id']}/adjust", {})
+        return (r["receipt"] is not None) + (r["issue"] is not None)
+    except ApiError as e:
+        return f"{e.status}"
+
+
+pv = c.get(f"{B}/documents/{cnt['id']}/adjust-preview")["lines"]
+expected = len({1 if float(l["variance"]) > 0 else -1 for l in pv if float(l["variance"]) != 0})   # một phiếu nhập và / hoặc một phiếu xuất
+with ThreadPoolExecutor(max_workers=5) as ex:
+    made = list(ex.map(adjust, range(5)))
+assert all(isinstance(m, int) for m in made) and sum(made) == expected, (made, expected)
+after = c.get(f"{B}/documents/{cnt['id']}/adjust-preview")["lines"]
+assert all(l["alreadyAdjusted"] for l in after if float(l["variance"]) != 0), after
+ok(f"5 luồng cùng điều chỉnh một phiếu tồn: tạo đúng {expected} phiếu nháp, mọi hàng chênh lệch đều đã được điều chỉnh đúng một lần")
 print("XONG: ghi sổ đồng thời đúng")

@@ -63,9 +63,9 @@ public class VoucherPostingService {
     public VoucherDTO.Detail post(User user, Long id) {
         access.require(user, WarehouseFeatureModule.PERM_POST);
         Voucher v = vouchers.loadOperable(user, id);
-        lock(v.getId());
+        // Trạng thái đọc LẠI bằng truy vấn khoá (đọc bản mới nhất đã commit), không dùng entity JPA đã nạp trước khoá (bản cache cũ → hai luồng cùng ghi sổ một phiếu)
+        if (!DocStatus.DRAFT.name().equals(lock(v.getId()))) throw WhAccess.bad("error.warehouse.doc_not_draft");
         v = voucherRepo.findById(v.getId()).orElseThrow();
-        if (v.getStatus() != DocStatus.DRAFT) throw WhAccess.bad("error.warehouse.doc_not_draft");
         // Dòng chưa nhập số lượng bị bỏ khỏi phiếu
         List<Long> blanks = jdbc.queryForList("SELECT id FROM wh_document_lines WHERE document_id = ? AND quantity IS NULL", Long.class, v.getId());
         if (!blanks.isEmpty()) {
@@ -147,9 +147,8 @@ public class VoucherPostingService {
     public VoucherDTO.CancelResult cancel(User user, Long id) {
         access.require(user, WarehouseFeatureModule.PERM_POST);
         Voucher v = vouchers.loadOperable(user, id);
-        lock(v.getId());
+        if (!DocStatus.POSTED.name().equals(lock(v.getId()))) throw WhAccess.bad("error.warehouse.doc_not_posted");
         v = voucherRepo.findById(v.getId()).orElseThrow();
-        if (v.getStatus() != DocStatus.POSTED) throw WhAccess.bad("error.warehouse.doc_not_posted");
         if (v.getReversesId() != null) throw WhAccess.bad("error.warehouse.doc_reversal_locked");
         LocalDateTime now = LocalDateTime.now(clock);
         Voucher reversal = null;
@@ -232,8 +231,9 @@ public class VoucherPostingService {
         if (!adj.isEmpty()) jdbc.batchUpdate("INSERT INTO wh_cost_adjustments (company_id, warehouse_id, item_id, kind, issue_movement_id, receipt_movement_id, quantity, provisional_cost, actual_cost, delta_value) VALUES (?, ?, ?, 'SETTLE', ?, ?, ?, ?, ?, ?)", adj);
     }
 
-    private void lock(Long docId) {
-        jdbc.queryForObject("SELECT status FROM wh_documents WHERE id = ? FOR UPDATE", String.class, docId);
+    /** Khoá dòng phiếu và trả trạng thái MỚI NHẤT (đọc khoá = đọc bản đã commit cuối cùng, không phải ảnh chụp của giao dịch). */
+    private String lock(Long docId) {
+        return jdbc.queryForObject("SELECT status FROM wh_documents WHERE id = ? FOR UPDATE", String.class, docId);
     }
 
     /**
@@ -259,7 +259,7 @@ public class VoucherPostingService {
                     new MapSqlParameterSource("w", e.getKey()).addValue("ids", items.subList(i, Math.min(items.size(), i + CHUNK))),
                     rs -> { state.put(new Key(e.getKey(), rs.getLong("item_id")), new StockMath.State(rs.getBigDecimal("quantity"), rs.getBigDecimal("avg_cost"), rs.getBoolean("cost_known"))); });
                 // Lớp giá tạm còn lại (cũ → mới); dòng tồn đã khoá ở trên nên không ai đổi được trong giao dịch này
-                named.query("SELECT id, movement_id, document_id, item_id, qty_rem, unit_cost FROM wh_provisional_layers WHERE warehouse_id = :w AND item_id IN (:ids) AND qty_rem > 0 ORDER BY id",
+                named.query("SELECT id, movement_id, document_id, item_id, qty_rem, unit_cost FROM wh_provisional_layers WHERE warehouse_id = :w AND item_id IN (:ids) AND qty_rem > 0 ORDER BY id FOR UPDATE",
                     new MapSqlParameterSource("w", e.getKey()).addValue("ids", items.subList(i, Math.min(items.size(), i + CHUNK))),
                     rs -> { layers.get(new Key(e.getKey(), rs.getLong("item_id"))).add(new ProvisionalCost.Layer(rs.getLong("id"), rs.getLong("movement_id"), rs.getLong("document_id"), -1, rs.getBigDecimal("qty_rem"), rs.getBigDecimal("unit_cost"))); });
             }
