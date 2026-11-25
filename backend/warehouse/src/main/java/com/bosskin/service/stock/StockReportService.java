@@ -27,12 +27,26 @@ public class StockReportService {
     private final NamedParameterJdbcTemplate named;
     private final WhAccess access;
 
+    private static final int MAX_PAGE = 500;
+    /** Số dòng tối đa của một lần xuất Excel (cùng quy tắc với các loại chỉ xuất khác của Kho). */
+    public static final int MAX_EXPORT = 50_000;
+
     @Transactional(readOnly = true)
     public StockDTO.Report report(User user, LocalDate from, LocalDate to, Long warehouseId, Long itemId, String keyword, String kind, String group, String groupBy, int page, int size) {
+        return load(user, from, to, warehouseId, itemId, keyword, kind, group, groupBy, page, Math.min(size, MAX_PAGE));
+    }
+
+    /** Toàn bộ dòng báo cáo (tối đa {@link #MAX_EXPORT}) cho xuất Excel — cùng truy vấn, quyền và phạm vi kho với màn hình. */
+    @Transactional(readOnly = true)
+    public StockDTO.Report exportAll(User user, LocalDate from, LocalDate to, Long warehouseId, String groupBy) {
+        return load(user, from, to, warehouseId, null, null, null, null, groupBy, 0, MAX_EXPORT);
+    }
+
+    private StockDTO.Report load(User user, LocalDate from, LocalDate to, Long warehouseId, Long itemId, String keyword, String kind, String group, String groupBy, int page, int size) {
         access.requireView(user);
         if (from == null || to == null || to.isBefore(from)) throw WhAccess.bad("error.warehouse.report_range_invalid");
         boolean byItem = "item".equalsIgnoreCase(groupBy);
-        size = Math.max(1, Math.min(size, 500));
+        size = Math.max(1, size);
         page = Math.max(0, page);
         boolean cost = access.canSeeCost(user);
         MapSqlParameterSource p = new MapSqlParameterSource("c", WhAccess.companyId(user))

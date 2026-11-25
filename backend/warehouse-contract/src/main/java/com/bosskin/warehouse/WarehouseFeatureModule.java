@@ -50,7 +50,7 @@ public class WarehouseFeatureModule implements FeatureModule {
     @Override public List<String> messageBundles() { return List.of("messages-warehouse"); }
 
     /** Mỗi nhóm việc có bộ chuỗi Excel riêng để làm song song không đụng nhau: danh mục (hàng, kho), phiếu, mẫu phiếu. */
-    @Override public List<String> excelBundles() { return List.of("excel-warehouse", "excel-warehouse-voucher", "excel-warehouse-template"); }
+    @Override public List<String> excelBundles() { return List.of("excel-warehouse", "excel-warehouse-voucher", "excel-warehouse-template", "excel-warehouse-stock"); }
 
     @Override public List<String> permissionPrefixes() { return List.of("WAREHOUSE_"); }
 
@@ -69,6 +69,7 @@ public class WarehouseFeatureModule implements FeatureModule {
             new ExcelType("wh_item", PERM_VIEW, PERM_MANAGE, WH_ITEMS),
             new ExcelType("wh_warehouse", PERM_VIEW, PERM_MANAGE, WH_STOCK),
             new ExcelType("wh_template_item", PERM_VIEW, PERM_MANAGE, WH_STOCK),
-            new ExcelType("wh_voucher_line", PERM_VIEW, PERM_EDIT, WH_STOCK));
+            new ExcelType("wh_voucher_line", PERM_VIEW, PERM_EDIT, WH_STOCK),
+            new ExcelType("wh_stock_report", PERM_VIEW, PERM_EDIT, WH_STOCK));
     }
 }
