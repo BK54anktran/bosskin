@@ -57,6 +57,8 @@ public final class StockDTO {
         private LocalDateTime postedAt;
         /** Tên sản phẩm có BOM mà lần xuất này làm ra (dòng ghi ở thẻ vật tư). */
         private String forProduct;
+        /** Phần giá vốn của dòng xuất này là giá tạm (xuất vượt tồn), chưa được nhập bù: số lượng ban đầu của lớp. Chỉ khi xem được giá vốn. */
+        private BigDecimal provisionalQty;
     }
 
     @Getter @Builder
@@ -103,5 +105,27 @@ public final class StockDTO {
         private long draftCount;
         private List<OverviewStock> belowMin;
         private List<OverviewStock> negative;
+    }
+
+    /** Điều chỉnh giá vốn hàng xuất khi nhập bù (chỉ người có quyền xem giá vốn). */
+    @Getter @Builder
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public static class CostAdjustment {
+        private Long id;
+        private String kind;
+        private Long warehouseId;
+        private String warehouseCode;
+        private Long itemId;
+        private String itemCode;
+        private String itemName;
+        private Long issueDocId;
+        private String issueDocNo;
+        private Long receiptDocId;
+        private String receiptDocNo;
+        private BigDecimal quantity;
+        private BigDecimal provisionalCost;
+        private BigDecimal actualCost;
+        private BigDecimal deltaValue;
+        private LocalDateTime createdAt;
     }
 }

@@ -165,9 +165,9 @@ public class StockService {
         boolean cost = access.canSeeCost(user);
         BigDecimal[] run = {opening.add(prefix)};
         List<StockDTO.LedgerRow> raw = named.query("SELECT m.id, m.document_id, d.doc_no, d.doc_type, d.doc_date, d.counterparty, d.reason, m.warehouse_id, w.code AS wcode, m.quantity_delta, "
-            + "m.unit_cost, m.balance_after, m.created_by, u.email AS email, m.moved_at, pi.code AS product_code FROM wh_stock_movements m JOIN wh_documents d ON d.id = m.document_id "
+            + "m.unit_cost, m.balance_after, m.created_by, u.email AS email, m.moved_at, pi.code AS product_code, pv.quantity AS prov_qty FROM wh_stock_movements m JOIN wh_documents d ON d.id = m.document_id "
             + "JOIN wh_warehouses w ON w.id = m.warehouse_id LEFT JOIN users u ON u.id = m.created_by LEFT JOIN wh_document_lines pl ON pl.id = m.line_id AND m.part_id IS NOT NULL "
-            + "LEFT JOIN wh_items pi ON pi.id = pl.item_id" + rangeSql + " ORDER BY m.id LIMIT :limit OFFSET :offset", p, (rs, n) -> {
+            + "LEFT JOIN wh_items pi ON pi.id = pl.item_id LEFT JOIN wh_provisional_layers pv ON pv.movement_id = m.id" + rangeSql + " ORDER BY m.id LIMIT :limit OFFSET :offset", p, (rs, n) -> {
             BigDecimal delta = rs.getBigDecimal("quantity_delta");
             BigDecimal bal;
             if (running) { run[0] = run[0].add(delta); bal = run[0]; } else bal = rs.getBigDecimal("balance_after");
@@ -179,6 +179,7 @@ public class StockService {
             if (cost) {
                 BigDecimal uc = rs.getBigDecimal("unit_cost");
                 b.unitCost(uc).value(delta.abs().multiply(uc).setScale(2, RoundingMode.HALF_UP));
+                b.provisionalQty(rs.getBigDecimal("prov_qty"));
             }
             return b.build();
         });
@@ -201,9 +202,37 @@ public class StockService {
             String name = uid == null ? null : names.get(uid);
             out.add(name == null ? r : StockDTO.LedgerRow.builder().movementId(r.getMovementId()).docId(r.getDocId()).docNo(r.getDocNo()).docType(r.getDocType()).docDate(r.getDocDate())
                 .description(r.getDescription()).warehouseId(r.getWarehouseId()).warehouseCode(r.getWarehouseCode()).inQty(r.getInQty()).outQty(r.getOutQty()).balanceAfter(r.getBalanceAfter())
-                .unitCost(r.getUnitCost()).value(r.getValue()).createdByName(name).postedAt(r.getPostedAt()).forProduct(r.getForProduct()).build());
+                .unitCost(r.getUnitCost()).value(r.getValue()).createdByName(name).postedAt(r.getPostedAt()).forProduct(r.getForProduct()).provisionalQty(r.getProvisionalQty()).build());
         }
         return out;
+    }
+
+    // ───── Điều chỉnh giá vốn khi nhập bù ─────
+
+    /** Danh sách điều chỉnh giá vốn hàng xuất (mới nhất trước). Cần quyền xem giá vốn; theo phạm vi kho của người xem. */
+    public WhPage<StockDTO.CostAdjustment> costAdjustments(User user, Long warehouseId, Long itemId, LocalDate from, LocalDate to, int page, int size) {
+        access.requireView(user);
+        if (!access.canSeeCost(user)) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
+        size = Math.max(1, Math.min(size, 200));
+        page = Math.max(0, page);
+        MapSqlParameterSource p = new MapSqlParameterSource("c", WhAccess.companyId(user));
+        StringBuilder w = new StringBuilder(" WHERE a.company_id = :c");
+        if (!scope(user, warehouseId, "a.warehouse_id", w, p)) return WhPage.of(List.of(), page, size, 0);
+        if (itemId != null) { w.append(" AND a.item_id = :item"); p.addValue("item", itemId); }
+        if (from != null) { w.append(" AND a.created_at >= :from"); p.addValue("from", Timestamp.valueOf(from.atStartOfDay())); }
+        if (to != null) { w.append(" AND a.created_at < :to"); p.addValue("to", Timestamp.valueOf(to.plusDays(1).atStartOfDay())); }
+        Long total = named.queryForObject("SELECT COUNT(*) FROM wh_cost_adjustments a" + w, p, Long.class);
+        p.addValue("limit", size).addValue("offset", page * size);
+        List<StockDTO.CostAdjustment> rows = named.query("SELECT a.id, a.kind, a.warehouse_id, wh.code AS wcode, a.item_id, i.code AS icode, i.name AS iname, im.document_id AS issue_doc, idoc.doc_no AS issue_no, "
+            + "rm.document_id AS receipt_doc, rdoc.doc_no AS receipt_no, a.quantity, a.provisional_cost, a.actual_cost, a.delta_value, a.created_at FROM wh_cost_adjustments a "
+            + "JOIN wh_warehouses wh ON wh.id = a.warehouse_id JOIN wh_items i ON i.id = a.item_id JOIN wh_stock_movements im ON im.id = a.issue_movement_id JOIN wh_documents idoc ON idoc.id = im.document_id "
+            + "LEFT JOIN wh_stock_movements rm ON rm.id = a.receipt_movement_id LEFT JOIN wh_documents rdoc ON rdoc.id = rm.document_id" + w + " ORDER BY a.id DESC LIMIT :limit OFFSET :offset", p,
+            (rs, n) -> StockDTO.CostAdjustment.builder().id(rs.getLong("id")).kind(rs.getString("kind")).warehouseId(rs.getLong("warehouse_id")).warehouseCode(rs.getString("wcode"))
+                .itemId(rs.getLong("item_id")).itemCode(rs.getString("icode")).itemName(rs.getString("iname")).issueDocId(rs.getLong("issue_doc")).issueDocNo(rs.getString("issue_no"))
+                .receiptDocId(rs.getObject("receipt_doc") == null ? null : rs.getLong("receipt_doc")).receiptDocNo(rs.getString("receipt_no")).quantity(rs.getBigDecimal("quantity"))
+                .provisionalCost(rs.getBigDecimal("provisional_cost")).actualCost(rs.getBigDecimal("actual_cost")).deltaValue(rs.getBigDecimal("delta_value"))
+                .createdAt(rs.getTimestamp("created_at").toLocalDateTime()).build());
+        return WhPage.of(rows, page, size, total == null ? 0 : total);
     }
 
     // ───── Mức dùng thực tế ─────

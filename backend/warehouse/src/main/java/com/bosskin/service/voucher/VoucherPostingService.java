@@ -2,6 +2,7 @@ package com.bosskin.service.voucher;
 
 import com.bosskin.audit.AuditService;
 import com.bosskin.core.CompanyZone;
+import com.bosskin.core.ProvisionalCost;
 import com.bosskin.core.StockMath;
 import com.bosskin.dto.voucher.VoucherDTO;
 import com.bosskin.entity.account.User;
@@ -48,7 +49,9 @@ public class VoucherPostingService {
     private final Clock clock;
 
     /** Một thao tác trên tồn của (kho, hàng). {@code fixedCost} = giá nhập cố định (nhập); {@code costFrom} = lấy giá của thao tác có chỉ số này (chuyển kho). */
-    private record Op(long warehouseId, long itemId, Long lineId, Long partKey, BigDecimal delta, BigDecimal fixedCost, Integer costFrom) {}
+    private record Op(long warehouseId, long itemId, Long lineId, Long partKey, BigDecimal delta, BigDecimal fixedCost, Integer costFrom, boolean reversalIn) {
+        Op(long warehouseId, long itemId, Long lineId, Long partKey, BigDecimal delta, BigDecimal fixedCost, Integer costFrom) { this(warehouseId, itemId, lineId, partKey, delta, fixedCost, costFrom, false); }
+    }
 
     private record Key(long warehouseId, long itemId) {}
 
@@ -166,12 +169,30 @@ public class VoucherPostingService {
                 rs -> { newLine.put(rs.getLong("old_id"), rs.getLong("new_id")); }, reversal.getId(), v.getId());
             List<Op> ops = new ArrayList<>();
             // Chuyển kho: hai dòng sổ gốc (đi / đến) → đảo ngược chiều; nhập → xuất theo giá bình quân hiện tại, xuất → nhập lại đúng giá đã xuất
-            jdbc.query("SELECT warehouse_id, item_id, line_id, quantity_delta, unit_cost FROM wh_stock_movements WHERE document_id = ? ORDER BY id", rs -> {
+            // (giá hiệu lực = giá tạm + phần điều chỉnh đã tất toán của dòng xuất đó, để giá trị tồn khôi phục đúng)
+            Map<Long, BigDecimal> settled = new HashMap<>();
+            jdbc.query("SELECT issue_movement_id, SUM(delta_value) AS s FROM wh_cost_adjustments WHERE issue_movement_id IN (SELECT id FROM wh_stock_movements WHERE document_id = ?) GROUP BY issue_movement_id",
+                rs -> { settled.put(rs.getLong("issue_movement_id"), rs.getBigDecimal("s")); }, v.getId());
+            List<Object[]> origIssues = new ArrayList<>();   // {movementId, warehouseId, itemId, deltaTổng}
+            jdbc.query("SELECT id, warehouse_id, item_id, line_id, quantity_delta, unit_cost FROM wh_stock_movements WHERE document_id = ? ORDER BY id", rs -> {
                 BigDecimal d = rs.getBigDecimal("quantity_delta");
-                ops.add(new Op(rs.getLong("warehouse_id"), rs.getLong("item_id"), newLine.get(rs.getLong("line_id")), null, d.negate(),
-                    d.signum() < 0 ? rs.getBigDecimal("unit_cost") : null, null));
+                BigDecimal cost = null;
+                if (d.signum() < 0) {
+                    cost = rs.getBigDecimal("unit_cost");
+                    BigDecimal adj = settled.get(rs.getLong("id"));
+                    if (adj != null) {
+                        cost = cost.add(adj.divide(d.negate(), StockMath.COST_SCALE, RoundingMode.HALF_UP));
+                        origIssues.add(new Object[]{rs.getLong("id"), rs.getLong("warehouse_id"), rs.getLong("item_id"), adj});
+                    }
+                }
+                ops.add(new Op(rs.getLong("warehouse_id"), rs.getLong("item_id"), newLine.get(rs.getLong("line_id")), null, d.negate(), cost, null, d.signum() < 0));
             }, v.getId());
             persist(user, reversal, ops, List.of(), Map.of(), now);
+            // Phiếu xuất đã tất toán bị huỷ: đảo lại tổng điều chỉnh giá vốn của từng dòng xuất đó
+            for (Object[] oi : origIssues) {
+                jdbc.update("INSERT INTO wh_cost_adjustments (company_id, warehouse_id, item_id, kind, issue_movement_id, receipt_movement_id, quantity, provisional_cost, actual_cost, delta_value) VALUES (?, ?, ?, 'REVERSAL', ?, NULL, 0, 0, 0, ?)",
+                    v.getCompanyId(), oi[1], oi[2], oi[0], ((BigDecimal) oi[3]).negate());
+            }
             jdbc.update("UPDATE wh_documents SET status = 'POSTED', posted_by = ?, posted_at = ?, line_count = (SELECT COUNT(*) FROM wh_document_lines WHERE document_id = ?) WHERE id = ?",
                 user.getId(), Timestamp.valueOf(now), reversal.getId(), reversal.getId());
         }
@@ -183,6 +204,33 @@ public class VoucherPostingService {
     }
 
     // ───── Lõi: tính tồn / giá vốn rồi ghi ─────
+
+    /** Lưu lớp giá tạm mới / đã đổi và các khoản điều chỉnh của lượt ghi sổ này (id dòng sổ kho lấy theo thứ tự thao tác). */
+    private void saveProvisional(Voucher v, Map<Key, List<ProvisionalCost.Layer>> layers, List<Object[]> settlements) {
+        boolean any = !settlements.isEmpty();
+        for (List<ProvisionalCost.Layer> ls : layers.values()) for (ProvisionalCost.Layer l : ls) if (l.dirty || l.id == null) any = true;
+        if (!any) return;
+        List<Long> mv = jdbc.queryForList("SELECT id FROM wh_stock_movements WHERE document_id = ? ORDER BY id", Long.class, v.getId());
+        List<Object[]> insert = new ArrayList<>(), update = new ArrayList<>();
+        for (Map.Entry<Key, List<ProvisionalCost.Layer>> e : layers.entrySet()) {
+            for (ProvisionalCost.Layer l : e.getValue()) {
+                if (l.id == null) insert.add(new Object[]{v.getCompanyId(), e.getKey().warehouseId(), e.getKey().itemId(), v.getId(), mv.get(l.opIndex), l.quantity, l.remaining, l.unitCost});
+                else if (l.dirty) update.add(new Object[]{l.remaining, l.id});
+            }
+        }
+        if (!insert.isEmpty()) jdbc.batchUpdate("INSERT INTO wh_provisional_layers (company_id, warehouse_id, item_id, document_id, movement_id, quantity, qty_rem, unit_cost) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", insert);
+        if (!update.isEmpty()) jdbc.batchUpdate("UPDATE wh_provisional_layers SET qty_rem = ? WHERE id = ?", update);
+        List<Object[]> adj = new ArrayList<>();
+        for (Object[] so : settlements) {
+            int i = (Integer) so[0];
+            ProvisionalCost.Settlement st = (ProvisionalCost.Settlement) so[1];
+            Long issueMv = st.layer().movementId != null ? st.layer().movementId : mv.get(st.layer().opIndex);
+            Key k = null;
+            for (Map.Entry<Key, List<ProvisionalCost.Layer>> e : layers.entrySet()) if (e.getValue().contains(st.layer())) { k = e.getKey(); break; }
+            adj.add(new Object[]{v.getCompanyId(), k.warehouseId(), k.itemId(), issueMv, mv.get(i), st.quantity(), st.provisionalCost(), st.actualCost(), st.delta()});
+        }
+        if (!adj.isEmpty()) jdbc.batchUpdate("INSERT INTO wh_cost_adjustments (company_id, warehouse_id, item_id, kind, issue_movement_id, receipt_movement_id, quantity, provisional_cost, actual_cost, delta_value) VALUES (?, ?, ?, 'SETTLE', ?, ?, ?, ?, ?, ?)", adj);
+    }
 
     private void lock(Long docId) {
         jdbc.queryForObject("SELECT status FROM wh_documents WHERE id = ? FOR UPDATE", String.class, docId);
@@ -200,12 +248,18 @@ public class VoucherPostingService {
         for (Map.Entry<Long, TreeSet<Long>> e : byWarehouse.entrySet()) for (Long item : e.getValue()) seed.add(new Object[]{v.getCompanyId(), e.getKey(), item});
         jdbc.batchUpdate("INSERT IGNORE INTO wh_stock_balances (company_id, warehouse_id, item_id, quantity, avg_cost, cost_known) VALUES (?, ?, ?, 0, 0, 0)", seed);
         Map<Key, StockMath.State> state = new HashMap<>();
+        Map<Key, List<ProvisionalCost.Layer>> layers = new HashMap<>();
+        for (Op o : ops) layers.computeIfAbsent(new Key(o.warehouseId(), o.itemId()), k -> new ArrayList<>());
         for (Map.Entry<Long, TreeSet<Long>> e : byWarehouse.entrySet()) {
             List<Long> items = new ArrayList<>(e.getValue());
             for (int i = 0; i < items.size(); i += CHUNK) {
                 named.query("SELECT item_id, quantity, avg_cost, cost_known FROM wh_stock_balances WHERE warehouse_id = :w AND item_id IN (:ids) ORDER BY item_id FOR UPDATE",
                     new MapSqlParameterSource("w", e.getKey()).addValue("ids", items.subList(i, Math.min(items.size(), i + CHUNK))),
                     rs -> { state.put(new Key(e.getKey(), rs.getLong("item_id")), new StockMath.State(rs.getBigDecimal("quantity"), rs.getBigDecimal("avg_cost"), rs.getBoolean("cost_known"))); });
+                // Lớp giá tạm còn lại (cũ → mới); dòng tồn đã khoá ở trên nên không ai đổi được trong giao dịch này
+                named.query("SELECT id, movement_id, document_id, item_id, qty_rem, unit_cost FROM wh_provisional_layers WHERE warehouse_id = :w AND item_id IN (:ids) AND qty_rem > 0 ORDER BY id",
+                    new MapSqlParameterSource("w", e.getKey()).addValue("ids", items.subList(i, Math.min(items.size(), i + CHUNK))),
+                    rs -> { layers.get(new Key(e.getKey(), rs.getLong("item_id"))).add(new ProvisionalCost.Layer(rs.getLong("id"), rs.getLong("movement_id"), rs.getLong("document_id"), -1, rs.getBigDecimal("qty_rem"), rs.getBigDecimal("unit_cost"))); });
             }
         }
         Map<Long, BigDecimal> price = new HashMap<>();
@@ -216,18 +270,30 @@ public class VoucherPostingService {
         // 2) tính tuần tự
         BigDecimal[] cost = new BigDecimal[ops.size()];
         BigDecimal[] after = new BigDecimal[ops.size()];
+        boolean[] provisional = new boolean[ops.size()];   // dòng xuất có phần giá tạm (nguồn của chuyển kho đi theo)
+        List<Object[]> settlements = new ArrayList<>();    // {chỉ số thao tác nhập, Settlement}
         for (int i = 0; i < ops.size(); i++) {
             Op o = ops.get(i);
             Key k = new Key(o.warehouseId(), o.itemId());
             StockMath.State s = state.get(k);
+            List<ProvisionalCost.Layer> ls = layers.get(k);
             if (o.delta().signum() > 0) {
                 BigDecimal c = o.fixedCost() != null ? o.fixedCost() : o.costFrom() != null ? cost[o.costFrom()] : StockMath.issueCost(s, price.get(o.itemId()));
                 cost[i] = c;
+                // Chỉ nhập có giá thật mới tất toán giá tạm: nhập mua; chuyển kho từ nguồn có giá đã biết. Nhập đảo chỉ dùng lại lớp của chính phiếu gốc.
+                Long prefer = o.reversalIn() ? v.getReversesId() : null;
+                BigDecimal actual = o.reversalIn() ? null : o.fixedCost() != null ? c : (o.costFrom() != null && !provisional[o.costFrom()]) ? c : null;
+                for (ProvisionalCost.Settlement st : ProvisionalCost.consume(ls, o.delta(), prefer, null, actual)) settlements.add(new Object[]{i, st});
                 s = StockMath.receive(s, o.delta(), c);
             } else {
+                BigDecimal q = o.delta().negate();
                 cost[i] = StockMath.issueCost(s, price.get(o.itemId()));
-                s = StockMath.issue(s, o.delta().negate());
+                BigDecimal pq = ProvisionalCost.beyondStock(s.quantity(), q);
+                provisional[i] = pq.signum() > 0 || !s.known();
+                if (pq.signum() > 0) ls.add(new ProvisionalCost.Layer(null, null, v.getId(), i, pq, cost[i]));
+                s = StockMath.issue(s, q);
             }
+            ProvisionalCost.clamp(ls, s.quantity());
             state.put(k, s);
             after[i] = s.quantity();
         }
@@ -254,6 +320,7 @@ public class VoucherPostingService {
         }
         jdbc.batchUpdate("INSERT INTO wh_stock_movements (company_id, warehouse_id, item_id, document_id, line_id, part_id, quantity_delta, unit_cost, balance_after, moved_at, created_by) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", moves);
+        saveProvisional(v, layers, settlements);
         List<Object[]> bal = new ArrayList<>(state.size());
         for (Map.Entry<Key, StockMath.State> e : state.entrySet()) {
             StockMath.State s = e.getValue();

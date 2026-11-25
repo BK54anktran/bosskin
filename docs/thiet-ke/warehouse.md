@@ -265,7 +265,7 @@ Quy mô tuỳ từng công ty, nên thiết kế cho **hàng nghìn mã hàng v�
 | 20 | Quy mô và nhập liệu | Thiết kế cho hàng nghìn mã và phiếu tới 5.000 dòng; phiếu là màn hình đầy đủ; nhập dòng bằng 4 cách (tìm gõ mã, quét mã vạch, chọn từ danh sách có lọc, dán / Excel); danh sách phân trang ở server |
 | 19 | Triển khai | **Backend Kho riêng (`backend/warehouse` tự chạy được như `hrm`, jar `core` + `warehouse`, server riêng), database chung**; tiền tố bảng `wh_` giữ, tiền tố lớp Java `Wh` bỏ |
 
-Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố định cho công ty hay theo từng hàng); danh mục hàng đặt ở lõi hay module kho (mục 7); giá vốn của lần xuất lúc tồn âm là giá tạm, chưa tính lại khi nhập bù; cách nhập Excel cho mã phụ; xử lý chênh lệch tồn; báo cáo Nhập – Xuất – Tồn; trị giá xuất sản phẩm có BOM mới chỉ gồm vật tư, chưa tính nhân công / chi phí chung.
+Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố định cho công ty hay theo từng hàng); danh mục hàng đặt ở lõi hay module kho (mục 7); cách nhập Excel cho mã phụ; xử lý chênh lệch tồn; báo cáo Nhập – Xuất – Tồn; trị giá xuất sản phẩm có BOM mới chỉ gồm vật tư, chưa tính nhân công / chi phí chung.
 
 ## 10. Các bước làm (mỗi bước build + test xanh, vào `dev`, giao diện duyệt ảnh trước khi commit)
 
@@ -289,3 +289,18 @@ Còn mở: ngưỡng cảnh báo "chưa ghi nhận" của phiếu tồn (cố đ
 - **API Excel:** loại `wh_item`, `wh_warehouse` (nhập + xuất), `wh_template_item` (nhập + xuất), `wh_voucher_line` (chỉ xuất, theo kho người xuất được thấy, giá vốn chỉ khi có quyền). In phiếu PDF: `GET /documents/{id}/pdf-link` (khung `PrintPage`, nhật ký `WH_DOC_PRINT`).
 - **Chạy nhanh:** `tools/warehouse/run.sh up` (Linux / cloud) hoặc `dev\warehouse.cmd` (Windows) — DB `bosskin_warehouse`, backend nhân sự :8080 (chỉ để migrate lõi + tạo công ty), backend Kho :8081, app web :3100, công ty mẫu `WHDEMO` (`admin@whdemo.local` / `WhDemo2026x`) và dữ liệu mẫu (`seed.py`).
 - **Triển khai:** `backend/Dockerfile.warehouse` + jar `bosskin-warehouse-api.jar` ở release `api-latest` (workflow `api-jar.yml`); web `apps/warehouse/Dockerfile` + `warehouse-build.yml`. Chưa tạo project Vibe Host cho Kho (chờ chủ dự án duyệt, theo quy tắc triển khai).
+
+## 12. Giá vốn tạm của phần xuất vượt tồn và điều chỉnh khi nhập bù (25/11/2026, V109)
+
+**Nguyên tắc nền:** sổ kho ghi theo THỨ TỰ GHI SỔ (`moved_at` = lúc ghi sổ, không theo `doc_date`), nên phiếu lùi ngày KHÔNG làm đổi giá vốn các dòng sau và không cần "tính lại" (repost) như ERPNext. Chỗ sai duy nhất còn lại là xuất vượt tồn / hàng chưa từng nhập: giá xuất là giá **tạm** (giá bình quân cũ, hoặc giá nhập mặc định của hàng, hoặc 0) và khi nhập bù về giá thật khác thì chênh lệch không được ghi nhận.
+
+**Cách làm (không sửa sổ kho, không đổi tồn / giá bình quân):**
+- `wh_provisional_layers`: mỗi dòng xuất có phần vượt tồn `pq = số xuất − max(tồn, 0)` tạo một lớp (số lượng còn `qty_rem` + giá tạm). Bất biến: Σ `qty_rem` ≤ max(0, −tồn).
+- Nhập có **giá thật** (phiếu nhập; chuyển kho từ nguồn có giá đã biết) dùng các lớp cũ → mới và sinh `wh_cost_adjustments` loại `SETTLE`: `(giá thật − giá tạm) × số lượng`. Kế toán (sau này) đọc bảng này để hạch toán lại giá vốn hàng bán.
+- Không tất toán: kiểm kê, chuyển kho từ nguồn cũng là giá tạm, phiếu đảo (chỉ dùng lại lớp của chính phiếu gốc, không sinh điều chỉnh).
+- Huỷ phiếu xuất đã tất toán: nhập lại theo **giá hiệu lực** (giá tạm + điều chỉnh đã tất toán ÷ số lượng) để giá trị tồn khôi phục đúng, và ghi `REVERSAL` đảo tổng điều chỉnh của dòng đó. Huỷ phiếu nhập đã tất toán: không khôi phục lớp; phiếu xuất đảo tự tạo lớp mới ở giá hiện tại, lần nhập bù sau tất toán tiếp — tổng điều chỉnh của cả chuỗi vẫn đúng.
+- Thuần tính toán ở `core/ProvisionalCost` (test `ProvisionalCostTest`); nối vào `VoucherPostingService.persist` cùng giao dịch và cùng khoá dòng tồn.
+
+**API:** `GET /api/v1/warehouse/stock/cost-adjustments?warehouseId&itemId&from&to&page&size` (cần `WAREHOUSE_COST_VIEW`, theo phạm vi kho); thẻ kho thêm `provisionalQty` ở dòng xuất có giá tạm (chỉ khi xem được giá vốn). Giao diện chưa hiển thị (cần duyệt ảnh).
+
+**Giới hạn đã biết:** tồn âm có từ trước V109 không có lớp nên không được tất toán; nhập bù bằng kiểm kê không tất toán; chưa có màn hình hiển thị điều chỉnh.

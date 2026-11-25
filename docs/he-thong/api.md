@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-70 controller, 556 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+70 controller, 557 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -72,7 +72,7 @@
 | [TimeclockPushController](#timeclockpushcontroller) | `/api/v1/public/timeclock/push` | 1 |
 | [WorkflowController](#workflowcontroller) | `/api/v1/workflows` | 19 |
 | [ItemController](#itemcontroller) | `/api/v1/warehouse/items` | 12 |
-| [StockController](#stockcontroller) | `/api/v1/warehouse` | 5 |
+| [StockController](#stockcontroller) | `/api/v1/warehouse` | 6 |
 | [VoucherController](#vouchercontroller) | `/api/v1/warehouse/documents` | 17 |
 | [VoucherTemplateController](#vouchertemplatecontroller) | `/api/v1/warehouse/voucher-templates` | 11 |
 | [WarehouseController](#warehousecontroller) | `/api/v1/warehouse` | 14 |
@@ -1056,6 +1056,7 @@
 |---|---|---|---|
 | GET | `/api/v1/warehouse/stock` | — | `stock` |
 | GET | `/api/v1/warehouse/stock/ledger` | — | `ledger` |
+| GET | `/api/v1/warehouse/stock/cost-adjustments` | — | `costAdjustments` |
 | GET | `/api/v1/warehouse/stock/usage` | — | `usage` |
 | GET | `/api/v1/warehouse/stock/count-warnings` | — | `warnings` |
 | GET | `/api/v1/warehouse/overview` | — | `overview` |

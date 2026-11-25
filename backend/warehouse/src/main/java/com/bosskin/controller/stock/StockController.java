@@ -36,6 +36,14 @@ public class StockController {
         return stock.ledger(user, itemId, warehouseId, from, to, page, size);
     }
 
+    @GetMapping("/stock/cost-adjustments")
+    public WhPage<StockDTO.CostAdjustment> costAdjustments(@AuthenticationPrincipal User user, @RequestParam(required = false) Long warehouseId, @RequestParam(required = false) Long itemId,
+                                                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                                                           @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
+        return stock.costAdjustments(user, warehouseId, itemId, from, to, page, size);
+    }
+
     @GetMapping("/stock/usage")
     public List<StockDTO.UsageRow> usage(@AuthenticationPrincipal User user, @RequestParam(required = false) Long warehouseId, @RequestParam(required = false) Long itemId,
                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
