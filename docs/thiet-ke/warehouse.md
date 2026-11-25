@@ -331,3 +331,7 @@ Không thêm loại phiếu: chênh lệch thừa → phiếu **nhập** nháp, 
 - **Phiếu tồn đã ghi sổ** có nút "Điều chỉnh chênh lệch" (cần quyền sửa) → hộp thoại xem số đếm / tồn sổ sách / chênh lệch (hàng đã điều chỉnh hiện nhãn thay số) → "Tạo phiếu điều chỉnh" mở phiếu nháp vừa tạo để xem lại và ghi sổ.
 - **Thẻ kho:** dòng xuất có giá tạm hiện nhãn "Giá tạm" cạnh đơn giá (chỉ khi xem được giá vốn).
 - Chưa làm: màn danh sách điều chỉnh giá vốn (`cost-adjustments`) — chờ Kế toán dùng; trợ giúp người dùng cho Kho (chưa có bộ trợ giúp riêng của app Kho).
+
+## 17. Đo hiệu năng ở quy mô thiết kế (25/11/2026)
+
+`tools/warehouse/perf.py [N]` (máy cloud, MySQL cục bộ, ~8.000 mã hàng và ~80.000 dòng sổ trong DB đo): với phiếu **5.000 dòng** — thêm dòng 0,8–1,1 s, **ghi sổ 2,9 s (nhập) / 3,2 s (xuất)**, huỷ bằng phiếu đảo 3,4 s; danh sách tồn trang 50 ≈ 46 ms, thẻ kho một hàng ≈ 17 ms, báo cáo Nhập–Xuất–Tồn theo kho ≈ 225 ms và gộp theo hàng toàn công ty ≈ 284 ms; tổng tồn sau huỷ khớp (500.000 = 5.000 × 100). Đạt mục tiêu "hàng nghìn mã, phiếu tới 5.000 dòng". Chưa đo khi có nhiều người ghi sổ đồng thời và khi sổ lên hàng triệu dòng (báo cáo quét cả sổ trước kỳ theo từng (kho, hàng); nếu chậm thì thêm bảng tồn đầu kỳ theo tháng).
