@@ -364,3 +364,13 @@ Loại `wh_stock_report` (chỉ xuất, qua khung Excel chung `/api/v1/excel/exp
 - `WarehouseMessagesTest` — chuỗi riêng của module nạp được (không trả lại chính khoá).
 
 Chạy: `cd backend && mvn -o -pl warehouse -am test` (cần Docker; phiên cloud: `dockerd &` rồi dùng được, image `mysql:8.0`). Chạy trên MySQL trống cũng là phép thử cài mới: toàn bộ chuỗi V1–V111 áp dụng sạch. Chưa có test tích hợp cho phạm vi kho với tài khoản không phải admin (đã có `smoke_scope.py`).
+
+## 22. Mẫu phiếu in và sổ kho theo chế độ kế toán — kết quả tra cứu (25/11/2026, CHƯA kiểm chứng văn bản gốc)
+
+Nguồn: bài của KPMG, Forvis Mazars, LuatVietnam, Thư viện Pháp luật, MISA AMIS, Kế toán Lê Ánh / Thiên Ưng (không có bản PDF gốc của Bộ Tài chính trong kết quả tra). Đối chiếu bản gốc trước khi áp dụng.
+
+- **Hiệu lực:** Thông tư 99/2025/TT-BTC (ban hành 27/10/2025) thay Thông tư 200/2014 (cùng 75/2015, 53/2016), hiệu lực từ **01/01/2026**, áp dụng cho năm tài chính bắt đầu từ ngày đó. Mẫu phiếu nhập kho 01-VT và phiếu xuất kho 02-VT nay nằm ở Phụ lục I của TT 99; thẻ kho **S12-DN**, sổ chi tiết vật liệu / dụng cụ / sản phẩm / hàng hoá **S10-DN**, bảng tổng hợp chi tiết **S11-DN** ở Phụ lục III (tổng S11-DN phải bằng cộng các S10-DN). 03-VT là biên bản kiểm nghiệm, không phải thẻ kho.
+- **Doanh nghiệp được tự thiết kế biểu mẫu** (theo trích Điều 12 khoản 2 ở một nguồn thứ cấp; nếu không thiết kế thì dùng mẫu phụ lục) → không bắt buộc ép bố cục phiếu của Kho đúng 01-VT / 02-VT. Cần xác nhận lại với kế toán của khách.
+- **Đối chiếu với Kho hiện tại:** thẻ kho (`/stock/ledger`) tương ứng S12-DN (một hàng, một kho hoặc mọi kho); báo cáo Nhập–Xuất–Tồn (mục 13) tương ứng S11-DN; mỗi thẻ kho một hàng cùng quy cách ở một kho — khớp nguyên tắc nêu trong nguồn.
+- **Khoảng trống so với 01-VT / 02-VT (theo các nguồn thứ cấp, chưa chắc là bắt buộc):** người giao / người nhận hàng, số chứng từ gốc kèm theo, cột "Theo chứng từ" so với "Thực nhập" (Kho chỉ có một số lượng), chỗ ký người lập / thủ kho / kế toán trưởng (phiếu in hiện có chỗ ký), số liên.
+- **Việc làm tiếp khi có xác nhận:** (1) thêm trường "người giao / nhận" và "chứng từ gốc kèm theo" vào đầu phiếu (qua trường tuỳ chọn của mẫu phiếu — đã hỗ trợ, không cần đổi schema) và in ra; (2) nếu khách cần "Theo chứng từ" ≠ "Thực nhập" thì thêm cột số lượng theo chứng từ ở dòng phiếu nhập; (3) xuất sổ S10-DN / S11-DN / S12-DN dạng Excel đúng cột phụ lục. Không làm trước khi có bản gốc.
