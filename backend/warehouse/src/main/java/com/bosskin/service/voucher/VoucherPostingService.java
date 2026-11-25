@@ -246,7 +246,9 @@ public class VoucherPostingService {
         for (Op o : ops) byWarehouse.computeIfAbsent(o.warehouseId(), k -> new TreeSet<>()).add(o.itemId());
         List<Object[]> seed = new ArrayList<>();
         for (Map.Entry<Long, TreeSet<Long>> e : byWarehouse.entrySet()) for (Long item : e.getValue()) seed.add(new Object[]{v.getCompanyId(), e.getKey(), item});
-        jdbc.batchUpdate("INSERT IGNORE INTO wh_stock_balances (company_id, warehouse_id, item_id, quantity, avg_cost, cost_known) VALUES (?, ?, ?, 0, 0, 0)", seed);
+        // KHÔNG dùng INSERT IGNORE: với dòng đã có nó lấy khoá CHIA SẺ rồi SELECT … FOR UPDATE xin khoá độc quyền → hai phiếu ghi sổ cùng hàng khoá chết nhau.
+        // ON DUPLICATE KEY UPDATE (không đổi gì) lấy khoá độc quyền ngay, theo đúng thứ tự (kho, hàng) tăng dần của danh sách.
+        jdbc.batchUpdate("INSERT INTO wh_stock_balances (company_id, warehouse_id, item_id, quantity, avg_cost, cost_known) VALUES (?, ?, ?, 0, 0, 0) ON DUPLICATE KEY UPDATE company_id = company_id", seed);
         Map<Key, StockMath.State> state = new HashMap<>();
         Map<Key, List<ProvisionalCost.Layer>> layers = new HashMap<>();
         for (Op o : ops) layers.computeIfAbsent(new Key(o.warehouseId(), o.itemId()), k -> new ArrayList<>());

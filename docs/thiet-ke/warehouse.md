@@ -335,3 +335,9 @@ Không thêm loại phiếu: chênh lệch thừa → phiếu **nhập** nháp, 
 ## 17. Đo hiệu năng ở quy mô thiết kế (25/11/2026)
 
 `tools/warehouse/perf.py [N]` (máy cloud, MySQL cục bộ, ~8.000 mã hàng và ~80.000 dòng sổ trong DB đo): với phiếu **5.000 dòng** — thêm dòng 0,8–1,1 s, **ghi sổ 2,9 s (nhập) / 3,2 s (xuất)**, huỷ bằng phiếu đảo 3,4 s; danh sách tồn trang 50 ≈ 46 ms, thẻ kho một hàng ≈ 17 ms, báo cáo Nhập–Xuất–Tồn theo kho ≈ 225 ms và gộp theo hàng toàn công ty ≈ 284 ms; tổng tồn sau huỷ khớp (500.000 = 5.000 × 100). Đạt mục tiêu "hàng nghìn mã, phiếu tới 5.000 dòng". Chưa đo khi có nhiều người ghi sổ đồng thời và khi sổ lên hàng triệu dòng (báo cáo quét cả sổ trước kỳ theo từng (kho, hàng); nếu chậm thì thêm bảng tồn đầu kỳ theo tháng).
+
+## 18. Ghi sổ đồng thời và lỗi khoá chết đã sửa (25/11/2026)
+
+`tools/warehouse/smoke_concurrency.py` ghi sổ song song bằng nhiều luồng (24 phiếu xuất / nhập trên một hàng; 20 phiếu xuất nhiều mặt hàng thứ tự dòng ngẫu nhiên) và kiểm: không lỗi, tồn = tổng biến động, chuỗi `balance_after` nối tiếp đúng.
+
+**Lỗi tìm ra:** lần chạy đầu cho 2–3 / 24 phiếu HTTP 500 `Deadlock found when trying to get lock`. Nguyên nhân: bước đảm bảo có dòng tồn dùng `INSERT IGNORE`, với dòng đã có nó lấy khoá CHIA SẺ, rồi `SELECT … FOR UPDATE` xin khoá độc quyền — hai phiếu cùng hàng giữ khoá chia sẻ cùng lúc thì chết nhau. Sửa: `INSERT … ON DUPLICATE KEY UPDATE company_id = company_id` (lấy khoá độc quyền ngay, theo thứ tự (kho, hàng) tăng dần). Sau sửa 10 lượt chạy liên tiếp: 0 khoá chết. Quy tắc cho code Kho sau này: không dùng `INSERT IGNORE` trên dòng sẽ bị `FOR UPDATE` trong cùng giao dịch.
