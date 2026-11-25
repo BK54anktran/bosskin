@@ -29,14 +29,14 @@ class WarehouseFeatureModuleTest {
     }
 
     @Test
-    @DisplayName("Mặc định từ chối: đường dẫn / quyền Kho thuộc module WAREHOUSE dù chưa khai báo tính năng nào")
+    @DisplayName("Mặc định từ chối: đường dẫn / quyền Kho thuộc module WAREHOUSE theo tiền tố")
     void ownsItsPathsAndPermissions() {
         assertThat(CompanyFeatures.moduleOfPath("/api/v1/warehouse/items")).isEqualTo("WAREHOUSE");
         assertThat(CompanyFeatures.moduleOfPath("/api/v1/employees")).isNull();
         assertThat(CompanyFeatures.moduleOfPermission("WAREHOUSE_VIEW")).isEqualTo("WAREHOUSE");
         assertThat(CompanyFeatures.moduleOfPermission("EMPLOYEE_VIEW")).isNull();
-        // bảng đường dẫn tính năng không biết Kho (chưa có tính năng): chính là chỗ trước đây lọt
-        assertThat(FeatureRoutes.featureOf("GET", "/api/v1/warehouse/items")).isNull();
+        // đường dẫn Kho đã khai báo tính năng (WH_ITEMS); chặn module tắt vẫn dựa vào tiền tố, không phụ thuộc bảng này
+        assertThat(FeatureRoutes.featureOf("GET", "/api/v1/warehouse/items")).isEqualTo("WH_ITEMS");
         CompanyFeatures.checkModulePrefixes();
     }
 
