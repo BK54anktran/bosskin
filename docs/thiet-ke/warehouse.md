@@ -320,3 +320,7 @@ Không thêm loại phiếu: chênh lệch thừa → phiếu **nhập** nháp, 
 - `POST /documents/{countId}/adjust` (quyền sửa) body `{itemIds?}`: sinh phiếu nhập nháp (hàng thừa, đơn giá gợi ý = giá vốn hiện tại hoặc giá nhập mặc định, thiếu thì để trống) và phiếu xuất nháp (hàng thiếu); trả `{receipt, issue, skipped}`. Bỏ qua hàng không chênh lệch hoặc đã có phiếu điều chỉnh còn hiệu lực (phiếu đã huỷ / đã xoá không tính, nên huỷ rồi điều chỉnh lại được).
 - Chỉ phiếu tồn đã ghi sổ; chênh lệch theo tồn HIỆN TẠI nên sau khi ghi sổ hai phiếu tồn khớp số đếm. Mã lỗi mới `error.warehouse.not_a_count`.
 - **Chưa làm:** nút / màn hình (cần ảnh duyệt), điều chỉnh theo kiểm kê định kỳ có người duyệt khác người đếm.
+
+## 15. Kiểm thử phạm vi kho và ẩn giá vốn (25/11/2026)
+
+`tools/warehouse/smoke_scope.py` (chạy trên hai backend đang chạy) tạo vai trò chỉ có `WAREHOUSE_VIEW/EDIT/POST` + người dùng thật qua API nhân sự, gán một kho và kiểm: tồn / thẻ kho / danh sách phiếu / báo cáo chỉ thấy kho được gán; lọc / xem / lập / chuyển tới / huỷ / điều chỉnh ở kho khác → 403 `warehouse_forbidden`; thiếu `WAREHOUSE_COST_VIEW` thì tồn, thẻ kho, báo cáo không trả giá vốn / trị giá và `cost-adjustments` → 403; tài khoản chưa gán kho nào không thấy gì và không lập được phiếu. Test tích hợp tương ứng trong CI vẫn cần viết (cần Docker).
