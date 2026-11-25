@@ -11,7 +11,7 @@ import '../../core/wh_routes.dart';
 import '../../l10n/warehouse_localizations.dart';
 
 /// Mục menu của app Kho.
-enum WhNav { dashboard, items, warehouses, vouchers, stock, usage, templates }
+enum WhNav { dashboard, items, warehouses, vouchers, stock, report, usage, templates }
 
 class _NavDef {
   final WhNav key;
@@ -28,6 +28,7 @@ final _navDefs = <_NavDef>[
   _NavDef(WhNav.warehouses, WhRoutes.warehouses, Icons.warehouse_outlined, () => WhPerm.canView, (s) => s.whNavWarehouses),
   _NavDef(WhNav.vouchers, WhRoutes.vouchers, Icons.description_outlined, () => WhPerm.canView, (s) => s.whNavVouchers),
   _NavDef(WhNav.stock, WhRoutes.stock, Icons.layers_outlined, () => WhPerm.canView, (s) => s.whNavStock),
+  _NavDef(WhNav.report, WhRoutes.report, Icons.summarize_outlined, () => WhPerm.canView, (s) => s.whNavReport),
   _NavDef(WhNav.usage, WhRoutes.usage, Icons.bar_chart_outlined, () => WhPerm.canView, (s) => s.whNavUsage),
   _NavDef(WhNav.templates, WhRoutes.templates, Icons.playlist_add_check_outlined, () => WhPerm.canView, (s) => s.whNavTemplates),
 ];

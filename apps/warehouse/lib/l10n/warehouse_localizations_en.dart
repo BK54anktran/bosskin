@@ -420,6 +420,42 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whDashNothing => 'None';
 
   @override
+  String get whNavReport => 'Receipts – Issues – Balance';
+
+  @override
+  String get whReportEmpty => 'No movements or stock in this period';
+
+  @override
+  String get whColOpening => 'Opening';
+
+  @override
+  String get whColClosing => 'Closing';
+
+  @override
+  String get whColInQty => 'In';
+
+  @override
+  String get whColOutQty => 'Out';
+
+  @override
+  String get whColOpeningValue => 'Opening value';
+
+  @override
+  String get whColInValue => 'In value';
+
+  @override
+  String get whColOutValue => 'Out value';
+
+  @override
+  String get whColClosingValue => 'Closing value';
+
+  @override
+  String get whReportTotals => 'Total';
+
+  @override
+  String get whProvisionalCost => 'Provisional cost';
+
+  @override
   String get whTemplateAdd => 'Add template';
 
   @override
@@ -744,6 +780,31 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
 
   @override
   String get whPrintFailed => 'Could not print';
+
+  @override
+  String get whAdjustVariance => 'Adjust variances';
+
+  @override
+  String get whAdjustColCounted => 'Counted';
+
+  @override
+  String get whAdjustColBook => 'Book stock';
+
+  @override
+  String get whAdjustColVariance => 'Variance';
+
+  @override
+  String get whAdjustAlready => 'Adjusted';
+
+  @override
+  String get whAdjustCreate => 'Create adjustment vouchers';
+
+  @override
+  String get whAdjustNone => 'No variances to adjust';
+
+  @override
+  String get whAdjustCreatedOk =>
+      'Draft vouchers created; review and post them to confirm';
 
   @override
   String get whWarehousesEmpty => 'No warehouses yet';

@@ -16,6 +16,7 @@ import '../../widgets/wh_item_search_field.dart';
 import '../../widgets/wh_labels.dart';
 import '../../widgets/wh_shell.dart';
 import '../../widgets/wh_ui.dart';
+import 'count_adjust_dialog.dart';
 import 'voucher_field_editor.dart';
 import 'voucher_paste_dialog.dart';
 
@@ -161,6 +162,11 @@ class _VoucherEditorScreenState extends State<VoucherEditorScreen> {
     });
   }
 
+  Future<void> _adjust() async {
+    final id = await showInstantDialog<int>(context, (_) => CountAdjustDialog(countId: widget.id));
+    if (id != null && mounted) context.go(WhRoutes.voucher(id));
+  }
+
   Future<void> _delete() async {
     final s = WarehouseLocalizations.of(context);
     if (!await confirmDialog(context, message: s.whConfirmDelete)) return;
@@ -226,6 +232,7 @@ class _VoucherEditorScreenState extends State<VoucherEditorScreen> {
           OutlinedButton.icon(onPressed: _busy ? null : _print, icon: const Icon(Icons.print_outlined, size: 18), label: Text(s.whPrint)),
           if (_draft && WhPerm.canPost) FilledButton.icon(onPressed: _busy ? null : _post, icon: const Icon(Icons.check, size: 18), label: Text(s.whPost)),
           if (_draft) TextButton(onPressed: _busy ? null : _delete, child: Text(s.whDeleteVoucher, style: TextStyle(color: AppTheme.error))),
+          if (_type == 'COUNT' && v.text('status') == 'POSTED' && WhPerm.canEdit) OutlinedButton(onPressed: _busy ? null : _adjust, child: Text(s.whAdjustVariance)),
           if (v.text('status') == 'POSTED' && v.flag('canPost') && v.integer('reversesId') == null) OutlinedButton(onPressed: _busy ? null : _cancel, child: Text(s.whCancelVoucher)),
         ]),
         const SizedBox(height: 16),

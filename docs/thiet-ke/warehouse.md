@@ -324,3 +324,10 @@ Không thêm loại phiếu: chênh lệch thừa → phiếu **nhập** nháp, 
 ## 15. Kiểm thử phạm vi kho và ẩn giá vốn (25/11/2026)
 
 `tools/warehouse/smoke_scope.py` (chạy trên hai backend đang chạy) tạo vai trò chỉ có `WAREHOUSE_VIEW/EDIT/POST` + người dùng thật qua API nhân sự, gán một kho và kiểm: tồn / thẻ kho / danh sách phiếu / báo cáo chỉ thấy kho được gán; lọc / xem / lập / chuyển tới / huỷ / điều chỉnh ở kho khác → 403 `warehouse_forbidden`; thiếu `WAREHOUSE_COST_VIEW` thì tồn, thẻ kho, báo cáo không trả giá vốn / trị giá và `cost-adjustments` → 403; tài khoản chưa gán kho nào không thấy gì và không lập được phiếu. Test tích hợp tương ứng trong CI vẫn cần viết (cần Docker).
+
+## 16. Giao diện cho mục 12–14 (25/11/2026)
+
+- **Màn "Nhập – Xuất – Tồn"** (`/report`, `screens/stock/report_screen.dart`, menu sau "Tồn kho"): chọn kỳ, kho, "Gộp theo hàng", tìm hàng; dòng tổng cộng toàn bộ kết quả lọc; cột giá trị chỉ hiện khi có `WAREHOUSE_COST_VIEW`; phân trang.
+- **Phiếu tồn đã ghi sổ** có nút "Điều chỉnh chênh lệch" (cần quyền sửa) → hộp thoại xem số đếm / tồn sổ sách / chênh lệch (hàng đã điều chỉnh hiện nhãn thay số) → "Tạo phiếu điều chỉnh" mở phiếu nháp vừa tạo để xem lại và ghi sổ.
+- **Thẻ kho:** dòng xuất có giá tạm hiện nhãn "Giá tạm" cạnh đơn giá (chỉ khi xem được giá vốn).
+- Chưa làm: màn danh sách điều chỉnh giá vốn (`cost-adjustments`) — chờ Kế toán dùng; trợ giúp người dùng cho Kho (chưa có bộ trợ giúp riêng của app Kho).

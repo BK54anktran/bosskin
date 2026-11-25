@@ -135,5 +135,13 @@
   "whAddLineHint": "Gõ mã hoặc tên rồi chọn, hoặc quét mã vạch",
   "whLineDeleteTitle": "Xoá dòng",
   "whBackToList": "Danh sách phiếu",
-  "whPrintFailed": "Chưa in được phiếu"
+  "whPrintFailed": "Chưa in được phiếu",
+  "whAdjustVariance": "Điều chỉnh chênh lệch",
+  "whAdjustColCounted": "Đã đếm",
+  "whAdjustColBook": "Tồn sổ sách",
+  "whAdjustColVariance": "Chênh lệch",
+  "whAdjustAlready": "Đã điều chỉnh",
+  "whAdjustCreate": "Tạo phiếu điều chỉnh",
+  "whAdjustNone": "Không có chênh lệch cần điều chỉnh",
+  "whAdjustCreatedOk": "Đã tạo phiếu nháp, xem lại rồi ghi sổ để xác nhận"
 }

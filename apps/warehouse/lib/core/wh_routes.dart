@@ -10,6 +10,7 @@ class WhRoutes {
   static const stock = '/stock';
   /// Thẻ kho của một hàng: `/stock/ledger?itemId=…&warehouseId=…`.
   static const ledger = '/stock/ledger';
+  static const report = '/report';
   static const usage = '/usage';
   static const templates = '/templates';
   static String template(int id) => '/templates/$id';

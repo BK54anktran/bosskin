@@ -106,7 +106,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
                 WhCol(s.whColIn, (r) => Text(whQty(r.dbl('inQty'), locale)), flex: .9, numeric: true),
                 WhCol(s.whColOut, (r) => Text(whQty(r.dbl('outQty'), locale)), flex: .9, numeric: true),
                 WhCol(s.whColBalance, (r) => Text(whQty(r.dbl('balanceAfter'), locale), style: TextStyle(fontWeight: FontWeight.w600, color: (r.dbl('balanceAfter') ?? 0) < 0 ? AppTheme.error : null)), flex: 1, numeric: true),
-                if (cost) WhCol(s.whColUnitPrice, (r) => Text(whMoney(r.dbl('unitCost'), locale)), flex: 1, numeric: true),
+                if (cost) WhCol(s.whColUnitPrice, (r) => Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [Text(whMoney(r.dbl('unitCost'), locale)), if (r.dbl('provisionalQty') != null) WhChip(s.whProvisionalCost, AppTheme.warning)]), flex: 1, numeric: true),
                 if (cost) WhCol(s.whColValue, (r) => Text(whMoney(r.dbl('value'), locale)), flex: 1.1, numeric: true),
                 WhCol(s.whColPostedBy, (r) => Text('${r.text('createdByName')}\n${whDateTime(r.str('postedAt'), locale)}', style: const TextStyle(fontSize: 12)), flex: 1.6),
               ],

@@ -58,5 +58,17 @@
   "whDashDrafts": "Phiếu nháp chờ ghi sổ",
   "whDashBelowMin": "Dưới mức tối thiểu",
   "whDashNegative": "Đang âm",
-  "whDashNothing": "Không có"
+  "whDashNothing": "Không có",
+  "whNavReport": "Nhập – Xuất – Tồn",
+  "whReportEmpty": "Không có phát sinh hoặc tồn trong kỳ",
+  "whColOpening": "Tồn đầu",
+  "whColClosing": "Tồn cuối",
+  "whColInQty": "Nhập",
+  "whColOutQty": "Xuất",
+  "whColOpeningValue": "Giá trị đầu",
+  "whColInValue": "Giá trị nhập",
+  "whColOutValue": "Giá trị xuất",
+  "whColClosingValue": "Giá trị cuối",
+  "whReportTotals": "Tổng cộng",
+  "whProvisionalCost": "Giá tạm"
 }

@@ -58,5 +58,17 @@
   "whDashDrafts": "Draft vouchers",
   "whDashBelowMin": "Below minimum",
   "whDashNegative": "Negative stock",
-  "whDashNothing": "None"
+  "whDashNothing": "None",
+  "whNavReport": "Receipts – Issues – Balance",
+  "whReportEmpty": "No movements or stock in this period",
+  "whColOpening": "Opening",
+  "whColClosing": "Closing",
+  "whColInQty": "In",
+  "whColOutQty": "Out",
+  "whColOpeningValue": "Opening value",
+  "whColInValue": "In value",
+  "whColOutValue": "Out value",
+  "whColClosingValue": "Closing value",
+  "whReportTotals": "Total",
+  "whProvisionalCost": "Provisional cost"
 }

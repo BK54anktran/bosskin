@@ -135,5 +135,13 @@
   "whAddLineHint": "Type a code or name and pick, or scan a barcode",
   "whLineDeleteTitle": "Remove line",
   "whBackToList": "Vouchers",
-  "whPrintFailed": "Could not print"
+  "whPrintFailed": "Could not print",
+  "whAdjustVariance": "Adjust variances",
+  "whAdjustColCounted": "Counted",
+  "whAdjustColBook": "Book stock",
+  "whAdjustColVariance": "Variance",
+  "whAdjustAlready": "Adjusted",
+  "whAdjustCreate": "Create adjustment vouchers",
+  "whAdjustNone": "No variances to adjust",
+  "whAdjustCreatedOk": "Draft vouchers created; review and post them to confirm"
 }

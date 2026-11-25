@@ -420,6 +420,42 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whDashNothing => 'Không có';
 
   @override
+  String get whNavReport => 'Nhập – Xuất – Tồn';
+
+  @override
+  String get whReportEmpty => 'Không có phát sinh hoặc tồn trong kỳ';
+
+  @override
+  String get whColOpening => 'Tồn đầu';
+
+  @override
+  String get whColClosing => 'Tồn cuối';
+
+  @override
+  String get whColInQty => 'Nhập';
+
+  @override
+  String get whColOutQty => 'Xuất';
+
+  @override
+  String get whColOpeningValue => 'Giá trị đầu';
+
+  @override
+  String get whColInValue => 'Giá trị nhập';
+
+  @override
+  String get whColOutValue => 'Giá trị xuất';
+
+  @override
+  String get whColClosingValue => 'Giá trị cuối';
+
+  @override
+  String get whReportTotals => 'Tổng cộng';
+
+  @override
+  String get whProvisionalCost => 'Giá tạm';
+
+  @override
   String get whTemplateAdd => 'Thêm mẫu';
 
   @override
@@ -744,6 +780,31 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
 
   @override
   String get whPrintFailed => 'Chưa in được phiếu';
+
+  @override
+  String get whAdjustVariance => 'Điều chỉnh chênh lệch';
+
+  @override
+  String get whAdjustColCounted => 'Đã đếm';
+
+  @override
+  String get whAdjustColBook => 'Tồn sổ sách';
+
+  @override
+  String get whAdjustColVariance => 'Chênh lệch';
+
+  @override
+  String get whAdjustAlready => 'Đã điều chỉnh';
+
+  @override
+  String get whAdjustCreate => 'Tạo phiếu điều chỉnh';
+
+  @override
+  String get whAdjustNone => 'Không có chênh lệch cần điều chỉnh';
+
+  @override
+  String get whAdjustCreatedOk =>
+      'Đã tạo phiếu nháp, xem lại rồi ghi sổ để xác nhận';
 
   @override
   String get whWarehousesEmpty => 'Chưa có kho';

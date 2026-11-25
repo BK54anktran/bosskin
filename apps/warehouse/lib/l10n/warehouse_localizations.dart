@@ -897,6 +897,78 @@ abstract class WarehouseLocalizations {
   /// **'Không có'**
   String get whDashNothing;
 
+  /// No description provided for @whNavReport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập – Xuất – Tồn'**
+  String get whNavReport;
+
+  /// No description provided for @whReportEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có phát sinh hoặc tồn trong kỳ'**
+  String get whReportEmpty;
+
+  /// No description provided for @whColOpening.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tồn đầu'**
+  String get whColOpening;
+
+  /// No description provided for @whColClosing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tồn cuối'**
+  String get whColClosing;
+
+  /// No description provided for @whColInQty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập'**
+  String get whColInQty;
+
+  /// No description provided for @whColOutQty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất'**
+  String get whColOutQty;
+
+  /// No description provided for @whColOpeningValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị đầu'**
+  String get whColOpeningValue;
+
+  /// No description provided for @whColInValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị nhập'**
+  String get whColInValue;
+
+  /// No description provided for @whColOutValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị xuất'**
+  String get whColOutValue;
+
+  /// No description provided for @whColClosingValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị cuối'**
+  String get whColClosingValue;
+
+  /// No description provided for @whReportTotals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng cộng'**
+  String get whReportTotals;
+
+  /// No description provided for @whProvisionalCost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá tạm'**
+  String get whProvisionalCost;
+
   /// No description provided for @whTemplateAdd.
   ///
   /// In vi, this message translates to:
@@ -1484,6 +1556,54 @@ abstract class WarehouseLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa in được phiếu'**
   String get whPrintFailed;
+
+  /// No description provided for @whAdjustVariance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chỉnh chênh lệch'**
+  String get whAdjustVariance;
+
+  /// No description provided for @whAdjustColCounted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đếm'**
+  String get whAdjustColCounted;
+
+  /// No description provided for @whAdjustColBook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tồn sổ sách'**
+  String get whAdjustColBook;
+
+  /// No description provided for @whAdjustColVariance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chênh lệch'**
+  String get whAdjustColVariance;
+
+  /// No description provided for @whAdjustAlready.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã điều chỉnh'**
+  String get whAdjustAlready;
+
+  /// No description provided for @whAdjustCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo phiếu điều chỉnh'**
+  String get whAdjustCreate;
+
+  /// No description provided for @whAdjustNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có chênh lệch cần điều chỉnh'**
+  String get whAdjustNone;
+
+  /// No description provided for @whAdjustCreatedOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo phiếu nháp, xem lại rồi ghi sổ để xác nhận'**
+  String get whAdjustCreatedOk;
 
   /// No description provided for @whWarehousesEmpty.
   ///
