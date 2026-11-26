@@ -78,6 +78,9 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whItemNoBom => 'Không định mức';
 
   @override
+  String get whItemOwnStock => 'Có tồn riêng';
+
+  @override
   String get whShowInactive => 'Hiện cả hàng ngừng dùng';
 
   @override

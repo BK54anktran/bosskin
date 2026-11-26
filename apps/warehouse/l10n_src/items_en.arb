@@ -23,6 +23,7 @@
   "whBomAdd": "Add material to the bill",
   "whItemHasBom": "Has BOM",
   "whItemNoBom": "No BOM",
+  "whItemOwnStock": "Has own stock",
   "whShowInactive": "Show inactive items",
   "whInactiveLabel": "Inactive",
   "whActivate": "Reactivate",

@@ -78,6 +78,9 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whItemNoBom => 'No BOM';
 
   @override
+  String get whItemOwnStock => 'Has own stock';
+
+  @override
   String get whShowInactive => 'Show inactive items';
 
   @override

@@ -237,6 +237,12 @@ abstract class WarehouseLocalizations {
   /// **'Không định mức'**
   String get whItemNoBom;
 
+  /// No description provided for @whItemOwnStock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có tồn riêng'**
+  String get whItemOwnStock;
+
   /// No description provided for @whShowInactive.
   ///
   /// In vi, this message translates to:
@@ -282,7 +288,7 @@ abstract class WarehouseLocalizations {
   /// No description provided for @whAppTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Kho'**
+  /// **'Warehouse'**
   String get whAppTitle;
 
   /// No description provided for @whNavDashboard.

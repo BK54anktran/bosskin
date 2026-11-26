@@ -42,6 +42,7 @@ class _ItemDialogState extends State<ItemDialog> {
   final _desc = TextEditingController();
   late String _kind = widget.initialKind;
   bool _active = true;
+  bool _ownStock = false;
   bool _hasBomLoaded = false;
   bool _loading = true;
   bool _saving = false;
@@ -61,7 +62,7 @@ class _ItemDialogState extends State<ItemDialog> {
       final it = Map<String, dynamic>.from(await WhApi.get('/items/${widget.itemId}') as Map);
       _code.text = it.text('code'); _name.text = it.text('name'); _unit.text = it.text('unit'); _group.text = it.text('itemGroup');
       _min.text = whQty(it.dbl('minStock')); _price.text = it.dbl('purchasePrice')?.toString() ?? ''; _desc.text = it.text('description');
-      _kind = it.text('kind'); _active = it.flag('active'); _hasBomLoaded = it.flag('hasBom');
+      _kind = it.text('kind'); _active = it.flag('active'); _hasBomLoaded = it.flag('hasBom'); _ownStock = it.flag('ownStock');
       for (final c in it.maps('codes')) _codes.add(_CodeRow(c.text('codeType'), c.text('code'), c.text('supplier')));
       if (_kind == 'PRODUCT') {
         final bom = await WhApi.get('/items/${widget.itemId}/bom') as List;
@@ -81,7 +82,7 @@ class _ItemDialogState extends State<ItemDialog> {
     setState(() => _saving = true);
     try {
       final body = {'code': _code.text.trim().toUpperCase(), 'name': _name.text.trim(), 'unit': _unit.text.trim(), 'kind': _kind, 'itemGroup': _group.text.trim().isEmpty ? null : _group.text.trim(),
-        'minStock': _kind == 'PRODUCT' && _bom.isNotEmpty ? null : _num(_min), 'purchasePrice': _num(_price), 'description': _desc.text.trim().isEmpty ? null : _desc.text.trim(), 'active': _active};
+        'minStock': _kind == 'PRODUCT' && _bom.isNotEmpty && !_ownStock ? null : _num(_min), 'purchasePrice': _num(_price), 'description': _desc.text.trim().isEmpty ? null : _desc.text.trim(), 'active': _active, 'ownStock': _kind == 'PRODUCT' && _ownStock};
       final saved = Map<String, dynamic>.from((_editing ? await WhApi.put('/items/${widget.itemId}', body: body) : await WhApi.post('/items', body: body)) as Map);
       final id = saved.integer('id')!;
       await WhApi.put('/items/$id/codes', body: {'codes': [for (final c in _codes) if (c.code.text.trim().isNotEmpty) {'codeType': c.type, 'code': c.code.text.trim(), 'supplier': c.type == 'SUPPLIER' ? c.supplier.text.trim() : null}]});
@@ -133,6 +134,7 @@ class _ItemDialogState extends State<ItemDialog> {
               for (final c in _codes) Padding(padding: const EdgeInsets.only(bottom: 12), child: _codeRow(c, s)),
               TextButton.icon(onPressed: () => setState(() => _codes.add(_CodeRow('SUPPLIER', '', ''))), icon: const Icon(Icons.add, size: 18), label: Text(s.whCodeAdd)),
               if (_kind == 'PRODUCT') ...[
+                SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(s.whItemOwnStock), value: _ownStock, onChanged: (v) => setState(() => _ownStock = v)),
                 whGap,
                 Text(s.whItemBom, style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.accent)),
                 const SizedBox(height: 8),

@@ -23,6 +23,7 @@
   "whBomAdd": "Thêm vật tư vào định mức",
   "whItemHasBom": "Có định mức",
   "whItemNoBom": "Không định mức",
+  "whItemOwnStock": "Có tồn riêng",
   "whShowInactive": "Hiện cả hàng ngừng dùng",
   "whInactiveLabel": "Ngừng dùng",
   "whActivate": "Dùng lại",
