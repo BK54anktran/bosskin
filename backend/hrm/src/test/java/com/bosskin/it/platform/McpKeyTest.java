@@ -151,4 +151,61 @@ class McpKeyTest extends IntegrationTest {
             "permissions", List.of("EMPLOYEE_VIEW"))).expectOk();
         assertThat(api.get(tok, "/api/v1/employees").status()).isIn(401, 403);
     }
+
+    @Test
+    @DisplayName("Thao tác ghi qua MCP đi hai bước: lần đầu chỉ xem trước (chưa thực thi), kèm confirm_token mới thực thi; mã dùng một lần và gắn đúng nội dung")
+    void write_requiresPreviewThenConfirm() throws Exception {
+        var a = fixture.standardCompany();
+        String sys = sys();
+        var created = api.post(sys, "/admin/mcp-keys", Map.of("name", "Ghi PB", "companyIds", List.of(a.id),
+            "permissions", List.of("DEPARTMENT_VIEW", "DEPARTMENT_MANAGE"))).expectOk();
+        String key = created.text("key");
+        Map<String, Object> args = Map.of("company_id", a.id, "method", "POST", "path", "/api/v1/departments",
+            "body", Map.of("name", "Phòng Xác Nhận", "code", "XNHAN"));
+
+        // Bước 1: chỉ xem trước, chưa tạo gì
+        JsonNode pre = callApiText(key, args);
+        assertThat(pre.path("executed").asBoolean(true)).isFalse();
+        assertThat(pre.path("willCall").path("path").asString()).isEqualTo("/api/v1/departments");
+        String token = pre.path("confirm_token").asString();
+        assertThat(token).isNotBlank();
+
+        // Mã gắn với đúng nội dung: đổi body thì bị từ chối, vẫn chưa tạo
+        Map<String, Object> changed = new java.util.HashMap<>(args);
+        changed.put("body", Map.of("name", "Phòng Khác", "code", "XNHAN"));
+        changed.put("confirm_token", token);
+        var tampered = rpcCallApi(key, changed);
+        assertThat(tampered.path("isError").asBoolean()).isTrue();
+        assertThat(tampered.path("content").get(0).path("text").asString()).contains("không khớp");
+
+        // Mã sai / thiếu định dạng
+        Map<String, Object> bad = new java.util.HashMap<>(args);
+        bad.put("confirm_token", "123.abc");
+        assertThat(rpcCallApi(key, bad).path("isError").asBoolean()).isTrue();
+        bad.put("confirm_token", "khong-co-dau-cham");
+        assertThat(rpcCallApi(key, bad).path("isError").asBoolean()).isTrue();
+
+        // Bước 2: đúng mã → qua cổng xác nhận (test MockMvc không có máy chủ HTTP thật nên không kiểm kết quả của API đích)
+        Map<String, Object> go = new java.util.HashMap<>(args);
+        go.put("confirm_token", token);
+        String done = rpcCallApi(key, go).path("content").get(0).path("text").asString();
+        assertThat(done).doesNotContain("confirm_token");
+
+        // Dùng lại mã → bị chặn ở cổng xác nhận (không thực thi lần hai)
+        var reuse = rpcCallApi(key, go);
+        assertThat(reuse.path("isError").asBoolean()).isTrue();
+        assertThat(reuse.path("content").get(0).path("text").asString()).contains("đã được dùng");
+
+        // GET không cần xác nhận
+        var get = rpcCallApi(key, Map.of("company_id", a.id, "method", "GET", "path", "/api/v1/departments"));
+        assertThat(get.path("content").get(0).path("text").asString()).doesNotContain("confirm_token").doesNotContain("needsConfirmation");
+    }
+
+    private JsonNode rpcCallApi(String key, Map<String, Object> args) throws Exception {
+        return rpc(key, "tools/call", Map.of("name", "call_api", "arguments", args)).path("result");
+    }
+
+    private JsonNode callApiText(String key, Map<String, Object> args) throws Exception {
+        return json.readTree(rpcCallApi(key, args).path("content").get(0).path("text").asString());
+    }
 }

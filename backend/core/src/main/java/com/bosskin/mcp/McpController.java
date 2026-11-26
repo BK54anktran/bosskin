@@ -80,7 +80,7 @@ public class McpController {
                 r.put("serverInfo", Map.of("name", "bosskin-admin", "version", "1.0.0"));
                 r.put("instructions", "MCP quản trị BossKin cho system admin. Gọi whoami và list_companies để biết phạm vi của khoá, "
                     + "list_endpoints để tìm API, rồi call_api (kèm company_id) để xem / thao tác dữ liệu của một công ty. "
-                    + "Chỉ ghi / xoá khi người dùng yêu cầu rõ; thao tác ghi có hiệu lực thật.");
+                    + "Thao tác ghi đi hai bước: lần đầu server chỉ trả bản xem trước + confirm_token (chưa thực thi); chỉ gọi lại kèm confirm_token sau khi người dùng đồng ý rõ.");
                 return result(id, r);
             }
             case "ping": return result(id, Map.of());
