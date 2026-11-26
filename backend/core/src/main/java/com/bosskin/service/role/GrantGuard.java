@@ -29,14 +29,14 @@ public class GrantGuard {
 
     /** V30: vai trò hệ thống (Admin mặc định) bị khoá với người dùng công ty; system admin (impersonate) vẫn sửa được. */
     public void requireRoleEditable(User caller, Role role) {
-        if (role != null && role.isSystem() && !(caller instanceof SysAdminImpersonateUser)) {
+        if (role != null && role.isSystem() && !SysAdminImpersonateUser.isFullPower(caller)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.role.system_locked");
         }
     }
 
     /** V30: không đổi vai trò / quyền / phạm vi / trạng thái của tài khoản admin đầu tiên (trừ system admin). */
     public void requireNotFirstAdmin(User caller, boolean targetIsFirstAdmin) {
-        if (targetIsFirstAdmin && !(caller instanceof SysAdminImpersonateUser)) {
+        if (targetIsFirstAdmin && !SysAdminImpersonateUser.isFullPower(caller)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.user.first_admin_locked");
         }
     }
@@ -46,7 +46,7 @@ public class GrantGuard {
      * nới phạm vi "chỉ phòng tôi" thành cả công ty cho chính mình. System admin (impersonate) không bị giới hạn.
      */
     public void requireNotOwnRole(User caller, Long roleId) {
-        if (caller instanceof SysAdminImpersonateUser || roleId == null || caller.getRoles() == null) return;
+        if (SysAdminImpersonateUser.isFullPower(caller) || roleId == null || caller.getRoles() == null) return;
         boolean holds = caller.getRoles().stream().anyMatch(r -> roleId.equals(r.getId()));
         if (holds) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.cannot_change_own");
