@@ -13,6 +13,7 @@ class WhRoutes {
   static const usage = '/usage';
   static const profile = '/profile';
   static const roles = '/roles';
+  static const excel = '/excel';
   static const users = '/users';
   static const templates = '/templates';
   static String template(int id) => '/templates/$id';

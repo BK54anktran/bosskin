@@ -165,6 +165,115 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whColStockInWarehouse => 'Tồn';
 
   @override
+  String get whNavExcel => 'Xuất / Nhập Excel';
+
+  @override
+  String get whExcelExportTitle => 'Xuất dữ liệu';
+
+  @override
+  String get whExcelExportButton => 'Xuất Excel';
+
+  @override
+  String get whExcelImportTitle => 'Nhập dữ liệu';
+
+  @override
+  String get whExcelTemplate => 'Tải file mẫu';
+
+  @override
+  String get whExcelPick => 'Chọn file';
+
+  @override
+  String get whExcelNoFile => 'Chưa chọn file';
+
+  @override
+  String get whExcelPreviewButton => 'Xem trước';
+
+  @override
+  String get whExcelPreviewTitle => 'Xem trước khi nhập';
+
+  @override
+  String get whExcelImportButton => 'Nhập';
+
+  @override
+  String get whExcelHistory => 'Lịch sử';
+
+  @override
+  String get whExcelHistoryEmpty => 'Chưa có lần xuất / nhập nào';
+
+  @override
+  String get whExcelExported => 'Đã xuất';
+
+  @override
+  String get whExcelDownloadResult => 'Tải file kết quả';
+
+  @override
+  String get whExcelDownload => 'Tải lại';
+
+  @override
+  String get whExcelNoTypes =>
+      'Tài khoản này chưa có quyền xuất / nhập dữ liệu Kho';
+
+  @override
+  String get whExcelActionCreate => 'Thêm mới';
+
+  @override
+  String get whExcelActionUpdate => 'Cập nhật';
+
+  @override
+  String get whExcelActionNoChange => 'Không đổi';
+
+  @override
+  String get whExcelActionWarn => 'Cảnh báo';
+
+  @override
+  String get whExcelActionError => 'Lỗi';
+
+  @override
+  String get whExcelRow => 'Dòng';
+
+  @override
+  String get whExcelKindExport => 'Xuất';
+
+  @override
+  String get whExcelKindImport => 'Nhập';
+
+  @override
+  String get whExcelType_wh_item => 'Hàng hoá';
+
+  @override
+  String get whExcelType_wh_warehouse => 'Kho';
+
+  @override
+  String get whExcelType_wh_template_item => 'Hàng trong mẫu phiếu';
+
+  @override
+  String get whExcelType_wh_voucher_line => 'Dòng phiếu';
+
+  @override
+  String get whPerm_EXCEL_EXPORT => 'Xuất dữ liệu ra Excel';
+
+  @override
+  String get whPerm_EXCEL_IMPORT => 'Nhập dữ liệu từ Excel';
+
+  @override
+  String whExcelResult(int ok, int error, int skip) {
+    return 'Thành công $ok · Lỗi $error · Bỏ qua $skip';
+  }
+
+  @override
+  String get whExcelActionMerge => 'Thêm / cập nhật';
+
+  @override
+  String get whExcelActionDelete => 'Xoá';
+
+  @override
+  String get whExcelActionReplace => 'Thay thế';
+
+  @override
+  String get whExcelNoChanges =>
+      'Không có thay đổi nào so với dữ liệu hiện tại';
+
+  @override
   String get whItemsEmpty => 'Chưa có hàng hoá';
 
   @override

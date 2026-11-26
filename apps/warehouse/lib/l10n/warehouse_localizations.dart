@@ -399,6 +399,216 @@ abstract class WarehouseLocalizations {
   /// **'Tồn'**
   String get whColStockInWarehouse;
 
+  /// No description provided for @whNavExcel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất / Nhập Excel'**
+  String get whNavExcel;
+
+  /// No description provided for @whExcelExportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu'**
+  String get whExcelExportTitle;
+
+  /// No description provided for @whExcelExportButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất Excel'**
+  String get whExcelExportButton;
+
+  /// No description provided for @whExcelImportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu'**
+  String get whExcelImportTitle;
+
+  /// No description provided for @whExcelTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải file mẫu'**
+  String get whExcelTemplate;
+
+  /// No description provided for @whExcelPick.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file'**
+  String get whExcelPick;
+
+  /// No description provided for @whExcelNoFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn file'**
+  String get whExcelNoFile;
+
+  /// No description provided for @whExcelPreviewButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get whExcelPreviewButton;
+
+  /// No description provided for @whExcelPreviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước khi nhập'**
+  String get whExcelPreviewTitle;
+
+  /// No description provided for @whExcelImportButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập'**
+  String get whExcelImportButton;
+
+  /// No description provided for @whExcelHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử'**
+  String get whExcelHistory;
+
+  /// No description provided for @whExcelHistoryEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lần xuất / nhập nào'**
+  String get whExcelHistoryEmpty;
+
+  /// No description provided for @whExcelExported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xuất'**
+  String get whExcelExported;
+
+  /// No description provided for @whExcelDownloadResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải file kết quả'**
+  String get whExcelDownloadResult;
+
+  /// No description provided for @whExcelDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải lại'**
+  String get whExcelDownload;
+
+  /// No description provided for @whExcelNoTypes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản này chưa có quyền xuất / nhập dữ liệu Kho'**
+  String get whExcelNoTypes;
+
+  /// No description provided for @whExcelActionCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mới'**
+  String get whExcelActionCreate;
+
+  /// No description provided for @whExcelActionUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật'**
+  String get whExcelActionUpdate;
+
+  /// No description provided for @whExcelActionNoChange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đổi'**
+  String get whExcelActionNoChange;
+
+  /// No description provided for @whExcelActionWarn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo'**
+  String get whExcelActionWarn;
+
+  /// No description provided for @whExcelActionError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get whExcelActionError;
+
+  /// No description provided for @whExcelRow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dòng'**
+  String get whExcelRow;
+
+  /// No description provided for @whExcelKindExport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất'**
+  String get whExcelKindExport;
+
+  /// No description provided for @whExcelKindImport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập'**
+  String get whExcelKindImport;
+
+  /// No description provided for @whExcelType_wh_item.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng hoá'**
+  String get whExcelType_wh_item;
+
+  /// No description provided for @whExcelType_wh_warehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho'**
+  String get whExcelType_wh_warehouse;
+
+  /// No description provided for @whExcelType_wh_template_item.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng trong mẫu phiếu'**
+  String get whExcelType_wh_template_item;
+
+  /// No description provided for @whExcelType_wh_voucher_line.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dòng phiếu'**
+  String get whExcelType_wh_voucher_line;
+
+  /// No description provided for @whPerm_EXCEL_EXPORT.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu ra Excel'**
+  String get whPerm_EXCEL_EXPORT;
+
+  /// No description provided for @whPerm_EXCEL_IMPORT.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu từ Excel'**
+  String get whPerm_EXCEL_IMPORT;
+
+  /// No description provided for @whExcelResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành công {ok} · Lỗi {error} · Bỏ qua {skip}'**
+  String whExcelResult(int ok, int error, int skip);
+
+  /// No description provided for @whExcelActionMerge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm / cập nhật'**
+  String get whExcelActionMerge;
+
+  /// No description provided for @whExcelActionDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get whExcelActionDelete;
+
+  /// No description provided for @whExcelActionReplace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay thế'**
+  String get whExcelActionReplace;
+
+  /// No description provided for @whExcelNoChanges.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có thay đổi nào so với dữ liệu hiện tại'**
+  String get whExcelNoChanges;
+
   /// No description provided for @whItemsEmpty.
   ///
   /// In vi, this message translates to:

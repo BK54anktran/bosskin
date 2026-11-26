@@ -166,6 +166,114 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whColStockInWarehouse => 'Stock';
 
   @override
+  String get whNavExcel => 'Excel export / import';
+
+  @override
+  String get whExcelExportTitle => 'Export data';
+
+  @override
+  String get whExcelExportButton => 'Export Excel';
+
+  @override
+  String get whExcelImportTitle => 'Import data';
+
+  @override
+  String get whExcelTemplate => 'Download template';
+
+  @override
+  String get whExcelPick => 'Choose file';
+
+  @override
+  String get whExcelNoFile => 'No file chosen';
+
+  @override
+  String get whExcelPreviewButton => 'Preview';
+
+  @override
+  String get whExcelPreviewTitle => 'Preview before import';
+
+  @override
+  String get whExcelImportButton => 'Import';
+
+  @override
+  String get whExcelHistory => 'History';
+
+  @override
+  String get whExcelHistoryEmpty => 'No exports or imports yet';
+
+  @override
+  String get whExcelExported => 'Exported';
+
+  @override
+  String get whExcelDownloadResult => 'Download result file';
+
+  @override
+  String get whExcelDownload => 'Download again';
+
+  @override
+  String get whExcelNoTypes =>
+      'This account cannot export or import Warehouse data';
+
+  @override
+  String get whExcelActionCreate => 'New';
+
+  @override
+  String get whExcelActionUpdate => 'Update';
+
+  @override
+  String get whExcelActionNoChange => 'No change';
+
+  @override
+  String get whExcelActionWarn => 'Warning';
+
+  @override
+  String get whExcelActionError => 'Error';
+
+  @override
+  String get whExcelRow => 'Row';
+
+  @override
+  String get whExcelKindExport => 'Export';
+
+  @override
+  String get whExcelKindImport => 'Import';
+
+  @override
+  String get whExcelType_wh_item => 'Items';
+
+  @override
+  String get whExcelType_wh_warehouse => 'Warehouses';
+
+  @override
+  String get whExcelType_wh_template_item => 'Voucher template items';
+
+  @override
+  String get whExcelType_wh_voucher_line => 'Voucher lines';
+
+  @override
+  String get whPerm_EXCEL_EXPORT => 'Export data to Excel';
+
+  @override
+  String get whPerm_EXCEL_IMPORT => 'Import data from Excel';
+
+  @override
+  String whExcelResult(int ok, int error, int skip) {
+    return 'Succeeded $ok · Errors $error · Skipped $skip';
+  }
+
+  @override
+  String get whExcelActionMerge => 'Add / update';
+
+  @override
+  String get whExcelActionDelete => 'Delete';
+
+  @override
+  String get whExcelActionReplace => 'Replace';
+
+  @override
+  String get whExcelNoChanges => 'No changes compared with the current data';
+
+  @override
   String get whItemsEmpty => 'No items yet';
 
   @override

@@ -50,6 +50,54 @@
   "whScopeTooltip": "Lọc theo kho",
   "whPickWarehouse": "Chọn một kho ở thanh trên để xem",
   "whColStockInWarehouse": "Tồn",
+  "whNavExcel": "Xuất / Nhập Excel",
+  "whExcelExportTitle": "Xuất dữ liệu",
+  "whExcelExportButton": "Xuất Excel",
+  "whExcelImportTitle": "Nhập dữ liệu",
+  "whExcelTemplate": "Tải file mẫu",
+  "whExcelPick": "Chọn file",
+  "whExcelNoFile": "Chưa chọn file",
+  "whExcelPreviewButton": "Xem trước",
+  "whExcelPreviewTitle": "Xem trước khi nhập",
+  "whExcelImportButton": "Nhập",
+  "whExcelHistory": "Lịch sử",
+  "whExcelHistoryEmpty": "Chưa có lần xuất / nhập nào",
+  "whExcelExported": "Đã xuất",
+  "whExcelDownloadResult": "Tải file kết quả",
+  "whExcelDownload": "Tải lại",
+  "whExcelNoTypes": "Tài khoản này chưa có quyền xuất / nhập dữ liệu Kho",
+  "whExcelActionCreate": "Thêm mới",
+  "whExcelActionUpdate": "Cập nhật",
+  "whExcelActionNoChange": "Không đổi",
+  "whExcelActionWarn": "Cảnh báo",
+  "whExcelActionError": "Lỗi",
+  "whExcelRow": "Dòng",
+  "whExcelKindExport": "Xuất",
+  "whExcelKindImport": "Nhập",
+  "whExcelType_wh_item": "Hàng hoá",
+  "whExcelType_wh_warehouse": "Kho",
+  "whExcelType_wh_template_item": "Hàng trong mẫu phiếu",
+  "whExcelType_wh_voucher_line": "Dòng phiếu",
+  "whPerm_EXCEL_EXPORT": "Xuất dữ liệu ra Excel",
+  "whPerm_EXCEL_IMPORT": "Nhập dữ liệu từ Excel",
+  "whExcelResult": "Thành công {ok} · Lỗi {error} · Bỏ qua {skip}",
+  "@whExcelResult": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "error": {
+        "type": "int"
+      },
+      "skip": {
+        "type": "int"
+      }
+    }
+  },
+  "whExcelActionMerge": "Thêm / cập nhật",
+  "whExcelActionDelete": "Xoá",
+  "whExcelActionReplace": "Thay thế",
+  "whExcelNoChanges": "Không có thay đổi nào so với dữ liệu hiện tại",
   "whItemsEmpty": "Chưa có hàng hoá",
   "whItemAdd": "Thêm hàng",
   "whItemEditTitle": "Sửa hàng",

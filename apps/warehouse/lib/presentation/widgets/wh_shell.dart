@@ -13,7 +13,7 @@ import '../../l10n/warehouse_localizations.dart';
 import 'wh_ui.dart';
 
 /// Mục menu của app Kho.
-enum WhNav { dashboard, profile, roles, users, items, warehouses, vouchers, stock, usage, templates }
+enum WhNav { dashboard, profile, roles, users, excel, items, warehouses, vouchers, stock, usage, templates }
 
 class _NavDef {
   final WhNav key;
@@ -28,6 +28,7 @@ final _navDefs = <_NavDef>[
   _NavDef(WhNav.dashboard, WhRoutes.dashboard, Icons.dashboard_outlined, () => WhPerm.canView, (s) => s.whNavDashboard),
   _NavDef(WhNav.roles, WhRoutes.roles, Icons.admin_panel_settings_outlined, () => WhPerm.can('ROLE_VIEW'), (s) => s.whNavRoles),
   _NavDef(WhNav.users, WhRoutes.users, Icons.manage_accounts_outlined, () => WhPerm.can('USER_MANAGE'), (s) => s.whNavUsers),
+  _NavDef(WhNav.excel, WhRoutes.excel, Icons.table_view_outlined, () => WhPerm.can('EXCEL_EXPORT') || WhPerm.can('EXCEL_IMPORT'), (s) => s.whNavExcel),
   _NavDef(WhNav.items, WhRoutes.items, Icons.inventory_2_outlined, () => WhPerm.canView, (s) => s.whNavItems),
   _NavDef(WhNav.warehouses, WhRoutes.warehouses, Icons.warehouse_outlined, () => WhPerm.canView, (s) => s.whNavWarehouses),
   _NavDef(WhNav.vouchers, WhRoutes.vouchers, Icons.description_outlined, () => WhPerm.canView, (s) => s.whNavVouchers),
@@ -52,7 +53,7 @@ const _navGroups = <_NavGroup>[
   _NavGroup('catalog', _titleCatalog, [WhNav.items, WhNav.warehouses]),
   _NavGroup('docs', _titleDocs, [WhNav.vouchers, WhNav.templates]),
   _NavGroup('reports', _titleReports, [WhNav.stock, WhNav.usage]),
-  _NavGroup('system', _titleSystem, [WhNav.users, WhNav.roles]),
+  _NavGroup('system', _titleSystem, [WhNav.users, WhNav.roles, WhNav.excel]),
 ];
 
 String _titleSystem(WarehouseLocalizations s) => s.whNavGroupSystem;

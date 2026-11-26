@@ -20,7 +20,7 @@ import java.util.*;
 import static com.bosskin.service.descriptor.WhImportKit.*;
 
 /**
- * Excel hàng hoá (loại {@code wh_item}): mã, tên, đơn vị, loại, nhóm, tồn tối thiểu, giá nhập, mô tả, dùng.
+ * Excel hàng hoá (loại {@code wh_item}): mã, tên, đơn vị, loại, nhóm, tồn tối thiểu, giá nhập, mô tả, dùng, có tồn riêng (chỉ sản phẩm).
  * Mã phụ và định mức BOM sửa ở màn hình (không có trong file). Mã không đổi sau khi tạo; đổi loại hàng đã phát sinh bị khoá như ở màn hình.
  * Nhập lại file vừa xuất = "không đổi". Xoá qua Excel không hỗ trợ (ngừng dùng bằng cột Dùng = 0).
  */
@@ -34,7 +34,7 @@ public class ItemDescriptor implements ExcelEntityDescriptor<ItemDescriptor.Row>
 
     @Data
     public static class Row {
-        private String code, name, unit, kind, itemGroup, minStock, purchasePrice, description, active;
+        private String code, name, unit, kind, itemGroup, minStock, purchasePrice, description, active, ownStock;
     }
 
     @Override public String sheetKey() { return "excel.sheet.wh_item.list"; }
@@ -52,16 +52,18 @@ public class ItemDescriptor implements ExcelEntityDescriptor<ItemDescriptor.Row>
             ExcelColumn.ofI18n("excel.col.whItem.minStock", Row::getMinStock, Row::setMinStock),
             ExcelColumn.ofI18n("excel.col.whItem.purchasePrice", Row::getPurchasePrice, Row::setPurchasePrice),
             ExcelColumn.ofI18n("excel.col.whItem.description", Row::getDescription, Row::setDescription),
-            ExcelColumn.ofI18n("excel.col.whItem.active", Row::getActive, Row::setActive));
+            ExcelColumn.ofI18n("excel.col.whItem.active", Row::getActive, Row::setActive),
+            ExcelColumn.ofI18n("excel.col.whItem.ownStock", Row::getOwnStock, Row::setOwnStock));
     }
 
     @Override
     public List<Row> loadForExport(Long companyId, Long userId, Map<String, String> filters) {
-        return jdbc.query("SELECT code, name, unit, kind, item_group, min_stock, purchase_price, description, active FROM wh_items WHERE company_id = ? AND deleted = 0 ORDER BY kind DESC, code",
+        return jdbc.query("SELECT code, name, unit, kind, item_group, min_stock, purchase_price, description, active, own_stock FROM wh_items WHERE company_id = ? AND deleted = 0 ORDER BY kind DESC, code",
             (rs, n) -> {
                 Row r = new Row();
                 r.setCode(rs.getString(1)); r.setName(rs.getString(2)); r.setUnit(rs.getString(3)); r.setKind(rs.getString(4)); r.setItemGroup(rs.getString(5));
                 r.setMinStock(num(rs.getBigDecimal(6))); r.setPurchasePrice(num(rs.getBigDecimal(7))); r.setDescription(rs.getString(8)); r.setActive(rs.getBoolean(9) ? "1" : "0");
+                r.setOwnStock(rs.getBoolean(10) ? "1" : "0");
                 return r;
             }, companyId);
     }
@@ -103,12 +105,13 @@ public class ItemDescriptor implements ExcelEntityDescriptor<ItemDescriptor.Row>
         BigDecimal price = ItemRules.nonNegative(decimal(d.getPurchasePrice(), "error.warehouse.price_invalid"), "error.warehouse.price_invalid");
         String desc = ItemRules.optionalText(d.getDescription(), 255, "error.warehouse.item_description_invalid");
         Boolean active = flag(d.getActive(), "error.warehouse.item_active_invalid");
+        Boolean own = flag(d.getOwnStock(), "error.warehouse.item_active_invalid");
 
         if (cur == null) {
             if (kind == null) throw new IllegalArgumentException("error.warehouse.item_kind_required");
             seen.add(code);
             if (!dryRun) {
-                Item it = Item.builder().companyId(companyId).code(code).name(name).unit(unit).kind(kind).itemGroup(group).minStock(min).purchasePrice(price).description(desc).active(active == null || active).build();
+                Item it = Item.builder().companyId(companyId).code(code).name(name).unit(unit).kind(kind).itemGroup(group).minStock(min).purchasePrice(price).description(desc).active(active == null || active).ownStock(own != null && own && kind == ItemKind.PRODUCT).build();
                 it.setSearchText(SearchText.of(300, code, name));
                 items.save(it);
             }
@@ -127,12 +130,20 @@ public class ItemDescriptor implements ExcelEntityDescriptor<ItemDescriptor.Row>
         if (!same(cur.getPurchasePrice(), price)) diff.add("purchasePrice");
         if (!same(cur.getDescription(), desc)) diff.add("description");
         if (active != null && active != cur.isActive()) diff.add("active");
+        boolean wantOwn = own != null && own && (kind == null ? cur.getKind() : kind) == ItemKind.PRODUCT;
+        if (own != null && wantOwn != cur.isOwnStock()) {
+            if (!wantOwn && Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM wh_stock_balances WHERE item_id = ? AND quantity <> 0)", Boolean.class, cur.getId()))) {
+                throw new IllegalArgumentException("error.warehouse.bom_own_stock_nonzero|" + cur.getCode());
+            }
+            diff.add("ownStock");
+        }
         if (diff.isEmpty()) return SheetImportResult.RowResult.of(n, "OK", "preview.noChange");
         if (!dryRun) {
             cur.setName(name); cur.setUnit(unit);
             if (kind != null) cur.setKind(kind);
             cur.setItemGroup(group); cur.setMinStock(min); cur.setPurchasePrice(price); cur.setDescription(desc);
             if (active != null) cur.setActive(active);
+            if (own != null) cur.setOwnStock(wantOwn);
             cur.setSearchText(SearchText.of(300, cur.getCode(), name));
             items.save(cur);
         }

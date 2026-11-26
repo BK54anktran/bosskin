@@ -50,6 +50,54 @@
   "whScopeTooltip": "Filter by warehouse",
   "whPickWarehouse": "Pick a warehouse in the top bar to view this",
   "whColStockInWarehouse": "Stock",
+  "whNavExcel": "Excel export / import",
+  "whExcelExportTitle": "Export data",
+  "whExcelExportButton": "Export Excel",
+  "whExcelImportTitle": "Import data",
+  "whExcelTemplate": "Download template",
+  "whExcelPick": "Choose file",
+  "whExcelNoFile": "No file chosen",
+  "whExcelPreviewButton": "Preview",
+  "whExcelPreviewTitle": "Preview before import",
+  "whExcelImportButton": "Import",
+  "whExcelHistory": "History",
+  "whExcelHistoryEmpty": "No exports or imports yet",
+  "whExcelExported": "Exported",
+  "whExcelDownloadResult": "Download result file",
+  "whExcelDownload": "Download again",
+  "whExcelNoTypes": "This account cannot export or import Warehouse data",
+  "whExcelActionCreate": "New",
+  "whExcelActionUpdate": "Update",
+  "whExcelActionNoChange": "No change",
+  "whExcelActionWarn": "Warning",
+  "whExcelActionError": "Error",
+  "whExcelRow": "Row",
+  "whExcelKindExport": "Export",
+  "whExcelKindImport": "Import",
+  "whExcelType_wh_item": "Items",
+  "whExcelType_wh_warehouse": "Warehouses",
+  "whExcelType_wh_template_item": "Voucher template items",
+  "whExcelType_wh_voucher_line": "Voucher lines",
+  "whPerm_EXCEL_EXPORT": "Export data to Excel",
+  "whPerm_EXCEL_IMPORT": "Import data from Excel",
+  "whExcelResult": "Succeeded {ok} · Errors {error} · Skipped {skip}",
+  "@whExcelResult": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "error": {
+        "type": "int"
+      },
+      "skip": {
+        "type": "int"
+      }
+    }
+  },
+  "whExcelActionMerge": "Add / update",
+  "whExcelActionDelete": "Delete",
+  "whExcelActionReplace": "Replace",
+  "whExcelNoChanges": "No changes compared with the current data",
   "whItemsEmpty": "No items yet",
   "whItemAdd": "Add item",
   "whItemEditTitle": "Edit item",
