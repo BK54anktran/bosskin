@@ -381,6 +381,24 @@ abstract class WarehouseLocalizations {
   /// **'Cần nhập email và mật khẩu ban đầu'**
   String get whUserFieldsRequired;
 
+  /// No description provided for @whScopeTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo kho'**
+  String get whScopeTooltip;
+
+  /// No description provided for @whPickWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một kho ở thanh trên để xem'**
+  String get whPickWarehouse;
+
+  /// No description provided for @whColStockInWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tồn'**
+  String get whColStockInWarehouse;
+
   /// No description provided for @whItemsEmpty.
   ///
   /// In vi, this message translates to:

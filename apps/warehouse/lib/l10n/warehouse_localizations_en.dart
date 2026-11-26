@@ -157,6 +157,15 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whUserFieldsRequired => 'Enter an email and an initial password';
 
   @override
+  String get whScopeTooltip => 'Filter by warehouse';
+
+  @override
+  String get whPickWarehouse => 'Pick a warehouse in the top bar to view this';
+
+  @override
+  String get whColStockInWarehouse => 'Stock';
+
+  @override
   String get whItemsEmpty => 'No items yet';
 
   @override

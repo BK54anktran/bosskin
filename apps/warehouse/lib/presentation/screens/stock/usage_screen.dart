@@ -3,6 +3,8 @@ import 'package:bosskin_core/core/utils/error_utils.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/wh_api.dart';
+import '../../../core/wh_scope.dart';
+
 import '../../../l10n/warehouse_localizations.dart';
 import '../../widgets/wh_labels.dart';
 import '../../widgets/wh_shell.dart';
@@ -17,8 +19,8 @@ class UsageScreen extends StatefulWidget {
 }
 
 class _UsageScreenState extends State<UsageScreen> {
-  List<Map<String, dynamic>> _rows = [], _warehouses = [];
-  int? _warehouseId;
+  List<Map<String, dynamic>> _rows = [];
+  int? get _warehouseId => WhScope.instance.selected;
   DateTime _from = DateTime.now().subtract(const Duration(days: 30)), _to = DateTime.now();
   String _group = 'month';
   bool _onlyWarnings = false, _loading = false;
@@ -28,16 +30,22 @@ class _UsageScreenState extends State<UsageScreen> {
   @override
   void initState() {
     super.initState();
-    WhApi.get('/warehouses', query: {'size': 200, 'active': true}).then((d) {
-      final w = Map<String, dynamic>.from(d as Map).maps('content');
-      if (!mounted) return;
-      setState(() { _warehouses = w; if (w.isNotEmpty) _warehouseId = w.first.integer('id'); });
-      _load();
-    }).catchError((_) {});
+    WhScope.instance.addListener(_onScope);
+    _load();
+  }
+
+  void _onScope() {
+    if (mounted) _load();
+  }
+
+  @override
+  void dispose() {
+    WhScope.instance.removeListener(_onScope);
+    super.dispose();
   }
 
   Future<void> _load() async {
-    if (_warehouseId == null) return;
+    if (_warehouseId == null) { setState(() { _rows = []; _loading = false; _error = null; }); return; }
     final my = ++_seq;
     setState(() { _loading = true; _error = null; });
     try {
@@ -69,12 +77,6 @@ class _UsageScreenState extends State<UsageScreen> {
       selected: WhNav.usage,
       body: Column(children: [
         WhToolbar(children: [
-          SizedBox(width: 200, child: DropdownButtonFormField<int?>(
-            // ignore: deprecated_member_use
-            value: _warehouseId, isExpanded: true,
-            items: [for (final w in _warehouses) DropdownMenuItem(value: w.integer('id'), child: Text('${w.text('code')} · ${w.text('name')}', overflow: TextOverflow.ellipsis))],
-            onChanged: (v) { _warehouseId = v; _load(); },
-          )),
           WhDateButton(label: s.whFrom, value: _from, onChanged: (d) { _from = d; _load(); }),
           WhDateButton(label: s.whTo, value: _to, onChanged: (d) { _to = d; _load(); }),
           if (!_onlyWarnings) SizedBox(width: 150, child: DropdownButtonFormField<String>(
@@ -87,7 +89,7 @@ class _UsageScreenState extends State<UsageScreen> {
         ]),
         Expanded(
           child: WhList<Map<String, dynamic>>(
-            rows: _rows, loading: _loading, error: _error, emptyMessage: s.whUsageEmpty, onRetry: _load,
+            rows: _rows, loading: _loading, error: _error, emptyMessage: _warehouseId == null ? s.whPickWarehouse : s.whUsageEmpty, onRetry: _load,
             columns: [
               WhCol(s.whColName, (r) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [Text(r.text('itemName'), style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis), Text('${r.text('itemCode')} · ${period(r)}', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary))]), flex: 2.4),
               WhCol(s.whColCountOpening, (r) => Text(whQty(r.dbl('countOpening'), locale)), flex: 1, numeric: true),

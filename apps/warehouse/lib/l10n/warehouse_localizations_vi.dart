@@ -156,6 +156,15 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whUserFieldsRequired => 'Cần nhập email và mật khẩu ban đầu';
 
   @override
+  String get whScopeTooltip => 'Lọc theo kho';
+
+  @override
+  String get whPickWarehouse => 'Chọn một kho ở thanh trên để xem';
+
+  @override
+  String get whColStockInWarehouse => 'Tồn';
+
+  @override
   String get whItemsEmpty => 'Chưa có hàng hoá';
 
   @override

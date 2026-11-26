@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/wh_permissions.dart';
+import '../../../core/wh_scope.dart';
+
 import '../../../core/wh_routes.dart';
 import '../../../data/wh_api.dart';
 import '../../../l10n/warehouse_localizations.dart';
@@ -27,7 +29,7 @@ class _VouchersScreenState extends State<VouchersScreen> {
   final _search = TextEditingController();
   List<Map<String, dynamic>> _rows = [], _warehouses = [];
   int _total = 0, _page = 0, _size = 50, _seq = 0;
-  int? _warehouseId;
+  int? get _warehouseId => WhScope.instance.selected;
   String? _type, _status;
   bool _loading = true;
   String? _error;
@@ -35,14 +37,22 @@ class _VouchersScreenState extends State<VouchersScreen> {
   @override
   void initState() {
     super.initState();
+    WhScope.instance.addListener(_onScope);
     WhApi.get('/warehouses', query: {'size': 200}).then((d) {
       if (mounted) setState(() => _warehouses = Map<String, dynamic>.from(d as Map).maps('content'));
     }).catchError((_) {});
     _load();
   }
 
+  void _onScope() {
+    if (!mounted) return;
+    _page = 0;
+    _load();
+  }
+
   @override
   void dispose() {
+    WhScope.instance.removeListener(_onScope);
     _search.dispose();
     super.dispose();
   }
@@ -84,7 +94,6 @@ class _VouchersScreenState extends State<VouchersScreen> {
           if (WhPerm.canEdit) FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add, size: 18), label: Text(s.whVoucherNew)),
           _dropdown<String>(_type, [DropdownMenuItem(value: null, child: Text(s.whAllTypesFilter)), for (final t in const ['RECEIPT', 'ISSUE', 'TRANSFER', 'COUNT']) DropdownMenuItem(value: t, child: Text(whDocTypeLabel(s, t)))], (v) => _type = v, 180),
           _dropdown<String>(_status, [DropdownMenuItem(value: null, child: Text(s.whAllStatuses)), DropdownMenuItem(value: 'DRAFT', child: Text(s.whStatusDraft)), DropdownMenuItem(value: 'POSTED', child: Text(s.whStatusPosted)), DropdownMenuItem(value: 'CANCELLED', child: Text(s.whStatusCancelled))], (v) => _status = v, 170),
-          _dropdown<int>(_warehouseId, [DropdownMenuItem(value: null, child: Text(s.whAllWarehouses)), for (final w in _warehouses) DropdownMenuItem(value: w.integer('id'), child: Text('${w.text('code')} · ${w.text('name')}', overflow: TextOverflow.ellipsis))], (v) => _warehouseId = v, 190),
           SizedBox(width: 200, child: SearchTextField(controller: _search, onChanged: (_) { _page = 0; _load(); }, onClear: () { _search.clear(); _page = 0; _load(); })),
         ]),
         Expanded(

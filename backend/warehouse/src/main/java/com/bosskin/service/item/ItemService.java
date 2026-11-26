@@ -46,10 +46,13 @@ public class ItemService {
     // ── Đọc ──────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public WhPage<ItemDTO.Response> list(User user, ItemKind kind, String keyword, String group, Boolean active, int page, int size) {
+    /** Có {@code warehouseId} và được thấy kho đó thì mỗi dòng kèm tồn ở kho đó (null với sản phẩm không có tồn riêng). */
+    public WhPage<ItemDTO.Response> list(User user, ItemKind kind, String keyword, String group, Boolean active, Long warehouseId, int page, int size) {
         access.requireView(user);
+        Set<Long> visible = warehouseId == null ? null : access.visibleWarehouseIds(user);
+        Long wid = warehouseId != null && (visible == null || visible.contains(warehouseId)) ? warehouseId : null;
         int s = Math.max(1, Math.min(size <= 0 ? 50 : size, MAX_PAGE));
-        return WhPage.of(query.list(user.getCompanyId(), kind, SearchText.normalize(keyword), group, active, PageRequest.of(Math.max(page, 0), s)));
+        return WhPage.of(query.list(user.getCompanyId(), kind, SearchText.normalize(keyword), group, active, wid, PageRequest.of(Math.max(page, 0), s)));
     }
 
     @Transactional(readOnly = true)

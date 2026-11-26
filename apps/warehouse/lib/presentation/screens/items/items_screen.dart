@@ -6,6 +6,7 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/wh_permissions.dart';
+import '../../../core/wh_scope.dart';
 import '../../../data/wh_api.dart';
 import '../../../l10n/warehouse_localizations.dart';
 import '../../widgets/wh_shell.dart';
@@ -42,11 +43,19 @@ class _ItemsScreenState extends State<ItemsScreen> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
+    WhScope.instance.addListener(_onScope);
+    _load();
+  }
+
+  void _onScope() {
+    if (!mounted) return;
+    _page = 0;
     _load();
   }
 
   @override
   void dispose() {
+    WhScope.instance.removeListener(_onScope);
     _tabs.dispose();
     _search.dispose();
     super.dispose();
@@ -56,7 +65,7 @@ class _ItemsScreenState extends State<ItemsScreen> with SingleTickerProviderStat
     final my = ++_seq;
     setState(() { _loading = true; _error = null; });
     try {
-      final data = await WhApi.get('/items', query: {'kind': _kind, 'keyword': _search.text.trim(), 'active': _showInactive ? null : true, 'page': _page, 'size': _size});
+      final data = await WhApi.get('/items', query: {'kind': _kind, 'keyword': _search.text.trim(), 'active': _showInactive ? null : true, 'warehouseId': WhScope.instance.selected, 'page': _page, 'size': _size});
       if (!mounted || my != _seq) return;
       final m = Map<String, dynamic>.from(data as Map);
       setState(() { _rows = m.maps('content'); _total = m.integer('totalElements') ?? 0; _loading = false; });
@@ -97,6 +106,7 @@ class _ItemsScreenState extends State<ItemsScreen> with SingleTickerProviderStat
               WhCol(s.whColName, (r) => Text(r.text('name'), overflow: TextOverflow.ellipsis), flex: 2.2),
               WhCol(s.whColUnit, (r) => Text(r.text('unit')), flex: .7),
               WhCol(s.whColGroup, (r) => Text(r.text('itemGroup'), overflow: TextOverflow.ellipsis), flex: 1.2),
+              if (WhScope.instance.selected != null) WhCol(s.whColStockInWarehouse, (r) => Text(r['stock'] == null ? '' : whQty(r.dbl('stock'))), flex: 1, numeric: true),
               WhCol(s.whColMinStock, (r) => Text(whQty(r.dbl('minStock'))), flex: 1, numeric: true),
               if (_kind == 'PRODUCT') WhCol(s.whFieldKind, (r) => WhChip(r.flag('hasBom') ? s.whItemHasBom : s.whItemNoBom, r.flag('hasBom') ? AppTheme.accent : AppTheme.textSecondary), flex: 1.1),
               WhCol('', (r) => r.flag('active') ? const SizedBox.shrink() : WhChip(s.whInactiveLabel, AppTheme.textMuted), flex: .9),

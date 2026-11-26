@@ -28,6 +28,8 @@ public final class ItemDTO {
         private boolean active;
         private boolean hasBom;
         private boolean ownStock;
+        /** Chỉ khi lọc theo kho: tồn ở kho đó (null với sản phẩm có định mức không có tồn riêng). */
+        private BigDecimal stock;
         private List<CodeDTO> codes = new ArrayList<>();
     }
 

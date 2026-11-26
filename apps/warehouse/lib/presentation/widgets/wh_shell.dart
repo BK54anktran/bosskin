@@ -9,7 +9,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/wh_permissions.dart';
 import '../../core/wh_routes.dart';
+import '../../core/wh_scope.dart';
 import '../../l10n/warehouse_localizations.dart';
+import 'wh_ui.dart';
 
 /// Mục menu của app Kho.
 enum WhNav { dashboard, profile, roles, users, items, warehouses, vouchers, stock, usage, templates }
@@ -116,7 +118,7 @@ class WhShell extends StatelessWidget {
           const SizedBox(width: 10),
           Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
         ]),
-        actions: [...actions, _ProfileMenu(onLogout: () => _logout(context)), const SizedBox(width: 8)],
+        actions: [...actions, const _ScopePicker(), const SizedBox(width: 8), _ProfileMenu(onLogout: () => _logout(context)), const SizedBox(width: 8)],
       ),
       drawer: wide ? null : Drawer(child: SafeArea(child: nav)),
       body: wide
@@ -242,6 +244,66 @@ class _NavTile extends StatelessWidget {
               style: TextStyle(fontSize: 13, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? color : AppTheme.textPrimary)),
           onTap: onTap,
         ),
+      ),
+    );
+  }
+}
+
+/// Ô lọc kho dùng chung (mọi màn hình): chọn một kho hoặc tất cả kho người dùng được thấy.
+class _ScopePicker extends StatefulWidget {
+  const _ScopePicker();
+
+  @override
+  State<_ScopePicker> createState() => _ScopePickerState();
+}
+
+class _ScopePickerState extends State<_ScopePicker> {
+  @override
+  void initState() {
+    super.initState();
+    WhScope.instance.addListener(_changed);
+    WhScope.instance.ensureLoaded();
+  }
+
+  @override
+  void dispose() {
+    WhScope.instance.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = WarehouseLocalizations.of(context);
+    final scope = WhScope.instance;
+    if (scope.warehouses.isEmpty) return const SizedBox.shrink();
+    final sel = scope.selectedWarehouse;
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final label = sel == null ? s.whAllWarehouses : '${sel.text('code')}${narrow ? '' : ' · ${sel.text('name')}'}';
+    return PopupMenuButton<int>(
+      tooltip: s.whScopeTooltip,
+      enabled: !scope.single || scope.warehouses.length > 1,
+      offset: const Offset(0, 44),
+      onSelected: (v) => scope.select(v == 0 ? null : v),
+      itemBuilder: (_) => [
+        if (!scope.single) PopupMenuItem(value: 0, child: Text(s.whAllWarehouses, style: TextStyle(fontWeight: sel == null ? FontWeight.w700 : FontWeight.w400))),
+        for (final w in scope.warehouses)
+          PopupMenuItem(value: w.integer('id')!, child: Text('${w.text('code')} · ${w.text('name')}', style: TextStyle(fontWeight: sel != null && w.integer('id') == sel.integer('id') ? FontWeight.w700 : FontWeight.w400))),
+      ],
+      child: Container(
+        height: 34,
+        constraints: BoxConstraints(maxWidth: narrow ? 120 : 260),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(border: Border.all(color: AppTheme.border), borderRadius: BorderRadius.circular(8)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.warehouse_outlined, size: 16, color: AppTheme.accent),
+          const SizedBox(width: 6),
+          Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+          if (!scope.single) Icon(Icons.arrow_drop_down, size: 18, color: AppTheme.textSecondary),
+        ]),
       ),
     );
   }

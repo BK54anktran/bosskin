@@ -45,5 +45,8 @@
   "whCopy": "Copy",
   "whClose": "Close",
   "whRoleNameRequired": "Enter a role name",
-  "whUserFieldsRequired": "Enter an email and an initial password"
+  "whUserFieldsRequired": "Enter an email and an initial password",
+  "whScopeTooltip": "Filter by warehouse",
+  "whPickWarehouse": "Pick a warehouse in the top bar to view this",
+  "whColStockInWarehouse": "Stock"
 }

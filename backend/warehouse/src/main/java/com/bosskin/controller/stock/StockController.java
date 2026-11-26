@@ -50,5 +50,5 @@ public class StockController {
     }
 
     @GetMapping("/overview")
-    public StockDTO.Overview overview(@AuthenticationPrincipal User user) { return stock.overview(user); }
+    public StockDTO.Overview overview(@AuthenticationPrincipal User user, @RequestParam(required = false) Long warehouseId) { return stock.overview(user, warehouseId); }
 }

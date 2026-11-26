@@ -38,7 +38,7 @@ public class ItemQuery {
         return "%" + esc + "%";
     }
 
-    public Page<ItemDTO.Response> list(Long companyId, ItemKind kind, String normalizedKeyword, String group, Boolean active, Pageable pageable) {
+    public Page<ItemDTO.Response> list(Long companyId, ItemKind kind, String normalizedKeyword, String group, Boolean active, Long warehouseId, Pageable pageable) {
         StringBuilder where = new StringBuilder(" WHERE i.company_id = :cid AND i.deleted = 0");
         MapSqlParameterSource p = new MapSqlParameterSource("cid", companyId);
         if (kind != null) { where.append(" AND i.kind = :kind"); p.addValue("kind", kind.name()); }
@@ -50,12 +50,15 @@ public class ItemQuery {
         }
         Long total = jdbc.queryForObject("SELECT COUNT(*) FROM wh_items i" + where, p, Long.class);
         p.addValue("lim", pageable.getPageSize()).addValue("off", pageable.getOffset());
+        final boolean withStock = warehouseId != null;
+        if (withStock) p.addValue("wid", warehouseId);
+        String stockCol = withStock ? ", (SELECT s.quantity FROM wh_stock_balances s WHERE s.warehouse_id = :wid AND s.item_id = i.id) AS stock" : "";
         List<ItemDTO.Response> rows = jdbc.query(
-            "SELECT " + COLS + " FROM wh_items i" + where + " ORDER BY i.code LIMIT :lim OFFSET :off", p, (rs, n) -> mapResponse(rs));
+            "SELECT " + COLS + stockCol + " FROM wh_items i" + where + " ORDER BY i.code LIMIT :lim OFFSET :off", p, (rs, n) -> mapResponse(rs, withStock));
         return new PageImpl<>(rows, pageable, total == null ? 0 : total);
     }
 
-    private static ItemDTO.Response mapResponse(ResultSet rs) throws SQLException {
+    private static ItemDTO.Response mapResponse(ResultSet rs, boolean withStock) throws SQLException {
         ItemDTO.Response r = new ItemDTO.Response();
         r.setId(rs.getLong("id"));
         r.setCode(rs.getString("code"));
@@ -70,6 +73,7 @@ public class ItemQuery {
         r.setActive(rs.getBoolean("active"));
         r.setHasBom(rs.getBoolean("has_bom"));
         r.setOwnStock(rs.getBoolean("own_stock"));
+        if (withStock && (r.getKind() != ItemKind.PRODUCT || !r.isHasBom() || r.isOwnStock())) r.setStock(rs.getBigDecimal("stock"));
         return r;
     }
 

@@ -45,5 +45,8 @@
   "whCopy": "Chép",
   "whClose": "Đóng",
   "whRoleNameRequired": "Cần nhập tên vai trò",
-  "whUserFieldsRequired": "Cần nhập email và mật khẩu ban đầu"
+  "whUserFieldsRequired": "Cần nhập email và mật khẩu ban đầu",
+  "whScopeTooltip": "Lọc theo kho",
+  "whPickWarehouse": "Chọn một kho ở thanh trên để xem",
+  "whColStockInWarehouse": "Tồn"
 }

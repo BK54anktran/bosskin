@@ -301,7 +301,8 @@ public class StockService {
     // ───── Tổng quan ─────
 
     @Transactional(readOnly = true)
-    public StockDTO.Overview overview(User user) {
+    /** Có {@code warehouseId}: chỉ số liệu của kho đó (không được thấy kho đó = không có số liệu). */
+    public StockDTO.Overview overview(User user, Long warehouseId) {
         access.requireView(user);
         Long companyId = WhAccess.companyId(user);
         Set<Long> vis = access.visibleWarehouseIds(user);
@@ -315,6 +316,10 @@ public class StockService {
         if (vis != null) {
             if (vis.isEmpty()) any = false;
             else { p.addValue("vis", vis); wc.append(manage ? "" : " AND id IN (:vis)"); dc.append(" AND (warehouse_id IN (:vis) OR to_warehouse_id IN (:vis))"); bc.append(" AND b.warehouse_id IN (:vis)"); }
+        }
+        if (warehouseId != null) {
+            if (vis != null && !vis.contains(warehouseId)) any = false;
+            else { p.addValue("wid", warehouseId); wc.append(" AND id = :wid"); dc.append(" AND (warehouse_id = :wid OR to_warehouse_id = :wid)"); bc.append(" AND b.warehouse_id = :wid"); }
         }
         long whCount = any || manage ? named.queryForObject("SELECT COUNT(*) FROM wh_warehouses WHERE company_id = :c AND deleted = 0 AND active = 1" + wc, p, Long.class) : 0;
         long drafts = any ? named.queryForObject("SELECT COUNT(*) FROM wh_documents WHERE company_id = :c AND deleted = 0 AND status = 'DRAFT'" + dc, p, Long.class) : 0;

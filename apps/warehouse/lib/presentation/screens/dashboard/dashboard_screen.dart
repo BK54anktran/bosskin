@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/wh_routes.dart';
+import '../../../core/wh_scope.dart';
 import '../../../data/wh_api.dart';
 import '../../../l10n/warehouse_localizations.dart';
 import '../../widgets/wh_shell.dart';
@@ -25,13 +26,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    WhScope.instance.addListener(_load);
     _load();
   }
 
+  @override
+  void dispose() {
+    WhScope.instance.removeListener(_load);
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    if (!mounted) return;
     try {
-      final d = Map<String, dynamic>.from(await WhApi.get('/overview') as Map);
-      if (mounted) setState(() => _data = d);
+      final d = Map<String, dynamic>.from(await WhApi.get('/overview', query: {'warehouseId': WhScope.instance.selected}) as Map);
+      if (mounted) setState(() { _data = d; _error = null; });
     } catch (e) {
       if (mounted) setState(() => _error = serverMsg(e));
     }

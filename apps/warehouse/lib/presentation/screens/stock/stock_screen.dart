@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/wh_permissions.dart';
+import '../../../core/wh_scope.dart';
+
 import '../../../core/wh_routes.dart';
 import '../../../data/wh_api.dart';
 import '../../../l10n/warehouse_localizations.dart';
@@ -27,9 +29,9 @@ class _StockScreenState extends State<StockScreen> {
   static const _optional = ['cost', 'value', 'min', 'group', 'kind'];
   final _search = TextEditingController();
   Set<String> _cols = {};
-  List<Map<String, dynamic>> _rows = [], _warehouses = [];
+  List<Map<String, dynamic>> _rows = [];
   int _total = 0, _page = 0, _size = 50, _seq = 0;
-  int? _warehouseId;
+  int? get _warehouseId => WhScope.instance.selected;
   String _filter = 'all';
   bool _byItem = false, _loading = true;
   String? _error;
@@ -37,17 +39,22 @@ class _StockScreenState extends State<StockScreen> {
   @override
   void initState() {
     super.initState();
+    WhScope.instance.addListener(_onScope);
     SharedPreferences.getInstance().then((p) {
       if (mounted) setState(() => _cols = (p.getStringList(_prefKey) ?? const []).toSet());
     }).catchError((_) {});
-    WhApi.get('/warehouses', query: {'size': 200, 'active': true}).then((d) {
-      if (mounted) setState(() => _warehouses = Map<String, dynamic>.from(d as Map).maps('content'));
-    }).catchError((_) {});
+    _load();
+  }
+
+  void _onScope() {
+    if (!mounted) return;
+    _page = 0;
     _load();
   }
 
   @override
   void dispose() {
+    WhScope.instance.removeListener(_onScope);
     _search.dispose();
     super.dispose();
   }
@@ -73,6 +80,7 @@ class _StockScreenState extends State<StockScreen> {
 
   void _ledger(Map<String, dynamic> r) {
     final wh = _byItem ? null : r.integer('warehouseId');
+    if (wh != null) WhScope.instance.select(wh);
     context.go('${WhRoutes.ledger}?itemId=${r.integer('itemId')}${wh == null ? '' : '&warehouseId=$wh'}');
   }
 
@@ -108,12 +116,6 @@ class _StockScreenState extends State<StockScreen> {
             ],
           ),
           FilterChip(label: Text(s.whGroupByItem), selected: _byItem, onSelected: (v) { _byItem = v; _page = 0; _load(); }),
-          SizedBox(width: 190, child: DropdownButtonFormField<int?>(
-            // ignore: deprecated_member_use
-            value: _warehouseId, isExpanded: true,
-            items: [DropdownMenuItem(value: null, child: Text(s.whAllWarehouses)), for (final w in _warehouses) DropdownMenuItem(value: w.integer('id'), child: Text('${w.text('code')} · ${w.text('name')}', overflow: TextOverflow.ellipsis))],
-            onChanged: (v) { _warehouseId = v; _page = 0; _load(); },
-          )),
           SizedBox(width: 190, child: DropdownButtonFormField<String>(
             // ignore: deprecated_member_use
             value: _filter, isExpanded: true,

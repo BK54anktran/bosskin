@@ -6,6 +6,7 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/wh_permissions.dart';
+import '../../../core/wh_scope.dart';
 import '../../../data/wh_api.dart';
 import '../../../l10n/warehouse_localizations.dart';
 import '../../widgets/wh_shell.dart';
@@ -33,11 +34,19 @@ class _WarehousesScreenState extends State<WarehousesScreen> {
   void initState() {
     super.initState();
     _loadTypes();
+    WhScope.instance.addListener(_onScope);
+    _load();
+  }
+
+  void _onScope() {
+    if (!mounted) return;
+    _page = 0;
     _load();
   }
 
   @override
   void dispose() {
+    WhScope.instance.removeListener(_onScope);
     _search.dispose();
     super.dispose();
   }
@@ -55,7 +64,9 @@ class _WarehousesScreenState extends State<WarehousesScreen> {
     try {
       final m = Map<String, dynamic>.from(await WhApi.get('/warehouses', query: {'typeId': _typeId, 'keyword': _search.text.trim(), 'page': _page, 'size': _size}) as Map);
       if (!mounted || my != _seq) return;
-      setState(() { _rows = m.maps('content'); _total = m.integer('totalElements') ?? 0; _loading = false; });
+      final sel = WhScope.instance.selected;
+      final rows = sel == null ? m.maps('content') : m.maps('content').where((w) => w.integer('id') == sel).toList();
+      setState(() { _rows = rows; _total = sel == null ? (m.integer('totalElements') ?? 0) : rows.length; _loading = false; });
     } catch (e) {
       if (!mounted || my != _seq) return;
       setState(() { _error = serverMsg(e); _loading = false; });
@@ -66,6 +77,7 @@ class _WarehousesScreenState extends State<WarehousesScreen> {
     final ok = await showInstantDialog<bool>(context, (_) => WarehouseDialog(warehouseId: w?.integer('id'), types: _types));
     if (ok == true) {
       _load();
+      WhScope.instance.reload();
       if (mounted) whToast(context, WarehouseLocalizations.of(context).whSaved);
     }
   }

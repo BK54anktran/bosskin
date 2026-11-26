@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/wh_permissions.dart';
 import '../../../core/wh_routes.dart';
 import '../../../data/models/wh_item_hit.dart';
+import '../../../core/wh_scope.dart';
 import '../../../data/wh_api.dart';
 import '../../../l10n/warehouse_localizations.dart';
 import '../../widgets/wh_item_search_field.dart';
@@ -25,11 +26,11 @@ class LedgerScreen extends StatefulWidget {
 }
 
 class _LedgerScreenState extends State<LedgerScreen> {
-  List<Map<String, dynamic>> _rows = [], _warehouses = [];
+  List<Map<String, dynamic>> _rows = [];
   Map<String, dynamic>? _item;
   double _opening = 0, _closing = 0;
   int _total = 0, _page = 0, _size = 50, _seq = 0;
-  int? _warehouseId;
+  int? get _warehouseId => WhScope.instance.selected;
   DateTime? _from, _to;
   bool _loading = false;
   String? _error;
@@ -37,11 +38,22 @@ class _LedgerScreenState extends State<LedgerScreen> {
   @override
   void initState() {
     super.initState();
-    _warehouseId = widget.warehouseId;
-    WhApi.get('/warehouses', query: {'size': 200}).then((d) {
-      if (mounted) setState(() => _warehouses = Map<String, dynamic>.from(d as Map).maps('content'));
-    }).catchError((_) {});
+    WhScope.instance.addListener(_onScope);
+    // Mở từ dòng của một kho cụ thể: đặt bộ lọc kho chung theo kho đó
+    if (widget.warehouseId != null) WhScope.instance.select(widget.warehouseId);
     if (widget.itemId != null) _load();
+  }
+
+  void _onScope() {
+    if (!mounted) return;
+    _page = 0;
+    _load();
+  }
+
+  @override
+  void dispose() {
+    WhScope.instance.removeListener(_onScope);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -79,13 +91,6 @@ class _LedgerScreenState extends State<LedgerScreen> {
       body: Column(children: [
         WhToolbar(children: [
           SizedBox(width: 280, child: WhItemSearchField(clearOnSelect: true, hint: _item == null ? s.whPickItemFirst : '${_item!.text('code')} · ${_item!.text('name')}', warehouseId: _warehouseId, onSelected: _pick)),
-          SizedBox(width: 190, child: DropdownButtonFormField<int?>(
-            // ignore: deprecated_member_use
-            // Danh sách kho tải sau khi mở màn: chưa có kho đang chọn trong danh sách thì tạm hiện "Tất cả kho" (tránh lỗi DropdownButton)
-            value: _warehouses.any((w) => w.integer('id') == _warehouseId) ? _warehouseId : null, isExpanded: true,
-            items: [DropdownMenuItem(value: null, child: Text(s.whAllWarehouses)), for (final w in _warehouses) DropdownMenuItem(value: w.integer('id'), child: Text('${w.text('code')} · ${w.text('name')}', overflow: TextOverflow.ellipsis))],
-            onChanged: (v) { _warehouseId = v; _page = 0; _load(); },
-          )),
           WhDateButton(label: s.whFrom, value: _from, onChanged: (d) { _from = d; _page = 0; _load(); }),
           WhDateButton(label: s.whTo, value: _to, onChanged: (d) { _to = d; _page = 0; _load(); }),
         ]),

@@ -30,9 +30,10 @@ public class ItemController {
                                          @RequestParam(required = false) String keyword,
                                          @RequestParam(required = false) String group,
                                          @RequestParam(required = false) Boolean active,
+                                         @RequestParam(required = false) Long warehouseId,
                                          @RequestParam(defaultValue = "0") int page,
                                          @RequestParam(defaultValue = "50") int size) {
-        return itemService.list(user, kind, keyword, group, active, page, size);
+        return itemService.list(user, kind, keyword, group, active, warehouseId, page, size);
     }
 
     @GetMapping("/groups")
