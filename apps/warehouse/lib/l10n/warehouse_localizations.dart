@@ -189,12 +189,6 @@ abstract class WarehouseLocalizations {
   /// **'Hệ thống'**
   String get whPermGroupSystem;
 
-  /// No description provided for @whPermNote.
-  ///
-  /// In vi, this message translates to:
-  /// **'Quyền Xem được tự thêm khi bạn cấp quyền khác trong cùng nhóm.'**
-  String get whPermNote;
-
   /// No description provided for @whPerm_WAREHOUSE_VIEW.
   ///
   /// In vi, this message translates to:

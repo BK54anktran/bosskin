@@ -81,7 +81,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
           SizedBox(width: 280, child: WhItemSearchField(clearOnSelect: true, hint: _item == null ? s.whPickItemFirst : '${_item!.text('code')} · ${_item!.text('name')}', warehouseId: _warehouseId, onSelected: _pick)),
           SizedBox(width: 190, child: DropdownButtonFormField<int?>(
             // ignore: deprecated_member_use
-            value: _warehouseId, isExpanded: true,
+            // Danh sách kho tải sau khi mở màn: chưa có kho đang chọn trong danh sách thì tạm hiện "Tất cả kho" (tránh lỗi DropdownButton)
+            value: _warehouses.any((w) => w.integer('id') == _warehouseId) ? _warehouseId : null, isExpanded: true,
             items: [DropdownMenuItem(value: null, child: Text(s.whAllWarehouses)), for (final w in _warehouses) DropdownMenuItem(value: w.integer('id'), child: Text('${w.text('code')} · ${w.text('name')}', overflow: TextOverflow.ellipsis))],
             onChanged: (v) { _warehouseId = v; _page = 0; _load(); },
           )),

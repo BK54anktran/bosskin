@@ -15,7 +15,6 @@
   "whRoleDeleteConfirm": "Xoá vai trò này? Tài khoản đang dùng vai trò sẽ mất các quyền của nó.",
   "whPermGroupWarehouse": "Kho",
   "whPermGroupSystem": "Hệ thống",
-  "whPermNote": "Quyền Xem được tự thêm khi bạn cấp quyền khác trong cùng nhóm.",
   "whPerm_WAREHOUSE_VIEW": "Xem hàng, kho, phiếu, tồn kho và thẻ kho",
   "whPerm_WAREHOUSE_EDIT": "Lập, sửa, xoá phiếu nháp",
   "whPerm_WAREHOUSE_POST": "Ghi sổ và huỷ phiếu",

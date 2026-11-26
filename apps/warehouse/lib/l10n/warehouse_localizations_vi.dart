@@ -55,10 +55,6 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whPermGroupSystem => 'Hệ thống';
 
   @override
-  String get whPermNote =>
-      'Quyền Xem được tự thêm khi bạn cấp quyền khác trong cùng nhóm.';
-
-  @override
   String get whPerm_WAREHOUSE_VIEW =>
       'Xem hàng, kho, phiếu, tồn kho và thẻ kho';
 

@@ -14,7 +14,6 @@
   "whRoleDeleteConfirm": "Delete this role? Accounts using it lose its permissions.",
   "whPermGroupWarehouse": "Warehouse",
   "whPermGroupSystem": "System",
-  "whPermNote": "The View permission is added automatically when you grant another permission in the same group.",
   "whPerm_WAREHOUSE_VIEW": "View items, warehouses, vouchers, stock and stock cards",
   "whPerm_WAREHOUSE_EDIT": "Create, edit and delete draft vouchers",
   "whPerm_WAREHOUSE_POST": "Post and cancel vouchers",

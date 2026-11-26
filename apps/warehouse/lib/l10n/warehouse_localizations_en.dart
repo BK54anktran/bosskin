@@ -55,10 +55,6 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whPermGroupSystem => 'System';
 
   @override
-  String get whPermNote =>
-      'The View permission is added automatically when you grant another permission in the same group.';
-
-  @override
   String get whPerm_WAREHOUSE_VIEW =>
       'View items, warehouses, vouchers, stock and stock cards';
 

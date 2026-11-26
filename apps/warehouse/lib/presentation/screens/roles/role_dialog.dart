@@ -45,6 +45,18 @@ class _RoleDialogState extends State<RoleDialog> {
     super.dispose();
   }
 
+  /// Quyền Xem là điều kiện của mọi quyền khác trong nhóm Kho: cấp quyền khác thì tự thêm Xem; bỏ Xem thì bỏ cả các quyền còn lại.
+  void _toggle(String code, bool on) {
+    final warehouse = whPermGroups.first.$2;
+    if (on) {
+      _codes.add(code);
+      if (warehouse.contains(code)) _codes.add('WAREHOUSE_VIEW');
+    } else {
+      _codes.remove(code);
+      if (code == 'WAREHOUSE_VIEW') _codes.removeAll(warehouse);
+    }
+  }
+
   Future<void> _save() async {
     final s = WarehouseLocalizations.of(context);
     if (_name.text.trim().isEmpty) { whToast(context, s.whRoleNameRequired); return; }
@@ -104,7 +116,7 @@ class _RoleDialogState extends State<RoleDialog> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _codes.contains(code),
               title: Text(whPermLabel(s, code), style: const TextStyle(fontSize: 13)),
-              onChanged: ro ? null : (v) => setState(() => v == true ? _codes.add(code) : _codes.remove(code)),
+              onChanged: ro ? null : (v) => setState(() => _toggle(code, v == true)),
             ),
         ],
       ]),
