@@ -15,7 +15,7 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 import 'package:bosskin_core/presentation/widgets/status_badge.dart';
 
-/// Tab "Khoá MCP" ở trang system admin: tạo khoá cho Claude / công cụ MCP, chọn công ty + quyền được phép, bật / tắt, xoá.
+/// Tab "Khoá MCP" ở trang system admin: tạo khoá cho Claude / công cụ MCP, chọn công ty + quyền được phép, sửa, bật / tắt, xoá.
 class McpKeysTab extends StatefulWidget {
   final Dio dio;
   const McpKeysTab({super.key, required this.dio});
@@ -92,7 +92,9 @@ class _McpKeysTabState extends State<McpKeysTab> {
         },
       );
 
-  Future<void> _add() async {
+  Future<void> _add() => _openForm(null);
+
+  Future<void> _openForm(Map<String, dynamic>? existing) async {
     List<Map<String, dynamic>> perms;
     try {
       perms = ((await widget.dio.get('/mcp-keys/permissions')).data as List).cast<Map<String, dynamic>>();
@@ -103,10 +105,20 @@ class _McpKeysTabState extends State<McpKeysTab> {
     if (!mounted) return;
     final res = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (_) => _CreateDialog(companies: _companyNames, permissions: perms),
+      builder: (_) => _CreateDialog(
+        companies: _companyNames,
+        permissions: perms,
+        existing: existing,
+        expiryLabel: existing?['expiresAt'] == null ? null : AppLocalizations.of(context).mcpExpiresOn(_date(existing!['expiresAt'])),
+      ),
     );
     if (res == null) return;
     try {
+      if (existing != null) {
+        await widget.dio.put('/mcp-keys/${existing['id']}', data: res);
+        await _load();
+        return;
+      }
       final r = await widget.dio.post('/mcp-keys', data: res);
       final data = r.data as Map<String, dynamic>;
       await _load();
@@ -167,6 +179,7 @@ class _McpKeysTabState extends State<McpKeysTab> {
       for (final k in _rows)
         SpacedCard(
           child: ListTile(
+            onTap: () => _openForm(k),
             leading: CircleAvatar(
               backgroundColor: AppTheme.primary.withValues(alpha: 0.1),
               child: const Icon(Icons.key_outlined, color: AppTheme.primary),
@@ -200,7 +213,10 @@ class _McpKeysTabState extends State<McpKeysTab> {
 class _CreateDialog extends StatefulWidget {
   final Map<int, String> companies;
   final List<Map<String, dynamic>> permissions;
-  const _CreateDialog({required this.companies, required this.permissions});
+  /// Khoá đang sửa (null = tạo mới) và nhãn hạn dùng hiện tại để giữ nguyên.
+  final Map<String, dynamic>? existing;
+  final String? expiryLabel;
+  const _CreateDialog({required this.companies, required this.permissions, this.existing, this.expiryLabel});
 
   @override
   State<_CreateDialog> createState() => _CreateDialogState();
@@ -213,6 +229,20 @@ class _CreateDialogState extends State<_CreateDialog> {
   final _codes = <String>{};
   int? _days;
   String _companyQuery = '';
+
+  /// Giá trị "giữ nguyên hạn hiện tại" trong ô Hạn dùng khi sửa khoá đang có hạn.
+  static const _keepExpiry = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    final k = widget.existing;
+    if (k == null) return;
+    _nameCtrl.text = k['name'] as String? ?? '';
+    _companyIds.addAll((k['companyIds'] as List).map((e) => (e as num).toInt()).where(widget.companies.containsKey));
+    _codes.addAll((k['permissions'] as List).cast<String>());
+    if (k['expiresAt'] != null) _days = _keepExpiry;
+  }
 
   @override
   void dispose() {
@@ -247,7 +277,7 @@ class _CreateDialogState extends State<_CreateDialog> {
         ]);
 
     return AlertDialog(
-      title: Text(s.mcpAdd),
+      title: Text(widget.existing == null ? s.mcpAdd : s.edit),
       content: SizedBox(
         width: 560,
         child: SingleChildScrollView(
@@ -262,6 +292,7 @@ class _CreateDialogState extends State<_CreateDialog> {
               value: _days,
               label: s.mcpExpiry,
               items: [
+                if (_days == _keepExpiry) DropdownMenuItem(value: _keepExpiry, child: Text(widget.expiryLabel ?? '')),
                 DropdownMenuItem(value: null, child: Text(s.mcpNoExpiry)),
                 for (final d in const [30, 90, 365]) DropdownMenuItem(value: d, child: Text(s.mcpExpiryDays(d))),
               ],
@@ -332,10 +363,11 @@ class _CreateDialogState extends State<_CreateDialog> {
                     'name': _nameCtrl.text.trim(),
                     'companyIds': _companyIds.toList(),
                     'permissions': _codes.toList()..sort(),
-                    if (_days != null) 'expiresAt': DateTime.now().add(Duration(days: _days!)).toIso8601String().split('.').first,
+                    if (_days == _keepExpiry) 'expiresAt': widget.existing!['expiresAt']
+                    else if (_days != null) 'expiresAt': DateTime.now().add(Duration(days: _days!)).toIso8601String().split('.').first,
                   })
               : null,
-          child: Text(s.mcpCreate),
+          child: Text(widget.existing == null ? s.mcpCreate : s.save),
         ),
       ],
     );
