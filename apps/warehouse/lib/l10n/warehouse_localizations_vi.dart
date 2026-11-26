@@ -261,9 +261,6 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whAppTitle => 'Warehouse';
 
   @override
-  String get whNavGroupMine => 'Của tôi';
-
-  @override
   String get whProfileCompany => 'Công ty';
 
   @override

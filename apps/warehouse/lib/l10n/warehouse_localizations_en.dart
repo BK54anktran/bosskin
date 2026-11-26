@@ -262,9 +262,6 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whAppTitle => 'Warehouse';
 
   @override
-  String get whNavGroupMine => 'My account';
-
-  @override
   String get whProfileCompany => 'Company';
 
   @override

@@ -591,12 +591,6 @@ abstract class WarehouseLocalizations {
   /// **'Warehouse'**
   String get whAppTitle;
 
-  /// No description provided for @whNavGroupMine.
-  ///
-  /// In vi, this message translates to:
-  /// **'Của tôi'**
-  String get whNavGroupMine;
-
   /// No description provided for @whProfileCompany.
   ///
   /// In vi, this message translates to:

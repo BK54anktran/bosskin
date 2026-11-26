@@ -1,7 +1,6 @@
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/core/localization/language_service.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
-import 'package:bosskin_core/core/theme/theme_controller.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +26,6 @@ class _NavDef {
 
 final _navDefs = <_NavDef>[
   _NavDef(WhNav.dashboard, WhRoutes.dashboard, Icons.dashboard_outlined, () => WhPerm.canView, (s) => s.whNavDashboard),
-  _NavDef(WhNav.profile, WhRoutes.profile, Icons.person_outline, () => true, (s) => s.whNavProfile),
   _NavDef(WhNav.roles, WhRoutes.roles, Icons.admin_panel_settings_outlined, () => WhPerm.can('ROLE_VIEW'), (s) => s.whNavRoles),
   _NavDef(WhNav.users, WhRoutes.users, Icons.manage_accounts_outlined, () => WhPerm.can('USER_MANAGE'), (s) => s.whNavUsers),
   _NavDef(WhNav.items, WhRoutes.items, Icons.inventory_2_outlined, () => WhPerm.canView, (s) => s.whNavItems),
@@ -51,7 +49,6 @@ class _NavGroup {
 
 const _navGroups = <_NavGroup>[
   _NavGroup('home', null, [WhNav.dashboard]),
-  _NavGroup('mine', _titleMine, [WhNav.profile]),
   _NavGroup('catalog', _titleCatalog, [WhNav.items, WhNav.warehouses]),
   _NavGroup('docs', _titleDocs, [WhNav.vouchers, WhNav.templates]),
   _NavGroup('reports', _titleReports, [WhNav.stock, WhNav.usage]),
@@ -59,7 +56,6 @@ const _navGroups = <_NavGroup>[
 ];
 
 String _titleSystem(WarehouseLocalizations s) => s.whNavGroupSystem;
-String _titleMine(WarehouseLocalizations s) => s.whNavGroupMine;
 String _titleCatalog(WarehouseLocalizations s) => s.whNavGroupCatalog;
 String _titleDocs(WarehouseLocalizations s) => s.whNavGroupDocs;
 String _titleReports(WarehouseLocalizations s) => s.whNavGroupReports;
@@ -295,7 +291,7 @@ class _ScopePickerState extends State<_ScopePicker> {
       ],
       child: Container(
         height: 34,
-        constraints: BoxConstraints(maxWidth: narrow ? 120 : 260),
+        constraints: BoxConstraints(maxWidth: narrow ? 100 : 260),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(border: Border.all(color: AppTheme.border), borderRadius: BorderRadius.circular(8)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -325,9 +321,7 @@ class _ProfileMenu extends StatelessWidget {
       offset: const Offset(0, 44),
       onSelected: (v) async {
         if (v == 'logout') onLogout();
-        if (v.startsWith('theme:')) {
-          await ThemeController.instance.setMode(switch (v.substring(6)) { 'light' => ThemeMode.light, 'dark' => ThemeMode.dark, _ => ThemeMode.system });
-        }
+        if (v == 'profile') context.go(WhRoutes.profile);
         if (v == 'lang') {
           final en = LanguageService.instance.isEnglish;
           await LanguageService.instance.setLocale(en ? LanguageService.vi : LanguageService.en);
@@ -337,15 +331,7 @@ class _ProfileMenu extends StatelessWidget {
         PopupMenuItem(enabled: false, child: Text('$name\n${user?.companyName ?? ''}', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary))),
         const PopupMenuDivider(),
         PopupMenuItem(value: 'lang', child: Text('${s.whLanguage}: ${LanguageService.instance.isEnglish ? 'Tiếng Việt' : 'English'}')),
-        const PopupMenuDivider(),
-        for (final m in const [ThemeMode.system, ThemeMode.light, ThemeMode.dark])
-          PopupMenuItem(
-            value: 'theme:${m.name}',
-            child: Row(children: [
-              SizedBox(width: 24, child: ThemeController.instance.mode == m ? Icon(Icons.check, size: 18, color: AppTheme.accent) : null),
-              Text('${s.whAppearanceTitle}: ${switch (m) { ThemeMode.light => s.whAppearanceLight, ThemeMode.dark => s.whAppearanceDark, _ => s.whAppearanceSystem }}'),
-            ]),
-          ),
+        PopupMenuItem(value: 'profile', child: Text(s.whNavProfile)),
         const PopupMenuDivider(),
         PopupMenuItem(value: 'logout', child: Text(core.logout)),
       ],

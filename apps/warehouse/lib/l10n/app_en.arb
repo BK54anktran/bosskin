@@ -82,7 +82,6 @@
   "whRequiredFields": "Code, name and unit are required",
   "whColMinStock": "Min. stock",
   "whAppTitle": "Warehouse",
-  "whNavGroupMine": "My account",
   "whProfileCompany": "Company",
   "whPasswordChanged": "Password changed",
   "whTwoFactorOn": "On",

@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "whAppTitle": "Warehouse",
-  "whNavGroupMine": "My account",
   "whProfileCompany": "Company",
   "whPasswordChanged": "Password changed",
   "whTwoFactorOn": "On",
