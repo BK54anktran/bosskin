@@ -361,8 +361,9 @@ class AuthService extends ChangeNotifier {
   Future<bool> _verifyToken() async {
     if (_currentUser == null) return false;
     try {
+      // Endpoint của lõi (có ở mọi app): `/api/v1/profile` là của nhân sự nên app Kho trả 404
       await _dio.get(
-        '/api/v1/profile',
+        '/api/v1/profile/remember-login',
         options: Options(headers: _requestHeaders(includeToken: true)),
       );
       return true;
