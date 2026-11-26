@@ -1,7 +1,7 @@
 ﻿<#
   Chạy nhanh module Kho (warehouse) trên máy dev — DB riêng `bosskin_warehouse`, KHÔNG đụng DB `bosskin`.
     .\dev\warehouse.ps1            # = up: dựng jar nếu chưa có, bật backend nhân sự (8080, tạo bảng lõi) + backend Kho (8081), tạo công ty mẫu + dữ liệu mẫu, bật app web (http://localhost:3100)
-    .\dev\warehouse.ps1 dev        # như up nhưng web chạy bản debug ngay trong cửa sổ này: gõ r = hot reload, R = khởi động lại, q = thoát (backend vẫn chạy nền)
+    .\dev\warehouse.ps1 dev        # như up nhưng web bản debug trong cửa sổ này; TỰ nạp lại khi sửa code (Dart → hot reload, backend Kho → dựng lại jar + chạy lại), Ctrl+C để thoát
     .\dev\warehouse.ps1 down       # dừng tất cả (dữ liệu giữ nguyên)
     .\dev\warehouse.ps1 status
   Tài khoản: admin@whdemo.local / WhDemo2026x. Cần MySQL ở localhost:3306 (tài khoản root hoặc đã có user bosskin/bosskin123), Java 17+, Maven, Flutter, Python 3.
@@ -102,15 +102,57 @@ function Up([switch]$SkipWeb) {
   if (-not $SkipWeb) { Write-Host 'Kho SẴN SÀNG  http://localhost:3100   (admin@whdemo.local / WhDemo2026x)' }
 }
 
-# Chế độ phát triển: backend nền như `up`, web bản debug chạy trong cửa sổ này để gõ r / R (hot reload / restart)
+# Chế độ phát triển: backend nền + web bản debug; TỰ nạp lại khi sửa code (không cần dừng / bật lại)
+#   - Sửa .dart (apps\warehouse, packages\bosskin_core): tự gửi `r` (hot reload) cho flutter, trình duyệt cập nhật tại chỗ
+#   - Sửa .java / .sql / .properties / .yml (backend\warehouse, warehouse-contract, core): tự dựng lại jar Kho (~30-90 giây) rồi chạy lại cổng 8081
+#   Sửa backend\hrm hoặc cần restart web hẳn: dừng bằng q rồi chạy lại. Gõ R / q ngay trong cửa sổ này (chuyển cho flutter).
+function Get-Stamp($dirs, $exts) {
+  $m = [datetime]::MinValue
+  foreach ($d in $dirs) {
+    if (-not (Test-Path $d)) { continue }
+    Get-ChildItem $d -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $exts -contains $_.Extension -and $_.FullName -notmatch '\\(target|build|\.dart_tool)\\' } | ForEach-Object { if ($_.LastWriteTime -gt $m) { $m = $_.LastWriteTime } }
+  }
+  return $m
+}
+
 function Dev {
   $id = Get-ServicePid 'wh-web'
   if ($id) { Stop-Tree $id; Remove-Item (Get-PidFile 'wh-web') -Force -ErrorAction SilentlyContinue; Write-Host 'wh-web: đã dừng bản release để chạy bản debug' }
   Up -SkipWeb
   if (Get-PortOwner $Ports.web) { throw "Cổng $($Ports.web) đang bị chiếm" }
-  Write-Host 'Web debug: http://localhost:3100  (admin@whdemo.local / WhDemo2026x) — gõ r = hot reload, R = restart, q = thoát'
-  Push-Location (Join-Path $Root 'apps\warehouse')
-  try { flutter run -d web-server --web-port=$($Ports.web) --web-hostname=localhost --dart-define=API_HOST=http://localhost:8081 } finally { Pop-Location }
+  $feDirs = @((Join-Path $Root 'apps\warehouse\lib'), (Join-Path $Root 'packages\bosskin_core\lib'))
+  $beDirs = @((Join-Path $Root 'backend\warehouse\src'), (Join-Path $Root 'backend\warehouse-contract\src'), (Join-Path $Root 'backend\core\src'))
+  $psi = New-Object Diagnostics.ProcessStartInfo
+  $psi.FileName = 'cmd.exe'
+  $psi.Arguments = "/c flutter run -d web-server --web-port=$($Ports.web) --web-hostname=localhost --dart-define=API_HOST=http://localhost:8081"
+  $psi.WorkingDirectory = Join-Path $Root 'apps\warehouse'
+  $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+  $fl = New-Object Diagnostics.Process; $fl.StartInfo = $psi
+  $null = Register-ObjectEvent $fl OutputDataReceived -SourceIdentifier whOut -Action { if ($EventArgs.Data) { Write-Host $EventArgs.Data } }
+  $null = Register-ObjectEvent $fl ErrorDataReceived -SourceIdentifier whErr -Action { if ($EventArgs.Data) { Write-Host $EventArgs.Data -ForegroundColor Yellow } }
+  $null = $fl.Start(); $fl.BeginOutputReadLine(); $fl.BeginErrorReadLine()
+  Write-Host 'Web debug: http://localhost:3100  (admin@whdemo.local / WhDemo2026x). Tự nạp lại khi sửa code; Ctrl+C để thoát (backend vẫn chạy nền, dừng bằng: .\dev\warehouse.ps1 down)'
+  $feStamp = Get-Stamp $feDirs @('.dart'); $beStamp = Get-Stamp $beDirs @('.java', '.sql', '.properties', '.yml')
+  try {
+    while (-not $fl.HasExited) {
+      Start-Sleep -Seconds 3
+      $n = Get-Stamp $feDirs @('.dart')
+      if ($n -gt $feStamp) { $feStamp = $n; Write-Host '[dev] Dart đổi → hot reload'; $fl.StandardInput.WriteLine('r') }
+      $n = Get-Stamp $beDirs @('.java', '.sql', '.properties', '.yml')
+      if ($n -gt $beStamp) {
+        $beStamp = $n; Write-Host '[dev] Backend đổi → dựng lại jar Kho + chạy lại (8081)'
+        $old = Get-ServicePid 'wh-api'; if ($old) { Stop-Tree $old; Remove-Item (Get-PidFile 'wh-api') -Force -ErrorAction SilentlyContinue }
+        $mvn = if (Get-Command mvn -ErrorAction SilentlyContinue) { 'mvn' } else { '.\mvnw.cmd' }
+        Push-Location (Join-Path $Root 'backend'); & $mvn -q -DskipTests package -pl warehouse -am; $rc = $LASTEXITCODE; Pop-Location
+        if ($rc -ne 0) { Write-Warning '[dev] Dựng jar lỗi — sửa code rồi lưu lại, sẽ thử lại'; continue }
+        try { Start-Jar 'wh-api' 'warehouse\target\bosskin-warehouse.jar' $Ports.wh @{ PORT = '8081' } 180 } catch { Write-Warning "[dev] $_" }
+        $beStamp = Get-Stamp $beDirs @('.java', '.sql', '.properties', '.yml')
+      }
+    }
+  } finally {
+    if (-not $fl.HasExited) { Stop-Tree $fl.Id }
+    Unregister-Event whOut -ErrorAction SilentlyContinue; Unregister-Event whErr -ErrorAction SilentlyContinue
+  }
 }
 
 function Down {
