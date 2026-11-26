@@ -36,7 +36,7 @@ public class AccountGuard {
      * Quyền tự phục vụ (hậu tố {@code _SELF}) và bộ quyền mặc định của nhân viên không tính vì ai cũng có.
      */
     public void requireNotHigherPrivileged(User caller, User target) {
-        if (caller instanceof SysAdminImpersonateUser || target == null) return;
+        if (SysAdminImpersonateUser.isFullPower(caller) || target == null) return;
         var targetCodes = target.getPermissions().stream()
             .filter(c -> c != null && !c.endsWith("_SELF") && !CompanyService.defaultEmployeePermissions().contains(c))
             .collect(java.util.stream.Collectors.toSet());
@@ -45,7 +45,7 @@ public class AccountGuard {
 
     /** Đích phải nằm trong phạm vi phòng ban USER_MANAGE của người gọi (rỗng = cả công ty; tài khoản không gắn nhân viên chỉ phạm vi cả công ty mới thấy). */
     public void requireInUserManageScope(User caller, User target) {
-        if (caller instanceof SysAdminImpersonateUser || target == null) return;
+        if (SysAdminImpersonateUser.isFullPower(caller) || target == null) return;
         java.util.Set<Long> scope = deptScopeService.resolvedScopes(caller.getId(), "USER_MANAGE");
         if (scope == null || scope.isEmpty()) return;
         var emp = accountDirectory.personOf(target);

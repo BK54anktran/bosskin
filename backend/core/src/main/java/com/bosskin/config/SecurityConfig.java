@@ -67,6 +67,17 @@ public class SecurityConfig {
             .build();
     }
 
+    // ── Chain 1b: /mcp — máy chủ MCP của system admin; tự xác thực bằng khoá MCP trong McpController ──
+    @Bean @Order(3)
+    public SecurityFilterChain mcpFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .securityMatcher("/mcp", "/mcp/**")
+            .csrf(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .build();
+    }
+
     // ── Chain 2: /api/v1/** — Company user token với permissions ───────
     @Bean @Order(2)
     public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {

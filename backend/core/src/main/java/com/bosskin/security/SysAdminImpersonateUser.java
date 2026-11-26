@@ -18,6 +18,8 @@ public class SysAdminImpersonateUser extends User {
     private final Long overrideCompanyId;
     private final Set<String> allPermissions;
     private final Company overrideCompany;
+    /** Khoá MCP: chỉ có đúng tập quyền trong token, không mặc định toàn quyền như impersonate thường. */
+    private boolean restricted;
 
     public SysAdminImpersonateUser(String email, Long companyId, Company company, Set<String> allPermissions) {
         this.overrideCompanyId = companyId;
@@ -25,6 +27,18 @@ public class SysAdminImpersonateUser extends User {
         this.allPermissions = allPermissions;
         this.setEmail(email);
         this.setEnabled(true);
+    }
+
+    public SysAdminImpersonateUser restrictedToPermissions() {
+        this.restricted = true;
+        return this;
+    }
+
+    public boolean isRestricted() { return restricted; }
+
+    /** System admin impersonate toàn quyền (khoá MCP bị giới hạn KHÔNG tính: nó chịu các chốt chặn như người dùng công ty). */
+    public static boolean isFullPower(User caller) {
+        return caller instanceof SysAdminImpersonateUser imp && !imp.isRestricted();
     }
 
     @Override
@@ -64,6 +78,7 @@ public class SysAdminImpersonateUser extends User {
     @Override
     public boolean hasPermission(String permissionCode) {
         String module = com.bosskin.core.CompanyFeatures.moduleOfPermission(permissionCode);
+        if (restricted && (permissionCode == null || !allPermissions.contains(permissionCode))) return false;
         if (module != null && !enabledModules().contains(module)) return false;
         String feature = com.bosskin.core.CompanyFeatures.featureOfPermission(permissionCode);
         return feature == null || !companyDisabledFeatures().contains(feature);
