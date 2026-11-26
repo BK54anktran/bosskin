@@ -105,6 +105,36 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whAppTitle => 'Warehouse';
 
   @override
+  String get whNavGroupMine => 'Của tôi';
+
+  @override
+  String get whProfileCompany => 'Công ty';
+
+  @override
+  String get whPasswordChanged => 'Đã đổi mật khẩu';
+
+  @override
+  String get whTwoFactorOn => 'Đang bật';
+
+  @override
+  String get whTwoFactorOff => 'Chưa bật';
+
+  @override
+  String get whTwoFactorDisable => 'Tắt xác thực 2 lớp';
+
+  @override
+  String get whAppearanceTitle => 'Giao diện';
+
+  @override
+  String get whAppearanceSystem => 'Theo máy';
+
+  @override
+  String get whAppearanceLight => 'Sáng';
+
+  @override
+  String get whAppearanceDark => 'Tối';
+
+  @override
   String get whNavDashboard => 'Tổng quan';
 
   @override
@@ -126,7 +156,7 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whNavTemplates => 'Mẫu phiếu';
 
   @override
-  String get whNavProfile => 'Cá nhân';
+  String get whNavProfile => 'Thông tin cá nhân';
 
   @override
   String get whMenu => 'Menu';
@@ -139,15 +169,6 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
 
   @override
   String get whNavGroupReports => 'Tồn kho & báo cáo';
-
-  @override
-  String get whThemeSystem => 'Giao diện: Theo máy';
-
-  @override
-  String get whThemeLight => 'Giao diện: Sáng';
-
-  @override
-  String get whThemeDark => 'Giao diện: Tối';
 
   @override
   String get whComingSoon => 'Đang xây dựng';

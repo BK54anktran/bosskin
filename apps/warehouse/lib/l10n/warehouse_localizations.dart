@@ -291,6 +291,66 @@ abstract class WarehouseLocalizations {
   /// **'Warehouse'**
   String get whAppTitle;
 
+  /// No description provided for @whNavGroupMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của tôi'**
+  String get whNavGroupMine;
+
+  /// No description provided for @whProfileCompany.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty'**
+  String get whProfileCompany;
+
+  /// No description provided for @whPasswordChanged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đổi mật khẩu'**
+  String get whPasswordChanged;
+
+  /// No description provided for @whTwoFactorOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật'**
+  String get whTwoFactorOn;
+
+  /// No description provided for @whTwoFactorOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa bật'**
+  String get whTwoFactorOff;
+
+  /// No description provided for @whTwoFactorDisable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt xác thực 2 lớp'**
+  String get whTwoFactorDisable;
+
+  /// No description provided for @whAppearanceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get whAppearanceTitle;
+
+  /// No description provided for @whAppearanceSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo máy'**
+  String get whAppearanceSystem;
+
+  /// No description provided for @whAppearanceLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get whAppearanceLight;
+
+  /// No description provided for @whAppearanceDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get whAppearanceDark;
+
   /// No description provided for @whNavDashboard.
   ///
   /// In vi, this message translates to:
@@ -336,7 +396,7 @@ abstract class WarehouseLocalizations {
   /// No description provided for @whNavProfile.
   ///
   /// In vi, this message translates to:
-  /// **'Cá nhân'**
+  /// **'Thông tin cá nhân'**
   String get whNavProfile;
 
   /// No description provided for @whMenu.
@@ -362,24 +422,6 @@ abstract class WarehouseLocalizations {
   /// In vi, this message translates to:
   /// **'Tồn kho & báo cáo'**
   String get whNavGroupReports;
-
-  /// No description provided for @whThemeSystem.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giao diện: Theo máy'**
-  String get whThemeSystem;
-
-  /// No description provided for @whThemeLight.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giao diện: Sáng'**
-  String get whThemeLight;
-
-  /// No description provided for @whThemeDark.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giao diện: Tối'**
-  String get whThemeDark;
 
   /// No description provided for @whComingSoon.
   ///

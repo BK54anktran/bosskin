@@ -105,6 +105,36 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whAppTitle => 'Warehouse';
 
   @override
+  String get whNavGroupMine => 'My account';
+
+  @override
+  String get whProfileCompany => 'Company';
+
+  @override
+  String get whPasswordChanged => 'Password changed';
+
+  @override
+  String get whTwoFactorOn => 'On';
+
+  @override
+  String get whTwoFactorOff => 'Off';
+
+  @override
+  String get whTwoFactorDisable => 'Turn off two-factor authentication';
+
+  @override
+  String get whAppearanceTitle => 'Appearance';
+
+  @override
+  String get whAppearanceSystem => 'System';
+
+  @override
+  String get whAppearanceLight => 'Light';
+
+  @override
+  String get whAppearanceDark => 'Dark';
+
+  @override
   String get whNavDashboard => 'Overview';
 
   @override
@@ -139,15 +169,6 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
 
   @override
   String get whNavGroupReports => 'Stock & reports';
-
-  @override
-  String get whThemeSystem => 'Theme: System';
-
-  @override
-  String get whThemeLight => 'Theme: Light';
-
-  @override
-  String get whThemeDark => 'Theme: Dark';
 
   @override
   String get whComingSoon => 'Under construction';

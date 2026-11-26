@@ -12,7 +12,7 @@ import '../../core/wh_routes.dart';
 import '../../l10n/warehouse_localizations.dart';
 
 /// Mục menu của app Kho.
-enum WhNav { dashboard, items, warehouses, vouchers, stock, usage, templates }
+enum WhNav { dashboard, profile, items, warehouses, vouchers, stock, usage, templates }
 
 class _NavDef {
   final WhNav key;
@@ -25,6 +25,7 @@ class _NavDef {
 
 final _navDefs = <_NavDef>[
   _NavDef(WhNav.dashboard, WhRoutes.dashboard, Icons.dashboard_outlined, () => WhPerm.canView, (s) => s.whNavDashboard),
+  _NavDef(WhNav.profile, WhRoutes.profile, Icons.person_outline, () => true, (s) => s.whNavProfile),
   _NavDef(WhNav.items, WhRoutes.items, Icons.inventory_2_outlined, () => WhPerm.canView, (s) => s.whNavItems),
   _NavDef(WhNav.warehouses, WhRoutes.warehouses, Icons.warehouse_outlined, () => WhPerm.canView, (s) => s.whNavWarehouses),
   _NavDef(WhNav.vouchers, WhRoutes.vouchers, Icons.description_outlined, () => WhPerm.canView, (s) => s.whNavVouchers),
@@ -46,11 +47,13 @@ class _NavGroup {
 
 const _navGroups = <_NavGroup>[
   _NavGroup('home', null, [WhNav.dashboard]),
+  _NavGroup('mine', _titleMine, [WhNav.profile]),
   _NavGroup('catalog', _titleCatalog, [WhNav.items, WhNav.warehouses]),
   _NavGroup('docs', _titleDocs, [WhNav.vouchers, WhNav.templates]),
   _NavGroup('reports', _titleReports, [WhNav.stock, WhNav.usage]),
 ];
 
+String _titleMine(WarehouseLocalizations s) => s.whNavGroupMine;
 String _titleCatalog(WarehouseLocalizations s) => s.whNavGroupCatalog;
 String _titleDocs(WarehouseLocalizations s) => s.whNavGroupDocs;
 String _titleReports(WarehouseLocalizations s) => s.whNavGroupReports;
@@ -274,7 +277,7 @@ class _ProfileMenu extends StatelessWidget {
             value: 'theme:${m.name}',
             child: Row(children: [
               SizedBox(width: 24, child: ThemeController.instance.mode == m ? Icon(Icons.check, size: 18, color: AppTheme.accent) : null),
-              Text(switch (m) { ThemeMode.light => s.whThemeLight, ThemeMode.dark => s.whThemeDark, _ => s.whThemeSystem }),
+              Text('${s.whAppearanceTitle}: ${switch (m) { ThemeMode.light => s.whAppearanceLight, ThemeMode.dark => s.whAppearanceDark, _ => s.whAppearanceSystem }}'),
             ]),
           ),
         const PopupMenuDivider(),
