@@ -1,12 +1,12 @@
 {
-    "name": "BossKin Kho",
-    "short_name": "Kho",
+    "name": "BossKin Warehouse",
+    "short_name": "Warehouse",
     "lang": "vi",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#2563EB",
-    "description": "BossKin Kho",
+    "description": "BossKin Warehouse",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

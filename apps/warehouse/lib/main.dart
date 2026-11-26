@@ -54,6 +54,9 @@ void main() async {
   runApp(const WarehouseApp());
 }
 
+/// Chuyển màn trong menu chính không hiệu ứng (như app Nhân sự): tránh bóng mờ của màn cũ chồng lên màn mới.
+Page<void> _noAnim(Widget child) => NoTransitionPage<void>(child: child);
+
 int? _intParam(String? v) => v == null ? null : int.tryParse(v);
 
 final _router = GoRouter(
@@ -88,19 +91,19 @@ final _router = GoRouter(
         },
       ),
     ),
-    GoRoute(path: WhRoutes.dashboard, builder: (_, __) => const DashboardScreen()),
-    GoRoute(path: WhRoutes.items, builder: (_, __) => const ItemsScreen()),
-    GoRoute(path: WhRoutes.warehouses, builder: (_, __) => const WarehousesScreen()),
-    GoRoute(path: WhRoutes.vouchers, builder: (_, __) => const VouchersScreen()),
-    GoRoute(path: WhRoutes.voucherPattern, builder: (_, st) => VoucherEditorScreen(id: _intParam(st.pathParameters['id']) ?? 0)),
-    GoRoute(path: WhRoutes.stock, builder: (_, __) => const StockScreen()),
+    GoRoute(path: WhRoutes.dashboard, pageBuilder: (_, __) => _noAnim(const DashboardScreen())),
+    GoRoute(path: WhRoutes.items, pageBuilder: (_, __) => _noAnim(const ItemsScreen())),
+    GoRoute(path: WhRoutes.warehouses, pageBuilder: (_, __) => _noAnim(const WarehousesScreen())),
+    GoRoute(path: WhRoutes.vouchers, pageBuilder: (_, __) => _noAnim(const VouchersScreen())),
+    GoRoute(path: WhRoutes.voucherPattern, pageBuilder: (_, st) => _noAnim(VoucherEditorScreen(id: _intParam(st.pathParameters['id']) ?? 0))),
+    GoRoute(path: WhRoutes.stock, pageBuilder: (_, __) => _noAnim(const StockScreen())),
     GoRoute(
       path: WhRoutes.ledger,
-      builder: (_, st) => LedgerScreen(itemId: _intParam(st.uri.queryParameters['itemId']), warehouseId: _intParam(st.uri.queryParameters['warehouseId'])),
+      pageBuilder: (_, st) => _noAnim(LedgerScreen(itemId: _intParam(st.uri.queryParameters['itemId']), warehouseId: _intParam(st.uri.queryParameters['warehouseId']))),
     ),
-    GoRoute(path: WhRoutes.usage, builder: (_, __) => const UsageScreen()),
-    GoRoute(path: WhRoutes.templates, builder: (_, __) => const TemplatesScreen()),
-    GoRoute(path: WhRoutes.templatePattern, builder: (_, st) => TemplateEditorScreen(id: _intParam(st.pathParameters['id']) ?? 0)),
+    GoRoute(path: WhRoutes.usage, pageBuilder: (_, __) => _noAnim(const UsageScreen())),
+    GoRoute(path: WhRoutes.templates, pageBuilder: (_, __) => _noAnim(const TemplatesScreen())),
+    GoRoute(path: WhRoutes.templatePattern, pageBuilder: (_, st) => _noAnim(TemplateEditorScreen(id: _intParam(st.pathParameters['id']) ?? 0))),
   ],
 );
 

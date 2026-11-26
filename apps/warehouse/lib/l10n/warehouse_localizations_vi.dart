@@ -99,7 +99,7 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whColMinStock => 'Tồn tối thiểu';
 
   @override
-  String get whAppTitle => 'Kho';
+  String get whAppTitle => 'Warehouse';
 
   @override
   String get whNavDashboard => 'Tổng quan';
