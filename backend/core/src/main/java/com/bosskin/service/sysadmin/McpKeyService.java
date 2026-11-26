@@ -47,6 +47,24 @@ public class McpKeyService {
     @Transactional
     public Map.Entry<McpApiKey, String> create(String name, Collection<Long> companyIds, Collection<String> permissionCodes,
                                                LocalDateTime expiresAt, SystemAdmin owner) {
+        Checked c = check(name, companyIds, permissionCodes);
+        if (expiresAt != null && !expiresAt.isAfter(LocalDateTime.now(clock))) throw bad("error.mcp.expiry_past");
+
+        byte[] rnd = new byte[32];
+        RANDOM.nextBytes(rnd);
+        String raw = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(rnd);
+        McpApiKey k = repository.save(McpApiKey.builder().name(c.name()).keyPrefix(raw.substring(0, 12)).keyHash(hash(raw))
+            .ownerEmail(owner.getEmail()).enabled(true).expiresAt(expiresAt)
+            .companyIds(new HashSet<>(c.companyIds())).permissions(new HashSet<>(c.codes())).build());
+        audit.log("MCP_KEY_CREATE").entity("MCP_KEY", k.getId())
+            .summary(c.name() + " · " + c.companyIds().size() + " công ty · " + c.codes().size() + " quyền").save();
+        return Map.entry(k, raw);
+    }
+
+    private record Checked(String name, Set<Long> companyIds, Set<String> codes) {}
+
+    /** Kiểm tên, công ty, quyền (dùng chung cho tạo và sửa). */
+    private Checked check(String name, Collection<Long> companyIds, Collection<String> permissionCodes) {
         String n = name == null ? "" : name.trim();
         if (n.isEmpty() || n.length() > 100) throw bad("error.mcp.name_invalid");
         Set<Long> cids = companyIds == null ? Set.of() : new LinkedHashSet<>(companyIds);
@@ -57,17 +75,24 @@ public class McpKeyService {
         if (codes.isEmpty()) throw bad("error.mcp.permissions_required");
         Set<String> known = permissionRepository.findAll().stream().map(Permission::getCode).collect(Collectors.toSet());
         for (String c : codes) if (!known.contains(c)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.mcp.permission_unknown|" + c);
-        if (expiresAt != null && !expiresAt.isAfter(LocalDateTime.now(clock))) throw bad("error.mcp.expiry_past");
 
-        byte[] rnd = new byte[32];
-        RANDOM.nextBytes(rnd);
-        String raw = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(rnd);
-        McpApiKey k = repository.save(McpApiKey.builder().name(n).keyPrefix(raw.substring(0, 12)).keyHash(hash(raw))
-            .ownerEmail(owner.getEmail()).enabled(true).expiresAt(expiresAt)
-            .companyIds(new HashSet<>(cids)).permissions(new HashSet<>(codes)).build());
-        audit.log("MCP_KEY_CREATE").entity("MCP_KEY", k.getId())
-            .summary(n + " · " + cids.size() + " công ty · " + codes.size() + " quyền").save();
-        return Map.entry(k, raw);
+        return new Checked(n, cids, codes);
+    }
+
+    /** Sửa tên, hạn, công ty, quyền; khoá thô không đổi. Hạn giữ nguyên thì không bị coi là "đã qua". */
+    @Transactional
+    public McpApiKey update(Long id, String name, Collection<Long> companyIds, Collection<String> permissionCodes, LocalDateTime expiresAt) {
+        McpApiKey k = get(id);
+        Checked c = check(name, companyIds, permissionCodes);
+        if (expiresAt != null && !expiresAt.equals(k.getExpiresAt()) && !expiresAt.isAfter(LocalDateTime.now(clock))) throw bad("error.mcp.expiry_past");
+        k.setName(c.name());
+        k.setExpiresAt(expiresAt);
+        k.getCompanyIds().clear(); k.getCompanyIds().addAll(c.companyIds());
+        k.getPermissions().clear(); k.getPermissions().addAll(c.codes());
+        repository.save(k);
+        audit.log("MCP_KEY_UPDATE").entity("MCP_KEY", id)
+            .summary(c.name() + " · " + c.companyIds().size() + " công ty · " + c.codes().size() + " quyền").save();
+        return k;
     }
 
     @Transactional
