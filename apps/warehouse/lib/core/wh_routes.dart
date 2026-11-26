@@ -12,6 +12,8 @@ class WhRoutes {
   static const ledger = '/stock/ledger';
   static const usage = '/usage';
   static const profile = '/profile';
+  static const roles = '/roles';
+  static const users = '/users';
   static const templates = '/templates';
   static String template(int id) => '/templates/$id';
   static const templatePattern = '/templates/:id';

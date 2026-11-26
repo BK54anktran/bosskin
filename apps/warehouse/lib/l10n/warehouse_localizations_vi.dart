@@ -9,6 +9,157 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   WarehouseLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get whNavRoles => 'Phân quyền';
+
+  @override
+  String get whNavUsers => 'Tài khoản';
+
+  @override
+  String get whNavGroupSystem => 'Cài đặt & hệ thống';
+
+  @override
+  String get whRoleAdd => 'Thêm vai trò';
+
+  @override
+  String get whRoleEditTitle => 'Sửa vai trò';
+
+  @override
+  String get whRoleNewTitle => 'Thêm vai trò';
+
+  @override
+  String get whRolesEmpty => 'Chưa có vai trò nào';
+
+  @override
+  String get whRoleName => 'Tên vai trò';
+
+  @override
+  String get whRoleDesc => 'Mô tả';
+
+  @override
+  String get whRolePermCount => 'Số quyền';
+
+  @override
+  String get whRoleDefault => 'Mặc định';
+
+  @override
+  String get whRoleSystem => 'Hệ thống';
+
+  @override
+  String get whRoleDeleteConfirm =>
+      'Xoá vai trò này? Tài khoản đang dùng vai trò sẽ mất các quyền của nó.';
+
+  @override
+  String get whPermGroupWarehouse => 'Kho';
+
+  @override
+  String get whPermGroupSystem => 'Hệ thống';
+
+  @override
+  String get whPermNote =>
+      'Quyền Xem được tự thêm khi bạn cấp quyền khác trong cùng nhóm.';
+
+  @override
+  String get whPerm_WAREHOUSE_VIEW =>
+      'Xem hàng, kho, phiếu, tồn kho và thẻ kho';
+
+  @override
+  String get whPerm_WAREHOUSE_EDIT => 'Lập, sửa, xoá phiếu nháp';
+
+  @override
+  String get whPerm_WAREHOUSE_POST => 'Ghi sổ và huỷ phiếu';
+
+  @override
+  String get whPerm_WAREHOUSE_MANAGE =>
+      'Quản lý danh mục hàng, định mức, kho, mẫu phiếu và gán người vào kho';
+
+  @override
+  String get whPerm_WAREHOUSE_COST_VIEW => 'Xem giá vốn và trị giá';
+
+  @override
+  String get whPerm_WAREHOUSE_ALL_WAREHOUSES =>
+      'Thấy và thao tác mọi kho (không cần được gán)';
+
+  @override
+  String get whPerm_ROLE_VIEW => 'Xem danh sách vai trò';
+
+  @override
+  String get whPerm_ROLE_MANAGE => 'Tạo, sửa, xoá vai trò';
+
+  @override
+  String get whPerm_USER_MANAGE => 'Quản lý tài khoản người dùng';
+
+  @override
+  String get whUserAdd => 'Thêm tài khoản';
+
+  @override
+  String get whUserEditTitle => 'Sửa tài khoản';
+
+  @override
+  String get whUserNewTitle => 'Thêm tài khoản';
+
+  @override
+  String get whUsersEmpty => 'Chưa có tài khoản nào';
+
+  @override
+  String get whUserEmail => 'Email';
+
+  @override
+  String get whUserName => 'Họ tên';
+
+  @override
+  String get whUserRoles => 'Vai trò';
+
+  @override
+  String get whUserStatus => 'Trạng thái';
+
+  @override
+  String get whUserEnabled => 'Đang hoạt động';
+
+  @override
+  String get whUserDisabled => 'Đã khoá';
+
+  @override
+  String get whUserDisabledToggle => 'Khoá tài khoản';
+
+  @override
+  String get whUserInitialPassword => 'Mật khẩu ban đầu';
+
+  @override
+  String get whUserMustChange =>
+      'Người dùng phải đổi mật khẩu ở lần đăng nhập đầu.';
+
+  @override
+  String get whUserResetPassword => 'Đặt lại mật khẩu';
+
+  @override
+  String get whUserResetConfirm =>
+      'Đặt lại mật khẩu của tài khoản này? Mọi phiên đang đăng nhập bị thu hồi.';
+
+  @override
+  String get whUserTempPassword => 'Mật khẩu tạm (chỉ hiện một lần):';
+
+  @override
+  String get whUserRemove2fa => 'Gỡ xác thực 2 lớp';
+
+  @override
+  String get whUserRemove2faConfirm => 'Gỡ xác thực 2 lớp của tài khoản này?';
+
+  @override
+  String get whUser2fa => '2 lớp';
+
+  @override
+  String get whCopy => 'Chép';
+
+  @override
+  String get whClose => 'Đóng';
+
+  @override
+  String get whRoleNameRequired => 'Cần nhập tên vai trò';
+
+  @override
+  String get whUserFieldsRequired => 'Cần nhập email và mật khẩu ban đầu';
+
+  @override
   String get whItemsEmpty => 'Chưa có hàng hoá';
 
   @override
@@ -839,9 +990,6 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
 
   @override
   String get whColType => 'Loại kho';
-
-  @override
-  String get whClose => 'Đóng';
 
   @override
   String get whUserSearch => 'Tìm tài khoản';

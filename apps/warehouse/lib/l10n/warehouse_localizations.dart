@@ -99,6 +99,294 @@ abstract class WarehouseLocalizations {
     Locale('en')
   ];
 
+  /// No description provided for @whNavRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân quyền'**
+  String get whNavRoles;
+
+  /// No description provided for @whNavUsers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get whNavUsers;
+
+  /// No description provided for @whNavGroupSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt & hệ thống'**
+  String get whNavGroupSystem;
+
+  /// No description provided for @whRoleAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm vai trò'**
+  String get whRoleAdd;
+
+  /// No description provided for @whRoleEditTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa vai trò'**
+  String get whRoleEditTitle;
+
+  /// No description provided for @whRoleNewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm vai trò'**
+  String get whRoleNewTitle;
+
+  /// No description provided for @whRolesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có vai trò nào'**
+  String get whRolesEmpty;
+
+  /// No description provided for @whRoleName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên vai trò'**
+  String get whRoleName;
+
+  /// No description provided for @whRoleDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả'**
+  String get whRoleDesc;
+
+  /// No description provided for @whRolePermCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số quyền'**
+  String get whRolePermCount;
+
+  /// No description provided for @whRoleDefault.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định'**
+  String get whRoleDefault;
+
+  /// No description provided for @whRoleSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống'**
+  String get whRoleSystem;
+
+  /// No description provided for @whRoleDeleteConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá vai trò này? Tài khoản đang dùng vai trò sẽ mất các quyền của nó.'**
+  String get whRoleDeleteConfirm;
+
+  /// No description provided for @whPermGroupWarehouse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho'**
+  String get whPermGroupWarehouse;
+
+  /// No description provided for @whPermGroupSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống'**
+  String get whPermGroupSystem;
+
+  /// No description provided for @whPermNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền Xem được tự thêm khi bạn cấp quyền khác trong cùng nhóm.'**
+  String get whPermNote;
+
+  /// No description provided for @whPerm_WAREHOUSE_VIEW.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem hàng, kho, phiếu, tồn kho và thẻ kho'**
+  String get whPerm_WAREHOUSE_VIEW;
+
+  /// No description provided for @whPerm_WAREHOUSE_EDIT.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập, sửa, xoá phiếu nháp'**
+  String get whPerm_WAREHOUSE_EDIT;
+
+  /// No description provided for @whPerm_WAREHOUSE_POST.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi sổ và huỷ phiếu'**
+  String get whPerm_WAREHOUSE_POST;
+
+  /// No description provided for @whPerm_WAREHOUSE_MANAGE.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý danh mục hàng, định mức, kho, mẫu phiếu và gán người vào kho'**
+  String get whPerm_WAREHOUSE_MANAGE;
+
+  /// No description provided for @whPerm_WAREHOUSE_COST_VIEW.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem giá vốn và trị giá'**
+  String get whPerm_WAREHOUSE_COST_VIEW;
+
+  /// No description provided for @whPerm_WAREHOUSE_ALL_WAREHOUSES.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thấy và thao tác mọi kho (không cần được gán)'**
+  String get whPerm_WAREHOUSE_ALL_WAREHOUSES;
+
+  /// No description provided for @whPerm_ROLE_VIEW.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem danh sách vai trò'**
+  String get whPerm_ROLE_VIEW;
+
+  /// No description provided for @whPerm_ROLE_MANAGE.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo, sửa, xoá vai trò'**
+  String get whPerm_ROLE_MANAGE;
+
+  /// No description provided for @whPerm_USER_MANAGE.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý tài khoản người dùng'**
+  String get whPerm_USER_MANAGE;
+
+  /// No description provided for @whUserAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tài khoản'**
+  String get whUserAdd;
+
+  /// No description provided for @whUserEditTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa tài khoản'**
+  String get whUserEditTitle;
+
+  /// No description provided for @whUserNewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tài khoản'**
+  String get whUserNewTitle;
+
+  /// No description provided for @whUsersEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài khoản nào'**
+  String get whUsersEmpty;
+
+  /// No description provided for @whUserEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get whUserEmail;
+
+  /// No description provided for @whUserName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ tên'**
+  String get whUserName;
+
+  /// No description provided for @whUserRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò'**
+  String get whUserRoles;
+
+  /// No description provided for @whUserStatus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get whUserStatus;
+
+  /// No description provided for @whUserEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang hoạt động'**
+  String get whUserEnabled;
+
+  /// No description provided for @whUserDisabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khoá'**
+  String get whUserDisabled;
+
+  /// No description provided for @whUserDisabledToggle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá tài khoản'**
+  String get whUserDisabledToggle;
+
+  /// No description provided for @whUserInitialPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu ban đầu'**
+  String get whUserInitialPassword;
+
+  /// No description provided for @whUserMustChange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người dùng phải đổi mật khẩu ở lần đăng nhập đầu.'**
+  String get whUserMustChange;
+
+  /// No description provided for @whUserResetPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại mật khẩu'**
+  String get whUserResetPassword;
+
+  /// No description provided for @whUserResetConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại mật khẩu của tài khoản này? Mọi phiên đang đăng nhập bị thu hồi.'**
+  String get whUserResetConfirm;
+
+  /// No description provided for @whUserTempPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu tạm (chỉ hiện một lần):'**
+  String get whUserTempPassword;
+
+  /// No description provided for @whUserRemove2fa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ xác thực 2 lớp'**
+  String get whUserRemove2fa;
+
+  /// No description provided for @whUserRemove2faConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ xác thực 2 lớp của tài khoản này?'**
+  String get whUserRemove2faConfirm;
+
+  /// No description provided for @whUser2fa.
+  ///
+  /// In vi, this message translates to:
+  /// **'2 lớp'**
+  String get whUser2fa;
+
+  /// No description provided for @whCopy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chép'**
+  String get whCopy;
+
+  /// No description provided for @whClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get whClose;
+
+  /// No description provided for @whRoleNameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần nhập tên vai trò'**
+  String get whRoleNameRequired;
+
+  /// No description provided for @whUserFieldsRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần nhập email và mật khẩu ban đầu'**
+  String get whUserFieldsRequired;
+
   /// No description provided for @whItemsEmpty.
   ///
   /// In vi, this message translates to:
@@ -1670,12 +1958,6 @@ abstract class WarehouseLocalizations {
   /// In vi, this message translates to:
   /// **'Loại kho'**
   String get whColType;
-
-  /// No description provided for @whClose.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đóng'**
-  String get whClose;
 
   /// No description provided for @whUserSearch.
   ///

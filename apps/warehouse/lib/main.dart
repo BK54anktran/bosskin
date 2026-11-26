@@ -24,6 +24,8 @@ import 'presentation/screens/dashboard/dashboard_screen.dart';
 import 'presentation/screens/items/items_screen.dart';
 import 'presentation/screens/stock/ledger_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
+import 'presentation/screens/roles/roles_screen.dart';
+import 'presentation/screens/users/users_screen.dart';
 import 'presentation/screens/stock/stock_screen.dart';
 import 'presentation/screens/stock/usage_screen.dart';
 import 'presentation/screens/templates/template_editor_screen.dart';
@@ -103,6 +105,8 @@ final _router = GoRouter(
       pageBuilder: (_, st) => _noAnim(LedgerScreen(itemId: _intParam(st.uri.queryParameters['itemId']), warehouseId: _intParam(st.uri.queryParameters['warehouseId']))),
     ),
     GoRoute(path: WhRoutes.usage, pageBuilder: (_, __) => _noAnim(const UsageScreen())),
+    GoRoute(path: WhRoutes.roles, pageBuilder: (_, __) => _noAnim(const RolesScreen())),
+    GoRoute(path: WhRoutes.users, pageBuilder: (_, __) => _noAnim(const UsersScreen())),
     GoRoute(path: WhRoutes.profile, pageBuilder: (_, __) => _noAnim(const ProfileScreen())),
     GoRoute(path: WhRoutes.templates, pageBuilder: (_, __) => _noAnim(const TemplatesScreen())),
     GoRoute(path: WhRoutes.templatePattern, pageBuilder: (_, st) => _noAnim(TemplateEditorScreen(id: _intParam(st.pathParameters['id']) ?? 0))),

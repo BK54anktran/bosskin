@@ -12,7 +12,7 @@ import '../../core/wh_routes.dart';
 import '../../l10n/warehouse_localizations.dart';
 
 /// Mục menu của app Kho.
-enum WhNav { dashboard, profile, items, warehouses, vouchers, stock, usage, templates }
+enum WhNav { dashboard, profile, roles, users, items, warehouses, vouchers, stock, usage, templates }
 
 class _NavDef {
   final WhNav key;
@@ -26,6 +26,8 @@ class _NavDef {
 final _navDefs = <_NavDef>[
   _NavDef(WhNav.dashboard, WhRoutes.dashboard, Icons.dashboard_outlined, () => WhPerm.canView, (s) => s.whNavDashboard),
   _NavDef(WhNav.profile, WhRoutes.profile, Icons.person_outline, () => true, (s) => s.whNavProfile),
+  _NavDef(WhNav.roles, WhRoutes.roles, Icons.admin_panel_settings_outlined, () => WhPerm.can('ROLE_VIEW'), (s) => s.whNavRoles),
+  _NavDef(WhNav.users, WhRoutes.users, Icons.manage_accounts_outlined, () => WhPerm.can('USER_MANAGE'), (s) => s.whNavUsers),
   _NavDef(WhNav.items, WhRoutes.items, Icons.inventory_2_outlined, () => WhPerm.canView, (s) => s.whNavItems),
   _NavDef(WhNav.warehouses, WhRoutes.warehouses, Icons.warehouse_outlined, () => WhPerm.canView, (s) => s.whNavWarehouses),
   _NavDef(WhNav.vouchers, WhRoutes.vouchers, Icons.description_outlined, () => WhPerm.canView, (s) => s.whNavVouchers),
@@ -51,8 +53,10 @@ const _navGroups = <_NavGroup>[
   _NavGroup('catalog', _titleCatalog, [WhNav.items, WhNav.warehouses]),
   _NavGroup('docs', _titleDocs, [WhNav.vouchers, WhNav.templates]),
   _NavGroup('reports', _titleReports, [WhNav.stock, WhNav.usage]),
+  _NavGroup('system', _titleSystem, [WhNav.users, WhNav.roles]),
 ];
 
+String _titleSystem(WarehouseLocalizations s) => s.whNavGroupSystem;
 String _titleMine(WarehouseLocalizations s) => s.whNavGroupMine;
 String _titleCatalog(WarehouseLocalizations s) => s.whNavGroupCatalog;
 String _titleDocs(WarehouseLocalizations s) => s.whNavGroupDocs;

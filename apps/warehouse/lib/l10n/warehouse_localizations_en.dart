@@ -9,6 +9,158 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   WarehouseLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get whNavRoles => 'Roles & permissions';
+
+  @override
+  String get whNavUsers => 'Accounts';
+
+  @override
+  String get whNavGroupSystem => 'Settings & system';
+
+  @override
+  String get whRoleAdd => 'Add role';
+
+  @override
+  String get whRoleEditTitle => 'Edit role';
+
+  @override
+  String get whRoleNewTitle => 'Add role';
+
+  @override
+  String get whRolesEmpty => 'No roles yet';
+
+  @override
+  String get whRoleName => 'Role name';
+
+  @override
+  String get whRoleDesc => 'Description';
+
+  @override
+  String get whRolePermCount => 'Permissions';
+
+  @override
+  String get whRoleDefault => 'Default';
+
+  @override
+  String get whRoleSystem => 'System';
+
+  @override
+  String get whRoleDeleteConfirm =>
+      'Delete this role? Accounts using it lose its permissions.';
+
+  @override
+  String get whPermGroupWarehouse => 'Warehouse';
+
+  @override
+  String get whPermGroupSystem => 'System';
+
+  @override
+  String get whPermNote =>
+      'The View permission is added automatically when you grant another permission in the same group.';
+
+  @override
+  String get whPerm_WAREHOUSE_VIEW =>
+      'View items, warehouses, vouchers, stock and stock cards';
+
+  @override
+  String get whPerm_WAREHOUSE_EDIT => 'Create, edit and delete draft vouchers';
+
+  @override
+  String get whPerm_WAREHOUSE_POST => 'Post and cancel vouchers';
+
+  @override
+  String get whPerm_WAREHOUSE_MANAGE =>
+      'Manage items, bills of materials, warehouses, voucher templates and warehouse members';
+
+  @override
+  String get whPerm_WAREHOUSE_COST_VIEW => 'View cost and value';
+
+  @override
+  String get whPerm_WAREHOUSE_ALL_WAREHOUSES =>
+      'See and operate every warehouse (no assignment needed)';
+
+  @override
+  String get whPerm_ROLE_VIEW => 'View roles';
+
+  @override
+  String get whPerm_ROLE_MANAGE => 'Create, edit and delete roles';
+
+  @override
+  String get whPerm_USER_MANAGE => 'Manage user accounts';
+
+  @override
+  String get whUserAdd => 'Add account';
+
+  @override
+  String get whUserEditTitle => 'Edit account';
+
+  @override
+  String get whUserNewTitle => 'Add account';
+
+  @override
+  String get whUsersEmpty => 'No accounts yet';
+
+  @override
+  String get whUserEmail => 'Email';
+
+  @override
+  String get whUserName => 'Full name';
+
+  @override
+  String get whUserRoles => 'Roles';
+
+  @override
+  String get whUserStatus => 'Status';
+
+  @override
+  String get whUserEnabled => 'Active';
+
+  @override
+  String get whUserDisabled => 'Locked';
+
+  @override
+  String get whUserDisabledToggle => 'Lock account';
+
+  @override
+  String get whUserInitialPassword => 'Initial password';
+
+  @override
+  String get whUserMustChange =>
+      'The user must change the password at first sign-in.';
+
+  @override
+  String get whUserResetPassword => 'Reset password';
+
+  @override
+  String get whUserResetConfirm =>
+      'Reset this account\'s password? All signed-in sessions are revoked.';
+
+  @override
+  String get whUserTempPassword => 'Temporary password (shown once):';
+
+  @override
+  String get whUserRemove2fa => 'Remove two-factor authentication';
+
+  @override
+  String get whUserRemove2faConfirm =>
+      'Remove two-factor authentication for this account?';
+
+  @override
+  String get whUser2fa => '2FA';
+
+  @override
+  String get whCopy => 'Copy';
+
+  @override
+  String get whClose => 'Close';
+
+  @override
+  String get whRoleNameRequired => 'Enter a role name';
+
+  @override
+  String get whUserFieldsRequired => 'Enter an email and an initial password';
+
+  @override
   String get whItemsEmpty => 'No items yet';
 
   @override
@@ -839,9 +991,6 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
 
   @override
   String get whColType => 'Type';
-
-  @override
-  String get whClose => 'Close';
 
   @override
   String get whUserSearch => 'Search accounts';
