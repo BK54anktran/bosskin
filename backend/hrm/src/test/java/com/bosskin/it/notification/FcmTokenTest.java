@@ -47,18 +47,24 @@ class FcmTokenTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Đổi máy: máy bật sau cùng nhận thông báo đẩy, máy trước không còn token (hộp thư vẫn xem được ở mọi máy)")
-    void sameAccount_latestDeviceReplacesPrevious() {
+    @DisplayName("Nhiều thiết bị (V106): mỗi máy bật thông báo được giữ token riêng; quá 5 máy thì bỏ máy cũ nhất")
+    void sameAccount_keepsUpToFiveDevices() {
         var c = fixture.standardCompany();
         var a = c.emp(6);
-        api.patch(c.tokenOf(a), "/api/v1/profile/notification-settings", Map.of(
-            "fcmToken", "fcm-device-A-0000000000000000001", "shiftReminderMinutes", 30)).expectOk();
-        api.patch(c.tokenOf(a), "/api/v1/profile/notification-settings", Map.of(
-            "fcmToken", "fcm-device-B-0000000000000000002", "shiftReminderMinutes", 30)).expectOk();
+        String tok = c.tokenOf(a);
+        for (int i = 1; i <= 5; i++) {
+            api.patch(tok, "/api/v1/profile/notification-settings", Map.of(
+                "fcmToken", "fcm-device-" + i + "-00000000000000000000" + i, "shiftReminderMinutes", 30)).expectOk();
+        }
+        assertThat(deviceCount(a)).isEqualTo(5);
+        assertThat(ownersOf("fcm-device-1-000000000000000000001")).containsExactly(a.userId());
 
-        assertThat(deviceCount(a)).isEqualTo(1);
-        assertThat(ownersOf("fcm-device-A-0000000000000000001")).isEmpty();
-        assertThat(ownersOf("fcm-device-B-0000000000000000002")).containsExactly(a.userId());
+        // Máy thứ 6: bỏ máy cũ nhất (1), giữ 2–6
+        api.patch(tok, "/api/v1/profile/notification-settings", Map.of(
+            "fcmToken", "fcm-device-6-000000000000000000006", "shiftReminderMinutes", 30)).expectOk();
+        assertThat(deviceCount(a)).isEqualTo(5);
+        assertThat(ownersOf("fcm-device-1-000000000000000000001")).isEmpty();
+        assertThat(ownersOf("fcm-device-6-000000000000000000006")).containsExactly(a.userId());
     }
 
     @Test

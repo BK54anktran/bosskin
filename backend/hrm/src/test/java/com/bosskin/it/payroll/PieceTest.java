@@ -130,8 +130,8 @@ class PieceTest extends IntegrationTest {
         // tự sửa khi còn chờ duyệt; không tự duyệt
         assertThat(api.put(ta, "/api/v1/piece/entries/" + id, entry(null, "2026-03-10", ghe, 12)).expectOk().body().path("quantity").asInt()).isEqualTo(12);
         assertThat(api.post(ta, "/api/v1/piece/entries/" + id + "/approve", Map.of()).status()).isEqualTo(403);
-        // quản lý có PIECE_EDIT duyệt
-        give(c, boss, role(c, "Duyệt sản lượng", List.of("PIECE_EDIT")));
+        // quản lý có PIECE_EDIT (kèm PIECE_VIEW: thiếu Xem thì quyền phụ thuộc bị vô hiệu hoá, không tự thêm) duyệt
+        give(c, boss, role(c, "Duyệt sản lượng", List.of("PIECE_VIEW", "PIECE_EDIT")));
         String tb = c.tokenOf(boss);
         var approved = api.post(tb, "/api/v1/piece/entries/" + id + "/approve", Map.of()).expectOk();
         assertThat(approved.text("status")).isEqualTo("APPROVED");
@@ -173,7 +173,7 @@ class PieceTest extends IntegrationTest {
         long grade = c.salaryGrades.get("SP");
         String ta = c.tokenOf(a);
         String tb = c.tokenOf(c.emp(3));   // người duyệt sản lượng; phiếu lương do admin tạo / duyệt
-        give(c, c.emp(3), role(c, "Duyệt sản lượng", List.of("PIECE_EDIT")));
+        give(c, c.emp(3), role(c, "Duyệt sản lượng", List.of("PIECE_VIEW", "PIECE_EDIT")));
         // 10 ghế × 25.000 (trước mốc giá) + 10 ghế × 27.000 + 5 bàn × 40.000, hệ số 1,2; một bản chưa duyệt không tính
         for (Object[] x : new Object[][]{{"2026-03-10", ghe, 10}, {"2026-03-20", ghe, 10}, {"2026-03-21", ban, 5}}) {
             long id = api.post(ta, "/api/v1/piece/entries", entry(null, (String) x[0], (long) x[1], (int) x[2])).expectOk().id();
