@@ -1,6 +1,7 @@
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/core/localization/language_service.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
+import 'package:bosskin_core/core/theme/theme_controller.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/l10n/core_localizations.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +36,30 @@ final _navDefs = <_NavDef>[
 /// Bốn mục hiện ở thanh dưới trên điện thoại; các mục còn lại vào qua nút ☰.
 const _bottomKeys = [WhNav.dashboard, WhNav.items, WhNav.vouchers, WhNav.stock];
 
-/// Khung màn hình của app Kho: thanh trên + menu trái (desktop, từ 900 dp) hoặc ngăn kéo + thanh dưới (điện thoại).
+/// Nhóm mục menu (giống menu nhóm của app Nhân sự): tiêu đề có thể thu gọn; nhóm không tiêu đề luôn mở.
+class _NavGroup {
+  final String id;
+  final String Function(WarehouseLocalizations)? title;
+  final List<WhNav> keys;
+  const _NavGroup(this.id, this.title, this.keys);
+}
+
+const _navGroups = <_NavGroup>[
+  _NavGroup('home', null, [WhNav.dashboard]),
+  _NavGroup('catalog', _titleCatalog, [WhNav.items, WhNav.warehouses]),
+  _NavGroup('docs', _titleDocs, [WhNav.vouchers, WhNav.templates]),
+  _NavGroup('reports', _titleReports, [WhNav.stock, WhNav.usage]),
+];
+
+String _titleCatalog(WarehouseLocalizations s) => s.whNavGroupCatalog;
+String _titleDocs(WarehouseLocalizations s) => s.whNavGroupDocs;
+String _titleReports(WarehouseLocalizations s) => s.whNavGroupReports;
+
+/// Trạng thái menu giữ qua các lần chuyển màn (mỗi màn dựng lại WhShell): menu trái mở / đóng và các nhóm đang thu gọn.
+final ValueNotifier<bool> _sidebarOpen = ValueNotifier(true);
+final ValueNotifier<Set<String>> _collapsed = ValueNotifier(<String>{});
+
+/// Khung màn hình của app Kho (giống app Nhân sự): thanh trên có nút ☰ + "BossKin | tên màn", menu trái có nhóm (desktop, từ 900 dp) hoặc ngăn kéo + thanh dưới (điện thoại).
 class WhShell extends StatelessWidget {
   final String title;
   final WhNav selected;
@@ -46,6 +70,7 @@ class WhShell extends StatelessWidget {
   const WhShell({super.key, required this.title, required this.selected, required this.body, this.actions = const [], this.floatingActionButton});
 
   static const double _desktopBreakpoint = 900;
+  static const double _sidebarWidth = 220;
 
   Future<void> _logout(BuildContext context) async {
     await AuthService.instance.logout();
@@ -55,9 +80,10 @@ class WhShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = WarehouseLocalizations.of(context);
+    final core = CoreLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= _desktopBreakpoint;
     final items = _navDefs.where((n) => n.visible()).toList();
-    final drawer = _NavList(items: items, selected: selected, s: s, onPick: (r) {
+    final nav = _NavList(items: items, selected: selected, s: s, onPick: (r) {
       if (!wide) Navigator.of(context).maybePop();
       context.go(r);
     });
@@ -67,16 +93,41 @@ class WhShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.surface,
       appBar: AppBar(
-        title: Text(title),
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        leading: Builder(
+          builder: (ctx) => IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: s.whMenu,
+            onPressed: wide ? () => _sidebarOpen.value = !_sidebarOpen.value : () => Scaffold.of(ctx).openDrawer(),
+          ),
+        ),
+        title: Row(children: [
+          Text(core.appName, style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.accent)),
+          const SizedBox(width: 10),
+          Container(width: 1, height: 18, color: AppTheme.border),
+          const SizedBox(width: 10),
+          Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+        ]),
         actions: [...actions, _ProfileMenu(onLogout: () => _logout(context)), const SizedBox(width: 8)],
       ),
-      drawer: wide ? null : Drawer(child: SafeArea(child: drawer)),
+      drawer: wide ? null : Drawer(child: SafeArea(child: nav)),
       body: wide
           ? Row(children: [
-              Container(
-                width: 220,
-                decoration: BoxDecoration(color: AppTheme.background, border: Border(right: BorderSide(color: AppTheme.border))),
-                child: drawer,
+              ValueListenableBuilder<bool>(
+                valueListenable: _sidebarOpen,
+                builder: (_, open, child) => AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  width: open ? _sidebarWidth + 1 : 0,
+                  clipBehavior: Clip.hardEdge,
+                  decoration: const BoxDecoration(),
+                  child: OverflowBox(alignment: Alignment.centerLeft, minWidth: _sidebarWidth + 1, maxWidth: _sidebarWidth + 1, child: child),
+                ),
+                child: Row(children: [
+                  Container(width: _sidebarWidth, color: AppTheme.background, child: nav),
+                  const VerticalDivider(width: 1, thickness: 1),
+                ]),
               ),
               Expanded(child: body),
             ])
@@ -108,16 +159,51 @@ class _NavList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
-          child: Text(s.whMenuSection, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .4, color: AppTheme.textSecondary)),
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: _collapsed,
+      builder: (_, collapsedSet, __) {
+        final children = <Widget>[];
+        for (final g in _navGroups) {
+          final entries = [for (final k in g.keys) ...items.where((n) => n.key == k)];
+          if (entries.isEmpty) continue;
+          final hasActive = entries.any((n) => n.key == selected);
+          // Nhóm chứa màn đang mở luôn mở ra, để người dùng thấy mình đang ở đâu.
+          final collapsed = g.title != null && !hasActive && collapsedSet.contains(g.id);
+          if (g.title != null) children.add(_header(g, g.title!(s), collapsed, hasActive));
+          if (!collapsed) {
+            for (final n in entries) {
+              children.add(_NavTile(def: n, label: n.label(s), selected: n.key == selected, onTap: () => onPick(n.route)));
+            }
+          }
+        }
+        return ListView(padding: const EdgeInsets.fromLTRB(6, 6, 6, 12), children: children);
+      },
+    );
+  }
+
+  Widget _header(_NavGroup g, String title, bool collapsed, bool hasActive) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 2),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: hasActive
+            ? null
+            : () {
+                final next = {..._collapsed.value};
+                next.contains(g.id) ? next.remove(g.id) : next.add(g.id);
+                _collapsed.value = next;
+              },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+          child: Row(children: [
+            Expanded(
+              child: Text(title.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11, letterSpacing: 0.6, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
+            ),
+            if (!hasActive) Icon(collapsed ? Icons.chevron_right : Icons.expand_more, size: 16, color: AppTheme.textSecondary),
+          ]),
         ),
-        for (final n in items)
-          _NavTile(def: n, label: n.label(s), selected: n.key == selected, onTap: () => onPick(n.route)),
-      ],
+      ),
     );
   }
 }
@@ -131,24 +217,23 @@ class _NavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppTheme.accent : AppTheme.textPrimary;
+    final color = AppTheme.accent;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Material(
+        color: selected ? color.withValues(alpha: 0.1) : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        child: ListTile(
+          dense: true,
+          visualDensity: const VisualDensity(vertical: -2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          minLeadingWidth: 20,
+          horizontalTitleGap: 12,
+          leading: Icon(def.icon, size: 20, color: selected ? color : AppTheme.textSecondary),
+          title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? color : AppTheme.textPrimary)),
           onTap: onTap,
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(color: selected ? AppTheme.tint(AppTheme.accent) : null, borderRadius: BorderRadius.circular(18)),
-            child: Row(children: [
-              Icon(def.icon, size: 18, color: color),
-              const SizedBox(width: 14),
-              Expanded(child: Text(label, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: selected ? FontWeight.w600 : FontWeight.w400, color: color))),
-            ]),
-          ),
         ),
       ),
     );
@@ -171,6 +256,9 @@ class _ProfileMenu extends StatelessWidget {
       offset: const Offset(0, 44),
       onSelected: (v) async {
         if (v == 'logout') onLogout();
+        if (v.startsWith('theme:')) {
+          await ThemeController.instance.setMode(switch (v.substring(6)) { 'light' => ThemeMode.light, 'dark' => ThemeMode.dark, _ => ThemeMode.system });
+        }
         if (v == 'lang') {
           final en = LanguageService.instance.isEnglish;
           await LanguageService.instance.setLocale(en ? LanguageService.vi : LanguageService.en);
@@ -180,6 +268,16 @@ class _ProfileMenu extends StatelessWidget {
         PopupMenuItem(enabled: false, child: Text('$name\n${user?.companyName ?? ''}', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary))),
         const PopupMenuDivider(),
         PopupMenuItem(value: 'lang', child: Text('${s.whLanguage}: ${LanguageService.instance.isEnglish ? 'Tiếng Việt' : 'English'}')),
+        const PopupMenuDivider(),
+        for (final m in const [ThemeMode.system, ThemeMode.light, ThemeMode.dark])
+          PopupMenuItem(
+            value: 'theme:${m.name}',
+            child: Row(children: [
+              SizedBox(width: 24, child: ThemeController.instance.mode == m ? Icon(Icons.check, size: 18, color: AppTheme.accent) : null),
+              Text(switch (m) { ThemeMode.light => s.whThemeLight, ThemeMode.dark => s.whThemeDark, _ => s.whThemeSystem }),
+            ]),
+          ),
+        const PopupMenuDivider(),
         PopupMenuItem(value: 'logout', child: Text(core.logout)),
       ],
       child: CircleAvatar(radius: 17, backgroundColor: AppTheme.accent, child: Text(initial, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),

@@ -339,11 +339,47 @@ abstract class WarehouseLocalizations {
   /// **'Cá nhân'**
   String get whNavProfile;
 
-  /// No description provided for @whMenuSection.
+  /// No description provided for @whMenu.
   ///
   /// In vi, this message translates to:
-  /// **'KHO'**
-  String get whMenuSection;
+  /// **'Menu'**
+  String get whMenu;
+
+  /// No description provided for @whNavGroupCatalog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get whNavGroupCatalog;
+
+  /// No description provided for @whNavGroupDocs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghiệp vụ'**
+  String get whNavGroupDocs;
+
+  /// No description provided for @whNavGroupReports.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tồn kho & báo cáo'**
+  String get whNavGroupReports;
+
+  /// No description provided for @whThemeSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện: Theo máy'**
+  String get whThemeSystem;
+
+  /// No description provided for @whThemeLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện: Sáng'**
+  String get whThemeLight;
+
+  /// No description provided for @whThemeDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện: Tối'**
+  String get whThemeDark;
 
   /// No description provided for @whComingSoon.
   ///

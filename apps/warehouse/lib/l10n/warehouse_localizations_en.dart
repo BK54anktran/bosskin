@@ -129,7 +129,25 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whNavProfile => 'Profile';
 
   @override
-  String get whMenuSection => 'WAREHOUSE';
+  String get whMenu => 'Menu';
+
+  @override
+  String get whNavGroupCatalog => 'Catalog';
+
+  @override
+  String get whNavGroupDocs => 'Operations';
+
+  @override
+  String get whNavGroupReports => 'Stock & reports';
+
+  @override
+  String get whThemeSystem => 'Theme: System';
+
+  @override
+  String get whThemeLight => 'Theme: Light';
+
+  @override
+  String get whThemeDark => 'Theme: Dark';
 
   @override
   String get whComingSoon => 'Under construction';

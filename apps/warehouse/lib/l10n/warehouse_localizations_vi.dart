@@ -129,7 +129,25 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whNavProfile => 'Cá nhân';
 
   @override
-  String get whMenuSection => 'KHO';
+  String get whMenu => 'Menu';
+
+  @override
+  String get whNavGroupCatalog => 'Danh mục';
+
+  @override
+  String get whNavGroupDocs => 'Nghiệp vụ';
+
+  @override
+  String get whNavGroupReports => 'Tồn kho & báo cáo';
+
+  @override
+  String get whThemeSystem => 'Giao diện: Theo máy';
+
+  @override
+  String get whThemeLight => 'Giao diện: Sáng';
+
+  @override
+  String get whThemeDark => 'Giao diện: Tối';
 
   @override
   String get whComingSoon => 'Đang xây dựng';
