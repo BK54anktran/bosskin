@@ -67,6 +67,16 @@ public final class StockMath {
         return parts;
     }
 
+    /** Phần xuất lấy từ tồn riêng của sản phẩm ({@code own}) và phần trừ theo định mức ({@code bom}); own + bom = số lượng xuất. */
+    public record OwnSplit(BigDecimal own, BigDecimal bom) {}
+
+    /** Xuất {@code qty} sản phẩm có tồn riêng: lấy tối đa tồn riêng hiện có (tồn âm hoặc chưa có = 0), phần còn lại trừ theo định mức. */
+    public static OwnSplit splitOwnStock(BigDecimal stock, BigDecimal qty) {
+        BigDecimal avail = stock == null || stock.signum() < 0 ? BigDecimal.ZERO : stock;
+        BigDecimal own = avail.min(qty).setScale(QTY_SCALE, RoundingMode.HALF_UP);
+        return new OwnSplit(own, qty.subtract(own).setScale(QTY_SCALE, RoundingMode.HALF_UP));
+    }
+
     // ───── Mức dùng thực tế ─────
 
     /** Cảnh báo mức dùng: null = bình thường. */

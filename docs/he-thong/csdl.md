@@ -2,7 +2,7 @@
 
 # Cơ sở dữ liệu
 
-MySQL 8, utf8mb4. Lược đồ tại migration **V107 – warehouse**, 108 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
+MySQL 8, utf8mb4. Lược đồ tại migration **V108 – warehouse bom own stock**, 108 bảng (không kể `flyway_schema_history`). Mọi thay đổi lược đồ đi qua file Flyway mới `backend/hrm/src/main/resources/db/migration/V<n>__<mô_tả>.sql`, không sửa file cũ; Hibernate chạy `ddl-auto: validate` nên entity lệch DB thì app không khởi động. Hầu hết bảng nghiệp vụ có `company_id` (tách dữ liệu theo công ty — xem [kiến trúc](kien-truc.md#da-cong-ty)).
 
 Ký hiệu: 🔑 khoá chính · ↗ khoá ngoại (bảng.cột, hành vi khi xoá) · `∅` không có mặc định.
 
@@ -1333,6 +1333,7 @@ Duy nhất: (document_id, item_id)
 | `item_id` | bigint |  | ∅ | ↗ [wh_items](#wh_items).id |
 | `quantity` | decimal(18,3) | có | ∅ |  |
 | `book_quantity` | decimal(18,3) | có | ∅ |  |
+| `bom_quantity` | decimal(18,3) | có | ∅ |  |
 | `unit_cost` | decimal(18,2) | có | ∅ |  |
 | `note` | varchar(255) | có | ∅ |  |
 | `sort_order` | int |  | 0 |  |
@@ -1397,6 +1398,7 @@ Duy nhất: (company_id, code_key)
 | `unit` | varchar(20) |  | ∅ |  |
 | `item_group` | varchar(60) | có | ∅ |  |
 | `kind` | enum('PRODUCT','ITEM') |  | ITEM |  |
+| `own_stock` | tinyint(1) |  | 0 |  |
 | `min_stock` | decimal(18,3) | có | ∅ |  |
 | `purchase_price` | decimal(18,2) | có | ∅ |  |
 | `description` | varchar(255) | có | ∅ |  |

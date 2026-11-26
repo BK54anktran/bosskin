@@ -55,11 +55,11 @@ public class VoucherLineService {
         if (uncounted) w.append(" AND l.quantity IS NULL");
         Long total = named.queryForObject("SELECT COUNT(*) FROM wh_document_lines l JOIN wh_items i ON i.id = l.item_id" + w, p, Long.class);
         p.addValue("limit", size).addValue("offset", page * size);
-        List<LineRow> rows = named.query("SELECT l.id, l.item_id, i.code, i.name, i.unit, i.kind, l.quantity, l.book_quantity, l.unit_cost, l.note, l.sort_order, b.quantity AS stock, "
+        List<LineRow> rows = named.query("SELECT l.id, l.item_id, i.code, i.name, i.unit, i.kind, i.own_stock, l.quantity, l.book_quantity, l.unit_cost, l.note, l.sort_order, b.quantity AS stock, "
             + "EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom FROM wh_document_lines l JOIN wh_items i ON i.id = l.item_id "
             + "LEFT JOIN wh_stock_balances b ON b.warehouse_id = :wh AND b.item_id = l.item_id" + w + " ORDER BY l.sort_order, l.id LIMIT :limit OFFSET :offset", p,
             (rs, i) -> new LineRow(rs.getLong("id"), rs.getLong("item_id"), rs.getString("code"), rs.getString("name"), rs.getString("unit"), rs.getString("kind"),
-                rs.getBigDecimal("quantity"), rs.getBigDecimal("book_quantity"), rs.getBigDecimal("unit_cost"), rs.getString("note"), rs.getInt("sort_order"),
+                rs.getBoolean("own_stock"), rs.getBigDecimal("quantity"), rs.getBigDecimal("book_quantity"), rs.getBigDecimal("unit_cost"), rs.getString("note"), rs.getInt("sort_order"),
                 rs.getBigDecimal("stock"), rs.getBoolean("has_bom")));
         List<Long> ids = rows.stream().map(LineRow::id).toList();
         Map<Long, Map<String, Object>> fv = fieldService.lineValues(docId, ids);
@@ -70,16 +70,16 @@ public class VoucherLineService {
         for (LineRow r : rows) {
             List<VoucherDTO.Part> ps = parts.get(r.id());
             boolean neg = !posted && v.getDocType() == DocType.ISSUE && willBeNegative(r, ps, draftStocks.get());
-            out.add(VoucherDTO.Line.builder().id(r.id()).itemId(r.itemId()).itemCode(r.code()).itemName(r.name()).unit(r.unit()).kind(r.kind()).hasBom(r.hasBom())
+            out.add(VoucherDTO.Line.builder().id(r.id()).itemId(r.itemId()).itemCode(r.code()).itemName(r.name()).unit(r.unit()).kind(r.kind()).hasBom(r.hasBom()).ownStock(r.ownStock())
                 .quantity(r.quantity()).bookQuantity(r.bookQuantity()).unitCost(cost ? r.unitCost() : null).note(r.note()).sortOrder(r.sortOrder())
-                .stock(r.hasBom() ? null : (r.stock() == null ? BigDecimal.ZERO : r.stock())).willBeNegative(neg)
+                .stock(r.hasBom() && !r.ownStock() ? null : (r.stock() == null ? BigDecimal.ZERO : r.stock())).willBeNegative(neg)
                 .fields(fv.getOrDefault(r.id(), Map.of())).parts(ps == null ? List.of() : ps).build());
         }
         draftStocks.remove();
         return WhPage.of(out, page, size, total == null ? 0 : total);
     }
 
-    private record LineRow(long id, long itemId, String code, String name, String unit, String kind, BigDecimal quantity, BigDecimal bookQuantity, BigDecimal unitCost,
+    private record LineRow(long id, long itemId, String code, String name, String unit, String kind, boolean ownStock, BigDecimal quantity, BigDecimal bookQuantity, BigDecimal unitCost,
                            String note, int sortOrder, BigDecimal stock, boolean hasBom) {}
 
     /** Tồn hiện tại của vật tư trong định mức (khoá = id vật tư), dùng để đánh dấu dòng sẽ âm tồn. */
@@ -91,7 +91,7 @@ public class VoucherLineService {
         if (products.isEmpty()) return out;
         Map<Long, BigDecimal> qtyByProduct = new HashMap<>();
         Map<Long, List<Long>> linesOfProduct = new HashMap<>();
-        for (LineRow r : rows) if (r.hasBom()) { qtyByProduct.put(r.id(), r.quantity()); linesOfProduct.computeIfAbsent(r.itemId(), k -> new ArrayList<>()).add(r.id()); }
+        for (LineRow r : rows) if (r.hasBom()) { qtyByProduct.put(r.id(), bomQuantity(r)); linesOfProduct.computeIfAbsent(r.itemId(), k -> new ArrayList<>()).add(r.id()); }
         named.query("SELECT bl.product_id, bl.item_id, i.code, i.name, i.unit, bl.quantity, b.quantity AS stock FROM wh_bom_lines bl JOIN wh_items i ON i.id = bl.item_id "
                 + "LEFT JOIN wh_stock_balances b ON b.warehouse_id = :wh AND b.item_id = bl.item_id WHERE bl.product_id IN (:ids) ORDER BY bl.id",
             new MapSqlParameterSource("wh", warehouseId).addValue("ids", products), rs -> {
@@ -101,11 +101,18 @@ public class VoucherLineService {
                 draftStocks.get().put(rs.getLong("item_id"), stock == null ? BigDecimal.ZERO : stock);
                 for (Long lineId : linesOfProduct.getOrDefault(product, List.of())) {
                     BigDecimal q = qtyByProduct.get(lineId);
+                    if (q != null && q.signum() == 0) continue;   // tồn riêng đủ: không trừ vật tư
                     out.computeIfAbsent(lineId, k -> new ArrayList<>()).add(VoucherDTO.Part.builder().itemId(rs.getLong("item_id")).itemCode(rs.getString("code"))
                         .itemName(rs.getString("name")).unit(rs.getString("unit")).quantity(q == null ? per : StockMath.explodeBom(q, List.of(new StockMath.BomEntry(0L, per))).get(0).quantity()).build());
                 }
             });
         return out;
+    }
+
+    /** Số lượng của dòng phải trừ theo định mức: sản phẩm có tồn riêng chỉ trừ phần vượt tồn riêng (tồn âm coi như 0); chưa nhập số lượng → null. */
+    private static BigDecimal bomQuantity(LineRow r) {
+        if (r.quantity() == null || !r.ownStock()) return r.quantity();
+        return StockMath.splitOwnStock(r.stock(), r.quantity()).bom();
     }
 
     private Map<Long, List<VoucherDTO.Part>> snapshotParts(List<Long> lineIds) {
@@ -192,7 +199,7 @@ public class VoucherLineService {
             ItemRef it = items.get(id);
             if (it == null) throw WhAccess.notFound("error.warehouse.item_not_found");
             if (!it.active()) throw WhAccess.bad("error.warehouse.item_not_found");
-            if (it.hasBom() && v.getDocType() != DocType.ISSUE) throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + it.code());
+            if (it.hasBom() && !it.ownStock() && v.getDocType() != DocType.ISSUE) throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + it.code());
             checkQuantity(v.getDocType(), merged.get(id).getQuantity());
         }
         Map<Long, long[]> existing = new HashMap<>();   // item_id → {line id}
@@ -303,7 +310,7 @@ public class VoucherLineService {
                 continue;
             }
             Match m = matches.get(0);
-            if (m.hit().isHasBom() && v.getDocType() != DocType.ISSUE) {
+            if (m.hit().isHasBom() && !m.hit().isOwnStock() && v.getDocType() != DocType.ISSUE) {
                 out.add(b.status("INVALID").itemId(m.hit().getId()).itemCode(m.hit().getCode()).itemName(m.hit().getName()).message("bom_product_no_stock").build());
                 continue;
             }
@@ -317,11 +324,11 @@ public class VoucherLineService {
 
     /** Tra mã theo thứ tự: mã nội bộ → mã vạch → mã nhà cung cấp; dừng ở bước đầu tiên có kết quả. */
     private List<Match> resolve(Long companyId, String code) {
-        List<Match> m = items("SELECT i.id, i.code, i.name, i.unit, i.kind, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom FROM wh_items i "
+        List<Match> m = items("SELECT i.id, i.code, i.name, i.unit, i.kind, i.own_stock, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom FROM wh_items i "
             + "WHERE i.company_id = ? AND i.deleted = 0 AND i.active = 1 AND i.code = ?", "CODE", companyId, code);
         if (!m.isEmpty()) return m;
         for (String type : new String[]{"BARCODE", "SUPPLIER"}) {
-            m = items("SELECT DISTINCT i.id, i.code, i.name, i.unit, i.kind, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom FROM wh_item_codes c "
+            m = items("SELECT DISTINCT i.id, i.code, i.name, i.unit, i.kind, i.own_stock, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom FROM wh_item_codes c "
                 + "JOIN wh_items i ON i.id = c.item_id WHERE c.company_id = ? AND i.deleted = 0 AND i.active = 1 AND c.code_type = '" + type + "' AND c.code = ?", type, companyId, code);
             if (!m.isEmpty()) return m;
         }
@@ -330,18 +337,18 @@ public class VoucherLineService {
 
     private List<Match> items(String sql, String type, Object... args) {
         return jdbc.query(sql, (rs, i) -> new Match(VoucherDTO.Hit.builder().id(rs.getLong("id")).code(rs.getString("code")).name(rs.getString("name")).unit(rs.getString("unit"))
-            .kind(rs.getString("kind")).hasBom(rs.getBoolean("has_bom")).matchedType(type.equals("CODE") ? null : type).build(), type), args);
+            .kind(rs.getString("kind")).hasBom(rs.getBoolean("has_bom")).ownStock(rs.getBoolean("own_stock")).matchedType(type.equals("CODE") ? null : type).build(), type), args);
     }
 
     // ───── Tiện ích ─────
 
-    private record ItemRef(long id, String code, boolean active, boolean hasBom, BigDecimal purchasePrice) {}
+    private record ItemRef(long id, String code, boolean active, boolean hasBom, boolean ownStock, BigDecimal purchasePrice) {}
 
     private Map<Long, ItemRef> loadItems(Long companyId, Collection<Long> ids) {
         Map<Long, ItemRef> out = new HashMap<>();
-        named.query("SELECT i.id, i.code, i.active, i.purchase_price, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom FROM wh_items i "
+        named.query("SELECT i.id, i.code, i.active, i.purchase_price, i.own_stock, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom FROM wh_items i "
                 + "WHERE i.company_id = :c AND i.deleted = 0 AND i.id IN (:ids)", new MapSqlParameterSource("c", companyId).addValue("ids", ids),
-            rs -> { out.put(rs.getLong("id"), new ItemRef(rs.getLong("id"), rs.getString("code"), rs.getBoolean("active"), rs.getBoolean("has_bom"), rs.getBigDecimal("purchase_price"))); });
+            rs -> { out.put(rs.getLong("id"), new ItemRef(rs.getLong("id"), rs.getString("code"), rs.getBoolean("active"), rs.getBoolean("has_bom"), rs.getBoolean("own_stock"), rs.getBigDecimal("purchase_price"))); });
         return out;
     }
 

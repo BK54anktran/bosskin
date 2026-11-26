@@ -30,7 +30,7 @@ public class ItemQuery {
     public ItemQuery(NamedParameterJdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     private static final String COLS = "i.id, i.code, i.name, i.unit, i.kind, i.item_group, i.min_stock, i.purchase_price, i.description, "
-        + "i.image_url, i.active, EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) AS has_bom";
+        + "i.image_url, i.active, i.own_stock, EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) AS has_bom";
 
     /** Chuỗi LIKE chứa {@code kw} đã chuẩn hoá (bỏ ký tự đặc biệt của LIKE). */
     public static String like(String normalized) {
@@ -69,6 +69,7 @@ public class ItemQuery {
         r.setImageUrl(rs.getString("image_url"));
         r.setActive(rs.getBoolean("active"));
         r.setHasBom(rs.getBoolean("has_bom"));
+        r.setOwnStock(rs.getBoolean("own_stock"));
         return r;
     }
 
@@ -80,6 +81,7 @@ public class ItemQuery {
         h.setUnit(rs.getString("unit"));
         h.setKind(ItemKind.valueOf(rs.getString("kind")));
         h.setHasBom(rs.getBoolean("has_bom"));
+        h.setOwnStock(rs.getBoolean("own_stock"));
         if (withStock) h.setStock(rs.getBigDecimal("stock"));
         return h;
     }
@@ -95,7 +97,7 @@ public class ItemQuery {
             .addValue("raw", rawUpperQ)
             .addValue("rawPrefix", like(rawUpperQ).substring(1))   // bỏ % đầu: khớp tiền tố
             .addValue("lim", limit);
-        StringBuilder sql = new StringBuilder("SELECT i.id, i.code, i.name, i.unit, i.kind, EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) AS has_bom");
+        StringBuilder sql = new StringBuilder("SELECT i.id, i.code, i.name, i.unit, i.kind, i.own_stock, EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) AS has_bom");
         if (warehouseId != null) {
             sql.append(", (SELECT s.quantity FROM wh_stock_balances s WHERE s.warehouse_id = :wid AND s.item_id = i.id) AS stock");
             p.addValue("wid", warehouseId);
@@ -128,7 +130,7 @@ public class ItemQuery {
         List<ItemDTO.Hit> out = new ArrayList<>();
         if (c.isEmpty()) return out;
         MapSqlParameterSource p = new MapSqlParameterSource("cid", companyId).addValue("code", c);
-        String base = "SELECT i.id, i.code, i.name, i.unit, i.kind, EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) AS has_bom "
+        String base = "SELECT i.id, i.code, i.name, i.unit, i.kind, i.own_stock, EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) AS has_bom "
             + "FROM wh_items i WHERE i.company_id = :cid AND i.deleted = 0 AND i.active = 1 AND ";
         add(out, jdbc.query(base + "i.code = :code ORDER BY i.id", p, (rs, n) -> mapHit(rs, false)), null, null);
         for (CodeType type : CodeType.values()) {

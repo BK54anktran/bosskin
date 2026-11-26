@@ -39,6 +39,11 @@ public class Item extends BaseEntity {
     @Builder.Default
     private ItemKind kind = ItemKind.ITEM;
 
+    /** Chỉ có nghĩa với sản phẩm có định mức: true = có tồn riêng (xuất thiếu tồn riêng thì phần thiếu trừ vật tư theo định mức). */
+    @Column(name = "own_stock", nullable = false)
+    @Builder.Default
+    private boolean ownStock = false;
+
     @Column(name = "min_stock", precision = 18, scale = 3)
     private BigDecimal minStock;
 

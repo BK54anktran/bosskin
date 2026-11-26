@@ -84,6 +84,26 @@ class StockMathTest {
     }
 
     @Test
+    @DisplayName("Xuất sản phẩm có tồn riêng: lấy tối đa tồn riêng, phần thiếu trừ theo định mức; tồn âm / chưa có coi như 0")
+    void splitOwnStock() {
+        assertSplit("3", "5", "3", "2");
+        assertSplit("0", "5", "0", "5");
+        assertSplit("-2", "5", "0", "5");
+        assertSplit("7", "5", "5", "0");
+        assertSplit("2.5", "5", "2.5", "2.5");
+        var none = StockMath.splitOwnStock(null, d("4"));
+        assertThat(none.own()).isEqualByComparingTo("0");
+        assertThat(none.bom()).isEqualByComparingTo("4");
+    }
+
+    private static void assertSplit(String stock, String qty, String own, String bom) {
+        var sp = StockMath.splitOwnStock(d(stock), d(qty));
+        assertThat(sp.own()).isEqualByComparingTo(own);
+        assertThat(sp.bom()).isEqualByComparingTo(bom);
+        assertThat(sp.own().add(sp.bom())).isEqualByComparingTo(qty);
+    }
+
+    @Test
     @DisplayName("Mức dùng thực tế: dùng = C1 + nhập thêm − C2; chưa ghi nhận = dùng − xuất")
     void usage() {
         var u = StockMath.usage(d("178"), d("50"), d("210"), d("15"), d("30"));

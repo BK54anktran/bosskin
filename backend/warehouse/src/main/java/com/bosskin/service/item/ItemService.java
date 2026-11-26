@@ -127,8 +127,11 @@ public class ItemService {
         if (newKind != item.getKind() && (hasBom || bom.existsByItemId(item.getId()) || query.hasActivity(item.getId()))) {
             throw WhAccess.bad("error.warehouse.item_kind_locked");
         }
+        boolean wasOwn = item.isOwnStock();
         apply(item, req, false);
-        if (hasBom) item.setMinStock(null);   // sản phẩm có định mức không có tồn riêng nên mức tối thiểu vô nghĩa
+        // Tắt tồn riêng của sản phẩm có định mức: tồn riêng phải bằng 0 (nếu không sẽ có tồn mà không ai nhập / xuất được)
+        if (wasOwn && !item.isOwnStock() && hasBom && query.hasNonZeroStock(item.getId())) throw WhAccess.bad("error.warehouse.bom_own_stock_nonzero|" + item.getCode());
+        if (hasBom && !item.isOwnStock()) item.setMinStock(null);   // sản phẩm có định mức không có tồn riêng nên mức tối thiểu vô nghĩa
         item = items.save(item);
         audit.log("WH_ITEM_UPDATE").entity("WH_ITEM", item.getId()).summary(item.getCode() + " — " + item.getName()).save();
         return toResponse(item, hasBom);
@@ -166,6 +169,8 @@ public class ItemService {
         item.setDescription(ItemRules.optionalText(req.getDescription(), 255, "error.warehouse.item_description_invalid"));
         item.setImageUrl(ItemRules.optionalText(req.getImageUrl(), 255, "error.warehouse.item_image_invalid"));
         if (req.getActive() != null) item.setActive(req.getActive());
+        if (req.getOwnStock() != null) item.setOwnStock(req.getOwnStock());
+        if (item.getKind() != ItemKind.PRODUCT) item.setOwnStock(false);   // chỉ sản phẩm mới có công tắc tồn riêng
         item.setSearchText(SearchText.of(300, item.getCode(), item.getName()));
     }
 
@@ -183,6 +188,7 @@ public class ItemService {
         r.setImageUrl(i.getImageUrl());
         r.setActive(i.isActive());
         r.setHasBom(hasBom);
+        r.setOwnStock(i.isOwnStock());
         return r;
     }
 

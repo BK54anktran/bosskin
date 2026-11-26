@@ -84,7 +84,7 @@ public class VoucherService {
         // Sản phẩm có định mức không có tồn riêng: chỉ phiếu xuất mới có dòng loại này
         int n = jdbc.update("INSERT INTO wh_document_lines (company_id, document_id, item_id, sort_order) "
             + "SELECT ?, ?, ti.item_id, ti.sort_order FROM wh_template_items ti JOIN wh_items i ON i.id = ti.item_id AND i.deleted = 0 AND i.active = 1 "
-            + "WHERE ti.template_id = ? AND (? = 'ISSUE' OR NOT EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id))",
+            + "WHERE ti.template_id = ? AND (? = 'ISSUE' OR i.own_stock = 1 OR NOT EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id))",
             companyId, v.getId(), templateId, v.getDocType().name());
         jdbc.update("UPDATE wh_documents SET line_count = ? WHERE id = ?", n, v.getId());
         v.setLineCount(n);

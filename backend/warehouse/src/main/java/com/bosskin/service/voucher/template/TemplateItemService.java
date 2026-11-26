@@ -204,7 +204,7 @@ public class TemplateItemService {
         if (docType == DocType.ISSUE) return;
         List<String> codes = jdbc.queryForList(
             "SELECT i.code FROM wh_template_items ti JOIN wh_items i ON i.id = ti.item_id AND i.deleted = 0 "
-                + "WHERE ti.template_id = ? AND EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) LIMIT 1",
+                + "WHERE ti.template_id = ? AND i.own_stock = 0 AND EXISTS (SELECT 1 FROM wh_bom_lines b WHERE b.product_id = i.id) LIMIT 1",
             String.class, templateId);
         if (!codes.isEmpty()) throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + codes.get(0));
     }
@@ -244,7 +244,7 @@ public class TemplateItemService {
             List<Object> args = new ArrayList<>();
             for (ItemInfo i : part) args.add(i.id());
             List<Long> withBom = jdbc.queryForList(
-                "SELECT DISTINCT product_id FROM wh_bom_lines WHERE product_id IN (" + marks(part.size()) + ")", Long.class, args.toArray());
+                "SELECT DISTINCT b.product_id FROM wh_bom_lines b JOIN wh_items p ON p.id = b.product_id AND p.own_stock = 0 WHERE b.product_id IN (" + marks(part.size()) + ")", Long.class, args.toArray());
             if (!withBom.isEmpty()) {
                 String code = part.stream().filter(i -> i.id().equals(withBom.get(0))).map(ItemInfo::code).findFirst().orElse("?");
                 throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + code);

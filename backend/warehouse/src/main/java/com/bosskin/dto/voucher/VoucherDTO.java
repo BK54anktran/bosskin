@@ -115,6 +115,7 @@ public final class VoucherDTO {
         private String unit;
         private String kind;
         private boolean hasBom;
+        private boolean ownStock;
         private BigDecimal quantity;
         private BigDecimal bookQuantity;
         /** Chỉ có khi người xem có WAREHOUSE_COST_VIEW. */
@@ -269,6 +270,7 @@ public final class VoucherDTO {
         private String unit;
         private String kind;
         private boolean hasBom;
+        private boolean ownStock;
         private BigDecimal stock;
         private String matchedCode;
         private String matchedType;

@@ -27,6 +27,7 @@ public final class ItemDTO {
         private String imageUrl;
         private boolean active;
         private boolean hasBom;
+        private boolean ownStock;
         private List<CodeDTO> codes = new ArrayList<>();
     }
 
@@ -44,6 +45,8 @@ public final class ItemDTO {
         private String imageUrl;
         /** Không gửi → giữ nguyên khi sửa, bật khi tạo. */
         private Boolean active;
+        /** Chỉ cho sản phẩm có định mức. Không gửi → giữ nguyên khi sửa, tắt khi tạo. */
+        private Boolean ownStock;
     }
 
     @Getter @Setter
@@ -96,6 +99,7 @@ public final class ItemDTO {
         private String unit;
         private ItemKind kind;
         private boolean hasBom;
+        private boolean ownStock;
         /** Tồn ở kho {@code warehouseId} (chỉ khi gửi kho và người gọi được thấy kho đó). */
         private BigDecimal stock;
         private String matchedCode;

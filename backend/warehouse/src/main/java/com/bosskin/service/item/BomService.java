@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 /**
  * Định mức vật tư một cấp: sản phẩm (PRODUCT) gồm các vật tư (ITEM) kèm số lượng cho 1 đơn vị sản phẩm. Thay cả danh sách; danh sách rỗng = bỏ định mức.
- * Sản phẩm có định mức không có tồn riêng nên không thêm định mức cho sản phẩm đang có tồn khác 0.
+ * Sản phẩm có định mức mà tắt "có tồn riêng" thì không có tồn: không thêm định mức cho sản phẩm đang có tồn khác 0 (bật "có tồn riêng" thì được).
  */
 @Service
 @RequiredArgsConstructor
@@ -76,7 +76,7 @@ public class BomService {
             if (c.getKind() != ItemKind.ITEM) throw WhAccess.bad("error.warehouse.bom_component_not_item|" + c.getCode());
         }
         boolean hadBom = bom.existsByProductId(product.getId());
-        if (!lines.isEmpty() && !hadBom && query.hasNonZeroStock(product.getId())) {
+        if (!lines.isEmpty() && !hadBom && !product.isOwnStock() && query.hasNonZeroStock(product.getId())) {
             throw WhAccess.bad("error.warehouse.bom_has_stock|" + product.getCode());
         }
         bom.deleteByProductId(product.getId());
@@ -86,7 +86,7 @@ public class BomService {
                 .quantity(l.getQuantity()).note(ItemRules.optionalText(l.getNote(), 255, "error.warehouse.note_invalid")).build());
         }
         bom.saveAll(rows);
-        if (!lines.isEmpty() && product.getMinStock() != null) {   // sản phẩm có định mức không có tồn riêng
+        if (!lines.isEmpty() && !product.isOwnStock() && product.getMinStock() != null) {   // sản phẩm có định mức không có tồn riêng
             product.setMinStock(null);
             items.save(product);
         }

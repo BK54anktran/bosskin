@@ -10,7 +10,7 @@ Công ty (xưởng, cửa hàng nhỏ) quản lý **vật tư / hàng hoá / th�
 Đợt 1 (bản tối thiểu để chạy hết chuỗi đăng nhập → quyền → API → màn hình):
 - Danh mục hàng gồm **hai loại** (cột `kind`): **PRODUCT** (sản phẩm / thành phẩm / hàng bán) và **ITEM** (vật tư / nguyên liệu). Mã, tên, đơn vị, nhóm, mức tồn tối thiểu.
 - **Định mức vật tư (BOM) một cấp**: sản phẩm = danh sách vật tư + số lượng cho 1 đơn vị sản phẩm.
-- **Xuất sản phẩm có BOM = trừ vật tư theo công thức**: phiếu xuất sản phẩm A thì hệ thống tra BOM và trừ b, c, d; sản phẩm có BOM không có tồn riêng. Không có phiếu sản xuất riêng.
+- **Xuất sản phẩm có BOM = trừ vật tư theo công thức**: phiếu xuất sản phẩm A thì hệ thống tra BOM và trừ b, c, d; mặc định sản phẩm có BOM không có tồn riêng. **Công tắc "Có tồn riêng" theo từng sản phẩm** (`wh_items.own_stock`, V108, chỉ cho `kind = PRODUCT`, đặt lúc tạo, đổi được sau; tắt khi còn tồn ≠ 0 bị chặn `bom_own_stock_nonzero`): bật thì sản phẩm nhập / đếm / chuyển / xuất như hàng thường; **xuất lấy tối đa tồn riêng (tồn âm coi như 0), phần thiếu trừ vật tư theo BOM** (vd tồn 3, xuất 5: trừ 3 sản phẩm + vật tư cho 2 cái). Không chặn khi thiếu cả hai (như mọi hàng, vật tư có thể âm). Huỷ phiếu hoàn đúng phần đã tách; tắt công tắc rồi huỷ phiếu từng động tới tồn riêng của sản phẩm bị chặn (`bom_own_stock_off`). Chuyển kho sản phẩm có tồn riêng chuyển như hàng thường, không tách BOM. Dòng phiếu xuất lưu `bom_quantity` (phần trừ theo BOM). Chưa có phiếu sản xuất / lắp ráp: nếu tồn riêng do lắp từ vật tư trong kho thì phiếu nhập không trừ vật tư (vật tư bị tính hai lần) — cần phiếu lắp ráp riêng nếu dùng kiểu này. Chưa có cột trong Excel hàng hoá cho công tắc.
 - Danh mục kho (nhiều kho / công ty).
 - Phiếu **nhập**, **xuất**, **chuyển kho** (nháp → ghi sổ; ghi sổ rồi không sửa, chỉ huỷ bằng phiếu đảo) và phiếu **tồn** (đếm tồn thực tế, độc lập, không đổi sổ). Không có phiếu điều chỉnh; cách xử lý chênh lệch tồn để sau.
 - Tồn kho theo kho × hàng (xem gộp theo hàng), thẻ kho theo hàng, cảnh báo dưới mức tối thiểu và đang âm; xuất vượt tồn được phép (tồn âm).
@@ -243,7 +243,7 @@ Quy mô tuỳ từng công ty, nên thiết kế cho **hàng nghìn mã hàng v�
 |---|---|---|
 | 1 | Hai loại hàng (products / items) | Một bảng `wh_items`, cột `kind` = PRODUCT / ITEM |
 | 2 | Định mức vật tư (BOM) | Có ngay đợt 1, **một cấp** |
-| 3 | Xuất sản phẩm có BOM | Trừ vật tư theo công thức, sản phẩm có BOM không có tồn riêng; **bỏ phiếu sản xuất** |
+| 3 | Xuất sản phẩm có BOM | Trừ vật tư theo công thức; sản phẩm có BOM tắt "Có tồn riêng" không có tồn riêng, bật thì trừ tồn riêng trước, thiếu mới trừ vật tư (V108); **bỏ phiếu sản xuất** |
 | 3b | Phiếu điều chỉnh, cách xử lý chênh lệch tồn | **Bỏ**; xử lý chênh lệch để sau, chưa thiết kế |
 | 4 | Tồn âm | **Cho phép xuất vượt tồn**, tồn hiển thị số âm, có cảnh báo; không có công tắc theo kho |
 | 5 | Giá vốn | Bình quân gia quyền di động (FIFO để sau) |

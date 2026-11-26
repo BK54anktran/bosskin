@@ -52,7 +52,7 @@ public class VoucherPostingService {
 
     private record Key(long warehouseId, long itemId) {}
 
-    private record Line(long id, long itemId, String code, BigDecimal quantity, BigDecimal unitCost, boolean hasBom) {}
+    private record Line(long id, long itemId, String code, BigDecimal quantity, BigDecimal unitCost, boolean hasBom, boolean ownStock) {}
 
     // ───── Ghi sổ ─────
 
@@ -69,9 +69,9 @@ public class VoucherPostingService {
             named.update("DELETE FROM wh_document_field_values WHERE document_id = :d AND line_id IN (:ids)", new MapSqlParameterSource("d", v.getId()).addValue("ids", blanks));
             named.update("DELETE FROM wh_document_lines WHERE document_id = :d AND id IN (:ids)", new MapSqlParameterSource("d", v.getId()).addValue("ids", blanks));
         }
-        List<Line> lines = jdbc.query("SELECT l.id, l.item_id, i.code, l.quantity, l.unit_cost, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom "
+        List<Line> lines = jdbc.query("SELECT l.id, l.item_id, i.code, l.quantity, l.unit_cost, i.own_stock, EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) AS has_bom "
             + "FROM wh_document_lines l JOIN wh_items i ON i.id = l.item_id WHERE l.document_id = ? ORDER BY l.sort_order, l.id",
-            (rs, i) -> new Line(rs.getLong("id"), rs.getLong("item_id"), rs.getString("code"), rs.getBigDecimal("quantity"), rs.getBigDecimal("unit_cost"), rs.getBoolean("has_bom")), v.getId());
+            (rs, i) -> new Line(rs.getLong("id"), rs.getLong("item_id"), rs.getString("code"), rs.getBigDecimal("quantity"), rs.getBigDecimal("unit_cost"), rs.getBoolean("has_bom"), rs.getBoolean("own_stock")), v.getId());
         if (lines.isEmpty()) throw WhAccess.bad("error.warehouse.doc_empty");
         fieldService.requireFilled(v.getId(), lines.stream().map(Line::id).toList());
         LocalDateTime now = LocalDateTime.now(clock);
@@ -88,7 +88,7 @@ public class VoucherPostingService {
 
     /** Phiếu tồn: chỉ chụp tồn sổ sách để đối chiếu; mỗi (kho, ngày) một phiếu hiệu lực. */
     private void postCount(Voucher v, List<Line> lines) {
-        for (Line l : lines) if (l.hasBom()) throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + l.code());
+        for (Line l : lines) if (l.hasBom() && !l.ownStock()) throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + l.code());
         Map<Long, BigDecimal> book = new HashMap<>();
         named.query("SELECT item_id, quantity FROM wh_stock_balances WHERE warehouse_id = :w AND item_id IN (:ids)",
             new MapSqlParameterSource("w", v.getWarehouseId()).addValue("ids", lines.stream().map(Line::itemId).toList()), rs -> { book.put(rs.getLong("item_id"), rs.getBigDecimal("quantity")); });
@@ -103,8 +103,9 @@ public class VoucherPostingService {
     private void postMovements(User user, Voucher v, List<Line> lines, LocalDateTime now) {
         Map<Long, BigDecimal> bom = new HashMap<>();
         List<Op> ops = new ArrayList<>();
-        // Vật tư của từng dòng xuất sản phẩm có định mức (bản chụp)
+        // Vật tư của từng dòng xuất sản phẩm có định mức (bản chụp). Sản phẩm có tồn riêng: lấy tối đa tồn riêng, chỉ phần thiếu mới trừ vật tư.
         Map<Long, List<StockMath.Part>> partsOfLine = new HashMap<>();
+        Map<Long, StockMath.OwnSplit> splitOfLine = new HashMap<>();
         if (v.getDocType() == DocType.ISSUE) {
             List<Long> products = lines.stream().filter(Line::hasBom).map(Line::itemId).distinct().toList();
             Map<Long, List<StockMath.BomEntry>> boms = new HashMap<>();
@@ -112,7 +113,30 @@ public class VoucherPostingService {
                 named.query("SELECT product_id, item_id, quantity FROM wh_bom_lines WHERE product_id IN (:ids) ORDER BY id", new MapSqlParameterSource("ids", products),
                     rs -> { boms.computeIfAbsent(rs.getLong("product_id"), k -> new ArrayList<>()).add(new StockMath.BomEntry(rs.getLong("item_id"), rs.getBigDecimal("quantity"))); });
             }
-            for (Line l : lines) if (l.hasBom()) partsOfLine.put(l.id(), StockMath.explodeBom(l.quantity(), boms.get(l.itemId())));
+            Map<Key, StockMath.State> locked = Map.of();
+            if (lines.stream().anyMatch(l -> l.hasBom() && l.ownStock())) {
+                // Quyết định tách cần tồn riêng đã khoá: khoá trước TOÀN BỘ hàng + vật tư liên quan theo thứ tự (kho, hàng), cùng thứ tự với persist → không khoá chéo
+                TreeSet<Long> ids = new TreeSet<>();
+                for (Line l : lines) ids.add(l.itemId());
+                for (List<StockMath.BomEntry> es : boms.values()) for (StockMath.BomEntry e : es) ids.add(e.itemId());
+                TreeMap<Long, TreeSet<Long>> byWh = new TreeMap<>();
+                byWh.put(v.getWarehouseId(), ids);
+                locked = lockAndRead(v.getCompanyId(), byWh);
+            }
+            List<Object[]> bomQty = new ArrayList<>();
+            for (Line l : lines) {
+                if (!l.hasBom()) continue;
+                BigDecimal viaBom = l.quantity();
+                if (l.ownStock()) {
+                    StockMath.State st = locked.get(new Key(v.getWarehouseId(), l.itemId()));
+                    StockMath.OwnSplit sp = StockMath.splitOwnStock(st == null ? null : st.quantity(), l.quantity());
+                    splitOfLine.put(l.id(), sp);
+                    viaBom = sp.bom();
+                }
+                if (viaBom.signum() > 0) partsOfLine.put(l.id(), StockMath.explodeBom(viaBom, boms.get(l.itemId())));
+                bomQty.add(new Object[]{viaBom, l.id()});
+            }
+            if (!bomQty.isEmpty()) jdbc.batchUpdate("UPDATE wh_document_lines SET bom_quantity = ? WHERE id = ?", bomQty);
         }
         for (Line l : lines) {
             switch (v.getDocType()) {
@@ -122,13 +146,15 @@ public class VoucherPostingService {
                 }
                 case ISSUE -> {
                     if (l.hasBom()) {
-                        for (StockMath.Part p : partsOfLine.get(l.id())) ops.add(new Op(v.getWarehouseId(), p.itemId(), l.id(), p.itemId(), p.quantity().negate(), null, null));
+                        StockMath.OwnSplit sp = splitOfLine.get(l.id());
+                        if (sp != null && sp.own().signum() > 0) ops.add(new Op(v.getWarehouseId(), l.itemId(), l.id(), null, sp.own().negate(), null, null));
+                        for (StockMath.Part p : partsOfLine.getOrDefault(l.id(), List.of())) ops.add(new Op(v.getWarehouseId(), p.itemId(), l.id(), p.itemId(), p.quantity().negate(), null, null));
                     } else {
                         ops.add(new Op(v.getWarehouseId(), l.itemId(), l.id(), null, l.quantity().negate(), null, null));
                     }
                 }
                 case TRANSFER -> {
-                    if (l.hasBom()) throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + l.code());
+                    if (l.hasBom() && !l.ownStock()) throw WhAccess.bad("error.warehouse.bom_product_no_stock|" + l.code());
                     ops.add(new Op(v.getWarehouseId(), l.itemId(), l.id(), null, l.quantity().negate(), null, null));
                     ops.add(new Op(v.getToWarehouseId(), l.itemId(), l.id(), null, l.quantity(), null, ops.size() - 1));
                 }
@@ -148,6 +174,10 @@ public class VoucherPostingService {
         v = voucherRepo.findById(v.getId()).orElseThrow();
         if (v.getStatus() != DocStatus.POSTED) throw WhAccess.bad("error.warehouse.doc_not_posted");
         if (v.getReversesId() != null) throw WhAccess.bad("error.warehouse.doc_reversal_locked");
+        // Tắt "có tồn riêng" xong mà huỷ phiếu từng động tới tồn riêng của sản phẩm → tồn lại khác 0 trong khi công tắc tắt
+        List<String> offCodes = jdbc.queryForList("SELECT DISTINCT i.code FROM wh_stock_movements m JOIN wh_items i ON i.id = m.item_id WHERE m.document_id = ? AND m.part_id IS NULL "
+            + "AND i.own_stock = 0 AND EXISTS (SELECT 1 FROM wh_bom_lines bl WHERE bl.product_id = i.id) LIMIT 1", String.class, v.getId());
+        if (!offCodes.isEmpty()) throw WhAccess.bad("error.warehouse.bom_own_stock_off|" + offCodes.get(0));
         LocalDateTime now = LocalDateTime.now(clock);
         Voucher reversal = null;
         if (v.getDocType() != DocType.COUNT) {
@@ -156,7 +186,7 @@ public class VoucherPostingService {
                 .toWarehouseId(v.getToWarehouseId()).status(DocStatus.DRAFT).counterparty(v.getCounterparty()).reason("↩ " + v.getDocNo())
                 .reversesId(v.getId()).createdBy(user.getId()).build());
             // Dòng đảo = bản sao dòng gốc; vật tư đã trừ cũng sao chép (chỉ để hiển thị), sổ kho đảo theo từng dòng sổ gốc
-            jdbc.update("INSERT INTO wh_document_lines (company_id, document_id, item_id, quantity, unit_cost, note, sort_order) SELECT company_id, ?, item_id, quantity, unit_cost, note, sort_order FROM wh_document_lines WHERE document_id = ?",
+            jdbc.update("INSERT INTO wh_document_lines (company_id, document_id, item_id, quantity, bom_quantity, unit_cost, note, sort_order) SELECT company_id, ?, item_id, quantity, bom_quantity, unit_cost, note, sort_order FROM wh_document_lines WHERE document_id = ?",
                 reversal.getId(), v.getId());
             jdbc.update("INSERT INTO wh_document_line_parts (company_id, document_id, line_id, item_id, quantity, unit_cost) "
                 + "SELECT p.company_id, ?, nl.id, p.item_id, p.quantity, p.unit_cost FROM wh_document_line_parts p JOIN wh_document_lines ol ON ol.id = p.line_id "
@@ -188,16 +218,10 @@ public class VoucherPostingService {
         jdbc.queryForObject("SELECT status FROM wh_documents WHERE id = ? FOR UPDATE", String.class, docId);
     }
 
-    /**
-     * Áp danh sách thao tác theo thứ tự: khoá dòng tồn (kho, hàng tăng dần), tính bằng StockMath, ghi sổ kho + tồn, chụp vật tư và giá vốn dòng xuất.
-     */
-    private void persist(User user, Voucher v, List<Op> ops, List<Line> lines, Map<Long, List<StockMath.Part>> partsOfLine, LocalDateTime now) {
-        if (ops.isEmpty()) return;
-        // 1) đảm bảo có dòng tồn rồi khoá theo thứ tự (kho, hàng)
-        TreeMap<Long, TreeSet<Long>> byWarehouse = new TreeMap<>();
-        for (Op o : ops) byWarehouse.computeIfAbsent(o.warehouseId(), k -> new TreeSet<>()).add(o.itemId());
+    /** Tạo dòng tồn còn thiếu rồi khoá (FOR UPDATE) theo thứ tự (kho, hàng) tăng dần; trả trạng thái tồn hiện tại. Gọi lại trong cùng giao dịch thì chỉ đọc lại. */
+    private Map<Key, StockMath.State> lockAndRead(Long companyId, TreeMap<Long, TreeSet<Long>> byWarehouse) {
         List<Object[]> seed = new ArrayList<>();
-        for (Map.Entry<Long, TreeSet<Long>> e : byWarehouse.entrySet()) for (Long item : e.getValue()) seed.add(new Object[]{v.getCompanyId(), e.getKey(), item});
+        for (Map.Entry<Long, TreeSet<Long>> e : byWarehouse.entrySet()) for (Long item : e.getValue()) seed.add(new Object[]{companyId, e.getKey(), item});
         jdbc.batchUpdate("INSERT IGNORE INTO wh_stock_balances (company_id, warehouse_id, item_id, quantity, avg_cost, cost_known) VALUES (?, ?, ?, 0, 0, 0)", seed);
         Map<Key, StockMath.State> state = new HashMap<>();
         for (Map.Entry<Long, TreeSet<Long>> e : byWarehouse.entrySet()) {
@@ -208,6 +232,18 @@ public class VoucherPostingService {
                     rs -> { state.put(new Key(e.getKey(), rs.getLong("item_id")), new StockMath.State(rs.getBigDecimal("quantity"), rs.getBigDecimal("avg_cost"), rs.getBoolean("cost_known"))); });
             }
         }
+        return state;
+    }
+
+    /**
+     * Áp danh sách thao tác theo thứ tự: khoá dòng tồn (kho, hàng tăng dần), tính bằng StockMath, ghi sổ kho + tồn, chụp vật tư và giá vốn dòng xuất.
+     */
+    private void persist(User user, Voucher v, List<Op> ops, List<Line> lines, Map<Long, List<StockMath.Part>> partsOfLine, LocalDateTime now) {
+        if (ops.isEmpty()) return;
+        // 1) đảm bảo có dòng tồn rồi khoá theo thứ tự (kho, hàng)
+        TreeMap<Long, TreeSet<Long>> byWarehouse = new TreeMap<>();
+        for (Op o : ops) byWarehouse.computeIfAbsent(o.warehouseId(), k -> new TreeSet<>()).add(o.itemId());
+        Map<Key, StockMath.State> state = lockAndRead(v.getCompanyId(), byWarehouse);
         Map<Long, BigDecimal> price = new HashMap<>();
         Set<Long> allItems = new HashSet<>();
         for (Op o : ops) allItems.add(o.itemId());
