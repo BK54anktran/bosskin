@@ -12,6 +12,7 @@ Tài liệu kỹ thuật nội bộ cho người phát triển và vận hành. 
 | [Danh sách API](api.md) | 300+ endpoint theo controller, quyền kiểm ở mỗi endpoint | **Tự sinh** |
 | [Cơ sở dữ liệu](csdl.md) | 50 bảng, cột, khoá ngoại, ràng buộc duy nhất | **Tự sinh** |
 | [Bảo mật](bao-mat.md) | Xác thực, 2FA, chống dò mật khẩu, gắn thiết bị, che dữ liệu, file riêng tư, nhật ký | Viết tay |
+| [MCP cho system admin](mcp.md) | Khoá MCP chọn công ty + quyền, công cụ `call_api`, cách giới hạn quyền | Viết tay |
 | [Triển khai & vận hành](trien-khai.md) | Môi trường dev, cấu hình, build, CI/CD, AWS, việc chạy nền, sao lưu | Viết tay |
 
 Tài liệu liên quan: [runbook vận hành](../runbook.md) · [hạ tầng AWS](../../infra/aws/README.md) ·
