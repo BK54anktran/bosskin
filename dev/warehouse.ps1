@@ -116,6 +116,8 @@ function Get-Stamp($dirs, $exts) {
 }
 
 function Dev {
+  # Lần chạy trước bị Ctrl+C có thể để lại bộ nhận sự kiện trong cửa sổ PowerShell này → huỷ trước khi đăng ký lại
+  foreach ($sid in 'whOut', 'whErr') { Get-EventSubscriber -SourceIdentifier $sid -ErrorAction SilentlyContinue | Unregister-Event -Force -ErrorAction SilentlyContinue; Remove-Job -Name $sid -Force -ErrorAction SilentlyContinue }
   $id = Get-ServicePid 'wh-web'
   if ($id) { Stop-Tree $id; Remove-Item (Get-PidFile 'wh-web') -Force -ErrorAction SilentlyContinue; Write-Host 'wh-web: đã dừng bản release để chạy bản debug' }
   Up -SkipWeb
