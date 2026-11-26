@@ -72,10 +72,17 @@ function Up([switch]$SkipWeb) {
   Ensure-Db
   $backend = Join-Path $Root 'backend'
   $hrmJar = 'app\target\bosskin-1.0.0.jar'; $whJar = 'warehouse\target\bosskin-warehouse.jar'
-  if (-not ((Test-Path (Join-Path $backend $hrmJar)) -and (Test-Path (Join-Path $backend $whJar)))) {
+  # Dựng lại jar khi thiếu HOẶC cũ hơn mã nguồn (sau git pull) — nếu không backend chạy bản cũ, API mới / cột mới không có
+  $srcDirs = @('core', 'hrm', 'warehouse', 'warehouse-contract') | ForEach-Object { Join-Path $backend "$_\src" }
+  $srcStamp = Get-Stamp $srcDirs @('.java', '.sql', '.properties', '.yml', '.xml')
+  $whJarPath = Join-Path $backend $whJar; $hrmJarPath = Join-Path $backend $hrmJar
+  $stale = -not ((Test-Path $hrmJarPath) -and (Test-Path $whJarPath)) -or (Get-Item $whJarPath).LastWriteTime -lt $srcStamp -or (Get-Item $hrmJarPath).LastWriteTime -lt $srcStamp
+  if ($stale) {
+    foreach ($n in 'wh-api', 'wh-hrm') { $id = Get-ServicePid $n; if ($id) { Stop-Tree $id; Remove-Item (Get-PidFile $n) -Force -ErrorAction SilentlyContinue; Write-Host "${n}: đã dừng để dựng lại jar" } }
     $mvn = if (Get-Command mvn -ErrorAction SilentlyContinue) { 'mvn' } else { '.\mvnw.cmd' }
-    Write-Host 'Đang dựng jar (mvn package)...'
-    Push-Location $backend; & $mvn -q -DskipTests package; $rc = $LASTEXITCODE; Pop-Location
+    Write-Host 'Mã nguồn mới hơn jar → đang dựng lại jar (mvn package)...'
+    Remove-Item $hrmJarPath -Force -ErrorAction SilentlyContinue   # module app không có mã nguồn: jar cũ coi như còn mới nên phải xoá
+    Push-Location $backend; & $mvn -q -DskipTests package -pl app,warehouse -am; $rc = $LASTEXITCODE; Pop-Location
     if ($rc -ne 0) { throw 'Dựng jar lỗi' }
   }
   Start-Jar 'wh-hrm' $hrmJar $Ports.hrm @{ REQUIRE_SYSADMIN_2FA = 'false'; BOOTSTRAP_SYSADMIN_EMAIL = 'sys@bosskin.local'; BOOTSTRAP_SYSADMIN_PASSWORD = 'SysAudit2026x' } 240
