@@ -395,3 +395,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-24 | warehouse-app | Kho — phiếu, mẫu phiếu, tổng quan, tồn kho | phone 390×844 | Ảnh app Kho thật (công ty mẫu WHDEMO): danh sách phiếu, phiếu đếm từ mẫu, mẫu phiếu, tổng quan, tồn kho | [08-edit-template-phone.webp](2026-11-24-warehouse-app/08-edit-template-phone.webp) |
 | 2026-11-26 | warehouse-own-stock | Hàng hoá → Sửa hàng | desktop 1280×800 | Công tắc Có tồn riêng của sản phẩm có định mức | [own-stock-desktop.webp](2026-11-26-warehouse-own-stock/own-stock-desktop.webp) |
 | 2026-11-26 | warehouse-own-stock | Hàng hoá → Sửa hàng | phone 390×844 | Công tắc Có tồn riêng của sản phẩm có định mức | [own-stock-phone.webp](2026-11-26-warehouse-own-stock/own-stock-phone.webp) |
+| 2026-11-26 | warehouse-save-toast | Hàng hoá → Lưu | desktop 1280×800 | Thông báo Đã lưu sau khi lưu hàng hoá | [save-toast-desktop.webp](2026-11-26-warehouse-save-toast/save-toast-desktop.webp) |
+| 2026-11-26 | warehouse-save-toast | Hàng hoá → Lưu | phone 390×844 | Thông báo Đã lưu sau khi lưu hàng hoá | [save-toast-phone.webp](2026-11-26-warehouse-save-toast/save-toast-phone.webp) |

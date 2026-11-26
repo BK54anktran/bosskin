@@ -64,7 +64,10 @@ class _WarehousesScreenState extends State<WarehousesScreen> {
 
   Future<void> _open([Map<String, dynamic>? w]) async {
     final ok = await showInstantDialog<bool>(context, (_) => WarehouseDialog(warehouseId: w?.integer('id'), types: _types));
-    if (ok == true) _load();
+    if (ok == true) {
+      _load();
+      if (mounted) whToast(context, WarehouseLocalizations.of(context).whSaved);
+    }
   }
 
   Future<void> _manageTypes() async {

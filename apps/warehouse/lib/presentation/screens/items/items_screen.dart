@@ -68,7 +68,10 @@ class _ItemsScreenState extends State<ItemsScreen> with SingleTickerProviderStat
 
   Future<void> _open([Map<String, dynamic>? item]) async {
     final saved = await showInstantDialog<bool>(context, (_) => ItemDialog(itemId: item?.integer('id'), initialKind: _kind));
-    if (saved == true) _load();
+    if (saved == true) {
+      _load();
+      if (mounted) whToast(context, WarehouseLocalizations.of(context).whSaved);
+    }
   }
 
   @override

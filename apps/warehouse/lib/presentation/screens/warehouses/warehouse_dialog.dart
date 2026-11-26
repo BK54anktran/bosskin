@@ -153,6 +153,7 @@ class _WarehouseTypesDialogState extends State<WarehouseTypesDialog> {
       await WhApi.post('/warehouse-types', body: {'code': _code.text.trim().toUpperCase(), 'name': _name.text.trim(), 'active': true});
       _code.clear(); _name.clear();
       await _load();
+      if (mounted) whToast(context, WarehouseLocalizations.of(context).whSaved);
     } catch (e) { if (mounted) whError(context, e); }
   }
 
