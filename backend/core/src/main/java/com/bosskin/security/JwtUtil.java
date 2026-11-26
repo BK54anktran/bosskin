@@ -89,6 +89,25 @@ public class JwtUtil {
         return buildToken(claims, email, IMPERSONATE_EXPIRATION_MS);
     }
 
+    /** Token ngắn hạn cho khoá MCP: giống impersonate nhưng chỉ có đúng tập quyền của khoá và gắn mã khoá để thu hồi tức thì. */
+    public static final long MCP_EXPIRATION_MS = 2 * 60 * 1000L;
+
+    public String generateMcpToken(String ownerEmail, Long companyId, Set<String> permissions, Long keyId) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("type",        TYPE_COMPANY);
+        claims.put("companyId",   companyId);
+        claims.put("permissions", permissions);
+        claims.put("impersonated", true);
+        claims.put("mcpKeyId",    keyId);
+        return buildToken(claims, ownerEmail, MCP_EXPIRATION_MS);
+    }
+
+    /** Mã khoá MCP trong token, null nếu không phải token của khoá MCP. */
+    public Long extractMcpKeyId(String token) {
+        Object v = extractAllClaims(token).get("mcpKeyId");
+        return v instanceof Number n ? n.longValue() : null;
+    }
+
     // ── System admin token ──────────────────────────────────────────────
     public String generateSystemToken(SystemAdmin admin) {
         Map<String, Object> claims = new HashMap<>();

@@ -1,0 +1,100 @@
+package com.bosskin.mcp;
+
+import com.bosskin.entity.sysadmin.McpApiKey;
+import com.bosskin.service.RateLimiter;
+import com.bosskin.service.sysadmin.McpKeyService;
+import com.bosskin.util.ClientIp;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Máy chủ MCP (Streamable HTTP, JSON-RPC 2.0) cho system admin. Xác thực bằng khoá MCP ({@code Authorization: Bearer bkmcp_…}),
+ * không dùng JWT đăng nhập. Đường dẫn {@code /mcp}.
+ */
+@RestController
+@RequestMapping("/mcp")
+@RequiredArgsConstructor
+public class McpController {
+
+    private static final String PROTOCOL = "2025-03-26";
+
+    private final McpKeyService keys;
+    private final McpService service;
+    private final RateLimiter rateLimiter;
+
+    @PostMapping(consumes = MediaType.ALL_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Object> handle(@RequestBody JsonNode rpc, HttpServletRequest request) {
+        String ip = ClientIp.of(request);
+        if (!rateLimiter.tryAcquire("mcp:" + ip, 600, 60)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        String auth = request.getHeader("Authorization");
+        McpApiKey key = auth != null && auth.startsWith("Bearer ") ? keys.authenticate(auth.substring(7).trim()) : null;
+        if (key == null) {
+            // Khoá sai bị đếm riêng để chặn dò khoá.
+            if (!rateLimiter.tryAcquire("mcpfail:" + ip, 30, 600)) {
+                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+            }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).header("WWW-Authenticate", "Bearer")
+                .body(Map.of("error", "error.mcp.key_invalid"));
+        }
+        if (rpc.isArray()) {
+            return ResponseEntity.badRequest().body(error(null, -32600, "Không hỗ trợ batch."));
+        }
+        JsonNode idNode = rpc.get("id");
+        Object id = idNode == null || idNode.isNull() ? null : idNode.isNumber() ? idNode.numberValue() : idNode.asString();
+        String method = rpc.path("method").asString("");
+        if (idNode == null) { // thông báo (notifications/initialized…) — không có phản hồi
+            return ResponseEntity.accepted().build();
+        }
+        keys.touch(key.getId());
+        switch (method) {
+            case "initialize": {
+                String want = rpc.path("params").path("protocolVersion").asString(PROTOCOL);
+                Map<String, Object> r = new LinkedHashMap<>();
+                r.put("protocolVersion", want.isBlank() ? PROTOCOL : want);
+                r.put("capabilities", Map.of("tools", Map.of("listChanged", false)));
+                r.put("serverInfo", Map.of("name", "bosskin-admin", "version", "1.0.0"));
+                r.put("instructions", "MCP quản trị BossKin cho system admin. Gọi whoami và list_companies để biết phạm vi của khoá, "
+                    + "list_endpoints để tìm API, rồi call_api (kèm company_id) để xem / thao tác dữ liệu của một công ty. "
+                    + "Chỉ ghi / xoá khi người dùng yêu cầu rõ; thao tác ghi có hiệu lực thật.");
+                return result(id, r);
+            }
+            case "ping": return result(id, Map.of());
+            case "tools/list": return result(id, Map.of("tools", service.tools()));
+            case "tools/call": {
+                String name = rpc.path("params").path("name").asString("");
+                var r = service.call(key, name, rpc.path("params").get("arguments"));
+                return result(id, Map.of("content", List.of(Map.of("type", "text", "text", r.text())), "isError", r.error()));
+            }
+            default: return ResponseEntity.ok(error(id, -32601, "Không hỗ trợ phương thức " + method));
+        }
+    }
+
+    /** Streamable HTTP cho phép GET mở luồng SSE; bản này chỉ trả lời theo từng yêu cầu. */
+    @GetMapping
+    public ResponseEntity<Void> noStream() {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).header("Allow", "POST").build();
+    }
+
+    private static ResponseEntity<Object> result(Object id, Object r) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("jsonrpc", "2.0"); m.put("id", id); m.put("result", r);
+        return ResponseEntity.ok(m);
+    }
+
+    private static Map<String, Object> error(Object id, int code, String msg) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("jsonrpc", "2.0"); m.put("id", id); m.put("error", Map.of("code", code, "message", msg));
+        return m;
+    }
+}

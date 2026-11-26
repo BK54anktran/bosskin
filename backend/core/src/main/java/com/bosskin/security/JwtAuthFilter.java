@@ -30,6 +30,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final CompanyRepository companyRepository;
     private final java.util.List<com.bosskin.core.CompanySwitches> companySwitches;
     private final java.time.Clock clock;
+    private final com.bosskin.repository.sysadmin.McpApiKeyRepository mcpKeyRepository;
 
     @Override
     protected void doFilterInternal(
@@ -63,7 +64,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     Long companyId = jwtUtil.extractCompanyId(jwt);
                     boolean sysAdminActive = systemAdminRepository.findByEmail(email)
                         .map(SystemAdmin::isEnabled).orElse(false);
-                    if (sysAdminActive && companyId != null && !jwtUtil.isTokenExpired(jwt)) {
+                    Long mcpKeyId = jwtUtil.extractMcpKeyId(jwt);
+                    // Token của khoá MCP: khoá phải còn bật, chưa hết hạn và công ty còn nằm trong danh sách đã chọn.
+                    boolean keyOk = mcpKeyId == null
+                        || (companyId != null && mcpKeyRepository.isUsableFor(mcpKeyId, companyId, java.time.LocalDateTime.now(clock)));
+                    if (sysAdminActive && keyOk && companyId != null && !jwtUtil.isTokenExpired(jwt)) {
                         com.bosskin.entity.company.Company company = companyRepository.findById(companyId).orElse(null);
                         if (company != null && company.isActive()) {
                             Set<String> perms = jwtUtil.extractPermissions(jwt);
@@ -71,6 +76,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                             java.util.Set<String> off = new java.util.HashSet<>();
                             for (var sw : companySwitches) off.addAll(sw.inactiveOf(companyId));
                             imp.setSwitchesOffLoaded(off);
+                            if (mcpKeyId != null) imp.restrictedToPermissions();
                             setAuth(imp, request);
                         }
                     }

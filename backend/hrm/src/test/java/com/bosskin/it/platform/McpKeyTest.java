@@ -1,0 +1,119 @@
+package com.bosskin.it.platform;
+
+import com.bosskin.security.JwtUtil;
+import com.bosskin.support.IntegrationTest;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+/** Khoá MCP của system admin: chọn công ty + quyền khi tạo, chỉ thao tác trong phạm vi đó, thu hồi có hiệu lực ngay. */
+class McpKeyTest extends IntegrationTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired JwtUtil jwtUtil;
+
+    private String sys() {
+        return api.post(null, "/admin/auth/login",
+            Map.of("email", "sysadmin@test.local", "password", "Test-SysAdmin-123")).expectOk().text("accessToken");
+    }
+
+    private JsonNode rpc(String key, String method, Object params) throws Exception {
+        var req = post("/mcp").contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(Map.of("jsonrpc", "2.0", "id", 1, "method", method,
+                "params", params == null ? Map.of() : params)));
+        if (key != null) req.header("Authorization", "Bearer " + key);
+        var res = mvc.perform(req).andReturn().getResponse();
+        String body = res.getContentAsString();
+        return json.readTree(body.isEmpty() ? "{\"status\":" + res.getStatus() + "}" : body.replaceFirst("^\\{", "{\"status\":" + res.getStatus() + ","));
+    }
+
+    @Test
+    @DisplayName("Tạo khoá chọn quyền + công ty; khoá thô chỉ hiện một lần; MCP chỉ cho thấy công ty đã chọn")
+    void createKey_andMcpProtocol() throws Exception {
+        var a = fixture.newCompany();
+        var b = fixture.newCompany();
+        String sys = sys();
+
+        assertThat(api.post(sys, "/admin/mcp-keys", Map.of("name", "x", "companyIds", List.of(a.id), "permissions", List.of())).status())
+            .as("phải chọn quyền").isEqualTo(400);
+        assertThat(api.post(sys, "/admin/mcp-keys", Map.of("name", "x", "companyIds", List.of(), "permissions", List.of("EMPLOYEE_VIEW"))).status())
+            .as("phải chọn công ty").isEqualTo(400);
+        assertThat(api.post(sys, "/admin/mcp-keys", Map.of("name", "x", "companyIds", List.of(a.id), "permissions", List.of("KHONG_CO"))).status())
+            .isEqualTo(400);
+        assertThat(api.post(a.adminToken, "/admin/mcp-keys", Map.of()).status()).as("người dùng công ty").isIn(401, 403);
+
+        var created = api.post(sys, "/admin/mcp-keys", Map.of("name", "Claude A", "companyIds", List.of(a.id),
+            "permissions", List.of("EMPLOYEE_VIEW"))).expectOk();
+        String key = created.text("key");
+        assertThat(key).startsWith("bkmcp_");
+        var listed = api.get(sys, "/admin/mcp-keys").expectOk();
+        assertThat(listed.raw()).doesNotContain(key);
+        assertThat(listed.raw()).contains("Claude A").contains(key.substring(0, 12));
+
+        assertThat(rpc(null, "initialize", null).path("status").asInt()).isEqualTo(401);
+        assertThat(rpc("bkmcp_sai", "tools/list", null).path("status").asInt()).isEqualTo(401);
+
+        assertThat(rpc(key, "initialize", Map.of("protocolVersion", "2025-03-26")).path("result").path("serverInfo").path("name").asString())
+            .isEqualTo("bosskin-admin");
+        assertThat(rpc(key, "tools/list", null).path("result").path("tools")).hasSize(4);
+
+        String companies = rpc(key, "tools/call", Map.of("name", "list_companies", "arguments", Map.of()))
+            .path("result").path("content").get(0).path("text").asString();
+        assertThat(companies).contains("\"id\" : " + a.id).doesNotContain("\"id\" : " + b.id);
+
+        var other = rpc(key, "tools/call", Map.of("name", "call_api",
+            "arguments", Map.of("company_id", b.id, "method", "GET", "path", "/api/v1/employees"))).path("result");
+        assertThat(other.path("isError").asBoolean()).isTrue();
+        var badPath = rpc(key, "tools/call", Map.of("name", "call_api",
+            "arguments", Map.of("company_id", a.id, "method", "GET", "path", "/api/v1/auth/login"))).path("result");
+        assertThat(badPath.path("isError").asBoolean()).isTrue();
+        var eps = rpc(key, "tools/call", Map.of("name", "list_endpoints", "arguments", Map.of("query", "employees")))
+            .path("result").path("content").get(0).path("text").asString();
+        assertThat(eps).contains("/api/v1/employees").doesNotContain("/api/v1/auth/");
+    }
+
+    @Test
+    @DisplayName("Token của khoá chỉ có đúng quyền đã chọn (không toàn quyền như impersonate), đúng công ty, và thu hồi khoá có hiệu lực ngay")
+    void scopedToken_limitedToPickedPermissionsAndCompanies_revocable() throws Exception {
+        var a = fixture.standardCompany();
+        var b = fixture.standardCompany();
+        String sys = sys();
+        var created = api.post(sys, "/admin/mcp-keys", Map.of("name", "Chỉ xem NV", "companyIds", List.of(a.id),
+            "permissions", List.of("EMPLOYEE_VIEW"))).expectOk();
+        long keyId = created.id();
+        String owner = created.text("ownerEmail");
+        String tok = jwtUtil.generateMcpToken(owner, a.id, Set.of("EMPLOYEE_VIEW"), keyId);
+
+        assertThat(api.get(tok, "/api/v1/employees").status()).as("quyền đã chọn").isEqualTo(200);
+        assertThat(api.post(tok, "/api/v1/departments", Map.of("name", "Phòng lậu", "code", "LAU")).status())
+            .as("quyền không chọn").isEqualTo(403);
+        assertThat(api.get(tok, "/api/v1/roles").status()).as("quyền không chọn").isEqualTo(403);
+        // Impersonate thường vẫn toàn quyền (không bị ảnh hưởng)
+        String full = api.post(sys, "/admin/companies/" + a.id + "/impersonate", null).expectOk().text("accessToken");
+        assertThat(api.get(full, "/api/v1/roles").status()).isEqualTo(200);
+
+        // Token công ty không nằm trong khoá bị từ chối
+        String wrong = jwtUtil.generateMcpToken(owner, b.id, Set.of("EMPLOYEE_VIEW"), keyId);
+        assertThat(api.get(wrong, "/api/v1/employees").status()).isIn(401, 403);
+
+        // Tắt khoá → token đang sống cũng hết hiệu lực
+        api.patch(sys, "/admin/mcp-keys/" + keyId + "/enabled", Map.of("enabled", false)).expectOk();
+        assertThat(api.get(tok, "/api/v1/employees").status()).isIn(401, 403);
+        api.patch(sys, "/admin/mcp-keys/" + keyId + "/enabled", Map.of("enabled", true)).expectOk();
+        assertThat(api.get(tok, "/api/v1/employees").status()).isEqualTo(200);
+        assertThat(api.delete(sys, "/admin/mcp-keys/" + keyId).status()).isEqualTo(204);
+        assertThat(api.get(tok, "/api/v1/employees").status()).isIn(401, 403);
+    }
+}
