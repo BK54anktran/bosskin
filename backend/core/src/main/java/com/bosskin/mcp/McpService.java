@@ -5,6 +5,7 @@ import com.bosskin.entity.company.Company;
 import com.bosskin.entity.sysadmin.McpApiKey;
 import com.bosskin.repository.company.CompanyRepository;
 import com.bosskin.security.JwtUtil;
+import com.bosskin.service.JobClaimService;
 import com.bosskin.service.sysadmin.McpKeyService;
 import com.bosskin.util.AppJson;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Clock;
 import java.time.Duration;
+import java.util.HexFormat;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.util.*;
 
 /**
@@ -42,11 +48,15 @@ public class McpService {
     private final AuditService audit;
     private final Environment env;
     private final RequestMappingHandlerMapping mappings;
+    private final JobClaimService claims;
+    private final Clock clock;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     public McpService(McpKeyService keys, CompanyRepository companies, JwtUtil jwtUtil, AuditService audit, Environment env,
-                      @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings) {
+                      @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings,
+                      JobClaimService claims, Clock clock) {
         this.keys = keys; this.companies = companies; this.jwtUtil = jwtUtil; this.audit = audit; this.env = env; this.mappings = mappings;
+        this.claims = claims; this.clock = clock;
     }
 
     /** Danh sách công cụ (tools/list). */
@@ -60,12 +70,14 @@ public class McpService {
                 Map.of("query", str("Lọc theo chữ có trong đường dẫn, ví dụ 'roles' hoặc 'departments'. Bỏ trống = tất cả.")),
                 List.of()),
             tool("call_api", "Gọi một API /api/v1 trong ngữ cảnh MỘT công ty với đúng quyền của khoá. Quyền thiếu thì API trả 403. "
-                    + "Thao tác ghi (POST/PUT/PATCH/DELETE) có hiệu lực thật và được ghi nhật ký.",
+                    + "Thao tác ghi (POST/PUT/PATCH/DELETE) đi HAI BƯỚC: lần gọi đầu chỉ trả bản xem trước + confirm_token (chưa thực thi); "
+                    + "sau khi người dùng đồng ý, gọi lại y hệt kèm confirm_token để thực thi (có hiệu lực thật, được ghi nhật ký).",
                 Map.of("company_id", Map.of("type", "integer", "description", "Id công ty (lấy từ list_companies)."),
                     "method", Map.of("type", "string", "enum", List.of("GET", "POST", "PUT", "PATCH", "DELETE")),
                     "path", str("Đường dẫn bắt đầu bằng /api/v1/, ví dụ /api/v1/departments."),
                     "query", Map.of("type", "object", "description", "Tham số query (tuỳ chọn)."),
-                    "body", Map.of("description", "Nội dung JSON gửi kèm cho POST/PUT/PATCH (tuỳ chọn).")),
+                    "body", Map.of("description", "Nội dung JSON gửi kèm cho POST/PUT/PATCH (tuỳ chọn)."),
+                    "confirm_token", str("Mã xác nhận nhận được từ bản xem trước của đúng thao tác ghi này (dùng một lần, hết hạn sau 5 phút).")),
                 List.of("company_id", "method", "path")));
     }
 
@@ -150,28 +162,16 @@ public class McpService {
         Company company = companies.findById(companyId).orElse(null);
         if (company == null || !company.isActive()) throw new IllegalArgumentException("Công ty " + companyId + " không tồn tại hoặc đã bị khoá.");
 
-        StringBuilder url = new StringBuilder("http://127.0.0.1:").append(port()).append(path);
-        JsonNode q = a.path("query");
-        if (q.isObject()) {
-            char sep = '?';
-            for (var en : q.properties()) {
-                url.append(sep).append(enc(en.getKey())).append('=').append(enc(en.getValue().isString() ? en.getValue().asString() : en.getValue().toString()));
-                sep = '&';
-            }
+        boolean write = !"GET".equals(method);
+        if (write) {
+            String fp = fingerprint(companyId, method, path, a.get("query"), a.get("body"));
+            String confirm = a.path("confirm_token").asString("");
+            if (confirm.isBlank()) return preview(key, company, method, path, a, fp);
+            checkConfirm(key, fp, confirm);
         }
-        String token = jwtUtil.generateMcpToken(key.getOwnerEmail(), companyId, key.getPermissions(), key.getId());
-        HttpRequest.BodyPublisher bodyPub = HttpRequest.BodyPublishers.noBody();
-        JsonNode body = a.get("body");
-        if (body != null && !body.isNull() && !"GET".equals(method)) {
-            bodyPub = HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8);
-        }
-        HttpRequest req = HttpRequest.newBuilder(URI.create(url.toString())).timeout(Duration.ofSeconds(60))
-            .header("Authorization", "Bearer " + token).header("Content-Type", "application/json")
-            .header("Accept", "application/json").header("Accept-Language", "vi")
-            .method(method, bodyPub).build();
         HttpResponse<byte[]> res;
         try {
-            res = http.send(req, HttpResponse.BodyHandlers.ofByteArray());
+            res = send(key, companyId, method, path, a.get("query"), a.get("body"));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return fail("Bị gián đoạn khi gọi API.");
@@ -201,6 +201,103 @@ public class McpService {
         }
         Result r = ok(out);
         return new Result(r.text(), res.statusCode() >= 400);
+    }
+
+    private static final long CONFIRM_TTL_SECONDS = 300;
+
+    /** Gửi một yêu cầu tới API nội bộ bằng token ngắn hạn của khoá. */
+    private HttpResponse<byte[]> send(McpApiKey key, long companyId, String method, String path, JsonNode q, JsonNode body)
+            throws java.io.IOException, InterruptedException {
+        StringBuilder url = new StringBuilder("http://127.0.0.1:").append(port()).append(path);
+        if (q != null && q.isObject()) {
+            char sep = '?';
+            for (var en : q.properties()) {
+                url.append(sep).append(enc(en.getKey())).append('=').append(enc(en.getValue().isString() ? en.getValue().asString() : en.getValue().toString()));
+                sep = '&';
+            }
+        }
+        String token = jwtUtil.generateMcpToken(key.getOwnerEmail(), companyId, key.getPermissions(), key.getId());
+        HttpRequest.BodyPublisher bodyPub = HttpRequest.BodyPublishers.noBody();
+        if (body != null && !body.isNull() && !"GET".equals(method)) {
+            bodyPub = HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8);
+        }
+        HttpRequest req = HttpRequest.newBuilder(URI.create(url.toString())).timeout(Duration.ofSeconds(60))
+            .header("Authorization", "Bearer " + token).header("Content-Type", "application/json")
+            .header("Accept", "application/json").header("Accept-Language", "vi")
+            .method(method, bodyPub).build();
+        return http.send(req, HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    /** Dấu vân tay của thao tác ghi: công ty + phương thức + đường dẫn + query + nội dung. */
+    private static String fingerprint(long companyId, String method, String path, JsonNode query, JsonNode body) {
+        String raw = companyId + "\n" + method + "\n" + path + "\n" + (query == null ? "" : query.toString()) + "\n"
+            + (body == null || body.isNull() ? "" : body.toString());
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Mã xác nhận = hạn + HMAC(khoá, dấu vân tay + hạn); khoá HMAC là SHA-256 của khoá MCP (chỉ server có). */
+    private String confirmMac(McpApiKey key, String fp, long exp) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(key.getKeyHash().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            return HexFormat.of().formatHex(mac.doFinal((fp + "|" + exp + "|" + key.getId()).getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private void checkConfirm(McpApiKey key, String fp, String token) {
+        int dot = token.indexOf('.');
+        long exp;
+        try {
+            exp = Long.parseLong(token.substring(0, dot));
+        } catch (Exception e) {
+            throw new IllegalArgumentException("confirm_token không hợp lệ. Gọi lại không kèm confirm_token để nhận bản xem trước mới.");
+        }
+        String mac = token.substring(dot + 1);
+        if (!MessageDigest.isEqual(mac.getBytes(StandardCharsets.UTF_8), confirmMac(key, fp, exp).getBytes(StandardCharsets.UTF_8))) {
+            throw new IllegalArgumentException("confirm_token không khớp thao tác này (khoá, công ty, phương thức, đường dẫn, query hoặc nội dung đã khác bản xem trước).");
+        }
+        if (exp < clock.instant().getEpochSecond()) {
+            throw new IllegalArgumentException("confirm_token đã hết hạn. Gọi lại không kèm confirm_token để nhận bản xem trước mới.");
+        }
+        if (!claims.tryClaim("mcp-confirm", mac)) {
+            throw new IllegalArgumentException("confirm_token đã được dùng. Mỗi mã chỉ thực thi một lần; gọi lại không kèm confirm_token để xem trước lại.");
+        }
+    }
+
+    /** Lần gọi ghi đầu tiên: KHÔNG thực thi, trả bản xem trước + mã xác nhận. */
+    private Result preview(McpApiKey key, Company company, String method, String path, JsonNode a, String fp) {
+        long exp = clock.instant().getEpochSecond() + CONFIRM_TTL_SECONDS;
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("executed", false);
+        out.put("needsConfirmation", true);
+        Map<String, Object> req = new LinkedHashMap<>();
+        req.put("company", Map.of("id", company.getId(), "name", company.getName()));
+        req.put("method", method); req.put("path", path);
+        if (a.path("query").isObject()) req.put("query", a.get("query"));
+        if (a.get("body") != null && !a.get("body").isNull()) req.put("body", a.get("body"));
+        out.put("willCall", req);
+        if (!"POST".equals(method)) { // bản ghi hiện tại để so sánh trước khi sửa / xoá
+            try {
+                var cur = send(key, company.getId(), "GET", path, null, null);
+                Map<String, Object> c = new LinkedHashMap<>();
+                c.put("status", cur.statusCode());
+                String txt = new String(cur.body(), StandardCharsets.UTF_8);
+                c.put("body", txt.length() > 4000 ? txt.substring(0, 4000) + "…(đã cắt)" : txt);
+                out.put("current", c);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception ignored) { /* không lấy được thì thôi, vẫn xem trước phần còn lại */ }
+        }
+        out.put("confirm_token", exp + "." + confirmMac(key, fp, exp));
+        out.put("expiresInSeconds", CONFIRM_TTL_SECONDS);
+        out.put("note", "CHƯA thực thi. Cho người dùng xem 'willCall' và 'current'. Chỉ khi họ đồng ý rõ ràng mới gọi lại call_api y hệt kèm confirm_token này.");
+        return ok(out);
     }
 
     private String port() {
