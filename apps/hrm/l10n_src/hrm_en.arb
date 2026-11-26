@@ -4429,5 +4429,71 @@
   "gradeBandOtRate": "OT rate",
   "gradeBandRate": "Rate / hour",
   "gradeBandAdd": "Add band",
-  "excelModuleGradeBand": "Pay time bands of salary grade"
+  "excelModuleGradeBand": "Pay time bands of salary grade",
+  "adminTabMcpKeys": "MCP keys",
+  "mcpIntro": "Keys that let Claude (or another MCP tool) act on behalf of an administrator. Each key can only work in the companies and with the permissions selected.",
+  "mcpAdd": "Create key",
+  "mcpName": "Key name",
+  "mcpCompanies": "Allowed companies",
+  "mcpPermissions": "Allowed permissions",
+  "mcpExpiry": "Validity",
+  "mcpNoExpiry": "No expiry",
+  "mcpExpiryDays": "{n} days",
+  "@mcpExpiryDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpExpiresOn": "Expires {date}",
+  "@mcpExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpLastUsed": "Last used {date}",
+  "@mcpLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpNeverUsed": "Never used",
+  "mcpCompaniesCount": "{n} companies",
+  "@mcpCompaniesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpPermissionsCount": "{n} permissions",
+  "@mcpPermissionsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpSelectAll": "Select all",
+  "mcpClearAll": "Clear",
+  "mcpViewOnly": "View permissions only",
+  "mcpCreate": "Create key",
+  "mcpKeyTitle": "New MCP key",
+  "mcpKeyDesc": "Copy this key now. It is shown only once and cannot be viewed again.",
+  "mcpCopyKey": "Copy key",
+  "mcpServerUrl": "MCP server address",
+  "mcpDeleteConfirm": "Delete key {name}? Tools using this key lose access immediately.",
+  "@mcpDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpEmpty": "No MCP keys yet"
 }

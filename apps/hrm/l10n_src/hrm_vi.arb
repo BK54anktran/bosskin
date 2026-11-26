@@ -4457,5 +4457,71 @@
   "gradeBandOtRate": "Đơn giá OT",
   "gradeBandRate": "Đơn giá / giờ",
   "gradeBandAdd": "Thêm khung",
-  "excelModuleGradeBand": "Khung giờ tính lương của bậc"
+  "excelModuleGradeBand": "Khung giờ tính lương của bậc",
+  "adminTabMcpKeys": "Khoá MCP",
+  "mcpIntro": "Khoá để Claude (hoặc công cụ MCP khác) thao tác thay quản trị viên. Mỗi khoá chỉ làm được trong các công ty và các quyền đã chọn.",
+  "mcpAdd": "Tạo khoá",
+  "mcpName": "Tên khoá",
+  "mcpCompanies": "Công ty được phép",
+  "mcpPermissions": "Quyền được phép",
+  "mcpExpiry": "Hạn dùng",
+  "mcpNoExpiry": "Không hết hạn",
+  "mcpExpiryDays": "{n} ngày",
+  "@mcpExpiryDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpExpiresOn": "Hết hạn {date}",
+  "@mcpExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpLastUsed": "Dùng gần nhất {date}",
+  "@mcpLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpNeverUsed": "Chưa dùng",
+  "mcpCompaniesCount": "{n} công ty",
+  "@mcpCompaniesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpPermissionsCount": "{n} quyền",
+  "@mcpPermissionsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mcpSelectAll": "Chọn tất cả",
+  "mcpClearAll": "Bỏ chọn",
+  "mcpViewOnly": "Chỉ quyền xem",
+  "mcpCreate": "Tạo khoá",
+  "mcpKeyTitle": "Khoá MCP mới",
+  "mcpKeyDesc": "Chép khoá này ngay, khoá chỉ hiện một lần và không xem lại được.",
+  "mcpCopyKey": "Chép khoá",
+  "mcpServerUrl": "Địa chỉ máy chủ MCP",
+  "mcpDeleteConfirm": "Xoá khoá {name}? Công cụ đang dùng khoá này sẽ mất quyền ngay.",
+  "@mcpDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpEmpty": "Chưa có khoá MCP nào"
 }
