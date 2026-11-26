@@ -178,10 +178,9 @@ public class McpService {
         } catch (Exception e) {
             return fail("Không gọi được API nội bộ: " + e.getClass().getSimpleName());
         }
-        if (!"GET".equals(method)) {
-            audit.log("MCP_CALL").company(companyId).entity("MCP_KEY", key.getId())
-                .summary(key.getName() + " · " + method + " " + path + " → " + res.statusCode()).save();
-        }
+        // Ghi cả lượt đọc (GET): khoá đọc được dữ liệu nhạy cảm (lương, CCCD, tài khoản ngân hàng) nên phải truy vết được.
+        audit.log("MCP_CALL").company(companyId).entity("MCP_KEY", key.getId())
+            .summary(key.getName() + " · " + method + " " + path + " → " + res.statusCode()).save();
         String ctype = res.headers().firstValue("Content-Type").orElse("");
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("status", res.statusCode());

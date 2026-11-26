@@ -116,4 +116,39 @@ class McpKeyTest extends IntegrationTest {
         assertThat(api.delete(sys, "/admin/mcp-keys/" + keyId).status()).isEqualTo(204);
         assertThat(api.get(tok, "/api/v1/employees").status()).isIn(401, 403);
     }
+
+    @Test
+    @DisplayName("Sửa khoá (PUT): đổi tên / quyền / công ty có hiệu lực ngay với token đang sống; chỉ system admin; kiểm dữ liệu như khi tạo")
+    void updateKey_takesEffectImmediately() throws Exception {
+        var a = fixture.standardCompany();
+        var b = fixture.standardCompany();
+        String sys = sys();
+        var created = api.post(sys, "/admin/mcp-keys", Map.of("name", "Khoá cũ", "companyIds", List.of(a.id),
+            "permissions", List.of("EMPLOYEE_VIEW", "DEPARTMENT_VIEW"))).expectOk();
+        long keyId = created.id();
+        String key = created.text("key");
+        String owner = created.text("ownerEmail");
+        // Token mang cả hai quyền, nhưng quyền thật đọc từ DB mỗi request
+        String tok = jwtUtil.generateMcpToken(owner, a.id, Set.of("EMPLOYEE_VIEW", "DEPARTMENT_VIEW"), keyId);
+        assertThat(api.get(tok, "/api/v1/departments").status()).isEqualTo(200);
+
+        assertThat(api.put(a.adminToken, "/admin/mcp-keys/" + keyId, Map.of("name", "x")).status()).isIn(401, 403);
+        assertThat(api.put(sys, "/admin/mcp-keys/" + keyId, Map.of("name", "", "companyIds", List.of(a.id), "permissions", List.of("EMPLOYEE_VIEW"))).status()).isEqualTo(400);
+        assertThat(api.put(sys, "/admin/mcp-keys/" + keyId, Map.of("name", "x", "companyIds", List.of(a.id), "permissions", List.of("KHONG_CO"))).status()).isEqualTo(400);
+        assertThat(api.put(sys, "/admin/mcp-keys/999999999", Map.of("name", "x", "companyIds", List.of(a.id), "permissions", List.of("EMPLOYEE_VIEW"))).status()).isEqualTo(404);
+
+        // Hạ quyền: bỏ DEPARTMENT_VIEW → token cũ mất quyền ngay, khoá thô không đổi
+        var upd = api.put(sys, "/admin/mcp-keys/" + keyId, Map.of("name", "Khoá mới", "companyIds", List.of(a.id),
+            "permissions", List.of("EMPLOYEE_VIEW"))).expectOk();
+        assertThat(upd.text("name")).isEqualTo("Khoá mới");
+        assertThat(upd.raw()).doesNotContain(key);
+        assertThat(api.get(tok, "/api/v1/departments").status()).isEqualTo(403);
+        assertThat(api.get(tok, "/api/v1/employees").status()).isEqualTo(200);
+        assertThat(rpc(key, "tools/list", null).path("result").path("tools")).hasSize(4);
+
+        // Đổi công ty: a → b, token của a mất hiệu lực
+        api.put(sys, "/admin/mcp-keys/" + keyId, Map.of("name", "Khoá mới", "companyIds", List.of(b.id),
+            "permissions", List.of("EMPLOYEE_VIEW"))).expectOk();
+        assertThat(api.get(tok, "/api/v1/employees").status()).isIn(401, 403);
+    }
 }
