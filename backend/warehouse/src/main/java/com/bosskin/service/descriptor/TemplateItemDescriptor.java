@@ -120,7 +120,7 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
         if (code.isEmpty()) return SheetImportResult.RowResult.error(n, "error.warehouse.template_item_code_required");
 
         List<VoucherTemplate> candidates = new ArrayList<>(byName.getOrDefault(tplName, List.of()));
-        if (candidates.isEmpty()) return SheetImportResult.RowResult.error(n, "error.warehouse.template_not_found");
+        if (candidates.isEmpty()) return SheetImportResult.RowResult.error(n, "error.warehouse.template_not_found|" + tplName);
         if (candidates.size() > 1) return SheetImportResult.RowResult.error(n, "error.warehouse.template_ambiguous|" + tplName);
         VoucherTemplate t = candidates.get(0);
         State st = states.computeIfAbsent(t.getId(), id -> load(t));

@@ -52,6 +52,15 @@ public class WarehouseFeatureModule implements FeatureModule {
     /** Mỗi nhóm việc có bộ chuỗi Excel riêng để làm song song không đụng nhau: danh mục (hàng, kho), phiếu, mẫu phiếu. */
     @Override public List<String> excelBundles() { return List.of("excel-warehouse", "excel-warehouse-voucher", "excel-warehouse-template"); }
 
+    /** Xem trước nhập Excel: mã mà sheet khác trong CÙNG file sẽ tạo (mẫu phiếu, hàng) không bị báo "không có" sai. */
+    @Override
+    public java.util.Map<String, String[]> excelPendingRefs() {
+        return java.util.Map.of(
+            "error.warehouse.template_not_found|", new String[]{"excel.sheet.wh_template.list", "excel.col.whTemplate.code"},
+            "error.warehouse.item_not_found|", new String[]{"excel.sheet.wh_item.list", "excel.col.whItem.code"},
+            "error.warehouse.template_item_invalid|", new String[]{"excel.sheet.wh_item.list", "excel.col.whItem.code"});
+    }
+
     @Override public List<String> permissionPrefixes() { return List.of("WAREHOUSE_"); }
 
     /** Quyền thuộc riêng tính năng Phiếu / tồn (tắt WH_STOCK thì bị bỏ); xem hàng và quản lý danh mục theo module. */

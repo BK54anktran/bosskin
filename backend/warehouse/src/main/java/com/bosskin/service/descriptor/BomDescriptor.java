@@ -97,12 +97,12 @@ public class BomDescriptor implements ExcelEntityDescriptor<BomDescriptor.Row> {
         int n = rw.rowNum();
         Row d = rw.data();
         String pCode = trim(d.getProduct()).toUpperCase(Locale.ROOT), cCode = trim(d.getComponent()).toUpperCase(Locale.ROOT);
-        if (pCode.isEmpty() || cCode.isEmpty()) throw new IllegalArgumentException("error.warehouse.item_not_found");
+        if (pCode.isEmpty() || cCode.isEmpty()) throw new IllegalArgumentException("error.warehouse.item_not_found|" + (pCode.isEmpty() ? cCode : pCode));
         ItemInfo p = item(companyId, pCode);
-        if (p == null) throw new IllegalArgumentException("error.warehouse.item_not_found");
+        if (p == null) throw new IllegalArgumentException("error.warehouse.item_not_found|" + pCode);
         if (p.kind() != ItemKind.PRODUCT) throw new IllegalArgumentException("error.warehouse.bom_not_product");
         ItemInfo c = item(companyId, cCode);
-        if (c == null) throw new IllegalArgumentException("error.warehouse.item_not_found");
+        if (c == null) throw new IllegalArgumentException("error.warehouse.item_not_found|" + cCode);
         if (c.kind() != ItemKind.ITEM) throw new IllegalArgumentException("error.warehouse.bom_component_not_item|" + c.code());
 
         State st = states.computeIfAbsent(p.id(), id -> {
@@ -114,7 +114,7 @@ public class BomDescriptor implements ExcelEntityDescriptor<BomDescriptor.Row> {
         boolean exists = st.qty.containsKey(c.id());
         ImportCommand cmd = rw.command();
         if (cmd == ImportCommand.CREATE && exists) throw new IllegalArgumentException("error.warehouse.bom_duplicate|" + c.code());
-        if (cmd == ImportCommand.UPDATE && !exists) throw new IllegalArgumentException("error.warehouse.item_not_found");
+        if (cmd == ImportCommand.UPDATE && !exists) throw new IllegalArgumentException("error.warehouse.item_not_found|" + c.code());
 
         if (cmd == ImportCommand.DELETE) {
             if (!exists) return SheetImportResult.RowResult.skip(n);

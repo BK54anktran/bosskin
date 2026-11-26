@@ -83,7 +83,7 @@ public class ItemCodeDescriptor implements ExcelEntityDescriptor<ItemCodeDescrip
         Row d = rw.data();
         String itemCode = trim(d.getItem()).toUpperCase(Locale.ROOT);
         List<Long> ids = jdbc.queryForList("SELECT id FROM wh_items WHERE company_id = ? AND code = ? AND deleted = 0", Long.class, companyId, itemCode);
-        if (ids.isEmpty()) throw new IllegalArgumentException("error.warehouse.item_not_found");
+        if (ids.isEmpty()) throw new IllegalArgumentException("error.warehouse.item_not_found|" + itemCode);
         long itemId = ids.get(0);
         String code = trim(d.getCode());
         if (code.isEmpty() || code.length() > 64) throw new IllegalArgumentException("error.warehouse.code_alias_invalid|" + code);
