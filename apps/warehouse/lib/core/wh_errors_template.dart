@@ -18,6 +18,8 @@ const whTemplateErrorsVi = <String, String>{
   'error.warehouse.template_item_invalid': 'Mã hàng {0} không có hoặc không dùng được cho mẫu này',
   'error.warehouse.template_item_missing': 'Hàng {0} chưa có trong mẫu',
   'error.warehouse.template_name_invalid': 'Tên mẫu không hợp lệ',
+  'error.warehouse.template_code_invalid': 'Mã mẫu không hợp lệ: chữ hoa, số, - _ . tối đa 30 ký tự',
+  'error.warehouse.template_code_exists': 'Mã mẫu {0} đã tồn tại',
   'error.warehouse.template_sort_order_invalid': 'Thứ tự phải là số',
 };
 
@@ -38,5 +40,7 @@ const whTemplateErrorsEn = <String, String>{
   'error.warehouse.template_item_invalid': 'Item {0} does not exist or cannot be used in this template',
   'error.warehouse.template_item_missing': 'Item {0} is not in the template',
   'error.warehouse.template_name_invalid': 'Invalid template name',
+  'error.warehouse.template_code_invalid': 'Invalid template code: upper case, digits, - _ . up to 30 characters',
+  'error.warehouse.template_code_exists': 'Template code {0} already exists',
   'error.warehouse.template_sort_order_invalid': 'Sort order must be a number',
 };

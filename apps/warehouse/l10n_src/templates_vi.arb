@@ -62,5 +62,6 @@
   "whFieldMoveUp": "Lên",
   "whFieldMoveDown": "Xuống",
   "whTemplateSaved": "Đã lưu mẫu",
-  "whTemplateUnsaved": "Có thay đổi chưa lưu"
+  "whTemplateUnsaved": "Có thay đổi chưa lưu",
+  "whTemplateCodeNameRequired": "Cần nhập mã và tên mẫu"
 }

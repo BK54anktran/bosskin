@@ -41,6 +41,7 @@ public class TemplateDTO {
     @Data
     public static class Response {
         private Long id;
+        private String code;
         private String name;
         private DocType docType;
         private String description;
@@ -53,6 +54,8 @@ public class TemplateDTO {
     /** Tạo / sửa mẫu: PUT thay cả danh sách trường. */
     @Data
     public static class Upsert {
+        /** Bắt buộc khi tạo; khi sửa không gửi = giữ nguyên. */
+        private String code;
         private String name;
         private DocType docType;
         private String description;

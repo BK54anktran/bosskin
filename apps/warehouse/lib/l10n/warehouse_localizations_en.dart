@@ -280,6 +280,9 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whExcelType_wh_item_code => 'Alt codes (supplier, barcode)';
 
   @override
+  String get whExcelType_wh_template => 'Voucher templates';
+
+  @override
   String get whItemsEmpty => 'No items yet';
 
   @override
@@ -861,6 +864,9 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
 
   @override
   String get whTemplateUnsaved => 'Unsaved changes';
+
+  @override
+  String get whTemplateCodeNameRequired => 'Enter the template code and name';
 
   @override
   String get whVouchersEmpty => 'No vouchers yet';

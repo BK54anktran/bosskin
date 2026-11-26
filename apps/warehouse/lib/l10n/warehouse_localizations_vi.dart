@@ -280,6 +280,9 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whExcelType_wh_item_code => 'Mã phụ (nhà cung cấp, mã vạch)';
 
   @override
+  String get whExcelType_wh_template => 'Mẫu phiếu';
+
+  @override
   String get whItemsEmpty => 'Chưa có hàng hoá';
 
   @override
@@ -861,6 +864,9 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
 
   @override
   String get whTemplateUnsaved => 'Có thay đổi chưa lưu';
+
+  @override
+  String get whTemplateCodeNameRequired => 'Cần nhập mã và tên mẫu';
 
   @override
   String get whVouchersEmpty => 'Chưa có phiếu';

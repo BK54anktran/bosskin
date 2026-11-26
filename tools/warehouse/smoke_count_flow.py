@@ -21,7 +21,7 @@ rc = c.post(B + "/documents", {"docType": "RECEIPT", "warehouseId": wh["id"], "d
 c.post(f"{B}/documents/{rc['id']}/lines", {"lines": [{"itemId": i["id"], "quantity": 100} for i in (a, b, d)]})
 c.post(f"{B}/documents/{rc['id']}/post")
 
-tpl = c.post(B + "/voucher-templates", {"name": "Đếm " + sfx, "docType": "COUNT", "active": True, "fields": [
+tpl = c.post(B + "/voucher-templates", {"code": "DC" + sfx, "name": "Đếm " + sfx, "docType": "COUNT", "active": True, "fields": [
     {"scope": "HEADER", "code": "ca", "label": "Ca đếm", "fieldType": "SELECT", "required": True, "options": [{"value": "sang", "label": "Sáng"}, {"value": "toi", "label": "Tối"}]},
     {"scope": "LINE", "code": "ghi_chu_kt", "label": "Tình trạng", "fieldType": "TEXT"}]})
 c.post(f"{B}/voucher-templates/{tpl['id']}/items", {"itemIds": [a["id"], b["id"], d["id"]]})

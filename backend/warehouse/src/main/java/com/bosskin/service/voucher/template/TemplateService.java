@@ -1,5 +1,6 @@
 package com.bosskin.service.voucher.template;
 
+import com.bosskin.service.item.ItemRules;
 import com.bosskin.audit.AuditService;
 import com.bosskin.dto.WhPage;
 import com.bosskin.dto.voucher.TemplateDTO;
@@ -52,7 +53,7 @@ public class TemplateService {
         return templates.findByCompanyIdOrderBySortOrderAscNameAsc(companyId).stream()
             .filter(t -> docType == null || t.getDocType() == docType)
             .filter(t -> active == null || t.isActive() == active)
-            .filter(t -> kw.isEmpty() || t.getName().toLowerCase(Locale.ROOT).contains(kw))
+            .filter(t -> kw.isEmpty() || t.getName().toLowerCase(Locale.ROOT).contains(kw) || t.getCode().toLowerCase(Locale.ROOT).contains(kw))
             .limit(MAX_LIST)
             .map(t -> toResponse(t, counts.getOrDefault(t.getId(), 0L), byTemplate.getOrDefault(t.getId(), List.of())))
             .toList();
@@ -79,8 +80,11 @@ public class TemplateService {
         access.require(user, WarehouseFeatureModule.PERM_MANAGE);
         validateHeader(req);
         TemplateFieldValidator.validate(req.getFields());
+        String code = ItemRules.normalizeCode(req.getCode(), "error.warehouse.template_code_invalid");
+        if (templates.existsByCompanyIdAndCode(WhAccess.companyId(user), code)) throw WhAccess.bad("error.warehouse.template_code_exists|" + code);
         VoucherTemplate t = VoucherTemplate.builder()
             .companyId(WhAccess.companyId(user))
+            .code(code)
             .name(req.getName().trim())
             .docType(req.getDocType())
             .description(blankToNull(req.getDescription()))
@@ -104,6 +108,13 @@ public class TemplateService {
             Integer used = jdbc.queryForObject("SELECT COUNT(*) FROM wh_documents WHERE template_id = ? AND deleted = 0", Integer.class, id);
             if (used != null && used > 0) throw WhAccess.bad("error.warehouse.template_doc_type_locked");
             itemService.checkExistingForDocType(id, req.getDocType());
+        }
+        if (req.getCode() != null && !req.getCode().isBlank()) {
+            String code = ItemRules.normalizeCode(req.getCode(), "error.warehouse.template_code_invalid");
+            if (!code.equals(t.getCode())) {
+                if (templates.existsByCompanyIdAndCode(t.getCompanyId(), code)) throw WhAccess.bad("error.warehouse.template_code_exists|" + code);
+                t.setCode(code);
+            }
         }
         t.setName(req.getName().trim());
         t.setDocType(req.getDocType());
@@ -136,7 +147,7 @@ public class TemplateService {
         String name = src.getName() + " (bản sao)";
         if (name.length() > 120) name = name.substring(0, 120);
         VoucherTemplate copy = templates.save(VoucherTemplate.builder()
-            .companyId(src.getCompanyId()).name(name).docType(src.getDocType()).description(src.getDescription())
+            .companyId(src.getCompanyId()).code(copyCode(src)).name(name).docType(src.getDocType()).description(src.getDescription())
             .sortOrder(src.getSortOrder()).active(src.isActive()).build());
         for (TemplateField f : fields.findByTemplateIdOrderBySortOrderAscIdAsc(id)) {
             fields.save(TemplateField.builder()
@@ -165,6 +176,15 @@ public class TemplateService {
     VoucherTemplate getOrThrow(User user, Long id) {
         return templates.findByIdAndCompanyId(id, WhAccess.companyId(user))
             .orElseThrow(() -> WhAccess.notFound("error.warehouse.template_not_found"));
+    }
+
+    /** Mã của bản sao: mã gốc + "-2", "-3"… (chưa dùng trong công ty), tối đa 30 ký tự. */
+    private String copyCode(VoucherTemplate src) {
+        for (int i = 2; ; i++) {
+            String suffix = "-" + i;
+            String base = src.getCode().length() + suffix.length() > 30 ? src.getCode().substring(0, 30 - suffix.length()) : src.getCode();
+            if (!templates.existsByCompanyIdAndCode(src.getCompanyId(), base + suffix)) return base + suffix;
+        }
     }
 
     private void validateHeader(TemplateDTO.Upsert req) {
@@ -197,6 +217,7 @@ public class TemplateService {
     private TemplateDTO.Response toResponse(VoucherTemplate t, long itemCount, List<TemplateField> fs) {
         TemplateDTO.Response r = new TemplateDTO.Response();
         r.setId(t.getId());
+        r.setCode(t.getCode());
         r.setName(t.getName());
         r.setDocType(t.getDocType());
         r.setDescription(t.getDescription());

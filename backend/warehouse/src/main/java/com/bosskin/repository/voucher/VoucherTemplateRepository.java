@@ -9,4 +9,6 @@ import java.util.Optional;
 public interface VoucherTemplateRepository extends JpaRepository<VoucherTemplate, Long> {
     Optional<VoucherTemplate> findByIdAndCompanyId(Long id, Long companyId);
     List<VoucherTemplate> findByCompanyIdOrderBySortOrderAscNameAsc(Long companyId);
+    Optional<VoucherTemplate> findByCompanyIdAndCode(Long companyId, String code);
+    boolean existsByCompanyIdAndCode(Long companyId, String code);
 }

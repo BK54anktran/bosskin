@@ -39,8 +39,8 @@ Phạm vi kho: người dùng chỉ thấy/thao tác kho trong `wh_user_warehous
 - `GET /overview` → `{itemCount,warehouseCount,draftCount,belowMin:[OverviewStock],negative:[OverviewStock]}`, `OverviewStock` = `{itemId,itemCode,itemName,unit,warehouseCode,quantity,minStock}`.
 
 ## Mẫu phiếu (WH_STOCK, ghi cần `_MANAGE`)
-- `TemplateResponse` = `{id,name,docType,description,sortOrder,active,itemCount,fields:[VoucherFieldDef]}`.
-- `GET /voucher-templates?docType&active&keyword` → `[TemplateResponse]` (tối đa 200); `POST`, `PUT /voucher-templates/{id}` body `{name,docType,description,sortOrder,active,fields:[VoucherFieldDef]}` (tối đa 20 trường đầu phiếu, 6 trường dòng; `code` `[a-z0-9_]{1,30}` duy nhất trong mẫu); `PATCH /{id}/active`; `POST /{id}/clone`; `DELETE /{id}`.
+- `TemplateResponse` = `{id,code,name,docType,description,sortOrder,active,itemCount,fields:[VoucherFieldDef]}`.
+- `GET /voucher-templates?docType&active&keyword` → `[TemplateResponse]` (tối đa 200); `POST`, `PUT /voucher-templates/{id}` body `{code,name,docType,description,sortOrder,active,fields:[VoucherFieldDef]}` (`code` mã mẫu `[A-Z0-9][A-Z0-9_.-]{0,29}`, duy nhất theo công ty, bắt buộc khi tạo, sửa không gửi = giữ nguyên, V109) (tối đa 20 trường đầu phiếu, 6 trường dòng; `code` `[a-z0-9_]{1,30}` duy nhất trong mẫu); `PATCH /{id}/active`; `POST /{id}/clone`; `DELETE /{id}`.
 - Hàng của mẫu: `GET /voucher-templates/{id}/items?page&size` → trang `{itemId,itemCode,itemName,unit,sortOrder}`; `POST` body `{itemIds:[…]}` (thêm theo lô, tối đa 5.000/mẫu); `DELETE` body `{itemIds:[…]}`; `PUT /voucher-templates/{id}/items/order` body `{itemIds:[…thứ tự mới]}`.
 
 ## Excel (khung chung `/api/v1/excel/**`)

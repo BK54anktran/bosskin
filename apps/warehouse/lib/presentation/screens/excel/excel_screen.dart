@@ -20,6 +20,7 @@ String whExcelTypeLabel(WarehouseLocalizations s, String t) => switch (t) {
       'wh_bom' => s.whExcelType_wh_bom,
       'wh_item_code' => s.whExcelType_wh_item_code,
       'wh_warehouse' => s.whExcelType_wh_warehouse,
+      'wh_template' => s.whExcelType_wh_template,
       'wh_template_item' => s.whExcelType_wh_template_item,
       'wh_voucher_line' => s.whExcelType_wh_voucher_line,
       _ => t,

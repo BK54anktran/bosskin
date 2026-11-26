@@ -48,5 +48,6 @@
   "whExcelActionReplace": "Thay thế",
   "whExcelNoChanges": "Không có thay đổi nào so với dữ liệu hiện tại",
   "whExcelType_wh_bom": "Định mức",
-  "whExcelType_wh_item_code": "Mã phụ (nhà cung cấp, mã vạch)"
+  "whExcelType_wh_item_code": "Mã phụ (nhà cung cấp, mã vạch)",
+  "whExcelType_wh_template": "Mẫu phiếu"
 }

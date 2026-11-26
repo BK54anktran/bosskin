@@ -1,6 +1,5 @@
 package com.bosskin.service.descriptor;
 
-import com.bosskin.entity.voucher.DocType;
 import com.bosskin.entity.voucher.VoucherTemplate;
 import com.bosskin.repository.voucher.VoucherTemplateRepository;
 import com.bosskin.service.voucher.template.TemplateItemService;
@@ -18,9 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 /**
- * Excel hàng của mẫu phiếu (loại {@code wh_template_item}): mỗi dòng = một hàng trong một mẫu (tên mẫu, [loại phiếu], mã hàng, thứ tự).
- * Mẫu phải có sẵn (tạo mẫu ở màn hình); file nạp hàng nghìn mã vào mẫu. Xuất đủ để nhập lại: nhập lại file xuất là "không đổi".
- * Mẫu trùng tên giữa các loại phiếu thì phân biệt bằng cột loại phiếu (RECEIPT | ISSUE | TRANSFER | COUNT).
+ * Excel hàng của mẫu phiếu (loại {@code wh_template_item}): mỗi dòng = một hàng trong một mẫu (mã mẫu, mã hàng, thứ tự; tên mẫu và loại phiếu chỉ để xem).
+ * Mẫu phải có sẵn (tạo ở màn hình hoặc bằng loại {@code wh_template}); file nạp hàng nghìn mã vào mẫu. Xuất đủ để nhập lại: nhập lại file xuất là "không đổi".
  * Không gọi hàm {@code @Transactional} có thể ném lỗi ở đây (giao dịch tham gia sẽ rollback-only dù đã bắt lỗi): dùng planAdd + insertFresh.
  */
 @Component
@@ -34,6 +32,7 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
 
     @Data
     public static class Row {
+        private String code;
         private String template;
         private String docType;
         private String itemCode;
@@ -47,8 +46,9 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
     @Override
     public List<ExcelColumn<Row>> columns() {
         return List.of(
-            ExcelColumn.ofI18n("excel.col.whTemplateItem.template", Row::getTemplate, Row::setTemplate),
-            ExcelColumn.ofI18n("excel.col.whTemplateItem.docType", Row::getDocType, Row::setDocType),
+            ExcelColumn.ofI18n("excel.col.whTemplateItem.code", Row::getCode, Row::setCode),
+            ExcelColumn.readOnlyI18n("excel.col.whTemplateItem.template", Row::getTemplate),
+            ExcelColumn.readOnlyI18n("excel.col.whTemplateItem.docType", Row::getDocType),
             ExcelColumn.ofI18n("excel.col.whTemplateItem.itemCode", Row::getItemCode, Row::setItemCode),
             ExcelColumn.readOnlyI18n("excel.col.whTemplateItem.itemName", Row::getItemName),
             ExcelColumn.ofI18n("excel.col.whTemplateItem.sortOrder", Row::getSortOrder, Row::setSortOrder));
@@ -59,24 +59,25 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
     @Override
     public List<Row> loadForExport(Long companyId, Long userId, Map<String, String> filters) {
         return jdbc.query(
-            "SELECT t.name, t.doc_type, i.code, i.name, ti.sort_order FROM wh_template_items ti "
+            "SELECT t.code, t.name, t.doc_type, i.code, i.name, ti.sort_order FROM wh_template_items ti "
                 + "JOIN wh_voucher_templates t ON t.id = ti.template_id AND t.deleted = 0 "
                 + "JOIN wh_items i ON i.id = ti.item_id AND i.deleted = 0 "
                 + "WHERE t.company_id = ? ORDER BY t.sort_order, t.name, t.id, ti.sort_order, ti.item_id",
             (rs, n) -> {
                 Row r = new Row();
-                r.setTemplate(rs.getString(1));
-                r.setDocType(rs.getString(2));
-                r.setItemCode(rs.getString(3));
-                r.setItemName(rs.getString(4));
-                r.setSortOrder(String.valueOf(rs.getInt(5)));
+                r.setCode(rs.getString(1));
+                r.setTemplate(rs.getString(2));
+                r.setDocType(rs.getString(3));
+                r.setItemCode(rs.getString(4));
+                r.setItemName(rs.getString(5));
+                r.setSortOrder(String.valueOf(rs.getInt(6)));
                 return r;
             }, companyId);
     }
 
     @Override
     public String getIdentifier(Row row) {
-        return (row.getTemplate() == null ? "" : row.getTemplate().trim()) + " / "
+        return (row.getCode() == null ? "" : row.getCode().trim().toUpperCase(Locale.ROOT)) + " / "
             + (row.getItemCode() == null ? "" : row.getItemCode().trim().toUpperCase(Locale.ROOT));
     }
 
@@ -93,7 +94,7 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
     public List<SheetImportResult.RowResult> importRows(Long companyId, Long userId, List<RowWithCommand<Row>> rows, boolean dryRun) {
         Map<String, List<VoucherTemplate>> byName = new HashMap<>();
         for (VoucherTemplate t : templates.findByCompanyIdOrderBySortOrderAscNameAsc(companyId)) {
-            byName.computeIfAbsent(t.getName().trim().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(t);
+            byName.computeIfAbsent(t.getCode().trim().toUpperCase(Locale.ROOT), k -> new ArrayList<>()).add(t);
         }
         Map<Long, State> states = new HashMap<>();
         List<SheetImportResult.RowResult> results = new ArrayList<>();
@@ -113,18 +114,12 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
                                                   Map<Long, State> states, boolean dryRun) {
         int n = rw.rowNum();
         Row d = rw.data();
-        String tplName = d.getTemplate() == null ? "" : d.getTemplate().trim();
+        String tplName = d.getCode() == null ? "" : d.getCode().trim().toUpperCase(Locale.ROOT);
         String code = d.getItemCode() == null ? "" : d.getItemCode().trim().toUpperCase(Locale.ROOT);
-        if (tplName.isEmpty()) return SheetImportResult.RowResult.error(n, "error.warehouse.template_name_invalid");
+        if (tplName.isEmpty()) return SheetImportResult.RowResult.error(n, "error.warehouse.template_code_invalid");
         if (code.isEmpty()) return SheetImportResult.RowResult.error(n, "error.warehouse.template_item_code_required");
 
-        DocType wanted = null;
-        if (d.getDocType() != null && !d.getDocType().isBlank()) {
-            try { wanted = DocType.valueOf(d.getDocType().trim().toUpperCase(Locale.ROOT)); }
-            catch (IllegalArgumentException e) { return SheetImportResult.RowResult.error(n, "error.warehouse.template_doc_type_invalid"); }
-        }
-        List<VoucherTemplate> candidates = new ArrayList<>(byName.getOrDefault(tplName.toLowerCase(Locale.ROOT), List.of()));
-        if (wanted != null) { DocType w = wanted; candidates.removeIf(t -> t.getDocType() != w); }
+        List<VoucherTemplate> candidates = new ArrayList<>(byName.getOrDefault(tplName, List.of()));
         if (candidates.isEmpty()) return SheetImportResult.RowResult.error(n, "error.warehouse.template_not_found");
         if (candidates.size() > 1) return SheetImportResult.RowResult.error(n, "error.warehouse.template_ambiguous|" + tplName);
         VoucherTemplate t = candidates.get(0);

@@ -20,6 +20,10 @@ public class VoucherTemplate extends BaseEntity {
     @Column(name = "company_id", nullable = false)
     private Long companyId;
 
+    /** Mã mẫu: duy nhất theo công ty, chữ hoa / số / - _ . tối đa 30 ký tự. */
+    @Column(nullable = false, length = 30)
+    private String code;
+
     @Column(nullable = false, length = 120)
     private String name;
 

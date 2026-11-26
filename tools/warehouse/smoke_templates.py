@@ -20,13 +20,13 @@ fields = [
     {"scope": "LINE", "code": "tinh_trang", "label": "Tình trạng", "fieldType": "SELECT", "options": [{"value": "tot", "label": "Tốt"}, {"value": "hu", "label": "Hư"}], "sortOrder": 0},
     {"scope": "LINE", "code": "vi_tri", "label": "Vị trí kệ", "fieldType": "TEXT", "sortOrder": 1},
 ]
-t = c.post(B + "/voucher-templates", {"name": "Đếm cuối ngày " + sfx, "docType": "COUNT", "description": "thử", "sortOrder": 1, "active": True, "fields": fields})
+t = c.post(B + "/voucher-templates", {"code": "DEM" + sfx, "name": "Đếm cuối ngày " + sfx, "docType": "COUNT", "description": "thử", "sortOrder": 1, "active": True, "fields": fields})
 ok(f"mẫu {t['id']} với {len(t['fields'])} trường")
 assert len(t["fields"]) == 4
 
-c.fails("POST", B + "/voucher-templates", {"name": "x", "docType": "COUNT", "fields": [fields[1], dict(fields[1])]})                       # trùng mã trường
-c.fails("POST", B + "/voucher-templates", {"name": "x", "docType": "COUNT", "fields": [{"scope": "LINE", "code": "BAD CODE", "label": "x", "fieldType": "TEXT"}]})
-c.fails("POST", B + "/voucher-templates", {"name": "x", "docType": "COUNT", "fields": [{"scope": "HEADER", "code": "s", "label": "x", "fieldType": "SELECT", "options": []}]})
+c.fails("POST", B + "/voucher-templates", {"code": "X" + sfx, "name": "x", "docType": "COUNT", "fields": [fields[1], dict(fields[1])]})                       # trùng mã trường
+c.fails("POST", B + "/voucher-templates", {"code": "X" + sfx, "name": "x", "docType": "COUNT", "fields": [{"scope": "LINE", "code": "BAD CODE", "label": "x", "fieldType": "TEXT"}]})
+c.fails("POST", B + "/voucher-templates", {"code": "X" + sfx, "name": "x", "docType": "COUNT", "fields": [{"scope": "HEADER", "code": "s", "label": "x", "fieldType": "SELECT", "options": []}]})
 ok("từ chối trùng mã / mã sai / SELECT thiếu lựa chọn")
 
 r = c.post(f"{B}/voucher-templates/{t['id']}/items", {"itemIds": [i["id"] for i in items]})

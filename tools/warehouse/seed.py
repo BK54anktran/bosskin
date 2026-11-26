@@ -36,7 +36,7 @@ rc = c.post(B + "/documents", {"docType": "RECEIPT", "warehouseId": k1["id"], "d
 c.post(f"{B}/documents/{rc['id']}/lines", {"lines": [{"itemId": go["id"], "quantity": 120, "unitCost": 185000}, {"itemId": oc["id"], "quantity": 5000, "unitCost": 300}, {"itemId": son["id"], "quantity": 30, "unitCost": 95000}]})
 c.post(f"{B}/documents/{rc['id']}/post")
 
-tpl = c.post(B + "/voucher-templates", {"name": "Đếm cuối ngày", "docType": "COUNT", "active": True, "fields": [
+tpl = c.post(B + "/voucher-templates", {"code": "DEM-CUOI-NGAY", "name": "Đếm cuối ngày", "docType": "COUNT", "active": True, "fields": [
     {"scope": "HEADER", "code": "nguoi_dem", "label": "Người đếm", "labelEn": "Counted by", "fieldType": "TEXT", "required": True},
     {"scope": "LINE", "code": "tinh_trang", "label": "Tình trạng", "labelEn": "Condition", "fieldType": "SELECT", "options": [{"value": "tot", "label": "Tốt"}, {"value": "hong", "label": "Hỏng"}]}]})
 c.post(f"{B}/voucher-templates/{tpl['id']}/items", {"itemIds": [go["id"], oc["id"], son["id"]]})

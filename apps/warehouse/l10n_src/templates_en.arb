@@ -62,5 +62,6 @@
   "whFieldMoveUp": "Up",
   "whFieldMoveDown": "Down",
   "whTemplateSaved": "Template saved",
-  "whTemplateUnsaved": "Unsaved changes"
+  "whTemplateUnsaved": "Unsaved changes",
+  "whTemplateCodeNameRequired": "Enter the template code and name"
 }

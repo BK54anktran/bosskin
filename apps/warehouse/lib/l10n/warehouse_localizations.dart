@@ -621,6 +621,12 @@ abstract class WarehouseLocalizations {
   /// **'Mã phụ (nhà cung cấp, mã vạch)'**
   String get whExcelType_wh_item_code;
 
+  /// No description provided for @whExcelType_wh_template.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu phiếu'**
+  String get whExcelType_wh_template;
+
   /// No description provided for @whItemsEmpty.
   ///
   /// In vi, this message translates to:
@@ -1748,6 +1754,12 @@ abstract class WarehouseLocalizations {
   /// In vi, this message translates to:
   /// **'Có thay đổi chưa lưu'**
   String get whTemplateUnsaved;
+
+  /// No description provided for @whTemplateCodeNameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần nhập mã và tên mẫu'**
+  String get whTemplateCodeNameRequired;
 
   /// No description provided for @whVouchersEmpty.
   ///

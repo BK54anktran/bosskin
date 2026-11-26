@@ -26,7 +26,7 @@ class TemplateEditorScreen extends StatefulWidget {
 }
 
 class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
-  final _name = TextEditingController(), _desc = TextEditingController();
+  final _code = TextEditingController(), _name = TextEditingController(), _desc = TextEditingController();
   Map<String, dynamic>? _tpl;
   List<Map<String, dynamic>> _fields = [];
   String _docType = 'COUNT';
@@ -47,6 +47,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
   @override
   void dispose() {
+    _code.dispose();
     _name.dispose();
     _desc.dispose();
     super.dispose();
@@ -56,7 +57,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     try {
       final t = Map<String, dynamic>.from(await WhApi.get('/voucher-templates/${widget.id}') as Map);
       if (!mounted) return;
-      setState(() { _tpl = t; _name.text = t.text('name'); _desc.text = t.text('description'); _docType = t.text('docType'); _active = t.flag('active'); _fields = t.maps('fields'); _dirty = false; });
+      setState(() { _tpl = t; _code.text = t.text('code'); _name.text = t.text('name'); _desc.text = t.text('description'); _docType = t.text('docType'); _active = t.flag('active'); _fields = t.maps('fields'); _dirty = false; });
       await _loadItems();
     } catch (e) {
       if (mounted) setState(() => _error = serverMsg(e));
@@ -74,10 +75,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
   Future<void> _save() async {
     final s = WarehouseLocalizations.of(context);
-    if (_name.text.trim().isEmpty) { whToast(context, s.whRequiredFields); return; }
+    if (_code.text.trim().isEmpty || _name.text.trim().isEmpty) { whToast(context, s.whTemplateCodeNameRequired); return; }
     setState(() => _saving = true);
     try {
-      final body = {'name': _name.text.trim(), 'docType': _docType, 'description': _desc.text.trim().isEmpty ? null : _desc.text.trim(), 'active': _active, 'sortOrder': _tpl?.integer('sortOrder') ?? 0,
+      final body = {'code': _code.text.trim().toUpperCase(), 'name': _name.text.trim(), 'docType': _docType, 'description': _desc.text.trim().isEmpty ? null : _desc.text.trim(), 'active': _active, 'sortOrder': _tpl?.integer('sortOrder') ?? 0,
         'fields': [for (var i = 0; i < _fields.length; i++) {..._fields[i], 'sortOrder': i}]};
       final t = Map<String, dynamic>.from(await WhApi.put('/voucher-templates/${widget.id}', body: body) as Map);
       if (!mounted) return;
@@ -161,6 +162,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   Widget _info(WarehouseLocalizations s) => ListView(padding: const EdgeInsets.all(16), children: [
         Align(alignment: Alignment.centerLeft, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Column(children: [
           const SizedBox(height: 8),
+          TextField(controller: _code, enabled: _can, textCapitalization: TextCapitalization.characters, onChanged: (_) => setState(() => _dirty = true), decoration: InputDecoration(labelText: s.whColCode)),
+          whGap,
           TextField(controller: _name, enabled: _can, onChanged: (_) => setState(() => _dirty = true), decoration: InputDecoration(labelText: s.whTemplateName)),
           whGap,
           DropdownButtonFormField<String>(
