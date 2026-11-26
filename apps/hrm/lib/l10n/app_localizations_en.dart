@@ -9390,4 +9390,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get excelModuleGradeBand => 'Pay time bands of salary grade';
+
+  @override
+  String get adminTabMcpKeys => 'MCP keys';
+
+  @override
+  String get mcpIntro =>
+      'Keys that let Claude (or another MCP tool) act on behalf of an administrator. Each key can only work in the companies and with the permissions selected.';
+
+  @override
+  String get mcpAdd => 'Create key';
+
+  @override
+  String get mcpName => 'Key name';
+
+  @override
+  String get mcpCompanies => 'Allowed companies';
+
+  @override
+  String get mcpPermissions => 'Allowed permissions';
+
+  @override
+  String get mcpExpiry => 'Validity';
+
+  @override
+  String get mcpNoExpiry => 'No expiry';
+
+  @override
+  String mcpExpiryDays(int n) {
+    return '$n days';
+  }
+
+  @override
+  String mcpExpiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String mcpLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get mcpNeverUsed => 'Never used';
+
+  @override
+  String mcpCompaniesCount(int n) {
+    return '$n companies';
+  }
+
+  @override
+  String mcpPermissionsCount(int n) {
+    return '$n permissions';
+  }
+
+  @override
+  String get mcpSelectAll => 'Select all';
+
+  @override
+  String get mcpClearAll => 'Clear';
+
+  @override
+  String get mcpViewOnly => 'View permissions only';
+
+  @override
+  String get mcpCreate => 'Create key';
+
+  @override
+  String get mcpKeyTitle => 'New MCP key';
+
+  @override
+  String get mcpKeyDesc =>
+      'Copy this key now. It is shown only once and cannot be viewed again.';
+
+  @override
+  String get mcpCopyKey => 'Copy key';
+
+  @override
+  String get mcpServerUrl => 'MCP server address';
+
+  @override
+  String mcpDeleteConfirm(String name) {
+    return 'Delete key $name? Tools using this key lose access immediately.';
+  }
+
+  @override
+  String get mcpEmpty => 'No MCP keys yet';
 }

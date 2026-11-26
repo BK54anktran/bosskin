@@ -17332,6 +17332,150 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khung giờ tính lương của bậc'**
   String get excelModuleGradeBand;
+
+  /// No description provided for @adminTabMcpKeys.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá MCP'**
+  String get adminTabMcpKeys;
+
+  /// No description provided for @mcpIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá để Claude (hoặc công cụ MCP khác) thao tác thay quản trị viên. Mỗi khoá chỉ làm được trong các công ty và các quyền đã chọn.'**
+  String get mcpIntro;
+
+  /// No description provided for @mcpAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo khoá'**
+  String get mcpAdd;
+
+  /// No description provided for @mcpName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên khoá'**
+  String get mcpName;
+
+  /// No description provided for @mcpCompanies.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty được phép'**
+  String get mcpCompanies;
+
+  /// No description provided for @mcpPermissions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền được phép'**
+  String get mcpPermissions;
+
+  /// No description provided for @mcpExpiry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn dùng'**
+  String get mcpExpiry;
+
+  /// No description provided for @mcpNoExpiry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không hết hạn'**
+  String get mcpNoExpiry;
+
+  /// No description provided for @mcpExpiryDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} ngày'**
+  String mcpExpiryDays(int n);
+
+  /// No description provided for @mcpExpiresOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn {date}'**
+  String mcpExpiresOn(String date);
+
+  /// No description provided for @mcpLastUsed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng gần nhất {date}'**
+  String mcpLastUsed(String date);
+
+  /// No description provided for @mcpNeverUsed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa dùng'**
+  String get mcpNeverUsed;
+
+  /// No description provided for @mcpCompaniesCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} công ty'**
+  String mcpCompaniesCount(int n);
+
+  /// No description provided for @mcpPermissionsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} quyền'**
+  String mcpPermissionsCount(int n);
+
+  /// No description provided for @mcpSelectAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả'**
+  String get mcpSelectAll;
+
+  /// No description provided for @mcpClearAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chọn'**
+  String get mcpClearAll;
+
+  /// No description provided for @mcpViewOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ quyền xem'**
+  String get mcpViewOnly;
+
+  /// No description provided for @mcpCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo khoá'**
+  String get mcpCreate;
+
+  /// No description provided for @mcpKeyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá MCP mới'**
+  String get mcpKeyTitle;
+
+  /// No description provided for @mcpKeyDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chép khoá này ngay, khoá chỉ hiện một lần và không xem lại được.'**
+  String get mcpKeyDesc;
+
+  /// No description provided for @mcpCopyKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chép khoá'**
+  String get mcpCopyKey;
+
+  /// No description provided for @mcpServerUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ máy chủ MCP'**
+  String get mcpServerUrl;
+
+  /// No description provided for @mcpDeleteConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá khoá {name}? Công cụ đang dùng khoá này sẽ mất quyền ngay.'**
+  String mcpDeleteConfirm(String name);
+
+  /// No description provided for @mcpEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khoá MCP nào'**
+  String get mcpEmpty;
 }
 
 class _AppLocalizationsDelegate

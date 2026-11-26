@@ -9370,4 +9370,90 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get excelModuleGradeBand => 'Khung giờ tính lương của bậc';
+
+  @override
+  String get adminTabMcpKeys => 'Khoá MCP';
+
+  @override
+  String get mcpIntro =>
+      'Khoá để Claude (hoặc công cụ MCP khác) thao tác thay quản trị viên. Mỗi khoá chỉ làm được trong các công ty và các quyền đã chọn.';
+
+  @override
+  String get mcpAdd => 'Tạo khoá';
+
+  @override
+  String get mcpName => 'Tên khoá';
+
+  @override
+  String get mcpCompanies => 'Công ty được phép';
+
+  @override
+  String get mcpPermissions => 'Quyền được phép';
+
+  @override
+  String get mcpExpiry => 'Hạn dùng';
+
+  @override
+  String get mcpNoExpiry => 'Không hết hạn';
+
+  @override
+  String mcpExpiryDays(int n) {
+    return '$n ngày';
+  }
+
+  @override
+  String mcpExpiresOn(String date) {
+    return 'Hết hạn $date';
+  }
+
+  @override
+  String mcpLastUsed(String date) {
+    return 'Dùng gần nhất $date';
+  }
+
+  @override
+  String get mcpNeverUsed => 'Chưa dùng';
+
+  @override
+  String mcpCompaniesCount(int n) {
+    return '$n công ty';
+  }
+
+  @override
+  String mcpPermissionsCount(int n) {
+    return '$n quyền';
+  }
+
+  @override
+  String get mcpSelectAll => 'Chọn tất cả';
+
+  @override
+  String get mcpClearAll => 'Bỏ chọn';
+
+  @override
+  String get mcpViewOnly => 'Chỉ quyền xem';
+
+  @override
+  String get mcpCreate => 'Tạo khoá';
+
+  @override
+  String get mcpKeyTitle => 'Khoá MCP mới';
+
+  @override
+  String get mcpKeyDesc =>
+      'Chép khoá này ngay, khoá chỉ hiện một lần và không xem lại được.';
+
+  @override
+  String get mcpCopyKey => 'Chép khoá';
+
+  @override
+  String get mcpServerUrl => 'Địa chỉ máy chủ MCP';
+
+  @override
+  String mcpDeleteConfirm(String name) {
+    return 'Xoá khoá $name? Công cụ đang dùng khoá này sẽ mất quyền ngay.';
+  }
+
+  @override
+  String get mcpEmpty => 'Chưa có khoá MCP nào';
 }

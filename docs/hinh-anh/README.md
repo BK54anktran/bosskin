@@ -359,3 +359,5 @@ Thêm ảnh bằng `python3 tools/docs/luu_anh.py` (nén webp, ghi mục lục d
 | 2026-11-23 | thong-bao-dang-ky-thiet-bi | Thông báo → Cài đặt | desktop 1280×800 | Thiết bị đã đăng ký (desktop, Firebase giả lập) | [st_reg_d.webp](2026-11-23-thong-bao-dang-ky-thiet-bi/st_reg_d.webp) |
 | 2026-11-23 | thong-bao-dang-ky-thiet-bi | Thông báo → Cài đặt | desktop 1280×800 | Thiết bị chưa đăng ký (desktop, Firebase giả lập) | [st_not_d.webp](2026-11-23-thong-bao-dang-ky-thiet-bi/st_not_d.webp) |
 | 2026-11-23 | thong-bao-dang-ky-thiet-bi | Thông báo → Cài đặt | phone 390×844 | Chưa cấp quyền thông báo (điện thoại, Firebase giả lập) | [st_noperm_m.webp](2026-11-23-thong-bao-dang-ky-thiet-bi/st_noperm_m.webp) |
+| 2026-11-26 | mcp-khoa-admin | Trang /admin · Khoá MCP | desktop 1280×800 | Tạo khoá MCP: chọn công ty và quyền (desktop) | [f-1280x800.webp](2026-11-26-mcp-khoa-admin/f-1280x800.webp) |
+| 2026-11-26 | mcp-khoa-admin | Trang /admin · Khoá MCP | phone 390×844 | Tạo khoá MCP: chọn công ty và quyền (điện thoại) | [m2.webp](2026-11-26-mcp-khoa-admin/m2.webp) |
