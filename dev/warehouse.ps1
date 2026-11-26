@@ -1,13 +1,14 @@
 ﻿<#
   Chạy nhanh module Kho (warehouse) trên máy dev — DB riêng `bosskin_warehouse`, KHÔNG đụng DB `bosskin`.
     .\dev\warehouse.ps1            # = up: dựng jar nếu chưa có, bật backend nhân sự (8080, tạo bảng lõi) + backend Kho (8081), tạo công ty mẫu + dữ liệu mẫu, bật app web (http://localhost:3100)
+    .\dev\warehouse.ps1 dev        # như up nhưng web chạy bản debug ngay trong cửa sổ này: gõ r = hot reload, R = khởi động lại, q = thoát (backend vẫn chạy nền)
     .\dev\warehouse.ps1 down       # dừng tất cả (dữ liệu giữ nguyên)
     .\dev\warehouse.ps1 status
   Tài khoản: admin@whdemo.local / WhDemo2026x. Cần MySQL ở localhost:3306 (tài khoản root hoặc đã có user bosskin/bosskin123), Java 17+, Maven, Flutter, Python 3.
   Tài khoản MySQL lấy từ backend\.env (DB_USERNAME / DB_PASSWORD / DB_URL, tên DB đổi thành bosskin_warehouse); thiếu thì bosskin / bosskin123.
   Tạo DB: thử tài khoản đó → root ($env:MYSQL_ROOT_PASSWORD hoặc không mật khẩu) → hỏi mật khẩu root; không được thì in lệnh SQL để chạy tay.
 #>
-param([ValidateSet('up','down','status')][string]$Action = 'up')
+param([ValidateSet('up','dev','down','status')][string]$Action = 'up')
 . "$PSScriptRoot\_common.ps1"
 $WhDb = 'bosskin_warehouse'
 $Ports = @{ hrm = 8080; wh = 8081; web = 3100 }
@@ -66,7 +67,7 @@ function Start-Jar($name, $jar, $port, $extraEnv, $wait) {
   if (-not (Wait-Port $port $wait $p.Id)) { Write-Warning "${name}: KHÔNG lên được"; Show-LogTail $name; throw "$name lỗi" }
 }
 
-function Up {
+function Up([switch]$SkipWeb) {
   if (-not $py) { throw 'Cần Python 3 (lệnh python hoặc py) để tạo công ty mẫu + dữ liệu mẫu' }
   Ensure-Db
   $backend = Join-Path $Root 'backend'
@@ -81,7 +82,7 @@ function Up {
   Start-Jar 'wh-api' $whJar $Ports.wh @{ PORT = '8081' } 180
   & $py (Join-Path $Root 'tools\warehouse\bootstrap_company.py'); if ($LASTEXITCODE -ne 0) { throw 'bootstrap_company lỗi' }
   & $py (Join-Path $Root 'tools\warehouse\seed.py'); if ($LASTEXITCODE -ne 0) { throw 'seed lỗi' }
-  if (-not (Get-ServicePid 'wh-web')) {
+  if (-not $SkipWeb -and -not (Get-ServicePid 'wh-web')) {
     if (Get-PortOwner $Ports.web) { throw "Cổng $($Ports.web) đang bị chiếm" }
     $log = Join-Path $LogDir 'wh-web.log'; $err = Join-Path $LogDir 'wh-web.err.log'
     $fa = "run -d web-server --release --web-port=$($Ports.web) --web-hostname=localhost --dart-define=API_HOST=http://localhost:8081"
@@ -98,7 +99,18 @@ function Up {
     }
     if (-not $ready) { Show-LogTail 'wh-web'; throw 'wh-web chưa biên dịch xong' }
   }
-  Write-Host 'Kho SẴN SÀNG  http://localhost:3100   (admin@whdemo.local / WhDemo2026x)'
+  if (-not $SkipWeb) { Write-Host 'Kho SẴN SÀNG  http://localhost:3100   (admin@whdemo.local / WhDemo2026x)' }
+}
+
+# Chế độ phát triển: backend nền như `up`, web bản debug chạy trong cửa sổ này để gõ r / R (hot reload / restart)
+function Dev {
+  $id = Get-ServicePid 'wh-web'
+  if ($id) { Stop-Tree $id; Remove-Item (Get-PidFile 'wh-web') -Force -ErrorAction SilentlyContinue; Write-Host 'wh-web: đã dừng bản release để chạy bản debug' }
+  Up -SkipWeb
+  if (Get-PortOwner $Ports.web) { throw "Cổng $($Ports.web) đang bị chiếm" }
+  Write-Host 'Web debug: http://localhost:3100  (admin@whdemo.local / WhDemo2026x) — gõ r = hot reload, R = restart, q = thoát'
+  Push-Location (Join-Path $Root 'apps\warehouse')
+  try { flutter run -d web-server --web-port=$($Ports.web) --web-hostname=localhost --dart-define=API_HOST=http://localhost:8081 } finally { Pop-Location }
 }
 
 function Down {
@@ -109,4 +121,4 @@ function Status {
   foreach ($e in @(@('wh-hrm', $Ports.hrm), @('wh-api', $Ports.wh), @('wh-web', $Ports.web))) { Write-Host ("{0,-7} cổng {1}: {2}" -f $e[0], $e[1], $(if (Test-Port $e[1]) { 'đang chạy' } else { 'tắt' })) }
 }
 
-switch ($Action) { 'up' { Up } 'down' { Down } 'status' { Status } }
+switch ($Action) { 'up' { Up } 'dev' { Dev } 'down' { Down } 'status' { Status } }
