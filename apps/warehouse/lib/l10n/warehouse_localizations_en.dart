@@ -480,7 +480,7 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whKindAll => 'All types';
 
   @override
-  String get whKindProduct => 'Products';
+  String get whKindProduct => 'Finished products';
 
   @override
   String get whKindItem => 'Materials';

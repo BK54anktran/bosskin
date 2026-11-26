@@ -31,6 +31,7 @@ public class ItemDescriptor implements ExcelEntityDescriptor<ItemDescriptor.Row>
 
     private final JdbcTemplate jdbc;
     private final ItemRepository items;
+    private final WhExcelEnums enums;
 
     @Data
     public static class Row {
@@ -61,7 +62,7 @@ public class ItemDescriptor implements ExcelEntityDescriptor<ItemDescriptor.Row>
         return jdbc.query("SELECT code, name, unit, kind, item_group, min_stock, purchase_price, description, active, own_stock FROM wh_items WHERE company_id = ? AND deleted = 0 ORDER BY kind DESC, code",
             (rs, n) -> {
                 Row r = new Row();
-                r.setCode(rs.getString(1)); r.setName(rs.getString(2)); r.setUnit(rs.getString(3)); r.setKind(rs.getString(4)); r.setItemGroup(rs.getString(5));
+                r.setCode(rs.getString(1)); r.setName(rs.getString(2)); r.setUnit(rs.getString(3)); r.setKind(enums.label(WhExcelEnums.ITEM_KIND, rs.getString(4))); r.setItemGroup(rs.getString(5));
                 r.setMinStock(num(rs.getBigDecimal(6))); r.setPurchasePrice(num(rs.getBigDecimal(7))); r.setDescription(rs.getString(8)); r.setActive(rs.getBoolean(9) ? "1" : "0");
                 r.setOwnStock(rs.getBoolean(10) ? "1" : "0");
                 return r;
@@ -97,7 +98,7 @@ public class ItemDescriptor implements ExcelEntityDescriptor<ItemDescriptor.Row>
         String unit = ItemRules.requireText(d.getUnit(), 20, "error.warehouse.item_unit_required");
         ItemKind kind = null;
         if (!trim(d.getKind()).isEmpty()) {
-            try { kind = ItemKind.valueOf(trim(d.getKind()).toUpperCase(Locale.ROOT)); }
+            try { kind = ItemKind.valueOf(enums.code(WhExcelEnums.ITEM_KIND, d.getKind(), "PRODUCT", "ITEM").toUpperCase(Locale.ROOT)); }
             catch (IllegalArgumentException e) { throw new IllegalArgumentException("error.warehouse.item_kind_required"); }
         }
         String group = ItemRules.optionalText(d.getItemGroup(), 60, "error.warehouse.item_group_invalid");

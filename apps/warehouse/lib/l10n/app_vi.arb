@@ -120,7 +120,7 @@
   "whCodeSupplier": "Mã nhà cung cấp",
   "whCodeBarcode": "Mã vạch",
   "whFieldSupplierName": "Nhà cung cấp",
-  "whItemBom": "Định mức vật tư (cho 1 sản phẩm)",
+  "whItemBom": "Định mức vật tư (cho 1 thành phẩm)",
   "whBomAdd": "Thêm vật tư vào định mức",
   "whItemHasBom": "Có định mức",
   "whItemNoBom": "Không định mức",
@@ -173,7 +173,7 @@
   "whPickerTitle": "Chọn hàng",
   "whPickerGroupAll": "Tất cả nhóm",
   "whKindAll": "Tất cả loại",
-  "whKindProduct": "Sản phẩm",
+  "whKindProduct": "Thành phẩm",
   "whKindItem": "Vật tư",
   "whPickerSelected": "Đã chọn {count} hàng",
   "@whPickerSelected": {

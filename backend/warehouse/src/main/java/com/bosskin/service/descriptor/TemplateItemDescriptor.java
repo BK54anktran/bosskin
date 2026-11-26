@@ -29,6 +29,7 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
     private final JdbcTemplate jdbc;
     private final VoucherTemplateRepository templates;
     private final TemplateItemService itemService;
+    private final WhExcelEnums enums;
 
     @Data
     public static class Row {
@@ -67,7 +68,7 @@ public class TemplateItemDescriptor implements ExcelEntityDescriptor<TemplateIte
                 Row r = new Row();
                 r.setCode(rs.getString(1));
                 r.setTemplate(rs.getString(2));
-                r.setDocType(rs.getString(3));
+                r.setDocType(enums.label(WhExcelEnums.DOC_TYPE, rs.getString(3)));
                 r.setItemCode(rs.getString(4));
                 r.setItemName(rs.getString(5));
                 r.setSortOrder(String.valueOf(rs.getInt(6)));

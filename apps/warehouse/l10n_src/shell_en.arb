@@ -41,7 +41,7 @@
   "whPickerTitle": "Pick items",
   "whPickerGroupAll": "All groups",
   "whKindAll": "All types",
-  "whKindProduct": "Products",
+  "whKindProduct": "Finished products",
   "whKindItem": "Materials",
   "whPickerSelected": "{count} selected",
   "@whPickerSelected": {

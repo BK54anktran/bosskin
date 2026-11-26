@@ -744,7 +744,7 @@ abstract class WarehouseLocalizations {
   /// No description provided for @whItemBom.
   ///
   /// In vi, this message translates to:
-  /// **'Định mức vật tư (cho 1 sản phẩm)'**
+  /// **'Định mức vật tư (cho 1 thành phẩm)'**
   String get whItemBom;
 
   /// No description provided for @whBomAdd.
@@ -1020,7 +1020,7 @@ abstract class WarehouseLocalizations {
   /// No description provided for @whKindProduct.
   ///
   /// In vi, this message translates to:
-  /// **'Sản phẩm'**
+  /// **'Thành phẩm'**
   String get whKindProduct;
 
   /// No description provided for @whKindItem.

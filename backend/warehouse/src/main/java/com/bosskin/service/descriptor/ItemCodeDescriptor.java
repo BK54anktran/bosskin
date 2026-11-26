@@ -29,6 +29,7 @@ import static com.bosskin.service.descriptor.WhImportKit.*;
 public class ItemCodeDescriptor implements ExcelEntityDescriptor<ItemCodeDescriptor.Row> {
 
     private final JdbcTemplate jdbc;
+    private final WhExcelEnums enums;
 
     @Data
     public static class Row {
@@ -56,7 +57,7 @@ public class ItemCodeDescriptor implements ExcelEntityDescriptor<ItemCodeDescrip
                 + "WHERE c.company_id = ? ORDER BY i.code, c.id",
             (rs, n) -> {
                 Row r = new Row();
-                r.setItem(rs.getString(1)); r.setItemName(rs.getString(2)); r.setCodeType(rs.getString(3)); r.setCode(rs.getString(4)); r.setSupplier(rs.getString(5)); r.setNote(rs.getString(6));
+                r.setItem(rs.getString(1)); r.setItemName(rs.getString(2)); r.setCodeType(enums.label(WhExcelEnums.CODE_TYPE, rs.getString(3))); r.setCode(rs.getString(4)); r.setSupplier(rs.getString(5)); r.setNote(rs.getString(6));
                 return r;
             }, companyId);
     }
@@ -88,7 +89,7 @@ public class ItemCodeDescriptor implements ExcelEntityDescriptor<ItemCodeDescrip
         String code = trim(d.getCode());
         if (code.isEmpty() || code.length() > 64) throw new IllegalArgumentException("error.warehouse.code_alias_invalid|" + code);
         CodeType type;
-        try { type = CodeType.valueOf(trim(d.getCodeType()).toUpperCase(Locale.ROOT)); }
+        try { type = CodeType.valueOf(enums.code(WhExcelEnums.CODE_TYPE, d.getCodeType(), "SUPPLIER", "BARCODE").toUpperCase(Locale.ROOT)); }
         catch (IllegalArgumentException e) { throw new IllegalArgumentException("error.warehouse.code_alias_invalid|" + code); }
         String supplier = ItemRules.optionalText(d.getSupplier(), 120, "error.warehouse.code_alias_invalid|" + code);
         if (type == CodeType.SUPPLIER && supplier == null) throw new IllegalArgumentException("error.warehouse.supplier_required|" + code);

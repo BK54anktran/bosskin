@@ -30,6 +30,7 @@ public class VoucherLineDescriptor implements ExcelEntityDescriptor<VoucherLineD
     private final JdbcTemplate jdbc;
     private final UserRepository users;
     private final WhAccess access;
+    private final WhExcelEnums enums;
 
     @Data
     public static class Row {
@@ -91,7 +92,7 @@ public class VoucherLineDescriptor implements ExcelEntityDescriptor<VoucherLineD
         sql.append(" ORDER BY d.doc_date, d.id, l.sort_order, l.id LIMIT ").append(MAX_ROWS);
         return jdbc.query(sql.toString(), (rs, n) -> {
             Row r = new Row();
-            r.setDocNo(rs.getString(1)); r.setDocType(rs.getString(2)); r.setDocDate(rs.getString(3)); r.setStatus(rs.getString(4)); r.setWarehouse(rs.getString(5)); r.setToWarehouse(rs.getString(6));
+            r.setDocNo(rs.getString(1)); r.setDocType(enums.label(WhExcelEnums.DOC_TYPE, rs.getString(2))); r.setDocDate(rs.getString(3)); r.setStatus(enums.label(WhExcelEnums.DOC_STATUS, rs.getString(4))); r.setWarehouse(rs.getString(5)); r.setToWarehouse(rs.getString(6));
             r.setCounterparty(rs.getString(7)); r.setItemCode(rs.getString(8)); r.setItemName(rs.getString(9)); r.setUnit(rs.getString(10));
             r.setQuantity(num(rs.getBigDecimal(11))); r.setBookQuantity(num(rs.getBigDecimal(12))); r.setUnitCost(cost ? num(rs.getBigDecimal(13)) : ""); r.setNote(rs.getString(14));
             return r;

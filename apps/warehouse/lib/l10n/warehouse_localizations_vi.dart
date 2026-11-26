@@ -340,7 +340,7 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whFieldSupplierName => 'Nhà cung cấp';
 
   @override
-  String get whItemBom => 'Định mức vật tư (cho 1 sản phẩm)';
+  String get whItemBom => 'Định mức vật tư (cho 1 thành phẩm)';
 
   @override
   String get whBomAdd => 'Thêm vật tư vào định mức';
@@ -480,7 +480,7 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
   String get whKindAll => 'Tất cả loại';
 
   @override
-  String get whKindProduct => 'Sản phẩm';
+  String get whKindProduct => 'Thành phẩm';
 
   @override
   String get whKindItem => 'Vật tư';

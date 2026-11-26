@@ -31,6 +31,7 @@ public class TemplateDescriptor implements ExcelEntityDescriptor<TemplateDescrip
 
     private final JdbcTemplate jdbc;
     private final VoucherTemplateRepository templates;
+    private final WhExcelEnums enums;
 
     @Data
     public static class Row {
@@ -57,7 +58,7 @@ public class TemplateDescriptor implements ExcelEntityDescriptor<TemplateDescrip
         return jdbc.query("SELECT code, name, doc_type, description, sort_order, active FROM wh_voucher_templates WHERE company_id = ? AND deleted = 0 ORDER BY sort_order, name, id",
             (rs, n) -> {
                 Row r = new Row();
-                r.setCode(rs.getString(1)); r.setName(rs.getString(2)); r.setDocType(rs.getString(3)); r.setDescription(rs.getString(4));
+                r.setCode(rs.getString(1)); r.setName(rs.getString(2)); r.setDocType(enums.label(WhExcelEnums.DOC_TYPE, rs.getString(3))); r.setDescription(rs.getString(4));
                 r.setSortOrder(String.valueOf(rs.getInt(5))); r.setActive(rs.getBoolean(6) ? "1" : "0");
                 return r;
             }, companyId);
@@ -96,7 +97,7 @@ public class TemplateDescriptor implements ExcelEntityDescriptor<TemplateDescrip
         if (name.isEmpty() || name.length() > 120) throw new IllegalArgumentException("error.warehouse.template_name_invalid");
         DocType docType = null;
         if (!trim(d.getDocType()).isEmpty()) {
-            try { docType = DocType.valueOf(trim(d.getDocType()).toUpperCase(Locale.ROOT)); }
+            try { docType = DocType.valueOf(enums.code(WhExcelEnums.DOC_TYPE, d.getDocType(), "RECEIPT", "ISSUE", "TRANSFER", "COUNT").toUpperCase(Locale.ROOT)); }
             catch (IllegalArgumentException e) { throw new IllegalArgumentException("error.warehouse.template_doc_type_invalid"); }
         }
         String desc = ItemRules.optionalText(d.getDescription(), 255, "error.warehouse.template_description_too_long");
