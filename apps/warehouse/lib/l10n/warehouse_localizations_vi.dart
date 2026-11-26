@@ -274,6 +274,12 @@ class WarehouseLocalizationsVi extends WarehouseLocalizations {
       'Không có thay đổi nào so với dữ liệu hiện tại';
 
   @override
+  String get whExcelType_wh_bom => 'Định mức';
+
+  @override
+  String get whExcelType_wh_item_code => 'Mã phụ (nhà cung cấp, mã vạch)';
+
+  @override
   String get whItemsEmpty => 'Chưa có hàng hoá';
 
   @override

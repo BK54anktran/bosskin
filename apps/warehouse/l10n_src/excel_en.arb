@@ -46,5 +46,7 @@
   "whExcelActionMerge": "Add / update",
   "whExcelActionDelete": "Delete",
   "whExcelActionReplace": "Replace",
-  "whExcelNoChanges": "No changes compared with the current data"
+  "whExcelNoChanges": "No changes compared with the current data",
+  "whExcelType_wh_bom": "Bill of materials",
+  "whExcelType_wh_item_code": "Alt codes (supplier, barcode)"
 }

@@ -609,6 +609,18 @@ abstract class WarehouseLocalizations {
   /// **'Không có thay đổi nào so với dữ liệu hiện tại'**
   String get whExcelNoChanges;
 
+  /// No description provided for @whExcelType_wh_bom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định mức'**
+  String get whExcelType_wh_bom;
+
+  /// No description provided for @whExcelType_wh_item_code.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã phụ (nhà cung cấp, mã vạch)'**
+  String get whExcelType_wh_item_code;
+
   /// No description provided for @whItemsEmpty.
   ///
   /// In vi, this message translates to:

@@ -56,7 +56,7 @@ class WhHistoryEntry {
 
 /// Xuất / nhập Excel của Kho qua khung Excel chung của lõi (`/api/v1/excel/**`): chỉ các loại `wh_*`.
 class WhExcelRepository {
-  static const types = ['wh_item', 'wh_warehouse', 'wh_template_item', 'wh_voucher_line'];
+  static const types = ['wh_item', 'wh_bom', 'wh_item_code', 'wh_warehouse', 'wh_template_item', 'wh_voucher_line'];
 
   Dio get _dio => ApiService.instance.dio;
 

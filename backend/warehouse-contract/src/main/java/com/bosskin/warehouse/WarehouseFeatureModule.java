@@ -67,6 +67,8 @@ public class WarehouseFeatureModule implements FeatureModule {
     public List<ExcelType> excelTypes() {
         return List.of(
             new ExcelType("wh_item", PERM_VIEW, PERM_MANAGE, WH_ITEMS),
+            new ExcelType("wh_bom", PERM_VIEW, PERM_MANAGE, WH_ITEMS),
+            new ExcelType("wh_item_code", PERM_VIEW, PERM_MANAGE, WH_ITEMS),
             new ExcelType("wh_warehouse", PERM_VIEW, PERM_MANAGE, WH_STOCK),
             new ExcelType("wh_template_item", PERM_VIEW, PERM_MANAGE, WH_STOCK),
             new ExcelType("wh_voucher_line", PERM_VIEW, PERM_EDIT, WH_STOCK));

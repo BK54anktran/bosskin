@@ -274,6 +274,12 @@ class WarehouseLocalizationsEn extends WarehouseLocalizations {
   String get whExcelNoChanges => 'No changes compared with the current data';
 
   @override
+  String get whExcelType_wh_bom => 'Bill of materials';
+
+  @override
+  String get whExcelType_wh_item_code => 'Alt codes (supplier, barcode)';
+
+  @override
   String get whItemsEmpty => 'No items yet';
 
   @override

@@ -21,7 +21,7 @@ import static com.bosskin.service.descriptor.WhImportKit.*;
 
 /**
  * Excel hàng hoá (loại {@code wh_item}): mã, tên, đơn vị, loại, nhóm, tồn tối thiểu, giá nhập, mô tả, dùng, có tồn riêng (chỉ sản phẩm).
- * Mã phụ và định mức BOM sửa ở màn hình (không có trong file). Mã không đổi sau khi tạo; đổi loại hàng đã phát sinh bị khoá như ở màn hình.
+ * Mã phụ và định mức BOM có ở hai loại riêng {@code wh_item_code} và {@code wh_bom}. Mã không đổi sau khi tạo; đổi loại hàng đã phát sinh bị khoá như ở màn hình.
  * Nhập lại file vừa xuất = "không đổi". Xoá qua Excel không hỗ trợ (ngừng dùng bằng cột Dùng = 0).
  */
 @Component
