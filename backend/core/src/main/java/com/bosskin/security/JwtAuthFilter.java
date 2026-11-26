@@ -65,13 +65,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     boolean sysAdminActive = systemAdminRepository.findByEmail(email)
                         .map(SystemAdmin::isEnabled).orElse(false);
                     Long mcpKeyId = jwtUtil.extractMcpKeyId(jwt);
-                    // Token của khoá MCP: khoá phải còn bật, chưa hết hạn và công ty còn nằm trong danh sách đã chọn.
+                    // Token của khoá MCP: đọc lại khoá trong DB ở mỗi request — khoá phải còn bật, chưa hết hạn, công ty còn trong danh sách,
+                    // và quyền lấy từ DB (không tin quyền ghi trong token) nên sửa / hạ quyền khoá có hiệu lực ngay.
+                    com.bosskin.entity.sysadmin.McpApiKey mcpKey = mcpKeyId == null ? null : mcpKeyRepository.findById(mcpKeyId).orElse(null);
                     boolean keyOk = mcpKeyId == null
-                        || (companyId != null && mcpKeyRepository.isUsableFor(mcpKeyId, companyId, java.time.LocalDateTime.now(clock)));
+                        || (mcpKey != null && companyId != null && mcpKey.getCompanyIds().contains(companyId)
+                            && mcpKey.usableAt(java.time.LocalDateTime.now(clock)));
                     if (sysAdminActive && keyOk && companyId != null && !jwtUtil.isTokenExpired(jwt)) {
                         com.bosskin.entity.company.Company company = companyRepository.findById(companyId).orElse(null);
                         if (company != null && company.isActive()) {
-                            Set<String> perms = jwtUtil.extractPermissions(jwt);
+                            Set<String> perms = mcpKey != null ? new java.util.HashSet<>(mcpKey.getPermissions()) : jwtUtil.extractPermissions(jwt);
                             SysAdminImpersonateUser imp = new SysAdminImpersonateUser(email, companyId, company, perms);
                             java.util.Set<String> off = new java.util.HashSet<>();
                             for (var sw : companySwitches) off.addAll(sw.inactiveOf(companyId));

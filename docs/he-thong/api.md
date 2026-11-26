@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-67 controller, 504 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+67 controller, 505 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -27,7 +27,7 @@
 | [PublicDocumentFileController](#publicdocumentfilecontroller) | `/` | 1 |
 | [StorageController](#storagecontroller) | `/` | 14 |
 | [UploadController](#uploadcontroller) | `/api/v1/upload` | 2 |
-| [McpKeyController](#mcpkeycontroller) | `/admin/mcp-keys` | 5 |
+| [McpKeyController](#mcpkeycontroller) | `/admin/mcp-keys` | 6 |
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
@@ -353,6 +353,7 @@
 | GET | `/admin/mcp-keys` | SYSTEM_ADMIN | `list` |
 | GET | `/admin/mcp-keys/permissions` | SYSTEM_ADMIN | `permissions` |
 | POST | `/admin/mcp-keys` | SYSTEM_ADMIN | `create` |
+| PUT | `/admin/mcp-keys/{id}` | SYSTEM_ADMIN | `update` |
 | PATCH | `/admin/mcp-keys/{id}/enabled` | SYSTEM_ADMIN | `enabled` |
 | DELETE | `/admin/mcp-keys/{id}` | SYSTEM_ADMIN | `delete` |
 

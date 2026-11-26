@@ -4,8 +4,9 @@ Máy chủ MCP nằm ngay trong backend (`POST /mcp`, Streamable HTTP / JSON-RPC
 
 ## Khoá MCP
 - System admin tạo ở trang `/admin` → tab **Khoá MCP** (`/admin/mcp-keys`): đặt tên, hạn dùng (tuỳ chọn), **chọn công ty** và **chọn quyền** (mã quyền trong `permissions`). Khoá dạng `bkmcp_…`, hiện **một lần** khi tạo; DB chỉ giữ SHA-256 (`mcp_api_keys.key_hash`) và 12 ký tự đầu để nhận diện.
+- **Sửa khoá** (`PUT /admin/mcp-keys/{id}`; giao diện bấm vào dòng khoá đang chờ duyệt): đổi tên, hạn dùng (giữ nguyên hoặc chọn lại), công ty, quyền; khoá thô không đổi và không hiện lại. Nhật ký `MCP_KEY_UPDATE`.
 - Bảng: `mcp_api_keys`, `mcp_api_key_companies`, `mcp_api_key_permissions` (xem `csdl.md`).
-- Bật / tắt / xoá khoá có hiệu lực ngay (token đang sống cũng bị từ chối, vì `JwtAuthFilter` kiểm lại khoá ở mỗi request).
+- Bật / tắt / xoá / **sửa** khoá có hiệu lực ngay: `JwtAuthFilter` đọc lại khoá trong DB ở mỗi request (còn bật, chưa hết hạn, công ty còn trong danh sách) và lấy **quyền từ DB**, không tin quyền ghi trong token 2 phút — nên hạ quyền / đổi công ty không bị trễ.
 - Khoá chạy dưới danh nghĩa system admin đã tạo nó (`owner_email`): nếu tài khoản này bị khoá thì khoá MCP cũng vô hiệu.
 
 ## Cách hoạt động
@@ -13,11 +14,19 @@ Máy chủ MCP nằm ngay trong backend (`POST /mcp`, Streamable HTTP / JSON-RPC
 2. Công cụ: `whoami`, `list_companies`, `list_endpoints`, `call_api`.
 3. `call_api(company_id, method, path, query, body)` chỉ nhận công ty nằm trong khoá và đường dẫn `/api/v1/**` (trừ `auth`, `public`). Nó gọi lại chính REST API qua vòng lặp nội bộ bằng token 2 phút (`JwtUtil.generateMcpToken`) mang **đúng tập quyền của khoá** và `mcpKeyId`. Vì đi qua API thật nên quyền, tính năng / module công ty đang tắt, kiểm tra nghiệp vụ và nhật ký áp y như người dùng thật.
 4. Token của khoá là `SysAdminImpersonateUser` ở chế độ `restricted`: **không** toàn quyền như impersonate thường, và các chốt chặn `GrantGuard` / `AccountGuard` (cấp quyền vượt mình, đổi mật khẩu người quyền cao hơn…) vẫn áp (`isFullPower`). Không có phạm vi phòng ban riêng: khoá thấy cả công ty trong phạm vi quyền đã chọn.
-5. Thao tác ghi (POST / PUT / PATCH / DELETE) ghi thêm nhật ký `MCP_CALL` (công ty, tên khoá, đường dẫn, mã trả về); API đích tự ghi nhật ký riêng với người thực hiện là email system admin.
+5. **Mọi** lượt `call_api` (cả GET, vì khoá có thể đọc lương / CCCD / ngân hàng) ghi nhật ký `MCP_CALL` (công ty, tên khoá, đường dẫn, mã trả về); API đích tự ghi nhật ký riêng với người thực hiện là email system admin.
 
 ## Cấu hình client
 Claude Code: `claude mcp add --transport http bosskin https://<địa chỉ API>/mcp --header "Authorization: Bearer bkmcp_…"`.
 Hoặc `mcp.json`: `{"mcpServers":{"bosskin":{"type":"http","url":"https://<địa chỉ API>/mcp","headers":{"Authorization":"Bearer bkmcp_…"}}}}`.
+
+## Bảo mật (audit 26/11/2026)
+- Xác thực: so SHA-256 của khoá thô qua chỉ mục duy nhất; khoá 256 bit nên không dò được. Sai khoá bị đếm riêng theo IP (30 lần / 10 phút → 429), cộng hạn mức chung 600 lượt / phút / IP (`RateLimiter`, bảng dùng chung nhiều bản API).
+- Nội dung yêu cầu chỉ được đọc **sau** khi xác thực và tối đa 1 MB (trước đây bị đọc cả với người chưa có khoá).
+- `/mcp` không dùng cookie / phiên và không bật CORS nên CSRF / trang web lạ không gọi được; khoá nằm ở header `Authorization`.
+- `call_api` chỉ gọi `127.0.0.1` + `/api/v1/**` (loại `auth`, `public`, `..`, `//`, `?`, `#`, `\`), không theo chuyển hướng; công ty luôn lấy từ token (không đổi được bằng nội dung yêu cầu).
+- Quyền của khoá không vượt quyền đã chọn: `restricted` + `GrantGuard` / `AccountGuard` (không cấp quyền vượt mình, không sửa vai trò Admin mặc định / admin đầu tiên).
+- Rủi ro còn lại — **do cách dùng, không vá bằng code**: (1) khoá không qua 2FA, lộ khoá = toàn quyền đã chọn tới khi hết hạn / bị tắt → ưu tiên đặt hạn, tắt khoá không dùng; (2) khoá có `USER_MANAGE` / `ROLE_MANAGE` có thể tạo tài khoản / vai trò sống lâu hơn khoá (trong giới hạn quyền của khoá) → không cấp hai quyền này trừ khi cần; (3) kết quả công cụ chứa dữ liệu do người dùng công ty nhập (tên, ghi chú) có thể chứa chỉ dẫn gài cho mô hình (prompt injection) → khoá ghi nên chỉ một công ty, dùng "chỉ quyền xem" cho khoá mặc định, bật bước duyệt thao tác ghi ở client MCP.
 
 ## Giới hạn
 Chỉ phương thức POST (không có luồng SSE); không batch; kết quả quá 60.000 ký tự bị cắt (dùng phân trang); tệp nhị phân (Excel / PDF) không trả về. Test: `McpKeyTest`.

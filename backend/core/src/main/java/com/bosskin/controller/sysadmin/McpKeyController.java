@@ -52,6 +52,11 @@ public class McpKeyController {
         return ResponseEntity.status(HttpStatus.CREATED).body(out);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> update(@PathVariable Long id, @RequestBody CreateRequest body) {
+        return ResponseEntity.ok(view(service.update(id, body.name(), body.companyIds(), body.permissions(), body.expiresAt())));
+    }
+
     @PatchMapping("/{id}/enabled")
     public ResponseEntity<Map<String, Object>> enabled(@PathVariable Long id, @RequestBody Map<String, Boolean> body) {
         return ResponseEntity.ok(view(service.setEnabled(id, Boolean.TRUE.equals(body.get("enabled")))));

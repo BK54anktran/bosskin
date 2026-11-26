@@ -3,6 +3,7 @@ package com.bosskin.mcp;
 import com.bosskin.entity.sysadmin.McpApiKey;
 import com.bosskin.service.RateLimiter;
 import com.bosskin.service.sysadmin.McpKeyService;
+import com.bosskin.util.AppJson;
 import com.bosskin.util.ClientIp;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -26,13 +27,14 @@ import java.util.Map;
 public class McpController {
 
     private static final String PROTOCOL = "2025-03-26";
+    private static final int MAX_REQUEST_BYTES = 1_000_000;
 
     private final McpKeyService keys;
     private final McpService service;
     private final RateLimiter rateLimiter;
 
     @PostMapping(consumes = MediaType.ALL_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> handle(@RequestBody JsonNode rpc, HttpServletRequest request) {
+    public ResponseEntity<Object> handle(HttpServletRequest request) throws java.io.IOException {
         String ip = ClientIp.of(request);
         if (!rateLimiter.tryAcquire("mcp:" + ip, 600, 60)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
@@ -46,6 +48,18 @@ public class McpController {
             }
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).header("WWW-Authenticate", "Bearer")
                 .body(Map.of("error", "error.mcp.key_invalid"));
+        }
+        // Chỉ đọc nội dung SAU khi đã xác thực, và chặn kích thước (trước đây đọc cả body của người chưa có khoá).
+        byte[] raw = request.getInputStream().readNBytes(MAX_REQUEST_BYTES + 1);
+        if (raw.length > MAX_REQUEST_BYTES) return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).build();
+        JsonNode rpc;
+        try {
+            rpc = AppJson.MAPPER.readTree(raw);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(error(null, -32700, "JSON không hợp lệ."));
+        }
+        if (rpc == null || !rpc.isObject() && !rpc.isArray()) {
+            return ResponseEntity.badRequest().body(error(null, -32600, "Yêu cầu không hợp lệ."));
         }
         if (rpc.isArray()) {
             return ResponseEntity.badRequest().body(error(null, -32600, "Không hỗ trợ batch."));
