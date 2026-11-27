@@ -37,4 +37,9 @@ class CustomTableRoleGateTest {
             .restrictedToPermissions();
         assertFalse(CustomTableService.canViewRows(none, table()));
     }
+
+    @Test
+    void plainUserWithoutRoleIsStillBlocked() {
+        assertFalse(CustomTableService.holdsAny(new com.bosskin.entity.account.User(), "15,16"));
+    }
 }
