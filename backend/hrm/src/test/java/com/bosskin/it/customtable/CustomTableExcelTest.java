@@ -181,8 +181,8 @@ class CustomTableExcelTest extends IntegrationTest {
         var c = fixture.standardCompany();
         String t = c.adminToken;
         api.post(t, "/api/v1/custom-tables", table()).expectOk();
-        var e1 = c.emp(3);
-        var e2 = c.emp(4);
+        var e1 = c.emp(3); // Kế toán
+        var e2 = c.emp(6); // Sản xuất (Fixture: 0–1 Ban giám đốc, 2–4 Kế toán, 5–9 Sản xuất)
         assertThat(e1.departmentId()).as("2 nhân viên khác phòng ban").isNotEqualTo(e2.departmentId());
         String u = "/api/v1/custom-tables/CONG_KT";
         api.post(t, u + "/records", rec(e1.id(), "2026-11-02", 1, "Bảo hành", true, "Quận 1")).expectOk();
