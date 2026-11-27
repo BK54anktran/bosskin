@@ -101,7 +101,8 @@ public class KpiService {
         if (!canManage(user)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
     }
 
-    private static boolean holdsAny(User user, Collection<Long> roleIds) {
+    static boolean holdsAny(User user, Collection<Long> roleIds) {
+        if (com.bosskin.security.SysAdminImpersonateUser.bypassesRoleGates(user)) return true;
         return !roleIds.isEmpty() && user.getRoles().stream().anyMatch(r -> roleIds.contains(r.getId()));
     }
 
