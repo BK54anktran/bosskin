@@ -19,7 +19,7 @@ public final class ExcelModulePermissions {
     private ExcelModulePermissions() {}
 
     private static ExcelType rule(String type) {
-        return type == null ? null : CompanyFeatures.excelTypes().get(type);
+        return CompanyFeatures.excelRuleOf(type);
     }
 
     /** Mã quyền xem của loại dữ liệu khi xuất (null nếu loại không xuất được). */

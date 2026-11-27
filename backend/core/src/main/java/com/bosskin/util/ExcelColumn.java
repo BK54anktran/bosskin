@@ -46,6 +46,27 @@ public class ExcelColumn<T> {
         return new ExcelColumn<>(header, null, null, null, true, false, false, ColType.TEXT, getter, setter);
     }
 
+    /** Tiêu đề cố định (không dịch, vd. tên cột do công ty đặt) với kiểu dữ liệu tuỳ chỉnh. */
+    public static <T> ExcelColumn<T> of(String header, ColType colType,
+                                        Function<T, Object> getter,
+                                        BiConsumer<T, String> setter) {
+        return new ExcelColumn<>(header, null, null, null, true, false, false, colType, getter, setter);
+    }
+
+    /** Tiêu đề cố định, đánh dấu bắt buộc (hiện dấu * ở file mẫu). */
+    public static <T> ExcelColumn<T> required(String header, ColType colType,
+                                              Function<T, Object> getter,
+                                              BiConsumer<T, String> setter) {
+        return new ExcelColumn<>(header, null, null, null, true, true, false, colType, getter, setter);
+    }
+
+    /** Tiêu đề cố định, luôn xuất ra file nhưng không hiện trong hộp chọn cột (vd. cột ID dùng để nhập lại). */
+    public static <T> ExcelColumn<T> hidden(String header,
+                                            Function<T, Object> getter,
+                                            BiConsumer<T, String> setter) {
+        return new ExcelColumn<>(header, null, null, null, true, false, true, ColType.TEXT, getter, setter);
+    }
+
     // ── i18n ─────────────────────────────────────────────────────────────────
 
     public static <T> ExcelColumn<T> readOnlyI18n(String headerKey, Function<T, Object> getter) {

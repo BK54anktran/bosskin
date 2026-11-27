@@ -61,7 +61,7 @@ public class UniversalExcelController {
         }
         return ResponseEntity.ok(
             universalExcelService.searchForPick(user.getCompanyId(), user.getId(), module, q,
-                ExcelModulePermissions.exportableTypes(user)));
+                universalExcelService.exportableTypes(user)));
     }
 
     @GetMapping("/meta")
@@ -70,8 +70,8 @@ public class UniversalExcelController {
         if (!user.can("excel.export") && !user.can("excel.import")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        java.util.Set<String> visible = new java.util.HashSet<>(ExcelModulePermissions.exportableTypes(user));
-        visible.addAll(ExcelModulePermissions.importableTypes(user));
+        java.util.Set<String> visible = new java.util.HashSet<>(universalExcelService.exportableTypes(user));
+        visible.addAll(universalExcelService.importableTypes(user));
         return ResponseEntity.ok(universalExcelService.getExportMeta(
                 user.getCompanyId(), LocaleContextHolder.getLocale(), visible));
     }
@@ -86,7 +86,7 @@ public class UniversalExcelController {
         return universalExcelService.exportAll(
                 user.getCompanyId(), user.getId(),
                 LocaleContextHolder.getLocale(), req,
-                ExcelModulePermissions.exportableTypes(user));
+                universalExcelService.exportableTypes(user));
     }
 
     /** File mẫu để nhập dữ liệu ban đầu: chỉ tiêu đề cột nhập + sheet hướng dẫn. {@code types} trống = mọi module được nhập. */
@@ -97,8 +97,8 @@ public class UniversalExcelController {
         if (!user.can("excel.import")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return universalExcelService.template(LocaleContextHolder.getLocale(), types,
-            ExcelModulePermissions.importableTypes(user));
+        return universalExcelService.template(user.getCompanyId(), LocaleContextHolder.getLocale(), types,
+            universalExcelService.importableTypes(user));
     }
 
     @PostMapping("/preview-import")
@@ -117,7 +117,7 @@ public class UniversalExcelController {
         }
         Map<String, List<UniversalImportDiff>> diffs =
                 universalExcelService.previewImport(user.getCompanyId(), user.getId(), file.getBytes(),
-                    ExcelModulePermissions.importableTypes(user));
+                    universalExcelService.importableTypes(user));
         return ResponseEntity.ok(diffs);
     }
 
@@ -139,7 +139,7 @@ public class UniversalExcelController {
                 user.getCompanyId(), user.getId(),
                 file.getBytes(),
                 LocaleContextHolder.getLocale(),
-                ExcelModulePermissions.importableTypes(user));
+                universalExcelService.importableTypes(user));
     }
 
     /** Thiết lập nhanh: dòng nhập tại chỗ (khoá cột → giá trị) của một module. */
@@ -152,7 +152,7 @@ public class UniversalExcelController {
         if (!user.can("excel.import")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        var allowed = ExcelModulePermissions.importableTypes(user);
+        var allowed = universalExcelService.importableTypes(user);
         byte[] file = universalExcelService.workbookFromRows(req.type(), req.rows(), LocaleContextHolder.getLocale(), allowed);
         return ResponseEntity.ok(universalExcelService.previewImport(user.getCompanyId(), user.getId(), file, allowed));
     }
@@ -164,7 +164,7 @@ public class UniversalExcelController {
         if (!user.can("excel.import")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        var allowed = ExcelModulePermissions.importableTypes(user);
+        var allowed = universalExcelService.importableTypes(user);
         byte[] file = universalExcelService.workbookFromRows(req.type(), req.rows(), LocaleContextHolder.getLocale(), allowed);
         return universalExcelService.importAll(user.getCompanyId(), user.getId(), file, LocaleContextHolder.getLocale(), allowed);
     }

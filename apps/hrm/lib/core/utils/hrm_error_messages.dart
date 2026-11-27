@@ -3,12 +3,11 @@
 // Quy tắc tra cứu (tiền tố, tham số {0}…) nằm ở lõi.
 
 const hrmErrorMessagesVi = <String, String>{
+  'error.customtable.import_create_with_id': 'Lệnh CREATE không đi kèm ID — để trống ID hoặc dùng MERGE',
+  'error.customtable.import_update_without_id': 'Lệnh UPDATE cần có ID của dòng',
   'error.customtable.bulk_empty': 'Chưa có dòng nào để nhập',
   'error.customtable.bulk_too_many': 'Tối đa 500 dòng mỗi lần nhập',
   'error.customtable.bulk_row': 'Dòng {0}: {1}',
-  'error.customtable.import_has_errors': 'File có dòng lỗi — sửa các dòng báo lỗi rồi nhập lại',
-  'error.customtable.import_no_columns': 'Không tìm thấy cột nào của bảng trong dòng tiêu đề',
-  'error.customtable.import_too_many': 'File có quá 5.000 dòng',
   'error.customtable.import_id_invalid': 'ID dòng không hợp lệ',
   'error.customtable.add_label_invalid': 'Tên nút thêm tối đa 40 ký tự',
   'error.customtable.code_duplicate': 'Mã bảng đã tồn tại',
@@ -559,12 +558,11 @@ const hrmErrorMessagesVi = <String, String>{
 };
 
 const hrmErrorMessagesEn = <String, String>{
+  'error.customtable.import_create_with_id': 'CREATE must not have an ID — leave ID empty or use MERGE',
+  'error.customtable.import_update_without_id': 'UPDATE needs the row ID',
   'error.customtable.bulk_empty': 'No rows to import',
   'error.customtable.bulk_too_many': 'At most 500 rows per import',
   'error.customtable.bulk_row': 'Row {0}: {1}',
-  'error.customtable.import_has_errors': 'The file has rows with errors — fix them and import again',
-  'error.customtable.import_no_columns': 'No column of this table was found in the header row',
-  'error.customtable.import_too_many': 'The file has more than 5,000 rows',
   'error.customtable.import_id_invalid': 'Invalid row ID',
   'error.customtable.add_label_invalid': 'Add-button label is at most 40 characters',
   'error.customtable.code_duplicate': 'Table code already exists',

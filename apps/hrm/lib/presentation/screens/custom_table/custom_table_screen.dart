@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -19,10 +17,10 @@ import 'package:bosskin_core/presentation/widgets/search_text_field.dart';
 import 'package:bosskin_core/presentation/widgets/spaced_card.dart';
 import '../../../data/models/custom_table.dart';
 import '../../../data/repositories/custom_table_repository.dart';
+import '../../../data/repositories/universal_excel_repository.dart';
 import '../../widgets/ct_choice_field.dart';
 import '../../widgets/ct_employee_field.dart';
-import '../../widgets/excel_template_button.dart';
-import '../../widgets/import_preview_dialog.dart';
+import '../../widgets/universal_import_preview_dialog.dart';
 import 'custom_record_dialog.dart';
 
 /// Màn một bảng dữ liệu tuỳ biến (mở từ menu "Dữ liệu"): tìm kiếm, lọc, phân trang, dòng tổng, thêm / sửa / xoá dòng.
@@ -36,6 +34,7 @@ class CustomTableScreen extends StatefulWidget {
 
 class _CustomTableScreenState extends State<CustomTableScreen> {
   final _repo = CustomTableRepository();
+  final _excel = UniversalExcelRepository();
   final _search = TextEditingController();
   CtTable? _table;
   CtRecordPage? _page;
@@ -73,6 +72,7 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
       if (!mounted) return;
       setState(() {
         _table = t;
+        ExcelTypeLabels.set(_type, t.name);
         _error = null;
         if (t.hasDate && _from == null) {
           _from = companyToday();
@@ -149,9 +149,8 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
   Future<void> _export() async {
     setState(() => _busy = true);
     try {
-      final res = await _repo.exportExcel(widget.code);
-      await saveFileToDevice(Uint8List.fromList(res.data ?? const <int>[]),
-          filenameFromDisposition(res.headers.value('content-disposition'), '${widget.code}.xlsx'));
+      final f = await _excel.exportAll(types: [_type]);
+      await saveFileToDevice(f.bytes, f.filename);
     } catch (e) {
       if (mounted) _snack(serverMsg(e), error: true);
     } finally {
@@ -165,32 +164,16 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
     if (picked == null) return;
     setState(() => _busy = true);
     try {
-      final raw = await _repo.previewImport(widget.code, picked.bytes, picked.filename);
+      final diffs = await _excel.previewImport(picked.bytes, picked.filename);
       if (!mounted) return;
-      final diffs = raw.map((d) {
-        final m = d as Map<String, dynamic>;
-        return ImportDiffRow(
-          action: m['action'] ?? 'CREATE',
-          code: m['code'] ?? '',
-          name: m['name'] ?? '',
-          changes: ((m['changes'] as List?) ?? const [])
-              .map((c) => ImportFieldChange(
-                    field: c['field'] as String? ?? '',
-                    oldValue: c['oldValue'] as String? ?? '',
-                    newValue: c['newValue'] as String? ?? '',
-                  ))
-              .toList(),
-          warnings: ((m['warnings'] as List?) ?? const []).map((w) => w.toString()).toList(),
-        );
-      }).toList();
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => ImportPreviewDialog(
+      await showInstantDialog<bool>(
+        context,
+        (ctx) => UniversalImportPreviewDialog(
           diffs: diffs,
-          onConfirm: () => _repo.importExcel(widget.code, picked.bytes, picked.filename),
+          onConfirm: () => _excel.importAll(picked.bytes, picked.filename),
         ),
       );
-      if (confirmed == true && mounted) {
+      if (mounted) {
         _snack(s.importSuccess);
         await _loadRows();
       }
@@ -294,12 +277,13 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
     } catch (_) {}
   }
 
+  String get _type => 'custom_table:${widget.code}';
+
   Future<void> _template() async {
     setState(() => _busy = true);
     try {
-      final res = await _repo.templateExcel(widget.code);
-      await saveFileToDevice(Uint8List.fromList(res.data ?? const <int>[]),
-          filenameFromDisposition(res.headers.value('content-disposition'), 'template.xlsx'));
+      final f = await _excel.template([_type]);
+      await saveFileToDevice(f.bytes, f.filename);
     } catch (e) {
       if (mounted) _snack(serverMsg(e), error: true);
     } finally {

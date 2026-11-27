@@ -205,7 +205,7 @@ class _ExportOptionsDialogState extends State<ExportOptionsDialog>
         'salary_grade'      => s.excelModuleSalaryGrade,
         'salary_formula'    => s.excelModuleSalaryFormula,
         'formula_variable'  => s.excelModuleFormulaVariable,
-        _                   => type,
+        _                   => ExcelTypeLabels.of(type),
       };
 }
 
