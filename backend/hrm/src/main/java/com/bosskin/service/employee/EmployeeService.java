@@ -118,7 +118,10 @@ public class EmployeeService {
     }
 
     public List<EmployeeDTO.Response> findAllForShiftScope(Long companyId, Long userId) {
-        return findAllForScope(companyId, userId, "SHIFT_VIEW");
+        // Lưới phân ca không liệt kê người đã nghỉ (xuất Excel phân ca cũng chỉ lấy người đang làm)
+        return findAllForScope(companyId, userId, "SHIFT_VIEW").stream()
+            .filter(r -> r.getStatus() != Employee.Status.INACTIVE)
+            .toList();
     }
 
     /** Danh sách chọn nhân viên theo phạm vi của một quyền xem (không đòi EMPLOYEE_VIEW): chấm công, ca làm… */

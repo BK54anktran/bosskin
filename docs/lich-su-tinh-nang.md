@@ -584,3 +584,4 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - `GET /api/v1/attendances/day-view` (và `export-day-view`) chỉ liệt kê nhân viên đang làm ở ngày đó: `joinDate ≤ ngày` và (`leaveDate` trống hoặc `≥ ngày`); người đã nghỉ / chưa vào làm mà có công ngày đó vẫn hiện (`AttendanceViewService.employedOn`).
 - `reports/attendance-summary` bỏ người nghỉ trước đầu tháng hoặc vào làm sau cuối tháng (giữ nếu có công trong tháng). Báo cáo số dư phép và số lượng nhân viên cố ý vẫn liệt kê cả người đã nghỉ.
 - Không đổi schema / quyền. Test: `DayViewEmploymentTest`.
+- `GET /api/v1/shifts/employees` (lưới phân ca) bỏ người đã nghỉ (`status = INACTIVE`), khớp với xuất Excel phân ca vốn đã chỉ lấy người đang làm.
