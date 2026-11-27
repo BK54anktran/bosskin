@@ -29,6 +29,7 @@ Bảng đã có dữ liệu thì không đổi được kiểu của cột đã 
 Mở bảng từ menu **Dữ liệu**.
 
 - Ô **Từ ngày / Đến ngày** là bắt buộc, mặc định là hôm nay; đổi sang ngày khác để xem dòng của ngày đó.
+- Nút **Cột hiển thị** (biểu tượng cột, cạnh nút ⋮): tick / bỏ tick để hiện hoặc ẩn từng cột trên màn hình; luôn còn ít nhất một cột, và lựa chọn được nhớ theo bảng trên máy bạn dùng. Bảng rộng hơn màn hình có thanh cuộn ngang ở đáy bảng, tiêu đề cột đứng yên khi cuộn dọc.
 - Ô **Phòng ban** (có khi bảng có cột Nhân viên hoặc Phòng ban): lọc theo phòng ban của nhân viên ở dòng.
 - **Bộ lọc**: tick cột muốn lọc (chỉ có các cột của bảng này: nhân viên, phòng ban, lựa chọn, có / không, chữ). Ô lọc hiện ra bên dưới, bấm vào để tìm và chọn.
 - Nút **Thêm** (tên do công ty đặt) mở form nhập; bấm biểu tượng bút để sửa, thùng rác để xoá.

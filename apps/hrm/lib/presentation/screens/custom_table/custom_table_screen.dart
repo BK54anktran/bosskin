@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
@@ -48,6 +49,7 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
   DateTime? _from;
   DateTime? _to;
   String? _deptId;
+  final Set<String> _hiddenCols = {};
   final Set<String> _filterKeys = {};
   final Map<String, String> _filterValues = {};
   final Map<String, TextEditingController> _textCtrls = {};
@@ -83,6 +85,7 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
         }
       });
       if (t.hasEmployee || t.hasDepartment) _loadDepartments();
+      await _loadHiddenCols();
       await _loadRows();
     } catch (e) {
       if (mounted) setState(() => _error = serverMsg(e));
@@ -91,6 +94,33 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
 
   String? _fmt(DateTime? d) =>
       d == null ? null : DateFormat('yyyy-MM-dd').format(d);
+
+  String get _hiddenColsPref => 'ct_hidden_cols.${widget.code}';
+
+  /// Cột người dùng chọn ẩn (nhớ theo bảng, theo máy); khoá cột đã bị bỏ khỏi bảng thì tự rơi khỏi danh sách.
+  Future<void> _loadHiddenCols() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_hiddenColsPref) ?? const [];
+      if (mounted) setState(() => _hiddenCols..clear()..addAll(saved));
+    } catch (_) {}
+  }
+
+  Future<void> _toggleColumn(CtTable t, CtColumn c, bool show) async {
+    final key = c.key!;
+    final visibleNow = t.listColumns.where((x) => !_hiddenCols.contains(x.key)).length;
+    if (!show && visibleNow <= 1) return; // luôn còn ít nhất một cột
+    setState(() => show ? _hiddenCols.remove(key) : _hiddenCols.add(key));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_hiddenColsPref, _hiddenCols.toList());
+    } catch (_) {}
+  }
+
+  List<CtColumn> _visibleCols(CtTable t) {
+    final v = t.listColumns.where((c) => !_hiddenCols.contains(c.key)).toList();
+    return v.isEmpty ? t.listColumns : v;
+  }
 
   Future<void> _loadRows() async {
     final t = _table;
@@ -332,115 +362,144 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
 
   Widget _toolbar(AppLocalizations s, CtTable t) {
     final filterable = t.activeColumns.where((c) => _filterTypes.contains(c.type)).toList();
-    final actionButtons = <Widget>[
-      if (t.canEdit)
-        FilledButton.icon(
+    final addButton = t.canEdit
+        ? FilledButton.icon(
             onPressed: () => _openRow(),
             icon: const Icon(Icons.add, size: 18),
-            label: Text(t.addLabel ?? s.ctAddRow)),
-      PopupMenuButton<String>(
-        tooltip: s.ctMoreActions,
-        icon: const Icon(Icons.more_vert),
-        enabled: !_busy,
-        onSelected: (v) {
-          switch (v) {
-            case 'export':
-              _export();
-            case 'import':
-              _import();
-            case 'template':
-              _template();
-          }
-        },
-        itemBuilder: (_) => [
-          PopupMenuItem(value: 'export', child: Text(s.exportExcel)),
-          if (t.canEdit) PopupMenuItem(value: 'import', child: Text(s.importExcel)),
-          if (t.canEdit) PopupMenuItem(value: 'template', child: Text(s.excelDownloadTemplate)),
-        ],
-      ),
-    ];
-    final fields = <Widget>[
-      SizedBox(
-        width: 220,
-        child: SearchTextField(
-          controller: _search,
-          hint: s.ctSearchHint,
-          onChanged: (_) => _refilter(),
-          onClear: () {
-            _search.clear();
-            _refilter();
-          },
-        ),
-      ),
-      if (t.hasDate) ...[
-        SizedBox(
-            width: 150,
-            child: DateField(
-                label: s.ctDateFrom,
-                value: _from,
-                onChanged: (d) {
-                  if (d == null) return;
-                  _from = d;
-                  if (_to != null && _to!.isBefore(d)) _to = d;
-                  _refilter();
-                })),
-        SizedBox(
-            width: 150,
-            child: DateField(
-                label: s.ctDateTo,
-                value: _to,
-                onChanged: (d) {
-                  if (d == null) return;
-                  _to = d;
-                  if (_from != null && _from!.isAfter(d)) _from = d;
-                  _refilter();
-                })),
-      ],
-      if (t.hasEmployee || t.hasDepartment)
-        SizedBox(
-            width: 170,
-            child: CtChoiceField(
-                label: s.department,
-                value: _deptId,
-                choices: [for (final d in _departments) CtChoice(d.id.toString(), d.name)],
-                onChanged: (v) {
-                  setState(() => _deptId = v);
-                  _refilter();
-                })),
-      if (filterable.isNotEmpty)
-        MenuAnchor(
-          menuChildren: [
-            for (final c in filterable)
-              CheckboxMenuButton(
-                closeOnActivate: false,
-                value: _filterKeys.contains(c.key),
-                onChanged: (v) => _toggleFilter(c, v == true),
-                child: Text(c.displayLabel),
-              ),
-          ],
-          builder: (context, controller, _) => OutlinedButton.icon(
-            onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-            icon: const Icon(Icons.filter_list, size: 18),
-            label: Text(_filterKeys.isEmpty ? s.ctFilter : '${s.ctFilter} (${_filterKeys.length})'),
+            label: Text(t.addLabel ?? s.ctAddRow))
+        : null;
+    final columnsButton = MenuAnchor(
+      menuChildren: [
+        for (final c in t.listColumns)
+          CheckboxMenuButton(
+            closeOnActivate: false,
+            value: !_hiddenCols.contains(c.key),
+            onChanged: (v) => _toggleColumn(t, c, v == true),
+            child: Text(c.displayLabel),
           ),
-        ),
-    ];
+      ],
+      builder: (context, controller, _) => IconButton(
+        tooltip: s.ctColumns,
+        icon: const Icon(Icons.view_column_outlined),
+        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
+    final moreButton = PopupMenuButton<String>(
+      tooltip: s.ctMoreActions,
+      icon: const Icon(Icons.more_vert),
+      enabled: !_busy,
+      onSelected: (v) {
+        switch (v) {
+          case 'export':
+            _export();
+          case 'import':
+            _import();
+          case 'template':
+            _template();
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'export', child: Text(s.exportExcel)),
+        if (t.canEdit) PopupMenuItem(value: 'import', child: Text(s.importExcel)),
+        if (t.canEdit) PopupMenuItem(value: 'template', child: Text(s.excelDownloadTemplate)),
+      ],
+    );
+    final searchField = SearchTextField(
+      controller: _search,
+      hint: s.ctSearchHint,
+      onChanged: (_) => _refilter(),
+      onClear: () {
+        _search.clear();
+        _refilter();
+      },
+    );
+    final fromField = t.hasDate
+        ? DateField(
+            label: s.ctDateFrom,
+            value: _from,
+            onChanged: (d) {
+              if (d == null) return;
+              _from = d;
+              if (_to != null && _to!.isBefore(d)) _to = d;
+              _refilter();
+            })
+        : null;
+    final toField = t.hasDate
+        ? DateField(
+            label: s.ctDateTo,
+            value: _to,
+            onChanged: (d) {
+              if (d == null) return;
+              _to = d;
+              if (_from != null && _from!.isAfter(d)) _from = d;
+              _refilter();
+            })
+        : null;
+    final deptField = (t.hasEmployee || t.hasDepartment)
+        ? CtChoiceField(
+            label: s.department,
+            value: _deptId,
+            choices: [for (final d in _departments) CtChoice(d.id.toString(), d.name)],
+            onChanged: (v) {
+              setState(() => _deptId = v);
+              _refilter();
+            })
+        : null;
+    final filterButton = filterable.isNotEmpty
+        ? MenuAnchor(
+            menuChildren: [
+              for (final c in filterable)
+                CheckboxMenuButton(
+                  closeOnActivate: false,
+                  value: _filterKeys.contains(c.key),
+                  onChanged: (v) => _toggleFilter(c, v == true),
+                  child: Text(c.displayLabel),
+                ),
+            ],
+            builder: (context, controller, _) => OutlinedButton.icon(
+              onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+              icon: const Icon(Icons.filter_list, size: 18),
+              label: Text(_filterKeys.isEmpty ? s.ctFilter : '${s.ctFilter} (${_filterKeys.length})'),
+            ),
+          )
+        : null;
     final active = [for (final c in filterable) if (_filterKeys.contains(c.key)) _filterField(s, c)];
-    final fieldsWrap = Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: fields);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       LayoutBuilder(builder: (context, box) {
-        // Rộng: ô lọc và nút Nhập / ⋮ cùng một hàng, nút sát mép phải. Điện thoại: hàng nút riêng, căn phải, phía trên ô lọc.
         if (box.maxWidth >= 720) {
+          // Rộng: ô lọc và nút Nhập / cột / ⋮ cùng một hàng, nút sát mép phải
           return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: fieldsWrap),
+            Expanded(
+                child: Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              SizedBox(width: 220, child: searchField),
+              if (fromField != null) SizedBox(width: 145, child: fromField),
+              if (toField != null) SizedBox(width: 145, child: toField),
+              if (deptField != null) SizedBox(width: 160, child: deptField),
+              if (filterButton != null) filterButton,
+            ])),
             const SizedBox(width: 12),
-            ...actionButtons,
+            if (addButton != null) addButton,
+            columnsButton,
+            moreButton,
           ]);
         }
+        // Điện thoại, 3 hàng: tìm kiếm + Nhập · hai ô ngày giãn đều · phòng ban + Bộ lọc + cột + ⋮
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: actionButtons),
+          Row(children: [
+            Expanded(child: searchField),
+            if (addButton != null) ...[const SizedBox(width: 12), addButton],
+          ]),
+          if (fromField != null && toField != null) ...[
+            const SizedBox(height: 12),
+            Row(children: [Expanded(child: fromField), const SizedBox(width: 12), Expanded(child: toField)]),
+          ],
           const SizedBox(height: 12),
-          fieldsWrap,
+          Row(children: [
+            if (deptField != null) Expanded(child: deptField) else const Spacer(),
+            if (filterButton != null) ...[const SizedBox(width: 12), filterButton],
+            columnsButton,
+            moreButton,
+          ]),
         ]);
       }),
       if (active.isNotEmpty) ...[
@@ -451,7 +510,7 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
   }
 
   Widget _wideTable(AppLocalizations s, CtTable t, CtRecordPage p) {
-    final cols = t.listColumns;
+    final cols = _visibleCols(t);
     // Mọi bảng dùng chung CtGroupedTable: tiêu đề đứng yên khi cuộn dọc (có nhóm thì 2 tầng).
     return Container(
       decoration: BoxDecoration(
@@ -478,7 +537,7 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
   }
 
   Widget _cards(AppLocalizations s, CtTable t, CtRecordPage p) {
-    final cols = t.listColumns;
+    final cols = _visibleCols(t);
     return Column(children: [
       for (final r in p.items)
         SpacedCard(
