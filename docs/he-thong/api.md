@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-67 controller, 505 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+67 controller, 506 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -31,7 +31,7 @@
 | [SystemAdminController](#systemadmincontroller) | `/admin/system-admins` | 5 |
 | [TrialRequestController](#trialrequestcontroller) | `/` | 5 |
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
-| [McpController](#mcpcontroller) | `/mcp` | 2 |
+| [McpController](#mcpcontroller) | `/mcp` | 3 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
 | [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 32 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
@@ -398,6 +398,7 @@
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
 | POST | `/mcp` | — | `handle` |
+| POST | `/mcp/{key}` | — | `handleKeyInPath` |
 | GET | `/mcp` | — | `noStream` |
 
 ## TeamApprovalController
