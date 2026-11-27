@@ -95,17 +95,36 @@ public class ReportController {
                 parseDate(from), parseDate(to), deptId, locale);
     }
 
-    /** Monthly attendance summary */
+    /** Tổng hợp chấm công: theo khoảng ngày {@code from}–{@code to}, hoặc (cũ) cả một tháng {@code year}+{@code month}. */
     @GetMapping("/attendance-summary")
     public ResponseEntity<byte[]> attendanceSummary(
-            @RequestParam int year,
-            @RequestParam int month,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month,
             @RequestParam(required = false) Long deptId,
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "ATTENDANCE_VIEW", deptId);
-        return attendanceReport.reportAttendanceSummary(user.getCompanyId(), user.getId(),
-                year, month, deptId, locale);
+        java.time.LocalDate[] r = reportRange(from, to, year, month);
+        return attendanceReport.reportAttendanceSummary(user.getCompanyId(), user.getId(), r[0], r[1], deptId, locale);
+    }
+
+    /** Khoảng ngày của báo cáo: {@code from}+{@code to} (tối đa 92 ngày) hoặc {@code year}+{@code month}; thiếu / sai thì 400. */
+    private java.time.LocalDate[] reportRange(String from, String to, Integer year, Integer month) {
+        if (from != null || to != null) {
+            if (from == null || to == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
+            java.time.LocalDate f = parseDate(from), t = parseDate(to);
+            if (t.isBefore(f) || java.time.temporal.ChronoUnit.DAYS.between(f, t) > 92) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
+            }
+            return new java.time.LocalDate[]{f, t};
+        }
+        if (year == null || month == null || month < 1 || month > 12) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.date.range_invalid");
+        }
+        java.time.LocalDate f = java.time.LocalDate.of(year, month, 1);
+        return new java.time.LocalDate[]{f, f.withDayOfMonth(f.lengthOfMonth())};
     }
 
     /** V35: phân ca theo địa điểm làm việc trong khoảng ngày (cần SHIFT_VIEW + WORK_LOCATION_VIEW, theo phạm vi phòng ban của ca). */
@@ -129,17 +148,19 @@ public class ReportController {
         return attendanceReport.reportWorkLocations(user.getCompanyId(), user.getId(), f, t, deptId, locationId, locale);
     }
 
-    /** Monthly overtime summary */
+    /** Tổng hợp tăng ca: theo khoảng ngày {@code from}–{@code to}, hoặc (cũ) cả một tháng {@code year}+{@code month}. */
     @GetMapping("/overtime-summary")
     public ResponseEntity<byte[]> overtimeSummary(
-            @RequestParam int year,
-            @RequestParam int month,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month,
             @RequestParam(required = false) Long deptId,
             @AuthenticationPrincipal User user,
             Locale locale) {
         checkModule(user, "ATTENDANCE_VIEW", deptId);
-        return attendanceReport.reportOvertimeSummary(user.getCompanyId(), user.getId(),
-                year, month, deptId, locale);
+        java.time.LocalDate[] r = reportRange(from, to, year, month);
+        return attendanceReport.reportOvertimeSummary(user.getCompanyId(), user.getId(), r[0], r[1], deptId, locale);
     }
 
     /** Bước M: nhân viên tham gia bảo hiểm (MST / CCCD / sổ BHXH che nếu thiếu EMPLOYEE_SENSITIVE_VIEW) */
