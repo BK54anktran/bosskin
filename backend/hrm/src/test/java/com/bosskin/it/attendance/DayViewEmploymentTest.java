@@ -61,4 +61,19 @@ class DayViewEmploymentTest extends IntegrationTest {
         }
         assertThat(all.toString()).doesNotContain(c.emp(6).code()).contains(c.emp(7).code()).contains(c.emp(5).code());
     }
+
+    @Test
+    @DisplayName("Lưới phân ca (/shifts/employees) không liệt kê người đã nghỉ việc")
+    void shiftPickerHidesInactive() {
+        var c = fixture.standardCompany();
+        var gone = employeeRepository.findById(c.emp(6).id()).orElseThrow();
+        gone.setStatus(com.bosskin.entity.employee.Employee.Status.INACTIVE);
+        gone.setLeaveDate(LEAVE);
+        employeeRepository.save(gone);
+
+        Set<Long> ids = new HashSet<>();
+        api.get(c.adminToken, "/api/v1/shifts/employees").expectOk().body()
+            .forEach(r -> ids.add(r.get("id").asLong()));
+        assertThat(ids).doesNotContain(gone.getId()).contains(c.emp(5).id());
+    }
 }
