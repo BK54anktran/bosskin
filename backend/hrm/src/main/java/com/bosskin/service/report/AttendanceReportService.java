@@ -60,10 +60,30 @@ public class AttendanceReportService {
     private final ExcelI18n excelI18n;
     private String i18n(String key, Locale locale) { return excelI18n.resolve(key, locale); }
 
+    /**
+     * Tên sheet: nguyên tháng giữ dạng cũ " MM-yyyy"; khoảng khác ghi " dd.MM-dd.MM". Excel giới hạn 31 ký tự,
+     * không chứa / \\ ? * [ ].
+     */
+    static String sheetName(String base, LocalDate from, LocalDate to) {
+        boolean wholeMonth = from.getDayOfMonth() == 1 && from.getYear() == to.getYear()
+            && from.getMonth() == to.getMonth() && to.getDayOfMonth() == from.lengthOfMonth();
+        String suffix = wholeMonth
+            ? String.format(" %02d-%d", from.getMonthValue(), from.getYear())
+            : String.format(" %02d.%02d-%02d.%02d", from.getDayOfMonth(), from.getMonthValue(), to.getDayOfMonth(), to.getMonthValue());
+        String name = base + suffix;
+        return name.length() <= 31 ? name : base.substring(0, Math.max(0, 31 - suffix.length())) + suffix;
+    }
+
+    /** Cả một tháng dương lịch (giữ cho nơi gọi cũ). */
     public ResponseEntity<byte[]> reportAttendanceSummary(Long companyId, Long userId,
                                                            int year, int month, Long deptId, Locale locale) {
         LocalDate from = LocalDate.of(year, month, 1);
-        LocalDate to   = from.withDayOfMonth(from.lengthOfMonth());
+        return reportAttendanceSummary(companyId, userId, from, from.withDayOfMonth(from.lengthOfMonth()), deptId, locale);
+    }
+
+    /** Tổng hợp chấm công theo khoảng ngày bất kỳ (gồm cả hai đầu). */
+    public ResponseEntity<byte[]> reportAttendanceSummary(Long companyId, Long userId,
+                                                           LocalDate from, LocalDate to, Long deptId, Locale locale) {
 
         List<Attendance> records = attendanceRepo.findByCompanyAndDateRange(companyId, from, to);
 
@@ -77,7 +97,7 @@ public class AttendanceReportService {
             .collect(Collectors.groupingBy(a -> a.getEmployee().getId()));
 
         try (XSSFWorkbook wb = new XSSFWorkbook()) {
-            XSSFSheet sheet = wb.createSheet(i18n("excel.report.sheetAttendance", locale) + String.format(" %02d-%d", month, year));
+            XSSFSheet sheet = wb.createSheet(sheetName(i18n("excel.report.sheetAttendance", locale), from, to));
             XSSFCellStyle hdr = headerStyle(wb);
             XSSFCellStyle data = dataStyle(wb);
             XSSFCellStyle num = numStyle(wb);
@@ -252,10 +272,16 @@ public class AttendanceReportService {
         return Math.max(minutes, 0) / 60.0;
     }
 
+    /** Cả một tháng dương lịch (giữ cho nơi gọi cũ). */
     public ResponseEntity<byte[]> reportOvertimeSummary(Long companyId, Long userId,
                                                          int year, int month, Long deptId, Locale locale) {
         LocalDate from = LocalDate.of(year, month, 1);
-        LocalDate to   = from.withDayOfMonth(from.lengthOfMonth());
+        return reportOvertimeSummary(companyId, userId, from, from.withDayOfMonth(from.lengthOfMonth()), deptId, locale);
+    }
+
+    /** Tổng hợp tăng ca theo khoảng ngày bất kỳ (gồm cả hai đầu). */
+    public ResponseEntity<byte[]> reportOvertimeSummary(Long companyId, Long userId,
+                                                         LocalDate from, LocalDate to, Long deptId, Locale locale) {
 
         List<Attendance> records = attendanceRepo.findByCompanyAndDateRange(companyId, from, to)
             .stream()
@@ -272,7 +298,7 @@ public class AttendanceReportService {
             : employeeRepo.findAllByCompanyIdFetchDepartment(companyId);
 
         try (XSSFWorkbook wb = new XSSFWorkbook()) {
-            XSSFSheet sheet = wb.createSheet(i18n("excel.report.sheetOt", locale) + String.format(" %02d-%d", month, year));
+            XSSFSheet sheet = wb.createSheet(sheetName(i18n("excel.report.sheetOt", locale), from, to));
             XSSFCellStyle hdr = headerStyle(wb);
             XSSFCellStyle data = dataStyle(wb);
             XSSFCellStyle num = numStyle(wb);
