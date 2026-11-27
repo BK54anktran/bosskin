@@ -60,6 +60,13 @@ public interface FeatureModule {
     default List<ExcelType> excelTypes() { return List.of(); }
 
     /**
+     * Quy tắc cho loại dữ liệu Excel ĐỘNG (loại sinh theo công ty lúc chạy, vd. mỗi bảng dữ liệu tuỳ biến là một loại
+     * {@code custom_table:<mã>}): {@link ExcelType#type()} là TIỀN TỐ của mã loại. Danh sách loại cụ thể do bean
+     * {@code DynamicExcelTypes} của module cung cấp; ở đây chỉ khai quyền / tính năng dùng chung cho mọi loại mang tiền tố đó.
+     */
+    default List<ExcelType> excelTypePrefixRules() { return List.of(); }
+
+    /**
      * Tham chiếu mã mà sheet trước CÙNG FILE nhập có thể tạo (xem trước Excel không báo lỗi cho mã đó): tiền tố mã lỗi →
      * {sheet tạo mã, cột mã} (khoá chuỗi {@code excel.sheet.*} / {@code excel.col.*}). Khoá bắt đầu bằng {@code ~} chỉ để khai báo
      * sheet cần quét mã (không khớp mã lỗi nào).

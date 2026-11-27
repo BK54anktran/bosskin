@@ -120,18 +120,6 @@ public class CustomTableDTO {
         private int size;
     }
 
-    /** Một dòng của kết quả xem trước nhập Excel; {@code warnings} chứa mã lỗi của dòng (có lỗi thì không nhập được). */
-    @Getter @Setter @NoArgsConstructor
-    public static class ImportDiff {
-        /** "CREATE" | "UPDATE" | "NO_CHANGE" */
-        private String action;
-        /** Số dòng trong file (dòng thêm mới) hoặc ID dòng dữ liệu (dòng sửa). */
-        private String code;
-        private String name;
-        private List<com.bosskin.dto.company.DepartmentDTO.FieldChange> changes;
-        private List<String> warnings;
-    }
-
     /** Nhập hàng loạt bằng JSON (cho MCP / tích hợp): {@code id} trống = thêm dòng, có = sửa dòng đó; tất cả hoặc không dòng nào. */
     @Getter @Setter @NoArgsConstructor
     public static class BulkRequest {

@@ -238,6 +238,12 @@ public class HrmFeatureModule implements FeatureModule {
      * Loại dữ liệu Excel / gói AI của nhân sự: quyền xuất / nhập, tính năng, công tắc riêng của công ty. Trước đây nằm cứng ở
      * {@code ExcelModulePermissions} (hrm); khung Excel chung ở lõi chỉ gộp bảng của các module.
      */
+    /** Mỗi bảng dữ liệu tuỳ biến là một loại Excel động {@code custom_table:<mã>} (bean {@code CustomTableExcelTypes}): xuất cần xem, nhập cần sửa dòng. */
+    @Override
+    public List<ExcelType> excelTypePrefixRules() {
+        return List.of(new ExcelType("custom_table:", "CUSTOM_TABLE_VIEW", "CUSTOM_TABLE_EDIT", CompanyFeatures.CUSTOM_TABLE));
+    }
+
     @Override
     public List<ExcelType> excelTypes() {
         return List.of(

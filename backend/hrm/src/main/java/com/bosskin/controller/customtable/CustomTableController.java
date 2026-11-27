@@ -2,18 +2,14 @@ package com.bosskin.controller.customtable;
 
 import com.bosskin.dto.customtable.CustomTableDTO;
 import com.bosskin.entity.account.User;
-import com.bosskin.service.customtable.CustomRecordExcelService;
 import com.bosskin.service.customtable.CustomRecordService;
 import com.bosskin.service.customtable.CustomTableService;
-import com.bosskin.util.ExcelUtils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -30,7 +26,6 @@ public class CustomTableController {
 
     private final CustomTableService tables;
     private final CustomRecordService records;
-    private final CustomRecordExcelService excel;
 
     @GetMapping
     public List<CustomTableDTO.TableResponse> list(@AuthenticationPrincipal User user) { return tables.list(user); }
@@ -105,29 +100,5 @@ public class CustomTableController {
     public ResponseEntity<Void> deleteRecord(@AuthenticationPrincipal User user, @PathVariable String code, @PathVariable Long id) {
         records.delete(user, code, id);
         return ResponseEntity.noContent().build();
-    }
-
-    /** Xuất các dòng bảng (đúng phạm vi người gọi xem được). */
-    @GetMapping("/{code}/export")
-    public ResponseEntity<byte[]> export(@AuthenticationPrincipal User user, @PathVariable String code) {
-        return ExcelUtils.buildFileResponse(code, excel.export(user, code, LocaleContextHolder.getLocale()));
-    }
-
-    /** File mẫu nhập: tiêu đề các cột + sheet hướng dẫn. */
-    @GetMapping("/{code}/template")
-    public ResponseEntity<byte[]> template(@AuthenticationPrincipal User user, @PathVariable String code) {
-        return ExcelUtils.buildFileResponse(code, excel.template(user, code, LocaleContextHolder.getLocale()));
-    }
-
-    @PostMapping("/{code}/preview-import")
-    public List<CustomTableDTO.ImportDiff> previewImport(@AuthenticationPrincipal User user, @PathVariable String code,
-                                                         @RequestParam("file") MultipartFile file) {
-        return excel.preview(user, code, file);
-    }
-
-    @PostMapping("/{code}/import")
-    public Map<String, Integer> importExcel(@AuthenticationPrincipal User user, @PathVariable String code,
-                                            @RequestParam("file") MultipartFile file) {
-        return excel.importFile(user, code, file);
     }
 }

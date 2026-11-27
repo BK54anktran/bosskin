@@ -33,9 +33,11 @@ Open the table from the **Data** menu.
 
 Click the three dots at the top right:
 
-- **Export Excel**: the rows you may view, with an **ID** column and reference name columns for employees / departments.
+Data tables use the system's shared **Import / Export** screen (each table is a data type in the **Data tables** group), so they have the same export / import history as other types.
+
+- **Export Excel**: the rows you may view, with a **Command** column, an **ID** column and reference name columns for employees / departments. The sheet is named after the table.
 - **Download template**: an empty file with the table's columns + a Guide sheet.
-- **Import Excel**: choose the file, preview (new / changed / unchanged / error rows), then confirm. **Empty ID = add a new row; an ID = edit that row.** Employees / departments are written as **codes**. If any row has an error the whole file is not imported — fix it and import again. Up to 5,000 rows per import.
+- **Import Excel**: choose the file, preview (new / changed / error rows), then confirm. **Command** column: `MERGE` (empty ID = add a new row, an ID = edit that row), `CREATE` (add, no ID), `UPDATE` (edit, needs ID), `DELETE` (delete the row). A row with an empty Command is skipped. Employees / departments are written as **codes**. Rows with errors are reported separately and the valid rows are still imported. Importing needs the *Edit data tables* permission (people who only have self-entry cannot import Excel).
 
 ## Permissions
 

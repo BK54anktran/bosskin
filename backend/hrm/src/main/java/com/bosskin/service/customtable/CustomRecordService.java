@@ -254,7 +254,11 @@ public class CustomRecordService {
 
     @Transactional
     public void delete(User user, String code, Long id) {
-        Loaded l = tableService.requireUsable(user, code);
+        deleteRecord(user, tableService.requireUsable(user, code), id);
+    }
+
+    /** Xoá một dòng (xem {@link #createRecord}: không tự mở giao dịch). */
+    void deleteRecord(User user, Loaded l, Long id) {
         CustomTable t = l.table();
         boolean owner = hasOwner(l.columns());
         CustomTableRecord r = recordRepo.findByIdAndTableIdAndCompanyId(id, t.getId(), user.getCompanyId())
