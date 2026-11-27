@@ -170,7 +170,7 @@ public class ProfileService {
         employeeRepository.save(emp);
 
         req.setStatus(ProfileEditRequest.Status.APPROVED);
-        req.setProcessedBy(admin);
+        req.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         req.setProcessedAt(com.bosskin.core.CompanyZone.now());
         audit.log("PROFILE_EDIT_APPROVE").entity("EMPLOYEE", emp.getId()).summary(emp.getEmployeeCode())
             .detail(com.bosskin.audit.AuditService.map(
@@ -187,7 +187,7 @@ public class ProfileService {
         requirePending(req);
         requireCanProcess(admin, req);
         req.setStatus(ProfileEditRequest.Status.REJECTED);
-        req.setProcessedBy(admin);
+        req.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         req.setProcessedAt(com.bosskin.core.CompanyZone.now());
         req.setAdminNote(body.getAdminNote());
         audit.log("PROFILE_EDIT_REJECT").entity("EMPLOYEE", req.getEmployee().getId())

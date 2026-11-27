@@ -29,6 +29,14 @@ public class SysAdminImpersonateUser extends User {
         this.setEnabled(true);
     }
 
+    /**
+     * Người dùng để GHI VÀO cột khoá ngoại tới {@code users} (người duyệt / xử lý): người dùng ảo của system admin / khoá MCP
+     * không có bản ghi nên ghi vào sẽ lỗi khi lưu (transient) — trả null cho họ; việc đã làm vẫn có trong nhật ký hoạt động.
+     */
+    public static User persistedOrNull(User actor) {
+        return actor == null || actor.getId() == null ? null : actor;
+    }
+
     public SysAdminImpersonateUser restrictedToPermissions() {
         this.restricted = true;
         return this;
