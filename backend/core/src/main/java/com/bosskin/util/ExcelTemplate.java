@@ -37,20 +37,29 @@ public final class ExcelTemplate {
 
             for (SheetSpec spec : sheets) {
                 Sheet sh = wb.createSheet(sanitize(spec.sheetName()));
-                Row h = sh.createRow(0);
-                h.setHeight((short) 500);
+                boolean tiered = ExcelHeaderTiers.any(spec.columns());
                 int c = 0;
-                if (spec.commandColumn()) {
-                    cell(h, c, cmdHeader, header);
-                    sh.setColumnWidth(c++, 14 * 256);
+                if (tiered) {
+                    writeTiered(sh, spec, cmdHeader, header, i18n, locale);
+                    if (spec.commandColumn()) sh.setColumnWidth(c++, 14 * 256);
+                } else {
+                    Row h = sh.createRow(0);
+                    h.setHeight((short) 500);
+                    if (spec.commandColumn()) {
+                        cell(h, c, cmdHeader, header);
+                        sh.setColumnWidth(c++, 14 * 256);
+                    }
+                    for (ExcelColumn<?> col : spec.columns()) {
+                        cell(h, c++, header(col, i18n, locale), header);
+                    }
+                    c = spec.commandColumn() ? 1 : 0;
                 }
                 for (ExcelColumn<?> col : spec.columns()) {
-                    cell(h, c, header(col, i18n, locale), header);
                     sh.setColumnWidth(c, 24 * 256);
                     if (col.getColType() == ExcelColumn.ColType.TEXT) sh.setDefaultColumnStyle(c, text);
                     c++;
                 }
-                sh.createFreezePane(0, 1);
+                sh.createFreezePane(0, tiered ? ExcelHeaderTiers.ROWS : 1);
             }
             writeGuide(wb, sheets, stepKeys, i18n, locale);
             wb.setActiveSheet(wb.getNumberOfSheets() - 1);
@@ -61,6 +70,12 @@ public final class ExcelTemplate {
         } catch (IOException e) {
             throw new RuntimeException("error.excel.export_failed", e);
         }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void writeTiered(Sheet sh, SheetSpec spec, String cmdHeader, CellStyle style, ExcelI18n i18n, Locale locale) {
+        ExcelHeaderTiers.write(sh, spec.commandColumn(), cmdHeader, (List) spec.columns(),
+            col -> header((ExcelColumn<?>) col, i18n, locale), style);
     }
 
     /** Tên file mẫu: tên file xuất + hậu tố "mau" / "template". */
@@ -129,6 +144,7 @@ public final class ExcelTemplate {
 
     /** {@code excel.col.employee.phone} → {@code <prefix>employee.phone}; không có bản dịch → "". */
     private static String extra(ExcelColumn<?> col, String prefix, ExcelI18n i18n, Locale locale) {
+        if (col.getNoteText() != null && "excel.note.".equals(prefix)) return col.getNoteText();
         if (!col.isI18n() || !col.getHeaderKey().startsWith("excel.col.")) return "";
         String key = prefix + col.getHeaderKey().substring("excel.col.".length());
         String v = i18n.resolve(key, locale);

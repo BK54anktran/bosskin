@@ -198,4 +198,87 @@ class CustomTableExcelTest extends IntegrationTest {
         for (int i = 0; i < 501; i++) many.add(add);
         assertThat(api.post(t, u + "/records/bulk", Map.of("rows", many)).status()).isEqualTo(400);
     }
+
+    @Test
+    @DisplayName("Tiêu đề 2 tầng: cột cùng nhóm gộp ngang, cột lẻ gộp dọc; xuất → nhập lại nguyên file không đổi; sửa giá trị trong file 2 tầng nhập được; file mẫu cũng 2 tầng")
+    void twoTierHeader_roundTrip() throws Exception {
+        var c = fixture.standardCompany();
+        String t = c.adminToken;
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", "CONG_KT");
+        body.put("name", "Công kỹ thuật");
+        body.put("icon", "table");
+        body.put("showInMenu", false);
+        body.put("selfEntry", "NONE");
+        Map<String, Object> a = col("Dự kiến", "TIME", false, null, null); a.put("groupLabel", "Thời gian"); a.put("description", "Giờ ước tính từ khoảng cách");
+        Map<String, Object> b = col("Thực tế", "TIME", false, null, null); b.put("groupLabel", "Thời gian");
+        body.put("columns", List.of(
+            col("Nhân viên", "EMPLOYEE", true, null, null),
+            col("Ngày", "DATE", true, null, null),
+            col("Đi xe (km)", "NUMBER", false, null, 2),
+            a, b,
+            col("Ghi chú", "TEXT", false, null, null)));
+        api.post(t, "/api/v1/custom-tables", body).expectOk();
+        String u = "/api/v1/custom-tables/CONG_KT";
+        long e1 = c.emp(3).id();
+        Map<String, Object> v = new LinkedHashMap<>();
+        v.put("c1", e1); v.put("c2", "2026-11-02"); v.put("c3", 24); v.put("c4", "00:50"); v.put("c5", "01:00"); v.put("c6", "Quận 1");
+        api.post(t, u + "/records", Map.of("values", v)).expectOk();
+        assertThat(api.get(t, u).expectOk().body().path("columns").get(3).path("groupLabel").asString()).isEqualTo("Thời gian");
+        assertThat(api.get(t, u).expectOk().body().path("columns").get(3).path("description").asString()).isEqualTo("Giờ ước tính từ khoảng cách");
+
+        byte[] file = export(t, "vi");
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(file))) {
+            Sheet sh = wb.getSheet("Công kỹ thuật");
+            assertThat(sh.getRow(0).getCell(0).getStringCellValue()).isEqualTo("Lệnh");
+            boolean groupMerged = false, commandMerged = false;
+            for (var r : sh.getMergedRegions()) {
+                if (r.getFirstRow() == 0 && r.getLastRow() == 0 && r.getFirstColumn() != r.getLastColumn()) {
+                    groupMerged = true;
+                    assertThat(sh.getRow(0).getCell(r.getFirstColumn()).getStringCellValue()).isEqualTo("Thời gian");
+                    assertThat(r.getLastColumn() - r.getFirstColumn()).as("2 cột con").isEqualTo(1);
+                    assertThat(sh.getRow(1).getCell(r.getFirstColumn()).getStringCellValue()).isEqualTo("Dự kiến");
+                    assertThat(sh.getRow(1).getCell(r.getLastColumn()).getStringCellValue()).isEqualTo("Thực tế");
+                }
+                if (r.getFirstColumn() == 0 && r.getFirstRow() == 0 && r.getLastRow() == 1) commandMerged = true;
+            }
+            assertThat(groupMerged).as("ô nhóm gộp ngang").isTrue();
+            assertThat(commandMerged).as("cột lẻ gộp dọc").isTrue();
+            assertThat(sh.getLastRowNum()).as("2 dòng tiêu đề + 1 dòng dữ liệu").isEqualTo(2);
+        }
+
+        // nhập lại nguyên file 2 tầng: không có dòng đổi
+        JsonNode same = api.upload(t, "/api/v1/excel/preview-import", "cong.xlsx", file).expectOk().body();
+        assertThat(diffs(same)).as("nhập lại nguyên file 2 tầng").isEmpty();
+
+        // sửa giờ thực tế trong file 2 tầng rồi nhập
+        byte[] edited;
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(file))) {
+            Sheet sh = wb.getSheet("Công kỹ thuật");
+            int actual = -1;
+            for (Cell cell : sh.getRow(1)) if ("Thực tế".equals(cell.getStringCellValue())) actual = cell.getColumnIndex();
+            sh.getRow(2).getCell(actual).setCellValue("02:30");
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            wb.write(out);
+            edited = out.toByteArray();
+        }
+        assertThat(api.upload(t, "/api/v1/excel/preview-import", "cong.xlsx", edited).expectOk().body().toString()).contains("01:00 → 02:30");
+        assertThat(api.upload(t, "/api/v1/excel/import", "cong.xlsx", edited).status()).isEqualTo(200);
+        assertThat(api.get(t, u + "/records").expectOk().body().toString()).contains("02:30");
+
+        // file mẫu cũng 2 tầng
+        var tpl = mvc.perform(MockMvcRequestBuilders.get("/api/v1/excel/template").param("types", TYPE)
+                .header("Authorization", "Bearer " + t).header("Accept-Language", "vi")).andReturn().getResponse();
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(tpl.getContentAsByteArray()))) {
+            Sheet sh = wb.getSheet("Công kỹ thuật");
+            assertThat(sh.getRow(0).getCell(0).getStringCellValue()).isEqualTo("Lệnh");
+            boolean found = false;
+            for (Cell cell : sh.getRow(1)) if ("Dự kiến".equals(cell.getStringCellValue())) found = true;
+            assertThat(found).isTrue();
+            // mô tả cột nằm ở sheet Hướng dẫn của file mẫu
+            StringBuilder guide = new StringBuilder();
+            for (Row gr : wb.getSheetAt(wb.getNumberOfSheets() - 1)) for (Cell gc : gr) guide.append(gc.toString()).append('\n');
+            assertThat(guide.toString()).contains("Giờ ước tính từ khoảng cách");
+        }
+    }
 }

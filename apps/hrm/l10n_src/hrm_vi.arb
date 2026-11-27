@@ -4589,6 +4589,8 @@
   "ctChoiceSearchHint": "Gõ để tìm",
   "companyCustomTableLimit": "Số bảng dữ liệu tối đa",
   "companyCustomTableLimitInvalid": "Nhập số từ 0 đến 200",
+  "ctColDescription": "Mô tả",
+  "ctColGroup": "Nhóm tiêu đề",
   "ctAddRow": "Thêm dòng",
   "ctEditRowTitle": "Sửa dòng · {name}",
   "@ctEditRowTitle": {

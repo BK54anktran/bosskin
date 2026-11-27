@@ -123,32 +123,46 @@ public class UniversalExcelService {
 
         String cmdHeader = excelI18n.resolve("excel.col.command", locale);
 
-        // Header row: Command | col1 | col2 | ...
-        Row hRow = sheet.createRow(0);
-        hRow.setHeight((short) 500);
-        Cell cmdCell = hRow.createCell(0);
-        cmdCell.setCellValue(cmdHeader);
-        cmdCell.setCellStyle(headerStyle);
-        sheet.setColumnWidth(0, 14 * 256);
+        boolean tiered = ExcelHeaderTiers.any(cols);
+        int dataStart = tiered ? ExcelHeaderTiers.ROWS : 1;
 
-        for (int c = 0; c < cols.size(); c++) {
-            Cell cell = hRow.createCell(c + 1);
-            ExcelColumn<T> col = cols.get(c);
-            cell.setCellValue(col.isI18n()
-                ? excelI18n.resolve(col.getHeaderKey(), locale)
-                : (col.getHeader() != null ? col.getHeader() : ""));
-            cell.setCellStyle(col.isImportable() ? headerStyle : roHeaderStyle);
-            sheet.setColumnWidth(c + 1, 22 * 256);
-            // D9: ô gõ thêm ở cột chữ giữ định dạng Text (không mất số 0 đầu)
-            if (col.isImportable() && col.getColType() == ExcelColumn.ColType.TEXT) {
-                sheet.setDefaultColumnStyle(c + 1, dataStyle);
+        if (tiered) {
+            // Tiêu đề 2 tầng (nhóm gộp ngang, cột lẻ gộp dọc), dữ liệu từ dòng thứ 3
+            ExcelHeaderTiers.write(sheet, true, cmdHeader, cols,
+                col -> col.isI18n() ? excelI18n.resolve(col.getHeaderKey(), locale) : (col.getHeader() != null ? col.getHeader() : ""), headerStyle);
+            sheet.setColumnWidth(0, 14 * 256);
+            for (int c = 0; c < cols.size(); c++) {
+                ExcelColumn<T> col = cols.get(c);
+                sheet.setColumnWidth(c + 1, 22 * 256);
+                if (col.isImportable() && col.getColType() == ExcelColumn.ColType.TEXT) sheet.setDefaultColumnStyle(c + 1, dataStyle);
+            }
+        } else {
+            Row hRow = sheet.createRow(0);
+            hRow.setHeight((short) 500);
+            Cell cmdCell = hRow.createCell(0);
+            cmdCell.setCellValue(cmdHeader);
+            cmdCell.setCellStyle(headerStyle);
+            sheet.setColumnWidth(0, 14 * 256);
+
+            for (int c = 0; c < cols.size(); c++) {
+                Cell cell = hRow.createCell(c + 1);
+                ExcelColumn<T> col = cols.get(c);
+                cell.setCellValue(col.isI18n()
+                    ? excelI18n.resolve(col.getHeaderKey(), locale)
+                    : (col.getHeader() != null ? col.getHeader() : ""));
+                cell.setCellStyle(col.isImportable() ? headerStyle : roHeaderStyle);
+                sheet.setColumnWidth(c + 1, 22 * 256);
+                // D9: ô gõ thêm ở cột chữ giữ định dạng Text (không mất số 0 đầu)
+                if (col.isImportable() && col.getColType() == ExcelColumn.ColType.TEXT) {
+                    sheet.setDefaultColumnStyle(c + 1, dataStyle);
+                }
             }
         }
 
         // Load data với filters
         List<T> rows = desc.loadForExport(companyId, userId, filters);
         for (int r = 0; r < rows.size(); r++) {
-            Row row = sheet.createRow(r + 1);
+            Row row = sheet.createRow(r + dataStart);
             Cell c0 = row.createCell(0);
             c0.setCellValue("MERGE");
             c0.setCellStyle(cmdStyle);
@@ -184,8 +198,8 @@ public class UniversalExcelService {
             }
         }
 
-        sheet.createFreezePane(1, 1);
-        addCommandDropdown(wb, sheet, rows.size());
+        sheet.createFreezePane(1, dataStart);
+        addCommandDropdown(wb, sheet, rows.size(), dataStart);
     }
 
     /**
@@ -723,6 +737,22 @@ public class UniversalExcelService {
             Cell cell = headerRow.getCell(c);
             if (cell != null) headerMap.put(readCell(ev, cell).trim().toLowerCase(), c);
         }
+        // Tiêu đề 2 tầng (loại có nhóm tiêu đề, vd. bảng dữ liệu tuỳ biến): đọc tên cột hiệu lực từ cả hai dòng, dữ liệu từ dòng thứ 3
+        boolean tiered = false;
+        if (ExcelHeaderTiers.any(desc.columns())) {
+            int cmdAt = -1;
+            for (String cmdName : excelI18n.allValues("excel.col.command")) {
+                Integer idx = headerMap.get(cmdName.trim().toLowerCase());
+                if (idx != null) { cmdAt = idx; break; }
+            }
+            Set<String> subs = desc.columns().stream().map(ExcelColumn::getSubHeader).filter(Objects::nonNull)
+                .map(x -> x.trim().toLowerCase()).collect(Collectors.toSet());
+            if (ExcelHeaderTiers.looksTiered(sheet, cmdAt, subs, cell -> readCell(ev, cell))) {
+                tiered = true;
+                headerMap = ExcelHeaderTiers.readHeaderMap(sheet, cell -> readCell(ev, cell));
+            }
+        }
+        final int firstDataRow = tiered ? ExcelHeaderTiers.ROWS : 1;
 
         // Tìm cột Command (thử tất cả locale)
         int cmdCol = -1;
@@ -756,7 +786,7 @@ public class UniversalExcelService {
         }
 
         List<ExcelEntityDescriptor.RowWithCommand<T>> result = new ArrayList<>();
-        for (int r = 1; r <= sheet.getLastRowNum(); r++) {
+        for (int r = firstDataRow; r <= sheet.getLastRowNum(); r++) {
             Row row = sheet.getRow(r);
             if (row == null) continue;
 
@@ -860,10 +890,10 @@ public class UniversalExcelService {
         return out;
     }
 
-    private void addCommandDropdown(XSSFWorkbook wb, Sheet sheet, int rowCount) {
+    private void addCommandDropdown(XSSFWorkbook wb, Sheet sheet, int rowCount, int firstRow) {
         if (rowCount == 0) return;
         org.apache.poi.ss.util.CellRangeAddressList range =
-            new org.apache.poi.ss.util.CellRangeAddressList(1, Math.max(1, rowCount), 0, 0);
+            new org.apache.poi.ss.util.CellRangeAddressList(firstRow, firstRow + rowCount - 1, 0, 0);
         XSSFDataValidationHelper dvHelper = new XSSFDataValidationHelper((XSSFSheet) sheet);
         XSSFDataValidationConstraint constraint = (XSSFDataValidationConstraint)
             dvHelper.createExplicitListConstraint(new String[]{"MERGE", "CREATE", "UPDATE", "DELETE"});

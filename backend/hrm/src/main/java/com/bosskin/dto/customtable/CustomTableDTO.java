@@ -14,6 +14,8 @@ public class CustomTableDTO {
     public static class ColumnUpsert {
         private String key;
         private String label;
+        private String groupLabel;
+        private String description;
         private String type;
         private Boolean required;
         private List<String> options;
@@ -39,6 +41,8 @@ public class CustomTableDTO {
     public static class ColumnResponse {
         private String key;
         private String label;
+        private String groupLabel;
+        private String description;
         private String type;
         private boolean required;
         private List<String> options;

@@ -9,6 +9,8 @@ const ctIconNames = ['table', 'people', 'build', 'inventory', 'assignment', 'eve
 class CtColumn {
   String? key;
   String label;
+  String? groupLabel;
+  String? description;
   String type;
   bool required;
   List<String> options;
@@ -19,6 +21,8 @@ class CtColumn {
   CtColumn({
     this.key,
     this.label = '',
+    this.groupLabel,
+    this.description,
     this.type = 'TEXT',
     this.required = false,
     List<String>? options,
@@ -30,6 +34,8 @@ class CtColumn {
   factory CtColumn.fromJson(Map<String, dynamic> j) => CtColumn(
         key: j['key'] as String?,
         label: (j['label'] ?? '') as String,
+        groupLabel: (j['groupLabel'] as String?)?.trim().isEmpty ?? true ? null : (j['groupLabel'] as String).trim(),
+        description: (j['description'] as String?)?.trim().isEmpty ?? true ? null : (j['description'] as String).trim(),
         type: (j['type'] ?? 'TEXT') as String,
         required: j['required'] == true,
         options: ((j['options'] as List?) ?? const []).map((e) => e.toString()).toList(),
@@ -38,9 +44,14 @@ class CtColumn {
         archived: j['archived'] == true,
       );
 
+  /// Tên đầy đủ khi không có chỗ hiện nhóm tiêu đề (thẻ điện thoại, form, bộ lọc): "Nhóm – Tên cột".
+  String get displayLabel => groupLabel == null ? label : '$groupLabel – $label';
+
   Map<String, dynamic> toJson() => {
         if (key != null) 'key': key,
         'label': label.trim(),
+        'groupLabel': (groupLabel ?? '').trim(),
+        'description': (description ?? '').trim(),
         'type': type,
         'required': required,
         if (type == 'SELECT') 'options': options,

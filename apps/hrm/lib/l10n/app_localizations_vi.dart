@@ -9598,6 +9598,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get companyCustomTableLimitInvalid => 'Nhập số từ 0 đến 200';
 
   @override
+  String get ctColDescription => 'Mô tả';
+
+  @override
+  String get ctColGroup => 'Nhóm tiêu đề';
+
+  @override
   String get ctAddRow => 'Thêm dòng';
 
   @override

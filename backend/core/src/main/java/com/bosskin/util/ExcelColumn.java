@@ -17,6 +17,11 @@ public class ExcelColumn<T> {
     private final ColType colType;
     private final Function<T, Object> getter;
     private final BiConsumer<T, String> setter;
+    /** Tiêu đề 2 tầng: ô tiêu đề chung của nhóm (null = cột không thuộc nhóm) và tiêu đề con. */
+    private String headerGroup;
+    private String subHeader;
+    /** Ghi chú cột (chữ cố định, không dịch) hiện ở sheet Hướng dẫn của file mẫu; null = dùng khoá {@code excel.note.*}. */
+    private String noteText;
 
     private ExcelColumn(String header, String headerKey, String columnKey, String group,
                         boolean defaultVisible, boolean required, boolean hidden, ColType colType,
@@ -39,6 +44,29 @@ public class ExcelColumn<T> {
     public static <T> ExcelColumn<T> readOnly(String header, Function<T, Object> getter) {
         return new ExcelColumn<>(header, null, null, null, true, false, false, ColType.TEXT, getter, null);
     }
+
+    /** Dấu nối nhóm và tiêu đề con khi cần một chuỗi duy nhất (khớp tên cột lúc nhập, tên cột trong hộp chọn). */
+    public static final String GROUP_SEP = " – ";
+
+    /**
+     * Đặt cột vào một nhóm tiêu đề: file Excel có 2 tầng tiêu đề (ô nhóm gộp ngang trên các cột liền nhau cùng nhóm, tiêu đề con ở tầng dưới).
+     * {@code header} của cột nên là {@code group + GROUP_SEP + sub} để khớp khi đọc lại.
+     */
+    public ExcelColumn<T> inGroup(String group, String sub) {
+        this.headerGroup = group;
+        this.subHeader = sub;
+        return this;
+    }
+
+    public ExcelColumn<T> withNote(String note) {
+        this.noteText = note == null || note.isBlank() ? null : note.trim();
+        return this;
+    }
+
+    public String getNoteText() { return noteText; }
+
+    public String getHeaderGroup() { return headerGroup; }
+    public String getSubHeader() { return subHeader; }
 
     public static <T> ExcelColumn<T> of(String header,
                                         Function<T, Object> getter,

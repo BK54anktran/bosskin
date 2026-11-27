@@ -3,6 +3,8 @@
 // Quy tắc tra cứu (tiền tố, tham số {0}…) nằm ở lõi.
 
 const hrmErrorMessagesVi = <String, String>{
+  'error.customtable.description_invalid': 'Mô tả cột tối đa 200 ký tự',
+  'error.customtable.group_label_invalid': 'Nhóm tiêu đề tối đa 60 ký tự',
   'error.customtable.import_create_with_id': 'Lệnh CREATE không đi kèm ID — để trống ID hoặc dùng MERGE',
   'error.customtable.import_update_without_id': 'Lệnh UPDATE cần có ID của dòng',
   'error.customtable.bulk_empty': 'Chưa có dòng nào để nhập',
@@ -558,6 +560,8 @@ const hrmErrorMessagesVi = <String, String>{
 };
 
 const hrmErrorMessagesEn = <String, String>{
+  'error.customtable.description_invalid': 'Column description is at most 200 characters',
+  'error.customtable.group_label_invalid': 'Header group is at most 60 characters',
   'error.customtable.import_create_with_id': 'CREATE must not have an ID — leave ID empty or use MERGE',
   'error.customtable.import_update_without_id': 'UPDATE needs the row ID',
   'error.customtable.bulk_empty': 'No rows to import',
