@@ -1,6 +1,7 @@
 import 'package:bosskin/core/constants/hrm_routes.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
+import '../../data/services/custom_table_menu_service.dart';
 import '../../data/services/team_approval_service.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
 
@@ -44,6 +45,7 @@ const Map<String, List<String>> routeAnyOf = {
   // Duyệt yêu cầu sửa hồ sơ — backend yêu cầu EMPLOYEE_UPDATE.
   HrmRoutes.editRequests: ['EMPLOYEE_UPDATE'],
   HrmRoutes.workflows: ['WORKFLOW_SUBMIT', 'WORKFLOW_VIEW', 'WORKFLOW_MANAGE'],
+  HrmRoutes.customTables: ['CUSTOM_TABLE_MANAGE'],
   HrmRoutes.workflowTemplates: ['WORKFLOW_MANAGE'],
   HrmRoutes.kpi: ['KPI_SELF', 'KPI_VIEW', 'KPI_MANAGE'],
   HrmRoutes.piece: ['PIECE_SELF', 'PIECE_VIEW', 'PIECE_MANAGE'],
@@ -70,6 +72,7 @@ const Map<String, String> routeFeature = {
   HrmRoutes.teamApprovals: 'HR_MANAGER_APPROVAL',
   HrmRoutes.workflows: 'WORKFLOW',
   HrmRoutes.workflowTemplates: 'WORKFLOW',
+  HrmRoutes.customTables: 'CUSTOM_TABLE',
   HrmRoutes.kpi: 'KPI',
   HrmRoutes.piece: 'PIECE',
   AppRoutes.reports: 'RPT_OVERVIEW',
@@ -88,6 +91,11 @@ const Set<String> selfOnlyRoutes = {
 bool canAccessRoute(AuthUser? user, String route) {
   if (user == null) return false;
   if (user.isSystemAdmin) return true;
+  // /tables/<mã>: cần tính năng + một trong các quyền bảng; quyền theo từng bảng do backend kiểm (không có thì 404)
+  if (route.startsWith(HrmRoutes.tablesPrefix)) {
+    return user.hasFeature('CUSTOM_TABLE') &&
+        const ['CUSTOM_TABLE_VIEW', 'CUSTOM_TABLE_EDIT', 'CUSTOM_TABLE_SELF', 'CUSTOM_TABLE_MANAGE'].any(user.can);
+  }
   final feature = routeFeature[route];
   if (feature != null && !user.hasFeature(feature)) return false;
   final anyOf = routeAnyOf[route];
@@ -102,6 +110,10 @@ bool showInMenu(AuthUser? user, String route) {
   if (route == HrmRoutes.shiftRegistration && !CompanyFeatureService.instance.shiftRegistration) return false;
   // V55: công ty tắt quy trình tự tạo → ẩn cả hai menu
   if ((route == HrmRoutes.workflows || route == HrmRoutes.workflowTemplates) && !CompanyFeatureService.instance.workflow) return false;
+  // Bảng dữ liệu tuỳ biến: chỉ hiện các bảng backend trả về cho người dùng này
+  if (route.startsWith(HrmRoutes.tablesPrefix)) {
+    return canAccessRoute(user, route) && CustomTableMenuService.instance.items.any((m) => HrmRoutes.tablePath(m.code) == route);
+  }
   // V35: công ty tắt chức năng địa điểm làm việc → ẩn menu
   if (route == HrmRoutes.workLocations && !CompanyFeatureService.instance.workLocations) return false;
   // V65: công ty tắt KPI → ẩn menu

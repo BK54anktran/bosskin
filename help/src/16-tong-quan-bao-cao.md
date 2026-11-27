@@ -28,7 +28,7 @@ Mở **Báo cáo**. Mỗi báo cáo có nút **Xuất Excel**; chọn kỳ / ph�
 |---|---|
 | Nhân sự | Thống kê nhân sự, nhân viên mới, nhân viên nghỉ việc, NV tham gia bảo hiểm, người phụ thuộc |
 | Năm | Báo cáo tổng quan năm |
-| Chấm công | Tổng hợp chấm công, tổng hợp tăng ca, phân ca theo địa điểm (khi công ty bật Địa điểm làm việc) |
+| Chấm công | Tổng hợp chấm công, tổng hợp tăng ca (chọn khoảng ngày, tối đa 92 ngày), phân ca theo địa điểm (khi công ty bật Địa điểm làm việc) |
 | Lương | Tổng hợp chi phí lương (gồm BH công ty đóng) |
 
 ![Danh sách báo cáo](img:reports)

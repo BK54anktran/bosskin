@@ -67,6 +67,7 @@ public class HrmFeatureModule implements FeatureModule {
         f(HR_JOBHISTORY, "ORG", null),
         f(KPI, "ORG", null),
         f(WORKFLOW, "FLOW", null),
+        f(CUSTOM_TABLE, "FLOW", null),
         f(HR_MANAGER_APPROVAL, "FLOW", null),
         f(RPT_OVERVIEW, "REPORT", CompanyModules.REPORT),
         f(RPT_PAYROLL, "REPORT", CompanyModules.REPORT, PAY_BASIC),
@@ -142,6 +143,7 @@ public class HrmFeatureModule implements FeatureModule {
         FeatureRoutes.any("/api/v1/workflows/**", WORKFLOW),
         FeatureRoutes.any("/api/v1/kpi/**", KPI),
         FeatureRoutes.any("/api/v1/piece/**", PIECE),
+        FeatureRoutes.any("/api/v1/custom-tables/**", CUSTOM_TABLE),
         // Báo cáo & dữ liệu
         FeatureRoutes.any("/api/v1/reports/payroll-summary", RPT_PAYROLL),
         FeatureRoutes.any("/api/v1/reports/insured-employees", RPT_INSURANCE),
@@ -179,6 +181,7 @@ public class HrmFeatureModule implements FeatureModule {
         if (code.startsWith("WORKFLOW_")) return WORKFLOW;
         if (code.startsWith("KPI_")) return KPI;
         if (code.startsWith("PIECE_")) return PIECE;
+        if (code.startsWith("CUSTOM_TABLE_")) return CUSTOM_TABLE;
         if (code.startsWith("TIMECLOCK_")) return TIMECLOCK;
         if (code.startsWith("FACE_")) return FACE_PUNCH;
         if (code.startsWith("STORAGE_")) return FILE_STORAGE;
@@ -289,7 +292,7 @@ public class HrmFeatureModule implements FeatureModule {
     @Override
     public Set<String> defaultEmployeePermissions() {
         return Set.of("ATTENDANCE_VIEW", "ATTENDANCE_SELF", "LEAVE_VIEW", "LEAVE_REQUEST_CREATE", "SHIFT_REGISTRATION_SELF",
-            "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "FACE_SELF");
+            "WORKFLOW_SUBMIT", "KPI_SELF", "PIECE_SELF", "CUSTOM_TABLE_SELF", "FACE_SELF");
     }
 
     @Override

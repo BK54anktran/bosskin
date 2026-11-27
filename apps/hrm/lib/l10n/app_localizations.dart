@@ -5123,7 +5123,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportAttendanceSummaryDesc.
   ///
   /// In vi, this message translates to:
-  /// **'Số ngày có mặt, vắng mặt, trễ theo từng nhân viên mỗi tháng'**
+  /// **'Số ngày có mặt, vắng mặt, trễ theo từng nhân viên trong khoảng ngày'**
   String get reportAttendanceSummaryDesc;
 
   /// No description provided for @reportLateCheckin.
@@ -5147,7 +5147,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportOvertimeSummaryDesc.
   ///
   /// In vi, this message translates to:
-  /// **'Tổng giờ OT của từng nhân viên trong tháng'**
+  /// **'Tổng giờ OT của từng nhân viên trong khoảng ngày'**
   String get reportOvertimeSummaryDesc;
 
   /// No description provided for @reportPayrollSummary.
@@ -17476,6 +17476,402 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có khoá MCP nào'**
   String get mcpEmpty;
+
+  /// No description provided for @navGroupData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu'**
+  String get navGroupData;
+
+  /// No description provided for @ctTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng dữ liệu'**
+  String get ctTitle;
+
+  /// No description provided for @ctAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bảng'**
+  String get ctAdd;
+
+  /// No description provided for @ctEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bảng nào'**
+  String get ctEmpty;
+
+  /// No description provided for @ctColumnsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} cột'**
+  String ctColumnsCount(int n);
+
+  /// No description provided for @ctShowInMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện ở menu'**
+  String get ctShowInMenu;
+
+  /// No description provided for @ctDeleteConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bảng \"{name}\"? Các dòng dữ liệu sẽ không còn truy cập được.'**
+  String ctDeleteConfirm(String name);
+
+  /// No description provided for @ctDialogAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bảng'**
+  String get ctDialogAdd;
+
+  /// No description provided for @ctDialogEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bảng'**
+  String get ctDialogEdit;
+
+  /// No description provided for @ctName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bảng'**
+  String get ctName;
+
+  /// No description provided for @ctCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bảng'**
+  String get ctCode;
+
+  /// No description provided for @ctColumnsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cột · {n}'**
+  String ctColumnsTitle(int n);
+
+  /// No description provided for @ctAddColumn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm cột'**
+  String get ctAddColumn;
+
+  /// No description provided for @ctColName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên cột'**
+  String get ctColName;
+
+  /// No description provided for @ctColType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu'**
+  String get ctColType;
+
+  /// No description provided for @ctRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt buộc'**
+  String get ctRequired;
+
+  /// No description provided for @ctOptions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lựa chọn (mỗi dòng một lựa chọn)'**
+  String get ctOptions;
+
+  /// No description provided for @ctDecimals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số lẻ'**
+  String get ctDecimals;
+
+  /// No description provided for @ctMoveUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên'**
+  String get ctMoveUp;
+
+  /// No description provided for @ctMoveDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuống'**
+  String get ctMoveDown;
+
+  /// No description provided for @ctTypeText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ'**
+  String get ctTypeText;
+
+  /// No description provided for @ctTypeTextarea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn văn'**
+  String get ctTypeTextarea;
+
+  /// No description provided for @ctTypeNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số'**
+  String get ctTypeNumber;
+
+  /// No description provided for @ctTypeMoney.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền'**
+  String get ctTypeMoney;
+
+  /// No description provided for @ctTypeDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get ctTypeDate;
+
+  /// No description provided for @ctTypeTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get ctTypeTime;
+
+  /// No description provided for @ctTypeBool.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng / sai'**
+  String get ctTypeBool;
+
+  /// No description provided for @ctTypeSelect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn'**
+  String get ctTypeSelect;
+
+  /// No description provided for @ctTypeEmployee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên'**
+  String get ctTypeEmployee;
+
+  /// No description provided for @ctTypeDepartment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng ban'**
+  String get ctTypeDepartment;
+
+  /// No description provided for @ctSelfEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên tự nhập'**
+  String get ctSelfEntry;
+
+  /// No description provided for @ctSelfNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get ctSelfNone;
+
+  /// No description provided for @ctSelfView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ xem dòng của mình'**
+  String get ctSelfView;
+
+  /// No description provided for @ctSelfEnter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem và nhập dòng của mình'**
+  String get ctSelfEnter;
+
+  /// No description provided for @ctViewRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được vào bảng (trống = mọi vai trò có quyền)'**
+  String get ctViewRoles;
+
+  /// No description provided for @ctEditRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò được nhập dòng (trống = mọi vai trò có quyền)'**
+  String get ctEditRoles;
+
+  /// No description provided for @ctAddLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên nút thêm'**
+  String get ctAddLabel;
+
+  /// No description provided for @ctFilter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc'**
+  String get ctFilter;
+
+  /// No description provided for @ctMoreActions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác khác'**
+  String get ctMoreActions;
+
+  /// No description provided for @ctYes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có'**
+  String get ctYes;
+
+  /// No description provided for @ctNo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get ctNo;
+
+  /// No description provided for @ctChoiceSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ để tìm'**
+  String get ctChoiceSearchHint;
+
+  /// No description provided for @ctAddRow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm dòng'**
+  String get ctAddRow;
+
+  /// No description provided for @ctEditRowTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa dòng · {name}'**
+  String ctEditRowTitle(String name);
+
+  /// No description provided for @ctNoRows.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dòng nào'**
+  String get ctNoRows;
+
+  /// No description provided for @ctDateFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày'**
+  String get ctDateFrom;
+
+  /// No description provided for @ctDateTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến ngày'**
+  String get ctDateTo;
+
+  /// No description provided for @ctEmployeeField.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên'**
+  String get ctEmployeeField;
+
+  /// No description provided for @ctAllEmployees.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả nhân viên'**
+  String get ctAllEmployees;
+
+  /// No description provided for @ctSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập từ khoá'**
+  String get ctSearchHint;
+
+  /// No description provided for @ctEmployeeSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ tên hoặc mã nhân viên'**
+  String get ctEmployeeSearchHint;
+
+  /// No description provided for @ctNoMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có kết quả'**
+  String get ctNoMatch;
+
+  /// No description provided for @ctLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải thêm · đã hiện {shown} / {total}'**
+  String ctLoadMore(int shown, int total);
+
+  /// No description provided for @ctDeleteRowConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá dòng này?'**
+  String get ctDeleteRowConfirm;
+
+  /// No description provided for @ctRowsShown.
+  ///
+  /// In vi, this message translates to:
+  /// **'{from}–{to} / {total}'**
+  String ctRowsShown(int from, int to, int total);
+
+  /// No description provided for @featureCustomTable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng dữ liệu tuỳ biến (công ty tự tạo bảng, cột, nhập và xem dữ liệu)'**
+  String get featureCustomTable;
+
+  /// No description provided for @permModuleCustomTable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng dữ liệu'**
+  String get permModuleCustomTable;
+
+  /// No description provided for @permUiCustomTableView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bảng dữ liệu'**
+  String get permUiCustomTableView;
+
+  /// No description provided for @permDescCustomTableView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem dữ liệu các bảng tuỳ biến (theo phạm vi phòng ban)'**
+  String get permDescCustomTableView;
+
+  /// No description provided for @permUiCustomTableEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập bảng dữ liệu'**
+  String get permUiCustomTableEdit;
+
+  /// No description provided for @permDescCustomTableEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm, sửa, xoá dòng của bảng tuỳ biến'**
+  String get permDescCustomTableEdit;
+
+  /// No description provided for @permUiCustomTableSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu của tôi'**
+  String get permUiCustomTableSelf;
+
+  /// No description provided for @permDescCustomTableSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập / xem dòng của chính mình ở bảng tuỳ biến cho phép'**
+  String get permDescCustomTableSelf;
+
+  /// No description provided for @permUiCustomTableManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý bảng dữ liệu'**
+  String get permUiCustomTableManage;
+
+  /// No description provided for @permDescCustomTableManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo và sửa bảng tuỳ biến (cột, menu, quyền theo bảng)'**
+  String get permDescCustomTableManage;
+
+  /// No description provided for @ctClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chọn'**
+  String get ctClear;
 }
 
 class _AppLocalizationsDelegate

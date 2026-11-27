@@ -107,11 +107,11 @@ class _ReportScreenState extends State<ReportScreen> {
       case 'resigned':
         _export(key, s, () => _repo.resigned(from: _fmt(v.dateFrom), to: _fmt(v.dateTo), deptId: v.deptId));
       case 'attendance_summary':
-        _export(key, s, () => _repo.attendanceSummary(year: v.year, month: v.month, deptId: v.deptId));
+        _export(key, s, () => _repo.attendanceSummary(from: _fmt(v.dateFrom), to: _fmt(v.dateTo), deptId: v.deptId));
       case 'work_locations':
         _export(key, s, () => _repo.workLocations(from: _fmt(v.dateFrom), to: _fmt(v.dateTo), deptId: v.deptId));
       case 'overtime_summary':
-        _export(key, s, () => _repo.overtimeSummary(year: v.year, month: v.month, deptId: v.deptId));
+        _export(key, s, () => _repo.overtimeSummary(from: _fmt(v.dateFrom), to: _fmt(v.dateTo), deptId: v.deptId));
       case 'payroll_summary':
         _export(key, s, () => _repo.payrollSummary(year: v.year, month: v.month, deptId: v.deptId));
       case 'yearly_overview':
@@ -209,9 +209,9 @@ class _ReportScreenState extends State<ReportScreen> {
                   icon: Icons.fingerprint_outlined,
                   reports: [
                     item('attendance_summary', s.reportAttendanceSummary, s.reportAttendanceSummaryDesc,
-                        Icons.calendar_month_outlined, [_FT.year, _FT.month, _FT.department]),
+                        Icons.calendar_month_outlined, [_FT.dateRange, _FT.department]),
                     item('overtime_summary', s.reportOvertimeSummary, s.reportOvertimeSummaryDesc,
-                        Icons.access_time_outlined, [_FT.year, _FT.month, _FT.department]),
+                        Icons.access_time_outlined, [_FT.dateRange, _FT.department]),
                     if (_canViewWorkLocations)
                       item('work_locations', s.reportWorkLocations, s.reportWorkLocationsDesc,
                           Icons.place_outlined, [_FT.dateRange, _FT.department]),

@@ -2636,7 +2636,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportAttendanceSummaryDesc =>
-      'Present, absent, late counts per employee per month';
+      'Present, absent, late counts per employee over a date range';
 
   @override
   String get reportLateCheckin => 'Late Check-in Report';
@@ -2649,7 +2649,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportOvertimeSummaryDesc =>
-      'Total OT hours per employee per month';
+      'Total OT hours per employee over a date range';
 
   @override
   String get reportPayrollSummary => 'Payroll Cost Summary';
@@ -9476,4 +9476,221 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpEmpty => 'No MCP keys yet';
+
+  @override
+  String get navGroupData => 'Data';
+
+  @override
+  String get ctTitle => 'Data tables';
+
+  @override
+  String get ctAdd => 'Add table';
+
+  @override
+  String get ctEmpty => 'No tables yet';
+
+  @override
+  String ctColumnsCount(int n) {
+    return '$n columns';
+  }
+
+  @override
+  String get ctShowInMenu => 'Show in menu';
+
+  @override
+  String ctDeleteConfirm(String name) {
+    return 'Delete table \"$name\"? Its rows will no longer be accessible.';
+  }
+
+  @override
+  String get ctDialogAdd => 'Add table';
+
+  @override
+  String get ctDialogEdit => 'Edit table';
+
+  @override
+  String get ctName => 'Table name';
+
+  @override
+  String get ctCode => 'Table code';
+
+  @override
+  String ctColumnsTitle(int n) {
+    return 'Columns · $n';
+  }
+
+  @override
+  String get ctAddColumn => 'Add column';
+
+  @override
+  String get ctColName => 'Column name';
+
+  @override
+  String get ctColType => 'Type';
+
+  @override
+  String get ctRequired => 'Required';
+
+  @override
+  String get ctOptions => 'Options (one per line)';
+
+  @override
+  String get ctDecimals => 'Decimals';
+
+  @override
+  String get ctMoveUp => 'Move up';
+
+  @override
+  String get ctMoveDown => 'Move down';
+
+  @override
+  String get ctTypeText => 'Text';
+
+  @override
+  String get ctTypeTextarea => 'Long text';
+
+  @override
+  String get ctTypeNumber => 'Number';
+
+  @override
+  String get ctTypeMoney => 'Money';
+
+  @override
+  String get ctTypeDate => 'Date';
+
+  @override
+  String get ctTypeTime => 'Time';
+
+  @override
+  String get ctTypeBool => 'Yes / no';
+
+  @override
+  String get ctTypeSelect => 'Choice';
+
+  @override
+  String get ctTypeEmployee => 'Employee';
+
+  @override
+  String get ctTypeDepartment => 'Department';
+
+  @override
+  String get ctSelfEntry => 'Employees enter their own rows';
+
+  @override
+  String get ctSelfNone => 'No';
+
+  @override
+  String get ctSelfView => 'View own rows only';
+
+  @override
+  String get ctSelfEnter => 'View and enter own rows';
+
+  @override
+  String get ctViewRoles =>
+      'Roles allowed in (empty = any role with permission)';
+
+  @override
+  String get ctEditRoles =>
+      'Roles allowed to edit rows (empty = any role with permission)';
+
+  @override
+  String get ctAddLabel => 'Add button label';
+
+  @override
+  String get ctFilter => 'Filters';
+
+  @override
+  String get ctMoreActions => 'More actions';
+
+  @override
+  String get ctYes => 'Yes';
+
+  @override
+  String get ctNo => 'No';
+
+  @override
+  String get ctChoiceSearchHint => 'Type to search';
+
+  @override
+  String get ctAddRow => 'Add row';
+
+  @override
+  String ctEditRowTitle(String name) {
+    return 'Edit row · $name';
+  }
+
+  @override
+  String get ctNoRows => 'No rows yet';
+
+  @override
+  String get ctDateFrom => 'From date';
+
+  @override
+  String get ctDateTo => 'To date';
+
+  @override
+  String get ctEmployeeField => 'Employee';
+
+  @override
+  String get ctAllEmployees => 'All employees';
+
+  @override
+  String get ctSearchHint => 'Type to search';
+
+  @override
+  String get ctEmployeeSearchHint => 'Type employee name or code';
+
+  @override
+  String get ctNoMatch => 'No results';
+
+  @override
+  String ctLoadMore(int shown, int total) {
+    return 'Load more · showing $shown / $total';
+  }
+
+  @override
+  String get ctDeleteRowConfirm => 'Delete this row?';
+
+  @override
+  String ctRowsShown(int from, int to, int total) {
+    return '$from–$to / $total';
+  }
+
+  @override
+  String get featureCustomTable =>
+      'Custom data tables (companies build their own tables, columns, enter and view data)';
+
+  @override
+  String get permModuleCustomTable => 'Data tables';
+
+  @override
+  String get permUiCustomTableView => 'View data tables';
+
+  @override
+  String get permDescCustomTableView =>
+      'View custom table data (by department scope)';
+
+  @override
+  String get permUiCustomTableEdit => 'Edit data tables';
+
+  @override
+  String get permDescCustomTableEdit =>
+      'Add, edit and delete rows of custom tables';
+
+  @override
+  String get permUiCustomTableSelf => 'Enter my own data';
+
+  @override
+  String get permDescCustomTableSelf =>
+      'Enter / view your own rows in tables that allow it';
+
+  @override
+  String get permUiCustomTableManage => 'Manage data tables';
+
+  @override
+  String get permDescCustomTableManage =>
+      'Create and edit custom tables (columns, menu, per-table access)';
+
+  @override
+  String get ctClear => 'Clear';
 }

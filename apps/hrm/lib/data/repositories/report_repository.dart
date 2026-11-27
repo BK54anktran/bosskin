@@ -52,11 +52,11 @@ class ReportRepository {
       _get('/reports/resigned', {'from': from, 'to': to, 'deptId': deptId});
 
   Future<({Uint8List bytes, String filename})> attendanceSummary({
-    required int year,
-    required int month,
+    required String from,
+    required String to,
     int? deptId,
   }) =>
-      _get('/reports/attendance-summary', {'year': year, 'month': month, 'deptId': deptId});
+      _get('/reports/attendance-summary', {'from': from, 'to': to, 'deptId': deptId});
 
   /// V35: phân ca theo địa điểm làm việc trong khoảng ngày.
   Future<({Uint8List bytes, String filename})> workLocations({
@@ -68,11 +68,11 @@ class ReportRepository {
       _get('/reports/work-locations', {'from': from, 'to': to, 'deptId': deptId, 'locationId': locationId});
 
   Future<({Uint8List bytes, String filename})> overtimeSummary({
-    required int year,
-    required int month,
+    required String from,
+    required String to,
     int? deptId,
   }) =>
-      _get('/reports/overtime-summary', {'year': year, 'month': month, 'deptId': deptId});
+      _get('/reports/overtime-summary', {'from': from, 'to': to, 'deptId': deptId});
 
   Future<({Uint8List bytes, String filename})> payrollSummary({
     required int year,

@@ -28,7 +28,7 @@ Open **Reports**. Each report has an **Export to Excel** button; choose the peri
 |---|---|
 | HR | Headcount statistics, new hires, resigned employees, insured employees, dependents |
 | Year | Annual overview report |
-| Attendance | Attendance summary, overtime summary, shifts by location (when the company turns on Work locations) |
+| Attendance | Attendance summary, overtime summary (pick a date range, up to 92 days), shifts by location (when the company turns on Work locations) |
 | Payroll | Payroll cost summary (including employer insurance contributions) |
 
 ![Report list](img:reports)
