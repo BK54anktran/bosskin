@@ -325,4 +325,26 @@ class McpKeyTest extends IntegrationTest {
         assertThat(att.isApproved()).isTrue();
         assertThat(att.getApprovedBy()).isNull();
     }
+
+    @Test
+    @DisplayName("System admin đăng nhập thay (toàn quyền) cũng duyệt được công: cột người duyệt để trống, không lỗi lưu")
+    void sysAdminImpersonationCanApproveAttendance() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 11, 2);
+        c.assign(e, "HC", day);
+        String empToken = c.tokenOf(e);
+        clock.set(day.atTime(8, 0));
+        assertThat(api.post(empToken, "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
+        clock.set(day.atTime(17, 0));
+        assertThat(api.post(empToken, "/api/v1/attendances/self/check-out", Map.of()).status()).isEqualTo(200);
+        clock.set(day.plusDays(1).atTime(9, 0));
+
+        String full = api.post(sys(), "/admin/companies/" + c.id + "/impersonate", null).expectOk().text("accessToken");
+        var res = api.post(full, "/api/v1/attendances/approve-bulk", Map.of("from", day.toString(), "to", day.toString())).expectOk();
+        assertThat(res.raw()).contains("\"failed\":0").contains("\"approved\":1");
+        var att = attendanceRepository.findByEmployeeIdAndDate(e.id(), day).get(0);
+        assertThat(att.isApproved()).isTrue();
+        assertThat(att.getApprovedBy()).isNull();
+    }
 }
