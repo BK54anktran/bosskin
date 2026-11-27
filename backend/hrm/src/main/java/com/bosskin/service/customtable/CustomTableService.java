@@ -75,7 +75,7 @@ public class CustomTableService {
      */
     static boolean holdsAny(User u, String roleIdsCsv) {
         List<Long> ids = parseIds(roleIdsCsv);
-        if (ids.isEmpty() || u instanceof SysAdminImpersonateUser) return true;
+        if (ids.isEmpty() || SysAdminImpersonateUser.bypassesRoleGates(u)) return true;
         return u.getRoles() != null && u.getRoles().stream().anyMatch(r -> ids.contains(r.getId()));
     }
 
