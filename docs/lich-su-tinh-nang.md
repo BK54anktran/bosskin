@@ -590,4 +590,5 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - Người dùng ảo của khoá MCP và system admin đăng nhập thay (`SysAdminImpersonateUser`) không có bản ghi trong `users`; ghi nó vào cột khoá ngoại người duyệt / người xử lý làm việc lưu lỗi `error.internal` (duyệt hàng loạt báo `failed` cho cả lô).
 - Nay ghi qua `SysAdminImpersonateUser.persistedOrNull(user)` → cột để trống cho các người dùng ảo này: duyệt công (`approved_by_id`), xử lý đơn chấm công, đơn nghỉ phép, đổi ca, yêu cầu sửa hồ sơ. Việc đã làm vẫn có trong nhật ký hoạt động; người thật vẫn ghi như cũ.
 - Không đổi schema. Test: `McpKeyTest.mcpKeyCanApproveAttendance`.
+- Xoá bản ghi công (`DELETE /attendances/{id}`) cũng để trống `deleted_by_id` khi người thực hiện là người dùng ảo. Còn lại: `handled_by_user_id` (xử lý ghi chú chấm công), `kpi_files.uploaded_by`, `workflow_files.uploaded_by` đang `NOT NULL` nên các thao tác đó qua khoá MCP / system admin đăng nhập thay vẫn lỗi lưu — cần migration cho phép trống.
 
