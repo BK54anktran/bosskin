@@ -398,6 +398,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     // Danh sách tính năng: nhóm đang mở + từ khoá tìm (rỗng = chỉ theo nhóm mở)
     final openFeatureGroups = <String>{};
     final featureSearchCtrl = TextEditingController();
+    final tableLimitCtrl = TextEditingController(text: '${company['customTableLimit'] ?? 20}');
 
     showInstantDialog(
       context,
@@ -527,7 +528,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               ),
                             ),
                             if (open)
-                              for (final f in shown)
+                              for (final f in shown) ...[
                                 CheckboxListTile(
                                   dense: true,
                                   contentPadding: EdgeInsets.zero,
@@ -540,6 +541,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                       : null,
                                   onChanged: (v) => setS(() => toggleCompanyFeature(features, f.code, v == true)),
                                 ),
+                                // Giới hạn số bảng nằm ngay dưới ô tick của tính năng Bảng dữ liệu tuỳ biến
+                                if (f.code == 'CUSTOM_TABLE' && features.contains('CUSTOM_TABLE'))
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 40, top: FormSpacing.field, bottom: FormSpacing.field),
+                                    child: _DialogField(
+                                      ctrl: tableLimitCtrl,
+                                      label: s.companyCustomTableLimit,
+                                      keyboardType: TextInputType.number,
+                                      validator: (v) {
+                                        final n = int.tryParse((v ?? '').trim());
+                                        return n == null || n < 0 || n > 200 ? s.companyCustomTableLimitInvalid : null;
+                                      },
+                                    ),
+                                  ),
+                              ],
                           ],
                         );
                       }),
@@ -574,6 +590,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     },
                     'features': companyFeatureCatalog.map((f) => f.code).where(features.contains).toList(),
                     'appModules': availableModules.where(appModules.contains).toList(),
+                    if (features.contains('CUSTOM_TABLE')) 'customTableLimit': int.tryParse(tableLimitCtrl.text.trim()),
                   });
                   if (ctx.mounted) Navigator.pop(ctx);
                   _loadCompanies();

@@ -8,7 +8,7 @@ summary: The company builds its own tables (columns, data types, employee / depa
 ## What a data table is
 
 A data table is a small spreadsheet of your company: you name the table and choose its columns (text, number, money, date, time, yes / no, choice, **employee**, **department**) to record things BossKin does not cover — for example business trips, technician timesheets or an equipment loan book.
-The system administrator turns the feature on for the company (*Data tables*). A company can have up to 20 tables, each with up to 30 columns and 50,000 rows.
+The system administrator turns the feature on for the company (*Data tables*). The maximum number of tables is set per company by the system administrator (default 20); each table has up to 30 columns and 50,000 rows.
 
 ## Create a table
 
