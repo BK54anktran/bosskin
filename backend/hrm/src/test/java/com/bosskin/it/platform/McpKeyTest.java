@@ -267,4 +267,36 @@ class McpKeyTest extends IntegrationTest {
         assertThat(noKey.getStatus()).isEqualTo(401);
         assertThat(noKey.getHeader("WWW-Authenticate")).isEqualTo("Bearer");
     }
+
+    @Test
+    @DisplayName("CORS: /mcp nhận Origin lạ (claude.ai) cho cả khoá trong địa chỉ lẫn khoá sai / preflight; các đường /api/v1 vẫn chặn Origin lạ")
+    void cors_mcpAcceptsAnyOrigin_apiStaysStrict() throws Exception {
+        var a = fixture.newCompany();
+        String key = api.post(sys(), "/admin/mcp-keys", Map.of("name", "CORS", "companyIds", List.of(a.id),
+            "permissions", List.of("EMPLOYEE_VIEW"))).expectOk().text("key");
+        String body = json.writeValueAsString(Map.of("jsonrpc", "2.0", "id", 0, "method", "initialize",
+            "params", Map.of("protocolVersion", "2025-06-18")));
+        String origin = "https://claude.ai";
+
+        var okRes = mvc.perform(post("/mcp/" + key).header("Origin", origin).contentType(MediaType.APPLICATION_JSON).content(body))
+            .andReturn().getResponse();
+        assertThat(okRes.getStatus()).isEqualTo(200);
+        assertThat(okRes.getHeader("Access-Control-Allow-Origin")).isEqualTo(origin);
+
+        // không khoá, có Origin: phải là 401 (không phải 403 "Invalid CORS request")
+        assertThat(mvc.perform(post("/mcp").header("Origin", origin).contentType(MediaType.APPLICATION_JSON).content(body))
+            .andReturn().getResponse().getStatus()).isEqualTo(401);
+
+        // preflight của trình duyệt
+        var pre = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/mcp")
+            .header("Origin", origin).header("Access-Control-Request-Method", "POST")
+            .header("Access-Control-Request-Headers", "authorization,content-type,mcp-protocol-version")).andReturn().getResponse();
+        assertThat(pre.getStatus()).isEqualTo(200);
+        assertThat(pre.getHeader("Access-Control-Allow-Origin")).isEqualTo(origin);
+        assertThat(pre.getHeader("Access-Control-Allow-Credentials")).isNull();
+
+        // phần còn lại của API vẫn chỉ cho origin trong whitelist
+        assertThat(mvc.perform(post("/api/v1/auth/login").header("Origin", origin).contentType(MediaType.APPLICATION_JSON)
+            .content("{}")).andReturn().getResponse().getStatus()).isEqualTo(403);
+    }
 }
