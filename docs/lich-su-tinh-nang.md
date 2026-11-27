@@ -592,3 +592,7 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - Không đổi schema. Test: `McpKeyTest.mcpKeyCanApproveAttendance`.
 - Xoá bản ghi công (`DELETE /attendances/{id}`) cũng để trống `deleted_by_id` khi người thực hiện là người dùng ảo. Còn lại: `handled_by_user_id` (xử lý ghi chú chấm công), `kpi_files.uploaded_by`, `workflow_files.uploaded_by` đang `NOT NULL` nên các thao tác đó qua khoá MCP / system admin đăng nhập thay vẫn lỗi lưu — cần migration cho phép trống.
 
+## Nhật ký: ẩn việc của system admin với người dùng công ty (27/11/2026)
+- `GET /api/v1/audit-logs` (công ty, quyền `AUDIT_VIEW`) không trả các dòng do system admin làm: `actor_type` `IMPERSONATE` / `SYSTEM_ADMIN` và hành động `MCP_CALL`, `IMPERSONATE_START` (đăng nhập thay, mọi lượt gọi qua khoá MCP, duyệt hàng loạt bằng khoá...). Người xem là system admin đăng nhập thay hoặc khoá MCP vẫn thấy đủ; trang `/admin/audit-logs` không đổi (thấy tất cả).
+- Cài đặt ở `AuditLogRepository.search(..., hideAdmin, ...)`; `AuditLogController.companyLogs` đặt `hideAdmin` theo người xem. Không đổi schema. Test: `AuditAdminVisibilityTest`.
+

@@ -10,7 +10,10 @@ import java.time.LocalDateTime;
 
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
-    /** companyId null = mọi công ty (chỉ system admin). Các bộ lọc null = bỏ qua. */
+    /**
+     * companyId null = mọi công ty (chỉ system admin). Các bộ lọc null = bỏ qua.
+     * hideAdmin = true: ẩn việc do system admin làm (đăng nhập thay, khoá MCP) — dùng khi người xem là người dùng công ty.
+     */
     @Query("""
         SELECT a FROM AuditLog a
         WHERE (:companyId IS NULL OR a.companyId = :companyId)
@@ -20,6 +23,8 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
           AND (:actor IS NULL OR a.actorEmail LIKE CONCAT('%', :actor, '%'))
           AND (:from IS NULL OR a.createdAt >= :from)
           AND (:to IS NULL OR a.createdAt < :to)
+          AND (:hideAdmin = false OR (a.actorType NOT IN (com.bosskin.audit.AuditLog.ActorType.IMPERSONATE, com.bosskin.audit.AuditLog.ActorType.SYSTEM_ADMIN)
+                                      AND a.action NOT IN ('MCP_CALL', 'IMPERSONATE_START')))
         ORDER BY a.id DESC
         """)
     Page<AuditLog> search(@Param("companyId") Long companyId,
@@ -29,5 +34,6 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
                           @Param("actor") String actor,
                           @Param("from") LocalDateTime from,
                           @Param("to") LocalDateTime to,
+                          @Param("hideAdmin") boolean hideAdmin,
                           Pageable pageable);
 }
