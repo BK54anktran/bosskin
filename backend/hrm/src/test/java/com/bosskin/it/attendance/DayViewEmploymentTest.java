@@ -1,0 +1,46 @@
+package com.bosskin.it.attendance;
+
+import com.bosskin.repository.employee.EmployeeRepository;
+import com.bosskin.support.IntegrationTest;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Bảng công theo ngày chỉ liệt kê người đang làm ở ngày đó (đã vào, chưa nghỉ). */
+class DayViewEmploymentTest extends IntegrationTest {
+
+    @Autowired EmployeeRepository employeeRepository;
+
+    private static final LocalDate LEAVE = LocalDate.of(2026, 11, 20);
+
+    private Set<Long> idsOn(String token, LocalDate day) {
+        Set<Long> ids = new HashSet<>();
+        api.get(token, "/api/v1/attendances/day-view?date=" + day).expectOk().body()
+            .forEach(r -> ids.add(r.get("employeeId").asLong()));
+        return ids;
+    }
+
+    @Test
+    @DisplayName("Người đã nghỉ không hiện ở ngày sau ngày nghỉ, vẫn hiện đến hết ngày nghỉ; người chưa vào làm không hiện ở ngày trước ngày vào")
+    void hidesEmployeesOutsideEmployment() {
+        var c = fixture.standardCompany();
+        var left = employeeRepository.findById(c.emp(6).id()).orElseThrow();
+        left.setJoinDate(LocalDate.of(2026, 11, 13));
+        left.setLeaveDate(LEAVE);
+        employeeRepository.save(left);
+        long id = left.getId();
+
+        assertThat(idsOn(c.adminToken, LEAVE.minusDays(1))).contains(id);
+        assertThat(idsOn(c.adminToken, LEAVE)).contains(id);
+        assertThat(idsOn(c.adminToken, LEAVE.plusDays(1))).doesNotContain(id);
+        assertThat(idsOn(c.adminToken, LocalDate.of(2026, 11, 12))).doesNotContain(id);
+        // người khác không bị ảnh hưởng
+        assertThat(idsOn(c.adminToken, LEAVE.plusDays(1))).contains(c.emp(5).id());
+    }
+}
