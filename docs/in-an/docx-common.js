@@ -162,9 +162,25 @@ function itemsTable() {
   });
 }
 
+/** Bảng báo giá: rows = [[tên, số NV, đơn giá, số tháng, thành tiền], …] (chuỗi đã định dạng) */
+function quoteTable(rows) {
+  const cell = (t, i) => td([run(t)], itemCols[i], [AlignmentType.CENTER, AlignmentType.LEFT, AlignmentType.CENTER, AlignmentType.RIGHT, AlignmentType.CENTER, AlignmentType.RIGHT][i]);
+  return new Table({
+    width: { size: W, type: WidthType.DXA }, columnWidths: itemCols, layout: TableLayoutType.FIXED, borders: itemBorders,
+    rows: [
+      new TableRow({
+        tableHeader: true,
+        children: [th('STT', itemCols[0]), th('Chức năng', itemCols[1], AlignmentType.LEFT), th('Số nhân viên', itemCols[2]),
+          th('Đơn giá (đ / NV / tháng)', itemCols[3]), th('Số tháng', itemCols[4]), th('Thành tiền (đ)', itemCols[5])],
+      }),
+      ...rows.map((r, i) => new TableRow({ height: { value: 400, rule: 'atLeast' }, children: [String(i + 1), ...r].map(cell) })),
+    ],
+  });
+}
+
 // ── Tổng tiền ────────────────────────────────────────────────────────────────
 const totalsCols = [3300, 2100];
-const totRow = (label, strong = false) =>   // label: chuỗi hoặc mảng run / ô tích
+const totRow = (label, strong = false, value = '') =>   // label: chuỗi hoặc mảng run / ô tích
   new TableRow({
     children: [
       new TableCell({
@@ -175,19 +191,20 @@ const totRow = (label, strong = false) =>   // label: chuỗi hoặc mảng run 
       new TableCell({
         width: { size: totalsCols[1], type: WidthType.DXA }, margins: { top: 50, bottom: 50, left: 40, right: 80 },
         shading: strong ? { type: ShadingType.CLEAR, fill: SOFT, color: 'auto' } : undefined,
-        children: [para([run('')])],
+        children: [para([run(value || '', { bold: strong })], { alignment: AlignmentType.RIGHT })],
       }),
     ],
   });
 const totalsBorders = { top: line(), bottom: line(), left: line(), right: line(), insideHorizontal: line(BorderStyle.SINGLE, 'E2E8F0'), insideVertical: line(BorderStyle.SINGLE, 'E2E8F0') };
 /** Khối "Cách tính" bên trái + bảng cộng / giảm / thuế / tổng bên phải */
-function sumBlock(noteText) {
+function sumBlock(noteText, amounts = null) {
   const totals = new Table({
     width: { size: 5400, type: WidthType.DXA }, columnWidths: totalsCols, layout: TableLayoutType.FIXED, borders: totalsBorders,
     rows: [
-      totRow('Cộng tiền dịch vụ'), totRow('Giảm giá / khuyến mại'),
-      totRow([run('Thuế GTGT: '), cb(), run(' KCT   '), cb(), run(' 8%   '), cb(), run(' 10%')]),
-      totRow('TỔNG THANH TOÁN', true),
+      totRow('Cộng tiền dịch vụ', false, amounts && amounts[0]), totRow('Giảm giá / khuyến mại'),
+      amounts ? totRow('Thuế GTGT 10%', false, amounts[1])
+        : totRow([run('Thuế GTGT: '), cb(), run(' KCT   '), cb(), run(' 8%   '), cb(), run(' 10%')]),
+      totRow(amounts ? 'TỔNG CỘNG' : 'TỔNG THANH TOÁN', true, amounts && amounts[2]),
     ],
   });
   return new Table({
@@ -198,7 +215,7 @@ function sumBlock(noteText) {
           width: { size: 5000, type: WidthType.DXA }, borders: cellNoBorder, margins: { top: 40, bottom: 0, left: 0, right: 200 },
           children: [
             para([run('Cách tính: ', { bold: true, size: 16, color: '334155' }), run(noteText, { size: 16, color: MUTED })]),
-            optionsRow('', ['Đơn giá đã gồm VAT', 'Đơn giá chưa gồm VAT']),
+            ...(amounts ? [] : [optionsRow('', ['Đơn giá đã gồm VAT', 'Đơn giá chưa gồm VAT'])]),
           ],
         }),
         new TableCell({
@@ -276,5 +293,5 @@ async function save(children, outName, title) {
 }
 
 module.exports = {
-  W, MUTED, run, para, gap, cb, heading, fieldRow, optionsRow, headerBlock, itemsTable, sumBlock, signTable, dashedBox, footerPara, save,
+  W, MUTED, run, para, gap, cb, heading, fieldRow, optionsRow, headerBlock, itemsTable, quoteTable, sumBlock, signTable, dashedBox, footerPara, save,
 };

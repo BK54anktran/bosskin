@@ -11,7 +11,7 @@ import markdown
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
-ALL_DOCS = ['poster-a3', 'poster-bang-gia-a3', 'to-gioi-thieu-a4', 'phieu-dang-ky-a4', 'phieu-thu-a4', 'de-nghi-thanh-toan-a4', 'kich-ban-ban-hang']
+ALL_DOCS = ['poster-a3', 'poster-bang-gia-a3', 'to-gioi-thieu-a4', 'phieu-dang-ky-a4', 'phieu-thu-a4', 'de-nghi-thanh-toan-a4', 'phieu-bao-gia-a4', 'kich-ban-ban-hang']
 # python build.py [tên …] — chỉ dựng các tài liệu nêu tên (không đụng file khác); không tên = dựng tất cả
 DOCS = [n for n in sys.argv[1:] if n in ALL_DOCS] or ALL_DOCS
 (HERE / 'pdf').mkdir(exist_ok=True)
