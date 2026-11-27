@@ -158,7 +158,23 @@ public final class CompanyFeatures {
 
     /** Tính năng cổng Excel của module sở hữu loại dữ liệu này (null = module không có cổng, hoặc loại chưa khai báo). */
     public static String excelGateOf(String type) {
-        return ExcelTypesHolder.GATES.get(type);
+        String g = ExcelTypesHolder.GATES.get(type);
+        if (g != null || type == null) return g;
+        for (java.util.Map.Entry<String, String> e : ExcelTypesHolder.PREFIX_GATES.entrySet()) {
+            if (type.startsWith(e.getKey())) return e.getValue();
+        }
+        return null;
+    }
+
+    /** Quy tắc của một loại Excel: khai báo đúng mã, hoặc loại động khớp tiền tố ({@link FeatureModule#excelTypePrefixRules()}). */
+    public static FeatureModule.ExcelType excelRuleOf(String type) {
+        if (type == null) return null;
+        FeatureModule.ExcelType t = ExcelTypesHolder.ALL.get(type);
+        if (t != null) return t;
+        for (FeatureModule.ExcelType p : ExcelTypesHolder.PREFIXES) {
+            if (type.startsWith(p.type())) return p;
+        }
+        return null;
     }
 
     private static final class ExcelTypesHolder {
@@ -167,8 +183,13 @@ public final class CompanyFeatures {
         static final java.util.Map<String, String> GATES;
         /** Mã các module có ít nhất một loại dữ liệu Excel. */
         static final Set<String> OWNERS;
+        /** Quy tắc cho loại động theo tiền tố mã, và cổng Excel của module khai báo chúng. */
+        static final List<FeatureModule.ExcelType> PREFIXES;
+        static final java.util.Map<String, String> PREFIX_GATES;
 
         static {
+            List<FeatureModule.ExcelType> prefixes = new java.util.ArrayList<>();
+            java.util.Map<String, String> prefixGates = new java.util.HashMap<>();
             java.util.Map<String, FeatureModule.ExcelType> all = new java.util.LinkedHashMap<>();
             java.util.Map<String, String> gates = new java.util.HashMap<>();
             Set<String> owners = new HashSet<>();
@@ -181,6 +202,15 @@ public final class CompanyFeatures {
                     if (gate != null) gates.put(t.type(), gate);
                 }
             }
+            for (FeatureModule m : FeatureModules.all()) {
+                for (FeatureModule.ExcelType t : m.excelTypePrefixRules()) {
+                    prefixes.add(t);
+                    owners.add(m.id());
+                    if (m.excelGateFeature() != null) prefixGates.put(t.type(), m.excelGateFeature());
+                }
+            }
+            PREFIXES = java.util.Collections.unmodifiableList(prefixes);
+            PREFIX_GATES = java.util.Collections.unmodifiableMap(prefixGates);
             ALL = java.util.Collections.unmodifiableMap(all);
             GATES = java.util.Collections.unmodifiableMap(gates);
             OWNERS = java.util.Collections.unmodifiableSet(owners);

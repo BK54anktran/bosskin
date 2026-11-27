@@ -1,5 +1,6 @@
 package com.bosskin.service.excel;
 
+import com.bosskin.entity.account.User;
 import com.bosskin.entity.excel.ExcelHistory;
 import com.bosskin.entity.excel.ExcelHistory.HistoryType;
 import com.bosskin.repository.company.DepartmentRepository;
@@ -32,6 +33,7 @@ import java.util.stream.Collectors;
 public class UniversalExcelService {
 
     private final List<ExcelEntityDescriptor<?>> descriptors;
+    private final org.springframework.beans.factory.ObjectProvider<DynamicExcelTypes> dynamicTypes;
     private final ExcelI18n excelI18n;
     private final DepartmentRepository deptRepo;
     private final ExcelHistoryRepository historyRepo;
@@ -49,7 +51,7 @@ public class UniversalExcelService {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        List<ExcelEntityDescriptor<?>> targets = filterDescriptors(types).stream()
+        List<ExcelEntityDescriptor<?>> targets = filterDescriptors(companyId, types).stream()
             .filter(d -> allowedTypes.contains(d.type()))
             .toList();
         try (XSSFWorkbook wb = new XSSFWorkbook()) {
@@ -82,12 +84,12 @@ public class UniversalExcelService {
     }
 
     /** File mẫu Excel chung: sheet các module nhập được (chỉ tiêu đề, cột Lệnh) + sheet hướng dẫn. */
-    public ResponseEntity<byte[]> template(java.util.Locale locale, List<String> types, Set<String> allowedTypes) {
+    public ResponseEntity<byte[]> template(Long companyId, java.util.Locale locale, List<String> types, Set<String> allowedTypes) {
         if (types != null && types.stream().anyMatch(t -> !allowedTypes.contains(t))) {
             throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        List<ExcelTemplate.SheetSpec> specs = filterDescriptors(types).stream()
+        List<ExcelTemplate.SheetSpec> specs = filterDescriptors(companyId, types).stream()
             .filter(d -> allowedTypes.contains(d.type()) && d.importable())
             .map(d -> new ExcelTemplate.SheetSpec(excelI18n.resolve(d.sheetKey(), locale),
                 ExcelTemplate.importable(columnsOf(d)), true))
@@ -225,7 +227,7 @@ public class UniversalExcelService {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public ExportTable exportTable(String type, Long companyId, Long userId, Map<String, String> filters,
                                    java.util.Locale locale, boolean withRows, boolean includeMoney, int maxRows) {
-        ExcelEntityDescriptor<Object> desc = (ExcelEntityDescriptor<Object>) descriptors.stream()
+        ExcelEntityDescriptor<Object> desc = (ExcelEntityDescriptor<Object>) all(companyId).stream()
             .filter(d -> d.type().equals(type)).findFirst().orElseThrow();
         List<ExcelColumn<Object>> cols = selectColumns(desc, null, false);
         List<TableColumn> meta = new ArrayList<>();
@@ -263,7 +265,7 @@ public class UniversalExcelService {
 
     public List<ExcelEntityDescriptor.PickItem> searchForPick(
             Long companyId, Long userId, String module, String q, Set<String> allowedTypes) {
-        return descriptors.stream()
+        return all(companyId).stream()
             .filter(d -> d.type().equals(module) && allowedTypes.contains(d.type()))
             .findFirst()
             .map(d -> d.searchForPick(companyId, userId, q))
@@ -284,7 +286,7 @@ public class UniversalExcelService {
             .collect(Collectors.toList());
 
         Map<String, ExportMeta> result = new LinkedHashMap<>();
-        for (ExcelEntityDescriptor<?> desc : descriptors) {
+        for (ExcelEntityDescriptor<?> desc : all(companyId)) {
             if (!allowedTypes.contains(desc.type())) continue;
             // Hidden columns không hiện trong dialog chọn cột
             List<ColumnMeta> cols = desc.columns().stream()
@@ -298,7 +300,7 @@ public class UniversalExcelService {
                     col.isRequired()
                 )).collect(Collectors.toList());
             List<FilterDefinition> filters = desc.filterDefinitions(companyId);
-            result.put(desc.type(), new ExportMeta(cols, filters, departments));
+            result.put(desc.type(), new ExportMeta(cols, filters, departments, excelI18n.resolve(desc.sheetKey(), locale)));
         }
         return result;
     }
@@ -306,8 +308,9 @@ public class UniversalExcelService {
     public record ColumnMeta(String key, String label, String group,
                               boolean defaultVisible, boolean importable, boolean required) {}
     public record DeptItem(Long id, String name, String code, Long parentId, int level) {}
+    /** {@code label}: tên hiển thị của loại (tên sheet; với loại động là tên do công ty đặt, vd. tên bảng dữ liệu). */
     public record ExportMeta(List<ColumnMeta> columns, List<FilterDefinition> filters,
-                              List<DeptItem> departments) {}
+                              List<DeptItem> departments, String label) {}
 
     // ─── QUICK SETUP: dòng nhập tại chỗ → file Excel trong bộ nhớ ────────────
 
@@ -404,7 +407,7 @@ public class UniversalExcelService {
             // Công thức trong file có thể dùng biến Global mà sheet Biến số của CÙNG file sẽ tạo
             com.bosskin.util.ImportContext.setPending(pending);
 
-            for (ExcelEntityDescriptor<?> desc : descriptors) {
+            for (ExcelEntityDescriptor<?> desc : all(companyId)) {
                 if (!desc.importable()) continue;
                 String sheetName = findSheet(wb, desc.sheetKey());
                 if (sheetName == null) continue;
@@ -523,7 +526,7 @@ public class UniversalExcelService {
 
             // Kiểm quyền TẤT CẢ sheet trước khi ghi bất kỳ sheet nào (không áp một phần rồi mới trả 403)
             Map<ExcelEntityDescriptor<?>, String> toImport = new LinkedHashMap<>();
-            for (ExcelEntityDescriptor<?> desc : descriptors) {
+            for (ExcelEntityDescriptor<?> desc : all(companyId)) {
                 if (!desc.importable()) continue;
                 String sheetName = findSheet(sourceWb, desc.sheetKey());
                 if (sheetName == null) continue;
@@ -823,11 +826,38 @@ public class UniversalExcelService {
         }
     }
 
-    private List<ExcelEntityDescriptor<?>> filterDescriptors(List<String> types) {
-        if (types == null || types.isEmpty()) return descriptors;
-        return descriptors.stream()
+    /** Descriptor tĩnh + loại động của công ty (nối sau, theo thứ tự bean). */
+    private List<ExcelEntityDescriptor<?>> all(Long companyId) {
+        if (companyId == null) return descriptors;
+        List<ExcelEntityDescriptor<?>> out = new ArrayList<>(descriptors);
+        dynamicTypes.orderedStream().forEach(d -> out.addAll(d.descriptors(companyId)));
+        return out;
+    }
+
+    private List<ExcelEntityDescriptor<?>> filterDescriptors(Long companyId, List<String> types) {
+        List<ExcelEntityDescriptor<?>> all = all(companyId);
+        if (types == null || types.isEmpty()) return all;
+        return all.stream()
             .filter(d -> types.contains(d.type()))
             .collect(Collectors.toList());
+    }
+
+    /** Loại dữ liệu người này xuất được: loại tĩnh + loại động của công ty (đủ quyền chung và quyền theo đối tượng). */
+    public Set<String> exportableTypes(User user) { return typesFor(user, true); }
+
+    /** Loại dữ liệu người này nhập được (xem {@link #exportableTypes}). */
+    public Set<String> importableTypes(User user) { return typesFor(user, false); }
+
+    private Set<String> typesFor(User user, boolean export) {
+        Set<String> out = new HashSet<>(export ? ExcelModulePermissions.exportableTypes(user) : ExcelModulePermissions.importableTypes(user));
+        if (user.getCompanyId() == null) return out;
+        dynamicTypes.orderedStream().forEach(dyn -> {
+            for (ExcelEntityDescriptor<?> d : dyn.descriptors(user.getCompanyId())) {
+                boolean ok = export ? ExcelModulePermissions.canExport(user, d.type()) : (d.importable() && ExcelModulePermissions.canImport(user, d.type()));
+                if (ok && dyn.accessible(user, d.type())) out.add(d.type());
+            }
+        });
+        return out;
     }
 
     private void addCommandDropdown(XSSFWorkbook wb, Sheet sheet, int rowCount) {

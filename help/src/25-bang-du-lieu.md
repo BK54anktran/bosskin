@@ -33,9 +33,11 @@ Mở bảng từ menu **Dữ liệu**.
 
 Bấm dấu ba chấm ở góc phải trên:
 
-- **Xuất Excel**: các dòng bạn được xem, có cột **ID** và cột tên tham khảo cho nhân viên / phòng ban.
+Bảng dữ liệu dùng chung màn **Import / Export** của hệ thống (mỗi bảng là một loại dữ liệu trong nhóm **Bảng dữ liệu**), nên có lịch sử xuất / nhập như các loại khác.
+
+- **Xuất Excel**: các dòng bạn được xem; có cột **Lệnh**, cột **ID** và cột tên tham khảo cho nhân viên / phòng ban. Sheet mang tên bảng.
 - **Tải file mẫu**: file trống đúng các cột của bảng + sheet Hướng dẫn.
-- **Nhập Excel**: chọn file, xem trước (thêm mới / sửa / không đổi / dòng lỗi) rồi xác nhận. **ID để trống = thêm dòng mới; có ID = sửa dòng đó.** Nhân viên / phòng ban ghi bằng **mã**. Có dòng lỗi thì cả file không được nhập — sửa rồi nhập lại. Tối đa 5.000 dòng mỗi lần.
+- **Nhập Excel**: chọn file, xem trước (thêm mới / sửa / dòng lỗi) rồi xác nhận. Cột **Lệnh**: `MERGE` (ID trống = thêm dòng mới, có ID = sửa dòng đó), `CREATE` (thêm, không kèm ID), `UPDATE` (sửa, cần ID), `DELETE` (xoá dòng). Để trống Lệnh thì dòng bị bỏ qua. Nhân viên / phòng ban ghi bằng **mã**. Dòng lỗi được báo riêng, các dòng đúng vẫn được nhập. Nhập Excel cần quyền *Nhập bảng dữ liệu* (người chỉ có quyền tự nhập không nhập Excel được).
 
 ## Quyền
 

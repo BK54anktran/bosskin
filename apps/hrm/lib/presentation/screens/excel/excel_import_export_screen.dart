@@ -235,7 +235,11 @@ class _ExcelImportExportScreenState extends State<ExcelImportExportScreen> {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     // Chỉ hiện loại dữ liệu mà máy chủ cho dùng (đủ quyền và tính năng / công tắc của công ty đang bật)
-    final allTypes = _buildTypes(s).where((t) => _meta.containsKey(t.key)).toList();
+    final allTypes = [
+      ..._buildTypes(s).where((t) => _meta.containsKey(t.key)),
+      // Loại động theo công ty (mỗi bảng dữ liệu tuỳ biến một loại), tên lấy từ máy chủ
+      for (final k in _meta.keys.where(ExcelTypeLabels.isDynamic)) _TypeEntry(k, _meta[k]!.label ?? k, Icons.table_chart_outlined),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(s.excelScreenTitle),
@@ -408,11 +412,11 @@ class _TypeEntry {
   const _TypeEntry(this.key, this.label, this.icon);
 
   /// Nhóm hiển thị của loại dữ liệu (không có trong bảng thì vào nhóm "Nhân sự & hệ thống").
-  String get group => _typeGroup[key] ?? 'CORE';
+  String get group => ExcelTypeLabels.isDynamic(key) ? 'DATA' : (_typeGroup[key] ?? 'CORE');
 }
 
 /// Nhóm hiển thị theo thứ tự; khoá nhóm khớp nhóm tính năng ở hộp "Sửa công ty" (riêng CORE và KPIFLOW dành cho Excel).
-const List<String> _groupOrder = ['CORE', 'ATTENDANCE', 'SHIFT', 'LEAVE', 'PAYROLL', 'CONTRACT', 'KPIFLOW'];
+const List<String> _groupOrder = ['CORE', 'ATTENDANCE', 'SHIFT', 'LEAVE', 'PAYROLL', 'CONTRACT', 'KPIFLOW', 'DATA'];
 
 /// Loại dữ liệu → nhóm, theo thứ tự hiển thị trong nhóm.
 const Map<String, String> _typeGroup = {
@@ -439,6 +443,7 @@ String _groupLabel(AppLocalizations s, String g) => switch (g) {
       'PAYROLL' => s.featureGroupPayroll,
       'CONTRACT' => s.featureGroupContract,
       'KPIFLOW' => s.excelGroupKpiFlow,
+      'DATA' => s.ctTitle,
       _ => g,
     };
 

@@ -1,5 +1,4 @@
 import 'package:bosskin_core/data/services/api_service.dart';
-import 'package:dio/dio.dart';
 
 import '../models/custom_table.dart';
 
@@ -72,24 +71,5 @@ class CustomTableRepository {
           'size': size,
           if (ids != null && ids.isNotEmpty) 'ids': ids.join(','),
         },
-      );
-
-  Future<Response<List<int>>> exportExcel(String code) => _api.dio.get<List<int>>(
-        '/custom-tables/$code/export',
-        options: Options(responseType: ResponseType.bytes),
-      );
-
-  Future<List<dynamic>> previewImport(String code, List<int> bytes, String filename) async {
-    final r = await _api.dio.post('/custom-tables/$code/preview-import',
-        data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: filename)}));
-    return r.data as List<dynamic>;
-  }
-
-  Future<void> importExcel(String code, List<int> bytes, String filename) => _api.dio.post('/custom-tables/$code/import',
-      data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: filename)}));
-
-  Future<Response<List<int>>> templateExcel(String code) => _api.dio.get<List<int>>(
-        '/custom-tables/$code/template',
-        options: Options(responseType: ResponseType.bytes),
       );
 }

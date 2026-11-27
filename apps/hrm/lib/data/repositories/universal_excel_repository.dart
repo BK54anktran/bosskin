@@ -92,15 +92,25 @@ class ExcelDeptItem {
       );
 }
 
+/// Tên hiển thị của các loại dữ liệu ĐỘNG (vd. `custom_table:CONG_KT` → tên bảng); loại tĩnh có tên trong l10n.
+class ExcelTypeLabels {
+  static final Map<String, String> _labels = {};
+  static void set(String type, String label) => _labels[type] = label;
+  static String of(String type) => _labels[type] ?? type;
+  static bool isDynamic(String type) => type.startsWith('custom_table:');
+}
+
 class ExportMeta {
   final List<ExcelColumnMeta> columns;
   final List<ExcelFilterDef> filters;
   final List<ExcelDeptItem> departments;
+  final String? label;
 
   const ExportMeta({
     required this.columns,
     required this.filters,
     this.departments = const [],
+    this.label,
   });
 
   factory ExportMeta.fromJson(Map<String, dynamic> j) => ExportMeta(
@@ -113,6 +123,7 @@ class ExportMeta {
         departments: (j['departments'] as List<dynamic>? ?? [])
             .map((e) => ExcelDeptItem.fromJson(e as Map<String, dynamic>))
             .toList(),
+        label: j['label'] as String?,
       );
 }
 
@@ -240,8 +251,25 @@ class UniversalExcelRepository {
   /// Lấy metadata cột + filter definitions cho từng module.
   Future<Map<String, ExportMeta>> getMeta() async {
     final res = await _api.dio.get<Map<String, dynamic>>('/excel/meta');
-    return (res.data ?? {}).map((key, value) =>
+    final meta = (res.data ?? {}).map((key, value) =>
         MapEntry(key, ExportMeta.fromJson(value as Map<String, dynamic>)));
+    for (final e in meta.entries) {
+      if (ExcelTypeLabels.isDynamic(e.key) && e.value.label != null) ExcelTypeLabels.set(e.key, e.value.label!);
+    }
+    return meta;
+  }
+
+  /// File mẫu nhập của một số loại dữ liệu.
+  Future<({Uint8List bytes, String filename})> template(List<String> types) async {
+    final res = await _api.dio.get<List<int>>(
+      '/excel/template',
+      queryParameters: {'types': types},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final disposition = res.headers.value('content-disposition') ?? '';
+    final match = RegExp(r"filename\*?=(?:UTF-8'')?([^;]+)").firstMatch(disposition);
+    final filename = Uri.decodeComponent(match?.group(1)?.trim().replaceAll('"', '') ?? 'template.xlsx');
+    return (bytes: Uint8List.fromList(res.data ?? const <int>[]), filename: filename);
   }
 
   /// Export ra 1 file Excel với cột và filter tuỳ chọn.

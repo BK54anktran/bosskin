@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-68 controller, 522 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+68 controller, 518 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -40,7 +40,7 @@
 | [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [ContractController](#contractcontroller) | `/api/v1/contracts` | 17 |
-| [CustomTableController](#customtablecontroller) | `/api/v1/custom-tables` | 16 |
+| [CustomTableController](#customtablecontroller) | `/api/v1/custom-tables` | 12 |
 | [DashboardController](#dashboardcontroller) | `/api/v1/dashboard` | 5 |
 | [DocumentController](#documentcontroller) | `/` | 18 |
 | [DependentController](#dependentcontroller) | `/api/v1/dependents` | 5 |
@@ -565,10 +565,6 @@
 | POST | `/api/v1/custom-tables/{code}/records/bulk` | — | `bulk` |
 | PUT | `/api/v1/custom-tables/{code}/records/{id}` | — | `updateRecord` |
 | DELETE | `/api/v1/custom-tables/{code}/records/{id}` | — | `deleteRecord` |
-| GET | `/api/v1/custom-tables/{code}/export` | — | `export` |
-| GET | `/api/v1/custom-tables/{code}/template` | — | `template` |
-| POST | `/api/v1/custom-tables/{code}/preview-import` | — | `previewImport` |
-| POST | `/api/v1/custom-tables/{code}/import` | — | `importExcel` |
 
 ## DashboardController
 

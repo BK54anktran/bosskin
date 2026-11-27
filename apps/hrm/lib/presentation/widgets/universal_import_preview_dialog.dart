@@ -211,7 +211,7 @@ class _SheetSection extends StatelessWidget {
     'company_setting'  => s.excelModuleCompanySetting,
     'leave_accrual_rule' => s.excelModuleLeaveAccrual,
     'document_type'    => s.excelModuleDocumentType,
-    _            => type,
+    _            => ExcelTypeLabels.of(type),
   };
 
   @override

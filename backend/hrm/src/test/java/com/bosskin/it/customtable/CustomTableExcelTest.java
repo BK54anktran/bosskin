@@ -5,6 +5,11 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.databind.JsonNode;
 
 import java.io.ByteArrayInputStream;
@@ -18,6 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Xuất / nhập Excel của bảng dữ liệu tuỳ biến: xuất đủ cột, nhập lại nguyên file = không đổi, thêm / sửa, dòng lỗi chặn cả file. */
 class CustomTableExcelTest extends IntegrationTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
 
     private static Map<String, Object> col(String label, String type, boolean required, List<String> options, Integer decimals) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -52,20 +60,26 @@ class CustomTableExcelTest extends IntegrationTest {
         return Map.of("values", v);
     }
 
-    private static Workbook open(byte[] xlsx) throws IOException { return new XSSFWorkbook(new ByteArrayInputStream(xlsx)); }
+    private static final String TYPE = "custom_table:CONG_KT";
 
-    private static byte[] save(Workbook wb) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        wb.write(out);
-        wb.close();
-        return out.toByteArray();
+    private byte[] export(String token, String lang) throws Exception {
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + token).header("Accept-Language", lang)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("types", List.of(TYPE)))))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+        return r.getContentAsByteArray();
     }
 
-    private static void setText(Row row, int col, String v) { row.createCell(col).setCellValue(v); }
+    private static List<JsonNode> diffs(JsonNode body) {
+        List<JsonNode> out = new java.util.ArrayList<>();
+        body.properties().forEach(e -> e.getValue().forEach(out::add));
+        return out;
+    }
 
     @Test
-    @DisplayName("Xuất đủ cột + cột tên tham khảo; nhập lại nguyên file = không đổi; thêm + sửa; dòng lỗi chặn cả file; không nhập một phần")
-    void export_roundTrip_edit_errors() throws IOException {
+    @DisplayName("Excel chung: loại custom_table:<mã> xuất đủ cột, nhập lại nguyên file = không đổi, thêm + sửa, dòng lỗi không ghi, có trong lịch sử")
+    void universalExcel_export_roundTrip_edit_errors() throws Exception {
         var c = fixture.standardCompany();
         String t = c.adminToken;
         api.post(t, "/api/v1/custom-tables", table()).expectOk();
@@ -74,88 +88,82 @@ class CustomTableExcelTest extends IntegrationTest {
         api.post(t, u + "/records", rec(e1, "2026-11-02", 12.5, "Bảo hành", true, "Quận 1")).expectOk();
         api.post(t, u + "/records", rec(e2, "2026-11-03", 7, "Lắp đặt", false, "")).expectOk();
 
-        byte[] file = api.download(t, u + "/export", "vi");
-        try (Workbook wb = open(file)) {
-            Sheet sh = wb.getSheetAt(0);
-            Row h = sh.getRow(0);
-            assertThat(h.getCell(0).getStringCellValue()).isEqualTo("ID");
-            assertThat(h.getCell(1).getStringCellValue()).isEqualTo("Nhân viên");
-            assertThat(h.getCell(2).getStringCellValue()).isEqualTo("Nhân viên (tên)");
-            assertThat(h.getLastCellNum()).as("ID + 6 cột + 1 cột tên").isEqualTo((short) 8);
+        // loại động hiện trong meta của công ty này, không hiện ở công ty khác
+        assertThat(api.get(t, "/api/v1/excel/meta").expectOk().body().has(TYPE)).isTrue();
+        assertThat(api.get(fixture.standardCompany().adminToken, "/api/v1/excel/meta").expectOk().body().has(TYPE)).isFalse();
+
+        byte[] file = export(t, "vi");
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(file))) {
+            Sheet sh = wb.getSheet("Công kỹ thuật");
+            assertThat(sh).as("tên sheet = tên bảng").isNotNull();
+            List<String> heads = new java.util.ArrayList<>();
+            sh.getRow(0).forEach(cell -> heads.add(cell.getStringCellValue()));
+            assertThat(heads).contains("ID", "Nhân viên", "Nhân viên (tên)", "Ngày làm", "Đi xe (km)", "Loại", "Đạt", "Ghi chú");
             assertThat(sh.getLastRowNum()).isEqualTo(2);
-            Row first = sh.getRow(1); // mới nhất trước: 03/11
-            assertThat(first.getCell(1).getStringCellValue()).isEqualTo(c.emp(4).code());
-            assertThat(first.getCell(6).getStringCellValue()).isEqualTo("Không");
         }
 
-        // nhập lại nguyên file vừa xuất: không đổi ở cả xem trước lẫn nhập thật
-        JsonNode same = api.upload(t, u + "/preview-import", "cong.xlsx", file).expectOk().body();
-        assertThat(same).hasSize(2);
-        same.forEach(d -> {
-            assertThat(d.path("action").asString()).isEqualTo("NO_CHANGE");
-            assertThat(d.path("warnings")).isEmpty();
-        });
-        JsonNode done = api.upload(t, u + "/import", "cong.xlsx", file).expectOk().body();
-        assertThat(done.path("NO_CHANGE").asInt()).isEqualTo(2);
-        assertThat(done.path("CREATE").asInt()).isZero();
+        // nhập lại nguyên file vừa xuất: không có dòng đổi ở cả xem trước lẫn nhập thật
+        JsonNode same = api.upload(t, "/api/v1/excel/preview-import", "cong.xlsx", file).expectOk().body();
+        assertThat(diffs(same)).as("nhập lại nguyên file").isEmpty();
+        assertThat(api.upload(t, "/api/v1/excel/import", "cong.xlsx", file).status()).isEqualTo(200);
+        assertThat(api.get(t, u + "/records").expectOk().body().path("total").asLong()).isEqualTo(2);
 
-        // sửa km dòng 1, thêm dòng mới (ID trống)
+        // sửa km của dòng 02/11 + thêm dòng mới (lệnh CREATE, ID trống) + một dòng lỗi (lựa chọn lạ)
         byte[] edited;
-        try (Workbook wb = open(file)) {
-            Sheet sh = wb.getSheetAt(0);
-            sh.getRow(2).getCell(4).setCellValue(99.0);   // dòng 02/11: km
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(file))) {
+            Sheet sh = wb.getSheet("Công kỹ thuật");
+            Map<String, Integer> col = new java.util.HashMap<>();
+            sh.getRow(0).forEach(cell -> col.put(cell.getStringCellValue(), cell.getColumnIndex()));
+            Row old = null;
+            for (Row r : sh) if (r.getRowNum() > 0 && "Quận 1".equals(r.getCell(col.get("Ghi chú")).getStringCellValue())) old = r;
+            old.getCell(col.get("Đi xe (km)")).setCellValue(99.0);
             Row add = sh.createRow(3);
-            setText(add, 1, c.emp(5).code());
-            setText(add, 3, "15/11/2026");
-            add.createCell(4).setCellValue(3.0);
-            setText(add, 5, "Lắp đặt");
-            setText(add, 6, "Có");
-            edited = save(wb);
+            add.createCell(0).setCellValue("CREATE");
+            add.createCell(col.get("Nhân viên")).setCellValue(c.emp(5).code());
+            add.createCell(col.get("Ngày làm")).setCellValue("15/11/2026");
+            add.createCell(col.get("Loại")).setCellValue("Lắp đặt");
+            Row bad = sh.createRow(4);
+            bad.createCell(0).setCellValue("CREATE");
+            bad.createCell(col.get("Nhân viên")).setCellValue(c.emp(6).code());
+            bad.createCell(col.get("Ngày làm")).setCellValue("16/11/2026");
+            bad.createCell(col.get("Loại")).setCellValue("Không có trong danh sách");
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            wb.write(out);
+            edited = out.toByteArray();
         }
-        JsonNode prev = api.upload(t, u + "/preview-import", "cong.xlsx", edited).expectOk().body();
-        assertThat(prev.toString()).contains("\"UPDATE\"").contains("\"CREATE\"");
+        JsonNode prev = api.upload(t, "/api/v1/excel/preview-import", "cong.xlsx", edited).expectOk().body();
+        String s = prev.toString();
+        assertThat(s).contains("12.5 → 99").contains("CREATE").contains("error.customtable.invalid_option|Loại");
         assertThat(api.get(t, u + "/records").expectOk().body().path("total").asLong()).as("xem trước không ghi").isEqualTo(2);
-        api.upload(t, u + "/import", "cong.xlsx", edited).expectOk();
+
+        assertThat(api.upload(t, "/api/v1/excel/import", "cong.xlsx", edited).status()).isEqualTo(200);
         JsonNode all = api.get(t, u + "/records").expectOk().body();
-        assertThat(all.path("total").asLong()).isEqualTo(3);
+        assertThat(all.path("total").asLong()).as("dòng hợp lệ được ghi, dòng lỗi thì không").isEqualTo(3);
         assertThat(all.toString()).contains("99");
 
-        // một dòng lỗi (lựa chọn lạ) → xem trước báo lỗi dòng đó; nhập thật bị chặn, không ghi dòng hợp lệ
-        byte[] bad;
-        try (Workbook wb = open(edited)) {
-            Sheet sh = wb.getSheetAt(0);
-            Row a = sh.createRow(4);
-            setText(a, 1, c.emp(6).code()); setText(a, 3, "16/11/2026"); setText(a, 5, "Lắp đặt");
-            Row b = sh.createRow(5);
-            setText(b, 1, c.emp(6).code()); setText(b, 3, "17/11/2026"); setText(b, 5, "Không có trong danh sách");
-            bad = save(wb);
-        }
-        JsonNode pv = api.upload(t, u + "/preview-import", "cong.xlsx", bad).expectOk().body();
-        long withWarn = 0;
-        for (JsonNode d : pv) if (d.path("warnings").size() > 0) withWarn++;
-        assertThat(withWarn).isEqualTo(1);
-        assertThat(pv.toString()).contains("error.customtable.invalid_option|Loại");
-        assertThat(api.upload(t, u + "/import", "cong.xlsx", bad).status()).isEqualTo(400);
-        assertThat(api.get(t, u + "/records").expectOk().body().path("total").asLong()).as("không nhập một phần").isEqualTo(3);
+        // lịch sử Excel ghi loại này
+        assertThat(api.get(t, "/api/v1/excel/history").expectOk().body().toString()).contains(TYPE);
 
-        // file mẫu: sheet dữ liệu chỉ có tiêu đề + sheet hướng dẫn
-        try (Workbook wb = open(api.download(t, u + "/template", "vi"))) {
-            assertThat(wb.getNumberOfSheets()).isEqualTo(2);
-            assertThat(wb.getSheetAt(0).getLastRowNum()).isZero();
-            assertThat(wb.getSheetAt(0).getRow(0).getLastCellNum()).isEqualTo((short) 7);
+        // file mẫu có sheet của bảng
+        var tpl = mvc.perform(MockMvcRequestBuilders.get("/api/v1/excel/template").param("types", TYPE)
+                .header("Authorization", "Bearer " + t).header("Accept-Language", "vi")).andReturn().getResponse();
+        assertThat(tpl.getStatus()).isEqualTo(200);
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(tpl.getContentAsByteArray()))) {
+            assertThat(wb.getSheet("Công kỹ thuật")).isNotNull();
         }
     }
 
     @Test
-    @DisplayName("Không đủ quyền: người không được nhập dòng bị 403 ở nhập / mẫu; file sai định dạng 400")
-    void permissions_and_bad_file() throws IOException {
+    @DisplayName("Quyền: không có CUSTOM_TABLE_VIEW / không được vào bảng thì không xuất / nhập được loại này")
+    void universalExcel_permissions() throws Exception {
         var c = fixture.standardCompany();
         api.post(c.adminToken, "/api/v1/custom-tables", table()).expectOk();
-        String u = "/api/v1/custom-tables/CONG_KT";
         String low = c.tokenOf(c.emp(3));
-        assertThat(api.get(low, u + "/template").status()).isIn(403, 404);
-        assertThat(api.upload(low, u + "/import", "a.xlsx", new byte[]{1, 2, 3}).status()).isIn(403, 404);
-        assertThat(api.upload(c.adminToken, u + "/preview-import", "a.xlsx", new byte[]{1, 2, 3}).status()).isEqualTo(400);
+        assertThat(api.get(low, "/api/v1/excel/meta").status()).isIn(200, 403);
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + low).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("types", List.of(TYPE))))).andReturn().getResponse();
+        assertThat(r.getStatus()).isIn(403, 404);
     }
 
     @Test
