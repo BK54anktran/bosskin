@@ -104,7 +104,7 @@ public class CustomRecordService {
         int sz = Math.max(1, Math.min(size, 200));
         int pg = Math.max(0, page);
 
-        StringBuilder where = new StringBuilder(" from CustomTableRecord r left join Employee e on e.id = r.employeeId where r.tableId = :tid and r.companyId = :cid");
+        StringBuilder where = new StringBuilder(" from CustomTableRecord r left join Employee e on e.id = r.employeeId left join e.department ed where r.tableId = :tid and r.companyId = :cid");
         Map<String, Object> params = new HashMap<>();
         params.put("tid", t.getId());
         params.put("cid", user.getCompanyId());
@@ -117,7 +117,7 @@ public class CustomRecordService {
             if (!scope.isEmpty()) {
                 Set<Long> depts = scope.stream().filter(id -> id != null && id > 0).collect(Collectors.toSet());
                 where.append(" and (r.employeeId = :self");
-                if (!depts.isEmpty()) where.append(" or e.department.id in :depts or (r.employeeId is null and r.departmentId in :depts)");
+                if (!depts.isEmpty()) where.append(" or ed.id in :depts or (r.employeeId is null and r.departmentId in :depts)");
                 where.append(")");
                 params.put("self", self);
                 if (!depts.isEmpty()) params.put("depts", depts);
@@ -131,7 +131,7 @@ public class CustomRecordService {
         }
         if (departmentIds != null) {
             if (departmentIds.isEmpty()) where.append(" and 1 = 0");
-            else { where.append(" and (r.departmentId in :dids or e.department.id in :dids)"); params.put("dids", departmentIds); }
+            else { where.append(" and (r.departmentId in :dids or ed.id in :dids)"); params.put("dids", departmentIds); }
         }
         int fi = 0;
         for (Map.Entry<String, String> f : (colFilters == null ? Map.<String, String>of() : colFilters).entrySet()) {
@@ -152,7 +152,7 @@ public class CustomRecordService {
                 }
                 case "DEPARTMENT" -> {
                     long id = asLong(v, c.getLabel(), "error.customtable.invalid_department|");
-                    if (firstDept) { where.append(" and (r.departmentId = :" + p + " or e.department.id = :" + p + ")"); params.put(p, id); }
+                    if (firstDept) { where.append(" and (r.departmentId = :" + p + " or ed.id = :" + p + ")"); params.put(p, id); }
                     else { where.append(" and " + json + " = :" + p); params.put(p, String.valueOf(id)); }
                 }
                 case "SELECT", "BOOL" -> { where.append(" and " + json + " = :" + p); params.put(p, v); }
@@ -180,7 +180,8 @@ public class CustomRecordService {
         Set<Long> deptIds = rows.stream().map(CustomTableRecord::getDepartmentId).filter(Objects::nonNull).collect(Collectors.toSet());
         Map<Long, Department> depts = deptIds.isEmpty() ? Map.of() : departmentRepo.findAllById(deptIds).stream().collect(Collectors.toMap(Department::getId, d -> d));
         Set<Long> editScope = scopeOf(user);
-        List<CustomTableDTO.RecordResponse> items = rows.stream().map(r -> toResponse(user, t, owner, editScope, r, emps.get(r.getEmployeeId()), depts.get(r.getDepartmentId()))).toList();
+        List<CustomTableDTO.RecordResponse> items = rows.stream().map(r -> toResponse(user, t, owner, editScope, r,
+            r.getEmployeeId() == null ? null : emps.get(r.getEmployeeId()), r.getDepartmentId() == null ? null : depts.get(r.getDepartmentId()))).toList();
         return CustomTableDTO.RecordPage.builder().items(items).total(total).page(pg).size(sz).build();
     }
 
