@@ -43,4 +43,22 @@ class DayViewEmploymentTest extends IntegrationTest {
         // người khác không bị ảnh hưởng
         assertThat(idsOn(c.adminToken, LEAVE.plusDays(1))).contains(c.emp(5).id());
     }
+
+    @Test
+    @DisplayName("Báo cáo tổng hợp công tháng: người đã nghỉ trước đầu tháng không có dòng; người nghỉ giữa tháng vẫn có")
+    void attendanceSummaryHidesLongGone() throws Exception {
+        var c = fixture.standardCompany();
+        var gone = employeeRepository.findById(c.emp(6).id()).orElseThrow();
+        gone.setLeaveDate(LocalDate.of(2026, 10, 20));
+        var midMonth = employeeRepository.findById(c.emp(7).id()).orElseThrow();
+        midMonth.setLeaveDate(LocalDate.of(2026, 11, 10));
+        employeeRepository.saveAll(java.util.List.of(gone, midMonth));
+
+        byte[] xlsx = api.download(c.adminToken, "/api/v1/reports/attendance-summary?year=2026&month=11", "vi");
+        StringBuilder all = new StringBuilder();
+        try (var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(xlsx))) {
+            wb.getSheetAt(0).forEach(row -> row.forEach(cell -> all.append(cell.toString()).append('|')));
+        }
+        assertThat(all.toString()).doesNotContain(c.emp(6).code()).contains(c.emp(7).code()).contains(c.emp(5).code());
+    }
 }
