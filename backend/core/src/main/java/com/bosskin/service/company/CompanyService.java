@@ -230,6 +230,15 @@ public class CompanyService {
                     .detail(com.bosskin.audit.AuditService.map("turnedOn", turnedOn, "turnedOff", turnedOff)).save();
             }
         }
+        if (req.getCustomTableLimit() != null) {
+            int limit = req.getCustomTableLimit();
+            if (limit < 0 || limit > 200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.company.custom_table_limit_invalid");
+            if (limit != company.getCustomTableLimit()) {
+                audit.log("COMPANY_CUSTOM_TABLE_LIMIT").company(id).entity("COMPANY", id)
+                    .summary(company.getCode() + ": " + company.getCustomTableLimit() + " → " + limit).save();
+                company.setCustomTableLimit(limit);
+            }
+        }
         if (req.getFeatures() != null || req.getModules() != null) {
             java.util.Set<String> before = company.ownDisabledFeatureSet();
             java.util.Set<String> disabled = req.getFeatures() != null
@@ -291,6 +300,7 @@ public class CompanyService {
             .phone(c.getPhone()).email(c.getEmail())
             .active(c.isActive()).plan(c.getPlan()).trialExpiresAt(c.getTrialExpiresAt()).activeUntil(c.getActiveUntil())
             .requireAdmin2fa(c.isRequireAdmin2fa())
+            .customTableLimit(c.getCustomTableLimit())
             .extras(responseExtras(c.getId()))
             // Màn system admin hiện và lưu công tắc từng tính năng (không tính module) để bật lại module thì tính năng giữ nguyên
             .modules(com.bosskin.core.CompanyFeatures.modulesOf(c.ownDisabledFeatureSet()))

@@ -23,6 +23,8 @@ public class CompanyResponse {
     private java.time.LocalDate activeUntil;
     /** Bước C: bắt buộc 2FA với quản trị công ty. */
     private boolean requireAdmin2fa;
+    /** V117: số bảng dữ liệu tuỳ biến tối đa của công ty. */
+    private int customTableLimit;
     /** Trường bổ sung do module trả (vd. nhân sự: selfAttendanceEnabled) — đưa ra JSON phẳng. */
     @com.fasterxml.jackson.annotation.JsonIgnore
     private java.util.Map<String, Object> extras;

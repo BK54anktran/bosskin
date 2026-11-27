@@ -17729,6 +17729,18 @@ abstract class AppLocalizations {
   /// **'Gõ để tìm'**
   String get ctChoiceSearchHint;
 
+  /// No description provided for @companyCustomTableLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số bảng dữ liệu tối đa'**
+  String get companyCustomTableLimit;
+
+  /// No description provided for @companyCustomTableLimitInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số từ 0 đến 200'**
+  String get companyCustomTableLimitInvalid;
+
   /// No description provided for @ctAddRow.
   ///
   /// In vi, this message translates to:

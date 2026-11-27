@@ -9612,6 +9612,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ctChoiceSearchHint => 'Type to search';
 
   @override
+  String get companyCustomTableLimit => 'Maximum data tables';
+
+  @override
+  String get companyCustomTableLimitInvalid => 'Enter a number from 0 to 200';
+
+  @override
   String get ctAddRow => 'Add row';
 
   @override

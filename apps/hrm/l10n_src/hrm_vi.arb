@@ -4587,6 +4587,8 @@
   "ctYes": "Có",
   "ctNo": "Không",
   "ctChoiceSearchHint": "Gõ để tìm",
+  "companyCustomTableLimit": "Số bảng dữ liệu tối đa",
+  "companyCustomTableLimitInvalid": "Nhập số từ 0 đến 200",
   "ctAddRow": "Thêm dòng",
   "ctEditRowTitle": "Sửa dòng · {name}",
   "@ctEditRowTitle": {

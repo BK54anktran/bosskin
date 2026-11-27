@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CustomTableService {
 
+    /** Mặc định khi không tra được công ty; giới hạn thật theo công ty ở {@code companies.custom_table_limit}. */
     static final int MAX_TABLES = 20;
     static final int MAX_COLUMNS = 30;
     static final int MAX_COLUMNS_TOTAL = 60;
@@ -40,6 +41,7 @@ public class CustomTableService {
     private static final Pattern CODE = Pattern.compile("^[A-Z][A-Z0-9_]{0,19}$");
 
     private final CustomTableRepository tables;
+    private final com.bosskin.repository.company.CompanyRepository companyRepo;
     private final CustomTableColumnRepository columns;
     private final CustomTableRecordRepository records;
     private final RoleRepository roles;
@@ -172,7 +174,8 @@ public class CustomTableService {
         if (body == null) throw bad("error.customtable.name_invalid");
         String code = body.getCode() == null ? "" : body.getCode().trim().toUpperCase(Locale.ROOT);
         if (!CODE.matcher(code).matches()) throw bad("error.customtable.code_invalid");
-        if (tables.countByCompanyId(companyId) >= MAX_TABLES) throw bad("error.customtable.limit_tables");
+        int limit = companyRepo.findById(companyId).map(c -> c.getCustomTableLimit()).orElse(MAX_TABLES);
+        if (tables.countByCompanyId(companyId) >= limit) throw bad("error.customtable.limit_tables|" + limit);
         if (tables.findByCompanyIdAndCode(companyId, code).isPresent()) throw bad("error.customtable.code_duplicate");
         CustomTable t = CustomTable.builder().companyId(companyId).code(code).build();
         applyHeader(user, t, body);
