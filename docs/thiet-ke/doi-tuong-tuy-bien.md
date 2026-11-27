@@ -34,7 +34,7 @@ custom_tables         id, company_id, code UNIQUE(company,code), name, icon, lin
                       has_date, show_in_menu, menu_order, view_roles JSON?, edit_roles JSON?, active, deleted_at, timestamps
 custom_table_columns  id, table_id, col_key (không đổi), label, type, required, options JSON, decimals,
                       show_in_list, sort_order, archived
-custom_table_records  id, company_id, table_id, employee_id?, department_id?, record_date?, data JSON,
+custom_table_records  id, company_id, table_id, employee_id?, department_id?, record_date?, data JSON, search_text,
                       created_by, updated_by, deleted_at (xoá mềm), timestamps
 ```
 - Chỉ khoá ngoại tới bảng lõi / nhân sự đã có (`companies`, `employees`, `departments`); `company_id` có mặt ở cả ba bảng nên `CompanyPurgeService` tự dọn.
@@ -61,6 +61,7 @@ Mã quyền **cố định** (danh mục quyền và `quyen.md` tự sinh đòi 
 | GET | `/menu` | các bảng người dùng được thấy, `show_in_menu`, thứ tự | VIEW / SELF |
 | GET | `/{code}/records` | lọc `from, to, employeeId, departmentId, keyword`, phân trang, kèm **tổng các cột số** của bộ lọc | VIEW / SELF |
 | POST / PUT / DELETE | `/{code}/records[/{id}]` | thêm, sửa, xoá mềm dòng | EDIT / SELF |
+| GET | `/options/employees` | **chọn nhân viên có phân trang + tìm kiếm**: `keyword`, `page`, `size` (mặc định 20, tối đa 50), hoặc `ids=` để lấy nhãn của giá trị đã chọn; trả `{items:[{id, code, name, department}], total}` | VIEW / EDIT / SELF |
 
 Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages.dart`). Nhật ký `CUSTOM_TABLE_*`, `CUSTOM_RECORD_*`. Thao tác ghi dòng đi qua `PeriodLockService` nếu bảng có ngày và công ty đã khoá kỳ (theo quyết định ở mục 8).
 
@@ -69,6 +70,8 @@ Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages
 - **Cài đặt:** mục menu "Bảng dữ liệu" (nhóm Hệ thống, cạnh "Mẫu đơn & quy trình"): danh sách bảng + hộp tạo / sửa bảng (tên, mã, biểu tượng, liên kết nhân viên / phòng ban / ngày, hiện ở menu, danh sách cột có thêm / xoá / đổi thứ tự bằng nút lên-xuống, kiểu, bắt buộc, lựa chọn).
 - **Menu động:** nhóm "Dữ liệu" gồm mỗi bảng `show_in_menu` mà người dùng được thấy, route `/tables/:code`. Menu hiện dựng tĩnh (`nav_menu.dart`), nên thêm một dịch vụ nạp `GET /custom-tables/menu` sau đăng nhập (mẫu `CompanyFeatureService`) và nối nhóm này vào `navGroups`; `nav_access.dart` cho phép route `/tables/*` theo kết quả API.
 - **Màn bảng:** danh sách phân trang (cột theo thứ tự), lọc khoảng ngày / nhân viên / phòng ban / từ khoá, **dòng tổng** cho cột số, nút Thêm (form dựng từ cột), sửa / xoá từng dòng; điện thoại: danh sách thẻ + form một cột.
+- **Ô chọn nhân viên (chủ dự án chốt 27/11/2026: giữ cách chọn theo phạm vi quyền như Quy trình, nhưng có phân trang + tìm kiếm):** danh sách lấy từ `GET /custom-tables/options/employees`, **tìm phía server** (không dấu, theo tên / mã nhân viên, gõ xong chờ 300 ms mới gọi), mỗi lần 20 người, cuộn tới cuối thì tải thêm. Phạm vi người được chọn giữ như `WorkflowSourceService.employees`: nhân viên đang làm thuộc phạm vi phòng ban của `EMPLOYEE_VIEW`, cộng bản thân và cấp dưới trực tiếp. Giá trị đã chọn hiển thị nhãn bằng `ids=` (không phụ thuộc trang đang mở). Dùng cho cả ô "liên kết nhân viên" của dòng, bộ lọc và cột kiểu `Nhân viên`.
+- **Danh sách dòng:** phân trang bằng `PaginationBar` (50 dòng / trang, tối đa 200) + ô tìm kiếm `SearchTextField` + lọc ngày / nhân viên / phòng ban dùng chung một lượt gọi. Tìm kiếm từ khoá chạy trên cột `search_text` của bảng dòng (một cột thường, KHÔNG phải cột sinh theo công ty: ghép giá trị các cột chữ, không dấu, ≤ 2 KB, cập nhật mỗi lần ghi dòng) để không phải quét JSON.
 - Dùng lại widget có sẵn (`AppDropdown`, `SearchTextField`, `PaginationBar`, `EmptyState`, `FormColumn`, `SpacedCard`, `PermissionGuard`); chuỗi giao diện chung qua l10n vi + en; **tên bảng / cột do công ty nhập, không dịch**.
 
 ## 7. Giới hạn và kiểm soát
@@ -93,3 +96,23 @@ Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages
 ## 10. Kế hoạch kiểm thử
 
 Tích hợp (`it/customtable/`): tạo bảng / cột, kiểm dữ liệu từng kiểu, liên kết BẮT BUỘC / TUỲ CHỌN, phạm vi phòng ban, `SELF` chỉ thấy / sửa dòng của mình, bảng tắt tính năng 403, xoá bảng có dòng chỉ ẩn, không đổi kiểu cột khi có dữ liệu, giới hạn số bảng / cột / dòng, công ty A không thấy bảng công ty B (IDOR), dọn dữ liệu khi xoá công ty. Giao diện: ảnh desktop 1280×800 + điện thoại 390×844 (quy tắc 7).
+
+## 11. Đánh giá của advisor (Opus, 27/11/2026) — **chưa duyệt, chờ chủ dự án chốt**
+
+Phán quyết: nên làm theo hướng này (một bảng dòng dùng chung + JSON + mã quyền cố định + đặt trong `hrm`) nhưng sửa các điểm sau trước khi code. Hai điểm đã được kiểm lại bằng code thật (đánh dấu ✔).
+
+| # | Mức | Vấn đề | Đề xuất |
+|---|---|---|---|
+| 1 | Chặn | "Cột sinh từ JSON, 3 cột / bảng" không làm được: bảng dòng chung mọi công ty, thêm cột sinh = chạy DDL lúc ứng dụng chạy | Bỏ cột sinh; cộng dồn bằng `SUM(JSON_EXTRACT)` trên chỉ mục `(table_id, employee_id, record_date)`; nếu cần nhanh hơn thì bảng phụ `(record_id, col_key, num_value)` cho cột số |
+| 2 ✔ | Chặn (FE) | Route `/tables/:code` mặc định mở cho mọi người: `canAccessRoute` trả `true` khi route không có trong danh sách (`nav_access.dart` 93–94), router dùng chính hàm này (`main.dart` 156) | Thêm nhánh theo tiền tố `/tables/` (tính năng + VIEW/SELF + bảng có trong menu đã nạp); backend vẫn tự chặn |
+| 3 | Quan trọng | Danh sách vai trò của bảng không thu hẹp được phạm vi phòng ban (phạm vi cộng dồn theo hướng rộng nhất: `UserPermDeptScopeRepository`) | Ghi rõ danh sách vai trò chỉ là **cổng vào**; làm theo tiền lệ `WorkflowTemplateService.holdsAny` (V64) |
+| 4 | Quan trọng | `CUSTOM_TABLE_SELF` áp cho mọi bảng gắn nhân viên | Cờ theo bảng "nhân viên tự nhập: KHÔNG / XEM / NHẬP" |
+| 5 | Quan trọng | Phạm vi bảng gắn nhân viên nên theo nhân viên (như `PIECE`), `department_id` chụp lại chỉ để hiển thị / lọc; dòng không có nhân viên lẫn phòng ban chỉ người có phạm vi toàn công ty thấy; `GET /` lọc bỏ bảng không được dùng | Sửa mục 2.1 và 4 |
+| 6 | Quan trọng | Không đăng ký biến lương vào `SYSTEM_VARS` (tĩnh, dùng chung); công thức chỉ đọc chữ hoa nên khoá cột phải là `C1` | Theo mẫu `PieceVariableService` (`names` / `info`), cắm `FormulaValidationService`, chặn tiền tố `TBL_`; chỉ sinh biến cho cột số đánh dấu "dùng cho lương"; `memo("tbl|"+nhânViên+"|"+kỳ)` |
+| 7 | Quan trọng | `ExcelEntityDescriptor.columns()` không nhận công ty, tên sheet cố định; `ExcelModulePermissions` tĩnh | Endpoint riêng `/custom-tables/{code}/excel` (xuất / xem trước / xác nhận nhập) trong `hrm`, tái dùng `ExcelColumn` + `readRows`; xuất ở đợt 1, nhập ở đợt 1b |
+| 8 | Quan trọng | Kiểm dữ liệu dòng | Tách `cleanValues` (`WorkflowRequestService` 495–540) thành bộ kiểm dùng chung, thêm TIME (`TimeText.normalize` rồi `LocalTime.parse`, ca qua nửa đêm); nhớ đệm nguồn SELECT khi nhập hàng loạt; giới hạn 16 KB đo bằng byte UTF-8 |
+| 9 | Quan trọng | Đổi định nghĩa khi đã có dữ liệu (bỏ lựa chọn, thành bắt buộc, giảm số lẻ) làm dòng cũ không sửa được | Dòng cũ giữ nguyên giá trị nếu ô đó không bị sửa; viết lại câu "nới liên kết" ở 2.1 (đang tự mâu thuẫn) |
+| 10 | Nhỏ | Xoá mềm theo cột `deleted tinyint` + `@SQLRestriction` (đa số repo); biểu tượng chọn trong danh sách cố định (release cắt font); thêm listener menu ở `app_drawer.dart` / `app_shell.dart` + tiêu đề trang; ≤ 8 bảng trên menu; đồng bộ tính năng `CUSTOM_TABLE` ở `CompanyFeatures`, `HrmFeatureModule`, `company_feature_utils.dart`, `featureOfPermission` | Làm theo |
+| 11 ✔ | Quan trọng (có sẵn từ trước) | Số migration trùng giữa nhánh: `dev` V108 (nhật ký FCM) + V109 (khoá MCP), `warehouse-dev` V108 `warehouse_bom_own_stock` + V109 `warehouse_template_code` (và V107) | Giải quyết trước; bảng tuỳ biến chọn số cao (≥ V115; `out-of-order` đã bật) |
+
+Cắt khỏi đợt 1: kiểu SELECT có nguồn, kiểu cột DEPARTMENT, nút "tạo từ mẫu" (thay bằng seed). Kéo lên đợt 1b: cột tính đơn giản (giờ = kết thúc − bắt đầu có qua đêm; cờ sau 19h). Không gộp vào Quy trình tự tạo hay Lương theo sản phẩm; chỉ tái dùng bộ kiểm trường của Quy trình và cách đặt biến lương của `PIECE`.
