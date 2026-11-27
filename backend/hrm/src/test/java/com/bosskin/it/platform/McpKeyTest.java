@@ -23,6 +23,7 @@ class McpKeyTest extends IntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired JwtUtil jwtUtil;
+    @Autowired com.bosskin.repository.attendance.AttendanceRepository attendanceRepository;
 
     private String sys() {
         return api.post(null, "/admin/auth/login",
@@ -298,5 +299,71 @@ class McpKeyTest extends IntegrationTest {
         // phần còn lại của API vẫn chỉ cho origin trong whitelist
         assertThat(mvc.perform(post("/api/v1/auth/login").header("Origin", origin).contentType(MediaType.APPLICATION_JSON)
             .content("{}")).andReturn().getResponse().getStatus()).isEqualTo(403);
+    }
+
+    @Test
+    @DisplayName("Khoá MCP duyệt công được: người dùng ảo không có bản ghi nên cột người duyệt để trống (không lỗi lưu), việc duyệt vẫn có hiệu lực")
+    void mcpKeyCanApproveAttendance() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 11, 2);
+        c.assign(e, "HC", day);
+        String empToken = c.tokenOf(e);
+        clock.set(day.atTime(8, 0));
+        assertThat(api.post(empToken, "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
+        clock.set(day.atTime(17, 0));
+        assertThat(api.post(empToken, "/api/v1/attendances/self/check-out", Map.of()).status()).isEqualTo(200);
+        clock.set(day.plusDays(1).atTime(9, 0));
+
+        var created = api.post(sys(), "/admin/mcp-keys", Map.of("name", "Duyệt công", "companyIds", List.of(c.id),
+            "permissions", List.of("ATTENDANCE_VIEW", "ATTENDANCE_APPROVE"))).expectOk();
+        String tok = jwtUtil.generateMcpToken(created.text("ownerEmail"), c.id, Set.of("ATTENDANCE_VIEW", "ATTENDANCE_APPROVE"), created.id());
+
+        var res = api.post(tok, "/api/v1/attendances/approve-bulk", Map.of("from", day.toString(), "to", day.toString())).expectOk();
+        assertThat(res.raw()).contains("\"failed\":0").contains("\"approved\":1");
+        var att = attendanceRepository.findByEmployeeIdAndDate(e.id(), day).get(0);
+        assertThat(att.isApproved()).isTrue();
+        assertThat(att.getApprovedBy()).isNull();
+    }
+
+    @Test
+    @DisplayName("System admin đăng nhập thay (toàn quyền) cũng duyệt được công: cột người duyệt để trống, không lỗi lưu")
+    void sysAdminImpersonationCanApproveAttendance() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 11, 2);
+        c.assign(e, "HC", day);
+        String empToken = c.tokenOf(e);
+        clock.set(day.atTime(8, 0));
+        assertThat(api.post(empToken, "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
+        clock.set(day.atTime(17, 0));
+        assertThat(api.post(empToken, "/api/v1/attendances/self/check-out", Map.of()).status()).isEqualTo(200);
+        clock.set(day.plusDays(1).atTime(9, 0));
+
+        String full = api.post(sys(), "/admin/companies/" + c.id + "/impersonate", null).expectOk().text("accessToken");
+        var res = api.post(full, "/api/v1/attendances/approve-bulk", Map.of("from", day.toString(), "to", day.toString())).expectOk();
+        assertThat(res.raw()).contains("\"failed\":0").contains("\"approved\":1");
+        var att = attendanceRepository.findByEmployeeIdAndDate(e.id(), day).get(0);
+        assertThat(att.isApproved()).isTrue();
+        assertThat(att.getApprovedBy()).isNull();
+    }
+
+    @Test
+    @DisplayName("System admin đăng nhập thay xoá được bản ghi công: cột người xoá để trống, không lỗi lưu")
+    void sysAdminImpersonationCanDeleteAttendance() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 11, 2);
+        c.assign(e, "HC", day);
+        clock.set(day.atTime(8, 0));
+        assertThat(api.post(c.tokenOf(e), "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
+        clock.set(day.plusDays(1).atTime(9, 0));
+        long id = attendanceRepository.findByEmployeeIdAndDate(e.id(), day).get(0).getId();
+
+        String full = api.post(sys(), "/admin/companies/" + c.id + "/impersonate", null).expectOk().text("accessToken");
+        assertThat(api.delete(full, "/api/v1/attendances/" + id).status()).isIn(200, 204);
+        var att = attendanceRepository.findById(id).orElseThrow();
+        assertThat(att.isDeleted()).isTrue();
+        assertThat(att.getDeletedBy()).isNull();
     }
 }

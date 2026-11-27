@@ -87,14 +87,17 @@ public class AttendanceReportService {
 
         List<Attendance> records = attendanceRepo.findByCompanyAndDateRange(companyId, from, to);
 
-        List<Employee> employees = deptId != null
-            ? employeeRepo.findAllByCompanyIdFetchDepartment(companyId).stream()
-                .filter(e -> e.getDepartment() != null && e.getDepartment().getId().equals(deptId))
-                .collect(Collectors.toList())
-            : employeeRepo.findAllByCompanyIdFetchDepartment(companyId);
-
         Map<Long, List<Attendance>> byEmp = records.stream()
             .collect(Collectors.groupingBy(a -> a.getEmployee().getId()));
+
+        // Bỏ người đã nghỉ trước đầu tháng / chưa vào làm sau cuối tháng (trừ khi có công trong tháng)
+        List<Employee> employees = employeeRepo.findAllByCompanyIdFetchDepartment(companyId).stream()
+            .filter(e -> deptId == null
+                || (e.getDepartment() != null && e.getDepartment().getId().equals(deptId)))
+            .filter(e -> byEmp.containsKey(e.getId())
+                || ((e.getJoinDate() == null || !e.getJoinDate().isAfter(to))
+                    && (e.getLeaveDate() == null || !e.getLeaveDate().isBefore(from))))
+            .collect(Collectors.toList());
 
         try (XSSFWorkbook wb = new XSSFWorkbook()) {
             XSSFSheet sheet = wb.createSheet(sheetName(i18n("excel.report.sheetAttendance", locale), from, to));

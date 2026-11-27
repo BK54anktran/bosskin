@@ -190,7 +190,7 @@ public class AttendanceRequestService {
         request.setStatus(AttendanceRequest.Status.CANCELLED);
         request.setApplied(false);
         request.setAdminNote("Người dùng đã hủy yêu cầu");
-        request.setProcessedBy(user);
+        request.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(user));
         request.setProcessedAt(com.bosskin.core.CompanyZone.now());
         requestRepository.save(request);
         return toResponse(getRequestOrThrow(requestId, user.getCompany().getId()));
@@ -208,7 +208,7 @@ public class AttendanceRequestService {
         request.setStatus(AttendanceRequest.Status.APPROVED);
         request.setApplied(true);
         request.setAdminNote(body != null ? body.getAdminNote() : null);
-        request.setProcessedBy(admin);
+        request.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         request.setProcessedAt(com.bosskin.core.CompanyZone.now());
         requestRepository.save(request);
         disableOlderAppliedRequests(request);
@@ -235,7 +235,7 @@ public class AttendanceRequestService {
         request.setStatus(AttendanceRequest.Status.REJECTED);
         request.setApplied(false);
         request.setAdminNote(note);
-        request.setProcessedBy(admin);
+        request.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         request.setProcessedAt(com.bosskin.core.CompanyZone.now());
         requestRepository.save(request);
         rejectPairedRequest(request, admin, note);
@@ -548,7 +548,7 @@ public class AttendanceRequestService {
         peer.setStatus(AttendanceRequest.Status.APPROVED);
         peer.setApplied(true);
         peer.setAdminNote(adminNote);
-        peer.setProcessedBy(admin);
+        peer.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         peer.setProcessedAt(com.bosskin.core.CompanyZone.now());
         requestRepository.save(peer);
         disableOlderAppliedRequests(peer);
@@ -565,7 +565,7 @@ public class AttendanceRequestService {
         peer.setStatus(AttendanceRequest.Status.REJECTED);
         peer.setApplied(false);
         peer.setAdminNote(adminNote);
-        peer.setProcessedBy(admin);
+        peer.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         peer.setProcessedAt(com.bosskin.core.CompanyZone.now());
         requestRepository.save(peer);
     }
