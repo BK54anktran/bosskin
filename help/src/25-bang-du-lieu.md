@@ -18,6 +18,10 @@ Tính năng do quản trị hệ thống bật cho công ty (*Bảng dữ liệu
 4. *Nhân viên tự nhập*: Không / Xem và nhập dòng của mình. Vai trò được vào bảng và được nhập dòng: chọn vai trò, **để trống = mọi vai trò có quyền**.
 5. Thêm các cột: tên cột, kiểu, bắt buộc hay không. Cột **Nhân viên** / **Phòng ban** / **Ngày** *đầu tiên* quyết định dòng thuộc ai, phòng ban nào, ngày nào — dùng để lọc và để giới hạn phạm vi xem.
 
+**Nhóm tiêu đề:** mỗi cột có ô *Nhóm tiêu đề* (tuỳ chọn). Các cột **liền nhau** cùng tên nhóm hiển thị dưới một ô tiêu đề gộp, ví dụ nhóm "Thời gian" trên hai cột "Dự kiến" và "Thực tế"; cột không có nhóm thì ô tiêu đề gộp dọc qua 2 tầng. File Excel xuất ra cũng có 2 tầng gộp ô như vậy và nhập lại được. Trên điện thoại ghi "Thời gian – Dự kiến".
+
+**Mô tả cột:** mỗi cột có ô *Mô tả* (tuỳ chọn, tối đa 200 ký tự). Cột có mô tả hiện một biểu tượng ⓘ nhỏ cạnh tên: ở tiêu đề bảng đưa chuột vào, ở thẻ điện thoại và form nhập bấm vào để xem. Trong file mẫu Excel, mô tả nằm ở sheet Hướng dẫn.
+
 Bảng đã có dữ liệu thì không đổi được kiểu của cột đã có dữ liệu, và không bỏ / đổi các cột Nhân viên, Phòng ban, Ngày đầu tiên.
 
 ## Xem và nhập dòng

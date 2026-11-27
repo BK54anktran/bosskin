@@ -116,6 +116,14 @@ public class CustomTableExcelTypes implements DynamicExcelTypes {
         final Map<String, String> names = new HashMap<>();
     }
 
+    /** Tiêu đề cột trong file Excel: "nhóm – tên cột" khi cột thuộc nhóm tiêu đề (khớp tên cột hiệu lực lúc đọc file 2 tầng). */
+    static String header(CustomTableColumn c) { return headerOf(c, c.getLabel()); }
+
+    static String headerOf(CustomTableColumn c, String sub) {
+        String g = c.getGroupLabel();
+        return g == null || g.isBlank() ? sub : g.trim() + ExcelColumn.GROUP_SEP + sub;
+    }
+
     private static boolean isLink(CustomTableColumn c) { return "EMPLOYEE".equals(c.getType()) || "DEPARTMENT".equals(c.getType()); }
 
     private final class Desc implements ExcelEntityDescriptor<Row> {
@@ -145,10 +153,19 @@ public class CustomTableExcelTypes implements DynamicExcelTypes {
                 };
                 Function<Row, Object> get = r -> r.cells.get(key);
                 java.util.function.BiConsumer<Row, String> set = (r, v) -> r.cells.put(key, v == null ? "" : v);
-                cols.add(c.isRequired() ? ExcelColumn.required(c.getLabel(), ct, get, set) : ExcelColumn.of(c.getLabel(), ct, get, set));
-                if (isLink(c)) cols.add(ExcelColumn.readOnly(c.getLabel() + " (" + nameWord() + ")", r -> r.names.get(key)));
+                ExcelColumn<Row> col = c.isRequired() ? ExcelColumn.required(header(c), ct, get, set) : ExcelColumn.of(header(c), ct, get, set);
+                cols.add(grouped(col.withNote(c.getDescription()), c, c.getLabel()));
+                if (isLink(c)) {
+                    String sub = c.getLabel() + " (" + nameWord() + ")";
+                    cols.add(grouped(ExcelColumn.readOnly(headerOf(c, sub), r -> r.names.get(key)), c, sub));
+                }
             }
             return cols;
+        }
+
+        /** Cột thuộc nhóm tiêu đề thì file Excel có 2 tầng: ô nhóm gộp ngang + tiêu đề con. */
+        private ExcelColumn<Row> grouped(ExcelColumn<Row> col, CustomTableColumn c, String sub) {
+            return c.getGroupLabel() == null || c.getGroupLabel().isBlank() ? col : col.inGroup(c.getGroupLabel().trim(), sub);
         }
 
         private String nameWord() {
@@ -250,7 +267,7 @@ public class CustomTableExcelTypes implements DynamicExcelTypes {
             if (cmd == ImportCommand.UPDATE && id == null) throw bad("error.customtable.import_update_without_id");
             Map<String, Object> values = new LinkedHashMap<>();
             for (CustomTableColumn c : l.active()) {
-                if (!rw.presentColumns().contains(c.getLabel())) continue; // cột không có trong file: giữ nguyên
+                if (!rw.presentColumns().contains(header(c))) continue; // cột không có trong file: giữ nguyên
                 values.put(c.getColKey(), convertCell(c, row.cells.get(c.getColKey()), lk));
             }
             if (id == null) {

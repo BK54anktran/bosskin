@@ -17741,6 +17741,18 @@ abstract class AppLocalizations {
   /// **'Nhập số từ 0 đến 200'**
   String get companyCustomTableLimitInvalid;
 
+  /// No description provided for @ctColDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả'**
+  String get ctColDescription;
+
+  /// No description provided for @ctColGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm tiêu đề'**
+  String get ctColGroup;
+
   /// No description provided for @ctAddRow.
   ///
   /// In vi, this message translates to:

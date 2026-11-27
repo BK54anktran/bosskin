@@ -611,3 +611,14 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - Cột `companies.custom_table_limit` (INT, mặc định 20, 0–200; 0 = không tạo thêm được). System admin đặt ở trang `/admin` → Sửa công ty, ô **Số bảng dữ liệu tối đa** nằm ngay dưới ô tick "Bảng dữ liệu tuỳ biến" (chỉ hiện khi tính năng đang bật); admin công ty không sửa được. `UpdateCompanyRequest.customTableLimit`, `CompanyResponse.customTableLimit`; đổi giá trị ghi nhật ký `COMPANY_CUSTOM_TABLE_LIMIT`; ngoài 0–200 → 400 `error.company.custom_table_limit_invalid`.
 - `CustomTableService.create` chặn khi số bảng ≥ giới hạn: `error.customtable.limit_tables|<giới hạn>`. Công tắc bật / tắt tính năng đã có sẵn (`CUSTOM_TABLE` trong danh sách tính năng).
 - Test: `CustomTableTest.tableLimitPerCompany`.
+
+## Bảng dữ liệu tuỳ biến: nhóm tiêu đề (tiêu đề 2 tầng) (V118, 27/11/2026 — nhánh `dev`)
+- Cột `custom_table_columns.group_label` (VARCHAR 60, tuỳ chọn). Các cột LIỀN NHAU cùng nhóm hiển thị dưới một ô tiêu đề gộp ngang, cột không có nhóm gộp dọc qua 2 tầng (như ô gộp Excel). Hộp tạo / sửa bảng có ô "Nhóm tiêu đề" cho từng cột. Màn bảng (desktop) dùng `CtGroupedTable`; thẻ điện thoại, form nhập, bộ lọc ghi "Nhóm – Tên cột" (`CtColumn.displayLabel`).
+- Excel (khung chung): `ExcelColumn.inGroup(nhóm, con)` + tiện ích lõi `ExcelHeaderTiers` — xuất / file mẫu có 2 dòng tiêu đề (ô nhóm gộp ngang, cột lẻ và cột Lệnh gộp dọc), dữ liệu từ dòng thứ 3. Nhập: loại có nhóm tự nhận file 2 tầng khi dòng 2 có tiêu đề con khớp và ô Lệnh dòng 2 trống (tên cột hiệu lực = "Nhóm – Con"; mất vùng gộp vẫn đọc được nhờ lấy nhóm gần nhất bên trái); file 1 tầng cũ vẫn nhập được. Chỉ loại có `headerGroup` mới đổi cách đọc, các loại khác không đổi.
+- API: `groupLabel` ở `ColumnUpsert` / `ColumnResponse` (quá 60 ký tự → 400 `error.customtable.group_label_invalid`). MCP dùng được qua `call_api`.
+- Test: `CustomTableExcelTest.twoTierHeader_roundTrip`.
+
+## Bảng dữ liệu tuỳ biến: mô tả cột (V119, 27/11/2026 — nhánh `dev`)
+- Cột `custom_table_columns.description` (VARCHAR 200, tuỳ chọn). Hiện ở biểu tượng ⓘ nhỏ (`CtInfoIcon`) cạnh tên cột: tiêu đề bảng (desktop đưa chuột vào), thẻ điện thoại (bấm), bên phải ô nhập trong form thêm / sửa dòng (bấm). Cột không có mô tả thì không có ⓘ. Hộp tạo / sửa bảng có ô "Mô tả" cho từng cột.
+- Excel: mô tả hiện ở sheet Hướng dẫn của file mẫu, cột "Ghi chú" (`ExcelColumn.withNote`); sheet dữ liệu giữ nguyên nên nhập lại không đổi.
+- API: `description` ở `ColumnUpsert` / `ColumnResponse` (quá 200 ký tự → 400 `error.customtable.description_invalid`); MCP dùng được qua `call_api`. Test: `CustomTableExcelTest.twoTierHeader_roundTrip` (kiểm cả mô tả).
