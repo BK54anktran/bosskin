@@ -33,14 +33,29 @@ public class McpController {
     private final McpService service;
     private final RateLimiter rateLimiter;
 
+    /** Khoá trong header {@code Authorization: Bearer bkmcp_…} (Claude Code, mcp.json). */
     @PostMapping(consumes = MediaType.ALL_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Object> handle(HttpServletRequest request) throws java.io.IOException {
+        String auth = request.getHeader("Authorization");
+        return process(request, auth != null && auth.startsWith("Bearer ") ? auth.substring(7).trim() : null);
+    }
+
+    /**
+     * Cùng máy chủ nhưng khoá nằm trong địa chỉ ({@code /mcp/bkmcp_…}) cho trình khách không có chỗ nhập header
+     * (ô "Thêm trình kết nối" của ứng dụng Claude chỉ có OAuth hoặc không xác thực). Khoá trong địa chỉ có thể lọt vào
+     * nhật ký của máy chủ trung gian và lịch sử của trình khách: dùng một khoá riêng, quyền tối thiểu, có hạn dùng.
+     */
+    @PostMapping(value = "/{key}", consumes = MediaType.ALL_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Object> handleKeyInPath(@PathVariable("key") String key, HttpServletRequest request) throws java.io.IOException {
+        return process(request, key);
+    }
+
+    private ResponseEntity<Object> process(HttpServletRequest request, String rawKey) throws java.io.IOException {
         String ip = ClientIp.of(request);
         if (!rateLimiter.tryAcquire("mcp:" + ip, 600, 60)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
-        String auth = request.getHeader("Authorization");
-        McpApiKey key = auth != null && auth.startsWith("Bearer ") ? keys.authenticate(auth.substring(7).trim()) : null;
+        McpApiKey key = rawKey == null ? null : keys.authenticate(rawKey);
         if (key == null) {
             // Khoá sai bị đếm riêng để chặn dò khoá.
             if (!rateLimiter.tryAcquire("mcpfail:" + ip, 30, 600)) {
@@ -95,7 +110,7 @@ public class McpController {
     }
 
     /** Streamable HTTP cho phép GET mở luồng SSE; bản này chỉ trả lời theo từng yêu cầu. */
-    @GetMapping
+    @GetMapping({"", "/{key}"})
     public ResponseEntity<Void> noStream() {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).header("Allow", "POST").build();
     }

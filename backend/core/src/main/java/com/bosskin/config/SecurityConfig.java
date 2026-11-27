@@ -73,6 +73,9 @@ public class SecurityConfig {
         return http
             .securityMatcher("/mcp", "/mcp/**")
             .csrf(AbstractHttpConfigurer::disable)
+            // Khoá có thể nằm trong địa chỉ (/mcp/<khoá>): không gửi Referer đi nơi khác.
+            .headers(h -> h.referrerPolicy(r -> r.policy(
+                org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
             .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .build();
