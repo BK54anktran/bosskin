@@ -106,6 +106,17 @@ public class KpiService {
         return !roleIds.isEmpty() && user.getRoles().stream().anyMatch(r -> roleIds.contains(r.getId()));
     }
 
+    /**
+     * Giữ vai trò GHI của bộ KPI. Khác {@link #holdsAny} (đường xem): khoá MCP giới hạn KHÔNG được bỏ qua ở đây — vai trò ghi là quyền
+     * ngoài mã {@code KPI_VIEW}, nên khoá chỉ có {@code KPI_VIEW} không được tạo bản ghi; muốn ghi phải có {@code KPI_MANAGE}.
+     * Chỉ system admin đăng nhập thay không giới hạn ({@code isFullPower}) mới đi thẳng.
+     */
+    static boolean holdsAnyForWrite(User user, Collection<Long> roleIds) {
+        if (com.bosskin.security.SysAdminImpersonateUser.isFullPower(user)) return true;
+        if (user instanceof com.bosskin.security.SysAdminImpersonateUser) return false;
+        return !roleIds.isEmpty() && user.getRoles().stream().anyMatch(r -> roleIds.contains(r.getId()));
+    }
+
     private boolean inScope(User user, Employee e) {
         Set<Long> scope = deptScopeService.resolvedScopes(user.getId(), "KPI_VIEW");
         return WorkShiftService.inShiftScope(e, scope, user.getEmployeeId());
@@ -123,7 +134,7 @@ public class KpiService {
     boolean canWriteSet(User user, KpiSet s) {
         if (canManage(user)) return true;
         List<Long> w = roleIds(s.getWriteRoleIds());
-        if (!holdsAny(user, w)) return false;
+        if (!holdsAnyForWrite(user, w)) return false;
         return user.hasPermission("KPI_VIEW") || (s.isSelfEntry() && user.getEmployeeId() != null);
     }
 
@@ -138,7 +149,7 @@ public class KpiService {
     boolean canWriteEmployee(User user, KpiSet s, Employee e) {
         boolean self = user.getEmployeeId() != null && user.getEmployeeId().equals(e.getId());
         if (canManage(user)) return self || inScope(user, e);
-        if (!holdsAny(user, roleIds(s.getWriteRoleIds()))) return false;
+        if (!holdsAnyForWrite(user, roleIds(s.getWriteRoleIds()))) return false;
         if (user.hasPermission("KPI_VIEW") && inScope(user, e)) return true;
         return s.isSelfEntry() && self;
     }

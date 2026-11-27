@@ -205,6 +205,48 @@ class CustomTableExcelTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Bảng chỉ có cột Phòng ban (không có cột Nhân viên): liệt kê và lọc theo phòng ban trên màn + khi xuất không ra 0 dòng / không lỗi 500")
+    void departmentOnlyTable_listAndExportFilterByDepartment() throws Exception {
+        var c = fixture.standardCompany();
+        String t = c.adminToken;
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", "CHI_PB");
+        body.put("name", "Chỉ phòng ban");
+        body.put("icon", "table");
+        body.put("showInMenu", false);
+        body.put("selfEntry", "NONE");
+        body.put("columns", List.of(
+            col("Ngày", "DATE", true, null, null),
+            col("Bộ phận", "DEPARTMENT", true, null, null),
+            col("Ghi chú", "TEXT", false, null, null)));
+        api.post(t, "/api/v1/custom-tables", body).expectOk();
+        long kt = c.emp(3).departmentId(), sx = c.emp(6).departmentId();
+        String u = "/api/v1/custom-tables/CHI_PB";
+        for (Object[] r : new Object[][]{{kt, "a1"}, {kt, "a2"}, {sx, "b1"}}) {
+            Map<String, Object> v = new LinkedHashMap<>();
+            v.put("c1", "2026-11-27"); v.put("c2", r[0]); v.put("c3", r[1]);
+            api.post(t, u + "/records", Map.of("values", v)).expectOk();
+        }
+        String range = "from=2026-11-01&to=2026-11-30";
+        assertThat(api.get(t, u + "/records?" + range).expectOk().body().path("total").asLong()).as("không lọc").isEqualTo(3);
+        assertThat(api.get(t, u + "/records?" + range + "&departmentId=" + kt).expectOk().body().path("total").asLong()).as("lọc phòng ban Kế toán").isEqualTo(2);
+        assertThat(api.get(t, u + "/records?" + range + "&departmentId=" + sx).expectOk().body().path("total").asLong()).as("lọc phòng ban Sản xuất").isEqualTo(1);
+
+        for (var e : Map.of(String.valueOf(kt), 2, String.valueOf(sx), 1).entrySet()) {
+            var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                    .header("Authorization", "Bearer " + t).header("Accept-Language", "vi")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("types", List.of("custom_table:CHI_PB"),
+                        "filters", Map.of("custom_table:CHI_PB", Map.of("departmentIds", e.getKey()))))))
+                .andReturn().getResponse();
+            assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+            try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(r.getContentAsByteArray()))) {
+                assertThat(wb.getSheet("Chỉ phòng ban").getLastRowNum()).as("xuất theo phòng ban " + e.getKey()).isEqualTo(e.getValue());
+            }
+        }
+    }
+
+    @Test
     @DisplayName("Quyền: không có CUSTOM_TABLE_VIEW / không được vào bảng thì không xuất / nhập được loại này")
     void universalExcel_permissions() throws Exception {
         var c = fixture.standardCompany();
