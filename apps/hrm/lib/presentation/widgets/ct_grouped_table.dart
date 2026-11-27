@@ -4,8 +4,9 @@ import 'package:bosskin_core/core/theme/app_theme.dart';
 import '../../data/models/custom_table.dart';
 import 'ct_info_icon.dart';
 
-/// Bảng dữ liệu tuỳ biến có tiêu đề 2 tầng: các cột liền nhau cùng nhóm hiển thị dưới một ô tiêu đề gộp ngang,
-/// cột không thuộc nhóm gộp dọc qua cả hai tầng (như ô gộp trong Excel). Chỉ dùng khi có ít nhất một cột có nhóm.
+/// Bảng dữ liệu tuỳ biến (mọi bảng). Có cột thuộc nhóm thì tiêu đề 2 tầng: các cột liền nhau cùng nhóm hiển thị dưới một ô tiêu đề
+/// gộp ngang, cột không thuộc nhóm gộp dọc qua cả hai tầng (như ô gộp trong Excel); không có nhóm thì tiêu đề một tầng.
+/// Tiêu đề luôn đứng yên khi cuộn dọc, các dòng cuộn trong khung có chiều cao giới hạn.
 class CtGroupedTable extends StatelessWidget {
   final List<CtColumn> columns;
   final List<CtRecord> rows;
@@ -34,8 +35,9 @@ class CtGroupedTable extends StatelessWidget {
       };
 
   /// Tên cột + ⓘ (nếu có mô tả).
-  Widget _label(CtColumn c, TextStyle? style) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Flexible(child: Text(c.label, style: style, overflow: TextOverflow.ellipsis)),
+  Widget _label(CtColumn c, TextStyle? style, {required int maxLines, TextAlign align = TextAlign.start}) =>
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(child: Text(c.label, style: style, textAlign: align, maxLines: maxLines, overflow: TextOverflow.ellipsis)),
         if (c.description != null) CtInfoIcon(c.description!),
       ]);
 
@@ -53,6 +55,8 @@ class CtGroupedTable extends StatelessWidget {
       final total = base.fold<double>(0, (a, b) => a + b) + actionsW;
       final scale = box.maxWidth.isFinite && box.maxWidth > total ? (box.maxWidth - actionsW) / (total - actionsW) : 1.0;
       final w = [for (final x in base) x * scale];
+      final hasGroup = columns.any((c) => c.groupLabel != null);
+      final headTall = hasGroup ? _headH * 2 : _headH + 8;
 
       // Các đoạn tiêu đề: cột lẻ (gộp dọc) hoặc một nhóm các cột liền nhau cùng tên nhóm (gộp ngang)
       final segments = <Widget>[];
@@ -62,11 +66,11 @@ class CtGroupedTable extends StatelessWidget {
         if (g == null) {
           segments.add(Container(
             width: w[i],
-            height: _headH * 2,
+            height: headTall,
             alignment: _right(columns[i]) ? Alignment.centerRight : Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(right: border, bottom: border)),
-            child: _label(columns[i], head),
+            child: _label(columns[i], head, maxLines: hasGroup ? 4 : 2),
           ));
           i++;
           continue;
@@ -83,7 +87,8 @@ class CtGroupedTable extends StatelessWidget {
               height: _headH,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(right: border, bottom: border)),
-              child: Text(g, style: head, overflow: TextOverflow.ellipsis),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(g, style: head, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
             ),
             Row(children: [
               for (var k = i; k < j; k++)
@@ -91,8 +96,9 @@ class CtGroupedTable extends StatelessWidget {
                   width: w[k],
                   height: _headH,
                   alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(right: border, bottom: border)),
-                  child: _label(columns[k], head),
+                  child: _label(columns[k], head, maxLines: 2, align: TextAlign.center),
                 ),
             ]),
           ]),
@@ -100,7 +106,7 @@ class CtGroupedTable extends StatelessWidget {
         i = j;
       }
       if (actions != null) {
-        segments.add(Container(width: actionsW, height: _headH * 2, decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(bottom: border))));
+        segments.add(Container(width: actionsW, height: headTall, decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(bottom: border))));
       }
 
       Widget cell(int k, CtRecord r) {
@@ -116,17 +122,30 @@ class CtGroupedTable extends StatelessWidget {
         );
       }
 
+      // Tiêu đề đứng yên, các dòng cuộn dọc trong khung có chiều cao giới hạn; cuộn ngang chung một vùng nên luôn thẳng cột.
+      final tableW = w.fold<double>(0, (a, b) => a + b) + actionsW;
+      final bodyMaxH = MediaQuery.sizeOf(context).height * 0.6;
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: segments),
-          for (final r in rows)
-            Row(children: [
-              for (var k = 0; k < columns.length; k++) cell(k, r),
-              if (actions != null)
-                Container(width: actionsW, height: _rowH, alignment: Alignment.center, decoration: BoxDecoration(border: Border(bottom: border)), child: actions!(r)),
-            ]),
-        ]),
+        child: SizedBox(
+          width: tableW,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: segments),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: bodyMaxH),
+              child: SingleChildScrollView(
+                child: Column(children: [
+                  for (final r in rows)
+                    Row(children: [
+                      for (var k = 0; k < columns.length; k++) cell(k, r),
+                      if (actions != null)
+                        Container(width: actionsW, height: _rowH, alignment: Alignment.center, decoration: BoxDecoration(border: Border(bottom: border)), child: actions!(r)),
+                    ]),
+                ]),
+              ),
+            ),
+          ]),
+        ),
       );
     });
   }

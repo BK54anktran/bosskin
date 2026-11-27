@@ -153,6 +153,50 @@ class CustomTableExcelTest extends IntegrationTest {
         }
     }
 
+    /** Số dòng dữ liệu của file xuất (bảng một tầng tiêu đề) khi xuất kèm bộ lọc. */
+    private int exportedRows(String token, Map<String, String> filters) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("types", List.of(TYPE));
+        if (!filters.isEmpty()) body.put("filters", Map.of(TYPE, filters));
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + token).header("Accept-Language", "vi")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(r.getContentAsByteArray()))) {
+            return wb.getSheet("Công kỹ thuật").getLastRowNum();
+        }
+    }
+
+    @Test
+    @DisplayName("Xuất theo bộ lọc: ngày, nhân viên (mã), phòng ban (mã / id), từ khoá, bộ lọc cột; phòng ban không có thì 0 dòng; hộp xuất khai báo đủ bộ lọc + gợi ý nhân viên")
+    void export_followsFilters() throws Exception {
+        var c = fixture.standardCompany();
+        String t = c.adminToken;
+        api.post(t, "/api/v1/custom-tables", table()).expectOk();
+        var e1 = c.emp(3);
+        var e2 = c.emp(4);
+        assertThat(e1.departmentId()).as("2 nhân viên khác phòng ban").isNotEqualTo(e2.departmentId());
+        String u = "/api/v1/custom-tables/CONG_KT";
+        api.post(t, u + "/records", rec(e1.id(), "2026-11-02", 1, "Bảo hành", true, "Quận 1")).expectOk();
+        api.post(t, u + "/records", rec(e1.id(), "2026-11-10", 2, "Lắp đặt", true, "Quận 2")).expectOk();
+        api.post(t, u + "/records", rec(e2.id(), "2026-11-03", 3, "Lắp đặt", false, "Bình Dương")).expectOk();
+
+        assertThat(exportedRows(t, Map.of())).as("không lọc").isEqualTo(3);
+        assertThat(exportedRows(t, Map.of("dateFrom", "2026-11-02", "dateTo", "2026-11-03"))).as("khoảng ngày").isEqualTo(2);
+        assertThat(exportedRows(t, Map.of("search", e1.code()))).as("nhân viên chọn ở hộp xuất").isEqualTo(2);
+        assertThat(exportedRows(t, Map.of("departmentIds", String.valueOf(e2.departmentId())))).as("phòng ban (id, từ màn bảng)").isEqualTo(1);
+        assertThat(exportedRows(t, Map.of("keyword", "bình dương"))).as("từ khoá không phân biệt dấu / hoa thường").isEqualTo(1);
+        assertThat(exportedRows(t, Map.of("col.c1", String.valueOf(e2.id())))).as("bộ lọc theo cột Nhân viên").isEqualTo(1);
+        assertThat(exportedRows(t, Map.of("departmentCodes", "KHONG_CO"))).as("phòng ban không tồn tại = không có dòng").isZero();
+        assertThat(exportedRows(t, Map.of("dateFrom", "2026-11-03", "dateTo", "2026-11-03", "search", e1.code()))).as("nhiều bộ lọc cùng lúc").isZero();
+
+        // hộp xuất: bảng có cột Nhân viên + Ngày → có đủ ô tìm nhân viên, khoảng ngày, phòng ban; ô gợi ý trả nhân viên
+        var filters = api.get(t, "/api/v1/excel/meta").expectOk().body().path(TYPE).path("filters").toString();
+        assertThat(filters).contains("\"search\"").contains("DATE_RANGE").contains("departmentCodes");
+        assertThat(api.get(t, "/api/v1/excel/search?module=" + TYPE + "&q=" + e1.code()).expectOk().body().toString()).contains(e1.code());
+    }
+
     @Test
     @DisplayName("Quyền: không có CUSTOM_TABLE_VIEW / không được vào bảng thì không xuất / nhập được loại này")
     void universalExcel_permissions() throws Exception {
