@@ -347,4 +347,23 @@ class McpKeyTest extends IntegrationTest {
         assertThat(att.isApproved()).isTrue();
         assertThat(att.getApprovedBy()).isNull();
     }
+
+    @Test
+    @DisplayName("System admin đăng nhập thay xoá được bản ghi công: cột người xoá để trống, không lỗi lưu")
+    void sysAdminImpersonationCanDeleteAttendance() throws Exception {
+        var c = fixture.standardCompany();
+        var e = c.emp(6);
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 11, 2);
+        c.assign(e, "HC", day);
+        clock.set(day.atTime(8, 0));
+        assertThat(api.post(c.tokenOf(e), "/api/v1/attendances/self/check-in", Map.of()).status()).isEqualTo(201);
+        clock.set(day.plusDays(1).atTime(9, 0));
+        long id = attendanceRepository.findByEmployeeIdAndDate(e.id(), day).get(0).getId();
+
+        String full = api.post(sys(), "/admin/companies/" + c.id + "/impersonate", null).expectOk().text("accessToken");
+        assertThat(api.delete(full, "/api/v1/attendances/" + id).status()).isIn(200, 204);
+        var att = attendanceRepository.findById(id).orElseThrow();
+        assertThat(att.isDeleted()).isTrue();
+        assertThat(att.getDeletedBy()).isNull();
+    }
 }

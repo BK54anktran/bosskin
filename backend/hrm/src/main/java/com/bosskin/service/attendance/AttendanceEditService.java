@@ -111,7 +111,7 @@ public class AttendanceEditService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.already_deleted");
         att.setDeleted(true);
         att.setDeletedAt(java.time.LocalDateTime.now(clock));
-        att.setDeletedBy(user);
+        att.setDeletedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(user));
         attendanceRepository.save(att);
         auditLog.log("ATTENDANCE_DELETE", att, null);
     }
