@@ -445,7 +445,7 @@ public class AttendanceApprovalService {
 
         att.setApproved(true);
         att.setApprovedAt(LocalDateTime.now(clock));
-        att.setApprovedBy(user);
+        att.setApprovedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(user));
         att.setSnapActualHours(snap.actualHours());
         att.setSnapDayHours(snap.regularDayHours());
         att.setSnapDayOt(snap.otDayHours());
