@@ -622,3 +622,6 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - Cột `custom_table_columns.description` (VARCHAR 200, tuỳ chọn). Hiện ở biểu tượng ⓘ nhỏ (`CtInfoIcon`) cạnh tên cột: tiêu đề bảng (desktop đưa chuột vào), thẻ điện thoại (bấm), bên phải ô nhập trong form thêm / sửa dòng (bấm). Cột không có mô tả thì không có ⓘ. Hộp tạo / sửa bảng có ô "Mô tả" cho từng cột.
 - Excel: mô tả hiện ở sheet Hướng dẫn của file mẫu, cột "Ghi chú" (`ExcelColumn.withNote`); sheet dữ liệu giữ nguyên nên nhập lại không đổi.
 - API: `description` ở `ColumnUpsert` / `ColumnResponse` (quá 200 ký tự → 400 `error.customtable.description_invalid`); MCP dùng được qua `call_api`. Test: `CustomTableExcelTest.twoTierHeader_roundTrip` (kiểm cả mô tả).
+
+## Sửa 4 lớp test cũ đỏ sẵn (27/11/2026 — nhánh `dev`)
+- Không đổi mã sản phẩm, chỉ cập nhật test theo quy tắc hiện tại: `ExcelRoundTripTest.rolesAndUserRoles` và `PieceTest` thêm quyền Xem (`ROLE_VIEW` / `PIECE_VIEW`) vì từ 22/11 quyền phụ thuộc bị vô hiệu hoá khi thiếu quyền cha; `CheckInOutManagerAlertTest.lateReplacesCheckIn` check-in 08:25 (trong khung +30 phút mặc định) thay vì 08:40; `FcmTokenTest` theo V106 (một tài khoản giữ tối đa 5 thiết bị).

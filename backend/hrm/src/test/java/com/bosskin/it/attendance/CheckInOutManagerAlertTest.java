@@ -66,7 +66,7 @@ class CheckInOutManagerAlertTest extends IntegrationTest {
     @DisplayName("Quản lý bật cả báo trễ lẫn báo check-in: check-in trễ chỉ nhận báo trễ, không thêm báo check-in")
     void lateReplacesCheckIn() {
         var c = setup(Map.of("checkInAlert", true, "lateAlert", true));
-        checkIn(c, MON.atTime(8, 40));
+        checkIn(c, MON.atTime(8, 25)); // trễ 25 phút, vẫn trong khung check-in sau giờ vào (mặc định 30 phút)
         assertThat(count(c, "ATTENDANCE_LATE")).isEqualTo(1);
         assertThat(count(c, "ATTENDANCE_CHECK_IN")).isZero();
     }

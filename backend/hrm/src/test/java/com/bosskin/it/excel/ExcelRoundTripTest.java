@@ -1415,7 +1415,7 @@ class ExcelRoundTripTest extends IntegrationTest {
 
         // Người quản lý vai trò nhưng chỉ có vài quyền: không được cấp quyền mình không có, không gán vai trò cho chính mình
         long limited = api.post(c.adminToken, "/api/v1/roles", Map.of("name", "Quản lý vai trò", "description", "t",
-            "permissions", List.of("ROLE_MANAGE", "USER_MANAGE", "EXCEL_IMPORT", "ATTENDANCE_VIEW"), "roleViewAllCompany", true)).expectOk().id();
+            "permissions", List.of("ROLE_VIEW", "ROLE_MANAGE", "USER_MANAGE", "EXCEL_IMPORT", "ATTENDANCE_VIEW"), "roleViewAllCompany", true)).expectOk().id();
         var hr = c.emp(5);
         api.put(c.adminToken, "/api/v1/users/" + hr.userId() + "/roles", Map.of("roleIds", List.of(limited))).expectOk();
         String hrTok = c.tokenOf(hr);
