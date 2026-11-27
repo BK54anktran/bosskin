@@ -244,7 +244,7 @@ public class LeaveService {
                 if (child.getStatus() == LeaveRequest.Status.PENDING) {
                     child.setStatus(LeaveRequest.Status.APPROVED);
                     child.setAdminNote(body != null ? body.getAdminNote() : null);
-                    child.setProcessedBy(admin);
+                    child.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
                     child.setProcessedAt(com.bosskin.core.CompanyZone.now());
                     leaveRequestRepository.save(child);
                 }
@@ -252,7 +252,7 @@ public class LeaveService {
         }
         request.setStatus(LeaveRequest.Status.APPROVED);
         request.setAdminNote(body != null ? body.getAdminNote() : null);
-        request.setProcessedBy(admin);
+        request.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         request.setProcessedAt(com.bosskin.core.CompanyZone.now());
         employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "leaveApproved", java.util.Map.of("kind", "LEAVE"), leavePeriod(request));
         return saveAndReload(request, companyId);
@@ -288,7 +288,7 @@ public class LeaveService {
                     balance.refundBalance(child, hpd);
                     child.setStatus(LeaveRequest.Status.REJECTED);
                     child.setAdminNote(note);
-                    child.setProcessedBy(admin);
+                    child.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
                     child.setProcessedAt(com.bosskin.core.CompanyZone.now());
                     leaveRequestRepository.save(child);
                 }
@@ -299,7 +299,7 @@ public class LeaveService {
         request.setStatus(LeaveRequest.Status.REJECTED);
         employeeNotifier.notify(request.getEmployee(), "REQUEST_RESULT", "leaveRejected", java.util.Map.of("kind", "LEAVE"), leavePeriod(request));
         request.setAdminNote(note);
-        request.setProcessedBy(admin);
+        request.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(admin));
         request.setProcessedAt(com.bosskin.core.CompanyZone.now());
         return saveAndReload(request, companyId);
     }
