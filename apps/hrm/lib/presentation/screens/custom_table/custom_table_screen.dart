@@ -19,6 +19,8 @@ import '../../../data/models/custom_table.dart';
 import '../../../data/repositories/custom_table_repository.dart';
 import '../../../data/repositories/universal_excel_repository.dart';
 import '../../widgets/ct_choice_field.dart';
+import '../../widgets/ct_grouped_table.dart';
+import '../../widgets/ct_info_icon.dart';
 import '../../widgets/ct_employee_field.dart';
 import '../../widgets/universal_import_preview_dialog.dart';
 import 'custom_record_dialog.dart';
@@ -296,22 +298,22 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
     final v = _filterValues[key];
     final field = switch (c.type) {
       'EMPLOYEE' => CtEmployeeField(
-          label: c.label, value: v == null ? null : int.tryParse(v), filter: true, onChanged: (id) => _setFilter(key, id?.toString())),
+          label: c.displayLabel, value: v == null ? null : int.tryParse(v), filter: true, onChanged: (id) => _setFilter(key, id?.toString())),
       'DEPARTMENT' => CtChoiceField(
-          label: c.label,
+          label: c.displayLabel,
           value: v,
           choices: [for (final d in _departments) CtChoice(d.id.toString(), d.name)],
           onChanged: (x) => _setFilter(key, x)),
       'SELECT' => CtChoiceField(
-          label: c.label, value: v, choices: [for (final o in c.options) CtChoice(o, o)], onChanged: (x) => _setFilter(key, x)),
+          label: c.displayLabel, value: v, choices: [for (final o in c.options) CtChoice(o, o)], onChanged: (x) => _setFilter(key, x)),
       'BOOL' => CtChoiceField(
-          label: c.label,
+          label: c.displayLabel,
           value: v,
           choices: [CtChoice('true', s.ctYes), CtChoice('false', s.ctNo)],
           onChanged: (x) => _setFilter(key, x)),
       _ => TextField(
           controller: _textCtrls.putIfAbsent(key, () => TextEditingController(text: v ?? '')),
-          decoration: InputDecoration(labelText: c.label, isDense: true, suffixIcon: const Icon(Icons.search, size: 18)),
+          decoration: InputDecoration(labelText: c.displayLabel, isDense: true, suffixIcon: const Icon(Icons.search, size: 18)),
           onChanged: (x) => _setFilter(key, x)),
     };
     return SizedBox(width: 220, child: field);
@@ -392,7 +394,7 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
                 closeOnActivate: false,
                 value: _filterKeys.contains(c.key),
                 onChanged: (v) => _toggleFilter(c, v == true),
-                child: Text(c.label),
+                child: Text(c.displayLabel),
               ),
           ],
           builder: (context, controller, _) => OutlinedButton.icon(
@@ -417,6 +419,31 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
   Widget _wideTable(AppLocalizations s, CtTable t, CtRecordPage p) {
     final cols = t.listColumns;
     final theme = Theme.of(context);
+    if (cols.any((c) => c.groupLabel != null)) {
+      // Có nhóm tiêu đề: bảng 2 tầng (ô nhóm gộp ngang, cột lẻ gộp dọc)
+      return Container(
+        decoration: BoxDecoration(
+            color: AppTheme.background, border: Border.all(color: AppTheme.border), borderRadius: BorderRadius.circular(10)),
+        clipBehavior: Clip.antiAlias,
+        width: double.infinity,
+        child: CtGroupedTable(
+          columns: cols,
+          rows: p.items,
+          cellText: (c, r) => _cell(s, c, r),
+          actions: t.canEdit
+              ? (r) => r.canEdit
+                  ? Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(tooltip: s.edit, icon: const Icon(Icons.edit_outlined, size: 18), onPressed: () => _openRow(r)),
+                      IconButton(
+                          tooltip: s.delete,
+                          icon: const Icon(Icons.delete_outline, size: 18, color: AppTheme.error),
+                          onPressed: () => _deleteRow(r)),
+                    ])
+                  : const SizedBox.shrink()
+              : null,
+        ),
+      );
+    }
     final rows = <DataRow>[
       for (final r in p.items)
         DataRow(cells: [
@@ -464,7 +491,10 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
                       columns: [
                         for (final c in cols)
                           DataColumn(
-                              label: Text(c.label),
+                              label: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Text(c.label),
+                                if (c.description != null) CtInfoIcon(c.description!),
+                              ]),
                               numeric: c.type == 'NUMBER' || c.type == 'MONEY'),
                         if (t.canEdit)
                           const DataColumn(label: SizedBox.shrink()),
@@ -510,10 +540,12 @@ class _CustomTableScreenState extends State<CustomTableScreen> {
                         children: [
                           Expanded(
                               flex: 2,
-                              child: Text(c.label,
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppTheme.textSecondary))),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Flexible(
+                                    child: Text(c.displayLabel,
+                                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary))),
+                                if (c.description != null) CtInfoIcon(c.description!),
+                              ])),
                           Expanded(
                               flex: 3,
                               child: Text(_cell(s, c, r),

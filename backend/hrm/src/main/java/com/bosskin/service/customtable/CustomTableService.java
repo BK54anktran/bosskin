@@ -264,6 +264,12 @@ public class CustomTableService {
         for (CustomTableDTO.ColumnUpsert c : req) {
             String label = c.getLabel() == null ? "" : c.getLabel().trim();
             if (label.isEmpty() || label.length() > 100) throw bad("error.customtable.column_label_invalid");
+            String group = c.getGroupLabel() == null ? null : c.getGroupLabel().trim();
+            if (group != null && group.isEmpty()) group = null;
+            if (group != null && group.length() > 60) throw bad("error.customtable.group_label_invalid");
+            String desc = c.getDescription() == null ? null : c.getDescription().trim();
+            if (desc != null && desc.isEmpty()) desc = null;
+            if (desc != null && desc.length() > 200) throw bad("error.customtable.description_invalid");
             String type = c.getType() == null ? "" : c.getType().trim().toUpperCase(Locale.ROOT);
             if (!TYPES.contains(type)) throw bad("error.customtable.column_type_invalid|" + label);
             CustomTableColumn col;
@@ -277,6 +283,8 @@ public class CustomTableService {
                 if (hasRecords && !col.getType().equals(type)) throw bad("error.customtable.type_locked|" + label);
             }
             col.setLabel(label);
+            col.setGroupLabel(group);
+            col.setDescription(desc);
             col.setType(type);
             col.setRequired(Boolean.TRUE.equals(c.getRequired()));
             col.setShowInList(c.getShowInList() == null || c.getShowInList());
@@ -324,7 +332,7 @@ public class CustomTableService {
     private CustomTableDTO.TableResponse toResponse(User user, CustomTable t, List<CustomTableColumn> cols, long recordCount) {
         boolean manage = canManage(user);
         List<CustomTableDTO.ColumnResponse> cr = cols.stream().filter(c -> manage || !c.isArchived()).map(c ->
-            CustomTableDTO.ColumnResponse.builder().key(c.getColKey()).label(c.getLabel()).type(c.getType()).required(c.isRequired())
+            CustomTableDTO.ColumnResponse.builder().key(c.getColKey()).label(c.getLabel()).groupLabel(c.getGroupLabel()).description(c.getDescription()).type(c.getType()).required(c.isRequired())
                 .options(c.getOptions() == null || c.getOptions().isBlank() ? List.of() : Arrays.asList(c.getOptions().split("\n")))
                 .decimals(c.getDecimals()).showInList(c.isShowInList()).archived(c.isArchived()).build()).toList();
         return CustomTableDTO.TableResponse.builder().id(t.getId()).code(t.getCode()).name(t.getName()).icon(t.getIcon())

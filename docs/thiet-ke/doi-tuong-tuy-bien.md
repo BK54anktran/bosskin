@@ -89,6 +89,7 @@ Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages
 ## 9. Chia đợt
 
 - **Đợt 1:** định nghĩa bảng + cột, liên kết, nhập / sửa / xoá dòng, danh sách + lọc + dòng tổng, menu động, quyền (kể cả theo bảng nếu chốt), nhật ký, trợ giúp, mẫu "Bảng công kỹ thuật" (nút tạo từ mẫu), test tích hợp, ảnh minh hoạ duyệt trước khi commit giao diện.
+- **Nhóm tiêu đề (27/11/2026, V118):** cột có `group_label`; tiêu đề 2 tầng ở màn bảng và ở Excel (xem `lich-su-tinh-nang.md`).
 - **Đợt 1b (đã xong 27/11/2026):** Excel xuất / nhập / mẫu theo bảng (xem trước trước khi nhập), nhập hàng loạt JSON, lọc theo cột, nút thêm đổi tên được (V116).
 - **Đợt 2:** cột tính bằng công thức (`FormulaEngine`: giờ = kết thúc − bắt đầu; ăn sau 19h), bước duyệt (dùng lại chuỗi duyệt), tổng thành **biến lương** (tiền tố `TBL_<MÃ>_<CỘT>_SUM`, đăng ký trong `SYSTEM_VARS` + `var.desc.*`, tên biến Global không trùng).
 - **Đợt 3:** bố cục xuất riêng (tiêu đề, thứ tự cột như mẫu của công ty), liên kết giữa các bảng, cột tệp.

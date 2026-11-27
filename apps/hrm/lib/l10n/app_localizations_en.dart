@@ -9618,6 +9618,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyCustomTableLimitInvalid => 'Enter a number from 0 to 200';
 
   @override
+  String get ctColDescription => 'Description';
+
+  @override
+  String get ctColGroup => 'Header group';
+
+  @override
   String get ctAddRow => 'Add row';
 
   @override

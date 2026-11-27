@@ -13,14 +13,20 @@ import '../../../data/repositories/custom_table_repository.dart';
 class _ColRow {
   final CtColumn col;
   final TextEditingController label;
+  final TextEditingController group;
+  final TextEditingController description;
   final TextEditingController options;
 
   _ColRow(this.col)
       : label = TextEditingController(text: col.label),
+        group = TextEditingController(text: col.groupLabel ?? ''),
+        description = TextEditingController(text: col.description ?? ''),
         options = TextEditingController(text: col.options.join('\n'));
 
   void dispose() {
     label.dispose();
+    group.dispose();
+    description.dispose();
     options.dispose();
   }
 }
@@ -77,7 +83,7 @@ class _CustomTableDialogState extends State<CustomTableDialog> {
       _viewRoles.addAll(t.viewRoleIds);
       _editRoles.addAll(t.editRoleIds);
       for (final c in t.activeColumns) {
-        _cols.add(_ColRow(CtColumn(key: c.key, label: c.label, type: c.type, required: c.required, options: List.of(c.options), decimals: c.decimals, showInList: c.showInList)));
+        _cols.add(_ColRow(CtColumn(key: c.key, label: c.label, groupLabel: c.groupLabel, description: c.description, type: c.type, required: c.required, options: List.of(c.options), decimals: c.decimals, showInList: c.showInList)));
       }
     } else {
       _cols.add(_ColRow(CtColumn(label: '', type: 'TEXT')));
@@ -118,6 +124,8 @@ class _CustomTableDialogState extends State<CustomTableDialog> {
     final columns = <Map<String, dynamic>>[];
     for (final r in _cols) {
       r.col.label = r.label.text;
+      r.col.groupLabel = r.group.text.trim().isEmpty ? null : r.group.text.trim();
+      r.col.description = r.description.text.trim().isEmpty ? null : r.description.text.trim();
       r.col.options = r.options.text.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       columns.add(r.col.toJson());
     }
@@ -173,6 +181,8 @@ class _CustomTableDialogState extends State<CustomTableDialog> {
       ),
     ]);
     final extra = <Widget>[
+      TextField(controller: r.group, maxLength: 60, decoration: InputDecoration(labelText: s.ctColGroup, isDense: true, counterText: '')),
+      TextField(controller: r.description, maxLength: 200, decoration: InputDecoration(labelText: s.ctColDescription, isDense: true, counterText: '')),
       if (c.type == 'SELECT')
         TextField(controller: r.options, minLines: 2, maxLines: 5, decoration: InputDecoration(labelText: s.ctOptions, isDense: true)),
       if (c.type == 'NUMBER' || c.type == 'MONEY')

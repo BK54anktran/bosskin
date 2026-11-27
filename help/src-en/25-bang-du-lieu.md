@@ -18,6 +18,10 @@ The system administrator turns the feature on for the company (*Data tables*). T
 4. *Employees enter their own*: None / View and enter own rows. Roles allowed to open the table and to enter rows: pick roles, **empty = every role that has the permission**.
 5. Add columns: name, type, required or not. The *first* **Employee** / **Department** / **Date** column decides whose row it is, which department and which date — used for filtering and for limiting who sees what.
 
+**Header group:** each column has an optional *Header group* field. **Adjacent** columns with the same group name appear under one merged header cell — for example a "Time" group above "Planned" and "Actual"; columns without a group span both header rows. The exported Excel file has the same two merged header rows and can be imported back. On phones it reads "Time – Planned".
+
+**Column description:** each column has an optional *Description* field (up to 200 characters). A column with a description shows a small ⓘ next to its name: hover it in the table header, tap it on phone cards and in the entry form. In the Excel template the description appears on the Guide sheet.
+
 Once a table has data, the type of a column that holds data cannot change, and the first Employee, Department and Date columns cannot be changed or removed.
 
 ## View and enter rows

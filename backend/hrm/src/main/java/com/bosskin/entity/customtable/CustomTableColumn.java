@@ -26,6 +26,14 @@ public class CustomTableColumn extends BaseEntity {
     @Column(name = "col_type", nullable = false, length = 12)
     private String type;
 
+    /** Nhóm tiêu đề (tuỳ chọn): các cột liền nhau cùng nhóm hiển thị dưới một ô tiêu đề gộp. */
+    @Column(name = "group_label", length = 60)
+    private String groupLabel;
+
+    /** Mô tả ngắn (tuỳ chọn) hiện ở biểu tượng ⓘ cạnh tên cột. */
+    @Column(length = 200)
+    private String description;
+
     @Column(nullable = false)
     private boolean required;
 

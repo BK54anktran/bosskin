@@ -14,6 +14,7 @@ import 'package:bosskin_core/presentation/widgets/form_column.dart';
 import '../../../data/models/custom_table.dart';
 import '../../../data/repositories/custom_table_repository.dart';
 import '../../widgets/ct_employee_field.dart';
+import '../../widgets/ct_info_icon.dart';
 import '../../widgets/department_picker_field.dart';
 
 /// Hộp thêm / sửa một dòng của bảng tuỳ biến: form dựng từ các cột của bảng. Trả true khi đã lưu.
@@ -109,7 +110,7 @@ class _CustomRecordDialogState extends State<CustomRecordDialog> {
 
   Widget _field(AppLocalizations s, CtColumn c) {
     final k = c.key!;
-    final label = c.required ? '${c.label} *' : c.label;
+    final label = c.required ? '${c.displayLabel} *' : c.displayLabel;
     switch (c.type) {
       case 'TEXT':
         return TextField(controller: _text[k], decoration: InputDecoration(labelText: label));
@@ -190,7 +191,10 @@ class _CustomRecordDialogState extends State<CustomRecordDialog> {
         width: 620,
         child: SingleChildScrollView(
           child: FormColumn(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final c in widget.table.activeColumns) _field(s, c),
+            for (final c in widget.table.activeColumns)
+              c.description == null
+                  ? _field(s, c)
+                  : Row(crossAxisAlignment: CrossAxisAlignment.center, children: [Expanded(child: _field(s, c)), CtInfoIcon(c.description!)]),
             if (_error != null) Text(_error!, style: const TextStyle(color: AppTheme.error)),
           ]),
         ),
