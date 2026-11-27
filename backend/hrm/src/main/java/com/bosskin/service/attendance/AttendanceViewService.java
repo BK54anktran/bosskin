@@ -173,17 +173,19 @@ public class AttendanceViewService {
     public List<AttendanceDTO.DayViewRow> getDayView(User user, LocalDate date, Long departmentId) {
         Company company = access.getSelfCompany(user);
         Set<Long> scopeIds = deptScopeService.resolvedScopes(user.getId(), "ATTENDANCE_VIEW");
-        List<Employee> employees = resolveDayViewEmployees(user, company, departmentId, scopeIds);
+        Map<Long, List<Attendance>> attMap = attendanceRepository.findByCompanyAndDate(company.getId(), date)
+            .stream()
+            .collect(Collectors.groupingBy(a -> a.getEmployee().getId()));
+        // Chỉ liệt kê người đang làm ở ngày đó (đã vào, chưa nghỉ); người đã nghỉ / chưa vào mà có công ngày đó vẫn giữ để không mất dữ liệu.
+        List<Employee> employees = resolveDayViewEmployees(user, company, departmentId, scopeIds).stream()
+            .filter(e -> employedOn(e, date) || attMap.containsKey(e.getId()))
+            .toList();
         if (employees.isEmpty()) {
             return List.of();
         }
 
         var dayWin = access.dayWindow(company);
         LocalTime dayStart = dayWin.start(), dayEnd = dayWin.end();
-
-        Map<Long, List<Attendance>> attMap = attendanceRepository.findByCompanyAndDate(company.getId(), date)
-            .stream()
-            .collect(Collectors.groupingBy(a -> a.getEmployee().getId()));
 
         Map<Long, List<AttendanceRequest>> requestMap = attendanceRequestRepository
             .findByCompanyAndRequestDate(company.getId(), date)
@@ -620,6 +622,12 @@ public class AttendanceViewService {
                 .leaveToTime(lr.getMode() == LeaveRequest.Mode.HOUR_RANGE ? lr.getToTime() : null)
                 .build()).toList())
             .build();
+    }
+
+    /** Nhân viên có đang làm ở ngày {@code date} không: đã vào làm (hoặc chưa ghi ngày vào) và chưa quá ngày nghỉ. */
+    static boolean employedOn(Employee e, LocalDate date) {
+        if (e.getJoinDate() != null && e.getJoinDate().isAfter(date)) return false;
+        return e.getLeaveDate() == null || !e.getLeaveDate().isBefore(date);
     }
 
     public List<Employee> resolveDayViewEmployees(User user, Company company, Long departmentId, Set<Long> scopeIds) {
