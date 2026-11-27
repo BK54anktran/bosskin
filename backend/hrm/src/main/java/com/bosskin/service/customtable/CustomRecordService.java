@@ -85,9 +85,16 @@ public class CustomRecordService {
 
     // ── Danh sách ───────────────────────────────────────────────────────────
 
-    @Transactional(readOnly = true)
     public CustomTableDTO.RecordPage list(User user, String code, LocalDate from, LocalDate to, Long employeeId, Long departmentId,
                                           String keyword, Map<String, String> colFilters, int page, int size) {
+        return listFiltered(user, code, from, to, employeeId == null ? null : Set.of(employeeId),
+            departmentId == null ? null : Set.of(departmentId), keyword, colFilters, page, size);
+    }
+
+    /** Như {@link #list} nhưng lọc theo TẬP nhân viên / phòng ban (xuất Excel chọn nhiều); null = không lọc, tập rỗng = không có dòng nào. */
+    @Transactional(readOnly = true)
+    public CustomTableDTO.RecordPage listFiltered(User user, String code, LocalDate from, LocalDate to, Collection<Long> employeeIds,
+                                                  Collection<Long> departmentIds, String keyword, Map<String, String> colFilters, int page, int size) {
         Loaded l = tableService.requireUsable(user, code);
         CustomTable t = l.table();
         boolean owner = hasOwner(l.columns());
@@ -118,8 +125,14 @@ public class CustomRecordService {
         }
         if (from != null) { where.append(" and r.recordDate >= :from"); params.put("from", from); }
         if (to != null) { where.append(" and r.recordDate <= :to"); params.put("to", to); }
-        if (employeeId != null) { where.append(" and r.employeeId = :eid"); params.put("eid", employeeId); }
-        if (departmentId != null) { where.append(" and (r.departmentId = :did or e.department.id = :did)"); params.put("did", departmentId); }
+        if (employeeIds != null) {
+            if (employeeIds.isEmpty()) where.append(" and 1 = 0");
+            else { where.append(" and r.employeeId in :eids"); params.put("eids", employeeIds); }
+        }
+        if (departmentIds != null) {
+            if (departmentIds.isEmpty()) where.append(" and 1 = 0");
+            else { where.append(" and (r.departmentId in :dids or e.department.id in :dids)"); params.put("dids", departmentIds); }
+        }
         int fi = 0;
         for (Map.Entry<String, String> f : (colFilters == null ? Map.<String, String>of() : colFilters).entrySet()) {
             String v = f.getValue() == null ? "" : f.getValue().trim();

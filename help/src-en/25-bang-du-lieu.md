@@ -29,6 +29,7 @@ Once a table has data, the type of a column that holds data cannot change, and t
 Open the table from the **Data** menu.
 
 - **From date / To date** are required and default to today; pick another date to see that day's rows.
+- **Department** field (shown when the table has an Employee or Department column): filters by the department of the row's employee.
 - **Filters**: tick the columns to filter by (only this table's columns: employee, department, choice, yes / no, text). The filter field appears below; click it to search and pick.
 - The **Add** button (named by the company) opens the form; the pencil edits, the bin deletes.
 - Employees see and edit only their own rows when the table allows *Employees enter their own*; people with the edit permission see rows within their role's department scope.
@@ -39,7 +40,7 @@ Click the three dots at the top right:
 
 Data tables use the system's shared **Import / Export** screen (each table is a data type in the **Data tables** group), so they have the same export / import history as other types.
 
-- **Export Excel**: the rows you may view, with a **Command** column, an **ID** column and reference name columns for employees / departments. The sheet is named after the table.
+- **Export Excel**: the rows you may view, **matching the search, dates, department and filters currently selected on screen** (the ⋮ button on the table screen). To pick employees / a date range / departments yourself, use the *Excel export / import* screen → Export options; with a **Command** column, an **ID** column and reference name columns for employees / departments. The sheet is named after the table.
 - **Download template**: an empty file with the table's columns + a Guide sheet.
 - **Import Excel**: choose the file, preview (new / changed / error rows), then confirm. **Command** column: `MERGE` (empty ID = add a new row, an ID = edit that row), `CREATE` (add, no ID), `UPDATE` (edit, needs ID), `DELETE` (delete the row). A row with an empty Command is skipped. Employees / departments are written as **codes**. Rows with errors are reported separately and the valid rows are still imported. Importing needs the *Edit data tables* permission (people who only have self-entry cannot import Excel).
 
