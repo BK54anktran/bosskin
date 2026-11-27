@@ -133,7 +133,7 @@ public class ShiftSwapService {
         employeeNotifier.notify(r.getRequester(), "REQUEST_RESULT", "swapApproved", java.util.Map.of("kind", "SWAP"), swapDay);
         if (!r.getTargetEmployee().getId().equals(r.getRequester().getId()))
             employeeNotifier.notify(r.getTargetEmployee(), "SHIFT_CHANGED", "swapTarget", java.util.Map.of("kind", "SWAP"), r.getRequester().getFullName(), swapDay);
-        r.setProcessedBy(user);
+        r.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(user));
         r.setProcessedAt(LocalDateTime.now(clock));
         r.setAdminNote(note);
         return toResponse(swapRepo.save(r));
@@ -150,7 +150,7 @@ public class ShiftSwapService {
     private ShiftSwapDTO.Response doReject(ShiftSwapRequest r, User user, String note) {
         r.setStatus(ShiftSwapRequest.Status.REJECTED);
         employeeNotifier.notify(r.getRequester(), "REQUEST_RESULT", "swapRejected", java.util.Map.of("kind", "SWAP"), String.valueOf(r.getRequesterAssignment().getWorkDate()));
-        r.setProcessedBy(user);
+        r.setProcessedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(user));
         r.setProcessedAt(LocalDateTime.now(clock));
         r.setAdminNote(note);
         return toResponse(swapRepo.save(r));

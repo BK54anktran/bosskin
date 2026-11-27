@@ -585,3 +585,9 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - `reports/attendance-summary` bỏ người nghỉ trước đầu tháng hoặc vào làm sau cuối tháng (giữ nếu có công trong tháng). Báo cáo số dư phép và số lượng nhân viên cố ý vẫn liệt kê cả người đã nghỉ.
 - Không đổi schema / quyền. Test: `DayViewEmploymentTest`.
 - `GET /api/v1/shifts/employees` (lưới phân ca) bỏ người đã nghỉ (`status = INACTIVE`), khớp với xuất Excel phân ca vốn đã chỉ lấy người đang làm.
+
+## Khoá MCP duyệt được công / đơn (27/11/2026)
+- Người dùng ảo của khoá MCP và system admin đăng nhập thay (`SysAdminImpersonateUser`) không có bản ghi trong `users`; ghi nó vào cột khoá ngoại người duyệt / người xử lý làm việc lưu lỗi `error.internal` (duyệt hàng loạt báo `failed` cho cả lô).
+- Nay ghi qua `SysAdminImpersonateUser.persistedOrNull(user)` → cột để trống cho các người dùng ảo này: duyệt công (`approved_by_id`), xử lý đơn chấm công, đơn nghỉ phép, đổi ca, yêu cầu sửa hồ sơ. Việc đã làm vẫn có trong nhật ký hoạt động; người thật vẫn ghi như cũ.
+- Không đổi schema. Test: `McpKeyTest.mcpKeyCanApproveAttendance`.
+
