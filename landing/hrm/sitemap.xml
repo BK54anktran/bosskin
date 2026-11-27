@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/bat-dau.html</loc>
@@ -282,7 +282,7 @@
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/tong-quan-bao-cao.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/phan-quyen.html</loc>
@@ -377,12 +377,16 @@
     <lastmod>2026-11-07</lastmod>
   </url>
   <url>
+    <loc>https://bosskin.io.vn/help/bang-du-lieu.html</loc>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
     <loc>https://bosskin.io.vn/help/cau-hoi.html</loc>
     <lastmod>2026-11-07</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/bat-dau.html</loc>
@@ -446,7 +450,7 @@
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/tong-quan-bao-cao.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/phan-quyen.html</loc>
@@ -479,6 +483,10 @@
   <url>
     <loc>https://bosskin.io.vn/help/en/san-luong.html</loc>
     <lastmod>2026-11-07</lastmod>
+  </url>
+  <url>
+    <loc>https://bosskin.io.vn/help/en/bang-du-lieu.html</loc>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://bosskin.io.vn/help/en/cau-hoi.html</loc>

@@ -69,6 +69,7 @@ const _deptScopeablePerms = {
   'TIMECLOCK_VIEW',
   'KPI_VIEW',
   'PIECE_VIEW',
+  'CUSTOM_TABLE_VIEW',
 };
 
 const _selfScopePerms = {

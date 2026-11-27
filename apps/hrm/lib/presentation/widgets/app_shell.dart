@@ -13,6 +13,7 @@ import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/notification_service.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
+import '../../data/services/custom_table_menu_service.dart';
 import '../../data/services/team_approval_service.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 import 'app_drawer.dart';
@@ -52,6 +53,8 @@ class _AppShellState extends State<AppShell>
     TeamApprovalService.instance.refresh();
     CompanyFeatureService.instance.addListener(_onLocaleChanged);
     CompanyFeatureService.instance.refresh();
+    CustomTableMenuService.instance.addListener(_onLocaleChanged);
+    CustomTableMenuService.instance.refresh();
     NotificationService.instance.refreshInbox();
     _inboxTimer = Timer.periodic(const Duration(minutes: 2), (_) => NotificationService.instance.refreshInbox());
   }
@@ -66,6 +69,7 @@ class _AppShellState extends State<AppShell>
     LanguageService.instance.removeListener(_onLocaleChanged);
     TeamApprovalService.instance.removeListener(_onLocaleChanged);
     CompanyFeatureService.instance.removeListener(_onLocaleChanged);
+    CustomTableMenuService.instance.removeListener(_onLocaleChanged);
     _sidebarCtrl.dispose();
     super.dispose();
   }
@@ -244,6 +248,12 @@ class _AppShellState extends State<AppShell>
       ];
 
   static String _titleFor(String path, AppLocalizations s) {
+    if (path.startsWith(HrmRoutes.tablesPrefix)) {
+      for (final m in CustomTableMenuService.instance.items) {
+        if (HrmRoutes.tablePath(m.code) == path) return m.name;
+      }
+      return s.ctTitle;
+    }
     if (path.startsWith(HrmRoutes.editRequests)) return s.editRequests;
     if (path.startsWith(HrmRoutes.attendanceRequests)) {
       return s.attendanceRequests;
@@ -277,6 +287,7 @@ class _AppShellState extends State<AppShell>
       HrmRoutes.teamApprovals => s.teamApprovalsTitle,
       HrmRoutes.workflows => s.wfTitle,
       HrmRoutes.workflowTemplates => s.wfTemplatesTitle,
+      HrmRoutes.customTables => s.ctTitle,
       HrmRoutes.kpi => s.kpiTitle,
       HrmRoutes.piece => s.pieceTitle,
       _ => s.appName,

@@ -6,6 +6,7 @@ import 'package:bosskin_core/core/navigation/navigator_keys.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin/data/services/company_feature_service.dart';
+import '../../data/services/custom_table_menu_service.dart';
 import '../../data/services/team_approval_service.dart';
 import 'package:bosskin/l10n/app_localizations.dart';
 
@@ -23,6 +24,7 @@ class _AppDrawerState extends State<AppDrawer> {
     AuthService.instance.addListener(_onAuthChanged);
     TeamApprovalService.instance.addListener(_onAuthChanged);
     CompanyFeatureService.instance.addListener(_onAuthChanged);
+    CustomTableMenuService.instance.addListener(_onAuthChanged);
   }
 
   @override
@@ -30,6 +32,7 @@ class _AppDrawerState extends State<AppDrawer> {
     AuthService.instance.removeListener(_onAuthChanged);
     TeamApprovalService.instance.removeListener(_onAuthChanged);
     CompanyFeatureService.instance.removeListener(_onAuthChanged);
+    CustomTableMenuService.instance.removeListener(_onAuthChanged);
     super.dispose();
   }
 

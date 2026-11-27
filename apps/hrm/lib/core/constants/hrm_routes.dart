@@ -16,6 +16,11 @@ class HrmRoutes {
   static const String teamApprovals = '/team-approvals';
   static const String workflows = '/workflows';
   static const String workflowTemplates = '/workflow-templates';
+  static const String customTables = '/custom-tables';
+
+  /// Màn một bảng dữ liệu tuỳ biến: `/tables/<mã bảng>` (mục trong nhóm menu "Dữ liệu").
+  static const String tablesPrefix = '/tables/';
+  static String tablePath(String code) => '$tablesPrefix$code';
   static const String contracts = '/contracts';
   static const String documents = '/documents';
   static const String storageFiles = '/storage-files';

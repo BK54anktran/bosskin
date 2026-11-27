@@ -24,6 +24,13 @@ Máy chủ MCP nằm ngay trong backend (`POST /mcp`, Streamable HTTP / JSON-RPC
 - `GET /mcp/<khoá>` vẫn trả 405; phản hồi `/mcp**` có `Referrer-Policy: no-referrer`; khoá không bao giờ được ghi lại trong nhật ký / thông báo lỗi của ứng dụng.
 - **Rủi ro đã biết:** khoá trong địa chỉ có thể xuất hiện trong nhật ký của máy chủ trung gian (Vibe Host / Traefik) và lịch sử / cấu hình của ứng dụng Claude. Cách giảm: tạo **một khoá riêng** cho kết nối này, chỉ một công ty, quyền xem (nút "Chỉ quyền xem") và có hạn dùng; tắt hoặc xoá khoá khi không dùng. Lộ địa chỉ = lộ khoá: ai có địa chỉ là gọi được, không qua 2FA.
 
+## Bảng dữ liệu tuỳ biến qua MCP (27/11/2026)
+- Mọi API `/api/v1/custom-tables/**` dùng được qua `call_api` (và hiện trong `list_endpoints`) với đúng quyền của khoá: `CUSTOM_TABLE_VIEW` (đọc bảng / dòng), `CUSTOM_TABLE_EDIT` (thêm / sửa / xoá dòng), `CUSTOM_TABLE_MANAGE` (tạo / sửa bảng); công ty phải bật tính năng `CUSTOM_TABLE`. Không có quyền → 403 / 404 như người dùng thường.
+- Đọc: `GET /custom-tables` (danh sách + cột + khoá `c1…`), `GET /custom-tables/{code}/records` (query `from`, `to`, `keyword`, `page`, `size`, `col.<khoá cột>=giá trị` để lọc theo cột).
+- Ghi nhiều dòng một lần: `POST /custom-tables/{code}/records/bulk` với `{"rows":[{"values":{"c1":10,"c2":"2026-11-27"}},{"id":5,"values":{"c3":50}}]}` — `id` trống = thêm, có = sửa dòng đó (khoá cột vắng = giữ nguyên); tối đa 500 dòng, tất cả hoặc không dòng nào (lỗi trả `error.customtable.bulk_row|<số dòng>|<mã lỗi>`). Đi qua bước xem trước + xác nhận như mọi thao tác ghi, nên cả lô chỉ cần MỘT lần xác nhận.
+- Excel (`export`, `template`, `preview-import`, `import`) là tệp nhị phân / multipart nên **không dùng được qua MCP** — dùng `records/bulk`. Nhân viên / phòng ban trong `values` là **id** (lấy từ `GET /custom-tables/options/employees` và `GET /departments`).
+- Đã kiểm trên backend chạy thật: `list_endpoints` thấy các đường dẫn mới; `call_api` GET trả dòng; POST `records/bulk` trả bản xem trước + `confirm_token`, gọi lại kèm token tạo đúng 2 dòng. Test: `CustomTableExcelTest.bulk_json_allOrNothing`.
+
 ## Cấu hình client
 Claude Code: `claude mcp add --transport http bosskin https://<địa chỉ API>/mcp --header "Authorization: Bearer bkmcp_…"`.
 Hoặc `mcp.json`: `{"mcpServers":{"bosskin":{"type":"http","url":"https://<địa chỉ API>/mcp","headers":{"Authorization":"Bearer bkmcp_…"}}}}`.
@@ -37,4 +44,4 @@ Hoặc `mcp.json`: `{"mcpServers":{"bosskin":{"type":"http","url":"https://<đ�
 - Rủi ro còn lại — **do cách dùng, không vá bằng code**: (1) khoá không qua 2FA, lộ khoá = toàn quyền đã chọn tới khi hết hạn / bị tắt → ưu tiên đặt hạn, tắt khoá không dùng; (2) khoá có `USER_MANAGE` / `ROLE_MANAGE` có thể tạo tài khoản / vai trò sống lâu hơn khoá (trong giới hạn quyền của khoá) → không cấp hai quyền này trừ khi cần; (3) kết quả công cụ chứa dữ liệu do người dùng công ty nhập (tên, ghi chú) có thể chứa chỉ dẫn gài cho mô hình (prompt injection) → khoá ghi nên chỉ một công ty, dùng "chỉ quyền xem" cho khoá mặc định, bật bước duyệt thao tác ghi ở client MCP.
 
 ## Giới hạn
-Chỉ phương thức POST (không có luồng SSE); không batch; kết quả quá 60.000 ký tự bị cắt (dùng phân trang); tệp nhị phân (Excel / PDF) không trả về. Test: `McpKeyTest`.
+Chỉ phương thức POST (không có luồng SSE); không batch; kết quả quá 60.000 ký tự bị cắt (dùng phân trang); tệp nhị phân (Excel / PDF) không trả về và không tải lên được (nhập hàng loạt dùng JSON, ví dụ bảng dữ liệu tuỳ biến `records/bulk`). Test: `McpKeyTest`.

@@ -59,7 +59,7 @@ Mã quyền **cố định** (danh mục quyền và `quyen.md` tự sinh đòi 
 | POST / PUT / DELETE | `/`, `/{code}` | tạo, sửa định nghĩa, xoá (có dòng → ẩn) | MANAGE |
 | PUT | `/{code}/columns` | lưu danh sách cột (thêm, đổi nhãn, đổi thứ tự, ẩn; **không đổi kiểu / khoá khi đã có dữ liệu**) | MANAGE |
 | GET | `/menu` | các bảng người dùng được thấy, `show_in_menu`, thứ tự | VIEW / SELF |
-| GET | `/{code}/records` | lọc `from, to, employeeId, departmentId, keyword`, phân trang, kèm **tổng các cột số** của bộ lọc | VIEW / SELF |
+| GET | `/{code}/records` | lọc `from, to, employeeId, departmentId, keyword` + **lọc theo cột** `col.<khoá>=giá trị` (nhân viên, phòng ban, lựa chọn, đúng-sai, chữ chứa), phân trang (đã bỏ dòng tổng theo yêu cầu 27/11/2026) | VIEW / SELF |
 | POST / PUT / DELETE | `/{code}/records[/{id}]` | thêm, sửa, xoá mềm dòng | EDIT / SELF |
 | GET | `/options/employees` | **chọn nhân viên có phân trang + tìm kiếm**: `keyword`, `page`, `size` (mặc định 20, tối đa 50), hoặc `ids=` để lấy nhãn của giá trị đã chọn; trả `{items:[{id, code, name, department}], total}` | VIEW / EDIT / SELF |
 
@@ -69,7 +69,7 @@ Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages
 
 - **Cài đặt:** mục menu "Bảng dữ liệu" (nhóm Hệ thống, cạnh "Mẫu đơn & quy trình"): danh sách bảng + hộp tạo / sửa bảng (tên, mã, biểu tượng, hiện ở menu, danh sách cột có thêm / xoá / đổi thứ tự bằng nút lên-xuống, kiểu gồm `Nhân viên` / `Phòng ban` / `Ngày`, bắt buộc, lựa chọn).
 - **Menu động:** nhóm "Dữ liệu" gồm mỗi bảng `show_in_menu` mà người dùng được thấy, route `/tables/:code`. Menu hiện dựng tĩnh (`nav_menu.dart`), nên thêm một dịch vụ nạp `GET /custom-tables/menu` sau đăng nhập (mẫu `CompanyFeatureService`) và nối nhóm này vào `navGroups`; `nav_access.dart` cho phép route `/tables/*` theo kết quả API.
-- **Màn bảng:** danh sách phân trang (cột theo thứ tự), lọc khoảng ngày / nhân viên / phòng ban / từ khoá, **dòng tổng** cho cột số, nút Thêm (form dựng từ cột), sửa / xoá từng dòng; điện thoại: danh sách thẻ + form một cột.
+- **Màn bảng:** danh sách phân trang (cột theo thứ tự), ngày Từ–Đến **bắt buộc, mặc định hôm nay**, từ khoá, nút Thêm (chữ do công ty đặt, `add_label`) + menu ⋮ (Xuất / Nhập Excel, file mẫu) ở hàng trên cùng, **"Bộ lọc" tick theo cột của bảng** (ô lọc có tìm kiếm, không combobox), thanh phân trang ghim đáy, sửa / xoá từng dòng; (không có dòng tổng — đã bỏ); điện thoại: danh sách thẻ + form một cột.
 - **Ô chọn nhân viên (chủ dự án chốt 27/11/2026: giữ cách chọn theo phạm vi quyền như Quy trình, nhưng có phân trang + tìm kiếm):** danh sách lấy từ `GET /custom-tables/options/employees`, **tìm phía server** (không dấu, theo tên / mã nhân viên, gõ xong chờ 300 ms mới gọi), mỗi lần 20 người, cuộn tới cuối thì tải thêm. Phạm vi người được chọn giữ như `WorkflowSourceService.employees`: nhân viên đang làm thuộc phạm vi phòng ban của `EMPLOYEE_VIEW`, cộng bản thân và cấp dưới trực tiếp. Giá trị đã chọn hiển thị nhãn bằng `ids=` (không phụ thuộc trang đang mở). Dùng cho mọi cột kiểu `Nhân viên` (kể cả cột chủ dòng) và bộ lọc nhân viên.
 - **Danh sách dòng:** phân trang bằng `PaginationBar` (50 dòng / trang, tối đa 200) + ô tìm kiếm `SearchTextField` + lọc ngày / nhân viên / phòng ban dùng chung một lượt gọi. Tìm kiếm từ khoá chạy trên cột `search_text` của bảng dòng (một cột thường, KHÔNG phải cột sinh theo công ty: ghép giá trị các cột chữ, không dấu, ≤ 2 KB, cập nhật mỗi lần ghi dòng) để không phải quét JSON.
 - Dùng lại widget có sẵn (`AppDropdown`, `SearchTextField`, `PaginationBar`, `EmptyState`, `FormColumn`, `SpacedCard`, `PermissionGuard`); chuỗi giao diện chung qua l10n vi + en; **tên bảng / cột do công ty nhập, không dịch**.
@@ -81,7 +81,7 @@ Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages
 ## 8. Việc chưa chốt (cần chủ dự án / khảo sát)
 
 1. **Quyền theo từng bảng:** làm ngay đợt 1 (danh sách vai trò xem / nhập trong định nghĩa bảng) hay đợt sau? Đề xuất: đợt 1, vì có bảng chỉ dành cho một nhóm.
-2. **Excel:** khung xuất / nhập chung (`UniversalExcelService`) có danh sách loại **cố định** do module khai báo (`excelTypes()`). Bảng tuỳ biến cần loại **động theo công ty**: phải thêm điểm mở rộng (loại Excel động) hoặc làm một loại chung `custom_table` chọn bảng khi xuất. Đề xuất: đợt 1b, sau khi nhập / xem chạy ổn.
+2. **Excel:** khung xuất / nhập chung (`UniversalExcelService`) có danh sách loại **cố định** do module khai báo (`excelTypes()`). Bảng tuỳ biến cần loại **động theo công ty**: phải thêm điểm mở rộng (loại Excel động) hoặc làm một loại chung `custom_table` chọn bảng khi xuất. **Đã làm (27/11/2026):** endpoint riêng `/custom-tables/{code}/export|template|preview-import|import` (`CustomRecordExcelService`), không đi qua khung chung vì cột đổi theo bảng; kèm `POST /{code}/records/bulk` (JSON, ≤ 500 dòng) cho MCP.
 3. **Khoá kỳ lương:** bảng có ngày có bị khoá sau khi chốt công không? Đề xuất: không (bảng tuỳ biến chưa vào lương ở đợt 1).
 4. **Đặt trong `hrm`** (liên kết nhân viên / phòng ban, quyền, khung Excel đều ở đây) thay vì lõi, để không phá `check_core_purity`; tách ra sau nếu module khác cần.
 5. **Số migration:** nhánh `dev` / `main` đang ở V109; `warehouse-dev` giữ V107, V109–V111. Chọn số lúc làm và chạy `tools/ci/check_migrations.py`.
@@ -89,7 +89,7 @@ Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages
 ## 9. Chia đợt
 
 - **Đợt 1:** định nghĩa bảng + cột, liên kết, nhập / sửa / xoá dòng, danh sách + lọc + dòng tổng, menu động, quyền (kể cả theo bảng nếu chốt), nhật ký, trợ giúp, mẫu "Bảng công kỹ thuật" (nút tạo từ mẫu), test tích hợp, ảnh minh hoạ duyệt trước khi commit giao diện.
-- **Đợt 1b:** Excel xuất / nhập theo bảng (xem trước trước khi nhập).
+- **Đợt 1b (đã xong 27/11/2026):** Excel xuất / nhập / mẫu theo bảng (xem trước trước khi nhập), nhập hàng loạt JSON, lọc theo cột, nút thêm đổi tên được (V116).
 - **Đợt 2:** cột tính bằng công thức (`FormulaEngine`: giờ = kết thúc − bắt đầu; ăn sau 19h), bước duyệt (dùng lại chuỗi duyệt), tổng thành **biến lương** (tiền tố `TBL_<MÃ>_<CỘT>_SUM`, đăng ký trong `SYSTEM_VARS` + `var.desc.*`, tên biến Global không trùng).
 - **Đợt 3:** bố cục xuất riêng (tiêu đề, thứ tự cột như mẫu của công ty), liên kết giữa các bảng, cột tệp.
 
