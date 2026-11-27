@@ -9580,6 +9580,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ctFilter => 'Bộ lọc';
 
   @override
+  String get ctColumns => 'Cột hiển thị';
+
+  @override
   String get ctMoreActions => 'Thao tác khác';
 
   @override

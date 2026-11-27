@@ -125,8 +125,9 @@ class CtGroupedTable extends StatelessWidget {
       // Tiêu đề đứng yên, các dòng cuộn dọc trong khung có chiều cao giới hạn; cuộn ngang chung một vùng nên luôn thẳng cột.
       final tableW = w.fold<double>(0, (a, b) => a + b) + actionsW;
       final bodyMaxH = MediaQuery.sizeOf(context).height * 0.6;
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      return _HScroll(
+        // chừa chỗ cho thanh cuộn ngang dưới dòng cuối (chỉ khi bảng rộng hơn khung)
+        padBottom: tableW > box.maxWidth + 0.5,
         child: SizedBox(
           width: tableW,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -149,4 +150,36 @@ class CtGroupedTable extends StatelessWidget {
       );
     });
   }
+}
+
+/// Vùng cuộn ngang có thanh cuộn luôn hiện (kéo được bằng chuột), dùng cho phần tiêu đề + dòng của bảng.
+class _HScroll extends StatefulWidget {
+  final Widget child;
+  final bool padBottom;
+  const _HScroll({required this.child, required this.padBottom});
+
+  @override
+  State<_HScroll> createState() => _HScrollState();
+}
+
+class _HScrollState extends State<_HScroll> {
+  final _ctrl = ScrollController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scrollbar(
+        controller: _ctrl,
+        thumbVisibility: true,
+        trackVisibility: true,
+        child: SingleChildScrollView(
+          controller: _ctrl,
+          scrollDirection: Axis.horizontal,
+          child: Padding(padding: EdgeInsets.only(bottom: widget.padBottom ? 12 : 0), child: widget.child),
+        ),
+      );
 }
