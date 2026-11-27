@@ -5,7 +5,7 @@ Trạng thái: **dự thảo, chờ chủ dự án duyệt** — chưa có dòng
 ## 1. Yêu cầu của chủ dự án (27/11/2026)
 
 - Công ty tự tạo **bảng riêng** (mini database), **nhiều hơn một bảng**.
-- Mỗi bảng tự khai **các cột**; khi tạo bảng chọn **liên kết tới nhân viên và / hoặc phòng ban**.
+- Mỗi bảng tự khai **các cột**; liên kết tới nhân viên / phòng ban **chỉ là kiểu của một cột** (kiểu `Nhân viên`, `Phòng ban`), không có thiết lập liên kết riêng ở bảng.
 - Đặt ở **Cài đặt** (khu quản lý bảng) và mỗi bảng có thể **gắn nút vào menu điều hướng** để nhập / xem nhanh.
 - Bảng công kỹ thuật viên chỉ là **một mẫu** dùng tính năng này, không viết riêng.
 
@@ -17,21 +17,21 @@ Trạng thái: **dự thảo, chờ chủ dự án duyệt** — chưa có dòng
 | Cột (`custom_table_columns`) | Khoá cột không đổi (`c1`, `c2`…), nhãn, kiểu, bắt buộc, lựa chọn, thứ tự, ẩn |
 | Dòng (`custom_table_records`) | Một bản ghi: nhân viên (tuỳ chọn), phòng ban (tuỳ chọn), ngày (tuỳ chọn), `data` JSON theo khoá cột |
 
-### 2.1. Liên kết khi tạo bảng
-- **Nhân viên:** `KHÔNG` | `TUỲ CHỌN` | `BẮT BUỘC`. Có liên kết thì mỗi dòng có `employee_id`, lọc / xuất theo nhân viên, và nhân viên có quyền `CUSTOM_TABLE_SELF` tự nhập dòng của mình.
-- **Phòng ban:** `KHÔNG` | `TUỲ CHỌN` | `BẮT BUỘC`. Dòng có `department_id`. Nếu bảng gắn nhân viên mà không gắn phòng ban riêng thì **phòng ban của dòng lấy theo phòng ban của nhân viên lúc tạo dòng** (chụp lại, dùng cho phạm vi xem).
-- **Ngày:** `KHÔNG` | `BẮT BUỘC` (`record_date`) — để lọc theo khoảng ngày, bảng tháng, cộng dồn.
-- Đổi liên kết sau khi đã có dòng: chỉ cho **nới** (BẮT BUỘC → TUỲ CHỌN → KHÔNG không được nếu đã có dữ liệu ở trường đó).
+### 2.1. Liên kết nhân viên / phòng ban / ngày là KIỂU CỘT (chủ dự án chốt 27/11/2026)
+Không có ô "liên kết" riêng ở định nghĩa bảng. Công ty thêm cột như mọi cột khác và chọn kiểu `Nhân viên`, `Phòng ban` hoặc `Ngày`; "bắt buộc / tuỳ chọn" là cờ Bắt buộc của cột.
+- Server **suy ra** ba trường chỉ mục của dòng từ các cột này: cột `Nhân viên` **đầu tiên** → `employee_id` (chủ dòng: lọc, cộng dồn theo người, quyền `CUSTOM_TABLE_SELF`), cột `Phòng ban` **đầu tiên** → `department_id` (phạm vi xem), cột `Ngày` **đầu tiên** → `record_date` (lọc khoảng ngày, bảng tháng). Không có cột nào thì trường tương ứng để trống.
+- Bảng có cột `Nhân viên` nhưng không có cột `Phòng ban`: `department_id` lấy theo phòng ban của nhân viên lúc ghi (chỉ để hiển thị / lọc; phạm vi xem theo nhân viên, xem mục 4).
+- Bộ lọc nhân viên / phòng ban / ngày trên màn bảng chỉ hiện khi bảng có cột kiểu tương ứng.
+- Chặn: không xoá / ẩn / đổi kiểu cột `Nhân viên`, `Phòng ban`, `Ngày` đầu tiên khi bảng đã có dòng (sẽ mất chủ dòng / phạm vi). Cho đổi nhãn, thứ tự và cờ Bắt buộc theo mục 8.9.
 
 ### 2.2. Kiểu cột (đợt 1)
-`TEXT`, `TEXTAREA`, `NUMBER` (số thực, số lẻ cấu hình 0–4), `MONEY` (theo tiền tệ công ty), `DATE`, `TIME` (HH:mm, chuẩn hoá bằng `TimeText.normalize`), `BOOL`, `SELECT` (tự nhập lựa chọn, hoặc nguồn có sẵn `DEPARTMENT` / `POSITION` / `WORK_LOCATION` / `WORK_SHIFT` — dùng lại `WorkflowSourceService`), `EMPLOYEE`, `DEPARTMENT`. `FILE` để đợt sau.
+`TEXT`, `TEXTAREA`, `NUMBER` (số thực, số lẻ cấu hình 0–4), `MONEY` (theo tiền tệ công ty), `DATE`, `TIME` (HH:mm, chuẩn hoá bằng `TimeText.normalize`), `BOOL`, `SELECT` (tự nhập lựa chọn; nguồn có sẵn `POSITION` / `WORK_LOCATION` / `WORK_SHIFT` để đợt sau), `EMPLOYEE` (ô chọn nhân viên có tìm kiếm + phân trang, mục 6), `DEPARTMENT` (nhập một lần chọn phòng ban, dùng lại `DepartmentPickerField`). `FILE` để đợt sau.
 Dùng lại trình dựng ô của "Quy trình tự tạo" (`workflow template` fields, `searchable_select_field.dart`).
 
 ## 3. Dữ liệu (migration mới, số `V{n}` chọn lúc làm — kiểm trùng với nhánh `warehouse-dev`)
 
 ```
-custom_tables         id, company_id, code UNIQUE(company,code), name, icon, link_employee, link_department,
-                      has_date, show_in_menu, menu_order, view_roles JSON?, edit_roles JSON?, active, deleted_at, timestamps
+custom_tables         id, company_id, code UNIQUE(company,code), name, icon, show_in_menu, menu_order, view_roles JSON?, edit_roles JSON?, active, deleted_at, timestamps
 custom_table_columns  id, table_id, col_key (không đổi), label, type, required, options JSON, decimals,
                       show_in_list, sort_order, archived
 custom_table_records  id, company_id, table_id, employee_id?, department_id?, record_date?, data JSON, search_text,
@@ -67,10 +67,10 @@ Mã lỗi `error.customtable.*` (vi + en ở `error_utils` / `hrm_error_messages
 
 ## 6. Giao diện (Flutter, chỉ web — quy tắc 9)
 
-- **Cài đặt:** mục menu "Bảng dữ liệu" (nhóm Hệ thống, cạnh "Mẫu đơn & quy trình"): danh sách bảng + hộp tạo / sửa bảng (tên, mã, biểu tượng, liên kết nhân viên / phòng ban / ngày, hiện ở menu, danh sách cột có thêm / xoá / đổi thứ tự bằng nút lên-xuống, kiểu, bắt buộc, lựa chọn).
+- **Cài đặt:** mục menu "Bảng dữ liệu" (nhóm Hệ thống, cạnh "Mẫu đơn & quy trình"): danh sách bảng + hộp tạo / sửa bảng (tên, mã, biểu tượng, hiện ở menu, danh sách cột có thêm / xoá / đổi thứ tự bằng nút lên-xuống, kiểu gồm `Nhân viên` / `Phòng ban` / `Ngày`, bắt buộc, lựa chọn).
 - **Menu động:** nhóm "Dữ liệu" gồm mỗi bảng `show_in_menu` mà người dùng được thấy, route `/tables/:code`. Menu hiện dựng tĩnh (`nav_menu.dart`), nên thêm một dịch vụ nạp `GET /custom-tables/menu` sau đăng nhập (mẫu `CompanyFeatureService`) và nối nhóm này vào `navGroups`; `nav_access.dart` cho phép route `/tables/*` theo kết quả API.
 - **Màn bảng:** danh sách phân trang (cột theo thứ tự), lọc khoảng ngày / nhân viên / phòng ban / từ khoá, **dòng tổng** cho cột số, nút Thêm (form dựng từ cột), sửa / xoá từng dòng; điện thoại: danh sách thẻ + form một cột.
-- **Ô chọn nhân viên (chủ dự án chốt 27/11/2026: giữ cách chọn theo phạm vi quyền như Quy trình, nhưng có phân trang + tìm kiếm):** danh sách lấy từ `GET /custom-tables/options/employees`, **tìm phía server** (không dấu, theo tên / mã nhân viên, gõ xong chờ 300 ms mới gọi), mỗi lần 20 người, cuộn tới cuối thì tải thêm. Phạm vi người được chọn giữ như `WorkflowSourceService.employees`: nhân viên đang làm thuộc phạm vi phòng ban của `EMPLOYEE_VIEW`, cộng bản thân và cấp dưới trực tiếp. Giá trị đã chọn hiển thị nhãn bằng `ids=` (không phụ thuộc trang đang mở). Dùng cho cả ô "liên kết nhân viên" của dòng, bộ lọc và cột kiểu `Nhân viên`.
+- **Ô chọn nhân viên (chủ dự án chốt 27/11/2026: giữ cách chọn theo phạm vi quyền như Quy trình, nhưng có phân trang + tìm kiếm):** danh sách lấy từ `GET /custom-tables/options/employees`, **tìm phía server** (không dấu, theo tên / mã nhân viên, gõ xong chờ 300 ms mới gọi), mỗi lần 20 người, cuộn tới cuối thì tải thêm. Phạm vi người được chọn giữ như `WorkflowSourceService.employees`: nhân viên đang làm thuộc phạm vi phòng ban của `EMPLOYEE_VIEW`, cộng bản thân và cấp dưới trực tiếp. Giá trị đã chọn hiển thị nhãn bằng `ids=` (không phụ thuộc trang đang mở). Dùng cho mọi cột kiểu `Nhân viên` (kể cả cột chủ dòng) và bộ lọc nhân viên.
 - **Danh sách dòng:** phân trang bằng `PaginationBar` (50 dòng / trang, tối đa 200) + ô tìm kiếm `SearchTextField` + lọc ngày / nhân viên / phòng ban dùng chung một lượt gọi. Tìm kiếm từ khoá chạy trên cột `search_text` của bảng dòng (một cột thường, KHÔNG phải cột sinh theo công ty: ghép giá trị các cột chữ, không dấu, ≤ 2 KB, cập nhật mỗi lần ghi dòng) để không phải quét JSON.
 - Dùng lại widget có sẵn (`AppDropdown`, `SearchTextField`, `PaginationBar`, `EmptyState`, `FormColumn`, `SpacedCard`, `PermissionGuard`); chuỗi giao diện chung qua l10n vi + en; **tên bảng / cột do công ty nhập, không dịch**.
 
