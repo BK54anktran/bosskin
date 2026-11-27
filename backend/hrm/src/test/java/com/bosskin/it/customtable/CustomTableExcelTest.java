@@ -283,6 +283,11 @@ class CustomTableExcelTest extends IntegrationTest {
                     assertThat(r.getLastColumn() - r.getFirstColumn()).as("2 cột con").isEqualTo(1);
                     assertThat(sh.getRow(1).getCell(r.getFirstColumn()).getStringCellValue()).isEqualTo("Dự kiến");
                     assertThat(sh.getRow(1).getCell(r.getLastColumn()).getStringCellValue()).isEqualTo("Thực tế");
+                    // ô nhóm không mang viền dưới đậm màu đen (chỉ tầng con có), tiêu đề dài xuống dòng
+                    CellStyle gs = sh.getRow(0).getCell(r.getFirstColumn()).getCellStyle();
+                    assertThat(gs.getBorderBottom()).as("viền dưới ô nhóm").isEqualTo(BorderStyle.THIN);
+                    assertThat(gs.getWrapText()).isTrue();
+                    assertThat(sh.getRow(1).getCell(r.getFirstColumn()).getCellStyle().getBorderBottom()).as("viền dưới tầng con").isEqualTo(BorderStyle.MEDIUM);
                 }
                 if (r.getFirstColumn() == 0 && r.getFirstRow() == 0 && r.getLastRow() == 1) commandMerged = true;
             }

@@ -17705,6 +17705,12 @@ abstract class AppLocalizations {
   /// **'Bộ lọc'**
   String get ctFilter;
 
+  /// No description provided for @ctColumns.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cột hiển thị'**
+  String get ctColumns;
+
   /// No description provided for @ctMoreActions.
   ///
   /// In vi, this message translates to:

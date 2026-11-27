@@ -29,6 +29,7 @@ Once a table has data, the type of a column that holds data cannot change, and t
 Open the table from the **Data** menu.
 
 - **From date / To date** are required and default to today; pick another date to see that day's rows.
+- **Columns** button (column icon, next to the ⋮ button): tick / untick to show or hide each column on screen; at least one column always stays, and your choice is remembered per table on the device you use. A table wider than the screen has a horizontal scrollbar at its bottom, and the column headers stay in place while you scroll down.
 - **Department** field (shown when the table has an Employee or Department column): filters by the department of the row's employee.
 - **Filters**: tick the columns to filter by (only this table's columns: employee, department, choice, yes / no, text). The filter field appears below; click it to search and pick.
 - The **Add** button (named by the company) opens the form; the pencil edits, the bin deletes.
