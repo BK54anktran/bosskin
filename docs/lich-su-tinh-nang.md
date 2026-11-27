@@ -625,3 +625,6 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 
 ## Sửa 4 lớp test cũ đỏ sẵn (27/11/2026 — nhánh `dev`)
 - Không đổi mã sản phẩm, chỉ cập nhật test theo quy tắc hiện tại: `ExcelRoundTripTest.rolesAndUserRoles` và `PieceTest` thêm quyền Xem (`ROLE_VIEW` / `PIECE_VIEW`) vì từ 22/11 quyền phụ thuộc bị vô hiệu hoá khi thiếu quyền cha; `CheckInOutManagerAlertTest.lateReplacesCheckIn` check-in 08:25 (trong khung +30 phút mặc định) thay vì 08:40; `FcmTokenTest` theo V106 (một tài khoản giữ tối đa 5 thiết bị).
+
+## Bảng 2 tầng: đường kẻ đủ mọi cột (27/11/2026 — nhánh `dev`)
+- `CtGroupedTable`: mọi ô (tiêu đề nhóm, tiêu đề con, cột lẻ, thân bảng, cột thao tác) có đường kẻ dọc phải + ngang dưới như Excel; trước đó chỉ cột thuộc nhóm có viền dọc. Bảng không có nhóm tiêu đề vẫn dùng `DataTable` như cũ.

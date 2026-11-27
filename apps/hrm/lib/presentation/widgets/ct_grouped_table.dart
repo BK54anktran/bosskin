@@ -56,7 +56,6 @@ class CtGroupedTable extends StatelessWidget {
 
       // Các đoạn tiêu đề: cột lẻ (gộp dọc) hoặc một nhóm các cột liền nhau cùng tên nhóm (gộp ngang)
       final segments = <Widget>[];
-      final isEdge = List<bool>.filled(columns.length, false); // cột đầu / cuối nhóm cần đường kẻ dọc ở thân bảng
       var i = 0;
       while (i < columns.length) {
         final g = columns[i].groupLabel;
@@ -66,7 +65,7 @@ class CtGroupedTable extends StatelessWidget {
             height: _headH * 2,
             alignment: _right(columns[i]) ? Alignment.centerRight : Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(bottom: border)),
+            decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(right: border, bottom: border)),
             child: _label(columns[i], head),
           ));
           i++;
@@ -83,7 +82,7 @@ class CtGroupedTable extends StatelessWidget {
             Container(
               height: _headH,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(left: border, right: border, bottom: border)),
+              decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(right: border, bottom: border)),
               child: Text(g, style: head, overflow: TextOverflow.ellipsis),
             ),
             Row(children: [
@@ -92,16 +91,12 @@ class CtGroupedTable extends StatelessWidget {
                   width: w[k],
                   height: _headH,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                      color: AppTheme.surfaceAlt,
-                      border: Border(left: k == i ? border : BorderSide.none, right: border, bottom: border)),
+                  decoration: BoxDecoration(color: AppTheme.surfaceAlt, border: Border(right: border, bottom: border)),
                   child: _label(columns[k], head),
                 ),
             ]),
           ]),
         ));
-        isEdge[i] = true;
-        isEdge[j - 1] = true;
         i = j;
       }
       if (actions != null) {
@@ -116,13 +111,7 @@ class CtGroupedTable extends StatelessWidget {
           height: _rowH,
           alignment: grouped ? Alignment.center : (_right(c) ? Alignment.centerRight : Alignment.centerLeft),
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: border,
-              left: grouped && _isFirstOfGroup(k) ? border : BorderSide.none,
-              right: grouped && _isLastOfGroup(k) ? border : BorderSide.none,
-            ),
-          ),
+          decoration: BoxDecoration(border: Border(right: border, bottom: border)),
           child: Text(cellText(c, r), style: body, overflow: TextOverflow.ellipsis),
         );
       }
@@ -141,7 +130,4 @@ class CtGroupedTable extends StatelessWidget {
       );
     });
   }
-
-  bool _isFirstOfGroup(int k) => columns[k].groupLabel != null && (k == 0 || columns[k - 1].groupLabel != columns[k].groupLabel);
-  bool _isLastOfGroup(int k) => columns[k].groupLabel != null && (k == columns.length - 1 || columns[k + 1].groupLabel != columns[k].groupLabel);
 }
