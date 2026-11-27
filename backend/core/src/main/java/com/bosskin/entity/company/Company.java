@@ -91,6 +91,11 @@ public class Company extends BaseEntity {
     @Builder.Default
     private boolean requireAdmin2fa = false;
 
+    /** V117: số bảng dữ liệu tuỳ biến tối đa (system admin đặt, 0–200; 0 = không tạo thêm được). */
+    @Column(name = "custom_table_limit", nullable = false)
+    @Builder.Default
+    private int customTableLimit = 20;
+
     /** V26: tính năng đang tắt (core/CompanyFeatures), cách nhau dấu phẩy; NULL = bật hết. Thay disabled_modules của V24. */
     @Column(name = "disabled_features", length = 1000)
     private String disabledFeatures;

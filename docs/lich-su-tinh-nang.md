@@ -606,3 +606,8 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - Giao diện: Cài đặt → Bảng dữ liệu (danh sách + hộp tạo / sửa bảng), màn bảng từ menu "Dữ liệu": ngày Từ–Đến bắt buộc (mặc định hôm nay), nút Thêm + menu ⋮ (Xuất / Nhập / Mẫu) ở hàng trên cùng, "Bộ lọc" tick theo cột của bảng, ô lọc có tìm kiếm (không combobox), phân trang ghim đáy. Đã bỏ dòng tổng theo yêu cầu.
 - Đã làm theo yêu cầu chủ dự án: bỏ dòng tổng; nút thêm đổi tên được; Excel (qua khung chung); MCP. Chưa làm (đợt sau): bảng có trường liên kết ngược, công thức, quy trình duyệt dòng, nhớ bộ lọc đã tick giữa các lần mở.
 - Test: `CustomTableTest` (8), `CustomTableExcelTest` (3: Excel chung xuất đủ cột + nhập lại nguyên file = không đổi + thêm / sửa + dòng lỗi không ghi + lịch sử + file mẫu + quyền, bulk JSON). Lưu ý: `ExcelRoundTripTest.rolesAndUserRoles` đỏ sẵn trên `dev` từ trước (không do bảng dữ liệu).
+
+## Giới hạn số bảng dữ liệu tuỳ biến theo công ty (V117, 27/11/2026 — nhánh `dev`)
+- Cột `companies.custom_table_limit` (INT, mặc định 20, 0–200; 0 = không tạo thêm được). System admin đặt ở trang `/admin` → Sửa công ty, ô **Số bảng dữ liệu tối đa** nằm ngay dưới ô tick "Bảng dữ liệu tuỳ biến" (chỉ hiện khi tính năng đang bật); admin công ty không sửa được. `UpdateCompanyRequest.customTableLimit`, `CompanyResponse.customTableLimit`; đổi giá trị ghi nhật ký `COMPANY_CUSTOM_TABLE_LIMIT`; ngoài 0–200 → 400 `error.company.custom_table_limit_invalid`.
+- `CustomTableService.create` chặn khi số bảng ≥ giới hạn: `error.customtable.limit_tables|<giới hạn>`. Công tắc bật / tắt tính năng đã có sẵn (`CUSTOM_TABLE` trong danh sách tính năng).
+- Test: `CustomTableTest.tableLimitPerCompany`.

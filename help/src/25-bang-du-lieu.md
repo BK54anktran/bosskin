@@ -8,7 +8,7 @@ summary: Công ty tự tạo bảng riêng (cột, kiểu dữ liệu, liên k�
 ## Bảng dữ liệu là gì
 
 Bảng dữ liệu là một "bảng tính nhỏ" của công ty: anh chị tự đặt tên bảng, tự chọn các cột (chữ, số, tiền, ngày, giờ, có / không, lựa chọn, **nhân viên**, **phòng ban**) để ghi những thứ BossKin chưa có sẵn — ví dụ công tác ngoài, bảng công kỹ thuật, sổ mượn thiết bị.
-Tính năng do quản trị hệ thống bật cho công ty (*Bảng dữ liệu*). Mỗi công ty tối đa 20 bảng, mỗi bảng tối đa 30 cột, 50.000 dòng.
+Tính năng do quản trị hệ thống bật cho công ty (*Bảng dữ liệu*). Số bảng tối đa của công ty do quản trị hệ thống đặt (mặc định 20); mỗi bảng tối đa 30 cột, 50.000 dòng.
 
 ## Tạo bảng
 

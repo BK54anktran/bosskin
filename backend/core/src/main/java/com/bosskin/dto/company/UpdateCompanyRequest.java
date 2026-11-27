@@ -28,4 +28,6 @@ public class UpdateCompanyRequest {
     private java.util.List<String> appModules;
     /** V24 (tương thích): gói chức năng BẬT; chỉ dùng khi không gửi {@code features}. */
     private java.util.List<String> modules;
+    /** V117: số bảng dữ liệu tuỳ biến tối đa (0–200); không gửi = giữ nguyên. */
+    private Integer customTableLimit;
 }

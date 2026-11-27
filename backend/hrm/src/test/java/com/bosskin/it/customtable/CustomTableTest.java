@@ -15,6 +15,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Bảng dữ liệu tuỳ biến (V115): định nghĩa, kiểm dữ liệu từng kiểu cột, phạm vi / quyền theo bảng, tìm kiếm + phân trang + tổng. */
 class CustomTableTest extends IntegrationTest {
 
+    private String sys() {
+        return api.post(null, "/admin/auth/login", Map.of("email", "sysadmin@test.local", "password", "Test-SysAdmin-123"))
+            .expectOk().text("accessToken");
+    }
+
     private static Map<String, Object> col(String key, String label, String type, boolean required, List<String> options, Integer decimals) {
         Map<String, Object> m = new LinkedHashMap<>();
         if (key != null) m.put("key", key);
@@ -350,5 +355,29 @@ class CustomTableTest extends IntegrationTest {
         assertThat(api.get(t, u + "?col.c9=x").status()).as("cột lạ").isEqualTo(400);
         assertThat(api.get(t, u + "?col.c4=5").status()).as("kiểu số không lọc được").isEqualTo(400);
         assertThat(api.get(t, u + "?col.c5=").body().path("total").asLong()).as("giá trị trống = bỏ lọc").isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("Giới hạn số bảng theo công ty (system admin đặt, V117): vượt giới hạn bị chặn, nâng giới hạn thì tạo tiếp được, giá trị sai bị 400")
+    void tableLimitPerCompany() {
+        var c = fixture.standardCompany();
+        String t = c.adminToken;
+        assertThat(api.get(sys(), "/admin/companies/" + c.id).expectOk().body().path("customTableLimit").asInt()).as("mặc định").isEqualTo(20);
+        api.put(sys(), "/admin/companies/" + c.id, Map.of("customTableLimit", 1)).expectOk();
+        assertThat(api.get(sys(), "/admin/companies/" + c.id).expectOk().body().path("customTableLimit").asInt()).isEqualTo(1);
+
+        api.post(t, "/api/v1/custom-tables", congKt("NONE")).expectOk();
+        Map<String, Object> second = congKt("NONE");
+        second.put("code", "BANG_HAI");
+        second.put("name", "Bảng hai");
+        var blocked = api.post(t, "/api/v1/custom-tables", second);
+        assertThat(blocked.status()).isEqualTo(400);
+        assertThat(blocked.raw()).contains("error.customtable.limit_tables|1");
+
+        assertThat(api.put(sys(), "/admin/companies/" + c.id, Map.of("customTableLimit", 201)).status()).isEqualTo(400);
+        assertThat(api.put(sys(), "/admin/companies/" + c.id, Map.of("customTableLimit", -1)).status()).isEqualTo(400);
+        api.put(sys(), "/admin/companies/" + c.id, Map.of("customTableLimit", 2)).expectOk();
+        api.post(t, "/api/v1/custom-tables", second).expectOk();
+        assertThat(api.get(t, "/api/v1/custom-tables").expectOk().body()).hasSize(2);
     }
 }

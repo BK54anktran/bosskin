@@ -4559,6 +4559,8 @@
   "ctYes": "Yes",
   "ctNo": "No",
   "ctChoiceSearchHint": "Type to search",
+  "companyCustomTableLimit": "Maximum data tables",
+  "companyCustomTableLimitInvalid": "Enter a number from 0 to 200",
   "ctAddRow": "Add row",
   "ctEditRowTitle": "Edit row · {name}",
   "@ctEditRowTitle": {

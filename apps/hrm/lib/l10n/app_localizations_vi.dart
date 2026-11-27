@@ -9592,6 +9592,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ctChoiceSearchHint => 'Gõ để tìm';
 
   @override
+  String get companyCustomTableLimit => 'Số bảng dữ liệu tối đa';
+
+  @override
+  String get companyCustomTableLimitInvalid => 'Nhập số từ 0 đến 200';
+
+  @override
   String get ctAddRow => 'Thêm dòng';
 
   @override
