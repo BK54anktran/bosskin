@@ -134,7 +134,7 @@ public class UniversalExcelService {
             for (int c = 0; c < cols.size(); c++) {
                 ExcelColumn<T> col = cols.get(c);
                 sheet.setColumnWidth(c + 1, 22 * 256);
-                if (col.isImportable() && col.getColType() == ExcelColumn.ColType.TEXT) sheet.setDefaultColumnStyle(c + 1, dataStyle);
+                sheet.setDefaultColumnStyle(c + 1, defaultColumnStyle(col, dataStyle, moneyStyle, decimalStyle, integerStyle));
             }
         } else {
             Row hRow = sheet.createRow(0);
@@ -152,10 +152,8 @@ public class UniversalExcelService {
                     : (col.getHeader() != null ? col.getHeader() : ""));
                 cell.setCellStyle(col.isImportable() ? headerStyle : roHeaderStyle);
                 sheet.setColumnWidth(c + 1, 22 * 256);
-                // D9: ô gõ thêm ở cột chữ giữ định dạng Text (không mất số 0 đầu)
-                if (col.isImportable() && col.getColType() == ExcelColumn.ColType.TEXT) {
-                    sheet.setDefaultColumnStyle(c + 1, dataStyle);
-                }
+                // D9: ô gõ thêm ở cột chữ giữ định dạng Text (không mất số 0 đầu); mọi cột đều có viền ở vùng ô trống
+                sheet.setDefaultColumnStyle(c + 1, defaultColumnStyle(col, dataStyle, moneyStyle, decimalStyle, integerStyle));
             }
         }
 
@@ -200,6 +198,21 @@ public class UniversalExcelService {
 
         sheet.createFreezePane(1, dataStart);
         addCommandDropdown(wb, sheet, rows.size(), dataStart);
+    }
+
+    /**
+     * Kiểu mặc định của cột (áp cho mọi ô chưa có giá trị, kể cả hàng gõ thêm bên dưới): cột chữ / chỉ đọc dùng kiểu có viền (cột chỉ đọc
+     * không tô nền xám ở vùng ô trống), cột số dùng đúng kiểu số của nó — để mọi cột cùng viền, không cột nào trống trơn.
+     */
+    private static CellStyle defaultColumnStyle(ExcelColumn<?> col, CellStyle dataStyle, CellStyle moneyStyle,
+                                                CellStyle decimalStyle, CellStyle integerStyle) {
+        if (!col.isImportable()) return dataStyle;
+        return switch (col.getColType()) {
+            case MONEY -> moneyStyle;
+            case DECIMAL -> decimalStyle;
+            case INTEGER -> integerStyle;
+            default -> dataStyle;
+        };
     }
 
     /**
