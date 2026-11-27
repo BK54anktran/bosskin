@@ -462,6 +462,7 @@ class _FilterField extends StatelessWidget {
     'filter.status'               => s.excelFilterStatus,
     'filter.salaryGrade'          => s.salaryGrade,
     'filter.joinDate'             => s.joinDate,
+    'filter.date'                 => s.date,
     'filter.year'                 => s.excelFilterYear,
     'filter.month'                => s.excelFilterMonth,
     'filter.shift.group'          => s.shiftGroup,

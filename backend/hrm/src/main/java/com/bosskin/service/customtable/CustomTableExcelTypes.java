@@ -172,19 +172,76 @@ public class CustomTableExcelTypes implements DynamicExcelTypes {
             return org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage().equals("en") ? "name" : "tên";
         }
 
+        private boolean hasType(String type) { return active.stream().anyMatch(c -> type.equals(c.getType())); }
+
+        /**
+         * Bộ lọc khi xuất, chỉ hiện cái bảng này dùng được: nhân viên (ô tìm chọn nhân viên), ngày (cột Ngày), phòng ban
+         * (phòng ban của nhân viên ở dòng, hoặc cột Phòng ban). Khoá {@code keyword}, {@code departmentIds} và {@code col.<khoá cột>}
+         * không hiện trong hộp xuất — dành cho nút Xuất ở màn bảng, truyền đúng bộ lọc đang chọn trên màn hình.
+         */
         @Override
         public List<FilterDefinition> filterDefinitions(Long companyId) {
-            return List.of(FilterDefinition.text("search", "filter.search"));
+            List<FilterDefinition> out = new ArrayList<>();
+            if (hasType("EMPLOYEE")) out.add(FilterDefinition.text("search", "filter.search"));
+            if (hasType("DATE")) out.add(FilterDefinition.dateRange("date", "filter.date"));
+            if (hasType("EMPLOYEE") || hasType("DEPARTMENT")) {
+                List<FilterDefinition.Option> deptOptions = departmentRepo.findByCompanyIdOrderByLevelAscNameAsc(companyId).stream()
+                    .filter(d -> d.getCode() != null && !d.getCode().isBlank())
+                    .map(d -> FilterDefinition.opt(d.getCode(), d.getName() + " (" + d.getCode() + ")")).toList();
+                out.add(FilterDefinition.select("departmentCodes", "filter.department", deptOptions));
+            }
+            return out;
+        }
+
+        /** Gợi ý nhân viên cho ô lọc "tìm kiếm" của hộp xuất: theo tên / mã, đúng phạm vi người xuất được xem. */
+        @Override
+        public List<PickItem> searchForPick(Long companyId, Long userId, String q) {
+            if (!hasType("EMPLOYEE")) return List.of();
+            return records.employeeOptions(currentUser(userId), q, 0, 20, null).getItems().stream()
+                .map(e -> new PickItem(e.getCode(), e.getName() + " (" + e.getCode() + ")" + (e.getDepartment() == null ? "" : " — " + e.getDepartment())))
+                .toList();
+        }
+
+        private LocalDate dateFilter(Map<String, String> f, String key) {
+            String v = f.get(key);
+            if (v == null || v.isBlank()) return null;
+            try { return LocalDate.parse(v.trim()); } catch (java.time.format.DateTimeParseException e) { throw bad("error.bad_request"); }
+        }
+
+        private static List<String> csv(String v) {
+            return v == null ? List.of() : Arrays.stream(v.split(",")).map(String::trim).filter(x -> !x.isEmpty()).toList();
         }
 
         @Override
         public List<Row> loadForExport(Long companyId, Long userId, Map<String, String> filters) {
             User user = currentUser(userId);
             Loaded l = tables.requireUsable(user, table.getCode());
-            String keyword = filters == null ? "" : filters.getOrDefault("search", "");
+            Map<String, String> f = filters == null ? Map.of() : filters;
+            String keyword = f.getOrDefault("keyword", "");
+            LocalDate from = dateFilter(f, "dateFrom"), to = dateFilter(f, "dateTo");
+            // Phòng ban: mã (hộp xuất) hoặc id (màn bảng); đã chọn mà không khớp phòng ban nào = không có dòng nào
+            Set<Long> filterDeptIds = null;
+            if (!csv(f.get("departmentCodes")).isEmpty() || !csv(f.get("departmentIds")).isEmpty()) {
+                Set<Long> ids = new HashSet<>();
+                for (String c : csv(f.get("departmentCodes"))) departmentRepo.findByCodeAndCompanyId(c, companyId).ifPresent(d -> ids.add(d.getId()));
+                for (String s : csv(f.get("departmentIds"))) {
+                    try { departmentRepo.findByIdAndCompanyId(Long.parseLong(s), companyId).ifPresent(d -> ids.add(d.getId())); }
+                    catch (NumberFormatException e) { throw bad("error.bad_request"); }
+                }
+                filterDeptIds = ids;
+            }
+            // Nhân viên: mã nhân viên chọn ở hộp xuất
+            Set<Long> filterEmpIds = null;
+            if (!csv(f.get("search")).isEmpty()) {
+                Set<Long> ids = new HashSet<>();
+                for (String c : csv(f.get("search"))) employeeRepo.findByEmployeeCodeAndCompanyId(c, companyId).ifPresent(e -> ids.add(e.getId()));
+                filterEmpIds = ids;
+            }
+            Map<String, String> colFilters = new LinkedHashMap<>();
+            f.forEach((k, v) -> { if (k.startsWith("col.") && v != null && !v.isBlank()) colFilters.put(k.substring(4), v); });
             List<com.bosskin.dto.customtable.CustomTableDTO.RecordResponse> rows = new ArrayList<>();
             for (int page = 0; rows.size() < EXPORT_LIMIT; page++) {
-                var p = records.list(user, table.getCode(), null, null, null, null, keyword, Map.of(), page, 200);
+                var p = records.listFiltered(user, table.getCode(), from, to, filterEmpIds, filterDeptIds, keyword, colFilters, page, 200);
                 rows.addAll(p.getItems());
                 if (p.getItems().size() < 200) break;
             }
