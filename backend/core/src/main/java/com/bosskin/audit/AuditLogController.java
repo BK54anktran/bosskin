@@ -46,7 +46,9 @@ public class AuditLogController {
         if (user == null || !user.hasPermission("AUDIT_VIEW") || user.getCompanyId() == null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.permission.denied");
         }
-        return ResponseEntity.ok(search(user.getCompanyId(), action, entityType, entityId, actor, from, to, page, size));
+        // Việc do system admin làm (đăng nhập thay, khoá MCP) chỉ hiện khi xem qua system admin, ẩn với người dùng công ty
+        boolean hideAdmin = !(user instanceof com.bosskin.security.SysAdminImpersonateUser);
+        return ResponseEntity.ok(search(user.getCompanyId(), action, entityType, entityId, actor, from, to, hideAdmin, page, size));
     }
 
     @GetMapping("/admin/audit-logs")
@@ -61,14 +63,14 @@ public class AuditLogController {
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "50") int size
     ) {
-        return ResponseEntity.ok(search(companyId, action, entityType, entityId, actor, from, to, page, size));
+        return ResponseEntity.ok(search(companyId, action, entityType, entityId, actor, from, to, false, page, size));
     }
 
     private Page<AuditLogResponse> search(Long companyId, String action, String entityType, String entityId,
-                                          String actor, LocalDate from, LocalDate to, int page, int size) {
+                                          String actor, LocalDate from, LocalDate to, boolean hideAdmin, int page, int size) {
         return repo.search(companyId, blank(action), blank(entityType), blank(entityId), blank(actor),
                 from != null ? from.atStartOfDay() : null,
-                to != null ? to.plusDays(1).atStartOfDay() : null,
+                to != null ? to.plusDays(1).atStartOfDay() : null, hideAdmin,
                 PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 200)))
             .map(AuditLogResponse::of);
     }

@@ -53,7 +53,7 @@ class OpsTest extends IntegrationTest {
         String sys = api.post(null, "/admin/auth/login",
             Map.of("email", "sysadmin@test.local", "password", "Test-SysAdmin-123")).expectOk().text("accessToken");
         api.post(sys, "/admin/companies/" + c.id + "/impersonate", null).expectOk();
-        assertThat(logs(c.adminToken, "?action=IMPERSONATE_START")).hasSize(1);
+        assertThat(logs(c.adminToken, "?action=IMPERSONATE_START")).as("việc của system admin ẩn với công ty").isEmpty();
         assertThat(api.get(sys, "/admin/audit-logs?companyId=" + c.id + "&action=IMPERSONATE_START")
             .expectOk().body().path("content")).hasSize(1);
 
