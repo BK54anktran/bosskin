@@ -47,8 +47,8 @@ class FcmTokenTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Đổi máy: máy bật sau cùng nhận thông báo đẩy, máy trước không còn token (hộp thư vẫn xem được ở mọi máy)")
-    void sameAccount_latestDeviceReplacesPrevious() {
+    @DisplayName("Nhiều thiết bị (V106): bật thông báo ở máy thứ hai thì máy trước vẫn giữ token (tối đa 5 máy mỗi tài khoản)")
+    void sameAccount_keepsEveryDevice() {
         var c = fixture.standardCompany();
         var a = c.emp(6);
         api.patch(c.tokenOf(a), "/api/v1/profile/notification-settings", Map.of(
@@ -56,8 +56,8 @@ class FcmTokenTest extends IntegrationTest {
         api.patch(c.tokenOf(a), "/api/v1/profile/notification-settings", Map.of(
             "fcmToken", "fcm-device-B-0000000000000000002", "shiftReminderMinutes", 30)).expectOk();
 
-        assertThat(deviceCount(a)).isEqualTo(1);
-        assertThat(ownersOf("fcm-device-A-0000000000000000001")).isEmpty();
+        assertThat(deviceCount(a)).isEqualTo(2);
+        assertThat(ownersOf("fcm-device-A-0000000000000000001")).containsExactly(a.userId());
         assertThat(ownersOf("fcm-device-B-0000000000000000002")).containsExactly(a.userId());
     }
 
