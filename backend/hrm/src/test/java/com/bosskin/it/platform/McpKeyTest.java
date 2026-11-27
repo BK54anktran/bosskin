@@ -238,4 +238,33 @@ class McpKeyTest extends IntegrationTest {
         assertThat(mvc.perform(post("/mcp/" + key).contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse().getStatus())
             .isEqualTo(401);
     }
+
+    @Test
+    @DisplayName("Chuỗi lời gọi của trình kết nối (Accept json+sse): khoá trong địa chỉ → initialize 200, initialized 202, tools/list 4 công cụ; không khoá → 401 kèm WWW-Authenticate")
+    void connectorProbeSequence_keyInPath() throws Exception {
+        var a = fixture.newCompany();
+        String key = api.post(sys(), "/admin/mcp-keys", Map.of("name", "Probe", "companyIds", List.of(a.id),
+            "permissions", List.of("EMPLOYEE_VIEW"))).expectOk().text("key");
+        String accept = "application/json, text/event-stream";
+        java.util.function.BiFunction<String, Map<String, Object>, org.springframework.mock.web.MockHttpServletResponse> call = (path, msg) -> {
+            try {
+                return mvc.perform(post(path).contentType("application/json; charset=utf-8").header("Accept", accept)
+                    .content(json.writeValueAsString(msg))).andReturn().getResponse();
+            } catch (Exception e) { throw new RuntimeException(e); }
+        };
+        var init = call.apply("/mcp/" + key, Map.of("jsonrpc", "2.0", "id", 0, "method", "initialize",
+            "params", Map.of("protocolVersion", "2025-06-18", "capabilities", Map.of(), "clientInfo", Map.of("name", "claude", "version", "1"))));
+        assertThat(init.getStatus()).isEqualTo(200);
+        assertThat(init.getContentType()).startsWith("application/json");
+        assertThat(json.readTree(init.getContentAsString()).path("result").path("protocolVersion").asString()).isEqualTo("2025-06-18");
+        var note = call.apply("/mcp/" + key, Map.of("jsonrpc", "2.0", "method", "notifications/initialized"));
+        assertThat(note.getStatus()).isEqualTo(202);
+        var list = call.apply("/mcp/" + key, Map.of("jsonrpc", "2.0", "id", 1, "method", "tools/list"));
+        assertThat(list.getStatus()).isEqualTo(200);
+        assertThat(json.readTree(list.getContentAsString()).path("result").path("tools")).hasSize(4);
+
+        var noKey = call.apply("/mcp", Map.of("jsonrpc", "2.0", "id", 0, "method", "initialize"));
+        assertThat(noKey.getStatus()).isEqualTo(401);
+        assertThat(noKey.getHeader("WWW-Authenticate")).isEqualTo("Bearer");
+    }
 }
