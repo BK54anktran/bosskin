@@ -99,6 +99,13 @@ class CustomTableExcelTest extends IntegrationTest {
             List<String> heads = new java.util.ArrayList<>();
             sh.getRow(0).forEach(cell -> heads.add(cell.getStringCellValue()));
             assertThat(heads).contains("ID", "Nhân viên", "Nhân viên (tên)", "Ngày làm", "Đi xe (km)", "Loại", "Đạt", "Ghi chú");
+            // mọi cột (kể cả cột tên chỉ đọc và cột số) có kiểu mặc định có viền: vùng ô trống / hàng gõ thêm cùng viền, không cột nào trống trơn
+            for (String h : List.of("Nhân viên", "Nhân viên (tên)", "Ngày làm", "Đi xe (km)", "Ghi chú")) {
+                CellStyle cs = sh.getColumnStyle(heads.indexOf(h));
+                assertThat(cs).as("kiểu mặc định của cột " + h).isNotNull();
+                assertThat(cs.getBorderBottom()).as("viền dưới cột " + h).isEqualTo(BorderStyle.HAIR);
+                assertThat(cs.getBorderRight()).as("viền phải cột " + h).isEqualTo(BorderStyle.HAIR);
+            }
             assertThat(sh.getLastRowNum()).isEqualTo(2);
         }
 
@@ -285,7 +292,7 @@ class CustomTableExcelTest extends IntegrationTest {
                     assertThat(sh.getRow(1).getCell(r.getLastColumn()).getStringCellValue()).isEqualTo("Thực tế");
                     // ô nhóm không mang viền dưới đậm màu đen (chỉ tầng con có), tiêu đề dài xuống dòng
                     CellStyle gs = sh.getRow(0).getCell(r.getFirstColumn()).getCellStyle();
-                    assertThat(gs.getBorderBottom()).as("viền dưới ô nhóm").isEqualTo(BorderStyle.THIN);
+                    assertThat(gs.getBorderBottom()).as("không viền dưới ô nhóm").isEqualTo(BorderStyle.NONE);
                     assertThat(gs.getWrapText()).isTrue();
                     assertThat(sh.getRow(1).getCell(r.getFirstColumn()).getCellStyle().getBorderBottom()).as("viền dưới tầng con").isEqualTo(BorderStyle.MEDIUM);
                 }

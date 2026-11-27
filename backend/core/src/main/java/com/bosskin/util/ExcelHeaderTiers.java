@@ -34,15 +34,14 @@ public final class ExcelHeaderTiers {
         Row sub = sh.getRow(1) != null ? sh.getRow(1) : sh.createRow(1);
         top.setHeight((short) 600);
         sub.setHeight((short) 600);
-        // Tiêu đề dài xuống dòng thay vì bị cắt hai đầu; ô nhóm (tầng trên) chỉ có đường phân cách mảnh màu trắng,
+        // Tiêu đề dài xuống dòng thay vì bị cắt hai đầu; ô nhóm (tầng trên) không có viền dưới nào,
         // không mang viền dưới đậm màu đen của tiêu đề cuối (viền đó chỉ nằm dưới tầng con / ô gộp dọc).
         CellStyle wrapped = sh.getWorkbook().createCellStyle();
         wrapped.cloneStyleFrom(style);
         wrapped.setWrapText(true);
         CellStyle groupTop = sh.getWorkbook().createCellStyle();
         groupTop.cloneStyleFrom(wrapped);
-        groupTop.setBorderBottom(BorderStyle.THIN);
-        groupTop.setBottomBorderColor(IndexedColors.WHITE.getIndex());
+        groupTop.setBorderBottom(BorderStyle.NONE);
         style = wrapped;
         int ci = 0;
         if (commandColumn) {
