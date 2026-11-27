@@ -579,3 +579,8 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - 23/11/2026: **Nút "Gửi thông báo thử" ở Thông báo → Cài đặt đổi thành "Đăng ký thiết bị này"** (chỉ hiện khi app có Firebase): xin quyền thông báo, lấy mã thiết bị rồi gắn vào tài khoản cùng cài đặt đang chọn (`registerHrmNotificationToken`), tải lại số thiết bị. Một tài khoản đăng ký được nhiều thiết bị (V106). Gỡ khoá l10n `notificationTest{Button,Title,Body,Sent,NeedEnable,Hint}` và hàm `ProfileService.sendTestNotification` ở app; endpoint `POST /profile/notification-settings/test` + `PushService.sendTest` ở máy chủ GIỮ lại cho app bản cũ chưa cập nhật (chưa còn nơi gọi ở bản mới — có thể gỡ khi mọi máy đã cập nhật).
 
 - 23/11/2026: **Thiết bị đang dùng đã đăng ký thông báo đẩy chưa.** `GET /profile/notification-settings` nhận header `X-Fcm-Token` (mã thiết bị đang dùng, không đặt trên địa chỉ) và trả thêm `thisDeviceRegistered` (`FcmTokenRepository.existsByUserIdAndToken`; không có header → null). Tab Cài đặt hiện ba trạng thái (đang nhận / chưa đăng ký / chưa cấp quyền); đã đăng ký thì nút thành "Đã đăng ký thiết bị này" (không bấm được). Không có nút huỷ đăng ký: đăng xuất đã gỡ token của máy đó.
+
+## Bảng công theo ngày / báo cáo công: bỏ người đã nghỉ (27/11/2026)
+- `GET /api/v1/attendances/day-view` (và `export-day-view`) chỉ liệt kê nhân viên đang làm ở ngày đó: `joinDate ≤ ngày` và (`leaveDate` trống hoặc `≥ ngày`); người đã nghỉ / chưa vào làm mà có công ngày đó vẫn hiện (`AttendanceViewService.employedOn`).
+- `reports/attendance-summary` bỏ người nghỉ trước đầu tháng hoặc vào làm sau cuối tháng (giữ nếu có công trong tháng). Báo cáo số dư phép và số lượng nhân viên cố ý vẫn liệt kê cả người đã nghỉ.
+- Không đổi schema / quyền. Test: `DayViewEmploymentTest`.
