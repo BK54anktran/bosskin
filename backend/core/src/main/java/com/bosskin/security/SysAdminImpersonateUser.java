@@ -50,7 +50,7 @@ public class SysAdminImpersonateUser extends User {
     }
 
     /**
-     * Cổng "giữ vai trò X" (danh sách vai trò của bảng dữ liệu, bộ KPI, mẫu quy trình…): system admin và khoá MCP không có vai trò để so
+     * Cổng "giữ vai trò X" (danh sách vai trò được xem / sửa của một đối tượng dữ liệu…): system admin và khoá MCP không có vai trò để so
      * nên đi thẳng qua; khoá MCP vẫn chỉ làm được việc mà mã quyền trong khoá cho phép ({@code hasPermission}). Cổng vai trò mới phải gọi hàm này.
      * KHÔNG dùng cho chốt chặn leo thang quyền (vai trò hệ thống, admin đầu tiên, sửa vai trò của chính mình): các chốt đó dùng {@link #isFullPower}.
      */
