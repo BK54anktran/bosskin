@@ -208,4 +208,34 @@ class McpKeyTest extends IntegrationTest {
     private JsonNode callApiText(String key, Map<String, Object> args) throws Exception {
         return json.readTree(rpcCallApi(key, args).path("content").get(0).path("text").asString());
     }
+
+    @Test
+    @DisplayName("Khoá trong địa chỉ /mcp/{khoá} (cho trình khách không có ô header): khoá đúng vào được, khoá sai 401, GET 405, header vẫn dùng được")
+    void keyInPath_worksLikeHeader() throws Exception {
+        var a = fixture.newCompany();
+        var created = api.post(sys(), "/admin/mcp-keys", Map.of("name", "Trong URL", "companyIds", List.of(a.id),
+            "permissions", List.of("EMPLOYEE_VIEW"))).expectOk();
+        String key = created.text("key");
+        String body = json.writeValueAsString(Map.of("jsonrpc", "2.0", "id", 1, "method", "initialize",
+            "params", Map.of("protocolVersion", "2025-03-26")));
+
+        var ok = mvc.perform(post("/mcp/" + key).contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
+        assertThat(ok.getStatus()).isEqualTo(200);
+        assertThat(json.readTree(ok.getContentAsString()).path("result").path("serverInfo").path("name").asString()).isEqualTo("bosskin-admin");
+        assertThat(ok.getHeader("Referrer-Policy")).isEqualTo("no-referrer");
+
+        var bad = mvc.perform(post("/mcp/bkmcp_sai").contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
+        assertThat(bad.getStatus()).isEqualTo(401);
+        assertThat(bad.getContentAsString()).doesNotContain(key);
+
+        var get = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/mcp/" + key)).andReturn().getResponse();
+        assertThat(get.getStatus()).isEqualTo(405);
+
+        // Khoá tắt thì đường địa chỉ cũng bị từ chối; header cũ vẫn chạy
+        assertThat(rpc(key, "initialize", Map.of("protocolVersion", "2025-03-26")).path("result").path("serverInfo").path("name").asString())
+            .isEqualTo("bosskin-admin");
+        api.patch(sys(), "/admin/mcp-keys/" + created.id() + "/enabled", Map.of("enabled", false)).expectOk();
+        assertThat(mvc.perform(post("/mcp/" + key).contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse().getStatus())
+            .isEqualTo(401);
+    }
 }
