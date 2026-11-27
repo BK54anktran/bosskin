@@ -74,20 +74,37 @@ public class WorkflowSourceService {
      * luôn gồm chính mình và cấp dưới trực tiếp (kể cả khi không có quyền xem nhân viên).
      */
     public Map<Long, String> employees(User user) {
+        Map<Long, String> out = new LinkedHashMap<>();
+        for (Employee e : visibleEmployees(user)) {
+            out.put(e.getId(), e.getFullName() + " · " + e.getEmployeeCode()
+                + (e.getDepartment() != null ? " · " + e.getDepartment().getName() : ""));
+        }
+        return sortByName(out);
+    }
+
+    /** Người dùng có được chọn nhân viên này không (cùng luật với {@link #visibleEmployees}); nhân viên đã nghỉ thì không. */
+    public boolean canPick(User user, Employee e) {
+        if (e == null || e.getStatus() == Employee.Status.INACTIVE) return false;
+        Set<Long> scope = user.hasPermission("EMPLOYEE_VIEW") ? deptScopeService.resolvedScopes(user.getId(), "EMPLOYEE_VIEW") : null;
+        Long my = user.getEmployeeId();
+        boolean mine = e.getId().equals(my) || (e.getManager() != null && e.getManager().getId().equals(my));
+        boolean viewable = scope != null && (scope.isEmpty() || (e.getDepartment() != null && scope.contains(e.getDepartment().getId())));
+        return mine || viewable;
+    }
+
+    /** Cùng luật với {@link #employees}: danh sách nhân viên (đối tượng) người dùng được chọn, chưa sắp xếp. */
+    public List<Employee> visibleEmployees(User user) {
         Long companyId = user.getCompanyId();
         Set<Long> scope = user.hasPermission("EMPLOYEE_VIEW") ? deptScopeService.resolvedScopes(user.getId(), "EMPLOYEE_VIEW") : null;
         Long myEmployeeId = user.getEmployeeId();
-        Map<Long, String> out = new LinkedHashMap<>();
+        List<Employee> out = new ArrayList<>();
         for (Employee e : employeeRepository.findByCompanyId(companyId)) {
             if (e.getStatus() == Employee.Status.INACTIVE) continue;
             boolean mine = e.getId().equals(myEmployeeId) || (e.getManager() != null && e.getManager().getId().equals(myEmployeeId));
             boolean viewable = scope != null && (scope.isEmpty() || (e.getDepartment() != null && scope.contains(e.getDepartment().getId())));
-            if (mine || viewable) {
-                out.put(e.getId(), e.getFullName() + " · " + e.getEmployeeCode()
-                    + (e.getDepartment() != null ? " · " + e.getDepartment().getName() : ""));
-            }
+            if (mine || viewable) out.add(e);
         }
-        return sortByName(out);
+        return out;
     }
 
     private static Map<Long, String> sortByName(Map<Long, String> in) {

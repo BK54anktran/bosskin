@@ -1069,11 +1069,11 @@
   "reportResigned": "Nhân viên nghỉ việc",
   "reportResignedDesc": "Nhân viên đã nghỉ trong kỳ được chọn",
   "reportAttendanceSummary": "Tổng hợp chấm công",
-  "reportAttendanceSummaryDesc": "Số ngày có mặt, vắng mặt, trễ theo từng nhân viên mỗi tháng",
+  "reportAttendanceSummaryDesc": "Số ngày có mặt, vắng mặt, trễ theo từng nhân viên trong khoảng ngày",
   "reportLateCheckin": "Báo cáo đi trễ",
   "reportLateCheckinDesc": "Nhân viên có tần suất đi trễ cao",
   "reportOvertimeSummary": "Tổng hợp tăng ca",
-  "reportOvertimeSummaryDesc": "Tổng giờ OT của từng nhân viên trong tháng",
+  "reportOvertimeSummaryDesc": "Tổng giờ OT của từng nhân viên trong khoảng ngày",
   "reportPayrollSummary": "Tổng hợp chi phí lương",
   "reportPayrollSummaryDesc": "Chi phí lương tháng phân theo phòng ban",
   "reportPayrollDetail": "Chi tiết bảng lương",
@@ -4691,5 +4691,122 @@
       }
     }
   },
-  "mcpEmpty": "Chưa có khoá MCP nào"
+  "mcpEmpty": "Chưa có khoá MCP nào",
+  "navGroupData": "Dữ liệu",
+  "ctTitle": "Bảng dữ liệu",
+  "ctAdd": "Thêm bảng",
+  "ctEmpty": "Chưa có bảng nào",
+  "ctColumnsCount": "{n} cột",
+  "@ctColumnsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctShowInMenu": "Hiện ở menu",
+  "ctDeleteConfirm": "Xoá bảng \"{name}\"? Các dòng dữ liệu sẽ không còn truy cập được.",
+  "@ctDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctDialogAdd": "Thêm bảng",
+  "ctDialogEdit": "Sửa bảng",
+  "ctName": "Tên bảng",
+  "ctCode": "Mã bảng",
+  "ctColumnsTitle": "Cột · {n}",
+  "@ctColumnsTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctAddColumn": "Thêm cột",
+  "ctColName": "Tên cột",
+  "ctColType": "Kiểu",
+  "ctRequired": "Bắt buộc",
+  "ctOptions": "Các lựa chọn (mỗi dòng một lựa chọn)",
+  "ctDecimals": "Số lẻ",
+  "ctMoveUp": "Lên",
+  "ctMoveDown": "Xuống",
+  "ctTypeText": "Chữ",
+  "ctTypeTextarea": "Đoạn văn",
+  "ctTypeNumber": "Số",
+  "ctTypeMoney": "Tiền",
+  "ctTypeDate": "Ngày",
+  "ctTypeTime": "Giờ",
+  "ctTypeBool": "Đúng / sai",
+  "ctTypeSelect": "Chọn",
+  "ctTypeEmployee": "Nhân viên",
+  "ctTypeDepartment": "Phòng ban",
+  "ctSelfEntry": "Nhân viên tự nhập",
+  "ctSelfNone": "Không",
+  "ctSelfView": "Chỉ xem dòng của mình",
+  "ctSelfEnter": "Xem và nhập dòng của mình",
+  "ctViewRoles": "Vai trò được vào bảng (trống = mọi vai trò có quyền)",
+  "ctEditRoles": "Vai trò được nhập dòng (trống = mọi vai trò có quyền)",
+  "ctAddLabel": "Tên nút thêm",
+  "ctFilter": "Bộ lọc",
+  "ctMoreActions": "Thao tác khác",
+  "ctYes": "Có",
+  "ctNo": "Không",
+  "ctChoiceSearchHint": "Gõ để tìm",
+  "ctAddRow": "Thêm dòng",
+  "ctEditRowTitle": "Sửa dòng · {name}",
+  "@ctEditRowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctNoRows": "Chưa có dòng nào",
+  "ctDateFrom": "Từ ngày",
+  "ctDateTo": "Đến ngày",
+  "ctEmployeeField": "Nhân viên",
+  "ctAllEmployees": "Tất cả nhân viên",
+  "ctSearchHint": "Nhập từ khoá",
+  "ctEmployeeSearchHint": "Gõ tên hoặc mã nhân viên",
+  "ctNoMatch": "Không có kết quả",
+  "ctLoadMore": "Tải thêm · đã hiện {shown} / {total}",
+  "@ctLoadMore": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ctDeleteRowConfirm": "Xoá dòng này?",
+  "ctRowsShown": "{from}–{to} / {total}",
+  "@ctRowsShown": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "featureCustomTable": "Bảng dữ liệu tuỳ biến (công ty tự tạo bảng, cột, nhập và xem dữ liệu)",
+  "permModuleCustomTable": "Bảng dữ liệu",
+  "permUiCustomTableView": "Xem bảng dữ liệu",
+  "permDescCustomTableView": "Xem dữ liệu các bảng tuỳ biến (theo phạm vi phòng ban)",
+  "permUiCustomTableEdit": "Nhập bảng dữ liệu",
+  "permDescCustomTableEdit": "Thêm, sửa, xoá dòng của bảng tuỳ biến",
+  "permUiCustomTableSelf": "Nhập dữ liệu của tôi",
+  "permDescCustomTableSelf": "Nhập / xem dòng của chính mình ở bảng tuỳ biến cho phép",
+  "permUiCustomTableManage": "Quản lý bảng dữ liệu",
+  "permDescCustomTableManage": "Tạo và sửa bảng tuỳ biến (cột, menu, quyền theo bảng)",
+  "ctClear": "Bỏ chọn"
 }

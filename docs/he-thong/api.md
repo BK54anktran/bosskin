@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-67 controller, 506 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+68 controller, 522 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -40,6 +40,7 @@
 | [HolidayTemplateController](#holidaytemplatecontroller) | `/admin/holidays` | 5 |
 | [WorkCalendarController](#workcalendarcontroller) | `/` | 15 |
 | [ContractController](#contractcontroller) | `/api/v1/contracts` | 17 |
+| [CustomTableController](#customtablecontroller) | `/api/v1/custom-tables` | 16 |
 | [DashboardController](#dashboardcontroller) | `/api/v1/dashboard` | 5 |
 | [DocumentController](#documentcontroller) | `/` | 18 |
 | [DependentController](#dependentcontroller) | `/api/v1/dependents` | 5 |
@@ -545,6 +546,29 @@
 | POST | `/api/v1/contracts/{id}/appendices` | CONTRACT_VIEW, CONTRACT_EDIT | `addAppendix` |
 | PUT | `/api/v1/contracts/appendices/{appendixId}` | CONTRACT_VIEW, CONTRACT_EDIT | `updateAppendix` |
 | DELETE | `/api/v1/contracts/appendices/{appendixId}` | CONTRACT_VIEW, CONTRACT_EDIT | `deleteAppendix` |
+
+## CustomTableController
+
+`backend/hrm/src/main/java/com/bosskin/controller/customtable/CustomTableController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/api/v1/custom-tables` | — | `list` |
+| GET | `/api/v1/custom-tables/menu` | — | `menu` |
+| GET | `/api/v1/custom-tables/options/employees` | — | `employeeOptions` |
+| POST | `/api/v1/custom-tables` | — | `create` |
+| GET | `/api/v1/custom-tables/{code}` | — | `get` |
+| PUT | `/api/v1/custom-tables/{code}` | — | `update` |
+| DELETE | `/api/v1/custom-tables/{code}` | — | `delete` |
+| GET | `/api/v1/custom-tables/{code}/records` | — | `listRecords` |
+| POST | `/api/v1/custom-tables/{code}/records` | — | `createRecord` |
+| POST | `/api/v1/custom-tables/{code}/records/bulk` | — | `bulk` |
+| PUT | `/api/v1/custom-tables/{code}/records/{id}` | — | `updateRecord` |
+| DELETE | `/api/v1/custom-tables/{code}/records/{id}` | — | `deleteRecord` |
+| GET | `/api/v1/custom-tables/{code}/export` | — | `export` |
+| GET | `/api/v1/custom-tables/{code}/template` | — | `template` |
+| POST | `/api/v1/custom-tables/{code}/preview-import` | — | `previewImport` |
+| POST | `/api/v1/custom-tables/{code}/import` | — | `importExcel` |
 
 ## DashboardController
 

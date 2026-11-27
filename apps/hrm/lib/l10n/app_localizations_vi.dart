@@ -2636,7 +2636,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportAttendanceSummaryDesc =>
-      'Số ngày có mặt, vắng mặt, trễ theo từng nhân viên mỗi tháng';
+      'Số ngày có mặt, vắng mặt, trễ theo từng nhân viên trong khoảng ngày';
 
   @override
   String get reportLateCheckin => 'Báo cáo đi trễ';
@@ -2649,7 +2649,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportOvertimeSummaryDesc =>
-      'Tổng giờ OT của từng nhân viên trong tháng';
+      'Tổng giờ OT của từng nhân viên trong khoảng ngày';
 
   @override
   String get reportPayrollSummary => 'Tổng hợp chi phí lương';
@@ -9456,4 +9456,220 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mcpEmpty => 'Chưa có khoá MCP nào';
+
+  @override
+  String get navGroupData => 'Dữ liệu';
+
+  @override
+  String get ctTitle => 'Bảng dữ liệu';
+
+  @override
+  String get ctAdd => 'Thêm bảng';
+
+  @override
+  String get ctEmpty => 'Chưa có bảng nào';
+
+  @override
+  String ctColumnsCount(int n) {
+    return '$n cột';
+  }
+
+  @override
+  String get ctShowInMenu => 'Hiện ở menu';
+
+  @override
+  String ctDeleteConfirm(String name) {
+    return 'Xoá bảng \"$name\"? Các dòng dữ liệu sẽ không còn truy cập được.';
+  }
+
+  @override
+  String get ctDialogAdd => 'Thêm bảng';
+
+  @override
+  String get ctDialogEdit => 'Sửa bảng';
+
+  @override
+  String get ctName => 'Tên bảng';
+
+  @override
+  String get ctCode => 'Mã bảng';
+
+  @override
+  String ctColumnsTitle(int n) {
+    return 'Cột · $n';
+  }
+
+  @override
+  String get ctAddColumn => 'Thêm cột';
+
+  @override
+  String get ctColName => 'Tên cột';
+
+  @override
+  String get ctColType => 'Kiểu';
+
+  @override
+  String get ctRequired => 'Bắt buộc';
+
+  @override
+  String get ctOptions => 'Các lựa chọn (mỗi dòng một lựa chọn)';
+
+  @override
+  String get ctDecimals => 'Số lẻ';
+
+  @override
+  String get ctMoveUp => 'Lên';
+
+  @override
+  String get ctMoveDown => 'Xuống';
+
+  @override
+  String get ctTypeText => 'Chữ';
+
+  @override
+  String get ctTypeTextarea => 'Đoạn văn';
+
+  @override
+  String get ctTypeNumber => 'Số';
+
+  @override
+  String get ctTypeMoney => 'Tiền';
+
+  @override
+  String get ctTypeDate => 'Ngày';
+
+  @override
+  String get ctTypeTime => 'Giờ';
+
+  @override
+  String get ctTypeBool => 'Đúng / sai';
+
+  @override
+  String get ctTypeSelect => 'Chọn';
+
+  @override
+  String get ctTypeEmployee => 'Nhân viên';
+
+  @override
+  String get ctTypeDepartment => 'Phòng ban';
+
+  @override
+  String get ctSelfEntry => 'Nhân viên tự nhập';
+
+  @override
+  String get ctSelfNone => 'Không';
+
+  @override
+  String get ctSelfView => 'Chỉ xem dòng của mình';
+
+  @override
+  String get ctSelfEnter => 'Xem và nhập dòng của mình';
+
+  @override
+  String get ctViewRoles =>
+      'Vai trò được vào bảng (trống = mọi vai trò có quyền)';
+
+  @override
+  String get ctEditRoles =>
+      'Vai trò được nhập dòng (trống = mọi vai trò có quyền)';
+
+  @override
+  String get ctAddLabel => 'Tên nút thêm';
+
+  @override
+  String get ctFilter => 'Bộ lọc';
+
+  @override
+  String get ctMoreActions => 'Thao tác khác';
+
+  @override
+  String get ctYes => 'Có';
+
+  @override
+  String get ctNo => 'Không';
+
+  @override
+  String get ctChoiceSearchHint => 'Gõ để tìm';
+
+  @override
+  String get ctAddRow => 'Thêm dòng';
+
+  @override
+  String ctEditRowTitle(String name) {
+    return 'Sửa dòng · $name';
+  }
+
+  @override
+  String get ctNoRows => 'Chưa có dòng nào';
+
+  @override
+  String get ctDateFrom => 'Từ ngày';
+
+  @override
+  String get ctDateTo => 'Đến ngày';
+
+  @override
+  String get ctEmployeeField => 'Nhân viên';
+
+  @override
+  String get ctAllEmployees => 'Tất cả nhân viên';
+
+  @override
+  String get ctSearchHint => 'Nhập từ khoá';
+
+  @override
+  String get ctEmployeeSearchHint => 'Gõ tên hoặc mã nhân viên';
+
+  @override
+  String get ctNoMatch => 'Không có kết quả';
+
+  @override
+  String ctLoadMore(int shown, int total) {
+    return 'Tải thêm · đã hiện $shown / $total';
+  }
+
+  @override
+  String get ctDeleteRowConfirm => 'Xoá dòng này?';
+
+  @override
+  String ctRowsShown(int from, int to, int total) {
+    return '$from–$to / $total';
+  }
+
+  @override
+  String get featureCustomTable =>
+      'Bảng dữ liệu tuỳ biến (công ty tự tạo bảng, cột, nhập và xem dữ liệu)';
+
+  @override
+  String get permModuleCustomTable => 'Bảng dữ liệu';
+
+  @override
+  String get permUiCustomTableView => 'Xem bảng dữ liệu';
+
+  @override
+  String get permDescCustomTableView =>
+      'Xem dữ liệu các bảng tuỳ biến (theo phạm vi phòng ban)';
+
+  @override
+  String get permUiCustomTableEdit => 'Nhập bảng dữ liệu';
+
+  @override
+  String get permDescCustomTableEdit => 'Thêm, sửa, xoá dòng của bảng tuỳ biến';
+
+  @override
+  String get permUiCustomTableSelf => 'Nhập dữ liệu của tôi';
+
+  @override
+  String get permDescCustomTableSelf =>
+      'Nhập / xem dòng của chính mình ở bảng tuỳ biến cho phép';
+
+  @override
+  String get permUiCustomTableManage => 'Quản lý bảng dữ liệu';
+
+  @override
+  String get permDescCustomTableManage =>
+      'Tạo và sửa bảng tuỳ biến (cột, menu, quyền theo bảng)';
+
+  @override
+  String get ctClear => 'Bỏ chọn';
 }

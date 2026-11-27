@@ -55,6 +55,8 @@ import 'presentation/screens/shift/work_location_tab.dart';
 import 'presentation/screens/team_approvals/team_approvals_screen.dart';
 import 'presentation/screens/workflows/workflow_requests_screen.dart';
 import 'presentation/screens/workflows/workflow_templates_screen.dart';
+import 'presentation/screens/custom_table/custom_table_screen.dart';
+import 'presentation/screens/custom_table/custom_tables_screen.dart';
 import 'presentation/screens/kpi/kpi_screen.dart';
 import 'presentation/screens/piece/piece_screen.dart';
 import 'presentation/widgets/app_shell.dart';
@@ -249,6 +251,17 @@ final _router = GoRouter(
         GoRoute(
           path: HrmRoutes.workflowTemplates,
           pageBuilder: (_, __) => const NoTransitionPage(child: WorkflowTemplatesScreen()),
+        ),
+        GoRoute(
+          path: HrmRoutes.customTables,
+          pageBuilder: (_, __) => const NoTransitionPage(child: CustomTablesScreen()),
+        ),
+        GoRoute(
+          path: '${HrmRoutes.tablesPrefix}:code',
+          pageBuilder: (_, state) {
+            final code = state.pathParameters['code'] ?? '';
+            return NoTransitionPage(child: CustomTableScreen(key: ValueKey(code), code: code));
+          },
         ),
         GoRoute(
           path: AppRoutes.departments,

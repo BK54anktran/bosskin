@@ -907,11 +907,11 @@
   "reportResigned": "Resigned Employees",
   "reportResignedDesc": "Employees who left in the selected period",
   "reportAttendanceSummary": "Attendance Summary",
-  "reportAttendanceSummaryDesc": "Present, absent, late counts per employee per month",
+  "reportAttendanceSummaryDesc": "Present, absent, late counts per employee over a date range",
   "reportLateCheckin": "Late Check-in Report",
   "reportLateCheckinDesc": "Employees with late check-in frequency",
   "reportOvertimeSummary": "Overtime Summary",
-  "reportOvertimeSummaryDesc": "Total OT hours per employee per month",
+  "reportOvertimeSummaryDesc": "Total OT hours per employee over a date range",
   "reportPayrollSummary": "Payroll Cost Summary",
   "reportPayrollSummaryDesc": "Monthly payroll cost breakdown by department",
   "reportPayrollDetail": "Payroll Detail",
@@ -4495,5 +4495,124 @@
       }
     }
   },
-  "mcpEmpty": "No MCP keys yet"
+  "mcpEmpty": "No MCP keys yet",
+  "navGroupData": "Data",
+  "ctTitle": "Data tables",
+  "ctAdd": "Add table",
+  "ctEmpty": "No tables yet",
+  "ctColumnsCount": "{n} columns",
+  "@ctColumnsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctShowInMenu": "Show in menu",
+  "ctDeleteConfirm": "Delete table \"{name}\"? Its rows will no longer be accessible.",
+  "@ctDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctDialogAdd": "Add table",
+  "ctDialogEdit": "Edit table",
+  "ctName": "Table name",
+  "ctCode": "Table code",
+  "ctColumnsTitle": "Columns · {n}",
+  "@ctColumnsTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ctAddColumn": "Add column",
+  "ctColName": "Column name",
+  "ctColType": "Type",
+  "ctRequired": "Required",
+  "ctOptions": "Options (one per line)",
+  "ctDecimals": "Decimals",
+  "ctMoveUp": "Move up",
+  "ctMoveDown": "Move down",
+  "ctTypeText": "Text",
+  "ctTypeTextarea": "Long text",
+  "ctTypeNumber": "Number",
+  "ctTypeMoney": "Money",
+  "ctTypeDate": "Date",
+  "ctTypeTime": "Time",
+  "ctTypeBool": "Yes / no",
+  "ctTypeSelect": "Choice",
+  "ctTypeEmployee": "Employee",
+  "ctTypeDepartment": "Department",
+  "ctSelfEntry": "Employees enter their own rows",
+  "ctSelfNone": "No",
+  "ctSelfView": "View own rows only",
+  "ctSelfEnter": "View and enter own rows",
+  "ctViewRoles": "Roles allowed in (empty = any role with permission)",
+  "ctEditRoles": "Roles allowed to edit rows (empty = any role with permission)",
+  "ctAddLabel": "Add button label",
+  "ctFilter": "Filters",
+  "ctMoreActions": "More actions",
+  "ctYes": "Yes",
+  "ctNo": "No",
+  "ctChoiceSearchHint": "Type to search",
+  "ctAddRow": "Add row",
+  "ctEditRowTitle": "Edit row · {name}",
+  "@ctEditRowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctNoRows": "No rows yet",
+  "ctDateFrom": "From date",
+  "ctDateTo": "To date",
+  "ctEmployeeField": "Employee",
+  "ctAllEmployees": "All employees",
+  "ctSearchHint": "Type to search",
+  "ctEmployeeSearchHint": "Type employee name or code",
+  "ctNoMatch": "No results",
+  "ctLoadMore": "Load more · showing {shown} / {total}",
+  "@ctLoadMore": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ctDeleteRowConfirm": "Delete this row?",
+  "ctYes": "Yes",
+  "ctNo": "No",
+  "ctRowsShown": "{from}–{to} / {total}",
+  "@ctRowsShown": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "featureCustomTable": "Custom data tables (companies build their own tables, columns, enter and view data)",
+  "permModuleCustomTable": "Data tables",
+  "permUiCustomTableView": "View data tables",
+  "permDescCustomTableView": "View custom table data (by department scope)",
+  "permUiCustomTableEdit": "Edit data tables",
+  "permDescCustomTableEdit": "Add, edit and delete rows of custom tables",
+  "permUiCustomTableSelf": "Enter my own data",
+  "permDescCustomTableSelf": "Enter / view your own rows in tables that allow it",
+  "permUiCustomTableManage": "Manage data tables",
+  "permDescCustomTableManage": "Create and edit custom tables (columns, menu, per-table access)",
+  "ctClear": "Clear"
 }

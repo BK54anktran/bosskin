@@ -2,7 +2,7 @@
 
 # Danh mục quyền
 
-71 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
+75 mã quyền (bảng `permissions`, thêm bằng migration). Vai trò của công ty gom một tập quyền + phạm vi phòng ban; cách kiểm tra quyền và phạm vi ở [phân quyền](phan-quyen.md). **Cần** = quyền phải có kèm (`required_rule`), màn Phân quyền tự tích theo. Cột **Endpoint** đếm số API kiểm mã này trực tiếp ở controller.
 
 
 ## ATTENDANCE
@@ -50,6 +50,15 @@
 | `CONTRACT_VIEW` | Xem hợp đồng lao động |  | 17 | contract_dialogs, contracts_screen, employee_documents_dialog, nav_access, permi |
 | `CONTRACT_EDIT` | Tạo / sửa hợp đồng lao động và phụ lục | `CONTRACT_VIEW` | 10 | contract_dialogs, contracts_screen, permission_labels |
 | `CONTRACT_DELETE` | Xoá hợp đồng lao động | `CONTRACT_VIEW` | 1 | audit_log_screen, contract_dialogs, permission_labels |
+
+## CUSTOM_TABLE
+
+| Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
+|---|---|---|---|---|
+| `CUSTOM_TABLE_VIEW` | Xem dữ liệu các bảng tuỳ biến (theo phạm vi phòng ban) |  |  | nav_access, permission_labels, roles_screen |
+| `CUSTOM_TABLE_EDIT` | Thêm, sửa, xoá dòng của bảng tuỳ biến | `CUSTOM_TABLE_VIEW` |  | custom_record_dialog, nav_access, permission_labels |
+| `CUSTOM_TABLE_SELF` | Nhập / xem dòng của chính mình ở bảng tuỳ biến cho phép |  |  | nav_access, permission_labels |
+| `CUSTOM_TABLE_MANAGE` | Tạo và sửa bảng tuỳ biến (cột, menu, quyền theo bảng) | `CUSTOM_TABLE_VIEW` |  | nav_access, permission_labels |
 
 ## DASHBOARD
 

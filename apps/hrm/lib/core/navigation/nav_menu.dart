@@ -6,6 +6,7 @@ import 'package:bosskin/l10n/app_localizations.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/core/theme/app_theme.dart';
+import '../../data/services/custom_table_menu_service.dart';
 import 'nav_access.dart';
 
 /// Menu trái (màn rộng) và drawer (điện thoại) dùng CHUNG danh sách nhóm này.
@@ -49,6 +50,10 @@ List<NavGroup> navGroups(AppLocalizations s) => [
         NavEntry(s.editRequests, Icons.assignment_outlined, HrmRoutes.editRequests,
             activeColor: AppTheme.warning),
       ]),
+      NavGroup('data', s.navGroupData, [
+        for (final m in CustomTableMenuService.instance.items)
+          NavEntry(m.name, customTableIcon(m.icon), HrmRoutes.tablePath(m.code)),
+      ]),
       NavGroup('hr', s.navGroupHr, [
         NavEntry(s.employees, Icons.people_outline, HrmRoutes.employees),
         NavEntry(s.orgChartTitle, Icons.lan_outlined, HrmRoutes.orgChart),
@@ -73,6 +78,7 @@ List<NavGroup> navGroups(AppLocalizations s) => [
         NavEntry(s.quickSetupTitle, Icons.rocket_launch_outlined, AppRoutes.quickSetup),
         NavEntry(s.companySettings, Icons.tune_outlined, AppRoutes.companySettings),
         NavEntry(s.wfTemplatesTitle, Icons.schema_outlined, HrmRoutes.workflowTemplates),
+        NavEntry(s.ctTitle, Icons.table_chart_outlined, HrmRoutes.customTables),
         NavEntry(s.roles, Icons.admin_panel_settings_outlined, AppRoutes.roles),
         NavEntry(s.storageFilesTitle, Icons.folder_open_outlined, HrmRoutes.storageFiles),
         NavEntry(s.auditLogTitle, Icons.history_outlined, AppRoutes.auditLogs),
@@ -255,3 +261,17 @@ class _GroupedNavListState extends State<GroupedNavList> {
     );
   }
 }
+
+/// Biểu tượng của bảng tuỳ biến: chỉ các mã trong danh sách cố định của backend (bản release cắt font biểu tượng không dùng IconData tạo động).
+IconData customTableIcon(String name) => switch (name) {
+      'people' => Icons.groups_outlined,
+      'build' => Icons.build_outlined,
+      'inventory' => Icons.inventory_2_outlined,
+      'assignment' => Icons.assignment_outlined,
+      'event' => Icons.event_outlined,
+      'place' => Icons.place_outlined,
+      'receipt' => Icons.receipt_long_outlined,
+      'folder' => Icons.folder_outlined,
+      'star' => Icons.star_outline,
+      _ => Icons.table_chart_outlined,
+    };
