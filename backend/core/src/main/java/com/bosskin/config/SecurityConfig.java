@@ -132,6 +132,19 @@ public class SecurityConfig {
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
         var source = new UrlBasedCorsConfigurationSource();
+        // Thứ tự đăng ký quan trọng: Spring lấy mẫu KHỚP ĐẦU TIÊN, nên mẫu cụ thể (/mcp) phải đứng trước "/**".
+        // /mcp: trình kết nối của ứng dụng Claude (claude.ai) gọi kèm Origin lạ; không chấp nhận thì bị "Invalid CORS request" (403)
+        // ngay bước kiểm tra đầu tiên. An toàn vì đường này không dùng cookie / phiên (không có thông tin xác thực tự gửi theo trình duyệt,
+        // allowCredentials = false), chỉ nhận khoá MCP bí mật ở header hoặc địa chỉ.
+        var mcp = new CorsConfiguration();
+        mcp.setAllowedOriginPatterns(List.of("*"));
+        mcp.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTIONS"));
+        mcp.setAllowedHeaders(List.of("*"));
+        mcp.setExposedHeaders(List.of("Mcp-Session-Id", "WWW-Authenticate"));
+        mcp.setAllowCredentials(false);
+        mcp.setMaxAge(3600L);
+        source.registerCorsConfiguration("/mcp", mcp);
+        source.registerCorsConfiguration("/mcp/**", mcp);
         source.registerCorsConfiguration("/**", config);
         return source;
     }
