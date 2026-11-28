@@ -17902,6 +17902,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ chọn'**
   String get ctClear;
+
+  /// No description provided for @markPresent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu có mặt'**
+  String get markPresent;
+
+  /// No description provided for @manualPresentEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép đánh dấu có mặt (không cần ca, giờ vào / ra)'**
+  String get manualPresentEnabled;
+
+  /// No description provided for @gpsMaxAccuracyMeters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai số GPS tối đa khi chấm công (mét)'**
+  String get gpsMaxAccuracyMeters;
 }
 
 class _AppLocalizationsDelegate

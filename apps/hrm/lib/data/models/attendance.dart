@@ -211,6 +211,7 @@ class TimesheetRow {
 
   final int? attendanceId;
   final bool approved;
+  final bool manualPresent;
   final DateTime? approvedAt;
   final String? approvedByName;
   final List<String> workFlags;
@@ -298,6 +299,7 @@ class TimesheetRow {
     this.leaveToTime,
     this.attendanceId,
     this.approved = false,
+    this.manualPresent = false,
     this.approvedAt,
     this.approvedByName,
     this.workFlags = const [],
@@ -383,6 +385,7 @@ class TimesheetRow {
         leaveToTime: j['leaveToTime'] as String?,
         attendanceId: (j['attendanceId'] as num?)?.toInt(),
         approved: j['approved'] as bool? ?? false,
+        manualPresent: j['manualPresent'] as bool? ?? false,
         approvedAt: j['approvedAt'] != null ? DateTime.tryParse(j['approvedAt'] as String) : null,
         approvedByName: j['approvedByName'] as String?,
         workFlags: (j['workFlags'] as String?)?.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList() ?? const [],
@@ -484,6 +487,8 @@ class DayViewRow {
   final String? leaveToTime;
 
   final bool approved;
+  /// V120: dòng đánh dấu có mặt (không ca, không giờ).
+  final bool manualPresent;
   final String? approvedAt;
   final String? approvedByName;
   final List<DayViewLeaveInfo> leaves;
@@ -579,6 +584,7 @@ class DayViewRow {
     this.leaveFromTime,
     this.leaveToTime,
     this.approved = false,
+    this.manualPresent = false,
     this.approvedAt,
     this.approvedByName,
     this.leaves = const [],
@@ -672,6 +678,7 @@ class DayViewRow {
         leaveFromTime: j['leaveFromTime'] as String?,
         leaveToTime: j['leaveToTime'] as String?,
         approved: j['approved'] as bool? ?? false,
+        manualPresent: j['manualPresent'] as bool? ?? false,
         approvedAt: j['approvedAt'] as String?,
         approvedByName: j['approvedByName'] as String?,
         leaves: (j['leaves'] as List<dynamic>?)

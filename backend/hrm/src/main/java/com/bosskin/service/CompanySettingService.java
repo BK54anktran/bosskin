@@ -94,6 +94,15 @@ public class CompanySettingService {
         if (req.getAttendance().getPunchNoteEnabled() != null) {
             com.bosskin.core.HrmCompany.update(c, s -> s.setPunchNoteEnabled(req.getAttendance().getPunchNoteEnabled()));
         }
+        if (req.getAttendance().getManualPresentEnabled() != null) {
+            com.bosskin.core.HrmCompany.update(c, s -> s.setManualPresentEnabled(req.getAttendance().getManualPresentEnabled()));
+        }
+        if (req.getAttendance().getGpsMaxAccuracyMeters() != null) {
+            int m = req.getAttendance().getGpsMaxAccuracyMeters();
+            if (m < 50 || m > 1000)
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "error.attendance.gps_accuracy_invalid");
+            com.bosskin.core.HrmCompany.update(c, s -> s.setGpsMaxAccuracyMeters(m));
+        }
         {
             var at = req.getAttendance();
             if (at.getPunchPhotoEnabled() != null || at.getPunchPhotoDays() != null) {
@@ -246,6 +255,8 @@ public class CompanySettingService {
                 .checkInWithoutShift(com.bosskin.core.HrmCompany.of(c).isCheckInWithoutShift())
                 .showPunchLocation(com.bosskin.core.HrmCompany.of(c).isShowPunchLocation())
                 .punchNoteEnabled(com.bosskin.core.HrmCompany.of(c).isPunchNoteEnabled())
+                .manualPresentEnabled(com.bosskin.core.HrmCompany.of(c).isManualPresentEnabled())
+                .gpsMaxAccuracyMeters(com.bosskin.core.HrmCompany.of(c).getGpsMaxAccuracyMeters())
                 .facePunchEnabled(com.bosskin.core.HrmCompany.of(c).isFacePunchEnabled())
                 .faceRequired(com.bosskin.core.HrmCompany.of(c).isFaceRequired())
                 .punchPhotoEnabled(com.bosskin.core.HrmCompany.of(c).isPunchPhotoEnabled())

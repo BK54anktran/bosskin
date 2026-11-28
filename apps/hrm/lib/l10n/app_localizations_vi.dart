@@ -9687,4 +9687,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ctClear => 'Bỏ chọn';
+
+  @override
+  String get markPresent => 'Đánh dấu có mặt';
+
+  @override
+  String get manualPresentEnabled =>
+      'Cho phép đánh dấu có mặt (không cần ca, giờ vào / ra)';
+
+  @override
+  String get gpsMaxAccuracyMeters => 'Sai số GPS tối đa khi chấm công (mét)';
 }

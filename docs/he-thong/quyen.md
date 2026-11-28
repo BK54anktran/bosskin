@@ -10,7 +10,7 @@
 | Mã | Mô tả | Cần | Endpoint | Dùng ở FE |
 |---|---|---|---|---|
 | `ATTENDANCE_VIEW` | Xem dữ liệu chấm công |  | 18 | attendance_day_tab, attendance_requests_screen, attendance_screen, attendance_ti |
-| `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 13 | attendance_screen, attendance_shared, nav_access, permission_labels |
+| `ATTENDANCE_MANAGE` | Chỉnh sửa chấm công | `ATTENDANCE_VIEW` | 14 | attendance_screen, attendance_shared, nav_access, permission_labels |
 | `ATTENDANCE_SELF` | Tự check-in/check-out |  | 20 | app_shell, nav_access, permission_labels, shift_swap_screen |
 | `ATTENDANCE_REQUEST_APPROVE` | Duyệt yêu cầu chấm công | `ATTENDANCE_VIEW` | 8 | attendance_requests_screen, audit_log_screen, nav_access, permission_labels |
 | `ATTENDANCE_APPROVE` | Duyệt / bỏ duyệt bảng công | `ATTENDANCE_VIEW` | 5 | attendance_screen, attendance_shared, audit_log_screen, permission_labels |

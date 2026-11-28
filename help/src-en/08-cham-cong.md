@@ -14,6 +14,8 @@ Open **Attendance** and pick a view in the **View by** field (on a phone it sits
 - **By month** — each day of one employee (pick them in the *Employee* field).
 - **Custom range** — a summary over several days.
 
+If your company turns on **Allow marking present** (Company settings → Attendance), the **By day** view shows a **Mark present** button on each row with no check-in: no shift and no check-in / out needed. The row is approved at once and counts as **one present day** (daily / monthly pay is paid in full; hours are 0, so hourly pay earns nothing) and as present in the dashboard, reports and timesheet. It cannot be edited or unapproved; use the trash icon to delete it and mark again. Turning the switch off only hides the button; days already marked still count.
+
 If your company allows check-in notes, the screen also has a **Notes** tab (next to **Timesheet**): a list of the notes employees typed at check-in / check-out, filtered by date range (last 7 days by default) and employee name or code.
 
 If a system administrator has turned on **Punch note handling** for your company, each note also has a status — **Open** or **Handled** — and a status filter. People with the **Handle attendance notes** permission tap the check icon to mark a note as handled (with an optional handling note) and the undo icon to unmark it. You cannot handle your own note. If an employee punches again and the note changes, it goes back to *Open*.

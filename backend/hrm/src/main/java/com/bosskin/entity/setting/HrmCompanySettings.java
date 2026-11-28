@@ -57,6 +57,14 @@ public class HrmCompanySettings {
     @Column(name = "check_in_without_shift", nullable = false)
     private boolean checkInWithoutShift = false;
 
+    /** V121: sai số GPS tối đa (mét) mà tự chấm công chấp nhận khi có kiểm vị trí (50–1000). */
+    @Column(name = "gps_max_accuracy_meters", nullable = false)
+    private int gpsMaxAccuracyMeters = 150;
+
+    /** V120: bật nút "Đánh dấu có mặt" ở Chấm công (không cần ca, không cần giờ vào / ra; tính 1 ngày công, giờ công 0). */
+    @Column(name = "manual_present_enabled", nullable = false)
+    private boolean manualPresentEnabled = false;
+
     /** V45: hiện ghim vị trí lúc tự chấm ở bảng công / theo ngày của quản lý; tắt thì API không trả toạ độ. */
     @Column(name = "show_punch_location", nullable = false)
     private boolean showPunchLocation = true;

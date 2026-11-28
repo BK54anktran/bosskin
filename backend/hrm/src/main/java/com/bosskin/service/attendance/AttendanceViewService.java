@@ -429,6 +429,7 @@ public class AttendanceViewService {
             .leaveToTime(leave != null && leave.getMode() == LeaveRequest.Mode.HOUR_RANGE ? leave.getToTime() : null)
             .attendanceId(att != null ? att.getId() : null)
             .approved(att != null && att.isApproved())
+            .manualPresent(att != null && att.isManualPresent())
             .approvedAt(att != null ? att.getApprovedAt() : null)
             .approvedByName(att != null && att.getApprovedBy() != null
                 ? com.bosskin.core.UserEmployees.fullNameOf(att.getApprovedBy()) : null)
@@ -603,6 +604,7 @@ public class AttendanceViewService {
             .overrideOtNightMinutes(att != null ? att.getOverrideOtNightMinutes() : null)
             .overrideNote(att != null ? att.getOverrideNote() : null)
             .approved(approved)
+            .manualPresent(att != null && att.isManualPresent())
             .approvedAt(att != null ? att.getApprovedAt() : null)
             .approvedByName(att != null && att.getApprovedBy() != null
                 ? com.bosskin.core.UserEmployees.fullNameOf(att.getApprovedBy()) : null)
