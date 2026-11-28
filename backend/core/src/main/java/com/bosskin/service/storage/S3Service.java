@@ -123,6 +123,19 @@ public class S3Service {
         return buildPublicUrl(key);
     }
 
+    /** Dung lượng (byte) của object trên S3; null nếu chưa có. Dùng đối chiếu sau khi ghi. */
+    public Long contentLengthOf(String key) {
+        try {
+            return s3Client.headObject(software.amazon.awssdk.services.s3.model.HeadObjectRequest.builder()
+                    .bucket(props.getBucket()).key(key).build()).contentLength();
+        } catch (software.amazon.awssdk.services.s3.model.NoSuchKeyException e) {
+            return null;
+        } catch (software.amazon.awssdk.services.s3.model.S3Exception e) {
+            if (e.statusCode() == 404) return null;
+            throw e;
+        }
+    }
+
     /** Object đã có trên S3 chưa. */
     public boolean exists(String key) {
         try {

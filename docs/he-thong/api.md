@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-68 controller, 520 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+69 controller, 522 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -49,6 +49,7 @@
 | [ProfileController](#profilecontroller) | `/api/v1/profile` | 11 |
 | [KpiController](#kpicontroller) | `/api/v1/kpi` | 19 |
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
+| [AdminMapTileController](#adminmaptilecontroller) | `/admin/map-tiles` | 2 |
 | [EmployeeLocationController](#employeelocationcontroller) | `/api/v1/employees/{employeeId}/locations` | 4 |
 | [GeoController](#geocontroller) | `/api/v1/geo` | 1 |
 | [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 2 |
@@ -713,6 +714,15 @@
 | POST | `/api/v1/leaves/accrual-rules/run` | LEAVE_ACCRUAL_MANAGE | `runAccrual` |
 | GET | `/api/v1/leaves/settings` | LEAVE_VIEW | `getSetting` |
 | PUT | `/api/v1/leaves/settings` | LEAVE_ACCRUAL_MANAGE | `updateSetting` |
+
+## AdminMapTileController
+
+`backend/hrm/src/main/java/com/bosskin/controller/location/AdminMapTileController.java`
+
+| Method | Đường dẫn | Quyền | Hàm |
+|---|---|---|---|
+| GET | `/admin/map-tiles/s3-sync` | SYSTEM_ADMIN | `status` |
+| POST | `/admin/map-tiles/s3-sync` | SYSTEM_ADMIN | `start` |
 
 ## EmployeeLocationController
 
