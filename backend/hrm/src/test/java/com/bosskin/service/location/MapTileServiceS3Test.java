@@ -45,7 +45,6 @@ class MapTileServiceS3Test {
         ReflectionTestUtils.setField(svc, "rateLimitPerMinute", 600);
         ReflectionTestUtils.setField(svc, "maxConcurrentUpstream", 4);
         ReflectionTestUtils.setField(svc, "s3Enabled", true);
-        ReflectionTestUtils.setField(svc, "s3Prefix", "map-tiles");
         ReflectionTestUtils.setField(svc, "publicBaseUrl", "");
         ReflectionTestUtils.invokeMethod(svc, "init");
         outer:
