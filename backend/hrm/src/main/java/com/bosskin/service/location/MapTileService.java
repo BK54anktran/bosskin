@@ -152,6 +152,13 @@ public class MapTileService {
         }
     }
 
+    // ── Cho MapTileS3SyncService (cùng package) ─────────────────────────
+    Path cacheDirectory() { return cacheDir; }
+    boolean s3Usable() { return s3Enabled && s3Service.configured(); }
+    boolean staleFile(Path file) { return isStale(file); }
+    /** Bù lại bộ đếm dung lượng khi một ô cục bộ bị xoá ngoài đường getTile. */
+    void localFileRemoved(long bytes) { cacheBytes.addAndGet(-bytes); }
+
     // ── S3: app lấy thẳng ô từ S3, chỉ gọi API khi S3 chưa có ───────────
     /** Địa chỉ gốc công khai của các ô trên S3 để app ghép link; null = không dùng S3 (app đi qua API như cũ). */
     public String s3BaseUrl() {
