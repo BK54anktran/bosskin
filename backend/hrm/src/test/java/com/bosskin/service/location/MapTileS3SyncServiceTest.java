@@ -172,4 +172,42 @@ class MapTileS3SyncServiceTest {
         assertThat(r.deletedLocal()).isZero();
         assertThat(r.uploaded()).isZero();
     }
+
+    @Test
+    @DisplayName("Kế hoạch khi khởi động: dry chỉ chạy thử; upload = chạy thử + đưa lên, không xoá; upload-delete = thêm bước xoá")
+    void startupPlanModes() throws Exception {
+        byte[] a = png(1);
+        Path f = put(valid.get(0), a);
+        when(s3.contentLengthOf(key(valid.get(0)))).thenReturn((Long) null);
+
+        assertThat(sync.runPlan("dry")).hasSize(1);
+        verify(s3, never()).putPublicObject(any(), any(), any(), any());
+        assertThat(f).exists();
+
+        // chạy thử (chưa có) → đưa lên (chưa có) → đối chiếu sau khi ghi (đã có đủ)
+        when(s3.contentLengthOf(key(valid.get(0)))).thenReturn(null, null, (long) a.length);
+        var up = sync.runPlan("upload");
+        assertThat(up).hasSize(2);
+        verify(s3, times(1)).putPublicObject(eq(key(valid.get(0))), eq(a), eq("image/png"), any());
+        assertThat(f).as("upload không xoá").exists();
+
+        when(s3.contentLengthOf(key(valid.get(0)))).thenReturn((long) a.length);
+        var del = sync.runPlan("upload-delete");
+        assertThat(del).hasSize(3);
+        assertThat(f).as("upload-delete xoá sau khi đối chiếu").doesNotExist();
+    }
+
+    @Test
+    @DisplayName("upload-delete mà bước đưa lên còn lỗi → KHÔNG chạy bước xoá, giữ nguyên bản cục bộ")
+    void startupPlanSkipsDeleteOnErrors() throws Exception {
+        Path f = put(valid.get(0), png(1));
+        when(s3.contentLengthOf(key(valid.get(0)))).thenReturn((Long) null);
+        Mockito.doThrow(new RuntimeException("S3 down")).when(s3).putPublicObject(any(), any(), any(), any());
+
+        var res = sync.runPlan("upload-delete");
+
+        assertThat(res).as("chạy thử + đưa lên, không có bước xoá").hasSize(2);
+        assertThat(res.get(1).errors()).isEqualTo(1);
+        assertThat(f).exists();
+    }
 }
