@@ -1415,7 +1415,8 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                       tooltip: s.delete, onPressed: () => _deleteRow(row))),
                 ],
                 if (CompanyFeatureService.instance.manualPresent && canManageAttendance() &&
-              row.checkIn == null && row.checkOut == null && row.checkInRaw == null && row.checkOutRaw == null) ...[
+              row.checkIn == null && row.checkOut == null && row.checkInRaw == null && row.checkOutRaw == null &&
+              row.overrideCheckIn == null && row.overrideCheckOut == null) ...[
                   const SizedBox(width: 2),
                   SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 16,
                       icon: const Icon(Icons.how_to_reg_outlined, color: AppTheme.secondary),
