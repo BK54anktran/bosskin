@@ -1334,7 +1334,8 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
                 icon: const Icon(Icons.delete_outline, color: AppTheme.error),
                 tooltip: s.delete, onPressed: () => _confirmDelete(slot))),
           ],
-          if (CompanyFeatureService.instance.manualPresent && canManageAttendance() && slot.checkInRaw == null) ...[
+          if (CompanyFeatureService.instance.manualPresent && canManageAttendance() &&
+              slot.checkIn == null && slot.checkOut == null && slot.checkInRaw == null && slot.checkOutRaw == null) ...[
             const SizedBox(width: 2),
             SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 16,
                 icon: const Icon(Icons.how_to_reg_outlined, color: AppTheme.secondary),
