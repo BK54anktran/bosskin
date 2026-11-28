@@ -89,6 +89,25 @@ public class S3Service {
                 .build(), RequestBody.fromFile(file));
     }
 
+    /**
+     * Ghi một object đọc công khai theo key (bucket phải cho đọc công khai đúng thư mục này), kèm Cache-Control.
+     * Dùng cho dữ liệu công khai, không chứa thông tin khách (vd. ô bản đồ).
+     */
+    public void putPublicObject(String key, byte[] bytes, String contentType, String cacheControl) {
+        s3Client.putObject(PutObjectRequest.builder()
+                .bucket(props.getBucket())
+                .key(key)
+                .contentType(contentType)
+                .cacheControl(cacheControl)
+                .contentLength((long) bytes.length)
+                .build(), RequestBody.fromBytes(bytes));
+    }
+
+    /** Địa chỉ công khai của một key (hoặc tiền tố) trên bucket, không có dấu / ở cuối. */
+    public String publicUrl(String key) {
+        return buildPublicUrl(key);
+    }
+
     /** Object đã có trên S3 chưa. */
     public boolean exists(String key) {
         try {

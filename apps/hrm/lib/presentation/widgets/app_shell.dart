@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:bosskin_core/core/constants/app_constants.dart';
 import 'package:bosskin_core/core/localization/language_service.dart';
+import 'package:bosskin_core/core/map/app_tile_layer.dart' show MapTileConfig;
 import 'package:bosskin_core/core/theme/app_theme.dart';
 import 'package:bosskin_core/data/services/auth_service.dart';
 import 'package:bosskin_core/data/services/notification_service.dart';
@@ -53,6 +54,7 @@ class _AppShellState extends State<AppShell>
     TeamApprovalService.instance.refresh();
     CompanyFeatureService.instance.addListener(_onLocaleChanged);
     CompanyFeatureService.instance.refresh();
+    MapTileConfig.ensureLoaded();   // địa chỉ ô bản đồ trên S3, nạp sớm để bản đồ đầu tiên cũng lấy thẳng từ S3
     CustomTableMenuService.instance.addListener(_onLocaleChanged);
     CustomTableMenuService.instance.refresh();
     NotificationService.instance.refreshInbox();
