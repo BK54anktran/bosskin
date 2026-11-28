@@ -32,8 +32,17 @@ public final class ExcelHeaderTiers {
                                  Function<ExcelColumn<T>, String> label, CellStyle style) {
         Row top = sh.getRow(0) != null ? sh.getRow(0) : sh.createRow(0);
         Row sub = sh.getRow(1) != null ? sh.getRow(1) : sh.createRow(1);
-        top.setHeight((short) 500);
-        sub.setHeight((short) 500);
+        top.setHeight((short) 600);
+        sub.setHeight((short) 600);
+        // Tiêu đề dài xuống dòng thay vì bị cắt hai đầu; ô nhóm (tầng trên) không có viền dưới nào,
+        // không mang viền dưới đậm màu đen của tiêu đề cuối (viền đó chỉ nằm dưới tầng con / ô gộp dọc).
+        CellStyle wrapped = sh.getWorkbook().createCellStyle();
+        wrapped.cloneStyleFrom(style);
+        wrapped.setWrapText(true);
+        CellStyle groupTop = sh.getWorkbook().createCellStyle();
+        groupTop.cloneStyleFrom(wrapped);
+        groupTop.setBorderBottom(BorderStyle.NONE);
+        style = wrapped;
         int ci = 0;
         if (commandColumn) {
             put(top, 0, commandHeader, style);
@@ -55,9 +64,9 @@ public final class ExcelHeaderTiers {
             }
             int j = i;
             while (j < cols.size() && g.equals(cols.get(j).getHeaderGroup())) j++;
-            put(top, ci, g, style);
+            put(top, ci, g, groupTop);
             for (int k = i; k < j; k++) {
-                if (k > i) put(top, ci + (k - i), null, style);
+                if (k > i) put(top, ci + (k - i), null, groupTop);
                 put(sub, ci + (k - i), cols.get(k).getSubHeader() != null ? cols.get(k).getSubHeader() : label.apply(cols.get(k)), style);
             }
             if (j - i > 1) sh.addMergedRegion(new CellRangeAddress(0, 0, ci, ci + (j - i) - 1));

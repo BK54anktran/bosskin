@@ -68,10 +68,14 @@ public class CustomTableService {
         return ids == null || ids.isEmpty() ? null : ids.stream().map(String::valueOf).collect(Collectors.joining(","));
     }
 
-    /** Danh sách vai trò của bảng chỉ là CỔNG VÀO: trống = ai có mã quyền cũng vào; phạm vi phòng ban vẫn theo người dùng. */
+    /**
+     * Danh sách vai trò của bảng chỉ là CỔNG VÀO: trống = ai có mã quyền cũng vào; phạm vi phòng ban vẫn theo người dùng.
+     * System admin (impersonate) và khoá MCP đi thẳng qua cổng này (không có vai trò để so); khoá MCP vẫn chỉ làm được việc
+     * mà mã quyền {@code CUSTOM_TABLE_*} trong khoá cho phép ({@code hasPermission} ở các hàm gọi).
+     */
     static boolean holdsAny(User u, String roleIdsCsv) {
         List<Long> ids = parseIds(roleIdsCsv);
-        if (ids.isEmpty() || SysAdminImpersonateUser.isFullPower(u)) return true;
+        if (ids.isEmpty() || SysAdminImpersonateUser.bypassesRoleGates(u)) return true;
         return u.getRoles() != null && u.getRoles().stream().anyMatch(r -> ids.contains(r.getId()));
     }
 

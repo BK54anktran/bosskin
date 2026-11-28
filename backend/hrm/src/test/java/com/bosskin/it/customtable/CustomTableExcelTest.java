@@ -99,6 +99,13 @@ class CustomTableExcelTest extends IntegrationTest {
             List<String> heads = new java.util.ArrayList<>();
             sh.getRow(0).forEach(cell -> heads.add(cell.getStringCellValue()));
             assertThat(heads).contains("ID", "Nhân viên", "Nhân viên (tên)", "Ngày làm", "Đi xe (km)", "Loại", "Đạt", "Ghi chú");
+            // mọi cột (kể cả cột tên chỉ đọc và cột số) có kiểu mặc định có viền: vùng ô trống / hàng gõ thêm cùng viền, không cột nào trống trơn
+            for (String h : List.of("Nhân viên", "Nhân viên (tên)", "Ngày làm", "Đi xe (km)", "Ghi chú")) {
+                CellStyle cs = sh.getColumnStyle(heads.indexOf(h));
+                assertThat(cs).as("kiểu mặc định của cột " + h).isNotNull();
+                assertThat(cs.getBorderBottom()).as("viền dưới cột " + h).isEqualTo(BorderStyle.HAIR);
+                assertThat(cs.getBorderRight()).as("viền phải cột " + h).isEqualTo(BorderStyle.HAIR);
+            }
             assertThat(sh.getLastRowNum()).isEqualTo(2);
         }
 
@@ -150,6 +157,92 @@ class CustomTableExcelTest extends IntegrationTest {
         assertThat(tpl.getStatus()).isEqualTo(200);
         try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(tpl.getContentAsByteArray()))) {
             assertThat(wb.getSheet("Công kỹ thuật")).isNotNull();
+        }
+    }
+
+    /** Số dòng dữ liệu của file xuất (bảng một tầng tiêu đề) khi xuất kèm bộ lọc. */
+    private int exportedRows(String token, Map<String, String> filters) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("types", List.of(TYPE));
+        if (!filters.isEmpty()) body.put("filters", Map.of(TYPE, filters));
+        var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                .header("Authorization", "Bearer " + token).header("Accept-Language", "vi")
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
+            .andReturn().getResponse();
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(r.getContentAsByteArray()))) {
+            return wb.getSheet("Công kỹ thuật").getLastRowNum();
+        }
+    }
+
+    @Test
+    @DisplayName("Xuất theo bộ lọc: ngày, nhân viên (mã), phòng ban (mã / id), từ khoá, bộ lọc cột; phòng ban không có thì 0 dòng; hộp xuất khai báo đủ bộ lọc + gợi ý nhân viên")
+    void export_followsFilters() throws Exception {
+        var c = fixture.standardCompany();
+        String t = c.adminToken;
+        api.post(t, "/api/v1/custom-tables", table()).expectOk();
+        var e1 = c.emp(3); // Kế toán
+        var e2 = c.emp(6); // Sản xuất (Fixture: 0–1 Ban giám đốc, 2–4 Kế toán, 5–9 Sản xuất)
+        assertThat(e1.departmentId()).as("2 nhân viên khác phòng ban").isNotEqualTo(e2.departmentId());
+        String u = "/api/v1/custom-tables/CONG_KT";
+        api.post(t, u + "/records", rec(e1.id(), "2026-11-02", 1, "Bảo hành", true, "Quận 1")).expectOk();
+        api.post(t, u + "/records", rec(e1.id(), "2026-11-10", 2, "Lắp đặt", true, "Quận 2")).expectOk();
+        api.post(t, u + "/records", rec(e2.id(), "2026-11-03", 3, "Lắp đặt", false, "Bình Dương")).expectOk();
+
+        assertThat(exportedRows(t, Map.of())).as("không lọc").isEqualTo(3);
+        assertThat(exportedRows(t, Map.of("dateFrom", "2026-11-02", "dateTo", "2026-11-03"))).as("khoảng ngày").isEqualTo(2);
+        assertThat(exportedRows(t, Map.of("search", e1.code()))).as("nhân viên chọn ở hộp xuất").isEqualTo(2);
+        assertThat(exportedRows(t, Map.of("departmentIds", String.valueOf(e2.departmentId())))).as("phòng ban (id, từ màn bảng)").isEqualTo(1);
+        assertThat(exportedRows(t, Map.of("keyword", "bình dương"))).as("từ khoá không phân biệt dấu / hoa thường").isEqualTo(1);
+        assertThat(exportedRows(t, Map.of("col.c1", String.valueOf(e2.id())))).as("bộ lọc theo cột Nhân viên").isEqualTo(1);
+        assertThat(exportedRows(t, Map.of("departmentCodes", "KHONG_CO"))).as("phòng ban không tồn tại = không có dòng").isZero();
+        assertThat(exportedRows(t, Map.of("dateFrom", "2026-11-03", "dateTo", "2026-11-03", "search", e1.code()))).as("nhiều bộ lọc cùng lúc").isZero();
+
+        // hộp xuất: bảng có cột Nhân viên + Ngày → có đủ ô tìm nhân viên, khoảng ngày, phòng ban; ô gợi ý trả nhân viên
+        var filters = api.get(t, "/api/v1/excel/meta").expectOk().body().path(TYPE).path("filters").toString();
+        assertThat(filters).contains("\"search\"").contains("DATE_RANGE").contains("departmentCodes");
+        assertThat(api.get(t, "/api/v1/excel/search?module=" + TYPE + "&q=" + e1.code()).expectOk().body().toString()).contains(e1.code());
+    }
+
+    @Test
+    @DisplayName("Bảng chỉ có cột Phòng ban (không có cột Nhân viên): liệt kê và lọc theo phòng ban trên màn + khi xuất không ra 0 dòng / không lỗi 500")
+    void departmentOnlyTable_listAndExportFilterByDepartment() throws Exception {
+        var c = fixture.standardCompany();
+        String t = c.adminToken;
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", "CHI_PB");
+        body.put("name", "Chỉ phòng ban");
+        body.put("icon", "table");
+        body.put("showInMenu", false);
+        body.put("selfEntry", "NONE");
+        body.put("columns", List.of(
+            col("Ngày", "DATE", true, null, null),
+            col("Bộ phận", "DEPARTMENT", true, null, null),
+            col("Ghi chú", "TEXT", false, null, null)));
+        api.post(t, "/api/v1/custom-tables", body).expectOk();
+        long kt = c.emp(3).departmentId(), sx = c.emp(6).departmentId();
+        String u = "/api/v1/custom-tables/CHI_PB";
+        for (Object[] r : new Object[][]{{kt, "a1"}, {kt, "a2"}, {sx, "b1"}}) {
+            Map<String, Object> v = new LinkedHashMap<>();
+            v.put("c1", "2026-11-27"); v.put("c2", r[0]); v.put("c3", r[1]);
+            api.post(t, u + "/records", Map.of("values", v)).expectOk();
+        }
+        String range = "from=2026-11-01&to=2026-11-30";
+        assertThat(api.get(t, u + "/records?" + range).expectOk().body().path("total").asLong()).as("không lọc").isEqualTo(3);
+        assertThat(api.get(t, u + "/records?" + range + "&departmentId=" + kt).expectOk().body().path("total").asLong()).as("lọc phòng ban Kế toán").isEqualTo(2);
+        assertThat(api.get(t, u + "/records?" + range + "&departmentId=" + sx).expectOk().body().path("total").asLong()).as("lọc phòng ban Sản xuất").isEqualTo(1);
+
+        for (var e : Map.of(String.valueOf(kt), 2, String.valueOf(sx), 1).entrySet()) {
+            var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/excel/export")
+                    .header("Authorization", "Bearer " + t).header("Accept-Language", "vi")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("types", List.of("custom_table:CHI_PB"),
+                        "filters", Map.of("custom_table:CHI_PB", Map.of("departmentIds", e.getKey()))))))
+                .andReturn().getResponse();
+            assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+            try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(r.getContentAsByteArray()))) {
+                assertThat(wb.getSheet("Chỉ phòng ban").getLastRowNum()).as("xuất theo phòng ban " + e.getKey()).isEqualTo(e.getValue());
+            }
         }
     }
 
@@ -239,6 +332,11 @@ class CustomTableExcelTest extends IntegrationTest {
                     assertThat(r.getLastColumn() - r.getFirstColumn()).as("2 cột con").isEqualTo(1);
                     assertThat(sh.getRow(1).getCell(r.getFirstColumn()).getStringCellValue()).isEqualTo("Dự kiến");
                     assertThat(sh.getRow(1).getCell(r.getLastColumn()).getStringCellValue()).isEqualTo("Thực tế");
+                    // ô nhóm không mang viền dưới đậm màu đen (chỉ tầng con có), tiêu đề dài xuống dòng
+                    CellStyle gs = sh.getRow(0).getCell(r.getFirstColumn()).getCellStyle();
+                    assertThat(gs.getBorderBottom()).as("không viền dưới ô nhóm").isEqualTo(BorderStyle.NONE);
+                    assertThat(gs.getWrapText()).isTrue();
+                    assertThat(sh.getRow(1).getCell(r.getFirstColumn()).getCellStyle().getBorderBottom()).as("viền dưới tầng con").isEqualTo(BorderStyle.MEDIUM);
                 }
                 if (r.getFirstColumn() == 0 && r.getFirstRow() == 0 && r.getLastRow() == 1) commandMerged = true;
             }

@@ -29,6 +29,8 @@ Bảng đã có dữ liệu thì không đổi được kiểu của cột đã 
 Mở bảng từ menu **Dữ liệu**.
 
 - Ô **Từ ngày / Đến ngày** là bắt buộc, mặc định là hôm nay; đổi sang ngày khác để xem dòng của ngày đó.
+- Nút **Cột hiển thị** (biểu tượng cột, cạnh nút ⋮): tick / bỏ tick để hiện hoặc ẩn từng cột trên màn hình; luôn còn ít nhất một cột, và lựa chọn được nhớ theo bảng trên máy bạn dùng. Bảng rộng hơn màn hình có thanh cuộn ngang ở đáy bảng, tiêu đề cột đứng yên khi cuộn dọc.
+- Ô **Phòng ban** (có khi bảng có cột Nhân viên hoặc Phòng ban): lọc theo phòng ban của nhân viên ở dòng.
 - **Bộ lọc**: tick cột muốn lọc (chỉ có các cột của bảng này: nhân viên, phòng ban, lựa chọn, có / không, chữ). Ô lọc hiện ra bên dưới, bấm vào để tìm và chọn.
 - Nút **Thêm** (tên do công ty đặt) mở form nhập; bấm biểu tượng bút để sửa, thùng rác để xoá.
 - Nhân viên chỉ thấy và sửa dòng của chính mình nếu bảng cho phép *Nhân viên tự nhập*; người có quyền sửa dòng thấy theo phạm vi phòng ban của vai trò.
@@ -39,7 +41,7 @@ Bấm dấu ba chấm ở góc phải trên:
 
 Bảng dữ liệu dùng chung màn **Import / Export** của hệ thống (mỗi bảng là một loại dữ liệu trong nhóm **Bảng dữ liệu**), nên có lịch sử xuất / nhập như các loại khác.
 
-- **Xuất Excel**: các dòng bạn được xem; có cột **Lệnh**, cột **ID** và cột tên tham khảo cho nhân viên / phòng ban. Sheet mang tên bảng.
+- **Xuất Excel**: các dòng bạn được xem, **đúng theo ô tìm kiếm, ngày, phòng ban và bộ lọc đang chọn trên màn hình** (nút ⋮ ở màn bảng). Muốn chọn nhân viên / khoảng ngày / phòng ban riêng thì dùng màn *Xuất / nhập Excel* → Tùy chọn xuất; có cột **Lệnh**, cột **ID** và cột tên tham khảo cho nhân viên / phòng ban. Sheet mang tên bảng.
 - **Tải file mẫu**: file trống đúng các cột của bảng + sheet Hướng dẫn.
 - **Nhập Excel**: chọn file, xem trước (thêm mới / sửa / dòng lỗi) rồi xác nhận. Cột **Lệnh**: `MERGE` (ID trống = thêm dòng mới, có ID = sửa dòng đó), `CREATE` (thêm, không kèm ID), `UPDATE` (sửa, cần ID), `DELETE` (xoá dòng). Để trống Lệnh thì dòng bị bỏ qua. Nhân viên / phòng ban ghi bằng **mã**. Dòng lỗi được báo riêng, các dòng đúng vẫn được nhập. Nhập Excel cần quyền *Nhập bảng dữ liệu* (người chỉ có quyền tự nhập không nhập Excel được).
 

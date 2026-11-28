@@ -49,6 +49,17 @@ public class SysAdminImpersonateUser extends User {
         return caller instanceof SysAdminImpersonateUser imp && !imp.isRestricted();
     }
 
+    /**
+     * Cổng "giữ vai trò X" (danh sách vai trò được xem / sửa của một đối tượng dữ liệu…): system admin và khoá MCP không có vai trò để so
+     * nên đi thẳng qua; khoá MCP vẫn chỉ làm được việc mà mã quyền trong khoá cho phép ({@code hasPermission}). Chỉ dùng khi vai trò chỉ là
+     * CỔNG VÀO của một mã quyền đã đủ (xem, sửa theo mã quyền). Nếu vai trò ghi là quyền NGOÀI mã quyền thì đường ghi không được dùng
+     * hàm này mà chỉ cho {@link #isFullPower} đi thẳng.
+     * KHÔNG dùng cho chốt chặn leo thang quyền (vai trò hệ thống, admin đầu tiên, sửa vai trò của chính mình): các chốt đó dùng {@link #isFullPower}.
+     */
+    public static boolean bypassesRoleGates(User caller) {
+        return caller instanceof SysAdminImpersonateUser;
+    }
+
     @Override
     public Long getCompanyId() {
         return overrideCompanyId;

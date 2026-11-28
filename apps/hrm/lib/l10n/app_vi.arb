@@ -4751,6 +4751,7 @@
   "ctEditRoles": "Vai trò được nhập dòng (trống = mọi vai trò có quyền)",
   "ctAddLabel": "Tên nút thêm",
   "ctFilter": "Bộ lọc",
+  "ctColumns": "Cột hiển thị",
   "ctMoreActions": "Thao tác khác",
   "ctYes": "Có",
   "ctNo": "Không",

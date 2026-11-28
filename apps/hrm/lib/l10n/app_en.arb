@@ -4723,6 +4723,7 @@
   "ctEditRoles": "Roles allowed to edit rows (empty = any role with permission)",
   "ctAddLabel": "Add button label",
   "ctFilter": "Filters",
+  "ctColumns": "Columns",
   "ctMoreActions": "More actions",
   "ctYes": "Yes",
   "ctNo": "No",

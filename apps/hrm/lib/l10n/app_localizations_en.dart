@@ -9600,6 +9600,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ctFilter => 'Filters';
 
   @override
+  String get ctColumns => 'Columns';
+
+  @override
   String get ctMoreActions => 'More actions';
 
   @override
