@@ -77,8 +77,8 @@ public class MapTileService {
     /** Bật lưu ô lên S3 (cùng bucket với kho tài liệu, thư mục riêng) để app lấy thẳng từ S3, không qua API. Cần S3 đã cấu hình. */
     @Value("${app.map-tiles.s3-enabled:true}")
     private boolean s3Enabled;
-    @Value("${app.map-tiles.s3-prefix:map-tiles}")
-    private String s3Prefix;
+    /** Thư mục CỐ ĐỊNH, không cấu hình được: là thư mục duy nhất của ô bản đồ được mở đọc công khai (S3Service.PUBLIC_PREFIXES). */
+    private static final String S3_PREFIX = "map-tiles";
     /** Địa chỉ gốc công khai của thư mục ô (vd. CloudFront); trống thì suy ra từ bucket. */
     @Value("${app.map-tiles.public-base-url:}")
     private String publicBaseUrl;
@@ -156,7 +156,7 @@ public class MapTileService {
     /** Địa chỉ gốc công khai của các ô trên S3 để app ghép link; null = không dùng S3 (app đi qua API như cũ). */
     public String s3BaseUrl() {
         if (!s3Enabled || !s3Service.configured()) return null;
-        String base = publicBaseUrl != null && !publicBaseUrl.isBlank() ? publicBaseUrl.strip() : s3Service.publicUrl(s3Prefix);
+        String base = publicBaseUrl != null && !publicBaseUrl.isBlank() ? publicBaseUrl.strip() : s3Service.publicUrl(S3_PREFIX);
         return base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
     }
 
@@ -166,7 +166,8 @@ public class MapTileService {
      */
     private void publishToS3(int z, int x, int y, byte[] data) {
         if (!s3Enabled || !s3Service.configured()) return;
-        String key = s3Prefix + "/" + z + "/" + x + "/" + y + ".png";
+        // z, x, y là số nguyên đã qua inRange() ở getTile → khoá chỉ gồm chữ số và dấu /, không thể trỏ ra ngoài thư mục map-tiles/
+        String key = S3_PREFIX + "/" + z + "/" + x + "/" + y + ".png";
         long now = System.currentTimeMillis();
         if (publishedKeys.size() > 200_000) publishedKeys.clear();
         Long last = publishedKeys.get(key);

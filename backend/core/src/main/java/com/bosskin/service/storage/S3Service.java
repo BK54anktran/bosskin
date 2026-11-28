@@ -94,6 +94,7 @@ public class S3Service {
      * Dùng cho dữ liệu công khai, không chứa thông tin khách (vd. ô bản đồ).
      */
     public void putPublicObject(String key, byte[] bytes, String contentType, String cacheControl) {
+        requirePublicKey(key);
         s3Client.putObject(PutObjectRequest.builder()
                 .bucket(props.getBucket())
                 .key(key)
@@ -101,6 +102,20 @@ public class S3Service {
                 .cacheControl(cacheControl)
                 .contentLength((long) bytes.length)
                 .build(), RequestBody.fromBytes(bytes));
+    }
+
+    /**
+     * Các thư mục MÀ BUCKET CHO ĐỌC CÔNG KHAI (chính sách bucket chỉ mở đúng các thư mục này, xem infra/aws/bosskin.yaml).
+     * Chỉ được ghi đối tượng "công khai" vào đây — thêm thư mục công khai mới là thêm vào danh sách này VÀ chính sách bucket, không đâu khác.
+     * Tuyệt đối không đặt trùng / nằm trong thư mục riêng tư (company-*, documents, excel-history…).
+     */
+    public static final java.util.Set<String> PUBLIC_PREFIXES = java.util.Set.of("map-tiles/");
+
+    private static void requirePublicKey(String key) {
+        boolean ok = key != null && !key.contains("..") && !key.contains("//") && !key.startsWith("/")
+            && PUBLIC_PREFIXES.stream().anyMatch(key::startsWith)
+            && key.matches("[A-Za-z0-9._/-]+");
+        if (!ok) throw new IllegalArgumentException("Khoá không nằm trong thư mục công khai cho phép: " + key);
     }
 
     /** Địa chỉ công khai của một key (hoặc tiền tố) trên bucket, không có dấu / ở cuối. */
