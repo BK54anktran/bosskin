@@ -40,6 +40,15 @@ public class MapTileS3SyncService {
     private final MapTileService tiles;
     private final S3Service s3;
 
+    /**
+     * Chạy một lần lúc khởi động, bật bằng biến môi trường (không cần tài khoản system admin): {@code MAP_TILE_S3_SYNC_ON_START}.
+     * Trống = tắt. {@code dry}: chỉ đếm, ghi vào log. {@code upload}: chạy thử rồi đưa các ô còn thiếu lên S3 (không xoá gì).
+     * {@code upload-delete}: như upload, rồi CHỈ KHI đưa lên không có lỗi nào mới xoá bản cục bộ đã có đúng trên S3 + ô hỏng / quá hạn + tệp tạm cũ.
+     * Kết quả nằm trong log ("Đồng bộ ô bản đồ lên S3 ..."). Chạy xong nên bỏ biến để khỏi chạy lại mỗi lần khởi động (chạy lặp vẫn an toàn).
+     */
+    @org.springframework.beans.factory.annotation.Value("${app.map-tiles.s3-sync-on-start:}")
+    private String syncOnStart;
+
     /** Kết quả / tiến độ. Chạy thử: {@code uploaded} = số ô SẼ đưa lên, {@code deletedLocal} / {@code freedBytes} = sẽ xoá. */
     public record Result(String state, boolean dryRun, boolean deleteLocal, long scanned, long alreadyOnS3, long uploaded,
                          long staleSkipped, long invalid, long deletedLocal, long deletedTmp, long freedBytes, long errors,
@@ -47,6 +56,47 @@ public class MapTileS3SyncService {
 
     private volatile Result current = new Result("IDLE", true, false, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, null, null);
     private volatile boolean running;
+
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    void onReady() {
+        String mode = syncOnStart == null ? "" : syncOnStart.strip().toLowerCase();
+        if (mode.isEmpty()) return;
+        if (!List.of("dry", "upload", "upload-delete").contains(mode)) {
+            log.warn("MAP_TILE_S3_SYNC_ON_START không hợp lệ ({}): dùng dry | upload | upload-delete — bỏ qua", mode);
+            return;
+        }
+        if (!tiles.s3Usable()) {
+            log.warn("MAP_TILE_S3_SYNC_ON_START={} nhưng S3 chưa cấu hình / đã tắt — bỏ qua", mode);
+            return;
+        }
+        Thread t = new Thread(() -> {
+            try {
+                Thread.sleep(60_000);   // để API khởi động xong và nhận request trước
+                runPlan(mode);
+            } catch (Exception e) {
+                log.warn("Đồng bộ ô bản đồ lên S3 (khi khởi động, {}) lỗi: {}", mode, e.getMessage());
+            }
+        }, "map-tile-s3-sync-startup");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Thực hiện kế hoạch theo chế độ; trả các kết quả đã chạy theo thứ tự (test kiểm). Xoá chỉ khi bước đưa lên không lỗi. */
+    List<Result> runPlan(String mode) throws IOException {
+        List<Result> done = new ArrayList<>();
+        done.add(runBlocking(true, "upload-delete".equals(mode)));
+        if ("dry".equals(mode)) return done;
+        Result up = runBlocking(false, false);
+        done.add(up);
+        if ("upload-delete".equals(mode)) {
+            if (up.errors() == 0) {
+                done.add(runBlocking(false, true));
+            } else {
+                log.warn("Bỏ qua bước xoá: đưa lên S3 còn {} lỗi — giữ nguyên bản cục bộ", up.errors());
+            }
+        }
+        return done;
+    }
 
     public Result status() { return current; }
 
