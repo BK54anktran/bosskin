@@ -38,7 +38,10 @@ import java.util.stream.Stream;
  */
 @Slf4j
 @Service
+@lombok.RequiredArgsConstructor
 public class MapTileService {
+
+    private final com.bosskin.service.storage.S3Service s3Service;
 
     /** Kết quả trả cho controller. */
     public enum Status { OK, OUT_OF_RANGE, RATE_LIMITED, BUSY, UPSTREAM_ERROR }
@@ -70,6 +73,20 @@ public class MapTileService {
     private int rateLimitPerMinute;
     @Value("${app.map-tiles.max-concurrent-upstream:4}")
     private int maxConcurrentUpstream;
+
+    /** Bật lưu ô lên S3 (cùng bucket với kho tài liệu, thư mục riêng) để app lấy thẳng từ S3, không qua API. Cần S3 đã cấu hình. */
+    @Value("${app.map-tiles.s3-enabled:true}")
+    private boolean s3Enabled;
+    @Value("${app.map-tiles.s3-prefix:map-tiles}")
+    private String s3Prefix;
+    /** Địa chỉ gốc công khai của thư mục ô (vd. CloudFront); trống thì suy ra từ bucket. */
+    @Value("${app.map-tiles.public-base-url:}")
+    private String publicBaseUrl;
+
+    /** Khoá ô vừa ghi lên S3 → thời điểm ghi: trong 10 phút không ghi lặp (app cũ vẫn gọi API); quá hạn thì ghi lại để S3 mất ô (xoá / hết hạn vòng đời) vẫn được bù. */
+    private final Map<String, Long> publishedKeys = new ConcurrentHashMap<>();
+    private final ExecutorService s3Publisher = new ThreadPoolExecutor(2, 2, 30, TimeUnit.SECONDS,
+        new LinkedBlockingQueue<>(500), r -> { Thread t = new Thread(r, "map-tile-s3"); t.setDaemon(true); return t; });
 
     private Path cacheDir;
     private HttpClient http;
@@ -117,12 +134,14 @@ public class MapTileService {
         byte[] cached = readIfPresent(file);
         boolean stale = cached != null && isStale(file);
         if (cached != null && !stale) {
+            publishToS3(z, x, y, cached);
             return new TileResult(Status.OK, cached);
         }
 
         String key = z + "/" + x + "/" + y;
         try {
             byte[] fresh = fetchDeduplicated(key, z, x, y, file);
+            publishToS3(z, x, y, fresh);
             return new TileResult(Status.OK, fresh);
         } catch (BusyException e) {
             return cached != null ? new TileResult(Status.OK, cached) : TileResult.of(Status.BUSY);
@@ -130,6 +149,40 @@ public class MapTileService {
             log.warn("Tải ô bản đồ {} thất bại: {}", key, e.getMessage());
             // Có bản cũ thì vẫn trả bản cũ thay vì lỗi
             return cached != null ? new TileResult(Status.OK, cached) : TileResult.of(Status.UPSTREAM_ERROR);
+        }
+    }
+
+    // ── S3: app lấy thẳng ô từ S3, chỉ gọi API khi S3 chưa có ───────────
+    /** Địa chỉ gốc công khai của các ô trên S3 để app ghép link; null = không dùng S3 (app đi qua API như cũ). */
+    public String s3BaseUrl() {
+        if (!s3Enabled || !s3Service.configured()) return null;
+        String base = publicBaseUrl != null && !publicBaseUrl.isBlank() ? publicBaseUrl.strip() : s3Service.publicUrl(s3Prefix);
+        return base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+    }
+
+    /**
+     * Ghi ô lên S3 (nền, không chặn request, lỗi chỉ ghi log). App chỉ gọi API khi S3 chưa có ô đó, nên mỗi ô vào đây thường chỉ một lần;
+     * bảng khoá đã ghi (nhớ 10 phút) chỉ để khỏi ghi lặp khi app cũ vẫn gọi API.
+     */
+    private void publishToS3(int z, int x, int y, byte[] data) {
+        if (!s3Enabled || !s3Service.configured()) return;
+        String key = s3Prefix + "/" + z + "/" + x + "/" + y + ".png";
+        long now = System.currentTimeMillis();
+        if (publishedKeys.size() > 200_000) publishedKeys.clear();
+        Long last = publishedKeys.get(key);
+        if (last != null && now - last < 600_000) return;
+        publishedKeys.put(key, now);
+        try {
+            s3Publisher.execute(() -> {
+                try {
+                    s3Service.putPublicObject(key, data, "image/png", "public, max-age=" + TimeUnit.DAYS.toSeconds(30));
+                } catch (Exception e) {
+                    publishedKeys.remove(key);
+                    log.warn("Không ghi được ô bản đồ lên S3 {}: {}", key, e.getMessage());
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            publishedKeys.remove(key);   // hàng đợi đầy: bỏ qua, lần sau ghi
         }
     }
 
