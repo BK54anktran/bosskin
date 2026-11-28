@@ -74,6 +74,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
 
   bool _dayNightMode = false;
   bool _otEnabled = true;
+  bool _manualPresentEnabled = false;
   TimeOfDay _dayStart = const TimeOfDay(hour: 6, minute: 0);
   TimeOfDay _dayEnd = const TimeOfDay(hour: 22, minute: 0);
   final _hoursPerDayCtrl = TextEditingController(text: '8');
@@ -118,6 +119,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
   bool _facePunchEnabled = false;
   bool _faceRequired = false;
   bool _punchPhotoEnabled = false;
+  final _gpsAccuracyCtrl = TextEditingController(text: '150');
   final _punchPhotoDaysCtrl = TextEditingController(text: '90');
   double _faceThreshold = 0.5;
   String _faceOnMismatch = 'FLAG';
@@ -189,6 +191,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
       setState(() {
         _dayNightMode = attendance['dayNightMode'] == true;
         _otEnabled = attendance['otEnabled'] == true;
+        _manualPresentEnabled = attendance['manualPresentEnabled'] == true;
         _dayStart = _parseTime(attendance['dayStartTime'] as String?) ?? const TimeOfDay(hour: 6, minute: 0);
         _dayEnd = _parseTime(attendance['dayEndTime'] as String?) ?? const TimeOfDay(hour: 22, minute: 0);
         _hoursPerDayCtrl.text = (leaves['hoursPerDay'] ?? 8).toString();
@@ -223,6 +226,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         _facePunchEnabled = attendance['facePunchEnabled'] == true;
         _faceRequired = attendance['faceRequired'] == true;
         _punchPhotoEnabled = attendance['punchPhotoEnabled'] == true;
+        _gpsAccuracyCtrl.text = ((attendance['gpsMaxAccuracyMeters'] as num?)?.toInt() ?? 150).toString();
         _punchPhotoDaysCtrl.text = ((attendance['punchPhotoDays'] as num?)?.toInt() ?? 90).toString();
         _faceThreshold = ((attendance['faceMatchThreshold'] as num?)?.toDouble() ?? 0.5).clamp(0.3, 0.8).toDouble();
         _faceOnMismatch = attendance['faceOnMismatch'] == 'BLOCK' ? 'BLOCK' : 'FLAG';
@@ -335,6 +339,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
         'attendance': {
           'dayNightMode': _dayNightMode,
           'otEnabled': _otEnabled,
+          'manualPresentEnabled': _manualPresentEnabled,
           'dayStartTime': _formatTime(_dayStart),
           'dayEndTime': _formatTime(_dayEnd),
           'locationCheckEnabled': _locationCheckEnabled,
@@ -348,6 +353,7 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
           'facePunchEnabled': _facePunchEnabled,
           'faceRequired': _faceRequired,
           'punchPhotoEnabled': _punchPhotoEnabled,
+          if (int.tryParse(_gpsAccuracyCtrl.text.trim()) != null) 'gpsMaxAccuracyMeters': int.parse(_gpsAccuracyCtrl.text.trim()),
           if (int.tryParse(_punchPhotoDaysCtrl.text.trim()) != null) 'punchPhotoDays': int.parse(_punchPhotoDaysCtrl.text.trim()),
           'faceMatchThreshold': double.parse(_faceThreshold.toStringAsFixed(2)),
           'faceOnMismatch': _faceOnMismatch,
@@ -509,6 +515,12 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             onChanged: (v) => setState(() => _otEnabled = v),
                             title: Text(s.companySettingOtMode),
                           ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _manualPresentEnabled,
+                            onChanged: (v) => setState(() => _manualPresentEnabled = v),
+                            title: Text(s.manualPresentEnabled),
+                          ),
                     ],
                   ),
                   if (_has('ATT_SELF'))
@@ -669,7 +681,13 @@ class _CompanySettingsGeneralTabState extends State<CompanySettingsGeneralTab> {
                             subtitle: Text(s.showPunchLocationHint, style: const TextStyle(fontSize: 12)),
                           ),
                           if (_locationCheckEnabled && _has('ATT_GEOFENCE')) ...[
-                            const SizedBox(height: 8),
+                            const SizedBox(height: FormSpacing.field),
+                            TextField(
+                              controller: _gpsAccuracyCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(labelText: s.gpsMaxAccuracyMeters),
+                            ),
+                            const SizedBox(height: FormSpacing.field),
                             LocationPickerField(
                               latitude: _checkInLat,
                               longitude: _checkInLng,

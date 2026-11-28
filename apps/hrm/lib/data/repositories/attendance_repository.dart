@@ -396,6 +396,14 @@ class AttendanceRepository {
     );
   }
 
+  /// V120: đánh dấu có mặt (không ca, không giờ); cần công tắc công ty.
+  Future<void> markPresent(int employeeId, DateTime date) async {
+    await _api.dio.post('/attendances/mark-present', data: {
+      'employeeId': employeeId,
+      'date': '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+    });
+  }
+
   Future<int> ensureAttendance(int employeeId, DateTime date) async {
     final res = await _api.dio.post('/attendances/override', data: {
       'employeeId': employeeId,

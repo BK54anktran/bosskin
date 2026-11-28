@@ -174,6 +174,14 @@ public class AttendanceController {
         return ResponseEntity.ok(edit.createOverride(user, body));
     }
 
+    /** V120: đánh dấu có mặt (không ca, không giờ); cần công tắc công ty "manualPresentEnabled". Body: { employeeId, date }. */
+    @PostMapping("/mark-present")
+    public ResponseEntity<Map<String, Long>> markPresent(@AuthenticationPrincipal User user,
+        @RequestBody Map<String, Object> body) {
+        requirePermission(user, "ATTENDANCE_MANAGE");
+        return ResponseEntity.ok(edit.markPresent(user, body));
+    }
+
     @PostMapping("/unapprove")
     public ResponseEntity<Void> unapprove(@AuthenticationPrincipal User user,
         @RequestBody Map<String, Object> body) {

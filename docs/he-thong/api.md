@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-68 controller, 518 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+68 controller, 519 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -33,7 +33,7 @@
 | [TrialSignupController](#trialsignupcontroller) | `/api/v1/public/trial-signups` | 3 |
 | [McpController](#mcpcontroller) | `/mcp` | 3 |
 | [TeamApprovalController](#teamapprovalcontroller) | `/api/v1/team-approvals` | 4 |
-| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 32 |
+| [AttendanceController](#attendancecontroller) | `/api/v1/attendances` | 33 |
 | [AttendancePeriodController](#attendanceperiodcontroller) | `/api/v1/attendance-periods` | 3 |
 | [AttendanceRequestController](#attendancerequestcontroller) | `/api/v1/attendance-requests` | 8 |
 | [FaceController](#facecontroller) | `/api/v1/face` | 5 |
@@ -432,6 +432,7 @@
 | POST | `/api/v1/attendances/backfill-hour-minutes` | ATTENDANCE_APPROVE | `backfillHourMinutes` |
 | PATCH | `/api/v1/attendances/{attendanceId}/override` | ATTENDANCE_MANAGE | `override` |
 | POST | `/api/v1/attendances/override` | ATTENDANCE_MANAGE | `createOverride` |
+| POST | `/api/v1/attendances/mark-present` | ATTENDANCE_MANAGE | `markPresent` |
 | POST | `/api/v1/attendances/unapprove` | ATTENDANCE_APPROVE | `unapprove` |
 | DELETE | `/api/v1/attendances/{id}` | ATTENDANCE_MANAGE | `delete` |
 | POST | `/api/v1/attendances/check-in` | ATTENDANCE_MANAGE | `checkIn` |

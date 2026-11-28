@@ -384,7 +384,7 @@ public class AttendanceSelfService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.mock_location");
         }
         Double accuracy = numberOrNull(body, "accuracy");
-        if (accuracy != null && accuracy > MAX_GPS_ACCURACY_METERS
+        if (accuracy != null && accuracy > com.bosskin.core.HrmCompany.of(employee.getCompany()).getGpsMaxAccuracyMeters()
             && (geofenceOf(employee, sa) != null
                 || (com.bosskin.core.HrmCompany.locationCheckActive(employee.getCompany()) && !isLocationFree(employee, sa)))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.gps_inaccurate");
@@ -566,6 +566,5 @@ public class AttendanceSelfService {
         return v == null ? null : v.toString();
     }
 
-    private static final double MAX_GPS_ACCURACY_METERS = 150;
 
 }

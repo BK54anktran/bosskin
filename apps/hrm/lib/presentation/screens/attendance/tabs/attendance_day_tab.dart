@@ -1294,7 +1294,14 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
             message: slot.approvedByName != null ? '${s.approved}: ${slot.approvedByName}' : s.approved,
             child: const Icon(Icons.check_circle, color: AppTheme.secondary, size: 18),
           ),
-          if (_canApprove) ...[
+          if (slot.manualPresent) ...[
+            if (slot.attendanceId != null && canManageAttendance()) ...[
+              const SizedBox(width: 2),
+              SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 15,
+                  icon: const Icon(Icons.delete_outline, color: AppTheme.error),
+                  tooltip: s.delete, onPressed: () => _confirmDelete(slot))),
+            ],
+          ] else if (_canApprove) ...[
             const SizedBox(width: 2),
             SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 15,
                 icon: const Icon(Icons.lock_open_outlined, color: AppTheme.warning),
@@ -1326,6 +1333,12 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
             SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 16,
                 icon: const Icon(Icons.delete_outline, color: AppTheme.error),
                 tooltip: s.delete, onPressed: () => _confirmDelete(slot))),
+          ],
+          if (CompanyFeatureService.instance.manualPresent && canManageAttendance() && slot.checkInRaw == null) ...[
+            const SizedBox(width: 2),
+            SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 16,
+                icon: const Icon(Icons.how_to_reg_outlined, color: AppTheme.secondary),
+                tooltip: s.markPresent, onPressed: () => _markPresent(slot))),
           ],
           // Chỉ hiện khi có ca hoặc có giờ check-in / check-out (không xét thứ trong tuần); không có cả hai thì không có gì để duyệt
           if (_canApprove && _hasAnythingToApprove(slot)) ...[
@@ -1453,6 +1466,18 @@ class _AttendanceDayTabState extends State<AttendanceDayTab>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.toString()), backgroundColor: AppTheme.error));
+      }
+    }
+  }
+
+  Future<void> _markPresent(DayViewRow row) async {
+    try {
+      await _repo.markPresent(row.employeeId, row.date);
+      await _loadRows();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
       }
     }
   }

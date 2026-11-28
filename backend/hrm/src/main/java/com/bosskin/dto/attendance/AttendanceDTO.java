@@ -229,6 +229,8 @@ public class AttendanceDTO {
         // Attendance record ID (null if no record for this day)
         private Long attendanceId;
         private boolean approved;
+        /** V120: dòng "đánh dấu có mặt" (không ca, không giờ). */
+        private boolean manualPresent;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
         private LocalDateTime approvedAt;
         private String approvedByName;
@@ -386,6 +388,8 @@ public class AttendanceDTO {
 
         // Approve snapshot
         private boolean approved;
+        /** V120: dòng "đánh dấu có mặt" (không ca, không giờ). */
+        private boolean manualPresent;
         private LocalDateTime approvedAt;
         private String approvedByName;
         private String workFlags;

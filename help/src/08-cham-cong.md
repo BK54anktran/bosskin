@@ -16,6 +16,8 @@ Mở **Chấm công**, chọn cách xem ở ô **Xem theo** (trên điện tho�
 - **Theo tháng** — từng ngày của một nhân viên (chọn ở ô *Nhân viên*).
 - **Khoảng thời gian** — tổng hợp nhiều ngày.
 
+Nếu công ty bật **Cho phép đánh dấu có mặt** (Cài đặt công ty → Chấm công), ở cách xem **Theo ngày** mỗi dòng chưa có giờ vào có thêm nút **Đánh dấu có mặt**: không cần ca, không cần check-in / check-out. Dòng được duyệt ngay, tính **1 ngày có mặt** (lương theo ngày / tháng nhận đủ; giờ công = 0 nên lương theo giờ không có tiền) và được đếm là có mặt ở Tổng quan, báo cáo, bảng công. Dòng này không sửa giờ hay bỏ duyệt được; bấm biểu tượng thùng rác để xoá rồi đánh dấu lại. Tắt công tắc thì ẩn nút, các ngày đã đánh dấu vẫn được tính.
+
 Nếu công ty bật ghi chú lúc chấm, màn có thêm tab **Ghi chú** (cạnh tab **Bảng công**): danh sách ghi chú nhân viên nhập lúc check-in / check-out, lọc theo khoảng ngày (mặc định 7 ngày gần nhất) và tên hoặc mã nhân viên.
 
 Nếu quản trị hệ thống đã bật tính năng **Xử lý ghi chú chấm công** cho công ty, mỗi ghi chú có thêm trạng thái **Chưa xử lý** / **Đã xử lý** và bộ lọc theo trạng thái. Người có quyền **Xử lý ghi chú chấm công** bấm biểu tượng dấu tích để đánh dấu đã xử lý (có thể nhập ghi chú xử lý) và bấm biểu tượng hoàn tác để bỏ đánh dấu. Không thể tự xử lý ghi chú của chính mình. Nếu nhân viên chấm lại làm ghi chú đổi, ghi chú trở về *Chưa xử lý*.

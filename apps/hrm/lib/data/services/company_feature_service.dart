@@ -18,6 +18,7 @@ class CompanyFeatureService extends ChangeNotifier {
   bool _kpi = false;
   bool _piece = false;
   bool _ot = false;
+  bool _manualPresent = false;
 
   bool get shiftRegistration => _shiftRegistration;
 
@@ -40,6 +41,9 @@ class CompanyFeatureService extends ChangeNotifier {
   /// Công ty bật tăng ca (Cài đặt → Chấm công) — hộp Bậc lương hiện ô đơn giá OT của khung giờ.
   bool get otEnabled => _ot;
 
+  /// V120: công ty bật nút "Đánh dấu có mặt" ở Chấm công.
+  bool get manualPresent => _manualPresent;
+
   /// V68: công ty bật lương theo sản phẩm (công tắc + tính năng PIECE; mặc định tắt) — Bậc lương có loại "theo sản phẩm".
   bool get piece => _piece;
 
@@ -53,6 +57,7 @@ class CompanyFeatureService extends ChangeNotifier {
     bool kpiEnabled = false;
     bool pieceEnabled = false;
     bool otEnabled = false;
+    bool manualPresentEnabled = false;
     if (user != null && !user.isSystemAdmin) {
       try {
         final data = await _repo.get();
@@ -65,10 +70,11 @@ class CompanyFeatureService extends ChangeNotifier {
         kpiEnabled = (data['kpi'] as Map?)?['enabled'] == true && user.hasFeature('KPI');
         pieceEnabled = (data['piece'] as Map?)?['enabled'] == true && user.hasFeature('PIECE');
         otEnabled = (data['attendance'] as Map?)?['otEnabled'] == true;
+        manualPresentEnabled = (data['attendance'] as Map?)?['manualPresentEnabled'] == true;
       } catch (_) {}
     }
     if (enabled != _shiftRegistration || locationEnabled != _shiftLocation || locationsEnabled != _workLocations || noteEnabled != _punchNote
-        || workflowEnabled != _workflow || kpiEnabled != _kpi || pieceEnabled != _piece || otEnabled != _ot) {
+        || workflowEnabled != _workflow || kpiEnabled != _kpi || pieceEnabled != _piece || otEnabled != _ot || manualPresentEnabled != _manualPresent) {
       _shiftRegistration = enabled;
       _shiftLocation = locationEnabled;
       _workLocations = locationsEnabled;
@@ -77,6 +83,7 @@ class CompanyFeatureService extends ChangeNotifier {
       _kpi = kpiEnabled;
       _piece = pieceEnabled;
       _ot = otEnabled;
+      _manualPresent = manualPresentEnabled;
       notifyListeners();
     }
   }

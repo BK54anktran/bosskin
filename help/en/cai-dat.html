@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="Company settings · BossKin Help">
 <meta name="twitter:description" content="Attendance, leave, request approvers, contract alerts, payroll and insurance, check-in location, weekly work calendar, holidays.">
 <meta name="twitter:image" content="https://bosskin.io.vn/assets/logo-192.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Company settings · BossKin Help","description":"Attendance, leave, request approvers, contract alerts, payroll and insurance, check-in location, weekly work calendar, holidays.","inLanguage":"en","mainEntityOfPage":"https://bosskin.io.vn/help/en/cai-dat.html","dateModified":"2026-11-20","image":"https://bosskin.io.vn/assets/logo-192.png","author":{"@type":"Organization","name":"BossKin","url":"https://bosskin.io.vn/"},"publisher":{"@type":"Organization","name":"BossKin","logo":{"@type":"ImageObject","url":"https://bosskin.io.vn/assets/logo-192.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BossKin","item":"https://bosskin.io.vn/"},{"@type":"ListItem","position":2,"name":"Help","item":"https://bosskin.io.vn/help/en/"},{"@type":"ListItem","position":3,"name":"Company settings","item":"https://bosskin.io.vn/help/en/cai-dat.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Company settings · BossKin Help","description":"Attendance, leave, request approvers, contract alerts, payroll and insurance, check-in location, weekly work calendar, holidays.","inLanguage":"en","mainEntityOfPage":"https://bosskin.io.vn/help/en/cai-dat.html","dateModified":"2026-11-28","image":"https://bosskin.io.vn/assets/logo-192.png","author":{"@type":"Organization","name":"BossKin","url":"https://bosskin.io.vn/"},"publisher":{"@type":"Organization","name":"BossKin","logo":{"@type":"ImageObject","url":"https://bosskin.io.vn/assets/logo-192.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BossKin","item":"https://bosskin.io.vn/"},{"@type":"ListItem","position":2,"name":"Help","item":"https://bosskin.io.vn/help/en/"},{"@type":"ListItem","position":3,"name":"Company settings","item":"https://bosskin.io.vn/help/en/cai-dat.html"}]}]}</script>
 <link rel="icon" href="../img/logo-192.png">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-vietnamese.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/be-vietnam-pro-400-latin.woff2" crossorigin>
@@ -304,6 +304,14 @@ footer.site a{color:rgba(255,255,255,.72);text-decoration:none}footer.site a:hov
 <tr>
 <td>Allow check-in / check-out without a scheduled shift</td>
 <td>On days with no shift, employees can still check in / out multiple times (each pair is one attendance row; a new pass cannot start until the previous one is checked out): attendance is not tied to a shift, lateness is not evaluated, hours follow actual time, and approval is still required. On days with a shift, check-in still follows the shift window</td>
+</tr>
+<tr>
+<td>Max GPS error when punching (meters)</td>
+<td>Shown when location check is on. Default 150, enter 50–1000. Raise it for weak phones / networks; a device reporting a larger error is refused with "GPS signal is not accurate enough"</td>
+</tr>
+<tr>
+<td>Allow marking present (no shift, no check-in / out)</td>
+<td>Off by default. On: Attendance (By day view) gets a <strong>Mark present</strong> button — records one approved present day with no shift and no times; payroll and summaries count it as present. Turning it off only hides the button; days already marked still count</td>
 </tr>
 <tr>
 <td>Let employees add a note when checking in / out</td>

@@ -9708,4 +9708,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ctClear => 'Clear';
+
+  @override
+  String get markPresent => 'Mark present';
+
+  @override
+  String get manualPresentEnabled =>
+      'Allow marking present (no shift, no check-in / out)';
+
+  @override
+  String get gpsMaxAccuracyMeters => 'Max GPS error when punching (meters)';
 }
