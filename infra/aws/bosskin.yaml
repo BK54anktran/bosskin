@@ -199,8 +199,8 @@ Resources:
       EnableCloudwatchLogsExports: [error, slowquery]
 
   # ── S3 ──────────────────────────────────────────────────────────────────────
-  # Bucket riêng tư. Chỉ ảnh đại diện / ảnh (company-*/avatars, company-*/images) đọc công khai vì app lưu URL
-  # trực tiếp của ảnh. Tài liệu nhân sự (documents/) và lịch sử Excel (excel-history/) chỉ đọc qua backend /
+  # Bucket riêng tư. Chỉ ảnh đại diện / ảnh (company-*/avatars, company-*/images) và ô bản đồ (map-tiles/) đọc công khai
+  # vì app lưu / dùng URL trực tiếp của chúng. Tài liệu nhân sự (documents/) và lịch sử Excel (excel-history/) chỉ đọc qua backend /
   # link ký tạm (presigned).
   AppBucket:
     Type: AWS::S3::Bucket
@@ -254,6 +254,14 @@ Resources:
             Resource:
               - !Sub '${AppBucket.Arn}/company-*/avatars/*'
               - !Sub '${AppBucket.Arn}/company-*/images/*'
+          # Ô bản đồ (dữ liệu OpenStreetMap công khai, không chứa thông tin khách): CHỈ đọc từng đối tượng trong thư mục này.
+          # Không mở s3:ListBucket cho '*' (không ai liệt kê được bucket) và không mở thư mục nào khác.
+          # Thư mục này khớp S3Service.PUBLIC_PREFIXES — thêm thư mục công khai mới phải sửa cả hai nơi.
+          - Sid: PublicReadMapTiles
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub '${AppBucket.Arn}/map-tiles/*'
           - Sid: DenyInsecureTransport
             Effect: Deny
             Principal: '*'
