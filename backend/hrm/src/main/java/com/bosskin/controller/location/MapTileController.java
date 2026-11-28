@@ -26,6 +26,13 @@ public class MapTileController {
 
     private final MapTileService mapTileService;
 
+    /** Địa chỉ gốc ô bản đồ trên S3 (null = không dùng S3). App gọi một lần rồi lấy thẳng từ S3, S3 chưa có ô thì dự phòng qua API. */
+    @GetMapping("/config")
+    public ResponseEntity<java.util.Map<String, String>> config() {
+        String base = mapTileService.s3BaseUrl();
+        return ResponseEntity.ok(base == null ? java.util.Map.of() : java.util.Map.of("s3BaseUrl", base));
+    }
+
     @GetMapping(value = "/{z}/{x}/{y}.png", produces = MediaType.IMAGE_PNG_VALUE)
     public ResponseEntity<byte[]> tile(@PathVariable int z, @PathVariable int x, @PathVariable int y,
                                        Authentication auth, HttpServletRequest request) {

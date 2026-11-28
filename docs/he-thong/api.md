@@ -2,7 +2,7 @@
 
 # Danh sách API
 
-68 controller, 519 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
+68 controller, 520 endpoint. Cột **Quyền** là mã quyền kiểm ở controller (`requirePermission`); "—" nghĩa là chỉ cần đăng nhập, phần kiểm tra (chính chủ, phạm vi phòng ban, vai trò) nằm ở service. `/api/v1/public/**`, `/api/v1/auth/login|refresh|logout|2fa/**`, `/admin/auth/**`, `/actuator/health` không cần đăng nhập; `/admin/**` chỉ nhận token quản trị hệ thống (xem [bảo mật](bao-mat.md)).
 
 | Controller | Gốc | Số endpoint |
 |---|---|---|
@@ -51,7 +51,7 @@
 | [LeaveController](#leavecontroller) | `/api/v1/leaves` | 21 |
 | [EmployeeLocationController](#employeelocationcontroller) | `/api/v1/employees/{employeeId}/locations` | 4 |
 | [GeoController](#geocontroller) | `/api/v1/geo` | 1 |
-| [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 1 |
+| [MapTileController](#maptilecontroller) | `/api/v1/map-tiles` | 2 |
 | [WorkLocationController](#worklocationcontroller) | `/api/v1/work-locations` | 5 |
 | [AdminLogController](#adminlogcontroller) | `/admin/logs` | 3 |
 | [AdminStatsController](#adminstatscontroller) | `/admin/stats` | 1 |
@@ -739,6 +739,7 @@
 
 | Method | Đường dẫn | Quyền | Hàm |
 |---|---|---|---|
+| GET | `/api/v1/map-tiles/config` | — | `config` |
 | GET | `/api/v1/map-tiles/{z}/{x}/{y}.png` | — | `tile` |
 
 ## WorkLocationController

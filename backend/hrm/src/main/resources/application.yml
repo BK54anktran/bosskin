@@ -206,6 +206,9 @@ app:
     max-zoom: 18
     rate-limit-per-minute: 600    # số ô / phút / người dùng
     max-concurrent-upstream: 4    # số lượt tải đồng thời sang OSM
+    s3-enabled: ${MAP_TILE_S3_ENABLED:true}   # lưu ô lên S3 (cùng bucket kho tài liệu, thư mục s3-prefix) để app lấy thẳng; cần S3 đã cấu hình
+    s3-prefix: map-tiles
+    public-base-url: ${MAP_TILE_PUBLIC_BASE_URL:}   # địa chỉ gốc công khai của thư mục ô (vd. CloudFront); trống = địa chỉ bucket
     bbox:                         # Việt Nam, gồm Hoàng Sa & Trường Sa
       min-lat: 6.0
       max-lat: 23.6
