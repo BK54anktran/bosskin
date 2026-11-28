@@ -277,6 +277,8 @@ public class AttendanceApprovalService {
         attendanceRepository.findByIdAndCompanyId(attendanceId, user.getCompany().getId()).ifPresent(att -> {
             access.requireCanApprove(user, att.getEmployee());
             periodLockService.requireOpen(user.getCompany().getId(), att.getDate());
+            if (att.isManualPresent())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.manual_present_locked");
             // A5: giữ nguyên trạng thái; lần duyệt sau sẽ tính lại
             clearApproval(att);
             attendanceRepository.save(att);
@@ -402,6 +404,7 @@ public class AttendanceApprovalService {
      * {@code hb != null}: CHỈ bù ô giờ cho công đã duyệt, không duyệt lại.
      */
     private void applyApproval(Attendance att, ShiftAssignment sa, User user, HourBackfill hb) {
+        if (att.isManualPresent()) return;   // V120: dòng đánh dấu có mặt đã chốt, không tính lại từ giờ
         Long employeeId = att.getEmployee().getId();
         LocalDate date = att.getDate();
         Company company = access.getSelfCompany(user);

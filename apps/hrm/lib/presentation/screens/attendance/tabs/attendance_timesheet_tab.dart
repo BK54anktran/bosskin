@@ -1375,7 +1375,14 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
             message: row.approvedByName != null ? '${s.approved}: ${row.approvedByName}' : s.approved,
             child: const Icon(Icons.check_circle, color: AppTheme.secondary, size: 18),
           ),
-          if (canApproveAttendance()) ...[
+          if (row.manualPresent) ...[
+            if (row.attendanceId != null && canManageAttendance()) ...[
+              const SizedBox(width: 2),
+              SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 15,
+                  icon: const Icon(Icons.delete_outline, color: AppTheme.error),
+                  tooltip: s.delete, onPressed: () => _deleteRow(row))),
+            ],
+          ] else if (canApproveAttendance()) ...[
             const SizedBox(width: 2),
             SizedBox(width: 24, height: 24, child: IconButton(
               padding: EdgeInsets.zero, iconSize: 15,
@@ -1406,6 +1413,12 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
                   SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 16,
                       icon: const Icon(Icons.delete_outline, color: AppTheme.error),
                       tooltip: s.delete, onPressed: () => _deleteRow(row))),
+                ],
+                if (CompanyFeatureService.instance.manualPresent && canManageAttendance() && row.checkInRaw == null) ...[
+                  const SizedBox(width: 2),
+                  SizedBox(width: 24, height: 24, child: IconButton(padding: EdgeInsets.zero, iconSize: 16,
+                      icon: const Icon(Icons.how_to_reg_outlined, color: AppTheme.secondary),
+                      tooltip: s.markPresent, onPressed: () => _markPresent(row))),
                 ],
                 if (canApproveAttendance()) ...[
                   const SizedBox(width: 2),
@@ -1453,6 +1466,18 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
     if (confirm != true || !mounted) return;
     try {
       await _repo.unapproveAttendance(row.attendanceId!);
+      await _loadTimesheet();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(serverMsg(e)), backgroundColor: AppTheme.error));
+      }
+    }
+  }
+
+  Future<void> _markPresent(TimesheetRow row) async {
+    try {
+      await _repo.markPresent(_selected!.id, row.date);
       await _loadTimesheet();
     } catch (e) {
       if (mounted) {

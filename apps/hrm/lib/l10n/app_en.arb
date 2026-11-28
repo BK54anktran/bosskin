@@ -4784,5 +4784,8 @@
   "permDescCustomTableSelf": "Enter / view your own rows in tables that allow it",
   "permUiCustomTableManage": "Manage data tables",
   "permDescCustomTableManage": "Create and edit custom tables (columns, menu, per-table access)",
-  "ctClear": "Clear"
+  "ctClear": "Clear",
+  "markPresent": "Mark present",
+  "manualPresentEnabled": "Allow marking present (no shift, no check-in / out)",
+  "gpsMaxAccuracyMeters": "Max GPS error when punching (meters)"
 }

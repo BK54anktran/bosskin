@@ -23,6 +23,8 @@ public class CompanySettingDTO {
         private boolean checkInWithoutShift;
         private boolean showPunchLocation;
         private boolean punchNoteEnabled;
+        private boolean manualPresentEnabled;
+        private int gpsMaxAccuracyMeters;
         private boolean facePunchEnabled;
         private boolean faceRequired;
         private boolean punchPhotoEnabled;
@@ -155,6 +157,8 @@ public class CompanySettingDTO {
         private Boolean checkInWithoutShift;
         private Boolean showPunchLocation;
         private Boolean punchNoteEnabled;
+        private Boolean manualPresentEnabled;
+        private Integer gpsMaxAccuracyMeters;
         private Boolean facePunchEnabled;
         private Boolean faceRequired;
         private Boolean punchPhotoEnabled;

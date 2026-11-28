@@ -84,6 +84,8 @@ public final class CompanySettingKeys {
         add("attendance.checkInWithoutShift", Kind.BOOL, r -> r.getAttendance().isCheckInWithoutShift(), (u, v) -> u.getAttendance().setCheckInWithoutShift(b(v)), null, true, false);
         add("attendance.showPunchLocation", Kind.BOOL, r -> r.getAttendance().isShowPunchLocation(), (u, v) -> u.getAttendance().setShowPunchLocation(b(v)), null, true, false);
         add("attendance.punchNoteEnabled", Kind.BOOL, r -> r.getAttendance().isPunchNoteEnabled(), (u, v) -> u.getAttendance().setPunchNoteEnabled(b(v)), null, true, false);
+        add("attendance.manualPresentEnabled", Kind.BOOL, r -> r.getAttendance().isManualPresentEnabled(), (u, v) -> u.getAttendance().setManualPresentEnabled(b(v)), null, true, false);
+        add("attendance.gpsMaxAccuracyMeters", Kind.INT, r -> r.getAttendance().getGpsMaxAccuracyMeters(), (u, v) -> u.getAttendance().setGpsMaxAccuracyMeters(i(v)), null, true, false);
         add("attendance.facePunchEnabled", Kind.BOOL, r -> r.getAttendance().isFacePunchEnabled(), (u, v) -> u.getAttendance().setFacePunchEnabled(b(v)), null, false, false);
         add("attendance.faceRequired", Kind.BOOL, r -> r.getAttendance().isFaceRequired(), (u, v) -> u.getAttendance().setFaceRequired(b(v)), null, false, false);
         add("attendance.punchPhotoEnabled", Kind.BOOL, r -> r.getAttendance().isPunchPhotoEnabled(), (u, v) -> u.getAttendance().setPunchPhotoEnabled(b(v)), null, false, false);
@@ -139,7 +141,7 @@ public final class CompanySettingKeys {
         au.setDayStartTime(a.getDayStartTime()); au.setDayEndTime(a.getDayEndTime());
         au.setLocationCheckEnabled(a.isLocationCheckEnabled()); au.setDeviceBindingEnabled(a.isDeviceBindingEnabled());
         au.setCheckInWithoutShift(a.isCheckInWithoutShift()); au.setShowPunchLocation(a.isShowPunchLocation());
-        au.setPunchNoteEnabled(a.isPunchNoteEnabled());
+        au.setPunchNoteEnabled(a.isPunchNoteEnabled()); au.setManualPresentEnabled(a.isManualPresentEnabled()); au.setGpsMaxAccuracyMeters(a.getGpsMaxAccuracyMeters());
         au.setFacePunchEnabled(a.isFacePunchEnabled()); au.setFaceRequired(a.isFaceRequired()); au.setPunchPhotoEnabled(a.isPunchPhotoEnabled()); au.setPunchPhotoDays(a.getPunchPhotoDays()); au.setFaceMatchThreshold(a.getFaceMatchThreshold()); au.setFaceOnMismatch(a.getFaceOnMismatch());
         au.setIpCheckEnabled(a.isIpCheckEnabled()); au.setIpCheckEnforced(a.isIpCheckEnforced()); au.setAllowedIps(a.getAllowedIps());
         au.setNoShiftLimitsSet(true);

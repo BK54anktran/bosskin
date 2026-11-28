@@ -91,6 +91,11 @@ public class Attendance extends BaseEntity {
     @Column(name = "snap_hour_minutes", columnDefinition = "text")
     private String snapHourMinutes;
 
+    /** V120: dòng "đánh dấu có mặt" tạo tay (không ca, không giờ): luôn đã duyệt, trạng thái PRESENT, giờ công 0; không tính lại khi duyệt. */
+    @Column(name = "manual_present", nullable = false)
+    @Builder.Default
+    private boolean manualPresent = false;
+
     @Column(name = "work_flags", length = 120)
     private String workFlags;
 

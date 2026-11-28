@@ -4812,5 +4812,8 @@
   "permDescCustomTableSelf": "Nhập / xem dòng của chính mình ở bảng tuỳ biến cho phép",
   "permUiCustomTableManage": "Quản lý bảng dữ liệu",
   "permDescCustomTableManage": "Tạo và sửa bảng tuỳ biến (cột, menu, quyền theo bảng)",
-  "ctClear": "Bỏ chọn"
+  "ctClear": "Bỏ chọn",
+  "markPresent": "Đánh dấu có mặt",
+  "manualPresentEnabled": "Cho phép đánh dấu có mặt (không cần ca, giờ vào / ra)",
+  "gpsMaxAccuracyMeters": "Sai số GPS tối đa khi chấm công (mét)"
 }

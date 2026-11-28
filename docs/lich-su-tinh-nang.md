@@ -623,6 +623,13 @@ V98 đơn giá giờ OT riêng của khung (`salary_grade_bands.ot_rate`, NULL =
 - Excel: mô tả hiện ở sheet Hướng dẫn của file mẫu, cột "Ghi chú" (`ExcelColumn.withNote`); sheet dữ liệu giữ nguyên nên nhập lại không đổi.
 - API: `description` ở `ColumnUpsert` / `ColumnResponse` (quá 200 ký tự → 400 `error.customtable.description_invalid`); MCP dùng được qua `call_api`. Test: `CustomTableExcelTest.twoTierHeader_roundTrip` (kiểm cả mô tả).
 
+## Đánh dấu có mặt (V120, 28/11/2026 — nhánh `dev`)
+- Công tắc công ty `companies.manual_present_enabled` (mặc định tắt; Cài đặt công ty → Chấm công → "Cho phép đánh dấu có mặt") + cột `attendances.manual_present`. Nút **Đánh dấu có mặt** ở Chấm công → xem Theo ngày (dòng chưa có giờ vào, cần `ATTENDANCE_MANAGE`): `POST /api/v1/attendances/mark-present {employeeId, date}`.
+- Tạo dòng công không ca, không giờ, `status=PRESENT`, đã duyệt ngay, mọi `snap_*` = 0 → lương đếm 1 ngày có mặt (`PRESENT_DAYS`), giờ công 0 (lương theo giờ không có tiền); Tổng quan / báo cáo / bảng công cũng đếm là có mặt vì cùng đọc trạng thái đã duyệt. Mỗi ngày một dấu (409 nếu đã có công có mặt), không đánh dấu ngày chưa tới, kỳ khoá thì chặn.
+- Dòng này khoá: không sửa giờ (`/override`), không bỏ duyệt, `applyApproval` bỏ qua (duyệt hàng loạt không tính lại); xoá được (xoá mềm) rồi đánh dấu lại. Tắt công tắc chỉ chặn tạo mới, ngày đã đánh dấu vẫn tính.
+- Sai số GPS tối đa khi tự chấm (V121, 28/11/2026): trước cố định 150 m trong code (`MAX_GPS_ACCURACY_METERS`), nay là cột `companies.gps_max_accuracy_meters` (mặc định 150, hợp lệ 50–1000, lỗi `error.attendance.gps_accuracy_invalid`; Cài đặt công ty → Chấm công, hiện khi bật kiểm vị trí). Máy báo sai số lớn hơn ngưỡng bị `error.attendance.gps_inaccurate`; chỉ áp khi công ty bật kiểm vị trí hoặc ca có vùng giới hạn. Lý do: điện thoại yếu / mạng yếu báo sai số lớn.
+- Test: `ManualPresentTest` (cần Docker — chưa chạy được ở phiên cloud không có Docker; kiểm tay bằng app thật).
+
 ## Sửa 4 lớp test cũ đỏ sẵn (27/11/2026 — nhánh `dev`)
 - Không đổi mã sản phẩm, chỉ cập nhật test theo quy tắc hiện tại: `ExcelRoundTripTest.rolesAndUserRoles` và `PieceTest` thêm quyền Xem (`ROLE_VIEW` / `PIECE_VIEW`) vì từ 22/11 quyền phụ thuộc bị vô hiệu hoá khi thiếu quyền cha; `CheckInOutManagerAlertTest.lateReplacesCheckIn` check-in 08:25 (trong khung +30 phút mặc định) thay vì 08:40; `FcmTokenTest` theo V106 (một tài khoản giữ tối đa 5 thiết bị).
 

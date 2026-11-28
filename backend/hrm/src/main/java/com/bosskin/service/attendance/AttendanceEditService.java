@@ -40,6 +40,8 @@ public class AttendanceEditService {
         access.requireViewScope(user, att.getEmployee().getDepartment().getId());
         access.requireNotOwnAttendance(user, att.getEmployee());
         periodLockService.requireOpen(user.getCompany().getId(), att.getDate());
+        if (att.isManualPresent())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.manual_present_locked");
         var before = com.bosskin.audit.AuditService.map(
             "checkIn", att.getOverrideCheckIn(), "checkOut", att.getOverrideCheckOut(),
             "breakMinutes", att.getOverrideBreakMinutes(), "otDayMinutes", att.getOverrideOtDayMinutes(),
@@ -99,13 +101,61 @@ public class AttendanceEditService {
         return Map.of("attendanceId", att.getId());
     }
 
+    /**
+     * V120: đánh dấu có mặt — tạo dòng công không ca, không giờ vào / ra, đã duyệt, trạng thái PRESENT, giờ công 0
+     * (tính 1 ngày công ở lương / tổng hợp). Cần công tắc công ty; mỗi ngày một dấu; ngày đã có công có mặt thì từ chối.
+     */
+    @Transactional
+    public Map<String, Long> markPresent(User user, Map<String, Object> body) {
+        var company = access.getSelfCompany(user);
+        if (!com.bosskin.core.HrmCompany.of(company).isManualPresentEnabled())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "error.attendance.manual_present_disabled");
+        Long employeeId = body.get("employeeId") instanceof Number n ? n.longValue() : null;
+        LocalDate date;
+        try {
+            date = LocalDate.parse(String.valueOf(body.get("date")));
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.missing_fields");
+        }
+        if (employeeId == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.missing_fields");
+        Employee employee = employeeRepository.findByIdAndCompanyId(employeeId, user.getCompany().getId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.employee.not_found"));
+        access.requireViewScope(user, employee.getDepartment().getId());
+        access.requireNotOwnAttendance(user, employee);
+        periodLockService.requireOpen(user.getCompany().getId(), date);
+        if (date.isAfter(LocalDate.now(clock)))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.manual_present_future");
+        List<Attendance> existing = attendanceRepository.findByEmployeeIdAndDate(employeeId, date);
+        boolean counted = existing.stream().filter(a -> !a.isDeleted()).anyMatch(a ->
+            a.isApproved() ? (a.getStatus() == Attendance.Status.PRESENT || a.getStatus() == Attendance.Status.LATE)
+                : (a.getCheckIn() != null || a.getOverrideCheckInAt() != null));
+        if (counted)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "error.attendance.manual_present_exists");
+        int nextPunch = (int) existing.stream().filter(a -> a.getShiftAssignment() == null && !a.isDeleted()).count();
+        Attendance att = attendanceRepository.save(Attendance.builder()
+            .employee(employee)
+            .date(date)
+            .status(Attendance.Status.PRESENT)
+            .manualPresent(true)
+            .approved(true)
+            .approvedAt(LocalDateTime.now(clock))
+            .approvedBy(com.bosskin.security.SysAdminImpersonateUser.persistedOrNull(user))
+            .snapActualHours(0.0).snapDayHours(0.0).snapDayOt(0.0).snapNightHours(0.0).snapNightOt(0.0)
+            .punchNo(nextPunch)
+            .build());
+        auditLog.log("ATTENDANCE_MARK_PRESENT", att, com.bosskin.audit.AuditService.map(
+            "employeeId", employee.getId(), "date", date));
+        return Map.of("attendanceId", att.getId());
+    }
+
     @Transactional
     public void delete(User user, Long id) {
         var att = attendanceRepository.findByIdAndCompanyId(id, user.getCompany().getId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "error.attendance.not_found"));
         access.requireViewScope(user, att.getEmployee().getDepartment() != null ? att.getEmployee().getDepartment().getId() : 0L);
         periodLockService.requireOpen(user.getCompany().getId(), att.getDate());
-        if (att.isApproved())
+        if (att.isApproved() && !att.isManualPresent())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.already_approved");
         if (att.isDeleted())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "error.attendance.already_deleted");
