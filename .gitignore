@@ -57,3 +57,6 @@ marketing/
 /help/tools/.raw/
 **/__pycache__/
 
+
+# APK dựng sẵn: không đưa vào git — tải ở release app-latest của bosskin-releases
+/apps/hrm/output/

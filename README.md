@@ -132,7 +132,7 @@ flutter run
 
 ### APK đã build sẵn
 
-File APK release mới nhất tại: `apps/hrm/output/app-release.apk` (28MB)  
+File APK release mới nhất tải ở release `app-latest` của repo công khai [`bosskin-releases`](https://github.com/BK54anktran/bosskin-releases/releases/tag/app-latest) (`bosskin.apk`, ~28MB)  
 Cài trực tiếp lên điện thoại — không cần Google Play.
 
 ### Build lại APK
@@ -142,8 +142,7 @@ cd frontend
 flutter build apk --release
 # Output: build/app/outputs/flutter-apk/app-release.apk
 
-# Copy ra thư mục output
-cp build/app/outputs/flutter-apk/app-release.apk output/app-release.apk
+# (tuỳ chọn) chép ra apps/hrm/output/ — thư mục này nằm trong .gitignore, không commit
 ```
 
 ### Cấu hình server sau khi cài
