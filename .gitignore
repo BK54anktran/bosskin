@@ -60,3 +60,6 @@ marketing/
 
 # APK dựng sẵn: không đưa vào git — tải ở release app-latest của bosskin-releases
 /apps/hrm/output/
+
+# Seed chưa nén: chỉ commit bản .sql.gz
+/seed/*.sql
