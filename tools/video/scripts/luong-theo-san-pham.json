@@ -1,0 +1,109 @@
+{
+ "slug": "luong-theo-san-pham",
+ "name": "Lương theo sản phẩm cho công nhân xưởng",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN XƯỞNG",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Công nhân trả lương theo sản phẩm",
+   "clip": "man-sewing-a-garment-on-a-sewing-machine-34239",
+   "say": [
+    "Công nhân làm được bao nhiêu sản phẩm, ai ghi lại?",
+    "Sổ tay mỗi người một cuốn, cuối tháng cộng lại dễ lệch."
+   ],
+   "caption": [
+    "Công nhân làm được bao nhiêu sản phẩm, ai ghi lại?",
+    "Sổ tay mỗi người một cuốn, cuối tháng cộng lại dễ lệch."
+   ]
+  },
+  {
+   "title": "Khai báo sản phẩm và đơn giá",
+   "clip": "industrial-sewing-machine-12527",
+   "say": [
+    "Với BossKin, công ty khai báo sản phẩm và đơn giá theo ngày áp dụng.",
+    "Đổi đơn giá giữa kỳ thì các ngày trước vẫn tính giá cũ."
+   ],
+   "caption": [
+    "Với BossKin, công ty khai báo sản phẩm và đơn giá theo ngày áp dụng.",
+    "Đổi đơn giá giữa kỳ thì các ngày trước vẫn tính giá cũ."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/san-luong-sp.webp"
+   }
+  },
+  {
+   "title": "Nhân viên ghi sản lượng",
+   "clip": "close-up-of-the-needle-of-a-sewing-machine-at-32429",
+   "say": [
+    "Công nhân tự ghi số lượng làm được trong ngày.",
+    "Bản ghi mới ở trạng thái chờ duyệt."
+   ],
+   "caption": [
+    "Công nhân tự ghi số lượng làm được trong ngày.",
+    "Bản ghi mới ở trạng thái chờ duyệt."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/san-luong-ghi.webp"
+   }
+  },
+  {
+   "title": "Quản lý duyệt sản lượng",
+   "clip": "workers-in-a-food-factory-21795",
+   "say": [
+    "Người có quyền bấm duyệt hoặc từ chối kèm lý do.",
+    "Có thể duyệt tất cả bản ghi đang chờ trong khoảng ngày đã lọc."
+   ],
+   "caption": [
+    "Người có quyền bấm duyệt hoặc từ chối kèm lý do.",
+    "Có thể duyệt tất cả bản ghi đang chờ trong khoảng ngày đã lọc."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/san-luong-ds.webp"
+   }
+  },
+  {
+   "title": "Sản lượng vào công thức lương",
+   "clip": "wood-processing-plant-21950",
+   "say": [
+    "Sản lượng đã duyệt trong kỳ trở thành biến của công thức lương.",
+    "Phiếu lương lưu lại số lượng và đơn giá đã dùng để đối chiếu."
+   ],
+   "caption": [
+    "Sản lượng đã duyệt trong kỳ trở thành biến của công thức lương.",
+    "Phiếu lương lưu lại số lượng và đơn giá đã dùng để đối chiếu."
+   ],
+   "card": {
+    "type": "image",
+    "src": "help/img/salary-variables.webp"
+   }
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ],
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   }
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Lương theo sản phẩm cho công nhân xưởng với BossKin #shorts",
+  "youtube_desc": "Dùng thử miễn phí 1 tháng: https://bosskin.io.vn"
+ }
+}

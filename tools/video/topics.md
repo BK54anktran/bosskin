@@ -40,3 +40,9 @@ Nhóm **đời thường** (ghi "**Đời thường.**"): mở bằng một tìn
 | 27 | Phân quyền vừa đủ | `scripts/phan-quyen-vua-du.json` | đã dựng 2026-11-26 (hẹn đăng tháng 11) |
 | 28 | Hợp đồng, giấy tờ sắp hết hạn | `scripts/hop-dong-het-han.json` | đã dựng 2026-11-27 (hẹn đăng tháng 11) |
 | 29 | Lịch làm việc và ngày lễ theo phòng ban | `scripts/lich-lam-viec-ngay-le.json` | đã dựng 2026-11-28 (hẹn đăng tháng 11) |
+| 30 | Lương theo sản phẩm cho công nhân xưởng | `scripts/luong-theo-san-pham.json` | đã dựng 2026-12-01 |
+| 31 | Máy chấm công: quẹt thẻ tự về bảng công | Kiểm `docs/he-thong/`, `help/src/08-cham-cong.md` trước khi viết | chờ |
+| 32 | **Đời thường.** Bảng công đã chốt rồi mà còn người nhờ sửa | Khoá kỳ công, đơn sửa giờ sau khi khoá; kiểm `help/src/08-cham-cong.md` | chờ |
+| 33 | Bảng dữ liệu tự tạo cho việc riêng của công ty | `help/src/25-bang-du-lieu.md` | chờ |
+| 34 | **Đời thường.** Nhân viên nghỉ việc: bàn giao và đóng tài khoản | `help/src/11-nhan-vien.md` (nghỉ việc, đặt lại mật khẩu) | chờ |
+| 35 | Thông báo đúng người, đúng loại | `help/src/` thông báo, cài đặt thông báo | chờ |
