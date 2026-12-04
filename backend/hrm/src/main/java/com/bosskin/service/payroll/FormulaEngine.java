@@ -389,9 +389,12 @@ public class FormulaEngine {
         }
 
         // Check for unknown variables (FUNCTION tokens are always allowed if in BUILTIN_FUNCTIONS)
+        Set<String> unknownVars = new LinkedHashSet<>();
         for (Token t : tokens) {
-            if (t.type == TokenType.VARIABLE && !allowedVars.contains(t.value) && !isContractAllowance(t.value)) {
-                errors.add(AppText.msg("formula.err.badVar", t.value));
+            if (t.type == TokenType.VARIABLE && !allowedVars.contains(t.value) && !isContractAllowance(t.value)
+                    && unknownVars.add(t.value)) {
+                // Biến chỉ có ở bước NET: nói rõ chỗ dùng được thay vì báo "không hợp lệ" chung chung
+                errors.add(AppText.msg(TOTAL_DEDUCTION_ITEMS.equals(t.value) ? "formula.err.netOnlyVar" : "formula.err.badVar", t.value));
             }
         }
 
@@ -400,6 +403,8 @@ public class FormulaEngine {
             // All vars = 1 to detect literal /0
             Map<String, BigDecimal> onesMap = new HashMap<>();
             for (String v : allowedVars) onesMap.put(v, BigDecimal.ONE);
+            // Biến lạ đã báo ở trên: không để lần chạy thử báo thêm "chưa được gán giá trị" cho cùng biến
+            for (String v : unknownVars) onesMap.put(v, BigDecimal.ONE);
 
             Parser parser = new Parser(tokens, onesMap, true);
             parser.parseExpr();
