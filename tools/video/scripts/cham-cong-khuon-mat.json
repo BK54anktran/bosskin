@@ -1,0 +1,108 @@
+{
+ "slug": "cham-cong-khuon-mat",
+ "name": "Chấm công bằng khuôn mặt",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Chấm công bằng khuôn mặt",
+   "clip": "employee-working-in-a-shoes-store-35386",
+   "say": [
+    "Chấm công mà chỉ cần nhìn vào camera, nghe có tiện không?"
+   ],
+   "caption": [
+    "Chấm công mà chỉ cần nhìn vào camera, nghe có tiện không?"
+   ]
+  },
+  {
+   "title": "Đầu ca ai cũng vội",
+   "clip": "builders-at-construction-site-taking-a-rest-32296",
+   "say": [
+    "Đầu ca, ai cũng đang vội.",
+    "Người quên bấm, người bấm nhầm giờ.",
+    "Cuối tháng lại ngồi hỏi nhau hôm đó vào lúc nào."
+   ],
+   "caption": [
+    "Đầu ca, ai cũng đang vội.",
+    "Người quên bấm, người bấm nhầm giờ.",
+    "Cuối tháng lại ngồi hỏi nhau hôm đó vào lúc nào."
+   ]
+  },
+  {
+   "title": "Đăng ký khuôn mặt một lần",
+   "sub": "Trong Thông tin cá nhân",
+   "clip": "woman-finishes-working-on-her-computer-42653",
+   "card": {
+    "type": "image",
+    "src": "help/img/profile.webp"
+   },
+   "say": [
+    "Khi công ty bật tính năng này, nhân viên đăng ký khuôn mặt một lần trong thông tin cá nhân.",
+    "Sau đó mỗi lần chấm công, camera mở ra và tự nhận diện."
+   ],
+   "caption": [
+    "Khi công ty bật tính năng này, nhân viên đăng ký khuôn mặt một lần trong thông tin cá nhân.",
+    "Sau đó mỗi lần chấm công, camera mở ra và tự nhận diện."
+   ]
+  },
+  {
+   "title": "Chỉ lưu khi nhân viên đồng ý",
+   "sub": "Mã đặc trưng, không phải ảnh",
+   "clip": "pair-of-hands-shaking-hands-on-white-background-30012",
+   "card": {
+    "type": "image",
+    "src": "help/img/checkin.webp"
+   },
+   "say": [
+    "Dữ liệu khuôn mặt chỉ lưu khi nhân viên đồng ý.",
+    "Nhân viên nghỉ việc thì dữ liệu tự xoá."
+   ],
+   "caption": [
+    "Dữ liệu khuôn mặt chỉ lưu khi nhân viên đồng ý.",
+    "Nhân viên nghỉ việc thì dữ liệu tự xoá."
+   ]
+  },
+  {
+   "title": "Không khớp thì sao?",
+   "sub": "Công ty tự chọn cách xử lý",
+   "clip": "close-up-shot-of-a-person-typing-on-a-laptop-1808",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-day.webp"
+   },
+   "say": [
+    "Nếu khuôn mặt không khớp, công ty chọn gắn cờ để quản lý xem lại, hoặc chặn chấm công.",
+    "Tính năng này dùng trên trình duyệt web."
+   ],
+   "caption": [
+    "Nếu khuôn mặt không khớp, công ty chọn gắn cờ để quản lý xem lại, hoặc chặn chấm công.",
+    "Tính năng này dùng trên trình duyệt web."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "a-large-warehouse-stored-with-wheat-ready-for-shipment-45847",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Chấm công bằng khuôn mặt, nhìn vào camera là xong, với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "slug": "phu-luc-hop-dong",
+ "name": "Tăng lương giữa tháng bằng phụ lục",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Tăng lương giữa tháng",
+   "clip": "happy-workgroup-for-successfully-closing-a-deal-32833",
+   "say": [
+    "Tăng lương từ giữa tháng, lương tháng đó tính thế nào cho gọn?"
+   ],
+   "caption": [
+    "Tăng lương từ giữa tháng, lương tháng đó tính thế nào cho gọn?"
+   ]
+  },
+  {
+   "title": "Nửa tháng một mức",
+   "clip": "man-texting-on-whatsapp-41173",
+   "say": [
+    "Tăng lương từ giữa tháng.",
+    "Nửa tháng đầu một mức, nửa sau một mức.",
+    "Kế toán ngồi chia tay cho từng người."
+   ],
+   "caption": [
+    "Tăng lương từ giữa tháng.",
+    "Nửa tháng đầu một mức, nửa sau một mức.",
+    "Kế toán ngồi chia tay cho từng người."
+   ]
+  },
+  {
+   "title": "Thêm phụ lục",
+   "sub": "Thay vì sửa hợp đồng gốc",
+   "clip": "woman-checking-a-graph-at-work-22835",
+   "card": {
+    "type": "image",
+    "src": "help/img/appendix-new.webp"
+   },
+   "say": [
+    "Với BossKin, thay vì sửa hợp đồng gốc, bạn thêm phụ lục.",
+    "Nhập số phụ lục, ngày hiệu lực và chỉ những ô thay đổi."
+   ],
+   "caption": [
+    "Với BossKin, thay vì sửa hợp đồng gốc, bạn thêm phụ lục.",
+    "Nhập số phụ lục, ngày hiệu lực và chỉ những ô thay đổi."
+   ]
+  },
+  {
+   "title": "Ô trống giữ giá trị cũ",
+   "sub": "Đổi cả bộ phụ cấp khi cần",
+   "clip": "working-with-concrete-14729",
+   "card": {
+    "type": "image",
+    "src": "help/img/contract-detail.webp"
+   },
+   "say": [
+    "Ô để trống thì giữ nguyên giá trị cũ.",
+    "Cần đổi cả danh sách phụ cấp thì bật thay bộ phụ cấp từ ngày này."
+   ],
+   "caption": [
+    "Ô để trống thì giữ nguyên giá trị cũ.",
+    "Cần đổi cả danh sách phụ cấp thì bật thay bộ phụ cấp từ ngày này."
+   ]
+  },
+  {
+   "title": "Lương tháng đó tự chia",
+   "sub": "Theo số ngày công của từng mức",
+   "clip": "construction-workers-with-uniforms-and-security-helmets-46753",
+   "card": {
+    "type": "image",
+    "src": "help/img/payroll-list.webp"
+   },
+   "say": [
+    "Phụ lục có hiệu lực giữa tháng thì lương tháng đó tính theo số ngày công của từng mức.",
+    "Kế toán không phải chia tay."
+   ],
+   "caption": [
+    "Phụ lục có hiệu lực giữa tháng thì lương tháng đó tính theo số ngày công của từng mức.",
+    "Kế toán không phải chia tay."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "hands-in-the-middle-of-a-work-team-35959",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Tăng lương giữa tháng? Thêm phụ lục hợp đồng, lương tự chia với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

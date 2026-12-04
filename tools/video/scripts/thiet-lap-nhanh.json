@@ -1,0 +1,108 @@
+{
+ "slug": "thiet-lap-nhanh",
+ "name": "Thiết lập nhanh cho công ty mới",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Bắt đầu từ đâu?",
+   "clip": "man-in-an-office-taking-a-white-sheet-of-paper-39848",
+   "say": [
+    "Công ty mới dùng phần mềm, bắt đầu từ đâu cho khỏi rối?"
+   ],
+   "caption": [
+    "Công ty mới dùng phần mềm, bắt đầu từ đâu cho khỏi rối?"
+   ]
+  },
+  {
+   "title": "Ngày đầu muốn nhập hết",
+   "clip": "a-laptop-and-four-screens-running-green-text-scripts-50749",
+   "say": [
+    "Ngày đầu, ai cũng muốn nhập hết mọi thứ.",
+    "Phòng ban, chức vụ, ca làm, nhân viên.",
+    "Không biết nhập cái nào trước thì cái nào mới dùng được."
+   ],
+   "caption": [
+    "Ngày đầu, ai cũng muốn nhập hết mọi thứ.",
+    "Phòng ban, chức vụ, ca làm, nhân viên.",
+    "Không biết nhập cái nào trước thì cái nào mới dùng được."
+   ]
+  },
+  {
+   "title": "Năm bước thiết lập",
+   "sub": "Đi theo thứ tự cho dễ",
+   "clip": "welder-working-at-a-construction-4125",
+   "card": {
+    "type": "image",
+    "src": "help/img/dashboard.webp"
+   },
+   "say": [
+    "BossKin có mục thiết lập nhanh với năm bước.",
+    "Thông tin công ty, phòng ban, chức vụ, bậc lương và ca làm, rồi nhân viên."
+   ],
+   "caption": [
+    "BossKin có mục thiết lập nhanh với năm bước.",
+    "Thông tin công ty, phòng ban, chức vụ, bậc lương và ca làm, rồi nhân viên."
+   ]
+  },
+  {
+   "title": "Dán thẳng từ bảng tính",
+   "sub": "Xem trước rồi mới lưu",
+   "clip": "woman-browsing-a-news-page-on-a-tablet-41201",
+   "card": {
+    "type": "image",
+    "src": "help/img/excel-template.webp"
+   },
+   "say": [
+    "Mỗi bước có thể gõ vào bảng hoặc dán cả bảng đã copy từ Excel.",
+    "Bấm xem trước để kiểm tra, xác nhận rồi mới lưu."
+   ],
+   "caption": [
+    "Mỗi bước có thể gõ vào bảng hoặc dán cả bảng đã copy từ Excel.",
+    "Bấm xem trước để kiểm tra, xác nhận rồi mới lưu."
+   ]
+  },
+  {
+   "title": "Bước nào cũng bỏ qua được",
+   "sub": "Thẻ tiến độ trên màn Tổng quan",
+   "clip": "working-on-a-laptop-at-night-17450",
+   "card": {
+    "type": "image",
+    "src": "help/img/dashboard-analytics.webp"
+   },
+   "say": [
+    "Bước nào cũng có thể bỏ qua và làm sau.",
+    "Màn tổng quan có thẻ tiến độ, xong cả năm bước thì thẻ tự mất."
+   ],
+   "caption": [
+    "Bước nào cũng có thể bỏ qua và làm sau.",
+    "Màn tổng quan có thẻ tiến độ, xong cả năm bước thì thẻ tự mất."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "person-doing-calculations-with-a-calculator-34125",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Công ty mới bắt đầu từ đâu? Thiết lập nhanh năm bước với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

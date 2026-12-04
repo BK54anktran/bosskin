@@ -1,0 +1,108 @@
+{
+ "slug": "mui-gio-tien-te",
+ "name": "Múi giờ và tiền tệ theo công ty",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Chi nhánh ở nước khác",
+   "clip": "industrial-machinery-at-work-and-furnace-17897",
+   "say": [
+    "Công ty có chi nhánh ở nước khác, giờ giấc và tiền tệ tính sao cho đúng?"
+   ],
+   "caption": [
+    "Công ty có chi nhánh ở nước khác, giờ giấc và tiền tệ tính sao cho đúng?"
+   ]
+  },
+  {
+   "title": "Giờ địa phương lệch giờ trụ sở",
+   "clip": "person-writing-a-letter-with-a-typewriter-21333",
+   "say": [
+    "Chi nhánh ở nước ngoài, giờ địa phương lệch giờ trụ sở.",
+    "Chấm công buổi sáng mà hệ thống ghi sang ngày khác.",
+    "Tiền lương lại hiện một đơn vị chung."
+   ],
+   "caption": [
+    "Chi nhánh ở nước ngoài, giờ địa phương lệch giờ trụ sở.",
+    "Chấm công buổi sáng mà hệ thống ghi sang ngày khác.",
+    "Tiền lương lại hiện một đơn vị chung."
+   ]
+  },
+  {
+   "title": "Múi giờ của công ty",
+   "sub": "Trong cài đặt khu vực",
+   "clip": "woman-pays-with-a-credit-card-in-a-clothing-store-21325",
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-general.webp"
+   },
+   "say": [
+    "Công ty chọn múi giờ trong cài đặt khu vực.",
+    "Chấm công, ca làm, ngày công và nhắc ca đều tính theo múi giờ đó."
+   ],
+   "caption": [
+    "Công ty chọn múi giờ trong cài đặt khu vực.",
+    "Chấm công, ca làm, ngày công và nhắc ca đều tính theo múi giờ đó."
+   ]
+  },
+  {
+   "title": "Đơn vị tiền tệ",
+   "sub": "Chỉ đổi cách hiển thị",
+   "clip": "top-view-of-business-handshake-and-client-meeting-5537",
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-general-2.webp"
+   },
+   "say": [
+    "Đơn vị tiền tệ hiển thị cũng chọn được, như đồng, đô la hay yên.",
+    "Hệ thống không tự quy đổi số đã nhập."
+   ],
+   "caption": [
+    "Đơn vị tiền tệ hiển thị cũng chọn được, như đồng, đô la hay yên.",
+    "Hệ thống không tự quy đổi số đã nhập."
+   ]
+  },
+  {
+   "title": "Đổi khi đã có dữ liệu",
+   "sub": "Áp dụng từ lúc đổi",
+   "clip": "sweaters-hanging-on-the-coat-rack-of-a-clothing-store-33167",
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-general-3.webp"
+   },
+   "say": [
+    "Đổi múi giờ khi đã có dữ liệu thì chỉ áp dụng từ lúc đổi trở đi.",
+    "Giao diện dùng được tiếng Việt và tiếng Anh."
+   ],
+   "caption": [
+    "Đổi múi giờ khi đã có dữ liệu thì chỉ áp dụng từ lúc đổi trở đi.",
+    "Giao diện dùng được tiếng Việt và tiếng Anh."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "engineers-talking-in-front-of-the-electrical-towers-23407",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Công ty ở nước khác? Chọn múi giờ và tiền tệ riêng với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

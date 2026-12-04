@@ -1,0 +1,108 @@
+{
+ "slug": "ghi-chu-vi-tri-cham-cong",
+ "name": "Ghi chú và vị trí lúc chấm công",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Chấm công ở công trình",
+   "clip": "shopping-rack-of-black-pants-47447",
+   "say": [
+    "Hôm nay đi công trình, chấm công từ xa, quản lý muốn biết thêm một chút."
+   ],
+   "caption": [
+    "Hôm nay đi công trình, chấm công từ xa, quản lý muốn biết thêm một chút."
+   ]
+  },
+  {
+   "title": "Chỉ thấy giờ vào giờ ra",
+   "clip": "money-counter-machine-working-49134",
+   "say": [
+    "Quản lý nhìn bảng công chỉ thấy mỗi giờ vào giờ ra.",
+    "Muốn hỏi bạn đang ở đâu, làm gì thì lại nhắn riêng.",
+    "Nhắn hỏi xong, chấm công đã qua từ lâu."
+   ],
+   "caption": [
+    "Quản lý nhìn bảng công chỉ thấy mỗi giờ vào giờ ra.",
+    "Muốn hỏi bạn đang ở đâu, làm gì thì lại nhắn riêng.",
+    "Nhắn hỏi xong, chấm công đã qua từ lâu."
+   ]
+  },
+  {
+   "title": "Ghi chú lúc chấm công",
+   "sub": "Lưu cùng lần chấm",
+   "clip": "laboratory-inspector-with-tablet-23747",
+   "card": {
+    "type": "image",
+    "src": "help/img/checkin.webp"
+   },
+   "say": [
+    "Nhân viên có thể nhập ghi chú ngay lúc chấm công.",
+    "Ghi chú lưu cùng lần chấm và hiện lại trong lịch sử."
+   ],
+   "caption": [
+    "Nhân viên có thể nhập ghi chú ngay lúc chấm công.",
+    "Ghi chú lưu cùng lần chấm và hiện lại trong lịch sử."
+   ]
+  },
+  {
+   "title": "Ghim vị trí",
+   "sub": "Bấm để xem bản đồ",
+   "clip": "woman-posing-in-front-of-a-mirror-in-a-clothing-49382",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-day.webp"
+   },
+   "say": [
+    "Ô giờ vào giờ ra có ghim vị trí.",
+    "Quản lý bấm vào là xem được nơi nhân viên đã chấm trên bản đồ."
+   ],
+   "caption": [
+    "Ô giờ vào giờ ra có ghim vị trí.",
+    "Quản lý bấm vào là xem được nơi nhân viên đã chấm trên bản đồ."
+   ]
+  },
+  {
+   "title": "Công ty quyết định",
+   "sub": "Bật hay tắt",
+   "clip": "woman-sealing-documents-in-the-office-39516",
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-general-3.webp"
+   },
+   "say": [
+    "Công ty có thể tắt ghi chú, hoặc tắt việc hiện vị trí cho quản lý.",
+    "Nhân viên vẫn xem được vị trí chấm của chính mình."
+   ],
+   "caption": [
+    "Công ty có thể tắt ghi chú, hoặc tắt việc hiện vị trí cho quản lý.",
+    "Nhân viên vẫn xem được vị trí chấm của chính mình."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "an-engineer-with-blueprint-walking-on-a-warehouse-23406",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Ghi chú lúc chấm công và ghim vị trí cho quản lý với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

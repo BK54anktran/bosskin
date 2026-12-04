@@ -1,0 +1,108 @@
+{
+ "slug": "tang-ca-don-rieng",
+ "name": "Đơn tăng ca ghi rõ từ giờ đến giờ",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Tăng ca nên ghi thành đơn",
+   "clip": "postman-delivering-envelopes-to-a-person-at-home-31137",
+   "say": [
+    "Mẹo nhỏ để làm thêm giờ không bị quên: ghi ngay thành đơn tăng ca."
+   ],
+   "caption": [
+    "Mẹo nhỏ để làm thêm giờ không bị quên: ghi ngay thành đơn tăng ca."
+   ]
+  },
+  {
+   "title": "Chiều muộn cả nhóm ở lại",
+   "clip": "signing-a-contract-with-a-pen-close-up-17416",
+   "say": [
+    "Chiều muộn, cả nhóm ở lại làm cho kịp hàng.",
+    "Người nhớ làm đến bảy giờ, người nhớ bảy rưỡi.",
+    "Cuối tháng không ai chắc giờ nào là đúng."
+   ],
+   "caption": [
+    "Chiều muộn, cả nhóm ở lại làm cho kịp hàng.",
+    "Người nhớ làm đến bảy giờ, người nhớ bảy rưỡi.",
+    "Cuối tháng không ai chắc giờ nào là đúng."
+   ]
+  },
+  {
+   "title": "Gửi đơn tăng ca",
+   "sub": "Nhập từ giờ, đến giờ",
+   "clip": "reflection-of-screen-information-on-glasses-14724",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-request-new.webp"
+   },
+   "say": [
+    "Trên BossKin, nhân viên gửi đơn tăng ca và nhập từ giờ đến giờ.",
+    "Làm qua nửa đêm cũng nhập được, chỉ cần giờ đến nhỏ hơn giờ từ."
+   ],
+   "caption": [
+    "Trên BossKin, nhân viên gửi đơn tăng ca và nhập từ giờ đến giờ.",
+    "Làm qua nửa đêm cũng nhập được, chỉ cần giờ đến nhỏ hơn giờ từ."
+   ]
+  },
+  {
+   "title": "Hệ thống tự chia giờ",
+   "sub": "Trong ca, ngoài ca, ngày, đêm",
+   "clip": "a-woman-writing-in-her-spiral-notebook-42655",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-requests-approve.webp"
+   },
+   "say": [
+    "Hệ thống tự chia phần nằm trong ca và ngoài ca, giờ ngày và giờ đêm.",
+    "Chỉ tính phần nhân viên thực sự có mặt."
+   ],
+   "caption": [
+    "Hệ thống tự chia phần nằm trong ca và ngoài ca, giờ ngày và giờ đêm.",
+    "Chỉ tính phần nhân viên thực sự có mặt."
+   ]
+  },
+  {
+   "title": "Quản lý duyệt",
+   "sub": "Giờ trong bảng công đổi theo",
+   "clip": "a-graphic-designer-working-on-a-tablet-799",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-bulk-approve.webp"
+   },
+   "say": [
+    "Đơn nằm ở tab chờ duyệt cho tới khi quản lý duyệt.",
+    "Duyệt xong, giờ trong bảng công đổi theo đơn."
+   ],
+   "caption": [
+    "Đơn nằm ở tab chờ duyệt cho tới khi quản lý duyệt.",
+    "Duyệt xong, giờ trong bảng công đổi theo đơn."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "confused-man-in-dark-room-stares-at-laptop-screen-8843",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Đơn tăng ca ghi rõ từ giờ đến giờ, quản lý duyệt với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

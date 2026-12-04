@@ -1,0 +1,104 @@
+{
+ "slug": "bang-du-lieu-rieng",
+ "name": "Tự tạo bảng dữ liệu riêng",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Sổ riêng của công ty",
+   "clip": "workers-welding-heavy-metal-in-a-factory-47755",
+   "say": [
+    "Mẹo nhỏ: những thứ phần mềm chưa có sẵn, như sổ mượn thiết bị, có thể tự tạo bảng riêng."
+   ],
+   "caption": [
+    "Mẹo nhỏ: những thứ phần mềm chưa có sẵn, như sổ mượn thiết bị, có thể tự tạo bảng riêng."
+   ]
+  },
+  {
+   "title": "Vài loại sổ riêng",
+   "clip": "unrolling-an-old-paper-tied-with-string-34154",
+   "say": [
+    "Công ty nào cũng có vài loại sổ riêng.",
+    "Sổ mượn thiết bị, danh sách công tác ngoài.",
+    "Mỗi người một file, tìm lại thì mất công."
+   ],
+   "caption": [
+    "Công ty nào cũng có vài loại sổ riêng.",
+    "Sổ mượn thiết bị, danh sách công tác ngoài.",
+    "Mỗi người một file, tìm lại thì mất công."
+   ]
+  },
+  {
+   "title": "Tự đặt tên bảng, chọn cột",
+   "sub": "Chữ, số, tiền, ngày, giờ, lựa chọn",
+   "clip": "architect-talking-to-businessmen-4648",
+   "say": [
+    "Với BossKin, công ty tự đặt tên bảng và chọn các cột.",
+    "Cột có thể là chữ, số, tiền, ngày, giờ, lựa chọn, nhân viên hay phòng ban."
+   ],
+   "caption": [
+    "Với BossKin, công ty tự đặt tên bảng và chọn các cột.",
+    "Cột có thể là chữ, số, tiền, ngày, giờ, lựa chọn, nhân viên hay phòng ban."
+   ]
+  },
+  {
+   "title": "Cho đúng người nhập",
+   "sub": "Theo vai trò",
+   "clip": "man-visiting-twitter-on-his-laptop-4916",
+   "card": {
+    "type": "image",
+    "src": "help/img/roles.webp"
+   },
+   "say": [
+    "Chọn vai trò được vào bảng, cho nhân viên tự nhập dòng của mình nếu cần.",
+    "Người xem thấy dòng theo phạm vi phòng ban của vai trò."
+   ],
+   "caption": [
+    "Chọn vai trò được vào bảng, cho nhân viên tự nhập dòng của mình nếu cần.",
+    "Người xem thấy dòng theo phạm vi phòng ban của vai trò."
+   ]
+  },
+  {
+   "title": "Lọc, xuất, nhập Excel",
+   "sub": "Có bước xem trước",
+   "clip": "shopping-for-a-teddy-bear-in-a-retail-store-45055",
+   "card": {
+    "type": "image",
+    "src": "help/img/excel.webp"
+   },
+   "say": [
+    "Bảng có bộ lọc, xuất Excel và nhập Excel có xem trước.",
+    "Bật hiện ở menu thì bảng có mục riêng trong nhóm Dữ liệu."
+   ],
+   "caption": [
+    "Bảng có bộ lọc, xuất Excel và nhập Excel có xem trước.",
+    "Bật hiện ở menu thì bảng có mục riêng trong nhóm Dữ liệu."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "hand-of-a-man-writing-on-a-sheet-on-a-39855",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Tự tạo bảng riêng: sổ mượn thiết bị, công tác ngoài với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

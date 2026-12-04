@@ -1,0 +1,108 @@
+{
+ "slug": "dia-diem-lam-viec",
+ "name": "Mỗi ca một địa điểm làm việc",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Một ca, một địa điểm",
+   "clip": "colleagues-talking-on-the-rooftop-316",
+   "say": [
+    "Công ty có kho, có cửa hàng, có công trình, nhân viên mỗi ngày đứng một nơi."
+   ],
+   "caption": [
+    "Công ty có kho, có cửa hàng, có công trình, nhân viên mỗi ngày đứng một nơi."
+   ]
+  },
+  {
+   "title": "Mỗi ngày một nơi",
+   "clip": "man-in-hard-hat-watching-drone-fly-600",
+   "say": [
+    "Hôm nay làm ở kho, mai sang cửa hàng.",
+    "Chấm công theo một vị trí chung thì người đứng đúng chỗ vẫn bị báo ngoài phạm vi.",
+    "Quản lý thì không biết ai đang ở đâu."
+   ],
+   "caption": [
+    "Hôm nay làm ở kho, mai sang cửa hàng.",
+    "Chấm công theo một vị trí chung thì người đứng đúng chỗ vẫn bị báo ngoài phạm vi.",
+    "Quản lý thì không biết ai đang ở đâu."
+   ]
+  },
+  {
+   "title": "Ca gắn địa điểm",
+   "sub": "Chọn ngay khi xếp ca",
+   "clip": "young-woman-writes-a-list-on-her-work-schedule-4806",
+   "card": {
+    "type": "image",
+    "src": "help/img/shift-assign.webp"
+   },
+   "say": [
+    "Với BossKin, địa điểm làm việc được chọn ngay khi xếp ca.",
+    "Nhân viên mở ca là thấy tên địa điểm, bấm vào để xem trên bản đồ."
+   ],
+   "caption": [
+    "Với BossKin, địa điểm làm việc được chọn ngay khi xếp ca.",
+    "Nhân viên mở ca là thấy tên địa điểm, bấm vào để xem trên bản đồ."
+   ]
+  },
+  {
+   "title": "Vòng tròn vùng chấm công",
+   "sub": "Đứng ngoài vùng sẽ được báo",
+   "clip": "man-locating-an-area-on-a-map-on-a-tablet-39787",
+   "card": {
+    "type": "image",
+    "src": "help/img/checkin.webp"
+   },
+   "say": [
+    "Màn chấm công vẽ vòng tròn là vùng được phép chấm.",
+    "Đứng ngoài vùng thì hệ thống báo rõ tên địa điểm cần đến."
+   ],
+   "caption": [
+    "Màn chấm công vẽ vòng tròn là vùng được phép chấm.",
+    "Đứng ngoài vùng thì hệ thống báo rõ tên địa điểm cần đến."
+   ]
+  },
+  {
+   "title": "Địa điểm hiện trong bảng công",
+   "sub": "Cả trong báo cáo",
+   "clip": "signing-the-dotted-line-of-a-contract-17050",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-month.webp"
+   },
+   "say": [
+    "Địa điểm cũng hiện trong bảng công và báo cáo.",
+    "Tính năng này bật theo từng công ty, quản lý nhìn là biết ai làm ở đâu."
+   ],
+   "caption": [
+    "Địa điểm cũng hiện trong bảng công và báo cáo.",
+    "Tính năng này bật theo từng công ty, quản lý nhìn là biết ai làm ở đâu."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "manager-sitting-at-a-table-making-a-business-call-49242",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Mỗi ca một địa điểm làm việc: kho, cửa hàng, công trình với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

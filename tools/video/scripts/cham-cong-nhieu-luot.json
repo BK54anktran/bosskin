@@ -1,0 +1,108 @@
+{
+ "slug": "cham-cong-nhieu-luot",
+ "name": "Chấm công nhiều lượt khi không có ca",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Không có ca vẫn chấm được",
+   "clip": "young-worker-doing-inventory-4705",
+   "say": [
+    "Trước: ngày không có ca là không chấm được. Sau: chấm nhiều lượt trong ngày."
+   ],
+   "caption": [
+    "Trước: ngày không có ca là không chấm được. Sau: chấm nhiều lượt trong ngày."
+   ]
+  },
+  {
+   "title": "Hôm nay không có tên trong bảng ca",
+   "clip": "electrical-workers-walking-on-the-hallway-23696",
+   "say": [
+    "Hôm nay không có tên trong bảng ca.",
+    "Nhưng quản lý nhờ vào hỗ trợ vài tiếng.",
+    "Làm xong mà không chấm công được."
+   ],
+   "caption": [
+    "Hôm nay không có tên trong bảng ca.",
+    "Nhưng quản lý nhờ vào hỗ trợ vài tiếng.",
+    "Làm xong mà không chấm công được."
+   ]
+  },
+  {
+   "title": "Cho chấm khi không có ca",
+   "sub": "Công ty bật trong cài đặt",
+   "clip": "woman-researching-on-the-computer-4713",
+   "card": {
+    "type": "image",
+    "src": "help/img/settings-general-3.webp"
+   },
+   "say": [
+    "Công ty có thể bật cho phép chấm vào ra khi chưa được xếp ca.",
+    "Nhân viên vẫn chấm được nhiều lượt trong ngày."
+   ],
+   "caption": [
+    "Công ty có thể bật cho phép chấm vào ra khi chưa được xếp ca.",
+    "Nhân viên vẫn chấm được nhiều lượt trong ngày."
+   ]
+  },
+  {
+   "title": "Mỗi lượt một dòng công",
+   "sub": "Giờ làm theo giờ thực tế",
+   "clip": "young-very-frustrated-woman-in-front-of-her-computer-25575",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-day.webp"
+   },
+   "say": [
+    "Mỗi lượt là một dòng công, giờ làm tính theo giờ thực tế.",
+    "Xong lượt này mới vào được lượt mới."
+   ],
+   "caption": [
+    "Mỗi lượt là một dòng công, giờ làm tính theo giờ thực tế.",
+    "Xong lượt này mới vào được lượt mới."
+   ]
+  },
+  {
+   "title": "Vẫn cần duyệt",
+   "sub": "Ngày có ca chấm như thường",
+   "clip": "accountant-using-a-calculator-to-calculate-expenses-47416",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-bulk-approve.webp"
+   },
+   "say": [
+    "Những lượt này không xét đi muộn và vẫn cần quản lý duyệt.",
+    "Ngày có ca thì vẫn chấm theo khung giờ của ca."
+   ],
+   "caption": [
+    "Những lượt này không xét đi muộn và vẫn cần quản lý duyệt.",
+    "Ngày có ca thì vẫn chấm theo khung giờ của ca."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "robot-working-in-an-electronics-manufacturing-facility-47258",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Ngày không có ca vẫn chấm công nhiều lượt được với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

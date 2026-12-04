@@ -1,0 +1,108 @@
+{
+ "slug": "qua-trinh-cong-tac",
+ "name": "Quá trình công tác của nhân viên",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Thăng chức rồi ghi ở đâu?",
+   "clip": "two-coworkers-talking-and-laughing-4872",
+   "say": [
+    "Một nhầm lẫn khá phổ biến: thăng chức chỉ là đổi chức danh trong một file."
+   ],
+   "caption": [
+    "Một nhầm lẫn khá phổ biến: thăng chức chỉ là đổi chức danh trong một file."
+   ]
+  },
+  {
+   "title": "Mỗi nơi ghi một kiểu",
+   "clip": "writing-notes-at-a-cafe-1737",
+   "say": [
+    "Đổi phòng, tăng chức, đổi người quản lý.",
+    "Mỗi lần một nơi ghi một kiểu.",
+    "Hỏi lại người này từng làm ở đâu thì phải lục nhiều file."
+   ],
+   "caption": [
+    "Đổi phòng, tăng chức, đổi người quản lý.",
+    "Mỗi lần một nơi ghi một kiểu.",
+    "Hỏi lại người này từng làm ở đâu thì phải lục nhiều file."
+   ]
+  },
+  {
+   "title": "Mỗi mốc một ngày hiệu lực",
+   "sub": "Quá trình công tác",
+   "clip": "woman-completing-paperwork-with-a-calculator-46505",
+   "card": {
+    "type": "image",
+    "src": "help/img/job-history.webp"
+   },
+   "say": [
+    "BossKin ghi quá trình công tác của từng nhân viên.",
+    "Mỗi mốc là phòng ban, chức vụ, bậc lương và quản lý từ một ngày hiệu lực."
+   ],
+   "caption": [
+    "BossKin ghi quá trình công tác của từng nhân viên.",
+    "Mỗi mốc là phòng ban, chức vụ, bậc lương và quản lý từ một ngày hiệu lực."
+   ]
+  },
+  {
+   "title": "Tự ghi khi sửa hồ sơ",
+   "sub": "Không phải nhập hai lần",
+   "clip": "man-writing-data-on-a-whiteboard-46686",
+   "card": {
+    "type": "image",
+    "src": "help/img/employee-edit.webp"
+   },
+   "say": [
+    "Đổi phòng ban, chức vụ, bậc lương hay quản lý trong hồ sơ, hệ thống tự ghi thêm một mốc.",
+    "Mốc mang ngày hôm nay."
+   ],
+   "caption": [
+    "Đổi phòng ban, chức vụ, bậc lương hay quản lý trong hồ sơ, hệ thống tự ghi thêm một mốc.",
+    "Mốc mang ngày hôm nay."
+   ]
+  },
+  {
+   "title": "Hẹn trước ngày hiệu lực",
+   "sub": "Mốc trong tương lai",
+   "clip": "man-is-explaining-the-commercial-strategy-to-the-team-46676",
+   "card": {
+    "type": "image",
+    "src": "help/img/job-history.webp"
+   },
+   "say": [
+    "Thăng chức có hiệu lực từ tháng sau thì thêm mốc trong tương lai.",
+    "Tới đúng ngày, hệ thống tự áp dụng."
+   ],
+   "caption": [
+    "Thăng chức có hiệu lực từ tháng sau thì thêm mốc trong tương lai.",
+    "Tới đúng ngày, hệ thống tự áp dụng."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "man-at-home-tallies-receipts-for-his-tax-refund-47627",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Ghi lại chuyển phòng, thăng chức, đổi quản lý theo ngày hiệu lực với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

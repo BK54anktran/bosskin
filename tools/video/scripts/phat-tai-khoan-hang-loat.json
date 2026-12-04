@@ -1,0 +1,108 @@
+{
+ "slug": "phat-tai-khoan-hang-loat",
+ "name": "Phát tài khoản hàng loạt",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Phát tài khoản cho cả công ty",
+   "clip": "workers-conversation-on-a-construction-site-23224",
+   "say": [
+    "Vừa nhập xong danh sách nhân viên, giờ ai cũng cần một tài khoản."
+   ],
+   "caption": [
+    "Vừa nhập xong danh sách nhân viên, giờ ai cũng cần một tài khoản."
+   ]
+  },
+  {
+   "title": "Gửi từng người mất cả buổi",
+   "clip": "viewing-images-of-luxury-houses-on-a-tablet-41185",
+   "say": [
+    "Danh sách nhân viên đã nhập xong.",
+    "Giờ phải gửi tài khoản và mật khẩu cho từng người.",
+    "Gõ từng tin nhắn thì mất cả buổi."
+   ],
+   "caption": [
+    "Danh sách nhân viên đã nhập xong.",
+    "Giờ phải gửi tài khoản và mật khẩu cho từng người.",
+    "Gõ từng tin nhắn thì mất cả buổi."
+   ]
+  },
+  {
+   "title": "Xuất mật khẩu tạm",
+   "sub": "Một lần bấm",
+   "clip": "managers-with-headphones-having-a-conversation-23608",
+   "card": {
+    "type": "image",
+    "src": "help/img/users.webp"
+   },
+   "say": [
+    "Với BossKin, bấm xuất mật khẩu tạm một lần.",
+    "Hệ thống cấp mật khẩu tạm cho mọi tài khoản chưa đổi mật khẩu lần đầu."
+   ],
+   "caption": [
+    "Với BossKin, bấm xuất mật khẩu tạm một lần.",
+    "Hệ thống cấp mật khẩu tạm cho mọi tài khoản chưa đổi mật khẩu lần đầu."
+   ]
+  },
+  {
+   "title": "Một file để phát",
+   "sub": "Mã, tên, phòng ban, email, mật khẩu",
+   "clip": "close-up-of-a-man-writing-in-a-notebook-46768",
+   "card": {
+    "type": "image",
+    "src": "help/img/first-login.webp"
+   },
+   "say": [
+    "Tải về một file Excel có mã nhân viên, họ tên, phòng ban, email và mật khẩu tạm.",
+    "Nhân viên vào lần đầu sẽ được yêu cầu đổi mật khẩu mới."
+   ],
+   "caption": [
+    "Tải về một file Excel có mã nhân viên, họ tên, phòng ban, email và mật khẩu tạm.",
+    "Nhân viên vào lần đầu sẽ được yêu cầu đổi mật khẩu mới."
+   ]
+  },
+  {
+   "title": "Phát xong thì xoá",
+   "sub": "File này rất nhạy cảm",
+   "clip": "people-pouring-a-warm-drink-around-a-campfire-513",
+   "card": {
+    "type": "image",
+    "src": "help/img/users.webp"
+   },
+   "say": [
+    "File mật khẩu là dữ liệu nhạy cảm, phát xong nên xoá.",
+    "Xuất lại lần nữa thì mật khẩu tạm cũ hết hiệu lực."
+   ],
+   "caption": [
+    "File mật khẩu là dữ liệu nhạy cảm, phát xong nên xoá.",
+    "Xuất lại lần nữa thì mật khẩu tạm cũ hết hiệu lực."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "portrait-of-a-woman-chatting-on-her-cell-phone-49939",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Phát tài khoản cho cả công ty chỉ một file với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

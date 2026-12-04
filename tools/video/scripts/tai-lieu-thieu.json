@@ -1,0 +1,108 @@
+{
+ "slug": "tai-lieu-thieu",
+ "name": "Hồ sơ nhân viên thiếu giấy tờ",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Giấy tờ nộp rồi là đủ?",
+   "clip": "police-officer-talking-to-a-woman-4727",
+   "say": [
+    "Một nhầm lẫn khá phổ biến: giấy tờ nhân viên cứ nộp bản giấy là đủ."
+   ],
+   "caption": [
+    "Một nhầm lẫn khá phổ biến: giấy tờ nhân viên cứ nộp bản giấy là đủ."
+   ]
+  },
+  {
+   "title": "Cất vào tủ rồi quên",
+   "clip": "cheerful-woman-with-headset-smiling-23358",
+   "say": [
+    "Hồ sơ nộp rồi, cất vào tủ.",
+    "Đến lúc cần mới biết thiếu một giấy, hết hạn một giấy.",
+    "Gọi nhân viên bổ sung thì đã gấp."
+   ],
+   "caption": [
+    "Hồ sơ nộp rồi, cất vào tủ.",
+    "Đến lúc cần mới biết thiếu một giấy, hết hạn một giấy.",
+    "Gọi nhân viên bổ sung thì đã gấp."
+   ]
+  },
+  {
+   "title": "Báo thiếu giấy tờ bắt buộc",
+   "sub": "Danh sách tự cập nhật",
+   "clip": "man-in-gas-mask-finds-a-teddy-bear-in-a-47951",
+   "card": {
+    "type": "image",
+    "src": "help/img/docs-missing.webp"
+   },
+   "say": [
+    "Với BossKin, công ty đánh dấu loại tài liệu bắt buộc.",
+    "Ai chưa có bản đã duyệt, còn hạn là hiện trong danh sách thiếu."
+   ],
+   "caption": [
+    "Với BossKin, công ty đánh dấu loại tài liệu bắt buộc.",
+    "Ai chưa có bản đã duyệt, còn hạn là hiện trong danh sách thiếu."
+   ]
+  },
+  {
+   "title": "Nhân viên gửi, nhân sự duyệt",
+   "sub": "Từ chối thì ghi lý do",
+   "clip": "signing-a-contract-241",
+   "card": {
+    "type": "image",
+    "src": "help/img/docs-pending.webp"
+   },
+   "say": [
+    "Nhân viên tự gửi tài liệu từ thông tin cá nhân.",
+    "Nhân sự duyệt hoặc từ chối kèm lý do, không tự duyệt được tài liệu của chính mình."
+   ],
+   "caption": [
+    "Nhân viên tự gửi tài liệu từ thông tin cá nhân.",
+    "Nhân sự duyệt hoặc từ chối kèm lý do, không tự duyệt được tài liệu của chính mình."
+   ]
+  },
+  {
+   "title": "File lưu riêng tư",
+   "sub": "Mỗi lần xem đều có nhật ký",
+   "clip": "working-on-a-macbook-pro-41183",
+   "card": {
+    "type": "image",
+    "src": "help/img/docs-types.webp"
+   },
+   "say": [
+    "File được lưu riêng tư, mỗi lần xem chỉ có đường dẫn dùng được vài phút.",
+    "Mỗi lần xem hoặc tải đều ghi vào nhật ký thao tác."
+   ],
+   "caption": [
+    "File được lưu riêng tư, mỗi lần xem chỉ có đường dẫn dùng được vài phút.",
+    "Mỗi lần xem hoặc tải đều ghi vào nhật ký thao tác."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "close-up-of-man-sharing-business-card-48520",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Báo ngay nhân viên thiếu giấy tờ bắt buộc, tài liệu lưu riêng tư với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

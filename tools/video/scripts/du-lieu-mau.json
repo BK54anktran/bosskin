@@ -1,0 +1,108 @@
+{
+ "slug": "du-lieu-mau",
+ "name": "Dữ liệu mẫu để xem thử",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Thử phần mềm khi chưa có dữ liệu",
+   "clip": "woman-sending-messages-on-whatsapp-zoom-shot-51123",
+   "say": [
+    "Muốn thử phần mềm nhưng chưa muốn nhập dữ liệu thật thì làm sao?"
+   ],
+   "caption": [
+    "Muốn thử phần mềm nhưng chưa muốn nhập dữ liệu thật thì làm sao?"
+   ]
+  },
+  {
+   "title": "Hệ thống trống trơn",
+   "clip": "well-dressed-businessman-sending-messages-on-his-cell-phone-4805",
+   "say": [
+    "Dùng thử mà trong hệ thống trống trơn.",
+    "Không có nhân viên, không có ca, không có công.",
+    "Biết bấm vào đâu để xem phần mềm làm được gì."
+   ],
+   "caption": [
+    "Dùng thử mà trong hệ thống trống trơn.",
+    "Không có nhân viên, không có ca, không có công.",
+    "Biết bấm vào đâu để xem phần mềm làm được gì."
+   ]
+  },
+  {
+   "title": "Thêm dữ liệu mẫu",
+   "sub": "Một nút, chạy nền vài chục giây",
+   "clip": "manager-talking-to-plane-mechanic-23751",
+   "card": {
+    "type": "image",
+    "src": "help/img/dashboard.webp"
+   },
+   "say": [
+    "Công ty dùng thử có thể thêm dữ liệu mẫu chỉ với một nút.",
+    "Có phòng ban, ca làm, nhân viên mẫu cùng công, nghỉ phép, hợp đồng và phiếu lương nháp."
+   ],
+   "caption": [
+    "Công ty dùng thử có thể thêm dữ liệu mẫu chỉ với một nút.",
+    "Có phòng ban, ca làm, nhân viên mẫu cùng công, nghỉ phép, hợp đồng và phiếu lương nháp."
+   ]
+  },
+  {
+   "title": "Xem như đang chạy thật",
+   "sub": "Bảng công, bảng lương, báo cáo",
+   "clip": "young-man-sitting-scrolling-on-his-cell-phone-4801",
+   "card": {
+    "type": "image",
+    "src": "help/img/payroll-list.webp"
+   },
+   "say": [
+    "Nhờ vậy xem được bảng công, bảng lương, báo cáo như đang chạy thật.",
+    "Nhân viên mẫu có tài khoản bị khoá, không đăng nhập được."
+   ],
+   "caption": [
+    "Nhờ vậy xem được bảng công, bảng lương, báo cáo như đang chạy thật.",
+    "Nhân viên mẫu có tài khoản bị khoá, không đăng nhập được."
+   ]
+  },
+  {
+   "title": "Xong thì xoá",
+   "sub": "Dữ liệu bạn nhập vẫn giữ nguyên",
+   "clip": "working-in-a-electronics-factory-22033",
+   "card": {
+    "type": "image",
+    "src": "help/img/dashboard-analytics.webp"
+   },
+   "say": [
+    "Thử xong, một nút xoá dữ liệu mẫu.",
+    "Dữ liệu bạn tự nhập vẫn được giữ nguyên."
+   ],
+   "caption": [
+    "Thử xong, một nút xoá dữ liệu mẫu.",
+    "Dữ liệu bạn tự nhập vẫn được giữ nguyên."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "signing-an-important-document-38512",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Dùng thử mà chưa có dữ liệu? Thêm dữ liệu mẫu một nút với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

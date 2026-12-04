@@ -1,0 +1,108 @@
+{
+ "slug": "sua-ho-so-co-duyet",
+ "name": "Đổi thông tin cá nhân phải qua duyệt",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Đổi số điện thoại",
+   "clip": "woman-with-a-tablet-in-the-laboratory-23396",
+   "say": [
+    "Một nhầm lẫn khá phổ biến: nhân viên đổi số điện thoại thì cứ nhắn nhân sự là xong."
+   ],
+   "caption": [
+    "Một nhầm lẫn khá phổ biến: nhân viên đổi số điện thoại thì cứ nhắn nhân sự là xong."
+   ]
+  },
+  {
+   "title": "Nhắn nhân sự sửa hộ",
+   "clip": "hand-of-a-man-browsing-the-internet-on-a-tablet-41204",
+   "say": [
+    "Nhân viên đổi số điện thoại, nhắn nhân sự.",
+    "Nhân sự sửa tay, quên mất ai đã nhờ.",
+    "Vài tháng sau hồ sơ vẫn ghi số cũ."
+   ],
+   "caption": [
+    "Nhân viên đổi số điện thoại, nhắn nhân sự.",
+    "Nhân sự sửa tay, quên mất ai đã nhờ.",
+    "Vài tháng sau hồ sơ vẫn ghi số cũ."
+   ]
+  },
+  {
+   "title": "Nhân viên gửi yêu cầu",
+   "sub": "Họ tên, ngày sinh, số điện thoại, email",
+   "clip": "woman-in-an-industrial-environment-smiles-23492",
+   "card": {
+    "type": "image",
+    "src": "help/img/profile-edit-request.webp"
+   },
+   "say": [
+    "Họ tên, ngày sinh, số điện thoại hay email cá nhân đổi qua yêu cầu chỉnh sửa.",
+    "Nhân viên sửa ô cần đổi rồi gửi, nhân sự duyệt thì hồ sơ mới cập nhật."
+   ],
+   "caption": [
+    "Họ tên, ngày sinh, số điện thoại hay email cá nhân đổi qua yêu cầu chỉnh sửa.",
+    "Nhân viên sửa ô cần đổi rồi gửi, nhân sự duyệt thì hồ sơ mới cập nhật."
+   ]
+  },
+  {
+   "title": "Cũ và mới cạnh nhau",
+   "sub": "Duyệt hoặc từ chối",
+   "clip": "worker-walking-in-industrial-machine-corridor-23378",
+   "card": {
+    "type": "image",
+    "src": "help/img/edit-requests.webp"
+   },
+   "say": [
+    "Nhân sự thấy giá trị hiện tại và giá trị xin đổi cạnh nhau.",
+    "Duyệt hoặc từ chối kèm lý do."
+   ],
+   "caption": [
+    "Nhân sự thấy giá trị hiện tại và giá trị xin đổi cạnh nhau.",
+    "Duyệt hoặc từ chối kèm lý do."
+   ]
+  },
+  {
+   "title": "Có lịch sử, có thông báo",
+   "sub": "Giữ cả giá trị trước khi sửa",
+   "clip": "steaming-mug-808",
+   "card": {
+    "type": "image",
+    "src": "help/img/notifications.webp"
+   },
+   "say": [
+    "Tab đã xử lý giữ lịch sử, gồm cả giá trị trước khi sửa.",
+    "Nhân viên nhận thông báo khi yêu cầu được duyệt hay bị từ chối."
+   ],
+   "caption": [
+    "Tab đã xử lý giữ lịch sử, gồm cả giá trị trước khi sửa.",
+    "Nhân viên nhận thông báo khi yêu cầu được duyệt hay bị từ chối."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "solving-accounts-in-a-notebook-with-a-calculator-34126",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Đổi số điện thoại, email: gửi yêu cầu, nhân sự duyệt với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

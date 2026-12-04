@@ -1,0 +1,108 @@
+{
+ "slug": "nghi-viec-giu-ho-so",
+ "name": "Nhân viên nghỉ việc, dọn dẹp thế nào",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Nhân viên nghỉ việc",
+   "clip": "man-carrying-a-soda-box-from-his-retail-business-47730",
+   "say": [
+    "Một bạn nghỉ việc cuối tháng, hồ sơ và tài khoản xử lý thế nào?"
+   ],
+   "caption": [
+    "Một bạn nghỉ việc cuối tháng, hồ sơ và tài khoản xử lý thế nào?"
+   ]
+  },
+  {
+   "title": "Nghỉ rồi mà vẫn còn tên",
+   "clip": "person-signing-a-contract-307",
+   "say": [
+    "Một bạn nghỉ việc cuối tháng.",
+    "Tài khoản vẫn còn, ca vẫn xếp, người quản lý vẫn ghi tên bạn.",
+    "Mãi sau mới có người nhớ ra để dọn."
+   ],
+   "caption": [
+    "Một bạn nghỉ việc cuối tháng.",
+    "Tài khoản vẫn còn, ca vẫn xếp, người quản lý vẫn ghi tên bạn.",
+    "Mãi sau mới có người nhớ ra để dọn."
+   ]
+  },
+  {
+   "title": "Một nút nghỉ việc",
+   "sub": "Chọn ngày làm việc cuối",
+   "clip": "signing-a-contract-with-a-pen-17049",
+   "card": {
+    "type": "image",
+    "src": "help/img/employee-resign.webp"
+   },
+   "say": [
+    "Với BossKin, nhân sự chọn ngày làm việc cuối rồi bấm nghỉ việc.",
+    "Tài khoản bị khoá và đăng xuất khỏi mọi máy."
+   ],
+   "caption": [
+    "Với BossKin, nhân sự chọn ngày làm việc cuối rồi bấm nghỉ việc.",
+    "Tài khoản bị khoá và đăng xuất khỏi mọi máy."
+   ]
+  },
+  {
+   "title": "Dọn đúng chỗ",
+   "sub": "Quản lý và ca làm",
+   "clip": "shopping-for-sunglasses-in-a-retail-store-46548",
+   "card": {
+    "type": "image",
+    "src": "help/img/employees.webp"
+   },
+   "say": [
+    "Cấp dưới không còn tên người đó làm quản lý trực tiếp.",
+    "Ca xếp sau ngày nghỉ mà chưa có công được gỡ."
+   ],
+   "caption": [
+    "Cấp dưới không còn tên người đó làm quản lý trực tiếp.",
+    "Ca xếp sau ngày nghỉ mà chưa có công được gỡ."
+   ]
+  },
+  {
+   "title": "Hồ sơ không bị xoá",
+   "sub": "Lọc trạng thái nghỉ việc để xem lại",
+   "clip": "man-with-insomnia-writes-with-cup-of-tea-16139",
+   "card": {
+    "type": "image",
+    "src": "help/img/employee-edit.webp"
+   },
+   "say": [
+    "Hồ sơ không bị xoá, lọc trạng thái nghỉ việc là xem lại được.",
+    "Quay lại làm thì bấm đi làm lại, tài khoản mở lại."
+   ],
+   "caption": [
+    "Hồ sơ không bị xoá, lọc trạng thái nghỉ việc là xem lại được.",
+    "Quay lại làm thì bấm đi làm lại, tài khoản mở lại."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "warehouse-port-for-cargo-ships-39462",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Nhân viên nghỉ việc: khoá tài khoản, gỡ ca, giữ hồ sơ với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

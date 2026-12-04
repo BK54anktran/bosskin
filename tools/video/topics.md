@@ -41,3 +41,21 @@ Nhóm **đời thường** (ghi "**Đời thường.**"): mở bằng một tìn
 | 28 | Hợp đồng, giấy tờ sắp hết hạn | `scripts/hop-dong-het-han.json` | đã dựng 2026-11-27 (hẹn đăng tháng 11) |
 | 29 | Lịch làm việc và ngày lễ theo phòng ban | `scripts/lich-lam-viec-ngay-le.json` | đã dựng 2026-11-28 (hẹn đăng tháng 11) |
 | 30 | Sơ đồ tổ chức: ai quản lý ai | `scripts/ai-quan-ly-ai.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-05) |
+| 31 | Chấm công bằng khuôn mặt | `scripts/cham-cong-khuon-mat.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-07) |
+| 32 | Mỗi ca một địa điểm làm việc | `scripts/dia-diem-lam-viec.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-08) |
+| 33 | Đơn tăng ca ghi rõ từ giờ đến giờ | `scripts/tang-ca-don-rieng.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-10) |
+| 34 | Nhân viên tự đăng ký lịch làm việc | `scripts/dang-ky-lich-lam-viec.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-11) |
+| 35 | Hồ sơ nhân viên thiếu giấy tờ | `scripts/tai-lieu-thieu.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-12) |
+| 36 | Thiết lập nhanh cho công ty mới | `scripts/thiet-lap-nhanh.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-14) |
+| 37 | Dữ liệu mẫu để xem thử | `scripts/du-lieu-mau.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-15) |
+| 38 | Khoá kỳ công sau khi chốt | `scripts/khoa-ky-cong.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-17) |
+| 39 | Nhân viên nghỉ việc, dọn dẹp thế nào | `scripts/nghi-viec-giu-ho-so.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-18) |
+| 40 | Quá trình công tác của nhân viên | `scripts/qua-trinh-cong-tac.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-19) |
+| 41 | Tăng lương giữa tháng bằng phụ lục | `scripts/phu-luc-hop-dong.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-21) |
+| 42 | Tự tạo bảng dữ liệu riêng | `scripts/bang-du-lieu-rieng.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-22) |
+| 43 | Phát tài khoản hàng loạt | `scripts/phat-tai-khoan-hang-loat.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-24) |
+| 44 | Bật xác thực hai lớp | `scripts/xac-thuc-2-lop.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-25) |
+| 45 | Đổi thông tin cá nhân phải qua duyệt | `scripts/sua-ho-so-co-duyet.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-26) |
+| 46 | Chấm công nhiều lượt khi không có ca | `scripts/cham-cong-nhieu-luot.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-28) |
+| 47 | Ghi chú và vị trí lúc chấm công | `scripts/ghi-chu-vi-tri-cham-cong.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-29) |
+| 48 | Múi giờ và tiền tệ theo công ty | `scripts/mui-gio-tien-te.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-31) |

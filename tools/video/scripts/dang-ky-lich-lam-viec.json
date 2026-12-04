@@ -1,0 +1,108 @@
+{
+ "slug": "dang-ky-lich-lam-viec",
+ "name": "Nhân viên tự đăng ký lịch làm việc",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Ai rảnh hôm nào?",
+   "clip": "woman-typing-on-her-cell-phone-43270",
+   "say": [
+    "Nhân viên làm theo ca, ai rảnh hôm nào, quản lý có nắm được không?"
+   ],
+   "caption": [
+    "Nhân viên làm theo ca, ai rảnh hôm nào, quản lý có nắm được không?"
+   ]
+  },
+  {
+   "title": "Nhắn hỏi từng người",
+   "clip": "young-man-lying-on-his-bed-checking-his-smartphone-31413",
+   "say": [
+    "Cuối tuần nhắn hỏi từng người, mai rảnh không?",
+    "Người trả lời ngay, người để đến tối.",
+    "Lịch xếp xong, lại có người báo bận."
+   ],
+   "caption": [
+    "Cuối tuần nhắn hỏi từng người, mai rảnh không?",
+    "Người trả lời ngay, người để đến tối.",
+    "Lịch xếp xong, lại có người báo bận."
+   ]
+  },
+  {
+   "title": "Mở đợt đăng ký lịch",
+   "sub": "Có hạn chót",
+   "clip": "writing-in-a-brown-notebook-22855",
+   "card": {
+    "type": "image",
+    "src": "help/img/shift-assign.webp"
+   },
+   "say": [
+    "Với BossKin, công ty mở một đợt đăng ký lịch, có hạn chót.",
+    "Nhân viên bật những ngày muốn làm."
+   ],
+   "caption": [
+    "Với BossKin, công ty mở một đợt đăng ký lịch, có hạn chót.",
+    "Nhân viên bật những ngày muốn làm."
+   ]
+  },
+  {
+   "title": "Ba cách đăng ký",
+   "sub": "Ca có sẵn, giờ tuỳ chỉnh, rảnh cả ngày",
+   "clip": "people-working-with-electronic-devices-42639",
+   "card": {
+    "type": "image",
+    "src": "help/img/shift-list.webp"
+   },
+   "say": [
+    "Mỗi ngày chọn ca có sẵn, giờ tuỳ chỉnh hoặc rảnh cả ngày.",
+    "Cần làm hai khung trong ngày thì thêm khung hai."
+   ],
+   "caption": [
+    "Mỗi ngày chọn ca có sẵn, giờ tuỳ chỉnh hoặc rảnh cả ngày.",
+    "Cần làm hai khung trong ngày thì thêm khung hai."
+   ]
+  },
+  {
+   "title": "Quản lý duyệt thành phân ca",
+   "sub": "Ngày được duyệt thành ca",
+   "clip": "office-desk-with-smartphones-42626",
+   "card": {
+    "type": "image",
+    "src": "help/img/checkin.webp"
+   },
+   "say": [
+    "Quản lý duyệt đăng ký, ngày được duyệt trở thành phân ca.",
+    "Nhân viên xem lại ở màn chấm công như một ca bình thường."
+   ],
+   "caption": [
+    "Quản lý duyệt đăng ký, ngày được duyệt trở thành phân ca.",
+    "Nhân viên xem lại ở màn chấm công như một ca bình thường."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "woman-signing-the-paperwork-46533",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Nhân viên tự đăng ký lịch làm, quản lý duyệt thành phân ca với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "slug": "xac-thuc-2-lop",
+ "name": "Bật xác thực hai lớp",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Lộ mật khẩu thì sao?",
+   "clip": "young-man-walking-listening-to-music-from-his-headphones-4855",
+   "say": [
+    "Mật khẩu của tài khoản quản trị mà lộ ra, anh chị có yên tâm không?"
+   ],
+   "caption": [
+    "Mật khẩu của tài khoản quản trị mà lộ ra, anh chị có yên tâm không?"
+   ]
+  },
+  {
+   "title": "Một mật khẩu, nhiều nơi",
+   "clip": "worker-using-a-metal-grinder-at-a-metal-shop-47298",
+   "say": [
+    "Mật khẩu dùng chung cho nhiều nơi.",
+    "Một ngày nào đó bị lộ.",
+    "Mà tài khoản đó xem được cả bảng lương."
+   ],
+   "caption": [
+    "Mật khẩu dùng chung cho nhiều nơi.",
+    "Một ngày nào đó bị lộ.",
+    "Mà tài khoản đó xem được cả bảng lương."
+   ]
+  },
+  {
+   "title": "Bật xác thực hai lớp",
+   "sub": "Trong Thông tin cá nhân",
+   "clip": "stock-subscription-data-in-a-real-time-screen-47796",
+   "card": {
+    "type": "image",
+    "src": "help/img/profile-security.webp"
+   },
+   "say": [
+    "Với BossKin, mỗi người có thể bật xác thực hai lớp trong thông tin cá nhân.",
+    "Quét mã QR bằng ứng dụng xác thực rồi nhập mã sáu số."
+   ],
+   "caption": [
+    "Với BossKin, mỗi người có thể bật xác thực hai lớp trong thông tin cá nhân.",
+    "Quét mã QR bằng ứng dụng xác thực rồi nhập mã sáu số."
+   ]
+  },
+  {
+   "title": "Công ty có thể bắt buộc",
+   "sub": "Với tài khoản quản trị",
+   "clip": "formal-dressed-people-worked-in-an-office-4811",
+   "card": {
+    "type": "image",
+    "src": "help/img/profile.webp"
+   },
+   "say": [
+    "Với tài khoản quản trị, xác thực hai lớp có thể được bật bắt buộc theo công ty.",
+    "Đăng nhập xong còn một bước nhập mã."
+   ],
+   "caption": [
+    "Với tài khoản quản trị, xác thực hai lớp có thể được bật bắt buộc theo công ty.",
+    "Đăng nhập xong còn một bước nhập mã."
+   ]
+  },
+  {
+   "title": "Mất điện thoại thì sao?",
+   "sub": "Quản trị gỡ giúp",
+   "clip": "intensely-focused-young-man-working-on-a-computer-48503",
+   "card": {
+    "type": "image",
+    "src": "help/img/users.webp"
+   },
+   "say": [
+    "Mất điện thoại và hết mã dự phòng thì quản trị gỡ xác thực hai lớp cho bạn.",
+    "Thao tác nằm ở màn phân quyền, mục người dùng."
+   ],
+   "caption": [
+    "Mất điện thoại và hết mã dự phòng thì quản trị gỡ xác thực hai lớp cho bạn.",
+    "Thao tác nằm ở màn phân quyền, mục người dùng."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "a-group-of-businessmen-in-a-conference-room-23116",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Bật xác thực hai lớp cho tài khoản quản trị với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}

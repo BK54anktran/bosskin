@@ -1,0 +1,108 @@
+{
+ "slug": "khoa-ky-cong",
+ "name": "Khoá kỳ công sau khi chốt",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Chốt công rồi vẫn có người sửa",
+   "clip": "customers-in-a-minimalist-style-restaurant-4385",
+   "say": [
+    "Trước: chốt công xong vẫn có người sửa lại. Sau: khoá kỳ, hết sửa."
+   ],
+   "caption": [
+    "Trước: chốt công xong vẫn có người sửa lại. Sau: khoá kỳ, hết sửa."
+   ]
+  },
+  {
+   "title": "Bảng công lệch bảng lương",
+   "clip": "man-on-the-phone-near-a-construction-site-1442",
+   "say": [
+    "Chốt công xong, bảng lương đã tính.",
+    "Hôm sau có người sửa lại một ngày công.",
+    "Bảng lương và bảng công lệch nhau từ đó."
+   ],
+   "caption": [
+    "Chốt công xong, bảng lương đã tính.",
+    "Hôm sau có người sửa lại một ngày công.",
+    "Bảng lương và bảng công lệch nhau từ đó."
+   ]
+  },
+  {
+   "title": "Khoá kỳ công",
+   "sub": "Một nút sau khi chốt",
+   "clip": "a-business-man-checking-the-blueprint-outdoors-23532",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-lock.webp"
+   },
+   "say": [
+    "Với BossKin, sau khi chốt công, quản lý bấm khoá kỳ công.",
+    "Kỳ đã khoá thì không sửa, không xoá, không duyệt công được nữa."
+   ],
+   "caption": [
+    "Với BossKin, sau khi chốt công, quản lý bấm khoá kỳ công.",
+    "Kỳ đã khoá thì không sửa, không xoá, không duyệt công được nữa."
+   ]
+  },
+  {
+   "title": "Khoá là khoá hẳn",
+   "sub": "Cả phân ca và yêu cầu chấm công",
+   "clip": "friends-sharing-time-together-in-the-cafeteria-43248",
+   "card": {
+    "type": "image",
+    "src": "help/img/att-month.webp"
+   },
+   "say": [
+    "Kỳ đã khoá cũng không phân ca và không gửi được yêu cầu chấm công.",
+    "Bảng lương tính trên số liệu đã chốt."
+   ],
+   "caption": [
+    "Kỳ đã khoá cũng không phân ca và không gửi được yêu cầu chấm công.",
+    "Bảng lương tính trên số liệu đã chốt."
+   ]
+  },
+  {
+   "title": "Sai thì mở lại",
+   "sub": "Sửa xong khoá lại",
+   "clip": "empty-restaurant-with-nice-lighting-29050",
+   "card": {
+    "type": "image",
+    "src": "help/img/payroll-generate.webp"
+   },
+   "say": [
+    "Phát hiện sai sót, người có quyền bấm mở lại kỳ.",
+    "Sửa xong thì khoá lại."
+   ],
+   "caption": [
+    "Phát hiện sai sót, người có quyền bấm mở lại kỳ.",
+    "Sửa xong thì khoá lại."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "signing-a-contract-outside-6510",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Chốt công xong là khoá kỳ, không ai sửa nữa với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}
