@@ -40,3 +40,4 @@ Nhóm **đời thường** (ghi "**Đời thường.**"): mở bằng một tìn
 | 27 | Phân quyền vừa đủ | `scripts/phan-quyen-vua-du.json` | đã dựng 2026-11-26 (hẹn đăng tháng 11) |
 | 28 | Hợp đồng, giấy tờ sắp hết hạn | `scripts/hop-dong-het-han.json` | đã dựng 2026-11-27 (hẹn đăng tháng 11) |
 | 29 | Lịch làm việc và ngày lễ theo phòng ban | `scripts/lich-lam-viec-ngay-le.json` | đã dựng 2026-11-28 (hẹn đăng tháng 11) |
+| 30 | Sơ đồ tổ chức: ai quản lý ai | `scripts/ai-quan-ly-ai.json` | đã dựng 2026-12-04 (hẹn đăng 2026-12-05) |

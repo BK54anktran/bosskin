@@ -1,0 +1,120 @@
+{
+ "slug": "ai-quan-ly-ai",
+ "name": "Sơ đồ tổ chức: ai quản lý ai",
+ "voice": "Leda",
+ "tag": "BOSSKIN · CHUYỆN CÔNG TY",
+ "disclaimer": "",
+ "scenes": [
+  {
+   "title": "Đơn này xin ai duyệt?",
+   "clip": "silhouette-of-business-people-talking-by-highrise-window-13218",
+   "say": [
+    "Công ty có bao nhiêu người, anh chị có biết ai quản lý ai không?"
+   ],
+   "caption": [
+    "Công ty có bao nhiêu người — ai quản lý ai, anh chị có nắm không?"
+   ]
+  },
+  {
+   "title": "Người mới vào, hỏi hết một vòng",
+   "clip": "co-workers-sharing-ideas-during-a-workshop-48712",
+   "say": [
+    "Người mới vào làm, muốn xin nghỉ một buổi.",
+    "Hỏi bạn bên cạnh, bạn chỉ sang phòng khác.",
+    "Hỏi thêm một người nữa, mới biết phải gửi cho ai."
+   ],
+   "caption": [
+    "Người mới vào làm, muốn xin nghỉ một buổi.",
+    "Hỏi bạn bên cạnh, bạn chỉ sang phòng khác.",
+    "Hỏi thêm một người nữa, mới biết phải gửi cho ai."
+   ]
+  },
+  {
+   "title": "Sơ đồ tổ chức theo người",
+   "sub": "Ai quản lý ai, mở ra là thấy",
+   "clip": "two-coworkers-talking-and-laughing-4872",
+   "card": {
+    "type": "image",
+    "src": "help/img/org-chart.webp",
+    "crop": [
+     0.16,
+     0.08,
+     0.98,
+     0.62
+    ]
+   },
+   "say": [
+    "Với BossKin, sơ đồ tổ chức hiện ra theo từng người.",
+    "Mỗi người đứng dưới ai, có bao nhiêu cấp dưới, nhìn là rõ."
+   ],
+   "caption": [
+    "Sơ đồ tổ chức hiện ra theo từng người.",
+    "Mỗi người đứng dưới ai, có bao nhiêu cấp dưới — nhìn là rõ."
+   ]
+  },
+  {
+   "title": "Hoặc xem theo phòng ban",
+   "sub": "Tìm theo tên hoặc mã nhân viên",
+   "clip": "hands-in-the-middle-of-a-work-team-35959",
+   "card": {
+    "type": "image",
+    "src": "help/img/org-chart-dept.webp",
+    "crop": [
+     0.16,
+     0.08,
+     0.98,
+     0.62
+    ]
+   },
+   "say": [
+    "Muốn nhìn theo phòng ban cũng chỉ cần một cú bấm.",
+    "Mỗi dòng có chức vụ và tên quản lý của người đó."
+   ],
+   "caption": [
+    "Muốn nhìn theo phòng ban cũng chỉ cần một cú bấm.",
+    "Mỗi dòng có chức vụ và tên quản lý của người đó."
+   ]
+  },
+  {
+   "title": "Đơn gửi đúng người",
+   "sub": "Quản lý trực tiếp duyệt trước",
+   "clip": "business-partners-meeting-4813",
+   "card": {
+    "type": "image",
+    "src": "help/img/leave-approve.webp"
+   },
+   "say": [
+    "Quản lý trực tiếp do nhân sự đặt ngay trong hồ sơ nhân viên.",
+    "Công ty có thể để quản lý trực tiếp duyệt đơn trước, rồi mới tới nhân sự."
+   ],
+   "caption": [
+    "Quản lý trực tiếp do nhân sự đặt ngay trong hồ sơ nhân viên.",
+    "Công ty có thể để quản lý trực tiếp duyệt đơn trước, rồi tới nhân sự."
+   ]
+  },
+  {
+   "title": "Thử với dữ liệu thật",
+   "clip": "smiling-grocery-store-staff-5903",
+   "card": {
+    "type": "cta",
+    "title": "Dùng thử miễn phí 1 tháng",
+    "sub": "với dữ liệu thật của bạn",
+    "button": "bosskin.io.vn"
+   },
+   "say": [
+    "Dùng thử BossKin miễn phí một tháng, với dữ liệu thật của bạn.",
+    "Đăng ký ngay, link ở phần mô tả."
+   ],
+   "caption": [
+    "Dùng thử BossKin miễn phí 1 tháng với dữ liệu thật.",
+    "Đăng ký ngay — link ở phần mô tả."
+   ]
+  }
+ ],
+ "post": {
+  "facebook": "",
+  "tiktok": "",
+  "youtube_title": "Sơ đồ tổ chức: ai quản lý ai với BossKin #shorts",
+  "youtube_desc": ""
+ }
+}
