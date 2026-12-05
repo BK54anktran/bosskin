@@ -95,6 +95,14 @@ Sau khi chạy: `curl https://<api>/actuator/health` → `UP`; đăng nhập `/a
 `landing/hrm/site-config.js` tới bản web để hiện nút Đăng nhập. Sao lưu DB: dùng tính năng sao lưu của Vibe Host nếu có, và tải bản dump định kỳ
 về nơi khác (runbook mục 5).
 
+## SSH vào container API qua Tailscale (tuỳ chọn, mặc định tắt)
+Vibe Host không cấp SSH (cổng 22 của máy chủ từ chối kết nối). Image API (`backend/Dockerfile`, `backend/docker/entrypoint.sh`) có sẵn Tailscale và chỉ bật khi đặt biến `TS_AUTHKEY`:
+- Tạo auth key ở Tailscale → Settings → Keys: **Reusable tắt, Ephemeral bật, hết hạn 1 ngày, không gắn Tags** (máy thuộc tài khoản của bạn nên Tailscale SSH mặc định cho vào).
+- Vibe Host → project BossKin API → biến môi trường `TS_AUTHKEY` (tự nhập, không đưa vào chat / repo), tuỳ chọn `TS_HOSTNAME` (mặc định `bosskin-api`) → triển khai lại.
+- Từ máy đã đăng nhập cùng tailnet: `ssh root@bosskin-api`. Log khởi động có dòng `entrypoint: Tailscale đã nối` hoặc `KHÔNG nối được` (lỗi tunnel không làm API chết).
+- Key dùng một lần: container khởi động lại cần key mới. Xong việc **bỏ `TS_AUTHKEY` và triển khai lại** để tắt hẳn; xoá máy trong Tailscale → Machines.
+- Container khởi động bằng root rồi hạ xuống user `app` (`su-exec`) để chạy Java; phiên SSH vào là root trong container, nên coi như cửa vào production (có biến môi trường DB / JWT).
+
 ## Vận hành hằng ngày
 
 Bảng dưới viết cho AWS; trên Vibe Host: sức khoẻ = healthcheck của container + `/actuator/health`, log xem ở trang Vibe Host

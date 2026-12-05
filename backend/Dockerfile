@@ -16,6 +16,8 @@ RUN find . -type f -not -path './target/*' | sort | xargs sha256sum | sha256sum 
 FROM eclipse-temurin:17-jre-alpine
 # Vá gói hệ điều hành (Trivy 21/11/2026): cập nhật toàn bộ gói alpine lên bản vá mới nhất của ảnh nền
 RUN apk upgrade --no-cache
+# Tailscale + su-exec: chỉ dùng khi đặt TS_AUTHKEY (xem docker/entrypoint.sh); không đặt thì chạy như cũ
+RUN apk add --no-cache tailscale su-exec
 WORKDIR /app
 COPY --from=ctx /stamp /app/build-stamp
 ARG JAR_URL=https://github.com/BK54anktran/bosskin-releases/releases/download/api-latest/bosskin-api.jar
@@ -25,7 +27,7 @@ ADD ${JAR_URL} /app/app.jar
 COPY docker/entrypoint.sh /app/entrypoint.sh
 RUN addgroup -S app && adduser -S app -G app && mkdir -p /data/documents /data/map-tiles /data/logs && chown -R app:app /data \
  && chmod 644 /app/app.jar && chmod 755 /app/entrypoint.sh
-USER app
+# Không đặt USER app ở đây: entrypoint khởi động bằng root (để Tailscale SSH chạy được) rồi hạ xuống user app bằng su-exec
 ENV PORT=8080 \
     SPRING_PROFILES_ACTIVE=prod \
     TZ=Asia/Ho_Chi_Minh \
