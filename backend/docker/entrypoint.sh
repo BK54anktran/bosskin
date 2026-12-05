@@ -35,7 +35,9 @@ if [ -n "$TS_AUTHKEY" ]; then
 fi
 unset TS_AUTHKEY
 if [ "$(id -u)" = "0" ]; then
-  # Chạy API bằng user thường `app` như trước đây (quyền /data giữ nguyên như lúc build)
+  # /data là ổ gắn ngoài, tệp cũ (nhật ký, tài liệu, ô bản đồ) có thể do root tạo từ các lần chạy trước: đặt lại chủ sở hữu
+  # để user `app` ghi được (thiếu bước này logback báo "/data/logs/bosskin.log (Permission denied)"), rồi chạy API bằng user thường
+  chown -R app:app /data 2>/dev/null || echo "entrypoint: không chown được /data (bỏ qua)"
   exec su-exec app java $JAVA_OPTS -jar app.jar
 fi
 exec java $JAVA_OPTS -jar app.jar
