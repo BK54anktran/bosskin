@@ -23,7 +23,7 @@ if [ -n "$TS_AUTHKEY" ]; then
   echo "entrypoint: TS_AUTHKEY có đặt → bật Tailscale SSH (userspace)"
   mkdir -p /var/run/tailscale /var/lib/tailscale
   # Nhật ký tailscaled đưa ra log container (có tiền tố) để đọc được trên Vibe Host; không chứa khoá
-  tailscaled --tun=userspace-networking --state=mem: --socket=/var/run/tailscale/tailscaled.sock 2>&1 \
+  tailscaled --tun=userspace-networking --state=mem: --statedir=/var/lib/tailscale --socket=/var/run/tailscale/tailscaled.sock 2>&1 \
     | while IFS= read -r l; do echo "tailscaled: $l"; done &
   (
     sleep 3
