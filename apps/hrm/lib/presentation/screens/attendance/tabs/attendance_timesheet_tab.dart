@@ -428,7 +428,10 @@ class _AttendanceTimesheetTabState extends State<AttendanceTimesheetTab>
   Future<void> _init() async {
     // Mỗi nguồn tải riêng: một nguồn lỗi (vd. thiếu quyền xem phòng ban) không được làm trống cả màn.
     final depts = await DepartmentService.instance.getFlat(permission: 'ATTENDANCE_VIEW').catchError((_) => <DepartmentFlat>[]);
-    final emps = await _repo.getPickerEmployees().catchError((_) => <Employee>[]);
+    final today = companyToday();
+    final emps = (await _repo.getPickerEmployees().catchError((_) => <Employee>[]))
+        .where((e) => e.status != EmployeeStatus.inactive && (e.leaveDate == null || !e.leaveDate!.isBefore(today)))
+        .toList();
     final settings = await _settingRepo.get().catchError((_) => <String, dynamic>{});
     if (!mounted) return;
     final att = settings['attendance'] as Map<String, dynamic>? ?? {};
