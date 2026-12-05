@@ -22,12 +22,17 @@ fi
 if [ -n "$TS_AUTHKEY" ]; then
   echo "entrypoint: TS_AUTHKEY có đặt → bật Tailscale SSH (userspace)"
   mkdir -p /var/run/tailscale /var/lib/tailscale
-  tailscaled --tun=userspace-networking --state=mem: --socket=/var/run/tailscale/tailscaled.sock >/tmp/tailscaled.log 2>&1 &
+  # Nhật ký tailscaled đưa ra log container (có tiền tố) để đọc được trên Vibe Host; không chứa khoá
+  tailscaled --tun=userspace-networking --state=mem: --socket=/var/run/tailscale/tailscaled.sock 2>&1 \
+    | while IFS= read -r l; do echo "tailscaled: $l"; done &
   (
     sleep 3
     if timeout 60 tailscale up --auth-key="$TS_AUTHKEY" --ssh --accept-dns=false --accept-routes=false \
          --hostname="${TS_HOSTNAME:-bosskin-api}" >/tmp/tailscale-up.log 2>&1; then
       echo "entrypoint: Tailscale đã nối, tên máy ${TS_HOSTNAME:-bosskin-api}"
+      sleep 5
+      echo "entrypoint: tailscale prefs: $(tailscale debug prefs 2>&1 | grep -E 'RunSSH|Hostname|ShieldsUp' | tr -s ' \n' ' ')"
+      echo "entrypoint: tailscale status: $(tailscale status 2>&1 | head -n 6 | tr '\n' '|')"
     else
       echo "entrypoint: Tailscale KHÔNG nối được (API vẫn chạy): $(tail -n 3 /tmp/tailscale-up.log | tr '\n' ' ')"
     fi
