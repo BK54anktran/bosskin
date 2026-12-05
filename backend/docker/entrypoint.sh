@@ -14,4 +14,28 @@ elif [ -n "$MYSQL_HOST" ] && [ -n "$MYSQL_DATABASE" ]; then
   export DB_PASSWORD="$MYSQL_PASSWORD"
   echo "entrypoint: dùng CSDL nền tảng cấp ${MYSQL_HOST}:${MYSQL_PORT:-3306}/${MYSQL_DATABASE}"
 fi
+
+# Tunnel SSH qua Tailscale (tuỳ chọn, MẶC ĐỊNH TẮT): chỉ chạy khi đặt TS_AUTHKEY (auth key dùng một lần, nên chọn Ephemeral).
+# Tailscale SSH cần root nên container khởi động bằng root, bật tunnel xong rồi hạ xuống user `app` để chạy API (như trước đây).
+# Lỗi tunnel KHÔNG được làm API không lên. Khoá bị xoá khỏi môi trường trước khi chạy Java, không ghi ra log.
+# Muốn tắt: bỏ biến TS_AUTHKEY rồi triển khai lại. Máy hiện tên TS_HOSTNAME (mặc định bosskin-api) trong tailnet; vào: ssh root@<tên>.
+if [ -n "$TS_AUTHKEY" ]; then
+  echo "entrypoint: TS_AUTHKEY có đặt → bật Tailscale SSH (userspace)"
+  mkdir -p /var/run/tailscale /var/lib/tailscale
+  tailscaled --tun=userspace-networking --state=mem: --socket=/var/run/tailscale/tailscaled.sock >/tmp/tailscaled.log 2>&1 &
+  (
+    sleep 3
+    if timeout 60 tailscale up --auth-key="$TS_AUTHKEY" --ssh --accept-dns=false --accept-routes=false \
+         --hostname="${TS_HOSTNAME:-bosskin-api}" >/tmp/tailscale-up.log 2>&1; then
+      echo "entrypoint: Tailscale đã nối, tên máy ${TS_HOSTNAME:-bosskin-api}"
+    else
+      echo "entrypoint: Tailscale KHÔNG nối được (API vẫn chạy): $(tail -n 3 /tmp/tailscale-up.log | tr '\n' ' ')"
+    fi
+  ) &
+fi
+unset TS_AUTHKEY
+if [ "$(id -u)" = "0" ]; then
+  # Chạy API bằng user thường `app` như trước đây (quyền /data giữ nguyên như lúc build)
+  exec su-exec app java $JAVA_OPTS -jar app.jar
+fi
 exec java $JAVA_OPTS -jar app.jar
